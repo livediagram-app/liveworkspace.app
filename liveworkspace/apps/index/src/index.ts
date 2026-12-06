@@ -39,6 +39,7 @@ import { handlePlacementDefaults, handleRecentHidden } from './personal';
 import { handleHomeLayout, handlePins } from './pins';
 import { sweep } from './purge';
 import { handleItemTeams } from './item-teams';
+import { handleEmbedItems } from './embed-scopes';
 import { handleWorkbenchClose } from './workbench-close';
 import { handleAccountEvents } from './event-push';
 import { sweepEvents } from './events';
@@ -301,6 +302,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   // The media service's one-off move of pictures from before team galleries (item-teams.ts).
   if (segments[0] === 'internal' && segments[1] === 'item-teams' && segments.length === 2) {
     return handleItemTeams(request, env);
+  }
+  // The media service, before it draws a published knowledgebase's embedded file (embed-scopes.ts).
+  if (segments[0] === 'internal' && segments[1] === 'embed-items' && segments.length === 2) {
+    return handleEmbedItems(request, env);
   }
   // Accounts' workbench service closing the rooms a pairing's sessions joined.
   if (segments[0] === 'internal' && segments[1] === 'workbench-close' && segments.length === 2) {

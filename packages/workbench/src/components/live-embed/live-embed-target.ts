@@ -3,6 +3,7 @@
 // address for Open, and the item a pasted share link names. Pure, so each is tested alone.
 import {
   APP_ITEMS,
+  appItemHref,
   appOfAnyOrigin,
   appOfSite,
   siteHrefFrom,
@@ -19,7 +20,7 @@ export function liveEmbedOrigin(app: LiveEmbedApp, host: string): string {
 
 /** The item's own address in its own app: both Opens go there. */
 export function liveEmbedItemHref(app: LiveEmbedApp, itemId: string, host: string): string {
-  return `${liveEmbedOrigin(app, host)}${APP_ITEMS[app].itemPath}${encodeURIComponent(itemId)}`;
+  return appItemHref(app, itemId, host);
 }
 
 // A share code as the index mints them, and the most a pasted link may run to.

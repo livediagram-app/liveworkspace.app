@@ -40,6 +40,9 @@ import {
   servablePictures,
   type PageFigures,
 } from './published-media';
+import { askEmbedScopes, embeddedItems, embedLinkHost } from './published-embeds';
+import { drawEmbedPictures, noEmbedPictures, type EmbedPictures } from './embed-pictures';
+import { recheckEmbeds } from './embed-freshness';
 
 /** The outline's tabs as the scope reads them: no writing. */
 export const scopePagesOf = (outline: { tabs: readonly TabSummaryDTO[] }): ScopePage[] =>
@@ -66,6 +69,8 @@ export type PublishedSiteRow = {
   /** Holds a counted place of the owner's Public Knowledgebases (true), holds none (false), or was never counted
    *  (null). Read only with Pro on (published-gauge.ts). */
   counted: boolean | null;
+  /** When its embeds' files were last asked whether they changed (embed-freshness.ts, P43). */
+  embedsCheckedAt: number;
 };
 
 type PublishSettings = Pick<PublishedSiteRow, 'address' | 'root' | 'noindex' | 'showWriters'>;
@@ -79,13 +84,15 @@ type SiteDbRow = {
   published_at: number;
   stale: number;
   counted: number | null;
+  embeds_checked_at: number | null;
 };
 
 /** The site's row, or null while nothing is published. */
 export async function readSite(env: DocumentEnv): Promise<PublishedSiteRow | null> {
   const row = await knowledgeDb(env)
     .prepare(
-      'SELECT address, root, noindex, show_writers, published_by, published_at, stale, counted FROM published_site WHERE id = 1',
+      `SELECT address, root, noindex, show_writers, published_by, published_at, stale, counted, embeds_checked_at
+         FROM published_site WHERE id = 1`,
     )
     .first<SiteDbRow>();
   if (!row) return null;
@@ -98,6 +105,7 @@ export async function readSite(env: DocumentEnv): Promise<PublishedSiteRow | nul
     publishedAt: row.published_at,
     stale: row.stale === 1,
     counted: row.counted === null ? null : Number(row.counted) === 1,
+    embedsCheckedAt: Number(row.embeds_checked_at ?? 0),
   };
 }
 
@@ -122,16 +130,18 @@ export async function heldSiteAddresses(env: DocumentEnv): Promise<string[]> {
 /** The paths of the site as it stands (its front page, every page, its sitemap and search), for the edge purge. */
 export async function publishedPaths(env: DocumentEnv): Promise<string[]> {
   const db = knowledgeDb(env);
-  const [addresses, pages, media] = await Promise.all([
+  const [addresses, pages, media, embedPictures] = await Promise.all([
     heldSiteAddresses(env),
     db.prepare('SELECT address FROM published_pages').all<{ address: string }>(),
     db.prepare('SELECT DISTINCT image FROM published_media').all<{ image: string }>(),
+    db.prepare('SELECT DISTINCT image FROM published_embed_pictures').all<{ image: string }>(),
   ]);
   const out: string[] = [];
   for (const site of addresses) {
     out.push(`/kb/${site}`, `/kb/${site}/sitemap.xml`);
     for (const p of pages.results) out.push(`/kb/${site}/${p.address}`);
-    for (const m of media.results) out.push(publishedMediaPath(site, m.image));
+    for (const m of [...media.results, ...embedPictures.results])
+      out.push(publishedMediaPath(site, m.image));
   }
   return out;
 }
@@ -151,11 +161,12 @@ export async function writeSite(
   await db.batch([
     db
       .prepare(
-        `INSERT INTO published_site (id, address, root, noindex, show_writers, published_by, published_at, stale)
-         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, 1)
+        `INSERT INTO published_site (id, address, root, noindex, show_writers, published_by, published_at, stale,
+                                     embeds_checked_at)
+         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, 1, ?6)
          ON CONFLICT (id) DO UPDATE SET address = excluded.address, root = excluded.root,
            noindex = excluded.noindex, show_writers = excluded.show_writers, published_by = excluded.published_by,
-           published_at = excluded.published_at, stale = 1`,
+           published_at = excluded.published_at, stale = 1, embeds_checked_at = excluded.embeds_checked_at`,
       )
       .bind(
         settings.address,
@@ -169,7 +180,8 @@ export async function writeSite(
     db
       .prepare('INSERT OR IGNORE INTO published_site_addresses (address, held_at) VALUES (?, ?)')
       .bind(settings.address, now),
-    // Every page drawn again: what shows of a page (its writers) may have changed with the settings.
+    // Every page drawn again: what shows of a page (its writers) may have changed with the settings. Its embeds are
+    // drawn as they stand now, so their next check waits its time (embed-freshness.ts).
     db
       .prepare(
         'INSERT OR IGNORE INTO published_dirty (tab) SELECT tab_id FROM document_tabs WHERE document_id = ?',
@@ -193,6 +205,8 @@ export async function dropSite(env: DocumentEnv): Promise<void> {
       'published_empty',
       'published_fts',
       'published_media',
+      'published_embeds',
+      'published_embed_pictures',
     ].map((table) => db.prepare(`DELETE FROM ${table}`)),
   );
 }
@@ -223,6 +237,9 @@ type Drawn = {
   editors: string[];
   cover: string;
   media: ReadonlySet<string>;
+  /** Its embeds' kept pictures (id to SVG) and each embedded file's recorded version (P43). */
+  embedPictures: ReadonlyMap<string, string>;
+  embeds: ReadonlyMap<string, number>;
 };
 
 // A page as the site draws it, from its saved writing, with its figures and cover (published-media.ts).
@@ -231,6 +248,7 @@ function draw(
   hrefOf: (tabId: string) => string | null,
   savedAt: number,
   figures: PageFigures,
+  embeds: ReadonlyMap<string, number>,
 ): Drawn {
   const flow = pageFlowOf(tab);
   const blocks = flow ? (savedArticlesOf(tab)[flow]?.blocks ?? []) : [];
@@ -258,6 +276,8 @@ function draw(
     editors: [],
     cover: figures.cover,
     media: figures.media,
+    embedPictures: figures.embedPictures,
+    embeds,
   };
 }
 
@@ -297,10 +317,16 @@ function assignAddresses(
 }
 
 /** Bring the snapshot up to the knowledgebase as it stands. Reads nothing more when nothing is marked. */
-export async function refreshPublished(env: DocumentEnv, documentId: string): Promise<void> {
+export async function refreshPublished(
+  env: DocumentEnv,
+  documentId: string,
+  now = Date.now(),
+): Promise<void> {
   const site = await readSite(env);
   if (!site) return;
   const db = knowledgeDb(env);
+  // An embedded file changed, or its picture can now be drawn: its pages are marked before the marks are read (P43).
+  await recheckEmbeds(env, documentId, site.embedsCheckedAt, now);
   const dirty = new Set(
     (await db.prepare('SELECT tab FROM published_dirty').all<{ tab: string }>()).results.map(
       (r) => r.tab,
@@ -315,6 +341,8 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
   const look: DrawLook = {
     site: site.address,
     style: meta?.knowledgeStyle ?? DEFAULT_KNOWLEDGE_STYLE,
+    host: embedLinkHost(env),
+    pictures: noEmbedPictures(),
   };
   const tabs = scopePagesOf(outline);
   const scope = publishableScope(tabs, site.root) ?? { pages: [], leftOut: [] };
@@ -342,11 +370,13 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
 
   // Draw what is marked or new, in batches of bodies.
   const drawn = new Map<string, Drawn>();
+  // Pages whose embeds could not be cleared (P42): drawn with none shown, and drawn again at the next read.
+  const retry = new Set<string>();
   const firstPass = pathIn(knownEmpty, front);
   const due = scope.pages
     .map((p) => p.id)
     .filter((id) => dirty.has(id) || (!rows.has(id) && !knownEmpty.has(id)));
-  await drawPages(env, documentId, due, firstPass, look, drawn);
+  await drawPages(env, documentId, due, firstPass, look, drawn, retry);
 
   // The pages found empty leave the site, and their subpages move up.
   const empty = new Set(knownEmpty);
@@ -365,7 +395,7 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
       const links = drawn.get(id)?.links ?? parseLinks(rows.get(id)?.links ?? '{}');
       return Object.entries(links).some(([tab, to]) => finalPath(tab) !== to);
     });
-  await drawPages(env, documentId, relink, finalPath, look, drawn);
+  await drawPages(env, documentId, relink, finalPath, look, drawn, retry);
 
   if (site.showWriters) await nameWriters(env, [...drawn.values()]);
 
@@ -377,6 +407,8 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
         db.prepare('DELETE FROM published_pages WHERE tab = ?').bind(tab),
         db.prepare('DELETE FROM published_fts WHERE tab = ?').bind(tab),
         db.prepare('DELETE FROM published_media WHERE tab = ?').bind(tab),
+        db.prepare('DELETE FROM published_embeds WHERE tab = ?').bind(tab),
+        db.prepare('DELETE FROM published_embed_pictures WHERE tab = ?').bind(tab),
       );
   final.pages.forEach((page, position) => {
     const address = addresses.get(page.id)!;
@@ -432,6 +464,21 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
           .prepare('INSERT OR IGNORE INTO published_media (image, tab) VALUES (?, ?)')
           .bind(image, page.id),
       ),
+      // Its embeds' kept pictures and the version each file was drawn at, and no others (P43).
+      db.prepare('DELETE FROM published_embed_pictures WHERE tab = ?').bind(page.id),
+      ...[...d.embedPictures].map(([image, svg]) =>
+        db
+          .prepare(
+            'INSERT OR IGNORE INTO published_embed_pictures (image, tab, svg) VALUES (?, ?, ?)',
+          )
+          .bind(image, page.id, svg),
+      ),
+      db.prepare('DELETE FROM published_embeds WHERE tab = ?').bind(page.id),
+      ...[...d.embeds].map(([item, version]) =>
+        db
+          .prepare('INSERT OR IGNORE INTO published_embeds (tab, item, version) VALUES (?, ?, ?)')
+          .bind(page.id, item, version),
+      ),
     );
   });
   statements.push(db.prepare('DELETE FROM published_empty'));
@@ -439,6 +486,11 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
     statements.push(db.prepare('INSERT OR IGNORE INTO published_empty (tab) VALUES (?)').bind(tab));
   for (const tab of dirty)
     statements.push(db.prepare('DELETE FROM published_dirty WHERE tab = ?').bind(tab));
+  for (const tab of retry)
+    if (keep.has(tab))
+      statements.push(
+        db.prepare('INSERT OR IGNORE INTO published_dirty (tab) VALUES (?)').bind(tab),
+      );
   statements.push(db.prepare('UPDATE published_site SET stale = 0'));
   await db.batch(statements);
   console.info('[publishing] refresh', {
@@ -448,11 +500,14 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
   });
 }
 
-// The site's address and the knowledgebase's style, which a page's figures and cover are drawn in.
-type DrawLook = { site: string; style: KnowledgeStyle };
+// The site's address and the knowledgebase's style, which a page's figures and cover are drawn in, the host an
+// embed's Open link is built for (P42), and the embeds' pictures drawn so far in this refresh (P43).
+type DrawLook = { site: string; style: KnowledgeStyle; host: string; pictures: EmbedPictures };
 
 // Read and draw `ids`, PUBLISH_RENDER_BATCH bodies at a time, into `drawn`. A page gone since the outline is skipped.
-// Each batch asks once which of its pictures the knowledgebase may serve (P32).
+// Each batch asks once which of its pictures the knowledgebase may serve (P32) and which of its embeds' files may
+// show their pictures (P42), then draws those files' pictures (P43); a page holding an embed when the index could not
+// be asked, or one whose file's picture could not be drawn, goes into `retry`.
 async function drawPages(
   env: DocumentEnv,
   documentId: string,
@@ -460,6 +515,7 @@ async function drawPages(
   hrefOf: (tabId: string) => string | null,
   look: DrawLook,
   drawn: Map<string, Drawn>,
+  retry: Set<string>,
 ): Promise<void> {
   for (let i = 0; i < ids.length; i += PUBLISH_RENDER_BATCH) {
     const batch = ids.slice(i, i + PUBLISH_RENDER_BATCH);
@@ -470,20 +526,40 @@ async function drawPages(
     const pages = tabs.flatMap((tab) =>
       tab ? [{ ...pageObjectsOf(tab), updatedAt: tab.updatedAt }] : [],
     );
-    const [servable] = await Promise.all([
+    const embedsOf = (p: (typeof pages)[number]) =>
+      embeddedItems([...p.zones.values()].map((zone) => zone.members));
+    const [servable, scopes] = await Promise.all([
       servablePictures(env, documentId, pages),
+      askEmbedScopes(
+        env,
+        documentId,
+        embeddedItems(pages.flatMap((p) => [...p.zones.values()].map((z) => z.members))),
+      ),
       // A map's land, loaded only when a figure holds one.
       ...pages.flatMap((p) => [...p.zones.values()].map((zone) => ensureMapGeometry(zone.members))),
     ]);
+    await drawEmbedPictures(env, documentId, scopes.shown, look.pictures);
+    const figureLook = {
+      ...look,
+      embeds: { shown: scopes.shown, host: look.host, pictures: look.pictures.pictures },
+    };
     for (const objects of pages) {
       const { tab } = objects;
+      const items = embedsOf(objects);
+      if (scopes.failed && items.length > 0) retry.add(tab.id);
+      if (items.some((id) => look.pictures.failed.has(id))) retry.add(tab.id);
+      // Each file's version as drawn: the one its picture was drawn at, or -1 for a file not cleared (P43).
+      const embeds = new Map(
+        items.map((id) => [id, scopes.shown.has(id) ? (look.pictures.versions.get(id) ?? 0) : -1]),
+      );
       drawn.set(
         tab.id,
         draw(
           tab,
           hrefOf,
           saved.get(tab.id) ?? objects.updatedAt,
-          pageFigures(objects, look, servable),
+          pageFigures(objects, figureLook, servable),
+          scopes.failed ? new Map() : embeds,
         ),
       );
     }

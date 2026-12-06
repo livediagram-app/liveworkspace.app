@@ -3,7 +3,16 @@
 // the address is one of the app's registered OAuth redirect URIs; the sign-in pages read them to know when they are
 // being served under an app's address. Kept Worker-safe: no Node, no DOM.
 
-import { isStagingHost, LOCAL_PORTS, REGISTERED_APP_SITES, type Site, type SiteId } from './index';
+import {
+  APP_ITEMS,
+  isStagingHost,
+  LOCAL_PORTS,
+  REGISTERED_APP_SITES,
+  siteOfApp,
+  type AppName,
+  type Site,
+  type SiteId,
+} from './index';
 
 export type AppSiteId = Exclude<SiteId, 'liveworkspace.app'>;
 
@@ -37,6 +46,12 @@ export function siteHrefFrom(site: Site, href: string, host: string): string {
  *  else (production, and locally). The origin a link to another app is built on. */
 export function siteUrlFrom(site: Site, host: string): string {
   return isStagingHost(host) ? stagingOrigin(site.id) : site.url;
+}
+
+/** An item's own address in its own app, as a page on `host` links to it (its staging app from a staging page): where
+ *  a live embed's Open goes (liveworkspace/docs/specs/004-index/live-embeds.md "What a reader sees"). */
+export function appItemHref(app: AppName, itemId: string, host: string): string {
+  return `${siteUrlFrom(siteOfApp(app), host)}${APP_ITEMS[app].itemPath}${encodeURIComponent(itemId)}`;
 }
 
 /** The same, for the page this code is running on (the live address while there is no page, as when prerendered). */

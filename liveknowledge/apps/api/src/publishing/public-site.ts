@@ -24,10 +24,11 @@ import { siteAddress } from './site-addresses';
 /** How long the edge keeps a public answer: a save or an Unpublish reaches every reader within it. */
 const PUBLISHED_EDGE_SECONDS = 60;
 
-/** The answer's Content Security Policy: no script, ever (P22). */
+/** The answer's Content Security Policy: no script, ever (P22). `data:` pictures are an embed's snapshot (P42), a
+ *  raster image validation keeps to webp, jpeg or png, which can carry no script. */
 const PUBLIC_SITE_CSP =
   "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-  "img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+  "img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 type Waiter = (promise: Promise<unknown>) => void;
 

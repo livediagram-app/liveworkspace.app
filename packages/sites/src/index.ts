@@ -511,6 +511,7 @@ export function explorerSwitchHref(pathname: string, search = ''): ((site: Site)
 }
 
 export {
+  appItemHref,
   appOfAnyOrigin,
   appOfOrigin,
   appOrigins,

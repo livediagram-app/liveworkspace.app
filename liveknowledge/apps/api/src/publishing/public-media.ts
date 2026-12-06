@@ -8,6 +8,7 @@ import { isGalleryImageId } from '@liveworkspace/media';
 import { documentRoom } from '../document-client';
 import { mediaClient } from '../media';
 import type { Env } from '../types';
+import { isEmbedPictureId } from './embed-pictures';
 import { publishedMediaPath } from './published-media';
 import { siteAddress } from './site-addresses';
 
@@ -17,9 +18,13 @@ const PUBLISHED_MEDIA_SECONDS = 60;
 /** A picture answered on its own runs nothing and is not another site's to embed (P35). */
 export const PUBLIC_MEDIA_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
+/** An embedded file's picture (P43): an SVG, whose raster data images still draw; nothing else loads or runs. */
+export const EMBED_PICTURE_CSP = `${PUBLIC_MEDIA_CSP}; img-src data:`;
+
 const LIFETIME = `public, max-age=${PUBLISHED_MEDIA_SECONDS}`;
 
-/** The picture's id from its path segment, or null for one no gallery holds (checked before any lookup). */
+/** The picture's id from its path segment, or null for one no gallery holds and no embed keeps (checked before any
+ *  lookup). */
 export function pictureIdOf(segment: string): string | null {
   let id: string;
   try {
@@ -27,7 +32,7 @@ export function pictureIdOf(segment: string): string | null {
   } catch {
     return null;
   }
-  return isGalleryImageId(id) ? id : null;
+  return isGalleryImageId(id) || isEmbedPictureId(id) ? id : null;
 }
 
 // The picture's validator: its id never changes its bytes, so the id is the version.
@@ -71,6 +76,20 @@ async function picture(env: Env, imageId: string): Promise<Response> {
     },
   });
 }
+
+// An embedded file's kept picture (P43): its id names its version, so it is the validator too.
+const embedPicture = (svg: string, etag: string): Response =>
+  new Response(svg, {
+    headers: {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': LIFETIME,
+      ETag: etag,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': EMBED_PICTURE_CSP,
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Referrer-Policy': 'no-referrer',
+    },
+  });
 
 type Waiter = (promise: Promise<unknown>) => void;
 
@@ -122,6 +141,11 @@ export async function handlePublicMedia(
     kind: 'media',
     imageId,
   });
+  if (placed.status === 'embed-picture') {
+    const unchanged = notChanged(request, etag);
+    if (unchanged) return unchanged;
+    return keep(embedPicture(placed.svg, etag));
+  }
   if (placed.status !== 'media') return keep(nothing());
   const unchanged = notChanged(request, etag);
   if (unchanged) return unchanged;

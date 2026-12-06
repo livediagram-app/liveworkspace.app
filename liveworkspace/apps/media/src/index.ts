@@ -46,6 +46,7 @@ const routeLabel = createApiRouteLabel(
     'media',
     'share',
     'shared',
+    'embeds',
   ]),
 );
 
@@ -73,7 +74,8 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
     return handleSharedWalkthrough(request, env, env.MEDIA, segments);
   }
   if (!mediaEnabled(env) || !under(path, '/app')) return notFound();
-  return handleApp(request, env, url, path.slice('/app'.length));
+  const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
+  return handleApp(request, env, url, path.slice('/app'.length), defer);
 }
 
 const worker = {

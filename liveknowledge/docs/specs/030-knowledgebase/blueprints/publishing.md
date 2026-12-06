@@ -20,31 +20,33 @@ an identifier of this feature.
 
 ## Where the code is
 
-| Piece                                      | File                                                                                          |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| The capability check (P1)                  | `packages/knowledge/src/publish/publish-capability.ts`                                        |
-| Addresses: shape, reserved, from titles    | `packages/knowledge/src/publish/publish-address.ts`                                           |
-| Which pages go public                      | `packages/knowledge/src/publish/publish-scope.ts`                                             |
-| Writing to safe HTML                       | `packages/knowledge/src/publish/publish-writing.ts`                                           |
-| The site's pages (HTML, CSS, sitemap)      | `packages/knowledge/src/publish/publish-site.ts`, `publish-site-css.ts`, `publish-sitemap.ts` |
-| The site's tree rows and glyphs (P39, P40) | `packages/knowledge/src/publish/publish-site-tree.ts`, `publish-site-icons.ts`                |
-| The ways around the site (P41)             | `packages/knowledge/src/publish/publish-site-nav.ts`                                          |
-| The theme's accent (moved from the editor) | `packages/document/src/knowledge-accent.ts`                                                   |
-| Wire types                                 | `packages/api-schema/src/publishing.ts`                                                       |
-| The snapshot's tables                      | `apps/api/src/publishing/published-schema.ts`                                                 |
-| Writing and refreshing the snapshot        | `apps/api/src/publishing/published-snapshot.ts`                                               |
-| The public reads, in the room              | `apps/api/src/publishing/published-reads.ts`                                                  |
-| The site address registry                  | `apps/api/src/publishing/site-addresses.ts`                                                   |
-| The Editor's routes                        | `apps/api/src/publishing/publishing-routes.ts`                                                |
-| Public Knowledgebases, the tier's count    | `apps/api/src/publishing/published-gauge.ts`                                                  |
-| The public site, in the worker             | `apps/api/src/publishing/public-site.ts`                                                      |
-| A page's figures, cover and pictures       | `apps/api/src/publishing/published-media.ts`                                                  |
-| The public picture route                   | `apps/api/src/publishing/public-media.ts`                                                     |
-| The cover's colours (shared with editor)   | `packages/document/src/page-cover.ts` `coverThemeFrom`                                        |
-| The router's `/kb` line                    | `apps/router/src/index.ts`                                                                    |
-| The dialog                                 | `apps/editor/components/publishing/`                                                          |
-| The limit's words and its refusal          | `apps/editor/lib/publishing/publish-limit.ts`                                                 |
-| The client                                 | `apps/editor/lib/api/publishing.ts`                                                           |
+| Piece                                      | File                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| The capability check (P1)                  | `packages/knowledge/src/publish/publish-capability.ts`                                           |
+| Addresses: shape, reserved, from titles    | `packages/knowledge/src/publish/publish-address.ts`                                              |
+| Which pages go public                      | `packages/knowledge/src/publish/publish-scope.ts`                                                |
+| Writing to safe HTML                       | `packages/knowledge/src/publish/publish-writing.ts`                                              |
+| The site's pages (HTML, CSS, sitemap)      | `packages/knowledge/src/publish/publish-site.ts`, `publish-site-css.ts`, `publish-sitemap.ts`    |
+| The site's tree rows and glyphs (P39, P40) | `packages/knowledge/src/publish/publish-site-tree.ts`, `publish-site-icons.ts`                   |
+| The ways around the site (P41)             | `packages/knowledge/src/publish/publish-site-nav.ts`                                             |
+| The theme's accent (moved from the editor) | `packages/document/src/knowledge-accent.ts`                                                      |
+| Wire types                                 | `packages/api-schema/src/publishing.ts`                                                          |
+| The snapshot's tables                      | `apps/api/src/publishing/published-schema.ts`                                                    |
+| Writing and refreshing the snapshot        | `apps/api/src/publishing/published-snapshot.ts`                                                  |
+| The public reads, in the room              | `apps/api/src/publishing/published-reads.ts`                                                     |
+| The site address registry                  | `apps/api/src/publishing/site-addresses.ts`                                                      |
+| The Editor's routes                        | `apps/api/src/publishing/publishing-routes.ts`                                                   |
+| Public Knowledgebases, the tier's count    | `apps/api/src/publishing/published-gauge.ts`                                                     |
+| The public site, in the worker             | `apps/api/src/publishing/public-site.ts`                                                         |
+| A page's figures, cover and pictures       | `apps/api/src/publishing/published-media.ts`                                                     |
+| The public picture route                   | `apps/api/src/publishing/public-media.ts`                                                        |
+| An embedded file's card (P42)              | `packages/knowledge/src/publish/publish-embed.ts`, `apps/api/src/publishing/published-embeds.ts` |
+| An embedded file's picture (P43)           | `apps/api/src/publishing/embed-pictures.ts`, `apps/api/src/publishing/embed-freshness.ts`        |
+| The cover's colours (shared with editor)   | `packages/document/src/page-cover.ts` `coverThemeFrom`                                           |
+| The router's `/kb` line                    | `apps/router/src/index.ts`                                                                       |
+| The dialog                                 | `apps/editor/components/publishing/`                                                             |
+| The limit's words and its refusal          | `apps/editor/lib/publishing/publish-limit.ts`                                                    |
+| The client                                 | `apps/editor/lib/api/publishing.ts`                                                              |
 
 ## Behaviour and state
 
@@ -166,6 +168,54 @@ media/<id>" alt="" ...></div>` placed by its focus (`object-position: 50% <focus
   colours and a finite angle written (an animated cover is its gradient, still). No cover is `''`.
 - **P34 Restyle.** A change to the knowledgebase's style marks every published page dirty (trigger
   `published_pages_restyled`), as P31 and P33 draw in it.
+- **P42 An embedded file** (spec "Embedded files on the public site", Work Tracker 1609): an Embed element with a
+  link (`type: 'video'`, `embedProvider: 'live'`, a valid `liveItem`). Each drawn batch asks the index once which of
+  its embeds' items stand in the knowledgebase's own scope (`embedScopes`, `POST /app/items/:id/embed-scopes`, at
+  most `ITEM_SCOPES_MAX` ids a call); those are **shown**. A zone holding one embed and nothing else is drawn as
+  `<figure class="zone zone-embed align-<..>">` (`publishedEmbedHtml` in `publish-embed.ts`) instead of P31's SVG: a
+  name row (the app's mark, `brandMarkSvg`, ids prefixed per figure, and the escaped `liveName`, else "Untitled
+  <kind>"), then for a shown embed its picture (P43: `<picture>` of its kept vector preview, else an
+  `<img class="embed-picture embed-poster" src="<poster>">` of a valid `livePoster`, `alt="<name>" width height`)
+  drawn whole (`object-fit: contain` on the zone's shape), else the placeholder `<p class="embed-note">` ("Only people
+  with access can see this <kind>." for an embed not shown, "A <app> file, shown live to people with access." for a
+  shown one with no picture), then **Open in <App>** (`<a href="<item address>" target="_blank" rel="noopener
+noreferrer">`, the address `appItemHref(app, itemId, host)` from `@liveworkspace/sites`, `host` the api's
+  `APP_BASE_URL` host so a staging site links to staging). A zone mixing an embed with other elements keeps P31's
+  SVG with each embed's stand-in (`embedStandIn`): a shown embed with a picture is an image of it drawn whole
+  (`contain`, its id `live-embed-picture:<element id>`, which the figure's picture resolver answers with its light
+  kept picture's address, else the `livePoster`), any other a quiet box labelled with its name and the placeholder's words. When the index cannot be asked (an
+  error, or no `INDEX_KEY`), nothing is shown; after an error the batch's pages that hold an embed are marked dirty
+  again (`published_dirty`), so the next read draws them again (`[publishing] embed_scopes_failed`). A site published before this rule is drawn
+  again once: the room's schema step 49 (`publishedEmbedsRedrawStep`) marks every published page dirty, adding no
+  table.
+- **P43 An embedded file's picture** (verifier's rework of 1609: the 480 px poster stretched soft across the card).
+  After a batch's scopes (P42), `drawEmbedPictures` (`embed-pictures.ts`) asks the media service, for each shown file
+  not yet drawn in this refresh, `embedPreview(documentId, itemId, 'light' | 'dark')`
+  (`GET /api/media/app/embeds/:hostId/:itemId`, previews.md "An embedded file's picture"; the service asks the index
+  again, `POST /internal/embed-items`), both appearances at once, 6 files at a time, 8 s per file at most. Each SVG is
+  cleaned (`cleanEmbedSvg`: at most `EMBED_SVG_MAX_CHARS`; no `<!DOCTYPE`/`<!ENTITY`; one `<svg>` element, closed;
+  comments and `script`, `foreignObject`, `iframe`, `object`, `embed`, `audio`, `video` removed with their insides in
+  one pass, one left open refusing the picture; an `on*` attribute renamed `data-x-*`; an `href`, `xlink:href` or
+  `src` whose value (past leading blanks and control characters, case folded) does not start with an allowed prefix
+  (`#`, or `data:image/png|jpeg|gif|webp;base64,`) renamed `data-x-<name>`, and such a `url(` turned into a fragment
+  (`url(#x-`), so every other scheme (`javascript:`, `vbscript:`, `data:text/html`, `data:image/svg+xml`, an
+  entity-encoded one, a web address) is inert; an animation's `attributeName` naming `href` or `xlink:href` renamed
+  `data-x-attributename`; `@import` renamed `@x-import`. Every pass is a match of fixed reach, the value read left to
+  right, so the work is linear) and kept as `ep-<version>-<appearance>-<itemId>` (`embedPictureId`; the
+  version the index's `updatedAt`, so a newer drawing is a new address). The card draws
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="<dark>"><img class="embed-picture embed-vector"
+src="<light>"></picture>` (no `<source>` when the dark one is missing). A file the service answers `404` for, or
+  whose SVG is refused, shows its poster. A failure (an error, a timeout) shows the poster and puts the page in
+  `retry` (P42), so the next read draws it again (`[publishing] embed_picture_failed { documentId, error }`). With no
+  media client (no `MEDIA_KEY`), nothing is asked and the poster shows.
+  Each drawn page writes its kept pictures to `published_embed_pictures` and, per embedded file, the version it was
+  drawn at to `published_embeds` (the index's `updatedAt`; 0 after a failure; -1 for a file not shown; nothing when
+  the scopes failed). **Freshness** (`embed-freshness.ts`): `refreshPublished` first calls `recheckEmbeds`; when
+  `published_site.embeds_checked_at` is `EMBED_RECHECK_MS` (5 min) old or more and `published_embeds` holds rows, it
+  asks `embedScopes` once for every distinct file and marks dirty each page with a row that `embedIsStale`: not shown
+  now but recorded shown, shown now but recorded -1 or 0, or shown with a newer `updatedAt`; then sets
+  `embeds_checked_at`. A failed ask marks nothing. A Publish sets `embeds_checked_at` to its time. Schema step 50
+  (`publishedEmbedPicturesStep`) adds the two tables and the column, and marks every published page dirty once.
 
 - **P28 The count** (`published-gauge.ts`, spec "Tiers"): with Pro on, the subscription service's
   `publicKnowledgebases` gauge holds one key per published knowledgebase, its document id. The routes read the
@@ -213,7 +263,8 @@ rate_limited` (the write limiter).
     holding its `ETag`; `404` (an empty body) for anything P35 refuses; `429` over the limit (P36).
 - The room's RPC `publishedRead(documentId, read)`, `read` one of `{ kind: 'page', address: string | null }`,
   `{ kind: 'search', query }`, `{ kind: 'sitemap' }`, `{ kind: 'media', imageId }`, answers `PublishedAnswer`:
-  `{ status: 'none' }`, `{ status: 'moved', address }`, `{ status: 'media' }` (the picture may be served) or
+  `{ status: 'none' }`, `{ status: 'moved', address }`, `{ status: 'media' }` (the picture may be served),
+  `{ status: 'embed-picture', svg }` (an embedded file's kept picture a published page places, P43) or
   `{ status: 'ok', site, page?, results?, pages? }` with only published fields; a page carries its `cover` HTML. `site` is `{ address, name, style, noindex, showWriters, tree: { address, title, icon,
 parent }[] }`.
 
@@ -230,6 +281,10 @@ Schema step after the existing ones (`document-schema.ts`), additive, `IF NOT EX
 | `published_dirty`          | `tab` PK                                                                                                                             |
 | `published_fts`            | FTS5 (`tab` UNINDEXED, `title`, `text`), the search tokenizer the knowledge index uses                                               |
 | `published_media`          | `image`, `tab`, PK (`image`, `tab`): the pictures each published page places (P32)                                                   |
+| `published_embed_pictures` | `image`, `tab`, `svg`, PK (`image`, `tab`), index on `tab`: each page's embeds' kept pictures, cleaned (P43; step 50)                |
+| `published_embeds`         | `tab`, `item`, `version`, PK (`tab`, `item`): the version each page's embedded files were drawn at (P43; step 50)                    |
+
+Step 50 also adds `published_site.embeds_checked_at` (INTEGER, default 0), asking `PRAGMA table_info` first.
 
 A second schema step (V44, Work Tracker 1346) adds `published_media`, the column `published_pages.cover` (TEXT, default
 `''`) and the trigger P34, and marks every page already published dirty, so a site published before it shows its
@@ -260,9 +315,9 @@ table_info` before its `ALTER`, as V15 does. Every site there before reads NULL:
 - The public reads select only the public columns (P26); nothing else of the knowledgebase is read on a public
   request, so a draft, comment, Page Health field, approval, owner or id cannot be written into an answer.
 - **P22** Every text is HTML-escaped (`& < > " '`); attribute values too; hrefs are only `/kb/...` paths the
-  renderer built or `isSafeArticleHref` addresses. No script is ever sent: the answer's CSP is
+  renderer built or `isSafeArticleHref` addresses. No script is ever sent (`data:` pictures are an embed's raster snapshot, P42, which can carry none): the answer's CSP is
   `default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;
-img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`, with `X-Content-Type-Options:
+img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`, with `X-Content-Type-Options:
 nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - **P23** Search is limited per visitor's network on `SEARCH_RATE_LIMITER` (`kb:<network>`); over it
   `429` with `Retry-After: 60`. A query is cut to `SEARCH_MAX_QUERY_CHARS` and made safe by `searchTerms` and
@@ -278,7 +333,9 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
   `Cache-Control: public, max-age=60`, an `ETag` made from the id, `X-Content-Type-Options: nosniff`,
   `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` and
   `Cross-Origin-Resource-Policy: same-origin`, so a picture opened alone runs nothing and another site cannot embed
-  it. Nothing of the picture but its bytes and type is sent.
+  it. Nothing of the picture but its bytes and type is sent. An id matching `isEmbedPictureId` (P43) is answered from
+  `published_embed_pictures` for a page still in `published_pages`, with no media read: `image/svg+xml`, the same
+  headers, its CSP adding `img-src data:` so the drawing's raster data images show.
 - **P36** A picture's fetch the edge has not kept is limited per visitor's network on `SEARCH_RATE_LIMITER` under its
   own key (`kb-media:<network>`, so its budget is apart from search's); over it `429` with `Retry-After: 60`.
 
@@ -295,6 +352,15 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
   not kept costs one registry read, one knowledgebase call (two indexed lookups) and one media read; a browser's
   revalidation (`If-None-Match`) skips the media read. The renderer and the icon art were already in the api's
   bundle (`thumbnail.ts`), so nothing is added to it.
+- An embedded file's picture (P43) is fetched when its page is drawn, never per read: two media calls per shown file
+  per refresh (light and dark), 6 files at a time, each 8 s at most, memoised across the refresh's batches. A C4
+  diagram's preview is about 25 KB (the verifier's measure of the owner's diagram), so a page with one embed keeps
+  about 50 KB more in its room; `EMBED_SVG_MAX_CHARS` (400,000) caps one picture. `cleanEmbedSvg` is a few linear
+  passes, measured (median of 11, local node) at 0.2 ms for 25 KB and 3 ms for 400 KB of shapes; the worst input of
+  each pass at the cap (open tags, comments, `url(`, `href="`, `on`, whitespace) takes at most 12 ms. A guard test
+  holds all of them under 500 ms. Serving one is one indexed lookup in the
+  room, no media read, kept by the edge for 60 s. The freshness check costs a public read one `published_embeds`
+  scan (a site with none stops there) and, at most every 5 minutes, one index call for all the site's files.
 
 ## Presentation and UX
 
@@ -335,40 +401,46 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - `[publishing] published { documentId, pages, leftOut }`, `[publishing] unpublished { documentId }`,
   `[publishing] refresh { documentId, rendered, removed }`, `[publishing] refresh_failed`, `[publishing] purge_failed`.
   `[publishing] refused { reason: 'tier_limit' }` (P30), `[publishing] gauge.sync.failed`, `gauge.leave.failed`,
-  `gauge.move.failed` (P37, P38). Never an address, title or name.
+  `gauge.move.failed` (P37, P38), `[publishing] embed_scopes_failed { documentId, asked }` (P42),
+  `[publishing] embed_picture_failed { documentId, error }`, `[publishing] embeds_changed { documentId, pages }` (P43).
+  Never an address, title or name.
 
 ## Testing
 
-| Rule                      | Test                                                                                                                                                                                                                                                                                                                            |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1                        | `publish-capability.test.ts`; `publishing-routes.test.ts` "is refused when not offered"                                                                                                                                                                                                                                         |
-| P2                        | `publishing-routes.test.ts` "role gating" (Editor, Participant, Viewer, link, page link, agent, stranger)                                                                                                                                                                                                                       |
-| P3, P8, P9                | `publishing-routes.test.ts` "publish, update, unpublish"                                                                                                                                                                                                                                                                        |
-| P4, P18                   | `publish-scope.test.ts`                                                                                                                                                                                                                                                                                                         |
-| P5, P6                    | `publish-address.test.ts`                                                                                                                                                                                                                                                                                                       |
-| P7                        | `site-addresses.test.ts`                                                                                                                                                                                                                                                                                                        |
-| P10, P17, P19             | `published-snapshot.test.ts`                                                                                                                                                                                                                                                                                                    |
-| P16, P39, P40             | `publish-pages.test.ts` "a page" (rows, nesting, the fold inside the row, the cards, the badge, no script)                                                                                                                                                                                                                      |
-| P41                       | `publish-site-nav.test.ts` (numbering, outline, minutes, masthead and menus with their caps, margins, foot, front page, search's places, cost)                                                                                                                                                                                  |
-| P11, P12, P13, P22        | `publish-writing.test.ts`                                                                                                                                                                                                                                                                                                       |
-| P14                       | `published-snapshot.test.ts` "writers"                                                                                                                                                                                                                                                                                          |
-| P15, P16, P20, P21, P23   | `public-site.test.ts`                                                                                                                                                                                                                                                                                                           |
-| P26 nothing private leaks | `published-leaks.test.ts`: a knowledgebase with a draft, margin notes, threads, a pending and a rejected page, an owner, verification, an approval and named editors; every public answer is searched for each private value                                                                                                    |
-| P27                       | `publish-writing.test.ts` CPU budget                                                                                                                                                                                                                                                                                            |
-| P31 to P36                | `published-media.test.ts`: a published page's picture, drawing and cover show signed out; an unplaced, a left-out and another knowledgebase's picture 404; removing a picture, leaving a page out and Unpublish take it down; a restyle redraws; cache headers, ETag and 304; the rate limit. `publish-writing.test.ts` "zones" |
-| P28 to P30, P37, P38      | `publishing-tier.test.ts`; the editor's `publish-limit.test.ts` and `PublishLimit.test.tsx`                                                                                                                                                                                                                                     |
+| Rule                      | Test                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1                        | `publish-capability.test.ts`; `publishing-routes.test.ts` "is refused when not offered"                                                                                                                                                                                                                                                        |
+| P2                        | `publishing-routes.test.ts` "role gating" (Editor, Participant, Viewer, link, page link, agent, stranger)                                                                                                                                                                                                                                      |
+| P3, P8, P9                | `publishing-routes.test.ts` "publish, update, unpublish"                                                                                                                                                                                                                                                                                       |
+| P4, P18                   | `publish-scope.test.ts`                                                                                                                                                                                                                                                                                                                        |
+| P5, P6                    | `publish-address.test.ts`                                                                                                                                                                                                                                                                                                                      |
+| P7                        | `site-addresses.test.ts`                                                                                                                                                                                                                                                                                                                       |
+| P10, P17, P19             | `published-snapshot.test.ts`                                                                                                                                                                                                                                                                                                                   |
+| P16, P39, P40             | `publish-pages.test.ts` "a page" (rows, nesting, the fold inside the row, the cards, the badge, no script)                                                                                                                                                                                                                                     |
+| P41                       | `publish-site-nav.test.ts` (numbering, outline, minutes, masthead and menus with their caps, margins, foot, front page, search's places, cost)                                                                                                                                                                                                 |
+| P11, P12, P13, P22        | `publish-writing.test.ts`                                                                                                                                                                                                                                                                                                                      |
+| P14                       | `published-snapshot.test.ts` "writers"                                                                                                                                                                                                                                                                                                         |
+| P15, P16, P20, P21, P23   | `public-site.test.ts`                                                                                                                                                                                                                                                                                                                          |
+| P26 nothing private leaks | `published-leaks.test.ts`: a knowledgebase with a draft, margin notes, threads, a pending and a rejected page, an owner, verification, an approval and named editors; every public answer is searched for each private value                                                                                                                   |
+| P27                       | `publish-writing.test.ts` CPU budget                                                                                                                                                                                                                                                                                                           |
+| P31 to P36                | `published-media.test.ts`: a published page's picture, drawing and cover show signed out; an unplaced, a left-out and another knowledgebase's picture 404; removing a picture, leaving a page out and Unpublish take it down; a restyle redraws; cache headers, ETag and 304; the rate limit. `publish-writing.test.ts` "zones"                |
+| P42                       | `publish-embed.test.ts` (the card, shown and not, no picture, escaping); `published-embeds.test.ts` (signed out end to end: the card shown and not, no picture, mixed zones' stand-ins, the CSP; the scope ask, chunks, failure marks dirty, no index); `embed-scopes.test.ts` in the index                                                    |
+| P43                       | `published-embeds.test.ts` (the vector preview, light and dark, served cleaned under the site with its CSP; poster when media is down then redrawn; a refused SVG; a file changing redraws after the wait; a file moving into or out of scope; the cleaner, ids and staleness); `embeds.test.ts` in media; `embed-scopes.test.ts` in the index |
+| P28 to P30, P37, P38      | `publishing-tier.test.ts`; the editor's `publish-limit.test.ts` and `PublishLimit.test.tsx`                                                                                                                                                                                                                                                    |
 
 ## Constants and configuration
 
-| Constant                    | Value | Why                                                    |
-| --------------------------- | ----- | ------------------------------------------------------ |
-| `SITE_ADDRESS_MIN`, `_MAX`  | 3, 48 | Short enough to type, long enough for a product name   |
-| `PAGE_ADDRESS_MAX`          | 80    | A readable address; titles past it are cut at a hyphen |
-| `PUBLISHED_EDGE_SECONDS`    | 60    | The spec's "within a minute"                           |
-| `PUBLISHED_DESCRIPTION_MAX` | 160   | What search engines show                               |
-| `PREVIEW_PAGES_SHOWN`       | 8     | The dialog's list before "and N more"                  |
-| `PUBLISH_RENDER_BATCH`      | 50    | Bodies read at once during a Publish                   |
-| `COVER_BAND_PX`             | 220   | The cover's height, as the editor's (140 on a phone)   |
+| Constant                    | Value   | Why                                                    |
+| --------------------------- | ------- | ------------------------------------------------------ |
+| `SITE_ADDRESS_MIN`, `_MAX`  | 3, 48   | Short enough to type, long enough for a product name   |
+| `PAGE_ADDRESS_MAX`          | 80      | A readable address; titles past it are cut at a hyphen |
+| `PUBLISHED_EDGE_SECONDS`    | 60      | The spec's "within a minute"                           |
+| `PUBLISHED_DESCRIPTION_MAX` | 160     | What search engines show                               |
+| `PREVIEW_PAGES_SHOWN`       | 8       | The dialog's list before "and N more"                  |
+| `PUBLISH_RENDER_BATCH`      | 50      | Bodies read at once during a Publish                   |
+| `EMBED_SVG_MAX_CHARS`       | 400,000 | The largest embedded file's picture kept (P43)         |
+| `EMBED_RECHECK_MS`          | 5 min   | How often a read asks whether embedded files changed   |
+| `COVER_BAND_PX`             | 220     | The cover's height, as the editor's (140 on a phone)   |
 
 ## Defaults ledger
 

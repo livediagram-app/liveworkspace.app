@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  appItemHref,
   appOfAnyOrigin,
   appOfOrigin,
   appOrigins,
@@ -150,5 +151,19 @@ describe('the address a page reaches a site on', () => {
     vi.stubGlobal('window', {});
     expect(siteUrlHere(planner)).toBe(planner.url);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("an item's own address", () => {
+  it("is the item's app's address and item path, its staging app's from a staging host", () => {
+    expect(appItemHref('livediagram', 'abc_1', 'www.liveknowledge.app')).toBe(
+      'https://www.livediagram.app/document/abc_1',
+    );
+    expect(appItemHref('liveplanner', 'p1', 'staging.liveknowledge.app')).toBe(
+      'https://staging.liveplanner.app/project/p1',
+    );
+    expect(appItemHref('livediagram', 'a b', '')).toBe(
+      'https://www.livediagram.app/document/a%20b',
+    );
   });
 });

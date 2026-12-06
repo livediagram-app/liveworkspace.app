@@ -123,6 +123,26 @@ crawler asked), `public, max-age=300`.
 expired or password-protected link is `404`); a public link's name is answered only while its app still draws
 the link anything, and any other link's without asking the app. `Cache-Control: no-store`.
 
+### An embedded file's picture: `GET /api/media/app/embeds/:hostId/:itemId?appearance=light|dark`
+
+For an app's own server, not a browser: a published knowledgebase (liveknowledge's [Publish to the
+Web](../../../../liveknowledge/docs/specs/030-knowledgebase/publishing.md#embedded-files-on-the-public-site)) draws
+each file its pages embed from the file's own vector preview, which it keeps and serves under its public site. The app
+asks with its media key (`X-Media-App`, as every `/app` call), naming its own item (`hostId`) and the embedded file.
+
+- **Who may have it.** The service asks the index `POST /internal/embed-items { app, host, id }` with its
+  `INDEX_KEY_MEDIA` (through the `INDEX` binding, else `INDEX_URL`): the file must stand in the host item's own scope
+  (the same team, or the same owner's personal files, out of the Trash), the rule the knowledgebase already asked by
+  `embed-scopes`. So an app's key alone never draws another person's file: only one its own item's people hold.
+- **What it answers.** `200 image/svg+xml`, `private, no-store`, the first tab drawn in the asked appearance (as the
+  Explorer's preview is, from the same stored drawing and the same export door), with `X-Preview-Version`: the
+  index's `updatedAt` it is fresh for, which the app records to know when to ask again. `404` (`no-store`): out of
+  scope, no such file, or nothing to draw. `503`: the index or the file's app could not be asked. `400` for another
+  appearance. Any method but `GET` is `404`.
+- **What the app must do with it.** It is the file's app's drawing, so the app treats it as untrusted: liveknowledge
+  cleans it (no script, handler, foreign content or outside reference) and serves it only as a picture, with a
+  sandboxing CSP.
+
 ## The share page's head
 
 A crawler never runs a page's script, and each app's share page (`/<item>/shared?s=<code>`) is one static shell, so
@@ -289,5 +309,8 @@ Locally it runs with media (`corepack pnpm dev:media`, port 8792, in `dev:worksp
   path also woke the item's Durable Object to learn its last save, and minted and signed a grant.
 - **A miss** is one call to the app's door: one Durable Object call, one render, as before.
 - **The share card's** rasteriser loads in the media Worker only, on a card miss.
+- **An embedded file's picture** is asked only when a published knowledgebase page holding the embed is drawn (a
+  save, or the file changing, never per read): one index read and one R2 read per appearance on a hit, the export door
+  on a miss. A C4 diagram's is about 25 KB.
 
 The measured numbers are in the commit that moved previews here.
