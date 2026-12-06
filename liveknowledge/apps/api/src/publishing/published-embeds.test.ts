@@ -4,6 +4,7 @@
 // draws the page again at the next read, and (P43) that a file's own vector preview is drawn, kept, served under the
 // site in both appearances and drawn again when the file changes or the media service comes back.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { laidOutPagesOf, type Element } from '@liveknowledge/document';
 import { ITEM_SCOPES_MAX } from '@liveworkspace/index-client';
 import { knowledgeKit, page, type Kit } from '../routes/knowledge-test-kit';
@@ -575,11 +576,12 @@ describe('the picture pieces', () => {
       `${' '.repeat(60)}x`,
     ].map(fill);
     for (const svg of worst) expect(svg.length).toBeLessThanOrEqual(EMBED_SVG_MAX_CHARS);
-    const started = performance.now();
-    const cleaned = worst.map((svg) => cleanEmbedSvg(svg));
-    const took = performance.now() - started;
+    let cleaned: (string | null)[] = [];
+    const took = cpuMsOf(() => {
+      cleaned = worst.map((svg) => cleanEmbedSvg(svg));
+    });
     expect(cleaned[0]).not.toContain('onclick');
-    expect(took).toBeLessThan(500);
+    expect(took).toBeLessThan(cpuBudgetMs(500));
   });
 
   it('names a picture by file, appearance and version, and knows its own ids', () => {
