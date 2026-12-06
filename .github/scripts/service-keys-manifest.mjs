@@ -257,8 +257,6 @@ const platform = [
     "AI_KEY_SECRET's previous value, only while its own rotation runs",
   ),
   pasted('drive', 'GOOGLE_CLIENT_SECRET', "the Drive mirror's Google OAuth client secret"),
-  pasted('drive', 'GOOGLE_PICKER_KEY', "the Google Picker's API key"),
-  pasted('drive', 'GOOGLE_APP_ID', "the Google Cloud project number (the Picker's app id)"),
   pasted('subscription', 'STRIPE_SECRET_KEY', "Stripe's secret key"),
   pasted('subscription', 'STRIPE_WEBHOOK_SECRET', "Stripe's webhook signing secret"),
   pasted(

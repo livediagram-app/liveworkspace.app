@@ -22,8 +22,6 @@ function fakeClient(
         enabled: true,
         connected: false,
         clientId: 'c',
-        pickerKey: null,
-        appId: null,
         ...config,
       });
     }),
@@ -51,8 +49,6 @@ const cloudSyncOf = (client: DriveClient, config: Partial<DriveConfigAnswer> = {
     enabled: true,
     connected: false,
     clientId: 'c',
-    pickerKey: null,
-    appId: null,
     ...config,
   },
 });

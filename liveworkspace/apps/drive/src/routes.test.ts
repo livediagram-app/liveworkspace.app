@@ -41,8 +41,6 @@ const ENV = {
   ENVIRONMENT: 'development',
   GOOGLE_CLIENT_ID: 'client',
   GOOGLE_CLIENT_SECRET: 'secret',
-  GOOGLE_PICKER_KEY: 'picker',
-  GOOGLE_APP_ID: '123',
   DRIVE_TOKEN_KEY: TOKEN_KEY,
   DRIVE_PUBLIC_URL: ORIGIN,
   ACCOUNTS_URL: ACCOUNTS,
@@ -138,8 +136,6 @@ describe('config', () => {
         enabled: false,
         connected: false,
         clientId: null,
-        pickerKey: null,
-        appId: null,
       });
       const marks = await call('/api/drive/marks', { env, bearer: await token(PERSON) });
       expect(marks.status).toBe(503);
@@ -158,8 +154,6 @@ describe('config', () => {
       enabled: true,
       connected: true,
       clientId: 'client',
-      pickerKey: 'picker',
-      appId: '123',
     });
     const guest = await call('/api/drive/config', {
       bearer: await token('guest_1', { kind: 'guest' }),
