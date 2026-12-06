@@ -116,21 +116,15 @@ describe('SidePanel', () => {
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/d1' });
   });
 
-  it('reads the shown item again each minute in view, so its preview follows edits', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      rpc.item.mockResolvedValue(
-        item('p1', { title: 'Q1 Launch v2', updatedAt: Date.now() + 1000 }),
-      );
-      render(<SidePanel />);
-      expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
-      await vi.advanceTimersByTimeAsync(60_000);
-      expect(rpc.item).toHaveBeenCalledWith({ id: 'p1' });
-      fireEvent.click(await screen.findByRole('button', { name: 'Open Q1 Launch in a tab' }));
-      expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/p1' });
-    } finally {
-      vi.useRealTimers();
-    }
+  it('reads the shown item again when the panel comes into view, so its preview follows edits', async () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    rpc.item.mockResolvedValue(item('p1', { title: 'Q1 Launch v2', updatedAt: Date.now() + 1000 }));
+    render(<SidePanel />);
+    expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
+    fireEvent(document, new Event('visibilitychange'));
+    await waitFor(() => expect(rpc.item).toHaveBeenCalledWith({ id: 'p1' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Q1 Launch v2 in a tab' }));
+    expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/p1' });
   });
 
   it('opens on the item the background named', async () => {
