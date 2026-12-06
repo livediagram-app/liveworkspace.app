@@ -106,7 +106,7 @@ own:
 A Blank Space (no rooms) is left as drawn. The pass runs once, when the Space is made (under 1 ms for the biggest,
 measured), never while it is open.
 
-A builder drawn at its final size opts out by naming its kind in `DRAWN_TO_SIZE` (`template-roomy.ts`); none does yet.
+A builder drawn at its final size opts out by naming its kind in `DRAWN_TO_SIZE` (`template-roomy.ts`), as the Spaces rebuilt for the 3D view and the Document Room (Work Tracker 1608) do.
 
 ## Made for 3D
 
