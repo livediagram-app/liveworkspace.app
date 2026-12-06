@@ -291,4 +291,32 @@ describe('a long table', () => {
     expect(back[0]).toMatchObject({ x: 474, y: 116, facing: 'up' });
     expect(back.at(-2)).toMatchObject({ x: 539, y: 72, facing: 'left' });
   });
+
+  // office.md "An open head" (Work Tracker 1608).
+  it('leaves its head without a chair when its head is open, in every drawing', () => {
+    const box = { shape: 'meeting-table' as const, x: 0, y: 0, width: 560, height: 168 };
+    const front = seatPoints({ ...box, variant: LONG_TABLE_VARIANT, openHead: true });
+    expect(front).toHaveLength(15);
+    // The rows as before, then only the right end.
+    expect(front.filter((s) => s.facing === 'right')).toHaveLength(0);
+    expect(front.at(-1)).toMatchObject({ x: 539, y: 72, facing: 'left' });
+    // From behind the head is the right end of the drawing: only the left one is a seat.
+    const back = seatPoints({
+      ...box,
+      variant: LONG_TABLE_VARIANT,
+      openHead: true,
+      chairFacing: 's',
+    });
+    expect(back.at(-1)).toMatchObject({ x: 21, y: 72, facing: 'right' });
+    expect(back.filter((s) => s.facing === 'left')).toHaveLength(0);
+    // On its side the head is at the top: only the foot faces along it.
+    const tall = { ...box, width: 168, height: 560, variant: LONG_TABLE_VARIANT, openHead: true };
+    const side = seatPoints({ ...tall, chairFacing: 'e' });
+    expect(side.filter((s) => s.facing === 'down')).toHaveLength(0);
+    expect(side.at(-1)).toMatchObject({ x: 84, y: 514, facing: 'up' });
+    // Kept apart from the closed table's views of the same length.
+    expect(longTableSeatViews(560, true)).not.toBe(longTableSeatViews(560));
+    expect(longTableSeatViews(560, true)).toBe(longTableSeatViews(560, true));
+    expect(longTableGrid(560, 168, true).seats).toHaveLength(15);
+  });
 });

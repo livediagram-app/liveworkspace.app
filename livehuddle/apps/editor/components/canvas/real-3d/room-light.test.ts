@@ -2,7 +2,7 @@
 // rooms it lights, and what keeping them costs.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   nearestRoomBoxes,
   patchRoomLight,
@@ -64,13 +64,15 @@ describe('the rooms’ light', () => {
     expect(boxes[0]).toBe(0);
     r.follow(far);
     expect(boxes[0]).toBeGreaterThan(8000);
+    // The least of a few runs (cpu-time.js cpuLeastMsOf): one sample also counts the collector's work, which read
+    // 15.3 ms against this 15 on a CI runner (PR #2484) for work that takes a few ms.
     expect(
-      cpuMsOf(() => {
+      cpuLeastMsOf(() => {
         for (let i = 0; i < 100; i++) nearestRoomBoxes(many, { x: i * 97, y: i * 31 }, out);
       }),
     ).toBeLessThan(cpuBudgetMs(15));
     expect(
-      cpuMsOf(() => {
+      cpuLeastMsOf(() => {
         for (let i = 0; i < 1000; i++) {
           r.setNight((i % 10) / 10, 1);
           r.follow({ x: 100 + (i % 50), y: 100 });

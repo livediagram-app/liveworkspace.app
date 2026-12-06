@@ -802,32 +802,38 @@ export function longTableArt(
   width: number,
   height: number,
   facing: SeatFacing = 'n',
+  openHead = false,
 ): FurnitureArt {
   const L = longTableLength(width, height, facing);
-  const cached = longTables.get(L);
+  // Keyed by length, negative for an open head (office.md "An open head").
+  const key = openHead ? -L : L;
+  const cached = longTables.get(key);
   if (cached) return cached;
-  const seats = longTableSeatViews(L);
+  const seats = longTableSeatViews(L, openHead);
   const sides = longTableSideXs(L).map(r1);
   const end = L - MEETING_TABLE_SEATS.width;
-  const front: FurnitureDrawing = {
+  // The end chairs as drawn from the front: the left one is the head's.
+  const leftChair = {
+    stand: [
+      path('line', 'M10 80v18M32 80v18', S.metal),
+      rect('panel', 6, 66, 30, 12, 4),
+      rect('panel', 2, 44, 8, 36, 3.5),
+    ],
+  };
+  const rightChair = {
+    stand: [
+      path('line', `M${200 + end} 80v18M${222 + end} 80v18`, S.metal),
+      rect('panel', 196 + end, 66, 30, 12, 4),
+      rect('panel', 222 + end, 44, 8, 36, 3.5),
+    ],
+  };
+  // From behind the ends swap, so an open head leaves the drawing's right end empty there.
+  const drawnFrom = (ends: readonly (typeof leftChair)[]): FurnitureDrawing => ({
     ...seats.front,
     ...rowed([
       { flat: [ellipse('shadow', L / 2, 160, L / 2 - 6, 6)] },
       ...sides.map((x) => ({ stand: far(x) })),
-      {
-        stand: [
-          path('line', 'M10 80v18M32 80v18', S.metal),
-          rect('panel', 6, 66, 30, 12, 4),
-          rect('panel', 2, 44, 8, 36, 3.5),
-        ],
-      },
-      {
-        stand: [
-          path('line', `M${200 + end} 80v18M${222 + end} 80v18`, S.metal),
-          rect('panel', 196 + end, 66, 30, 12, 4),
-          rect('panel', 222 + end, 44, 8, 36, 3.5),
-        ],
-      },
+      ...ends,
       {
         top: [
           path('line', `M50 110v20M${L / 2} 110v20M${L - 50} 110v20`, S.metal),
@@ -839,13 +845,17 @@ export function longTableArt(
       },
       ...sides.map((x) => ({ stand: near(x) })),
     ]),
-  };
+  });
+  const front = drawnFrom(openHead ? [rightChair] : [leftChair, rightChair]);
+  const behind = openHead ? drawnFrom([leftChair]) : front;
   const ys = longTableSideYs(L).map(r1);
+  // On its side the head's chair is the one at its top.
+  const head = openHead ? [] : [{ stand: far(84) }];
   const side: FurnitureDrawing = {
     ...seats.side,
     ...rowed([
       { flat: [ellipse('shadow', 84, L - 4, 78, 4)] },
-      { stand: far(84) },
+      ...head,
       ...ys.map((y) => ({ stand: profile(y, true) })),
       ...ys.map((y) => ({ stand: profile(y, false) })),
       {
@@ -859,9 +869,9 @@ export function longTableArt(
       { stand: near(84, L - 162) },
     ]),
   };
-  const art: FurnitureArt = { front, back: { ...front, ...seats.back }, side };
+  const art: FurnitureArt = { front, back: { ...behind, ...seats.back }, side };
   if (longTables.size >= 16) longTables.clear();
-  longTables.set(L, art);
+  longTables.set(key, art);
   return art;
 }
 

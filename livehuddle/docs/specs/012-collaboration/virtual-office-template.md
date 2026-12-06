@@ -375,28 +375,30 @@ Two Spaces unlike the rest of the set (`template-builders-gallery-wellness.ts`, 
 
 A medium meeting room built for meeting round one file (Work Tracker 1427, rebuilt as a meeting room round one table
 by Work Tracker 1608, `template-builders-document-room.ts`), and the room a call started from a file in another app
-opens in ([Calls from other apps](calls-from-items.md) "The Space"). One room, 1000 × 1080 (Office, carpet), built with
-`spacePlan` as the Team Pod is and drawn at its final size (`DRAWN_TO_SIZE`), so no `roomier` pass grows it:
+opens in ([Calls from other apps](calls-from-items.md) "The Space"). One room, 780 × 820 (Office, carpet), about 60% of
+the 1300 px square it was, built with `spacePlan` as the Team Pod is and drawn at its final size (`DRAWN_TO_SIZE`), so
+no `roomier` pass grows it:
 
-- **The wall screen**: a [Screen](../009-elements/screen-and-room-sign.md) of the **Cinema** type, 640 × 400 (a fifth
-  smaller than the 800 × 500 it had), on the middle of the back wall, the room's reason. It shows a file from any of the
-  apps live to everyone in the room with their own access ([A file on the
+- **The wall screen**: a [Screen](../009-elements/screen-and-room-sign.md) 448 × 280 (16 by 10) on the middle of the
+  back wall, 57% of the wall's width (the 800 × 500 it had filled 62% of a wider wall), the room's reason. It shows a
+  file from any of the apps live to everyone in the room with their own access ([A file on the
   Screen](../009-elements/screen-and-room-sign.md#a-file-on-the-screen)); a call about a file starts with that file on
   it. Pressing it opens the file large, with Open in its own app beside it.
 - **One large meeting table**: a [Long Table](../009-elements/office.md#long-table) turned on its side (facing Right),
-  420 long, running up the middle of the room from just below the screen towards the door. Its own twelve chairs stand
-  close round it: five down each side 62 px apart, facing across the table with the screen at their shoulder, one at
-  the foot facing the screen, and the head chair under the screen, the host's, facing down the table. Every seat but
-  the head's has the screen in the half of the room it faces, so sitting frames the Screen and you together ([Avatar
-  mode](../008-canvas/avatar-mode.md) "The camera"). Walk onto a chair to sit in it, as at any table.
-- **Everyone at it hears everyone**: the two end chairs, the farthest apart, are 378 px apart, inside the 400 px
-  [hearing radius](proximity-audio.md), and the room's walls keep the call in it. There are no loose chairs.
+  420 long, running up the middle of the room from just under the screen towards the door, its **head open**
+  ([An open head](../009-elements/office.md#long-table)): no chair under the screen. Its own eleven chairs stand close
+  round it: five down each side 62 px apart, facing across the table with the screen at their shoulder, and one at the
+  foot facing the screen. Every seat has the screen in the half of the room it faces, so sitting frames the Screen and
+  you together ([Avatar mode](../008-canvas/avatar-mode.md) "The camera"). Walk onto a chair to sit in it, as at any
+  table.
+- **Everyone at it hears everyone**: every two seats are inside the 400 px [hearing radius](proximity-audio.md) of
+  each other, and the room's walls keep the call in it. There are no loose chairs.
 - **A little decoration**, none of it on a seat or in front of the screen: a **Bordered Rug** under the table, a
-  **plant** in each back corner beside the screen and one either side of the door, a **Notice Board** of two notes on
-  the left wall beside the table (how the screen works, and how to sit), a **Drinks Cabinet** as the sideboard below
-  it, two large portrait **Posters** on the right wall either side of the coffee machine and water cooler, a **Floor
-  Lamp** in each front corner, and a window in each side wall. No Timer: a call about a file needs none.
-- The **Avatar Pad** waits inside the door, the foot of the table and the screen beyond it ahead.
+  **Floor Lamp** and a **plant** in each back corner beside the screen, a plant in each front corner, a **Notice
+  Board** of two notes on the left wall beside the table (how the screen works, and how to sit), a **Drinks Cabinet**
+  as the sideboard and a large portrait **Poster** below it, a Poster, a coffee machine and a water cooler on the right
+  wall, and a window in each side wall by the screen. No Timer: a call about a file needs none.
+- The **Avatar Pad** waits beside the foot of the table, the table and the screen at its head in view as you arrive.
 
 Spaces already made from the Document Room keep the layout they were made with: a template builds a Space once, when
 it is made.
@@ -462,7 +464,7 @@ and outdoor lights in nearly all of them); the rows below list what each Space i
 | Homes       | Country Cottage               | 2    | Stairs, Fireplace, kitchen set, Meeting Table, Reading Nook, Sofa, Bookshelf, Pet Bed, Grass, Garden Fence, Pond, Bench, Tree, Hammock, Standing Desk, Desk, Team Photo Wall, Bean Bag, Window                                                                                                                                                                                                                                           |
 | Office      | Virtual Office                | 1    | Desk, Bookshelf, Printer, Meeting Table, kitchen set, Water Cooler, Coffee Machine, Sofa, Chair, Coat Rack, Umbrella Stand, Plant, Pet Bed, Window, glass walls, Reception Desk, Clock, Screen, Room Sign, Suggestion Box, Notice Board, Jukebox, Nap Pod, Phone Booth                                                                                                                                                                   |
 | Office      | Coworking Space               | 1    | Desk, Phone Booth, Coffee Machine, Water Cooler, Sofa, Chair, Bookshelf, Plant, Lockers, Window, glass walls, Meeting Table, Screen, Room Sign, Notice Board                                                                                                                                                                                                                                                                             |
-| Office      | Document Room                 | 1    | Screen, Long Table, Rug, Notice Board, Drinks Cabinet, Poster, Coffee Machine, Water Cooler, Plant, Floor Lamp, Window                                                                                                                                                                                                                                                                                                                   |
+| Office      | Document Room                 | 1    | Screen, Long Table (open head), Rug, Notice Board, Drinks Cabinet, Poster, Coffee Machine, Water Cooler, Plant, Floor Lamp, Window                                                                                                                                                                                                                                                                                                       |
 | Office      | Team Pod                      | 1    | Desk, Meeting Table, Coffee Machine, Bookshelf, Plant, Pet Bed, Window, Clock, Phone Booth, Timer                                                                                                                                                                                                                                                                                                                                        |
 | Office      | Interview Suite               | 1    | Meeting Table, Screen, Timer, Notice Board, Sofa, Rug, Clock, Coffee Machine, Water Cooler, Phone Booth, Reception Desk, Directory, Plant, Window                                                                                                                                                                                                                                                                                        |
 | Office      | Client Lounge                 | 1    | Long Table, Screen, Clock, Meeting Table, Phone Booth, Office Pod, Sofa, Rug, Bar, Bar Stool, Coffee Machine, Drinks Fridge, Reception Desk, Directory, Plant, Window, glass walls                                                                                                                                                                                                                                                       |

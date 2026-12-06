@@ -207,9 +207,9 @@ Riverside Town and the Company Campus after the change.
 
 A light touch round the wall screen and the table (Work Tracker 1608): the screen stays the hero.
 
-- A **Bordered Rug** under the Long Table, four **plants** (the back corners and either side of the door), a **Drinks
+- A **Bordered Rug** under the Long Table, four **plants** (beside the screen and in the front corners), a **Drinks
   Cabinet** as the sideboard and two large portrait **Posters** on the side walls, none on a seat or before the screen.
-- **Lit by**: two Floor Lamps in the front corners.
+- **Lit by**: two Floor Lamps in the back corners.
 
 ## Campus
 

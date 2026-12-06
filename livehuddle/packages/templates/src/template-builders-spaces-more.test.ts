@@ -398,28 +398,29 @@ describe('the new Spaces furnish what they promise', () => {
   });
 
   // Work Tracker 1427 and 1608: the room a call about a file opens in, a medium meeting room round one table.
-  it('gives the Document Room a Cinema Screen and one Long Table, every seat in hearing of every other', () => {
+  it('gives the Document Room a wall Screen and one open-headed Long Table, every seat in hearing of every other', () => {
     const els = buildTemplate('document-room', 0, 0);
     const all = shapes(els);
     const [room] = all.filter((e) => e.shape === 'room');
-    // Medium: smaller every way than the 1300 px square it opened out to before.
-    expect(room!.width).toBeLessThanOrEqual(1000);
-    expect(room!.height).toBeLessThanOrEqual(1100);
+    // Medium: about 60% of the 1300 px square it opened out to before, every way.
+    expect(room!.width).toBeLessThanOrEqual(820);
+    expect(room!.height).toBeLessThanOrEqual(860);
     const screens = all.filter((e) => e.shape === 'screen');
     expect(screens).toHaveLength(1);
     const [wall] = screens;
-    // A little smaller than the 800 x 500 it had, and still the room's widest piece.
-    expect(wall).toMatchObject({ width: 640, height: 400, variant: 'cinema' });
+    // A little smaller in proportion than the 800 x 500 it had on a 1300 px wall (62%): under 60% of this one.
+    expect(wall).toMatchObject({ width: 448, height: 280 });
+    expect(wall!.width / room!.width).toBeLessThan(0.6);
     expect(wall).not.toHaveProperty('liveItem');
     // One table and no loose chairs: every seat is the table's own.
     expect(all.filter((e) => e.shape === 'chair')).toHaveLength(0);
     const tables = all.filter((e) => e.shape === 'meeting-table');
     expect(tables).toHaveLength(1);
     const [table] = tables;
-    expect(table).toMatchObject({ variant: 'long', chairFacing: 'e' });
+    expect(table).toMatchObject({ variant: 'long', chairFacing: 'e', openHead: true });
     expect(seatsACharacter(table!.shape)).toBe(true);
     const seats = seatPoints(table as Parameters<typeof seatPoints>[0]);
-    expect(seats).toHaveLength(12);
+    expect(seats).toHaveLength(11);
     // Under the screen and running up the room towards it, centred on it.
     expect(table!.y).toBeGreaterThan(wall!.y + wall!.height);
     expect(table!.height).toBeGreaterThan(table!.width);
@@ -431,11 +432,12 @@ describe('the new Spaces furnish what they promise', () => {
     expect(side).toHaveLength(5);
     for (let i = 1; i < side.length; i++)
       expect(Math.abs(side[i]! - side[i - 1]!)).toBeLessThanOrEqual(64);
-    // Every seat faces the screen or across the table with the screen at its shoulder, but the head chair under it.
+    // Every seat faces the screen or across the table with the screen at its shoulder: no head chair under it.
     const facings = seats.map((s) => s.facing).sort();
-    expect(facings).toEqual(
-      [...Array(5).fill('left'), 'down', ...Array(5).fill('right'), 'up'].sort(),
-    );
+    expect(facings).toEqual([...Array(5).fill('left'), ...Array(5).fill('right'), 'up'].sort());
+    // Its open head close under the screen: the first chairs down its sides within 120 px of the screen's foot.
+    const sideYs = seats.filter((s) => s.facing !== 'up').map((s) => s.y);
+    expect(Math.min(...sideYs) - (wall!.y + wall!.height)).toBeLessThanOrEqual(120);
     // ...so the screen's middle lies in the half of the room each of those sitters faces, and sitting frames it
     // (seated-screen-frame.ts screenAhead).
     const mid = { x: wall!.x + wall!.width / 2, y: wall!.y + wall!.height / 2 };
@@ -450,11 +452,14 @@ describe('the new Spaces furnish what they promise', () => {
     // No Timer any more, and the board that says how the room works.
     expect(count('document-room', 'timer')).toBe(0);
     expect(count('document-room', 'notice-board')).toBe(1);
-    // Sitting at the foot of the table frames the screen too (avatar-mode.md "The camera"); the pad just behind it.
-    expect(Math.max(...seats.map((s) => s.y)) - wall!.y).toBeLessThanOrEqual(870);
+    // Sitting at the foot of the table frames the screen too (avatar-mode.md "The camera"), and the pad stands beside
+    // the foot, so whoever arrives has the table and the screen in view.
+    const foot = seats.find((s) => s.facing === 'up')!;
+    expect(foot.y - wall!.y).toBeLessThanOrEqual(700);
     const [pad] = all.filter((e) => e.shape === 'avatar-pad');
-    expect(pad!.y - (table!.y + table!.height)).toBeLessThan(120);
-    expect(pad!.y).toBeGreaterThan(table!.y + table!.height);
+    const padMid = { x: pad!.x + pad!.width / 2, y: pad!.y + pad!.height / 2 };
+    expect(Math.hypot(padMid.x - foot.x, padMid.y - foot.y)).toBeLessThan(220);
+    expect(padMid.y - wall!.y).toBeLessThan(720);
   });
 
   it('gives the Cafe a counter with four stools, coffee and two tables', () => {

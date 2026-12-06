@@ -231,8 +231,12 @@ const MODELS: ModelTable = {
     const rowXs = seats.filter((s) => s.facing === 'up' || s.facing === 'down').map((s) => s.x);
     const back = rowUp.length ? Math.max(...rowUp) + HIP + 14 : -38;
     const front = rowDown.length ? Math.min(...rowDown) - HIP - 14 : 38;
-    const left = ends.length ? Math.min(...ends) - HIP + 14 : Math.min(...rowXs, 0) - 30;
-    const right = ends.length ? Math.max(...ends) + HIP - 14 : Math.max(...rowXs, 0) + 30;
+    // A table with an open head (office.md "An open head") has one end chair: its top runs as far the other way,
+    // about the frame's middle.
+    const reach = ends.length === 1 ? Math.abs(ends[0]!) : 0;
+    const lo = ends.length === 1 ? [-reach, reach] : ends;
+    const left = lo.length ? Math.min(...lo) - HIP + 14 : Math.min(...rowXs, 0) - 30;
+    const right = lo.length ? Math.max(...lo) + HIP - 14 : Math.max(...rowXs, 0) + 30;
     const H = 28;
     deskTop(m, left, back, right, front, H, C.woodLight, C.wood, C.metal);
     // A jug of water in the middle and a pad at each place.

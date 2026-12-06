@@ -5219,6 +5219,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "opacity": {
         "type": "number"
       },
+      "openHead": {
+        "type": "boolean"
+      },
       "padding": {
         "$ref": "#/components/schemas/Padding"
       },

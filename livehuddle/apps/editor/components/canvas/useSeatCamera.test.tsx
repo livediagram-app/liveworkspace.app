@@ -74,9 +74,10 @@ function setup({
   const setViewportOffset = vi.fn((o: { x: number; y: number }) => {
     offset = o;
   });
-  const props = (seatedOn: string | null, active = true) => ({
+  const props = (seatedOn: string | null, active = true, seatIndex: number | null = null) => ({
     active,
     seatedOn,
+    seatIndex,
     poseStore,
     elements,
     mainRef: main,
@@ -90,8 +91,8 @@ function setup({
     initialProps: props(null),
   });
   // Each change re-renders the host with the zoom the view now shows, as the canvas does.
-  const rerender = (seatedOn: string | null, active = true) =>
-    view.rerender(props(seatedOn, active));
+  const rerender = (seatedOn: string | null, active = true, seatIndex: number | null = null) =>
+    view.rerender(props(seatedOn, active, seatIndex));
   return { view, rerender, poseStore, setViewportZoom, setViewportOffset };
 }
 
@@ -396,6 +397,42 @@ describe('useSeatCamera', () => {
     expect(zooms.length).toBeGreaterThan(20);
     expect(zoom).toBe(1.6);
     expect(offset).toEqual({ x: 500 + 300, y: 400 - 200 });
+  });
+
+  // Work Tracker 1608: a side chair, then straight to the foot chair of the same table, frames the foot's view.
+  it('moving to another seat of the same table frames that seat from the zoom you sat down with', () => {
+    setMeetingLive(
+      new Map([['wall', { roomId: 'r', inside: [{ id: SELF_MEDIA_ID, name: null }] }]]),
+    );
+    const side = { x: -100, y: 200 };
+    const { rerender, poseStore } = setup({
+      elements: [at('meeting-table', 'table'), screenEl],
+      facing: 'right',
+      pos: side,
+    });
+    rerender('table', true, 2);
+    vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
+    runFrames(0);
+    const first = seatCameraView(side, SCREEN_BOX, VIEW, 1.6)!;
+    expect(zoom).toBeCloseTo(first.zoom);
+    // The same seat again (a re-render) leaves the view where the way in put it.
+    rerender('table', true, 2);
+    vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
+    expect(queued).toHaveLength(0);
+    // Straight to the foot, facing the Screen: settles, then frames from 160%, not from the side's view.
+    const foot = { x: 0, y: 400 };
+    poseStore.set(pose(foot, 'up'));
+    rerender('table', true, 5);
+    vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
+    runFrames(10_000);
+    const framed = seatCameraView(foot, SCREEN_BOX, VIEW, 1.6)!;
+    expect(zoom).toBeCloseTo(framed.zoom);
+    expect(offset.x).toBeCloseTo(framed.offset.x);
+    expect(offset.y).toBeCloseTo(framed.offset.y);
+    // Standing still goes home to the zoom from before the first seat.
+    rerender(null);
+    runFrames(20_000);
+    expect(zoom).toBe(1.6);
   });
 
   it('lands both ways at once under reduced motion', () => {
