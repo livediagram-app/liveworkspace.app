@@ -12,10 +12,8 @@ export type DriveConfigAnswer = {
   enabled: boolean;
   // The person has a connection (any status).
   connected: boolean;
-  // The OAuth client id and the consent's scopes, for /drive/connect; the Picker's API key and app id.
+  // The OAuth client id and the consent's scopes, for /drive/connect.
   clientId: string | null;
-  pickerKey: string | null;
-  appId: string | null;
 };
 
 export type DriveStatus =
