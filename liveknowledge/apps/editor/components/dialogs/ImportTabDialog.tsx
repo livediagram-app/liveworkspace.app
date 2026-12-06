@@ -38,7 +38,7 @@ type ImportTabDialogProps = {
   // Runs a text import (the paste/write path) for the chosen format,
   // bypassing the file picker (docs/specs/020-import-export/markdown-import.md).
   onImportText: (format: TextImportFormat, text: string) => Promise<ImportOutcome>;
-  // Runs a Word or PowerPoint import of a dropped or chosen file (docs/specs/020-import-export/office-import.md),
+  // Runs a Word import of a dropped or chosen file (docs/specs/020-import-export/office-import.md),
   // reporting its stage as it goes.
   onImportFileFormat: (
     format: FileImportFormat,
@@ -56,7 +56,7 @@ type ImportTabDialogProps = {
 };
 
 // Per-format copy for the grid card and its panel. A text format opens the paste-or-file panel with its
-// placeholder; a file format (Word, PowerPoint) opens the file panel.
+// placeholder; a file format (Word) opens the file panel.
 type FormatEntry = {
   title: string;
   description: string;
@@ -93,13 +93,6 @@ const FORMATS: FormatEntry[] = [
     title: 'Word',
     description: 'A .docx from Word or Google Docs. Becomes an article.',
     note: { article: 'importTabs', label: 'How Word import works' },
-  },
-  {
-    key: 'powerpoint',
-    kind: 'file',
-    title: 'PowerPoint',
-    description: 'A .pptx from PowerPoint or Google Slides. Becomes slide pages.',
-    note: { article: 'importTabs', label: 'How PowerPoint import works' },
   },
 ];
 
@@ -340,7 +333,7 @@ function FormatGrid({
 }
 
 function FormatIcon({ kind }: { kind: Format }) {
-  const label = { json: 'json', markdown: 'md', word: 'docx', powerpoint: 'pptx' }[kind];
+  const label = { json: 'json', markdown: 'md', word: 'docx' }[kind];
   return (
     <svg width="36" height="20" viewBox="0 0 36 20" aria-hidden>
       <rect

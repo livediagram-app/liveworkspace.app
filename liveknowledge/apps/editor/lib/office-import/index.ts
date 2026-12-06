@@ -1,4 +1,4 @@
-// Word and PowerPoint import, file to tab (docs/specs/020-import-export/office-import.md; the blueprint's
+// Word import, file to tab (docs/specs/020-import-export/office-import.md; the blueprint's
 // "importOfficeFile"). The one entry the editor imports, lazily (useTabImport), so the readers stay out of the first
 // bundle. Never throws: every failure comes back named.
 
@@ -7,7 +7,6 @@ import type { Tab } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { ImportImageSession } from '../import-images';
 import { buildArticleTab } from './build-article';
-import { buildDeckTab, type ImportedSlideDetail } from './build-deck';
 import { readDocx } from './docx';
 import {
   OfficeImportError,
@@ -16,7 +15,6 @@ import {
 } from '@liveworkspace/office-files/errors';
 import { OFFICE_MAX_FILE_BYTES } from '@liveworkspace/office-files/limits';
 import { openOfficePackage, type OfficePackage } from '@liveworkspace/office-files/package';
-import { readPptx } from './pptx';
 import { officeImportReport, type ReportLine } from './report';
 import { storePictures, type PictureOutcome } from './store-images';
 import type { OfficePicture } from './docx';
@@ -40,7 +38,7 @@ type OfficeImportDeps = {
 };
 
 type OfficeImportResult =
-  | { ok: true; tab: Tab; slides?: ImportedSlideDetail[]; failures: ReportLine[] }
+  | { ok: true; tab: Tab; failures: ReportLine[] }
   | { ok: false; failure: OfficeImportFailure; count?: number };
 
 async function readAndBuild(
@@ -48,7 +46,6 @@ async function readAndBuild(
   deps: OfficeImportDeps,
 ): Promise<{
   tab: Tab;
-  slides?: ImportedSlideDetail[];
   tally: SkipTally;
   outcomes: Map<string, PictureOutcome>;
 }> {
@@ -73,15 +70,7 @@ async function readAndBuild(
       outcomes,
     };
   }
-  const read = await readPptx(pkg);
-  debugLog('[office-import]', 'read', {
-    slides: read.slides.length,
-    pictures: read.pictures.length,
-    tally: read.tally,
-  });
-  const outcomes = await store(read.pictures);
-  const { tab, slides } = buildDeckTab(read, outcomes, deps.tabName);
-  return { tab, slides, tally: read.tally, outcomes };
+  throw new OfficeImportError('wrong-format');
 }
 
 export async function importOfficeFile(
@@ -99,14 +88,13 @@ export async function importOfficeFile(
     deps.onStage?.({ stage: 'reading' });
     const pkg = await openOfficePackage(bytes, format);
     debugLog('[office-import]', 'opened', { format: pkg.format, entries: pkg.entryCount });
-    const { tab, slides, tally, outcomes } = await readAndBuild(pkg, deps);
+    const { tab, tally, outcomes } = await readAndBuild(pkg, deps);
     const size = tabBytes(tab);
     debugLog('[office-import]', 'built', { bytes: size, elements: tab.elements.length });
     if (!deps.offline && size > MAX_TAB_BYTES) return refuse('too-large-for-tab');
     return {
       ok: true,
       tab,
-      ...(slides && slides.length > 0 ? { slides } : {}),
       failures: officeImportReport(tally, outcomes, format),
     };
   } catch (error) {

@@ -25,7 +25,7 @@ import {
   type ShapeKind,
   type Tab,
 } from '@liveknowledge/document';
-import type { PageDrawer } from './pptx-build';
+import type { PageDrawer } from './page-drawer';
 
 // The smallest valid PNG (one transparent pixel): what the fake drawer hands back.
 export const ONE_PIXEL_PNG = Uint8Array.from(

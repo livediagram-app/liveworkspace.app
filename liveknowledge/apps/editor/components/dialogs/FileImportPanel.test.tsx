@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The Word and PowerPoint file panel (docs/specs/020-import-export/office-import.md "How it's triggered"): a drop area
+// The Word file panel (docs/specs/020-import-export/office-import.md "How it's triggered"): a drop area
 // and Choose a File, the stage while it runs, the error when it fails, and the panel ready again after.
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -18,7 +18,6 @@ function drop(file: File) {
 describe('stageLine', () => {
   it('names what is being read, then counts the images', () => {
     expect(stageLine('word', null)).toBe('Reading the document…');
-    expect(stageLine('powerpoint', { stage: 'reading' })).toBe('Reading the deck…');
     expect(stageLine('word', { stage: 'images', done: 2, total: 12 })).toBe(
       'Saving images (3 of 12)…',
     );
@@ -92,7 +91,7 @@ describe('FileImportPanel', () => {
   });
 
   it('lights the drop area while a file is dragged over it', () => {
-    render(<FileImportPanel format="powerpoint" onImportFile={vi.fn()} onDone={vi.fn()} />);
+    render(<FileImportPanel format="word" onImportFile={vi.fn()} onDone={vi.fn()} />);
     const area = screen.getByTestId('file-import-drop');
     fireEvent.dragOver(area);
     expect(area.getAttribute('data-over')).toBe('true');
@@ -112,7 +111,7 @@ describe('FileImportPanel', () => {
     const onImportFile = vi.fn(async (): Promise<ImportOutcome> => ({ status: 'done' }));
     render(
       <FileImportPanel
-        format="powerpoint"
+        format="word"
         onImportFile={onImportFile}
         onDone={vi.fn()}
         note={<a href="#help">Help</a>}
@@ -122,13 +121,13 @@ describe('FileImportPanel', () => {
     const click = vi.spyOn(input, 'click');
     fireEvent.click(screen.getByRole('button', { name: 'Choose a File' }));
     expect(click).toHaveBeenCalledOnce();
-    expect(input.accept).toContain('.pptx');
-    expect(screen.getByText(/From Google Slides/)).toBeTruthy();
+    expect(input.accept).toContain('.docx');
+    expect(screen.getByText(/From Google Docs/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Help' })).toBeTruthy();
     // Cancelling the picker (no file) starts nothing.
     fireEvent.change(input, { target: { files: [] } });
     expect(onImportFile).not.toHaveBeenCalled();
-    const file = new File(['x'], 'deck.pptx');
+    const file = new File(['x'], 'notes.docx');
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(onImportFile).toHaveBeenCalledWith(file, expect.any(Function)));
   });

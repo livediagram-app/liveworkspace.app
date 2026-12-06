@@ -74,12 +74,12 @@ describe('ImportTabDialog, offered formats', () => {
     onClose: vi.fn(),
   };
 
-  it('offers JSON, Markdown, Word and PowerPoint', () => {
+  it('offers JSON, Markdown and Word, and no PowerPoint', () => {
     render(<ImportTabDialog {...props} />);
     expect(screen.getByRole('button', { name: /JSON/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Markdown/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Word.*Google Docs/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /PowerPoint.*Google Slides/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /PowerPoint/ })).toBeNull();
   });
 
   it('opens straight at the one format it offers, with no way back to a list', () => {
@@ -134,8 +134,8 @@ describe('ImportTabDialog for a screen reader', () => {
   });
 });
 
-// docs/specs/020-import-export/office-import.md "How it's triggered": Word and PowerPoint open the file panel.
-describe('ImportTabDialog, Word and PowerPoint', () => {
+// docs/specs/020-import-export/office-import.md "How it's triggered": Word opens the file panel.
+describe('ImportTabDialog, Word', () => {
   function openFile(card: RegExp, outcome: ImportOutcome) {
     const onClose = vi.fn();
     const onImportFileFormat = vi.fn(async () => outcome);
@@ -164,14 +164,14 @@ describe('ImportTabDialog, Word and PowerPoint', () => {
     expect(onImportFileFormat).toHaveBeenCalledWith('word', file, expect.any(Function));
   });
 
-  it('shows the report after a PowerPoint import that left something out', async () => {
-    const { onClose } = openFile(/^PowerPoint/, {
+  it('shows the report after a Word import that left something out', async () => {
+    const { onClose } = openFile(/^Word/, {
       status: 'done',
       failures: [{ title: 'Charts', message: '2 charts were left out.' }],
     });
-    expect(screen.getByText('Drop a PowerPoint deck here')).toBeTruthy();
+    expect(screen.getByText('Drop a Word document here')).toBeTruthy();
     fireEvent.change(screen.getByTestId('file-import-input'), {
-      target: { files: [new File(['x'], 'deck.pptx')] },
+      target: { files: [new File(['x'], 'notes.docx')] },
     });
     expect((await screen.findByTestId('import-report')).textContent).toContain('2 charts');
     expect(onClose).not.toHaveBeenCalled();
@@ -180,6 +180,6 @@ describe('ImportTabDialog, Word and PowerPoint', () => {
   it('goes back to every format', () => {
     openFile(/^Word/, { status: 'done' });
     fireEvent.click(screen.getByRole('button', { name: /All Formats/ }));
-    expect(screen.getByRole('button', { name: /PowerPoint/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Markdown/ })).toBeTruthy();
   });
 });

@@ -1,10 +1,10 @@
 'use client';
 
-// The Export dialog's PowerPoint and Word panel (docs/specs/020-import-export/office-export.md "The panel"): what the
+// The Export dialog's Word panel (docs/specs/020-import-export/office-export.md "The panel"): what the
 // file holds and what stays editable in it, the first page's preview, then the making, with its progress and Cancel.
 // Loaded only when the card opens, with the writers it calls.
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
-import type { Deck, LaidOutPage, Tab } from '@liveknowledge/document';
+import type { LaidOutPage, Tab } from '@liveknowledge/document';
 import { BackBar, Button, CheckIcon, htmlProps } from '@liveknowledge/ui';
 import type { ImageExportOpts } from '@/lib/export-tab';
 import { OFFICE_EXPORT_MESSAGES } from '@/lib/office-export';
@@ -18,7 +18,6 @@ import { useOfficeExport } from './useOfficeExport';
 import { Callout } from '@liveworkspace/ui/callout';
 
 const MAKING_COPY: Record<OfficeFormat, string> = {
-  pptx: 'Making the deck…',
   docx: 'Making the document…',
 };
 
@@ -26,7 +25,6 @@ export default function OfficeExportPanel({
   format,
   tab,
   pages,
-  deck,
   title,
   baseName,
   render,
@@ -38,7 +36,6 @@ export default function OfficeExportPanel({
   format: OfficeFormat;
   tab: Tab;
   pages: readonly LaidOutPage[];
-  deck?: Deck;
   title: string;
   baseName: string;
   render: Pick<ImageExportOpts, 'images' | 'resolveTabWindow'>;
@@ -49,7 +46,7 @@ export default function OfficeExportPanel({
   onDone: () => void;
   onBack: () => void;
 }) {
-  const office = useOfficeExport({ format, tab, pages, deck, title, baseName, render, onDone });
+  const office = useOfficeExport({ format, tab, pages, title, baseName, render, onDone });
   const making = office.phase.kind === 'making';
   const percent = office.phase.kind === 'making' ? Math.round(office.phase.progress * 100) : 0;
   const card = OFFICE_CARDS[format];
@@ -73,7 +70,7 @@ export default function OfficeExportPanel({
       </div>
       <div className="rounded-lg bg-slate-50 px-3 py-3 dark:bg-slate-800/60">
         <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-          {officeSummary(format, tab, pages, deck)}
+          {officeSummary(pages)}
         </p>
         <ul className="mt-2 flex flex-col gap-1.5" aria-label="What stays editable">
           {OFFICE_EDITABLE[format].map((line) => (

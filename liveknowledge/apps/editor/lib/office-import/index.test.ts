@@ -9,7 +9,6 @@ import {
   p,
   r,
   googleDocsSampleDocx,
-  powerPointSampleDeck,
   wordSampleDocx,
 } from '@liveworkspace/office-files/test-fixtures';
 
@@ -39,7 +38,6 @@ describe('importOfficeFile', () => {
     expect(pagesOf(result.tab)[0]!.kind).toBe('article');
     expect(Object.keys(articlesOf(result.tab))).toHaveLength(1);
     expect(result.tab.elements).toHaveLength(1);
-    expect(result.slides).toBeUndefined();
     expect(result.failures.map((f) => f.title)).toEqual([
       'Footnotes',
       'Comments',
@@ -57,22 +55,6 @@ describe('importOfficeFile', () => {
   it('imports a Google Docs download', async () => {
     const result = await importOfficeFile(asBlob(await googleDocsSampleDocx()), 'word', deps());
     expect(result.ok && result.failures).toEqual([]);
-  });
-
-  it('imports a PowerPoint deck as slide pages with the deck details', async () => {
-    const result = await importOfficeFile(
-      asBlob(await powerPointSampleDeck()),
-      'powerpoint',
-      deps(),
-    );
-    if (!result.ok) throw new Error(result.failure);
-    expect(pagesOf(result.tab).map((pg) => pg.kind)).toEqual(['slide', 'slide', 'slide']);
-    expect(result.slides).toHaveLength(3);
-    expect(result.slides!.map((s) => [!!s.notes, !!s.hidden])).toEqual([
-      [true, false],
-      [true, false],
-      [false, true],
-    ]);
   });
 
   it('makes no session for a file without pictures', async () => {

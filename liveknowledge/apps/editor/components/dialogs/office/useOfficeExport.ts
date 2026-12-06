@@ -1,7 +1,7 @@
 // The PowerPoint and Word panel's making (docs/specs/020-import-export/office-export.md "The panel" and "Errors"):
 // Download builds the file with its progress, Cancel stops it, and a failure is named until the next try.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Deck, LaidOutPage, Tab } from '@liveknowledge/document';
+import type { LaidOutPage, Tab } from '@liveknowledge/document';
 import { downloadBlob } from '@liveworkspace/workbench/lib/download-blob';
 import type { ImageExportOpts } from '@/lib/export-tab';
 import { exportOfficeFile, type OfficeExportFailure } from '@/lib/office-export';
@@ -13,13 +13,12 @@ type OfficePhase =
   | { kind: 'making'; progress: number }
   | { kind: 'error'; failure: OfficeExportFailure };
 
-const EXPORTED_LABEL: Record<OfficeFormat, string> = { pptx: 'PagesPPTX', docx: 'PagesDOCX' };
+const EXPORTED_LABEL: Record<OfficeFormat, string> = { docx: 'PagesDOCX' };
 
 export function useOfficeExport({
   format,
   tab,
   pages,
-  deck,
   title,
   baseName,
   render,
@@ -28,7 +27,6 @@ export function useOfficeExport({
   format: OfficeFormat;
   tab: Tab;
   pages: readonly LaidOutPage[];
-  deck?: Deck;
   /** The document's name, the file's own title. */
   title: string;
   /** `<document> - <tab>`, made safe for a file name. */
@@ -49,7 +47,7 @@ export function useOfficeExport({
     running.current = controller;
     setPhase({ kind: 'making', progress: 0 });
     const result = await exportOfficeFile(
-      { format, tab, pages, ...(deck ? { deck } : {}), title, ...render },
+      { format, tab, pages, title, ...render },
       {
         signal: controller.signal,
         onProgress: (progress) => {
@@ -67,7 +65,7 @@ export function useOfficeExport({
     } else {
       setPhase('failure' in result ? { kind: 'error', failure: result.failure } : { kind: 'idle' });
     }
-  }, [format, tab, pages, deck, title, baseName, render, onDone]);
+  }, [format, tab, pages, title, baseName, render, onDone]);
 
   const cancel = useCallback(() => {
     running.current?.abort();

@@ -5,7 +5,14 @@
 import { exportFontIds, type LaidOutPage, type PageRect, type Tab } from '@liveknowledge/document';
 import { renderTabToCanvas, type ImageExportOpts } from '../export-tab';
 import { embeddedFontFaceCss } from '../export-fonts';
-import type { PageDrawer } from './pptx-build';
+
+/** What an office export draws its pictures with. */
+export type PageDrawer = {
+  /** A PNG of the elements as the page shows them, covering exactly `rect` (canvas px); null when nothing drew. */
+  region(page: LaidOutPage, ids: ReadonlySet<string>, rect: PageRect): Promise<Uint8Array | null>;
+  /** A PNG of the page's background (fill, picture, pattern) with nothing on it. */
+  background(page: LaidOutPage): Promise<Uint8Array | null>;
+};
 
 /** Thrown when the browser will not read a drawn canvas back. */
 export class DrawRefused extends Error {
