@@ -135,6 +135,26 @@ describe('a long table', () => {
     expect(longTableArt(168, 560, 'w')).toBe(art);
   });
 
+  // office.md "An open head" (Work Tracker 1608).
+  it('draws no chair at an open head, from the front, behind and on its side', () => {
+    const closed = longTableArt(560, 168);
+    const open = longTableArt(560, 168, 'n', true);
+    expect(open).not.toBe(closed);
+    expect(longTableArt(168, 560, 'e', true)).toBe(open);
+    expect(open.front.seats).toHaveLength(15);
+    expect(open.side.seats).toHaveLength(15);
+    // One end chair fewer in each drawing (three parts and one standing row a chair).
+    expect(open.front.parts.length).toBe(closed.front.parts.length - 3);
+    expect(open.front.rows3D!.length).toBe(closed.front.rows3D!.length - 1);
+    expect(open.side.rows3D!.length).toBe(closed.side.rows3D!.length - 1);
+    // From behind the head is the drawing's right end: its own drawing, with the left end chair kept.
+    expect(open.back.parts).not.toBe(open.front.parts);
+    const ends = (parts: readonly { d?: string }[]) =>
+      parts.filter((p) => p.d === 'M10 80v18M32 80v18').length;
+    expect(ends(open.front.parts as never)).toBe(0);
+    expect(ends(open.back.parts as never)).toBe(1);
+  });
+
   it('keeps only the last few lengths', () => {
     const first = longTableArt(1000, 168);
     for (let w = 1010; w < 1200; w += 10) longTableArt(w, 168);

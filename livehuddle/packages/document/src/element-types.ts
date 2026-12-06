@@ -213,6 +213,9 @@ export type ShapeElement = {
   // screens reach the whole tab. Absent = DEFAULT_STAGE_SPEAKERS ('edit') and off.
   stageSpeakers?: StageSpeakers;
   stageCameras?: boolean;
+  // A Long Table with no chair at its head, the end left of its front drawing (docs/specs/009-elements/office.md "An
+  // open head"): the Document Room's, so no seat sits under its Screen. Absent or false, both ends have a chair.
+  openHead?: boolean;
   // An Avatar Pad's Receptionist (docs/specs/008-canvas/receptionist.md "Asking him to leave"): true once an Editor
   // asked him to leave this pad for good; absent or false, he is there.
   receptionistLeft?: boolean;

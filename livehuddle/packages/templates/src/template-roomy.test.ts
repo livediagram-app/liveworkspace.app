@@ -3,6 +3,7 @@ import {
   createShape,
   createSticky,
   createText,
+  mountsOnWall,
   type Element,
   type ShapeElement,
 } from '@livehuddle/document';
@@ -100,7 +101,9 @@ describe('roomier', () => {
 });
 
 describe('every Space opened out', () => {
-  it('gives each room at least a quarter more floor than its pieces take', () => {
+  // Pieces that hang on a wall (a Screen, a Poster, a board) take no floor: in 3D they stand flat on the wall's face, so
+  // only the pieces standing on the floor count (Work Tracker 1608: a wall Screen's tall 2D box filled the Document Room).
+  it('gives each room at least a quarter more floor than its floor pieces take', () => {
     for (const t of TEMPLATES) {
       const els = buildTemplate(t.kind, 0, 0);
       for (const r of by(els, 'room')) {
@@ -108,6 +111,7 @@ describe('every Space opened out', () => {
           (e): e is ShapeElement =>
             e.type === 'shape' &&
             !['room', 'door', 'window', 'rug', 'room-sign'].includes(e.shape) &&
+            !mountsOnWall(e.shape) &&
             e.x >= r.x &&
             e.y >= r.y &&
             e.x + e.width <= r.x + r.width &&

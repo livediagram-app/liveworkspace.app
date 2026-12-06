@@ -278,6 +278,21 @@ describe('a table that loses seats', () => {
     expect(remapSeat(0, 2, 1)).toBe(0);
   });
 
+  // office.md "An open head" (Work Tracker 1608): its seats are the rows and the right end.
+  it('remapSeat drops the head when it opens, keeps the foot, and seats it again when it closes', () => {
+    // 16 (7 a row, both ends) to 15 (open head): rows keep their places, the left end goes, the right end stays.
+    expect([0, 6, 7, 13].map((i) => remapSeat(i, 16, 15))).toEqual([0, 6, 7, 13]);
+    expect(remapSeat(14, 16, 15)).toBe(SEAT_GONE);
+    expect(remapSeat(15, 16, 15)).toBe(14);
+    // Closed again, the foot is the right end once more.
+    expect(remapSeat(14, 15, 16)).toBe(15);
+    // An open-headed table dragged shorter: 15 (7 a row) to 11 (5 a row).
+    expect(remapSeat(14, 15, 11)).toBe(10);
+    expect(remapSeat(6, 15, 11)).toBe(SEAT_GONE);
+    expect(remapSeat(7, 15, 11)).toBe(5);
+    expect(remapSeat(15, 15, 11)).toBe(SEAT_GONE);
+  });
+
   it('reads a claim on a remaining seat as that seat, keeping when they sat', () => {
     expect(claimOf(seatPoints(table), on(14, 16, 7))).toEqual({
       index: 4,

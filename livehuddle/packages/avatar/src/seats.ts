@@ -260,11 +260,18 @@ export function longTableLength(
  * A long table's front grid for a box: its side chairs along both sides and one at each end, every seat facing the
  * table.
  */
-export function longTableGrid(boxWidth: number, boxHeight: number): FixedSeatGrid {
-  return longTableFront(longTableLength(boxWidth, boxHeight));
+export function longTableGrid(
+  boxWidth: number,
+  boxHeight: number,
+  openHead = false,
+): FixedSeatGrid {
+  return longTableFront(longTableLength(boxWidth, boxHeight), openHead);
 }
 
-function longTableFront(width: number): FixedSeatGrid {
+// The left end's seat, the table's head: absent when the table leaves its head open (office.md "An open head").
+const headSeat = <T>(openHead: boolean, seat: T): T[] => (openHead ? [] : [seat]);
+
+function longTableFront(width: number, openHead = false): FixedSeatGrid {
   const xs = longTableSideXs(width);
   return {
     width,
@@ -272,7 +279,7 @@ function longTableFront(width: number): FixedSeatGrid {
     seats: [
       ...xs.map((x): TableSeat => ({ u: x / width, v: 40 / TH, facing: 'down' })),
       ...xs.map((x): TableSeat => ({ u: x / width, v: 116 / TH, facing: 'up' })),
-      { u: 21 / width, v: 72 / TH, facing: 'right' },
+      ...headSeat<TableSeat>(openHead, { u: 21 / width, v: 72 / TH, facing: 'right' }),
       { u: (width - 21) / width, v: 72 / TH, facing: 'left' },
     ],
   };
@@ -281,17 +288,26 @@ function longTableFront(width: number): FixedSeatGrid {
 /**
  * Seat `index` of a piece that had `from` seats, read against the `to` it has now (livehuddle's chair.md "A table that
  * loses seats"): the same index when the count is unchanged. The only piece whose count changes is the Meeting Table
- * (a Long Table's length, a type change in place), whose seats run far row, near row, left end, right end (`2n + 2`):
- * a row seat keeps its place along its row while the new row has it, the ends stay the ends, and a seat the table no
+ * (a Long Table's length, a type change in place, its head opened or closed), whose seats run far row, near row,
+ * left end, right end (`2n + 2`), or far row, near row, right end (`2n + 1`) with its head open: a row seat keeps its
+ * place along its row while the new row has it, each end stays its end while the table has it, and a seat the table no
  * longer has is -1. Any other change keeps an index the piece still has and drops the rest.
  */
 export function remapSeat(index: number, from: number, to: number): number {
   if (from === to) return index;
-  const table = (count: number) => count >= 4 && count % 2 === 0;
+  // A table's ends: both (an even count), or the right end alone (an odd count: its head open).
+  const ends = (count: number) => (count % 2 === 0 ? 2 : 1);
+  const table = (count: number) => count - ends(count) >= 2;
   if (!table(from) || !table(to)) return index < to ? index : -1;
-  const n = (from - 2) / 2;
-  const m = (to - 2) / 2;
-  if (index >= 2 * n) return index < from ? 2 * m + (index - 2 * n) : -1;
+  const n = (from - ends(from)) / 2;
+  const m = (to - ends(to)) / 2;
+  if (index >= 2 * n) {
+    if (index >= from) return -1;
+    // Which end: 0 the left (the head), 1 the right.
+    const end = ends(from) === 2 ? index - 2 * n : 1;
+    if (ends(to) === 2) return 2 * m + end;
+    return end === 1 ? 2 * m : -1;
+  }
   const near = index >= n;
   const slot = near ? index - n : index;
   if (slot >= m) return -1;
@@ -309,20 +325,22 @@ export function longTableSideYs(length: number): number[] {
  * chair a half turn round, so the far row is the near one and the ends swap; on its side the far row down its right,
  * the near row down its left, the left end's chair at its top and the right end's at its foot.
  */
-export function longTableSeatViews(length: number): SeatViews {
-  const cached = longTableViews.get(length);
+export function longTableSeatViews(length: number, openHead = false): SeatViews {
+  // Keyed by length, negative for an open head.
+  const key = openHead ? -length : length;
+  const cached = longTableViews.get(key);
   if (cached) return cached;
-  const views = buildLongTableViews(length);
+  const views = buildLongTableViews(length, openHead);
   // A sitter's seat is read every walk frame; a table's length changes only on a resize, so keep the last few.
   if (longTableViews.size >= 16) longTableViews.clear();
-  longTableViews.set(length, views);
+  longTableViews.set(key, views);
   return views;
 }
 
 const longTableViews = new Map<number, SeatViews>();
 
-function buildLongTableViews(length: number): SeatViews {
-  const front = longTableFront(length);
+function buildLongTableViews(length: number, openHead: boolean): SeatViews {
+  const front = longTableFront(length, openHead);
   const xs = longTableSideXs(length);
   const ys = longTableSideYs(length);
   const L = length;
@@ -335,7 +353,7 @@ function buildLongTableViews(length: number): SeatViews {
       seats: [
         ...xs.map((x) => ({ u: (L - x) / L, v: 116 / TH })),
         ...xs.map((x) => ({ u: (L - x) / L, v: 40 / TH })),
-        { u: (L - 21) / L, v: 72 / TH },
+        ...headSeat(openHead, { u: (L - 21) / L, v: 72 / TH }),
         { u: 21 / L, v: 72 / TH },
       ],
     },
@@ -345,7 +363,7 @@ function buildLongTableViews(length: number): SeatViews {
       seats: [
         ...ys.map((y) => ({ u: 147 / TH, v: y / L })),
         ...ys.map((y) => ({ u: 21 / TH, v: y / L })),
-        { u: 84 / TH, v: 40 / L },
+        ...headSeat(openHead, { u: 84 / TH, v: 40 / L }),
         { u: 84 / TH, v: (L - 46) / L },
       ],
     },
@@ -535,7 +553,13 @@ export const SEAT_VIEWS: Readonly<Record<SitKind, SeatViews>> = {
 };
 
 /** A seating piece as the seat geometry reads it: its box, its kind and where its back is. */
-export type SeatedBox = Rect & { shape: SitKind; chairFacing?: SeatFacing; variant?: unknown };
+export type SeatedBox = Rect & {
+  shape: SitKind;
+  chairFacing?: SeatFacing;
+  variant?: unknown;
+  // A Long Table with no chair at its head (office.md "An open head").
+  openHead?: boolean;
+};
 
 /** A seat's feet point in canvas coordinates, and which way its sitter faces. */
 export type Seat = { x: number; y: number; facing: AvatarFacing };
@@ -545,7 +569,7 @@ export function seatPoints(el: SeatedBox): Seat[] {
   const facing = seatingFacing(el);
   const views =
     el.shape === 'meeting-table' && el.variant === LONG_TABLE_VARIANT
-      ? longTableSeatViews(longTableLength(el.width, el.height, facing))
+      ? longTableSeatViews(longTableLength(el.width, el.height, facing), el.openHead === true)
       : el.shape === 'bed'
         ? bedSeatViews(bedVariant(el.variant))
         : SEAT_VIEWS[el.shape];

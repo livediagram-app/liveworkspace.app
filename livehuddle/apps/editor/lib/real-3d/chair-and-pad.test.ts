@@ -57,6 +57,49 @@ for (const kind of ['chair', 'desk', 'hot-desk', 'meeting-table'])
       });
   });
 
+// office.md "An open head" (Work Tracker 1608): the Long Table with no chair at its head keeps its full top.
+describe('a Long Table with an open head', () => {
+  for (const facing of ['n', 'e'] as const)
+    it(`builds its whole top and seats every sitter, facing ${facing}`, () => {
+      const across = facing === 'e';
+      const box = { width: across ? 168 : 420, height: across ? 420 : 168 };
+      const table = (openHead: boolean) =>
+        ({
+          id: `long-${facing}-${openHead}`,
+          type: 'shape',
+          shape: 'meeting-table',
+          variant: 'long',
+          x: -box.width / 2,
+          y: -box.height / 2,
+          ...box,
+          chairFacing: facing,
+          ...(openHead ? { openHead: true } : {}),
+        }) as unknown as Element;
+      const open = piecesMesh([table(true)]);
+      const closed = piecesMesh([table(false)]);
+      // As big as the closed table but for the head chair: its top is not cut short.
+      const [o] = open.bounds as unknown as { x0: number; x1: number; y0: number; y1: number }[];
+      const [c] = closed.bounds as unknown as { x0: number; x1: number; y0: number; y1: number }[];
+      expect(o!.x1 - o!.x0).toBeGreaterThan((c!.x1 - c!.x0) * 0.85);
+      expect(o!.y1 - o!.y0).toBeGreaterThan((c!.y1 - c!.y0) * 0.85);
+      expect(open.positions.length).toBeLessThan(closed.positions.length);
+      const seats = seatPoints(table(true) as never);
+      expect(seats).toHaveLength(11);
+      for (const s of seats) {
+        const seat = seatSurface(
+          open,
+          open.bounds,
+          () => 'meeting-table',
+          s,
+          YAW[s.facing] ?? 0,
+          1,
+          CAP,
+        );
+        expect(seat?.height).toBeCloseTo(SEAT_Z * RISE, 1);
+      }
+    });
+});
+
 describe('the Avatar Pad', () => {
   it('keeps its top at the height a character stands on, with no part standing proud of it', () => {
     const mesh = piecesMesh([

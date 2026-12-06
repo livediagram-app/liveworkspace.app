@@ -87,6 +87,7 @@ export const ELEMENT_FIELD_NAMES = {
     'variant',
     'stageSpeakers',
     'stageCameras',
+    'openHead',
     'noticeNotes',
     'clockZones',
     'jukeboxSource',

@@ -20,7 +20,8 @@ type Shape = Extract<Element, { type: 'shape' }>;
 
 /** A piece's drawings: a Long Table's for its box, a seat's, or an office piece's. */
 function pieceArt(el: Shape): FurnitureArt | undefined {
-  if (isLongTable(el)) return longTableArt(el.width, el.height, pieceFacing(el));
+  if (isLongTable(el))
+    return longTableArt(el.width, el.height, pieceFacing(el), el.openHead === true);
   if (isSeatingShape(el.shape)) return FURNITURE_ART[el.shape];
   return OFFICE_ART[el.shape as GridOfficeKind];
 }
