@@ -43,7 +43,7 @@ livediagram/apps/editor/app/page.tsx	livehuddle/apps/editor/app/page.tsx
 livediagram/apps/editor/app/sign-in/page.tsx	livedocuments/apps/editor/app/sign-in/page.tsx	livehuddle/apps/editor/app/sign-in/page.tsx	liveknowledge/apps/editor/app/sign-in/page.tsx
 livediagram/apps/editor/components/chrome/OpeningScreen.tsx	livedocuments/apps/editor/components/chrome/OpeningScreen.tsx	livehuddle/apps/editor/components/chrome/OpeningScreen.tsx	liveknowledge/apps/editor/components/chrome/OpeningScreen.tsx
 livediagram/apps/editor/components/dialogs/ConversionHandoff.tsx	livehuddle/apps/editor/components/dialogs/ConversionHandoff.tsx
-livediagram/apps/editor/components/panels/LaserColourRow.tsx	livedocuments/apps/editor/components/panels/LaserColourRow.tsx	liveknowledge/apps/editor/components/panels/LaserColourRow.tsx
+livediagram/apps/editor/components/panels/LaserColourRow.tsx	livedocuments/apps/editor/components/panels/LaserColourRow.tsx
 livediagram/apps/editor/components/start/start-closed-key.ts	livehuddle/apps/editor/components/start/start-closed-key.ts
 livediagram/apps/editor/components/tour/TourStage.tsx	livehuddle/apps/editor/components/tour/TourStage.tsx	liveplanner/apps/editor/components/tour/TourStage.tsx
 livediagram/apps/editor/e2e/signed-in/session.ts	livehuddle/apps/editor/e2e/signed-in/session.ts
@@ -82,29 +82,19 @@ livedocuments/apps/api/src/test-profiles.ts	liveknowledge/apps/api/src/test-prof
 livedocuments/apps/api/src/versions/named-store-schema.ts	liveknowledge/apps/api/src/versions/named-store-schema.ts
 livedocuments/apps/api/src/versions/telemetry.ts	liveknowledge/apps/api/src/versions/telemetry.ts
 livedocuments/apps/api/test/workerd-automations/worker.ts	liveknowledge/apps/api/test/workerd-automations/worker.ts
-livedocuments/apps/editor/app/document/[id]/deck-save.ts	liveknowledge/apps/editor/app/document/[id]/deck-save.ts
 livedocuments/apps/editor/app/document/[id]/editor-state/useEditorSelection.ts	liveknowledge/apps/editor/app/document/[id]/editor-state/useEditorSelection.ts
-livedocuments/apps/editor/app/document/[id]/editor-state/useEditorTools.ts	liveknowledge/apps/editor/app/document/[id]/editor-state/useEditorTools.ts
 livedocuments/apps/editor/app/document/[id]/editor-state/useEditorWorkbench.ts	liveknowledge/apps/editor/app/document/[id]/editor-state/useEditorWorkbench.ts
 livedocuments/apps/editor/app/document/[id]/room-refusal.ts	liveknowledge/apps/editor/app/document/[id]/room-refusal.ts
 livedocuments/apps/editor/app/document/[id]/useDocumentTrashed.ts	liveknowledge/apps/editor/app/document/[id]/useDocumentTrashed.ts
-livedocuments/apps/editor/app/document/[id]/usePanelLayout.ts	liveknowledge/apps/editor/app/document/[id]/usePanelLayout.ts
 livedocuments/apps/editor/app/new/new-document-settings.ts	liveknowledge/apps/editor/app/new/new-document-settings.ts
 livedocuments/apps/editor/components/automations/DocumentAutomationsGate.tsx	liveknowledge/apps/editor/components/automations/DocumentAutomationsGate.tsx
 livedocuments/apps/editor/components/automations/document-item.ts	liveknowledge/apps/editor/components/automations/document-item.ts
-livedocuments/apps/editor/components/canvas/PagesClusterStrip.tsx	liveknowledge/apps/editor/components/canvas/PagesClusterStrip.tsx
 livedocuments/apps/editor/components/canvas/PresentingContext.tsx	liveknowledge/apps/editor/components/canvas/PresentingContext.tsx
-livedocuments/apps/editor/components/canvas/QuickStyleBarSlot.tsx	liveknowledge/apps/editor/components/canvas/QuickStyleBarSlot.tsx
-livedocuments/apps/editor/components/canvas/article/PageBands.tsx	liveknowledge/apps/editor/components/canvas/article/PageBands.tsx
 livedocuments/apps/editor/components/canvas/boxed-element-style.ts	liveknowledge/apps/editor/components/canvas/boxed-element-style.ts
 livedocuments/apps/editor/components/canvas/canvas-main-style.ts	liveknowledge/apps/editor/components/canvas/canvas-main-style.ts
 livedocuments/apps/editor/components/canvas/collab/comment/MentionContext.tsx	liveknowledge/apps/editor/components/canvas/collab/comment/MentionContext.tsx
 livedocuments/apps/editor/components/canvas/editor-canvas-host/useEditCanvasProps.ts	liveknowledge/apps/editor/components/canvas/editor-canvas-host/useEditCanvasProps.ts
-livedocuments/apps/editor/components/canvas/tool-panels.ts	liveknowledge/apps/editor/components/canvas/tool-panels.ts
-livedocuments/apps/editor/components/canvas/useCanvasHostBrush.ts	liveknowledge/apps/editor/components/canvas/useCanvasHostBrush.ts
 livedocuments/apps/editor/components/canvas/useCanvasHostMenus.ts	liveknowledge/apps/editor/components/canvas/useCanvasHostMenus.ts
-livedocuments/apps/editor/components/canvas/useCanvasPointer.tsx	liveknowledge/apps/editor/components/canvas/useCanvasPointer.tsx
-livedocuments/apps/editor/components/canvas/useCanvasToolPanels.tsx	liveknowledge/apps/editor/components/canvas/useCanvasToolPanels.tsx
 livedocuments/apps/editor/components/dialogs/ConversionHandoff.tsx	liveknowledge/apps/editor/components/dialogs/ConversionHandoff.tsx
 livedocuments/apps/editor/components/dialogs/SharePasswordGate.tsx	liveknowledge/apps/editor/components/dialogs/SharePasswordGate.tsx
 livedocuments/apps/editor/components/dialogs/settings/settings-all-apps.ts	liveknowledge/apps/editor/components/dialogs/settings/settings-all-apps.ts	liveplanner/apps/editor/components/dialogs/settings/settings-all-apps.ts
@@ -117,9 +107,7 @@ livedocuments/apps/editor/components/palette/strip-rail-items.tsx	liveknowledge/
 livedocuments/apps/editor/components/panels/Explorer.types.ts	liveknowledge/apps/editor/components/panels/Explorer.types.ts
 livedocuments/apps/editor/components/panels/ModePanel.tsx	liveknowledge/apps/editor/components/panels/ModePanel.tsx
 livedocuments/apps/editor/components/primitives/usePopoverTopClearance.ts	liveknowledge/apps/editor/components/primitives/usePopoverTopClearance.ts
-livedocuments/apps/editor/components/split/SplitViewFrame.tsx	liveknowledge/apps/editor/components/split/SplitViewFrame.tsx
 livedocuments/apps/editor/e2e/signed-in/session.ts	liveknowledge/apps/editor/e2e/signed-in/session.ts
-livedocuments/apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts	liveknowledge/apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts
 livedocuments/apps/editor/hooks/canvas/useDockPopovers.ts	liveknowledge/apps/editor/hooks/canvas/useDockPopovers.ts
 livedocuments/apps/editor/hooks/collab/useFollowMe.ts	liveknowledge/apps/editor/hooks/collab/useFollowMe.ts
 livedocuments/apps/editor/hooks/collab/useReleaseSelectionLock.ts	liveknowledge/apps/editor/hooks/collab/useReleaseSelectionLock.ts
@@ -150,11 +138,6 @@ livedocuments/apps/editor/lib/find/find-matches.ts	liveknowledge/apps/editor/lib
 livedocuments/apps/editor/lib/find/find-text.ts	liveknowledge/apps/editor/lib/find/find-text.ts
 livedocuments/apps/editor/lib/office-import/store-images.ts	liveknowledge/apps/editor/lib/office-import/store-images.ts
 livedocuments/apps/editor/lib/own-picture.ts	liveknowledge/apps/editor/lib/own-picture.ts
-livedocuments/apps/editor/lib/page-tidy-check/page-tidy-check.worker.ts	liveknowledge/apps/editor/lib/page-tidy-check/page-tidy-check.worker.ts
-livedocuments/apps/editor/lib/page-tidy-guard.ts	liveknowledge/apps/editor/lib/page-tidy-guard.ts
-livedocuments/apps/editor/lib/page-tidy-index.ts	liveknowledge/apps/editor/lib/page-tidy-index.ts
-livedocuments/apps/editor/lib/presented-pages.ts	liveknowledge/apps/editor/lib/presented-pages.ts
-livedocuments/apps/editor/lib/quick-style-bar-slots.ts	liveknowledge/apps/editor/lib/quick-style-bar-slots.ts
 livedocuments/apps/editor/lib/thumbnail-cache.ts	liveknowledge/apps/editor/lib/thumbnail-cache.ts
 livedocuments/apps/editor/lib/version-history-store.ts	liveknowledge/apps/editor/lib/version-history-store.ts
 livedocuments/apps/editor/lib/workbench-bindings.ts	liveknowledge/apps/editor/lib/workbench-bindings.ts
