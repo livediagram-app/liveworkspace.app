@@ -35,7 +35,13 @@ export function createApi(auth: Auth, doFetch: typeof fetch = (i, o) => fetch(i,
   async function app<T>(
     name: AppName,
     path: string,
-    init: { method?: string; body?: unknown; raw?: BodyInit; headers?: Record<string, string>; signal?: AbortSignal } = {},
+    init: {
+      method?: string;
+      body?: unknown;
+      raw?: BodyInit;
+      headers?: Record<string, string>;
+      signal?: AbortSignal;
+    } = {},
   ): Promise<T> {
     const headers: Record<string, string> = { ...init.headers };
     let body: BodyInit | undefined = init.raw;
@@ -57,12 +63,26 @@ export function createApi(auth: Auth, doFetch: typeof fetch = (i, o) => fetch(i,
   /** The raw call, for answers that are not JSON (an SVG). */
   const raw = (url: string, init: RequestInit = {}) => authed(url, init);
 
-  return { index, app, raw, itemsSegment: (name: AppName) => `${APP_ITEMS[name].apiNoun}s`, workspace: workspaceOrigin };
+  return {
+    index,
+    app,
+    raw,
+    itemsSegment: (name: AppName) => `${APP_ITEMS[name].apiNoun}s`,
+    workspace: workspaceOrigin,
+  };
 }
 
 async function failure(res: Response): Promise<RpcError> {
-  const body = (await res.json().catch(() => null)) as { error?: unknown; message?: unknown } | null;
-  const message = typeof body?.message === 'string' ? body.message : typeof body?.error === 'string' ? body.error : `HTTP ${res.status}`;
+  const body = (await res.json().catch(() => null)) as {
+    error?: unknown;
+    message?: unknown;
+  } | null;
+  const message =
+    typeof body?.message === 'string'
+      ? body.message
+      : typeof body?.error === 'string'
+        ? body.error
+        : `HTTP ${res.status}`;
   if (res.status === 401) return new RpcError('signed_out', message, 401);
   if (res.status === 403) return new RpcError('refused', message, 403);
   if (res.status === 404) return new RpcError('not_found', message, 404);

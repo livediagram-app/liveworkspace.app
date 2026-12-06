@@ -81,7 +81,13 @@ export function createItems(api: Api) {
       const q = arg.q.trim();
       if (!q) return [];
       const page = await api.index
-        .listItems({ view: 'all', q, limit: SEARCH_LIMIT, team: arg.team ?? undefined, app: arg.app })
+        .listItems({
+          view: 'all',
+          q,
+          limit: SEARCH_LIMIT,
+          team: arg.team ?? undefined,
+          app: arg.app,
+        })
         .catch(fromIndex);
       return views(page.items, lastDash);
     },
@@ -132,7 +138,11 @@ export function createItems(api: Api) {
       const history = await api.index.itemHistory(arg.id, { limit: 1 }).catch(() => null);
       const event = history?.events?.[0];
       return event
-        ? { who: event.actorName ?? null, what: EVENT_WORDS[event.type] ?? 'changed it', at: event.occurredAt }
+        ? {
+            who: event.actorName ?? null,
+            what: EVENT_WORDS[event.type] ?? 'changed it',
+            at: event.occurredAt,
+          }
         : null;
     },
   };

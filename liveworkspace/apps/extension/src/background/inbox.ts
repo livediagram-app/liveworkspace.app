@@ -90,7 +90,9 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
   return rows.sort((a, b) => b.at - a.at).slice(0, INBOX_ROWS);
 }
 
-const targetOf = (row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>): InboxTarget => ({
+const targetOf = (
+  row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>,
+): InboxTarget => ({
   kind: 'Thread',
   app: row.app,
   itemId: row.itemId,
@@ -104,18 +106,20 @@ export function createInbox(api: Api, auth: Auth) {
   let last: InboxView | null = null;
   const listeners = new Set<(view: InboxView) => void>();
 
-  const appApi = (app: AppName): InboxApi => async (path, init) => {
-    const token = await auth.require();
-    const headers = new Headers({ authorization: `Bearer ${token}` });
-    if (init.body !== undefined) headers.set('content-type', 'application/json');
-    return fetch(`${appOrigin(app)}/api${path}`, {
-      method: init.method,
-      headers,
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-      credentials: 'omit',
-      signal: init.signal,
-    });
-  };
+  const appApi =
+    (app: AppName): InboxApi =>
+    async (path, init) => {
+      const token = await auth.require();
+      const headers = new Headers({ authorization: `Bearer ${token}` });
+      if (init.body !== undefined) headers.set('content-type', 'application/json');
+      return fetch(`${appOrigin(app)}/api${path}`, {
+        method: init.method,
+        headers,
+        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        credentials: 'omit',
+        signal: init.signal,
+      });
+    };
   const actions = createInboxActions({ api: (app) => (isAppName(app) ? appApi(app) : null) });
 
   async function read(): Promise<InboxView> {
@@ -144,7 +148,10 @@ export function createInbox(api: Api, auth: Auth) {
     async markRead(arg: { key: string; at: number }) {
       await api.index.markInbox({ read: [arg] }).catch(fromIndex);
     },
-    async reply(arg: { row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>; text: string }) {
+    async reply(arg: {
+      row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>;
+      text: string;
+    }) {
       const text = arg.text.trim();
       if (!text) return;
       if (!APP_ITEMS[arg.row.app] || !actions.reply) throw new Error('Reply is not offered here');

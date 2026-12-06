@@ -11,8 +11,7 @@ const STORE_KEY = 'workspaceToken';
 export type Held = { token: string; sub: string; email: string | null; expiresAt: number };
 
 export type Session =
-  | { signedIn: false }
-  | { signedIn: true; sub: string; email: string | null; teams: TokenTeam[] };
+  { signedIn: false } | { signedIn: true; sub: string; email: string | null; teams: TokenTeam[] };
 
 type Deps = {
   fetch: typeof fetch;
@@ -24,7 +23,8 @@ type Deps = {
 };
 
 const sessionStore: Deps['store'] = {
-  get: async () => ((await chrome.storage.session.get(STORE_KEY))[STORE_KEY] as Held | undefined) ?? null,
+  get: async () =>
+    ((await chrome.storage.session.get(STORE_KEY))[STORE_KEY] as Held | undefined) ?? null,
   set: async (held) => {
     if (held) await chrome.storage.session.set({ [STORE_KEY]: held });
     else await chrome.storage.session.remove(STORE_KEY);
@@ -34,7 +34,9 @@ const sessionStore: Deps['store'] = {
 function emailOf(token: string): string | null {
   try {
     const part = token.split('.')[1] ?? '';
-    const claims = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as { email?: unknown };
+    const claims = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      email?: unknown;
+    };
     return typeof claims.email === 'string' ? claims.email : null;
   } catch {
     return null;
@@ -54,9 +56,20 @@ export function createAuth(deps: Partial<Deps> = {}) {
       credentials: 'include',
       cache: 'no-store',
     });
-    if (!res.ok) throw new RpcError(res.status === 429 ? 'refused' : 'failed', `Sign-in check ${res.status}`, res.status);
-    const body = (await res.json()) as { token?: unknown; kind?: unknown; sub?: unknown; expiresAt?: unknown };
-    if (body.kind !== 'account' || typeof body.token !== 'string' || typeof body.sub !== 'string') return null;
+    if (!res.ok)
+      throw new RpcError(
+        res.status === 429 ? 'refused' : 'failed',
+        `Sign-in check ${res.status}`,
+        res.status,
+      );
+    const body = (await res.json()) as {
+      token?: unknown;
+      kind?: unknown;
+      sub?: unknown;
+      expiresAt?: unknown;
+    };
+    if (body.kind !== 'account' || typeof body.token !== 'string' || typeof body.sub !== 'string')
+      return null;
     return {
       token: body.token,
       sub: body.sub,
@@ -93,7 +106,9 @@ export function createAuth(deps: Partial<Deps> = {}) {
     },
     session: async (force = false): Promise<Session> => {
       const h = await current(force);
-      return h ? { signedIn: true, sub: h.sub, email: h.email, teams: teamsOfToken(h.token) } : { signedIn: false };
+      return h
+        ? { signedIn: true, sub: h.sub, email: h.email, teams: teamsOfToken(h.token) }
+        : { signedIn: false };
     },
     /** Forget the token: the next call asks again (a 401 from an API, or the person signed out). */
     forget: async () => {

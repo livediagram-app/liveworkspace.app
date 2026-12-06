@@ -6,9 +6,11 @@ export async function showOverlay(tabId: number, command: OverlayCommand): Promi
   try {
     const [probe] = await chrome.scripting.executeScript({
       target: { tabId },
-      func: () => Boolean((globalThis as { __liveworkspaceOverlay?: boolean }).__liveworkspaceOverlay),
+      func: () =>
+        Boolean((globalThis as { __liveworkspaceOverlay?: boolean }).__liveworkspaceOverlay),
     });
-    if (!probe?.result) await chrome.scripting.executeScript({ target: { tabId }, files: [OVERLAY_SCRIPT] });
+    if (!probe?.result)
+      await chrome.scripting.executeScript({ target: { tabId }, files: [OVERLAY_SCRIPT] });
     await chrome.tabs.sendMessage(tabId, command);
     return true;
   } catch {
@@ -17,7 +19,9 @@ export async function showOverlay(tabId: number, command: OverlayCommand): Promi
 }
 
 /** The tab a surface acts on: the sender's own tab, else the active tab of the last focused window. */
-export async function actingTab(sender?: chrome.runtime.MessageSender): Promise<chrome.tabs.Tab | null> {
+export async function actingTab(
+  sender?: chrome.runtime.MessageSender,
+): Promise<chrome.tabs.Tab | null> {
   if (sender?.tab?.id !== undefined) return sender.tab;
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   return tab ?? null;
