@@ -9,8 +9,7 @@ import {
   test,
 } from './fixtures';
 
-// The Quick Style bar on a mixed selection (docs/specs/008-canvas/quick-style-panel.md
-// "Multi-selection"), as a pasted or imported board selects: named stock colours draw in the canvas's version
+// A mixed board, as a paste or an import brings one: named stock colours draw in the canvas's version
 // (docs/specs/008-canvas/canvas-and-palette.md). Dark mode throughout.
 
 const points = (n: number, y: number) =>
@@ -99,7 +98,7 @@ async function openBoard(page: Page) {
   await seedTab(page, BOARD);
 }
 
-test.describe('the Quick Style bar on a mixed selection', () => {
+test.describe('a mixed board in the dark', () => {
   test('draws named colours in the dark board’s versions', async ({ page, pageErrors }) => {
     await openBoard(page);
     await expect(page.locator('[data-element-id="text"]')).toBeVisible();
