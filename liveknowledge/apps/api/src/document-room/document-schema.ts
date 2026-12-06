@@ -47,6 +47,7 @@ import { pageApprovalsSchemaStep } from '../knowledge/page-approvals';
 import { pageThreadsSchemaStep } from '../knowledge/page-threads';
 import {
   publishedCountedStep,
+  publishedEmbedsRedrawStep,
   publishedMediaSchemaStep,
   publishedSchemaStep,
 } from '../publishing/published-schema';
@@ -516,6 +517,11 @@ const V48 =
     { table: 'document', key: 'id' },
   );
 
+// Step 49: every published page drawn again once, so a page published before embeds were drawn as cards shows its
+// embeds as cards at the site's next read (publishing/published-schema.ts; docs/specs/030-knowledgebase/publishing.md
+// "Embedded files on the public site"). Marks rows only; runs again harmlessly.
+const V49 = publishedEmbedsRedrawStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -557,6 +563,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V46,
   V47,
   V48,
+  V49,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

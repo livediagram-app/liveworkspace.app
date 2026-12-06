@@ -94,3 +94,10 @@ export function publishedMediaSchemaStep(exec: Exec): void {
     exec("ALTER TABLE published_pages ADD COLUMN cover TEXT NOT NULL DEFAULT ''");
   for (const statement of MEDIA) exec(statement);
 }
+
+/** The schema step that redraws every published page once (document-schema.ts V49; blueprint P42, Work Tracker 1609):
+ *  a page published before embeds were drawn as cards keeps its sliced snapshot until it is drawn again, so each is
+ *  marked, and the site's next read draws it. Adds no table; a room with nothing published marks nothing. */
+export function publishedEmbedsRedrawStep(exec: Exec): void {
+  exec('INSERT OR IGNORE INTO published_dirty (tab) SELECT tab FROM published_pages');
+}

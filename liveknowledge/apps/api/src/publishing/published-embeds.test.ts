@@ -8,6 +8,7 @@ import { ITEM_SCOPES_MAX } from '@liveworkspace/index-client';
 import { knowledgeKit, page, type Kit } from '../routes/knowledge-test-kit';
 import type { DocumentEnv } from '../types';
 import { handlePublicSite } from './public-site';
+import { publishedEmbedsRedrawStep } from './published-schema';
 import {
   askEmbedScopes,
   embedLinkHost,
@@ -244,6 +245,21 @@ describe("a published page's embeds", () => {
     expect(html).not.toContain(POSTER);
     expect(html).toContain('Only people with access can see this diagram.');
     expect(index.embedScopes).not.toHaveBeenCalled();
+  });
+});
+
+describe('a site published before embeds were cards', () => {
+  it('draws every page again once, at the next read (schema step 49)', async () => {
+    const kit = await setUp();
+    await publish(kit);
+    await read(kit, '/kb/handbook');
+    // As drawn before: the embed's snapshot sliced into its box, and nothing marked.
+    kit.db.sql.exec("UPDATE published_pages SET html = '<p>sliced</p>'");
+    expect(await (await read(kit, '/kb/handbook?again')).text()).toContain('sliced');
+    publishedEmbedsRedrawStep((query) => kit.db.sql.exec(query));
+    const html = await (await read(kit, '/kb/handbook?redrawn')).text();
+    expect(html).not.toContain('sliced');
+    expect(html).toContain('zone-embed');
   });
 });
 

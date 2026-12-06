@@ -183,7 +183,9 @@ noreferrer">`, the address `appItemHref(app, itemId, host)` from `@liveworkspace
   (`contain`, its id `live-embed-picture:<element id>`, which the figure's picture resolver answers with the
   `livePoster`), any other a quiet box labelled with its name and the placeholder's words. When the index cannot be asked (an
   error, or no `INDEX_KEY`), nothing is shown; after an error the batch's pages that hold an embed are marked dirty
-  again (`published_dirty`), so the next read draws them again (`[publishing] embed_scopes_failed`).
+  again (`published_dirty`), so the next read draws them again (`[publishing] embed_scopes_failed`). A site published before this rule is drawn
+  again once: the room's schema step 49 (`publishedEmbedsRedrawStep`) marks every published page dirty, adding no
+  table.
 
 - **P28 The count** (`published-gauge.ts`, spec "Tiers"): with Pro on, the subscription service's
   `publicKnowledgebases` gauge holds one key per published knowledgebase, its document id. The routes read the

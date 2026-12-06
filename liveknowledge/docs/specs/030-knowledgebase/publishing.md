@@ -198,7 +198,8 @@ never shows a file live: it shows the embed as a card, drawn when the page is dr
   as an export shows it.
 - **Kept up:** whether a file is in the knowledgebase's hands is asked when the page is drawn (a save, a restyle, a
   publish). When the answer cannot be had (the index down), the page shows every embed's placeholder and is drawn
-  again at the next read, so it never shows a picture it was not cleared to.
+  again at the next read, so it never shows a picture it was not cleared to. A site published before embeds were drawn
+  this way is drawn again once, at its next read.
 - **Never published:** the file's share links, its owner and its team. **Open** carries the file's own address (its
   app and id), which is no secret and opens nothing by itself (live-embeds.md "Names").
 
