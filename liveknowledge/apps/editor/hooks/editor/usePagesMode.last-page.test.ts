@@ -12,7 +12,11 @@ import {
   createViewportStore,
   type ViewportStore,
 } from '@liveworkspace/workbench/lib/viewport-store';
-import { LAST_PAGE_SETTLE_MS, lastPageKey, readLastPage } from '@/lib/last-page';
+import {
+  LAST_PAGE_SETTLE_MS,
+  lastPageKey,
+  readLastPage,
+} from '@liveworkspace/workbench/lib/last-page';
 import { usePagesMode } from './usePagesMode';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

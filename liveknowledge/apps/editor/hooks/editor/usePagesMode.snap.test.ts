@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
 
-// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"): a
-// pan or a zoom letting go glides the view onto a page, and so does any other move once it rests,
-// never while a hand is on the canvas, and not while following someone.
+// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"), through this editor's
+// pages: the shared rest snap (@liveworkspace/workbench/hooks/editor/usePageSnap, whose own tests hold its every
+// branch) bound by usePagesMode's kit to this editor's measure, frame and caret.
 
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pagesOf, layOutPages, type Tab } from '@livedesign/design';
+import { pagesOf, layOutPages, type Tab } from '@liveknowledge/document';
 import {
   beginCanvasGesture,
   resetCanvasGesturesForTests,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
-import { track } from '@/lib/telemetry';
 import { computeFitBelow } from '@liveworkspace/workbench/lib/viewport';
 import {
   createViewportStore,
   type ViewportStore,
 } from '@liveworkspace/workbench/lib/viewport-store';
 import { usePagesMode } from './usePagesMode';
-import { FLICK_WINDOW_MS, VIEW_REST_MS, flickVelocity, textHasCaretIn } from './usePageSnap';
+import { FLICK_WINDOW_MS, VIEW_REST_MS } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
+import { setActiveArticle, type ActiveArticle } from '@/lib/article/article-editor-store';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 // Glides land at once, so a test reads where the view ends.
@@ -42,7 +42,7 @@ const fitOf = (pageId: string) => computeFitBelow(SIZE, row.find((p) => p.id ===
 
 function mount(
   viewport: ViewportStore,
-  opts: { suspended?: () => boolean; canvas?: HTMLElement } = {},
+  opts: { suspended?: () => boolean; canvas?: HTMLElement; tabLoaded?: boolean } = {},
 ) {
   const canvas = opts.canvas ?? document.createElement('main');
   Object.defineProperty(canvas, 'offsetWidth', { value: SIZE.width });
@@ -51,7 +51,7 @@ function mount(
     usePagesMode({
       activeTab: tab,
       canEdit: true,
-      tabLoaded: false,
+      tabLoaded: opts.tabLoaded ?? false,
       commitTabs: vi.fn(),
       canvasMainRef: { current: canvas },
       setViewportZoom: viewport.setZoom,
@@ -90,7 +90,6 @@ beforeEach(() => {
     ],
   });
   resetCanvasGesturesForTests();
-  vi.mocked(track).mockClear();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -107,100 +106,92 @@ describe('a pan letting go', () => {
     act(() => end());
     nextFrame();
     expect(viewport.get()).toEqual(fitOf('p3'));
-    expect(track).toHaveBeenCalledWith('UI', 'Used', 'PageSwipe');
+  });
+});
+
+// docs/specs/007-editor/pages-mode.md "Getting around the pages": the canvas says when the view is at rest.
+describe('the view at rest', () => {
+  it('is marked once the tab has landed and no snap waits, and unmarked while one does', () => {
+    const canvas = document.createElement('main');
+    const viewport = createViewportStore(1);
+    mount(viewport, { canvas, tabLoaded: true });
+    const atRest = () => canvas.hasAttribute('data-view-at-rest');
+    expect(atRest()).toBe(false);
+    // The landing frame (a frame after the tab loads) moves the view, so a rest's snap waits.
+    nextFrame();
+    expect(viewport.get().zoom).not.toBe(1);
+    expect(atRest()).toBe(false);
+    rest();
+    expect(atRest()).toBe(true);
+    // A move by anything but a hand waits for its snap; a pointer going down calls the snap off.
+    act(() => viewport.setView(pannedFromP2(300)));
+    expect(atRest()).toBe(false);
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 }));
+    });
+    expect(atRest()).toBe(true);
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
+    });
+    expect(atRest()).toBe(false);
+    rest();
+    rest();
+    expect(viewport.get()).toEqual(fitOf('p2'));
+    expect(atRest()).toBe(true);
   });
 
-  it('springs back onto the page after a small one', () => {
+  it("is marked at once for a view moved for the writing's caret, which never snaps", () => {
+    const canvas = document.createElement('main');
+    const viewport = createViewportStore(1);
+    mount(viewport, { canvas, tabLoaded: true });
+    nextFrame();
+    rest();
+    act(() => viewport.setView(pannedFromP2(300)));
+    expect(canvas.hasAttribute('data-view-at-rest')).toBe(false);
+    act(() =>
+      setActiveArticle({
+        handle: { flow: 'f' },
+        pageId: 'p2',
+        focused: true,
+      } as unknown as ActiveArticle),
+    );
+    act(() => viewport.setView(pannedFromP2(200)));
+    expect(canvas.hasAttribute('data-view-at-rest')).toBe(true);
+    act(() => setActiveArticle(null));
+  });
+});
+
+describe('a view moved by anything else', () => {
+  it("leaves a view moved for the writing's caret where it is", () => {
     const viewport = createViewportStore(fitOf('p2').zoom);
-    viewport.setView(fitOf('p2'));
     mount(viewport);
+    act(() =>
+      setActiveArticle({
+        handle: { flow: 'f' },
+        pageId: 'p2',
+        focused: true,
+      } as unknown as ActiveArticle),
+    );
+    // The caret kept in sight: a short pan toward the next page, as a reveal makes it.
+    const revealed = pannedFromP2(300);
+    act(() => viewport.setView(revealed));
+    rest();
+    rest();
+    expect(viewport.get()).toEqual(revealed);
+    // A hand on the canvas still lets go onto a page.
+    act(() => viewport.setView(fitOf('p2')));
     let end = () => {};
     act(() => {
       end = beginCanvasGesture('pan');
     });
     act(() => viewport.setView(pannedFromP2(60)));
-    // Held still long enough that it is no flick.
     act(() => {
       vi.advanceTimersByTime(FLICK_WINDOW_MS + 20);
     });
     act(() => end());
     nextFrame();
     expect(viewport.get()).toEqual(fitOf('p2'));
-    expect(track).not.toHaveBeenCalled();
-  });
-
-  it('never snaps while a pointer is still held, then does once it lifts', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    viewport.setView(fitOf('p2'));
-    mount(viewport);
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 }));
-    });
-    let end = () => {};
-    act(() => {
-      end = beginCanvasGesture('pan');
-    });
-    act(() => viewport.setView(pannedFromP2(300)));
-    act(() => end());
-    nextFrame();
-    expect(viewport.get()).toEqual(pannedFromP2(300));
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
-    });
-    nextFrame();
-    expect(viewport.get()).toEqual(fitOf('p3'));
-  });
-});
-
-describe('a zoom letting go', () => {
-  it('fits the page when zoomed out past it, and never turns the page', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    viewport.setView(fitOf('p2'));
-    mount(viewport);
-    let end = () => {};
-    act(() => {
-      end = beginCanvasGesture('zoom');
-    });
-    act(() => viewport.setView({ ...pannedFromP2(300), zoom: fitOf('p2').zoom / 2 }));
-    act(() => end());
-    nextFrame();
-    expect(viewport.get()).toEqual(fitOf('p2'));
-  });
-});
-
-describe('a view moved by anything else', () => {
-  it('snaps once it has rested, not before', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    mount(viewport);
-    act(() => viewport.setView({ zoom: fitOf('p2').zoom / 3, offset: fitOf('p2').offset }));
-    act(() => {
-      vi.advanceTimersByTime(VIEW_REST_MS - 10);
-    });
-    expect(viewport.get().zoom).toBe(fitOf('p2').zoom / 3);
-    rest();
-    expect(viewport.get()).toEqual(fitOf('p2'));
-  });
-
-  it('leaves the view be while following someone', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    mount(viewport, { suspended: () => true });
-    const loose = { zoom: fitOf('p2').zoom / 3, offset: fitOf('p2').offset };
-    act(() => viewport.setView(loose));
-    rest();
-    expect(viewport.get()).toEqual(loose);
-  });
-});
-
-describe('flickVelocity', () => {
-  it('is the speed over the last window, 0 once it had stopped', () => {
-    const samples = [
-      { t: 0, x: 0 },
-      { t: 100, x: -10 },
-      { t: 150, x: -60 },
-    ];
-    expect(flickVelocity(samples, 150)).toBe(-1);
-    expect(flickVelocity(samples, 150 + FLICK_WINDOW_MS + 1)).toBe(0);
-    expect(flickVelocity([], 0)).toBe(0);
+    act(() => setActiveArticle(null));
   });
 });
 
@@ -231,18 +222,5 @@ describe('text on the canvas with the caret', () => {
     rest();
     expect(viewport.get()).toEqual(fitOf('p2'));
     canvas.remove();
-  });
-
-  it('reads the caret as in text only for a text field inside the canvas', () => {
-    const canvas = document.createElement('main');
-    const field = document.createElement('input');
-    const button = document.createElement('button');
-    canvas.append(field, button);
-    const outside = document.createElement('textarea');
-    expect(textHasCaretIn(canvas, field)).toBe(true);
-    expect(textHasCaretIn(canvas, button)).toBe(false);
-    expect(textHasCaretIn(canvas, outside)).toBe(false);
-    expect(textHasCaretIn(null, field)).toBe(false);
-    expect(textHasCaretIn(canvas, null)).toBe(false);
   });
 });

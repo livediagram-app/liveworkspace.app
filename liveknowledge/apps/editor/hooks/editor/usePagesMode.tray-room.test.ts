@@ -13,8 +13,8 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 type SnapOptions = { fitOf: (page: unknown) => { zoom: number; offset: { x: number; y: number } } };
 const snap = vi.hoisted(() => ({ options: null as unknown }));
-vi.mock('./usePageSnap', async (original) => ({
-  ...(await original<typeof import('./usePageSnap')>()),
+vi.mock('@liveworkspace/workbench/hooks/editor/usePageSnap', async (original) => ({
+  ...(await original<typeof import('@liveworkspace/workbench/hooks/editor/usePageSnap')>()),
   usePageSnap: (options: unknown) => {
     snap.options = options;
   },

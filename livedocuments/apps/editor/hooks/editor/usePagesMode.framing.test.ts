@@ -13,7 +13,7 @@ import {
   type ViewportStore,
 } from '@liveworkspace/workbench/lib/viewport-store';
 import { usePagesMode } from './usePagesMode';
-import { VIEW_REST_MS } from './usePageSnap';
+import { VIEW_REST_MS } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { glideViewport } from '@liveworkspace/workbench/lib/viewport-glide';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

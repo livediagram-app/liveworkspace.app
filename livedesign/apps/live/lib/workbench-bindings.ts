@@ -19,6 +19,7 @@ import {
   PANEL_PRESENCE_EVENT,
   RELOAD_GUARD_KEY,
   SPOTLIGHT_CONFIG_KEY,
+  LAST_PAGE_STORAGE_KEY,
   SPLIT_VIEW_FRACTION_KEY,
   SPLIT_VIEW_PAIR_PREFIX,
   START_QUERY_KEY,
@@ -47,6 +48,7 @@ export function bindWorkbench(): void {
     emptyCardDismissedKey: EMPTY_CARD_DISMISSED_KEY,
     formatConfigKey: FORMAT_CONFIG_KEY,
     spotlightConfigKey: SPOTLIGHT_CONFIG_KEY,
+    lastPageStorageKey: LAST_PAGE_STORAGE_KEY,
     // A page picture's Blur is made off the main thread (docs/specs/007-editor/pages-mode.md "Image backgrounds"):
     // the worker's entry sits beside this file, so the bundler builds it from here.
     blurWorker: () =>
