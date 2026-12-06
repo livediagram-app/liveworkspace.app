@@ -1,5 +1,5 @@
 // The surfaces' shared reads: who is signed in (asked fresh on opening), and a call's result with its state.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '../background/auth';
 import { RpcError } from '../shared/rpc';
 import { rpc } from './rpc';
@@ -19,34 +19,46 @@ export function useSession(): { session: Session | null; recheck: () => void } {
   return { session, recheck };
 }
 
-export type Loaded<T> = { data: T | undefined; error: RpcError | null; loading: boolean; reload: () => void };
+export type Loaded<T> = {
+  data: T | undefined;
+  error: RpcError | null;
+  loading: boolean;
+  reload: () => void;
+};
 
 /** `load()`'s answer, again whenever `deps` change; an older answer never overwrites a newer one. */
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): Loaded<T> {
-  const [data, setData] = useState<T | undefined>(undefined);
-  const [error, setError] = useState<RpcError | null>(null);
-  const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
-  const turn = useRef(0);
+  const key = JSON.stringify([...deps, tick]);
+  // The latest answer and the key it answered; a different key reads as loading, keeping the last data on show.
+  const [held, setHeld] = useState<{ key: string; data: T | undefined; error: RpcError | null }>({
+    key: '',
+    data: undefined,
+    error: null,
+  });
   useEffect(() => {
-    const mine = ++turn.current;
-    setLoading(true);
+    let live = true;
     load().then(
-      (value) => {
-        if (mine !== turn.current) return;
-        setData(value);
-        setError(null);
-        setLoading(false);
-      },
-      (e: unknown) => {
-        if (mine !== turn.current) return;
-        setError(e instanceof RpcError ? e : new RpcError('failed', String(e)));
-        setLoading(false);
-      },
+      (data) => live && setHeld({ key, data, error: null }),
+      (e: unknown) =>
+        live &&
+        setHeld((h) => ({
+          key,
+          data: h.data,
+          error: e instanceof RpcError ? e : new RpcError('failed', String(e)),
+        })),
     );
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the caller names what the load reads
-  }, [...deps, tick]);
-  return { data, error, loading, reload: () => setTick((t) => t + 1) };
+    return () => {
+      live = false;
+    };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the caller names what the load reads, in `key`
+  }, [key]);
+  return {
+    data: held.data,
+    error: held.key === key ? held.error : null,
+    loading: held.key !== key,
+    reload: () => setTick((t) => t + 1),
+  };
 }
 
 /** A value that settles `ms` after its last change: search as the person types. */

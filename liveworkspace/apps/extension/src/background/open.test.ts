@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetChrome } from '../test/setup';
-import { CALL_WINDOW, newUrl, openCallWindow, openPanel, openTab, signInUrl, signOut, takePanelItem } from './open';
+import {
+  CALL_WINDOW,
+  newUrl,
+  openCallWindow,
+  openPanel,
+  openTab,
+  signInUrl,
+  signOut,
+  takePanelItem,
+} from './open';
 
 let chromeStub: ReturnType<typeof resetChrome>;
 beforeEach(() => {
@@ -10,9 +19,17 @@ beforeEach(() => {
 describe('open', () => {
   it('opens a tab beside the one acted on', async () => {
     await openTab('https://a', { index: 3, windowId: 2 } as chrome.tabs.Tab);
-    expect(chromeStub.tabs.create).toHaveBeenCalledWith({ url: 'https://a', index: 4, windowId: 2 });
+    expect(chromeStub.tabs.create).toHaveBeenCalledWith({
+      url: 'https://a',
+      index: 4,
+      windowId: 2,
+    });
     await openTab('https://b');
-    expect(chromeStub.tabs.create).toHaveBeenLastCalledWith({ url: 'https://b', index: undefined, windowId: undefined });
+    expect(chromeStub.tabs.create).toHaveBeenLastCalledWith({
+      url: 'https://b',
+      index: undefined,
+      windowId: undefined,
+    });
   });
 
   it('opens the side panel, holding the item it should show once', async () => {
@@ -34,18 +51,25 @@ describe('open', () => {
       top: 80,
       focused: true,
     });
-    expect(win.id).toBe(77);
+    expect(win?.id).toBe(77);
     chromeStub.windows.getLastFocused.mockRejectedValueOnce(new Error('none'));
     await openCallWindow('https://call2');
-    expect(chromeStub.windows.create).toHaveBeenLastCalledWith(expect.objectContaining({ left: undefined, top: undefined }));
+    expect(chromeStub.windows.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ left: undefined, top: undefined }),
+    );
   });
 
   it('builds the sign-in and new links, and signs out through the site', async () => {
     expect(signInUrl()).toBe('https://www.liveworkspace.app/sign-in?return=%2Fexplorer');
     expect(newUrl('liveplanner', 't1')).toContain('team=t1');
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('{}', { status: 200 }));
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }));
     expect(await signOut()).toBe(true);
-    expect(fetch).toHaveBeenCalledWith('https://www.liveworkspace.app/api/auth/sign-out', expect.objectContaining({ method: 'POST', credentials: 'include' }));
+    expect(fetch).toHaveBeenCalledWith(
+      'https://www.liveworkspace.app/api/auth/sign-out',
+      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    );
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     expect(await signOut()).toBe(false);
     fetch.mockRestore();

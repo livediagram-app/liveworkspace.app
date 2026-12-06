@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetChrome } from '../test/setup';
 import type { InboxRowView } from '../shared/types';
-import { BADGE_GREEN, BADGE_RED, badgeFace, notificationAction, notifyCall, notifyInbox, paintBadge } from './notify';
+import {
+  BADGE_GREEN,
+  BADGE_RED,
+  badgeFace,
+  notificationAction,
+  notifyCall,
+  notifyInbox,
+  paintBadge,
+} from './notify';
 
 const row = (key: string, over: Partial<InboxRowView> = {}): InboxRowView => ({
   key,
@@ -48,21 +56,68 @@ describe('notifyInbox', () => {
   it('learns what is there on the first look, then notifies only new unread rows, three at most', async () => {
     expect(await notifyInbox([row('a')])).toEqual([]);
     expect(chromeStub.notifications.create).not.toHaveBeenCalled();
-    const fresh = await notifyInbox([row('a'), row('b'), row('c'), row('d'), row('e'), row('f', { unread: false }), row('g', { kind: 'call' })]);
+    const fresh = await notifyInbox([
+      row('a'),
+      row('b'),
+      row('c'),
+      row('d'),
+      row('e'),
+      row('f', { unread: false }),
+      row('g', { kind: 'call' }),
+    ]);
     expect(fresh.map((r) => r.key)).toEqual(['b', 'c', 'd']);
-    expect(chromeStub.notifications.create).toHaveBeenCalledWith('open:https://x/b', expect.objectContaining({ title: 'Priya commented on Checkout', message: 'Hi' }));
-    expect(await notifyInbox([row('b'), row('c'), row('d'), row('e', { quote: null })])).toEqual([]);
+    expect(chromeStub.notifications.create).toHaveBeenCalledWith(
+      'open:https://x/b',
+      expect.objectContaining({ title: 'Priya commented on Checkout', message: 'Hi' }),
+    );
+    expect(await notifyInbox([row('b'), row('c'), row('d'), row('e', { quote: null })])).toEqual(
+      [],
+    );
   });
 });
 
 describe('notifyCall and actions', () => {
   it('asks to join a new call, naming who is in it', () => {
-    notifyCall({ itemId: 'h', app: 'livehuddle', title: 'Studio', people: 1, names: ['Lee'], link: 'https://c' });
-    expect(chromeStub.notifications.create).toHaveBeenCalledWith('join:https://c', expect.objectContaining({ title: 'A call started in Studio', message: 'Lee is in it', requireInteraction: true }));
-    notifyCall({ itemId: 'h', app: 'livehuddle', title: 'Studio', people: 2, names: [], link: 'https://d' });
-    expect(chromeStub.notifications.create).toHaveBeenLastCalledWith('join:https://d', expect.objectContaining({ message: '' }));
-    notifyCall({ itemId: 'h', app: 'livehuddle', title: 'S', people: 2, names: ['A', 'B'], link: 'e' });
-    expect(chromeStub.notifications.create).toHaveBeenLastCalledWith('join:e', expect.objectContaining({ message: 'A, B are in it' }));
+    notifyCall({
+      itemId: 'h',
+      app: 'livehuddle',
+      title: 'Studio',
+      people: 1,
+      names: ['Lee'],
+      link: 'https://c',
+    });
+    expect(chromeStub.notifications.create).toHaveBeenCalledWith(
+      'join:https://c',
+      expect.objectContaining({
+        title: 'A call started in Studio',
+        message: 'Lee is in it',
+        requireInteraction: true,
+      }),
+    );
+    notifyCall({
+      itemId: 'h',
+      app: 'livehuddle',
+      title: 'Studio',
+      people: 2,
+      names: [],
+      link: 'https://d',
+    });
+    expect(chromeStub.notifications.create).toHaveBeenLastCalledWith(
+      'join:https://d',
+      expect.objectContaining({ message: '' }),
+    );
+    notifyCall({
+      itemId: 'h',
+      app: 'livehuddle',
+      title: 'S',
+      people: 2,
+      names: ['A', 'B'],
+      link: 'e',
+    });
+    expect(chromeStub.notifications.create).toHaveBeenLastCalledWith(
+      'join:e',
+      expect.objectContaining({ message: 'A, B are in it' }),
+    );
   });
 
   it('reads a notification’s id back to what it does', () => {

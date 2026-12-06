@@ -39,8 +39,7 @@ function area(name: string, changed: ReturnType<typeof event>) {
   };
 }
 
-// oxlint-disable-next-line typescript/no-explicit-any -- a stand-in, shaped per test
-export function resetChrome(): any {
+export function resetChrome() {
   const changed = event();
   const chromeStub = {
     runtime: {

@@ -1,7 +1,11 @@
 // The team the popup shows and makes new items in, beside the wordmark; hidden for someone in no team.
 import { ChevronDownIcon } from '../ui/icons';
 
-type Props = { team: string | null; teams: { id: string; name: string }[]; onTeam: (team: string | null) => void };
+type Props = {
+  team: string | null;
+  teams: { id: string; name: string }[];
+  onTeam: (team: string | null) => void;
+};
 
 export function TeamSwitch({ team, teams, onTeam }: Props) {
   if (!teams.length) return null;

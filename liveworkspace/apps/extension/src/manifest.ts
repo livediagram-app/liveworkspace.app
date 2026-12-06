@@ -22,8 +22,16 @@ export function hostPermissions(environment: Environment): string[] {
   return SITES.map((site) => `${siteOrigin(site, environment)}/*`);
 }
 
-export function buildManifest(environment: Environment, version: string): chrome.runtime.ManifestV3 {
-  const icons = { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' };
+export function buildManifest(
+  environment: Environment,
+  version: string,
+): chrome.runtime.ManifestV3 {
+  const icons = {
+    16: 'icons/icon-16.png',
+    32: 'icons/icon-32.png',
+    48: 'icons/icon-48.png',
+    128: 'icons/icon-128.png',
+  };
   return {
     manifest_version: 3,
     name: environment === 'development' ? `${EXTENSION_NAME} (local)` : EXTENSION_NAME,
@@ -32,19 +40,43 @@ export function buildManifest(environment: Environment, version: string): chrome
     version,
     minimum_chrome_version: '123',
     icons,
-    action: { default_popup: 'popup/index.html', default_icon: icons, default_title: EXTENSION_NAME },
+    action: {
+      default_popup: 'popup/index.html',
+      default_icon: icons,
+      default_title: EXTENSION_NAME,
+    },
     background: { service_worker: 'background.js', type: 'module' },
     side_panel: { default_path: 'sidepanel/index.html' },
     options_page: 'options/index.html',
     chrome_url_overrides: { newtab: 'newtab/index.html' },
-    permissions: ['storage', 'alarms', 'sidePanel', 'contextMenus', 'scripting', 'activeTab', 'notifications', 'search'],
+    permissions: [
+      'storage',
+      'alarms',
+      'sidePanel',
+      'contextMenus',
+      'scripting',
+      'activeTab',
+      'notifications',
+      'search',
+    ],
     host_permissions: hostPermissions(environment),
     optional_host_permissions: ['<all_urls>'],
     commands: {
-      _execute_action: { suggested_key: { default: 'Alt+Shift+L' }, description: 'Open liveworkspace' },
-      'command-bar': { suggested_key: { default: 'Alt+L' }, description: 'Search and act on this page' },
-      capture: { suggested_key: { default: 'Alt+Shift+S' }, description: 'Capture part of this page' },
+      _execute_action: {
+        suggested_key: { default: 'Alt+Shift+L' },
+        description: 'Open liveworkspace',
+      },
+      'command-bar': {
+        suggested_key: { default: 'Alt+L' },
+        description: 'Search and act on this page',
+      },
+      capture: {
+        suggested_key: { default: 'Alt+Shift+S' },
+        description: 'Capture part of this page',
+      },
     },
-    web_accessible_resources: [{ resources: ['icons/*'], matches: ['<all_urls>'], use_dynamic_url: true }],
-  } as chrome.runtime.ManifestV3;
+    web_accessible_resources: [
+      { resources: ['icons/*'], matches: ['<all_urls>'], use_dynamic_url: true },
+    ],
+  };
 }

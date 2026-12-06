@@ -1,5 +1,14 @@
 // A person as a round of colour and initials: their own colour when the app gave one, else one from their name.
-const PALETTE = ['#4f46e5', '#db2777', '#059669', '#d97706', '#0284c7', '#7c3aed', '#be123c', '#0f766e'];
+const PALETTE = [
+  '#4f46e5',
+  '#db2777',
+  '#059669',
+  '#d97706',
+  '#0284c7',
+  '#7c3aed',
+  '#be123c',
+  '#0f766e',
+];
 
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -15,7 +24,17 @@ export function colourOf(name: string): string {
   return PALETTE[Math.abs(hash) % PALETTE.length] as string;
 }
 
-export function Avatar({ name, colour, size = 24, ring }: { name: string; colour?: string | null; size?: number; ring?: string }) {
+export function Avatar({
+  name,
+  colour,
+  size = 24,
+  ring,
+}: {
+  name: string;
+  colour?: string | null;
+  size?: number;
+  ring?: string;
+}) {
   return (
     <span
       aria-hidden="true"

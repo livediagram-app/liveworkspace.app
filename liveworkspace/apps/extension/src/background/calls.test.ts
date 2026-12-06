@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetChrome } from '../test/setup';
 import { createCalls } from './calls';
 
-const call = (itemId: string) => ({ itemId, app: 'livehuddle' as const, title: itemId, people: 1, names: ['Lee'], link: `l/${itemId}` });
+const call = (itemId: string) => ({
+  itemId,
+  app: 'livehuddle' as const,
+  title: itemId,
+  people: 1,
+  names: ['Lee'],
+  link: `l/${itemId}`,
+});
 
 let chromeStub: ReturnType<typeof resetChrome>;
 beforeEach(() => {

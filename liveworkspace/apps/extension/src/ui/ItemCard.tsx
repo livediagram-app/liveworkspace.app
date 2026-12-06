@@ -8,9 +8,13 @@ import { Preview } from './Preview';
 import { ago } from './time';
 
 export function liveLine(item: ItemView): { text: string; live: boolean } {
-  if (item.call) return { text: `In a call · ${item.call.people} ${item.call.people === 1 ? 'person' : 'people'}`, live: true };
+  if (item.call)
+    return {
+      text: `In a call · ${item.call.people} ${item.call.people === 1 ? 'person' : 'people'}`,
+      live: true,
+    };
   if (item.editor) return { text: `${item.editor} edited it lately`, live: true };
-  return { text: `${appNoun(item.app)} · ${ago(item.updatedAt)} ago`, live: false };
+  return { text: `${appNoun(item.app)} · ${ago(item.updatedAt)}`, live: false };
 }
 
 type CardProps = {
@@ -40,8 +44,14 @@ export function ItemCard({ item, appearance, onOpen, previewClass = 'h-28' }: Ca
       <div className="flex items-center gap-2 border-t border-slate-100 px-2.5 py-2 dark:border-slate-800">
         <AppIcon app={item.app} size={20} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-semibold text-slate-900 group-hover:underline dark:text-slate-100">{item.title}</div>
-          <div className={`truncate text-[11px] ${line.live ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>{line.text}</div>
+          <div className="truncate text-[13px] font-semibold text-slate-900 group-hover:underline dark:text-slate-100">
+            {item.title}
+          </div>
+          <div
+            className={`truncate text-[11px] ${line.live ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            {line.text}
+          </div>
         </div>
       </div>
     </button>
@@ -70,8 +80,14 @@ export function ItemRow({ item, selected = false, onPick, onHover, id }: RowProp
     >
       <AppIcon app={item.app} size={28} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</div>
-        <div className={`truncate text-xs ${line.live ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>{line.text}</div>
+        <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {item.title}
+        </div>
+        <div
+          className={`truncate text-xs ${line.live ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
+        >
+          {line.text}
+        </div>
       </div>
       <span className="text-[11px] text-slate-500 dark:text-slate-400">{appNoun(item.app)}</span>
     </div>

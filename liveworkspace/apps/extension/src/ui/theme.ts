@@ -11,7 +11,9 @@ export function appearanceOf(choice: Settings['appearance']): Appearance {
 }
 
 /** The appearance in force, kept on `root`'s `dark` class. */
-export function useAppearance(root: HTMLElement | null = globalThis.document?.documentElement ?? null): Appearance {
+export function useAppearance(
+  root: HTMLElement | null = globalThis.document?.documentElement ?? null,
+): Appearance {
   const [choice, setChoice] = useState<Settings['appearance']>('system');
   const [system, setSystem] = useState(prefersDark());
   useEffect(() => {

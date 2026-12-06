@@ -36,7 +36,8 @@ export async function writeSettings(change: Partial<Settings>): Promise<Settings
 
 export function onSettings(listen: (settings: Settings) => void): () => void {
   const handler = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
-    if (area === 'sync' && changes[KEY]) listen({ ...DEFAULT_SETTINGS, ...(changes[KEY].newValue as Partial<Settings>) });
+    if (area === 'sync' && changes[KEY])
+      listen({ ...DEFAULT_SETTINGS, ...(changes[KEY].newValue as Partial<Settings>) });
   };
   chrome.storage.onChanged.addListener(handler);
   return () => chrome.storage.onChanged.removeListener(handler);

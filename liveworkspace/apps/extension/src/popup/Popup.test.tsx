@@ -62,11 +62,25 @@ beforeEach(() => {
   resetChrome();
   vi.clearAllMocks();
   window.close = close;
-  rpc.session.mockResolvedValue({ signedIn: true, sub: 'u1', email: 'sam@example.com', teams: [{ id: 't1', name: 'Design' }] });
+  rpc.session.mockResolvedValue({
+    signedIn: true,
+    sub: 'u1',
+    email: 'sam@example.com',
+    teams: [{ id: 't1', name: 'Design' }],
+  });
   rpc.home.mockResolvedValue({
     recent: [item('a', { editor: 'Sam' }), item('b', { app: 'liveplanner', title: 'Q1 Launch' })],
     pins: [],
-    live: [{ itemId: 'h', app: 'livehuddle', title: 'Studio', people: 2, names: ['Lee Park', 'Ana Ruiz'], link: 'https://www.livehuddle.app/s/h?call=1' }],
+    live: [
+      {
+        itemId: 'h',
+        app: 'livehuddle',
+        title: 'Studio',
+        people: 2,
+        names: ['Lee Park', 'Ana Ruiz'],
+        link: 'https://www.livehuddle.app/s/h?call=1',
+      },
+    ],
     editing: 1,
   });
   rpc.inbox.mockResolvedValue({ count: 1, rows: [row] });
@@ -102,11 +116,16 @@ describe('Popup', () => {
   it('joins a call in its small window', async () => {
     render(<Popup />);
     fireEvent.click(await screen.findByRole('button', { name: 'Join' }));
-    await waitFor(() => expect(rpc.joinCall).toHaveBeenCalledWith({ link: 'https://www.livehuddle.app/s/h?call=1' }));
+    await waitFor(() =>
+      expect(rpc.joinCall).toHaveBeenCalledWith({ link: 'https://www.livehuddle.app/s/h?call=1' }),
+    );
   });
 
   it('searches as the person types, with the keyboard', async () => {
-    rpc.search.mockResolvedValue([item('x', { title: 'Flow one' }), item('y', { title: 'Flow two' })]);
+    rpc.search.mockResolvedValue([
+      item('x', { title: 'Flow one' }),
+      item('y', { title: 'Flow two' }),
+    ]);
     render(<Popup />);
     const box = await screen.findByRole('combobox', { name: 'Search everything' });
     fireEvent.change(box, { target: { value: 'flow' } });
@@ -122,7 +141,9 @@ describe('Popup', () => {
 
   it('says when nothing matches', async () => {
     render(<Popup />);
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Search everything' }), { target: { value: 'zzz' } });
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Search everything' }), {
+      target: { value: 'zzz' },
+    });
     expect(await screen.findByText('Nothing matches “zzz”.')).toBeTruthy();
   });
 
@@ -136,7 +157,9 @@ describe('Popup', () => {
 
   it('filters by team and makes new items in it', async () => {
     render(<Popup />);
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Team' }), { target: { value: 't1' } });
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Team' }), {
+      target: { value: 't1' },
+    });
     await waitFor(() => expect(rpc.home).toHaveBeenLastCalledWith({ team: 't1' }));
     fireEvent.click(screen.getByRole('button', { name: /^New .* in liveplanner$/ }));
     expect(rpc.newItem).toHaveBeenCalledWith({ app: 'liveplanner', team: 't1' });

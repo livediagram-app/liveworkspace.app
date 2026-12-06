@@ -3,7 +3,15 @@ import type { Api } from './api';
 import { createItems, EVENT_WORDS, itemView, SEARCH_LIMIT, summaryLine } from './items';
 
 const item = (id: string, over: Record<string, unknown> = {}) =>
-  ({ id, app: 'livediagram', title: `Item ${id}`, teamId: 't1', updatedAt: 10, summary: null, ...over }) as never;
+  ({
+    id,
+    app: 'livediagram',
+    title: `Item ${id}`,
+    teamId: 't1',
+    updatedAt: 10,
+    summary: null,
+    ...over,
+  }) as never;
 
 function setup() {
   const index = {
@@ -13,8 +21,18 @@ function setup() {
         pins: [item('p')],
         live: [
           { item: item('a'), editedAt: 1, editor: { id: 'u2', name: 'Sam' }, call: null },
-          { item: item('h', { app: 'livehuddle', title: 'Studio' }), editedAt: 1, editor: null, call: { people: 2, names: ['Lee', 'Ana'], link: 'https://x/call' } },
-          { item: item('q', { app: 'livehuddle' }), editedAt: 1, editor: null, call: { people: 0, names: [], link: 'l' } },
+          {
+            item: item('h', { app: 'livehuddle', title: 'Studio' }),
+            editedAt: 1,
+            editor: null,
+            call: { people: 2, names: ['Lee', 'Ana'], link: 'https://x/call' },
+          },
+          {
+            item: item('q', { app: 'livehuddle' }),
+            editedAt: 1,
+            editor: null,
+            call: { people: 0, names: [], link: 'l' },
+          },
         ],
         calls: {},
         layout: null,
@@ -26,7 +44,9 @@ function setup() {
     unpinItem: vi.fn(async () => undefined),
     listShared: vi.fn(async () => ({ shared: [{ item: item('s') }], nextCursor: null })),
     getItem: vi.fn(async () => ({ item: item('g', { title: '' }) })),
-    itemHistory: vi.fn(async () => ({ events: [{ type: 'edited', actorName: 'Sam', occurredAt: 99 }] })),
+    itemHistory: vi.fn(async () => ({
+      events: [{ type: 'edited', actorName: 'Sam', occurredAt: 99 }],
+    })),
   };
   const raw = vi.fn(async () => new Response('<svg/>', { status: 200 }));
   const api = { index, raw, workspace: () => 'https://www.liveworkspace.app' } as unknown as Api;
@@ -35,14 +55,19 @@ function setup() {
 
 describe('summaryLine and itemView', () => {
   it('says what an item holds', () => {
-    expect(summaryLine({ summary: { elements: 1, comments: 3 } } as never)).toBe('1 element · 3 comments');
-    expect(summaryLine({ summary: { elements: 2, comments: 1 } } as never)).toBe('2 elements · 1 comment');
+    expect(summaryLine({ summary: { elements: 1, comments: 3 } })).toBe('1 element · 3 comments');
+    expect(summaryLine({ summary: { elements: 2, comments: 1 } })).toBe('2 elements · 1 comment');
     expect(summaryLine({ summary: null } as never)).toBeNull();
   });
 
   it('leaves out an app the extension doesn’t know and names an untitled item', () => {
     expect(itemView(item('x', { app: 'nope' }))).toBeNull();
-    expect(itemView(item('x', { title: '', teamId: undefined }))).toMatchObject({ title: 'Untitled', teamId: null, editor: null, call: null });
+    expect(itemView(item('x', { title: '', teamId: undefined }))).toMatchObject({
+      title: 'Untitled',
+      teamId: null,
+      editor: null,
+      call: null,
+    });
   });
 });
 
@@ -50,11 +75,22 @@ describe('createItems', () => {
   it('reads Home: recent, pins, live calls with people in, and who is editing', async () => {
     const { items, index } = setup();
     const home = await items.home({ team: 't1' });
-    expect(index.listItems).toHaveBeenCalledWith(expect.objectContaining({ view: 'recent', dash: true, team: 't1' }));
+    expect(index.listItems).toHaveBeenCalledWith(
+      expect.objectContaining({ view: 'recent', dash: true, team: 't1' }),
+    );
     expect(home.recent.map((i) => i.id)).toEqual(['a']);
     expect(home.recent[0]?.editor).toBe('Sam');
     expect(home.pins.map((i) => i.id)).toEqual(['p']);
-    expect(home.live).toEqual([{ itemId: 'h', app: 'livehuddle', title: 'Studio', people: 2, names: ['Lee', 'Ana'], link: 'https://x/call' }]);
+    expect(home.live).toEqual([
+      {
+        itemId: 'h',
+        app: 'livehuddle',
+        title: 'Studio',
+        people: 2,
+        names: ['Lee', 'Ana'],
+        link: 'https://x/call',
+      },
+    ]);
     expect(home.editing).toBe(1);
   });
 
@@ -63,7 +99,13 @@ describe('createItems', () => {
     expect(await items.search({ q: '  ' })).toEqual([]);
     expect(index.listItems).not.toHaveBeenCalled();
     await items.search({ q: ' flow ', app: 'livediagram' });
-    expect(index.listItems).toHaveBeenCalledWith({ view: 'all', q: 'flow', limit: SEARCH_LIMIT, team: undefined, app: 'livediagram' });
+    expect(index.listItems).toHaveBeenCalledWith({
+      view: 'all',
+      q: 'flow',
+      limit: SEARCH_LIMIT,
+      team: undefined,
+      app: 'livediagram',
+    });
   });
 
   it('reads pins, shared, one item, and pins and unpins', async () => {
@@ -83,7 +125,9 @@ describe('createItems', () => {
     expect(url).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg/>')}`);
     await items.preview({ id: 'a', v: 1, appearance: 'dark' });
     expect(raw).toHaveBeenCalledTimes(1);
-    expect(raw).toHaveBeenCalledWith('https://www.liveworkspace.app/api/previews/items/a?v=1&appearance=dark');
+    expect(raw).toHaveBeenCalledWith(
+      'https://www.liveworkspace.app/api/previews/items/a?v=1&appearance=dark',
+    );
     raw.mockResolvedValueOnce(new Response('', { status: 404 }));
     expect(await items.preview({ id: 'b', v: 1, appearance: 'light' })).toBeNull();
   });
@@ -101,8 +145,14 @@ describe('createItems', () => {
 
   it('says the latest change in words, and nothing when there is no history', async () => {
     const { items, index } = setup();
-    expect(await items.latest({ id: 'a' })).toEqual({ who: 'Sam', what: EVENT_WORDS.edited, at: 99 });
-    index.itemHistory.mockResolvedValueOnce({ events: [{ type: 'opened_by_visitor', actorName: null, occurredAt: 1 }] } as never);
+    expect(await items.latest({ id: 'a' })).toEqual({
+      who: 'Sam',
+      what: EVENT_WORDS.edited,
+      at: 99,
+    });
+    index.itemHistory.mockResolvedValueOnce({
+      events: [{ type: 'opened_by_visitor', actorName: null, occurredAt: 1 }],
+    } as never);
     expect(await items.latest({ id: 'a' })).toEqual({ who: null, what: 'changed it', at: 1 });
     index.itemHistory.mockRejectedValueOnce(new Error('x'));
     expect(await items.latest({ id: 'a' })).toBeNull();

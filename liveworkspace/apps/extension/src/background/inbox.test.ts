@@ -25,19 +25,47 @@ const thread = (over: Record<string, unknown> = {}) => ({
 });
 
 const data = (over: Partial<InboxResponse> = {}) =>
-  ({ threads: [], actions: [], forms: [], calls: [], read: { before: 0, at: {} }, ...over }) as unknown as InboxResponse;
+  ({
+    threads: [],
+    actions: [],
+    forms: [],
+    calls: [],
+    read: { before: 0, at: {} },
+    ...over,
+  }) as unknown as InboxResponse;
 
 describe('inboxRows', () => {
   it('lists threads newest first, a mention said as one, with a link to the tab', () => {
-    const rows = inboxRows(data({ threads: [thread(), thread({ elementId: 'el2', latestAt: 3_000, mentionsYou: true })] as never }), 'u1');
+    const rows = inboxRows(
+      data({
+        threads: [
+          thread(),
+          thread({ elementId: 'el2', latestAt: 3_000, mentionsYou: true }),
+        ] as never,
+      }),
+      'u1',
+    );
     expect(rows.map((r) => r.text)).toEqual(['mentioned you on', 'commented on']);
-    expect(rows[0]).toMatchObject({ kind: 'thread', who: 'Priya Shah', colour: '#db2777', quote: 'Can we move this?', canReply: true, unread: true });
+    expect(rows[0]).toMatchObject({
+      kind: 'thread',
+      who: 'Priya Shah',
+      colour: '#db2777',
+      quote: 'Can we move this?',
+      canReply: true,
+      unread: true,
+    });
     expect(rows[0]?.url).toMatch(/d1#t=tab1$/);
   });
 
   it('leaves out resolved threads and unknown apps, and reads the viewer’s own reply as read', () => {
     const rows = inboxRows(
-      data({ threads: [thread({ resolved: true }), thread({ app: 'other' }), thread({ elementId: 'e3', latestAuthorId: 'u1' })] as never }),
+      data({
+        threads: [
+          thread({ resolved: true }),
+          thread({ app: 'other' }),
+          thread({ elementId: 'e3', latestAuthorId: 'u1' }),
+        ] as never,
+      }),
       'u1',
     );
     expect(rows).toHaveLength(1);
@@ -47,7 +75,10 @@ describe('inboxRows', () => {
   it('reads a row marked read as read', () => {
     const t = thread();
     const key = threadKey(t as never);
-    const rows = inboxRows(data({ threads: [t] as never, read: { before: 0, at: { [key]: 5_000 } } as never }), 'u1');
+    const rows = inboxRows(
+      data({ threads: [t] as never, read: { before: 0, at: { [key]: 5_000 } } }),
+      'u1',
+    );
     expect(rows[0]?.unread).toBe(false);
   });
 
@@ -71,11 +102,40 @@ describe('inboxRows', () => {
     });
     const rows = inboxRows(
       data({
-        actions: [action({}), action({ actionId: 'a2', status: 'done' }), action({ actionId: 'a3', assigneeId: 'u9' }), action({ actionId: 'a4', card: { title: 'Hero' }, assignerName: null })] as never,
+        actions: [
+          action({}),
+          action({ actionId: 'a2', status: 'done' }),
+          action({ actionId: 'a3', assigneeId: 'u9' }),
+          action({ actionId: 'a4', card: { title: 'Hero' }, assignerName: null }),
+        ] as never,
         calls: [
-          { app: 'livehuddle', itemId: 'h1', itemTitle: 'Studio', byName: 'Lee', at: 4_000, live: true, callId: 'k1' },
-          { app: 'livehuddle', itemId: 'h2', itemTitle: 'Desk', byName: 'Lee', at: 500, live: false, callId: 'k2' },
-          { app: 'nope', itemId: 'x', itemTitle: 'x', byName: 'x', at: 1, live: true, callId: 'k3' },
+          {
+            app: 'livehuddle',
+            itemId: 'h1',
+            itemTitle: 'Studio',
+            byName: 'Lee',
+            at: 4_000,
+            live: true,
+            callId: 'k1',
+          },
+          {
+            app: 'livehuddle',
+            itemId: 'h2',
+            itemTitle: 'Desk',
+            byName: 'Lee',
+            at: 500,
+            live: false,
+            callId: 'k2',
+          },
+          {
+            app: 'nope',
+            itemId: 'x',
+            itemTitle: 'x',
+            byName: 'x',
+            at: 1,
+            live: true,
+            callId: 'k3',
+          },
         ] as never,
       }),
       'u1',
@@ -91,7 +151,9 @@ describe('inboxRows', () => {
   });
 
   it('keeps the newest rows only, and names an unnamed author', () => {
-    const many = Array.from({ length: INBOX_ROWS + 5 }, (_, i) => thread({ elementId: `e${i}`, latestAt: i, latestAuthorName: '', latestAgent: null }));
+    const many = Array.from({ length: INBOX_ROWS + 5 }, (_, i) =>
+      thread({ elementId: `e${i}`, latestAt: i, latestAuthorName: '', latestAgent: null }),
+    );
     const rows = inboxRows(data({ threads: many as never }), null);
     expect(rows).toHaveLength(INBOX_ROWS);
     expect(rows[0]?.who).toBe('Someone');
@@ -133,17 +195,25 @@ describe('createInbox', () => {
   });
 
   it('replies through the thread’s own app with the workspace token', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{}', { status: 200 }));
     const { inbox } = setup();
-    await inbox.reply({ row: { app: 'livediagram', itemId: 'd1', tabId: 'tab1', elementId: 'el1' }, text: '  On it  ' });
+    await inbox.reply({
+      row: { app: 'livediagram', itemId: 'd1', tabId: 'tab1', elementId: 'el1' },
+      text: '  On it  ',
+    });
     expect(fetch).toHaveBeenCalled();
     const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/^https:\/\/www\.livediagram\.app\/api\//);
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer tok');
     expect(init.credentials).toBe('omit');
-    expect(String(init.body)).toContain('On it');
+    expect(init.body).toEqual(expect.stringContaining('On it'));
     fetch.mockClear();
-    await inbox.reply({ row: { app: 'livediagram', itemId: 'd1', tabId: 'tab1', elementId: 'el1' }, text: '   ' });
+    await inbox.reply({
+      row: { app: 'livediagram', itemId: 'd1', tabId: 'tab1', elementId: 'el1' },
+      text: '   ',
+    });
     expect(fetch).not.toHaveBeenCalled();
     fetch.mockRestore();
   });

@@ -14,22 +14,27 @@ type Props = {
 };
 
 export function Preview({ item, appearance, className = '', fit = 'cover' }: Props) {
-  const [src, setSrc] = useState<string | null | undefined>(undefined);
+  const key = `${item.id}:${item.updatedAt}:${appearance}`;
+  // The answer for one key; a newer key reads as loading until its own answer comes.
+  const [held, setHeld] = useState<{ key: string; src: string | null } | null>(null);
+  const src = held?.key === key ? held.src : undefined;
+  const setSrc = (next: string | null) => setHeld({ key, src: next });
   useEffect(() => {
     let live = true;
-    setSrc(undefined);
     rpc
       .preview({ id: item.id, v: item.updatedAt, appearance })
-      .then((url) => live && setSrc(url))
-      .catch(() => live && setSrc(null));
+      .then((url) => live && setHeld({ key, src: url }))
+      .catch(() => live && setHeld({ key, src: null }));
     return () => {
       live = false;
     };
-  }, [item.id, item.updatedAt, appearance]);
+  }, [key, item.id, item.updatedAt, appearance]);
 
   return (
     <div className={`relative overflow-hidden bg-slate-100 dark:bg-slate-800 ${className}`}>
-      {src === undefined && <div className="absolute inset-0 animate-shimmer bg-slate-200/70 dark:bg-slate-700/60" />}
+      {src === undefined && (
+        <div className="absolute inset-0 animate-shimmer bg-slate-200/70 dark:bg-slate-700/60" />
+      )}
       {src === null && (
         <div className="absolute inset-0 flex items-center justify-center opacity-80">
           <AppIcon app={item.app} size={28} />

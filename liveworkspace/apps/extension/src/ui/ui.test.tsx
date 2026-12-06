@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetChrome } from '../test/setup';
 import { writeSettings } from '../shared/settings';
@@ -31,7 +39,11 @@ beforeEach(() => {
   resetChrome();
   vi.clearAllMocks();
   dark = false;
-  window.matchMedia = vi.fn(() => ({ matches: dark, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never;
+  window.matchMedia = vi.fn(() => ({
+    matches: dark,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as never;
 });
 afterEach(cleanup);
 
@@ -49,16 +61,26 @@ describe('Avatar', () => {
 
 describe('liveLine and ItemRow', () => {
   it('says a call, an editor, or the app and age', () => {
-    expect(liveLine({ ...item, call: { people: 1, names: ['A'], link: 'l' } })).toEqual({ text: 'In a call · 1 person', live: true });
-    expect(liveLine({ ...item, call: { people: 3, names: [], link: 'l' } }).text).toBe('In a call · 3 people');
-    expect(liveLine({ ...item, editor: 'Sam' })).toEqual({ text: 'Sam edited it lately', live: true });
+    expect(liveLine({ ...item, call: { people: 1, names: ['A'], link: 'l' } })).toEqual({
+      text: 'In a call · 1 person',
+      live: true,
+    });
+    expect(liveLine({ ...item, call: { people: 3, names: [], link: 'l' } }).text).toBe(
+      'In a call · 3 people',
+    );
+    expect(liveLine({ ...item, editor: 'Sam' })).toEqual({
+      text: 'Sam edited it lately',
+      live: true,
+    });
     expect(liveLine(item).live).toBe(false);
   });
 
   it('picks and hovers a row', () => {
     const onPick = vi.fn();
     const onHover = vi.fn();
-    render(<ItemRow item={{ ...item, editor: 'Sam' }} selected onPick={onPick} onHover={onHover} />);
+    render(
+      <ItemRow item={{ ...item, editor: 'Sam' }} selected onPick={onPick} onHover={onHover} />,
+    );
     const row = screen.getByRole('option');
     expect(row.getAttribute('aria-selected')).toBe('true');
     fireEvent.mouseMove(row);
@@ -75,11 +97,15 @@ describe('Preview', () => {
     const img = await screen.findByRole('img', { name: 'Preview of Q1 Launch' });
     expect(img.className).toContain('object-contain');
     fireEvent.error(img);
-    await waitFor(() => expect(screen.queryByRole('img', { name: 'Preview of Q1 Launch' })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('img', { name: 'Preview of Q1 Launch' })).toBeNull(),
+    );
     unmount();
     rpc.preview.mockRejectedValueOnce(new Error('no'));
     render(<Preview item={item} appearance="dark" />);
-    await waitFor(() => expect(rpc.preview).toHaveBeenLastCalledWith({ id: 'a', v: 1, appearance: 'dark' }));
+    await waitFor(() =>
+      expect(rpc.preview).toHaveBeenLastCalledWith({ id: 'a', v: 1, appearance: 'dark' }),
+    );
   });
 });
 
@@ -109,7 +135,9 @@ describe('hooks', () => {
       .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
       .mockResolvedValueOnce('second')
       .mockRejectedValueOnce('boom');
-    const { result, rerender } = renderHook(({ k }) => useLoad(load, [k]), { initialProps: { k: 1 } });
+    const { result, rerender } = renderHook(({ k }) => useLoad(load, [k]), {
+      initialProps: { k: 1 },
+    });
     rerender({ k: 2 });
     await waitFor(() => expect(result.current.data).toBe('second'));
     resolveFirst('first');
@@ -121,7 +149,9 @@ describe('hooks', () => {
 
   it('settles a value after a pause', async () => {
     vi.useFakeTimers();
-    const { result, rerender } = renderHook(({ v }) => useDebounced(v, 100), { initialProps: { v: 'a' } });
+    const { result, rerender } = renderHook(({ v }) => useDebounced(v, 100), {
+      initialProps: { v: 'a' },
+    });
     rerender({ v: 'ab' });
     expect(result.current).toBe('a');
     act(() => void vi.advanceTimersByTime(100));

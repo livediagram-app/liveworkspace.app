@@ -5,7 +5,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 type Tone = 'primary' | 'secondary' | 'quiet' | 'live' | 'danger';
 
 const TONES: Record<Tone, string> = {
-  primary: 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white',
+  primary:
+    'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white',
   secondary:
     'border border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
   quiet: 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
@@ -13,11 +14,27 @@ const TONES: Record<Tone, string> = {
   danger: 'bg-red-600 text-white hover:bg-red-700',
 };
 
-const SIZES = { sm: 'h-8 px-3 text-xs gap-1.5', md: 'h-9 px-3.5 text-[13px] gap-2', lg: 'h-10 px-4 text-sm gap-2' };
+const SIZES = {
+  sm: 'h-8 px-3 text-xs gap-1.5',
+  md: 'h-9 px-3.5 text-[13px] gap-2',
+  lg: 'h-10 px-4 text-sm gap-2',
+};
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: keyof typeof SIZES; icon?: ReactNode };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: Tone;
+  size?: keyof typeof SIZES;
+  icon?: ReactNode;
+};
 
-export function Button({ tone = 'secondary', size = 'md', icon, className = '', children, type = 'button', ...rest }: Props) {
+export function Button({
+  tone = 'secondary',
+  size = 'md',
+  icon,
+  className = '',
+  children,
+  type = 'button',
+  ...rest
+}: Props) {
   return (
     <button
       type={type}
@@ -30,19 +47,8 @@ export function Button({ tone = 'secondary', size = 'md', icon, className = '', 
   );
 }
 
-export function IconButton({ label, className = '', children, type = 'button', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
-  return (
-    <button
-      type={type}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white ${className}`}
-      {...rest}
-    >
-      {children}
-    </button>
-  );
-}
+/** An icon-only button: its label is its accessible name and its tooltip (ui/TipButton). */
+export { TipButton as IconButton } from './TipButton';
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (

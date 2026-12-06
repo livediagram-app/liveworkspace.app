@@ -1,6 +1,7 @@
 // The toolbar popup (extension.md "Toolbar popup"): search, Jump Back In / Starred / Shared With Me with live
 // previews, Live Now, the Inbox, and New, Capture and Open Side Panel. The browser caps it at 800 by 600.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { TipButton } from '../ui/TipButton';
 import type { ItemView } from '../shared/types';
 import { readSettings, writeSettings } from '../shared/settings';
 import { AppIcon, WorkspaceIcon, Wordmark } from '../ui/AppIcon';
@@ -70,14 +71,21 @@ function Body({
     () => (tab === 'starred' ? rpc.pins() : tab === 'shared' ? rpc.shared() : Promise.resolve([])),
     [tab],
   );
-  const results = useLoad<ItemView[]>(() => (q.trim() ? rpc.search({ q, team }) : Promise.resolve([])), [q, team]);
-  const [selected, setSelected] = useState(0);
+  const results = useLoad<ItemView[]>(
+    () => (q.trim() ? rpc.search({ q, team }) : Promise.resolve([])),
+    [q, team],
+  );
+  const [pick, setPick] = useState({ q: '', i: 0 });
+  // The highlight starts at the top for each new search.
+  const selected = pick.q === q ? pick.i : 0;
+  const setSelected = (next: number | ((i: number) => number)) =>
+    setPick({ q, i: typeof next === 'function' ? next(selected) : next });
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
-  useEffect(() => setSelected(0), [q]);
 
   const items = useMemo(() => {
-    const filter = (list: ItemView[] | undefined) => (list ?? []).filter((i) => !team || i.teamId === team);
+    const filter = (list: ItemView[] | undefined) =>
+      (list ?? []).filter((i) => !team || i.teamId === team);
     if (tab === 'recent') return home.data?.recent ?? [];
     return filter(lists.data);
   }, [tab, home.data, lists.data, team]);
@@ -136,7 +144,9 @@ function Body({
             role="combobox"
             aria-expanded={searching}
             aria-controls="popup-results"
-            aria-activedescendant={searching && found[selected] ? `popup-result-${selected}` : undefined}
+            aria-activedescendant={
+              searching && found[selected] ? `popup-result-${selected}` : undefined
+            }
             aria-label="Search everything"
             placeholder="Search diagrams, plans, docs, designs, spaces and pages"
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400"
@@ -148,7 +158,12 @@ function Body({
       </div>
 
       {searching ? (
-        <div id="popup-results" role="listbox" aria-label="Results" className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <div
+          id="popup-results"
+          role="listbox"
+          aria-label="Results"
+          className="min-h-0 flex-1 overflow-y-auto px-3 pb-3"
+        >
           {found.map((item, i) => (
             <ItemRow
               key={item.id}
@@ -160,13 +175,18 @@ function Body({
             />
           ))}
           {!results.loading && found.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">Nothing matches “{query.trim()}”.</p>
+            <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              Nothing matches “{query.trim()}”.
+            </p>
           )}
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 gap-4 px-4">
           <section className="flex min-w-0 flex-1 flex-col" aria-label="Your items">
-            <div role="tablist" className="mb-3 flex gap-4 border-b border-slate-200 dark:border-slate-800">
+            <div
+              role="tablist"
+              className="mb-3 flex gap-4 border-b border-slate-200 dark:border-slate-800"
+            >
               {TABS.map((t) => (
                 <button
                   key={t.id}
@@ -184,26 +204,47 @@ function Body({
               ))}
             </div>
             {(tab === 'recent' ? home.error : lists.error) ? (
-              <Failed message="Your items didn’t load." onRetry={tab === 'recent' ? home.reload : lists.reload} />
+              <Failed
+                message="Your items didn’t load."
+                onRetry={tab === 'recent' ? home.reload : lists.reload}
+              />
             ) : (
               <div className="grid grid-cols-2 gap-3 overflow-y-auto pb-1">
                 {(tab === 'recent' ? home.loading : lists.loading) && items.length === 0
                   ? Array.from({ length: 4 }, (_, i) => (
-                      <div key={i} className="h-[158px] animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800" />
+                      <div
+                        key={i}
+                        className="h-[158px] animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800"
+                      />
                     ))
-                  : items.slice(0, 4).map((item) => (
-                      <ItemCard key={item.id} item={item} appearance={appearance} onOpen={open} previewClass="h-[110px]" />
-                    ))}
+                  : items
+                      .slice(0, 4)
+                      .map((item) => (
+                        <ItemCard
+                          key={item.id}
+                          item={item}
+                          appearance={appearance}
+                          onOpen={open}
+                          previewClass="h-[110px]"
+                        />
+                      ))}
                 {!(tab === 'recent' ? home.loading : lists.loading) && items.length === 0 && (
                   <p className="col-span-2 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-                    {tab === 'starred' ? 'Star items in the Explorer and they show here.' : tab === 'shared' ? 'Nothing shared with you yet.' : 'Nothing opened lately.'}
+                    {tab === 'starred'
+                      ? 'Star items in the Explorer and they show here.'
+                      : tab === 'shared'
+                        ? 'Nothing shared with you yet.'
+                        : 'Nothing opened lately.'}
                   </p>
                 )}
               </div>
             )}
           </section>
 
-          <aside className="flex w-[252px] flex-col gap-3 overflow-y-auto pb-1" aria-label="Live now and Inbox">
+          <aside
+            className="flex w-[252px] flex-col gap-3 overflow-y-auto pb-1"
+            aria-label="Live now and Inbox"
+          >
             <LiveNow calls={home.data?.live ?? []} appearance={appearance} />
             <InboxList />
           </aside>
@@ -213,37 +254,39 @@ function Body({
       <footer className="mt-3 flex items-center gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
         <span className="mr-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300">New</span>
         {APPS.map((app) => (
-          <button
+          <TipButton
             key={app}
-            type="button"
-            aria-label={`New ${appNoun(app).toLowerCase()} in ${app}`}
-            title={`New ${appNoun(app).toLowerCase()} in ${app}`}
+            label={`New ${appNoun(app).toLowerCase()} in ${app}`}
             onClick={() => {
               void rpc.newItem({ app, team });
               window.close();
             }}
-            className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white transition-transform hover:-translate-y-px dark:border-slate-700 dark:bg-slate-950"
+            className="size-9 border border-slate-200 bg-white transition-transform hover:-translate-y-px dark:border-slate-700 dark:bg-slate-950"
           >
             <AppIcon app={app} size={22} />
-          </button>
+          </TipButton>
         ))}
         <span className="flex-1" />
         <Button
           icon={<CaptureIcon />}
-          onClick={async () => {
-            await rpc.capture();
-            window.close();
-          }}
+          onClick={() =>
+            void (async () => {
+              await rpc.capture();
+              window.close();
+            })()
+          }
         >
           Capture
         </Button>
         <Button
           tone="primary"
           icon={<PanelIcon />}
-          onClick={async () => {
-            await rpc.openInPanel({});
-            window.close();
-          }}
+          onClick={() =>
+            void (async () => {
+              await rpc.openInPanel({});
+              window.close();
+            })()
+          }
         >
           Open Side Panel
         </Button>

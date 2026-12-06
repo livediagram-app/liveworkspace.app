@@ -16,8 +16,15 @@ describe('settings', () => {
   it('keeps a change in the synced store and tells listeners', async () => {
     const seen = vi.fn();
     const off = onSettings(seen);
-    await writeSettings({ appearance: 'dark', lastPlaces: { card: { itemId: 'p1', title: 'Plan' } } });
-    expect(await readSettings()).toMatchObject({ appearance: 'dark', newTab: false, lastPlaces: { card: { itemId: 'p1' } } });
+    await writeSettings({
+      appearance: 'dark',
+      lastPlaces: { card: { itemId: 'p1', title: 'Plan' } },
+    });
+    expect(await readSettings()).toMatchObject({
+      appearance: 'dark',
+      newTab: false,
+      lastPlaces: { card: { itemId: 'p1' } },
+    });
     expect(seen).toHaveBeenCalledWith(expect.objectContaining({ appearance: 'dark' }));
     off();
     await writeSettings({ newTab: true });

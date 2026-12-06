@@ -23,7 +23,10 @@ describe('serve', () => {
 
   it('answers an unknown call with a failure, and never reaches the prototype', async () => {
     const { answer } = await call({}, { rpc: 'toString', arg: null });
-    expect(answer).toEqual({ ok: false, error: { code: 'failed', message: 'Unknown call toString' } });
+    expect(answer).toEqual({
+      ok: false,
+      error: { code: 'failed', message: 'Unknown call toString' },
+    });
   });
 
   it('answers a handler’s value, passing the sender', async () => {
@@ -44,14 +47,18 @@ describe('serve', () => {
       ok: false,
       error: { code: 'offline', message: 'Failed to fetch' },
     });
-    expect((await call(fail(new Error('boom')), { rpc: 'go' })).answer).toMatchObject({ error: { code: 'failed', message: 'boom' } });
-    expect((await call(fail('plain'), { rpc: 'go' })).answer).toMatchObject({ error: { code: 'failed', message: 'plain' } });
+    expect((await call(fail(new Error('boom')), { rpc: 'go' })).answer).toMatchObject({
+      error: { code: 'failed', message: 'boom' },
+    });
+    expect((await call(fail('plain'), { rpc: 'go' })).answer).toMatchObject({
+      error: { code: 'failed', message: 'plain' },
+    });
   });
 });
 
 describe('createClient', () => {
   it('sends the call and returns its value', async () => {
-    const send = vi.fn(async () => ({ ok: true, value: 'hi' }) as RpcAnswer);
+    const send = vi.fn(async (): Promise<RpcAnswer> => ({ ok: true, value: 'hi' }));
     const client = createClient<{ hello: (arg: { name: string }) => Promise<string> }>(send);
     await expect(client.hello({ name: 'Sam' })).resolves.toBe('hi');
     expect(send).toHaveBeenCalledWith({ rpc: 'hello', arg: { name: 'Sam' } });
@@ -62,7 +69,11 @@ describe('createClient', () => {
       ok: false,
       error: { code: 'signed_out', message: 'Sign in', status: 401 },
     }));
-    await expect(client.go()).rejects.toMatchObject({ name: 'RpcError', code: 'signed_out', status: 401 });
+    await expect(client.go()).rejects.toMatchObject({
+      name: 'RpcError',
+      code: 'signed_out',
+      status: 401,
+    });
     const silent = createClient<{ go: () => Promise<void> }>(async () => undefined);
     await expect(silent.go()).rejects.toMatchObject({ code: 'failed' });
   });

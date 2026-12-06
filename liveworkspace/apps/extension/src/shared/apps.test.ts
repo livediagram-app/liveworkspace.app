@@ -23,8 +23,12 @@ describe('apps', () => {
     const url = itemUrl('livediagram', 'abc123', 'production');
     expect(url.startsWith('https://www.livediagram.app/')).toBe(true);
     expect(url.endsWith('abc123')).toBe(true);
-    expect(new URL(newItemUrl('liveplanner', 'team1', 'production')).searchParams.get('team')).toBe('team1');
-    expect(new URL(newItemUrl('liveplanner', null, 'production')).searchParams.has('team')).toBe(false);
+    expect(new URL(newItemUrl('liveplanner', 'team1', 'production')).searchParams.get('team')).toBe(
+      'team1',
+    );
+    expect(new URL(newItemUrl('liveplanner', null, 'production')).searchParams.has('team')).toBe(
+      false,
+    );
   });
 
   it('knows each site’s hosts and port block', () => {

@@ -15,7 +15,11 @@ export const appNoun = (app: AppName) => APP_ITEMS[app].noun;
 export const itemUrl = (app: AppName, id: string, environment: Environment = ENVIRONMENT) =>
   `${appOrigin(app, environment)}${APP_ITEMS[app].itemPath}${encodeURIComponent(id)}`;
 
-export const newItemUrl = (app: AppName, team?: string | null, environment: Environment = ENVIRONMENT) => {
+export const newItemUrl = (
+  app: AppName,
+  team?: string | null,
+  environment: Environment = ENVIRONMENT,
+) => {
   const url = new URL(`${appOrigin(app, environment)}${APP_ITEMS[app].newPath}`);
   if (team) url.searchParams.set('team', team);
   return url.toString();

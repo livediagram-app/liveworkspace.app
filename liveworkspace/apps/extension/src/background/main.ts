@@ -14,7 +14,15 @@ import { createItems } from './items';
 import { createLinks, syncLinks } from './links';
 import { notificationAction, notifyCall, notifyInbox, paintBadge as paint } from './notify';
 import { actingTab, showOverlay } from './overlay';
-import { newUrl, openCallWindow, openPanel, openTab, signInUrl, signOut, takePanelItem } from './open';
+import {
+  newUrl,
+  openCallWindow,
+  openPanel,
+  openTab,
+  signInUrl,
+  signOut,
+  takePanelItem,
+} from './open';
 
 export const POLL_ALARM = 'poll';
 export const POLL_MINUTES = 1;
@@ -46,13 +54,13 @@ export const handlers = {
     lastLive = home.live;
     return home;
   },
-  search: items.search,
+  search: (arg: Parameters<typeof items.search>[0]) => items.search(arg),
   pins: async () => items.pins(),
-  pin: items.pin,
+  pin: (arg: Parameters<typeof items.pin>[0]) => items.pin(arg),
   shared: async () => items.shared(),
-  item: items.item,
-  preview: items.preview,
-  latest: items.latest,
+  item: (arg: Parameters<typeof items.item>[0]) => items.item(arg),
+  preview: (arg: Parameters<typeof items.preview>[0]) => items.preview(arg),
+  latest: (arg: Parameters<typeof items.latest>[0]) => items.latest(arg),
 
   inbox: async () => {
     const view = await inbox.read();
@@ -64,10 +72,11 @@ export const handlers = {
     await paintBadge(view.count);
     return view;
   },
-  markRead: inbox.markRead,
-  reply: inbox.reply,
+  markRead: (arg: Parameters<typeof inbox.markRead>[0]) => inbox.markRead(arg),
+  reply: (arg: Parameters<typeof inbox.reply>[0]) => inbox.reply(arg),
 
-  open: async (arg: { url: string }, sender) => openTab(arg.url, (await actingTab(sender)) ?? undefined),
+  open: async (arg: { url: string }, sender) =>
+    openTab(arg.url, (await actingTab(sender)) ?? undefined),
   newItem: async (arg: { app: AppName; team?: string | null }, sender) =>
     openTab(newUrl(arg.app, arg.team), (await actingTab(sender)) ?? undefined),
   openInPanel: async (arg: { itemId?: string }, sender) => {
@@ -82,7 +91,8 @@ export const handlers = {
     if (tab?.windowId !== undefined) await openPanel(tab.windowId);
   },
   takeAsk: async () => {
-    const held = (await chrome.storage.session.get(ASK_PENDING_KEY))[ASK_PENDING_KEY] as PendingAsk | undefined;
+    const held = (await chrome.storage.session.get(ASK_PENDING_KEY))[ASK_PENDING_KEY] as
+      PendingAsk | undefined;
     if (held) await chrome.storage.session.remove(ASK_PENDING_KEY);
     return held && Date.now() - held.at < 60_000 ? held : null;
   },
@@ -94,7 +104,9 @@ export const handlers = {
   liveCalls: async () => lastLive,
   commandBar: async (arg: { query?: string } = {}, sender) => {
     const tab = await actingTab(sender);
-    return tab?.id !== undefined ? showOverlay(tab.id, { overlay: 'command', query: arg?.query }) : false;
+    return tab?.id !== undefined
+      ? showOverlay(tab.id, { overlay: 'command', query: arg?.query })
+      : false;
   },
   capture: async (_arg: undefined, sender) => {
     const tab = await actingTab(sender);
@@ -106,10 +118,10 @@ export const handlers = {
     if (tab?.windowId === undefined) throw new Error('No tab to capture');
     return chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
   },
-  places: destinations.places,
-  send: destinations.send,
-  undoSend: destinations.undoSend,
-  summarise: destinations.summarise,
+  places: (arg: Parameters<typeof destinations.places>[0]) => destinations.places(arg),
+  send: (arg: Parameters<typeof destinations.send>[0]) => destinations.send(arg),
+  undoSend: (arg: Parameters<typeof destinations.undoSend>[0]) => destinations.undoSend(arg),
+  summarise: (arg: Parameters<typeof destinations.summarise>[0]) => destinations.summarise(arg),
   ...links,
 } satisfies HandlerMap;
 
@@ -162,7 +174,7 @@ function actOnNotification(id: string) {
   const act = notificationAction(id);
   if (act && 'join' in act) void handlers.joinCall({ link: act.join });
   else if (act) void openTab(act.open);
-  chrome.notifications.clear(id);
+  void chrome.notifications.clear(id);
 }
 chrome.notifications.onClicked.addListener(actOnNotification);
 chrome.notifications.onButtonClicked.addListener((id) => actOnNotification(id));
@@ -173,7 +185,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 // --- Shortcuts and the right-click menu -------------------------------------------------------------------------
 
-chrome.commands.onCommand.addListener(async (command, tab) => {
+chrome.commands.onCommand.addListener((command, tab) => void onCommand(command, tab));
+
+async function onCommand(command: string, tab?: chrome.tabs.Tab) {
   const target = tab ?? (await actingTab());
   if (target?.id === undefined) return;
   const shown =
@@ -184,7 +198,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
         : true;
   // A page the browser keeps extensions out of: the popup's search instead.
   if (!shown) await chrome.action.openPopup?.().catch(() => undefined);
-});
+}
 
 const MENU = {
   clip: 'clip-selection',
@@ -195,27 +209,50 @@ const MENU = {
 
 function buildMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: MENU.clip, title: 'Clip “%s” to liveworkspace', contexts: ['selection'] });
-    chrome.contextMenus.create({ id: MENU.ask, title: 'Ask AI about this', contexts: ['selection'] });
-    chrome.contextMenus.create({ id: MENU.capture, title: 'Capture part of this page', contexts: ['page', 'image'] });
-    chrome.contextMenus.create({ id: MENU.panel, title: 'Open the liveworkspace side panel', contexts: ['page'] });
+    chrome.contextMenus.create({
+      id: MENU.clip,
+      title: 'Clip “%s” to liveworkspace',
+      contexts: ['selection'],
+    });
+    chrome.contextMenus.create({
+      id: MENU.ask,
+      title: 'Ask AI about this',
+      contexts: ['selection'],
+    });
+    chrome.contextMenus.create({
+      id: MENU.capture,
+      title: 'Capture part of this page',
+      contexts: ['page', 'image'],
+    });
+    chrome.contextMenus.create({
+      id: MENU.panel,
+      title: 'Open the liveworkspace side panel',
+      contexts: ['page'],
+    });
   });
 }
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus.onClicked.addListener((info, tab) => void onMenu(info, tab));
+
+async function onMenu(info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) {
   if (tab?.id === undefined) return;
-  if (info.menuItemId === MENU.clip) await showOverlay(tab.id, { overlay: 'clip', text: info.selectionText ?? '' });
-  else if (info.menuItemId === MENU.ask) await showOverlay(tab.id, { overlay: 'ask', text: info.selectionText ?? '' });
+  if (info.menuItemId === MENU.clip)
+    await showOverlay(tab.id, { overlay: 'clip', text: info.selectionText ?? '' });
+  else if (info.menuItemId === MENU.ask)
+    await showOverlay(tab.id, { overlay: 'ask', text: info.selectionText ?? '' });
   else if (info.menuItemId === MENU.capture) await showOverlay(tab.id, { overlay: 'capture' });
-  else if (info.menuItemId === MENU.panel && tab.windowId !== undefined) await chrome.sidePanel.open({ windowId: tab.windowId });
-});
+  else if (info.menuItemId === MENU.panel && tab.windowId !== undefined)
+    await chrome.sidePanel.open({ windowId: tab.windowId });
+}
 
 // --- Start ---------------------------------------------------------------------------------------------------------
 
 async function start() {
   buildMenus();
   await chrome.alarms.create(POLL_ALARM, { periodInMinutes: POLL_MINUTES, delayInMinutes: 0.05 });
-  await chrome.sidePanel.setPanelBehavior?.({ openPanelOnActionClick: false }).catch(() => undefined);
+  await chrome.sidePanel
+    .setPanelBehavior?.({ openPanelOnActionClick: false })
+    .catch(() => undefined);
   await syncLinks(await readSettings());
   await refreshBadge();
 }

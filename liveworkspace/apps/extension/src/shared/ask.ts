@@ -10,10 +10,19 @@ export type AskContext = { title: string; url: string; text: string; selection: 
 export type AskHistoryTurn = { question: string; answer: string };
 
 /** The panel's question. */
-export type AskQuestion = { question: string; context?: AskContext | null; history?: AskHistoryTurn[] };
+export type AskQuestion = {
+  question: string;
+  context?: AskContext | null;
+  history?: AskHistoryTurn[];
+};
 
 /** A source the answer cites: an item opens it; This Page (no item) is only named. */
-export type AskSourceChip = { title: string; url: string | null; app: AppName | null; itemId: string | null };
+export type AskSourceChip = {
+  title: string;
+  url: string | null;
+  app: AppName | null;
+  itemId: string | null;
+};
 
 export type AskReply =
   | { type: 'delta'; text: string }

@@ -20,8 +20,11 @@ export type RpcAnswer =
   | { ok: true; value: unknown }
   | { ok: false; error: { code: RpcErrorCode; message: string; status?: number } };
 
-// oxlint-disable-next-line typescript/no-explicit-any -- a handler map's arguments vary per handler
-export type HandlerMap = Record<string, (arg: any, sender: chrome.runtime.MessageSender) => Promise<unknown>>;
+export type HandlerMap = Record<
+  string,
+  // oxlint-disable-next-line typescript/no-explicit-any -- a handler map's arguments vary per handler
+  (arg: any, sender: chrome.runtime.MessageSender) => Promise<unknown>
+>;
 
 export type Client<H extends HandlerMap> = {
   [K in keyof H]: Parameters<H[K]>[0] extends undefined
@@ -34,7 +37,8 @@ export const isRpcMessage = (m: unknown): m is RpcMessage =>
 
 /** The caller's side: each property is a call to the background's handler of that name. */
 export function createClient<H extends HandlerMap>(
-  send: (message: RpcMessage) => Promise<RpcAnswer | undefined> = (m) => chrome.runtime.sendMessage(m),
+  send: (message: RpcMessage) => Promise<RpcAnswer | undefined> = (m) =>
+    chrome.runtime.sendMessage(m),
 ): Client<H> {
   return new Proxy({} as Client<H>, {
     get: (_, name) => {
@@ -50,7 +54,9 @@ export function createClient<H extends HandlerMap>(
 }
 
 /** The background's side: answers each message naming a handler, and leaves every other message alone. */
-export function serve(handlers: HandlerMap): (
+export function serve(
+  handlers: HandlerMap,
+): (
   message: unknown,
   sender: chrome.runtime.MessageSender,
   reply: (answer: RpcAnswer) => void,
@@ -71,7 +77,8 @@ export function serve(handlers: HandlerMap): (
 }
 
 function toWire(error: unknown): { code: RpcErrorCode; message: string; status?: number } {
-  if (error instanceof RpcError) return { code: error.code, message: error.message, status: error.status };
+  if (error instanceof RpcError)
+    return { code: error.code, message: error.message, status: error.status };
   if (error instanceof TypeError) return { code: 'offline', message: error.message };
   return { code: 'failed', message: error instanceof Error ? error.message : String(error) };
 }

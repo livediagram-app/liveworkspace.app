@@ -28,11 +28,13 @@ export async function notifyInbox(rows: InboxRowView[]): Promise<InboxRowView[]>
   const unread = rows.filter((r) => r.unread && r.kind !== 'call');
   const stored = (await chrome.storage.session.get(NOTIFY_KEY))[NOTIFY_KEY] as string[] | undefined;
   const seen = new Set(stored ?? []);
-  await chrome.storage.session.set({ [NOTIFY_KEY]: [...new Set([...seen, ...unread.map((r) => r.key)])].slice(-NOTIFIED_KEPT) });
+  await chrome.storage.session.set({
+    [NOTIFY_KEY]: [...new Set([...seen, ...unread.map((r) => r.key)])].slice(-NOTIFIED_KEPT),
+  });
   if (!stored) return [];
   const fresh = unread.filter((r) => !seen.has(r.key)).slice(0, NOTIFY_AT_ONCE);
   for (const row of fresh) {
-    chrome.notifications.create(`open:${row.url}`, {
+    void chrome.notifications.create(`open:${row.url}`, {
       type: 'basic',
       iconUrl: 'icons/icon-128.png',
       title: `${row.who} ${row.text} ${row.itemTitle}`,
@@ -45,7 +47,7 @@ export async function notifyInbox(rows: InboxRowView[]): Promise<InboxRowView[]>
 
 export function notifyCall(call: LiveCall) {
   const names = call.names.slice(0, 3);
-  chrome.notifications.create(`join:${call.link}`, {
+  void chrome.notifications.create(`join:${call.link}`, {
     type: 'basic',
     iconUrl: 'icons/icon-128.png',
     title: `A call started in ${call.title}`,

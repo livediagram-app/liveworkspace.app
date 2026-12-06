@@ -10,7 +10,10 @@ import { rpc } from '../ui/rpc';
 export function LiveNow({ calls }: { calls: LiveCall[]; appearance: Appearance }) {
   if (!calls.length) return null;
   return (
-    <section aria-label="Live now" className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/40">
+    <section
+      aria-label="Live now"
+      className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/40"
+    >
       <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
         <span className="relative flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
@@ -39,10 +42,12 @@ export function LiveNow({ calls }: { calls: LiveCall[]; appearance: Appearance }
               tone="live"
               size="sm"
               icon={<PhoneIcon size={14} />}
-              onClick={async () => {
-                await rpc.joinCall({ link: call.link });
-                window.close();
-              }}
+              onClick={() =>
+                void (async () => {
+                  await rpc.joinCall({ link: call.link });
+                  window.close();
+                })()
+              }
             >
               Join
             </Button>
