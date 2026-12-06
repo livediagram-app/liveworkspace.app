@@ -2,6 +2,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livediagram/document';
+import {
+  emptyCardDismissed,
+  restoreEmptyCard,
+} from '@liveworkspace/workbench/components/canvas/empty-card-dismissed';
 
 // docs/specs/012-collaboration/resync-without-reload.md "The tab list": a resync reads the tab list back as well as
 // the held tabs' content, so a peer's tab deleted or added during the gap shows without a reload.
@@ -79,6 +83,20 @@ describe('useRoomResync', () => {
       ['new', 'NEW'],
     ]);
     expect(lastSaved.current.map((x) => x.id)).toEqual(['a', 'b', 'new']);
+    // A list that keeps saved tabs closes no start (start-diagramming.md "When it shows").
+    expect(emptyCardDismissed('new:diagram')).toBe(false);
+  });
+
+  it('closes the start of a tab that replaced every saved one, for the session only', async () => {
+    api.apiLoadTabRevisioned.mockResolvedValue(null);
+    api.apiLoadDocument.mockResolvedValue({ id: 'd1', name: 'Doc', tabs: [summary('fresh', 0)] });
+    const { resync, screen } = setUp(null);
+    await act(() => resync());
+    expect(screen().map((x) => x.id)).toEqual(['fresh']);
+    for (const mode of ['diagram', 'draw', 'workshop']) {
+      expect(emptyCardDismissed(`fresh:${mode}`)).toBe(true);
+      restoreEmptyCard(`fresh:${mode}`);
+    }
   });
 
   it("takes a peer's rename of the document, keeping a rename here that is not saved yet", async () => {
