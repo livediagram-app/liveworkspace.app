@@ -19,6 +19,7 @@ import {
   openCallWindow,
   openPanel,
   openTab,
+  senderWindow,
   signInUrl,
   signOut,
   takePanelItem,
@@ -85,15 +86,18 @@ export const handlers = {
   newItem: async (arg: { app: AppName; team?: string | null }, sender) =>
     openTab(newUrl(arg.app, arg.team), (await actingTab(sender)) ?? undefined),
   openInPanel: async (arg: { itemId?: string }, sender) => {
-    const tab = await actingTab(sender);
-    if (tab?.windowId !== undefined) await openPanel(tab.windowId, arg.itemId);
+    // Kept inside the asking click: no await before the panel opens when the sender's tab names the window.
+    const windowId = senderWindow(sender) ?? (await actingTab(sender))?.windowId;
+    if (windowId !== undefined) await openPanel(windowId, arg.itemId);
   },
   panelItem: async () => takePanelItem(),
   /** Ask AI about a page or a selection: the side panel opens on Ask with it as context. */
   openAsk: async (arg: { question?: string; context?: AskContext }, sender) => {
-    await chrome.storage.session.set({ [ASK_PENDING_KEY]: { ...arg, at: Date.now() } });
-    const tab = await actingTab(sender);
-    if (tab?.windowId !== undefined) await openPanel(tab.windowId);
+    const hold = () =>
+      chrome.storage.session.set({ [ASK_PENDING_KEY]: { ...arg, at: Date.now() } });
+    const windowId = senderWindow(sender) ?? (await actingTab(sender))?.windowId;
+    if (windowId !== undefined) await openPanel(windowId, undefined, hold);
+    else await hold();
   },
   takeAsk: async () => {
     const held = (await chrome.storage.session.get(ASK_PENDING_KEY))[ASK_PENDING_KEY] as
@@ -250,6 +254,9 @@ async function onMenu(info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.T
     await chrome.sidePanel.open({ windowId: tab.windowId });
 }
 
+/** The first-run page: Settings at #welcome (options/Welcome WELCOME_HASH). */
+const WELCOME_PAGE = 'options/index.html#welcome';
+
 // --- Start ---------------------------------------------------------------------------------------------------------
 
 async function start() {
@@ -262,6 +269,11 @@ async function start() {
   await refreshBadge();
 }
 
-chrome.runtime.onInstalled.addListener(() => void start());
+chrome.runtime.onInstalled.addListener((details) => {
+  void start();
+  // The first run only: set the look, the new tab and Live links before anything else (options/Welcome).
+  if (details.reason === 'install')
+    void chrome.tabs.create({ url: chrome.runtime.getURL(WELCOME_PAGE) });
+});
 chrome.runtime.onStartup.addListener(() => void start());
 onSettings((settings) => void syncLinks(settings));

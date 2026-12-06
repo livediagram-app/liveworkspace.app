@@ -25,8 +25,8 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 | `src/background/links.ts`                                         | Live links: registering the content script when `<all_urls>` is granted, the badge and hover-card reads (`LIVE_TTL_MS`, `BADGE_IDS_MAX`)             |
 | `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                   |
 | `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                            |
-| `src/popup/*`, `src/sidepanel/*`, `src/newtab/*`, `src/options/*` | the four extension pages                                                                                                                             |
-| `src/shared/*`                                                    | what both sides use: `rpc` (the typed message client and `serve`), settings, places, item links, the Ask port's messages, `changeWords`              |
+| `src/popup/*`, `src/sidepanel/*`, `src/newtab/*`, `src/options/*` | the four extension pages; `options/Welcome` is the first run (Settings at `#welcome`, opened by `onInstalled` on install)                            |
+| `src/shared/*`                                                    | what both sides use: `rpc` (the typed message client and `serve`), settings, places, item links, the Ask port's messages, `changeWords`, `scope`     |
 | `src/ui/*`                                                        | the pages' kit: `AppIcon`, `Preview`, `Avatar`, `Button`, `TipButton`, `ItemCard`, hooks, time and theme                                             |
 
 ## EXT-S1 Manifest and permissions

@@ -67,10 +67,14 @@ export function resetChrome() {
       query: vi.fn(async () => []),
       sendMessage: vi.fn(),
       captureVisibleTab: vi.fn(),
+      getCurrent: vi.fn(async () => ({ id: 31 })),
+      remove: vi.fn(async () => undefined),
+      onUpdated: event(),
     },
     windows: {
       create: vi.fn(async (o: object) => ({ id: 77, ...o })),
       getLastFocused: vi.fn(async () => ({ left: 0, top: 0, width: 1400 })),
+      getCurrent: vi.fn(async () => ({ id: 5 })),
       onRemoved: event(),
     },
     sidePanel: {

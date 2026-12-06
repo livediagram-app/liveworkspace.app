@@ -39,18 +39,22 @@ call has started.
 
 The pinned icon opens a panel of at most 800 by 600, the browser's limit.
 
-- **Header:** the liveworkspace mark and wordmark, a team switch (All teams, or one team: it filters the lists and
-  becomes the team new items are made in), the Live Now count and Settings.
+- **Header:** the liveworkspace mark and wordmark, a space menu (My Space first, then each team, then Everything: it
+  filters the lists and becomes where new items are made; Everything makes them in My Space), the Live Now count and
+  Settings.
 - **Search:** searches every app at once as the person types, the Explorer's search
   ([one-explorer.md](../004-index/one-explorer.md)). Enter opens the first result; Alt L opens the command bar on the
   page instead.
-- **Jump back in, Starred, Shared with me:** three tabs of item cards. Each card shows the item's real preview (the
-  index's preview, light or dark with the browser), its app icon, title and when it changed, and who is editing it now
-  when someone is. Starred is the Explorer's pins.
-- **Live now:** the space or item with a call on, its people, and Join.
-- **Inbox:** the newest three rows of the person's Inbox with the unread count; Reply answers a comment thread in
-  place, Open opens it where it was written. Mark All Read clears the count.
-- **Footer:** New, one button per app (each opens that app's new item page); Capture; Open Side Panel.
+- **Jump Back In, Pinned, Inbox, Shared With Me:** four tabs. The item tabs show a grid of compact cards (four across,
+  up to twelve, scrolling): each card shows the item's real preview (the index's preview, light or dark with the
+  browser), its app icon, title and when it changed, and who is editing it now when someone is. Pinned is the
+  Explorer's pins. The Inbox tab carries the unread count and lists the newest rows: Reply answers a comment thread in
+  place, a row opens where it was written, Mark All Read clears the count.
+- **Live now:** beside the grid only while a call is on (the grid drops to three across): the space or item, its
+  people, and Join.
+- **Footer:** Capture and Open Side Panel on the left; New File on the right opens a menu of the six apps (mark, what
+  it makes, app name), naming the space it makes in. Open Side Panel opens the panel from the popup itself, inside the
+  click, as the browser requires.
 
 The toolbar badge is the Inbox's unread count. While the person is in a call it turns green.
 
@@ -125,16 +129,28 @@ When on (Settings, off until the person turns it on):
 
 Off until turned on in Settings, as Chrome asks of an extension that changes the new tab.
 
-- On: the person's day across every app: a greeting, one box that searches the workspace or, with Tab, asks AI, or
+- On: a top bar with the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu, Turn Off New Tab
+  Page and Settings; then the person's day across every app: a greeting by the account's first name, one box that searches the workspace or, with Tab, asks AI, or
   takes a web address; Jump Back In with live previews; the next or current call with Join; cards due today or overdue
-  from the person's plans (their Inbox's assigned cards), each opening its card; and the Inbox.
+  from the person's plans (their Inbox's assigned cards), each opening its card; and the Inbox. A block with nothing in
+  it steps aside, and Jump Back In takes the width.
+- The browser adds its own line at the foot of an extension's new tab, naming the extension; the extension cannot
+  change it.
 - Off: a plain page with one search box that searches with the browser's default search engine.
 
 ## Settings
 
 The extension's own options page and the popup's Settings: Live links (and the permission it asks for), new tab,
 call notifications, the light or dark look (or the browser's), keyboard shortcuts (a link to the browser's page),
-and Sign Out (which opens liveworkspace.app's sign-out).
+and Sign Out. The accounts API refuses a sign-out from the extension's own origin, so Sign Out runs from a
+liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes.
+
+## First run
+
+Installing the extension opens a welcome page once (Settings at `#welcome`): the account (Sign In when signed out),
+Pick a Look (System, Light, Dark, each drawn), Your New Tab (Your Day or the Browser's Own, each drawn), Live links
+(asking the browser for every site in the click), and Keep It Close (the shortcuts, and how to pin the button). Every
+choice saves as it is made; Done closes the tab.
 
 ## Accessibility and look
 

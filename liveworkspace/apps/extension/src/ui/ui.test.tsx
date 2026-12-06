@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetChrome } from '../test/setup';
 import { writeSettings } from '../shared/settings';
+import { TipButton } from './TipButton';
 import type { ItemView } from '../shared/types';
 
 const rpc = vi.hoisted(() => ({ preview: vi.fn(), session: vi.fn(), signIn: vi.fn() }));
@@ -174,5 +175,20 @@ describe('theme', () => {
     });
     await waitFor(() => expect(result.current).toBe('light'));
     expect(root.classList.contains('dark')).toBe(false);
+  });
+});
+
+describe('TipButton', () => {
+  it('nudges its tip back inside the window when it would run past an edge', () => {
+    render(
+      <TipButton label="New canvas in livediagram">
+        <span />
+      </TipButton>,
+    );
+    const button = screen.getByRole('button', { name: 'New canvas in livediagram' });
+    const tip = button.nextElementSibling as HTMLElement;
+    tip.getBoundingClientRect = () => ({ left: -40, right: 120 }) as DOMRect;
+    fireEvent.pointerEnter(button.parentElement as HTMLElement);
+    expect(tip.style.transform).toBe('translateX(46px)');
   });
 });

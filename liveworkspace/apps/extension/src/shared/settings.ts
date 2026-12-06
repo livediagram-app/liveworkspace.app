@@ -5,7 +5,7 @@ export type Settings = {
   callNotifications: boolean;
   inboxNotifications: boolean;
   appearance: 'system' | 'light' | 'dark';
-  /** The team the popup filters by and makes new items in; null for all teams. */
+  /** What the popup and new tab show and make new items in: null for everything, `personal` for My Space, or a team. */
   team: string | null;
   /** Where Capture and drops last went, per kind of place, so the next one starts there. */
   lastPlaces: Record<string, { itemId: string; title: string; extra?: string | null }>;

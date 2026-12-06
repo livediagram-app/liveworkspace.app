@@ -37,7 +37,7 @@ export function useAllSites(): [boolean | null, (granted: boolean) => void] {
 
 export function Options() {
   useAppearance();
-  const { session } = useSession();
+  const { session, recheck } = useSession();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [granted, setGranted] = useAllSites();
   const [refused, setRefused] = useState(false);
@@ -103,7 +103,7 @@ export function Options() {
             }
           >
             {session?.signedIn ? (
-              <Button onClick={() => void rpc.signOut()}>Sign Out</Button>
+              <Button onClick={() => void rpc.signOut().finally(recheck)}>Sign Out</Button>
             ) : (
               <Button tone="primary" disabled={session === null} onClick={() => void rpc.signIn()}>
                 Sign In

@@ -92,7 +92,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
       if (id) await showItem(id);
     };
     void Promise.all([takeItem(), latestTakeAsk.current()]);
-    // Asked again while the panel is open: the background leaves the item or the question, then opens the panel.
+    // Asked again while the panel is open: the background leaves the item or the question as the panel opens.
     const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area !== 'session') return;
       if (changes[PANEL_ITEM_KEY]?.newValue) void takeItem();

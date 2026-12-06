@@ -1,10 +1,12 @@
-// The toolbar popup (extension.md "Toolbar popup"): search, Jump Back In / Starred / Shared With Me with live
-// previews, Live Now, the Inbox, and New, Capture and Open Side Panel. The browser caps it at 800 by 600.
+// The toolbar popup (extension.md "Toolbar popup"): search, then Jump Back In / Pinned / Inbox / Shared With Me with
+// live previews, Live Now beside them while a call is on, and Capture, Open Side Panel and New File at the foot. The
+// browser caps it at 800 by 600.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TipButton } from '../ui/TipButton';
+import type { AppName } from '@liveworkspace/sites';
 import type { ItemView } from '../shared/types';
 import { readSettings, writeSettings } from '../shared/settings';
-import { AppIcon, WorkspaceIcon, Wordmark } from '../ui/AppIcon';
+import { inScope, scopeName, teamForNew, type Scope } from '../shared/scope';
+import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, IconButton, Kbd } from '../ui/Button';
 import { useDebounced, useLoad, useSession } from '../ui/hooks';
 import { CaptureIcon, PanelIcon, SearchIcon, SettingsIcon } from '../ui/icons';
@@ -12,17 +14,33 @@ import { ItemCard, ItemRow } from '../ui/ItemCard';
 import { rpc } from '../ui/rpc';
 import { Failed, SignedOut } from '../ui/SignedOut';
 import { useAppearance } from '../ui/theme';
-import { APPS, appNoun } from '../shared/apps';
-import { InboxList } from './InboxList';
+import { InboxList, useInbox } from './InboxList';
 import { LiveNow } from './LiveNow';
+import { NewMenu } from './NewMenu';
 import { TeamSwitch } from './TeamSwitch';
 
-type Tab = 'recent' | 'starred' | 'shared';
+type Tab = 'recent' | 'pinned' | 'inbox' | 'shared';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'recent', label: 'Jump Back In' },
-  { id: 'starred', label: 'Starred' },
+  { id: 'pinned', label: 'Pinned' },
+  { id: 'inbox', label: 'Inbox' },
   { id: 'shared', label: 'Shared With Me' },
 ];
+
+const EMPTY: Record<Exclude<Tab, 'inbox'>, string> = {
+  recent: 'Nothing opened lately.',
+  pinned: 'Pin items in the Explorer and they show here.',
+  shared: 'Nothing shared with you yet.',
+};
+
+/** The popup's own window, read as it opens: the side panel must open inside the click, with no await first. */
+function useWindowId() {
+  const [id, setId] = useState<number | undefined>();
+  useEffect(() => {
+    void chrome.windows.getCurrent().then((w) => setId(w.id));
+  }, []);
+  return id;
+}
 
 export function Popup() {
   const appearance = useAppearance();
@@ -59,16 +77,18 @@ function Body({
   onTeam,
 }: {
   appearance: 'light' | 'dark';
-  team: string | null;
+  team: Scope;
   teams: { id: string; name: string }[];
-  onTeam: (team: string | null) => void;
+  onTeam: (team: Scope) => void;
 }) {
   const [tab, setTab] = useState<Tab>('recent');
   const [query, setQuery] = useState('');
   const q = useDebounced(query, 140);
+  const windowId = useWindowId();
   const home = useLoad(() => rpc.home({ team }), [team]);
+  const inbox = useInbox();
   const lists = useLoad<ItemView[]>(
-    () => (tab === 'starred' ? rpc.pins() : tab === 'shared' ? rpc.shared() : Promise.resolve([])),
+    () => (tab === 'pinned' ? rpc.pins() : tab === 'shared' ? rpc.shared() : Promise.resolve([])),
     [tab],
   );
   const results = useLoad<ItemView[]>(
@@ -84,19 +104,30 @@ function Body({
   useEffect(() => input.current?.focus(), []);
 
   const items = useMemo(() => {
-    const filter = (list: ItemView[] | undefined) =>
-      (list ?? []).filter((i) => !team || i.teamId === team);
     if (tab === 'recent') return home.data?.recent ?? [];
-    return filter(lists.data);
+    return (lists.data ?? []).filter((i) => inScope(i, team));
   }, [tab, home.data, lists.data, team]);
 
   const open = (item: ItemView) => {
     void rpc.open({ url: item.url });
     window.close();
   };
+  const make = (app: AppName) => {
+    void rpc.newItem({ app, team: teamForNew(team) });
+    window.close();
+  };
+  const openPanel = () => {
+    // Opened here, inside the click: the browser refuses a side panel asked for after an await.
+    if (windowId !== undefined) void chrome.sidePanel.open({ windowId }).then(() => window.close());
+    else void rpc.openInPanel({}).then(() => window.close());
+  };
 
   const searching = query.trim().length > 0;
   const found = results.data ?? [];
+  const calls = home.data?.live ?? [];
+  const unread = inbox.data?.count ?? 0;
+  const loading = tab === 'recent' ? home.loading : lists.loading;
+  const failed = tab === 'recent' ? home.error : lists.error;
 
   const onKey = (e: React.KeyboardEvent) => {
     if (!searching) return;
@@ -119,7 +150,7 @@ function Body({
     <>
       <header className="flex items-center gap-2.5 px-4 pt-3.5 pb-2.5">
         <WorkspaceIcon size={24} />
-        <Wordmark className="text-base" />
+        <Wordmark className="mr-1 text-base" />
         <TeamSwitch team={team} teams={teams} onTeam={onTeam} />
         <span className="flex-1" />
         {home.data && home.data.editing > 0 && (
@@ -128,7 +159,11 @@ function Body({
             {home.data.editing} live now
           </span>
         )}
-        <IconButton label="Settings" onClick={() => void chrome.runtime.openOptionsPage()}>
+        <IconButton
+          label="Settings"
+          side="bottom-end"
+          onClick={() => void chrome.runtime.openOptionsPage()}
+        >
           <SettingsIcon />
         </IconButton>
       </header>
@@ -193,80 +228,79 @@ function Body({
                   role="tab"
                   aria-selected={tab === t.id}
                   onClick={() => setTab(t.id)}
-                  className={`-mb-px border-b-2 pt-1 pb-2 text-[13px] font-semibold transition-colors ${
+                  className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pt-1 pb-2 text-[13px] font-semibold transition-colors ${
                     tab === t.id
                       ? 'border-slate-900 text-slate-900 dark:border-slate-100 dark:text-slate-100'
                       : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   {t.label}
+                  {t.id === 'inbox' && unread > 0 && (
+                    <span
+                      aria-label={`${unread} unread`}
+                      className="min-w-4 rounded-full bg-red-600 px-1.5 py-px text-center text-[10px] leading-4 font-bold text-white"
+                    >
+                      {unread > 99 ? '99+' : unread}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
-            {(tab === 'recent' ? home.error : lists.error) ? (
+            {tab === 'inbox' ? (
+              <div className="min-h-0 flex-1 overflow-y-auto pb-1">
+                {inbox.error ? (
+                  <Failed message="Your Inbox didn’t load." onRetry={inbox.reload} />
+                ) : (
+                  <InboxList inbox={inbox} limit={20} bare />
+                )}
+              </div>
+            ) : failed ? (
               <Failed
                 message="Your items didn’t load."
                 onRetry={tab === 'recent' ? home.reload : lists.reload}
               />
             ) : (
-              <div className="grid grid-cols-2 gap-3 overflow-y-auto pb-1">
-                {(tab === 'recent' ? home.loading : lists.loading) && items.length === 0
-                  ? Array.from({ length: 4 }, (_, i) => (
+              <div
+                className={`grid content-start gap-2.5 overflow-y-auto pb-1 ${calls.length ? 'grid-cols-3' : 'grid-cols-4'}`}
+              >
+                {loading && items.length === 0
+                  ? Array.from({ length: calls.length ? 6 : 8 }, (_, i) => (
                       <div
                         key={i}
-                        className="h-[158px] animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800"
+                        className="h-[132px] animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800"
                       />
                     ))
-                  : items
-                      .slice(0, 4)
-                      .map((item) => (
-                        <ItemCard
-                          key={item.id}
-                          item={item}
-                          appearance={appearance}
-                          onOpen={open}
-                          previewClass="h-[110px]"
-                        />
-                      ))}
-                {!(tab === 'recent' ? home.loading : lists.loading) && items.length === 0 && (
-                  <p className="col-span-2 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-                    {tab === 'starred'
-                      ? 'Star items in the Explorer and they show here.'
-                      : tab === 'shared'
-                        ? 'Nothing shared with you yet.'
-                        : 'Nothing opened lately.'}
+                  : items.map((item) => (
+                      <ItemCard
+                        key={item.id}
+                        item={item}
+                        appearance={appearance}
+                        onOpen={open}
+                        previewClass="h-[84px]"
+                        compact
+                      />
+                    ))}
+                {!loading && items.length === 0 && (
+                  <p className="col-span-full py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                    {EMPTY[tab]}
                   </p>
                 )}
               </div>
             )}
           </section>
 
-          <aside
-            className="flex w-[252px] flex-col gap-3 overflow-y-auto pb-1"
-            aria-label="Live now and Inbox"
-          >
-            <LiveNow calls={home.data?.live ?? []} appearance={appearance} />
-            <InboxList />
-          </aside>
+          {calls.length > 0 && (
+            <aside
+              className="flex w-[236px] flex-col gap-3 overflow-y-auto pb-1"
+              aria-label="Live now"
+            >
+              <LiveNow calls={calls} appearance={appearance} />
+            </aside>
+          )}
         </div>
       )}
 
       <footer className="mt-3 flex items-center gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
-        <span className="mr-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300">New</span>
-        {APPS.map((app) => (
-          <TipButton
-            key={app}
-            label={`New ${appNoun(app).toLowerCase()} in ${app}`}
-            onClick={() => {
-              void rpc.newItem({ app, team });
-              window.close();
-            }}
-            className="size-9 border border-slate-200 bg-white transition-transform hover:-translate-y-px dark:border-slate-700 dark:bg-slate-950"
-          >
-            <AppIcon app={app} size={22} />
-          </TipButton>
-        ))}
-        <span className="flex-1" />
         <Button
           icon={<CaptureIcon />}
           onClick={() =>
@@ -278,18 +312,11 @@ function Body({
         >
           Capture
         </Button>
-        <Button
-          tone="primary"
-          icon={<PanelIcon />}
-          onClick={() =>
-            void (async () => {
-              await rpc.openInPanel({});
-              window.close();
-            })()
-          }
-        >
+        <Button icon={<PanelIcon />} onClick={openPanel}>
           Open Side Panel
         </Button>
+        <span className="flex-1" />
+        <NewMenu where={scopeName(team, teams) ?? 'My Space'} onPick={make} />
       </footer>
     </>
   );

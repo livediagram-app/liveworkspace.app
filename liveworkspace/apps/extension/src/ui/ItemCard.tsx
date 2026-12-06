@@ -22,9 +22,17 @@ type CardProps = {
   appearance: Appearance;
   onOpen: (item: ItemView) => void;
   previewClass?: string;
+  /** The popup's denser grid: a smaller mark and name under the preview. */
+  compact?: boolean;
 };
 
-export function ItemCard({ item, appearance, onOpen, previewClass = 'h-28' }: CardProps) {
+export function ItemCard({
+  item,
+  appearance,
+  onOpen,
+  previewClass = 'h-28',
+  compact = false,
+}: CardProps) {
   const line = liveLine(item);
   return (
     <button
@@ -41,10 +49,14 @@ export function ItemCard({ item, appearance, onOpen, previewClass = 'h-28' }: Ca
           </span>
         )}
       </div>
-      <div className="flex items-center gap-2 border-t border-slate-100 px-2.5 py-2 dark:border-slate-800">
-        <AppIcon app={item.app} size={20} />
+      <div
+        className={`flex items-center border-t border-slate-100 dark:border-slate-800 ${compact ? 'gap-1.5 px-2 py-1.5' : 'gap-2 px-2.5 py-2'}`}
+      >
+        <AppIcon app={item.app} size={compact ? 16 : 20} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-semibold text-slate-900 group-hover:underline dark:text-slate-100">
+          <div
+            className={`truncate font-semibold ${compact ? 'text-xs' : 'text-[13px]'} text-slate-900 group-hover:underline dark:text-slate-100`}
+          >
             {item.title}
           </div>
           <div

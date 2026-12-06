@@ -7,20 +7,24 @@ const jwt = (claims: object) => `h.${b64(claims)}.s`;
 function setup(answers: Array<{ status?: number; body?: unknown }>, start: Held | null = null) {
   let stored = start;
   let clock = 1_000_000;
-  const fetch = vi.fn(async () => {
+  const fetch = vi.fn(async (_url: string, _init?: RequestInit) => {
     const next = answers.shift() ?? { body: { kind: 'guest' } };
     return new Response(JSON.stringify(next.body ?? {}), { status: next.status ?? 200 });
   });
+  // The account's name, asked of its session beside each account token.
+  const named = vi.fn(async () => new Response(JSON.stringify({ user: { name: ' Sam Lee ' } })));
+  const both = (url: string, init?: RequestInit) =>
+    url.endsWith('/get-session') ? named() : fetch(url, init);
   const store = {
     get: vi.fn(async () => stored),
     set: vi.fn(async (h: Held | null) => void (stored = h)),
   };
   const auth = createAuth({
-    fetch: fetch as unknown as typeof globalThis.fetch,
+    fetch: both as unknown as typeof globalThis.fetch,
     now: () => clock,
     store,
   });
-  return { auth, fetch, store, tick: (ms: number) => (clock += ms), stored: () => stored };
+  return { auth, fetch, named, store, tick: (ms: number) => (clock += ms), stored: () => stored };
 }
 
 const account = (exp = 1_000_000 + 15 * 60_000) => ({
@@ -33,12 +37,19 @@ const account = (exp = 1_000_000 + 15 * 60_000) => ({
 });
 
 describe('auth', () => {
+  it('holds no name when the session read fails, and still signs in', async () => {
+    const { auth, named } = setup([account()]);
+    named.mockRejectedValueOnce(new TypeError('offline'));
+    expect(await auth.session()).toMatchObject({ signedIn: true, name: null });
+  });
+
   it('asks liveworkspace.app with the browser’s cookies and holds the answer', async () => {
     const { auth, fetch, stored } = setup([account()]);
     expect(await auth.session()).toEqual({
       signedIn: true,
       sub: 'u1',
       email: 'sam@example.com',
+      name: 'Sam Lee',
       teams: [],
     });
     expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/auth\/workspace-token$/), {
