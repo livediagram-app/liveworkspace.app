@@ -10,6 +10,7 @@ import { colourOf, initialsOf } from '../../ui/Avatar';
 import { ago } from '../../ui/time';
 import { h } from './dom';
 import { markElement } from './icons';
+import { changeWords } from '../../shared/latest';
 
 export type CardView =
   LinkCard | { state: 'loading'; link: ItemLink } | { state: 'failed'; link: ItemLink };
@@ -105,14 +106,16 @@ export function renderCard(
     const here = hereWords(view.people, view.inCall);
     const rows = h('div', { class: 'rows' });
     if (view.latest) {
-      const who = view.latest.who ?? 'Someone';
+      const { who, what, at } = view.latest;
       rows.append(
-        h(
-          'div',
-          { class: 'row' },
-          avatar(who),
-          h('span', {}, h('strong', {}, who), ` ${view.latest.what} · ${when(view.latest.at)}`),
-        ),
+        who
+          ? h(
+              'div',
+              { class: 'row' },
+              avatar(who),
+              h('span', {}, h('strong', {}, who), ` ${what} · ${when(at)}`),
+            )
+          : h('div', { class: 'row' }, h('span', {}, `${changeWords(view.latest)} · ${when(at)}`)),
       );
     } else {
       rows.append(h('div', { class: 'row' }, h('span', {}, `Changed ${when(item.updatedAt)}`)));

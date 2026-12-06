@@ -9,7 +9,6 @@ import { ASK_PENDING_KEY, ASK_PORT, serveAsk, type AskContext, type PendingAsk }
 import { createAuth } from './auth';
 import { createCalls } from './calls';
 import { createDestinations } from './destinations';
-import { liftFraming } from './frames';
 import { createInbox } from './inbox';
 import { createItems } from './items';
 import { createLinks, syncLinks } from './links';
@@ -30,11 +29,16 @@ export const POLL_MINUTES = 1;
 
 const auth = createAuth();
 const api = createApi(auth);
-const items = createItems(api);
+// Who is signed in, so an item's latest change by them reads as "You".
+const me = async () => {
+  const s = await auth.session(false);
+  return s.signedIn ? s.sub : null;
+};
+const items = createItems(api, me);
 const inbox = createInbox(api, auth);
 const calls = createCalls();
 const destinations = createDestinations(api);
-const links = createLinks(api);
+const links = createLinks(api, me);
 
 let lastLive: LiveCall[] = [];
 
@@ -254,7 +258,6 @@ async function start() {
   await chrome.sidePanel
     .setPanelBehavior?.({ openPanelOnActionClick: false })
     .catch(() => undefined);
-  await liftFraming().catch(() => undefined);
   await syncLinks(await readSettings());
   await refreshBadge();
 }

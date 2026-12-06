@@ -1,7 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetChrome } from '../test/setup';
+import { describe, expect, it, vi } from 'vitest';
 import { base64Of, carriesSomething, hasContent, payloadOf, readDrop, readImage } from './drop';
-import { canFrame, forgetFraming, headersAllowFraming } from './frame';
 
 const drag = (data: Record<string, string>, files: File[] = []) => ({
   getData: (t: string) => data[t] ?? '',
@@ -124,67 +122,5 @@ describe('readDrop and payloadOf', () => {
   it('writes base64 in chunks', () => {
     const bytes = new Uint8Array(70_000).map((_, i) => i % 256);
     expect(atob(base64Of(bytes)).length).toBe(70_000);
-  });
-});
-
-describe('framing', () => {
-  beforeEach(() => {
-    resetChrome();
-    forgetFraming();
-  });
-
-  it('reads the app page’s headers', () => {
-    const self = 'chrome-extension://abc';
-    expect(headersAllowFraming(new Headers(), self)).toBe(true);
-    expect(headersAllowFraming(new Headers({ 'X-Frame-Options': 'DENY' }), self)).toBe(false);
-    // Our own sites' X-Frame-Options is lifted for the extension's frames (background/frames.ts).
-    expect(headersAllowFraming(new Headers({ 'X-Frame-Options': 'DENY' }), self, true)).toBe(true);
-    expect(
-      headersAllowFraming(
-        new Headers({
-          'Content-Security-Policy':
-            "require-trusted-types-for 'script'; frame-ancestors 'self' https://www.liveworkspace.app",
-        }),
-        self,
-      ),
-    ).toBe(false);
-    expect(
-      headersAllowFraming(
-        new Headers({ 'Content-Security-Policy': "frame-ancestors 'self' chrome-extension://abc" }),
-        self,
-      ),
-    ).toBe(true);
-    expect(
-      headersAllowFraming(
-        new Headers({ 'Content-Security-Policy': "frame-ancestors 'none'" }),
-        self,
-      ),
-    ).toBe(false);
-    expect(
-      headersAllowFraming(new Headers({ 'Content-Security-Policy': "script-src 'self'" }), self),
-    ).toBe(true);
-  });
-
-  it('asks once per app origin, and a failure reads as no frame', async () => {
-    const doFetch = vi.fn(
-      async () =>
-        new Response('', { headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }),
-    );
-    expect(await canFrame('https://www.liveplanner.app/project/a', doFetch)).toBe(false);
-    expect(await canFrame('https://www.liveplanner.app/project/b', doFetch)).toBe(false);
-    expect(doFetch).toHaveBeenCalledTimes(1);
-    expect(
-      await canFrame(
-        'https://www.livediagram.app/d/a',
-        vi.fn(async () => new Response('')),
-      ),
-    ).toBe(true);
-    expect(
-      await canFrame(
-        'https://www.livedesign.app/x',
-        vi.fn(async () => Promise.reject(new Error('offline'))),
-      ),
-    ).toBe(false);
-    expect(await canFrame('not a url')).toBe(false);
   });
 });

@@ -6,7 +6,11 @@ import { Overlay } from './Overlay';
 import { deepActive, rememberTarget } from './insert-link';
 import { selectedText } from './page';
 
-(globalThis as { __liveworkspaceOverlay?: boolean }).__liveworkspaceOverlay = true;
+const flag = globalThis as { __liveworkspaceOverlay?: boolean };
+// A second injection (two shortcuts at once, before the first answered the background's probe) starts nothing: the
+// first copy already listens, and two would answer every command twice.
+const first = !flag.__liveworkspaceOverlay;
+flag.__liveworkspaceOverlay = true;
 
 let mounted: Mounted | null = null;
 let turn = 0;
@@ -36,7 +40,8 @@ function show(command: OverlayCommand) {
   );
 }
 
-chrome.runtime.onMessage.addListener((message: unknown) => {
-  if (isOverlayCommand(message)) show(message);
-  return false;
-});
+if (first)
+  chrome.runtime.onMessage.addListener((message: unknown) => {
+    if (isOverlayCommand(message)) show(message);
+    return false;
+  });

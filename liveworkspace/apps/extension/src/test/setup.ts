@@ -111,7 +111,6 @@ export function resetChrome() {
     },
     commands: { onCommand: event() },
     search: { query: vi.fn() },
-    declarativeNetRequest: { updateSessionRules: vi.fn(async () => undefined) },
   };
   (globalThis as unknown as { chrome: typeof chromeStub }).chrome = chromeStub;
   return chromeStub;

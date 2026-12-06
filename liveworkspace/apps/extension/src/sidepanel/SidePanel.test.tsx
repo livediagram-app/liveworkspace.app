@@ -29,7 +29,6 @@ const rpc = vi.hoisted(() => ({
 vi.mock('../ui/rpc', () => ({ rpc }));
 
 import { SidePanel } from './SidePanel';
-import { forgetFraming } from './frame';
 import { forgetPlaces } from './useDropSend';
 
 const item = (id: string, over: Partial<ItemView> = {}): ItemView => ({
@@ -68,7 +67,6 @@ let chromeStub: Stub;
 
 beforeEach(() => {
   chromeStub = resetChrome();
-  forgetFraming();
   forgetPlaces();
   port = { onMessage: event(), onDisconnect: event(), postMessage: vi.fn(), disconnect: vi.fn() };
   chromeStub.runtime.connect = vi.fn(() => port);
@@ -81,14 +79,6 @@ beforeEach(() => {
     item('d1', { app: 'livediagram', title: 'Checkout Flow' }),
   ]);
   rpc.places.mockResolvedValue([column]);
-  // An editor that refuses the frame (its frame-ancestors leave the extension out): the panel shows the preview instead.
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(
-      async () =>
-        new Response('', { headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }),
-    ),
-  );
 });
 
 afterEach(() => {
@@ -112,35 +102,35 @@ describe('SidePanel', () => {
     expect(rpc.signIn).toHaveBeenCalled();
   });
 
-  it('shows the pins as tabs and the first one, with its preview and Open when its editor won’t frame', async () => {
+  it('shows the pins as tabs and the first one, with its preview and Open', async () => {
     render(<SidePanel />);
     const tabs = await screen.findByRole('navigation', { name: 'Pinned items' });
     await waitFor(() => expect(tabs.querySelectorAll('button[aria-pressed]')).toHaveLength(2));
     expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
-    expect(await screen.findByText(/opens in its own tab to edit/)).toBeTruthy();
+    expect(await screen.findByText(/Edit this plan in its own tab/)).toBeTruthy();
     expect(screen.getByText(/Sam edited it/)).toBeTruthy();
-    expect(screen.queryByTitle('Q1 Launch, live')).toBeNull();
+    expect(document.querySelector('iframe')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Checkout Flow' }));
     expect(await screen.findByRole('heading', { name: 'Checkout Flow' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open' }));
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/d1' });
   });
 
-  it('frames the live editor when the app lets the extension frame it', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        async () =>
-          new Response('', {
-            headers: {
-              'Content-Security-Policy': "frame-ancestors 'self' chrome-extension://test-extension",
-            },
-          }),
-      ),
-    );
-    render(<SidePanel />);
-    const frame = await screen.findByTitle('Q1 Launch, live');
-    expect(frame.getAttribute('src')).toBe('https://www.liveplanner.app/project/p1');
+  it('reads the shown item again each minute in view, so its preview follows edits', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      rpc.item.mockResolvedValue(
+        item('p1', { title: 'Q1 Launch v2', updatedAt: Date.now() + 1000 }),
+      );
+      render(<SidePanel />);
+      expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(rpc.item).toHaveBeenCalledWith({ id: 'p1' });
+      fireEvent.click(await screen.findByRole('button', { name: 'Open Q1 Launch in a tab' }));
+      expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/p1' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('opens on the item the background named', async () => {

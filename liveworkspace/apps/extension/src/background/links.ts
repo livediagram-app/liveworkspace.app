@@ -96,8 +96,8 @@ const statusOf = (error: unknown) =>
     ? 401
     : (error as { status?: number } | null)?.status;
 
-export function createLinks(api: Api) {
-  const items = createItems(api);
+export function createLinks(api: Api, me?: () => Promise<string | null>) {
+  const items = createItems(api, me);
   let dash: { at: number; read: Promise<HomeDash | null> } | null = null;
 
   // Home's Live Now and its calls: one read a minute serves every badge on every page.

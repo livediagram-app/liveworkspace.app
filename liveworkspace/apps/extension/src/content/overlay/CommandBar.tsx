@@ -32,6 +32,7 @@ import {
 } from './icons';
 import { intentOf, modKey, moveIndex, trapTab } from './keys';
 import { TipButton } from '../../ui/TipButton';
+import { changeWords } from '../../shared/latest';
 
 type PageAction = { id: 'ask' | 'card' | 'capture'; label: string; icon: ReactNode };
 
@@ -371,10 +372,7 @@ function LatestLine({
   latest: { who: string | null; what: string; at: number } | null;
 }) {
   const line = liveLine(item);
-  const text =
-    line.live || !latest
-      ? line.text
-      : `${latest.who ?? 'Someone'} ${latest.what} · ${ago(latest.at)}`;
+  const text = line.live || !latest ? line.text : `${changeWords(latest)} · ${ago(latest.at)}`;
   return (
     <span
       className={`shrink-0 truncate text-xs ${line.live ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}

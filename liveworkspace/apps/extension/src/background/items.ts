@@ -53,7 +53,8 @@ export const EVENT_WORDS: Partial<Record<EventType, string>> = {
   action_done: 'finished an action',
 };
 
-export function createItems(api: Api) {
+// `me` names the signed-in person, so their own change reads as "You".
+export function createItems(api: Api, me: () => Promise<string | null> = async () => null) {
   const previews = new Map<string, Promise<string | null>>();
   let lastDash: HomeDash | undefined;
 
@@ -137,9 +138,11 @@ export function createItems(api: Api) {
     async latest(arg: { id: string }) {
       const history = await api.index.itemHistory(arg.id, { limit: 1 }).catch(() => null);
       const event = history?.events?.[0];
+      const self = event?.actorId ? await me().catch(() => null) : null;
+      const agent = event?.detail?.agent ?? null;
       return event
         ? {
-            who: event.actorName ?? null,
+            who: agent ?? (self && event.actorId === self ? 'You' : (event.actorName ?? null)),
             what: EVENT_WORDS[event.type] ?? 'changed it',
             at: event.occurredAt,
           }

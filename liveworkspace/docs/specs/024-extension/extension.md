@@ -72,9 +72,10 @@ Alt L (changeable in the browser's shortcuts page), or the popup's search, opens
 The browser's side panel, beside any page, on the extension's own page.
 
 - **Pinned items:** the person's Starred items as tabs along the top; the plus pins another through search.
-- **The item, live:** the selected item's real editor, framed in the panel at the panel's width, signed in as the
-  person, so edits, cursors and comments are the same as in its own tab. If the editor will not load in a frame, the
-  panel shows its live preview, recent changes and Open instead.
+- **The item:** the selected item's live preview at the panel's width, read again each minute while the panel is in
+  view, who is in it, its latest change, and Open, which edits it in its own tab. The editor itself is not framed in
+  the panel: Chrome sends none of our sites' sign-in cookies into a frame inside an extension page, so a framed editor
+  would open signed out.
 - **Drop onto it:** dragging text, a link or an image from the page over the panel shows where it will land: a new
   card (a plan), a new section (a knowledgebase page), a note or image (a diagram or design), a quote (a doc). The drop
   carries the page's title and link.
@@ -89,8 +90,9 @@ From the popup, the command bar, the right-click menu or Alt Shift S.
 - The page dims; the person drags an area (or presses Enter for the visible page). The size shows as they drag.
 - **Mark it up:** Box, Arrow, Text and Blur, drawn on the picture, with Undo.
 - **Save to:** a knowledgebase page (a new section with the picture), a card in a plan (a new card with the picture),
-  a design (the picture on the canvas), or a diagram (an image node). Each choice shows where it will land, by name,
-  and remembers the last place used for each.
+  a design (the picture on the canvas), a diagram (an image node), or a doc (a quote and the page's link, appended to
+  its article, which takes no picture). Each choice shows where it will land, by name, and remembers the last place
+  used for each.
 - **AI summary and link:** on by default; a short summary of the page goes with the picture, and the page's link
   always does.
 - **Saved:** a toast with Open and Undo; Undo removes what was added.
@@ -103,7 +105,8 @@ When on (Settings, off until the person turns it on):
 
 - A link to any of our items on any site gains its app's icon and, when someone is in the item, a live dot.
 - **Hover card** (after a short pause): the item's live preview, title, where it is and what access the person has,
-  who is in it now, the latest change by whom and when, and open comments; Open, In Side Panel and Comment.
+  who is in it now, the latest change by whom ("You" for the person's own) and when, and open comments; Open, In
+  Side Panel and Copy Link.
 - **Paste as:** pasting one of our links into a rich editor offers Title Link (the item's name, linked) or Plain Link.
 - An item the person cannot open shows only its app icon: the card says Request Access.
 
@@ -123,8 +126,8 @@ When on (Settings, off until the person turns it on):
 Off until turned on in Settings, as Chrome asks of an extension that changes the new tab.
 
 - On: the person's day across every app: a greeting, one box that searches the workspace or, with Tab, asks AI, or
-  takes a web address; Jump Back In with live previews; the next or current call with Join; cards due today from the
-  person's plans, which tick off in place; and the Inbox.
+  takes a web address; Jump Back In with live previews; the next or current call with Join; cards due today or overdue
+  from the person's plans (their Inbox's assigned cards), each opening its card; and the Inbox.
 - Off: a plain page with one search box that searches with the browser's default search engine.
 
 ## Settings

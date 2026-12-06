@@ -1,6 +1,6 @@
-// The selected item, live (extension.md "Side panel" "The item, live"): its real editor framed at the panel's width
-// when the app's page lets the extension frame it, else its live preview, its latest change and Open. A drag from the
-// page over it shows where the drop lands.
+// The selected item (extension.md "Side panel" "The item"): its live preview, re-read every minute while the panel is
+// in view, its latest change and Open in a Tab to edit. Chrome sends no app's sign-in cookie into a frame inside an
+// extension page, so the editor itself opens in a tab. A drag from the page over it shows where the drop lands.
 import { useEffect, useState } from 'react';
 import type { Appearance, ItemView } from '../shared/types';
 import { appNoun } from '../shared/apps';
@@ -13,8 +13,8 @@ import { Preview } from '../ui/Preview';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 import { carriesSomething, KIND_OF_APP, LANDS_AS } from './drop';
-import { canFrame } from './frame';
 import { usePlace } from './useDropSend';
+import { changeWords } from '../shared/latest';
 
 type Props = {
   item: ItemView;
@@ -26,26 +26,13 @@ type Props = {
 };
 
 export function ItemPane({ item, appearance, pinned, sending, onPin, onDrop }: Props) {
-  const [framing, setFraming] = useState<{ url: string; ok: boolean } | null>(null);
-  const frameable = framing?.url === item.url ? framing.ok : undefined;
   const [dragging, setDragging] = useState(false);
   const place = usePlace(item);
   const kind = KIND_OF_APP[item.app];
   const line = liveLine(item);
 
-  useEffect(() => {
-    let live = true;
-    const url = item.url;
-    void canFrame(url).then((ok) => {
-      if (live) setFraming({ url, ok });
-    });
-    return () => {
-      live = false;
-    };
-  }, [item.url]);
-
-  // A drag over the framed editor goes to the frame's own page: the panel watches its whole document instead and lays
-  // its drop zone over the frame from the first moment the drag crosses the panel's edge.
+  // The panel watches its whole document and lays its drop zone over the item from the first moment a drag crosses the
+  // panel's edge.
   useEffect(() => {
     if (!kind) return;
     let depth = 0;
@@ -120,17 +107,7 @@ export function ItemPane({ item, appearance, pinned, sending, onPin, onDrop }: P
       </div>
 
       <div className="relative min-h-0 flex-1 px-3.5 pb-3">
-        {frameable ? (
-          <iframe
-            key={item.id}
-            src={item.url}
-            title={`${item.title}, live`}
-            allow="clipboard-read; clipboard-write; fullscreen"
-            className="size-full rounded-[10px] border-0 bg-white shadow-[0_0_0_1px_#e2e8f0] dark:bg-slate-900 dark:shadow-[0_0_0_1px_#334155]"
-          />
-        ) : (
-          <Fallback item={item} appearance={appearance} checking={frameable === undefined} />
-        )}
+        <Live item={item} appearance={appearance} />
 
         {kind && (dragging || sending) && (
           <div
@@ -161,15 +138,33 @@ export function ItemPane({ item, appearance, pinned, sending, onPin, onDrop }: P
   );
 }
 
-function Fallback({
-  item,
-  appearance,
-  checking,
-}: {
-  item: ItemView;
-  appearance: Appearance;
-  checking: boolean;
-}) {
+const REFRESH_MS = 60_000;
+
+// The item as the index has it now: read again every minute while the panel is in view, so the preview follows edits.
+function useFresh(item: ItemView): ItemView {
+  const [fresh, setFresh] = useState<ItemView | null>(null);
+  useEffect(() => {
+    let live = true;
+    const read = () => {
+      if (document.visibilityState !== 'visible') return;
+      void rpc.item({ id: item.id }).then(
+        (next) => live && next && setFresh(next),
+        () => undefined,
+      );
+    };
+    const timer = setInterval(read, REFRESH_MS);
+    document.addEventListener('visibilitychange', read);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', read);
+    };
+  }, [item.id]);
+  return fresh?.id === item.id && fresh.updatedAt > item.updatedAt ? fresh : item;
+}
+
+function Live({ item: given, appearance }: { item: ItemView; appearance: Appearance }) {
+  const item = useFresh(given);
   const [latest, setLatest] = useState<{ who: string | null; what: string; at: number } | null>(
     null,
   );
@@ -184,37 +179,39 @@ function Fallback({
     };
   }, [item.id, item.updatedAt]);
   return (
-    <div className="flex h-full flex-col overflow-y-auto" aria-busy={checking}>
-      <div className="overflow-hidden rounded-[10px] shadow-[0_0_0_1px_#e2e8f0] dark:shadow-[0_0_0_1px_#334155]">
+    <div className="flex h-full flex-col overflow-y-auto">
+      <button
+        type="button"
+        aria-label={`Open ${item.title} in a tab`}
+        onClick={() => void rpc.open({ url: item.url })}
+        className="group block cursor-pointer overflow-hidden rounded-[10px] shadow-[0_0_0_1px_#e2e8f0] transition-shadow hover:shadow-[0_0_0_2px_#94a3b8] dark:shadow-[0_0_0_1px_#334155]"
+      >
         <Preview
           item={item}
           appearance={appearance}
           fit="contain"
-          className="aspect-[390/244] w-full"
+          className="aspect-[390/244] w-full transition-transform duration-300 group-hover:scale-[1.015]"
         />
-      </div>
+      </button>
       {latest && (
         <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300">
-          {latest.who ? `${latest.who} ${latest.what}` : `Someone ${latest.what}`} ·{' '}
-          {ago(latest.at)}
+          {changeWords(latest)} · {ago(latest.at)}
         </p>
       )}
-      {!checking && (
-        <div className="mt-3 flex items-center gap-3 rounded-[10px] bg-slate-50 p-3 dark:bg-slate-900">
-          <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            This {appNoun(item.app).toLowerCase()} opens in its own tab to edit. The preview here
-            stays current.
-          </p>
-          <Button
-            size="sm"
-            tone="primary"
-            icon={<OpenIcon />}
-            onClick={() => void rpc.open({ url: item.url })}
-          >
-            Open
-          </Button>
-        </div>
-      )}
+      <div className="mt-3 flex items-center gap-3 rounded-[10px] bg-slate-50 p-3 dark:bg-slate-900">
+        <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          The preview follows every change. Edit this {appNoun(item.app).toLowerCase()} in its own
+          tab.
+        </p>
+        <Button
+          size="sm"
+          tone="primary"
+          icon={<OpenIcon />}
+          onClick={() => void rpc.open({ url: item.url })}
+        >
+          Open
+        </Button>
+      </div>
     </div>
   );
 }

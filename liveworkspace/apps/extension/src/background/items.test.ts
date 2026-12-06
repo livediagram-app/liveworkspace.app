@@ -157,4 +157,30 @@ describe('createItems', () => {
     index.itemHistory.mockRejectedValueOnce(new Error('x'));
     expect(await items.latest({ id: 'a' })).toBeNull();
   });
+
+  it('says You for the signed-in person’s own change, and an agent’s name for its write', async () => {
+    const { index, raw } = setup();
+    const api = { index, raw, workspace: () => 'https://www.liveworkspace.app' } as unknown as Api;
+    const items = createItems(api, async () => 'u1');
+    index.itemHistory.mockResolvedValueOnce({
+      events: [{ type: 'edited', actorId: 'u1', actorName: 'Ada', occurredAt: 5 }],
+    } as never);
+    expect((await items.latest({ id: 'a' }))?.who).toBe('You');
+    index.itemHistory.mockResolvedValueOnce({
+      events: [{ type: 'edited', actorId: 'u2', actorName: 'Sam', occurredAt: 5 }],
+    } as never);
+    expect((await items.latest({ id: 'a' }))?.who).toBe('Sam');
+    index.itemHistory.mockResolvedValueOnce({
+      events: [
+        {
+          type: 'edited',
+          actorId: 'u1',
+          actorName: 'Ada',
+          detail: { agent: 'Claude' },
+          occurredAt: 5,
+        },
+      ],
+    } as never);
+    expect((await items.latest({ id: 'a' }))?.who).toBe('Claude');
+  });
 });

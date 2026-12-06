@@ -15,6 +15,8 @@ describe('manifest', () => {
     expect(m.optional_host_permissions).toEqual(['<all_urls>']);
     expect(m.permissions).not.toContain('tabs');
     expect(m.permissions).not.toContain('cookies');
+    // The side panel frames no editor, so no header is rewritten.
+    expect((m.permissions ?? []).some((p) => p.startsWith('declarativeNetRequest'))).toBe(false);
   });
 
   it('reaches the local port blocks in a development build, and says so in its name', () => {
