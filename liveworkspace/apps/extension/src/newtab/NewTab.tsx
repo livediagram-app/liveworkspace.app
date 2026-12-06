@@ -172,7 +172,7 @@ function Day({
         <h2 id="jump-back-in" className="mb-3 text-[15px] font-bold">
           Jump Back In
         </h2>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-4">
+        <div className="grid auto-rows-max grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-4">
           {!home.data &&
             !home.error &&
             Array.from({ length: 6 }, (_, i) => (

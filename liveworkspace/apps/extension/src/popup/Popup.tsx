@@ -261,7 +261,7 @@ function Body({
               />
             ) : (
               <div
-                className={`grid content-start gap-2.5 overflow-y-auto pb-1 ${calls.length ? 'grid-cols-3' : 'grid-cols-4'}`}
+                className={`grid min-h-0 auto-rows-max content-start gap-2.5 overflow-y-auto pb-1 ${calls.length ? 'grid-cols-3' : 'grid-cols-4'}`}
               >
                 {loading && items.length === 0
                   ? Array.from({ length: calls.length ? 6 : 8 }, (_, i) => (
