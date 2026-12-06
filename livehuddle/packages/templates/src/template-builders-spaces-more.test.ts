@@ -11,6 +11,7 @@ import {
 import { AVATAR_WIDTH, avatarFigureHeight } from '@livehuddle/avatar/walk';
 import { avatarPadCore } from '@livehuddle/avatar/pad-art';
 import { avatarScale } from '@livehuddle/avatar/config';
+import { seatPoints } from '@livehuddle/avatar/seats';
 import { buildTemplate } from './build-template';
 import { modelFloorBox } from './template-model-box';
 import { templateFloors } from './template-floors';
@@ -396,31 +397,64 @@ describe('the new Spaces furnish what they promise', () => {
     }
   });
 
-  // Work Tracker 1427: the room a call about a file opens in.
-  it('gives the Document Room a wall-size Screen and twelve chairs facing it, every one a seat', () => {
-    const all = shapes(buildTemplate('document-room', 0, 0));
+  // Work Tracker 1427 and 1608: the room a call about a file opens in, a medium meeting room round one table.
+  it('gives the Document Room a Cinema Screen and one Long Table, every seat in hearing of every other', () => {
+    const els = buildTemplate('document-room', 0, 0);
+    const all = shapes(els);
+    const [room] = all.filter((e) => e.shape === 'room');
+    // Medium: smaller every way than the 1300 px square it opened out to before.
+    expect(room!.width).toBeLessThanOrEqual(1000);
+    expect(room!.height).toBeLessThanOrEqual(1100);
     const screens = all.filter((e) => e.shape === 'screen');
     expect(screens).toHaveLength(1);
     const [wall] = screens;
-    expect(wall).toMatchObject({ width: 800, height: 500 });
+    // A little smaller than the 800 x 500 it had, and still the room's widest piece.
+    expect(wall).toMatchObject({ width: 640, height: 400, variant: 'cinema' });
     expect(wall).not.toHaveProperty('liveItem');
-    const chairs = all.filter((e) => e.shape === 'chair');
-    expect(chairs).toHaveLength(12);
-    for (const chair of chairs) {
-      // Below the screen, facing it, and a seat a character can take.
-      expect(chair.y).toBeGreaterThan(wall!.y + wall!.height);
-      expect(chair.chairFacing).toBe('s');
-      expect(seatsACharacter(chair.shape)).toBe(true);
+    // One table and no loose chairs: every seat is the table's own.
+    expect(all.filter((e) => e.shape === 'chair')).toHaveLength(0);
+    const tables = all.filter((e) => e.shape === 'meeting-table');
+    expect(tables).toHaveLength(1);
+    const [table] = tables;
+    expect(table).toMatchObject({ variant: 'long', chairFacing: 'e' });
+    expect(seatsACharacter(table!.shape)).toBe(true);
+    const seats = seatPoints(table as Parameters<typeof seatPoints>[0]);
+    expect(seats).toHaveLength(12);
+    // Under the screen and running up the room towards it, centred on it.
+    expect(table!.y).toBeGreaterThan(wall!.y + wall!.height);
+    expect(table!.height).toBeGreaterThan(table!.width);
+    expect(Math.abs(table!.x + table!.width / 2 - (wall!.x + wall!.width / 2))).toBeLessThanOrEqual(
+      1,
+    );
+    // Chairs close round it: the side chairs at most 64 px apart.
+    const side = seats.filter((s) => s.facing === 'left').map((s) => s.y);
+    expect(side).toHaveLength(5);
+    for (let i = 1; i < side.length; i++)
+      expect(Math.abs(side[i]! - side[i - 1]!)).toBeLessThanOrEqual(64);
+    // Every seat faces the screen or across the table with the screen at its shoulder, but the head chair under it.
+    const facings = seats.map((s) => s.facing).sort();
+    expect(facings).toEqual(
+      [...Array(5).fill('left'), 'down', ...Array(5).fill('right'), 'up'].sort(),
+    );
+    // ...so the screen's middle lies in the half of the room each of those sitters faces, and sitting frames it
+    // (seated-screen-frame.ts screenAhead).
+    const mid = { x: wall!.x + wall!.width / 2, y: wall!.y + wall!.height / 2 };
+    for (const seat of seats) {
+      if (seat.facing === 'left') expect(mid.x).toBeLessThan(seat.x);
+      if (seat.facing === 'right') expect(mid.x).toBeGreaterThan(seat.x);
+      if (seat.facing === 'up') expect(mid.y).toBeLessThan(seat.y);
     }
-    // Close to the wall: the front row within 80 px of the screen and the back row's foot within 870 px of its top, so
-    // sitting at the back frames both at about 75% on a laptop (avatar-mode.md "The camera"); the pad just behind it.
-    const front = Math.min(...chairs.map((c) => c.y));
-    expect(front - (wall!.y + wall!.height)).toBeLessThanOrEqual(80);
-    expect(Math.max(...chairs.map((c) => c.y + c.height)) - wall!.y).toBeLessThanOrEqual(870);
-    const [pad] = all.filter((e) => e.shape === 'avatar-pad');
-    expect(pad!.y - Math.max(...chairs.map((c) => c.y + c.height))).toBeLessThan(120);
-    expect(count('document-room', 'timer')).toBe(1);
+    // One room: everyone seated hears everyone (proximity-audio.md "Hearing radius", 400 px feet to feet).
+    for (const a of seats)
+      for (const b of seats) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThanOrEqual(400);
+    // No Timer any more, and the board that says how the room works.
+    expect(count('document-room', 'timer')).toBe(0);
     expect(count('document-room', 'notice-board')).toBe(1);
+    // Sitting at the foot of the table frames the screen too (avatar-mode.md "The camera"); the pad just behind it.
+    expect(Math.max(...seats.map((s) => s.y)) - wall!.y).toBeLessThanOrEqual(870);
+    const [pad] = all.filter((e) => e.shape === 'avatar-pad');
+    expect(pad!.y - (table!.y + table!.height)).toBeLessThan(120);
+    expect(pad!.y).toBeGreaterThan(table!.y + table!.height);
   });
 
   it('gives the Cafe a counter with four stools, coffee and two tables', () => {

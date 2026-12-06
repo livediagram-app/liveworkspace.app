@@ -228,12 +228,14 @@ describe('the Client Lounge, immersive', () => {
 
 describe('the Document Room, immersive', () => {
   const k = 'document-room';
-  it('keeps its Screen the hero, with a Diagram Board, a Clock, two Floor Lamps and a Bordered Rug', () => {
+  it('dresses its Screen and table with plants, a Bordered Rug, a sideboard, art and two Floor Lamps', () => {
     expect(count(k, 'screen')).toBe(1);
-    expect(count(k, 'diagram-board', 'small')).toBe(1);
-    expect(count(k, 'world-clock')).toBe(1);
-    expect(count(k, 'floor-lamp')).toBe(2);
     expect(count(k, 'rug', 'bordered')).toBe(1);
+    expect(count(k, 'plant')).toBe(4);
+    expect(count(k, 'drinks-cabinet')).toBe(1);
+    expect(count(k, 'poster', 'large-portrait')).toBe(2);
+    expect(count(k, 'floor-lamp')).toBe(2);
+    expect(count(k, 'timer')).toBe(0);
   });
 });
 

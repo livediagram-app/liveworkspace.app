@@ -292,7 +292,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
     kind: 'document-room',
     title: 'Document Room',
     description:
-      'A room to meet round one file in Avatar mode: a big wall screen showing it live, and two rows of chairs facing it.',
+      'A meeting room round one file in Avatar mode: a long table with chairs close round it, and a big wall screen showing the file live.',
     extra: true,
   },
   {

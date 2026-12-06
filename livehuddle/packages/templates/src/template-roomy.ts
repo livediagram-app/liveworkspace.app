@@ -46,6 +46,8 @@ export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
   'mountain-lodge',
   'career-fair',
   'hospital',
+  // The Document Room, rebuilt as a meeting room round one table (Work Tracker 1608).
+  'document-room',
 ]);
 
 /**
