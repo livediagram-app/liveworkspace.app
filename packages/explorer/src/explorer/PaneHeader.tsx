@@ -254,9 +254,11 @@ export function PaneHeader({
       </div>
     );
   }
+  // As tall as the chips' row above (40 px, no margin under it), so moving between Files and Assets or the Trash never
+  // shifts Help or the list under it.
   return (
     <div className="mb-4">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {/* A `leading` control in place of the heading (the Assets switch) takes the whole line on a phone, the actions
             wrapping under it: beside Help it was squeezed until its labels ran into each other. */}
         <div
