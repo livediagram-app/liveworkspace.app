@@ -347,6 +347,25 @@ export const articles: Article[] = [
     ],
   },
   {
+    slug: 'browser-extension',
+    title: 'The Browser Extension',
+    description:
+      'Your work beside every tab in Chrome and Brave: search, capture, the side panel, live links and calls.',
+    keywords:
+      'browser extension chrome brave chromium toolbar popup command bar shortcut alt l capture screenshot clip side panel live links hover new tab calls notifications',
+    category: 'Supported Devices',
+    categorySlug: 'supported-devices',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+  },
+
+  {
     slug: 'dark-mode',
     title: 'Appearance: Light, Dark, System',
     description:

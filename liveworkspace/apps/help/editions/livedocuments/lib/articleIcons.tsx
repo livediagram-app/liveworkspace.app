@@ -130,6 +130,15 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M12 18.5h.01" />
     </Glyph>
   ),
+  // A browser window with a small panel in it: the extension that rides along in every tab.
+  'browser-extension': (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M2.5 8.5h19" />
+      <rect x="13" y="11.5" width="5.5" height="5.5" rx="1.25" />
+      <path d="M6 6.25h.01M8.5 6.25h.01" />
+    </Glyph>
+  ),
   // ---- Tips ----
   // Two of the same thing plus a plus: another one of these. `shadows` is an
   // offset FILLED copy and `panel-opacity` is two panels showing through.
