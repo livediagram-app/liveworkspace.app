@@ -102,6 +102,9 @@ export type WorkbenchBindings = {
   formatConfigKey?: string;
   /** The localStorage key of the Spotlight panel's configuration (`<product>:v2:spotlight-config`), where it has one. */
   spotlightConfigKey?: string;
+  /** The localStorage key of the page each person was last on, per tab (`<product>:v2:last-illustrate-page`), where the
+   *  editor has Pages mode (lib/last-page.ts). */
+  lastPageStorageKey?: string;
   /** The localStorage key of the Hide Participant Cursors switch (`<product>:v2:hide-cursors`). */
   hideCursorsKey: string;
   /** The localStorage prefix of the tabs a document was split on, one key per document (`<product>:v2:split-view-pair:`). */
@@ -140,6 +143,7 @@ export const WORKBENCH_DEFAULTS: Readonly<Required<WorkbenchBindings>> = Object.
   emptyCardDismissedKey: 'workbench:v2:empty-card-dismissed',
   formatConfigKey: 'workbench:v2:format-config',
   spotlightConfigKey: 'workbench:v2:spotlight-config',
+  lastPageStorageKey: 'workbench:v2:last-illustrate-page',
   hideCursorsKey: 'workbench:v2:hide-cursors',
   splitViewPairPrefix: 'workbench:v2:split-view-pair:',
   splitViewFractionKey: 'workbench:v2:split-view-fraction',
@@ -221,6 +225,9 @@ export const workbench = {
   },
   get spotlightConfigKey(): string {
     return current().spotlightConfigKey ?? WORKBENCH_DEFAULTS.spotlightConfigKey;
+  },
+  get lastPageStorageKey(): string {
+    return current().lastPageStorageKey ?? WORKBENCH_DEFAULTS.lastPageStorageKey;
   },
   blurWorker: (): BlurWorkerLike | null =>
     (current().blurWorker ?? WORKBENCH_DEFAULTS.blurWorker)(),

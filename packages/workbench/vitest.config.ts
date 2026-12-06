@@ -88,6 +88,13 @@ const HELD_AT_100 = [
   // 1589).
   'src/hooks/editor/usePagesMode.ts',
   'src/hooks/ui/usePageThumbnails.ts',
+  // Their neighbours: the rest snap, the page you were last on and the edits every paged editor shares (Work Tracker
+  // 1590).
+  'src/lib/page-snap.ts',
+  'src/lib/last-page.ts',
+  'src/hooks/editor/usePageSnap.ts',
+  'src/hooks/editor/useLastPage.ts',
+  'src/hooks/editor/page-edits.ts',
   'src/components/canvas/arrow-view-parts.tsx',
   'src/lib/editor-search/build-search-results.ts',
   'src/lib/api/core.ts',
