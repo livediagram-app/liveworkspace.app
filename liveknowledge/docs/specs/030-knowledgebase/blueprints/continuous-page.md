@@ -19,7 +19,6 @@ It reuses the article engine ([Article pages](../../007-editor/article-pages.md)
 | its height                | `Page.fit.height`, set only through `withArticlePageHeight(tab, flow, needed)` and held by `continuousPageHeight(needed)`                    |
 | height the writing needs  | `FlowLayout.heightNeeded` from the layout pass, worked out by `continuousHeightNeeded` (`apps/editor/lib/article/continuous-page-height.ts`) |
 | height with no browser    | `EstimatedArticle.height` from `estimateArticle`, written by `withArticleHeightEstimated(tab, flow)`                                         |
-| closed doors              | `CUT_FROM_FORK` (`apps/editor/lib/not-in-liveknowledge.ts`), `false`                                                                         |
 | a page at the first width | a continuous page whose stored `fit.width` is not `CONTINUOUS_PAGE_WIDTH` (856 before Work Tracker 1418), read by `withContinuousPageWidth`  |
 
 "Page" in this blueprint means the knowledgebase page (the tab) unless it says "the page's sheet" or `Page`, the one
@@ -187,7 +186,7 @@ locked store takes only its vertical part, which lands on the page's top. The si
 ### Not offered while writing
 
 Page Break is in neither the slash menu nor the Insert panel; Page Numbers and the Header and Footer fields are not
-in the Style panel (`CUT_FROM_FORK`); a written template's header, footer, page numbers, first-page rule and page
+offered (the page's Style panel is deleted); a written template's header, footer, page numbers, first-page rule and page
 breaks are left out as it is built (`articleTabOverrides`). `write_article` takes no `new`, `size`, `orientation` or
 `pageNumbers`. A `pageBreak` block that arrives from elsewhere (a Word or Markdown import) is kept in the writing,
 draws nothing on the continuous page, and is skipped by the estimator.
@@ -213,7 +212,7 @@ always `CONTINUOUS_PAGE_WIDTH` and its height `continuousPageHeight(stored)`. An
   steps, kept in snapshots and versions, undone with the edit that changed them. A page stored at the first width
   is read at the new one ("Pages stored at the first width"); there is no stored-data migration and no D1 change
   (the api has no D1).
-- Nothing else is stored. Which doors are closed is code (`CUT_FROM_FORK`), not data.
+- Nothing else is stored.
 
 ## Errors and edge cases
 
@@ -306,4 +305,3 @@ jsdom does not lay out). None of this is verified in a browser yet.
 | `NARROW_ESTIMATE_DELAY_MS`   | 800       | `useNarrowHeightEstimate.ts` | How long narrow-view writing rests before its full-width estimate is stored; one estimate a pause |
 | `CONTINUOUS_PAGE_MIN_HEIGHT` | 240       | `page-sizes.ts`              | The margins and a Title's line; 192 px at least, or `flowFrame` would shrink the 72 px top margin |
 | `CONTINUOUS_PAGE_MAX_HEIGHT` | 4,000,000 | `page-sizes.ts`              | Over 100 times the 100,000 character page; under the px a browser lays a box out to               |
-| `CUT_FROM_FORK`              | `false`   | `not-in-liveknowledge.ts`    | One constant every closed door reads, so the deletion finds them all                              |

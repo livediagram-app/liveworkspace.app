@@ -1,26 +1,23 @@
-# Word and PowerPoint import
+# Word import
 
-Import a Word document (`.docx`) onto the current tab as an **article**, or a PowerPoint deck (`.pptx`) as **slide
-pages**, replacing the tab's contents in one undo step. Teams already keep their writing in Word, Google Docs,
-PowerPoint and Google Slides; without a way in, every trial starts from a blank page.
+Import a Word document (`.docx`) onto the current page as an **article**, replacing its contents in one undo step.
+Teams already keep their writing in Word and Google Docs; without a way in, every trial starts from a blank page.
+PowerPoint import came with the fork's slides and is not in liveknowledge
+([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
 
-Google Docs and Google Slides come in through their own downloads: **File › Download › Microsoft Word (.docx)** and
-**File › Download › Microsoft PowerPoint (.pptx)**. There is no Google sign-in and no Drive picker: the file is
-read in the browser like any other.
+Google Docs comes in through its own download: **File › Download › Microsoft Word (.docx)**. There is no Google
+sign-in and no Drive picker: the file is read in the browser like any other.
 
 ## How it's triggered
 
 The Import dialog ([Markdown import](markdown-import.md) "How it's triggered") offers two more format cards beside
-JSON and Markdown, each only on a tab of its kind or an empty one ([Markdown import](markdown-import.md) "Where it
-is offered"): **Word** on an article tab, **PowerPoint** on a slide deck tab, and both on an empty tab, where a
-`.docx` makes the tab an article and a `.pptx` makes it a slide deck. The cards are **Word** ("A .docx from Word or Google Docs. Becomes an article.") and **PowerPoint** ("A .pptx
-from PowerPoint or Google Slides. Becomes slide pages."). Neither is text, so neither opens the paste panel: each
-opens a **file panel** (`FileImportPanel`) with the same `BackBar`, the warning above it, and:
+JSON and Markdown, on an article page or an empty one ([Markdown import](markdown-import.md) "Where it is
+offered"). The card is **Word** ("A .docx from Word or Google Docs. Becomes an article."). It is not text, so it
+does not open the paste panel: it opens a **file panel** (`FileImportPanel`) with the same `BackBar`, the warning above it, and:
 
-- A **drop area** across the dialog (a dashed, rounded box) naming the format ("Drop a Word document here" /
-  "Drop a PowerPoint deck here") with **Choose a File** under it. Dropping a file on it, or choosing one, starts
+- A **drop area** across the dialog (a dashed, rounded box) naming the format ("Drop a Word document here") with **Choose a File** under it. Dropping a file on it, or choosing one, starts
   the import. A file dragged over it lights it in the brand colour. On a touch screen, with nothing to drag
-  from, it reads "Choose a Word document" / "Choose a PowerPoint deck" over "It is read on this device."
+  from, it reads "Choose a Word document" over "It is read on this device."
 - A quiet footnote with the Google route ("From Google Docs: File › Download › Microsoft Word") and the help
   link.
 - While importing, the drop area shows a spinner and the stage in words: **Reading the document…**, then
@@ -29,10 +26,9 @@ opens a **file panel** (`FileImportPanel`) with the same `BackBar`, the warning 
 - An error renders under the drop area, in the dialog's error style, and the panel stays ready for another file.
   Cancelling the file picker leaves the panel as it was.
 
-The chosen card decides the parser, as for the text formats: a `.pptx` dropped on the Word panel is refused with
-"This is a PowerPoint file. Go back and choose PowerPoint to import it." (and the other way round).
+A `.pptx` dropped on the Word panel is refused as `wrong-format`.
 
-A `.docx` or `.pptx` dropped on the canvas is refused like a Markdown file is: pointing to Import in the tab
+A `.docx` dropped on the canvas is refused like a Markdown file is: pointing to Import in the tab
 menu on a tab that takes it, otherwise naming the tabs that do.
 
 ## Word becomes an article
@@ -70,42 +66,6 @@ What is **not** brought across, and named in the report when the document had it
 comments, headers and footers, text boxes and shapes, charts, diagrams (SmartArt), equations, embedded objects
 and linked pictures. Colours, fonts, highlighting and the document's page setup are not brought across and not
 reported: the article takes the tab's theme and its own style.
-
-## PowerPoint becomes slide pages
-
-The tab's content is replaced by **one slide page per slide**, in the deck's order, each landscape in the slide
-size nearest the deck's shape (16:9 **Slide**, or 4:3 **Classic slide**). What is on a slide is placed where it
-sits on the slide, scaled from the deck's size to the page's.
-
-- **Text boxes and placeholders** (a title, a body, any shape holding text) become **text** elements with the
-  box's place and size, a placeholder with no place of its own taking its layout's, then its master's. A
-  paragraph with a bullet starts with "• " (a numbered one with its number as the deck writes it: "1.", "b)",
-  "(iii)", "IV.", counted from the list's start, a deeper level starting again after each shallower item), indented
-  two spaces a level; the text size is the first run's (or the placeholder's default: a title 44 pt, a body 28 pt, else 18 pt), as px
-  on the page (past the editor's largest size, 48 px, that size scaled up, as a resized headline is); bold or
-  italic when every run is; the first paragraph's alignment, else its list style's (the shape's, its layout's,
-  its master's), else the master's text style's.
-  A box PowerPoint sizes to its text keeps showing all of it: one with `wrap="none"` (the shape's, else its layout's,
-  its master's) stays on **one line**, its box widened to the text (kept inside the page: only where the page cannot
-  hold the line does it wrap, at the page's edge), and one with `spAutoFit` **grows to the height of its text**, so no
-  imported word is cut off below the box. The import has no screen to measure with, so the width and height are
-  estimated from the text size, on the generous side; a box never shrinks.
-- **Pictures** become **image** elements in the picture's box (a picture put into a placeholder, with no place of
-  its own, in its layout's, then its master's); a cropped picture fills its box (cover).
-- **Groups** are opened: their members are placed through the group's own scaling.
-- **Rotation** comes across: a rotated text box or picture (its own turn, else its placeholder's) is an element
-  turned as far about its centre, and a rotated group turns its members about the group's centre with it, so a
-  sideways label or a tilted photo sits as it did on the slide (and a deck this app exported comes back turned).
-- **Speaker notes** become the slide's notes in the Slide Deck as **one note card** holding the notes page's text
-  (its paragraphs as lines), the same cards the page's **Notes** button and the presenter view show
-  ([Speaker note cards](../012-collaboration/speaker-note-cards.md)); the speaker can split it into cards afterwards.
-- A **hidden slide** is a page whose slide is hidden in the Slide Deck.
-- A **hidden shape** (hidden in PowerPoint's Selection Pane, so neither shown nor printed) is left out, as Word's
-  hidden text is.
-
-What is **not** brought across, and named in the report when the deck had it: tables, charts and diagrams
-(SmartArt), videos and audio, embedded objects, linked pictures, and shapes and lines with no text. Colours,
-fonts, slide backgrounds and animations are not brought across and not reported: the pages take the tab's theme.
 
 ## One undo step
 
@@ -164,13 +124,11 @@ Each failure is named and shown in the panel; nothing on the tab changes.
 | `too-large`         | This file is over 50 MB, more than an import takes.                                                       |
 | `legacy`            | This file is password protected or in the older .doc format. Save it as a .docx without a password first. |
 | `not-a-package`     | This isn't a Word document (.docx), or it is damaged.                                                     |
-| `wrong-format`      | This is a PowerPoint file. Go back and choose PowerPoint to import it.                                    |
+| `wrong-format`      | This is a PowerPoint file. Import takes Word documents (.docx).                                           |
 | `unpacks-too-large` | This file unpacks to more than an import takes.                                                           |
-| `too-many-slides`   | This deck has 140 slides; a tab holds at most 100.                                                        |
+| `too-many-slides`   | This is a PowerPoint file. Import takes Word documents (.docx).                                           |
 | `too-many-blocks`   | This document makes 6,200 blocks; an article holds at most 5,000.                                         |
 | `too-large-for-tab` | This is more than one tab holds. Split it into smaller files and import each into its own tab.            |
-
-(The PowerPoint messages say "PowerPoint deck (.pptx)", ".ppt" and "Word" in place of their Word wording.)
 
 ## Real files
 
@@ -194,7 +152,7 @@ greys it out ([Markdown import](markdown-import.md)).
 
 ## Telemetry
 
-`Tab · Imported · Word` and `Tab · Imported · PowerPoint`, once the tab has been replaced. Never the file's name
+`Tab · Imported · Word`, once the tab has been replaced. Never the file's name
 or content.
 
 ## Implementation
@@ -208,4 +166,4 @@ panel; `useTabImport` runs it. See the [blueprint](blueprints/office-import.md).
 - Importing from Google Drive directly (a sign-in and a picker for what a download already does).
 - Keeping a document's or deck's colours, fonts, backgrounds, animations and transitions.
 - Charts as charts, and a deck's tables as tables.
-- Exporting to Word or PowerPoint here: that is [PowerPoint and Word export](office-export.md).
+- Exporting to Word here: that is [Word export](office-export.md).

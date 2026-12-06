@@ -711,10 +711,7 @@ and the dialog stays as the one complete, browsable index of them.
   note to show). On a phone-sized viewport the row stays visible, greyed,
   showing its stored value, but its control (and its illustration) takes no
   input, and the note says why; the stored value is untouched, so it still
-  applies on a desktop. The Map's rows (Enable Map, Dim Outside the View,
-  Map Size) are desktop only: a phone never draws the Map
-  ([Minimap](../008-canvas/minimap.md)), so flipping them there did nothing
-  and read as broken. So is Appearance's Button Labels: a phone always draws those buttons as icons. (liveknowledge has
+  applies on a desktop. Appearance's Button Labels is desktop only: a phone always draws those buttons as icons. (liveknowledge has
   no Mouse section: Quick-Add on Hover and Middle-Mouse Pan are not offered.)
 
   **Getting Started** is a category of its own: the six [Get Started tours](knowledge-tours.md#settings), under one

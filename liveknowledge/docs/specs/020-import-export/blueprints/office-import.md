@@ -1,6 +1,6 @@
-# Word and PowerPoint import: blueprint
+# Word import: blueprint
 
-Derived from [Word and PowerPoint import](../office-import.md). The spec decides; this file only adds engineering
+Derived from [Word import](../office-import.md). The spec decides; this file only adds engineering
 precision. Defaults are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file (under `apps/editor/lib/office-import/` unless marked; the `../packages/office-files` ones are
@@ -21,7 +21,6 @@ Scope, by file (under `apps/editor/lib/office-import/` unless marked; the `../pa
 | `docx-footnotes.ts`                             | `readFootnotes`: each footnote's plain text by id                                          |
 | `../packages/office-files/src/pptx-shapes.ts`   | Placeholders, transforms, a text body and its fit (`bodyFitOf`) into a slide's items       |
 | `../packages/office-files/src/text-fit.ts`      | `fitTextBox`: a no-wrap box widened, an autofit box grown to its text (estimated, linear)  |
-| `pptx.ts`                                       | `readPptx`: slides, their items, notes and hidden flags, the deck size                     |
 | `store-images.ts`                               | `storePictures`: each picture once, three at a time, through an `ImportImageSession`       |
 | `build-article.ts`                              | `buildArticleTab`: blocks + stored images into an article tab (zones parked off the page)  |
 | `build-deck.ts`                                 | `buildDeckTab`: slides + stored images into a tab of slide pages, with each page's notes   |
@@ -189,51 +188,6 @@ Follows the spec's table. Precisely:
   `normaliseRuns`; text cut by its 20,000-character cap counts `longText`.
 - More than `MAX_ARTICLE_BLOCKS` blocks: `too-many-blocks` (with the count).
 
-### `readPptx(pkg)` → `{ size, slides, tally }`
-
-- `p:sldSz` gives the deck's EMU size (absent: 12,192,000 x 6,858,000). `p:sldIdLst` order, each `r:id` through
-  the presentation's relationships. More than `MAX_PAGES` slides: `too-many-slides` (with the count).
-- Per slide: `show="0"` is hidden. Its `slideLayout` relationship, and that layout's `slideMaster`, are read once
-  each and cached by path.
-- `p:sp` with text: a text item. Its box is its own `a:xfrm`, else its placeholder's on the layout, else on the
-  master. A placeholder matches on the layout by `idx`, else by type; on the master by type. Types normalise:
-  `ctrTitle` is `title`; `subTitle`, `obj` and no type are `body`. A shape with no box anywhere is left out (D65).
-- A text body: each `a:p` a line; runs' `a:t`, `a:fld`'s text, `a:br` a line break. A paragraph's bullet: its own
-  `a:buNone` none, `a:buChar` "• ", `a:buAutoNum` its number (`autoNumberMarker`) counted along consecutive
-  numbered paragraphs at that level with the same `type` and `startAt`, from `startAt` (default 1), written by its
-  `type`: `arabic`, `alphaLc` / `alphaUc` (a to z, then aa), `romanLc` / `romanUc`, each `Period` ("1. "),
-  `ParenR` ("1) "), `ParenBoth` ("(1) ") or `Plain` ("1 "), any other scheme as "1. "; a paragraph restarts the
-  count of every deeper level. Else the level's `a:buNone` / `a:buChar` / `a:buAutoNum` in the shape's, layout's
-  and master placeholder's
-  `a:lstStyle` (nearest first), then the master's `bodyStyle` for a body placeholder (a subtitle's layout sets
-  `buNone`, so a subtitle is not bulleted); else a body placeholder's paragraphs are bulleted and every other
-  shape's are not; empty paragraphs never. Two spaces of indent a level (`lvl`). Leading and trailing empty lines are trimmed.
-- Size: the first run's `sz`, else the shape's, layout's and master placeholder's `a:lstStyle` level-1
-  `a:defRPr sz`, else the master's `p:txStyles` (`titleStyle` for a title, `bodyStyle` for a body,
-  `otherStyle` else), else 44 / 28 / 18 pt; times `a:normAutofit fontScale`. As px:
-  `pt * EMU_PER_PT * scale` through `slideTextSize`: at least 8, an exact `textSize` up to `TEXT_PX_MAX` (48),
-  past it `textSize: 48` with `textScale: px / 48` (at most `TEXT_SCALE_MAX`).
-- Alignment: the first paragraph's `algn` (`ctr` centre, `r` right, else left), else the level-1 `algn` of the
-  shape's, layout's and master placeholder's `a:lstStyle`, else the master's `p:txStyles` for its type, else left;
-  `a:bodyPr anchor` (`ctr` middle, `b` bottom, else top), inherited like the box.
-- Bold or italic when every run with text has `b="1"` / `i="1"`.
-- `p:pic`: a picture item, its box its own `a:xfrm`, else (a picture in a placeholder) its placeholder's on the
-  layout, else on the master, matched as a text placeholder is (`a:srcRect` with any edge set: `cropped`); a
-  picture carrying `a:videoFile` /
-  `a:audioFile` / a media extension is `media`, not a picture; `r:link` `linkedImages`.
-- `p:grpSp`: its children mapped through `a:off`, `a:ext`, `a:chOff`, `a:chExt`.
-- Rotation: `a:xfrm rot` (60,000ths of a degree, clockwise) on the box a shape or picture takes (its own, else its
-  placeholder's) is the item's `rot`, in degrees `0..360`. A group's `rot` turns each member's centre about the
-  group's centre and adds to the member's own (`groupMap`). `buildDeckTab` writes it as the element's `rotation`
-  (absent at 0).
-- `p:graphicFrame`: by `a:graphicData uri`: a table `tables`, a chart `charts`, a diagram `diagrams`, an OLE
-  object `embedded`. `p:cxnSp`, `p:contentPart` and text-less `p:sp` (not a placeholder) are `shapes`.
-- Any shape, picture, group, frame or connector whose `p:cNvPr` has `hidden` `1` or `true` (hidden in the
-  Selection Pane) is left out with everything in it, and not counted.
-- Past `OFFICE_MAX_SLIDE_ITEMS` items on a slide the rest count `crowded`.
-- Notes: the `notesSlide` relationship's body placeholder's text, lines joined with `\n`, cut at
-  `OFFICE_NOTES_MAX`.
-
 ### `storePictures(pkg, pictures, session, onProgress)` → `Map<path, ImportImageOutcome | 'over-cap'>`
 
 - Unique paths in first-seen order; past `OFFICE_MAX_IMAGES` each is `'over-cap'`.
@@ -260,21 +214,6 @@ IMPORT_IMAGE_MAX_SOURCE_BYTES)`, an over-cap read is `too-large`, any other read
    `x = -(ARTICLE_ZONE_MAX + 400)`, `y = i * (ARTICLE_ZONE_MAX + 200)`, and its image sits exactly there. Slots
    never overlap, so each zone owns exactly its image; the editor's first layout (`withZonesSettled`) moves each
    zone to where the writing puts it and its image with it. The page `at` names always exists.
-
-### `buildDeckTab(read, outcomes, tabName)` → `{ tab, slides: { pageId, notes?, hidden? }[] }`
-
-- One `newSlidePage(nextPageId(...), size)` per slide; size `slide` when the deck's ratio is nearer 16:9 than
-  4:3, else `slide-classic`. Pages laid out by `layOutPages`.
-- Scale `min(pageW / cx, pageH / cy)`, the deck centred on the page. A text item becomes a text element
-  (`textSize` px, `textAlignX`, `textAlignY`, `textBold`, `textItalic`, `label`); a picture an image element as
-  above, `objectFit: 'cover'` when cropped. Elements in the slide's paint order.
-- The tab: `{ elements, pages, articles: {}, templateChosen: true }`.
-
-### `deckWithPageSlideDetails(deck, tabId, details)` (document package)
-
-For each `{ pageId, notes?, hidden? }`: the slide `pageSlideIdFor(tabId, pageId)` takes the notes and hidden flag,
-or is appended with them (`elementIds: []`, `pageId`) when the deck has none yet; `deckFollowingPages` then puts
-it in page order. The same deck back when nothing is given.
 
 ### `importOfficeFile(file, format, deps)` → `OfficeImportResult`
 
@@ -355,7 +294,8 @@ never opened; picture bytes are re-encoded by the image pipeline (metadata strip
 - Footer row: left, the Google route (`Glyph` + "From Google Docs: File › Download › Microsoft Word" /
   "From Google Slides: File › Download › Microsoft PowerPoint"); right, the help link.
 - Error: under the drop area, the dialog's rose error box, `role="alert"`.
-- The format grid gains the Word and PowerPoint cards, after Markdown; their glyph boxes read `docx` and `pptx`.
+- The format grid gains the Word card, after Markdown; its glyph box reads `docx`. PowerPoint import is deleted
+  (Work Tracker 1596); the shared reader in `packages/office-files` still reads `.pptx` for livedocuments.
 
 ## Accessibility
 
@@ -381,7 +321,6 @@ logged by the pipeline as `[import-images]`.
 | DTD refused, entities, namespaces, caps        | `../packages/office-files/src/xml.test.ts`                            |
 | Legacy, wrong format, not a package            | `../packages/office-files/src/package.test.ts`                        |
 | Word mapping (spec table), Google Docs flavour | `docx.test.ts`                                                        |
-| PowerPoint placeholders, groups, notes, Google | `pptx.test.ts`                                                        |
 | Pictures once each, cap, failures              | `store-images.test.ts`                                                |
 | Zones parked and settled by the editor's pass  | `build-article.test.ts`                                               |
 | Slide pages, scale, sizes                      | `build-deck.test.ts`                                                  |

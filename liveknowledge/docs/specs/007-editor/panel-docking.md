@@ -1,6 +1,6 @@
 # Panel corner docking
 
-The editor's corner panels (the Minimap and the tool panels) each
+The editor's corner panel (the Format Panel, the one tool panel) each
 ship pinned to a fixed corner (see [Canvas and palette](../008-canvas/canvas-and-palette.md)). This spec lets
 the user **choose which corner each panel sits in**, drag a panel between corners with a
 **snap-to-corner** affordance, **stack** more than one panel in the same corner, and have
@@ -8,8 +8,7 @@ that layout **persist in the browser** so a reload restores their arrangement.
 
 ## Why
 
-Without docking, corners are fixed: the tool panels are always in one corner, the Minimap always
-bottom-left. A left-handed user, or one whose content lives on the right, can drag a panel away but it
+Without docking, corners are fixed: the tool panel is always in one corner. A left-handed user, or one whose content lives on the right, can drag a panel away but it
 snaps back on reload and there is no guidance toward a tidy resting spot. Letting people
 park each panel where it suits them, and remembering it, makes the chrome feel like
 theirs without adding a settings screen.
@@ -28,8 +27,9 @@ theirs without adding a settings screen.
   Collaborate rises as a bottom sheet over a dim scrim, with a grab handle that drags it closed, focus kept
   inside and the home indicator cleared. The Explorer and Contents keep sheets of their own. From the phone
   breakpoint up each is the popover it was.
-- **Participating panels:** Minimap and the tool panels (Laser, Spotlight,
-  Format), every corner panel built on the shared `MovablePanel`.
+- **Participating panels:** the Format Panel, the one corner panel, built on the shared `MovablePanel`. The fork's Map,
+  Laser and Spotlight panels are deleted ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)); a
+  stored layout naming them is read like any unknown id.
 - **Zoom controls stay fixed** bottom-right (they are not a `MovablePanel`; zen mode and
   the body-height measurement both rely on that pin). They are not dockable, and the
   **bottom-right corner zone is raised to sit above them** (`ZOOM_CLUSTER_HEIGHT_PX` plus `ZOOM_CLUSTER_GAP_PX`, `apps/editor/lib/panel-layout.ts`) so a panel
@@ -56,10 +56,10 @@ When the user has never arranged panels, the corners match today's defaults:
 | -------------- | --------------------------------------------------------- |
 | `top-left`     | _(empty; the menu button)_                                |
 | `top-right`    | _(empty; the palette strip's end)_                        |
-| `bottom-left`  | Minimap                                                   |
+| `bottom-left`  | _(empty)_                                                 |
 | `bottom-right` | Tool panels, above the bottom cluster (zoom controls pin) |
 
-The tool panels (Laser, Spotlight, Format) open bottom-right, stacked
+The Format Panel opens bottom-right, stacked
 upwards from just above the bottom cluster, where the controls they set sit within reach of the canvas they
 act on, not top-right under the palette strip, where they hid its end and opened over a template's title. A panel
 the user has docked or placed keeps its spot; only the home moves.
@@ -106,7 +106,7 @@ publishing only the constant would have left that split in place.
 
 ## Collapse to banner
 
-A collapsible corner panel (the Map, the tool panels) has a **collapse button** in its
+A collapsible corner panel (the Format Panel) has a **collapse button** in its
 header. It hides the body and leaves the title row in place as a banner, so the way back is always
 in view. Its glyph flips between a dash (collapse) and a plus (expand). A panel starts expanded on
 a desktop and collapsed on a phone, and stays as set until pressed again. A panel that is not
@@ -126,11 +126,10 @@ Shape:
 type PanelCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 // 'collaborate' is the merged Comments + Actions panel, a popover over its
 // cluster button that takes no corner. A stored layout naming it, or a panel livediagram had (Vote, Eraser,
-// Avatar), is read like any unknown id. Three panels are NOT always available: they exist only while
-// their mode is running, so they join and leave their
-// corner stack rather than sitting in it: 'laser' (docs/specs/008-canvas/laser-panel.md, the laser pen's settings), 'spotlight'
-// (docs/specs/008-canvas/spotlight-panel.md, the light's look) and 'format' (docs/specs/008-canvas/format-panel.md, what the painter copies).
-type PanelId = 'collaborate' | 'minimap' | 'laser' | 'spotlight' | 'format' | 'slide-deck';
+// Avatar, the fork's Map, Laser, Spotlight and Slide Deck), is read like any unknown id. 'format'
+// (docs/specs/008-canvas/format-panel.md, what the painter copies) exists only while its tool is, so it joins and
+// leaves its corner stack rather than sitting in it.
+type PanelId = 'collaborate' | 'format';
 
 type PanelLayout = {
   // Ordered stack per corner. Order is top→bottom (top corners) /
@@ -185,8 +184,7 @@ later, or reading a layout written by a newer client, never strands the UI.
   `flex-col-reverse`; bottom-right raised to clear the zoom controls) and distributes each
   visible panel node into the container for its **persisted** corner. A panel mid-drag stays
   in its current container (it just lifts to fixed); only free-placement panels render in a
-  separate free layer. The whole corner-container path is gated behind "not zen". The
-  Minimap is rendered here alongside the others rather than from `Canvas.tsx`.
+  separate free layer. The whole corner-container path is gated behind "not zen".
 
 ## Telemetry
 
@@ -200,6 +198,4 @@ pair fits. Layout reads / reflows are silent.
   cluster popovers, none of which take a corner.
 - [User preferences](user-preferences.md): panel layout is intentionally a **separate,
   device-local** store, not part of the synced preferences blob.
-- [Minimap](../008-canvas/minimap.md): the Minimap's default corner (bottom-left) and its position
-  now flow through this docking system like the other panels.
 - [Zen mode](zen-mode.md): zen mode still hides all panels; docking is inert there.

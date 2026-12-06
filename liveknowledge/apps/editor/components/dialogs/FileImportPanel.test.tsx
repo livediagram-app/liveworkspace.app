@@ -68,7 +68,7 @@ describe('FileImportPanel', () => {
       .fn<(file: File, onStage: (s: FileImportStage) => void) => Promise<ImportOutcome>>()
       .mockResolvedValueOnce({
         status: 'error',
-        error: 'This is a PowerPoint file. Go back and choose PowerPoint to import it.',
+        error: 'This is a PowerPoint file. Import takes Word documents (.docx).',
       })
       .mockRejectedValueOnce(new Error('boom'))
       .mockResolvedValueOnce({ status: 'cancelled' });

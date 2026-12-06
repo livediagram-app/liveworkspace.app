@@ -9,6 +9,7 @@ import {
   p,
   r,
   googleDocsSampleDocx,
+  powerPointSampleDeck,
   wordSampleDocx,
 } from '@liveworkspace/office-files/test-fixtures';
 
@@ -80,7 +81,7 @@ describe('importOfficeFile', () => {
   });
 
   it('names the failures of a wrong, broken or older file', async () => {
-    expect(await importOfficeFile(asBlob(await wordSampleDocx()), 'powerpoint', deps())).toEqual({
+    expect(await importOfficeFile(asBlob(await powerPointSampleDeck()), 'word', deps())).toEqual({
       ok: false,
       failure: 'wrong-format',
     });
@@ -105,7 +106,7 @@ describe('importOfficeFile', () => {
       throw new OfficeImportError('too-many-slides', 140);
     };
     const failing = { size: 10, arrayBuffer: throwing } as unknown as Blob;
-    expect(await importOfficeFile(failing, 'powerpoint', deps())).toEqual({
+    expect(await importOfficeFile(failing, 'word', deps())).toEqual({
       ok: false,
       failure: 'too-many-slides',
       count: 140,
@@ -132,7 +133,7 @@ describe('importOfficeFile', () => {
 });
 
 describe('officeErrorMessage', () => {
-  it('has a message for every failure, worded for each format', () => {
+  it('has a message for every failure', () => {
     const failures: OfficeImportFailure[] = [
       'too-large',
       'legacy',
@@ -145,17 +146,13 @@ describe('officeErrorMessage', () => {
     ];
     for (const f of failures) {
       expect(officeErrorMessage(f, 'word', 7)).toMatch(/\.$/);
-      expect(officeErrorMessage(f, 'powerpoint')).toMatch(/\.$/);
     }
-    expect(officeErrorMessage('too-many-slides', 'powerpoint', 140)).toBe(
-      'This deck has 140 slides; a tab holds at most 100.',
-    );
     expect(officeErrorMessage('too-many-blocks', 'word', 6200)).toBe(
       'This document makes 6,200 blocks; an article holds at most 5,000.',
     );
-    expect(officeErrorMessage('legacy', 'powerpoint')).toContain('.ppt');
-    expect(officeErrorMessage('wrong-format', 'powerpoint')).toBe(
-      'This is a Word file. Go back and choose Word to import it.',
+    expect(officeErrorMessage('legacy', 'word')).toContain('.doc');
+    expect(officeErrorMessage('wrong-format', 'word')).toBe(
+      'This is a PowerPoint file. Import takes Word documents (.docx).',
     );
   });
 });

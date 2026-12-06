@@ -1,33 +1,28 @@
-# PowerPoint and Word export: blueprint
+# Word export: blueprint
 
-Derived from [PowerPoint and Word export](../office-export.md). The spec decides; this file only adds engineering
+Derived from [Word export](../office-export.md). The spec decides; this file only adds engineering
 precision. Defaults are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file (under `apps/editor/lib/office-export/` unless marked; the `../packages/office-files` ones are
 `@liveworkspace/office-files`, one copy for livedocuments and liveknowledge, liveworkspace/docs/specs/013-export/office-files.md):
 
-| File                                                                                           | Role                                                                                                         |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `../packages/office-files/src/ooxml.ts`                                                        | `writeOoxmlPackage`: content types, relationships, core and app properties, then the zip                     |
-| `../packages/office-files/src/ooxml-colour.ts`                                                 | `ooxmlColour`: a CSS colour as six hex digits and an alpha, `NO_PAINT`, or null; `fontFaceName`              |
-| `../packages/office-files/src/ooxml-fonts.ts`                                                  | `officeFace`: a face's family, pitch and safe `altName`; `fontTableXml` (Word); `pitchFamilyOf` (PowerPoint) |
-| `../packages/office-files/src/ooxml-theme.ts`                                                  | The deck's theme part: `themeFontsOf` (minor, major) and `themeXml`; Word carries none                       |
-| `../packages/office-files/src/pptx-types.ts`, `docx-types.ts`                                  | What each writer takes, already in the file's units                                                          |
-| `pptx-native.ts`                                                                               | `nativeSlideItem`: a text element or basic shape as a native shape, or null for a picture                    |
-| `pptx-build.ts`                                                                                | `buildDeck`: the tab's pages into slides, through a `PageDrawer` for pictures                                |
-| `../packages/office-files/src/pptx-slide-xml.ts`, `../packages/office-files/src/pptx-parts.ts` | A slide's and its notes' XML; the presentation, master, layout, notes master and properties                  |
-| `../packages/office-files/src/pptx-write.ts`                                                   | `writePptx`: the deck as a `.pptx`                                                                           |
-| `docx-build.ts`                                                                                | `buildDocx`: the tab's articles into blocks, each zone an image                                              |
-| `docx-styles.ts`, `docx-body.ts`                                                               | Styles, numbering, settings and footer; the body's paragraphs, runs, links and images                        |
-| `docx-write.ts`                                                                                | `writeDocx`: the document as a `.docx`                                                                       |
-| `page-drawer.ts`                                                                               | `pageDrawer`: pictures of some of a page's elements, or its background, as PNG bytes                         |
-| `../packages/office-files/src/progress.ts`                                                     | `ExportProgress`, `ExportCancelled`, `yieldToBrowser`                                                        |
-| `summary.ts`                                                                                   | The card offered (`officeFormatFor`), the panel's copy, `slideOfPage`                                        |
-| `index.ts`                                                                                     | `exportOfficeFile`: tab to file, the panel's one entry                                                       |
-| `test-tabs.ts`                                                                                 | Fixture tabs: every element kind, every block kind, long decks and articles; a fake drawer                   |
-| `components/dialogs/office/OfficeExportPanel.tsx`                                              | The panel, loaded lazily with the writers                                                                    |
-| `components/dialogs/office/useOfficeExport.ts`                                                 | The making: progress, Cancel, failure, download, telemetry                                                   |
-| `lib/export-tab-canvas.ts`                                                                     | `renderTabToCanvas` takes `only` (element ids) and `crop` (a canvas rect)                                    |
+| File                                              | Role                                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `../packages/office-files/src/ooxml.ts`           | `writeOoxmlPackage`: content types, relationships, core and app properties, then the zip                     |
+| `../packages/office-files/src/ooxml-colour.ts`    | `ooxmlColour`: a CSS colour as six hex digits and an alpha, `NO_PAINT`, or null; `fontFaceName`              |
+| `../packages/office-files/src/ooxml-fonts.ts`     | `officeFace`: a face's family, pitch and safe `altName`; `fontTableXml` (Word); `pitchFamilyOf` (PowerPoint) |
+| `../packages/office-files/src/ooxml-theme.ts`     | The deck's theme part: `themeFontsOf` (minor, major) and `themeXml`; Word carries none                       |
+| `docx-build.ts`                                   | `buildDocx`: the tab's articles into blocks, each zone an image                                              |
+| `docx-styles.ts`, `docx-body.ts`                  | Styles, numbering, settings and footer; the body's paragraphs, runs, links and images                        |
+| `docx-write.ts`                                   | `writeDocx`: the document as a `.docx`                                                                       |
+| `page-drawer.ts`                                  | `pageDrawer`: pictures of some of a page's elements, or its background, as PNG bytes                         |
+| `../packages/office-files/src/progress.ts`        | `ExportProgress`, `ExportCancelled`, `yieldToBrowser`                                                        |
+| `summary.ts`                                      | The card offered (`officeFormatFor`), the panel's copy, `slideOfPage`                                        |
+| `index.ts`                                        | `exportOfficeFile`: tab to file, the panel's one entry                                                       |
+| `test-tabs.ts`                                    | Fixture tabs: every element kind, every block kind, long decks and articles; a fake drawer                   |
+| `components/dialogs/office/OfficeExportPanel.tsx` | The panel, loaded lazily with the writers                                                                    |
+| `components/dialogs/office/useOfficeExport.ts`    | The making: progress, Cancel, failure, download, telemetry                                                   |
+| `lib/export-tab-canvas.ts`                        | `renderTabToCanvas` takes `only` (element ids) and `crop` (a canvas rect)                                    |
 
 Only `page-drawer.ts` and the panel touch the DOM; every other module runs in Node under Vitest.
 
@@ -35,7 +30,7 @@ Only `page-drawer.ts` and the panel touch the DOM; every other module runs in No
 
 | Term       | Identifier            | Meaning                                                                                   |
 | ---------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| Format     | `OfficeFormat`        | `'pptx' \| 'docx'`, the card chosen                                                       |
+| Format     | `OfficeFormat`        | `'docx'`, the card chosen                                                                 |
 | Drawer     | `PageDrawer`          | `{ region(page, ids, rect), background(page) }` → PNG bytes                               |
 | Placement  | `SlidePlacement`      | `{ emuPerPx, ox, oy }`: canvas px to slide EMU, the page fitted and centred               |
 | Deck       | `PptxDeck`            | `{ title, cx, cy, slides }`, each slide a background, items in paint order, notes, hidden |
@@ -46,39 +41,15 @@ Only `page-drawer.ts` and the panel touch the DOM; every other module runs in No
 
 ## Constants and configuration
 
-| Constant           | Value  | Where            | Why                                                             |
-| ------------------ | ------ | ---------------- | --------------------------------------------------------------- |
-| `SLIDE_EMU_PER_PX` | 6,350  | `pptx-build.ts`  | 1920 px is 12,192,000 EMU, PowerPoint's 13.33 in widescreen     |
-| `EMU_PER_PT`       | 12,700 | `pptx-native.ts` | So a 48 px heading is 24 pt                                     |
-| `PICTURE_PAD`      | 4 px   | `pptx-build.ts`  | Antialiasing and strokes past the box stay in the picture (D70) |
-| `ARROW_PAD`        | 16 px  | `pptx-build.ts`  | An arrow's head and label stay in its picture (D70)             |
-| `PICTURE_SCALE`    | 2      | `page-drawer.ts` | Pictures at the PNG export's resolution (D71)                   |
-| `BACKGROUND_SCALE` | 1      | `page-drawer.ts` | A whole-page picture, as a JPEG, stays tens of KB (D71)         |
-| `DOCX_EMU_PER_PX`  | 9,525  | `docx-body.ts`   | Word's 96 dpi pixel                                             |
-| `TWIPS_PER_PX`     | 15     | `docx-styles.ts` | Word's spacing and page units                                   |
-| `LIST_LEVELS`      | 5      | `docx-styles.ts` | The article's list levels, 0 to 4                               |
+| Constant           | Value | Where            | Why                                                     |
+| ------------------ | ----- | ---------------- | ------------------------------------------------------- |
+| `PICTURE_SCALE`    | 2     | `page-drawer.ts` | Pictures at the PNG export's resolution (D71)           |
+| `BACKGROUND_SCALE` | 1     | `page-drawer.ts` | A whole-page picture, as a JPEG, stays tens of KB (D71) |
+| `DOCX_EMU_PER_PX`  | 9,525 | `docx-body.ts`   | Word's 96 dpi pixel                                     |
+| `TWIPS_PER_PX`     | 15    | `docx-styles.ts` | Word's spacing and page units                           |
+| `LIST_LEVELS`      | 5     | `docx-styles.ts` | The article's list levels, 0 to 4                       |
 
 ## Behaviour and state
-
-### `buildDeck(input, drawer, progress)` → `PptxDeck`
-
-The deck's size is the first page's shape (D69); every page is placed by `placementFor` (one factor, centred). For
-each page, its elements are those `layerBands` paints that `pageExportFrame(page).reaches`, in paint order, minus an
-article's notes. Each is offered to `nativeSlideItem`; a null makes it a picture of that element alone,
-`pictureRect` (its drawn bounds, the arrow route and label, or its shadow, padded) cut to the page by `cutTo`. The
-background is `none`, `solid` (the fill's colour) or `picture` (`drawer.background`). Notes and hidden come from
-`slideOfPage(deck, tab.id, page.id)`. Progress is reported per slide; the thread yields between slides; a cancel
-throws `ExportCancelled` at the next slide.
-
-### `nativeSlideItem(el, ctx, name)` → `PptxShape | 'empty' | null`
-
-Text elements and the shape kinds in `PRESET` (square, stadium, circle, cylinder) and `OUTLINE_KINDS` (diamond,
-triangle, hexagon, parallelogram, trapezoid, star, cloud, document) only. Null (a picture) when the element has a
-shadow, an accent edge, an icon, the Sketch or any non-flat finish, a marker, a label the boxed drawer would not
-draw, or a colour `ooxmlColour` cannot name. `'empty'` for a text element with no text. Colours, faces, sizes and
-alignment are `describeBoxedExport`'s, so the deck reads as the PNG does. An outline kind's geometry is its own
-silhouette (`shapePolygonVertices`, else `shapePathData`) as a custom path in the shape's own EMU (a renderer that
-ignores a path's coordinate space still draws it right).
 
 ### `buildDocx(input, drawer, progress)` → `DocxDocument`
 
@@ -153,7 +124,7 @@ or the article's links (already `isSafeArticleHref`), written `TargetMode="Exter
 
 ## Presentation and UX
 
-- The cards: **PowerPoint** (a landscape slide chip in orange, `PPTX`), **Word** (a page chip in blue, `DOCX`).
+- The card: **Word** (a page chip in blue, `DOCX`). PowerPoint export is deleted (Work Tracker 1596).
 - The panel: `BackBar` ("All Formats" › PowerPoint / Word); the preview box (h-48, the image formats' own); a
   slate-50 box with the summary line (semibold) and the "What stays editable" list, each line led by a brand
   `CheckIcon`; the error box; the footer row: the progress bar and **Cancel** while making, then the primary
@@ -172,16 +143,14 @@ or the article's links (already `isSafeArticleHref`), written `TargetMode="Exter
 
 ## Testing
 
-| Rule                                                   | Test                              |
-| ------------------------------------------------------ | --------------------------------- |
-| Every element kind, read back by the PowerPoint import | `pptx.test.ts`                    |
-| Text box properties, natives vs pictures, backgrounds  | `pptx.test.ts`                    |
-| Every block kind, read back by the Word import         | `docx.test.ts`                    |
-| Numbering runs, wraps, articles in order, look         | `docx.test.ts`                    |
-| Entry, drawer, errors, cancel                          | `index.test.ts`                   |
-| `only` and `crop`                                      | `export-tab-page-motion.test.ts`  |
-| 50-slide and 30-page budgets                           | `office-export.perf.test.ts`      |
-| Cards by kind, panel copy, progress, download, Cancel  | `ExportTabDialog.office.test.tsx` |
+| Rule                                                  | Test                              |
+| ----------------------------------------------------- | --------------------------------- |
+| Every block kind, read back by the Word import        | `docx.test.ts`                    |
+| Numbering runs, wraps, articles in order, look        | `docx.test.ts`                    |
+| Entry, drawer, errors, cancel                         | `index.test.ts`                   |
+| `only` and `crop`                                     | `export-tab-page-motion.test.ts`  |
+| 50-slide and 30-page budgets                          | `office-export.perf.test.ts`      |
+| Cards by kind, panel copy, progress, download, Cancel | `ExportTabDialog.office.test.tsx` |
 
 The fixture files were also opened with python-pptx and python-docx and rendered by Quick Look while building.
 

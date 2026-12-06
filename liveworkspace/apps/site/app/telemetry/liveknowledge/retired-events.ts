@@ -190,10 +190,10 @@ function isRetiredLayersPanel(category: string, action: string, type: string | n
 // liveknowledge does not keep. Slides, infographics and flashcards with presenting, speaker notes and PowerPoint;
 // the row of paper pages (adding, laying out, sizing, turning, backgrounds and locks of their own, the Contents
 // list, swiping between them); a tab's own style (a knowledgebase has one style for every page); zoom; the Selection
-// mode's laser and spotlight; and the Pages tour and the Show Me tours of the cut surfaces. Their code stays until it
-// is deleted, behind closed doors (the spec's "Unreachable, to delete"), so the emitter scan still reads their sends:
-// these events can never arrive, so no chart counts them and the dashboard would drop one that did.
-const CUT_FROM_FORK_EVENTS = new Set([
+// mode's laser and spotlight; and the Pages tour and the Show Me tours of the cut surfaces. Some of their sends live in
+// shared code the emitter scan still reads: these events can never arrive from liveknowledge, so no chart counts
+// them and the dashboard would drop one that did.
+const FORK_ONLY_EVENTS = new Set([
   // The start offers whole knowledgebases, not Community posts (describe-to-set-up.md "The start screen").
   'Community|Copied|StartWith',
   // Presenting and slides.
@@ -276,7 +276,7 @@ const CUT_FROM_FORK_EVENTS = new Set([
 ]);
 
 // Token prefixes of the same cut, by category and action (`*` for any action).
-const CUT_FROM_FORK_PREFIXES: readonly [string, RegExp][] = [
+const FORK_ONLY_PREFIXES: readonly [string, RegExp][] = [
   // Presenter settings, from the presenter and from Settings.
   ['UI|Changed', /^Presentation-/],
   ['UI|Toggled', /^Presentation-/],
@@ -302,9 +302,9 @@ const CUT_FROM_FORK_PREFIXES: readonly [string, RegExp][] = [
 
 function isCutFromFork(category: string, action: string, type: string | null): boolean {
   if (category === 'Canvas' && action === 'Zoomed') return true;
-  if (CUT_FROM_FORK_EVENTS.has(`${category}|${action}|${type ?? ''}`)) return true;
+  if (FORK_ONLY_EVENTS.has(`${category}|${action}|${type ?? ''}`)) return true;
   const t = type ?? '';
-  return CUT_FROM_FORK_PREFIXES.some(
+  return FORK_ONLY_PREFIXES.some(
     ([pair, re]) => (pair === `${category}|${action}` || pair === `${category}|*`) && re.test(t),
   );
 }
