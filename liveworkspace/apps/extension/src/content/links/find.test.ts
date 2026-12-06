@@ -60,6 +60,9 @@ describe('paste as', () => {
   it('writes Markdown for a field that reads as Markdown, else Title (url)', () => {
     expect(titleLinkText('Checkout Flow', diagram, true)).toBe(`[Checkout Flow](${diagram})`);
     expect(titleLinkText('A [draft]', diagram, true)).toBe(`[A \\[draft\\]](${diagram})`);
+    // A title's backslash is escaped first, so `\]` cannot close the link text; a URL's parentheses cannot close it.
+    expect(titleLinkText('a\\]b', diagram, true)).toBe(`[a\\\\\\]b](${diagram})`);
+    expect(titleLinkText('X', 'https://x.test/a(b)', true)).toBe('[X](https://x.test/a%28b%29)');
     expect(titleLinkText('Checkout Flow', diagram, false)).toBe(`Checkout Flow (${diagram})`);
     expect(titleLinkText('  ', diagram, false)).toBe(`${diagram} (${diagram})`);
   });

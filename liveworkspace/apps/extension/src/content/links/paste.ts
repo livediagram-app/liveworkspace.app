@@ -27,7 +27,10 @@ export function fieldHints(el: Element | null): string {
 /** The text a plain field gets for Title Link. */
 export function titleLinkText(title: string, url: string, markdown: boolean): string {
   const name = title.trim() || url;
-  if (markdown) return `[${name.replace(/[[\]]/g, '\\$&')}](${url})`;
+  // Backslashes first, then brackets, so a title's own `\` can never undo an escape; a URL's parentheses are
+  // percent-encoded so they cannot close the link early.
+  if (markdown)
+    return `[${name.replace(/[\\[\]]/g, '\\$&')}](${url.replace(/[()]/g, (c) => (c === '(' ? '%28' : '%29'))})`;
   return `${name} (${url})`;
 }
 
