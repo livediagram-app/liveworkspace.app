@@ -132,6 +132,14 @@ An **explicit blank** opens with its start already closed (`closeStartForBlank`)
 Blank's `/new?blank=1`, a blank's `/new?template=` link, or the public sites' Start Blank (`/new?start=blank`,
 [New document route](new-document-route.md)).
 
+**Never mid-session over a tab list that was taken away.** A start is for a new document, or one opened empty.
+When the room's tab list (a `document-meta` op, or the list a resync re-reads) keeps none of the tabs this editor had
+saved and brings new ones in their place (a document whose only tab was a connected tab, whose file went to the
+Trash, given an empty "Tab 1", [Connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#when-the-file-goes-to-the-trash)),
+the new tabs' starts are closed for this session only (`closeStartsOnReplacedTabs`,
+`packages/workbench/src/components/start/replaced-tab-starts.ts`): the palette tray offers Show Templates as after a
+×, and opening it again offers the start as on any empty document. A list that keeps any saved tab closes nothing.
+
 ## Bringing it back
 
 The × starts from a blank space: it lands the Blank Space's Avatar Pad, as choosing the blank does (but counts no

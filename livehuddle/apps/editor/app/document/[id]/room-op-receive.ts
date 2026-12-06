@@ -12,6 +12,8 @@ import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { isSupersededByOwnWrite } from './own-element-writes';
+import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
+import { startClosedKeys } from '@/components/start/start-closed-key';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
@@ -99,6 +101,10 @@ export function receiveRoomOp(
     // A peer's tab list keeps what this editor has not saved yet: a tab added here, one deleted here
     // (keepUnsavedTabChanges), judged against the baseline as it was before the list arrived.
     const savedBefore = saveBaseline.tabs.current;
+    // A list that took every saved tab away (a connected tab whose file went to the Trash, leaving an empty Tab 1)
+    // opens no start over the session (replaced-tab-starts.ts).
+    if (op.kind === 'document-meta')
+      closeStartsOnReplacedTabs(savedBefore, op.tabs, startClosedKeys);
     // The undo snapshots take the op when one is restored, a run of element ops together (remoteRoomOp).
     applyRemoteOp(
       op.kind === 'document-meta'

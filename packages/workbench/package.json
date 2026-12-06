@@ -344,6 +344,7 @@
     "./components/start/best-match": "./src/components/start/best-match.ts",
     "./components/start/start-card-keys": "./src/components/start/start-card-keys.ts",
     "./components/start/start-panel-open": "./src/components/start/start-panel-open.ts",
+    "./components/start/replaced-tab-starts": "./src/components/start/replaced-tab-starts.ts",
     "./components/start/start-panel-types": "./src/components/start/start-panel-types.ts",
     "./components/start/start-query": "./src/components/start/start-query.ts",
     "./components/start/start-band-colours": "./src/components/start/start-band-colours.ts",
