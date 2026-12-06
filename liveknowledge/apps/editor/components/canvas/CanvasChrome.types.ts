@@ -10,8 +10,6 @@ import type { DockAnchor, DockPanel } from '@/hooks/canvas/useDockPopovers';
 // Values the Canvas computes (selection projection + layout/dock/zoom
 // state) and threads into the chrome alongside its own props.
 type ChromeExtras = {
-  // The pages' writing (Contents' rows and pictures), read from its store so a typing commit never renders the chrome.
-  writing?: import('@/hooks/ui/usePageContents').WritingStore;
   // The canvas <main>'s measured size (the Map's current-view window reads it; see Minimap.tsx).
   mainSize: { width: number; height: number };
   // True when every element has scrolled out of view: show the nudge above

@@ -51,7 +51,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
     persistenceSlice,
   });
   const viewportSlice = useEditorViewport({
-    documentSlice,
     selectionSlice,
     sessionSlice,
     persistenceSlice,

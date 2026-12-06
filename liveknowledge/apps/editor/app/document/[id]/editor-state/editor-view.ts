@@ -92,12 +92,6 @@ export function editorView({
     dropBoardFile: inputSlice.dropBoardFile,
     hasClipboard: inputSlice.hasClipboard,
     ...toolsSlice.panelLayout,
-    // Presenting wears the zen chrome treatment (docs/specs/012-collaboration/presentation-mode.md → docs/specs/007-editor/zen-mode.md): header,
-    // tab bar, panels and palette all gone, so a projector shows the document
-    // rather than the workbench. An OVERRIDE of the spread above rather than a
-    // write to zen state, so exiting a presentation restores whatever zen the
-    // user actually had.
-    zenMode: toolsSlice.panelLayout.zenMode || viewportSlice.slideDeck.presentingAt !== null,
     ...toolsSlice.dialogs,
     ...selectionSlice.uiState,
     ...sessionSlice.persistence,
@@ -163,7 +157,6 @@ export function editorView({
     // Free an element somebody else is holding (docs/specs/007-editor/editor-app.md lock).
     releaseSelectionLock: collaborationSlice.releaseSelectionLock,
     setTabFinish: tabsSlice.setTabFinish,
-    applyTabLook: tabsSlice.applyTabLook,
     applyStyleToAllTabs: tabsSlice.applyStyleToAllTabs,
     applyingStyleToAllTabs: tabsSlice.applyingStyleToAllTabs,
     canApplyStyleToAllTabs: !sessionSlice.isStructureReadOnly,
@@ -262,24 +255,10 @@ export function editorView({
     openCellLinkPicker: elementsSlice.openCellLinkPicker,
     applyCellLink: elementsSlice.applyCellLink,
     activeTabLoadState: pagesSlice.activeTabLoadState,
-    // Slide deck (docs/specs/012-collaboration/presentation-mode.md): the whole surface in one object — nothing
-    // outside the panel and the overlay reads into it.
-    slideDeck: viewportSlice.slideDeck,
     commentMentions: collaborationSlice.commentMentions,
     commentReactions: collaborationSlice.commentReactions,
     // Bring an element into view (the Collaborate panel's jump to a card).
     scrollIntoView: viewportSlice.scrollIntoView,
-    // What the presentation is showing, or null. The canvas renders THESE
-    // instead of the tab's elements while it is non-null, which is what makes
-    // a slide a slide.
-    presentingElements: viewportSlice.presentingElements,
-    // What the canvas draws of the slide (presentation-mode.md "Builds"): its elements less the builds still to come,
-    // and the entrance the last build plays.
-    presentedElements: viewportSlice.presentedElements,
-    buildEntrance: viewportSlice.buildEntrance,
-    // The page a page slide is presenting (docs/specs/007-editor/pages-mode.md "Slides"):
-    // the canvas then shows that sheet alone, as it shows the slide's elements alone.
-    presentingPageId: viewportSlice.presentingStep?.slide.pageId ?? null,
     livePresence: sessionSlice.livePresence,
     followMe: viewportSlice.followMe,
     loadAllTabs: collaborationSlice.loadAllTabs,
@@ -406,8 +385,6 @@ export function editorView({
     setBackgroundOpacity: tabsSlice.setBackgroundOpacity,
     setBackgroundPatternScale: tabsSlice.setBackgroundPatternScale,
     setBackgroundAnimationSpeed: tabsSlice.setBackgroundAnimationSpeed,
-    setNewPageBackground: tabsSlice.setNewPageBackground,
-    applyNewPageBackgroundToEveryPage: tabsSlice.applyNewPageBackgroundToEveryPage,
     setBackgroundPattern: tabsSlice.setBackgroundPattern,
     setTabFont: tabsSlice.setTabFont,
     setTabDefaultTextSize: tabsSlice.setTabDefaultTextSize,

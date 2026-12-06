@@ -1,5 +1,4 @@
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
-import { CUT_FROM_FORK } from '@/lib/not-in-liveknowledge';
 import { withStableEventProps } from '@liveworkspace/workbench/components/primitives/withStableEventProps';
 import { ZenControl } from '@/components/chrome/ZenControl';
 import { computeDrawGuides } from '@/components/canvas/canvas-draw-guides';
@@ -32,9 +31,6 @@ import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton
 import { WorkbenchBackButton } from '@/components/chrome/WorkbenchChrome';
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { pageTreeClearancePx } from '@/components/page-tree/page-tree-view';
-import { ContentsClusterSegment } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
-import { PagesClusterStrip } from './PagesClusterStrip';
-import { PageNavigatorClusterStrip } from './PageNavigatorClusterStrip';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
 import { Fragment, useCallback, useRef } from 'react';
 import { useCornerDocking } from '@/hooks/ui/useCornerDocking';
@@ -484,37 +480,6 @@ function CanvasChromeView(props: CanvasChromeProps) {
             canRedo={canRedo}
           />
         ) : null}
-        {/* The page navigator (docs/specs/007-editor/pages-mode.md "Getting around the pages"): right of Undo /
-                Redo, for every role, while the tab has two pages or more and Contents is minimised (the docked
-                sidebar already shows every page); not on a phone, whose row has no room for it (a swipe moves
-                between pages there). */}
-        {!zenMode &&
-        !isMobile &&
-        !contentsDocked &&
-        props.pagesMode &&
-        // A stack flips from the page in front's own Previous and Next (StackNav).
-        !props.pagesMode.cardStage &&
-        props.pagesMode.pages.length > 1 ? (
-          <PageNavigatorClusterStrip
-            pageIds={props.pagesMode.pages.map((p) => p.id)}
-            onGo={props.pagesMode.focusPage}
-          />
-        ) : null}
-        {/* Contents (docs/specs/007-editor/pages-mode.md "Contents"): in Pages mode,
-                for every role and on a phone too. The deck is built from its rows' menus ("Slides"). */}
-        {CUT_FROM_FORK && !zenMode && props.pagesMode ? (
-          <PagesClusterStrip
-            contents={
-              // Docked as the sidebar, Contents has no button (useContentsChrome).
-              contentsDocked ? null : (
-                <ContentsClusterSegment
-                  popoverOpen={activeDockPanel === 'contents'}
-                  onTogglePopover={(button) => handleDockButtonClick('contents', button, true)}
-                />
-              )
-            }
-          />
-        ) : null}
         {/* Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): before the brush, only while
                 the tab has a comment thread or an action. A view-role visitor
                 gets it too: they read threads and answer them. */}
@@ -544,5 +509,5 @@ function CanvasChromeView(props: CanvasChromeProps) {
 
 /** Behind a memo boundary that forwards its `on…` props (docs/specs/007-editor/blueprints/typing.md "Performance
  *  and limits"): the Canvas hands it only the props it reads (pickCanvasChromeProps), the pages' view without the
- *  writing (useChromePagesView) and the writing as a store, so a typing commit renders none of it. */
+ *  writing (useChromePagesView), so a typing commit renders none of it. */
 export const CanvasChrome = withStableEventProps(CanvasChromeView);

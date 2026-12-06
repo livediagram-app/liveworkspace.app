@@ -26,7 +26,6 @@ export function useEditorComments({
   toolsSlice,
   sessionSlice,
   collaborationSlice,
-  viewportSlice,
 }: {
   documentSlice: EditorDocument;
   selectionSlice: EditorSelection;
@@ -64,7 +63,6 @@ export function useEditorComments({
     hydrated,
   } = sessionSlice;
   const { activeTab, localLaserTrail } = collaborationSlice;
-  const { presenting } = viewportSlice;
   // Derived realtime presence rows (avatars per tab, remote cursors,
   // laser trails, per-element selections) and the concurrent-selection
   // lock (docs/specs/007-editor/editor-app.md). Pure derivation over the usePresenceState values +
@@ -91,9 +89,6 @@ export function useEditorComments({
     remoteLaserTrails,
     localLaserTrail,
     selfLaserConfig: laserPen.config,
-    // A presenter sees nobody else's cursor or laser: it is their screen on a projector
-    // (docs/specs/012-collaboration/presentation-mode.md). Inbound only; our own laser still broadcasts.
-    cursorsHidden: presenting,
   });
   // Comment-bearing element rows for the floating Comments panel.
   // Only the boxed elements carry threads (arrows can't), so the

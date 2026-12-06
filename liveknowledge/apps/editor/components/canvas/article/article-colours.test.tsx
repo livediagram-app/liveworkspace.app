@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 
 // The article's colours on the one colour picker (docs/specs/004-interface-design/colour-picker.md;
-// docs/specs/007-editor/article-pages.md "The page toolbar", "Article style").
+// docs/specs/007-editor/article-pages.md "The page toolbar").
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { penColourHex, standardColours } from '@liveknowledge/document';
 import type { ArticleSelectionState } from '@/lib/article/article-commands';
 import { ColourPanel } from './page-toolbar-panels';
-import { ArticleStyleSection } from './ArticleStyleSection';
 
 afterEach(() => cleanup());
 
@@ -84,33 +83,5 @@ describe('the page toolbar colours', () => {
     expect(onHighlight).toHaveBeenLastCalledWith(null);
     fireEvent.click(hl.getByRole('button', { name: 'Pink' }));
     expect(onHighlight).toHaveBeenLastCalledWith(standardColours('soft', 'light')[9]!.hex);
-  });
-});
-
-describe('the article accent', () => {
-  it('offers the theme accent first, then the strong colours, previewing on hover', () => {
-    const onChange = vi.fn();
-    const onPreview = vi.fn();
-    render(
-      <ArticleStyleSection
-        part="style"
-        style={undefined}
-        themeAccent="#0ea5e9"
-        onChange={onChange}
-        onPreview={onPreview}
-      />,
-    );
-    const accent = within(group('Accent colour'));
-    expect(accent.getByRole('button', { name: 'Theme' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.pointerEnter(accent.getByRole('button', { name: 'Violet' }), {
-      pointerType: 'mouse',
-    });
-    expect(onPreview).toHaveBeenLastCalledWith({ accent: penColourHex('violet', 'light') });
-    fireEvent.click(accent.getByRole('button', { name: 'Violet' }));
-    expect(onChange).toHaveBeenLastCalledWith({
-      patch: { accent: penColourHex('violet', 'light') },
-    });
-    fireEvent.click(accent.getByRole('button', { name: 'Theme' }));
-    expect(onChange).toHaveBeenLastCalledWith({ patch: { accent: undefined } });
   });
 });

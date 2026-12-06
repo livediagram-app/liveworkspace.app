@@ -82,7 +82,7 @@ export function useEditorTabs({
     isStructureReadOnly,
   } = sessionSlice;
   const { loadAllTabs, activeTab } = collaborationSlice;
-  const { getViewportCenter, slideDeck, requestFit } = viewportSlice;
+  const { getViewportCenter, requestFit } = viewportSlice;
   const { structureBlocked, commit } = pagesSlice;
   // --- Tab actions ---------------------------------------------------------
 
@@ -128,7 +128,6 @@ export function useEditorTabs({
     setImportError,
     requestFit,
     noteImport: historySlice.importUndoView.noteImport,
-    onSlidesImported: slideDeck.adoptImportedSlides,
     refreshDocumentList: () => refreshDocumentList(),
     toast,
   });
@@ -270,7 +269,6 @@ export function useEditorTabs({
     autoAlignTab,
     autoLayoutTab,
     setTabFinish,
-    applyTabLook,
     setTabFont,
     setTabDefaultTextSize,
     setBackgroundPattern,
@@ -280,8 +278,6 @@ export function useEditorTabs({
     setPatternColor,
     setBackgroundPatternScale,
     setBackgroundAnimationSpeed,
-    setNewPageBackground,
-    applyNewPageBackgroundToEveryPage,
   } = useTabCanvas({
     notify: (message) => toast.info(message),
     editsBlocked: structureBlocked,
@@ -344,7 +340,6 @@ export function useEditorTabs({
     autoAlignTab,
     autoLayoutTab,
     setTabFinish,
-    applyTabLook,
     setTabFont,
     setTabDefaultTextSize,
     setBackgroundPattern,
@@ -354,8 +349,6 @@ export function useEditorTabs({
     setPatternColor,
     setBackgroundPatternScale,
     setBackgroundAnimationSpeed,
-    setNewPageBackground,
-    applyNewPageBackgroundToEveryPage,
     applyStyleToAllTabs,
     applyingStyleToAllTabs,
   };

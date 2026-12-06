@@ -262,7 +262,6 @@ export function useEditorInput({
     alignmentGuidesRef,
     pageSnapBoxes: pageSnapBoxList,
     pagesMode: pagesMode.pages,
-    stackFront: pagesMode.cardStage?.pages[0]?.rect ?? null,
     isPinchingRef,
   });
 

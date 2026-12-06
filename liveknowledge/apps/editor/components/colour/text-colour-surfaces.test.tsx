@@ -12,11 +12,9 @@ import {
   type TableElement,
 } from '@liveknowledge/document';
 import { EditorContext } from '@/app/document/[id]/EditorContext';
-import { QuickMoreColours } from '@/components/canvas/QuickMoreColours';
 import { RichTextToolbar } from '@/components/canvas/RichTextToolbar';
 import { TableCellMenu } from '@/components/canvas/TableCellMenu';
 import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 
 // docs/specs/004-interface-design/colour-picker.md "Reading on its ground": every picker that colours
 // text judges it, the Quick Style bar's Text colour More colours, the rich-text toolbar's Text colour and a
@@ -44,35 +42,6 @@ const hint = () => screen.queryByTestId('contrast-hint');
 // Opening focuses a swatch, which is judged; the pointer leaving the picker goes back to the colour in force.
 const leave = (name: string) =>
   fireEvent.pointerLeave(screen.getByRole('group', { name }), { pointerType: 'mouse' });
-
-describe('Quick Style More colours', () => {
-  const more = (judgeIds?: string[]) =>
-    render(
-      <QuickMoreColours
-        rowTitle="Text colour"
-        value="#fde047"
-        standard={standardGroup('strong', 'light', 'name')}
-        judgeIds={judgeIds}
-        onPick={vi.fn()}
-      />,
-      { wrapper: wrap },
-    );
-
-  it('judges the selected text on the Text colour row, the worst counting', () => {
-    more(['pale', 'dark']);
-    expect(hint()).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'More colours, text colour' }));
-    leave('More colours, text colour');
-    expect(hint()!.textContent).toContain('Hard to read for 1 of 2');
-  });
-
-  it('judges nothing on the other rows', () => {
-    more();
-    fireEvent.click(screen.getByRole('button', { name: 'More colours, text colour' }));
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(hint()).toBeNull();
-  });
-});
 
 describe('rich-text Text colour', () => {
   const toolbar = (colour: string | undefined, element: BoxedElement | undefined = dark) =>

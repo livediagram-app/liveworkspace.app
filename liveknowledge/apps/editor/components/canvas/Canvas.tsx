@@ -62,9 +62,9 @@ import { PaletteDragGhost } from '@/components/canvas/PaletteDragGhost';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCanvasSurfaceGestures } from '@/hooks/canvas/useCanvasSurfaceGestures';
 import { useCanvasSelectHandlers } from '@liveworkspace/workbench/hooks/canvas/useCanvasSelectHandlers';
-// Pages mode's pages and their writing draw only on a tab that has pages, so their code loads on demand
+// A page's writing draws only on a tab that has pages, so its code loads on demand
 // (lib/editor-deferred-code.ts fetches it as the editor mounts, and before a warm paint).
-import { ArticleFlows, CanvasPages } from '@/lib/editor-deferred-code';
+import { ArticleFlows } from '@/lib/editor-deferred-code';
 import { SLIDE_VIEW_TRANSITION_UPDATE } from '@liveworkspace/workbench/components/canvas/slide-transition';
 import { PAGE_SWITCH_VIEW_TRANSITION_UPDATE } from '@/components/page-surface/page-switch-transition';
 import { useStickyPeelVars } from '@liveworkspace/workbench/lib/sticky-peel-image';
@@ -270,7 +270,6 @@ function CanvasView(props: CanvasProps) {
     polygonVertices,
     polygonCursor,
     handlePolygonDoubleClick,
-    formatPagePress,
     offPage,
     beginPendingDrawOrPolygon,
   } = useCanvasDrawTools({
@@ -306,7 +305,6 @@ function CanvasView(props: CanvasProps) {
     setMarquee: pressGround,
     spotlight,
     beginPendingDrawGesture: beginPendingDrawOrPolygon,
-    interceptPress: formatPagePress,
     onCanvasContextMenu,
     onDeselect,
     // A finger's double-tap zooms nothing (the browser's zoom is the page's); a mouse's double-click is the
@@ -442,7 +440,8 @@ function CanvasView(props: CanvasProps) {
                     height: WORLD_HEIGHT_CSS,
                   }}
                 >
-                  {/* Pages mode's A4 pages, under every element (CanvasPages). */}
+                  {/* The page's box, under every element. A page of another kind (a slide or infographic page an
+                      imported livedocuments tab still carries) draws no sheet: its elements sit on the page surface. */}
                   {staged && leadPage && isContinuousPage(leadPage) ? (
                     // A knowledgebase page paints no sheet (PageSurfaceSheet): its box, its breadcrumb, its foot room.
                     <PageSurfaceSheet
@@ -454,19 +453,6 @@ function CanvasView(props: CanvasProps) {
                       topMargin={articleTopMarginPx(leadStyle)}
                       bare={props.zenMode === true}
                       mobile={phone}
-                    />
-                  ) : staged ? (
-                    // An article kept in a paper size (an imported livedocuments tab) still draws the fork's sheets.
-                    <CanvasPages
-                      // Its page state (the palette's pages seen, an open panel, hidden layout cards) is the
-                      // tab's own: page ids repeat across tabs.
-                      key={props.activeTabId}
-                      view={staged}
-                      zoom={viewportZoom}
-                      // Zen and presenting show the sheets alone: no labels, cogs, or add
-                      // button.
-                      bare={props.zenMode === true}
-                      placing={!!pendingDraw}
                     />
                   ) : null}
                   {/* Article pages' writing (ArticleFlows), over the sheets and under the elements, so a

@@ -3,7 +3,7 @@
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCanvasDrawGesture } from '@/components/canvas/useCanvasDrawGesture';
 import { useCanvasPolygonGesture } from '@/components/canvas/useCanvasPolygonGesture';
-import { pageIdAtPress, pressIsOffPage } from '@/hooks/canvas/page-guard';
+import { pressIsOffPage } from '@/hooks/canvas/page-guard';
 
 type CanvasDrawToolsInput = {
   props: CanvasProps;
@@ -22,7 +22,6 @@ export function useCanvasDrawTools({
   props,
   pendingDraw,
   elements,
-  canvasTool,
   viewportZoom,
   wrapperRef,
   isPinchingRef,
@@ -49,17 +48,6 @@ export function useCanvasDrawTools({
       viewportZoom,
       onCommitPolygon,
     });
-  // The Format tool's press on a page's paper arms or paints its background (docs/specs/007-editor/
-  // pages-mode.md "Copying a background"); off every page it stays an empty-canvas press.
-  const formatPagePress = (e: React.PointerEvent): boolean => {
-    if (canvasTool !== 'format' || e.button !== 0 || !props.onFormatPagePress) return false;
-    // On an element, the press is the element's (arming or painting its look): only the paper is the page's.
-    if ((e.target as HTMLElement | null)?.closest?.('[data-element-id]')) return false;
-    const pageId = pageIdAtPress(props.pagesMode, e, wrapperRef, viewportZoom);
-    if (!pageId) return false;
-    props.onFormatPagePress(pageId);
-    return true;
-  };
   // In Pages mode a press off the page is claimed and dropped: nothing is made there.
   const offPage = (e: { clientX: number; clientY: number }) =>
     pressIsOffPage(props.pagesMode, e, wrapperRef, viewportZoom);
@@ -71,7 +59,6 @@ export function useCanvasDrawTools({
     polygonVertices,
     polygonCursor,
     handlePolygonDoubleClick,
-    formatPagePress,
     offPage,
     beginPendingDrawOrPolygon,
   };

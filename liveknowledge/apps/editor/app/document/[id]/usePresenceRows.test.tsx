@@ -11,7 +11,7 @@ const p = (id: string): Participant => ({ id, name: id, color: '#123456', status
 const self = p('me');
 const peer = p('peer');
 
-const rows = (cursorsHidden: boolean) =>
+const rows = () =>
   renderHook(() =>
     usePresenceRows({
       documentShareable: true,
@@ -29,23 +29,14 @@ const rows = (cursorsHidden: boolean) =>
         new Map([['peer', { tabId: 't1', points: [{ x: 1, y: 2, t: 1 }] }]]),
       ),
       localLaserTrail: [{ x: 3, y: 4, t: 1 }],
-      cursorsHidden,
     }),
   ).result.current;
 
-// Presenting (docs/specs/012-collaboration/presentation-mode.md) sets cursorsHidden.
-describe('usePresenceRows cursorsHidden', () => {
+describe('usePresenceRows', () => {
   it("shows a peer's cursor and laser normally", () => {
-    const r = rows(false);
+    const r = rows();
     expect(r.remoteCursorRows.map((c) => c.id)).toEqual(['peer']);
     expect(r.laserTrailRows.get()).toHaveLength(2);
-  });
-
-  it("withholds a peer's cursor and laser but keeps our own laser", () => {
-    const r = rows(true);
-    expect(r.remoteCursorRows).toEqual([]);
-    expect(r.laserTrailRows.get()).toHaveLength(1);
-    expect(r.laserTrailRows.get()[0]?.points).toEqual([{ x: 3, y: 4, t: 1 }]);
   });
 });
 
@@ -73,7 +64,6 @@ describe("a peer's laser trail", () => {
           remoteSelections: new Map(),
           remoteLaserTrails: state.remoteLaserTrails,
           localLaserTrail: [{ x: 3, y: 4, t: 1 }],
-          cursorsHidden: false,
         }),
       };
     });

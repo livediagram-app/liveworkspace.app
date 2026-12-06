@@ -38,7 +38,6 @@ import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView
 import { ZoomedLaserOverlay } from '@/components/canvas/view-readers';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PageClip } from '@/components/canvas/PageClip';
-import { shownPagesOf } from '@/lib/flashcard-stack';
 
 // What a drawn arrow resolves its ends against on a board with no arrows yet.
 const EMPTY_ELEMENT_INDEX: ElementIndex = new Map();
@@ -325,10 +324,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
             disabled in CSS, only the inner arrow line picks them up. */}
         {/* Pages mode cuts elements off at the page edges (PageClip). */}
         <PageClip
-          // A stack shows the page in front alone, so only its elements show (shownPagesOf).
-          pages={props.pagesMode ? shownPagesOf(props.pagesMode) : null}
-          // A page under a layout preview shows only the preview.
-          hiddenPageId={props.pagesMode?.layoutPreview?.pageId ?? null}
+          pages={props.pagesMode ? props.pagesMode.pages : null}
           elements={elements}
           layers={tabLayers}
         >
