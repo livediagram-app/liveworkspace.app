@@ -1,0 +1,146 @@
+# liveworkspace for Chrome and Brave
+
+One browser extension for every app. It brings the workspace to the tab the person is already in: find and open
+anything, see what is live, capture part of any page into an item, keep an item open beside a page, and recognise our
+links wherever they appear. It is a client of the platform's existing doors and adds no service of its own.
+
+## Who it is for
+
+People who already use liveworkspace and spend most of the day in other tabs: a tracker, a mail client, a chat, a
+staging site. Without it they copy links by hand, screenshot into a downloads folder, and switch tabs to see whether a
+call has started.
+
+## Sign-in
+
+- **The browser's own sign-in.** The extension signs in as the person already signed in to liveworkspace.app in this
+  browser. Its background asks `GET /api/auth/workspace-token` on liveworkspace.app for the short-lived workspace
+  token ([accounts.md](../003-accounts/accounts.md) "liveworkspace.app's own token"); a browser sends an extension's
+  request to a host it may reach as `Sec-Fetch-Site: none`, with that host's cookies, so the route's same-origin rule
+  holds. There is no second password, OAuth client or pasted token.
+- **Signed out.** A `guest` answer counts as signed out. Every surface then shows one Sign In button, which opens
+  liveworkspace.app's sign-in page in a tab; the extension notices the new session within a minute, or at once when a
+  surface opens.
+- **The token.** It lives in the background's memory and `chrome.storage.session` (never written to disk), is asked
+  again a minute before it expires, and is never handed to a web page. Content scripts ask the background for data;
+  they never hold the token.
+- **One account.** The account is the browser's. Signing out on liveworkspace.app signs the extension out.
+
+## What it may reach
+
+- **Always:** liveworkspace.app and the six apps' sites (production, or the local ports in a development build).
+- **On demand:** the open tab, when the person opens the command bar, captures, or opens the side panel on it
+  (`activeTab`).
+- **Asked once:** every site, only for Live links. Turning Live links on asks the browser for that permission; turning
+  it off gives it back. Without it nothing runs on other sites until the person acts.
+- The extension sends a page's text to liveworkspace only when the person asks (Ask AI, an AI summary on a capture,
+  drop or clip). It keeps no history of pages visited.
+
+## Toolbar popup
+
+The pinned icon opens a panel of at most 800 by 600, the browser's limit.
+
+- **Header:** the liveworkspace mark and wordmark, a team switch (All teams, or one team: it filters the lists and
+  becomes the team new items are made in), the Live Now count and Settings.
+- **Search:** searches every app at once as the person types, the Explorer's search
+  ([one-explorer.md](../004-index/one-explorer.md)). Enter opens the first result; Alt L opens the command bar on the
+  page instead.
+- **Jump back in, Starred, Shared with me:** three tabs of item cards. Each card shows the item's real preview (the
+  index's preview, light or dark with the browser), its app icon, title and when it changed, and who is editing it now
+  when someone is. Starred is the Explorer's pins.
+- **Live now:** the space or item with a call on, its people, and Join.
+- **Inbox:** the newest three rows of the person's Inbox with the unread count; Reply answers a comment thread in
+  place, Open opens it where it was written. Mark All Read clears the count.
+- **Footer:** New, one button per app (each opens that app's new item page); Capture; Open Side Panel.
+
+The toolbar badge is the Inbox's unread count. While the person is in a call it turns green.
+
+## Command bar
+
+Alt L (changeable in the browser's shortcuts page), or the popup's search, opens a bar over the page the person is on.
+
+- Results come from every app as they type, each with its app icon, where it is, and a large live preview of the one
+  selected; arrow keys move, Escape closes, and focus returns where it was.
+- **Insert Link Here** (Enter) puts a link to the selected item, titled with its name, into the field the person was
+  typing in before the bar opened (a text field gets the URL; a rich editor gets a titled link). With no field it copies
+  the link.
+- **Open** (Ctrl or Cmd Enter), **In Side Panel**, **Copy Link**.
+- **On this page:** Ask AI about the page and the workspace; Make a Card from the page in a chosen plan; Capture part
+  of the page.
+
+## Side panel
+
+The browser's side panel, beside any page, on the extension's own page.
+
+- **Pinned items:** the person's Starred items as tabs along the top; the plus pins another through search.
+- **The item, live:** the selected item's real editor, framed in the panel at the panel's width, signed in as the
+  person, so edits, cursors and comments are the same as in its own tab. If the editor will not load in a frame, the
+  panel shows its live preview, recent changes and Open instead.
+- **Drop onto it:** dragging text, a link or an image from the page over the panel shows where it will land: a new
+  card (a plan), a new section (a knowledgebase page), a note or image (a diagram or design), a quote (a doc). The drop
+  carries the page's title and link.
+- **Ask:** a question about the page and the workspace. The answer comes from Ask AI
+  ([ask.md](../020-ask/ask.md)), with the page's text and the workspace's best matches as its passages, and names
+  its sources as chips (an item opens it; This Page scrolls nowhere and is only named).
+
+## Capture
+
+From the popup, the command bar, the right-click menu or Alt Shift S.
+
+- The page dims; the person drags an area (or presses Enter for the visible page). The size shows as they drag.
+- **Mark it up:** Box, Arrow, Text and Blur, drawn on the picture, with Undo.
+- **Save to:** a knowledgebase page (a new section with the picture), a card in a plan (a new card with the picture),
+  a design (the picture on the canvas), or a diagram (an image node). Each choice shows where it will land, by name,
+  and remembers the last place used for each.
+- **AI summary and link:** on by default; a short summary of the page goes with the picture, and the page's link
+  always does.
+- **Saved:** a toast with Open and Undo; Undo removes what was added.
+
+The right-click menu also offers Clip Selection To (the selected text as a quote, same places) and Ask AI About This.
+
+## Live links
+
+When on (Settings, off until the person turns it on):
+
+- A link to any of our items on any site gains its app's icon and, when someone is in the item, a live dot.
+- **Hover card** (after a short pause): the item's live preview, title, where it is and what access the person has,
+  who is in it now, the latest change by whom and when, and open comments; Open, In Side Panel and Comment.
+- **Paste as:** pasting one of our links into a rich editor offers Title Link (the item's name, linked) or Plain Link.
+- An item the person cannot open shows only its app icon: the card says Request Access.
+
+## Calls from any tab
+
+- **Live now** in the popup and the new tab lists calls the person can join, from their Inbox's call rows and the Live
+  Now of their Home ([item-calls.md](../004-index/item-calls.md)).
+- **Join** opens the call in a small window that stays beside the person's tabs (a browser popup window, 420 by 680,
+  livehuddle's own call page), so the call keeps going whatever tab they are on.
+- **Notifications:** when a call starts in an item or space the person is in, a browser notification offers Join.
+  Settings can turn these off.
+- Sharing a tab into a space and pointing at it together is not part of the extension: it needs a shared co-browsing
+  room the platform does not have.
+
+## New tab
+
+Off until turned on in Settings, as Chrome asks of an extension that changes the new tab.
+
+- On: the person's day across every app: a greeting, one box that searches the workspace or, with Tab, asks AI, or
+  takes a web address; Jump Back In with live previews; the next or current call with Join; cards due today from the
+  person's plans, which tick off in place; and the Inbox.
+- Off: a plain page with one search box that searches with the browser's default search engine.
+
+## Settings
+
+The extension's own options page and the popup's Settings: Live links (and the permission it asks for), new tab,
+call notifications, the light or dark look (or the browser's), keyboard shortcuts (a link to the browser's page),
+and Sign Out (which opens liveworkspace.app's sign-out).
+
+## Accessibility and look
+
+Every surface is keyboard-first, with visible focus, labels on icon buttons, and text at 4.5:1. It follows the browser's
+light or dark scheme. Overlays on web pages sit in a closed shadow root, so a page's styles cannot reach them and theirs
+cannot reach the page.
+
+## Out of scope
+
+- Firefox and Safari (their extension APIs differ; Chrome's covers Chrome, Brave, Edge, Arc and Opera).
+- Co-browsing a tab inside a space (above).
+- Any data the platform does not already serve: the extension shows what the index and the apps' APIs answer.
