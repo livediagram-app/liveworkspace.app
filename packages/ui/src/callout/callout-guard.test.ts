@@ -24,13 +24,7 @@ const SKIP_DIR = new Set([
 const ALLOWED: Readonly<Record<string, string>> = {
   'packages/explorer/src/teams/page/PeopleList.tsx':
     'the Waiting to Join heading band over its rows, not a note',
-  'livedesign/apps/live/components/chrome/WorkbenchChrome.tsx':
-    'the reconnect pill, top-centre core UI',
-  'livediagram/apps/editor/components/chrome/WorkbenchChrome.tsx':
-    'the reconnect pill, top-centre core UI',
-  'livedocuments/apps/editor/components/chrome/WorkbenchChrome.tsx':
-    'the reconnect pill, top-centre core UI',
-  'liveplanner/apps/editor/components/chrome/WorkbenchChrome.tsx':
+  'packages/workbench/src/components/chrome/WorkbenchChrome.tsx':
     'the reconnect pill, top-centre core UI',
   'livediagram/apps/editor/components/panels/VotePanel.tsx': 'a review control strip with buttons',
   'liveplanner/apps/editor/components/panels/VotePanel.tsx': 'a review control strip with buttons',
