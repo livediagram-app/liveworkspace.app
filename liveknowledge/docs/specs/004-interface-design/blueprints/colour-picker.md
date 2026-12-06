@@ -72,18 +72,16 @@ ColourPicker({
 
 ### Surfaces
 
-| Surface                   | File                                                                                                 | Leading                              | Standard                                                                                                                                         | Value                          |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| Element menu colour rows  | `components/palette/context-menu-input-rows.tsx` (`ColourRow`)                                       | `transparent` "No … colour"          | `tone` prop (soft on Background, Heading, caption and cell background), by name where the row stores names (`ink` prop), else hex for the canvas | id via `onCommit` / `onChange` |
-| Quick Style More colours  | `components/canvas/QuickMoreColours.tsx`                                                             | none                                 | strong by name (soft hex on Background)                                                                                                          | `setColour(role, id)`          |
-| Quick Style custom swatch | `packages/workbench/src/components/canvas/SwatchOverridePopover.tsx`                                 | n/a (editor only)                    | n/a                                                                                                                                              | Use saves and closes           |
-| Page background           | `components/canvas/page-background-section.tsx`, `page-background-custom.tsx` (`PAGE_COLOUR_GROUPS`) | Paper                                | soft "Light" + strong "Dark", light hex                                                                                                          | `PageFill` / undefined         |
-| Article toolbar           | `components/canvas/article/page-toolbar-panels.tsx`                                                  | Default colour, Accent; No highlight | strong light; soft light "Highlights"                                                                                                            | hex / null                     |
-| Article Accent            | `components/canvas/article/ArticleStyleSection.tsx`                                                  | Theme                                | strong light hex                                                                                                                                 | hex / undefined                |
-| Laser                     | `components/panels/LaserColourRow.tsx`                                                               | Your colour (`presence`)             | strong by name for the canvas                                                                                                                    | `presence` / name / hex        |
-| Canvas, pattern           | `components/palette/palette-controls.tsx` (`useColourWell`, `ColorSwatch`)                           | none                                 | soft + strong ("Soft colours", "Strong colours") by hex for the canvas; pattern strong only                                                      | hex                            |
-| Rich-text colour          | `components/canvas/RichTextToolbar.tsx`                                                              | none                                 | strong hex for the canvas                                                                                                                        | hex                            |
-| Pie and legend rows       | `components/palette/context-menu-data-editors.tsx`                                                   | none                                 | strong light hex                                                                                                                                 | hex                            |
+| Surface                  | File                                                                                                 | Leading                              | Standard                                                                                                                                         | Value                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| Element menu colour rows | `components/palette/context-menu-input-rows.tsx` (`ColourRow`)                                       | `transparent` "No … colour"          | `tone` prop (soft on Background, Heading, caption and cell background), by name where the row stores names (`ink` prop), else hex for the canvas | id via `onCommit` / `onChange` |
+| Swatch override          | `packages/workbench/src/components/canvas/SwatchOverridePopover.tsx`                                 | n/a (editor only)                    | n/a                                                                                                                                              | Use saves and closes           |
+| Page background          | `components/canvas/page-background-section.tsx`, `page-background-custom.tsx` (`PAGE_COLOUR_GROUPS`) | Paper                                | soft "Light" + strong "Dark", light hex                                                                                                          | `PageFill` / undefined         |
+| Article toolbar          | `components/canvas/article/page-toolbar-panels.tsx`                                                  | Default colour, Accent; No highlight | strong light; soft light "Highlights"                                                                                                            | hex / null                     |
+| Article Accent           | `components/canvas/article/ArticleStyleSection.tsx`                                                  | Theme                                | strong light hex                                                                                                                                 | hex / undefined                |
+| Canvas, pattern          | `components/palette/palette-controls.tsx` (`useColourWell`, `ColorSwatch`)                           | none                                 | soft + strong ("Soft colours", "Strong colours") by hex for the canvas; pattern strong only                                                      | hex                            |
+| Rich-text colour         | `components/canvas/RichTextToolbar.tsx`                                                              | none                                 | strong hex for the canvas                                                                                                                        | hex                            |
+| Pie and legend rows      | `components/palette/context-menu-data-editors.tsx`                                                   | none                                 | strong light hex                                                                                                                                 | hex                            |
 
 ## Behaviour and state
 
@@ -91,8 +89,7 @@ ColourPicker({
 - Keys (`onColourKeys`, `colourKeyTarget` in `useColourKeys.ts`): on the picker root, for targets carrying
   `data-colour-key`, `ArrowLeft`/`ArrowUp` previous, `ArrowRight`/`ArrowDown` next, wrapping; `Home`/`End`. The editor's
   own controls keep their arrows. `preventDefault` + `stopPropagation` so a host menu's roving keys do not also move.
-- Quick Style colour rows (`QuickRadioRow` with swatches) reuse `colourKeyTarget` across the row and More colours;
-  rows of glyph buttons stay radio groups whose arrows move and choose.
+- Rows of glyph buttons stay radio groups whose arrows move and choose.
 - Preview: `onPointerEnter` (mouse only, `onMouseHover`) and `onFocus` call `onPreview(id)`; `onPointerLeave` of the root
   and focus leaving the root call `onPreviewEnd`; unmount reverts (`useRevertOnUnmount`).
 - **Add a custom colour** (`MoreColoursGlyph`) toggles the editor; Use calls `onPick(hex)` and closes it.
@@ -104,8 +101,6 @@ ColourPicker({
 - No new stored field. `applyStrokeColorToEl` / `applyTextColorToEl` (`apps/editor/lib/style-presets.ts`) store any pen
   name by name where the element has `penColour` / `penTextColour` (shape, arrow, freehand; text, sticky), else its
   light hex; Ink leaves a nameless element unchanged.
-- Laser config (`apps/editor/lib/laser-config.ts`): colour is `presence`, a standard name, or `#rrggbb`; legacy `cyan`
-  reads as `teal`, `white` as `ink`, anything else as `presence`. The room message carries it as a string.
 - `Tab.customColours?: string[]` (`packages/document/src/tab-type.ts`), read with `customColoursOf(tab)` (lower-case
   `#rrggbb`, deduped, anything else dropped, at most `CUSTOM_COLOURS_MAX` = 12) and written with
   `withCustomColour(tab, hex)` (moves `hex` to the front, caps; returns the tab itself when nothing changes), both in
@@ -149,15 +144,14 @@ Constants (`../packages/workbench/src/components/colour/colour-metrics.ts`):
 | Constant                 | Value | Why                         |
 | ------------------------ | ----- | --------------------------- |
 | `SWATCH_TARGET_PX`       | 24    | the touch-targets floor     |
-| `SWATCH_CHIP_PX`         | 20    | the Quick Style chip        |
+| `SWATCH_CHIP_PX`         | 20    | a compact row's chip        |
 | `SWATCH_GAP_PX`          | 4     | a quick row                 |
 | `COLOURS_PER_ROW`        | 10    | one row of standard colours |
 | `COLOUR_PICKER_WIDTH`    | 276   | 10 × 24 + 9 × 4             |
 | `COLOUR_POPOVER_PADDING` | 12    | the popover's inset         |
 | `YOUR_COLOURS_MAX`       | 12    | the old per-user cap        |
 
-Headings: 10px, semibold, uppercase, slate-500, 6px above their row. Quick Style: `QUICK_ROW_TARGETS` = 10 (Ink, eight
-hued, More colours), so the panel is 258px.
+Headings: 10px, semibold, uppercase, slate-500, 6px above their row.
 
 ## Accessibility
 
@@ -172,21 +166,19 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 
 ## Testing
 
-| Rule                                                      | Test                                                                                                                             |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| ten standard colours, both tones, readable                | `../packages/element-model/src/standard-colours.test.ts`                                                                         |
-| Grey is a stock colour, not hued                          | `../packages/element-model/src/pen-colours.test.ts`                                                                              |
-| one Tab stop, arrows wrap, Home/End                       | `apps/editor/components/colour/ColourPicker.test.tsx`                                                                            |
-| pick, custom Use, value matching, yours cap               | `ColourPicker.test.tsx`                                                                                                          |
-| preview and revert                                        | `ColourPicker.test.tsx`                                                                                                          |
-| skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                                                           |
-| custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/editor/lib/document-colours.test.ts`                               |
-| no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                                               |
-| element menu rows                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                            |
-| Quick Style rows, More colours, keys                      | `components/canvas/QuickStyleBar.test.tsx`, `components/canvas/quick-style-rows.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx` |
-| page background and article                               | `page-background-section.test.tsx`, `components/canvas/article/article-colours.test.tsx`                                         |
-| laser and colour wells                                    | `LaserColourRow.test.tsx`, `../packages/workbench/src/lib/laser-config.test.ts`, `components/palette/colour-wells.test.tsx`      |
-| rows fit, e2e                                             | `e2e/quick-style-swatch-rows.spec.ts`, `quick-style-panel.spec.ts`, `quick-style-mixed.spec.ts`                                  |
+| Rule                                                      | Test                                                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ten standard colours, both tones, readable                | `../packages/element-model/src/standard-colours.test.ts`                                           |
+| Grey is a stock colour, not hued                          | `../packages/element-model/src/pen-colours.test.ts`                                                |
+| one Tab stop, arrows wrap, Home/End                       | `apps/editor/components/colour/ColourPicker.test.tsx`                                              |
+| pick, custom Use, value matching, yours cap               | `ColourPicker.test.tsx`                                                                            |
+| preview and revert                                        | `ColourPicker.test.tsx`                                                                            |
+| skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                             |
+| custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/editor/lib/document-colours.test.ts` |
+| no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                 |
+| element menu rows                                         | `components/palette/context-menu-input-rows.test.tsx`                                              |
+| page background and article                               | `page-background-section.test.tsx`, `components/canvas/article/article-colours.test.tsx`           |
+| colour wells                                              | `components/palette/colour-wells.test.tsx`                                                         |
 
 ## Reading on its ground
 
@@ -264,8 +256,7 @@ tab, surface, memo?)` (a table among `els` gives `cellContrastProbes` of `tableT
 judged, onUse: onPick, onArrive })`; `onArrive` previews the swatch `arrive` returns (`onPreviewEnd` for null).
 - `ColourRow` (`components/palette/context-menu-input-rows.tsx`) and `ColourSwatchButton` pass `contrast` to the
   picker. Surfaces: the element menu's Text row (`ElementColourBorderSections.tsx`, `useTextContrast([target],
-open)`; several: `MultiStyleSections.tsx` with `textSel`), Quick Style More colours on the Text colour row
-  (`QuickMoreColours.tsx`, `judgeIds` = `view.targetIds`), the rich-text toolbar (`RichTextToolbar.tsx`, `element`;
+open)`; several: `MultiStyleSections.tsx` with `textSel`), the rich-text toolbar (`RichTextToolbar.tsx`, `element`;
   `current` is the words' own colour) and the table cell menu's Text row (`TableCellMenu.tsx`,
   `useCellTextContrast`). Use calls the picker's `onPick`, so one undoable edit through the surface's own path.
 
@@ -284,7 +275,7 @@ open)`; several: `MultiStyleSections.tsx` with `textSel`), Quick Style More colo
 | this model's grounds                                                      | `packages/document/src/text-contrast.test.ts`, `apps/editor/lib/text-contrast-probe.test.ts`, `hooks/ui/useTextContrast.test.tsx` |
 | row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                               |
 | hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/editor/components/colour/ColourPicker.contrast.test.tsx`                                         |
-| Quick Style, rich-text, table cell and several-element Text colours judge | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`               |
+| Rich-text, table cell and several-element Text colours judge              | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`               |
 | ground reused across a hover, CPU budget                                  | `lib/text-ground-memo.test.ts`                                                                                                    |
 
 ## Constants and configuration

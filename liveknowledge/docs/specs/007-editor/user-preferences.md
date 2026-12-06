@@ -27,7 +27,7 @@ table of its own for them.
   motion, the notification switches, panel opacity, UI scale, middle-
   mouse pan, dock button names,
   custom swatches, and the editor settings two or more apps have:
-  the Home banner, the Collaborate, Quick Style and Map panels, alignment guides, auto-attach arrows, element indicators, quick-add on hover, Pages' Contents and Presenting) lives in `all`, so changing it here changes it in
+  the Home banner, the Collaborate panel, alignment guides, auto-attach arrows, element indicators, quick-add on hover, and the settings other apps offer that liveknowledge stores but shows no row for, such as their presenter settings) lives in `all`, so changing it here changes it in
   every app that has it; every other key is liveknowledge' own. The api
   joins the two (`joinSettings`) on read and splits a patch
   (`splitSettings`) on write, so the editor only ever sees one flat set.
@@ -65,8 +65,8 @@ table of its own for them.
   one, so a dragged slider or a run of switches is one request, and
   goes early when the page is hidden. It sends a **patch** to
   `PUT /api/preferences`: each key that differs from what the server
-  last held, its value whole (a nested value such as `presentation`
-  is always sent complete), and `null` for a key that went. A key
+  last held, its value whole (a nested value is always sent
+  complete), and `null` for a key that went. A key
   another app changed meanwhile is never sent back, so it is never
   undone.
 - **Saving to the server** (`apps/editor/lib/preferences-sync.ts`):
@@ -193,7 +193,7 @@ type UserPreferences = {
   // property (usePanelOpacity), read by every surface tagged
   // `data-panel-translucent`: MovablePanel in both its docked and its
   // popover branch (so the Explorer and Collaborate
-  // popovers follow it too), the Map, the Quick style panel and the
+  // popovers follow it too) and the
   // Toolbar strip. Buttons are not panels: the
   // bottom-right cluster buttons and the zoom controls stay opaque.
   // Defaults to 1 (fully opaque).
@@ -224,9 +224,8 @@ type UserPreferences = {
   // actions (the only time either shows when on). Comments and actions
   // keep working from the elements themselves.
   collaboratePanelEnabled?: boolean;
-  // `quickStylePanelEnabled` false: the Quick style panel never appears
-  // beside a selection. Style memory (../008-canvas/quick-style-panel.md)
-  // still remembers what you pick in the context menu.
+  // `quickStylePanelEnabled`: another app's Quick Style switch, shared through `all`. liveknowledge has no
+  // Quick Style bar, so it reads nothing here and shows no row.
   quickStylePanelEnabled?: boolean;
 
   // When false, the editor suppresses the faint alignment guide
@@ -274,15 +273,13 @@ type UserPreferences = {
   pagesTourKinds?: string[];
   elementTourKinds?: string[];
   elementToursSeen?: boolean;
-  // The presenter settings (docs/specs/012-collaboration/presentation-mode.md "Presenter settings"), as one object,
-  // read through lib/presentation-config. Surfaced in Settings as Presenting. Missing === what this
-  // browser kept before they followed the account, else the defaults.
+  // Another app's presenter settings, as one object, shared through `all`. liveknowledge presents nothing, so it
+  // shows no Presenting category ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
   presentation?: Record<string, unknown>;
   // DEAD (../004-interface-design/colour-picker.md "Custom colours"): Custom colours are kept with the document's tabs, not per user.
   // Nothing reads or writes this; it stays because it is already stored.
   customSwatches?: string[];
-  // The quick style panel's custom swatches (../008-canvas/quick-style-panel.md
-  // "Custom swatches"): per theme, newest-edited first, which of a row's six
+  // Custom swatches from another app's Quick Style bar, kept as stored: per theme, newest-edited first, which of a row's six
   // slots you replaced with your own colour. `t` is the theme id, `s` the
   // Stroke row and `f` the Background row, slot (1-6) to lower-case #rrggbb.
   // Short keys because the blob shares the 4,096-character cap; at most 8 themes and
@@ -357,7 +354,7 @@ Missing key === undefined === default behaviour. Concretely:
   default). A value below 1 makes every panel translucent at rest
   (snapping back to opaque on hover / focus) via the
   `--lvd-panel-opacity` custom property, on every surface: docked,
-  popover (the cluster popovers), the Map, Quick style and the Toolbar
+  popover (the cluster popovers) and the Toolbar
   strip. Buttons stay opaque. The **Explorer** is always fully opaque,
   docked or as a popover: it is where documents are read and managed,
   and its menus open outside the panel, so a fade would set in just as
@@ -436,7 +433,7 @@ stored for this owner, is therefore the "everything on" state.
 that is the only control.
 
 - The **Settings dialog** lists all of them, grouped and searchable by eye.
-  It is the answer to "I half-remember a setting about the map's size" from
+  It is the answer to "I half-remember a setting about panel opacity" from
   someone who does not know which panel owns it, and the place a new reader
   goes to see what the editor can be told to do.
 - **One setting, one control.** Every preference has its row in the dialog,
@@ -445,7 +442,7 @@ that is the only control.
   settings menu: the Appearance cycle button in the footer, and each of those rows says
   **"Also in ..."** so the pair reads as deliberate.
 - **"All apps".** A row whose key every liveworkspace app shares
-  (`ALL_SETTING_KEYS`, UI Scale's part sliders and Presenting's options included) carries a quiet
+  (`ALL_SETTING_KEYS`, UI Scale's part sliders included) carries a quiet
   **All apps** line under its description, in the dialog's hint style, so
   a change turning up in another app is no surprise
   (`components/dialogs/settings/settings-all-apps.ts`). Where preferences
@@ -466,10 +463,6 @@ and the dialog stays as the one complete, browsable index of them.
   panels kept the standard **Reset position** button in their header
   (`MovablePanel`'s `onReset`, shown once the panel has left its default
   corner), which is the only non-preference thing the popovers held.
-
-  The **Slide Deck** popover's gear went with the panel (retired 2026-11-04,
-  [Pages](pages-mode.md) "Retired: the Slide Deck panel"): the presenter
-  settings are in Settings > Presenting and the HUD's cog.
 
 - **Settings dialog**: `apps/editor/components/dialogs/SettingsDialog.tsx`,
   lazy-loaded via `next/dynamic` (matches the other on-demand
@@ -541,14 +534,10 @@ and the dialog stays as the one complete, browsable index of them.
     you flip things whose effect is on the canvas behind it.
 
   **It is the central place to find every preference.** Categories:
-  **Editor** (a **Canvas** section: alignment guides, auto-attach arrows,
-  element indicators; a **Mouse** section: quick-add on hover, middle-mouse
-  pan; a **Pages** section: Contents, Sidebar or Button), **Presenting** (its own category, right after Editor: the
-  presenter settings, Slides, Playback and While Presenting,
-  [Presentation mode](../012-collaboration/presentation-mode.md) "Presenter settings"), **Appearance** (theme, then an **Interface** section:
+  **Appearance** (theme, then an **Interface** section:
   Button Labels, Show Connect MCP (liveknowledge's footer tab, `showConnectMcp`), and UI scale with a slider per part nested under it), **Keyboard**
   (the Keyboard Shortcuts on/off switch, then the full shortcut catalogue as
-  collapsible groups), **Panels** (panel opacity, then a section per panel: **Quick Style**, **Map** and
+  collapsible groups), **Panels** (panel opacity, then a section for
   **Collaborate** (its panel switch, then the device-local Hide Participant Cursors switch, shown only while the tab draws other people's cursors, [Collaborator enhancements](../012-collaboration/collaborator-enhancements.md))),
   **Accessibility** (reduce motion), **Getting Started** (one switch per guided tour, see **Getting Started** below),
   **Explorer** (once its own **Documents** category, id kept: **Automatically Open Explorer** (`autoOpenExplorer`, common, off by default: the homepage opens the Explorer, [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-on-the-explorer)), **Show Home Banner**, then a **Default Folders** section with one row per
@@ -570,7 +559,8 @@ and the dialog stays as the one complete, browsable index of them.
   category"), so a category reads the same here as in every app and in liveworkspace's merged panel: the rows with
   no section lead (a category's broadest setting, like Panel Opacity), then the sections in the shared order
   (`SECTION_ORDER` in `@liveworkspace/settings/sections`): Canvas, Mouse, Draw, Pages, Logo Pages; Slides, Playback,
-  While Presenting; Layers, Quick Style, Map, Collaborate; Offer Again, Show Me, Suggestions; Default Folders; In the Editor,
+  While Presenting; Layers, Quick Style, Map, Collaborate (the shared order: liveknowledge shows only the sections it
+  has rows for); Offer Again, Show Me, Suggestions; Default Folders; In the Editor,
   Email, Phone. Email reads Comments, Mentions, Assigns and Invite responses, then this app's own emails, then Tips
   and Check-Ins and Milestones last (`closesSection`), the emails from us rather than about your work. In the
   merged panel Reset All Settings and Delete Account carry every app's mark: both act on every app.
@@ -599,9 +589,8 @@ and the dialog stays as the one complete, browsable index of them.
   A category can hold **sub-categories** (`parent` on the sub-category's
   spec). liveknowledge has **no Editor category** (see **What liveknowledge offers** below): every row it held acted on
   a free canvas. Its old ids, `editor` and `pages` (and `liveknowledge.app:pages`), are aliases of **Appearance**, the
-  first category, so a remembered category or a `?settings=editor` link still opens a pane. **Presenting** is a top-level category with its own tile (a white screen with a play mark on rose), not a
-  sub-category: presenting is its own activity, not a mode's tweak. A category with no rows is never shown. **Panels** has none either: each panel is a section of it, and the old sub-category ids (`layers`, `quickStyle`, `map`, `collaborate`) are aliases of
-  Panels, so `?settings=map` still lands there (and `?settings=layers`, though Layers has no section since its panel
+  first category, so a remembered category or a `?settings=editor` link still opens a pane. liveknowledge has no **Presenting** category. A category with no rows is never shown. **Panels** has none either: each panel is a section of it, and the old sub-category ids (`layers`, `quickStyle`, `map`, `collaborate`) are aliases of
+  Panels, so an old `?settings=map` link still lands there (and `?settings=layers`, though Layers has no section since its panel
   retired). Only **Account** holds **Notifications** and
   **API Tokens**: both belong to the person rather than the editor. Their
   category ids (`notifications`, `tokens`) predate the nesting and are
@@ -625,8 +614,7 @@ and the dialog stays as the one complete, browsable index of them.
   Style Bar"); liveknowledge offers none of them (see **What liveknowledge offers** below), and both panels stay on,
   their default. The panel's other rows nest beneath the
   switch (`parent`) and are offered only while it is on: a setting for a
-  panel you have turned off has nothing to act on. The Map's switch keeps its stored key
-  (`showMinimap`) and its telemetry tokens, only its label changed. A parent's sub-categories follow it directly in the catalogue. In the
+  panel you have turned off has nothing to act on. A parent's sub-categories follow it directly in the catalogue. In the
   list the parent is an **accordion**: its sub-categories sit indented beneath
   it only while it is expanded, so they do not take up the list all the time.
   It starts collapsed. On desktop, clicking the parent opens its own pane and
@@ -674,7 +662,7 @@ and the dialog stays as the one complete, browsable index of them.
   own.
 
   Row kinds: `toggle`, `choice` (a segmented control, e.g.
-  the theme and the minimap size), `slider` (panel opacity, UI scale, committing on
+  the theme), `slider` (panel opacity, UI scale, committing on
   release so one drag is not one PUT per pixel), `toggleGroup` (several
   switches as one row of chips, see **Toggle groups** below), `appearance` (the one row
   backed by the device-local store, not `UserPreferences`), and `tokens` (the
@@ -688,8 +676,8 @@ and the dialog stays as the one complete, browsable index of them.
 
   Settings whose effect is **visual** carry a small **before/after
   illustration** drawn from the real editor, which **rings the state
-  currently in force** so the picture doubles as a readout: the minimap,
-  alignment guides, and the minimap's dimming.
+  currently in force** so the picture doubles as a readout: alignment guides
+  among them.
 
   Pick-one settings whose options LOOK different draw **one picture per
   option** instead, side by side with no arrow, the one in force ringed
@@ -737,7 +725,7 @@ and the dialog stays as the one complete, browsable index of them.
 
   **Button Labels** (Appearance › Interface, `dockButtonNames`, on by default)
   names the editor's bottom buttons beside their icons: the footer bar's Tools and
-  Settings (the theme toggle is always icon only), and the bottom-right cluster's (Slides, Contents, Style and
+  Settings (the theme toggle is always icon only), and the bottom-right cluster's (Style and
   the rest) on a desktop wide enough for them ([Editor app](editor-app.md)). Off,
   they are icons alone, each still named in its hover card. A phone always shows
   icons alone, so the row is desktop only there.

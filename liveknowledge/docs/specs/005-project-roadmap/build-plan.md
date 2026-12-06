@@ -33,13 +33,13 @@ its own. Specs first at every step.
   accounts `0024_liveknowledge.sql` and the index's `0026_items_liveknowledge.sql`. Neither has been applied anywhere;
   the index one must be rehearsed on a production export by the owner first.
 - **Step 3** deleted flashcards and the animated GIF export. Slides and infographics proved too entangled with the Word
-  export and the document model to delete quickly, so step 4 makes them unreachable (no way to make or present one)
-  and their dead code is deleted afterwards ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)
-  "Unreachable, to delete").
+  export and the document model to delete quickly, so step 4 made them unreachable (no way to make or present one)
+  and their dead code was deleted afterwards (Work Tracker 1596; what stays is in
+  [Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why").
 
 Step 3 changed shape: slides and infographics proved too entangled with the article engine to delete in one step, so
-they were made unreachable first and their code is deleted later
-([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Unreachable, to delete").
+they were made unreachable first and their code was deleted later (Work Tracker 1596;
+[Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why").
 
 ## Rules for every step
 

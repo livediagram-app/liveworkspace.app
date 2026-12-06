@@ -39,7 +39,7 @@ filled with a two-colour blend. They are per-range formatting on the label's run
 | `midnight` | Midnight | `#1e3a8a` | `#7c3aed` |
 
 Fixed colours rather than theme-derived ones: a gradient headline is a deliberate look. They run
-from bright (Aurora, Ember: for dark slides) to deep (Midnight: for light ones), and the author
+from bright (Aurora, Ember: for dark pages) to deep (Midnight: for light ones), and the author
 picks for the paper, as with a text colour; the tiles are drawn on the current paper so the choice
 is visible before it is made.
 
@@ -71,8 +71,6 @@ it, as with every cosmetic run attribute.
   derived from the element id, so two exports of a page are identical.
 - **PNG and PDF**: the same bands and gradients drawn on the canvas context (`fillRect`,
   `createLinearGradient`) at the same measured positions.
-- **PowerPoint**: a highlighted run writes DrawingML's `highlight`; a gradient run writes a
-  two-stop `gradFill` on the run. The text stays editable text.
 - Right-to-left lines place bands and gradients by the logical run order: close, not exact, on a
   mixed-direction line.
 

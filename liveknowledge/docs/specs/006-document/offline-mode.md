@@ -237,7 +237,7 @@ always did.
 - **The tab title** names the document from the warm paint on, and comes back if the framework rewrites the
   page's title after it (the static export's not-found route sets its own).
 - **The code it draws is in first.** Before it paints, the warm paint waits for the code of what it mounts with the
-  canvas (the pages and their writing, the Contents sidebar, the Quick Style bar and the tours: `WARM_PAINT_CODE` in
+  canvas (the pages and their writing, and the tours: `WARM_PAINT_CODE` in
   `apps/editor/lib/editor-deferred-code.ts`), at most 200 ms (`WARM_PAINT_CODE_WAIT_MS`), so they draw in the paint's
   own commit rather than a beat later. A returning open has that code in its HTTP cache, so the wait is a few
   milliseconds; past the cap it paints without it. React holds back revealing waiting content for 300 ms after any is
@@ -437,8 +437,8 @@ the Explorer's Offline view, the Share dialog gate and the move prompt after sig
   ([Images](../009-elements/images.md)) and the element's reference swaps to the returned image id, so the cloud
   copy carries real images instead of bloated tab JSON. A failed transfer keeps the data URI (it still renders
   anywhere); the per-tab byte cap surfaces a hard failure to the caller.
-- **Everything on the record travels**, not just tabs: the slide deck
-  ([Presentation mode](../012-collaboration/presentation-mode.md)), the created date, the folder (kept only when it is one of the
+- **Everything on the record travels**, not just tabs: the slide deck a
+  document may still carry (kept with the model, [Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why"), the created date, the folder (kept only when it is one of the
   caller's own personal folders, else the root of My Work). (No star: Favourites were removed, [favourites.md](../013-workspace/favourites.md).) The
   local copy is deleted next, so anything the create leaves behind is gone.
 - **A refused folder lands at the root, on the sync's say-so.** The create carries the folder as

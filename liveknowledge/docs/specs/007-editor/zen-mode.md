@@ -17,8 +17,8 @@ When zen mode is on, the editor hides:
 
 What stays:
 
-- the **canvas and its content** (elements, alignment guides, laser
-  trails, remote cursors, selection; interaction is unaffected),
+- the **canvas and its content** (elements, alignment guides,
+  remote cursors, selection; interaction is unaffected),
 - the **zoom controls** (bottom-right), so the user can still zoom / fit,
 - an **exit-zen button on the zoom controls**, shown only while zen is
   active, so there's always a visible way out.
@@ -61,7 +61,7 @@ toggle.
 - The chrome is hidden by `CanvasChrome`'s `chromeHidden` (`zenMode`)
   guards. The header + tab bar are hidden in `editor-view-bars.tsx`.
   The visitor's name card hides none of it (new-document-route.md).
-- Not a `CanvasTool` (Select / Hand / Laser are mutually-exclusive cursor
+- Not a `CanvasTool` (Select / Hand / Format are mutually-exclusive cursor
   modes); zen mode is an orthogonal visibility flag, so it sits beside
   the tool row rather than inside the tool group.
 

@@ -2,8 +2,7 @@
 
 ## What
 
-The **canvas-tool** picker (Select / Hand / Format / Laser /
-Spotlight / Zen), the strip's selection mode, lays its options out as an icon-over-label **tile grid**
+The **canvas-tool** picker (Select / Hand / Format / Zen), the strip's selection mode, lays its options out as an icon-over-label **tile grid**
 instead of one long vertical list. The palette's categories are a bar of their own, not a dropdown
 ([Toolbar layout](../007-editor/toolbar-layout.md) "The category bar").
 
@@ -39,8 +38,8 @@ a grid is not always the better shape:
   the menu, so a label hanging off an option would vanish exactly when that
   option was the current one.
 - **Group bands.** The canvas tool's options carry a `group` index that draws
-  a divider where the band changes: select-ish tools, then the presentation
-  tools, then the whole-canvas modes. In a grid that becomes a full-width rule
+  a divider where the band changes: select-ish tools, then the whole-canvas
+  modes. In a grid that becomes a full-width rule
   between rows (`col-span-full`) rather than a rule between two items.
 - **Shortcut badges.** Kept, but tucked into the tile's top-right corner
   rather than taking a column of their own. A shortcut is worth discovering

@@ -10,8 +10,7 @@ retired them entirely. livediagram, liveplanner and livedesign keep theirs.
 - **Editor.** No Add Link or Add Note in the element menu's quick bar (it is one row: Assign Action, Add Comment, and
   Delete at the right, [element-menu-quick-bar.md](../008-canvas/element-menu-quick-bar.md)), no Add / Edit Note
   command, no link or note badge ([element-indicators.md](../008-canvas/element-indicators.md)), no following an
-  element's link on a click, no note popover or its editor ([rich-text-notes.md](./rich-text-notes.md)), and no
-  note in the presenting popover. A Participant's or viewer's menu has no View Note, and Open Link only on a link
+  element's link on a click, and no note popover or its editor ([rich-text-notes.md](./rich-text-notes.md)). A Participant's or viewer's menu has no View Note, and Open Link only on a link
   card or a video. Linking a tab into an element (Linking Across Tabs) goes with them.
 - **Agents, MCP and the API.** Setting `note`, `noteRich`, or `link` on anything but a link card or a video is
   refused: `invalid_value` with the hint "element links and notes are retired"

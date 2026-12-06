@@ -70,10 +70,7 @@ reported: the article takes the tab's theme and its own style.
 ## One undo step
 
 The replace is a single `commitTabs` step, as every import is: **Undo** brings the previous content back, and
-the warning above the panel says so. The deck's speaker notes and hidden slides ride the slide pages' own slides
-(`page:<tab>:<page>`): an undo takes those slides out with the pages, and a redo brings them back, notes and all,
-as any deleted page's slides come back ([Pages](../007-editor/pages-mode.md) "Slides"). Each import mints new
-page ids, so notes from an earlier import never land on a new page.
+the warning above the panel says so. Each import mints new page ids.
 
 The importer is the imported articles' writer ([Article pages](../007-editor/article-pages.md) "Collaboration"):
 their editor lays the article out as it would its own typing, adding the pages the writing needs and placing the
@@ -110,10 +107,10 @@ The file is someone else's work, read in the browser, and never trusted:
 - **Nothing in the file runs or is fetched**: macros, embedded objects, ActiveX and external relationships are
   never read; a link keeps only an http, https or mailto address, as typed links do; linked pictures are
   reported, never loaded.
-- **What it makes is bounded as a tab is**: at most **5,000** article blocks, at most **100** slides (a tab's page
-  cap), at most **300** elements on a slide, and a finished tab no larger than a tab may be saved.
-- **Older formats** (`.doc`, `.ppt`) and **password-protected** files are not zip packages, and are refused with
-  a named error that says how to get a `.docx` or `.pptx`.
+- **What it makes is bounded as a tab is**: at most **5,000** article blocks, and a finished tab no larger than a
+  tab may be saved.
+- **Older formats** (`.doc`) and **password-protected** files are not zip packages, and are refused with a named
+  error that says how to get a `.docx`.
 
 ## Errors
 
@@ -126,7 +123,6 @@ Each failure is named and shown in the panel; nothing on the tab changes.
 | `not-a-package`     | This isn't a Word document (.docx), or it is damaged.                                                     |
 | `wrong-format`      | This is a PowerPoint file. Import takes Word documents (.docx).                                           |
 | `unpacks-too-large` | This file unpacks to more than an import takes.                                                           |
-| `too-many-slides`   | This is a PowerPoint file. Import takes Word documents (.docx).                                           |
 | `too-many-blocks`   | This document makes 6,200 blocks; an article holds at most 5,000.                                         |
 | `too-large-for-tab` | This is more than one tab holds. Split it into smaller files and import each into its own tab.            |
 
@@ -134,13 +130,13 @@ Each failure is named and shown in the panel; nothing on the tab changes.
 
 The import is tested against files the apps themselves wrote, kept unchanged in
 `apps/editor/lib/office-import/real-files/` beside their licences and a README naming each one's source: Word
-paragraphs, styles, tables and runs in other faces, and a PowerPoint slide with placeholders and one of named
-typefaces. Builders in `../packages/office-files/src/test-fixtures.ts` still cover what no small real file shows (tracked changes, footnotes,
-hidden slides). A Google Docs and a Google Slides export are added the same way once the owner supplies them.
+paragraphs, styles, tables and runs in other faces. Builders in `../packages/office-files/src/test-fixtures.ts` still
+cover what no small real file shows (tracked changes, footnotes). A Google Docs export is added the same way once the
+owner supplies one.
 
 ## Performance
 
-The reader (zip, XML, both formats) is its own chunk, loaded on the first Word or PowerPoint import only, so the
+The reader (zip and XML) is its own chunk, loaded on the first Word import only, so the
 editor's first load does not grow; unzipping uses the browser's own `DecompressionStream`, so no compression
 library is shipped. A part is unpacked only when it is read. Images are stored three at a time (the pipeline's
 own limit) while the stage line counts them.

@@ -29,24 +29,22 @@ Every other line is a paragraph. The article flows onto as many pages as the wri
 
 Markdown always becomes an article, so the dialog offers it only where an article is what the tab already is
 or may still become: an **article tab**, and an **empty tab** (its only page still offering the choice of kind,
-the Start screen). On a slide deck or an infographic it would throw the tab's pages and their
-kind away for a different kind, so the card is not shown there (hidden, not disabled, as the Export dialog hides a
-format a tab cannot take). Checked in the editor on 2026-11-04: on a slide deck and an infographic tab the import
-left one A4 article, the deck's slides and the infographic's theme gone.
+the Start screen). A tab of another kind (a slide or infographic tab brought in from livedocuments as JSON, the page
+kinds the model keeps: [Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and
+why") would lose its pages and their kind, so the card is not shown there (hidden, not disabled, as the Export
+dialog hides a format a tab cannot take).
 
 Every format card the dialog shows, by the tab's kind (its first page's, [Pages](../007-editor/pages-mode.md) "One
 kind a tab"):
 
-| Tab         | JSON | Markdown | Word | PowerPoint |
-| ----------- | ---- | -------- | ---- | ---------- |
-| Empty       | yes  | yes      | yes  | yes        |
-| Article     | yes  | yes      | yes  | no         |
-| Slide deck  | yes  | no       | no   | yes        |
-| Infographic | yes  | no       | no   | no         |
+| Tab                                   | JSON | Markdown | Word |
+| ------------------------------------- | ---- | -------- | ---- |
+| Empty                                 | yes  | yes      | yes  |
+| Article                               | yes  | yes      | yes  |
+| Any other kind (a livedocuments JSON) | yes  | no       | no   |
 
-On an empty tab, Markdown and Word make it an article and PowerPoint makes it a slide deck
-([Word and PowerPoint import](office-import.md)). A tab offered JSON alone opens straight at the JSON panel, as
-any single format does. A Markdown, Word or PowerPoint file dropped on the canvas of a tab that does not take it is
+On an empty tab, Markdown and Word make it an article ([Word import](office-import.md)). A tab offered JSON alone opens straight at the JSON panel, as
+any single format does. A Markdown or Word file dropped on the canvas of a tab that does not take it is
 told which tabs do ("A Markdown file imports into an article or an empty tab."), not pointed at Import.
 
 ## How it's triggered: the Import dialog
@@ -57,8 +55,7 @@ brings it back (naming ⌘Z / Ctrl-Z only where there is a keyboard, a fine poin
 
 - **JSON**: a `.json` tab export, restored exactly.
 - **Markdown**: a `.md` document, written into an article as above.
-- **Word** and **PowerPoint**: a `.docx` as an article, a `.pptx` as slide pages
-  ([Word and PowerPoint import](office-import.md)). They are files, not text, so each opens a
+- **Word**: a `.docx` as an article ([Word import](office-import.md)). It is a file, not text, so it opens a
   **file panel** (`FileImportPanel`: a drop area and **Choose a File**) instead of the paste panel
   below, behind the same `BackBar` and warning.
 
@@ -112,7 +109,7 @@ the panel's box never change the article.
 
 ### Any other tab, and a selection
 
-Slide and infographic tabs (and a canvas tab's selection) keep today's Markdown: a flat, human-readable **summary**
+A tab of another kind brought in from livedocuments (and a canvas tab's selection) keeps today's Markdown: a flat, human-readable **summary**
 (`## Elements`, the _labelled_ elements, and
 `## Connections`, every arrow that joins two elements: a labelled one as `- *label*: A → B`, an unlabelled one as
 `- A → B`, since an unlabelled arrow is usually the main path; a free line with no label stays out),

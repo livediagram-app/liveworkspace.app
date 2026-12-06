@@ -4,8 +4,7 @@ Anyone who may comment can react to a comment with one of six emoji, so agreeing
 this" takes one press instead of a reply. Everyone in the document sees the reactions and who left them, live, and
 they stay with the comment. One behaviour, one look and one component in all four products (livediagram,
 liveplanner, liveknowledge, livedesign). In liveknowledge that is the canvas's comment popover, where reactions
-are left, and the thread a presentation shows beside an element ([Presentation mode](presentation-mode.md)), which
-shows them read-only as a quiet line under each bubble.
+are left.
 
 ## The six
 

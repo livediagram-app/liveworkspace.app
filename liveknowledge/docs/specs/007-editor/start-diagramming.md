@@ -64,8 +64,7 @@ are, the panel draws them.
 
 ### Groups
 
-**Blank Pages** leads, chosen as the start opens: Blank Slide Deck, Blank Article and Blank Infographic, one empty
-page of the kind meant. Then one group per catalogue category, in the same alphabetical order
+**Blank Pages** leads, chosen as the start opens: Blank Article, one empty article page. Then one group per catalogue category, in the same alphabetical order
 and with the same names as every other picker
 ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)), each template under its primary
 category (`components/start/start-template-items.ts` derives them, so a new template or category needs no change
@@ -86,7 +85,7 @@ the same way: a field inset in the rail's top, on its own paper with a border an
 in the brand ink and a chevron (the shared `StartKindFilter`,
 `../packages/workbench/src/components/start/StartKindFilter.tsx`). It opens a menu of `menuitemradio` rows, each
 a glyph on a soft plate, the name, a line under it and a check on the chosen one: **All Pages** first, then
-**Slide Deck**, **Article** and **Infographic** (`components/start/start-page-types.ts`). On a phone the menu spans the row it opens from.
+**Article**. On a phone the menu spans the row it opens from.
 
 - **All Pages** is chosen each time the start opens: nothing is hidden until asked.
 - **A page type** narrows the whole start to the templates that open on that kind of page (`templatePageKind`, in the
@@ -169,11 +168,10 @@ it (`EditorCanvasHost` passes no pages), so nothing waits under the panel. That 
 the canvas reads the same rule the panel does (`useTemplateStartShown`), not the panel's mount, so a new tab never
 flashes an empty page while the panel's code is still loading. A start closed for the tab (an explicit blank, "Bringing
 it back") is not open: the canvas reads `useTemplateStartOpen`, the rule and the tab's closed key together, so the
-explicit blank's one page is drawn at once, asking What Is This Page For? Picking a template lands its pages. A blank of
-a page kind (Blank Slide Deck, Blank Article, Blank Infographic) lands one page of that kind, already
-chosen, so it asks nothing and the start does not come back over it. Though it brings no elements, the view frames
+explicit blank's one page is drawn at once, asking What Is This Page For? Picking a template lands its pages. Blank Article
+lands one article page, already chosen, so it asks nothing and the start does not come back over it. Though it brings no elements, the view frames
 its page as it lands, as any template's first page is framed ([Pages mode](pages-mode.md) "Centred in the viewport"):
-left framed on the A4 page it replaced, a slide on a phone opened wider than the screen (Work Tracker #666).
+left framed on the A4 page it replaced (Work Tracker #666).
 
 **The last page can be deleted.** Deleting it (or the last article) clears the tab, its pages, its writing and its
 elements, as one edit that Undo puts back, and brings Start Making Pages back, even on an explicit blank. The tab is read again as the delete lands: a page a peer added

@@ -6,7 +6,9 @@
 > panels, New Page Background, Apply to All Tabs, Show Me, the page Style buttons that opened it). What follows is
 > the platform dialog it is cut from, kept as the reference for the parts that are shared; where the two differ,
 > the page surface spec is the rule. "Editor chrome follows the active theme" reads here as the knowledgebase's
-> theme, and "The app's chrome" applies to the logo alone: the top row and the footer follow the theme.
+> theme, and "The app's chrome" applies to the logo alone: the top row and the footer follow the theme. Every
+> knowledgebase page is an article, so the dialog's only surface here is `article`; the other page kinds below are
+> the platform's.
 
 A focused modal for changing how the active tab looks (its **theme**, **finish**, **text** and the **background its pages start on**), reached from the Theme & canvas dock button. It opens on a home of ready-made **Looks** and a **Fine-tune** list of the four settings. The same controls live in the canvas's context menus too ([Canvas and palette](../008-canvas/canvas-and-palette.md)); this dialog is a larger entry point that brings them front-and-centre when the user explicitly asks to change the canvas or theme.
 
@@ -263,17 +265,16 @@ tiles with a 40 px icon each. Picking one applies to the whole tab at once (ever
 ### Previews
 
 The Finish and Text panels preview on **a page of the kind the dialog styles** (`apps/editor/lib/page-preview.ts`,
-`TabStylePreview`): a slide, an infographic page (landscape) or a card, each with a title and a step, an arrow and
-a decision laid across it, or an article's top (its title and first paragraphs, in the article's own Style). The page
-wears the tab's New Page Background, else what a first page of its kind takes (the theme's Dusk on an infographic
-page, Steel on a slide, the paper on an article or a card), and sits on the tab's surround colour. It is drawn by
+`TabStylePreview`): in an editor with other page kinds, a page of that kind with a title and a step, an arrow and
+a decision laid across it; here an article's top (its title and first paragraphs, in the article's own Style). The page
+wears the tab's New Page Background, else what a first page of its kind takes (the paper on an article), and sits on the tab's surround colour. It is drawn by
 the page exporter (`renderPageToSvg`), its content re-inked for a dark page, in the tab's theme, finish and font, so
 it is what a page of the tab will look like. The look cards keep their sample diagram on the look's canvas.
 
 ### New Page Background
 
 The Canvas panel's place holds **New Page Background** (`apps/editor/components/dialogs/NewPageBackgroundPanel.tsx`):
-the pages are opaque paper, export leaves the surround out and presenting blacks it out, so what the canvas behind
+the pages are opaque paper, export leaves the surround out, so what the canvas behind
 them is set to barely reaches the work. The panel sets what reaches it, the background **new pages start on**, stored
 on the tab as `newPageBackground` (a fill and a pattern, never a picture; `packages/document/src/tab-new-page-background.ts`).
 
@@ -281,8 +282,8 @@ on the tab as `newPageBackground` (a fill and a pattern, never a picture; `packa
   carries over the page before it, and a first page takes its kind's default, [Pages mode](../007-editor/pages-mode.md)
   "A new page's background") and **Choose One** (the tab's own, starting on the plain paper, `{}`).
 - **Choose One** shows the page panel's own Background section (`BackgroundSection`) over a page of the tab's kind
-  wearing the choice: Solid, Gradient and, for a slide or a card, Animated (no Image: a picture is a page's own
-  choice), then its Pattern (none on an article or a card, whose ruling is its Style's). Each press is one undo step
+  wearing the choice: Solid, Gradient and, on a page kind that takes one, Animated (no Image: a picture is a page's own
+  choice), then its Pattern (none on an article, whose ruling is its Style's). Each press is one undo step
   (`Tab · Changed · NewPageBackground`; Like the Page Before is `NewPageBackgroundCarried`). Hovers preview nothing:
   no page is on show to paint.
 - **Apply to All**, under it while the tab has pages: gives every page the background ("Gives the 12 pages
@@ -385,13 +386,13 @@ The dialog is the one every editor shares ([Tab Style dialog](../../../../livewo
 `apps/editor/components/dialogs/CanvasThemeDialog.tsx` hands it this editor's profile
 (`apps/editor/components/dialogs/tab-style-profile.tsx`) and the tab's pages (`tab-style-pages.ts`: the kind on show,
 the New Page Background and its setters, the article's Style door), and the profile decides what it shows. The editor
-names the **surface** as it opens the dialog: the kind of the page someone is on (`article`, `slide` or
-`infographic`), and `canvas` on a tab with no pages yet.
+names the **surface** as it opens the dialog: the kind of the page someone is on. In liveknowledge that is always `article`;
+the platform's other surfaces are listed for reference.
 
-| Surface                          | Panels                                     | Home                                    |
-| -------------------------------- | ------------------------------------------ | --------------------------------------- |
-| `slide`, `infographic`, `canvas` | Colours, Finish, Text, New Page Background | Looks, Fine-tune                        |
-| `article`                        | Colours, New Page Background               | Looks, the Article Style row, Fine-tune |
+| Surface                     | Panels                                     | Home                                    |
+| --------------------------- | ------------------------------------------ | --------------------------------------- |
+| Another editor's page kinds | Colours, Finish, Text, New Page Background | Looks, Fine-tune                        |
+| `article`                   | Colours, New Page Background               | Looks, the Article Style row, Fine-tune |
 
 - **Looks.** Every look in `apps/editor/lib/tab-looks.ts` on every surface.
 - **New Page Background.** In the Canvas panel's place on every surface ("New Page Background" above).

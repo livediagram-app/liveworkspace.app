@@ -1,7 +1,7 @@
 # Knowledgebases and pages
 
 Status: **built, not yet verified in a browser** ([Build plan](../005-project-roadmap/build-plan.md) steps 4 and 5).
-Built: one page kind, every tab a page of writing, with slides and infographics unreachable
+Built: one page kind, every tab a page of writing, with slides and infographics deleted (Work Tracker 1596)
 ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Unreachable, to delete"), the item's default
 name, the continuous page ([blueprint](blueprints/continuous-page.md)), and the page tree
 ([blueprint](blueprints/page-tree.md)): its model, its storage and sync, the server's check of the limits, the share

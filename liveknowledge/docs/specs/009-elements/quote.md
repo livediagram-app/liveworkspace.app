@@ -16,7 +16,7 @@ comments, links, copy / paste, undo and the Shape and Text animation sets.
 ## Why
 
 Testimonials and pull quotes are on nearly every pitch deck and landing page, and the layouts that had them (the
-Quote slide, Testimonials, the Quote infographic page) built each one from five loose pieces: a quote mark, the
+Quote and Testimonials layouts) built each one from five loose pieces: a quote mark, the
 words, a rule, a name and a role. Moving one meant moving five, resizing re-wrapped none of them together, and the
 pieces drifted apart. A Card can carry a name and a line about someone, but it reads as a panel, with the words as
 the small print. A quote is the reverse: the words are the headline and the person signs it.
@@ -54,7 +54,7 @@ kinds, like the stat row), so a theme change, which writes every shape's fill, n
 
 - **Card**: a rounded box in the element's fill with a 1 px accent border (its corner the element's `borderRadius`,
   Large by default), the quote inside it with padding.
-- **Plain**: no box at all, for a pull quote set straight on a slide: the quote mark, the words and the source alone.
+- **Plain**: no box at all, for a pull quote set straight on a page: the quote mark, the words and the source alone.
 
 As a self-painting kind the quote offers the corner radius but not the border strength or pattern (the stat row's
 rule).
@@ -99,10 +99,6 @@ document.
 
 ## Templates
 
-- The **Quote and Picture** slide layout (Pictures), which built its quote from five loose pieces, places a Plain
-  quote beside its picture.
-- The **Testimonials** slide layout (Content) is new: a heading over two Card quotes side by side, each with an
-  initial portrait, ready for a photo.
 - The page layouts that build quotes from loose pieces (the Quote page and Testimonials, whose cards carry star
   ratings) keep their pieces for now.
 

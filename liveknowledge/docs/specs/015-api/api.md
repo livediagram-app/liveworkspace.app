@@ -404,7 +404,7 @@ document is and who may reach it is the index's.
 **What the document's object holds** (`document-schema.ts`, created on first use, `CREATE ... IF NOT EXISTS`):
 
 - `document`: the document's own row: the knowledgebase's settings (`knowledge_settings`, its Review Period:
-  [Verification](../030-knowledgebase/verification.md)), the slide deck ([Presentation mode](../012-collaboration/presentation-mode.md)),
+  [Verification](../030-knowledgebase/verification.md)), the slide deck a document may still carry (kept with the model, [Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)),
   `saved_at`, `created_at`.
 - `tabs` (the body, one JSON row per tab: elements, articles, pages and the page flow) and `document_tabs` (order and
   folder), with `tab_stats` (the Details view's numbers).

@@ -38,16 +38,15 @@ canvas, not the editor**. The same shape as the [Selection store](selection-stor
 
 ### Readers above the canvas
 
-| Reader                            | Becomes                                                                                                                                                                                                     |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useKeyboardAvoidance` (`zoom`)   | reads `zoomRef.current` when the keyboard moves                                                                                                                                                             |
-| Saving the view before presenting | a layout effect on `presenting`, declared before the slide fit: it captures `viewport.get()` as a deck starts and `setView`s it back as it ends, before the exit paints (never a store write during render) |
-| Publishing our view (follow-me)   | `viewport.subscribe` in an effect, plus a send on a tab switch                                                                                                                                              |
-| `useFollowMe`                     | applies a peer's view with one `setView` after recording it; while following, `viewport.subscribe` ends the follow on any other view                                                                        |
-| `useCanvasPinchZoom`              | reads `viewport.get()` per event (bursts within a frame compound correctly) and zooms at a point with one `setView`                                                                                         |
-| `TourHost` (viewport centre)      | `viewport.get().offset` when the step runs                                                                                                                                                                  |
-| The editor context                | carries `viewport`, not `viewportZoom` / `viewportOffset`                                                                                                                                                   |
-| `EditorCanvasHost` → `Canvas`     | passes no view; `EditorView` provides the store (`ViewportStoreProvider`) and `CanvasView` subscribes with `useViewportOf`                                                                                  |
+| Reader                          | Becomes                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `useKeyboardAvoidance` (`zoom`) | reads `zoomRef.current` when the keyboard moves                                                                                      |
+| Publishing our view (follow-me) | `viewport.subscribe` in an effect, plus a send on a tab switch                                                                       |
+| `useFollowMe`                   | applies a peer's view with one `setView` after recording it; while following, `viewport.subscribe` ends the follow on any other view |
+| `useCanvasPinchZoom`            | reads `viewport.get()` per event (bursts within a frame compound correctly) and zooms at a point with one `setView`                  |
+| `TourHost` (viewport centre)    | `viewport.get().offset` when the step runs                                                                                           |
+| The editor context              | carries `viewport`, not `viewportZoom` / `viewportOffset`                                                                            |
+| `EditorCanvasHost` → `Canvas`   | passes no view; `EditorView` provides the store (`ViewportStoreProvider`) and `CanvasView` subscribes with `useViewportOf`           |
 
 ### Inside the canvas
 
@@ -59,8 +58,8 @@ canvas, not the editor**. The same shape as the [Selection store](selection-stor
   provides read it. What it renders takes the view only where it shows it:
   - `CanvasChrome` and its panels take no view; inside it the parts that convert canvas points to
     the screen (the guide and lane overlays, draw previews, palette-drag guides, `useCanvasViewKey`),
-    the zoom controls and the Map subscribe with `useViewportOf`;
-  - the element layer's remote cursors and laser overlay, and the selection toolbars, subscribe.
+    subscribe with `useViewportOf`;
+  - the element layer's remote cursors and the selection toolbars subscribe.
 - A zoom tick therefore renders `CanvasView`, the counter-scaled parts and those subscribers; the
   chrome (the Palette strip, the Explorer, the command palette) renders 0 times.
 

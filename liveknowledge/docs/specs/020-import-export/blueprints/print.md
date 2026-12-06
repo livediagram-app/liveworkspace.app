@@ -55,7 +55,7 @@ closes.
 
 ## Tests
 
-- Format visibility: Print on every page kind; PowerPoint only on a slide tab, Word only on an article tab.
+- Format visibility: Print on every page kind; Word only on an article tab.
 - `printSheets`: current page; whole document across tabs, in tab order, skipping a Start-screen tab, the current
   tab's live pages used.
 - `printDocumentHtml`: one named rule per size, each sheet its size, no break after the last, colour adjust set.

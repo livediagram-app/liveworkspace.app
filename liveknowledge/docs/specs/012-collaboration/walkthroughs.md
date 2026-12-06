@@ -1,15 +1,14 @@
 # Walkthroughs
 
 Record yourself talking someone through a document, and let them play it back later over the document itself: your
-voice, your camera as a round bubble in a corner if you turn it on, and every pan, zoom, tab change and slide step
-you made, with your pointer. A viewer can pause, look around the live document, and resume where you were. This is
-the asynchronous half of [Presentation mode](presentation-mode.md), which runs only live: Loom's walkthrough,
-Miro's Talktrack and Pitch's recorded presentations, kept inside the document rather than in a video that goes out of
+voice, your camera as a round bubble in a corner if you turn it on, and every pan, zoom and tab change you made,
+with your pointer. A viewer can pause, look around the live document, and resume where you were. It is
+Loom's walkthrough, Miro's Talktrack and Pitch's recorded presentations, kept inside the document rather than in a video that goes out of
 date and can't be clicked into.
 
 One behaviour, one look and one copy in all four canvas apps (livediagram, liveknowledge, livedesign,
 liveplanner): `@liveworkspace/walkthrough` holds the recorder, the player and every piece of their UI, and each
-editor binds only what is its own (its viewport store, its tabs, its slides where it has them, its api). Where the
+editor binds only what is its own (its viewport store, its tabs, its api; liveknowledge has no slides, so it binds none). Where the
 walkthroughs are stored, what they may be and when they go is the platform's
 ([Walkthroughs](../../../../liveworkspace/docs/specs/006-media/walkthroughs.md)).
 
@@ -23,7 +22,6 @@ call (livehuddle's) is never recorded, here or anywhere ([the privacy policy](ht
   the same way. With the camera off (the start) the recording is sound alone: no camera bubble while recording, no empty video frame when played.
 - **The camera path**: where the view is, as the canvas point at its centre and the zoom, sampled at most ten times
   a second while it moves, and each tab you change to.
-- **Slide steps**: while you present the slide deck during a recording, each slide you go to, and leaving the deck.
 - **Your pointer** over the canvas, at most ten times a second, and each press on an element (played back as a ring
   on it).
 
@@ -49,8 +47,8 @@ at the bottom centre of the canvas, in place: the canvas stays where it is and s
    The editor's `Permissions-Policy` header must therefore allow `camera=(self)` and `microphone=(self)`, as the
    walkthroughs need them; when the policy blocks the microphone the dock says "This page can't use the microphone.
    Reload to get the latest version." instead of asking for a browser permission.
-2. **Start Recording** counts down 3, 2, 1 over the canvas, then records. Moving around the canvas, changing tab,
-   pointing and presenting the deck are all part of it.
+2. **Start Recording** counts down 3, 2, 1 over the canvas, then records. Moving around the canvas, changing tab
+   and pointing are all part of it.
 3. **While recording** the dock is a compact bar: a pulsing red dot, the time so far against ten minutes
    (`1:24 / 10:00`, amber in the last minute with "1 minute left"), the level meter, Hide From Recording, **Finish**
    and **Discard**. At ten minutes it finishes on its own and says so.
@@ -92,13 +90,13 @@ name you shouldn't show.
 Pressing a walkthrough in the Walkthroughs panel plays it.
 
 - **The view follows the recording**: the tab, the camera path (fitted to your screen, so a smaller window shows the
-  same region), the slide steps and the presenter's pointer, a soft dot with a ring for each press. The hidden
+  same region), and the recorder's pointer, a soft dot with a ring for each press. The hidden
   elements are hidden.
-- **The presenter's bubble** sits in the corner they recorded it in, playing their camera, or, recorded with no
+- **The recorder's bubble** sits in the corner they recorded it in, playing their camera, or, recorded with no
   camera, a small voice chip instead: their initial, their name and four level bars that move while it plays. It is
   far smaller than the camera bubble and a different shape, so it never looks like an empty camera.
 - **The player bar** at the bottom centre: play and pause, a scrubber you can drag or click (with a mark at each tab
-  change and slide step), the time (`1:02 / 3:24`), the speed (1x, 1.5x, 2x), and close. `Space` plays and
+  change), the time (`1:02 / 3:24`), the speed (1x, 1.5x, 2x), and close. `Space` plays and
   pauses, `←` and `→` skip five seconds, `Esc` closes.
 - **Pause, pan and resume.** Any pan, zoom or press of your own on the canvas pauses it and leaves the view with
   you; the bar says "Paused. Look around, then Resume." **Resume** puts the view back on the recording's and plays
@@ -107,13 +105,6 @@ Pressing a walkthrough in the Walkthroughs panel plays it.
   bar says "Edited since recording. It plays over the document as it is now." It still plays; an element that has gone
   is simply not there.
 - **Closing** puts you back on the tab and view you had, and shows the hidden elements again.
-
-### Slide steps
-
-In livediagram and liveknowledge, a walkthrough recorded while presenting the slide deck replays the deck: the
-player starts the presentation at the recorded slide, moves through the slides as the presenter did, and leaves it
-when they left it. While a slide is up, the slide frames itself and the camera path waits. livedesign and liveplanner
-have no slide deck, so their steps are their tabs.
 
 ## In Tools
 

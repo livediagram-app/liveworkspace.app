@@ -56,11 +56,8 @@ A cell is a **mark** when its whole text, trimmed, is one of:
 
 ## Templates and palette
 
-- **Pricing Table** slide layout (Data): a title and a lead over one table, five features down the side and three plans
-  across, a price row first, then ticks and crosses, the middle plan's column highlighted.
 - No new page layout: the Compare category already holds its twelve (pages-mode.md "Layouts", at most twelve to a
-  category), and its Pricing Tiers keeps its cards. A page gets a comparison by placing the Pricing Table slide's table,
-  or any table with ticks typed in.
+  category), and its Pricing Tiers keeps its cards. A page gets a comparison from any table with ticks typed in.
 - The Tools palette's **Table** stays one tile; the layouts are the way in to a ready comparison.
 
 ## Roles
@@ -73,7 +70,7 @@ deleting a column. A Viewer sees both and changes neither.
 ## Agents and export
 
 - The MCP element docs say a cell of exactly "✓" or "✗" draws as a tick or a cross, and name `highlightColumn`.
-- Every export (SVG, PNG, PDF and PowerPoint, which draws a table as a picture) draws the marks and the highlight
+- Every export (SVG, PNG and PDF) draws the marks and the highlight
   from the same helpers as the canvas (`tableCellMark`, `tableMarkColours`, `tableHighlightColours`).
 
 ## Non-goals

@@ -64,9 +64,9 @@ article's margins.
   curated Google fonts, which most machines lack. So each is written with what an app needs to pick a close
   stand-in: Word gets a `word/fontTable.xml` entry per face with its family (swiss, roman, modern, script), pitch
   and an `altName` (a face every Windows and Mac Office install has: Arial, Arial Narrow, Georgia, Times New Roman,
-  Courier New or Comic Sans MS), and PowerPoint gets the face's `pitchFamily` beside its name, in each run and in the deck's theme: the theme's minor (body) font is the face with the most characters, its major (heading) font the face with the most characters in the largest text, and both are Calibri for a deck naming no face (a Word file carries no theme). Code therefore falls
+  Courier New or Comic Sans MS). Code therefore falls
   back to a fixed-width face, never a proportional one. A face the table does not know still gets its name and a
-  sans-serif or serif guess from its stack. Keynote, Pages and Google's apps read the same hints.
+  sans-serif or serif guess from its stack. Pages and Google Docs read the same hints.
 - **The style travels as styles**: the article's heading and body fonts, text size, line and paragraph spacing,
   accent (headings in it when **Headings in the Accent** is on, links and the quote bar always), and **Lines Under
   Text** (a rule under the title, or every heading) are set on the styles themselves, so restyling the document in
@@ -101,10 +101,10 @@ Each failure is named under the panel, in the dialog's error style; nothing down
 - **No library**: the files are written by a small writer of our own on the shared zip writer
   (`@liveworkspace/workbench/lib/zip-writer`), as the PDF export writes its own PDF. The writer is its own chunk,
   loaded the first time the Word card opens, so the editor's first load does not grow.
-- **Measured** on a 50-slide deck and a 30-page article: the writer chunk is 42 KB minified (16 KB gzip), and the
+- **Measured** on a 30-page article: the writer chunk is 42 KB minified (16 KB gzip), and the
   build and write take about 100 ms and 50 ms before the pictures; the details are in the
   [blueprint](blueprints/office-export.md) "Performance and limits".
-- The main thread yields between slides and between zones, so the editor stays responsive and the progress moves.
+- The main thread yields between zones, so the editor stays responsive and the progress moves.
 
 ## Telemetry
 
@@ -117,9 +117,9 @@ panel. See the [blueprint](blueprints/office-export.md).
 
 ## Non-goals
 
-- PowerPoint for an infographic tab, Word for a slide or infographic tab, or either for a selection.
-- Element animations, slide transitions and auto-advance in the deck; links on elements.
+- Word for a selection.
+- Element animations; links on elements.
 - Tables as native tables, charts as native charts, arrows as native connectors: each is a picture.
 - Embedding the fonts in the file.
 - Comments, actions and loose elements in the Word document; the page's background in it.
-- OpenDocument (`.odp`, `.odt`), Keynote's own format and Google's own formats: each app opens `.pptx` and `.docx`.
+- OpenDocument (`.odt`) and Google's own formats: each app opens `.docx`.

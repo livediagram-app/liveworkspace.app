@@ -199,10 +199,8 @@ style? }`. Saved with the tab (one row in the document's store, `MAX_TAB_BYTES` 
 ### Composition (`useEditorState`)
 
 - `localEditSeqRef` counts this person's `commitTabs` (never a remote op, an undo or a tick).
-- `useArticles({ activeTab, on: pagesMode !== null || presentingPage !== null, pages:
-pagesMode?.pages ?? presentPages, localEditSeq, placeAt, canEdit: !isReadOnly, canWrite, commitTabs,
-tickTabs, undo, redo, clearSelection, openNote })` returns `ArticlesView`, or null when neither
-  Pages mode nor a presenting page slide; it is spread onto the pages view
+- `useArticles({ activeTab, on: true, pages: pagesMode.pages, localEditSeq, placeAt, canEdit: !isReadOnly, canWrite, commitTabs,
+tickTabs, undo, redo, clearSelection, openNote })` returns `ArticlesView`; it is spread onto the pages view
   (`pagesMode.articles`). `canEdit` is `!isReadOnly`, false for a Participant as for a Viewer;
   `canWrite` is a Participant's writing (`can.writeArticle`), its commits through the participant
   guard (`guardedCommitTabs`). The view's `editable` is `(canEdit || canWrite)` on an unlocked tab;
@@ -256,7 +254,7 @@ blocks)` → one `commitTabs` (`withArticleFlow`, the style kept); `onCommit` re
   `claimLayout` / `markNote`) within `WRITER_WINDOW_MS`. Focus alone never makes a client the
   writer (two clients with the caret in one article would both settle one overflow).
   Reported as `onLayout(FlowLayout)`. The first measure (and the first after fonts land) calls
-  `noteArticleLaidOut()`, so the Map and slide thumbnails redraw.
+  `noteArticleLaidOut()`, so anything drawn from the laid-out writing redraws.
 - **Publish**: on focus and each transaction while focused: `setLocalArticleCaret(flow,
 caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, selection, focused: true })`
   only when the page, the selection state (`sameSelectionState`) or the active handle changed; the
@@ -284,7 +282,7 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   `onWritingPress` (the canvas selection clears); the paper layer (`[data-article-paper]`, one per
   shown page, editable and interactive only) calls `focusAt(clientX, clientY)`: into the pressed
   page's column, then `posAtCoords`, else the end.
-- `interactive` is false while a draw is pending or the spotlight tool is in hand
+- `interactive` is false while a draw is pending
   (`Canvas`); `data-inert` then drops the writing's pointer events.
 
 ### Keys, rules, slash menu
@@ -504,8 +502,6 @@ pagesNeeded)` (adds pages like the last; removes trailing pages with no elements
   comment `border-radius: 50%`, an action 8 px; fill and 1.5 px rim from `NOTE_INK`; hover
   `shadow-md`. The text: `.article-note` indigo-400 at 22% with a 2 px solid indigo-500 at 70%
   underline, `.article-note-action` emerald-400 at 22% with a 2 px dashed emerald-500 at 70%.
-- Presenting: `html[data-presenting] [data-article-note]` is `visibility: hidden` and
-  `html[data-presenting] .article-flow .article-note` loses its background and underline.
 
 ### Footnotes
 
@@ -684,14 +680,6 @@ caret)`; `syncArticlePeople(participants)` names and colours carets and drops th
   the canvas awaits `document.fonts.ready` then `drawArticleOps`, before the elements.
   Margin-note markers are left out (`isArticleNoteMarker`). PDF renders each page through the
   canvas (`exportPagesAsPdf`).
-- **The Map and slide thumbnails**: `pageWritingBars(page, ink)` (`handle.bars`) as soft rects
-  through `articleOpsToSvg`; the Map and the Contents pictures read every page's at once with
-  `writingBarsByPage` (`lib/article/page-writing-bars.ts`, [Canvas performance](../../008-canvas/blueprints/canvas-performance.md) "Pictures of every page"); the Map recomputes on `writing` identity and on
-  `useArticleLaidOutSeq()` (as do slide thumbnails, `useSlideThumbnails`).
-- **Present** (`presentedPages(view, tab, presentingPageId, articles)`, `lib/presented-pages.ts`):
-  the view narrowed to the page, `rowPages` the whole row (the writing lays out across all its
-  pages), `articles.editable: false`. Outside Pages mode the sheets are built from the tab and
-  the `ArticlesView` passed in (`useArticles` is on while a page slide presents).
 - **Phone framing**: `ArticleFlows` calls `view.readPage(pageId)` once each time the writing takes
   focus on a phone (`computeReadingFrame` with the margin, so the column fills the width), gliding
   there (`glideViewport`, `VIEW_GLIDE_MS`; at once under reduced motion); a finger's pan
@@ -965,7 +953,7 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 - "Share roles": a Participant's writing and its refusals are tested in `participant-article.test.ts` and
   `room-participant.test.ts`.
 - "Everywhere a page goes": the exported writing (`snapshotWriting`, `articleOpsToSvg`,
-  `drawArticleOps`), the Map and thumbnail bars.
+  `drawArticleOps`).
 - The writer rule's `local` in
   `ArticleEditor` (the pure grow decision is tested).
 

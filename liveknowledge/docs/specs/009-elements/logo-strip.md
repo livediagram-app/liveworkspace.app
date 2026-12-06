@@ -2,16 +2,16 @@
 
 ## What
 
-A **Logo Strip**: a row of customer or partner logos, evenly spaced and the same height, for a "Trusted by" slide or
-the foot of a poster. It is a [stack](stack.md) holding [image elements](images.md), so every logo is an ordinary
+A **Logo Strip**: a row of customer or partner logos, evenly spaced and the same height, for a "Trusted by" section of
+a page. It is a [stack](stack.md) holding [image elements](images.md), so every logo is an ordinary
 picture (uploaded, picked from the gallery or found by Image search) and the stack keeps them in line as logos are
 added, removed or reordered.
 
 ## Why
 
-Nearly every pitch, sales and conference deck has a logo slide, and lining up six logos of different shapes by hand
+Nearly every customer or partner page has a row of logos, and lining up six logos of different shapes by hand
 is fiddly: they end up at different heights with uneven gaps, and the first logo added undoes it. Logos also clash in
-colour; a quiet greyscale row reads as one block and keeps the slide's own colours in charge.
+colour; a quiet greyscale row reads as one block and keeps the page's own colours in charge.
 
 ## What it is made of
 
@@ -29,9 +29,6 @@ colour; a quiet greyscale row reads as one block and keeps the slide's own colou
 - **Palette**: **Logo Strip** in the **Media** category, after the Avatar ("A row of customer or partner logos, evenly
   spaced"). Like the other components it arms the draw gesture: a tap drops the strip at its natural size centred on
   the tap; a drag sizes it, the five logos sharing the dragged width (each at least 48 x 24) and taking its height.
-- **Slide layout**: **Logo Strip** in the **Content** slide layouts ([Pages](../007-editor/pages-mode.md) "Slide
-  layouts"): an eyebrow ("Trusted by"), a title ("Teams everywhere build with us"), a line under it, and a strip of six
-  logos across the slide's width, each a sixth of it less the gaps, centred in the lower half.
 - **Agents** make one as a stack holding image elements with `greyscale` ([Picture crop, mask and
   greyscale](picture-crop-and-mask.md) "Agents").
 

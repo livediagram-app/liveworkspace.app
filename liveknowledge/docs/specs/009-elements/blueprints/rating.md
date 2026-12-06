@@ -42,7 +42,7 @@ Banned synonyms: "stars value", "score animation" (say star animation), "review"
 
 `createShape('rating', x, y)` seeds `rating: RATING_DEFAULT` (3) and `strokeColor: '#f59e0b'`
 (amber-500); size 200 × 44. Style memory
-([Quick style panel](../../008-canvas/quick-style-panel.md)) then dresses it with the colours last
+then dresses it with the colours last
 picked for ratings (`applyStyleMemory`), which may replace the amber.
 
 ### Render
@@ -128,8 +128,8 @@ Five small SVGs per element; CSS-only animation on `transform` / `opacity`.
 ## Presentation and UX
 
 Five stars centred in the box, filled in the accent, empty in slate-300 outline. Palette: Data
-category, caption "Rating", blurb "A score out of five stars". The quick style panel's Stroke row
-sets the accent; its Background row, like the menu's Fill, writes a fill nothing paints [GE18].
+category, caption "Rating", blurb "A score out of five stars". The menu's Stroke sets the
+accent; its Fill writes a fill nothing paints [GE18].
 
 ## Accessibility
 

@@ -7,7 +7,7 @@ and open it in another app first.
 ## Where it is offered
 
 The Export dialog ([Pages](../007-editor/pages-mode.md) "Export") offers a **Print** card on every tab with pages,
-whatever their kind (infographic, slide, article), after PDF: "Send the current page or the whole
+whatever their kind (an article, or a kind a livedocuments JSON import brought), after PDF: "Send the current page or the whole
 document to your printer, each page its own sheet." A selection's export (no pages) does not offer it. Print sits
 where Export sits, so whoever may export may print, a Viewer included.
 
@@ -29,8 +29,8 @@ The card opens a panel behind the dialog's `BackBar` ("All Formats", the chip **
   tab still on the Start screen (its only page still offering the choice of kind) has nothing to print and is
   skipped. This tab's pages are drawn as they stand in the editor; another tab's as its stored pages, its
   article writing set as a closed article's is.
-- Each page is **its own sheet, exactly its size**: an A4 page prints A4 portrait, a 16:9 slide landscape at its
-  size, a card at the card size, each through its own named `@page` rule (`size` in CSS px, `margin: 0`), so a
+- Each page is **its own sheet, exactly its size**: an A4 page prints A4 portrait, a page of another size (a
+  16:9 page from a livedocuments import) at its own size, each through its own named `@page` rule (`size` in CSS px, `margin: 0`), so a
   document mixing kinds prints each at its own size. The browser fits a sheet the printer cannot hold, as it fits
   any page.
 - A page prints as the PDF export draws it (`renderTabToSvg` with the page, the same picture PNG and PDF

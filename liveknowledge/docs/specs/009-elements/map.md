@@ -1,8 +1,8 @@
 # Map
 
-A **Map** element is a simple map for a slide: the world, a region, or one country's outline, with
+A **Map** element is a simple map for a page: the world, a region, or one country's outline, with
 countries picked out in the accent and pins with short labels. It is for market, office and
-footprint slides ("where we sell", "our offices", "launch countries"), not for navigation: there are
+footprint pages ("where we sell", "our offices", "launch countries"), not for navigation: there are
 no tiles, no zoom and no streets, and nothing is fetched from anywhere when it draws.
 
 ## Behaviour
@@ -117,8 +117,6 @@ Map is a `ShapeKind` `'map'`, following the composite-component pattern ([Timeli
   renderer reads what has been provided. Each caller that renders a tab with a map loads it first;
   without it the map draws as its placeholder.
 - **PNG and PDF** export rasterise it through that SVG, like the other self-drawing shapes.
-- **PowerPoint** exports it as a picture of itself, like every other shape a native slide shape
-  cannot say.
 - **MCP**: agents create maps with `shape: "map"` and the four fields above; the element docs list
   the regions, the code style and the limits.
 - **Telemetry**: `track('Element', 'Added', 'Map')` on create and `track('Element', 'Changed', 'Map')`

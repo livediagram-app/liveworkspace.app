@@ -3,6 +3,8 @@
 Derived from [canvas-and-palette.md](../canvas-and-palette.md) "What a template shows off" and "Written documents".
 Everything here is pure data or a pure builder in `packages/templates/src`, run on every path that applies a template
 (the picker, `/new`, the api and the MCP worker) through `templateCanvasOverrides(kind)` and `buildTemplate(kind)`.
+The stacked, deck and slide builders below are package data liveknowledge lists in no picker; they stay with the model
+they build ([Not in liveknowledge](../../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why").
 
 ## Domain and naming
 

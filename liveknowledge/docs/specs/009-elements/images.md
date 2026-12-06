@@ -139,7 +139,7 @@ A picture is kept whole in the gallery, and exports draw the original, but the e
 no larger than a screen can use (`../packages/workbench/src/lib/image-display.ts`): at most 2048 px on its longest
 side on a phone or tablet (a coarse pointer), 4096 px elsewhere, and 512 px in a gallery tile.
 A camera photo or a retina screenshot decodes to 25 to 100 MB of pixels whatever size it is drawn
-at, and a phone closes a tab that holds too many, so a slide deck of a dozen screenshots on an
+at, and a phone closes a tab that holds too many, so a document of a dozen screenshots on an
 iPhone was closed while moving between its pages.
 
 - **Made once, one at a time.** The copy is made when the picture is first shown, in the browser
@@ -213,7 +213,6 @@ screen reader hears only "Image".
   `group` when it shows indicator buttons) carries it as `aria-label`, and the `<img>` inside carries it as `alt`.
 - **Exports.** Every export with a place for a description uses the alt text:
   - **SVG**: a `<title>` inside the picture's `<image>`, read by screen readers and shown as a tooltip.
-  - **PowerPoint**: the picture's `descr` (PowerPoint's Alt Text pane).
   - **Word**: a drawn zone's `descr` on its `wp:docPr`, the alt texts of the pictures in the zone joined with "; ".
   - **PDF**: the picture is a tagged Figure whose alt text is its `/Alt`, read by a screen reader where the picture
     stands ([Vector PDF](../../../../liveworkspace/docs/specs/013-export/vector-pdf.md) "Tags"). A picture with no alt

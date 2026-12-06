@@ -81,7 +81,7 @@ ChartAxis`); a series on the right shows "(right)" after its name in the Data su
   deutan colour vision and 15 for normal vision, and any two at least 14 apart on a light page, 9 on a dark one. Five
   to eight colours a theme; a test keeps every theme passing the dataviz validator's gates. On a filled page the colours are picked as they will be drawn there, after the 3:1 contrast step
   (`chartMarkInk`), so what is drawn is what passes. Overridable per datum. A column or bar chart takes the lead alone (How a chart is drawn).
-- Dropped on a **slide or infographic page** (a tap or a palette drop, not a drag, which keeps the dragged box), a
+- Dropped on a **slide or infographic page** (one from a livedocuments import; a tap or a palette drop, not a drag, which keeps the dragged box), a
   chart is sized for the page: 60% of the page's content box across, as much down but never taller than three
   quarters of its width, centred on the drop and kept inside the content box
   (`../packages/element-model/src/chart-drop-size.ts`). Elsewhere, on a board, an article page or between pages, it
@@ -137,7 +137,7 @@ Chart" and a screen reader hears "Column chart", as the palette's tile says, nev
 
 ## How a chart is drawn
 
-Every chart looks finished the moment it lands, on a slide, an infographic or a board, with no setting changed
+Every chart looks finished the moment it lands, on any page, with no setting changed
 (Work Tracker 1500). The look is a rendering rule, not stored data, so every chart, old or new, draws this way, on the
 canvas and in every export alike (`../packages/element-model/src/chart-style.ts`, one copy for every product, as are
 the views in `../packages/workbench/src/components/canvas/charts/`):
@@ -147,12 +147,12 @@ the views in `../packages/workbench/src/components/canvas/charts/`):
   A line, area or scatter chart has no vertical axis line; its baseline and gridlines carry it.
 - **Text that grows with the chart.** Its Text Size is the size at the board default (a short side of 240 px), never
   a cap: a bigger chart scales the key, its numbers and its axis together by its short side over 240, eased (to the
-  power 0.6), so a 1600 x 880 chart on a 1920 x 1080 slide draws a 31 px key, 26 px numbers and 24 px axis text at
+  power 0.6), so a 1600 x 880 chart draws a 31 px key, 26 px numbers and 24 px axis text at
   Medium, where it drew 14, 12 and 12. Axis and category text is a fifth under the key, never under 9 px. The key's
   strip and the axis's room grow with it (`chartTextScale`, `chartLegendPx`, `chartValuePx`, `chartTickPx`). A line
   chart keeps room at each end for half its end category's name, so "Jan" is never cut by the chart's edge.
-- **Columns and bars** round their value end (a radius of 14% of the bar's thickness, at least 2 px, so a slide's
-  wide bar is as round as a slim one, and never more than half its length) and keep their baseline end square, so
+- **Columns and bars** round their value end (a radius of 14% of the bar's thickness, at least 2 px, so a wide
+  bar is as round as a slim one, and never more than half its length) and keep their baseline end square, so
   every bar grows from the one baseline; a value below zero rounds its own end. Each is at most 48 px thick, or a
   sixth of the chart's short side on a larger chart, and two thirds of its slot.
 - **A column or bar chart is one hue.** Its bars are one series, so they all wear the palette's lead colour and each
@@ -161,7 +161,7 @@ the views in `../packages/workbench/src/components/canvas/charts/`):
   names, shows only when a bar wears a colour of its own (set per datum in Data), and then those colours lead.
   Rainbow bars said "these differ" of bars that differ only in height.
 - **Lines** are smooth (a monotone curve, so a peak stays the peak and a flat run stays flat: the line never claims a
-  value the data does not hold), from 2 px thick on a small chart to 3.5 px on a slide-sized one, with small beads at
+  value the data does not hold), from 2 px thick on a small chart to 3.5 px on a page-wide one, with small beads at
   their points and a full dot at the end, where the latest value is. Hovering anywhere near a point reads it.
   **Show Values** on a line, area or scatter chart is thinned so no number overprints another: each series' end
   first, then its highest and lowest, then every other point that still fits, each kept inside the plot's ends.

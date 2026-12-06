@@ -18,7 +18,7 @@ Scope, by file:
 | `../packages/element-model/src/chart-palettes.ts`                                                                                      | `ChartPaletteId`, `CHART_PALETTES`, `chartPaletteColors`, `isChartPaletteId`                                                                                            |
 | `../packages/element-model/src/theme-presets.ts`                                                                                       | `themeChartPalette`: the tab theme's categorical palette, via `chartCategorical`                                                                                        |
 | `../packages/element-model/src/chart-categorical.ts`                                                                                   | `chartCategorical`, `chartPaletteFailures`: the validated categorical palette per surface                                                                               |
-| `../packages/element-model/src/chart-drop-size.ts`                                                                                     | `chartDropInBox`: a chart dropped on a slide or infographic page, sized for it                                                                                          |
+| `../packages/element-model/src/chart-drop-size.ts`                                                                                     | `chartDropInBox`: a chart dropped on an imported slide or infographic page, sized for it                                                                                |
 | `../packages/model-core/src/label-font.ts`                                                                                             | `LEGEND_FONT_PX`, `legendFontPx`                                                                                                                                        |
 | `../packages/element-model/src/svg-render-charts.ts`                                                                                   | `svgPieChart`, `svgBarChart`, `svgLineChart` (each draws its kind's types from `chart-marks`)                                                                           |
 | `packages/document/src/svg-render-shapes.ts`                                                                                           | `svgLegendShape`                                                                                                                                                        |
@@ -178,7 +178,7 @@ independent of the key (D106).
 4. Animation section: `PieAnimTiles` replaces the boxed set.
 5. Style band: Colours and Border are hidden; **Presets** shows `ChartPalettePresets` (eight
    tiles, hover previews, click commits `'ChartPalette'`) and a Reset that clears `chartPalette`
-   [GE1]. The quick style panel offers no colour row on a chart [GE18].
+   [GE1].
 6. Legend element, Tools flyout, **Legend** section: `LegendDataEditor` (rows),
    `LegendTextSize`, then a **Palette** caption over `ChartPalettePresets`, whose reset commits
    `applyChartPaletteToEl(el, null)` (back to the theme's ramp).

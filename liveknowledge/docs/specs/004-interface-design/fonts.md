@@ -127,7 +127,7 @@ and 72**, in its Text flyout (single and multi selection, Typography → Size) a
 New Text**. The rest keep the model's 6 to 48: a sticky note, an arrow's caption, a table's cells, a chart's key, a
 Legend and a Sankey's labels, whose words are small print by nature. The model's range itself is shared by every
 product and is unchanged, so a text or a shape picked past its 48 is stored as **48 with the rest as `textScale`**
-(`withPickedTextSize`, `textSizeFields`), as a layout's headline and an imported slide's are; every renderer already
+(`withPickedTextSize`, `textSizeFields`), as a layout's headline and an imported page's are; every renderer already
 draws that, and the slider reads the size the words draw at (`drawnTextSize`: size × scale), so it shows 60 px where
 60 was picked. The same holds for a tab's Size of New Text past 48, on the text or shape it seeds. **Nothing stored
 is rewritten**: a text at 14 px (or Small) keeps drawing at 14 px, its readout says `14px`, and only its thumb sits at

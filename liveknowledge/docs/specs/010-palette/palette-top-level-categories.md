@@ -22,12 +22,15 @@ User / actor tile (see below).
 **The category bar has bands**, the way the canvas-tool dropdown got them
 ([Tile grids for the palette dropdowns](../004-interface-design/dropdown-tile-grid.md)):
 
-| Band          | Categories                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Common**    | Shapes, Write; Media on a slide                                                                                                                        |
-| **Structure** | Concepts ([Concept graphics](../009-elements/concept-graphics.md)), Components                                                                         |
-| **Decorate**  | Icons (with the stickers), [Library](../../../../liveworkspace/docs/specs/006-media/libraries.md) (after Icons, for an Editor with the Library), Media |
-| **Dynamic**   | Data                                                                                                                                                   |
+| Band          | Categories                                                                          |
+| ------------- | ----------------------------------------------------------------------------------- |
+| **Common**    | Shapes, Write                                                                       |
+| **Structure** | Concepts ([Concept graphics](../009-elements/concept-graphics.md)), with the Sankey |
+| **Decorate**  | Icons (with the stickers)                                                           |
+
+liveknowledge's strip is one layout (`PALETTE_LAYOUT`, `components/palette/palette-layouts.ts`); the Components,
+Library, Media and Data categories, and Media on a slide, came with the fork's design and slide palettes and are not
+offered ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
 
 ## Why top-level
 

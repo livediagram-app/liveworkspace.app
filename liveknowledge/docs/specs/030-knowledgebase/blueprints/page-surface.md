@@ -141,23 +141,23 @@ browser's.
 
 ## What is closed (built)
 
-| Door                               | How                                                                                     |
-| ---------------------------------- | --------------------------------------------------------------------------------------- |
-| Wheel pan, wheel zoom, touch pinch | `useCanvasPinchZoom` is not called                                                      |
-| Double-tap zoom                    | `useDoubleTapZoom`, `useSmallElementDoubleTap` are not called                           |
-| Ctrl/Cmd with +, -, 0              | `runModShortcut` leaves them to the browser                                             |
-| Fit to Screen, Shift+1             | the command and the key are removed                                                     |
-| The zoom cluster                   | `ZenControl` stands in its place: zen's way out, and a Viewer's or Participant's way in |
-| The hand tool                      | `useCanvasTool` reads `pan` as Select, on a phone too; H, the command and the menu row  |
-| A finger panning the page          | `ArticleFlows` hands `useTouchPagePan` no pan; the phone's frame-on-focus is removed    |
-| The minimap                        | already unreachable: it draws only on a tab without pages                               |
-| The off-screen content hint        | `Canvas` always answers false                                                           |
-| Held Space as a pan                | `useCanvasPanAndMarquee({ spacePan })`: false outside a drawing zone being edited       |
-| The middle button's drag           | `middleMousePan` is the drawing zone's alone; `Canvas` drops any other pan              |
-| The marquee on bare ground         | `Canvas` `pressGround`: a press deselects and starts no marquee                         |
-| The ground's crosshair cursor      | `cursor-default` round the page, Select in hand (`pageGroundCursorClass`, WI-1490)      |
-| Letters that add shapes            | `useEditorKeyboardShortcuts`: the element keys return unless `drawingZoneEditing()`     |
-| Select, Laser, Spotlight           | `useCanvasTool` reads every tool but Format as Select; no key, command or dropdown      |
+| Door                               | How                                                                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Wheel pan, wheel zoom, touch pinch | `useCanvasPinchZoom` is not called                                                                                      |
+| Double-tap zoom                    | `useDoubleTapZoom`, `useSmallElementDoubleTap` are not called                                                           |
+| Ctrl/Cmd with +, -, 0              | `runModShortcut` leaves them to the browser                                                                             |
+| Fit to Screen, Shift+1             | the command and the key are removed                                                                                     |
+| The zoom cluster                   | `ZenControl` stands in its place: zen's way out, and a Viewer's or Participant's way in                                 |
+| The hand tool                      | `useCanvasTool` reads `pan` as Select, on a phone too; H, the command and the menu row                                  |
+| A finger panning the page          | `ArticleFlows` hands `useTouchPagePan` no pan; the phone's frame-on-focus is removed                                    |
+| The minimap                        | deleted (Work Tracker 1596)                                                                                             |
+| The off-screen content hint        | `Canvas` always answers false                                                                                           |
+| Held Space as a pan                | `useCanvasPanAndMarquee({ spacePan })`: false outside a drawing zone being edited                                       |
+| The middle button's drag           | `middleMousePan` is the drawing zone's alone; `Canvas` drops any other pan                                              |
+| The marquee on bare ground         | `Canvas` `pressGround`: a press deselects and starts no marquee                                                         |
+| The ground's crosshair cursor      | `cursor-default` round the page, Select in hand (`pageGroundCursorClass`, WI-1490)                                      |
+| Letters that add shapes            | `useEditorKeyboardShortcuts`: the element keys return unless `drawingZoneEditing()`                                     |
+| Select, Laser, Spotlight           | Laser and Spotlight deleted (Work Tracker 1596); `CanvasTool` is `pan`, `select`, `format`; no key, command or dropdown |
 
 ## The footer and the top row (built)
 
@@ -535,7 +535,7 @@ Derived from [The page surface](../page-surface.md) "The cover".
 | the page's cover     | `Tab.cover`, settled on every read by `withSettledCover` (`packages/document/src/page-cover.ts`)                                                                                                                                                                                                          |
 | the choices          | `COVER_GRADIENT_IDS` (14 `theme-*`), `COVER_MOTIONS` (`PAGE_MOTIONS`), `COVER_COLOURINGS` (`PAGE_MOTION_COLOURINGS`); the menu reuses `AnimatedBackgroundChoices` (`components/canvas/page-background-animated.tsx`, `customColours={false}`), mapped back by `animatedCoverOf`                           |
 | an agent's cover     | `parseAgentCover(raw)` (`packages/edit-operations/src/pages/cover.ts`): strict, refusing `invalid_cover`                                                                                                                                                                                                  |
-| the band             | `PageCoverBand` (`apps/editor/components/page-cover/`), with `CoverControls`, `CoverMenu`, `AddCoverButton`, `useCoverReposition`, and `CoverMotion` (the slide's `PageMotionLayer`, paused by `data-cover-paused` from an IntersectionObserver and `visibilitychange`; `app/motion-page.css`)            |
+| the band             | `PageCoverBand` (`apps/editor/components/page-cover/`), with `CoverControls`, `CoverMenu`, `AddCoverButton`, `useCoverReposition`, and `CoverMotion` (the platform's `PageMotionLayer`, paused by `data-cover-paused` from an IntersectionObserver and `visibilitychange`; `app/motion-page.css`)         |
 | who may add one      | `useCoverAddable()` (`page-cover-state.ts`, `coverAddable(s)`): a writer (not read-only, not participating), whether the page is read or edited; the meta row's Add Cover and Add Icon (`PageMetaRow`), shown to nobody else                                                                              |
 | who may change it    | `useCoverEditable()` (`page-cover-state.ts`): a writer, in edit mode where the store has one (`pageEditing.editing`): the band's controls and the icon's own button. `AddCoverButton` hands a motion's menu on to the band's Change Cover (`takeCoverMenuHandoff`) only while this holds                  |
 | no tooltip           | `AddCoverButton`, `AddIconButton`, `AddLabelButton`, `VerifyPageButton`, `PageApprovalMeta`'s Request Approval, `SuggestedEditsPill` and `PageMakersBadges` carry no `HoverCard` or `Tooltip` (owner 2026-11-23); `PageMetaRow.test.tsx` holds it                                                         |

@@ -28,21 +28,21 @@ Views are what an agent reads by default; JSON is what it asks for. The measurem
 One line per element: its kind, ref, label, attributes, then its outgoing arrows. Indentation is containment.
 
 ```text
-tab 0b34 "Board update" · 24 elements: 12 boxes, 4 arrows · 3 pages: 3 slide (view pages) · threads 1 open/2 · rev 41
-stack 048c "Slide 1"
+tab 0b34 "Board update" · 24 elements: 12 boxes, 4 arrows · 1 page: 1 article (view pages) · threads 1 open/2 · rev 41
+stack 048c "Highlights"
   text b811 "Q3 board update"
   image 649c "Team photo"
-stack c991 "Slide 2"
+stack c991 "Figures"
   square 146b "Revenue" icon=chart → e4a8
   square e4a8 "Margin" comments=1 resolved
   table 480a 4x3 Region | Q2 | Q3
-stack d41e "Slide 3"
+stack d41e "Follow-ups"
   sticky 0c84 "Check the churn figure before Friday" comments=2 open
 ```
 
 The example is abridged; a real outline prints every element.
 
-- **Header** names the tab, its counts (boxes, arrows), its finish when set (`finish=sketch`), its pages (`4 pages: 3 slide, 1 article (view pages)`), elements on hidden layers and elements of unknown kinds, open threads and the revision.
+- **Header** names the tab, its counts (boxes, arrows), its finish when set (`finish=sketch`), its pages (`1 page: 1 article (view pages)`; a tab a livedocuments import brought may count other kinds), elements on hidden layers and elements of unknown kinds, open threads and the revision.
 - **Kind** is the shape for shapes (`square`, `cylinder`, `stack`), else the element type (`text`, `sticky`, `table`, `arrow`, `image`, `freehand`).
 - **Labels and notes** are JSON strings. Labels are cut at 60 characters, notes at 48, both on a word boundary
   with `…`.
