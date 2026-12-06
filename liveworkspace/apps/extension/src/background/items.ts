@@ -1,0 +1,139 @@
+// Items for the popup, command bar, side panel and new tab (extension.md): Home's recent with Live Now, search,
+// Starred (the Explorer's pins), Shared With Me, one item, and its preview.
+import type { EventType, HomeDash, Item } from '@liveworkspace/index-client';
+import { isAppName, type AppName } from '@liveworkspace/sites';
+import { itemUrl } from '../shared/apps';
+import type { Appearance, ItemView, LiveCall } from '../shared/types';
+import { fromIndex, type Api } from './api';
+
+export const SEARCH_LIMIT = 12;
+export const RECENT_LIMIT = 12;
+const PREVIEWS_KEPT = 80;
+
+type Dash = Pick<HomeDash, 'live' | 'calls'> | undefined;
+
+/** "24 elements · 3 comments": what an item holds, as a card's second line can say it. */
+export function summaryLine(item: Pick<Item, 'summary'>): string | null {
+  const parts: string[] = [];
+  const { elements, comments } = item.summary ?? {};
+  if (elements) parts.push(`${elements} ${elements === 1 ? 'element' : 'elements'}`);
+  if (comments) parts.push(`${comments} ${comments === 1 ? 'comment' : 'comments'}`);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+export function itemView(item: Item, dash?: Dash): ItemView | null {
+  if (!isAppName(item.app)) return null;
+  const live = dash?.live.find((l) => l.item.id === item.id);
+  const call = dash?.calls[item.id] ?? live?.call ?? null;
+  return {
+    id: item.id,
+    app: item.app,
+    title: item.title || 'Untitled',
+    url: itemUrl(item.app, item.id),
+    teamId: item.teamId ?? null,
+    updatedAt: item.updatedAt,
+    summary: summaryLine(item),
+    editor: live?.editor?.name ?? null,
+    call: call && call.people > 0 ? call : null,
+  };
+}
+
+const views = (items: Item[], dash?: Dash) => items.flatMap((i) => itemView(i, dash) ?? []);
+
+/** How a hover card says an item's latest change (index-client EventType). */
+export const EVENT_WORDS: Partial<Record<EventType, string>> = {
+  created: 'made it',
+  edited: 'edited it',
+  renamed: 'renamed it',
+  moved: 'moved it',
+  shared: 'shared it',
+  commented: 'commented',
+  comment_resolved: 'resolved a comment',
+  action_assigned: 'assigned an action',
+  action_done: 'finished an action',
+};
+
+export function createItems(api: Api) {
+  const previews = new Map<string, Promise<string | null>>();
+  let lastDash: HomeDash | undefined;
+
+  return {
+    async home(arg: { team?: string | null } = {}) {
+      const page = await api.index
+        .listItems({ view: 'recent', limit: RECENT_LIMIT, dash: true, team: arg.team ?? undefined })
+        .catch(fromIndex);
+      lastDash = page.dash;
+      const live: LiveCall[] = [];
+      for (const l of page.dash?.live ?? []) {
+        const call = page.dash?.calls[l.item.id] ?? l.call;
+        if (call && call.people > 0 && isAppName(l.item.app))
+          live.push({ itemId: l.item.id, app: l.item.app, title: l.item.title, ...call });
+      }
+      return {
+        recent: views(page.items, page.dash),
+        pins: views(page.dash?.pins ?? [], page.dash),
+        live,
+        editing: (page.dash?.live ?? []).filter((l) => l.editor?.name).length,
+      };
+    },
+
+    async search(arg: { q: string; team?: string | null; app?: AppName }) {
+      const q = arg.q.trim();
+      if (!q) return [];
+      const page = await api.index
+        .listItems({ view: 'all', q, limit: SEARCH_LIMIT, team: arg.team ?? undefined, app: arg.app })
+        .catch(fromIndex);
+      return views(page.items, lastDash);
+    },
+
+    async pins() {
+      const { pins } = await api.index.listPins().catch(fromIndex);
+      return views(pins, lastDash);
+    },
+
+    async pin(arg: { id: string; on: boolean }) {
+      if (arg.on) await api.index.pinItem(arg.id).catch(fromIndex);
+      else await api.index.unpinItem(arg.id).catch(fromIndex);
+    },
+
+    async shared() {
+      const page = await api.index.listShared({ limit: RECENT_LIMIT }).catch(fromIndex);
+      return views(
+        page.shared.map((s) => s.item),
+        lastDash,
+      );
+    },
+
+    async item(arg: { id: string }) {
+      const read = await api.index.getItem(arg.id).catch(fromIndex);
+      return itemView(read.item, lastDash);
+    },
+
+    /** The item's preview as a data URL (an SVG the index allows this reader), or null when there is none to draw. */
+    preview(arg: { id: string; v: number; appearance: Appearance }): Promise<string | null> {
+      const key = `${arg.id}:${arg.v}:${arg.appearance}`;
+      const held = previews.get(key);
+      if (held) return held;
+      const read = (async () => {
+        const url = `${api.workspace()}/api/previews/items/${encodeURIComponent(arg.id)}?v=${arg.v}&appearance=${arg.appearance}`;
+        const res = await api.raw(url);
+        if (!res.ok) return null;
+        const svg = await res.text();
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      })();
+      previews.set(key, read);
+      read.catch(() => previews.delete(key));
+      if (previews.size > PREVIEWS_KEPT) previews.delete(previews.keys().next().value as string);
+      return read;
+    },
+
+    /** The latest change to an item, for a hover card: who did what, when (the index's History). */
+    async latest(arg: { id: string }) {
+      const history = await api.index.itemHistory(arg.id, { limit: 1 }).catch(() => null);
+      const event = history?.events?.[0];
+      return event
+        ? { who: event.actorName ?? null, what: EVENT_WORDS[event.type] ?? 'changed it', at: event.occurredAt }
+        : null;
+    },
+  };
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@liveworkspace/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --mode development",
+    "dev": "node scripts/build.mjs --mode development --watch",
+    "package": "node scripts/build.mjs && node scripts/zip.mjs",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@liveworkspace/ask": "workspace:*",
+    "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/explorer": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
+    "@liveworkspace/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/chrome": "^0.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.96.0",
+    "playwright": "1.65.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.1.2"
+  }
+}

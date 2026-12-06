@@ -1,0 +1,53 @@
+// What the background hands the surfaces: plain data, no tokens.
+import type { AppName } from '@liveworkspace/sites';
+
+/** One item as a card or a row shows it. */
+export type ItemView = {
+  id: string;
+  app: AppName;
+  title: string;
+  url: string;
+  teamId: string | null;
+  updatedAt: number;
+  summary: string | null;
+  /** Who edited it within the last hour, by name, when the index knows (Home's Live Now). */
+  editor: string | null;
+  /** A call on it now: how many are in, and their names. */
+  call: { people: number; names: string[]; link: string } | null;
+};
+
+export type Appearance = 'light' | 'dark';
+
+/** One Inbox row as the popup and the new tab list it. */
+export type InboxRowView = {
+  key: string;
+  kind: 'thread' | 'action' | 'call' | 'share' | 'update';
+  app: AppName;
+  itemId: string;
+  itemTitle: string;
+  tabId: string;
+  elementId: string;
+  who: string;
+  colour: string | null;
+  text: string;
+  quote: string | null;
+  at: number;
+  unread: boolean;
+  url: string;
+  /** Reply in place: a thread whose app answers by the workspace token. */
+  canReply: boolean;
+  /** A call row that is still on. */
+  live: boolean;
+};
+
+export type InboxView = { count: number; rows: InboxRowView[] };
+
+/** A call the person can join (extension.md "Calls from any tab"). */
+export type LiveCall = {
+  itemId: string;
+  app: AppName;
+  title: string;
+  people: number;
+  names: string[];
+  link: string;
+};

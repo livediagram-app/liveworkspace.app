@@ -1,0 +1,156 @@
+// The person's Inbox (extension.md "Toolbar popup"): its unread count, as the Explorer counts it, and its newest rows;
+// Reply on a thread in place through the thread's own app (the Explorer's inbox actions); Mark All Read.
+import { inboxCount } from '@liveworkspace/explorer/inbox-count';
+import { createInboxActions, type InboxApi } from '@liveworkspace/explorer/inbox-actions';
+import type { InboxTarget } from '@liveworkspace/explorer';
+import {
+  actionKey,
+  callKey,
+  isInboxRowUnread,
+  threadKey,
+  type InboxResponse,
+} from '@liveworkspace/index-client';
+import { APP_ITEMS, isAppName, type AppName } from '@liveworkspace/sites';
+import { itemUrl } from '../shared/apps';
+import { appOrigin } from '../shared/env';
+import type { InboxRowView, InboxView } from '../shared/types';
+import { fromIndex, type Api } from './api';
+import type { Auth } from './auth';
+
+export const INBOX_ROWS = 20;
+
+export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowView[] {
+  const rows: InboxRowView[] = [];
+  const unread = (key: string, at: number) => isInboxRowUnread(key, at, data.read);
+  for (const t of data.threads) {
+    if (t.resolved || !isAppName(t.app)) continue;
+    const key = threadKey(t);
+    rows.push({
+      key,
+      kind: 'thread',
+      app: t.app,
+      itemId: t.itemId,
+      itemTitle: t.itemTitle,
+      tabId: t.tabId,
+      elementId: t.elementId,
+      who: t.latestAgent || t.latestAuthorName || 'Someone',
+      colour: t.latestAuthorColor || null,
+      text: t.mentionsYou ? `mentioned you on ${t.itemTitle}` : `commented on ${t.itemTitle}`,
+      quote: t.latestText || null,
+      at: t.latestAt,
+      unread: !(viewer && t.latestAuthorId === viewer) && unread(key, t.latestAt),
+      url: `${itemUrl(t.app, t.itemId)}#t=${encodeURIComponent(t.tabId)}`,
+      canReply: true,
+      live: false,
+    });
+  }
+  for (const a of data.actions) {
+    if (a.status !== 'open' || !isAppName(a.app) || (viewer && a.assigneeId !== viewer)) continue;
+    const key = actionKey(a);
+    rows.push({
+      key,
+      kind: 'action',
+      app: a.app,
+      itemId: a.itemId,
+      itemTitle: a.itemTitle,
+      tabId: a.tabId,
+      elementId: a.elementId,
+      who: a.assignerName || 'Someone',
+      colour: null,
+      text: `assigned you ${a.card?.title || a.name || a.elementLabel}`,
+      quote: a.description || null,
+      at: a.updatedAt,
+      unread: unread(key, a.updatedAt),
+      url: `${itemUrl(a.app, a.itemId)}#t=${encodeURIComponent(a.tabId)}`,
+      canReply: false,
+      live: false,
+    });
+  }
+  for (const c of data.calls ?? []) {
+    if (!isAppName(c.app)) continue;
+    rows.push({
+      key: callKey(c),
+      kind: 'call',
+      app: c.app,
+      itemId: c.itemId,
+      itemTitle: c.itemTitle,
+      tabId: '',
+      elementId: '',
+      who: c.byName,
+      colour: null,
+      text: c.live ? `is in a call on ${c.itemTitle}` : `called about ${c.itemTitle}`,
+      quote: null,
+      at: c.at,
+      unread: c.live,
+      url: itemUrl(c.app, c.itemId),
+      canReply: false,
+      live: c.live,
+    });
+  }
+  return rows.sort((a, b) => b.at - a.at).slice(0, INBOX_ROWS);
+}
+
+const targetOf = (row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>): InboxTarget => ({
+  kind: 'Thread',
+  app: row.app,
+  itemId: row.itemId,
+  tabId: row.tabId,
+  elementId: row.elementId,
+  actionId: null,
+  local: false,
+});
+
+export function createInbox(api: Api, auth: Auth) {
+  let last: InboxView | null = null;
+  const listeners = new Set<(view: InboxView) => void>();
+
+  const appApi = (app: AppName): InboxApi => async (path, init) => {
+    const token = await auth.require();
+    const headers = new Headers({ authorization: `Bearer ${token}` });
+    if (init.body !== undefined) headers.set('content-type', 'application/json');
+    return fetch(`${appOrigin(app)}/api${path}`, {
+      method: init.method,
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      credentials: 'omit',
+      signal: init.signal,
+    });
+  };
+  const actions = createInboxActions({ api: (app) => (isAppName(app) ? appApi(app) : null) });
+
+  async function read(): Promise<InboxView> {
+    const [data, session] = await Promise.all([
+      api.index.inbox({ limit: 100 }).catch(fromIndex),
+      auth.session(),
+    ]);
+    const viewer = session.signedIn ? session.sub : null;
+    const view = { count: inboxCount(data, viewer) ?? 0, rows: inboxRows(data, viewer) };
+    last = view;
+    for (const listen of listeners) listen(view);
+    return view;
+  }
+
+  return {
+    read,
+    last: () => last,
+    onChange: (listen: (view: InboxView) => void) => {
+      listeners.add(listen);
+      return () => listeners.delete(listen);
+    },
+    async markAllRead() {
+      await api.index.markInbox({ all: true }).catch(fromIndex);
+      return read();
+    },
+    async markRead(arg: { key: string; at: number }) {
+      await api.index.markInbox({ read: [arg] }).catch(fromIndex);
+    },
+    async reply(arg: { row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>; text: string }) {
+      const text = arg.text.trim();
+      if (!text) return;
+      if (!APP_ITEMS[arg.row.app] || !actions.reply) throw new Error('Reply is not offered here');
+      await actions.reply(targetOf(arg.row), text);
+    },
+  };
+}
+
+export type Inbox = ReturnType<typeof createInbox>;
