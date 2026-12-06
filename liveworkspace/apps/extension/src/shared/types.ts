@@ -29,6 +29,7 @@ export type InboxRowView = {
   elementId: string;
   who: string;
   colour: string | null;
+  /** What they did, read before the item's title: "commented on", "assigned you Launch checklist on". */
   text: string;
   quote: string | null;
   at: number;

@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => ({
   root: src,
   base: '',
   publicDir: resolve(import.meta.dirname, 'public'),
-  esbuild: { jsx: 'automatic' },
+  oxc: { jsx: { runtime: 'automatic' } },
   define: { 'process.env.NODE_ENV': JSON.stringify(mode === 'development' ? 'development' : 'production') },
   build: {
     outDir: resolve(import.meta.dirname, 'dist'),

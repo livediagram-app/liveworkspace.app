@@ -12,12 +12,12 @@ import { createDestinations } from './destinations';
 import { createInbox } from './inbox';
 import { createItems } from './items';
 import { createLinks, syncLinks } from './links';
+import { notificationAction, notifyCall, notifyInbox, paintBadge as paint } from './notify';
 import { actingTab, showOverlay } from './overlay';
 import { newUrl, openCallWindow, openPanel, openTab, signInUrl, signOut, takePanelItem } from './open';
 
 export const POLL_ALARM = 'poll';
 export const POLL_MINUTES = 1;
-const NOTIFY_KEY = 'inboxNotified';
 
 const auth = createAuth();
 const api = createApi(auth);
@@ -122,13 +122,7 @@ chrome.runtime.onConnect.addListener((port) => {
 
 // --- The badge ---------------------------------------------------------------------------------------------------
 
-async function paintBadge(count: number | null) {
-  const inCall = calls.inCall();
-  await chrome.action.setBadgeBackgroundColor({ color: inCall ? '#059669' : '#dc2626' });
-  await chrome.action.setBadgeTextColor?.({ color: '#ffffff' });
-  const text = count && count > 0 ? (count > 99 ? '99+' : String(count)) : inCall ? ' ' : '';
-  await chrome.action.setBadgeText({ text });
-}
+const paintBadge = (count: number | null) => paint(count, calls.inCall());
 
 async function refreshBadge() {
   const session = await auth.session().catch(() => ({ signedIn: false }) as const);
@@ -154,7 +148,7 @@ async function poll() {
   const view = await inbox.read().catch(() => null);
   if (view) {
     await paintBadge(view.count);
-    if (settings.inboxNotifications) await notifyInbox(view.rows.filter((r) => r.unread && r.kind !== 'call'));
+    if (settings.inboxNotifications) await notifyInbox(view.rows);
   }
   const home = await items.home({}).catch(() => null);
   if (home) {
@@ -164,37 +158,10 @@ async function poll() {
   }
 }
 
-async function notifyInbox(rows: { key: string; who: string; text: string; quote: string | null; url: string }[]) {
-  const stored = (await chrome.storage.session.get(NOTIFY_KEY))[NOTIFY_KEY] as string[] | undefined;
-  const seen = new Set(stored ?? []);
-  await chrome.storage.session.set({ [NOTIFY_KEY]: [...new Set([...seen, ...rows.map((r) => r.key)])].slice(-200) });
-  // The first look only learns what is there: no burst of old rows when the browser starts.
-  if (!stored) return;
-  for (const row of rows.filter((r) => !seen.has(r.key)).slice(0, 3)) {
-    chrome.notifications.create(`open:${row.url}`, {
-      type: 'basic',
-      iconUrl: 'icons/icon-128.png',
-      title: `${row.who} ${row.text}`,
-      message: row.quote ?? '',
-      buttons: [{ title: 'Open' }],
-    });
-  }
-}
-
-function notifyCall(call: LiveCall) {
-  chrome.notifications.create(`join:${call.link}`, {
-    type: 'basic',
-    iconUrl: 'icons/icon-128.png',
-    title: `A call started in ${call.title}`,
-    message: call.names.length ? `${call.names.join(', ')} ${call.names.length === 1 ? 'is' : 'are'} in it` : '',
-    buttons: [{ title: 'Join' }],
-    requireInteraction: true,
-  });
-}
-
 function actOnNotification(id: string) {
-  if (id.startsWith('join:')) void handlers.joinCall({ link: id.slice(5) });
-  else if (id.startsWith('open:')) void openTab(id.slice(5));
+  const act = notificationAction(id);
+  if (act && 'join' in act) void handlers.joinCall({ link: act.join });
+  else if (act) void openTab(act.open);
   chrome.notifications.clear(id);
 }
 chrome.notifications.onClicked.addListener(actOnNotification);

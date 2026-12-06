@@ -10,7 +10,10 @@
     "package": "node scripts/build.mjs && node scripts/zip.mjs",
     "lint": "oxlint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage",
+    "clean": "rm -rf node_modules .turbo coverage dist dist-icons",
+    "icons": "node scripts/icons-run.mjs"
   },
   "dependencies": {
     "@liveworkspace/ask": "workspace:*",
@@ -33,6 +36,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
     "playwright": "1.65.1",

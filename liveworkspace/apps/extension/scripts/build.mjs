@@ -41,7 +41,7 @@ for (const script of CONTENT_SCRIPTS) {
     configFile: false,
     root,
     publicDir: false,
-    esbuild: { jsx: 'automatic' },
+    oxc: { jsx: { runtime: 'automatic' } },
     define: { 'process.env.NODE_ENV': JSON.stringify(environment) },
     build: {
       outDir: join(dist, 'content'),
