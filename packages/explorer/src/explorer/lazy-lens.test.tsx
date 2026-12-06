@@ -12,13 +12,14 @@ afterEach(() => {
 });
 
 describe('LensBarPlaceholder', () => {
-  it('keeps the chip row’s height and nothing to read or focus', async () => {
+  it('keeps the chips’ height in the toolbar row and nothing to read or focus', async () => {
     const { LensBarPlaceholder } = await import('./lazy-lens');
     const { container } = render(<LensBarPlaceholder />);
     const row = container.querySelector('[data-lens-placeholder]')!;
     expect(row.getAttribute('aria-hidden')).toBe('true');
-    expect(row.className).toBe('mb-3');
-    expect(row.firstElementChild!.className).toBe('h-10');
+    // The chips' height in the toolbar row (32 px chips, 4 px above and below), so the row never grows as they draw.
+    expect(row.className).toBe('h-10');
+    expect(row.children).toHaveLength(0);
     expect(row.querySelector('button, [tabindex]')).toBeNull();
   });
 });
@@ -37,7 +38,7 @@ describe('the lazy lens', () => {
     });
     const { LensBar, FilteredEmpty } = await import('./lazy-lens');
 
-    render(<LensBar parsed={parsed} showIssues />);
+    render(<LensBar parsed={parsed} />);
     expect(document.querySelector('[data-lens-placeholder]')).not.toBeNull();
     expect(screen.queryByTestId('chips')).toBeNull();
 

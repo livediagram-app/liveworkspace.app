@@ -5,7 +5,8 @@
 // Create (New <kind> and New Folder as two tiles in one menu where both apply, else the one button). Which apps' items
 // show is the page header's scope toggle (HeaderScope.tsx, Work Tracker 1571), never the pane's. A phone's one-row
 // toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the section's actions at the left, New at the right, Help
-// left to the page (the team's ⋯ menu), `leading` on its own row under it.
+// left to the page (the team's ⋯ menu), `leading` on its own row under it. A list's lens chips (`chips`) lead the
+// controls' row, a title moving to its own line above it (Work Tracker 1607).
 
 import type { App } from '@liveworkspace/index-client';
 import { useState, type ReactNode } from 'react';
@@ -47,6 +48,8 @@ export function PaneHeader({
   leading,
   createLabel = 'Create',
   phoneRow = false,
+  chips,
+  below,
 }: {
   /** The pane's heading; left out where the page has its own (a team's Library tab), `leading` taking its place. */
   title?: string;
@@ -70,6 +73,10 @@ export function PaneHeader({
   createLabel?: string;
   /** On a phone, one row that never wraps: `actions`, then New; `leading` under it, Help left out. */
   phoneRow?: boolean;
+  /** The lens's chips: at the head of the controls' row, on the left (Work Tracker 1607). */
+  chips?: ReactNode;
+  /** What stands under the row (the lens's reported issues). */
+  below?: ReactNode;
 }) {
   const { kind, helpHref, view, createChoices } = useExplorer();
   const help = helpHref?.(view);
@@ -183,43 +190,87 @@ export function PaneHeader({
       </div>
     );
   }
+  const head =
+    up || title !== undefined || leading ? (
+      <>
+        {up ? (
+          <HoverCard
+            title="Back"
+            description="Returns to where you came from, or to the level above."
+            className="mr-0.5 shrink-0"
+          >
+            <BackChevron label="Back" onClick={() => goBack(up.onClick)} />
+          </HoverCard>
+        ) : null}
+        {title !== undefined ? (
+          <>
+            <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+              {title}
+            </h1>
+            {titleAfter}
+          </>
+        ) : (
+          leading
+        )}
+      </>
+    ) : null;
+  const controls = (
+    <>
+      {actions}
+      {viewMode && onSetViewMode ? (
+        <ViewToggle mode={viewMode} onChange={onSetViewMode} modes={viewModes} />
+      ) : null}
+      {help ? <HelpButton href={help} /> : null}
+      {create}
+    </>
+  );
+  if (chips) {
+    // One toolbar row (Work Tracker 1607): the lens's chips on the left, the controls on the right, a title on its
+    // own line above. Below `sm` the chips take a line of their own under the controls (the title sharing the
+    // controls' line). The width alone decides, never what is set, so setting a filter never moves the row; the
+    // chips scroll sideways in their part and the controls never shrink, so a chip never runs under Create.
+    return (
+      <div className="mb-4" data-pane-toolbar="">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {head ? (
+            <div
+              className="flex min-w-0 basis-full items-center gap-2 max-sm:order-1 max-sm:flex-1 max-sm:basis-0"
+              data-pane-title=""
+            >
+              {head}
+            </div>
+          ) : null}
+          <div className="min-w-0 flex-1 max-sm:order-3 max-sm:basis-full" data-lens-slot="">
+            {chips}
+          </div>
+          <div
+            className="ml-auto flex shrink-0 items-center gap-2 max-sm:order-2"
+            data-pane-controls=""
+          >
+            {controls}
+          </div>
+        </div>
+        {below}
+      </div>
+    );
+  }
+  // As tall as the chips' row above (40 px, no margin under it), so moving between Files and Assets or the Trash never
+  // shifts Help or the list under it.
   return (
     <div className="mb-4">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {/* A `leading` control in place of the heading (the Assets switch) takes the whole line on a phone, the actions
             wrapping under it: beside Help it was squeezed until its labels ran into each other. */}
         <div
           className={`flex min-w-[10rem] flex-1 items-center gap-2 ${title === undefined && leading ? 'max-sm:basis-full' : ''}`}
         >
-          {up ? (
-            <HoverCard
-              title="Back"
-              description="Returns to where you came from, or to the level above."
-              className="mr-0.5 shrink-0"
-            >
-              <BackChevron label="Back" onClick={() => goBack(up.onClick)} />
-            </HoverCard>
-          ) : null}
-          {title !== undefined ? (
-            <>
-              <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-                {title}
-              </h1>
-              {titleAfter}
-            </>
-          ) : (
-            leading
-          )}
+          {head}
         </div>
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-          {actions}
-          {viewMode && onSetViewMode ? (
-            <ViewToggle mode={viewMode} onChange={onSetViewMode} modes={viewModes} />
-          ) : null}
-          {help ? <HelpButton href={help} /> : null}
-          {create}
+          {controls}
         </div>
       </div>
+      {below}
     </div>
   );
 }

@@ -20,15 +20,16 @@ import { useExplorer } from './context';
 import { useHostExtras } from './host';
 
 const SIZES = {
-  // Below 400px, beside the scope chip and the account menu, the bar is its glyph alone in a square: what room is left
-  // showed only a clipped "Searc", or at 320px squeezed the box narrower than its glyph. The field still covers the
+  // Below `sm` (640px), beside the scope chip and the account menu, the bar is its glyph alone in a square: what room is
+  // left showed only a clipped "Searc" on a phone, "Sea" in a 450px window (Work Tracker 1607), or at 320px squeezed the
+  // box narrower than its glyph. The field still covers the
   // square, unseen, so a tap lands on it and iOS raises its keyboard as before. Below 360px not even the square fits
   // beside them, so the bar leaves the header there and the bottom bar's Search opens the panel.
   bar: {
-    wrap: 'relative w-full max-[399px]:ml-auto max-[399px]:w-9 max-[359px]:hidden sm:w-64 lg:w-[22rem]',
-    box: 'h-9 gap-1.5 rounded-lg border border-slate-300 bg-white pl-2.5 pr-1 text-sm max-[399px]:justify-center max-[399px]:gap-0 max-[399px]:px-0 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/40 dark:border-slate-600 dark:bg-slate-900',
+    wrap: 'relative w-full max-sm:ml-auto max-sm:w-9 max-[359px]:hidden sm:w-64 lg:w-[22rem]',
+    box: 'h-9 gap-1.5 rounded-lg border border-slate-300 bg-white pl-2.5 pr-1 text-sm max-sm:justify-center max-sm:gap-0 max-sm:px-0 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/40 dark:border-slate-600 dark:bg-slate-900',
     glyph: 14,
-    input: 'text-sm max-[399px]:absolute max-[399px]:inset-0 max-[399px]:opacity-0',
+    input: 'text-sm max-sm:absolute max-sm:inset-0 max-sm:opacity-0',
   },
   hero: {
     wrap: 'relative w-full',

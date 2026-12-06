@@ -28,6 +28,7 @@ import { useExplorer } from './context';
 import { EmptyPane, SkeletonRows } from './EmptyPane';
 import { OtherAppsHere } from './OtherAppsHere';
 import { FilteredEmpty, LensBar } from './lazy-lens';
+import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
 import { ArchivedIntro, DetailsView, TrashPane } from './lazy-panes';
 import { useLensContext } from './SearchField';
@@ -312,7 +313,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
           />
           {/* The kind chips stand for Opens in; the other filters show once one is set (from the Filter field). */}
           {lensKind !== null && lensOn ? (
-            <LensBar parsed={parsed} showIssues={!(empty && lensOn)} />
+            <div className="mb-3">
+              <LensBar parsed={parsed} />
+              {empty ? null : <LensIssues issues={parsed.issues} words={ctx.kind} />}
+            </div>
           ) : null}
           {lensKind !== null ? (
             <LensAnnouncer
@@ -350,10 +354,13 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         folderLabel={folderLabel}
         viewMode={layouts && !teamGone ? mode : undefined}
         onSetViewMode={layouts && !teamGone ? setMode : undefined}
+        chips={lensKind !== null && !teamGone ? <LensBar parsed={parsed} /> : undefined}
+        below={
+          lensKind !== null && !teamGone && !(empty && lensOn) ? (
+            <LensIssues issues={parsed.issues} words={ctx.kind} />
+          ) : null
+        }
       />
-      {lensKind !== null && !teamGone ? (
-        <LensBar parsed={parsed} showIssues={!(empty && lensOn)} />
-      ) : null}
       {lensKind !== null && !teamGone ? (
         <LensAnnouncer
           lens={q}

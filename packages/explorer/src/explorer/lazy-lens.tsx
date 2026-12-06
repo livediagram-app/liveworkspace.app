@@ -8,14 +8,10 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 // chunk as it first draws the chips (one in the address, a list opened), and the Explorer once the page is idle
 // (lazy-panes.ts), so a list opened later draws its chips in its own commit. Until then the row's place is kept.
 
-/** The chip row's place while its code loads: its height (a row of 32 px chips with 4 px above and below, then the
- *  row's margin), so nothing under it moves when the chips draw. Nothing in it to read or focus. */
+/** The chips' place in the toolbar row while their code loads: their height (32 px chips with 4 px above and below),
+ *  so neither the row nor anything under it moves when the chips draw. Nothing in it to read or focus. */
 export function LensBarPlaceholder() {
-  return (
-    <div className="mb-3" aria-hidden="true" data-lens-placeholder="">
-      <div className="h-10" />
-    </div>
-  );
+  return <div className="h-10" aria-hidden="true" data-lens-placeholder="" />;
 }
 
 const loadLens = () => import('./Lens');

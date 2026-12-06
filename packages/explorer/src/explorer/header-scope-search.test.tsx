@@ -126,6 +126,21 @@ describe('the search box', () => {
     expect(onOpenSearch).toHaveBeenCalledTimes(1);
   });
 
+  it('is its glyph alone in a square below sm, the field covering it unseen, so a 450px window never clips it', async () => {
+    const { onOpenSearch } = page({ kind: 'all' });
+    await screen.findByText('A plan');
+    // Below `sm` (Work Tracker 1607: a 450px window showed only "Sea"); a wider window has the full box.
+    const landmark = screen.getByRole('search', { name: 'Search your work' });
+    expect(landmark.className).toContain('max-sm:w-9');
+    expect(landmark.className).toContain('sm:w-64');
+    expect(landmark.className).not.toContain('max-[399px]');
+    expect(box().className).toContain('max-sm:absolute');
+    expect(box().className).toContain('max-sm:opacity-0');
+    // The unseen field still takes the tap and opens the panel.
+    fireEvent.click(box());
+    expect(onOpenSearch).toHaveBeenCalledTimes(1);
+  });
+
   it('is not drawn without a panel to open', async () => {
     page({ kind: 'all' }, { onOpenSearch: undefined });
     await screen.findByText('A plan');
