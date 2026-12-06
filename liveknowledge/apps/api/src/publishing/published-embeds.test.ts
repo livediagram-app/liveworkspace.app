@@ -443,6 +443,22 @@ describe("an embedded file's own picture (P43)", () => {
       expect(svg).not.toContain(banned);
     expect(svg).toContain('url(#g)');
     expect(await (await read(kit, DARK)).text()).toContain('mine1 dark v100');
+    // A browser holding this version already is told so, without the picture; another version gets it whole.
+    const etag = `"${LIGHT.split('/').pop()}"`;
+    const held = await handlePublicSite(
+      new Request(`${ORIGIN}${LIGHT}`, { headers: { 'If-None-Match': etag } }),
+      kit.db.env,
+      () => {},
+    );
+    expect(held.status).toBe(304);
+    expect(held.headers.get('ETag')).toBe(etag);
+    expect(await held.text()).toBe('');
+    const stale = await handlePublicSite(
+      new Request(`${ORIGIN}${LIGHT}`, { headers: { 'If-None-Match': '"older"' } }),
+      kit.db.env,
+      () => {},
+    );
+    expect(stale.status).toBe(200);
     // Nothing kept for a file outside the knowledgebase's hands, and nothing under an id no page places.
     expect(
       (await read(kit, `/kb/handbook/media/${embedPictureId('theirs1', 'light', 100)}`)).status,
