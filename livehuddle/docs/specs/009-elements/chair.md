@@ -131,7 +131,9 @@ portal uses (not every frame it stands there).
   1562 a taken seat sat you on the free seat nearest the click.)
 - **Changing seats** (Work Tracker 1562). Seated, a click on another seat of the piece you sit on stands you up and
   walks you to it, and arriving sits you there, as a first click would: a free one seats you, a taken one leaves
-  you standing beside the piece. A click on the seat you already hold keeps you in it.
+  you standing beside the piece. The new seat seats you exactly as a first sit does, on its seat point and facing
+  its way, never the way the last step walked (Work Tracker 1608), and the seat camera frames it afresh. A click on
+  the seat you already hold keeps you in it.
 - **There is no Stand button.** Standing up is implied by moving, on a desktop and a touch screen alike, so the
   seated character carries no press of its own and a double-click means nothing more than a click.
 - A seated character can still **wave and react** ([Avatar mode](../008-canvas/avatar-mode.md)). Sitting removes
