@@ -670,6 +670,50 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: 'browser-extension',
+    title: 'The browser extension',
+    body: (
+      <>
+        <p>
+          The liveworkspace extension for Chrome and other Chromium browsers is optional. It works
+          with the account you are signed in to at liveworkspace.app in that browser.
+        </p>
+        <ul>
+          <li>
+            <strong>Your sign-in.</strong> It asks liveworkspace.app for a short-lived token using
+            your browser&apos;s sign-in, and keeps it only in the browser&apos;s memory for the
+            session, never on disk. It reads your name and email to greet you and show your teams.
+          </li>
+          <li>
+            <strong>On your device.</strong> Your extension settings are kept in your browser&apos;s
+            storage, which your browser may sync between your own devices. To open quickly, it keeps
+            your latest lists and item previews on your device. They are deleted when you sign out
+            or remove the extension.
+          </li>
+          <li>
+            <strong>Pages you use it on.</strong> It reads the page you are on only when you use it
+            there: Capture, clipping a selection, Make a Card, Ask AI or the command bar. What you
+            choose (the page&apos;s title and address, the part you capture or select, your note) is
+            saved to your liveworkspace account, where you chose to put it. Ask AI sends the
+            page&apos;s text to answer your question, as described under{' '}
+            <a href="#ai-features">AI features</a>.
+          </li>
+          <li>
+            <strong>Live Links.</strong> Off until you turn it on, and your browser asks you first.
+            While it is on, it looks on the pages you visit for links to liveworkspace items, and
+            asks liveworkspace only about those items, so it can show their names and who is in
+            them. It does not send the pages or your browsing history.
+          </li>
+          <li>
+            <strong>Nothing else.</strong> The extension has no analytics and no ads, and sells or
+            shares nothing. Its use of data follows the Chrome Web Store User Data Policy, including
+            the Limited Use requirements.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: 'children',
     title: 'Children',
     body: (

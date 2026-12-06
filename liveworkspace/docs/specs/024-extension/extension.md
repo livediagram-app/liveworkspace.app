@@ -35,6 +35,10 @@ call has started.
 - The extension sends a page's text to liveworkspace only when the person asks (Ask AI, an AI summary on a capture,
   drop or clip). It keeps no history of pages visited.
 
+The Privacy Policy's "The browser extension" section (`/privacy#browser-extension`) says what it reads and keeps, as
+the Chrome Web Store requires: the session token in memory only, settings in the browser's storage, kept lists and
+previews on the device until sign-out, page content only when used there, Live Links' item lookups, no analytics.
+
 ## Toolbar popup
 
 The pinned icon opens a panel of 800 by 584 at first. The person resizes it from either bottom corner, between 520 by
