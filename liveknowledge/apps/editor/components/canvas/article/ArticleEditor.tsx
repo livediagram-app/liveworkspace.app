@@ -26,7 +26,6 @@ import {
 import { articleSchema } from '@/lib/article/article-schema';
 import { focusSelection } from '@/lib/article/article-focus-selection';
 import { columnAt } from '@/lib/article/article-flow-geometry';
-import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { removeSlashQuery } from '@/lib/article/article-slash';
 import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items';
 import { modelOf, slashModel } from '@/lib/article/slash-menu-model';
@@ -125,8 +124,6 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   const blurTimer = useRef<number | null>(null);
   // The writing runs past the last page while the tab is at its page limit.
   const [cutOff, setCutOff] = useState(false);
-  // The writing as soft bars, measured once per layout (handle.bars).
-  const barsCache = useRef<{ ink: string; ops: ArticleDrawOp[] } | null>(null);
   // The slash menu: open with its query, where the `/` is, Recent and the writing's look, and the entry
   // highlighted. Its sections are worked out only while it is open, once per letter typed after the `/`.
   const [slash, setSlash] = useState<SlashState | null>(null);
@@ -220,7 +217,6 @@ export default function ArticleEditor(props: ArticleEditorProps) {
 
   const measure = () =>
     measureArticleLayout({
-      barsCache,
       measureFrame,
       viewRef,
       latest,
@@ -320,7 +316,6 @@ export default function ArticleEditor(props: ArticleEditorProps) {
       notesRef,
       announced,
       blurTimer,
-      barsCache,
       slashLive,
       pickSlashRef,
       handleRef,

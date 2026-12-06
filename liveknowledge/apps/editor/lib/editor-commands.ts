@@ -80,8 +80,7 @@ export type CommandContext = {
   // content, so they disable on an empty canvas exactly as the palette's
   // tool dropdown disables them.
   canvasEmpty: boolean;
-  // Spotlight is desktop-only (hover + click-to-resize don't map to touch),
-  // so it is withheld on a phone the same way the dropdown omits it.
+  // A tool marked desktop-only (one that needs hover) is withheld on a phone.
   isMobile: boolean;
   // A locked tab (docs/specs/008-canvas/canvas-and-palette.md "Locking") refuses every element edit, so search
   // offers none of them: no selection verbs, no layout cleanup, no Format.

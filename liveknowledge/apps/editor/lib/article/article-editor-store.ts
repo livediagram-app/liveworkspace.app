@@ -100,8 +100,6 @@ export type ArticleEditorHandle = {
   caretCanvasPoint: () => { x: number; y: number } | null;
   // The writing as laid out now, as draw operations in canvas coordinates (an export).
   snapshot: () => import('./article-snapshot').ArticleDrawOp[];
-  // The writing as soft bars, one per line (a thumbnail, the Map).
-  bars: (ink: string) => import('./article-snapshot').ArticleDrawOp[];
   // The editor's state now (the Table menu asks it which entries may run).
   state: () => EditorState;
   // Each heading's page as laid out now (1 the first page), by block id: a Word export's contents.

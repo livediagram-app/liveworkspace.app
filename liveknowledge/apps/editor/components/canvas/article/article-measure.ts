@@ -4,7 +4,6 @@ import { isContinuousPage, type ArticleNotePlace } from '@liveknowledge/document
 import { continuousHeightNeeded } from '@/lib/article/continuous-page-height';
 import { noteArticleLaidOut } from '@/lib/article/article-editor-store';
 import { columnAt, pagePlaceOf } from '@/lib/article/article-flow-geometry';
-import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { writingScale } from './article-editor-handle';
 import { measureRepeats } from '@/lib/article/article-table-repeat';
 import { measureTocPages } from '@/lib/article/article-toc-view';
@@ -22,7 +21,6 @@ const WRITER_WINDOW_MS = 3000;
 
 // What a layout pass reads and writes (ArticleEditor's refs and setters).
 type MeasureContext = {
-  barsCache: MutableRefObject<{ ink: string; ops: ArticleDrawOp[] } | null>;
   measureFrame: MutableRefObject<number | null>;
   viewRef: MutableRefObject<EditorView | null>;
   latest: MutableRefObject<ArticleEditorProps>;
@@ -40,7 +38,6 @@ type MeasureContext = {
 // header rows and the footnotes settle first, then where the writing reaches, where each zone and margin
 // note landed, and whether it runs past the last page, reported to the host.
 export function measureArticleLayout({
-  barsCache,
   measureFrame,
   viewRef,
   latest,
@@ -53,8 +50,6 @@ export function measureArticleLayout({
   scheduleMeasure,
   setCutOff,
 }: MeasureContext): void {
-  // A new layout: the bars measured from the last one are out of date.
-  barsCache.current = null;
   measureFrame.current = null;
   const view = viewRef.current;
   const p = latest.current;

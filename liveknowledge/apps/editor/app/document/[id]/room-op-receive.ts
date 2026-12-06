@@ -144,6 +144,10 @@ export function receiveRoomOp(
     // by field; the writing outlines it and refuses typing in it.
     const hold = parseArticleHold(op);
     if (hold) receiveArticleHold(from, hold);
+  } else if (op.kind === 'laser') {
+    // Ignored. The laser is gone (docs/specs/008-canvas/laser-panel.md), but an editor loaded before that change can
+    // still send one until it reloads. The kind stays classified as presence in the schema, so the room never logs it
+    // as a mutation; here it is dropped on arrival.
   } else if (op.kind === 'drag-preview') {
     // A collaborator mid-drag (docs/specs/008-canvas/drag-preview.md): drawn, never written.
     receivePeerDragPreview(from, op, (id) => roleByPresenceRef.current.get(id));

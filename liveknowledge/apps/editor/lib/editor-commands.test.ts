@@ -344,13 +344,11 @@ describe('buildEditorCommands — app-level commands (docs/specs/007-editor/comm
   });
 });
 
-// Canvas-tool switches (docs/specs/008-canvas/canvas-and-palette.md "Search panel"). The palette's tool dropdown
-// was the only way to reach Hand / Laser / Spotlight / Avatar;
-// the search panel offered none of them.
+// Canvas-tool switches (docs/specs/008-canvas/canvas-and-palette.md "Search panel").
 describe('canvas tool commands', () => {
   // page-surface.md "The formatting bar": no Selection mode in liveknowledge, so the Format Painter is the one tool
   // the search switches to.
-  it('offers the Format Painter alone: no Select, Laser or Spotlight', () => {
+  it('offers the Format Painter alone, never Select', () => {
     expect(ids(base).filter((id) => id.startsWith('tool:'))).toEqual(['tool:format']);
     expect(ids({ ...base, canvasTool: 'format' }).filter((id) => id.startsWith('tool:'))).toEqual(
       [],

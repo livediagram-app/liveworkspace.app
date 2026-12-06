@@ -64,7 +64,6 @@ import { useCanvasSelectHandlers } from '@liveworkspace/workbench/hooks/canvas/u
 // A page's writing draws only on a tab that has pages, so its code loads on demand
 // (lib/editor-deferred-code.ts fetches it as the editor mounts, and before a warm paint).
 import { ArticleFlows } from '@/lib/editor-deferred-code';
-import { SLIDE_VIEW_TRANSITION_UPDATE } from '@liveworkspace/workbench/components/canvas/slide-transition';
 import { PAGE_SWITCH_VIEW_TRANSITION_UPDATE } from '@/components/page-surface/page-switch-transition';
 import { useStickyPeelVars } from '@liveworkspace/workbench/lib/sticky-peel-image';
 
@@ -318,233 +317,226 @@ function CanvasView(props: CanvasProps) {
   // Focus the canvas on mount, so a paste works before the first click (useFocusCanvasOnMount).
   useFocusCanvasOnMount(mainRef);
   return (
-    // The image store's access (page-image-access): the pages' pictures, and the Contents
-    // thumbnails' pictures in the chrome.
+    // The image store's access (page-image-access): the pages' pictures.
     <PageImageAccessProvider access={props.imageContext}>
       {/* This canvas's tab's finish (docs/specs/008-canvas/finish.md), over the editor's active tab's. */}
       <CanvasFinishProvider finish={props.tabFinish}>
-        {/* A slide move animates the surface as a View Transition typed by its direction (slide-transition.ts);
-            nothing else animates it. */}
-        <ViewTransition default="none" update={SLIDE_VIEW_TRANSITION_UPDATE}>
-          <main
-            ref={mainRef}
-            // In the tab order (docs/specs/004-interface-design/canvas-accessibility.md): keyboard users Tab to the canvas as
-            // one stop, then Tab / Shift+Tab walk the elements (useCanvasA11y,
-            // engaged only while this surface itself is focused — the marker
-            // attribute below is how the hook recognises it). The role stays
-            // the main landmark (not "application") because the floating
-            // panels render inside it and must keep normal SR navigation.
-            tabIndex={0}
-            aria-label="Canvas"
-            data-region="canvas"
-            data-canvas-a11y-root=""
-            onPointerMove={handlePointerMoveCanvas}
-            onPointerLeave={handlePointerLeaveCanvas}
-            onDragOver={paletteDrop.onDragOver}
-            onDrop={paletteDrop.onDrop}
-            onPointerDownCapture={surface.onPointerDownCapture}
-            // A dark backdrop deepens the sticky paper-peel (docs/specs/008-canvas/canvas-and-palette.md): the shadow
-            // ink is tuned for light paper and vanishes on a dark wall. Flagged
-            // here so the peel's CSS can respond without knowing about themes.
-            data-dark-canvas={isDarkCanvas(tabBackgroundColor) ? '' : undefined}
-            // The Tab Style colour ease scopes to the canvas (@liveworkspace/workbench/lib/tab-style-ease.ts); on a busy
-            // canvas it eases this surface alone, the parts snapping (canvasIsBusy).
-            data-canvas-root=""
-            data-canvas-busy={canvasIsBusy(elements.length) ? '' : undefined}
-            onContextMenuCapture={surface.onContextMenuCapture}
-            onContextMenu={surface.onContextMenu}
-            onPointerUp={surface.onContextMenuPointerUp}
-            onPointerDown={surface.onPointerDown}
-            onDoubleClick={(e) => {
-              if (e.target !== e.currentTarget) return;
-              if (handlePolygonDoubleClick()) return;
-              surface.onSurfaceDoubleClick(e);
-            }}
-            // focus-visible ring only: pointer focus stays outline-free, but a
-            // keyboard user Tabbing to the canvas sees where they landed.
-            // overflow-clip, not overflow-hidden: a hidden box still scrolls (focus revealing a label
-            // editor past the bottom edge, a scrollIntoView), and the corner chrome positioned in it (the
-            // bottom-right cluster, the Map) rode up the screen by every scroll and stayed there. A
-            // clipped box clips the same and can never scroll (docs/specs/008-canvas/canvas-and-palette.md).
-            className={`relative flex-1 select-none overflow-clip outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400/70 [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] ${
-              pendingDraw ? '' : groundCursor
-            }`}
-            style={canvasMainStyle({
-              tabBackgroundPattern,
-              tabBackgroundColor,
-              tabPatternColor,
-              tabBackgroundOpacity,
-              tabBackgroundPatternScale,
-              stickyPeel,
-              viewportOffset,
-              viewportZoom,
-              mainSize,
-              pendingDraw,
-            })}
-          >
-            {/* SR-only polite live region (docs/specs/004-interface-design/canvas-accessibility.md): selection / delete / undo
+        <main
+          ref={mainRef}
+          // In the tab order (docs/specs/004-interface-design/canvas-accessibility.md): keyboard users Tab to the canvas as
+          // one stop, then Tab / Shift+Tab walk the elements (useCanvasA11y,
+          // engaged only while this surface itself is focused — the marker
+          // attribute below is how the hook recognises it). The role stays
+          // the main landmark (not "application") because the floating
+          // panels render inside it and must keep normal SR navigation.
+          tabIndex={0}
+          aria-label="Canvas"
+          data-region="canvas"
+          data-canvas-a11y-root=""
+          onPointerMove={handlePointerMoveCanvas}
+          onPointerLeave={handlePointerLeaveCanvas}
+          onDragOver={paletteDrop.onDragOver}
+          onDrop={paletteDrop.onDrop}
+          onPointerDownCapture={surface.onPointerDownCapture}
+          // A dark backdrop deepens the sticky paper-peel (docs/specs/008-canvas/canvas-and-palette.md): the shadow
+          // ink is tuned for light paper and vanishes on a dark wall. Flagged
+          // here so the peel's CSS can respond without knowing about themes.
+          data-dark-canvas={isDarkCanvas(tabBackgroundColor) ? '' : undefined}
+          // The Tab Style colour ease scopes to the canvas (@liveworkspace/workbench/lib/tab-style-ease.ts); on a busy
+          // canvas it eases this surface alone, the parts snapping (canvasIsBusy).
+          data-canvas-root=""
+          data-canvas-busy={canvasIsBusy(elements.length) ? '' : undefined}
+          onContextMenuCapture={surface.onContextMenuCapture}
+          onContextMenu={surface.onContextMenu}
+          onPointerUp={surface.onContextMenuPointerUp}
+          onPointerDown={surface.onPointerDown}
+          onDoubleClick={(e) => {
+            if (e.target !== e.currentTarget) return;
+            if (handlePolygonDoubleClick()) return;
+            surface.onSurfaceDoubleClick(e);
+          }}
+          // focus-visible ring only: pointer focus stays outline-free, but a
+          // keyboard user Tabbing to the canvas sees where they landed.
+          // overflow-clip, not overflow-hidden: a hidden box still scrolls (focus revealing a label
+          // editor past the bottom edge, a scrollIntoView), and the corner chrome positioned in it (the
+          // bottom-right cluster, the Map) rode up the screen by every scroll and stayed there. A
+          // clipped box clips the same and can never scroll (docs/specs/008-canvas/canvas-and-palette.md).
+          className={`relative flex-1 select-none overflow-clip outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400/70 [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] ${
+            pendingDraw ? '' : groundCursor
+          }`}
+          style={canvasMainStyle({
+            tabBackgroundPattern,
+            tabBackgroundColor,
+            tabPatternColor,
+            tabBackgroundOpacity,
+            tabBackgroundPatternScale,
+            stickyPeel,
+            viewportOffset,
+            viewportZoom,
+            mainSize,
+            pendingDraw,
+          })}
+        >
+          {/* SR-only polite live region (docs/specs/004-interface-design/canvas-accessibility.md): selection / delete / undo
           announcements land here. */}
-            <CanvasLiveRegion />
-            {/* Animated backdrops (docs/specs/008-canvas/canvas-and-palette.md) paint as an ambient overlay behind the
+          <CanvasLiveRegion />
+          {/* Animated backdrops (docs/specs/008-canvas/canvas-and-palette.md) paint as an ambient overlay behind the
           canvas content; the static patterns ride the <main> background
           above. tabBackgroundStyle returns just the backdrop colour for
           these, so this layer is the only thing that draws their motion. */}
-            {isAnimatedPattern(tabBackgroundPattern) ? (
-              <AnimatedCanvasBackground
-                variant={tabBackgroundPattern}
-                color={tabPatternColor}
-                scale={tabBackgroundPatternScale}
-                speed={tabBackgroundAnimationSpeed}
-                opacity={tabBackgroundOpacity}
-              />
-            ) : null}
-            {/* The page's scroll container (docs/specs/030-knowledgebase/page-surface.md "A reading column"): the
+          {isAnimatedPattern(tabBackgroundPattern) ? (
+            <AnimatedCanvasBackground
+              variant={tabBackgroundPattern}
+              color={tabPatternColor}
+              scale={tabBackgroundPatternScale}
+              speed={tabBackgroundAnimationSpeed}
+              opacity={tabBackgroundOpacity}
+            />
+          ) : null}
+          {/* The page's scroll container (docs/specs/030-knowledgebase/page-surface.md "A reading column"): the
                 world is laid in it at the lock, so the wheel, the scrollbar, Page Up and Down, Home and End and the
                 browser's find move the page as they move any web page, and a pinch or Ctrl/Cmd-wheel is the
                 browser's own zoom. The chrome stays over it, outside what scrolls. A page switch animates it, and it
                 alone, as a View Transition (page-switch-transition.ts). */}
-            <ViewTransition default="none" update={PAGE_SWITCH_VIEW_TRANSITION_UPDATE}>
+          <ViewTransition default="none" update={PAGE_SWITCH_VIEW_TRANSITION_UPDATE}>
+            <div
+              ref={scrollerRef}
+              data-page-scroller=""
+              // A press off the writing lets go of a reader's selection in it (lib/page-surface/read-selection.ts);
+              // a press in a portal (the selection menu) bubbles here through React and keeps it.
+              onPointerDownCapture={(e) => releaseReadSelection(e.target, e.currentTarget)}
+              // A page is shown at 100% and re-wraps to a narrow window (the narrow view), so nothing scrolls sideways.
+              className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
+            >
               <div
-                ref={scrollerRef}
-                data-page-scroller=""
-                // A press off the writing lets go of a reader's selection in it (lib/page-surface/read-selection.ts);
-                // a press in a portal (the selection menu) bubbles here through React and keeps it.
-                onPointerDownCapture={(e) => releaseReadSelection(e.target, e.currentTarget)}
-                // A page is shown at 100% and re-wraps to a narrow window (the narrow view), so nothing scrolls sideways.
-                className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
+                ref={wrapperRef}
+                // The pages and elements, as against the chrome over them.
+                data-canvas-content=""
+                onPointerDown={surface.onWrapperPointerDown}
+                onDoubleClick={(e) => {
+                  // Polygon finish-line double-click (docs/specs/008-canvas/polygon-tool.md) wins over the
+                  // add-text double-click while the intent is armed.
+                  if (handlePolygonDoubleClick()) return;
+                  // Off a page nothing is made, but a finger's double-tap still zooms there.
+                  if (offPage(e) && !surface.pressedByFinger()) return;
+                  surface.onWrapperDoubleClick(e);
+                }}
+                // Its box ends PAGE_TOP_ROOM short of the scroll container's foot (worldHeight, page-lock.ts), so the
+                // box itself is never something to scroll to. The ground's cursor is the plain one outside a drawing
+                // being edited: the page has no marquee to promise.
+                className={`absolute inset-x-0 top-0 origin-center ${
+                  pendingDraw ? '' : groundCursor
+                }`}
+                // The inset the white under each picture needs at this zoom (docs/specs/009-elements/images.md "The
+                // white under a picture"): an attribute the stylesheet reads for the pictures alone, so no picture
+                // re-renders on zoom and nothing else restyles; it changes only below 50%.
+                {...imageBackingInsetAttribute(viewportZoom)}
+                style={{
+                  ...canvasWorldStyle(viewportZoom, viewportOffset, pendingDraw),
+                  height: WORLD_HEIGHT_CSS,
+                }}
               >
-                <div
-                  ref={wrapperRef}
-                  // The pages and elements, as against the chrome over them.
-                  data-canvas-content=""
-                  onPointerDown={surface.onWrapperPointerDown}
-                  onDoubleClick={(e) => {
-                    // Polygon finish-line double-click (docs/specs/008-canvas/polygon-tool.md) wins over the
-                    // add-text double-click while the intent is armed.
-                    if (handlePolygonDoubleClick()) return;
-                    // Off a page nothing is made, but a finger's double-tap still zooms there.
-                    if (offPage(e) && !surface.pressedByFinger()) return;
-                    surface.onWrapperDoubleClick(e);
-                  }}
-                  // Its box ends PAGE_TOP_ROOM short of the scroll container's foot (worldHeight, page-lock.ts), so the
-                  // box itself is never something to scroll to. The ground's cursor is the plain one outside a drawing
-                  // being edited: the page has no marquee to promise.
-                  className={`absolute inset-x-0 top-0 origin-center ${
-                    pendingDraw ? '' : groundCursor
-                  }`}
-                  // The inset the white under each picture needs at this zoom (docs/specs/009-elements/images.md "The
-                  // white under a picture"): an attribute the stylesheet reads for the pictures alone, so no picture
-                  // re-renders on zoom and nothing else restyles; it changes only below 50%.
-                  {...imageBackingInsetAttribute(viewportZoom)}
-                  style={{
-                    ...canvasWorldStyle(viewportZoom, viewportOffset, pendingDraw),
-                    height: WORLD_HEIGHT_CSS,
-                  }}
-                >
-                  {/* The page's box, under every element. A page of another kind (a slide or infographic page an
+                {/* The page's box, under every element. A page of another kind (a slide or infographic page an
                       imported livedocuments tab still carries) draws no sheet: its elements sit on the page surface. */}
-                  {staged && leadPage && isContinuousPage(leadPage) ? (
-                    // A knowledgebase page paints no sheet (PageSurfaceSheet): its box, its breadcrumb, its foot room.
-                    <PageSurfaceSheet
-                      key={leadPage.id}
-                      // As tall as its writing here, however short it last stored (continuous-page.md "The drawn height").
-                      page={withDrawnHeight(leadPage, props.pagesMode?.articles?.measured)}
-                      zoom={viewportZoom}
-                      margin={pageMargin}
-                      topMargin={articleTopMarginPx(leadStyle)}
-                      bare={props.zenMode === true}
-                      mobile={phone}
-                    />
-                  ) : null}
-                  {/* Article pages' writing (ArticleFlows), over the sheets and under the elements, so a
+                {staged && leadPage && isContinuousPage(leadPage) ? (
+                  // A knowledgebase page paints no sheet (PageSurfaceSheet): its box, its breadcrumb, its foot room.
+                  <PageSurfaceSheet
+                    key={leadPage.id}
+                    // As tall as its writing here, however short it last stored (continuous-page.md "The drawn height").
+                    page={withDrawnHeight(leadPage, props.pagesMode?.articles?.measured)}
+                    zoom={viewportZoom}
+                    margin={pageMargin}
+                    topMargin={articleTopMarginPx(leadStyle)}
+                    bare={props.zenMode === true}
+                    mobile={phone}
+                  />
+                ) : null}
+                {/* Article pages' writing (ArticleFlows), over the sheets and under the elements, so a
             zone's elements sit in the room the writing leaves them. */}
-                  {staged?.articles ? (
-                    <ArticleFlows
-                      view={staged}
-                      zoom={viewportZoom}
-                      interactive={!pendingDraw}
-                      elements={elements}
-                    />
-                  ) : null}
-                  <CanvasArrivalProvider
-                    tabId={props.activeTabId ?? ''}
-                    loaded={props.activeTabLoaded ?? true}
-                    count={elements.length}
-                  >
-                    {/* The zoom reaches only the counter-scaled parts of each element
+                {staged?.articles ? (
+                  <ArticleFlows
+                    view={staged}
+                    zoom={viewportZoom}
+                    interactive={!pendingDraw}
+                    elements={elements}
+                  />
+                ) : null}
+                <CanvasArrivalProvider
+                  tabId={props.activeTabId ?? ''}
+                  loaded={props.activeTabLoaded ?? true}
+                  count={elements.length}
+                >
+                  {/* The zoom reaches only the counter-scaled parts of each element
               (docs/specs/008-canvas/canvas-performance.md). */}
-                    <CanvasZoomProvider zoom={viewportZoom}>
-                      <ElementIndicatorStyleProvider
-                        style={readElementIndicatorStyle(props.settings)}
-                      >
-                        <CanvasElementsLayer
-                          {...props}
-                          hasArrows={hasArrows}
-                          arrowLabels={arrowLabels}
-                          selectionInput={selectionInput}
-                          isPaintMode={isPaintMode}
-                          handleArrowSelect={handleArrowSelect}
-                          handleElementClick={handleElementClick}
-                          handleElementContextSelect={handleElementContextSelect}
-                          quickRingOpen={quickRingOpen}
-                          setQuickRingOpen={setQuickRingOpen}
-                          drawDrag={drawDrag}
-                        />
-                      </ElementIndicatorStyleProvider>
-                    </CanvasZoomProvider>
-                  </CanvasArrivalProvider>
-                </div>
-                {/* Over the world's top room, so it scrolls with the page and takes its own presses. */}
-                {hasCover ? <PageCoverBand /> : null}
+                  <CanvasZoomProvider zoom={viewportZoom}>
+                    <ElementIndicatorStyleProvider
+                      style={readElementIndicatorStyle(props.settings)}
+                    >
+                      <CanvasElementsLayer
+                        {...props}
+                        hasArrows={hasArrows}
+                        arrowLabels={arrowLabels}
+                        selectionInput={selectionInput}
+                        isPaintMode={isPaintMode}
+                        handleArrowSelect={handleArrowSelect}
+                        handleElementClick={handleElementClick}
+                        handleElementContextSelect={handleElementContextSelect}
+                        quickRingOpen={quickRingOpen}
+                        setQuickRingOpen={setQuickRingOpen}
+                        drawDrag={drawDrag}
+                      />
+                    </ElementIndicatorStyleProvider>
+                  </CanvasZoomProvider>
+                </CanvasArrivalProvider>
               </div>
-            </ViewTransition>
+              {/* Over the world's top room, so it scrolls with the page and takes its own presses. */}
+              {hasCover ? <PageCoverBand /> : null}
+            </div>
+          </ViewTransition>
 
-            <CanvasSelectionToolbars props={props} selectionInput={selectionInput} />
-            <CanvasChrome
-              {...chromeProps}
-              mainSize={mainSize}
-              formatConfig={props.formatConfig}
-              onToggleFormatGroup={props.onToggleFormatGroup}
-              onSetFormatMode={props.onSetFormatMode}
-              formatBrushSource={props.formatBrushSource}
-              formatPanelPosition={props.formatPanelPosition}
-              onMoveFormatPanel={props.onMoveFormatPanel}
-              onResetFormatPanel={props.onResetFormatPanel}
-              offscreenContent={offscreenContent}
-              marquee={marqueeStore}
-              drawDrag={drawDrag}
-              drawHover={drawHover}
-              polygonVertices={polygonVertices}
-              polygonCursor={polygonCursor}
-              wrapperRef={wrapperRef}
-              activeDockPanel={activeDockPanel}
-              setActiveDockPanel={setActiveDockPanel}
-              activeDockAnchor={activeDockAnchor}
-              setActiveDockAnchor={setActiveDockAnchor}
-              handleDockButtonClick={handleDockButtonClick}
-              handleZoomIn={handleZoomIn}
-              handleZoomOut={handleZoomOut}
-              handleSetZoom={handleSetZoom}
-            />
-            {/* Lazy per-tab load (docs/specs/006-document/per-tab-storage.md). Last child + z-[var(--z-overlay)] so it covers the
+          <CanvasSelectionToolbars props={props} selectionInput={selectionInput} />
+          <CanvasChrome
+            {...chromeProps}
+            mainSize={mainSize}
+            formatConfig={props.formatConfig}
+            onToggleFormatGroup={props.onToggleFormatGroup}
+            onSetFormatMode={props.onSetFormatMode}
+            formatBrushSource={props.formatBrushSource}
+            formatPanelPosition={props.formatPanelPosition}
+            onMoveFormatPanel={props.onMoveFormatPanel}
+            onResetFormatPanel={props.onResetFormatPanel}
+            offscreenContent={offscreenContent}
+            marquee={marqueeStore}
+            drawDrag={drawDrag}
+            drawHover={drawHover}
+            polygonVertices={polygonVertices}
+            polygonCursor={polygonCursor}
+            wrapperRef={wrapperRef}
+            activeDockPanel={activeDockPanel}
+            setActiveDockPanel={setActiveDockPanel}
+            activeDockAnchor={activeDockAnchor}
+            setActiveDockAnchor={setActiveDockAnchor}
+            handleDockButtonClick={handleDockButtonClick}
+            handleZoomIn={handleZoomIn}
+            handleZoomOut={handleZoomOut}
+            handleSetZoom={handleSetZoom}
+          />
+          {/* Lazy per-tab load (docs/specs/006-document/per-tab-storage.md). Last child + z-[var(--z-overlay)] so it covers the
           canvas AND the floating palette, blocking any edit that would
           otherwise overwrite an unfetched tab's real content. */}
-            {/* A page on its way holds the page area alone, under the chrome, its loader after a moment
+          {/* A page on its way holds the page area alone, under the chrome, its loader after a moment
                 (PageLoadVeil); a failed load covers the surface with the error card and its Retry. */}
-            {tabLoadState === 'loading' ? <PageLoadVeil /> : null}
-            {tabLoadState === 'error' ? (
-              <TabLoadOverlay state={tabLoadState} onRetry={() => onRetryTabLoad?.()} />
-            ) : null}
-            {/* Drag-to-add ghost (docs/specs/010-palette/palette-drag-ghost.md): previews where a dragged palette shape
+          {tabLoadState === 'loading' ? <PageLoadVeil /> : null}
+          {tabLoadState === 'error' ? (
+            <TabLoadOverlay state={tabLoadState} onRetry={() => onRetryTabLoad?.()} />
+          ) : null}
+          {/* Drag-to-add ghost (docs/specs/010-palette/palette-drag-ghost.md): previews where a dragged palette shape
           will land, following the cursor over the canvas. */}
-            <PaletteDragGhost zoom={viewportZoom} />
-            {/* Map (docs/specs/008-canvas/minimap.md) now renders inside CanvasChrome's docking layer
-          (docs/specs/007-editor/panel-docking.md) so it snaps + stacks like the other floating panels. */}
-            {/* Touch long-press "hold" ring at the finger: the docs/specs/008-canvas/canvas-and-palette.md
+          <PaletteDragGhost zoom={viewportZoom} />
+          {/* Touch long-press "hold" ring at the finger: the docs/specs/008-canvas/canvas-and-palette.md
             press-and-hold affordance that opens the context menu on touch. */}
-            <LongPressRing point={surface.canvasLongPress.pressPoint} />
-          </main>
-        </ViewTransition>
+          <LongPressRing point={surface.canvasLongPress.pressPoint} />
+        </main>
       </CanvasFinishProvider>
     </PageImageAccessProvider>
   );

@@ -296,25 +296,3 @@ describe('secondary text in dark mode', () => {
     expect(offenders).toEqual([]);
   });
 });
-
-// Chrome drawn on a page in dark mode (Work Tracker 1176): the plain paper is the dark slate-900, so what sits on it
-// must read there. A slide's build badge is a light disc
-// with dark digits that stands off the paper, never a slate-900 disc that vanishes into it.
-describe('chrome on the dark paper', () => {
-  const dark = block(THEME_CSS, '.dark');
-  const token = (name: string) => dark[`--color-${name}`] ?? '';
-  const paper = token('slate-900');
-
-  it("keeps a build badge's digits at 4.5:1 on its disc, and the disc at 3:1 on the paper", () => {
-    const source = readFileSync(resolve(ROOT, 'components/canvas/element-parts.tsx'), 'utf8');
-    const badge = source.slice(source.indexOf('export function BuildBadge'));
-    const cls = (prefix: string) =>
-      new RegExp(`(?<![\\w:-])dark:${prefix}-([a-z]+-\\d+)(?![\\w/])`).exec(badge)?.[1];
-    const disc = token(cls('bg') ?? '');
-    const digits = token(cls('text') ?? '');
-    expect(disc).toMatch(/^#[0-9a-f]{6}$/);
-    expect(digits).toMatch(/^#[0-9a-f]{6}$/);
-    expect(contrastRatio(digits, disc)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(disc, paper)).toBeGreaterThanOrEqual(3);
-  });
-});

@@ -22,7 +22,7 @@ import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@/lib/article/article-pdf-tags';
 import { pressedPos } from '@/lib/article/article-press-pos';
-import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
+import { snapshotWriting } from '@/lib/article/article-snapshot';
 
 // What the writing is laid out over, as ArticleEditor's props hold it.
 type WritingLayout = {
@@ -132,7 +132,6 @@ export function createArticleHandle({
   committed,
   idle,
   lastLocal,
-  barsCache,
   flush,
   undoRedo,
   noteRoots,
@@ -142,7 +141,6 @@ export function createArticleHandle({
   committed: MutableRefObject<ArticleFlow>;
   idle: MutableRefObject<number | null>;
   lastLocal: MutableRefObject<number>;
-  barsCache: MutableRefObject<{ ink: string; ops: ArticleDrawOp[] } | null>;
   flush: () => void;
   // An undo or redo asked for from the writing.
   undoRedo: (which: 'undo' | 'redo') => void;
@@ -410,14 +408,6 @@ export function createArticleHandle({
         for (const op of snapshotWriting(box, toCanvas(s), s.z, tags))
           if (op.k !== 'text' || op.y <= foot) ops.push(op);
       }
-      return ops;
-    },
-    bars: (ink: string) => {
-      // One walk of the writing per layout, whoever asks (the Map, every slide thumbnail).
-      if (barsCache.current?.ink === ink) return barsCache.current.ops;
-      const s = scale();
-      const ops = snapshotBars(view.dom, toCanvas(s), s.z, ink);
-      barsCache.current = { ink, ops };
       return ops;
     },
     focusAt: (clientX: number, clientY: number) => {
