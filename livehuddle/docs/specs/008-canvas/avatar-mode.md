@@ -715,7 +715,8 @@ the pointer).
     off (its end is wherever you are on each frame), so it never fights the walking camera, and it never snaps, never
     frames the Screen, and never re-mounts the view. Sitting again while it runs picks the view up from there.
   - **Your own zoom wins**: zooming by hand while seated (before the way in, or after it) leaves the view to you, no
-    way in and no way back. Moving seat to seat keeps the zoom you had before the first.
+    way in and no way back. Moving seat to seat keeps the zoom you had before the first, and each new seat (another
+    piece, or another seat at the same table) settles and frames its own view from that zoom (Work Tracker 1608).
   - **Other cameras win too**, and the seat camera skips: a table game's seat (its own camera, the Ping-Pong Table's
     and the Chess Table's), and following someone
     ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). A seat you stand in (a Podium, a Treadmill, a

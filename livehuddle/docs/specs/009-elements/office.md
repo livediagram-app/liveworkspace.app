@@ -364,6 +364,14 @@ its width, the Boardroom preset's table.
   with people sitting at it, those on the chairs that remain stay seated and those on the chairs it loses (the far
   end of each side) stand up beside it ([A table that loses seats](chair.md#a-table-that-loses-seats)). Its drawing keeps its
   proportions; a box of other proportions is drawn as wide as that depth allows. Default 560 × 168.
+- **An open head** (`openHead: true`, Work Tracker 1608): a Long Table can leave its head, the end on the left of its
+  front drawing (the top on its side), with no chair, so it can stand with that end under a wall Screen and nobody
+  sits with their back to it. Its seats are then the two rows and the right end (`2n + 1`), drawn and seated the same in
+  2D and 3D, the top's length unchanged. The Document Room's table is the one that leaves it open
+  ([virtual-office-template.md](../012-collaboration/virtual-office-template.md#document-room)); it is set by a
+  template, an agent or the API (any Editor's write), never by a Participant (the participant content rule), and has
+  no control of its own in the element menu. Retyping the table, resizing and turning keep it; a sitter on the head
+  when it opens stands up beside it ([A table that loses seats](chair.md#a-table-that-loses-seats)).
 - **Turned** ([Turning furniture](furniture-facing.md)), it turns as the Meeting Table does, at its own length: from
   behind it reads the same with every chair a half turn round; on its side it is a tall table, its length down the box,
   the far row's chairs in profile down its right, the near row's down its left, the left end's chair at its top and the

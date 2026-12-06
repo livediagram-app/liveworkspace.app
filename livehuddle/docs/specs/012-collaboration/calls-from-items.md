@@ -10,7 +10,7 @@ the call shows, and the Wrap Up.
 
 A call is an ordinary Space, made from the **Document Room** template (Work Tracker 1427, [Document
 Room](virtual-office-template.md#document-room): a medium meeting room round one large table, its chairs close round
-it and a big wall screen at its head, one room, so everyone seated hears everyone; no Timer, Work Tracker 1608) by the index as the host's, named "<item title> Call", with a Participant link that lets the item's readers
+it and a wall screen at its open head, one room, so everyone seated hears everyone; no Timer, Work Tracker 1608) by the index as the host's, named "<item title> Call", with a Participant link that lets the item's readers
 in. **The item is already on its Screen**: the index asks the template door for the Space with `screen: {app, itemId,
 name}`, and every Screen of the new Space keeps that file (`liveItem`, `liveName`), so the file is on the wall for
 everyone who walks in, each with their own access ([A file on the
