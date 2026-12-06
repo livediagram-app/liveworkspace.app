@@ -46,6 +46,14 @@ export function dismissEmptyCard(tabId: string): void {
   changed();
 }
 
+/** Closes a card (a start panel) for this session only, never written to storage, so the next visit offers it again:
+ *  a start closed because a tab list was taken away mid-session (replaced-tab-starts.ts). */
+export function closeEmptyCardForSession(tabId: string): void {
+  if (closedNow.has(tabId)) return;
+  closedNow.add(tabId);
+  changed();
+}
+
 /** Brings a closed card (a start panel) back on that tab (docs/specs/007-editor/start-diagramming.md "Bringing it
  *  back"). */
 export function restoreEmptyCard(tabId: string): void {
