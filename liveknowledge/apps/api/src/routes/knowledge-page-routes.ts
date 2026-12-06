@@ -5,7 +5,8 @@
 //                                                    AI Context: the questions answered from it, its agents
 //   POST  /api/documents/<id>/pages/<tab>/verify      Verify: now, by the caller, who owns a page with no owner
 //   PUT   /api/documents/<id>/pages/<tab>/knowledge   owner, Always in Context (each optional)
-// Reading is every role's; Verify and the fields are an Editor's (verification.md "Share roles"). When a page's
+// Reading is every role's; Verify and the fields are an Editor's and a Participant's, never an agent's
+// (verification.md "Share roles"). When a page's
 // review comes due is the knowledgebase's Review Period (knowledge-settings-routes.ts), never the page's.
 import { getParticipants } from '../person/profiles';
 import { readPageAuthors } from '../knowledge/page-authors';

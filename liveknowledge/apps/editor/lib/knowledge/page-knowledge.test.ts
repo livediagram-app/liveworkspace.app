@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AccessLevel, PageHealthResponse, PageKnowledge } from '@liveknowledge/api-schema';
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
 import { ContextBudgetError } from '@/lib/api/knowledge';
-import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
+import { resolveEditorCapabilities, writesKnowledgebase } from '@/lib/editor-capabilities';
 import { knowledgeRights } from './knowledge-rights';
 import { contextBudgetText, knowledgeFailureText } from './knowledge-words';
 import { currentHeading, pageHeadings, sameHeadings } from './page-headings';
@@ -71,36 +71,47 @@ describe('a page’s state, worked out when read', () => {
 });
 
 describe('who may verify and change the fields', () => {
+  // The session's structure is read-only for whoever does not write the knowledgebase (useEditorSession): a
+  // Participant writes it, so a Participant is offered Verify (knowledgebases-and-pages.md "Share roles").
   const rights = (level: AccessLevel, over: Partial<Parameters<typeof knowledgeRights>[0]> = {}) =>
     knowledgeRights({
       can: resolveEditorCapabilities(level),
-      isStructureReadOnly: level !== 'edit',
+      isStructureReadOnly: !writesKnowledgebase(level),
       offline: false,
       ...over,
     });
 
-  it('an Editor verifies and sets the owner, the interval and Always in Context', () => {
-    expect(rights('edit')).toEqual({ editFields: true, verify: true });
-  });
-  it.each(['participate', 'view'] as const)('a %s session reads only', (level) => {
-    expect(rights(level)).toEqual({ editFields: false, verify: false });
+  it.each(['edit', 'participate'] as const)(
+    'a %s session verifies and sets the owner and Always in Context',
+    (level) => {
+      expect(rights(level)).toEqual({ editFields: true, verify: true });
+    },
+  );
+  it('a view session reads only', () => {
+    expect(rights('view')).toEqual({ editFields: false, verify: false });
   });
   it('an Editor with no account (a guest) verifies too: it reads "Guest"', () => {
     expect(rights('edit')).toEqual({ editFields: true, verify: true });
   });
   it.each(['edit', 'participate', 'view'] as const)(
-    'under a Review Period of Never, a %s session is offered no Verify, and an Editor still sets the fields',
+    'under a Review Period of Never, a %s session is offered no Verify, and a writer still sets the fields',
     (level) => {
       expect(rights(level, { verificationOn: false })).toEqual({
-        editFields: level === 'edit',
+        editFields: level !== 'view',
         verify: false,
       });
     },
   );
-  it('an Editor on one page of the knowledgebase, or on one kept Offline, changes nothing', () => {
-    expect(rights('edit', { isStructureReadOnly: true }).verify).toBe(false);
-    expect(rights('edit', { offline: true })).toEqual({ editFields: false, verify: false });
-  });
+  it.each(['edit', 'participate'] as const)(
+    'a %s session on one page of the knowledgebase, or on one kept Offline, changes nothing',
+    (level) => {
+      expect(rights(level, { isStructureReadOnly: true })).toEqual({
+        editFields: false,
+        verify: false,
+      });
+      expect(rights(level, { offline: true })).toEqual({ editFields: false, verify: false });
+    },
+  );
 });
 
 describe('the store', () => {
