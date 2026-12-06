@@ -13,17 +13,11 @@ export function usePanelCanvasProps({
   goToRowElement: (id: string) => void;
 }) {
   const {
-    laserPanelPosition,
-    spotlightPanelPosition,
-    setSpotlightPanelPosition,
     formatConfig,
     onToggleFormatGroup,
     onSetFormatMode,
     formatPanelPosition,
     setFormatPanelPosition,
-    laserConfig,
-    onChangeLaserField,
-    setLaserPanelPosition,
     actionRows,
     commentRows,
     commentsPanelPosition,
@@ -45,20 +39,12 @@ export function usePanelCanvasProps({
       // doesn't spin the render loop (max update depth).
       setMapPosition((p) => (p && p.x === x && p.y === y ? p : { x, y })),
     onResetMap: () => setMapPosition((p) => (p === null ? p : null)),
-    laserPanelPosition,
-    spotlightPanelPosition,
     formatConfig,
     onToggleFormatGroup,
     onSetFormatMode,
     formatPanelPosition,
     onMoveFormatPanel: (x: number, y: number) => setFormatPanelPosition({ x, y }),
     onResetFormatPanel: () => setFormatPanelPosition(null),
-    onMoveSpotlightPanel: (x: number, y: number) => setSpotlightPanelPosition({ x, y }),
-    onResetSpotlightPanel: () => setSpotlightPanelPosition(null),
-    laserConfig,
-    onChangeLaserField,
-    onMoveLaserPanel: (x: number, y: number) => setLaserPanelPosition({ x, y }),
-    onResetLaserPanel: () => setLaserPanelPosition(null),
     // Bottom-dock Theme & canvas button (docs/specs/011-theme/canvas-and-theme-dialog.md): opens the
     // CanvasThemeDialog on its home, the Looks and the Fine-tune rows. Only while the tab has no pages:
     // then each page's title bar holds Style.

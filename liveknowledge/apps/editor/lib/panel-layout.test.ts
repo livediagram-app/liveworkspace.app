@@ -19,7 +19,7 @@ describe('panel-layout', () => {
     expect(layout.corners['top-left']).toEqual([]);
     // Collaborate and the tool panels home bottom-right (docs/specs/007-editor/panel-docking.md "Default layout").
     expect(layout.corners['top-right']).toEqual([]);
-    expect(layout.corners['bottom-left']).toEqual(['minimap']);
+    expect(layout.corners['bottom-left']).toEqual([]);
     expect(layout.corners['bottom-right']).toEqual(['collaborate']);
     expect(layout.free).toEqual({});
   });
@@ -29,38 +29,38 @@ describe('panel-layout', () => {
     // Left its old corner...
     expect(next.corners['bottom-right']).toEqual([]);
     // ...and joined below whatever is in the target corner.
-    expect(dockPanel(next, 'laser', 'top-right').corners['top-right']).toEqual([
+    expect(dockPanel(next, 'format', 'top-right').corners['top-right']).toEqual([
       'collaborate',
-      'laser',
+      'format',
     ]);
   });
 
   it('a panel lives in exactly one place (free clears its corner)', () => {
-    const next = freePanel(defaultPanelLayout(), 'minimap', { x: 200, y: 120 });
-    expect(next.corners['bottom-left']).toEqual([]);
-    expect(next.free.minimap).toEqual({ x: 200, y: 120 });
-    expect(resolvePlacement(next, 'minimap')).toEqual({
+    const next = freePanel(defaultPanelLayout(), 'collaborate', { x: 200, y: 120 });
+    expect(next.corners['bottom-right']).toEqual([]);
+    expect(next.free.collaborate).toEqual({ x: 200, y: 120 });
+    expect(resolvePlacement(next, 'collaborate')).toEqual({
       mode: 'free',
       pos: { x: 200, y: 120 },
     });
   });
 
   it('reset returns a panel to its default corner', () => {
-    const freed = freePanel(defaultPanelLayout(), 'minimap', { x: 10, y: 10 });
-    const reset = resetPanelPlacement(freed, 'minimap');
-    expect(reset.free.minimap).toBeUndefined();
-    expect(resolvePlacement(reset, 'minimap')).toEqual({
+    const freed = freePanel(defaultPanelLayout(), 'collaborate', { x: 10, y: 10 });
+    const reset = resetPanelPlacement(freed, 'collaborate');
+    expect(reset.free.collaborate).toBeUndefined();
+    expect(resolvePlacement(reset, 'collaborate')).toEqual({
       mode: 'corner',
-      corner: DEFAULT_PANEL_CORNER.minimap,
+      corner: DEFAULT_PANEL_CORNER.collaborate,
     });
   });
 
   it('reflow: removing a stacked panel shifts the rest up', () => {
     // Stack two in the bottom-right, then move the first away; the second leads the stack.
-    const stacked = dockPanel(defaultPanelLayout(), 'laser', 'bottom-right');
-    expect(stacked.corners['bottom-right']).toEqual(['collaborate', 'laser']);
+    const stacked = dockPanel(defaultPanelLayout(), 'format', 'bottom-right');
+    expect(stacked.corners['bottom-right']).toEqual(['collaborate', 'format']);
     const next = dockPanel(stacked, 'collaborate', 'top-left');
-    expect(next.corners['bottom-right']).toEqual(['laser']);
+    expect(next.corners['bottom-right']).toEqual(['format']);
   });
 
   it('resolves an unmentioned panel to its default corner', () => {
@@ -71,9 +71,18 @@ describe('panel-layout', () => {
     });
   });
 
-  it('homes every tool panel bottom-right', () => {
-    for (const id of ['laser', 'spotlight', 'format'] as const)
-      expect(DEFAULT_PANEL_CORNER[id]).toBe('bottom-right');
+  it('homes the Format Panel bottom-right', () => {
+    expect(DEFAULT_PANEL_CORNER.format).toBe('bottom-right');
+  });
+
+  it("drops a stored layout's Map, Laser and Spotlight panels, which liveknowledge has not got", () => {
+    const layout = normalizePanelLayout({
+      corners: { 'bottom-left': ['minimap'], 'bottom-right': ['laser', 'spotlight', 'format'] },
+      free: { minimap: { x: 4, y: 4 } },
+    });
+    expect(layout.corners['bottom-left']).toEqual([]);
+    expect(layout.corners['bottom-right']).toEqual(['format']);
+    expect(layout.free).toEqual({});
   });
 
   it('drops a stored layout\'s retired Slide Deck panel (pages-mode.md "Retired: the Slide Deck panel")', () => {
@@ -90,13 +99,13 @@ describe('panel-layout', () => {
       const layout = normalizePanelLayout({
         corners: {
           'top-left': ['format', 'bogus', 'format'],
-          'top-right': ['format', 'laser'],
+          'top-right': ['format', 'collaborate'],
         },
         free: {},
       });
       expect(layout.corners['top-left']).toEqual(['format']);
-      // format already seen in top-left, so top-right keeps only laser.
-      expect(layout.corners['top-right']).toEqual(['laser']);
+      // format already seen in top-left, so top-right keeps only collaborate.
+      expect(layout.corners['top-right']).toEqual(['collaborate']);
     });
 
     // The retired Floating layout's corner panels (docs/specs/007-editor/toolbar-layout.md "One layout").

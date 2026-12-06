@@ -33,8 +33,6 @@ export const HELP_ARTICLES = {
   // One key per tool panel, so every mode's panel can point at the article
   // that explains it (docs/specs/018-help/contextual-help-links.md). Each of these resolves to a real page — a key
   // pointing at nothing is a bug, the same way an unregistered article is.
-  laser: 'knowledgebase/writing-on-a-page',
-  spotlight: 'knowledgebase/writing-on-a-page',
   formatPainter: 'knowledgebase/writing-on-a-page',
   // AI
   connectAiTool: 'knowledgebase/connecting-an-agent',
@@ -155,14 +153,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   panelOpacity: {
     title: 'Learn about panel opacity',
     description: 'Make the panels translucent so the canvas shows through.',
-  },
-  laser: {
-    title: 'Learn about the Laser',
-    description: 'Tips for pointing things out to the room without touching the knowledgebase.',
-  },
-  spotlight: {
-    title: 'Learn about the Spotlight',
-    description: 'Tips for dimming everything but the part you are talking about.',
   },
   formatPainter: {
     title: 'Learn about the Format Painter',

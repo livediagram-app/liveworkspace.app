@@ -51,7 +51,6 @@ import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/componen
 import { readElementIndicatorStyle } from '@liveworkspace/workbench/lib/element-indicator-style';
 import { CanvasArrivalProvider } from '@liveworkspace/workbench/components/canvas/CanvasArrivalContext';
 import { CanvasLiveRegion } from '@liveworkspace/workbench/components/canvas/CanvasLiveRegion';
-import { SpotlightOverlay } from '@liveworkspace/workbench/components/canvas/SpotlightOverlay';
 import { useCanvasPointer } from './useCanvasPointer';
 import { useCanvasDrawTools } from './useCanvasDrawTools';
 import { useCanvasSelectionInput } from './useCanvasSelectionInput';
@@ -236,8 +235,11 @@ function CanvasView(props: CanvasProps) {
     tabFinish: props.tabFinish,
     elementMenuOpen: props.elementMenuOpen,
   });
-  const { spotlightLook, spotlight, handlePointerMoveCanvas, handlePointerLeaveCanvas } =
-    useCanvasPointer({ canvasTool, mainRef, onCanvasPointerMove, wrapperRef, viewportZoom });
+  const { handlePointerMoveCanvas, handlePointerLeaveCanvas } = useCanvasPointer({
+    onCanvasPointerMove,
+    wrapperRef,
+    viewportZoom,
+  });
 
   const cursorClass = canvasCursorClass({
     pendingDraw: !!pendingDraw,
@@ -303,7 +305,6 @@ function CanvasView(props: CanvasProps) {
     spaceHeldRef,
     setPan: dragView,
     setMarquee: pressGround,
-    spotlight,
     beginPendingDrawGesture: beginPendingDrawOrPolygon,
     onCanvasContextMenu,
     onDeselect,
@@ -461,7 +462,7 @@ function CanvasView(props: CanvasProps) {
                     <ArticleFlows
                       view={staged}
                       zoom={viewportZoom}
-                      interactive={!pendingDraw && canvasTool !== 'spotlight'}
+                      interactive={!pendingDraw}
                       elements={elements}
                     />
                   ) : null}
@@ -498,32 +499,10 @@ function CanvasView(props: CanvasProps) {
               </div>
             </ViewTransition>
 
-            {/* Spotlight presenter shroud (docs/specs/008-canvas/canvas-and-palette.md). Screen-space sibling of the
-          transformed wrapper so the light stays fixed on screen while the
-          canvas pans / zooms underneath. Rendered before CanvasChrome so the
-          palette + chrome paint ON TOP and stay reachable to switch tools
-          back; pointer-events-none lets clicks fall through to <main>. */}
-            {canvasTool === 'spotlight' ? (
-              <SpotlightOverlay
-                pos={spotlight.pos}
-                radius={spotlight.radius}
-                config={spotlightLook.config}
-              />
-            ) : null}
-
             <CanvasSelectionToolbars props={props} selectionInput={selectionInput} />
             <CanvasChrome
               {...chromeProps}
               mainSize={mainSize}
-              laserConfig={props.laserConfig}
-              onChangeLaserField={props.onChangeLaserField}
-              spotlightConfig={spotlightLook.config}
-              onChangeSpotlightField={spotlightLook.setField}
-              spotlightRadius={spotlight.radius}
-              onSetSpotlightRadius={spotlight.setRadius}
-              spotlightPanelPosition={props.spotlightPanelPosition}
-              onMoveSpotlightPanel={props.onMoveSpotlightPanel}
-              onResetSpotlightPanel={props.onResetSpotlightPanel}
               formatConfig={props.formatConfig}
               onToggleFormatGroup={props.onToggleFormatGroup}
               onSetFormatMode={props.onSetFormatMode}
@@ -531,9 +510,6 @@ function CanvasView(props: CanvasProps) {
               formatPanelPosition={props.formatPanelPosition}
               onMoveFormatPanel={props.onMoveFormatPanel}
               onResetFormatPanel={props.onResetFormatPanel}
-              laserPanelPosition={props.laserPanelPosition}
-              onMoveLaserPanel={props.onMoveLaserPanel}
-              onResetLaserPanel={props.onResetLaserPanel}
               offscreenContent={offscreenContent}
               marquee={marqueeStore}
               drawDrag={drawDrag}

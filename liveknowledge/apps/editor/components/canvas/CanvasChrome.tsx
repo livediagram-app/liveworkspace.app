@@ -429,9 +429,6 @@ function CanvasChromeView(props: CanvasChromeProps) {
       ) : (
         <>
           {panelEls.collaborate}
-          {panelEls.minimap}
-          {panelEls.laser}
-          {panelEls.spotlight}
           {panelEls.format}
         </>
       )}

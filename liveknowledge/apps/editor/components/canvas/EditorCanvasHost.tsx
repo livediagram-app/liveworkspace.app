@@ -49,10 +49,8 @@ export function EditorCanvasHost() {
     commitElements,
     layers,
     layerInertIds,
-    laserConfig,
     beginAnchorDrag,
     broadcastCursor,
-    broadcastLaser,
     canvasPointerRef,
     canRedo,
     canUndo,
@@ -89,7 +87,6 @@ export function EditorCanvasHost() {
     isPinchingRef,
     isReadOnly,
     can,
-    laserTrailRows,
     livePresence,
     narrowMultiSelection,
     newDocument,
@@ -294,17 +291,8 @@ export function EditorCanvasHost() {
           snapGuideStore={snapGuideStore}
           remoteSelectionsByElement={remoteSelectionsByElement}
           remoteCursors={remoteCursorRows}
-          laserTrails={laserTrailRows}
           onCanvasPointerMove={(x, y, target) => {
             canvasPointerRef.current = pastePointer(x, y, target ?? null);
-            if (canvasTool === 'laser' && x !== null && y !== null) {
-              // The pen rides the sample so peers draw MY laser (docs/specs/008-canvas/laser-panel.md).
-              broadcastLaser(x, y, laserConfig);
-              // Laser mode hides the cursor indicator on peer screens —
-              // the laser dot is the cursor. Clear any prior position.
-              broadcastCursor(null);
-              return;
-            }
             broadcastCursor(x !== null && y !== null ? { x, y } : null);
           }}
           onSelectMarquee={selectMarquee}

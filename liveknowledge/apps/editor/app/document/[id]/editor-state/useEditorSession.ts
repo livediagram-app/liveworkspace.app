@@ -168,7 +168,7 @@ export function useEditorSession({
     setImportError,
   } = persistence;
   // Realtime presence state (who's connected + their cursors / selections
-  // / laser trails / tab focus). See usePresenceState; the room writes it
+  // / tab focus). See usePresenceState; the room writes it
   // via the setters, the presence-row builders read the values.
   const {
     livePresence,
@@ -184,8 +184,6 @@ export function useEditorSession({
     setRemoteSelections,
     remoteCursors,
     setRemoteCursors,
-    remoteLaserTrails,
-    setRemoteLaserTrails,
     remoteViewports,
     setRemoteViewports,
     followerIds,
@@ -193,13 +191,6 @@ export function useEditorSession({
   } = usePresenceState();
   // Who we follow, for the room connection to say again on a new socket; filled once useFollowMe exists below.
   const followingRef = useRef<string | null>(null);
-  // Local laser trail — held in state so the overlay re-renders when
-  // we append a point, but mutations stay cheap by always producing a
-  // bounded array.
-  // `localLaserTrail` now comes from useEditorBroadcast, declared
-  // further down once the WS gates (roomRef, documentShareable...)
-  // are in scope. Editor-page still reads it for the laserTrailRows
-  // aggregator that Canvas consumes.
   // Dismissing a "shared with you" row lives in useDocumentListActions
   // (via useDocumentActions below), shared with /explorer and /new.
   // Tab ids whose full payload has been fetched. Hydration loads the
@@ -367,8 +358,6 @@ export function useEditorSession({
     setRemoteSelections,
     remoteCursors,
     setRemoteCursors,
-    remoteLaserTrails,
-    setRemoteLaserTrails,
     remoteViewports,
     setRemoteViewports,
     followerIds,

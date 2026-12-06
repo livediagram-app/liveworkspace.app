@@ -15,7 +15,7 @@ import type { EditorSession } from './useEditorSession';
 import type { EditorCollaboration } from './useEditorCollaboration';
 import type { EditorViewport } from './useEditorViewport';
 
-// What the collaborate surfaces read: the presence rows (avatars, cursors, laser trails, selections, locks), the
+// What the collaborate surfaces read: the presence rows (avatars, cursors, selections, locks), the
 // comment rows, the assigned actions and their rows, and the visitor's join screen gate.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
@@ -23,7 +23,6 @@ import type { EditorViewport } from './useEditorViewport';
 export function useEditorComments({
   documentSlice,
   selectionSlice,
-  toolsSlice,
   sessionSlice,
   collaborationSlice,
 }: {
@@ -47,7 +46,6 @@ export function useEditorComments({
     loadedExistingDocument,
   } = documentSlice;
   const { activeId, identityPromptOpen } = selectionSlice;
-  const { laserPen } = toolsSlice;
   const {
     selfParticipant,
     documentShareable,
@@ -58,19 +56,17 @@ export function useEditorComments({
     remoteTabFocus,
     remoteSelections,
     remoteCursors,
-    remoteLaserTrails,
     documentId,
     hydrated,
   } = sessionSlice;
-  const { activeTab, localLaserTrail } = collaborationSlice;
+  const { activeTab } = collaborationSlice;
   // Derived realtime presence rows (avatars per tab, remote cursors,
-  // laser trails, per-element selections) and the concurrent-selection
+  // per-element selections) and the concurrent-selection
   // lock (docs/specs/007-editor/editor-app.md). Pure derivation over the usePresenceState values +
-  // the local laser trail. See usePresenceRows.
+  // See usePresenceRows.
   const {
     participantsByTab,
     remoteCursorRows,
-    laserTrailRows,
     remoteSelectionsByElement,
     agentFocusByElement,
     lockedByOther,
@@ -86,9 +82,6 @@ export function useEditorComments({
     remoteTabFocus,
     remoteCursors,
     remoteSelections,
-    remoteLaserTrails,
-    localLaserTrail,
-    selfLaserConfig: laserPen.config,
   });
   // Comment-bearing element rows for the floating Comments panel.
   // Only the boxed elements carry threads (arrows can't), so the
@@ -199,7 +192,6 @@ export function useEditorComments({
   return {
     participantsByTab,
     remoteCursorRows,
-    laserTrailRows,
     remoteSelectionsByElement,
     agentFocusByElement,
     lockedByOther,

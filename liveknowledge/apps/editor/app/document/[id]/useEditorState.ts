@@ -46,7 +46,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   const collaborationSlice = useEditorCollaboration({
     documentSlice,
     selectionSlice,
-    toolsSlice,
     sessionSlice,
     persistenceSlice,
   });

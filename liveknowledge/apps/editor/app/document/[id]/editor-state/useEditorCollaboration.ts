@@ -22,7 +22,6 @@ import { useArticleCaretBroadcast } from '@/hooks/collab/useArticleCaretBroadcas
 import { useArticleHoldBroadcast } from '@/hooks/collab/useArticleHoldBroadcast';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorSelection } from './useEditorSelection';
-import type { EditorTools } from './useEditorTools';
 import type { EditorSession } from './useEditorSession';
 import type { EditorPersistence } from './useEditorPersistence';
 import type { Tab } from '@liveknowledge/document';
@@ -51,20 +50,18 @@ const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
 
 // The room: in-place resync, the agent changeset feed, the selection-lock release, the WebSocket room and presence
 // broadcast, the lazy per-tab load, teams and comment mentions, the active tab, comment reactions, the editor mode,
-// the outbound cursor / laser / drag / caret broadcasts, and the stranded-active-tab repair.
+// the outbound cursor / drag / caret broadcasts, and the stranded-active-tab repair.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
 // before it.
 export function useEditorCollaboration({
   documentSlice,
   selectionSlice,
-  toolsSlice,
   sessionSlice,
   persistenceSlice,
 }: {
   documentSlice: EditorDocument;
   selectionSlice: EditorSelection;
-  toolsSlice: EditorTools;
   sessionSlice: EditorSession;
   persistenceSlice: EditorPersistence;
 }) {
@@ -89,7 +86,6 @@ export function useEditorCollaboration({
     setEditingId,
     setMultiSelectedIds,
   } = selectionSlice;
-  const { canvasTool } = toolsSlice;
   const {
     selfParticipant,
     setSelfParticipant,
@@ -110,7 +106,6 @@ export function useEditorCollaboration({
     setRemoteTabFocus,
     setRemoteSelections,
     setRemoteCursors,
-    setRemoteLaserTrails,
     setRemoteViewports,
     setFollowerIds,
     followingRef,
@@ -244,7 +239,6 @@ export function useEditorCollaboration({
     setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
-    setRemoteLaserTrails,
     setRemoteViewports,
     setDocumentName,
     setSelfParticipant,
@@ -383,20 +377,15 @@ export function useEditorCollaboration({
   // The tool the editor starts with is Select, on a phone too: a knowledgebase page has no hand tool
   // (docs/specs/030-knowledgebase/page-surface.md "No zoom and no panning").
 
-  // Outbound realtime broadcasters (cursor + laser) and the local
-  // laser-trail buffer live in useEditorBroadcast. Same throttle,
-  // same gates, same trail-clears-on-tool-change behaviour as
-  // before, just out of the page file.
-  const { broadcastCursor, broadcastLaser, broadcastViewport, localLaserTrail } =
-    useEditorBroadcast({
-      roomRef,
-      hydrated,
-      documentId,
-      documentShareable,
-      documentTeamId,
-      activeId,
-      canvasTool,
-    });
+  // Outbound realtime broadcasters (cursor, viewport) live in useEditorBroadcast.
+  const { broadcastCursor, broadcastViewport } = useEditorBroadcast({
+    roomRef,
+    hydrated,
+    documentId,
+    documentShareable,
+    documentTeamId,
+    activeId,
+  });
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
@@ -455,9 +444,7 @@ export function useEditorCollaboration({
     refreshLivePoster,
     setTagColour,
     broadcastCursor,
-    broadcastLaser,
     broadcastViewport,
-    localLaserTrail,
   };
 }
 

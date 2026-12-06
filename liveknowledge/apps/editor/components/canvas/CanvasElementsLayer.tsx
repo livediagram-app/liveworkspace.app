@@ -35,7 +35,6 @@ import { FindHighlightOverlay } from '@/components/find/FindHighlightOverlay';
 import { LayerSelectionChrome } from '@/components/canvas/LayerSelectionChrome';
 import type { BoxedShared } from '@/components/canvas/boxed-shared';
 import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
-import { ZoomedLaserOverlay } from '@/components/canvas/view-readers';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PageClip } from '@/components/canvas/PageClip';
 
@@ -84,7 +83,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     drawDrag,
     imageContext,
     isPaintMode,
-    laserTrails,
     onBeginArrowCurveDrag,
     onBeginArrowCurvePointDrag,
     onBeginArrowBend,
@@ -383,12 +381,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
           <FindHighlightOverlay elements={elements} />
 
           <RemoteCursors cursors={remoteCursors} paint={identityVars} />
-
-          {/* Laser overlay sits inside the viewport-transformed wrapper
-            so trail coordinates (canvas-space) pan + zoom with
-            elements. The overlay component owns its own RAF loop
-            and only runs while there's at least one active trail. */}
-          <ZoomedLaserOverlay trails={laserTrails} />
 
           {/* What a relayed changeset touched (docs/specs/024-agents/agent-changesets.md "In the editor"):
           above the elements, below the selection chrome. */}

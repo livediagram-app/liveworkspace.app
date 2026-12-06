@@ -1,4 +1,3 @@
-import type { ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import type { RemoteSelector } from '@/lib/presence-rows';
@@ -94,22 +93,6 @@ export type CanvasProps = {
   // and the way out of it. Null / absent = not following anybody.
   followingName?: string | null;
   onStopFollowing?: () => void;
-  // The laser pen (docs/specs/008-canvas/spotlight-panel.md). Owned in editor state, not here: the broadcaster
-  // stamps it onto every sample and the trail rows carry it, both of which sit
-  // above Canvas — so Canvas forwards it to the panel rather than owning it.
-  laserConfig?: import('@/lib/laser-config').LaserConfig;
-  onChangeLaserField?: <K extends keyof import('@/lib/laser-config').LaserConfig>(
-    field: K,
-    value: import('@/lib/laser-config').LaserConfig[K],
-  ) => void;
-  // Laser Panel (docs/specs/008-canvas/spotlight-panel.md): where it sits.
-  laserPanelPosition?: { x: number; y: number } | null;
-  onMoveLaserPanel?: (x: number, y: number) => void;
-  onResetLaserPanel?: () => void;
-  // Spotlight Panel (docs/specs/008-canvas/spotlight-panel.md): where it sits.
-  spotlightPanelPosition?: { x: number; y: number } | null;
-  onMoveSpotlightPanel?: (x: number, y: number) => void;
-  onResetSpotlightPanel?: () => void;
   // The format painter's settings (docs/specs/008-canvas/format-panel.md) and what its brush holds. Owned
   // in editor state, where the paint happens; Canvas forwards them.
   formatConfig?: import('@liveworkspace/workbench/lib/format-config').FormatConfig;
@@ -130,17 +113,6 @@ export type CanvasProps = {
   // participant identity. Rendered inside the transformed wrapper so
   // they pan and zoom with the canvas.
   remoteCursors: { id: string; name: string; color: string; x: number; y: number }[];
-  // Laser-pointer trails for the LaserOverlay — local user first
-  // followed by any peers laser-pointing on the active tab. The
-  // overlay handles fading and cleanup; Canvas just renders.
-  // A store, read by the laser overlay alone (docs/specs/008-canvas/canvas-performance.md).
-  laserTrails: ReadableStore<
-    {
-      participantId: string;
-      color: string;
-      points: { x: number; y: number; t: number }[];
-    }[]
-  >;
   // `target` is what the pointer is over, so a paste can tell the canvas from
   // a floating panel lying on top of it (@liveworkspace/workbench/lib/canvas-pointer.ts).
   onCanvasPointerMove: (

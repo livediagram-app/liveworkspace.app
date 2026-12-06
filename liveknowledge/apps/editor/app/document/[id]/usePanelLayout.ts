@@ -12,12 +12,8 @@ type Pos = { x: number; y: number };
 export function usePanelLayout() {
   const [mapPosition, setMapPosition] = useState<Pos | null>(null);
   const [commentsPanelPosition, setCommentsPanelPosition] = useState<Pos | null>(null);
-  // Laser Panel (docs/specs/008-canvas/laser-panel.md): present only while the Laser tool is active, so
-  // position only — there is nothing to minimise when leaving the tool dismisses the panel outright.
-  const [laserPanelPosition, setLaserPanelPosition] = useState<Pos | null>(null);
-  // Spotlight Panel (docs/specs/008-canvas/spotlight-panel.md): the same.
-  const [spotlightPanelPosition, setSpotlightPanelPosition] = useState<Pos | null>(null);
-  // Format Panel (docs/specs/008-canvas/format-panel.md): the same.
+  // Format Panel (docs/specs/008-canvas/format-panel.md): present only while the Format tool is active, so
+  // position only.
   const [formatPanelPosition, setFormatPanelPosition] = useState<Pos | null>(null);
   // Zen / focus mode (docs/specs/007-editor/zen-mode.md): hide all the chrome (header, tab
   // bar, panels, docks) so only the canvas content + zoom controls
@@ -29,10 +25,6 @@ export function usePanelLayout() {
     setMapPosition,
     commentsPanelPosition,
     setCommentsPanelPosition,
-    laserPanelPosition,
-    setLaserPanelPosition,
-    spotlightPanelPosition,
-    setSpotlightPanelPosition,
     formatPanelPosition,
     setFormatPanelPosition,
     zenMode,

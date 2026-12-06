@@ -37,10 +37,6 @@ export function SelectIcon({ size = 14 }: IconSizeProps = {}) {
   return <ModeGlyphIcon mode="select" size={size} />;
 }
 
-export function LaserIcon({ size = 14 }: IconSizeProps = {}) {
-  return <ModeGlyphIcon mode="laser" size={size} />;
-}
-
 // Slide Deck (docs/specs/012-collaboration/presentation-mode.md): a card with a smaller one behind it, which is what a
 // deck IS. Deliberately not a "play" triangle — the tool opens the workbench
 // where you build slides, and only the Start button inside it presents.
@@ -64,13 +60,6 @@ export { ThemeLookIcon } from '@liveknowledge/ui';
 // element's style and paints it onto others. Two-phase persistent mode
 // (pick a base, then tap targets).
 export { FormatPainterIcon } from '@liveknowledge/ui';
-
-// Spotlight tool (docs/specs/008-canvas/canvas-and-palette.md): a focus glyph — a bright centre dot ringed
-// by a circle with short rays beaming outward, reading as "the cursor
-// emits light" without copying the laser-pointer beam.
-export function SpotlightIcon({ size = 14 }: IconSizeProps = {}) {
-  return <ModeGlyphIcon mode="spotlight" size={size} />;
-}
 
 // Zen / focus mode (docs/specs/007-editor/zen-mode.md): an "expand to fullscreen" glyph (four
 // corner arrows pushing outward) for the palette enter button.

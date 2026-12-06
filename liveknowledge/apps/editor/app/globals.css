@@ -616,28 +616,6 @@
   pointer-events: none;
 }
 
-/*
- * Spotlight tool cursor (docs/specs/008-canvas/canvas-and-palette.md). The OS cursor is HIDDEN: the glowing dot
- * is drawn by SpotlightOverlay as a DOM element locked to the light's centre
- * (a data-URI SVG cursor renders inconsistently across browsers and silently
- * falls back). Returned as the `cursor-spotlight` class by canvasCursorClass.
- */
-.cursor-spotlight {
-  cursor: none;
-}
-
-/*
- * Hide it over elements too. Arrow hit-bands set `pointer-events: stroke`
- * (re-enabling themselves despite the layer's pointer-events:none) and carry
- * their own hover cursor inline, so without this they'd flip back to a move /
- * pointer cursor mid-spotlight. Scoped to [data-element-id] so floating panels
- * keep theirs (mirrors cursor-eraser).
- */
-.cursor-spotlight [data-element-id],
-.cursor-spotlight [data-element-id] * {
-  cursor: none !important;
-}
-
 /* Sticky-note paper peel (docs/specs/008-canvas/canvas-and-palette.md): the note is glued along its top strip
    and the rest of the sheet lifts ever so slightly off the canvas. The note
    itself never changes — same flat rectangle, same fill — and no mask or

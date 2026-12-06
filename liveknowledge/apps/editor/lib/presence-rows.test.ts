@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Participant } from './identity';
 import {
-  buildLaserTrailRows,
   buildParticipantsByTab,
   buildRemoteCursorRows,
   buildRemoteSelectionsByElement,
@@ -200,26 +199,6 @@ describe('buildRemoteCursorRows', () => {
     ]);
     const rows = buildRemoteCursorRows(cursors, byId(self, a, p('c')), 'me', 't1');
     expect(rows).toEqual([{ id: 'a', name: 'A', color: '#123456', x: 5, y: 6 }]);
-  });
-});
-
-describe('buildLaserTrailRows', () => {
-  it('puts the local trail first, then active-tab present peers', () => {
-    const self = p('me', { color: '#fff' });
-    const a = p('a', { color: '#aaa' });
-    const rows = buildLaserTrailRows({
-      localLaserTrail: [{ x: 0, y: 0, t: 1 }],
-      remoteLaserTrails: new Map([
-        ['a', { tabId: 't1', points: [{ x: 1, y: 1, t: 2 }] }],
-        ['b', { tabId: 't2', points: [{ x: 2, y: 2, t: 3 }] }], // other tab -> dropped
-      ]),
-      livePresenceById: byId(self, a),
-      selfId: 'me',
-      selfColor: '#fff',
-      activeId: 't1',
-    });
-    expect(rows.map((r) => r.participantId)).toEqual(['me', 'a']);
-    expect(rows[0]!.color).toBe('#fff');
   });
 });
 

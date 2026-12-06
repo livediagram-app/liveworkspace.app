@@ -1,5 +1,4 @@
 import { useCanvasTool } from '@/hooks/canvas/useCanvasTool';
-import { useLaserConfig } from '@/hooks/canvas/useLaserConfig';
 import { useFormatConfig } from '@liveworkspace/workbench/hooks/canvas/useFormatConfig';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { usePanelLayout } from '../usePanelLayout';
@@ -23,7 +22,7 @@ export function useEditorTools({
   // Unmemoised by the React Compiler, as the one hook it was cut from was (see ../useEditorState.ts).
   'use no memo';
   const { embedMode, tabs } = documentSlice;
-  const { activeId, setSelectedId, setFormatSourceId, setMultiSelectedIds } = selectionSlice;
+  const { activeId, setFormatSourceId } = selectionSlice;
   // Drag state lives inside the useEditorDrag hook, lifted out of
   // this component to keep the page focused on orchestration. The
   // hook is invoked further down (after `tick`, `commit`,
@@ -34,12 +33,9 @@ export function useEditorTools({
   // returned view-model (see the return below).
   const panelLayout = usePanelLayout();
   const dialogs = useEditorDialogs();
-  // Canvas tool (Pan / Select / Laser). See useCanvasTool: the raw
+  // Canvas tool (Select / Format). See useCanvasTool: the raw
   // setter serves internal auto-switches, the tracked selectCanvasTool
   // serves the user-facing pickers.
-  // The laser pen (docs/specs/008-canvas/laser-panel.md): persisted per browser, published with every
-  // laser sample, and edited from the Laser Panel.
-  const laserPen = useLaserConfig();
   // The format painter's settings (docs/specs/008-canvas/format-panel.md): which parts of a copied style
   // travel, read by the paint and edited from the Format Panel.
   const formatSettings = useFormatConfig();
@@ -56,29 +52,14 @@ export function useEditorTools({
   // identityPromptOpen (from useEditorUiState) gates the derived
   // `identityOnlyScreenOpen` chrome flag; it closes through useTemplateFlow's
   // `confirmIdentity` / `cancelIdentity`.
-  // User-facing tool picker. Spotlight (docs/specs/008-canvas/canvas-and-palette.md) is a non-editing presenter
-  // mode, so entering it clears any selection: an element selected beforehand
-  // would otherwise keep its handles (dimmed under the shroud) and pop back
-  // on exit. Wraps the tracked selectCanvasTool so every entry point (palette
-  // dropdown, keyboard) routes through it; internal auto-switches keep using
-  // the raw setCanvasTool and are unaffected.
+  // User-facing tool picker. Wraps the tracked selectCanvasTool so every entry point (palette dropdown, keyboard)
+  // routes through it; internal auto-switches keep using the raw setCanvasTool and are unaffected.
   const pickCanvasTool = (tool: CanvasTool) => {
-    // Format / Laser / Spotlight all act on existing
-    // content, so they're unavailable on an empty canvas — the palette greys
-    // them out, and this guards the keyboard-shortcut path to match. Select +
-    // Hand stay available.
+    // Format acts on existing content, so it is unavailable on an empty canvas: the palette greys it out, and this
+    // guards the keyboard-shortcut path to match.
     const tabForTool = tabs.find((t) => t.id === activeId) ?? tabs[0];
-    if (
-      tabForTool &&
-      tabForTool.elements.length === 0 &&
-      (tool === 'format' || tool === 'laser' || tool === 'spotlight')
-    ) {
+    if (tabForTool && tabForTool.elements.length === 0 && tool === 'format') {
       return;
-    }
-    // Spotlight is a non-editing presenter mode, so it clears the selection on entry.
-    if (tool === 'spotlight') {
-      setSelectedId(null);
-      setMultiSelectedIds(new Set());
     }
     selectCanvasTool(tool);
   };
@@ -86,7 +67,6 @@ export function useEditorTools({
   return {
     panelLayout,
     dialogs,
-    laserPen,
     formatSettings,
     canvasTool,
     setCanvasTool,

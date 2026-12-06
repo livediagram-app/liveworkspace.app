@@ -4,7 +4,7 @@ import type { ShapeKind, TextPresetId } from '@liveknowledge/document';
 import type { PendingDraw } from '@/lib/draw-mode';
 import type { PaletteTint } from '@/components/palette/palette-controls';
 
-export type CanvasTool = 'pan' | 'select' | 'laser' | 'spotlight' | 'format';
+export type CanvasTool = 'pan' | 'select' | 'format';
 
 // The palette strip's inputs (docs/specs/007-editor/toolbar-layout.md): the canvas tool, the add
 // handlers every tile calls, and the tab's state the tiles read.
