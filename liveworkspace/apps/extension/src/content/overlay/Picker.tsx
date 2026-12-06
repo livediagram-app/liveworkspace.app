@@ -61,7 +61,13 @@ export function Picker({ onPick, onCancel }: Props) {
           {/* Everything dims but the area: one shadow round it rather than four panes. */}
           <div
             className="absolute border-2 border-white"
-            style={{ left: showing.x, top: showing.y, width: showing.w, height: showing.h, boxShadow: '0 0 0 1px rgba(15,23,42,0.4), 0 0 0 100vmax rgba(15,23,42,0.5)' }}
+            style={{
+              left: showing.x,
+              top: showing.y,
+              width: showing.w,
+              height: showing.h,
+              boxShadow: '0 0 0 1px rgba(15,23,42,0.4), 0 0 0 100vmax rgba(15,23,42,0.5)',
+            }}
           />
           <span
             className="absolute rounded-md bg-slate-900 px-2 py-1 text-[11px] font-semibold text-white tabular-nums"

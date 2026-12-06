@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../shared/places';
-import { buildPayload, KINDS, kindInfo, placeLabel, rememberedPlace, rememberPlace, samePlace, saveLabel, startingPlace } from './payload';
+import {
+  buildPayload,
+  KINDS,
+  kindInfo,
+  placeLabel,
+  rememberedPlace,
+  rememberPlace,
+  samePlace,
+  saveLabel,
+  startingPlace,
+} from './payload';
 
-const todo: Place = { kind: 'card', itemId: 'plan1', title: 'Q1 Launch Plan', part: 'col-todo', partName: 'To do' };
+const todo: Place = {
+  kind: 'card',
+  itemId: 'plan1',
+  title: 'Q1 Launch Plan',
+  part: 'col-todo',
+  partName: 'To do',
+};
 const doing: Place = { ...todo, part: 'col-doing', partName: 'Doing' };
 
 describe('buildPayload', () => {
@@ -20,8 +36,20 @@ describe('buildPayload', () => {
 
   it('sends the summary only while it is on, trimmed, with the note, quote and picture', () => {
     const image = { dataUrl: 'data:image/png;base64,AA', width: 576, height: 332 };
-    const draft = { ...page, quote: ' AI asks included ', note: ' ours are extra ', summary: ' £8 a seat. ', image };
-    expect(buildPayload({ ...draft, withSummary: true })).toEqual({ ...page, quote: 'AI asks included', note: 'ours are extra', summary: '£8 a seat.', image });
+    const draft = {
+      ...page,
+      quote: ' AI asks included ',
+      note: ' ours are extra ',
+      summary: ' £8 a seat. ',
+      image,
+    };
+    expect(buildPayload({ ...draft, withSummary: true })).toEqual({
+      ...page,
+      quote: 'AI asks included',
+      note: 'ours are extra',
+      summary: '£8 a seat.',
+      image,
+    });
     expect(buildPayload({ ...draft, withSummary: false }).summary).toBeNull();
   });
 
@@ -40,10 +68,19 @@ describe('places', () => {
 
   it('remembers the last place per kind, and reads it back', () => {
     const last = rememberPlace({ design: { itemId: 'd1', title: 'Spring' } }, todo);
-    expect(last).toEqual({ design: { itemId: 'd1', title: 'Spring' }, card: { itemId: 'plan1', title: 'Q1 Launch Plan', extra: 'col-todo' } });
+    expect(last).toEqual({
+      design: { itemId: 'd1', title: 'Spring' },
+      card: { itemId: 'plan1', title: 'Q1 Launch Plan', extra: 'col-todo' },
+    });
     expect(rememberedPlace('card', last)).toEqual({ ...todo, partName: null });
     expect(rememberedPlace('diagram', last)).toBeNull();
-    expect(rememberedPlace('design', last)).toEqual({ kind: 'design', itemId: 'd1', title: 'Spring', part: null, partName: null });
+    expect(rememberedPlace('design', last)).toEqual({
+      kind: 'design',
+      itemId: 'd1',
+      title: 'Spring',
+      part: null,
+      partName: null,
+    });
   });
 
   it('starts at the remembered place, named fully from the list when it is there', () => {

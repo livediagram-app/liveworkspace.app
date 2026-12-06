@@ -7,7 +7,9 @@ afterEach(() => {
 
 describe('trimText', () => {
   it('folds runs of spaces and blank lines', () => {
-    expect(trimText('  Simple   pricing  for teams \n\n\n\n Starter \n £0  ')).toBe('Simple pricing for teams\n\nStarter\n£0');
+    expect(trimText('  Simple   pricing  for teams \n\n\n\n Starter \n £0  ')).toBe(
+      'Simple pricing for teams\n\nStarter\n£0',
+    );
   });
 
   it('cuts at the limit with an ellipsis', () => {
@@ -21,7 +23,11 @@ describe('trimText', () => {
 describe('pageContext', () => {
   it('sends the selection when there is one', () => {
     document.title = 'Issue 482';
-    expect(pageContext(document, '  When a card needs 3DS  ')).toMatchObject({ title: 'Issue 482', text: 'When a card needs 3DS', selection: true });
+    expect(pageContext(document, '  When a card needs 3DS  ')).toMatchObject({
+      title: 'Issue 482',
+      text: 'When a card needs 3DS',
+      selection: true,
+    });
   });
 
   it('else the page text, trimmed', () => {

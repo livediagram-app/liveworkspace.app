@@ -1,7 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { intentOf, modKey, moveIndex, trapTab } from './keys';
 
-const key = (k: string, mods: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean; isComposing: boolean }> = {}) => ({
+const key = (
+  k: string,
+  mods: Partial<{
+    metaKey: boolean;
+    ctrlKey: boolean;
+    altKey: boolean;
+    shiftKey: boolean;
+    isComposing: boolean;
+  }> = {},
+) => ({
   key: k,
   metaKey: false,
   ctrlKey: false,
@@ -53,9 +62,15 @@ describe('moveIndex', () => {
 
 describe('trapTab', () => {
   const setup = () => {
-    document.body.innerHTML = '<div id="c"><input id="a"><button id="m">M</button><button id="z">Z</button><button disabled>D</button></div><button id="out">Out</button>';
+    document.body.innerHTML =
+      '<div id="c"><input id="a"><button id="m">M</button><button id="z">Z</button><button disabled>D</button></div><button id="out">Out</button>';
     const c = document.getElementById('c') as HTMLElement;
-    return { c, a: document.getElementById('a') as HTMLElement, z: document.getElementById('z') as HTMLElement, out: document.getElementById('out') as HTMLElement };
+    return {
+      c,
+      a: document.getElementById('a') as HTMLElement,
+      z: document.getElementById('z') as HTMLElement,
+      out: document.getElementById('out') as HTMLElement,
+    };
   };
 
   it('wraps from the last control to the first, and back with Shift', () => {

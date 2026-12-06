@@ -17,7 +17,13 @@ export const INK = '#e11d48';
 export const BLUR_CELL = 10;
 
 /** Averages each `cell` square of `rect` in an RGBA buffer, in place. */
-export function pixelate(data: Uint8ClampedArray, width: number, height: number, rect: Rect, cell: number): void {
+export function pixelate(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  rect: Rect,
+  cell: number,
+): void {
   const size = Math.max(1, Math.round(cell));
   const x0 = Math.max(0, Math.floor(rect.x));
   const y0 = Math.max(0, Math.floor(rect.y));
@@ -73,13 +79,20 @@ export function arrowHead(from: Point, to: Point, size: number): [Point, Point] 
 /** A shape worth keeping: a box or blur with some area, an arrow with some length, text with words. */
 export function isShape(shape: Shape): boolean {
   if (shape.tool === 'text') return shape.text.trim().length > 0;
-  if (shape.tool === 'arrow') return Math.hypot(shape.to.x - shape.from.x, shape.to.y - shape.from.y) >= 6;
+  if (shape.tool === 'arrow')
+    return Math.hypot(shape.to.x - shape.from.x, shape.to.y - shape.from.y) >= 6;
   return shape.rect.w >= 4 && shape.rect.h >= 4;
 }
 
 /** The base crop with every shape over it, in order. `scale` is the crop's pixels per CSS px, so strokes and type
  *  read the same at any devicePixelRatio. */
-export function drawMarkup(ctx: CanvasRenderingContext2D, base: CanvasImageSource, size: { w: number; h: number }, shapes: Shape[], scale: number): void {
+export function drawMarkup(
+  ctx: CanvasRenderingContext2D,
+  base: CanvasImageSource,
+  size: { w: number; h: number },
+  shapes: Shape[],
+  scale: number,
+): void {
   ctx.clearRect(0, 0, size.w, size.h);
   ctx.drawImage(base, 0, 0, size.w, size.h);
   for (const shape of shapes) {

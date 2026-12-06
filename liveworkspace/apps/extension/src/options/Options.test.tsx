@@ -8,15 +8,23 @@ const mock = (f: unknown) => f as Mock<(...args: unknown[]) => unknown>;
 
 beforeEach(() => {
   resetChrome();
-  globalThis.matchMedia ??= (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia;
+  globalThis.matchMedia ??= (() => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof matchMedia;
   mock(chrome.runtime.sendMessage).mockImplementation(async (message: unknown) => {
     const { rpc } = message as { rpc: string };
-    return rpc === 'session' ? { ok: true, value: { signedIn: true, sub: 'me', email: 'ada@example.com', teams: [] } } : { ok: true, value: null };
+    return rpc === 'session'
+      ? { ok: true, value: { signedIn: true, sub: 'me', email: 'ada@example.com', teams: [] } }
+      : { ok: true, value: null };
   });
-  Object.assign(chrome.commands, { getAll: async () => [
-    { name: '_execute_action', description: '', shortcut: 'Alt+Shift+L' },
-    { name: 'capture', description: 'Capture part of this page', shortcut: '' },
-  ] });
+  Object.assign(chrome.commands, {
+    getAll: async () => [
+      { name: '_execute_action', description: '', shortcut: 'Alt+Shift+L' },
+      { name: 'capture', description: 'Capture part of this page', shortcut: '' },
+    ],
+  });
 });
 afterEach(cleanup);
 
@@ -63,7 +71,9 @@ describe('options', () => {
     const newTab = await screen.findByRole('switch', { name: 'Your day on the new tab' });
     await vi.waitFor(() => expect((newTab as HTMLButtonElement).disabled).toBe(false));
     await act(async () => fireEvent.click(newTab));
-    await act(async () => fireEvent.click(screen.getByRole('switch', { name: 'Call notifications' })));
+    await act(async () =>
+      fireEvent.click(screen.getByRole('switch', { name: 'Call notifications' })),
+    );
     await act(async () => fireEvent.click(screen.getByRole('radio', { name: 'Dark' })));
     const s = await readSettings();
     expect([s.newTab, s.callNotifications, s.appearance]).toEqual([true, false, 'dark']);
@@ -77,6 +87,9 @@ describe('options', () => {
     render(<Options />);
     expect(await screen.findByText(/As ada@example.com/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign Out' }));
-    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({ rpc: 'signOut', arg: undefined });
+    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
+      rpc: 'signOut',
+      arg: undefined,
+    });
   });
 });

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { capSize, isDrag, MAX_EDGE, placeCrop, rectBetween, shotScale, sizeLabel, sourceRect } from './crop';
+import {
+  capSize,
+  isDrag,
+  MAX_EDGE,
+  placeCrop,
+  rectBetween,
+  shotScale,
+  sizeLabel,
+  sourceRect,
+} from './crop';
 
 const bounds = { w: 1440, h: 900 };
 
@@ -12,8 +21,18 @@ describe('rectBetween', () => {
   });
 
   it('stays inside the viewport when the pointer leaves it', () => {
-    expect(rectBetween({ x: 1400, y: 880 }, { x: 1600, y: 1000 }, bounds)).toEqual({ x: 1400, y: 880, w: 40, h: 20 });
-    expect(rectBetween({ x: -20, y: -5 }, { x: 10, y: 10 }, bounds)).toEqual({ x: 0, y: 0, w: 10, h: 10 });
+    expect(rectBetween({ x: 1400, y: 880 }, { x: 1600, y: 1000 }, bounds)).toEqual({
+      x: 1400,
+      y: 880,
+      w: 40,
+      h: 20,
+    });
+    expect(rectBetween({ x: -20, y: -5 }, { x: 10, y: 10 }, bounds)).toEqual({
+      x: 0,
+      y: 0,
+      w: 10,
+      h: 10,
+    });
   });
 });
 
@@ -39,13 +58,28 @@ describe('the area in the shot', () => {
 
   it('crops at the device pixel ratio', () => {
     const shot = { w: 2880, h: 1800 };
-    expect(sourceRect({ x: 432, y: 138, w: 576, h: 332 }, 2, shot)).toEqual({ x: 864, y: 276, w: 1152, h: 664 });
+    expect(sourceRect({ x: 432, y: 138, w: 576, h: 332 }, 2, shot)).toEqual({
+      x: 864,
+      y: 276,
+      w: 1152,
+      h: 664,
+    });
   });
 
   it('rounds fractional ratios to whole pixels and never reads past the shot', () => {
     const shot = { w: 2160, h: 1350 };
-    expect(sourceRect({ x: 10.3, y: 0, w: 99.7, h: 50 }, 1.5, shot)).toEqual({ x: 15, y: 0, w: 150, h: 75 });
-    expect(sourceRect({ x: 1400, y: 880, w: 100, h: 100 }, 1.5, shot)).toEqual({ x: 2100, y: 1320, w: 60, h: 30 });
+    expect(sourceRect({ x: 10.3, y: 0, w: 99.7, h: 50 }, 1.5, shot)).toEqual({
+      x: 15,
+      y: 0,
+      w: 150,
+      h: 75,
+    });
+    expect(sourceRect({ x: 1400, y: 880, w: 100, h: 100 }, 1.5, shot)).toEqual({
+      x: 2100,
+      y: 1320,
+      w: 60,
+      h: 30,
+    });
   });
 });
 

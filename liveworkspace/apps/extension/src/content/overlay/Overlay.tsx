@@ -50,22 +50,35 @@ function firstView(command: OverlayCommand, selection: string): View {
 }
 
 /** Two frames: the browser has painted the page without us before the shot is taken. */
-const painted = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 30))));
+const painted = () =>
+  new Promise<void>((done) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 30))),
+  );
 
 const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
 
 const failure = (e: unknown, fallback: string) =>
-  e instanceof RpcError && e.code === 'signed_out' ? 'Sign in to liveworkspace first.' : e instanceof RpcError && e.code === 'offline' ? 'You look to be offline.' : fallback;
+  e instanceof RpcError && e.code === 'signed_out'
+    ? 'Sign in to liveworkspace first.'
+    : e instanceof RpcError && e.code === 'offline'
+      ? 'You look to be offline.'
+      : fallback;
 
 export function Overlay({ command, target, before, selection, onHidden, onDone }: Props) {
   const [view, setView] = useState<View>(() => firstView(command, selection));
   const [appearance, setAppearance] = useState<Appearance>(() => appearanceOf('system'));
   // The page as it was when the person asked: a click in the overlay can drop their selection.
-  const page = useMemo(() => pageContext(document, command.overlay === 'ask' ? command.text || selection : selection), [command, selection]);
+  const page = useMemo(
+    () => pageContext(document, command.overlay === 'ask' ? command.text || selection : selection),
+    [command, selection],
+  );
 
   useEffect(() => {
     let live = true;
-    void readSettings().then((s) => live && setAppearance(appearanceOf(s.appearance)), () => undefined);
+    void readSettings().then(
+      (s) => live && setAppearance(appearanceOf(s.appearance)),
+      () => undefined,
+    );
     return () => {
       live = false;
     };
@@ -119,11 +132,18 @@ export function Overlay({ command, target, before, selection, onHidden, onDone }
     if (before?.isConnected) before.focus({ preventScroll: true });
     // No field to put it in: the link goes on the clipboard instead (extension.md "Command bar").
     const copied = await copyText(item.url);
-    toast({ message: copied ? 'Link copied' : 'The link could not be copied', tone: copied ? 'ok' : 'error' });
+    toast({
+      message: copied ? 'Link copied' : 'The link could not be copied',
+      tone: copied ? 'ok' : 'error',
+    });
   };
 
   const saved = (result: SendResult, place: Place) =>
-    toast({ message: `Saved to ${result.label}`, link: result.link, undo: result.undo == null ? undefined : { place, undo: result.undo } });
+    toast({
+      message: `Saved to ${result.label}`,
+      link: result.link,
+      undo: result.undo == null ? undefined : { place, undo: result.undo },
+    });
 
   const wrapper = `${appearance === 'dark' ? 'dark' : ''} fixed inset-0 font-sans text-slate-900 antialiased dark:text-slate-100`;
 
@@ -140,7 +160,9 @@ export function Overlay({ command, target, before, selection, onHidden, onDone }
             void rpc.openAsk({ context: page }).catch(() => undefined);
             close();
           }}
-          onMakeCard={() => setView({ v: 'sheet', mode: 'card', quote: page.selection ? page.text : null })}
+          onMakeCard={() =>
+            setView({ v: 'sheet', mode: 'card', quote: page.selection ? page.text : null })
+          }
           onCapture={() => setView({ v: 'pick' })}
         />
       )}
@@ -154,10 +176,20 @@ export function Overlay({ command, target, before, selection, onHidden, onDone }
         />
       )}
       {view.v === 'edit' && (
-        <CaptureTray appearance={appearance} base={view.base} area={view.area} page={page} onClose={() => close()} onSaved={saved} />
+        <CaptureTray
+          appearance={appearance}
+          base={view.base}
+          area={view.area}
+          page={page}
+          onClose={() => close()}
+          onSaved={saved}
+        />
       )}
       {view.v === 'sheet' && (
-        <div className="pointer-events-auto fixed inset-0 flex items-center justify-center bg-slate-900/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+        <div
+          className="pointer-events-auto fixed inset-0 flex items-center justify-center bg-slate-900/40 p-4"
+          onMouseDown={(e) => e.target === e.currentTarget && close()}
+        >
           <SaveSheet
             layout="modal"
             appearance={appearance}

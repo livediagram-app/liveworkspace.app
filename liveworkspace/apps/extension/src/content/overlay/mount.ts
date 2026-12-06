@@ -9,13 +9,31 @@ export const HOST_TAG = 'liveworkspace-overlay';
 
 // The page sees our keys as the host's; stop them there so a site's own shortcuts ("s" to search, "j" to move)
 // don't fire while the person types in the bar.
-const KEPT_IN = ['keydown', 'keyup', 'keypress', 'input', 'beforeinput', 'paste', 'copy', 'cut', 'wheel'] as const;
+const KEPT_IN = [
+  'keydown',
+  'keyup',
+  'keypress',
+  'input',
+  'beforeinput',
+  'paste',
+  'copy',
+  'cut',
+  'wheel',
+] as const;
 
-export type Mounted = { host: HTMLElement; root: Root; container: HTMLElement; show: () => void; hide: () => void; hidden: (on: boolean) => void };
+export type Mounted = {
+  host: HTMLElement;
+  root: Root;
+  container: HTMLElement;
+  show: () => void;
+  hide: () => void;
+  hidden: (on: boolean) => void;
+};
 
 export function mountOverlay(doc: Document = document): Mounted {
   const host = doc.createElement(HOST_TAG);
-  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;display:block;';
+  host.style.cssText =
+    'all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;display:block;';
   const shadow = host.attachShadow({ mode: 'closed' });
   const style = doc.createElement('style');
   style.textContent = shadowCss(css);

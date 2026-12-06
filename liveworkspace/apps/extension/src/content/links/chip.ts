@@ -15,14 +15,18 @@ type Field = HTMLInputElement | HTMLTextAreaElement;
 /** The browser's editing command, which keeps the field's undo and tells the page's editor; false where refused. */
 function edit(command: 'insertText' | 'insertHTML', value: string): boolean {
   try {
-    return typeof document.execCommand === 'function' && document.execCommand(command, false, value);
+    return (
+      typeof document.execCommand === 'function' && document.execCommand(command, false, value)
+    );
   } catch {
     return false;
   }
 }
 
 /** The field a paste went into: a plain text field, or the editable root of a rich editor. */
-export function pasteTarget(target: EventTarget | null): { field: Field } | { editor: HTMLElement } | null {
+export function pasteTarget(
+  target: EventTarget | null,
+): { field: Field } | { editor: HTMLElement } | null {
   if (target instanceof HTMLTextAreaElement) return { field: target };
   if (target instanceof HTMLInputElement && TEXT_INPUTS.has(target.type)) return { field: target };
   if (target instanceof HTMLElement && target.isContentEditable) {
@@ -102,7 +106,9 @@ export function createChip({ layer, scheme, title, signal }: Deps) {
 
   function caretBox(target: { field: Field } | { editor: HTMLElement }) {
     if ('editor' in target) {
-      const r = getSelection()?.rangeCount ? getSelection()?.getRangeAt(0).getBoundingClientRect() : null;
+      const r = getSelection()?.rangeCount
+        ? getSelection()?.getRangeAt(0).getBoundingClientRect()
+        : null;
       if (r && (r.width || r.height || r.top)) return r;
       return target.editor.getBoundingClientRect();
     }
@@ -112,9 +118,20 @@ export function createChip({ layer, scheme, title, signal }: Deps) {
   function show(target: { field: Field } | { editor: HTMLElement }, url: string, link: ItemLink) {
     hide();
     let name: string | null = null;
-    const titleButton = h('button', { type: 'button', class: 'btn primary', disabled: true }, 'Title Link');
+    const titleButton = h(
+      'button',
+      { type: 'button', class: 'btn primary', disabled: true },
+      'Title Link',
+    );
     const plain = h('button', { type: 'button', class: 'btn' }, 'Plain URL');
-    const chip = h('div', { class: 'chip', role: 'group', 'aria-label': 'Paste as' }, markElement(link.app, scheme(), 18), 'Paste as', titleButton, plain);
+    const chip = h(
+      'div',
+      { class: 'chip', role: 'group', 'aria-label': 'Paste as' },
+      markElement(link.app, scheme(), 18),
+      'Paste as',
+      titleButton,
+      plain,
+    );
     // The field keeps focus and its caret while the person picks.
     chip.addEventListener('mousedown', (e) => e.preventDefault());
     titleButton.addEventListener('click', () => {
@@ -125,7 +142,11 @@ export function createChip({ layer, scheme, title, signal }: Deps) {
     layer.setScheme(scheme());
     layer.frame.append(chip);
     shown = { chip, timer: setTimeout(hide, CHIP_MS) };
-    const { left, top } = placeAbove(caretBox(target), { width: chip.offsetWidth || 260, height: chip.offsetHeight || 40 }, { width: innerWidth, height: innerHeight });
+    const { left, top } = placeAbove(
+      caretBox(target),
+      { width: chip.offsetWidth || 260, height: chip.offsetHeight || 40 },
+      { width: innerWidth, height: innerHeight },
+    );
     chip.style.left = `${left}px`;
     chip.style.top = `${top}px`;
     void title(link).then(
@@ -140,22 +161,38 @@ export function createChip({ layer, scheme, title, signal }: Deps) {
     );
   }
 
-  document.addEventListener('paste', (e) => {
-    const target = pasteTarget(e.target);
-    const pasted = target && pastedLink(e.clipboardData?.getData('text/plain') ?? '');
-    if (!target || !pasted) return;
-    // After the page's own paste has put the URL in.
-    setTimeout(() => show(target, pasted.url, pasted.link), 0);
-  }, { capture: true, signal });
-  document.addEventListener('keydown', (e) => {
-    if (!shown || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-    hide();
-  }, { capture: true, signal });
-  document.addEventListener('mousedown', (e) => {
-    if (shown && e.target !== layer.host) hide();
-  }, { capture: true, signal });
+  document.addEventListener(
+    'paste',
+    (e) => {
+      const target = pasteTarget(e.target);
+      const pasted = target && pastedLink(e.clipboardData?.getData('text/plain') ?? '');
+      if (!target || !pasted) return;
+      // After the page's own paste has put the URL in.
+      setTimeout(() => show(target, pasted.url, pasted.link), 0);
+    },
+    { capture: true, signal },
+  );
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!shown || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      hide();
+    },
+    { capture: true, signal },
+  );
+  document.addEventListener(
+    'mousedown',
+    (e) => {
+      if (shown && e.target !== layer.host) hide();
+    },
+    { capture: true, signal },
+  );
   // The page scrolling moves the caret away; a field scrolling to show what was pasted doesn't.
-  addEventListener('scroll', (e) => e.target === document && hide(), { capture: true, passive: true, signal });
+  addEventListener('scroll', (e) => e.target === document && hide(), {
+    capture: true,
+    passive: true,
+    signal,
+  });
 
   return { show, hide, isShown: () => Boolean(shown) };
 }

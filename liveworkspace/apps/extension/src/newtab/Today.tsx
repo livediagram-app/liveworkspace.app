@@ -41,16 +41,32 @@ export function DueToday({ viewer, className = '' }: { viewer: string; className
         <h2 id="due-today" className="text-sm font-bold">
           Due Today
         </h2>
-        {plans.length === 1 && <span className="truncate text-xs text-slate-600 dark:text-slate-400">{plans[0]}</span>}
+        {plans.length === 1 && (
+          <span className="truncate text-xs text-slate-600 dark:text-slate-400">{plans[0]}</span>
+        )}
       </div>
-      {due.loading && !cards.length && <div className="h-24 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />}
+      {due.loading && !cards.length && (
+        <div className="h-24 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
+      )}
       <ul>
         {cards.map((card) => (
-          <li key={card.key} className="border-t border-slate-100 first:border-0 dark:border-slate-800">
-            <a href={card.url} className="flex items-center gap-2.5 py-2 text-[13px] hover:underline">
-              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: card.column?.color ?? '#94a3b8' }} />
+          <li
+            key={card.key}
+            className="border-t border-slate-100 first:border-0 dark:border-slate-800"
+          >
+            <a
+              href={card.url}
+              className="flex items-center gap-2.5 py-2 text-[13px] hover:underline"
+            >
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ background: card.column?.color ?? '#94a3b8' }}
+              />
               <span className="min-w-0 flex-1 truncate">
-                {card.ref && <span className="mr-1.5 text-slate-500 dark:text-slate-400">{card.ref}</span>}
+                {card.ref && (
+                  <span className="mr-1.5 text-slate-500 dark:text-slate-400">{card.ref}</span>
+                )}
                 {card.title}
               </span>
               <span
@@ -59,7 +75,11 @@ export function DueToday({ viewer, className = '' }: { viewer: string; className
                 {card.overdue ? 'Overdue' : 'Today'}
               </span>
             </a>
-            {plans.length > 1 && <div className="-mt-1.5 pb-2 pl-5 text-[11px] text-slate-500 dark:text-slate-400">{card.itemTitle}</div>}
+            {plans.length > 1 && (
+              <div className="-mt-1.5 pb-2 pl-5 text-[11px] text-slate-500 dark:text-slate-400">
+                {card.itemTitle}
+              </div>
+            )}
           </li>
         ))}
       </ul>

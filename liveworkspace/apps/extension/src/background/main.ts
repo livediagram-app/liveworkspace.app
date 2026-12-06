@@ -9,6 +9,7 @@ import { ASK_PENDING_KEY, ASK_PORT, serveAsk, type AskContext, type PendingAsk }
 import { createAuth } from './auth';
 import { createCalls } from './calls';
 import { createDestinations } from './destinations';
+import { liftFraming } from './frames';
 import { createInbox } from './inbox';
 import { createItems } from './items';
 import { createLinks, syncLinks } from './links';
@@ -253,6 +254,7 @@ async function start() {
   await chrome.sidePanel
     .setPanelBehavior?.({ openPanelOnActionClick: false })
     .catch(() => undefined);
+  await liftFraming().catch(() => undefined);
   await syncLinks(await readSettings());
   await refreshBadge();
 }

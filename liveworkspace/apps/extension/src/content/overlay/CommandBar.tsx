@@ -1,7 +1,15 @@
 // The command bar (extension.md "Command bar"): search every app from any page, a large live preview of the
 // highlighted item, its actions (Insert Link Here, Open, In Side Panel, Copy Link), and what can be done with the
 // page itself (Ask AI, Make a Card, Capture). Keyboard-first: one listbox of items then page actions.
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import type { Appearance, ItemView } from '../../shared/types';
 import { AppIcon, WorkspaceIcon } from '../../ui/AppIcon';
 import { Button, Kbd } from '../../ui/Button';
@@ -12,7 +20,16 @@ import { rpc } from '../../ui/rpc';
 import { Failed, SignedOut } from '../../ui/SignedOut';
 import { ago } from '../../ui/time';
 import { copyText } from '../../ui/clipboard';
-import { CaptureIcon, CheckIcon, CopyIcon, OpenIcon, PanelIcon, PlusIcon, SearchIcon, SparklesIcon } from './icons';
+import {
+  CaptureIcon,
+  CheckIcon,
+  CopyIcon,
+  OpenIcon,
+  PanelIcon,
+  PlusIcon,
+  SearchIcon,
+  SparklesIcon,
+} from './icons';
 import { intentOf, modKey, moveIndex, trapTab } from './keys';
 import { TipButton } from '../../ui/TipButton';
 
@@ -36,14 +53,29 @@ type Props = {
   onCapture: () => void;
 };
 
-export function CommandBar({ appearance, initialQuery = '', hasField, onClose, onInsert, onAsk, onMakeCard, onCapture }: Props) {
+export function CommandBar({
+  appearance,
+  initialQuery = '',
+  hasField,
+  onClose,
+  onInsert,
+  onAsk,
+  onMakeCard,
+  onCapture,
+}: Props) {
   const ids = useId();
   const [query, setQuery] = useState(initialQuery);
   const q = useDebounced(query.trim(), 140);
   const session = useLoad(() => rpc.session({}), []);
   const signedIn = session.data?.signedIn === true;
-  const recent = useLoad(() => (signedIn ? rpc.home({}).then((h) => h.recent) : Promise.resolve([] as ItemView[])), [signedIn]);
-  const found = useLoad(() => (signedIn && q ? rpc.search({ q }) : Promise.resolve([] as ItemView[])), [q, signedIn]);
+  const recent = useLoad(
+    () => (signedIn ? rpc.home({}).then((h) => h.recent) : Promise.resolve([] as ItemView[])),
+    [signedIn],
+  );
+  const found = useLoad(
+    () => (signedIn && q ? rpc.search({ q }) : Promise.resolve([] as ItemView[])),
+    [q, signedIn],
+  );
   const list = q ? found : recent;
   const items = useMemo(() => list.data ?? [], [list.data]);
   const count = items.length + PAGE_ACTIONS.length;
@@ -52,11 +84,15 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
   // page action is). Both start again at the top for each new list.
   const [pick, setPick] = useState({ list: items, active: 0, shown: 0 });
   const { active, shown } = pick.list === items ? pick : { active: 0, shown: 0 };
-  const setActive = (i: number) => setPick({ list: items, active: i, shown: i < items.length ? i : shown });
+  const setActive = (i: number) =>
+    setPick({ list: items, active: i, shown: i < items.length ? i : shown });
 
   const item = items[Math.min(shown, items.length - 1)] ?? null;
   const settledId = useDebounced(item?.id ?? null, 120);
-  const latest = useLoad(() => (settledId ? rpc.latest({ id: settledId }) : Promise.resolve(null)), [settledId]);
+  const latest = useLoad(
+    () => (settledId ? rpc.latest({ id: settledId }) : Promise.resolve(null)),
+    [settledId],
+  );
 
   const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -69,7 +105,8 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
     listbox.current?.querySelector(`[id="${optionId(i)}"]`)?.scrollIntoView?.({ block: 'nearest' });
   };
 
-  const runAction = (id: PageAction['id']) => (id === 'ask' ? onAsk() : id === 'card' ? onMakeCard() : onCapture());
+  const runAction = (id: PageAction['id']) =>
+    id === 'ask' ? onAsk() : id === 'card' ? onMakeCard() : onCapture();
 
   const [copied, setCopied] = useState(false);
   const copy = async (target: ItemView) => {
@@ -87,7 +124,14 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (trapTab(e, dialog.current as HTMLElement, (dialog.current?.getRootNode() as ShadowRoot | null)?.activeElement ?? null)) return;
+    if (
+      trapTab(
+        e,
+        dialog.current as HTMLElement,
+        (dialog.current?.getRootNode() as ShadowRoot | null)?.activeElement ?? null,
+      )
+    )
+      return;
     const intent = intentOf(e.nativeEvent);
     if (!intent) return;
     // Arrows and Enter belong to the listbox only while the search box has focus; elsewhere they act on that control.
@@ -115,11 +159,17 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
     highlight(moveIndex(active, intent, count));
   };
 
-  const signedOut = session.data?.signedIn === false || session.error?.code === 'signed_out' || list.error?.code === 'signed_out';
+  const signedOut =
+    session.data?.signedIn === false ||
+    session.error?.code === 'signed_out' ||
+    list.error?.code === 'signed_out';
   const mod = modKey();
 
   return (
-    <div className="pointer-events-auto fixed inset-0 flex items-start justify-center bg-slate-900/40 px-4 pt-[min(12vh,120px)]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className="pointer-events-auto fixed inset-0 flex items-start justify-center bg-slate-900/40 px-4 pt-[min(12vh,120px)]"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
         ref={dialog}
         role="dialog"
@@ -176,7 +226,9 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
               ) : list.error ? (
                 <Failed message="Your items could not load." onRetry={list.reload} />
               ) : !items.length ? (
-                <p className="px-2.5 py-3 text-[13px] text-slate-600 dark:text-slate-400">{q ? `Nothing matches “${q}”.` : 'Nothing opened lately.'}</p>
+                <p className="px-2.5 py-3 text-[13px] text-slate-600 dark:text-slate-400">
+                  {q ? `Nothing matches “${q}”.` : 'Nothing opened lately.'}
+                </p>
               ) : (
                 items.map((it, i) => (
                   <ItemRow
@@ -203,8 +255,12 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
                     onClick={() => runAction(action.id)}
                     className={`flex items-center gap-3 rounded-lg px-2.5 py-2 ${i === active ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
                   >
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">{action.icon}</span>
-                    <span className="flex-1 text-[13px] text-slate-900 dark:text-slate-100">{action.label}</span>
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                      {action.icon}
+                    </span>
+                    <span className="flex-1 text-[13px] text-slate-900 dark:text-slate-100">
+                      {action.label}
+                    </span>
                   </div>
                 );
               })}
@@ -222,25 +278,38 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
                   />
                   <div className="flex min-w-0 items-center gap-2.5">
                     <AppIcon app={item.app} size={22} />
-                    <span className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{item.title}</span>
+                    <span className="truncate text-base font-bold text-slate-900 dark:text-slate-100">
+                      {item.title}
+                    </span>
                     <span className="flex-1" />
                     <LatestLine item={item} latest={latest.data ?? null} />
                   </div>
                   <div className="mt-auto flex flex-wrap gap-2">
                     {hasField ? (
-                      <Button tone="primary" onClick={() => onInsert(item)} className="h-[38px] px-4">
+                      <Button
+                        tone="primary"
+                        onClick={() => onInsert(item)}
+                        className="h-[38px] px-4"
+                      >
                         Insert Link Here
                         <span className="text-xs font-medium opacity-70">Enter</span>
                       </Button>
                     ) : (
-                      <Button tone="primary" onClick={() => void copy(item)} icon={copied ? <CheckIcon size={14} /> : <CopyIcon />} className="h-[38px] px-4">
+                      <Button
+                        tone="primary"
+                        onClick={() => void copy(item)}
+                        icon={copied ? <CheckIcon size={14} /> : <CopyIcon />}
+                        className="h-[38px] px-4"
+                      >
                         {copied ? 'Copied' : 'Copy Link'}
                         <span className="text-xs font-medium opacity-70">Enter</span>
                       </Button>
                     )}
                     <Button onClick={() => open(item)} icon={<OpenIcon />} className="h-[38px]">
                       Open
-                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{mod} Enter</span>
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {mod} Enter
+                      </span>
                     </Button>
                     <Button onClick={() => inPanel(item)} icon={<PanelIcon />} className="h-[38px]">
                       In Side Panel
@@ -259,7 +328,9 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
               ) : (
                 <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center text-[13px] text-slate-600 dark:text-slate-400">
                   <WorkspaceIcon size={32} />
-                  <p className="max-w-64">Type to find any diagram, plan, doc, design or page, then insert its link here.</p>
+                  <p className="max-w-64">
+                    Type to find any diagram, plan, doc, design or page, then insert its link here.
+                  </p>
                 </div>
               )}
             </div>
@@ -271,7 +342,11 @@ export function CommandBar({ appearance, initialQuery = '', hasField, onClose, o
 }
 
 function Heading({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 pt-2 pb-1.5 text-[11px] font-bold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400">{children}</div>;
+  return (
+    <div className="px-2.5 pt-2 pb-1.5 text-[11px] font-bold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400">
+      {children}
+    </div>
+  );
 }
 
 function Rows() {
@@ -288,8 +363,23 @@ function Rows() {
 }
 
 /** "Sam edited it · 6m ago", else the item's live line. */
-function LatestLine({ item, latest }: { item: ItemView; latest: { who: string | null; what: string; at: number } | null }) {
+function LatestLine({
+  item,
+  latest,
+}: {
+  item: ItemView;
+  latest: { who: string | null; what: string; at: number } | null;
+}) {
   const line = liveLine(item);
-  const text = line.live || !latest ? line.text : `${latest.who ?? 'Someone'} ${latest.what} · ${ago(latest.at)}`;
-  return <span className={`shrink-0 truncate text-xs ${line.live ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}>{text}</span>;
+  const text =
+    line.live || !latest
+      ? line.text
+      : `${latest.who ?? 'Someone'} ${latest.what} · ${ago(latest.at)}`;
+  return (
+    <span
+      className={`shrink-0 truncate text-xs ${line.live ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}
+    >
+      {text}
+    </span>
+  );
 }

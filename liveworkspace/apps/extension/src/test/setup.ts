@@ -20,7 +20,9 @@ function area(name: string, changed: ReturnType<typeof event>) {
     get: vi.fn(async (keys?: string | string[] | null) => {
       if (keys == null) return { ...data };
       const list = Array.isArray(keys) ? keys : [keys];
-      return Object.fromEntries(list.filter((k) => k in data).map((k) => [k, structuredClone(data[k])]));
+      return Object.fromEntries(
+        list.filter((k) => k in data).map((k) => [k, structuredClone(data[k])]),
+      );
     }),
     set: vi.fn(async (items: Record<string, unknown>) => {
       const changes: Record<string, { oldValue?: unknown; newValue?: unknown }> = {};
@@ -54,18 +56,62 @@ export function resetChrome() {
       getURL: (p: string) => `chrome-extension://test-extension/${p}`,
       lastError: undefined,
     },
-    storage: { session: area('session', changed), sync: area('sync', changed), local: area('local', changed), onChanged: changed },
-    tabs: { create: vi.fn(async (o: object) => ({ id: 9, ...o })), query: vi.fn(async () => []), sendMessage: vi.fn(), captureVisibleTab: vi.fn() },
-    windows: { create: vi.fn(async (o: object) => ({ id: 77, ...o })), getLastFocused: vi.fn(async () => ({ left: 0, top: 0, width: 1400 })), onRemoved: event() },
-    sidePanel: { open: vi.fn(async () => undefined), setPanelBehavior: vi.fn(async () => undefined) },
-    scripting: { executeScript: vi.fn(async () => [{ result: false }]), registerContentScripts: vi.fn(), unregisterContentScripts: vi.fn(), getRegisteredContentScripts: vi.fn(async () => []) },
-    permissions: { contains: vi.fn(async () => false), request: vi.fn(async () => true), remove: vi.fn(async () => true), onAdded: event(), onRemoved: event() },
-    action: { setBadgeText: vi.fn(), setBadgeBackgroundColor: vi.fn(), setBadgeTextColor: vi.fn(), setTitle: vi.fn(), openPopup: vi.fn() },
+    storage: {
+      session: area('session', changed),
+      sync: area('sync', changed),
+      local: area('local', changed),
+      onChanged: changed,
+    },
+    tabs: {
+      create: vi.fn(async (o: object) => ({ id: 9, ...o })),
+      query: vi.fn(async () => []),
+      sendMessage: vi.fn(),
+      captureVisibleTab: vi.fn(),
+    },
+    windows: {
+      create: vi.fn(async (o: object) => ({ id: 77, ...o })),
+      getLastFocused: vi.fn(async () => ({ left: 0, top: 0, width: 1400 })),
+      onRemoved: event(),
+    },
+    sidePanel: {
+      open: vi.fn(async () => undefined),
+      setPanelBehavior: vi.fn(async () => undefined),
+    },
+    scripting: {
+      executeScript: vi.fn(async () => [{ result: false }]),
+      registerContentScripts: vi.fn(),
+      unregisterContentScripts: vi.fn(),
+      getRegisteredContentScripts: vi.fn(async () => []),
+    },
+    permissions: {
+      contains: vi.fn(async () => false),
+      request: vi.fn(async () => true),
+      remove: vi.fn(async () => true),
+      onAdded: event(),
+      onRemoved: event(),
+    },
+    action: {
+      setBadgeText: vi.fn(),
+      setBadgeBackgroundColor: vi.fn(),
+      setBadgeTextColor: vi.fn(),
+      setTitle: vi.fn(),
+      openPopup: vi.fn(),
+    },
     alarms: { create: vi.fn(), onAlarm: event() },
-    notifications: { create: vi.fn(), clear: vi.fn(), onClicked: event(), onButtonClicked: event() },
-    contextMenus: { create: vi.fn(), removeAll: vi.fn((cb?: () => void) => cb?.()), onClicked: event() },
+    notifications: {
+      create: vi.fn(),
+      clear: vi.fn(),
+      onClicked: event(),
+      onButtonClicked: event(),
+    },
+    contextMenus: {
+      create: vi.fn(),
+      removeAll: vi.fn((cb?: () => void) => cb?.()),
+      onClicked: event(),
+    },
     commands: { onCommand: event() },
     search: { query: vi.fn() },
+    declarativeNetRequest: { updateSessionRules: vi.fn(async () => undefined) },
   };
   (globalThis as unknown as { chrome: typeof chromeStub }).chrome = chromeStub;
   return chromeStub;

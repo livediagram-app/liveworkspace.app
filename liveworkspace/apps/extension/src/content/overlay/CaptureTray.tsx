@@ -1,6 +1,13 @@
 // Capture after the shot (extension.md "Capture"): the crop over the dimmed page, marked up with Box, Arrow, Text
 // and Blur (Undo takes the last mark back), and the tray below it choosing where it goes.
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import type { AskContext } from '../../background/ask';
 import type { Place, SendPayload, SendResult } from '../../shared/places';
 import type { Appearance } from '../../shared/types';
@@ -29,7 +36,11 @@ type Props = {
 };
 
 /** The picture to send: the crop with its marks, its longest edge capped (crop.ts MAX_EDGE). */
-export function composeImage(base: HTMLCanvasElement, shapes: Shape[], scale: number): NonNullable<SendPayload['image']> {
+export function composeImage(
+  base: HTMLCanvasElement,
+  shapes: Shape[],
+  scale: number,
+): NonNullable<SendPayload['image']> {
   const full = document.createElement('canvas');
   full.width = base.width;
   full.height = base.height;
@@ -71,20 +82,45 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
   const undo = () => setShapes((s) => s.slice(0, -1));
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (trapTab(e, root.current as HTMLElement, (root.current?.getRootNode() as ShadowRoot | null)?.activeElement ?? null)) return;
+    if (
+      trapTab(
+        e,
+        root.current as HTMLElement,
+        (root.current?.getRootNode() as ShadowRoot | null)?.activeElement ?? null,
+      )
+    )
+      return;
     if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
-    } else if (e.key.toLowerCase() === 'z' && (e.metaKey || e.ctrlKey) && !(e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)) {
+    } else if (
+      e.key.toLowerCase() === 'z' &&
+      (e.metaKey || e.ctrlKey) &&
+      !(e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)
+    ) {
       e.preventDefault();
       undo();
     }
   };
 
   return (
-    <div ref={root} role="dialog" aria-modal="true" aria-label="Capture" onKeyDown={onKeyDown} className="pointer-events-auto fixed inset-0">
+    <div
+      ref={root}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Capture"
+      onKeyDown={onKeyDown}
+      className="pointer-events-auto fixed inset-0"
+    >
       <div className="absolute inset-0 bg-slate-900/50" />
-      <Stage base={base} shown={shown} scale={scale} tool={tool} shapes={shapes} onShape={(s) => setShapes((list) => [...list, s])} />
+      <Stage
+        base={base}
+        shown={shown}
+        scale={scale}
+        tool={tool}
+        shapes={shapes}
+        onShape={(s) => setShapes((list) => [...list, s])}
+      />
       <div
         ref={tray}
         className="absolute bottom-[26px] left-1/2 w-[min(1100px,calc(100vw-32px))] -translate-x-1/2 animate-rise rounded-2xl bg-white p-3.5 shadow-[0_30px_60px_-16px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10"
@@ -98,7 +134,12 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
           onClose={onClose}
           onSaved={onSaved}
           aside={
-            <div role="toolbar" aria-label="Mark up" aria-orientation="vertical" className="flex flex-col gap-1.5 border-r border-slate-200 pr-3.5 dark:border-slate-700">
+            <div
+              role="toolbar"
+              aria-label="Mark up"
+              aria-orientation="vertical"
+              className="flex flex-col gap-1.5 border-r border-slate-200 pr-3.5 dark:border-slate-700"
+            >
               {TOOLS.map(({ tool: t, label, Icon }) => (
                 <TipButton
                   key={t}
@@ -115,7 +156,13 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
                   <Icon />
                 </TipButton>
               ))}
-              <TipButton label="Undo" side="right" disabled={!shapes.length} onClick={undo} className="size-10! rounded-[9px]! disabled:cursor-default disabled:opacity-40">
+              <TipButton
+                label="Undo"
+                side="right"
+                disabled={!shapes.length}
+                onClick={undo}
+                className="size-10! rounded-[9px]! disabled:cursor-default disabled:opacity-40"
+              >
                 <UndoIcon />
               </TipButton>
             </div>
@@ -126,7 +173,14 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
   );
 }
 
-type StageProps = { base: HTMLCanvasElement; shown: Rect; scale: number; tool: Tool; shapes: Shape[]; onShape: (shape: Shape) => void };
+type StageProps = {
+  base: HTMLCanvasElement;
+  shown: Rect;
+  scale: number;
+  tool: Tool;
+  shapes: Shape[];
+  onShape: (shape: Shape) => void;
+};
 
 /** The crop on a canvas at full resolution, shown at `shown`, drawn on in the crop's own pixels. */
 function Stage({ base, shown, scale, tool, shapes, onShape }: StageProps) {
@@ -141,7 +195,14 @@ function Stage({ base, shown, scale, tool, shapes, onShape }: StageProps) {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       const ctx = canvas.current?.getContext('2d');
-      if (ctx) drawMarkup(ctx, base, { w: base.width, h: base.height }, draft ? [...shapes, draft] : shapes, scale);
+      if (ctx)
+        drawMarkup(
+          ctx,
+          base,
+          { w: base.width, h: base.height },
+          draft ? [...shapes, draft] : shapes,
+          scale,
+        );
     });
     return () => cancelAnimationFrame(frame.current);
   }, [base, shapes, draft, scale]);
@@ -149,7 +210,10 @@ function Stage({ base, shown, scale, tool, shapes, onShape }: StageProps) {
   const perCss = base.width / Math.max(1, shown.w);
   const toCrop = (e: PointerEvent): Point => {
     const box = canvas.current?.getBoundingClientRect();
-    return { x: (e.clientX - (box?.left ?? 0)) * perCss, y: (e.clientY - (box?.top ?? 0)) * perCss };
+    return {
+      x: (e.clientX - (box?.left ?? 0)) * perCss,
+      y: (e.clientY - (box?.top ?? 0)) * perCss,
+    };
   };
   const shapeFor = (a: Point, b: Point): Shape => {
     if (tool === 'arrow') return { tool: 'arrow', from: a, to: b };
@@ -164,7 +228,10 @@ function Stage({ base, shown, scale, tool, shapes, onShape }: StageProps) {
       // Let the open field's blur commit first, then start a new one here.
       e.preventDefault();
       const box = canvas.current?.getBoundingClientRect();
-      setTyping({ at: p, css: { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) } });
+      setTyping({
+        at: p,
+        css: { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) },
+      });
       return;
     }
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -182,7 +249,10 @@ function Stage({ base, shown, scale, tool, shapes, onShape }: StageProps) {
   };
 
   return (
-    <div className="absolute" style={{ left: shown.x, top: shown.y, width: shown.w, height: shown.h }}>
+    <div
+      className="absolute"
+      style={{ left: shown.x, top: shown.y, width: shown.w, height: shown.h }}
+    >
       <canvas
         ref={canvas}
         width={base.width}

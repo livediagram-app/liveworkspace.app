@@ -6,7 +6,8 @@ import { parseItemLink, type ItemLink } from '../../shared/apps';
 export const LINKS_MAX = 300;
 
 /** Elements that make a link a block or a picture rather than words in a sentence. */
-const NOT_TEXT = 'img,svg,picture,video,canvas,div,p,h1,h2,h3,h4,h5,h6,ul,ol,li,table,section,article,figure';
+const NOT_TEXT =
+  'img,svg,picture,video,canvas,div,p,h1,h2,h3,h4,h5,h6,ul,ol,li,table,section,article,figure';
 
 export type Found = { a: HTMLAnchorElement; link: ItemLink };
 
@@ -14,16 +15,23 @@ export type Found = { a: HTMLAnchorElement; link: ItemLink };
 export function badgeable(a: HTMLAnchorElement): boolean {
   if (!a.textContent?.trim()) return false;
   if (a.querySelector(NOT_TEXT)) return false;
-  if (a.isContentEditable || a.closest('[contenteditable]:not([contenteditable="false"])')) return false;
+  if (a.isContentEditable || a.closest('[contenteditable]:not([contenteditable="false"])'))
+    return false;
   return true;
 }
 
 /** The item links under `root` (itself included), at most `budget` of them, skipping those in `seen`. */
-export function findItemLinks(root: ParentNode, budget: number, seen: WeakSet<HTMLAnchorElement>): Found[] {
+export function findItemLinks(
+  root: ParentNode,
+  budget: number,
+  seen: WeakSet<HTMLAnchorElement>,
+): Found[] {
   const found: Found[] = [];
   if (budget <= 0) return found;
   const anchors: HTMLAnchorElement[] =
-    root instanceof HTMLAnchorElement ? [root] : [...root.querySelectorAll<HTMLAnchorElement>('a[href]')];
+    root instanceof HTMLAnchorElement
+      ? [root]
+      : [...root.querySelectorAll<HTMLAnchorElement>('a[href]')];
   for (const a of anchors) {
     if (seen.has(a)) continue;
     seen.add(a);
@@ -36,7 +44,9 @@ export function findItemLinks(root: ParentNode, budget: number, seen: WeakSet<HT
 }
 
 /** The item link an event happened on: the nearest anchor up from its target, inside or outside a shadow root. */
-export function linkOf(target: EventTarget | null): { a: HTMLAnchorElement; link: ItemLink } | null {
+export function linkOf(
+  target: EventTarget | null,
+): { a: HTMLAnchorElement; link: ItemLink } | null {
   const a = target instanceof Element ? target.closest<HTMLAnchorElement>('a[href]') : null;
   const link = a ? parseItemLink(a.href) : null;
   return a && link ? { a, link } : null;

@@ -1,5 +1,15 @@
 // An on/off setting as a switch (role="switch"): the whole row's label names it, Space or Enter flips it.
-export function Switch({ on, label, disabled = false, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: (next: boolean) => void }) {
+export function Switch({
+  on,
+  label,
+  disabled = false,
+  onChange,
+}: {
+  on: boolean;
+  label: string;
+  disabled?: boolean;
+  onChange: (next: boolean) => void;
+}) {
   return (
     <button
       type="button"

@@ -20,7 +20,9 @@ type Deps = {
 };
 
 const onIdle = (run: () => void) =>
-  'requestIdleCallback' in globalThis ? requestIdleCallback(run, { timeout: 1000 }) : setTimeout(run, 50);
+  'requestIdleCallback' in globalThis
+    ? requestIdleCallback(run, { timeout: 1000 })
+    : setTimeout(run, 50);
 
 export function createBadges({ scheme, live, idle = onIdle }: Deps) {
   const seen = new WeakSet<HTMLAnchorElement>();

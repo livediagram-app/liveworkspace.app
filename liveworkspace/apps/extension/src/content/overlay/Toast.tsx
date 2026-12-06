@@ -61,16 +61,29 @@ export function Toast({ data, onDone }: { data: ToastData; onDone: () => void })
         )}
         <span className="min-w-0 flex-1 truncate">{shown.message}</span>
         {shown.link && (
-          <button type="button" onClick={() => void rpc.open({ url: shown.link as string }).then(onDone, onDone)} className="rounded-md px-2 py-1 underline underline-offset-2 hover:bg-emerald-100 dark:hover:bg-emerald-900">
+          <button
+            type="button"
+            onClick={() => void rpc.open({ url: shown.link as string }).then(onDone, onDone)}
+            className="rounded-md px-2 py-1 underline underline-offset-2 hover:bg-emerald-100 dark:hover:bg-emerald-900"
+          >
             Open
           </button>
         )}
         {shown.undo && (
-          <button type="button" disabled={busy} onClick={() => void undo()} className="rounded-md px-2 py-1 underline underline-offset-2 hover:bg-emerald-100 disabled:opacity-60 dark:hover:bg-emerald-900">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void undo()}
+            className="rounded-md px-2 py-1 underline underline-offset-2 hover:bg-emerald-100 disabled:opacity-60 dark:hover:bg-emerald-900"
+          >
             Undo
           </button>
         )}
-        <TipButton label="Dismiss" onClick={onDone} className="size-7! rounded-md! text-current! opacity-70 hover:bg-black/5! hover:opacity-100 dark:hover:bg-white/10!">
+        <TipButton
+          label="Dismiss"
+          onClick={onDone}
+          className="size-7! rounded-md! text-current! opacity-70 hover:bg-black/5! hover:opacity-100 dark:hover:bg-white/10!"
+        >
           <CloseIcon size={14} />
         </TipButton>
       </div>

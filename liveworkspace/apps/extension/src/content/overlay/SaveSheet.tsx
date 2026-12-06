@@ -14,7 +14,17 @@ import { rpc } from '../../ui/rpc';
 import { ChevronDownIcon, CloseIcon, LinkIcon, QuoteIcon, SearchIcon, SparklesIcon } from './icons';
 import { intentOf, moveIndex, trapTab } from './keys';
 import { TipButton } from '../../ui/TipButton';
-import { buildPayload, KINDS, kindInfo, placeLabel, rememberedPlace, rememberPlace, samePlace, saveLabel, startingPlace } from './payload';
+import {
+  buildPayload,
+  KINDS,
+  kindInfo,
+  placeLabel,
+  rememberedPlace,
+  rememberPlace,
+  samePlace,
+  saveLabel,
+  startingPlace,
+} from './payload';
 
 export type SheetMode = 'capture' | 'clip' | 'card';
 
@@ -39,7 +49,17 @@ type Props = {
   onSaved: (result: SendResult, place: Place) => void;
 };
 
-export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'card', getImage, aside, onClose, onSaved }: Props) {
+export function SaveSheet({
+  layout,
+  mode,
+  page,
+  quote = null,
+  initialKind = 'card',
+  getImage,
+  aside,
+  onClose,
+  onSaved,
+}: Props) {
   const [kind, setKind] = useState<PlaceKind>(initialKind);
   // The place the person picked; until they do, the kind's starting place.
   const [chosen, setChosen] = useState<Place | null>(null);
@@ -47,7 +67,13 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
   const [withSummary, setWithSummary] = useState(true);
   // The summary is asked for once, the first time it is on; turning it off keeps the words for turning it back on.
   const [asked, setAsked] = useState(true);
-  const written = useLoad(() => (asked ? rpc.summarise({ title: page.title, url: page.url, text: page.text }) : Promise.resolve(null)), [asked]);
+  const written = useLoad(
+    () =>
+      asked
+        ? rpc.summarise({ title: page.title, url: page.url, text: page.text })
+        : Promise.resolve(null),
+    [asked],
+  );
   const [edited, setEdited] = useState<string | null>(null);
   const summary = edited ?? written.data ?? null;
   const summaryState = written.loading ? 'writing' : written.error ? 'failed' : 'idle';
@@ -61,14 +87,26 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
   // The kind's starting place: the one last used for it, else the first on offer.
   const ready = !places.loading && settings.data !== undefined;
   const place =
-    chosen?.kind === kind ? chosen : ready ? startingPlace(rememberedPlace(kind, settings.data?.lastPlaces ?? {}), places.data ?? []) : null;
+    chosen?.kind === kind
+      ? chosen
+      : ready
+        ? startingPlace(rememberedPlace(kind, settings.data?.lastPlaces ?? {}), places.data ?? [])
+        : null;
 
   const save = async () => {
     if (!place || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const payload = buildPayload({ title: page.title, url: page.url, quote, note: noteText, summary, withSummary, image: getImage?.() ?? null });
+      const payload = buildPayload({
+        title: page.title,
+        url: page.url,
+        quote,
+        note: noteText,
+        summary,
+        withSummary,
+        image: getImage?.() ?? null,
+      });
       const result = await rpc.send({ place, payload });
       const held = await readSettings();
       await writeSettings({ lastPlaces: rememberPlace(held.lastPlaces, place) });
@@ -94,7 +132,14 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (layout === 'modal') {
-      if (trapTab(e, dialog.current as HTMLElement, (dialog.current?.getRootNode() as Document | ShadowRoot | null)?.activeElement ?? null)) return;
+      if (
+        trapTab(
+          e,
+          dialog.current as HTMLElement,
+          (dialog.current?.getRootNode() as Document | ShadowRoot | null)?.activeElement ?? null,
+        )
+      )
+        return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
@@ -152,7 +197,14 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
           </Button>
         </div>
       ) : (
-        <PlacePicker kind={kind} place={place} loading={!ready && !place} empty={ready && !places.data?.length && !place} up={tray} onPick={setChosen} />
+        <PlacePicker
+          kind={kind}
+          place={place}
+          loading={!ready && !place}
+          empty={ready && !places.data?.length && !place}
+          up={tray}
+          onPick={setChosen}
+        />
       )}
       {quote && (
         <blockquote className="flex gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[13px] text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
@@ -173,10 +225,19 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
   );
 
   const finish = (
-    <div className={`flex flex-col gap-2.5 ${tray ? 'w-[250px] shrink-0 border-l border-slate-200 pl-3.5 dark:border-slate-700' : ''}`}>
+    <div
+      className={`flex flex-col gap-2.5 ${tray ? 'w-[250px] shrink-0 border-l border-slate-200 pl-3.5 dark:border-slate-700' : ''}`}
+    >
       <div className="flex items-center gap-2">
-        <span className="text-slate-700 dark:text-slate-300"><SparklesIcon size={14} /></span>
-        <span id="lw-summary-label" className="flex-1 text-[13px] font-semibold text-slate-900 dark:text-slate-100">Add an AI Summary</span>
+        <span className="text-slate-700 dark:text-slate-300">
+          <SparklesIcon size={14} />
+        </span>
+        <span
+          id="lw-summary-label"
+          className="flex-1 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
+        >
+          Add an AI Summary
+        </span>
         <Switch
           on={withSummary}
           labelledBy="lw-summary-label"
@@ -188,7 +249,9 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
       </div>
       {withSummary &&
         (summaryState === 'writing' ? (
-          <div className="h-[76px] animate-shimmer rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">Writing a summary of this page…</div>
+          <div className="h-[76px] animate-shimmer rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+            Writing a summary of this page…
+          </div>
         ) : summaryState === 'failed' ? (
           <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             <span className="flex-1">The summary could not be written.</span>
@@ -208,7 +271,8 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
       <div className="flex min-w-0 items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
         <LinkIcon size={12} />
         <span className="truncate">
-          Includes the link to <span className="font-medium text-slate-800 dark:text-slate-200">{hostOf(page.url)}</span>
+          Includes the link to{' '}
+          <span className="font-medium text-slate-800 dark:text-slate-200">{hostOf(page.url)}</span>
         </span>
       </div>
       {error && (
@@ -216,7 +280,13 @@ export function SaveSheet({ layout, mode, page, quote = null, initialKind = 'car
           {error}
         </p>
       )}
-      <Button tone="primary" size="lg" disabled={!place || busy} onClick={() => void save()} className="mt-auto h-[42px] w-full">
+      <Button
+        tone="primary"
+        size="lg"
+        disabled={!place || busy}
+        onClick={() => void save()}
+        className="mt-auto h-[42px] w-full"
+      >
         <span className="truncate">{busy ? 'Saving…' : saveLabel(place)}</span>
       </Button>
       <p className="sr-only">{info.lands}</p>
@@ -255,7 +325,15 @@ const hostOf = (url: string) => {
   }
 };
 
-function Switch({ on, onChange, labelledBy }: { on: boolean; onChange: (on: boolean) => void; labelledBy: string }) {
+function Switch({
+  on,
+  onChange,
+  labelledBy,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  labelledBy: string;
+}) {
   return (
     <button
       type="button"
@@ -265,12 +343,21 @@ function Switch({ on, onChange, labelledBy }: { on: boolean; onChange: (on: bool
       onClick={() => onChange(!on)}
       className={`relative inline-flex h-[18px] w-8 shrink-0 rounded-full transition-colors ${on ? 'bg-slate-900 dark:bg-slate-100' : 'bg-slate-300 dark:bg-slate-600'}`}
     >
-      <span className={`absolute top-0.5 size-3.5 rounded-full bg-white transition-transform dark:bg-slate-900 ${on ? 'translate-x-4' : 'translate-x-0.5'}`} />
+      <span
+        className={`absolute top-0.5 size-3.5 rounded-full bg-white transition-transform dark:bg-slate-900 ${on ? 'translate-x-4' : 'translate-x-0.5'}`}
+      />
     </button>
   );
 }
 
-type PickerProps = { kind: PlaceKind; place: Place | null; loading: boolean; empty: boolean; up: boolean; onPick: (place: Place) => void };
+type PickerProps = {
+  kind: PlaceKind;
+  place: Place | null;
+  loading: boolean;
+  empty: boolean;
+  up: boolean;
+  onPick: (place: Place) => void;
+};
 
 /** The place, as a button that opens a searchable list of the kind's places. */
 function PlacePicker({ kind, place, loading, empty, up, onPick }: PickerProps) {
@@ -291,9 +378,17 @@ function PlacePicker({ kind, place, loading, empty, up, onPick }: PickerProps) {
         <AppIcon app={info.app} size={28} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
-            {loading ? `Finding your ${info.plural}…` : place ? placeLabel(place) : empty ? `No ${info.plural} to save to yet` : `Choose a ${info.label.toLowerCase()}`}
+            {loading
+              ? `Finding your ${info.plural}…`
+              : place
+                ? placeLabel(place)
+                : empty
+                  ? `No ${info.plural} to save to yet`
+                  : `Choose a ${info.label.toLowerCase()}`}
           </span>
-          <span className="block truncate text-xs text-slate-600 dark:text-slate-400">{info.lands}</span>
+          <span className="block truncate text-xs text-slate-600 dark:text-slate-400">
+            {info.lands}
+          </span>
         </span>
         {!empty && <ChevronDownIcon className="text-slate-500" />}
       </button>
@@ -317,7 +412,19 @@ function PlacePicker({ kind, place, loading, empty, up, onPick }: PickerProps) {
   );
 }
 
-function PlaceList({ kind, current, up, onPick, onClose }: { kind: PlaceKind; current: Place | null; up: boolean; onPick: (p: Place) => void; onClose: () => void }) {
+function PlaceList({
+  kind,
+  current,
+  up,
+  onPick,
+  onClose,
+}: {
+  kind: PlaceKind;
+  current: Place | null;
+  up: boolean;
+  onPick: (p: Place) => void;
+  onClose: () => void;
+}) {
   const info = kindInfo(kind);
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim(), 140);
@@ -367,11 +474,18 @@ function PlaceList({ kind, current, up, onPick, onClose }: { kind: PlaceKind; cu
           className="h-10 min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
         />
       </div>
-      <div id="lw-place-list" role="listbox" aria-label={`Your ${info.plural}`} className="max-h-60 overflow-y-auto p-1.5">
+      <div
+        id="lw-place-list"
+        role="listbox"
+        aria-label={`Your ${info.plural}`}
+        className="max-h-60 overflow-y-auto p-1.5"
+      >
         {found.loading && !list.length ? (
           <p className="px-2.5 py-2 text-xs text-slate-600 dark:text-slate-400">Looking…</p>
         ) : !list.length ? (
-          <p className="px-2.5 py-2 text-xs text-slate-600 dark:text-slate-400">{q ? `No ${info.plural} match “${q}”.` : `No ${info.plural} yet.`}</p>
+          <p className="px-2.5 py-2 text-xs text-slate-600 dark:text-slate-400">
+            {q ? `No ${info.plural} match “${q}”.` : `No ${info.plural} yet.`}
+          </p>
         ) : (
           list.map((p, i) => (
             <div
@@ -386,7 +500,9 @@ function PlaceList({ kind, current, up, onPick, onClose }: { kind: PlaceKind; cu
               <AppIcon app={info.app} size={20} />
               <span className="min-w-0 flex-1 truncate text-[13px] text-slate-900 dark:text-slate-100">
                 <span className="font-semibold">{p.title}</span>
-                {p.partName && <span className="text-slate-600 dark:text-slate-400"> › {p.partName}</span>}
+                {p.partName && (
+                  <span className="text-slate-600 dark:text-slate-400"> › {p.partName}</span>
+                )}
               </span>
             </div>
           ))

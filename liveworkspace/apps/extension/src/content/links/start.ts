@@ -14,7 +14,12 @@ const prefersDark = () => globalThis.matchMedia?.('(prefers-color-scheme: dark)'
 export const schemeOf = (choice: Settings['appearance']): 'light' | 'dark' =>
   choice === 'light' || choice === 'dark' ? choice : prefersDark() ? 'dark' : 'light';
 
-function actions(a: HTMLAnchorElement, link: ItemLink, close: () => void, scheme: () => 'light' | 'dark'): CardActions {
+function actions(
+  a: HTMLAnchorElement,
+  link: ItemLink,
+  close: () => void,
+  scheme: () => 'light' | 'dark',
+): CardActions {
   return {
     open: () => {
       close();
@@ -29,7 +34,11 @@ function actions(a: HTMLAnchorElement, link: ItemLink, close: () => void, scheme
       close();
       void rpc.signIn();
     },
-    requestAccess: () => rpc.linkRequestAccess({ id: link.id }).then(() => true, () => false),
+    requestAccess: () =>
+      rpc.linkRequestAccess({ id: link.id }).then(
+        () => true,
+        () => false,
+      ),
     preview: (item) => rpc.preview({ id: item.id, v: item.updatedAt, appearance: scheme() }),
   };
 }
@@ -43,25 +52,44 @@ export function startLinks(settings: Settings): () => void {
   const layer = createLayer();
 
   const badges = createBadges({ scheme, live: (ids) => rpc.linkBadges({ ids }) });
-  createHover({ layer, scheme, signal, read: (href) => rpc.linkCard({ href }), actions: (a, link, close) => actions(a, link, close, scheme) });
+  createHover({
+    layer,
+    scheme,
+    signal,
+    read: (href) => rpc.linkCard({ href }),
+    actions: (a, link, close) => actions(a, link, close, scheme),
+  });
   createChip({
     layer,
     scheme,
     signal,
-    title: (link) => rpc.item({ id: link.id }).then((item) => item?.title ?? null, () => null),
+    title: (link) =>
+      rpc.item({ id: link.id }).then(
+        (item) => item?.title ?? null,
+        () => null,
+      ),
   });
 
   badges.scan([document]);
   const watch = new MutationObserver((records) => {
     const added: Node[] = [];
-    for (const r of records) for (const n of r.addedNodes) if (n.nodeType === Node.ELEMENT_NODE) added.push(n);
+    for (const r of records)
+      for (const n of r.addedNodes) if (n.nodeType === Node.ELEMENT_NODE) added.push(n);
     if (added.length) badges.queue(added);
     // Every badge a page may have is placed: stop watching, the hover card still works on every link.
     if (badges.full()) watch.disconnect();
   });
-  if (!badges.full()) watch.observe(document.body ?? document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void badges.refreshLive(), { signal });
-  const ticker = setInterval(() => document.visibilityState === 'visible' && void badges.refreshLive(), 60_000);
+  if (!badges.full())
+    watch.observe(document.body ?? document.documentElement, { childList: true, subtree: true });
+  document.addEventListener(
+    'visibilitychange',
+    () => document.visibilityState === 'visible' && void badges.refreshLive(),
+    { signal },
+  );
+  const ticker = setInterval(
+    () => document.visibilityState === 'visible' && void badges.refreshLive(),
+    60_000,
+  );
   const offSettings = onSettings((next) => {
     choice = next.appearance;
   });

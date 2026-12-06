@@ -9,7 +9,9 @@ describe('manifest', () => {
     expect(m.name).toBe('liveworkspace');
     expect(m.host_permissions).toEqual(hostPermissions('production'));
     expect(m.host_permissions).toHaveLength(7);
-    expect(m.host_permissions?.every((h) => h.startsWith('https://www.') && h.endsWith('.app/*'))).toBe(true);
+    expect(
+      m.host_permissions?.every((h) => h.startsWith('https://www.') && h.endsWith('.app/*')),
+    ).toBe(true);
     expect(m.optional_host_permissions).toEqual(['<all_urls>']);
     expect(m.permissions).not.toContain('tabs');
     expect(m.permissions).not.toContain('cookies');
@@ -22,7 +24,8 @@ describe('manifest', () => {
   });
 
   it('wires every surface and shortcut', () => {
-    const m = buildManifest('production', '0.1.0') as chrome.runtime.ManifestV3 & Record<string, unknown>;
+    const m = buildManifest('production', '0.1.0') as chrome.runtime.ManifestV3 &
+      Record<string, unknown>;
     expect(m.action?.default_popup).toBe('popup/index.html');
     expect(m.background).toEqual({ service_worker: 'background.js', type: 'module' });
     expect(m.side_panel).toEqual({ default_path: 'sidepanel/index.html' });

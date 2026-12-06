@@ -1,20 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { arrowHead, isShape, pixelate } from './markup';
 
-function image(width: number, height: number, at: (x: number, y: number) => [number, number, number, number]) {
+function image(
+  width: number,
+  height: number,
+  at: (x: number, y: number) => [number, number, number, number],
+) {
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) data.set(at(x, y), (y * width + x) * 4);
   return data;
 }
-const px = (data: Uint8ClampedArray, width: number, x: number, y: number) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
+const px = (data: Uint8ClampedArray, width: number, x: number, y: number) => [
+  ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4),
+];
 
 describe('pixelate', () => {
   it('turns each cell into its average colour', () => {
     // A 4x2 checker of black and white: each 2x2 cell averages to mid grey.
     const data = image(4, 2, (x, y) => ((x + y) % 2 ? [255, 255, 255, 255] : [0, 0, 0, 255]));
     pixelate(data, 4, 2, { x: 0, y: 0, w: 4, h: 2 }, 2);
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) expect(px(data, 4, x, y)).toEqual([128, 128, 128, 255]);
+    for (let y = 0; y < 2; y++)
+      for (let x = 0; x < 4; x++) expect(px(data, 4, x, y)).toEqual([128, 128, 128, 255]);
   });
 
   it('touches only the area asked for', () => {
@@ -36,7 +43,12 @@ describe('pixelate', () => {
   });
 
   it('leaves no text readable: every pixel of a cell matches', () => {
-    const data = image(20, 20, (x, y) => [(x * 37 + y * 11) % 256, (x * 7) % 256, (y * 13) % 256, 255]);
+    const data = image(20, 20, (x, y) => [
+      (x * 37 + y * 11) % 256,
+      (x * 7) % 256,
+      (y * 13) % 256,
+      255,
+    ]);
     pixelate(data, 20, 20, { x: 0, y: 0, w: 20, h: 20 }, 10);
     expect(px(data, 20, 0, 0)).toEqual(px(data, 20, 9, 9));
     expect(px(data, 20, 10, 10)).toEqual(px(data, 20, 19, 19));

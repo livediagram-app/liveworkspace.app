@@ -2,7 +2,8 @@
 // link named by the item's title; a plain field takes `[Title](url)` when it reads as Markdown, else `Title (url)`.
 
 /** Hints from a field's own words that it takes Markdown: GitHub, GitLab, forums and the like name it. */
-const MARKDOWN_HINT = /markdown|\bmd\b|comment[-_]?(?:body|field)|js-comment|commit[-_]?message|issue[-_]?body/i;
+const MARKDOWN_HINT =
+  /markdown|\bmd\b|comment[-_]?(?:body|field)|js-comment|commit[-_]?message|issue[-_]?body/i;
 /** Markdown already written in the field's text. */
 const MARKDOWN_TEXT = /\]\(|^#{1,6} |^[-*] |^\d+\. |\*\*[^*]+\*\*|`{3}|^> /m;
 
@@ -30,7 +31,13 @@ export function titleLinkText(title: string, url: string, markdown: boolean): st
   return `${name} (${url})`;
 }
 
-const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
 
 /** The markup a rich editor gets for Title Link. */
@@ -39,7 +46,11 @@ export function titleLinkHtml(title: string, url: string): string {
 }
 
 /** Where a pasted URL now sits in a field's value: the last copy ending at or before the caret. */
-export function pastedRange(value: string, url: string, caret: number): { start: number; end: number } | null {
+export function pastedRange(
+  value: string,
+  url: string,
+  caret: number,
+): { start: number; end: number } | null {
   const start = value.lastIndexOf(url, Math.max(0, caret - url.length));
   return start < 0 ? null : { start, end: start + url.length };
 }

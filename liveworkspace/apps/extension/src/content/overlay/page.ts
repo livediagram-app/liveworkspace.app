@@ -19,8 +19,16 @@ export function selectedText(win: Window = globalThis.window): string {
   return win.getSelection?.()?.toString().trim() ?? '';
 }
 
-export function pageContext(doc: Document = document, selection = selectedText(doc.defaultView ?? window)): AskContext {
+export function pageContext(
+  doc: Document = document,
+  selection = selectedText(doc.defaultView ?? window),
+): AskContext {
   const picked = selection.trim();
   const text = picked || doc.body?.innerText || doc.body?.textContent || '';
-  return { title: doc.title || doc.location?.hostname || '', url: doc.location?.href ?? '', text: trimText(text), selection: Boolean(picked) };
+  return {
+    title: doc.title || doc.location?.hostname || '',
+    url: doc.location?.href ?? '',
+    text: trimText(text),
+    selection: Boolean(picked),
+  };
 }

@@ -9,14 +9,23 @@ import { ItemRow } from '../ui/ItemCard';
 import { rpc } from '../ui/rpc';
 import { addressOf } from './words';
 
-export type Choice = { kind: 'item'; item: ItemView } | { kind: 'go'; url: string } | { kind: 'web' } | { kind: 'ask' };
+export type Choice =
+  | { kind: 'item'; item: ItemView }
+  | { kind: 'go'; url: string }
+  | { kind: 'web' }
+  | { kind: 'ask' };
 
 /** The rows under the box, in order: a typed address, the workspace's matches, the web, then Ask AI. */
 export function choicesFor(text: string, items: ItemView[], asking: boolean): Choice[] {
   if (!text.trim()) return [];
   if (asking) return [{ kind: 'ask' }];
   const url = addressOf(text);
-  return [...(url ? [{ kind: 'go', url } as const] : []), ...items.map((item) => ({ kind: 'item', item }) as const), { kind: 'web' }, { kind: 'ask' }];
+  return [
+    ...(url ? [{ kind: 'go', url } as const] : []),
+    ...items.map((item) => ({ kind: 'item', item }) as const),
+    { kind: 'web' },
+    { kind: 'ask' },
+  ];
 }
 
 export function pick(choice: Choice, text: string) {
@@ -33,8 +42,14 @@ export function AskBox({ team }: { team: string | null }) {
   const [selected, setSelected] = useState(0);
   const q = useDebounced(text, 150);
   const input = useRef<HTMLInputElement>(null);
-  const results = useLoad<ItemView[]>(() => (q.trim() && !asking ? rpc.search({ q, team }).catch(() => []) : Promise.resolve([])), [q, team, asking]);
-  const choices = useMemo(() => choicesFor(text, results.data ?? [], asking), [text, results.data, asking]);
+  const results = useLoad<ItemView[]>(
+    () => (q.trim() && !asking ? rpc.search({ q, team }).catch(() => []) : Promise.resolve([])),
+    [q, team, asking],
+  );
+  const choices = useMemo(
+    () => choicesFor(text, results.data ?? [], asking),
+    [text, results.data, asking],
+  );
   useEffect(() => input.current?.focus(), []);
   const open = choices.length > 0;
 
@@ -77,7 +92,11 @@ export function AskBox({ team }: { team: string | null }) {
           aria-controls="newtab-choices"
           aria-activedescendant={open ? `newtab-choice-${selected}` : undefined}
           aria-label={asking ? 'Ask AI' : 'Search or ask'}
-          placeholder={asking ? 'Ask AI about your workspace' : 'Search your workspace, ask a question, or type a web address'}
+          placeholder={
+            asking
+              ? 'Ask AI about your workspace'
+              : 'Search your workspace, ask a question, or type a web address'
+          }
           className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400"
         />
         <span className="shrink-0 rounded-md border border-slate-300 px-2 py-[3px] text-xs font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300">
@@ -93,7 +112,14 @@ export function AskBox({ team }: { team: string | null }) {
         >
           {choices.map((choice, i) =>
             choice.kind === 'item' ? (
-              <ItemRow key={choice.item.id} id={`newtab-choice-${i}`} item={choice.item} selected={i === selected} onPick={() => pick(choice, text)} onHover={() => setSelected(i)} />
+              <ItemRow
+                key={choice.item.id}
+                id={`newtab-choice-${i}`}
+                item={choice.item}
+                selected={i === selected}
+                onPick={() => pick(choice, text)}
+                onHover={() => setSelected(i)}
+              />
             ) : (
               <div
                 key={choice.kind}
@@ -106,7 +132,13 @@ export function AskBox({ team }: { team: string | null }) {
                 className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm ${i === selected ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
               >
                 <span className="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                  {choice.kind === 'ask' ? <SparklesIcon /> : choice.kind === 'go' ? <ArrowIcon /> : <SearchIcon />}
+                  {choice.kind === 'ask' ? (
+                    <SparklesIcon />
+                  ) : choice.kind === 'go' ? (
+                    <ArrowIcon />
+                  ) : (
+                    <SearchIcon />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1 truncate">
                   {choice.kind === 'go' ? (
@@ -123,11 +155,19 @@ export function AskBox({ team }: { team: string | null }) {
                     </>
                   )}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">{choice.kind === 'ask' ? 'Side panel' : choice.kind === 'web' ? 'Default search' : ''}</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {choice.kind === 'ask'
+                    ? 'Side panel'
+                    : choice.kind === 'web'
+                      ? 'Default search'
+                      : ''}
+                </span>
               </div>
             ),
           )}
-          {!asking && results.loading && q.trim() && <p className="px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400">Searching…</p>}
+          {!asking && results.loading && q.trim() && (
+            <p className="px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400">Searching…</p>
+          )}
         </div>
       )}
     </div>

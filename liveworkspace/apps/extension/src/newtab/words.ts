@@ -30,7 +30,8 @@ export function addressOf(text: string): string | null {
       return null;
     }
   }
-  if (!/^(?:localhost(?::\d+)?|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(?::\d+)?(?:[/?#].*)?$/i.test(t)) return null;
+  if (!/^(?:localhost(?::\d+)?|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(?::\d+)?(?:[/?#].*)?$/i.test(t))
+    return null;
   try {
     return new URL(`${/^localhost\b/i.test(t) ? 'http' : 'https'}://${t}`).toString();
   } catch {

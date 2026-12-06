@@ -2,7 +2,12 @@
 // link to the chosen item. A text field gets the URL; a rich editor gets a link titled with the item's name. The
 // browser's own editing commands go first, so the page's editor sees ordinary input and its Undo takes it back.
 
-export type FieldTarget = { kind: 'field'; el: HTMLInputElement | HTMLTextAreaElement; start: number; end: number };
+export type FieldTarget = {
+  kind: 'field';
+  el: HTMLInputElement | HTMLTextAreaElement;
+  start: number;
+  end: number;
+};
 export type RichTarget = { kind: 'rich'; el: HTMLElement; range: Range | null };
 export type Target = FieldTarget | RichTarget;
 
@@ -17,13 +22,17 @@ export function deepActive(doc: Document = document): Element | null {
 
 /** A rich editor: the browser's own answer, or the attribute where a DOM has no isContentEditable (jsdom). */
 const isEditable = (el: HTMLElement) =>
-  (el.isContentEditable as boolean | undefined) ?? el.closest('[contenteditable]:not([contenteditable="false"])') !== null;
+  (el.isContentEditable as boolean | undefined) ??
+  el.closest('[contenteditable]:not([contenteditable="false"])') !== null;
 
 /** The editable the page had focused, and where its caret or selection was; null when there was none. */
 export function rememberTarget(doc: Document = document): Target | null {
   const el = deepActive(doc);
   if (!el) return null;
-  if (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && TEXT_INPUTS.has(el.type))) {
+  if (
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLInputElement && TEXT_INPUTS.has(el.type))
+  ) {
     if (el.readOnly || el.disabled) return null;
     const end = el.value.length;
     return { kind: 'field', el, start: el.selectionStart ?? end, end: el.selectionEnd ?? end };
@@ -31,7 +40,11 @@ export function rememberTarget(doc: Document = document): Target | null {
   if (el instanceof HTMLElement && isEditable(el)) {
     const selection = doc.getSelection();
     const range = selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
-    return { kind: 'rich', el, range: range && el.contains(range.commonAncestorContainer) ? range : null };
+    return {
+      kind: 'rich',
+      el,
+      range: range && el.contains(range.commonAncestorContainer) ? range : null,
+    };
   }
   return null;
 }
@@ -55,7 +68,12 @@ export function restoreTarget(target: Target): void {
 }
 
 export const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 function exec(doc: Document, command: string, value: string): boolean {
   try {

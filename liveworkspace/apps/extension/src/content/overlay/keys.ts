@@ -3,7 +3,9 @@
 
 export type Intent = 'up' | 'down' | 'first' | 'last' | 'insert' | 'open' | 'close' | null;
 
-type Key = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'> & { isComposing?: boolean };
+type Key = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'> & {
+  isComposing?: boolean;
+};
 
 export function intentOf(e: Key): Intent {
   if (e.isComposing) return null;
@@ -36,12 +38,19 @@ export function moveIndex(current: number, intent: Intent, count: number): numbe
   return Math.min(Math.max(current, 0), count - 1);
 }
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /** Keeps Tab inside `container`: past the last control it goes to the first, and back. True when it moved focus. */
-export function trapTab(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>, container: HTMLElement, active: Element | null): boolean {
+export function trapTab(
+  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
+  container: HTMLElement,
+  active: Element | null,
+): boolean {
   if (e.key !== 'Tab') return false;
-  const all = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.closest('[inert],[hidden]'));
+  const all = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => !el.closest('[inert],[hidden]'),
+  );
   if (!all.length) return false;
   const first = all[0] as HTMLElement;
   const last = all.at(-1) as HTMLElement;
@@ -60,4 +69,5 @@ export function trapTab(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefa
 }
 
 /** "Ctrl" or "⌘", as the person's keyboard says it. */
-export const modKey = (platform = globalThis.navigator?.platform ?? '') => (/Mac|iPhone|iPad/.test(platform) ? '⌘' : 'Ctrl');
+export const modKey = (platform = globalThis.navigator?.platform ?? '') =>
+  /Mac|iPhone|iPad/.test(platform) ? '⌘' : 'Ctrl';

@@ -53,7 +53,11 @@ export function capSize(size: Size, max = MAX_EDGE): Size {
 /** Where the crop shows while it is marked up: where it was taken when it fits `room`, else scaled down and centred
  *  in it. Never scaled up. */
 export function placeCrop(area: Rect, room: Rect): Rect {
-  const inside = area.x >= room.x && area.y >= room.y && area.x + area.w <= room.x + room.w && area.y + area.h <= room.y + room.h;
+  const inside =
+    area.x >= room.x &&
+    area.y >= room.y &&
+    area.x + area.w <= room.x + room.w &&
+    area.y + area.h <= room.y + room.h;
   if (inside) return area;
   const k = Math.min(1, room.w / area.w, room.h / area.h);
   const w = area.w * k;
@@ -62,7 +66,11 @@ export function placeCrop(area: Rect, room: Rect): Rect {
 }
 
 /** Loads the shot and cuts `area` out of it, at the shot's full resolution. */
-export async function cropShot(dataUrl: string, area: Rect, viewport: Size): Promise<HTMLCanvasElement> {
+export async function cropShot(
+  dataUrl: string,
+  area: Rect,
+  viewport: Size,
+): Promise<HTMLCanvasElement> {
   const img = new Image();
   img.src = dataUrl;
   await img.decode();

@@ -4,22 +4,49 @@ import type { AppName } from '@liveworkspace/sites';
 import { PLACE_APPS, type Place, type PlaceKind, type SendPayload } from '../../shared/places';
 import type { Settings } from '../../shared/settings';
 
-export type KindInfo = { kind: PlaceKind; label: string; app: AppName; lands: string; plural: string };
+export type KindInfo = {
+  kind: PlaceKind;
+  label: string;
+  app: AppName;
+  lands: string;
+  plural: string;
+};
 
 export const KINDS: readonly KindInfo[] = [
   { kind: 'card', label: 'Card', app: PLACE_APPS.card, lands: 'A new card', plural: 'plans' },
-  { kind: 'knowledge', label: 'Knowledge Page', app: PLACE_APPS.knowledge, lands: 'A new section', plural: 'knowledgebases' },
-  { kind: 'design', label: 'Design', app: PLACE_APPS.design, lands: 'On the canvas', plural: 'designs' },
-  { kind: 'diagram', label: 'Diagram', app: PLACE_APPS.diagram, lands: 'An image node', plural: 'diagrams' },
+  {
+    kind: 'knowledge',
+    label: 'Knowledge Page',
+    app: PLACE_APPS.knowledge,
+    lands: 'A new section',
+    plural: 'knowledgebases',
+  },
+  {
+    kind: 'design',
+    label: 'Design',
+    app: PLACE_APPS.design,
+    lands: 'On the canvas',
+    plural: 'designs',
+  },
+  {
+    kind: 'diagram',
+    label: 'Diagram',
+    app: PLACE_APPS.diagram,
+    lands: 'An image node',
+    plural: 'diagrams',
+  },
   { kind: 'doc', label: 'Doc', app: PLACE_APPS.doc, lands: 'A quote', plural: 'docs' },
 ];
 
-export const kindInfo = (kind: PlaceKind): KindInfo => KINDS.find((k) => k.kind === kind) ?? (KINDS[0] as KindInfo);
+export const kindInfo = (kind: PlaceKind): KindInfo =>
+  KINDS.find((k) => k.kind === kind) ?? (KINDS[0] as KindInfo);
 
 /** "Q1 Launch Plan › To do", or the item's name alone. */
-export const placeLabel = (place: Pick<Place, 'title' | 'partName'>) => (place.partName ? `${place.title} › ${place.partName}` : place.title);
+export const placeLabel = (place: Pick<Place, 'title' | 'partName'>) =>
+  place.partName ? `${place.title} › ${place.partName}` : place.title;
 
-export const samePlace = (a: Place | null, b: Place | null) => Boolean(a && b && a.kind === b.kind && a.itemId === b.itemId && a.part === b.part);
+export const samePlace = (a: Place | null, b: Place | null) =>
+  Boolean(a && b && a.kind === b.kind && a.itemId === b.itemId && a.part === b.part);
 
 /** The place last used for `kind`, as settings keep it (its part's id in `extra`); its part's name comes back when
  *  the places list names it. */

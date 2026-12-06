@@ -36,7 +36,11 @@ describe('badges', () => {
 
   it('finds links added later in one batch, and stops at the page’s cap', async () => {
     vi.useFakeTimers();
-    const badges = createBadges({ scheme: () => 'light', live: async () => ({}), idle: (run) => run() });
+    const badges = createBadges({
+      scheme: () => 'light',
+      live: async () => ({}),
+      idle: (run) => run(),
+    });
     const a = document.createElement('a');
     a.href = diagram;
     a.textContent = 'later';
@@ -45,7 +49,10 @@ describe('badges', () => {
     badges.queue([a]);
     await vi.advanceTimersByTimeAsync(500);
     expect(badges.count).toBe(1);
-    document.body.innerHTML = Array.from({ length: LINKS_MAX + 5 }, (_, i) => `<a href="${diagram}${i}x">L</a>`).join('');
+    document.body.innerHTML = Array.from(
+      { length: LINKS_MAX + 5 },
+      (_, i) => `<a href="${diagram}${i}x">L</a>`,
+    ).join('');
     badges.scan([document]);
     expect(badges.count).toBe(LINKS_MAX);
     expect(badges.full()).toBe(true);
@@ -57,8 +64,25 @@ describe('hover card', () => {
     vi.useFakeTimers();
     document.body.innerHTML = `<a id="a" href="${diagram}">Flow</a><span id="away">x</span>`;
     const layer = createLayer();
-    const read = vi.fn(async () => ({ state: 'denied' as const, link: { app: 'livediagram' as const, id: 'abc123', tab: null }, noun: 'Canvas' }));
-    const hover = createHover({ layer, scheme: () => 'light', read, signal: signal(), actions: () => ({ open() {}, panel() {}, copy: async () => true, signIn() {}, requestAccess: async () => true, preview: async () => null }) });
+    const read = vi.fn(async () => ({
+      state: 'denied' as const,
+      link: { app: 'livediagram' as const, id: 'abc123', tab: null },
+      noun: 'Canvas',
+    }));
+    const hover = createHover({
+      layer,
+      scheme: () => 'light',
+      read,
+      signal: signal(),
+      actions: () => ({
+        open() {},
+        panel() {},
+        copy: async () => true,
+        signIn() {},
+        requestAccess: async () => true,
+        preview: async () => null,
+      }),
+    });
     const a = document.getElementById('a') as HTMLElement;
     a.dispatchEvent(new Event('pointerover', { bubbles: true }));
     await vi.advanceTimersByTimeAsync(OPEN_DELAY_MS - 50);
@@ -79,7 +103,20 @@ describe('hover card', () => {
     vi.useFakeTimers();
     document.body.innerHTML = `<a id="a" href="${diagram}">Flow</a>`;
     const layer = createLayer();
-    const hover = createHover({ layer, scheme: () => 'dark', read: async () => null, signal: signal(), actions: () => ({ open() {}, panel() {}, copy: async () => true, signIn() {}, requestAccess: async () => true, preview: async () => null }) });
+    const hover = createHover({
+      layer,
+      scheme: () => 'dark',
+      read: async () => null,
+      signal: signal(),
+      actions: () => ({
+        open() {},
+        panel() {},
+        copy: async () => true,
+        signIn() {},
+        requestAccess: async () => true,
+        preview: async () => null,
+      }),
+    });
     (document.getElementById('a') as HTMLAnchorElement).focus();
     await vi.advanceTimersByTimeAsync(OPEN_DELAY_MS + 10);
     expect(hover.isOpen()).toBe(true);
@@ -127,13 +164,20 @@ describe('paste as', () => {
     document.body.innerHTML = `<textarea id="t" class="js-comment-field"></textarea>`;
     const t = document.getElementById('t') as HTMLTextAreaElement;
     const layer = createLayer();
-    const chip = createChip({ layer, scheme: () => 'light', title: async () => 'Checkout Flow', signal: signal() });
+    const chip = createChip({
+      layer,
+      scheme: () => 'light',
+      title: async () => 'Checkout Flow',
+      signal: signal(),
+    });
     t.value = `See ${diagram}`;
     t.setSelectionRange(t.value.length, t.value.length);
     paste(t, diagram);
     await vi.advanceTimersByTimeAsync(1);
     expect(chip.isShown()).toBe(true);
-    const title = [...layer.root.querySelectorAll('button')].find((b) => b.textContent === 'Title Link') as HTMLButtonElement;
+    const title = [...layer.root.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Title Link',
+    ) as HTMLButtonElement;
     expect(title.disabled).toBe(false);
     title.click();
     expect(t.value).toBe(`See [Checkout Flow](${diagram})`);
@@ -146,7 +190,12 @@ describe('paste as', () => {
     const i = document.getElementById('i') as HTMLInputElement;
     const layer = createLayer();
     let title: string | null = 'Flow';
-    const chip = createChip({ layer, scheme: () => 'light', title: async () => title, signal: signal() });
+    const chip = createChip({
+      layer,
+      scheme: () => 'light',
+      title: async () => title,
+      signal: signal(),
+    });
     paste(i, diagram);
     await vi.advanceTimersByTimeAsync(1);
     expect(chip.isShown()).toBe(true);

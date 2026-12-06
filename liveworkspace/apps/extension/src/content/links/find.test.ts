@@ -49,7 +49,9 @@ describe('findItemLinks', () => {
   });
 
   it('leaves a contenteditable="false" island alone', () => {
-    const a = page(`<div contenteditable="false"><a href="${diagram}">x</a></div>`).querySelector('a') as HTMLAnchorElement;
+    const a = page(`<div contenteditable="false"><a href="${diagram}">x</a></div>`).querySelector(
+      'a',
+    ) as HTMLAnchorElement;
     expect(badgeable(a)).toBe(true);
   });
 });
@@ -71,19 +73,26 @@ describe('paste as', () => {
   });
 
   it('reads hints from a field and its parents', () => {
-    page(`<div class="markdown-body"><form><textarea id="t" name="body" placeholder="Leave a comment"></textarea></form></div>`);
+    page(
+      `<div class="markdown-body"><form><textarea id="t" name="body" placeholder="Leave a comment"></textarea></form></div>`,
+    );
     expect(fieldHints(document.getElementById('t'))).toMatch(/markdown-body/);
     expect(fieldHints(null)).toBe('');
   });
 
   it('escapes the title link’s markup', () => {
-    expect(titleLinkHtml('<b>"x"</b>', 'https://a.b/?q=1&r=2')).toBe('<a href="https://a.b/?q=1&amp;r=2">&lt;b&gt;&quot;x&quot;&lt;/b&gt;</a>');
+    expect(titleLinkHtml('<b>"x"</b>', 'https://a.b/?q=1&r=2')).toBe(
+      '<a href="https://a.b/?q=1&amp;r=2">&lt;b&gt;&quot;x&quot;&lt;/b&gt;</a>',
+    );
   });
 
   it('finds the pasted URL just before the caret', () => {
     const value = `see ${diagram} and ${diagram}!`;
     const caret = value.lastIndexOf('!');
-    expect(pastedRange(value, diagram, caret)).toEqual({ start: caret - diagram.length, end: caret });
+    expect(pastedRange(value, diagram, caret)).toEqual({
+      start: caret - diagram.length,
+      end: caret,
+    });
     expect(pastedRange('nothing', diagram, 7)).toBeNull();
   });
 });
@@ -92,13 +101,26 @@ describe('placing', () => {
   const view = { width: 1000, height: 800 };
   const size = { width: 380, height: 300 };
   it('sits below its link, above when the window runs out, inside the window', () => {
-    expect(placeBelow({ left: 100, top: 100, bottom: 120, width: 80 }, size, view)).toEqual({ left: 100, top: 128 });
-    expect(placeBelow({ left: 900, top: 700, bottom: 720, width: 80 }, size, view)).toEqual({ left: 612, top: 392 });
-    expect(placeBelow({ left: 0, top: 10, bottom: 30, width: 80 }, { width: 380, height: 900 }, view).left).toBe(8);
+    expect(placeBelow({ left: 100, top: 100, bottom: 120, width: 80 }, size, view)).toEqual({
+      left: 100,
+      top: 128,
+    });
+    expect(placeBelow({ left: 900, top: 700, bottom: 720, width: 80 }, size, view)).toEqual({
+      left: 612,
+      top: 392,
+    });
+    expect(
+      placeBelow({ left: 0, top: 10, bottom: 30, width: 80 }, { width: 380, height: 900 }, view)
+        .left,
+    ).toBe(8);
   });
   it('a chip sits above the caret, below when there is no room', () => {
-    expect(placeAbove({ left: 50, top: 300, bottom: 320, width: 0 }, { width: 200, height: 40 }, view)).toEqual({ left: 50, top: 252 });
-    expect(placeAbove({ left: 50, top: 20, bottom: 40, width: 0 }, { width: 200, height: 40 }, view)).toEqual({ left: 50, top: 48 });
+    expect(
+      placeAbove({ left: 50, top: 300, bottom: 320, width: 0 }, { width: 200, height: 40 }, view),
+    ).toEqual({ left: 50, top: 252 });
+    expect(
+      placeAbove({ left: 50, top: 20, bottom: 40, width: 0 }, { width: 200, height: 40 }, view),
+    ).toEqual({ left: 50, top: 48 });
   });
 });
 

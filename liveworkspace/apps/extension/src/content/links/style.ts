@@ -14,7 +14,8 @@ export const BADGE_CSS = `
 `;
 
 /** The card's and chip's layer: fixed over the page, above it, taking no room in it. */
-export const LAYER_HOST = 'all:initial;position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;';
+export const LAYER_HOST =
+  'all:initial;position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;';
 
 export const LAYER_CSS = `
 :host{all:initial}

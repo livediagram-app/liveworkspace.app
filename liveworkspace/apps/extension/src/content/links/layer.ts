@@ -2,7 +2,13 @@
 import { shadowHost } from './dom';
 import { LAYER_CSS, LAYER_HOST } from './style';
 
-export type Layer = { host: HTMLElement; root: ShadowRoot; frame: HTMLElement; setScheme: (scheme: 'light' | 'dark') => void; remove: () => void };
+export type Layer = {
+  host: HTMLElement;
+  root: ShadowRoot;
+  frame: HTMLElement;
+  setScheme: (scheme: 'light' | 'dark') => void;
+  remove: () => void;
+};
 
 export function createLayer(): Layer {
   const { host, root } = shadowHost('lw-links-layer', LAYER_CSS, LAYER_HOST);

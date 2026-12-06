@@ -6,17 +6,48 @@ import { readSettings, writeSettings } from '../../shared/settings';
 import { resetChrome } from '../../test/setup';
 import { SaveSheet } from './SaveSheet';
 
-const rpc = vi.hoisted(() => ({ places: vi.fn(), send: vi.fn(), summarise: vi.fn(), signIn: vi.fn() }));
+const rpc = vi.hoisted(() => ({
+  places: vi.fn(),
+  send: vi.fn(),
+  summarise: vi.fn(),
+  signIn: vi.fn(),
+}));
 vi.mock('../../ui/rpc', () => ({ rpc }));
 
-const page = { title: 'Pricing · Northwind', url: 'https://www.northwind.example/pricing', text: 'Team is £8 a seat.', selection: false };
-const todo: Place = { kind: 'card', itemId: 'plan1', title: 'Q1 Launch Plan', part: 'todo', partName: 'To do' };
+const page = {
+  title: 'Pricing · Northwind',
+  url: 'https://www.northwind.example/pricing',
+  text: 'Team is £8 a seat.',
+  selection: false,
+};
+const todo: Place = {
+  kind: 'card',
+  itemId: 'plan1',
+  title: 'Q1 Launch Plan',
+  part: 'todo',
+  partName: 'To do',
+};
 const doing: Place = { ...todo, part: 'doing', partName: 'Doing' };
-const competitors: Place = { kind: 'knowledge', itemId: 'kb1', title: 'Market', part: 'p7', partName: 'Competitors' };
+const competitors: Place = {
+  kind: 'knowledge',
+  itemId: 'kb1',
+  title: 'Market',
+  part: 'p7',
+  partName: 'Competitors',
+};
 
 function setup(props: Partial<Parameters<typeof SaveSheet>[0]> = {}) {
   const handlers = { onClose: vi.fn(), onSaved: vi.fn() };
-  render(<SaveSheet layout="modal" mode="capture" appearance="light" page={page} {...handlers} {...props} />);
+  render(
+    <SaveSheet
+      layout="modal"
+      mode="capture"
+      appearance="light"
+      page={page}
+      {...handlers}
+      {...props}
+    />,
+  );
   return handlers;
 }
 
@@ -24,10 +55,16 @@ beforeEach(() => {
   resetChrome();
   rpc.places.mockImplementation(async ({ kind, q }: { kind: string; q?: string }) => {
     const all = kind === 'card' ? [todo, doing] : kind === 'knowledge' ? [competitors] : [];
-    return q ? all.filter((p) => `${p.title} ${p.partName}`.toLowerCase().includes(q.toLowerCase())) : all;
+    return q
+      ? all.filter((p) => `${p.title} ${p.partName}`.toLowerCase().includes(q.toLowerCase()))
+      : all;
   });
   rpc.summarise.mockResolvedValue('Northwind’s Team plan is £8 a seat.');
-  rpc.send.mockResolvedValue({ link: 'https://www.liveplanner.app/p/plan1', label: 'Q1 Launch Plan › Doing', undo: { card: 'c9' } });
+  rpc.send.mockResolvedValue({
+    link: 'https://www.liveplanner.app/p/plan1',
+    label: 'Q1 Launch Plan › Doing',
+    undo: { card: 'c9' },
+  });
 });
 
 afterEach(() => {
@@ -35,18 +72,27 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const placeButton = () => screen.getByRole('button', { expanded: false, name: /Q1 Launch Plan|Finding|No |Market/ });
+const placeButton = () =>
+  screen.getByRole('button', { expanded: false, name: /Q1 Launch Plan|Finding|No |Market/ });
 
 describe('SaveSheet', () => {
   it('offers every kind of place with its app, starting on the first place of the kind', async () => {
     setup();
-    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Card', 'Knowledge Page', 'Design', 'Diagram', 'Doc']);
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
+      'Card',
+      'Knowledge Page',
+      'Design',
+      'Diagram',
+      'Doc',
+    ]);
     expect(await screen.findByText('Q1 Launch Plan › To do')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Save to Q1 Launch Plan' })).toBeTruthy();
   });
 
   it('starts on the place last used for the kind', async () => {
-    await writeSettings({ lastPlaces: { card: { itemId: 'plan1', title: 'Q1 Launch Plan', extra: 'doing' } } });
+    await writeSettings({
+      lastPlaces: { card: { itemId: 'plan1', title: 'Q1 Launch Plan', extra: 'doing' } },
+    });
     setup();
     expect(await screen.findByText('Q1 Launch Plan › Doing')).toBeTruthy();
   });
@@ -54,7 +100,11 @@ describe('SaveSheet', () => {
   it('writes an AI summary the person can edit, and leaves it out when turned off', async () => {
     setup();
     const summary = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'AI summary' });
-    expect(rpc.summarise).toHaveBeenCalledWith({ title: page.title, url: page.url, text: page.text });
+    expect(rpc.summarise).toHaveBeenCalledWith({
+      title: page.title,
+      url: page.url,
+      text: page.text,
+    });
     expect(summary.value).toBe('Northwind’s Team plan is £8 a seat.');
     fireEvent.change(summary, { target: { value: 'Ours costs more.' } });
     const toggle = screen.getByRole('switch', { name: 'Add an AI Summary' });
@@ -62,7 +112,9 @@ describe('SaveSheet', () => {
     expect(toggle.getAttribute('aria-checked')).toBe('false');
     expect(screen.queryByRole('textbox', { name: 'AI summary' })).toBeNull();
     fireEvent.click(toggle);
-    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'AI summary' }).value).toBe('Ours costs more.');
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'AI summary' }).value).toBe(
+      'Ours costs more.',
+    );
     expect(rpc.summarise).toHaveBeenCalledTimes(1);
   });
 
@@ -71,18 +123,36 @@ describe('SaveSheet', () => {
     const { onSaved } = setup({ getImage: () => image });
     await screen.findByText('Q1 Launch Plan › To do');
     fireEvent.click(placeButton());
-    fireEvent.change(screen.getByRole('combobox', { name: 'Find a card' }), { target: { value: 'doing' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Find a card' }), {
+      target: { value: 'doing' },
+    });
     fireEvent.click(await screen.findByRole('option', { name: /Doing/ }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), { target: { value: 'Ours are extra' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+      target: { value: 'Ours are extra' },
+    });
     await screen.findByRole('textbox', { name: 'AI summary' });
     fireEvent.click(screen.getByRole('button', { name: 'Save to Q1 Launch Plan' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(rpc.send).toHaveBeenCalledWith({
       place: doing,
-      payload: { title: page.title, url: page.url, quote: null, note: 'Ours are extra', summary: 'Northwind’s Team plan is £8 a seat.', image },
+      payload: {
+        title: page.title,
+        url: page.url,
+        quote: null,
+        note: 'Ours are extra',
+        summary: 'Northwind’s Team plan is £8 a seat.',
+        image,
+      },
     });
-    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ label: 'Q1 Launch Plan › Doing' }), doing);
-    expect((await readSettings()).lastPlaces.card).toEqual({ itemId: 'plan1', title: 'Q1 Launch Plan', extra: 'doing' });
+    expect(onSaved).toHaveBeenCalledWith(
+      expect.objectContaining({ label: 'Q1 Launch Plan › Doing' }),
+      doing,
+    );
+    expect((await readSettings()).lastPlaces.card).toEqual({
+      itemId: 'plan1',
+      title: 'Q1 Launch Plan',
+      extra: 'doing',
+    });
   });
 
   it('moves between kinds, each with its own places', async () => {
@@ -116,8 +186,13 @@ describe('SaveSheet', () => {
     const { onSaved } = setup();
     await screen.findByText('Q1 Launch Plan › To do');
     fireEvent.click(screen.getByRole('button', { name: 'Save to Q1 Launch Plan' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('It could not be saved to Q1 Launch Plan. Try again.');
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), { key: 'Enter', ctrlKey: true });
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'It could not be saved to Q1 Launch Plan. Try again.',
+    );
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), {
+      key: 'Enter',
+      ctrlKey: true,
+    });
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
   });
 
@@ -140,6 +215,8 @@ describe('SaveSheet', () => {
     rpc.summarise.mockRejectedValueOnce(new RpcError('failed', 'no'));
     setup();
     fireEvent.click(await screen.findByRole('button', { name: 'Try Again' }));
-    expect((await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'AI summary' })).value).toContain('£8');
+    expect(
+      (await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'AI summary' })).value,
+    ).toContain('£8');
   });
 });

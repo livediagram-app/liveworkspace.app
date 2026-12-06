@@ -33,7 +33,13 @@ const incidents = item('kb1', 'Checkout incidents', 'liveknowledge');
 const recent = item('recent1', 'Q1 Launch Plan', 'liveplanner');
 
 function setup(props: Partial<Parameters<typeof CommandBar>[0]> = {}) {
-  const handlers = { onClose: vi.fn(), onInsert: vi.fn(), onAsk: vi.fn(), onMakeCard: vi.fn(), onCapture: vi.fn() };
+  const handlers = {
+    onClose: vi.fn(),
+    onInsert: vi.fn(),
+    onAsk: vi.fn(),
+    onMakeCard: vi.fn(),
+    onCapture: vi.fn(),
+  };
   render(<CommandBar appearance="light" hasField={true} {...handlers} {...props} />);
   return handlers;
 }

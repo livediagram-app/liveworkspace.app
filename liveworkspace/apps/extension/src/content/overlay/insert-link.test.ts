@@ -19,12 +19,21 @@ describe('rememberTarget', () => {
   });
 
   it('takes textareas and search and url fields, but not passwords, numbers or read-only fields', () => {
-    for (const html of ['<textarea id="f"></textarea>', '<input id="f" type="search">', '<input id="f" type="url">']) {
+    for (const html of [
+      '<textarea id="f"></textarea>',
+      '<input id="f" type="search">',
+      '<input id="f" type="url">',
+    ]) {
       document.body.innerHTML = html;
       (document.getElementById('f') as HTMLElement).focus();
       expect(rememberTarget()?.kind).toBe('field');
     }
-    for (const html of ['<input id="f" type="password">', '<input id="f" type="number">', '<input id="f" readonly>', '<button id="f">x</button>']) {
+    for (const html of [
+      '<input id="f" type="password">',
+      '<input id="f" type="number">',
+      '<input id="f" readonly>',
+      '<button id="f">x</button>',
+    ]) {
       document.body.innerHTML = html;
       (document.getElementById('f') as HTMLElement).focus();
       expect(rememberTarget()).toBeNull();
@@ -134,7 +143,11 @@ describe('insertLink into a rich editor', () => {
     });
     Object.assign(document, { execCommand: exec });
     insertLink({ kind: 'rich', el, range }, link);
-    expect(exec).toHaveBeenCalledWith('insertHTML', false, `<a href="${link.url}">Checkout &lt;Flow&gt; &amp; &quot;more&quot;</a>`);
+    expect(exec).toHaveBeenCalledWith(
+      'insertHTML',
+      false,
+      `<a href="${link.url}">Checkout &lt;Flow&gt; &amp; &quot;more&quot;</a>`,
+    );
     expect(el.querySelectorAll('a')).toHaveLength(1);
   });
 
@@ -156,6 +169,8 @@ describe('restoreTarget and escapeHtml', () => {
   });
 
   it('escapes every character that could break out of an attribute or tag', () => {
-    expect(escapeHtml(`<a href="x" onclick='y'>&`)).toBe('&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;');
+    expect(escapeHtml(`<a href="x" onclick='y'>&`)).toBe(
+      '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;',
+    );
   });
 });

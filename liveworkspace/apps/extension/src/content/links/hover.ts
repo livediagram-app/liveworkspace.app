@@ -51,7 +51,11 @@ export function createHover({ layer, scheme, read, actions, signal }: Deps) {
   function position() {
     if (!current) return;
     const r = current.a.getBoundingClientRect();
-    const { left, top } = placeBelow(r, { width: current.card.offsetWidth || 380, height: current.card.offsetHeight || 300 }, { width: innerWidth, height: innerHeight });
+    const { left, top } = placeBelow(
+      r,
+      { width: current.card.offsetWidth || 380, height: current.card.offsetHeight || 300 },
+      { width: innerWidth, height: innerHeight },
+    );
     current.card.style.left = `${left}px`;
     current.card.style.top = `${top}px`;
   }
@@ -90,35 +94,59 @@ export function createHover({ layer, scheme, read, actions, signal }: Deps) {
   }
 
   const on = { capture: true, passive: true, signal };
-  document.addEventListener('pointerover', (e) => {
-    const found = linkOf(e.target);
-    if (found) openSoon(found.a, found.link);
-  }, on);
-  document.addEventListener('pointerout', (e) => {
-    const found = linkOf(e.target);
-    if (!found) return;
-    // Moving within the link (onto its badge) is staying.
-    if (e.relatedTarget instanceof Node && found.a.contains(e.relatedTarget)) return;
-    stop(opening);
-    if (current) closeSoon();
-  }, on);
-  document.addEventListener('focusin', (e) => {
-    const found = linkOf(e.target);
-    if (found) openSoon(found.a, found.link);
-  }, on);
-  document.addEventListener('focusout', (e) => {
-    if (!linkOf(e.target)) return;
-    stop(opening);
-    // Focus moving into the card keeps it open.
-    if (e.relatedTarget !== layer.host) closeSoon();
-  }, on);
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      const found = linkOf(e.target);
+      if (found) openSoon(found.a, found.link);
+    },
+    on,
+  );
+  document.addEventListener(
+    'pointerout',
+    (e) => {
+      const found = linkOf(e.target);
+      if (!found) return;
+      // Moving within the link (onto its badge) is staying.
+      if (e.relatedTarget instanceof Node && found.a.contains(e.relatedTarget)) return;
+      stop(opening);
+      if (current) closeSoon();
+    },
+    on,
+  );
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      const found = linkOf(e.target);
+      if (found) openSoon(found.a, found.link);
+    },
+    on,
+  );
+  document.addEventListener(
+    'focusout',
+    (e) => {
+      if (!linkOf(e.target)) return;
+      stop(opening);
+      // Focus moving into the card keeps it open.
+      if (e.relatedTarget !== layer.host) closeSoon();
+    },
+    on,
+  );
   layer.host.addEventListener('focusin', () => stop(closing), { signal });
-  layer.host.addEventListener('focusout', (e) => {
-    if (e.relatedTarget !== current?.a) closeSoon();
-  }, { signal });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && current) close();
-  }, { capture: true, signal });
+  layer.host.addEventListener(
+    'focusout',
+    (e) => {
+      if (e.relatedTarget !== current?.a) closeSoon();
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && current) close();
+    },
+    { capture: true, signal },
+  );
   addEventListener('scroll', () => current && close(), { capture: true, passive: true, signal });
   addEventListener('resize', () => current && close(), { passive: true, signal });
 
