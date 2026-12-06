@@ -63,6 +63,8 @@ export type SettingsTileId =
   | 'ai'
   | 'tokens'
   | 'data'
+  // The browser extension, signposted (liveworkspace/docs/specs/010-site/site.md "Settings", Browser Extension).
+  | 'extension'
   // The account's subscription (liveworkspace/docs/specs/019-subscription/subscription.md), shown only with Pro on.
   | 'subscription';
 
@@ -82,6 +84,7 @@ const TILE: Record<SettingsTileId, string> = {
   ai: 'bg-fuchsia-600',
   tokens: 'bg-violet-600',
   data: 'bg-slate-500',
+  extension: 'bg-blue-700',
   // The Pro badge's own ink, which the dark appearance inverts as it does the badge.
   subscription: 'bg-slate-900 dark:bg-white dark:text-slate-900',
 };
@@ -187,6 +190,12 @@ const TILE_GLYPHS: Record<SettingsTileId, ReactNode> = {
   ),
   tokens: <SettingsSharedGlyph id="tokens" />,
   data: <SettingsSharedGlyph id="data" />,
+  // A puzzle piece, the browsers' own mark for an extension.
+  extension: (
+    <Svg>
+      <path d="M8 3.5a1.75 1.75 0 0 1 3.5 0V5h3a1 1 0 0 1 1 1v3h-1.25a1.75 1.75 0 0 0 0 3.5h1.25v3a1 1 0 0 1-1 1h-3v-1.25a1.75 1.75 0 0 0-3.5 0v1.25h-3a1 1 0 0 1-1-1v-3h1.25a1.75 1.75 0 0 0 0-3.5H3.5V6a1 1 0 0 1 1-1H8Z" />
+    </Svg>
+  ),
   // A card with its stripe: what is paid for, and how.
   subscription: (
     <Svg>

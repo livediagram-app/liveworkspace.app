@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { resetChrome } from '../test/setup';
 import {
   CALL_WINDOW,
   newUrl,
   openCallWindow,
   openPanel,
+  senderWindow,
   openTab,
   signInUrl,
   signOut,
@@ -12,6 +13,7 @@ import {
 } from './open';
 
 let chromeStub: ReturnType<typeof resetChrome>;
+const mock = (f: unknown) => f as Mock<(...args: unknown[]) => unknown>;
 beforeEach(() => {
   chromeStub = resetChrome();
 });
@@ -41,6 +43,21 @@ describe('open', () => {
     expect(await takePanelItem()).toBeNull();
   });
 
+  it('asks for the panel before anything awaits, so the click that asked still counts', async () => {
+    const order: string[] = [];
+    chromeStub.sidePanel.open.mockImplementationOnce(async () => void order.push('open'));
+    const set = chromeStub.storage.session.set;
+    const before = vi.fn(async () => void order.push('before'));
+    const opening = openPanel(5, 'item2', before);
+    // Called synchronously: no await has run yet.
+    expect(chromeStub.sidePanel.open).toHaveBeenCalledWith({ windowId: 5 });
+    await opening;
+    expect(set).toHaveBeenCalled();
+    expect(order).toEqual(['open', 'before']);
+    expect(senderWindow({ tab: { windowId: 8 } } as chrome.runtime.MessageSender)).toBe(8);
+    expect(senderWindow({})).toBeUndefined();
+  });
+
   it('opens a call as a small window at the right of the current one', async () => {
     const win = await openCallWindow('https://call');
     expect(chromeStub.windows.create).toHaveBeenCalledWith({
@@ -62,16 +79,46 @@ describe('open', () => {
   it('builds the sign-in and new links, and signs out through the site', async () => {
     expect(signInUrl()).toBe('https://www.liveworkspace.app/sign-in?return=%2Fexplorer');
     expect(newUrl('liveplanner', 't1')).toContain('team=t1');
-    const fetch = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(new Response('{}', { status: 200 }));
+  });
+
+  it('signs out from an open liveworkspace.app page, as the site refuses the extension’s own origin', async () => {
+    mock(chromeStub.tabs.query).mockResolvedValueOnce([{ id: 4 }]);
+    chromeStub.scripting.executeScript.mockResolvedValueOnce([{ result: true }]);
     expect(await signOut()).toBe(true);
+    const call = mock(chromeStub.scripting.executeScript).mock.calls[0]?.[0] as {
+      target: { tabId: number };
+      world: string;
+      func: () => Promise<boolean>;
+    };
+    expect(call.target).toEqual({ tabId: 4 });
+    expect(call.world).toBe('MAIN');
+    expect(chromeStub.tabs.remove).not.toHaveBeenCalled();
+    // What runs in the page: a same-origin sign-out.
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('{}'));
+    expect(await call.func()).toBe(true);
     expect(fetch).toHaveBeenCalledWith(
-      'https://www.liveworkspace.app/api/auth/sign-out',
+      '/api/auth/sign-out',
       expect.objectContaining({ method: 'POST', credentials: 'include' }),
     );
     fetch.mockRejectedValueOnce(new TypeError('offline'));
-    expect(await signOut()).toBe(false);
+    expect(await call.func()).toBe(false);
     fetch.mockRestore();
+  });
+
+  it('opens a small page in the background to sign out when none is open, then closes it', async () => {
+    chromeStub.tabs.create.mockResolvedValueOnce({ id: 12 });
+    chromeStub.scripting.executeScript.mockResolvedValueOnce([{ result: false }]);
+    const out = signOut();
+    await vi.waitFor(() => expect(chromeStub.tabs.create).toHaveBeenCalled());
+    expect(chromeStub.tabs.create).toHaveBeenCalledWith({
+      url: 'https://www.liveworkspace.app/robots.txt',
+      active: false,
+    });
+    chromeStub.tabs.onUpdated.fire(12, { status: 'complete' });
+    expect(await out).toBe(false);
+    expect(chromeStub.tabs.remove).toHaveBeenCalledWith(12);
+    chromeStub.scripting.executeScript.mockRejectedValueOnce(new Error('gone'));
+    mock(chromeStub.tabs.query).mockResolvedValueOnce([{ id: 4 }]);
+    expect(await signOut()).toBe(false);
   });
 });

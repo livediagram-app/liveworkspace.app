@@ -10,7 +10,7 @@ const rpc = vi.hoisted(() => ({
   signIn: vi.fn(async () => undefined),
   pins: vi.fn(async () => [] as unknown[]),
   pin: vi.fn(async () => undefined),
-  home: vi.fn(async () => ({ recent: [], pins: [], live: [], editing: 0 })),
+  home: vi.fn(async (): Promise<unknown> => ({ recent: [], pins: [], live: [], editing: 0 })),
   search: vi.fn(async () => [] as unknown[]),
   item: vi.fn(async (): Promise<unknown> => null),
   preview: vi.fn(async () => null),
@@ -25,6 +25,10 @@ const rpc = vi.hoisted(() => ({
   })),
   undoSend: vi.fn(async () => undefined),
   open: vi.fn(async () => undefined),
+  inbox: vi.fn(async (): Promise<unknown> => ({ count: 0, rows: [] })),
+  history: vi.fn(async (): Promise<unknown> => []),
+  capture: vi.fn(async () => true),
+  joinCall: vi.fn(async () => undefined),
 }));
 vi.mock('../ui/rpc', () => ({ rpc }));
 
@@ -102,27 +106,85 @@ describe('SidePanel', () => {
     expect(rpc.signIn).toHaveBeenCalled();
   });
 
-  it('shows the pins as tabs and the first one, with its preview and Open', async () => {
+  it('beside a page: the page’s actions, then Pinned and Jump Back In as rows, a row opening its item with Back', async () => {
+    rpc.home.mockResolvedValue({
+      recent: [item('r1', { app: 'livediagram', title: 'Workers Architecture' })],
+      pins: [],
+      live: [],
+      editing: 0,
+    });
     render(<SidePanel />);
-    const tabs = await screen.findByRole('navigation', { name: 'Pinned items' });
-    await waitFor(() => expect(tabs.querySelectorAll('button[aria-pressed]')).toHaveLength(2));
-    expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
-    expect(await screen.findByText(/Edit this plan in its own tab/)).toBeTruthy();
-    expect(screen.getByText(/Sam edited it/)).toBeTruthy();
-    expect(document.querySelector('iframe')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Checkout Flow' }));
+    expect(await screen.findByText('Checkout · Acme')).toBeTruthy();
+    expect(screen.getByText('acme.example')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Q1 Launch/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Workers Architecture/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Capture' }));
+    expect(rpc.capture).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Checkout Flow/ }));
     expect(await screen.findByRole('heading', { name: 'Checkout Flow' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open in a Tab' }));
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/d1' });
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(await screen.findByText('Checkout · Acme')).toBeTruthy();
   });
 
-  it('reads the shown item again when the panel comes into view, so its preview follows edits', async () => {
+  it('beside one of the person’s items: no preview, what waits for them there, and its Activity, following the tab', async () => {
+    chromeStub.tabs.query = vi.fn(async () => [
+      { id: 7, title: 'Q1 Launch', url: 'https://www.liveplanner.app/project/plan1' },
+    ]);
+    rpc.item.mockResolvedValue(item('plan1', { title: 'Q1 Launch' }));
+    rpc.inbox.mockResolvedValue({
+      count: 1,
+      rows: [
+        {
+          key: 'k1',
+          kind: 'thread',
+          app: 'liveplanner',
+          itemId: 'plan1',
+          itemTitle: 'Q1 Launch',
+          who: 'Priya Shah',
+          colour: null,
+          text: 'commented on',
+          quote: 'Ship Friday?',
+          at: Date.now(),
+          unread: true,
+          url: 'https://x',
+          canReply: true,
+          live: false,
+        },
+      ],
+    });
+    rpc.history.mockResolvedValue([
+      { id: 'e1', who: 'Sam', self: false, what: 'edited it', text: null, at: Date.now() - 1000 },
+      { id: 'e2', who: 'Sam', self: false, what: 'edited it', text: null, at: Date.now() - 2000 },
+      { id: 'e3', who: 'Ada', self: false, what: 'commented', text: 'Nice', at: Date.now() - 3000 },
+    ]);
+    render(<SidePanel />);
+    expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
+    expect(rpc.item).toHaveBeenCalledWith({ id: 'plan1' });
+    expect(screen.queryByRole('button', { name: 'Open in a Tab' })).toBeNull();
+    expect(screen.queryAllByRole('img', { name: /Preview of/ })).toHaveLength(0);
+    expect(await screen.findByText('Priya Shah')).toBeTruthy();
+    expect(await screen.findByText('· 2 times')).toBeTruthy();
+    expect(screen.getByText('Nice')).toBeTruthy();
+    // Switching to a tab on another site turns the panel to that page.
+    chromeStub.tabs.query = vi.fn(async () => [
+      { id: 8, title: 'News', url: 'https://news.example/today' },
+    ]);
+    await act(async () => {
+      (chrome.tabs.onActivated as unknown as { fire: () => void }).fire();
+    });
+    expect(await screen.findByText('news.example')).toBeTruthy();
+  });
+
+  it('reads a picked item again when the panel comes into view, so its preview follows edits', async () => {
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    rpc.panelItem.mockResolvedValueOnce('p1');
+    rpc.item.mockResolvedValueOnce(item('p1', { title: 'Q1 Launch' }));
     rpc.item.mockResolvedValue(item('p1', { title: 'Q1 Launch v2', updatedAt: Date.now() + 1000 }));
     render(<SidePanel />);
     expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
     fireEvent(document, new Event('visibilitychange'));
-    await waitFor(() => expect(rpc.item).toHaveBeenCalledWith({ id: 'p1' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Open Q1 Launch v2 in a tab' }));
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/p1' });
   });
@@ -136,6 +198,8 @@ describe('SidePanel', () => {
   });
 
   it('shows where a drag will land and sends the drop there with the page’s title and link, then undoes it', async () => {
+    rpc.panelItem.mockResolvedValueOnce('p1');
+    rpc.item.mockResolvedValue(item('p1', { title: 'Q1 Launch' }));
     render(<SidePanel />);
     await screen.findByRole('heading', { name: 'Q1 Launch' });
     await waitFor(() => expect(rpc.places).toHaveBeenCalledWith({ kind: 'card', itemId: 'p1' }));
@@ -165,9 +229,9 @@ describe('SidePanel', () => {
     expect(await screen.findByText('Removed')).toBeTruthy();
   });
 
-  it('takes a dropped link onto a pinned tab', async () => {
+  it('takes a dropped link onto a pinned row', async () => {
     render(<SidePanel />);
-    const tab = await screen.findByRole('button', { name: 'Checkout Flow' });
+    const tab = await screen.findByRole('button', { name: /Checkout Flow/ });
     const drag = dataTransfer({
       'text/uri-list': 'https://docs.example/retries',
       'text/plain': 'https://docs.example/retries',
@@ -190,6 +254,8 @@ describe('SidePanel', () => {
 
   it('says when a drop could not be sent', async () => {
     rpc.send.mockRejectedValueOnce(new Error('You can view this plan but not add cards to it'));
+    rpc.panelItem.mockResolvedValueOnce('p1');
+    rpc.item.mockResolvedValue(item('p1', { title: 'Q1 Launch' }));
     render(<SidePanel />);
     await screen.findByRole('heading', { name: 'Q1 Launch' });
     await waitFor(() => expect(rpc.places).toHaveBeenCalled());
@@ -210,7 +276,7 @@ describe('SidePanel', () => {
       at: Date.now(),
     });
     render(<SidePanel />);
-    expect(await screen.findByText('Checkout · Acme')).toBeTruthy();
+    expect((await screen.findAllByText('Checkout · Acme')).length).toBeGreaterThan(0);
     const box = screen.getByRole('textbox', { name: 'Ask AI' });
     fireEvent.change(box, { target: { value: 'Is this a known bug?' } });
     fireEvent.keyDown(box, { key: 'Enter' });
@@ -281,7 +347,6 @@ describe('SidePanel', () => {
     fireEvent.click(await screen.findByText('Launch Notes'));
     expect(rpc.pin).toHaveBeenCalledWith({ id: 'n1', on: true });
     expect(await screen.findByRole('heading', { name: 'Launch Notes' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Launch Notes' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Unpin' }));
     expect(rpc.pin).toHaveBeenLastCalledWith({ id: 'n1', on: false });
   });

@@ -12,6 +12,7 @@ const SIZE: Record<number, string> = {
   28: 'size-7',
   32: 'size-8',
   36: 'size-9',
+  48: 'size-12',
 };
 
 export function AppIcon({
@@ -36,12 +37,18 @@ export function WorkspaceIcon({
   return <WorkspaceMark className={`${SIZE[size] ?? 'size-6'} shrink-0 ${className}`} />;
 }
 
-/** "liveworkspace" set as the apps' wordmarks are: "live" in the accent, the rest in ink. */
-export function Wordmark({ className = '' }: { className?: string }) {
+/** "liveworkspace" (or an app's name) set as the wordmarks are: "live" in the accent, the rest in ink. */
+export function Wordmark({
+  name = 'liveworkspace',
+  className = '',
+}: {
+  name?: string;
+  className?: string;
+}) {
   return (
     <span className={`font-semibold tracking-tight ${className}`}>
       <span className="text-slate-500 dark:text-slate-400">live</span>
-      <span className="text-slate-900 dark:text-slate-100">workspace</span>
+      <span className="text-slate-900 dark:text-slate-100">{name.slice('live'.length)}</span>
     </span>
   );
 }

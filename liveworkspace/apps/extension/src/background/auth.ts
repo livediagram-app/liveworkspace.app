@@ -8,10 +8,24 @@ import { RpcError } from '../shared/rpc';
 export const RENEW_BEFORE_MS = 60_000;
 const STORE_KEY = 'workspaceToken';
 
-export type Held = { token: string; sub: string; email: string | null; expiresAt: number };
+export type Held = {
+  token: string;
+  sub: string;
+  email: string | null;
+  /** The name on the account, for greetings; null when it has none or the read failed. */
+  name?: string | null;
+  expiresAt: number;
+};
 
 export type Session =
-  { signedIn: false } | { signedIn: true; sub: string; email: string | null; teams: TokenTeam[] };
+  | { signedIn: false }
+  | {
+      signedIn: true;
+      sub: string;
+      email: string | null;
+      name: string | null;
+      teams: TokenTeam[];
+    };
 
 type Deps = {
   fetch: typeof fetch;
@@ -52,6 +66,8 @@ export function createAuth(deps: Partial<Deps> = {}) {
   const listeners = new Set<(signedIn: boolean) => void>();
 
   async function ask(): Promise<Held | null> {
+    // The name is read beside the token, not after it: one round trip, not two.
+    const name = nameOf();
     const res = await doFetch(`${workspaceOrigin()}/api/auth/workspace-token`, {
       credentials: 'include',
       cache: 'no-store',
@@ -74,8 +90,25 @@ export function createAuth(deps: Partial<Deps> = {}) {
       token: body.token,
       sub: body.sub,
       email: emailOf(body.token),
+      name: await name,
       expiresAt: typeof body.expiresAt === 'number' ? body.expiresAt : now() + 5 * 60_000,
     };
+  }
+
+  // The token carries no name, the account's session does: read with the same cookies, once per token.
+  async function nameOf(): Promise<string | null> {
+    try {
+      const res = await doFetch(`${workspaceOrigin()}/api/auth/get-session`, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const body = (await res.json()) as { user?: { name?: unknown } } | null;
+      const name = body?.user?.name;
+      return typeof name === 'string' && name.trim() ? name.trim() : null;
+    } catch {
+      return null;
+    }
   }
 
   async function current(force = false): Promise<Held | null> {
@@ -107,7 +140,13 @@ export function createAuth(deps: Partial<Deps> = {}) {
     session: async (force = false): Promise<Session> => {
       const h = await current(force);
       return h
-        ? { signedIn: true, sub: h.sub, email: h.email, teams: teamsOfToken(h.token) }
+        ? {
+            signedIn: true,
+            sub: h.sub,
+            email: h.email,
+            name: h.name ?? null,
+            teams: teamsOfToken(h.token),
+          }
         : { signedIn: false };
     },
     /** Forget the token: the next call asks again (a 401 from an API, or the person signed out). */

@@ -9,6 +9,12 @@ export function greeting(hour: number): string {
 }
 
 /** A first name from an email's local part ("ada.lovelace@…" → "Ada"); null when it doesn't read as a name. */
+/** Who to greet: the first word of the account's name, else a guess from the address. */
+export function greetName(name: string | null | undefined, email: string | null | undefined) {
+  const first = name?.trim().split(/\s+/)[0];
+  return first || firstName(email);
+}
+
 export function firstName(email: string | null | undefined): string | null {
   const local = email?.split('@')[0] ?? '';
   const word = local.split(/[._+-]/)[0] ?? '';

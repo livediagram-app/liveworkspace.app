@@ -35,22 +35,32 @@ call has started.
 - The extension sends a page's text to liveworkspace only when the person asks (Ask AI, an AI summary on a capture,
   drop or clip). It keeps no history of pages visited.
 
+The Privacy Policy's "The browser extension" section (`/privacy#browser-extension`) says what it reads and keeps, as
+the Chrome Web Store requires: the session token in memory only, settings in the browser's storage, kept lists and
+previews on the device until sign-out, page content only when used there, Live Links' item lookups, no analytics.
+
 ## Toolbar popup
 
-The pinned icon opens a panel of at most 800 by 600, the browser's limit.
+The pinned icon opens a panel of 800 by 584 at first. The person resizes it from either bottom corner, between 520 by
+400 and 800 by 600 (the browser's limit); double-clicking a corner puts the default back. The size is kept in this
+browser and read before the first paint. The grid of cards fills whatever width it has.
 
-- **Header:** the liveworkspace mark and wordmark, a team switch (All teams, or one team: it filters the lists and
-  becomes the team new items are made in), the Live Now count and Settings.
+- **Header:** the liveworkspace mark and wordmark (it opens the Explorer), a space menu (My Space first, then each team, then Everything: it
+  filters the lists and becomes where new items are made; Everything makes them in My Space), the Live Now count and
+  Settings.
 - **Search:** searches every app at once as the person types, the Explorer's search
   ([one-explorer.md](../004-index/one-explorer.md)). Enter opens the first result; Alt L opens the command bar on the
   page instead.
-- **Jump back in, Starred, Shared with me:** three tabs of item cards. Each card shows the item's real preview (the
-  index's preview, light or dark with the browser), its app icon, title and when it changed, and who is editing it now
-  when someone is. Starred is the Explorer's pins.
-- **Live now:** the space or item with a call on, its people, and Join.
-- **Inbox:** the newest three rows of the person's Inbox with the unread count; Reply answers a comment thread in
-  place, Open opens it where it was written. Mark All Read clears the count.
-- **Footer:** New, one button per app (each opens that app's new item page); Capture; Open Side Panel.
+- **Jump Back In, Pinned, Inbox, Shared With Me:** four tabs. The item tabs show a grid of compact cards (as many
+  across as fit, up to twelve, scrolling): each card shows the item's real preview (the index's preview, light or dark with the
+  browser), its app icon, title and when it changed, and who is editing it now when someone is. Pinned is the
+  Explorer's pins. The Inbox tab carries the unread count and lists the newest rows: Reply answers a comment thread in
+  place, a row opens where it was written, Mark All Read clears the count.
+- **Live now:** beside the grid only while a call is on: the space or item, its
+  people, and Join.
+- **Footer:** Capture and Open Side Panel on the left; New File on the right opens a menu of the six apps (mark, what
+  it makes, app name), naming the space it makes in. Open Side Panel opens the panel from the popup itself, inside the
+  click, as the browser requires.
 
 The toolbar badge is the Inbox's unread count. While the person is in a call it turns green.
 
@@ -69,19 +79,51 @@ Alt L (changeable in the browser's shortcuts page), or the popup's search, opens
 
 ## Side panel
 
-The browser's side panel, beside any page, on the extension's own page.
+The browser's side panel, beside any page, on the extension's own page. It follows the tab beside it: what it shows
+changes as the person switches tabs or a tab navigates.
 
-- **Pinned items:** the person's Starred items as tabs along the top; the plus pins another through search.
-- **The item:** the selected item's live preview at the panel's width, read again each minute while the panel is in
-  view, who is in it, its latest change, and Open, which edits it in its own tab. The editor itself is not framed in
-  the panel: Chrome sends none of our sites' sign-in cookies into a frame inside an extension page, so a framed editor
-  would open signed out.
-- **Drop onto it:** dragging text, a link or an image from the page over the panel shows where it will land: a new
-  card (a plan), a new section (a knowledgebase page), a note or image (a diagram or design), a quote (a doc). The drop
-  carries the page's title and link.
+- **Header:** Back (after opening an item from the panel), the liveworkspace mark (it opens the Explorer), Find an
+  Item, Settings and Close.
+- **Beside one of the person's items** (the tab is on one of our apps' item addresses): that item, without a preview,
+  since it is open right there. Its title, app and last change, with Pin and Copy Link. **For You:** the unread Inbox
+  rows on this item (comments, mentions, assignments), with Reply. **Activity:** the item's history, newest first,
+  read again each minute while the panel is in view: who, what they did, and any words (a comment, an old title).
+  Repeated changes by the same person in a row fold into one line ("edited it · 3 times").
+- **Beside anything else:** **This Page** (its title and site, Ask AI About It, Capture, and a hint that things can be
+  dragged onto a pinned item), **Live Now** with Join while a call is on, the **Inbox** while anything is unread,
+  **Pinned** items as rows (Pin an Item finds another), and **Jump Back In**, the ten latest. A row opens its item in
+  the panel: its live preview at the panel's width, who is in it, its latest change, and Open, which edits it in its
+  own tab. The editor itself is not framed in the panel: Chrome sends none of our sites' sign-in cookies into a frame
+  inside an extension page, so a framed editor would open signed out.
+- **Drop onto it:** dragging text, a link or an image from the page over an open item, or onto a pinned row, shows
+  where it will land: a new card (a plan), a new section (a knowledgebase page), a note or image (a diagram or design),
+  a quote (a doc). The drop carries the page's title and link.
 - **Ask:** a question about the page and the workspace. The answer comes from Ask AI
   ([ask.md](../020-ask/ask.md)), with the page's text and the workspace's best matches as its passages, and names
   its sources as chips (an item opens it; This Page scrolls nowhere and is only named).
+
+## Item menu
+
+Right-clicking an item anywhere in the extension (a popup card or row, a new tab card, a side panel row), or pressing
+the keyboard's menu key on one, opens its menu at the pointer, kept inside the window:
+
+- **Open**, where that surface opens things; **Open in Side Panel** (not in the panel itself).
+- **Copy Link**, the item's own address, for people who can already open it.
+- **Copy View Link** and **Copy Edit Link**: a share link at that level to hand someone
+  ([sharing in one-explorer-contracts.md](../004-index/one-explorer-contracts.md)). The item's live link at that
+  level for every tab is reused when it has one; otherwise a new one is made, never expiring, as the Share dialog's
+  default. Only someone who may share the item gets one; anyone else sees why.
+- **Pin** or **Unpin**.
+- **Move to Trash**, after a confirm in the menu; it is restored from the Explorer's Trash.
+
+A copy says so in the menu ("View link copied") before it closes. Arrow keys move, Escape closes.
+
+## Speed
+
+Each page paints at once from what it showed last: the popup's, new tab's and side panel's lists are kept in the
+extension's own localStorage (never a visited site's) and replaced when the network answers, and dropped on sign-out.
+The held sign-in paints first while a fresh check follows. Previews are kept by their version in the background's
+Cache API (up to 300) so they survive the service worker's sleep. The name is read beside the token, not after it.
 
 ## Capture
 
@@ -125,16 +167,28 @@ When on (Settings, off until the person turns it on):
 
 Off until turned on in Settings, as Chrome asks of an extension that changes the new tab.
 
-- On: the person's day across every app: a greeting, one box that searches the workspace or, with Tab, asks AI, or
+- On: a top bar with the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu, Turn Off New Tab
+  Page and Settings; then the person's day across every app: a greeting by the account's first name, one box that searches the workspace or, with Tab, asks AI, or
   takes a web address; Jump Back In with live previews; the next or current call with Join; cards due today or overdue
-  from the person's plans (their Inbox's assigned cards), each opening its card; and the Inbox.
+  from the person's plans (their Inbox's assigned cards), each opening its card; and the Inbox. A block with nothing in
+  it steps aside, and Jump Back In takes the width.
+- The browser adds its own line at the foot of an extension's new tab, naming the extension; the extension cannot
+  change it.
 - Off: a plain page with one search box that searches with the browser's default search engine.
 
 ## Settings
 
 The extension's own options page and the popup's Settings: Live links (and the permission it asks for), new tab,
 call notifications, the light or dark look (or the browser's), keyboard shortcuts (a link to the browser's page),
-and Sign Out (which opens liveworkspace.app's sign-out).
+and Sign Out. The accounts API refuses a sign-out from the extension's own origin, so Sign Out runs from a
+liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes.
+
+## First run
+
+Installing the extension opens a welcome page once (Settings at `#welcome`): the account (Sign In when signed out),
+Pick a Look (System, Light, Dark, each drawn), Your New Tab (Your Day or the Browser's Own, each drawn), Live links
+(asking the browser for every site in the click), and Keep It Close (the shortcuts, and how to pin the button). Every
+choice saves as it is made; Done closes the tab.
 
 ## Accessibility and look
 

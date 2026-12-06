@@ -1,11 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { writeSettings } from '../shared/settings';
 import type { ItemView } from '../shared/types';
 import { resetChrome } from '../test/setup';
 import { choicesFor } from './AskBox';
 import { NewTab } from './NewTab';
-import { addressOf, dayLine, firstName, greeting, HINT_KEY } from './words';
+import { addressOf, dayLine, firstName, greetName, greeting, HINT_KEY } from './words';
 
 const mock = (f: unknown) => f as Mock<(...args: unknown[]) => unknown>;
 const item: ItemView = {
@@ -53,6 +53,9 @@ describe('words', () => {
     expect(firstName('SAM_r@example.com')).toBe('Sam');
     expect(firstName('x1@example.com')).toBeNull();
     expect(firstName(null)).toBeNull();
+    expect(greetName('Thomas McClean', 'liveworkspaceaccount@example.com')).toBe('Thomas');
+    expect(greetName('  ', 'ada.l@example.com')).toBe('Ada');
+    expect(greetName(null, null)).toBeNull();
   });
 
   it('says the day', () => {
@@ -135,7 +138,9 @@ describe('the new tab', () => {
     expect(await screen.findByText('Checkout Flow')).toBeTruthy();
     expect(await screen.findByText('Fix the email')).toBeTruthy();
     expect(screen.getByText('Overdue')).toBeTruthy();
-    expect(await screen.findByText('You’re all caught up.')).toBeTruthy();
+    // An empty Inbox leaves its panel out.
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Inbox' })).toBeNull());
+    expect(screen.getByRole('link', { name: /liveworkspace/ })).toBeTruthy();
     expect(localStorage.getItem(HINT_KEY)).toBe('1');
     fireEvent.click(screen.getByRole('button', { name: 'Join' }));
     expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
@@ -179,7 +184,7 @@ describe('the new tab', () => {
     await writeSettings({ newTab: true });
     answer({ session: { signedIn: false } });
     render(<NewTab />);
-    const off = await screen.findByRole('button', { name: 'Use a Plain New Tab' });
+    const off = await screen.findByRole('button', { name: 'Turn Off New Tab Page' });
     await act(async () => fireEvent.click(off));
     expect(await screen.findByRole('textbox', { name: 'Search the web' })).toBeTruthy();
     expect(localStorage.getItem(HINT_KEY)).toBe('0');

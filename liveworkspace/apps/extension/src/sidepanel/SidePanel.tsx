@@ -1,23 +1,28 @@
-// The side panel (extension.md "Side panel"): the person's Starred items as tabs, the selected one live, drops from the
-// page onto it, and Ask at the foot. It opens on the item the command bar or a hover card named (rpc.panelItem), or on
-// Ask with the page as context (rpc.takeAsk), and picks either up again while it stays open.
+// The side panel (extension.md "Side panel"): a companion to the tab beside it. Beside one of the person's items it
+// shows what waits for them there and its Activity; beside any other page, what it can do with the page and the
+// person's work at a glance (calls, Inbox, Pinned, Jump Back In). Picking an item shows it here with its preview until
+// Back. Drops from the page land on the item shown or on a pinned row, and Ask sits at the foot. It opens on the item
+// the command bar or a hover card named (rpc.panelItem), or on Ask with the page as context (rpc.takeAsk).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ASK_PENDING_KEY } from '../background/ask';
 import type { AskContext } from '../shared/ask';
 import type { Place, SendResult } from '../shared/places';
 import type { ItemView } from '../shared/types';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
-import { Button, IconButton } from '../ui/Button';
+import { IconButton } from '../ui/Button';
 import { TipButton } from '../ui/TipButton';
 import { useLoad, useSession } from '../ui/hooks';
-import { ChevronDownIcon, CloseIcon, SearchIcon, SettingsIcon, UndoIcon } from '../ui/icons';
+import { ArrowLeftIcon, CloseIcon, SearchIcon, SettingsIcon, UndoIcon } from '../ui/icons';
+import { explorerUrl } from '../shared/env';
 import { rpc } from '../ui/rpc';
 import { Failed, SignedOut } from '../ui/SignedOut';
 import { useAppearance } from '../ui/theme';
 import { AskDock } from './AskDock';
 import { ItemPane } from './ItemPane';
 import { readPageContext } from './page';
-import { PinStrip } from './PinStrip';
+import { Overview } from './Overview';
+import { useItemMenu } from '../ui/ItemMenu';
+import { useTabContext } from './useTabContext';
 import { Switcher } from './Switcher';
 import { useAsk } from './useAsk';
 import { useDropSend, type Sent } from './useDropSend';
@@ -47,14 +52,20 @@ export function SidePanel() {
 }
 
 function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
-  const pinsRead = useLoad(() => rpc.pins(), []);
+  const pinsRead = useLoad(() => rpc.pins(), [], 'pins');
   // Pins changed here show at once; the index's list again after a failure.
   const [pinsHere, setPinsHere] = useState<ItemView[] | null>(null);
   const pins = pinsHere ?? pinsRead.data ?? [];
 
+  const tab = useTabContext();
   const [picked, setPicked] = useState<ItemView | null>(null);
-  // The first pin shows until the person picks, unless the panel was opened on an item.
-  const selected = picked ?? pins[0] ?? null;
+  // The item open in the tab beside the panel, as the index has it.
+  const tabItem = useLoad<ItemView | null>(
+    () => (tab.kind === 'item' ? rpc.item({ id: tab.id }) : Promise.resolve(null)),
+    [tab.kind === 'item' ? tab.id : null],
+  );
+  const inTab = !picked && tab.kind === 'item' ? (tabItem.data ?? null) : null;
+  const selected = picked ?? inTab;
   const [switcher, setSwitcher] = useState<'open' | 'pin' | null>(null);
   const [recent, setRecent] = useState<ItemView[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -92,7 +103,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
       if (id) await showItem(id);
     };
     void Promise.all([takeItem(), latestTakeAsk.current()]);
-    // Asked again while the panel is open: the background leaves the item or the question, then opens the panel.
+    // Asked again while the panel is open: the background leaves the item or the question as the panel opens.
     const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area !== 'session') return;
       if (changes[PANEL_ITEM_KEY]?.newValue) void takeItem();
@@ -139,6 +150,21 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
     });
   };
 
+  const menu = useItemMenu({
+    inPanel: true,
+    onOpen: (item) => {
+      setPicked(item);
+      setExpanded(false);
+    },
+    pinned: new Set(pins.map((p) => p.id)),
+    onPinned: (item, on) =>
+      setPinsHere(on ? [...pins, item] : pins.filter((p) => p.id !== item.id)),
+    onTrashed: (item) => {
+      setPinsHere(pins.filter((p) => p.id !== item.id));
+      if (picked?.id === item.id) setPicked(null);
+    },
+  });
+
   const openSwitcher = (mode: 'open' | 'pin') => {
     setSwitcher(mode);
     if (!recent.length)
@@ -165,6 +191,21 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
       });
   };
 
+  // The browser's own close where it has one (Chrome 141+), else the page closing itself.
+  const closePanel = () => {
+    const close = (chrome.sidePanel as { close?: (o: { windowId: number }) => Promise<void> })
+      .close;
+    if (close)
+      void chrome.windows
+        .getCurrent()
+        .then((w) =>
+          w.id === undefined
+            ? window.close()
+            : close({ windowId: w.id }).catch(() => window.close()),
+        );
+    else window.close();
+  };
+
   const undo = async () => {
     if (!toast?.undo) return;
     const held = toast.undo;
@@ -177,68 +218,72 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
 
   return (
     <div className="relative flex h-screen flex-col bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="flex h-11 shrink-0 items-center gap-1.5 border-b border-slate-200 pr-2 pl-3 dark:border-slate-800">
+      <header className="flex h-11 shrink-0 items-center gap-1 border-b border-slate-200 pr-1.5 pl-2 dark:border-slate-800">
+        {picked ? (
+          <IconButton label="Back" side="bottom" onClick={() => setPicked(null)}>
+            <ArrowLeftIcon />
+          </IconButton>
+        ) : null}
         <button
           type="button"
-          onClick={() => openSwitcher('open')}
-          aria-label="liveworkspace: Find an Item"
+          onClick={() => void rpc.open({ url: explorerUrl() })}
+          aria-label="Open the liveworkspace Explorer"
           className="flex h-8 items-center gap-2 rounded-lg px-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <WorkspaceIcon size={18} />
           <Wordmark className="text-[13px]" />
-          <ChevronDownIcon size={12} />
         </button>
         <span className="flex-1" />
-        <IconButton label="Find an Item" onClick={() => openSwitcher('open')}>
+        <IconButton label="Find an Item" side="bottom" onClick={() => openSwitcher('open')}>
           <SearchIcon />
         </IconButton>
-        <IconButton label="Settings" onClick={() => void chrome.runtime.openOptionsPage()}>
+        <IconButton
+          label="Settings"
+          side="bottom"
+          onClick={() => void chrome.runtime.openOptionsPage()}
+        >
           <SettingsIcon />
         </IconButton>
+        <IconButton label="Close" side="bottom-end" onClick={closePanel}>
+          <CloseIcon />
+        </IconButton>
       </header>
-
-      {pinsRead.error ? (
-        <Failed message="Your pinned items didn’t load." onRetry={pinsRead.reload} />
-      ) : (
-        <PinStrip
-          pins={pins}
-          selected={selected?.id ?? null}
-          sending={sending}
-          onPick={(item) => {
-            setPicked(item);
-            setExpanded(false);
-          }}
-          onDrop={(item, data) => void send(item, data)}
-          onAdd={() => openSwitcher('pin')}
-        />
-      )}
 
       {!expanded &&
         (selected ? (
           <ItemPane
+            key={selected.id}
             item={selected}
+            inTab={!picked}
             appearance={appearance}
             pinned={pins.some((p) => p.id === selected.id)}
             sending={sending === selected.id}
             onPin={(on) => void pin(selected, on)}
             onDrop={(data) => void send(selected, data)}
           />
+        ) : tab.kind === 'item' && tabItem.loading ? (
+          <div className="m-3.5 h-40 animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800" />
+        ) : pinsRead.error ? (
+          <Failed message="Your pinned items didn’t load." onRetry={pinsRead.reload} />
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-            {pinsRead.loading ? (
-              <div className="h-40 w-full animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800" />
-            ) : (
-              <>
-                <p className="max-w-64 text-sm text-slate-600 dark:text-slate-300">
-                  Pin a plan, a page or a diagram to keep it beside every tab, and drop things from
-                  the page onto it.
-                </p>
-                <Button tone="primary" onClick={() => openSwitcher('pin')}>
-                  Pin an Item
-                </Button>
-              </>
-            )}
-          </div>
+          <Overview
+            context={tab}
+            appearance={appearance}
+            pins={pins}
+            pinsLoading={pinsRead.loading}
+            sending={sending}
+            onPick={(item) => {
+              setPicked(item);
+              setExpanded(false);
+            }}
+            onDrop={(item, data) => void send(item, data)}
+            onAddPin={() => openSwitcher('pin')}
+            onItemMenu={menu.onContextMenu}
+            onAskPage={() => {
+              void addPage();
+              setExpanded(true);
+            }}
+          />
         ))}
 
       {toast && (
@@ -299,6 +344,8 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
           setExpanded(false);
         }}
       />
+
+      {menu.element}
 
       {switcher && (
         <Switcher

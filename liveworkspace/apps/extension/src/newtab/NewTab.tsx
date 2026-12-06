@@ -5,17 +5,22 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '../background/auth';
 import { onSettings, readSettings, writeSettings } from '../shared/settings';
+import { explorerUrl } from '../shared/env';
+import { scopeName, type Scope } from '../shared/scope';
+import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, IconButton } from '../ui/Button';
 import { useLoad, useSession } from '../ui/hooks';
-import { SearchIcon, SettingsIcon } from '../ui/icons';
+import { EyeOffIcon, SearchIcon, SettingsIcon } from '../ui/icons';
 import { ItemCard } from '../ui/ItemCard';
+import { useItemMenu } from '../ui/ItemMenu';
 import { rpc } from '../ui/rpc';
 import { SignedOut } from '../ui/SignedOut';
 import { useAppearance } from '../ui/theme';
-import { InboxList } from '../popup/InboxList';
+import { InboxList, useInbox } from '../popup/InboxList';
+import { TeamSwitch } from '../popup/TeamSwitch';
 import { AskBox } from './AskBox';
 import { DueToday, LiveCalls } from './Today';
-import { dayLine, firstName, greeting, hintedOn, rememberOn } from './words';
+import { dayLine, greetName, greeting, hintedOn, rememberOn } from './words';
 
 export function NewTab() {
   const [on, setOn] = useState(hintedOn);
@@ -61,38 +66,70 @@ export function PlainSearch() {
   );
 }
 
+const EXPLORER = explorerUrl();
+
 function Dashboard() {
   const { session } = useSession();
-  const [team, setTeam] = useState<string | null>(null);
+  const [team, setTeam] = useState<Scope>(null);
   useEffect(() => {
     void readSettings().then((s) => setTeam(s.team));
   }, []);
   const signedIn = session?.signedIn ? session : null;
-  const teamName = signedIn?.teams.find((t) => t.id === team)?.name ?? null;
-  const name = firstName(signedIn?.email);
+  const teamName = scopeName(team, signedIn?.teams ?? []);
+  const name = greetName(signedIn?.name, signedIn?.email);
   // The moment the tab opened: the greeting and the day hold still while it stays open.
   const [now] = useState(Date.now);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="mx-auto max-w-[1180px] px-6 pt-11 pb-16 sm:px-8">
-        <header className="flex items-end gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              {dayLine(now)}
-              {teamName && ` · ${teamName}`}
-            </p>
-            <h1 className="mt-1 text-[40px] leading-tight font-extrabold tracking-[-1px]">
-              {greeting(new Date(now).getHours())}
-              {name && `, ${name}`}
-            </h1>
-          </div>
-          <Button tone="quiet" size="sm" onClick={() => void writeSettings({ newTab: false })}>
-            Use a Plain New Tab
-          </Button>
-          <IconButton label="Settings" onClick={() => void chrome.runtime.openOptionsPage()}>
-            <SettingsIcon />
-          </IconButton>
+      <nav
+        aria-label="liveworkspace"
+        className="mx-auto flex max-w-[1180px] items-center gap-3 px-6 pt-5 sm:px-8"
+      >
+        <a
+          href={EXPLORER}
+          aria-label="Open the liveworkspace Explorer"
+          className="flex items-center gap-2.5 rounded-lg py-1 pr-2 hover:opacity-80"
+        >
+          <WorkspaceIcon size={28} />
+          <Wordmark className="text-lg" />
+        </a>
+        {signedIn && (
+          <TeamSwitch
+            team={team}
+            teams={signedIn.teams}
+            onTeam={(next) => {
+              setTeam(next);
+              void writeSettings({ team: next });
+            }}
+          />
+        )}
+        <span className="flex-1" />
+        <IconButton
+          label="Turn Off New Tab Page"
+          side="bottom-end"
+          onClick={() => void writeSettings({ newTab: false })}
+        >
+          <EyeOffIcon />
+        </IconButton>
+        <IconButton
+          label="Settings"
+          side="bottom-end"
+          onClick={() => void chrome.runtime.openOptionsPage()}
+        >
+          <SettingsIcon />
+        </IconButton>
+      </nav>
+      <div className="mx-auto max-w-[1180px] px-6 pt-9 pb-16 sm:px-8">
+        <header>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            {dayLine(now)}
+            {teamName && ` · ${teamName}`}
+          </p>
+          <h1 className="mt-1 text-[40px] leading-tight font-extrabold tracking-[-1px]">
+            {greeting(new Date(now).getHours())}
+            {name && `, ${name}`}
+          </h1>
         </header>
 
         <div className="mt-5">
@@ -126,8 +163,18 @@ function Day({
   const home = useLoad(
     () => (session ? rpc.home({ team }) : new Promise<never>(() => undefined)),
     [session?.sub, team],
+    `home:${team ?? ''}`,
   );
-  const recent = home.data?.recent.slice(0, 6) ?? [];
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const recent = (home.data?.recent ?? []).filter((i) => !gone.has(i.id)).slice(0, 8);
+  const menu = useItemMenu({
+    onOpen: (i) => location.assign(i.url),
+    pinned: new Set((home.data?.pins ?? []).map((p) => p.id)),
+    onPinned: () => home.reload(),
+    onTrashed: (i) => setGone((g) => new Set(g).add(i.id)),
+  });
+  const inbox = useInbox();
+  const inboxEmpty = Boolean(inbox.data && !inbox.data.rows.length);
 
   return (
     <div className="mt-8 flex flex-col gap-7 lg:flex-row">
@@ -135,7 +182,7 @@ function Day({
         <h2 id="jump-back-in" className="mb-3 text-[15px] font-bold">
           Jump Back In
         </h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <div className="grid auto-rows-max grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-4">
           {!home.data &&
             !home.error &&
             Array.from({ length: 6 }, (_, i) => (
@@ -151,6 +198,7 @@ function Day({
               appearance={appearance}
               previewClass="h-[150px]"
               onOpen={(i) => location.assign(i.url)}
+              onContextMenu={menu.onContextMenu(item)}
             />
           ))}
         </div>
@@ -171,19 +219,23 @@ function Day({
         )}
       </section>
 
-      <aside className="flex w-full flex-col gap-4 lg:w-[340px] lg:shrink-0">
+      {/* Empty (no calls, nothing due, Inbox clear): it steps aside and Jump Back In takes the width. */}
+      <aside className="flex w-full flex-col gap-4 empty:hidden lg:w-[340px] lg:shrink-0">
         {home.data && home.data.live.length > 0 && (
           <LiveCalls calls={home.data.live} className={PANEL} />
         )}
         {session && <DueToday viewer={session.sub} className={PANEL} />}
-        <div className={PANEL}>
-          {session ? (
-            <InboxList limit={6} />
-          ) : (
-            <div className="h-32 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
-          )}
-        </div>
+        {!inboxEmpty && (
+          <div className={PANEL}>
+            {session ? (
+              <InboxList inbox={inbox} limit={6} />
+            ) : (
+              <div className="h-32 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
+            )}
+          </div>
+        )}
       </aside>
+      {menu.element}
     </div>
   );
 }

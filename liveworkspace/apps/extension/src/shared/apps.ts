@@ -1,4 +1,5 @@
 // The six apps as the extension shows them, and our item links read back to an item (extension.md "Live links").
+import { MY_SPACE } from './scope';
 import { APP_ITEMS, APP_NAMES, LOCAL_PORTS, type AppName, type SiteId } from '@liveworkspace/sites';
 import { appOrigin, ENVIRONMENT, type Environment } from './env';
 
@@ -15,13 +16,17 @@ export const appNoun = (app: AppName) => APP_ITEMS[app].noun;
 export const itemUrl = (app: AppName, id: string, environment: Environment = ENVIRONMENT) =>
   `${appOrigin(app, environment)}${APP_ITEMS[app].itemPath}${encodeURIComponent(id)}`;
 
+/** A share link's address: the item's app at its share path, the code after it. */
+export const shareLinkUrl = (app: AppName, code: string, environment: Environment = ENVIRONMENT) =>
+  `${appOrigin(app, environment)}${APP_ITEMS[app].sharePath}${encodeURIComponent(code)}`;
+
 export const newItemUrl = (
   app: AppName,
   team?: string | null,
   environment: Environment = ENVIRONMENT,
 ) => {
   const url = new URL(`${appOrigin(app, environment)}${APP_ITEMS[app].newPath}`);
-  if (team) url.searchParams.set('team', team);
+  if (team && team !== MY_SPACE) url.searchParams.set('team', team);
   return url.toString();
 };
 

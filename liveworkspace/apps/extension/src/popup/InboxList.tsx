@@ -9,32 +9,49 @@ import { SendIcon } from '../ui/icons';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 
-export function InboxList({ limit = 4 }: { limit?: number }) {
-  const inbox = useLoad(() => rpc.inbox(), []);
+/** The Inbox's newest rows and unread count, read once and shared by the list and whatever shows the count. */
+export function useInbox() {
+  return useLoad(() => rpc.inbox(), [], 'inbox');
+}
+
+type Props = {
+  inbox: ReturnType<typeof useInbox>;
+  limit?: number;
+  /** Under a tab named Inbox already: no heading, only Mark All Read. */
+  bare?: boolean;
+};
+
+export function InboxList({ inbox, limit = 4, bare = false }: Props) {
   const [replying, setReplying] = useState<string | null>(null);
   const rows = inbox.data?.rows ?? [];
   const count = inbox.data?.count ?? 0;
+  const markAll =
+    count > 0 ? (
+      <button
+        type="button"
+        className="text-[11px] font-semibold tracking-normal text-slate-600 normal-case hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
+        onClick={() => void rpc.markAllRead().then(inbox.reload)}
+      >
+        Mark All Read
+      </button>
+    ) : null;
 
   return (
     <section aria-label="Inbox" className="flex flex-col">
-      <h2 className="mb-1.5 flex items-center gap-2 text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-        Inbox
-        {count > 0 && (
-          <span className="rounded-full bg-red-600 px-1.5 py-px text-[10px] font-bold text-white normal-case">
-            {count}
-          </span>
-        )}
-        <span className="flex-1" />
-        {count > 0 && (
-          <button
-            type="button"
-            className="text-[11px] font-semibold tracking-normal text-slate-600 normal-case hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
-            onClick={() => void rpc.markAllRead().then(inbox.reload)}
-          >
-            Mark All Read
-          </button>
-        )}
-      </h2>
+      {bare ? (
+        markAll && <div className="mb-1 flex justify-end">{markAll}</div>
+      ) : (
+        <h2 className="mb-1.5 flex items-center gap-2 text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+          Inbox
+          {count > 0 && (
+            <span className="rounded-full bg-red-600 px-1.5 py-px text-[10px] font-bold text-white normal-case">
+              {count}
+            </span>
+          )}
+          <span className="flex-1" />
+          {markAll}
+        </h2>
+      )}
       {inbox.loading && !rows.length && (
         <div className="h-24 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
       )}

@@ -22,14 +22,26 @@ type CardProps = {
   appearance: Appearance;
   onOpen: (item: ItemView) => void;
   previewClass?: string;
+  /** The popup's denser grid: a smaller mark and name under the preview. */
+  compact?: boolean;
+  /** A right-click: the item menu (ui/ItemMenu). */
+  onContextMenu?: (e: React.MouseEvent) => void;
 };
 
-export function ItemCard({ item, appearance, onOpen, previewClass = 'h-28' }: CardProps) {
+export function ItemCard({
+  item,
+  appearance,
+  onOpen,
+  previewClass = 'h-28',
+  compact = false,
+  onContextMenu,
+}: CardProps) {
   const line = liveLine(item);
   return (
     <button
       type="button"
       onClick={() => onOpen(item)}
+      onContextMenu={onContextMenu}
       className="group block w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-shadow hover:shadow-[0_6px_20px_-8px_rgba(15,23,42,0.35)] dark:border-slate-700 dark:bg-slate-900"
     >
       <div className="relative">
@@ -41,10 +53,14 @@ export function ItemCard({ item, appearance, onOpen, previewClass = 'h-28' }: Ca
           </span>
         )}
       </div>
-      <div className="flex items-center gap-2 border-t border-slate-100 px-2.5 py-2 dark:border-slate-800">
-        <AppIcon app={item.app} size={20} />
+      <div
+        className={`flex items-center border-t border-slate-100 dark:border-slate-800 ${compact ? 'gap-1.5 px-2 py-1.5' : 'gap-2 px-2.5 py-2'}`}
+      >
+        <AppIcon app={item.app} size={compact ? 16 : 20} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-semibold text-slate-900 group-hover:underline dark:text-slate-100">
+          <div
+            className={`truncate font-semibold ${compact ? 'text-xs' : 'text-[13px]'} text-slate-900 group-hover:underline dark:text-slate-100`}
+          >
             {item.title}
           </div>
           <div
@@ -64,9 +80,10 @@ type RowProps = {
   onPick: (item: ItemView) => void;
   onHover?: (item: ItemView) => void;
   id?: string;
+  onContextMenu?: (e: React.MouseEvent) => void;
 };
 
-export function ItemRow({ item, selected = false, onPick, onHover, id }: RowProps) {
+export function ItemRow({ item, selected = false, onPick, onHover, id, onContextMenu }: RowProps) {
   const line = liveLine(item);
   return (
     <div
@@ -75,6 +92,7 @@ export function ItemRow({ item, selected = false, onPick, onHover, id }: RowProp
       aria-selected={selected}
       tabIndex={-1}
       onClick={() => onPick(item)}
+      onContextMenu={onContextMenu}
       onMouseMove={() => onHover?.(item)}
       className={`flex items-center gap-3 rounded-lg px-2.5 py-2 ${selected ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
     >

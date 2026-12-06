@@ -59,6 +59,10 @@ export function Footer({ base = '' }: { base?: string }) {
           <a href={`${base}/ai`} className={linkClass}>
             Build with AI
           </a>
+          {/* The browser extension and the CLI (liveworkspace/docs/specs/010-site/site.md "Extension and CLI"). */}
+          <a href={`${base}/tools`} className={linkClass}>
+            Extension and CLI
+          </a>
           <a href={`${base}/status`} className={linkClass}>
             Status
           </a>

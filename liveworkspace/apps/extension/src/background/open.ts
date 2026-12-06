@@ -14,11 +14,19 @@ export async function openTab(url: string, opener?: chrome.tabs.Tab) {
   });
 }
 
-/** The side panel on `windowId`, showing `itemId` when one is named (the panel reads it on opening). */
-export async function openPanel(windowId: number, itemId?: string) {
+/**
+ * The side panel on `windowId`, showing `itemId` when one is named. The browser opens it only inside the click that
+ * asked, so `open` goes first, before anything awaits; the panel picks the item up when it lands (it also listens).
+ */
+export async function openPanel(windowId: number, itemId?: string, before?: () => Promise<void>) {
+  const opening = chrome.sidePanel.open({ windowId });
   if (itemId) await chrome.storage.session.set({ [PANEL_ITEM_KEY]: itemId });
-  await chrome.sidePanel.open({ windowId });
+  await before?.();
+  await opening;
 }
+
+/** The window a message came from, read without awaiting: a page's tab carries it, the popup's message does not. */
+export const senderWindow = (sender?: chrome.runtime.MessageSender) => sender?.tab?.windowId;
 
 export async function takePanelItem(): Promise<string | null> {
   const held = (await chrome.storage.session.get(PANEL_ITEM_KEY))[PANEL_ITEM_KEY] as
@@ -44,13 +52,53 @@ export const signInUrl = () =>
 
 /** Signs the browser out of liveworkspace (the site's own sign-out, better-auth's `/sign-out`), which signs the
  *  extension out with it. */
+/**
+ * Signs the browser out of liveworkspace.app. The accounts API refuses a sign-out from the extension's own origin
+ * (better-auth's origin check), so it is sent from a liveworkspace.app page: an open one, or a small one opened in
+ * the background for the moment it takes.
+ */
 export async function signOut(): Promise<boolean> {
-  const res = await fetch(`${workspaceOrigin()}/api/auth/sign-out`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
-  }).catch(() => null);
-  return Boolean(res?.ok);
+  const origin = workspaceOrigin();
+  const [open] = await chrome.tabs.query({ url: `${origin}/*` });
+  const tab = open ?? (await chrome.tabs.create({ url: `${origin}/robots.txt`, active: false }));
+  if (tab.id === undefined) return false;
+  try {
+    if (!open) await loaded(tab.id);
+    const [ran] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'MAIN',
+      func: async () => {
+        const res = await fetch('/api/auth/sign-out', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        }).catch(() => null);
+        return Boolean(res?.ok);
+      },
+    });
+    return ran?.result === true;
+  } catch {
+    return false;
+  } finally {
+    if (!open) await chrome.tabs.remove(tab.id).catch(() => undefined);
+  }
 }
+
+/** Resolves once the tab has loaded, or after `ms` whatever it is doing. */
+function loaded(tabId: number, ms = 15_000): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      clearTimeout(timer);
+      resolve();
+    };
+    const onUpdated = (id: number, change: { status?: string }) => {
+      if (id === tabId && change.status === 'complete') done();
+    };
+    const timer = setTimeout(done, ms);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+  });
+}
+
 export const newUrl = (app: AppName, team?: string | null) => newItemUrl(app, team);

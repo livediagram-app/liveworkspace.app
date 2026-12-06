@@ -1,7 +1,11 @@
 // An icon button with its name as a tooltip (extension.md "Accessibility and look": labels on icon buttons). The
 // product apps' Tooltip can't come into a content script, and a native title is no hint, so the label shows on
-// hover and keyboard focus, drawn beside the button (inside a content script's shadow root too).
-import type { ButtonHTMLAttributes } from 'react';
+// hover and keyboard focus, drawn beside the button (inside a content script's shadow root too), and nudged back
+// inside the window when it would run past an edge (the popup is only as wide as itself).
+import { useRef, useState, type ButtonHTMLAttributes } from 'react';
+
+/** The least a tooltip keeps from the window's edge. */
+const EDGE = 6;
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string;
@@ -24,8 +28,19 @@ export function TipButton({
   type = 'button',
   ...rest
 }: Props) {
+  const tip = useRef<HTMLSpanElement>(null);
+  const [nudge, setNudge] = useState(0);
+  // Measured as it is about to show: where it would sit unnudged, then shifted in by what overhangs.
+  const place = () => {
+    const box = tip.current?.getBoundingClientRect();
+    if (!box) return;
+    const left = box.left - nudge;
+    const right = box.right - nudge;
+    const width = document.documentElement.clientWidth || window.innerWidth;
+    setNudge(left < EDGE ? EDGE - left : right > width - EDGE ? width - EDGE - right : 0);
+  };
   return (
-    <span className="group/tip relative inline-flex">
+    <span className="group/tip relative inline-flex" onPointerEnter={place} onFocus={place}>
       <button
         type={type}
         aria-label={label}
@@ -35,7 +50,9 @@ export function TipButton({
         {children}
       </button>
       <span
+        ref={tip}
         aria-hidden="true"
+        style={nudge ? { transform: `translateX(${nudge}px)` } : undefined}
         className={`pointer-events-none absolute z-20 rounded-md bg-slate-900 px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white opacity-0 shadow-md transition-opacity delay-0 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:opacity-100 dark:bg-slate-100 dark:text-slate-900 ${SIDES[side]}`}
       >
         {label}

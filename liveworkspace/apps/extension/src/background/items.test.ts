@@ -158,6 +158,85 @@ describe('createItems', () => {
     expect(await items.latest({ id: 'a' })).toBeNull();
   });
 
+  it('tells an item’s History in words: comments, old names, actions, and You for the person', async () => {
+    const { index, raw } = setup();
+    const api = { index, raw, workspace: () => 'https://www.liveworkspace.app' } as unknown as Api;
+    const items = createItems(api, async () => 'u1');
+    index.itemHistory.mockResolvedValueOnce({
+      events: [
+        {
+          id: 'e1',
+          type: 'commented',
+          actorId: 'u2',
+          actorName: 'Sam',
+          detail: { text: 'Looks good' },
+          occurredAt: 9,
+        },
+        {
+          id: 'e2',
+          type: 'renamed',
+          actorId: 'u1',
+          actorName: 'Ada',
+          detail: { from: 'Draft' },
+          occurredAt: 8,
+        },
+        {
+          id: 'e3',
+          type: 'edited',
+          actorId: 'u3',
+          actorName: null,
+          detail: { agent: 'Claude' },
+          occurredAt: 7,
+        },
+        {
+          id: 'e4',
+          type: 'action_done',
+          actorId: null,
+          actorName: null,
+          detail: { action: 'Ship it' },
+          occurredAt: 6,
+        },
+      ],
+    } as never);
+    expect(await items.history({ id: 'a', limit: 500 })).toEqual([
+      { id: 'e1', who: 'Sam', self: false, what: 'commented', text: 'Looks good', at: 9 },
+      { id: 'e2', who: 'You', self: true, what: 'renamed it', text: 'was “Draft”', at: 8 },
+      { id: 'e3', who: 'Claude', self: false, what: 'edited it', text: null, at: 7 },
+      { id: 'e4', who: 'Someone', self: false, what: 'finished an action', text: 'Ship it', at: 6 },
+    ]);
+    expect(index.itemHistory).toHaveBeenLastCalledWith('a', { limit: 30 });
+  });
+
+  it('hands out a live share link at the level asked, making one when there is none, and moves to the Trash', async () => {
+    const { items, index } = setup();
+    const more = {
+      listShareLinks: vi.fn(async () => ({
+        links: [
+          { code: 'old', level: 'view', tabId: null, expiresAt: 1, public: false },
+          { code: 'tab', level: 'view', tabId: 't1', expiresAt: null, public: false },
+          { code: 'live', level: 'view', tabId: null, expiresAt: null, public: false },
+        ],
+      })),
+      createShareLink: vi.fn(async () => ({ link: { code: 'new1' } })),
+      getItem: vi.fn(async () => ({ item: { app: 'liveplanner' } })),
+      deleteItem: vi.fn(async () => undefined),
+      restoreItem: vi.fn(async () => undefined),
+    };
+    Object.assign(index, more);
+    expect(await items.shareLink({ id: 'a', level: 'view' })).toBe(
+      'https://www.liveplanner.app/project/shared?s=live',
+    );
+    expect(more.createShareLink).not.toHaveBeenCalled();
+    expect(await items.shareLink({ id: 'a', level: 'edit' })).toBe(
+      'https://www.liveplanner.app/project/shared?s=new1',
+    );
+    expect(more.createShareLink).toHaveBeenCalledWith('a', { level: 'edit' });
+    await items.trash({ id: 'a' });
+    expect(more.deleteItem).toHaveBeenCalledWith('a');
+    await items.restore({ id: 'a' });
+    expect(more.restoreItem).toHaveBeenCalledWith('a');
+  });
+
   it('says You for the signed-in person’s own change, and an agent’s name for its write', async () => {
     const { index, raw } = setup();
     const api = { index, raw, workspace: () => 'https://www.liveworkspace.app' } as unknown as Api;

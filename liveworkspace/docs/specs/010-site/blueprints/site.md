@@ -508,6 +508,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `packages/settings-ui/src/account-model.tsx`                     | The Settings panel's Account section (liveworkspace/docs/specs/010-site/site.md "Settings"): what belongs to the person in every app rather than to one, built once here and shown in the…                                                                               |
 | `packages/settings-ui/src/account-panels/account-ui.tsx`         | The account panels' buttons, field, card and error note, as liveworkspace.app's join, decline, Drive and pairing pages use them too                                                                                                                                      |
 | `packages/settings-ui/src/account-panels/data-export/`           | Settings › Your Data, in every app's Settings and liveworkspace.app's: `DataExportPanel`, `ExportRow`, `data-export-copy`                                                                                                                                                |
+| `packages/settings-ui/src/account-panels/extension/`             | Settings › Browser Extension, in every app's Settings and liveworkspace.app's: `ExtensionPanel`, `extension-links` (`EXTENSION_STORE_URL`)                                                                                                                               |
 | `packages/settings-ui/src/account-panels/errors.ts`              | The accounts API's refusals in words, as every account panel and liveworkspace.app's own account pages say them                                                                                                                                                          |
 | `packages/settings-ui/src/account-panels/host.tsx`               | What the account panels reach their services with (AccountPanelsHost): the account API's request and the index client                                                                                                                                                    |
 | `packages/settings-ui/src/account-panels/lazy.tsx`               | accountPanels: API Tokens and Your Data drawn in place, each panel its own chunk fetched when its category first shows                                                                                                                                                   |
@@ -894,6 +895,7 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 - `packages/settings-ui/src/account-model.test.tsx`
 - `packages/settings-ui/src/account-panels/account-panels.test.tsx`
 - `packages/settings-ui/src/account-panels/data-export/data-export-panel.test.tsx`
+- `packages/settings-ui/src/account-panels/extension/extension-panel.test.tsx`
 - `packages/settings-ui/src/account-panels/tokens/tokens-panel.test.tsx`
 - `packages/settings-ui/src/connections/connections.test.tsx`
 - `packages/settings-ui/src/bind.test.ts`
