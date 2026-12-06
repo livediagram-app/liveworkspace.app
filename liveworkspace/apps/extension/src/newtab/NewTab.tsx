@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '../background/auth';
 import { onSettings, readSettings, writeSettings } from '../shared/settings';
-import { workspaceOrigin } from '../shared/env';
+import { explorerUrl } from '../shared/env';
 import { scopeName, type Scope } from '../shared/scope';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, IconButton } from '../ui/Button';
@@ -65,7 +65,7 @@ export function PlainSearch() {
   );
 }
 
-const WORKSPACE_HOME = workspaceOrigin();
+const EXPLORER = explorerUrl();
 
 function Dashboard() {
   const { session } = useSession();
@@ -86,7 +86,8 @@ function Dashboard() {
         className="mx-auto flex max-w-[1180px] items-center gap-3 px-6 pt-5 sm:px-8"
       >
         <a
-          href={WORKSPACE_HOME}
+          href={EXPLORER}
+          aria-label="Open the liveworkspace Explorer"
           className="flex items-center gap-2.5 rounded-lg py-1 pr-2 hover:opacity-80"
         >
           <WorkspaceIcon size={28} />

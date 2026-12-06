@@ -1,23 +1,29 @@
-// The selected item (extension.md "Side panel" "The item"): its live preview, re-read every minute while the panel is
-// in view, its latest change and Open in a Tab to edit. Chrome sends no app's sign-in cookie into a frame inside an
-// extension page, so the editor itself opens in a tab. A drag from the page over it shows where the drop lands.
+// One item in the panel (extension.md "Side panel" "The item"). Open in the tab beside it: the panel is its companion,
+// no preview (the person is looking at it), what is waiting for them on it and its Activity. Picked from the panel:
+// its live preview, re-read every minute while in view, with Open. Either way a drag from the page lands on it.
 import { useEffect, useState } from 'react';
 import type { Appearance, ItemView } from '../shared/types';
 import { appNoun } from '../shared/apps';
 import { Avatar } from '../ui/Avatar';
-import { Button, IconButton } from '../ui/Button';
+import { IconButton } from '../ui/Button';
+import { copyText } from '../ui/clipboard';
 import { TipButton } from '../ui/TipButton';
 import { liveLine } from '../ui/ItemCard';
-import { OpenIcon, StarIcon } from '../ui/icons';
+import { LinkIcon, OpenIcon, StarIcon } from '../ui/icons';
 import { Preview } from '../ui/Preview';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 import { carriesSomething, KIND_OF_APP, LANDS_AS } from './drop';
 import { usePlace } from './useDropSend';
 import { changeWords } from '../shared/latest';
+import { InboxRow } from '../popup/InboxList';
+import { useLoad } from '../ui/hooks';
+import { Activity } from './Activity';
 
 type Props = {
   item: ItemView;
+  /** Open in the tab beside the panel: no preview, it is on screen already. */
+  inTab: boolean;
   appearance: Appearance;
   pinned: boolean;
   sending: boolean;
@@ -25,7 +31,7 @@ type Props = {
   onDrop: (data: DataTransfer) => void;
 };
 
-export function ItemPane({ item, appearance, pinned, sending, onPin, onDrop }: Props) {
+export function ItemPane({ item, inTab, appearance, pinned, sending, onPin, onDrop }: Props) {
   const [dragging, setDragging] = useState(false);
   const place = usePlace(item);
   const kind = KIND_OF_APP[item.app];
@@ -96,18 +102,29 @@ export function ItemPane({ item, appearance, pinned, sending, onPin, onDrop }: P
         >
           <StarIcon size={16} style={pinned ? { fill: 'currentColor' } : undefined} />
         </IconButton>
-        <TipButton
-          label="Open in a Tab"
-          side="bottom-end"
-          onClick={() => void rpc.open({ url: item.url })}
-          className="size-[30px]! border border-slate-200 dark:border-slate-700"
-        >
-          <OpenIcon />
-        </TipButton>
+        <IconButton label="Copy Link" side="bottom-end" onClick={() => void copyText(item.url)}>
+          <LinkIcon size={16} />
+        </IconButton>
+        {!inTab && (
+          <TipButton
+            label="Open in a Tab"
+            side="bottom-end"
+            onClick={() => void rpc.open({ url: item.url })}
+            className="size-[30px]! border border-slate-200 dark:border-slate-700"
+          >
+            <OpenIcon />
+          </TipButton>
+        )}
       </div>
 
-      <div className="relative min-h-0 flex-1 px-3.5 pb-3">
-        <Live item={item} appearance={appearance} />
+      <div className="relative min-h-0 flex-1 overflow-y-auto">
+        {!inTab && (
+          <div className="px-3.5 pb-3">
+            <Live item={item} appearance={appearance} />
+          </div>
+        )}
+        <ForYou itemId={item.id} />
+        <Activity itemId={item.id} updatedAt={item.updatedAt} />
 
         {kind && (dragging || sending) && (
           <div
@@ -121,7 +138,7 @@ export function ItemPane({ item, appearance, pinned, sending, onPin, onDrop }: P
               setDragging(false);
               onDrop(e.dataTransfer);
             }}
-            className="absolute inset-x-3.5 top-0 bottom-3 flex flex-col items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed border-violet-600 bg-violet-50/95 p-6 text-center dark:border-violet-400 dark:bg-violet-950/90"
+            className="absolute inset-x-3.5 top-0 bottom-3 z-10 flex flex-col items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed border-violet-600 bg-violet-50/95 p-6 text-center dark:border-violet-400 dark:bg-violet-950/90"
           >
             <span className="text-sm font-semibold text-violet-900 dark:text-violet-100">
               {sending ? 'Adding…' : `Drop to add ${LANDS_AS[kind]}`}
@@ -179,7 +196,7 @@ function Live({ item: given, appearance }: { item: ItemView; appearance: Appeara
     };
   }, [item.id, item.updatedAt]);
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
+    <div className="flex flex-col">
       <button
         type="button"
         aria-label={`Open ${item.title} in a tab`}
@@ -198,20 +215,41 @@ function Live({ item: given, appearance }: { item: ItemView; appearance: Appeara
           {changeWords(latest)} · {ago(latest.at)}
         </p>
       )}
-      <div className="mt-3 flex items-center gap-3 rounded-[10px] bg-slate-50 p-3 dark:bg-slate-900">
-        <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          The preview follows every change. Edit this {appNoun(item.app).toLowerCase()} in its own
-          tab.
-        </p>
-        <Button
-          size="sm"
-          tone="primary"
-          icon={<OpenIcon />}
-          onClick={() => void rpc.open({ url: item.url })}
-        >
-          Open
-        </Button>
-      </div>
     </div>
+  );
+}
+
+/** What is waiting for the person on this item: its unread Inbox rows, each with Reply where it can take one. */
+function ForYou({ itemId }: { itemId: string }) {
+  const inbox = useLoad(() => rpc.inbox(), [itemId]);
+  const [replying, setReplying] = useState<string | null>(null);
+  const rows = (inbox.data?.rows ?? []).filter((r) => r.itemId === itemId && r.unread);
+  if (!rows.length) return null;
+  return (
+    <section
+      aria-labelledby="for-you"
+      className="mx-3.5 mb-3 rounded-xl bg-red-50/60 px-3 pt-2 pb-1 dark:bg-red-950/30"
+    >
+      <h2
+        id="for-you"
+        className="text-[11px] font-bold tracking-wide text-red-800 uppercase dark:text-red-300"
+      >
+        For You · {rows.length}
+      </h2>
+      <ul>
+        {rows.map((row) => (
+          <InboxRow
+            key={row.key}
+            row={row}
+            replying={replying === row.key}
+            onReply={() => setReplying(replying === row.key ? null : row.key)}
+            onDone={() => {
+              setReplying(null);
+              inbox.reload();
+            }}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }

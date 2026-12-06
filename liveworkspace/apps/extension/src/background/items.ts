@@ -3,7 +3,7 @@
 import type { EventType, HomeDash, Item } from '@liveworkspace/index-client';
 import { isAppName, type AppName } from '@liveworkspace/sites';
 import { itemUrl } from '../shared/apps';
-import type { Appearance, ItemView, LiveCall } from '../shared/types';
+import type { ActivityView, Appearance, ItemView, LiveCall } from '../shared/types';
 import { fromIndex, type Api } from './api';
 
 export const SEARCH_LIMIT = 12;
@@ -52,6 +52,9 @@ export const EVENT_WORDS: Partial<Record<EventType, string>> = {
   action_assigned: 'assigned an action',
   action_done: 'finished an action',
 };
+
+/** The most History lines the side panel shows at once. */
+export const HISTORY_LIMIT = 30;
 
 // `me` names the signed-in person, so their own change reads as "You".
 export function createItems(api: Api, me: () => Promise<string | null> = async () => null) {
@@ -147,6 +150,32 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
             at: event.occurredAt,
           }
         : null;
+    },
+
+    /** The item's recent History, newest first, in words: what the side panel shows beside an open item. */
+    async history(arg: { id: string; limit?: number }): Promise<ActivityView[]> {
+      const limit = Math.min(Math.max(arg.limit ?? HISTORY_LIMIT, 1), HISTORY_LIMIT);
+      const [page, self] = await Promise.all([
+        api.index.itemHistory(arg.id, { limit }).catch(fromIndex),
+        me().catch(() => null),
+      ]);
+      return (page.events ?? []).map((event) => {
+        const detail = event.detail ?? {};
+        const agent = detail.agent ?? null;
+        const mine = !agent && Boolean(self) && event.actorId === self;
+        return {
+          id: event.id,
+          who: agent ?? (mine ? 'You' : (event.actorName ?? 'Someone')),
+          self: mine,
+          what: EVENT_WORDS[event.type] ?? 'changed it',
+          text:
+            detail.text ??
+            (event.type === 'renamed' && detail.from ? `was “${detail.from}”` : null) ??
+            detail.action ??
+            null,
+          at: event.occurredAt,
+        };
+      });
     },
   };
 }

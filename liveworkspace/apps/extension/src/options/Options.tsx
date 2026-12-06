@@ -1,6 +1,7 @@
 // The extension's settings (extension.md "Settings"): the account, Live links (and the every-site permission it asks
 // for), the new tab, call and Inbox notifications, the look, keyboard shortcuts, and what the extension reads.
 import { useEffect, useState, type ReactNode } from 'react';
+import { explorerUrl } from '../shared/env';
 import { onSettings, readSettings, writeSettings, type Settings } from '../shared/settings';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, Kbd } from '../ui/Button';
@@ -84,7 +85,13 @@ export function Options() {
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <main className="mx-auto max-w-[680px] px-6 pt-10 pb-16">
         <header className="mb-7 flex items-center gap-3">
-          <WorkspaceIcon size={32} />
+          <a
+            href={explorerUrl()}
+            aria-label="Open the liveworkspace Explorer"
+            className="rounded-lg hover:opacity-80"
+          >
+            <WorkspaceIcon size={32} />
+          </a>
           <div>
             <Wordmark className="text-xl" />
             <h1 className="text-sm text-slate-600 dark:text-slate-400">Extension settings</h1>

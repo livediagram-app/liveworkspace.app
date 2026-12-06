@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppName } from '@liveworkspace/sites';
 import type { ItemView } from '../shared/types';
+import { explorerUrl } from '../shared/env';
 import { readSettings, writeSettings } from '../shared/settings';
 import { inScope, scopeName, teamForNew, type Scope } from '../shared/scope';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
@@ -149,8 +150,18 @@ function Body({
   return (
     <>
       <header className="flex items-center gap-2.5 px-4 pt-3.5 pb-2.5">
-        <WorkspaceIcon size={24} />
-        <Wordmark className="mr-1 text-base" />
+        <button
+          type="button"
+          aria-label="Open the liveworkspace Explorer"
+          onClick={() => {
+            void rpc.open({ url: explorerUrl() });
+            window.close();
+          }}
+          className="-ml-1 flex items-center gap-2.5 rounded-lg py-1 pr-1.5 pl-1 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+        >
+          <WorkspaceIcon size={24} />
+          <Wordmark className="text-base" />
+        </button>
         <TeamSwitch team={team} teams={teams} onTeam={onTeam} />
         <span className="flex-1" />
         {home.data && home.data.editing > 0 && (

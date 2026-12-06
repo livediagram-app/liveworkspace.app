@@ -67,6 +67,7 @@ export const handlers = {
   item: (arg: Parameters<typeof items.item>[0]) => items.item(arg),
   preview: (arg: Parameters<typeof items.preview>[0]) => items.preview(arg),
   latest: (arg: Parameters<typeof items.latest>[0]) => items.latest(arg),
+  history: (arg: Parameters<typeof items.history>[0]) => items.history(arg),
 
   inbox: async () => {
     const view = await inbox.read();
