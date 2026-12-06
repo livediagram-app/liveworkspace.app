@@ -1,35 +1,26 @@
-// Remembers the page the view rests on, per tab in this browser (lib/last-page,
-// docs/specs/007-editor/pages-mode.md "Back to the page you were on"), so the frame on
-// landing on a tab of pages can go back to it. Follows the viewport store without rendering: a
-// pan or zoom only restarts a timer, and the page is worked out once the view has settled.
-import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
-import type { LaidOutPage } from '@livedesign/design';
-import { computeViewportCenter } from '@liveworkspace/workbench/lib/viewport';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import type { View } from '@liveworkspace/workbench/lib/viewport-store';
+'use client';
+
+// Remembers the page the view rests on, per tab in this browser (lib/last-page, each paged editor's
+// docs/specs/007-editor/pages-mode.md "Back to the page you were on"), shared by livedesign, livedocuments and
+// liveknowledge, so the frame on landing on a tab of pages can go back to it. Follows the viewport store without
+// rendering: a pan or zoom only restarts a timer, and the page is worked out once the view has settled.
+import { useCallback, useLayoutEffect, useRef } from 'react';
+import { debugLog } from '../../lib/debug-log';
 import {
   LAST_PAGE_SETTLE_MS,
   pageNearestPoint,
   readLastPage,
   writeLastPage,
-} from '@/lib/last-page';
+} from '../../lib/last-page';
+import { computeViewportCenter } from '../../lib/viewport';
+import type { PagesModeLastPage, PagesModeLastPageDeps, PagesModeRowPage } from './usePagesMode';
 
-type LastPage = {
-  // The remembered page among these, if it is still one of them.
-  remembered: (pages: readonly LaidOutPage[]) => LaidOutPage | undefined;
-  // The tab's landing frame has been made: from now on the view is this tab's, so where it rests
-  // is recorded (before it, the view may still be the last tab's).
-  arm: () => void;
-};
-
-export function useLastPage(deps: {
-  on: boolean;
-  // lastPageKey for the active tab; absent records and recalls nothing.
-  storeKey: string | undefined;
-  pages: readonly LaidOutPage[];
-  canvasMainRef: RefObject<HTMLElement | null>;
-  viewport?: { get: () => View; subscribe: (listener: () => void) => () => void };
-}): LastPage {
+/** `remembered`: the remembered page among these, if it is still one of them. `arm`: the tab's landing frame has been
+ *  made, so from now on the view is this tab's and where it rests is recorded (before it, the view may still be the
+ *  last tab's). `storeKey` is lastPageKey for the active tab; absent, nothing is recorded or recalled. */
+export function useLastPage<Page extends PagesModeRowPage>(
+  deps: PagesModeLastPageDeps<Page>,
+): PagesModeLastPage<Page> {
   const { on, storeKey, pages, canvasMainRef, viewport } = deps;
   const armedFor = useRef<string | null>(null);
 
@@ -68,7 +59,7 @@ export function useLastPage(deps: {
   }, [on, storeKey, pages, canvasMainRef, viewport]);
 
   const remembered = useCallback(
-    (from: readonly LaidOutPage[]) => {
+    (from: readonly Page[]) => {
       const id = storeKey ? readLastPage(storeKey) : undefined;
       return id ? from.find((p) => p.id === id) : undefined;
     },

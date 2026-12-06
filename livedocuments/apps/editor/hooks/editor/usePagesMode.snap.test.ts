@@ -1,24 +1,23 @@
 // @vitest-environment jsdom
 
-// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"): a
-// pan or a zoom letting go glides the view onto a page, and so does any other move once it rests,
-// never while a hand is on the canvas, and not while following or presenting.
+// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"), through this editor's
+// pages: the shared rest snap (@liveworkspace/workbench/hooks/editor/usePageSnap, whose own tests hold its every
+// branch) bound by usePagesMode's kit to this editor's measure, frame and caret.
 
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pagesOf, layOutPages, type Tab } from '@liveknowledge/document';
+import { pagesOf, layOutPages, type Tab } from '@livedocuments/document';
 import {
   beginCanvasGesture,
   resetCanvasGesturesForTests,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
-import { track } from '@/lib/telemetry';
 import { computeFitBelow } from '@liveworkspace/workbench/lib/viewport';
 import {
   createViewportStore,
   type ViewportStore,
 } from '@liveworkspace/workbench/lib/viewport-store';
 import { usePagesMode } from './usePagesMode';
-import { FLICK_WINDOW_MS, VIEW_REST_MS, flickVelocity, textHasCaretIn } from './usePageSnap';
+import { FLICK_WINDOW_MS, VIEW_REST_MS } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { setActiveArticle, type ActiveArticle } from '@/lib/article/article-editor-store';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -91,7 +90,6 @@ beforeEach(() => {
     ],
   });
   resetCanvasGesturesForTests();
-  vi.mocked(track).mockClear();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -108,64 +106,6 @@ describe('a pan letting go', () => {
     act(() => end());
     nextFrame();
     expect(viewport.get()).toEqual(fitOf('p3'));
-    expect(track).toHaveBeenCalledWith('UI', 'Used', 'PageSwipe');
-  });
-
-  it('springs back onto the page after a small one', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    viewport.setView(fitOf('p2'));
-    mount(viewport);
-    let end = () => {};
-    act(() => {
-      end = beginCanvasGesture('pan');
-    });
-    act(() => viewport.setView(pannedFromP2(60)));
-    // Held still long enough that it is no flick.
-    act(() => {
-      vi.advanceTimersByTime(FLICK_WINDOW_MS + 20);
-    });
-    act(() => end());
-    nextFrame();
-    expect(viewport.get()).toEqual(fitOf('p2'));
-    expect(track).not.toHaveBeenCalled();
-  });
-
-  it('never snaps while a pointer is still held, then does once it lifts', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    viewport.setView(fitOf('p2'));
-    mount(viewport);
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 }));
-    });
-    let end = () => {};
-    act(() => {
-      end = beginCanvasGesture('pan');
-    });
-    act(() => viewport.setView(pannedFromP2(300)));
-    act(() => end());
-    nextFrame();
-    expect(viewport.get()).toEqual(pannedFromP2(300));
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
-    });
-    nextFrame();
-    expect(viewport.get()).toEqual(fitOf('p3'));
-  });
-});
-
-describe('a zoom letting go', () => {
-  it('fits the page when zoomed out past it, and never turns the page', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    viewport.setView(fitOf('p2'));
-    mount(viewport);
-    let end = () => {};
-    act(() => {
-      end = beginCanvasGesture('zoom');
-    });
-    act(() => viewport.setView({ ...pannedFromP2(300), zoom: fitOf('p2').zoom / 2 }));
-    act(() => end());
-    nextFrame();
-    expect(viewport.get()).toEqual(fitOf('p2'));
   });
 });
 
@@ -222,27 +162,6 @@ describe('the view at rest', () => {
 });
 
 describe('a view moved by anything else', () => {
-  it('snaps once it has rested, not before', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    mount(viewport);
-    act(() => viewport.setView({ zoom: fitOf('p2').zoom / 3, offset: fitOf('p2').offset }));
-    act(() => {
-      vi.advanceTimersByTime(VIEW_REST_MS - 10);
-    });
-    expect(viewport.get().zoom).toBe(fitOf('p2').zoom / 3);
-    rest();
-    expect(viewport.get()).toEqual(fitOf('p2'));
-  });
-
-  it('leaves the view be while following or presenting', () => {
-    const viewport = createViewportStore(fitOf('p2').zoom);
-    mount(viewport, { suspended: () => true });
-    const loose = { zoom: fitOf('p2').zoom / 3, offset: fitOf('p2').offset };
-    act(() => viewport.setView(loose));
-    rest();
-    expect(viewport.get()).toEqual(loose);
-  });
-
   it("leaves a view moved for the writing's caret where it is", () => {
     const viewport = createViewportStore(fitOf('p2').zoom);
     mount(viewport);
@@ -303,31 +222,5 @@ describe('text on the canvas with the caret', () => {
     rest();
     expect(viewport.get()).toEqual(fitOf('p2'));
     canvas.remove();
-  });
-
-  it('reads the caret as in text only for a text field inside the canvas', () => {
-    const canvas = document.createElement('main');
-    const field = document.createElement('input');
-    const button = document.createElement('button');
-    canvas.append(field, button);
-    const outside = document.createElement('textarea');
-    expect(textHasCaretIn(canvas, field)).toBe(true);
-    expect(textHasCaretIn(canvas, button)).toBe(false);
-    expect(textHasCaretIn(canvas, outside)).toBe(false);
-    expect(textHasCaretIn(null, field)).toBe(false);
-    expect(textHasCaretIn(canvas, null)).toBe(false);
-  });
-});
-
-describe('flickVelocity', () => {
-  it('is the speed over the last window, 0 once it had stopped', () => {
-    const samples = [
-      { t: 0, x: 0 },
-      { t: 100, x: -10 },
-      { t: 150, x: -60 },
-    ];
-    expect(flickVelocity(samples, 150)).toBe(-1);
-    expect(flickVelocity(samples, 150 + FLICK_WINDOW_MS + 1)).toBe(0);
-    expect(flickVelocity([], 0)).toBe(0);
   });
 });

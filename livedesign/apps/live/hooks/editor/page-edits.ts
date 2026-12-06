@@ -1,7 +1,9 @@
-// The edits to a Pages tab's pages (docs/specs/007-editor/pages-mode.md): turn,
-// resize, rename and paint a page; add, duplicate, move and delete one. Each is one tab edit (one undo
-// step, synced to everyone) that moves the content of every page it shifts along with it
-// (withPages), re-reading the tab at commit time so two quick edits compose.
+// The edits to a Pages tab's pages (docs/specs/007-editor/pages-mode.md): the shared ones (lock, turn, resize, rename,
+// paint, move and delete a page; @liveworkspace/workbench/hooks/editor/page-edits) bound to this editor's page model,
+// with what is its own added: a logo, wireframe, photo or model page added or chosen, a wireframe's device, Duplicate,
+// Split Into Pages, a layout and Start Blank. Each is one tab edit (one undo step, synced to everyone) that moves the
+// content of every page it shifts along with it (withPages), re-reading the tab at commit time so two quick edits
+// compose.
 import {
   pageContentCounts,
   pagesOf,
@@ -31,17 +33,19 @@ import {
   pagesSharing,
   pageTurned,
   pageDeviceSet,
+  type LaidOutPage,
   type Page,
-  type PageEdit,
-  type PageBackground,
   type PageKind,
-  type PageOrientation,
-  type PageSizeId,
   type Tab,
+  type InkMemory,
   type WireframeDeviceId,
   type WireframeDevicePatch,
   type WireframeFrameLook,
 } from '@livedesign/design';
+import {
+  sharedPageEdits,
+  type PageEditsModel,
+} from '@liveworkspace/workbench/hooks/editor/page-edits';
 import { sameFill, withBackgroundPatch } from '@/lib/page-paint';
 import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
 import { lastWireframeDevice } from '@/lib/wireframe-device-memory';
@@ -49,7 +53,6 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { clearLocalPreview, localPreview, setLocalPreview } from '@/lib/drag-preview';
 import { track } from '@/lib/telemetry';
-import { restoreEmptyCard } from '@liveworkspace/workbench/components/canvas/empty-card-dismissed';
 import { startClosedKey } from '@/components/start/start-closed-key';
 import { backgroundCopyEdits } from './pages-background-copy-edits';
 import { pageLayoutEdits } from './page-layout-place';
@@ -57,12 +60,49 @@ import type { PageEdits } from './page-edits-type';
 
 export type { PageEdits } from './page-edits-type';
 
-type TabChange = (tab: Tab) => Tab | null;
-
-// A pure page edit's answer as a commit: its tab, or no change when refused (the checks above
-// already said why) or when nothing changed.
-const edited = (before: Tab, out: PageEdit<Tab>): Tab | null =>
-  'tab' in out && out.tab !== before ? out.tab : null;
+// This editor's page model, as the shared page edits read it.
+const MODEL: PageEditsModel<Tab, Page, LaidOutPage, InkMemory> = {
+  pagesOf,
+  layOutPages,
+  pageUnits,
+  // A design's pages each stand alone: only the page's own lock refuses its edits.
+  lockRefuses: (pages, pageId) => pageLockRefuses(pages, pageId),
+  pageLockSet,
+  pageTurned,
+  pageResized,
+  pageRenamed,
+  pageBackgroundSet,
+  pageMovedTo,
+  pageRemoved,
+  // No pages, no elements: Start Designing opens again (docs/specs/007-editor/start-diagramming.md).
+  emptied: (t) => ({ ...t, elements: [], pages: [] }),
+  // A page without a turn: a logo's artboard, a device's screen.
+  pageHasOrientation,
+  // A logo page keeps its artboard, the artboard being the logo kind's alone.
+  sizeOffered: (page, size) => pageSizesFor(pageKindOf(page)).includes(size),
+  kindOf: pageKindOf,
+  nameMax: PAGE_NAME_MAX,
+  withBackgroundPatch,
+  sameFill,
+  pagesSharing,
+  withPageInkFor,
+  inkMemory: pageInkMemory,
+  rememberInk: rememberPageInk,
+  localPreviewTab: () => localPreview()?.tabId,
+  setLocalPreview,
+  clearLocalPreview: () => clearLocalPreview(),
+  // Every page's count from one walk: a scan per ask made a render cost pages x elements (a 20-page, 2,000-element
+  // design).
+  contentCounts: (elements, laidOut) => {
+    const counts = pageContentCounts(elements, laidOut);
+    return (pageId) => counts.get(pageId) ?? 0;
+  },
+  startClosedKey: (tabId) => startClosedKey(tabId, 'pages'),
+  track,
+  // A logo page takes no pattern (docs/specs/007-editor/logo-pages.md "A logo page").
+  refusesBackground: (page, patch) =>
+    page.kind === 'logo' && 'pattern' in patch ? '[page] pattern refused: a logo page' : null,
+};
 
 // Telemetry for a kind chosen on the first page, and for a page of a kind added.
 const KIND_CHOSEN_EVENT: Record<PageKind, string> = {
@@ -135,13 +175,17 @@ export function pageEdits({
   // page"). Null: after the last.
   currentPage?: () => string | null;
 }): PageEdits {
-  // A locked tab, or a person no longer editing, takes no page edit. A handler that tells or moves the view after
-  // its edit asks first, so nothing is said of an edit that never landed.
-  const takesEdits = () => mayEdit() && tab.locked !== true;
-  const commitTab = (change: TabChange) => {
-    if (!mayEdit()) return;
-    commitTabs((ts) => ts.map((t) => (t.id === tabId && t.locked !== true ? (change(t) ?? t) : t)));
-  };
+  const { edits, base } = sharedPageEdits(MODEL, {
+    tabId,
+    tab,
+    current,
+    elements,
+    layers,
+    commitTabs,
+    onGoTo,
+    mayEdit,
+  });
+  const { edited, commitTab, takesEdits, page, refusedLocked, unitIndexOf } = base;
   // A change to the page list alone (content follows its page).
   const commitPages = (change: (pages: Page[]) => Page[] | null) =>
     commitTab((t) => {
@@ -150,128 +194,11 @@ export function pageEdits({
     });
   const patchPage = (pageId: string, patch: (p: Page) => Page) =>
     commitPages((ps) => ps.map((p) => (p.id === pageId ? patch(p) : p)));
-  const page = (pageId: string) => current.find((p) => p.id === pageId);
-  const isLocked = (pageId: string) => page(pageId)?.locked === true;
-  // A locked page takes no edit of its own (its name, size, turn, paint, layout, kind or delete).
-  const refusedLocked = (pageId: string, edit: string) => {
-    if (!pageLockRefuses(current, pageId)) return false;
-    debugLog('[page] refused: page locked', { tabId, pageId, edit });
-    return true;
-  };
-  const setLocked = (pageId: string, locked: boolean) => {
-    if (!page(pageId) || isLocked(pageId) === locked) return;
-    // Tracked before it changes, so an unlock still reaches the wire.
-    track('Tab', 'Changed', locked ? 'PageLocked' : 'PageUnlocked');
-    commitTab((t) => edited(t, pageLockSet(t, pageId, locked)));
-    debugLog('[page] lock set', { tabId, pageId, locked });
-  };
   const startBlank = (pageId: string) => {
     const target = page(pageId);
     if (!target || target.startedBlank === true || refusedLocked(pageId, 'start blank')) return;
     patchPage(pageId, (p) => ({ ...p, startedBlank: true }));
     debugLog('[page] started blank', { tabId, pageId });
-  };
-  // A turn or a new size re-fits a page's content into the page as it now is: what
-  // was on it before stays on it, scaled down as one where it no longer fits
-  // (withContentFittedToPage).
-
-  // A page without a turn (pageHasOrientation: a logo's artboard, a device's screen) refuses one.
-  const setOrientation = (pageId: string, next: PageOrientation) => {
-    if (refusedLocked(pageId, 'orientation')) return;
-    const target = page(pageId);
-    if (!target || target.orientation === next) return;
-    if (!pageHasOrientation(target)) {
-      debugLog('[page] turn refused: landscape only', { tabId, pageId });
-      return;
-    }
-    track('Tab', 'Changed', next === 'landscape' ? 'PageLandscape' : 'PagePortrait');
-    commitTab((t) => edited(t, pageTurned(t, pageId, next)));
-    // The view frames the page itself, so a turned page is framed again in its new shape.
-    onGoTo(pageId);
-    debugLog('[page] orientation set', { tabId, pageId, orientation: next });
-  };
-  // A page takes only the sizes its kind offers (pageSizesFor): a logo page keeps its artboard, the
-  // artboard being the logo kind's alone.
-  const setSize = (pageId: string, size: PageSizeId) => {
-    if (refusedLocked(pageId, 'size')) return;
-    const target = page(pageId);
-    if (!target || (target.size ?? 'a4') === size) return;
-    if (size !== 'fit' && !pageSizesFor(pageKindOf(target)).includes(size)) {
-      debugLog('[page] size refused: not offered for the kind', {
-        tabId,
-        pageId,
-        size,
-        kind: pageKindOf(target),
-      });
-      return;
-    }
-    // Fit to Content's sides come from content: no page chooses it (docs/specs/007-editor/
-    // pages-mode.md "Sizes").
-    if (size === 'fit') {
-      debugLog('[page] size refused: fit to content', { tabId, pageId });
-      return;
-    }
-    track('Tab', 'Changed', 'PageSize');
-    commitTab((t) => edited(t, pageResized(t, pageId, size)));
-    onGoTo(pageId);
-    debugLog('[page] size set', { tabId, pageId, size });
-  };
-  const rename = (pageId: string, raw: string) => {
-    if (refusedLocked(pageId, 'name')) return;
-    const name = raw.trim().slice(0, PAGE_NAME_MAX);
-    if ((page(pageId)?.name ?? '') === name) return;
-    track('Tab', 'Changed', 'PageRenamed');
-    commitTab((t) => edited(t, pageRenamed(t, pageId, name)));
-    debugLog('[page] renamed', { tabId, pageId, named: name !== '' });
-  };
-  // A new fill also re-inks what is on the page so it still reads (docs/specs/007-editor/
-  // pages-mode.md "Re-inking"), in the same edit, from the author's own colours where this
-  // session's memory recalls them.
-  const setBackground = (pageId: string, patch: Partial<PageBackground>) => {
-    if (refusedLocked(pageId, 'background')) return;
-    const target = page(pageId);
-    if (!target) return;
-    // A logo page takes no pattern (docs/specs/007-editor/logo-pages.md "A logo page").
-    if (target.kind === 'logo' && 'pattern' in patch) {
-      debugLog('[page] pattern refused: a logo page', { tabId, pageId });
-      return;
-    }
-    // Re-picking what the page already wears is no edit (no undo step, no event).
-    const was = target.background;
-    const next = withBackgroundPatch(target, patch);
-    if (sameFill(was?.fill, next?.fill) && was?.pattern === next?.pattern) return;
-    track('Tab', 'Changed', 'fill' in patch ? 'PageBackground' : 'PagePattern');
-    commitTab((t) => {
-      const out = pageBackgroundSet(t, pageId, patch, pageInkMemory(tabId));
-      if ('tab' in out && out.memory) {
-        rememberPageInk(tabId, out.memory);
-        const reinked = out.tab.elements.filter((el, i) => el !== t.elements[i]).length;
-        debugLog('[page] re-inked', {
-          tabId,
-          pageId,
-          reinked,
-          remembered: out.memory.size,
-        });
-      }
-      return edited(t, out);
-    });
-    debugLog('[page] background set', { tabId, pageId, keys: Object.keys(patch) });
-  };
-  const units = pageUnits(current);
-  const unitIndexOf = (pageId: string) => units.findIndex((u) => u.pageIds.includes(pageId));
-  const movePageTo = (pageId: string, unitIndex: number) => {
-    const from = unitIndexOf(pageId);
-    if (from < 0 || from === unitIndex) return;
-    track('Tab', 'Changed', 'PageMoved');
-    commitTab((t) => edited(t, pageMovedTo(t, pageId, unitIndex)));
-    debugLog('[page] moved', { tabId, pageId, from, to: unitIndex });
-  };
-  const canMove = (pageId: string, by: -1 | 1) => {
-    const i = unitIndexOf(pageId);
-    return i >= 0 && i + by >= 0 && i + by < units.length;
-  };
-  const movePage = (pageId: string, by: -1 | 1) => {
-    if (canMove(pageId, by)) movePageTo(pageId, unitIndexOf(pageId) + by);
   };
   // A new logo page is the 1024 artboard; a new wireframe page the last wireframe's device. Both on the plain paper.
   const choosePageKind = (pageId: string, kind: PageKind, device?: WireframeDeviceId) => {
@@ -355,36 +282,6 @@ export function pageEdits({
     if (out) onGoTo(id);
     debugLog('[page] duplicated', { tabId, pageId });
   };
-  // A deleted page takes its content with it; the pages after it close the gap.
-  const removePage = (pageId: string) => {
-    if (refusedLocked(pageId, 'delete')) return;
-    const target = page(pageId);
-    if (!target) return;
-    track('Tab', 'Changed', 'PageRemoved');
-    // The last page goes with everything on the tab, leaving it empty: no pages, no elements, so Start Designing opens again, brought back if it was closed
-    // (docs/specs/007-editor/start-diagramming.md "Start Designing"). Undo puts it all back.
-    if (units.length <= 1) {
-      // Read again at commit time: a peer may have added a page, locked this one or deleted it since this render.
-      commitTab((t) => {
-        const now = pagesOf(t);
-        if (!now.some((p) => p.id === pageId) || pageLockRefuses(now, pageId)) return null;
-        if (pageUnits(now).length > 1) return edited(t, pageRemoved(t, pageId));
-        return { ...t, elements: [], pages: [] };
-      });
-      restoreEmptyCard(startClosedKey(tabId, 'pages'));
-      debugLog('[page] last page removed', { tabId, pageId });
-      return;
-    }
-    // The view glides to the page before it (the next, when the first goes), so a delete never
-    // leaves an empty stretch of canvas in view (docs/specs/007-editor/pages-mode.md
-    // "Page actions").
-    const at = unitIndexOf(pageId);
-    const land = at > 0 ? units[at - 1]!.pageIds.at(-1) : units[at + 1]?.pageIds[0];
-    if (land) onGoTo(land);
-    commitTab((t) => edited(t, pageRemoved(t, pageId)));
-    debugLog('[page] page removed', { tabId, pageId });
-  };
-
   // One page per cluster of the page's content, each cluster at its own size; the view goes to the
   // first. One tab edit.
   const splitPage = (pageId: string) => {
@@ -424,51 +321,16 @@ export function pageEdits({
     tab,
     elements,
     commitTab,
-    isLocked,
+    isLocked: edits.isLocked,
     refusedLocked,
     onLayoutPlaced,
   });
-  const laidOut = layOutPages(current);
-  // Every page's count from one walk, on the first ask: the pages' row asks each page several times a
-  // render, and a scan per ask made a render cost pages x elements (a 20-page, 2,000-element design).
-  let counts: Map<string, number> | null = null;
-  const contentCount = (pageId: string) =>
-    (counts ??= pageContentCounts(elements, laidOut)).get(pageId) ?? 0;
-
-  const previewInk = (preview: { pageId: string; patch: Partial<PageBackground> } | null) => {
-    const target = preview ? page(preview.pageId) : undefined;
-    if (!preview || !target || !('fill' in preview.patch)) {
-      if (localPreview()?.tabId === tabId) clearLocalPreview();
-      return;
-    }
-    const background = withBackgroundPatch(target, preview.patch);
-    let shown: { elements: Tab['elements']; pages: Page[]; layers?: Tab['layers'] } = {
-      elements,
-      pages: [...current],
-      layers,
-    };
-    for (const id of pagesSharing(current, preview.pageId))
-      shown = withPageInkFor(shown, id, background, pageInkMemory(tabId));
-    if (shown.elements === elements) {
-      if (localPreview()?.tabId === tabId) clearLocalPreview();
-      return;
-    }
-    setLocalPreview(tabId, shown.elements, elements);
-  };
-
   const room = current.length < MAX_PAGES;
   return {
+    ...edits,
     // Apply to All and the page format painter (docs/specs/007-editor/pages-mode.md
     // "Copying a background").
     ...backgroundCopyEdits({ tabId, current, commitTab, toastInfo, mayEdit }),
-    previewInk,
-    setOrientation,
-    setSize,
-    rename,
-    setBackground,
-    movePage,
-    movePageTo,
-    canMove,
     addPage: room ? addPage : undefined,
     addPageLike: room ? addPageLike : undefined,
     // Edit as Photo adds a photo page, so only a photo tab offers it ("One kind a tab").
@@ -478,13 +340,9 @@ export function pageEdits({
     duplicatePage: room ? duplicatePage : undefined,
     // A model tab holds its one model ("One model a tab"), so its page has no Duplicate.
     canDuplicate: () => current.length + 1 <= MAX_PAGES && tabPageKind(current) !== 'model',
-    removePage,
     splitPage,
     applyLayout,
     previewLayout,
-    contentCount,
-    isLocked,
-    setLocked,
     startBlank,
   };
 }

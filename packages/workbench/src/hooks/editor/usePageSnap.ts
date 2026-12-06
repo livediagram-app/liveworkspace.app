@@ -1,22 +1,20 @@
-// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"): while
-// Pages mode is on, the moment a pan or a zoom lets go (a canvas gesture closing) the view glides
-// onto a page (lib/page-snap.ts), and the same once anything else that moved it (the zoom
-// cluster, the Map, the arrow keys) has rested VIEW_REST_MS with no pointer held. A hand on the
-// canvas is never fought: nothing snaps while a gesture is open or a pointer is down, and a
-// gesture opening stops a glide under way.
+'use client';
+
+// The view rests on a page (each paged editor's docs/specs/007-editor/pages-mode.md "Getting around the pages"),
+// shared by livedesign, livedocuments and liveknowledge: while Pages mode is on, the moment a pan or a zoom lets go (a
+// canvas gesture closing) the view glides onto a page (lib/page-snap.ts), and the same once anything else that moved
+// it (the zoom cluster, the Map, the arrow keys) has rested VIEW_REST_MS with no pointer held. A hand on the canvas is
+// never fought: nothing snaps while a gesture is open or a pointer is down, and a gesture opening stops a glide under
+// way. The shared pages (usePagesMode) run it through each editor's kit.
 import { useEffect } from 'react';
-import type { LaidOutPage } from '@liveknowledge/document';
-import {
-  canvasGestureNow,
-  subscribeCanvasGesture,
-} from '@liveworkspace/workbench/lib/canvas-gesture';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { pageInView } from '@/lib/page-contents';
-import { pageSnap, type SnapBand, type SnapFrame } from '@/lib/page-snap';
-import { track } from '@/lib/telemetry';
-import type { View } from '@liveworkspace/workbench/lib/viewport-store';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { workbench } from '../../bindings';
+import { canvasGestureNow, subscribeCanvasGesture } from '../../lib/canvas-gesture';
+import { debugLog } from '../../lib/debug-log';
+import { pageInView } from '../../lib/page-contents';
+import { pageSnap, type SnapPage } from '../../lib/page-snap';
+import { isTypingTarget } from '../../lib/typing-target';
+import { useLatest } from '../ui/useLatest';
+import type { PagesModeSnapDeps } from './usePagesMode';
 
 // How long a view moved by anything but a gesture rests before it snaps: past a held arrow key's
 // repeat and a glide's frames, short of feeling like a second, separate move.
@@ -32,11 +30,6 @@ export function textHasCaretIn(canvas: HTMLElement | null, focused: Element | nu
   );
 }
 
-type SnapMeasure = {
-  screen: { width: number; height: number };
-  band: SnapBand;
-};
-
 type Sample = { t: number; x: number };
 
 /** The content's sideways speed (screen px per ms) over the last FLICK_WINDOW_MS before `now`;
@@ -50,27 +43,12 @@ export function flickVelocity(samples: readonly Sample[], now: number): number {
   return dt > 0 ? (last.x - first.x) / dt : 0;
 }
 
-export function usePageSnap(deps: {
-  on: boolean;
-  pages: readonly LaidOutPage[];
-  viewport?: { get: () => View; subscribe: (listener: () => void) => () => void };
-  // The canvas's size and what shows of it; null while it is not mounted.
-  measure: () => SnapMeasure | null;
-  // A page's own fit, as its label frames it.
-  fitOf: (page: LaidOutPage) => SnapFrame;
-  // `pageId`: the page the view rests on (a stack flips to it instead).
-  glideTo: (frame: SnapFrame, pageId: string) => void;
-  cancelGlide: () => void;
-  // Following someone or presenting: the view is not this person's to move.
-  suspended: () => boolean;
-  // Text on the canvas has the caret (an article's writing, a label being written on): a view moved by anything but
-  // a hand was moved for the caret (kept in sight, above a phone's keyboard), and is left where it is. A gesture
-  // still snaps.
-  writing?: () => boolean;
-  // Told when a rest's snap starts waiting (true) and when it stops (false: it ran, or a hand or the hook's end
-  // called it off), so the pages can say whether the view is at rest.
-  onRestPending?: (pending: boolean) => void;
-}): void {
+/** The rest snap (`PagesModeSnapDeps`: what the shared pages hand it). `glideTo` is told the page the view rests on, so
+ *  a stack of cards flips to it instead; `onRestPending` when a rest's snap starts waiting (true) and when it stops
+ *  (false: it ran, or a hand or the hook's end called it off), so the pages can say whether the view is at rest;
+ *  `writing`: text on the canvas has the caret, so a view moved by anything but a hand was moved to keep that caret in
+ *  sight (above a phone's keyboard) and is left where it is. A gesture still snaps. */
+export function usePageSnap<Page extends SnapPage>(deps: PagesModeSnapDeps<Page>): void {
   const latest = useLatest(deps);
   const { on, viewport } = deps;
   useEffect(() => {
@@ -89,7 +67,7 @@ export function usePageSnap(deps: {
       if (timer === undefined) return;
       clearTimeout(timer);
       timer = undefined;
-      latest.current.onRestPending?.(false);
+      latest.current.onRestPending(false);
     };
 
     const hereNow = () => {
@@ -118,7 +96,7 @@ export function usePageSnap(deps: {
       });
       samples = [];
       if (!result) return;
-      if (result.swiped) track('UI', 'Used', 'PageSwipe');
+      if (result.swiped) workbench.track('UI', 'Used', 'PageSwipe');
       debugLog('[page] snapped', {
         page: result.pageId,
         swiped: result.swiped,
@@ -128,14 +106,14 @@ export function usePageSnap(deps: {
       d.glideTo(result.frame, result.pageId);
     };
     const settleSoon = () => {
-      if (latest.current.writing?.()) {
+      if (latest.current.writing()) {
         stopTimer();
         return;
       }
       const waiting = timer !== undefined;
       clearTimeout(timer);
       timer = setTimeout(() => snap(false), VIEW_REST_MS);
-      if (!waiting) latest.current.onRestPending?.(true);
+      if (!waiting) latest.current.onRestPending(true);
     };
     // A frame later, so the gesture's own last move (and its pointerup) has landed.
     const snapNextFrame = (swipe: boolean) => {

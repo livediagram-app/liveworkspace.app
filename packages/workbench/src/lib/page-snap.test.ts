@@ -1,8 +1,8 @@
-// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages").
+// The view rests on a page (each paged editor's docs/specs/007-editor/pages-mode.md "Getting around the pages"). Moved
+// here from livedesign's, livedocuments' and liveknowledge's copies (Work Tracker 1590).
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { layOutPages, type LaidOutPage } from '@livedocuments/document';
-import { besideSideInsets, computeFitBelow } from '@liveworkspace/workbench/lib/viewport';
+import { besideSideInsets, computeFitBelow } from './viewport';
 import {
   SNAP_EDGE_ROOM,
   SNAP_FLICK_MIN_PX,
@@ -12,15 +12,25 @@ import {
   pageSnap,
   type SnapBand,
   type SnapFrame,
+  type SnapPage,
 } from './page-snap';
+
+type LaidOutPage = SnapPage & { kind?: string };
+// Pages of these sizes in a row, 80 px apart, as each editor lays its row out.
+const layOutPages = (sizes: { id: string; width: number; height: number; kind?: string }[]) => {
+  let x = 0;
+  return sizes.map(({ id, width, height, kind }): LaidOutPage => {
+    const page = { id, kind, rect: { x, y: 0, width, height } };
+    x += width + 80;
+    return page;
+  });
+};
+// An A4 page turned to landscape, a watch's screen and an A4 article.
+const A4_LANDSCAPE = { width: 1123, height: 794 };
 
 const SCREEN = { width: 1200, height: 800 };
 const BAND: SnapBand = { left: 0, right: 1200, top: 0, bottom: 800 };
-const pages = layOutPages([
-  { id: 'p1', size: 'slide' },
-  { id: 'p2', size: 'slide' },
-  { id: 'p3', size: 'slide' },
-] as never);
+const pages = layOutPages(['p1', 'p2', 'p3'].map((id) => ({ id, ...A4_LANDSCAPE })));
 const page = (id: string) => pages.find((p) => p.id === id)!;
 const fitOf = (p: LaidOutPage): SnapFrame => computeFitBelow(SCREEN, p.rect, 0);
 const snap = (view: SnapFrame, extra: Partial<Parameters<typeof pageSnap>[0]> = {}) =>
@@ -154,6 +164,56 @@ describe('pageSnap: swiping to the next page', () => {
   });
 });
 
+// A watch fits far closer than an article: moving on from one seen whole lands on the next at its
+// own fit, never at the watch's zoom.
+describe('pageSnap: pages of different fits', () => {
+  const mixed = layOutPages([
+    { id: 'w', kind: 'wireframe', width: 198, height: 242 },
+    { id: 'a', kind: 'article', width: 794, height: 1123 },
+  ]);
+  const at = (id: string) => mixed.find((p) => p.id === id)!;
+  // A wireframe page may zoom in past 100% to fill the screen (usePagesMode).
+  const mixedFit = (p: LaidOutPage): SnapFrame =>
+    computeFitBelow(SCREEN, p.rect, 0, p.kind === 'wireframe' ? 2.5 : undefined);
+  const watch = mixedFit(at('w'));
+
+  it('swipes from a watch seen whole to the article at the article’s fit', () => {
+    const view = {
+      zoom: watch.zoom,
+      offset: {
+        x: watch.offset.x - (SNAP_SWIPE_FRACTION * SCREEN.width + 1) / watch.zoom,
+        y: watch.offset.y,
+      },
+    };
+    const result = pageSnap({
+      pages: mixed,
+      view,
+      screen: SCREEN,
+      band: BAND,
+      fitOf: mixedFit,
+      from: 'w',
+      velocity: 0,
+    });
+    expect(watch.zoom).toBeGreaterThan(mixedFit(at('a')).zoom * 2);
+    expect(result).toMatchObject({ pageId: 'a', frame: mixedFit(at('a')) });
+  });
+
+  it('pans from a watch seen whole onto the article at the article’s fit', () => {
+    const a = mixedFit(at('a'));
+    // The view's middle over the article, still at the watch's zoom.
+    const view = { zoom: watch.zoom, offset: { x: a.offset.x, y: a.offset.y } };
+    const result = pageSnap({
+      pages: mixed,
+      view,
+      screen: SCREEN,
+      band: BAND,
+      fitOf: mixedFit,
+      from: 'w',
+    });
+    expect(result).toMatchObject({ pageId: 'a', frame: a });
+  });
+});
+
 describe('pageSnap: zoomed in', () => {
   it('stays zoomed in, the page kept across what shows', () => {
     const fit = fitOf(page('p2'));
@@ -197,7 +257,7 @@ describe('clampAxis', () => {
 describe('pageSnap: cost', () => {
   it('stays cheap at the page limit (measured ~6 µs a snap at 100 pages)', () => {
     const many = layOutPages(
-      Array.from({ length: 100 }, (_, i) => ({ id: `p${i}`, size: 'slide' })) as never,
+      Array.from({ length: 100 }, (_, i) => ({ id: `p${i}`, ...A4_LANDSCAPE })),
     );
     const fitMany = (p: LaidOutPage) => computeFitBelow(SCREEN, p.rect, 0);
     const view = { zoom: 0.3, offset: fitMany(many[99]!).offset };

@@ -1,11 +1,15 @@
-// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"): once a
-// pan or a zoom lets go, which page the view lands on and the frame it lands at. Never between
-// pages, past the row, or zoomed out past a page; zoomed in further than fit stays zoomed in, the
-// page kept across what shows. Pure: usePageSnap measures the canvas and hands it in.
-import type { LaidOutPage } from '@livedocuments/document';
+// The view rests on a page (each paged editor's docs/specs/007-editor/pages-mode.md "Getting around the pages"),
+// shared by livedesign, livedocuments and liveknowledge: once a pan or a zoom lets go, which page the view lands on
+// and the frame it lands at. Never between pages, past the row, or zoomed out past a page; zoomed in further than fit
+// stays zoomed in, the page kept across what shows. Pure: usePageSnap measures the canvas and hands it in.
 import { pageInView } from './page-contents';
-import { READING_TOP_ROOM } from './reading-frame';
-import type { Offset } from '@liveworkspace/workbench/lib/viewport';
+import type { Offset } from './viewport';
+
+/** A page as the row lays it out: its id and its place on the canvas. */
+export type SnapPage = {
+  id: string;
+  rect: { x: number; y: number; width: number; height: number };
+};
 
 export type SnapFrame = { zoom: number; offset: Offset };
 
@@ -22,9 +26,10 @@ export const SNAP_SWIPE_FRACTION = 0.2;
 // hand lets go, after at least SNAP_FLICK_MIN_PX of travel.
 export const SNAP_FLICK_PX_PER_MS = 0.5;
 export const SNAP_FLICK_MIN_PX = 24;
-// How far inside the band a zoomed-in page's edge may rest: the reading frame's own top room, so
-// an article page read on a phone never moves when the finger lets go.
-export const SNAP_EDGE_ROOM = READING_TOP_ROOM;
+// How far inside the band a zoomed-in page's edge may rest, in screen px. An article page's reading frame leaves the
+// same room above it (READING_TOP_ROOM in livedocuments and liveknowledge), so a page read on a phone never moves
+// when the finger lets go.
+export const SNAP_EDGE_ROOM = 104;
 
 type PageSnap = {
   pageId: string;
@@ -39,12 +44,12 @@ type PageSnap = {
  * began; `velocity` the content's sideways speed (screen px per ms) as a pan let go, given only for
  * a pan, so a pinch or a zoom never turns the page.
  */
-export function pageSnap(input: {
-  pages: readonly LaidOutPage[];
+export function pageSnap<Page extends SnapPage>(input: {
+  pages: readonly Page[];
   view: SnapFrame;
   screen: { width: number; height: number };
   band: SnapBand;
-  fitOf: (page: LaidOutPage) => SnapFrame;
+  fitOf: (page: Page) => SnapFrame;
   from?: string;
   velocity?: number;
 }): PageSnap | null {
@@ -94,10 +99,10 @@ export function pageSnap(input: {
 }
 
 /** The neighbour a short pan or a flick from a page seen whole turns to, if it did. */
-function swipeTurn(
-  input: Parameters<typeof pageSnap>[0],
-  here: LaidOutPage,
-): LaidOutPage | undefined {
+function swipeTurn<Page extends SnapPage>(
+  input: Parameters<typeof pageSnap<Page>>[0],
+  here: Page,
+): Page | undefined {
   const { pages, view, screen, band, fitOf, from, velocity = 0 } = input;
   const start = pages.find((p) => p.id === from);
   // Only from the page you were on, still under the middle: a long pan onto another page lands

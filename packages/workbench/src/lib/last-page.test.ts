@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
-// The page each person was last on, per tab (docs/specs/007-editor/pages-mode.md "Back to
-// the page you were on"): stored in this browser, capped, and found from where the view rests.
+// The page each person was last on, per tab (each paged editor's docs/specs/007-editor/pages-mode.md "Back to the page
+// you were on"): stored in this browser under the editor's own key, capped, and found from where the view rests. Moved
+// here from livedesign's, livedocuments' and liveknowledge's copies (Work Tracker 1590).
 
-import { beforeEach, describe, expect, it } from 'vitest';
-import type { LaidOutPage } from '@livedesign/design';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { configureWorkbench, resetWorkbenchForTests } from '../bindings';
+import { testBindings } from './testing/bindings';
 import {
   LAST_PAGE_MAX,
   lastPageKey,
@@ -13,18 +15,38 @@ import {
   writeLastPage,
 } from './last-page';
 
-const STORAGE_KEY = 'livedesign:v2:last-illustrate-page';
-const page = (id: string, x: number): LaidOutPage =>
-  ({ id, rect: { x, y: 0, width: 100, height: 140 } }) as unknown as LaidOutPage;
+const STORAGE_KEY = 'product:v2:last-illustrate-page';
+const page = (id: string, x: number) => ({ id, rect: { x, y: 0, width: 100, height: 140 } });
 const row = [page('a', 0), page('b', 140), page('c', 280)];
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  configureWorkbench(testBindings({ lastPageStorageKey: STORAGE_KEY }));
+});
+afterEach(() => resetWorkbenchForTests());
 
 describe('the remembered page', () => {
-  it('is kept per design and tab', () => {
+  it("is kept per item and tab, under the editor's own key", () => {
     writeLastPage(lastPageKey('d1', 't1'), 'b');
     expect(readLastPage(lastPageKey('d1', 't1'))).toBe('b');
     expect(readLastPage(lastPageKey('d2', 't1'))).toBeUndefined();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({ 'd1:t1': 'b' });
+  });
+
+  it('writes nothing when the page is already the one kept', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ 'd:t': 'b', marker: 'x' }));
+    writeLastPage('d:t', 'b');
+    expect(readLastPage('marker')).toBe('x');
+    expect(Object.keys(JSON.parse(localStorage.getItem(STORAGE_KEY)!) as object)).toEqual([
+      'd:t',
+      'marker',
+    ]);
+  });
+
+  it("falls back to the workbench's own key before an editor binds one", () => {
+    resetWorkbenchForTests();
+    writeLastPage('d:t', 'c');
+    expect(localStorage.getItem('workbench:v2:last-illustrate-page')).toBe('{"d:t":"c"}');
   });
 
   it('reads nothing from a broken or foreign value', () => {

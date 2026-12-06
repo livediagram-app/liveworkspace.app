@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livedesign/design';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { glideViewport } from '@liveworkspace/workbench/lib/viewport-glide';
-import { VIEW_REST_MS } from './usePageSnap';
+import { VIEW_REST_MS } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { usePagesMode } from './usePagesMode';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
