@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { ActivityView } from '../shared/types';
 import { Avatar } from '../ui/Avatar';
+import { RpcError } from '../shared/rpc';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 
@@ -25,7 +26,10 @@ export function runsOf(lines: readonly ActivityView[]): ActivityRun[] {
 
 export function Activity({ itemId, updatedAt }: { itemId: string; updatedAt: number }) {
   const [lines, setLines] = useState<ActivityView[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  // Why it has no lines: `private` when the index keeps its history for its owner and team only (an item shared with
+  // the person by a link answers 404), else what went wrong, with Try Again.
+  const [failed, setFailed] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     const read = () => {
@@ -34,9 +38,14 @@ export function Activity({ itemId, updatedAt }: { itemId: string; updatedAt: num
         (next) => {
           if (!live) return;
           setLines(next);
-          setFailed(false);
+          setFailed(null);
         },
-        () => live && setFailed(true),
+        (error: unknown) => {
+          if (!live) return;
+          if (error instanceof RpcError && (error.code === 'not_found' || error.code === 'refused'))
+            setFailed('private');
+          else setFailed(error instanceof Error && error.message ? error.message : 'unknown');
+        },
       );
     };
     read();
@@ -47,7 +56,7 @@ export function Activity({ itemId, updatedAt }: { itemId: string; updatedAt: num
       clearInterval(timer);
       document.removeEventListener('visibilitychange', read);
     };
-  }, [itemId, updatedAt]);
+  }, [itemId, updatedAt, attempt]);
 
   return (
     <section aria-labelledby="activity" className="px-3.5 pb-3">
@@ -57,11 +66,25 @@ export function Activity({ itemId, updatedAt }: { itemId: string; updatedAt: num
       >
         Activity
       </h2>
-      {lines === null && !failed && (
+      {lines === null && failed === null && (
         <div className="h-24 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
       )}
-      {failed && lines === null && (
-        <p className="text-xs text-slate-500 dark:text-slate-400">Its activity didn’t load.</p>
+      {failed === 'private' && lines === null && (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Its activity shows to its owner and team. It was shared with you by a link.
+        </p>
+      )}
+      {failed !== null && failed !== 'private' && lines === null && (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Its activity didn’t load ({failed}).{' '}
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="cursor-pointer font-semibold text-slate-700 underline-offset-2 hover:underline dark:text-slate-200"
+          >
+            Try Again
+          </button>
+        </p>
       )}
       {lines?.length === 0 && (
         <p className="text-xs text-slate-500 dark:text-slate-400">
