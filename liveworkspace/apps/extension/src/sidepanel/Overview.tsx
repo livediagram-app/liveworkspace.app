@@ -24,7 +24,7 @@ type Props = {
   onDrop: (item: ItemView, data: DataTransfer) => void;
   onAddPin: () => void;
   onAskPage: () => void;
-  onItemMenu?: (item: ItemView, at: { x: number; y: number }) => void;
+  onItemMenu?: (item: ItemView) => (e: React.MouseEvent) => void;
 };
 
 const HEADING =
@@ -180,7 +180,7 @@ function Row({
   sending: boolean;
   onPick: (item: ItemView) => void;
   onDrop: (item: ItemView, data: DataTransfer) => void;
-  onMenu?: (item: ItemView, at: { x: number; y: number }) => void;
+  onMenu?: (item: ItemView) => (e: React.MouseEvent) => void;
 }) {
   const [over, setOver] = useState(false);
   const takes = Boolean(KIND_OF_APP[item.app]);
@@ -190,11 +190,7 @@ function Row({
       <button
         type="button"
         onClick={() => onPick(item)}
-        onContextMenu={(e) => {
-          if (!onMenu) return;
-          e.preventDefault();
-          onMenu(item, { x: e.clientX, y: e.clientY });
-        }}
+        onContextMenu={onMenu?.(item)}
         onDragOver={(e) => {
           if (!takes || !carriesSomething(e.dataTransfer.types)) return;
           e.preventDefault();

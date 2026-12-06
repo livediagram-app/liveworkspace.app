@@ -2,7 +2,7 @@
 // Starred (the Explorer's pins), Shared With Me, one item, and its preview.
 import type { EventType, HomeDash, Item } from '@liveworkspace/index-client';
 import { isAppName, type AppName } from '@liveworkspace/sites';
-import { itemUrl } from '../shared/apps';
+import { itemUrl, shareLinkUrl } from '../shared/apps';
 import type { ActivityView, Appearance, ItemView, LiveCall } from '../shared/types';
 import { fromIndex, type Api } from './api';
 
@@ -104,6 +104,37 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
     async pin(arg: { id: string; on: boolean }) {
       if (arg.on) await api.index.pinItem(arg.id).catch(fromIndex);
       else await api.index.unpinItem(arg.id).catch(fromIndex);
+    },
+
+    /**
+     * A share link at `level` to hand someone (extension.md "Item menu"): one of the item's live links at that level
+     * for its every tab when there is one, else a new one. Only someone who may share the item gets one.
+     */
+    async shareLink(arg: { id: string; level: 'view' | 'edit' }): Promise<string> {
+      const { links } = await api.index.listShareLinks(arg.id).catch(fromIndex);
+      const now = Date.now();
+      const held = links.find(
+        (l) =>
+          l.level === arg.level &&
+          l.tabId === null &&
+          !l.public &&
+          (l.expiresAt === null || l.expiresAt > now),
+      );
+      const link =
+        held ??
+        (await api.index.createShareLink(arg.id, { level: arg.level }).catch(fromIndex)).link;
+      const read = await api.index.getItem(arg.id).catch(fromIndex);
+      const app = read.item.app;
+      if (!isAppName(app)) throw new Error('This item can’t be shared from here');
+      return shareLinkUrl(app, link.code);
+    },
+
+    /** To the Trash (restored from there for its space's time); `restore` takes it back. */
+    async trash(arg: { id: string }) {
+      await api.index.deleteItem(arg.id).catch(fromIndex);
+    },
+    async restore(arg: { id: string }) {
+      await api.index.restoreItem(arg.id).catch(fromIndex);
     },
 
     async shared() {

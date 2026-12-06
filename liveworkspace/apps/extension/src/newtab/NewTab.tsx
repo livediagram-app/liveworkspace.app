@@ -12,6 +12,7 @@ import { Button, IconButton } from '../ui/Button';
 import { useLoad, useSession } from '../ui/hooks';
 import { EyeOffIcon, SearchIcon, SettingsIcon } from '../ui/icons';
 import { ItemCard } from '../ui/ItemCard';
+import { useItemMenu } from '../ui/ItemMenu';
 import { rpc } from '../ui/rpc';
 import { SignedOut } from '../ui/SignedOut';
 import { useAppearance } from '../ui/theme';
@@ -163,7 +164,14 @@ function Day({
     () => (session ? rpc.home({ team }) : new Promise<never>(() => undefined)),
     [session?.sub, team],
   );
-  const recent = home.data?.recent.slice(0, 8) ?? [];
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const recent = (home.data?.recent ?? []).filter((i) => !gone.has(i.id)).slice(0, 8);
+  const menu = useItemMenu({
+    onOpen: (i) => location.assign(i.url),
+    pinned: new Set((home.data?.pins ?? []).map((p) => p.id)),
+    onPinned: () => home.reload(),
+    onTrashed: (i) => setGone((g) => new Set(g).add(i.id)),
+  });
   const inbox = useInbox();
   const inboxEmpty = Boolean(inbox.data && !inbox.data.rows.length);
 
@@ -189,6 +197,7 @@ function Day({
               appearance={appearance}
               previewClass="h-[150px]"
               onOpen={(i) => location.assign(i.url)}
+              onContextMenu={menu.onContextMenu(item)}
             />
           ))}
         </div>
@@ -225,6 +234,7 @@ function Day({
           </div>
         )}
       </aside>
+      {menu.element}
     </div>
   );
 }

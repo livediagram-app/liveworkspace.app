@@ -16,6 +16,10 @@ export const appNoun = (app: AppName) => APP_ITEMS[app].noun;
 export const itemUrl = (app: AppName, id: string, environment: Environment = ENVIRONMENT) =>
   `${appOrigin(app, environment)}${APP_ITEMS[app].itemPath}${encodeURIComponent(id)}`;
 
+/** A share link's address: the item's app at its share path, the code after it. */
+export const shareLinkUrl = (app: AppName, code: string, environment: Environment = ENVIRONMENT) =>
+  `${appOrigin(app, environment)}${APP_ITEMS[app].sharePath}${encodeURIComponent(code)}`;
+
 export const newItemUrl = (
   app: AppName,
   team?: string | null,

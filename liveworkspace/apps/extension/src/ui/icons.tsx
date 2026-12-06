@@ -33,6 +33,7 @@ import {
   lucideLayers,
   lucideEyeOff,
   lucideArrowLeft,
+  lucideTrash2,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 
@@ -69,3 +70,4 @@ export const UserIcon = lucideGlyph(lucideUser, 14);
 export const LayersIcon = lucideGlyph(lucideLayers, 14);
 export const EyeOffIcon = lucideGlyph(lucideEyeOff, 16);
 export const ArrowLeftIcon = lucideGlyph(lucideArrowLeft, 16);
+export const TrashIcon = lucideGlyph(lucideTrash2, 16);

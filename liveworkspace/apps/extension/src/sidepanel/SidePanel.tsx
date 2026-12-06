@@ -21,6 +21,7 @@ import { AskDock } from './AskDock';
 import { ItemPane } from './ItemPane';
 import { readPageContext } from './page';
 import { Overview } from './Overview';
+import { useItemMenu } from '../ui/ItemMenu';
 import { useTabContext } from './useTabContext';
 import { Switcher } from './Switcher';
 import { useAsk } from './useAsk';
@@ -149,6 +150,21 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
     });
   };
 
+  const menu = useItemMenu({
+    inPanel: true,
+    onOpen: (item) => {
+      setPicked(item);
+      setExpanded(false);
+    },
+    pinned: new Set(pins.map((p) => p.id)),
+    onPinned: (item, on) =>
+      setPinsHere(on ? [...pins, item] : pins.filter((p) => p.id !== item.id)),
+    onTrashed: (item) => {
+      setPinsHere(pins.filter((p) => p.id !== item.id));
+      if (picked?.id === item.id) setPicked(null);
+    },
+  });
+
   const openSwitcher = (mode: 'open' | 'pin') => {
     setSwitcher(mode);
     if (!recent.length)
@@ -262,6 +278,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
             }}
             onDrop={(item, data) => void send(item, data)}
             onAddPin={() => openSwitcher('pin')}
+            onItemMenu={menu.onContextMenu}
             onAskPage={() => {
               void addPage();
               setExpanded(true);
@@ -327,6 +344,8 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
           setExpanded(false);
         }}
       />
+
+      {menu.element}
 
       {switcher && (
         <Switcher

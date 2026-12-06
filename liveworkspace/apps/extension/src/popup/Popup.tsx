@@ -12,6 +12,7 @@ import { Button, IconButton, Kbd } from '../ui/Button';
 import { useDebounced, useLoad, useSession } from '../ui/hooks';
 import { CaptureIcon, PanelIcon, SearchIcon, SettingsIcon } from '../ui/icons';
 import { ItemCard, ItemRow } from '../ui/ItemCard';
+import { useItemMenu } from '../ui/ItemMenu';
 import { rpc } from '../ui/rpc';
 import { Failed, SignedOut } from '../ui/SignedOut';
 import { useAppearance } from '../ui/theme';
@@ -113,6 +114,22 @@ function Body({
     void rpc.open({ url: item.url });
     window.close();
   };
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const [pinsNow, setPinsNow] = useState<ReadonlySet<string> | null>(null);
+  const pinned = pinsNow ?? new Set((home.data?.pins ?? []).map((p) => p.id));
+  const shown = items.filter((i) => !gone.has(i.id));
+  const menu = useItemMenu({
+    onOpen: open,
+    pinned,
+    onPinned: (item, on) => {
+      const next = new Set(pinned);
+      if (on) next.add(item.id);
+      else next.delete(item.id);
+      setPinsNow(next);
+      if (tab === 'pinned') lists.reload();
+    },
+    onTrashed: (item) => setGone((g) => new Set(g).add(item.id)),
+  });
   const make = (app: AppName) => {
     void rpc.newItem({ app, team: teamForNew(team) });
     window.close();
@@ -218,6 +235,7 @@ function Body({
               selected={i === selected}
               onPick={open}
               onHover={() => setSelected(i)}
+              onContextMenu={menu.onContextMenu(item)}
             />
           ))}
           {!results.loading && found.length === 0 && (
@@ -274,24 +292,25 @@ function Body({
               <div
                 className={`grid min-h-0 auto-rows-max content-start gap-2.5 overflow-y-auto pb-1 ${calls.length ? 'grid-cols-3' : 'grid-cols-4'}`}
               >
-                {loading && items.length === 0
+                {loading && shown.length === 0
                   ? Array.from({ length: calls.length ? 6 : 8 }, (_, i) => (
                       <div
                         key={i}
                         className="h-[132px] animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800"
                       />
                     ))
-                  : items.map((item) => (
+                  : shown.map((item) => (
                       <ItemCard
                         key={item.id}
                         item={item}
                         appearance={appearance}
                         onOpen={open}
+                        onContextMenu={menu.onContextMenu(item)}
                         previewClass="h-[84px]"
                         compact
                       />
                     ))}
-                {!loading && items.length === 0 && (
+                {!loading && shown.length === 0 && (
                   <p className="col-span-full py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                     {EMPTY[tab]}
                   </p>
@@ -329,6 +348,7 @@ function Body({
         <span className="flex-1" />
         <NewMenu where={scopeName(team, teams) ?? 'My Space'} onPick={make} />
       </footer>
+      {menu.element}
     </>
   );
 }

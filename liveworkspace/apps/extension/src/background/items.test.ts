@@ -207,6 +207,36 @@ describe('createItems', () => {
     expect(index.itemHistory).toHaveBeenLastCalledWith('a', { limit: 30 });
   });
 
+  it('hands out a live share link at the level asked, making one when there is none, and moves to the Trash', async () => {
+    const { items, index } = setup();
+    const more = {
+      listShareLinks: vi.fn(async () => ({
+        links: [
+          { code: 'old', level: 'view', tabId: null, expiresAt: 1, public: false },
+          { code: 'tab', level: 'view', tabId: 't1', expiresAt: null, public: false },
+          { code: 'live', level: 'view', tabId: null, expiresAt: null, public: false },
+        ],
+      })),
+      createShareLink: vi.fn(async () => ({ link: { code: 'new1' } })),
+      getItem: vi.fn(async () => ({ item: { app: 'liveplanner' } })),
+      deleteItem: vi.fn(async () => undefined),
+      restoreItem: vi.fn(async () => undefined),
+    };
+    Object.assign(index, more);
+    expect(await items.shareLink({ id: 'a', level: 'view' })).toBe(
+      'https://www.liveplanner.app/project/shared?s=live',
+    );
+    expect(more.createShareLink).not.toHaveBeenCalled();
+    expect(await items.shareLink({ id: 'a', level: 'edit' })).toBe(
+      'https://www.liveplanner.app/project/shared?s=new1',
+    );
+    expect(more.createShareLink).toHaveBeenCalledWith('a', { level: 'edit' });
+    await items.trash({ id: 'a' });
+    expect(more.deleteItem).toHaveBeenCalledWith('a');
+    await items.restore({ id: 'a' });
+    expect(more.restoreItem).toHaveBeenCalledWith('a');
+  });
+
   it('says You for the signed-in person’s own change, and an agent’s name for its write', async () => {
     const { index, raw } = setup();
     const api = { index, raw, workspace: () => 'https://www.liveworkspace.app' } as unknown as Api;
