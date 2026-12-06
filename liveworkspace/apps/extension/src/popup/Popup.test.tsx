@@ -89,7 +89,9 @@ afterEach(cleanup);
 
 describe('Popup', () => {
   it('shows one way forward when signed out', async () => {
-    rpc.session.mockResolvedValueOnce({ signedIn: false });
+    rpc.session
+      .mockResolvedValueOnce({ signedIn: false })
+      .mockResolvedValueOnce({ signedIn: false });
     render(<Popup />);
     fireEvent.click(await screen.findByRole('button', { name: 'Sign In' }));
     expect(rpc.signIn).toHaveBeenCalled();

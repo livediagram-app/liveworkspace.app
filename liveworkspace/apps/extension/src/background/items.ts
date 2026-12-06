@@ -9,6 +9,44 @@ import { fromIndex, type Api } from './api';
 export const SEARCH_LIMIT = 12;
 export const RECENT_LIMIT = 12;
 const PREVIEWS_KEPT = 80;
+// Kept pictures across restarts: the Cache API, pruned oldest first past this many.
+const PREVIEWS_STORED = 300;
+const PREVIEW_CACHE = 'lw-previews';
+const PRUNE_EVERY = 25;
+let storedSincePrune = 0;
+
+const toDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+/** Pictures by their versioned address; quietly a no-op where the Cache API is missing (tests). */
+export const previewStore = {
+  async get(url: string): Promise<string | null> {
+    if (typeof caches === 'undefined') return null;
+    try {
+      const hit = await (await caches.open(PREVIEW_CACHE)).match(url);
+      return hit ? await hit.text() : null;
+    } catch {
+      return null;
+    }
+  },
+  async put(url: string, svg: string) {
+    if (typeof caches === 'undefined') return;
+    try {
+      const cache = await caches.open(PREVIEW_CACHE);
+      await cache.put(url, new Response(svg, { headers: { 'content-type': 'image/svg+xml' } }));
+      // Pruned now and then, not on every picture: listing the keys reads the whole store.
+      if (++storedSincePrune < PRUNE_EVERY) return;
+      storedSincePrune = 0;
+      const keys = await cache.keys();
+      for (const old of keys.slice(0, Math.max(0, keys.length - PREVIEWS_STORED)))
+        await cache.delete(old);
+    } catch {
+      // Full or unavailable: it is fetched again next time.
+    }
+  },
+  async clear() {
+    if (typeof caches !== 'undefined') await caches.delete(PREVIEW_CACHE).catch(() => false);
+  },
+};
 
 type Dash = Pick<HomeDash, 'live' | 'calls'> | undefined;
 
@@ -157,10 +195,14 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
       if (held) return held;
       const read = (async () => {
         const url = `${api.workspace()}/api/previews/items/${encodeURIComponent(arg.id)}?v=${arg.v}&appearance=${arg.appearance}`;
+        // Kept past the worker's sleep: a version's picture never changes, so a kept one is shown without asking.
+        const kept = await previewStore.get(url);
+        if (kept !== null) return toDataUrl(kept);
         const res = await api.raw(url);
         if (!res.ok) return null;
         const svg = await res.text();
-        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        void previewStore.put(url, svg);
+        return toDataUrl(svg);
       })();
       previews.set(key, read);
       read.catch(() => previews.delete(key));

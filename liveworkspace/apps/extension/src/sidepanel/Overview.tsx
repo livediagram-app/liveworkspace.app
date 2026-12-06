@@ -41,7 +41,7 @@ export function Overview({
   onAskPage,
   onItemMenu,
 }: Props) {
-  const home = useLoad(() => rpc.home({}), []);
+  const home = useLoad(() => rpc.home({}), [], 'home:');
   const inbox = useInbox();
   const calls = home.data?.live ?? [];
   const recent = (home.data?.recent ?? []).filter((r) => !pins.some((p) => p.id === r.id));

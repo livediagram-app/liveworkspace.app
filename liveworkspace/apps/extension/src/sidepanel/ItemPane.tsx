@@ -221,7 +221,7 @@ function Live({ item: given, appearance }: { item: ItemView; appearance: Appeara
 
 /** What is waiting for the person on this item: its unread Inbox rows, each with Reply where it can take one. */
 function ForYou({ itemId }: { itemId: string }) {
-  const inbox = useLoad(() => rpc.inbox(), [itemId]);
+  const inbox = useLoad(() => rpc.inbox(), [itemId], 'inbox');
   const [replying, setReplying] = useState<string | null>(null);
   const rows = (inbox.data?.rows ?? []).filter((r) => r.itemId === itemId && r.unread);
   if (!rows.length) return null;

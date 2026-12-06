@@ -52,7 +52,7 @@ export function SidePanel() {
 }
 
 function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
-  const pinsRead = useLoad(() => rpc.pins(), []);
+  const pinsRead = useLoad(() => rpc.pins(), [], 'pins');
   // Pins changed here show at once; the index's list again after a failure.
   const [pinsHere, setPinsHere] = useState<ItemView[] | null>(null);
   const pins = pinsHere ?? pinsRead.data ?? [];

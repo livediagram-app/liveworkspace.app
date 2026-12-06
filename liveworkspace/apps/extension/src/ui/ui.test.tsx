@@ -17,7 +17,7 @@ const rpc = vi.hoisted(() => ({ preview: vi.fn(), session: vi.fn(), signIn: vi.f
 vi.mock('./rpc', () => ({ rpc }));
 
 import { Avatar, colourOf, initialsOf } from './Avatar';
-import { useDebounced, useLoad, useSession } from './hooks';
+import { forgetCached, useDebounced, useLoad, useSession } from './hooks';
 import { ItemRow, liveLine } from './ItemCard';
 import { Preview } from './Preview';
 import { Failed } from './SignedOut';
@@ -120,13 +120,31 @@ describe('Failed', () => {
 });
 
 describe('hooks', () => {
-  it('asks who is signed in on opening and again on focus, signed out on failure', async () => {
-    rpc.session.mockResolvedValueOnce({ signedIn: true }).mockRejectedValueOnce(new Error('x'));
+  it('paints the held session, asks afresh on opening and again on focus, signed out on failure', async () => {
+    rpc.session
+      .mockResolvedValueOnce({ signedIn: true })
+      .mockResolvedValueOnce({ signedIn: true })
+      .mockRejectedValueOnce(new Error('x'));
     const { result } = renderHook(() => useSession());
     await waitFor(() => expect(result.current.session).toEqual({ signedIn: true }));
+    expect(rpc.session).toHaveBeenNthCalledWith(1, {});
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(result.current.session).toEqual({ signedIn: false }));
     expect(rpc.session).toHaveBeenCalledWith({ fresh: true });
+  });
+
+  it('shows the kept answer at once, replaces it with the new one, and drops kept answers on sign-out', async () => {
+    localStorage.setItem('lw-cache:list', JSON.stringify(['kept']));
+    let answer: (v: string[]) => void = () => undefined;
+    const load = vi.fn(() => new Promise<string[]>((r) => (answer = r)));
+    const { result } = renderHook(() => useLoad(load, [], 'list'));
+    expect(result.current.data).toEqual(['kept']);
+    expect(result.current.loading).toBe(true);
+    act(() => answer(['fresh']));
+    await waitFor(() => expect(result.current.data).toEqual(['fresh']));
+    expect(JSON.parse(localStorage.getItem('lw-cache:list') ?? 'null')).toEqual(['fresh']);
+    forgetCached();
+    expect(localStorage.getItem('lw-cache:list')).toBeNull();
   });
 
   it('loads, reloads, and keeps an older answer from overwriting a newer one', async () => {

@@ -66,6 +66,8 @@ export function createAuth(deps: Partial<Deps> = {}) {
   const listeners = new Set<(signedIn: boolean) => void>();
 
   async function ask(): Promise<Held | null> {
+    // The name is read beside the token, not after it: one round trip, not two.
+    const name = nameOf();
     const res = await doFetch(`${workspaceOrigin()}/api/auth/workspace-token`, {
       credentials: 'include',
       cache: 'no-store',
@@ -88,7 +90,7 @@ export function createAuth(deps: Partial<Deps> = {}) {
       token: body.token,
       sub: body.sub,
       email: emailOf(body.token),
-      name: await nameOf(),
+      name: await name,
       expiresAt: typeof body.expiresAt === 'number' ? body.expiresAt : now() + 5 * 60_000,
     };
   }

@@ -42,6 +42,8 @@ function area(name: string, changed: ReturnType<typeof event>) {
 }
 
 export function resetChrome() {
+  // Kept answers (ui/hooks useLoad cache) never cross tests.
+  globalThis.localStorage?.clear();
   const changed = event();
   const chromeStub = {
     runtime: {

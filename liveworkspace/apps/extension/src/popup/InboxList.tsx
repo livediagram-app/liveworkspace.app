@@ -11,7 +11,7 @@ import { ago } from '../ui/time';
 
 /** The Inbox's newest rows and unread count, read once and shared by the list and whatever shows the count. */
 export function useInbox() {
-  return useLoad(() => rpc.inbox(), []);
+  return useLoad(() => rpc.inbox(), [], 'inbox');
 }
 
 type Props = {

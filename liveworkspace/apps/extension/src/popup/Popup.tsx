@@ -87,11 +87,12 @@ function Body({
   const [query, setQuery] = useState('');
   const q = useDebounced(query, 140);
   const windowId = useWindowId();
-  const home = useLoad(() => rpc.home({ team }), [team]);
+  const home = useLoad(() => rpc.home({ team }), [team], `home:${team ?? ''}`);
   const inbox = useInbox();
   const lists = useLoad<ItemView[]>(
     () => (tab === 'pinned' ? rpc.pins() : tab === 'shared' ? rpc.shared() : Promise.resolve([])),
     [tab],
+    tab === 'recent' || tab === 'inbox' ? undefined : `list:${tab}`,
   );
   const results = useLoad<ItemView[]>(
     () => (q.trim() ? rpc.search({ q, team }) : Promise.resolve([])),

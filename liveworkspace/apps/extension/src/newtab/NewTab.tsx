@@ -163,6 +163,7 @@ function Day({
   const home = useLoad(
     () => (session ? rpc.home({ team }) : new Promise<never>(() => undefined)),
     [session?.sub, team],
+    `home:${team ?? ''}`,
   );
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const recent = (home.data?.recent ?? []).filter((i) => !gone.has(i.id)).slice(0, 8);

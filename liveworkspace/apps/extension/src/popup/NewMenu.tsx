@@ -88,13 +88,13 @@ export function NewMenu({ where, onPick }: { where: string; onPick: (app: AppNam
                 tabIndex={-1}
                 onClick={() => onPick(app)}
                 onMouseMove={() => setActive(i)}
-                className={`flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800 ${
                   i === active ? 'bg-slate-100 dark:bg-slate-800' : ''
                 }`}
               >
                 <span
-                  className={`flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition-transform dark:border-slate-700 dark:bg-slate-950 ${
-                    i === active ? '-translate-y-px shadow-sm' : ''
+                  className={`flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950 ${
+                    i === active ? 'shadow-sm' : ''
                   }`}
                 >
                   <AppIcon app={app} size={24} />

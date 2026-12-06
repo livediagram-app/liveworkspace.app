@@ -10,7 +10,7 @@ import { createAuth } from './auth';
 import { createCalls } from './calls';
 import { createDestinations } from './destinations';
 import { createInbox } from './inbox';
-import { createItems } from './items';
+import { createItems, previewStore } from './items';
 import { createLinks, syncLinks } from './links';
 import { notificationAction, notifyCall, notifyInbox, paintBadge as paint } from './notify';
 import { actingTab, showOverlay } from './overlay';
@@ -50,6 +50,7 @@ export const handlers = {
   signOut: async () => {
     await signOut();
     await auth.forget();
+    await previewStore.clear();
     await refreshBadge();
   },
   settings: async () => readSettings(),
