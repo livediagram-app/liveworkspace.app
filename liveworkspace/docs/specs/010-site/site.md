@@ -909,13 +909,14 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   a click (until 8 November 2026 the account's categories sat under an **Account** heading that was a single-open
   accordion, with Notifications, API Tokens, Webhooks and Your Data nested under Profile, and the rest under a rule).
   On a phone each label sits over its own card of rows. In order:
-  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI** and **Your Data**;
+  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI**, **Your Data** and
+  **Browser Extension**;
   **Apps**: the merged categories (one **Editor**, **Presenting**, **Appearance**, **Keyboard**, **Panels**, one
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
   **Developers**: **API Tokens** alone. A label none of whose categories are listed (on the app's side,
   say) is left out with them. Each account category is top-level with its own coloured tile
   (`SettingsCategoryTile`: Profile teal, Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
-  Data slate, AI fuchsia, API Tokens violet; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
+  Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette
   `PRESENCE_COLOURS`, plus Automatic; leaving the name empty shows the name they signed up with),
@@ -932,7 +933,15 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   `packages/settings-ui/src/account-panels/tokens/`, its own chunk fetched when the category is first shown),
   and **Your Data** (downloading everything the
   person owns, or a team they run owns, as one zip, `account-panels/data-export/`, its own chunk,
-  [data-export.md](../003-accounts/data-export.md#settings)). The switches are plain data in
+  [data-export.md](../003-accounts/data-export.md#settings)). **Browser Extension** signposts the extension for Chrome, Brave
+  and Edge ([extension.md](../024-extension/extension.md)): a drawing of a browser with the extension's side panel
+  and command bar, one line on what it does (the command bar on Alt L, capture to a card, the side panel, Live
+  links and the new tab), **Add to Chrome**, and **Learn More**, the help article
+  (`/help/supported-devices/browser-extension` on liveworkspace.app). Add to Chrome opens the Chrome Web Store
+  listing in a new tab; until the listing is published (`EXTENSION_STORE_URL` in
+  `account-panels/extension/extension-links.ts` is null) it opens the help article, which says how to install it.
+  It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app; the
+  panel does not try to tell whether the extension is already installed. The switches are plain data in
   `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
   something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
   - **How the categories merge** (`mergeAppCategories`, `packages/settings-ui/src/merge-categories.ts`). The

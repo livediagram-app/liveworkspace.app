@@ -34,10 +34,15 @@ export type EditorSettingsBinding<C, P> = {
   kit: SettingsUiKit;
   // The bearer request to liveworkspace's account API through this app's router.
   request: SettingsRequest;
-  // Sign-in and devices, the AI keys, the API tokens and Download Your Data, for an account.
+  // Sign-in and devices, the AI keys, the API tokens, Download Your Data and the browser extension, for an account.
   accountPanels: Pick<
     AccountSection,
-    'security' | 'renderAi' | 'renderTokens' | 'renderDataExport' | 'renderCalls'
+    | 'security'
+    | 'renderAi'
+    | 'renderTokens'
+    | 'renderDataExport'
+    | 'renderExtension'
+    | 'renderCalls'
   >;
   cloudSyncHost: () => CloudSyncHost;
   renderLogo: (id: SettingsAppId | 'all') => ReactNode;

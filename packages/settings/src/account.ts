@@ -201,6 +201,16 @@ export function readAccountToggle(all: SettingsBlob, row: AccountToggle): boolea
 // Download Your Data (liveworkspace/docs/specs/003-accounts/data-export.md "Settings"): an account's, made on
 // liveworkspace's Settings. The category's words wherever it shows, and the stand-in a guest's editor shows in its
 // place (each editor's user-preferences.md).
+// Settings › Browser Extension (liveworkspace/docs/specs/010-site/site.md "Settings"): the extension for Chrome, Brave and
+// Edge, signposted with what it does, Add to Chrome and its help article.
+export const EXTENSION_CATEGORY = {
+  label: 'Browser Extension',
+  description:
+    'Your work beside any tab in Chrome, Brave and Edge: a command bar on Alt L, capture to a card, a side panel, live links and an optional new tab.',
+  keywords:
+    'browser extension chrome brave edge chromium add-on addon plugin install web store toolbar side panel command bar capture clip screenshot new tab live links',
+} as const;
+
 export const DATA_EXPORT_CATEGORY = {
   label: 'Your Data',
   description:

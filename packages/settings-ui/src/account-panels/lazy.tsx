@@ -12,6 +12,8 @@ const loadTokens = () => import('./tokens/TokensPanel');
 const loadDataExport = () => import('./data-export/DataExportPanel');
 const loadAi = () => import('./ai/AiKeyPanel');
 const loadCalls = () => import('./calls/CallSpacePanel');
+const loadExtension = () => import('./extension/ExtensionPanel');
+const ExtensionPanel = lazy(() => loadExtension().then((m) => ({ default: m.ExtensionPanel })));
 const CallSpacePanel = lazy(() => loadCalls().then((m) => ({ default: m.CallSpacePanel })));
 const AiKeyPanel = lazy(() => loadAi().then((m) => ({ default: m.AiKeyPanel })));
 const TokensPanel = lazy(() => loadTokens().then((m) => ({ default: m.TokensPanel })));
@@ -19,7 +21,7 @@ const DataExportPanel = lazy(() => loadDataExport().then((m) => ({ default: m.Da
 
 /** Fetches the panels' code ahead of time (a test warming its imports, say). */
 export async function preloadAccountPanels(): Promise<void> {
-  await Promise.all([loadTokens(), loadDataExport(), loadAi(), loadCalls()]);
+  await Promise.all([loadTokens(), loadDataExport(), loadAi(), loadCalls(), loadExtension()]);
 }
 
 /** A category drawn from its own chunk, with a quiet placeholder while it loads. `flush`: the panel lays out its own
@@ -54,7 +56,9 @@ function AccountPanelCell({
 /** The Account section's API Tokens and Download Your Data over `host`, for an AccountHost. */
 export function accountPanels(
   host: AccountPanelsHost,
-): Required<Pick<AccountSection, 'renderAi' | 'renderTokens' | 'renderDataExport'>> &
+): Required<
+  Pick<AccountSection, 'renderAi' | 'renderTokens' | 'renderDataExport' | 'renderExtension'>
+> &
   Pick<AccountSection, 'subscription' | 'renderCalls'> {
   const { callSpaces } = host;
   return {
@@ -83,6 +87,11 @@ export function accountPanels(
     renderDataExport: () => (
       <AccountPanelCell cell="data" flush host={host}>
         <DataExportPanel />
+      </AccountPanelCell>
+    ),
+    renderExtension: () => (
+      <AccountPanelCell cell="extension" host={host}>
+        <ExtensionPanel />
       </AccountPanelCell>
     ),
   };
