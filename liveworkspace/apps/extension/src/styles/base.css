@@ -4,6 +4,7 @@
 @source '../';
 @source '../../../../../packages/brand/src';
 @source '../../../../../packages/ui/src/icons';
+@source '../../../../../packages/ui/src/Switch.tsx';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -60,4 +61,13 @@
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* The on colour of @liveworkspace/ui's Switch here (options/Switch.tsx): the extension's ink, light or dark. */
+:root,
+:host {
+  --lw-switch-on: #0f172a;
+}
+.dark {
+  --lw-switch-on: #6366f1;
 }

@@ -10,8 +10,13 @@ const dist = join(root, 'dist');
 
 async function files(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
-  const nested = await Promise.all(entries.map((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)])));
-  return nested.flat().filter((f) => !f.endsWith('.map')).sort();
+  const nested = await Promise.all(
+    entries.map((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)])),
+  );
+  return nested
+    .flat()
+    .filter((f) => !f.endsWith('.map'))
+    .sort();
 }
 
 export function zip(entries) {
@@ -59,7 +64,12 @@ export function zip(entries) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   const list = await files(dist);
-  const entries = await Promise.all(list.map(async (f) => ({ name: relative(dist, f).split('\\').join('/'), data: await readFile(f) })));
+  const entries = await Promise.all(
+    list.map(async (f) => ({
+      name: relative(dist, f).split('\\').join('/'),
+      data: await readFile(f),
+    })),
+  );
   const out = join(root, `liveworkspace-extension-${version}.zip`);
   await writeFile(out, zip(entries));
   console.log(`${relative(root, out)}: ${entries.length} files`);

@@ -22,10 +22,23 @@ export const CONTENT_SCRIPTS = [
 
 async function writeManifest() {
   const out = join(root, 'dist-icons');
-  await esbuild({ entryPoints: [join(root, 'src/manifest.ts')], bundle: true, platform: 'node', format: 'esm', outfile: join(out, 'manifest.mjs'), logLevel: 'error', define: { 'import.meta.env': JSON.stringify({ MODE: mode }) } });
-  const { buildManifest } = await import(`${pathToFileURL(join(out, 'manifest.mjs')).href}?t=${Date.now()}`);
+  await esbuild({
+    entryPoints: [join(root, 'src/manifest.ts')],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: join(out, 'manifest.mjs'),
+    logLevel: 'error',
+    define: { 'import.meta.env': JSON.stringify({ MODE: mode }) },
+  });
+  const { buildManifest } = await import(
+    `${pathToFileURL(join(out, 'manifest.mjs')).href}?t=${Date.now()}`
+  );
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-  await writeFile(join(dist, 'manifest.json'), `${JSON.stringify(buildManifest(environment, version), null, 2)}\n`);
+  await writeFile(
+    join(dist, 'manifest.json'),
+    `${JSON.stringify(buildManifest(environment, version), null, 2)}\n`,
+  );
 }
 
 // "use client" in the shared packages means nothing outside Next.
@@ -49,7 +62,12 @@ for (const script of CONTENT_SCRIPTS) {
       target: 'chrome123',
       minify: environment === 'production',
       watch: watch ? {} : null,
-      lib: { entry: join(root, script.entry), formats: ['iife'], name: `liveworkspace_${script.name}`, fileName: () => `${script.name}.js` },
+      lib: {
+        entry: join(root, script.entry),
+        formats: ['iife'],
+        name: `liveworkspace_${script.name}`,
+        fileName: () => `${script.name}.js`,
+      },
       rollupOptions: { onwarn: quiet },
     },
   });

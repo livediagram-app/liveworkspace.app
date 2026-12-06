@@ -7224,6 +7224,9 @@ importers:
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
+      '@liveworkspace/trusted-types':
+        specifier: workspace:^
+        version: link:../../../packages/trusted-types
       '@liveworkspace/ui':
         specifier: workspace:*
         version: link:../../../packages/ui

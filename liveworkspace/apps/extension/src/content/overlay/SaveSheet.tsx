@@ -1,6 +1,7 @@
 // Where a capture, a clip or a new card goes (extension.md "Capture"): the kind of place, the place itself (the
 // last one used for that kind first), a note, an AI summary the person can edit or turn off, and the page's link,
 // which always goes. Save sends it and hands the result back for the toast.
+import { Switch } from '../../options/Switch';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { AskContext } from '../../background/ask';
 import type { Place, PlaceKind, SendPayload, SendResult } from '../../shared/places';
@@ -324,31 +325,6 @@ const hostOf = (url: string) => {
     return 'this page';
   }
 };
-
-function Switch({
-  on,
-  onChange,
-  labelledBy,
-}: {
-  on: boolean;
-  onChange: (on: boolean) => void;
-  labelledBy: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-labelledby={labelledBy}
-      onClick={() => onChange(!on)}
-      className={`relative inline-flex h-[18px] w-8 shrink-0 rounded-full transition-colors ${on ? 'bg-slate-900 dark:bg-slate-100' : 'bg-slate-300 dark:bg-slate-600'}`}
-    >
-      <span
-        className={`absolute top-0.5 size-3.5 rounded-full bg-white transition-transform dark:bg-slate-900 ${on ? 'translate-x-4' : 'translate-x-0.5'}`}
-      />
-    </button>
-  );
-}
 
 type PickerProps = {
   kind: PlaceKind;

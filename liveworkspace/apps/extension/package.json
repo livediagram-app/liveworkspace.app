@@ -22,6 +22,7 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
+    "@liveworkspace/trusted-types": "workspace:^",
     "@liveworkspace/ui": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -1,6 +1,7 @@
 // The apps' marks as SVG for the links script (@liveworkspace/brand's plain-string mark), made once per app and look.
 import { brandMarkSvg } from '@liveworkspace/brand/svg';
 import type { AppName } from '@liveworkspace/sites';
+import { builtMarkup, setHtml } from '@liveworkspace/trusted-types';
 
 const made = new Map<string, string>();
 
@@ -19,6 +20,12 @@ export function markElement(app: AppName, scheme: 'light' | 'dark', size: number
   const box = document.createElement('span');
   box.className = 'mark';
   box.style.width = box.style.height = `${size}px`;
-  box.innerHTML = markSvg(app, scheme);
+  // brandMarkSvg escapes all it places: a builder's output. A page whose Trusted Types refuse our policy keeps the box
+  // empty rather than breaking the link it marks.
+  try {
+    setHtml(box, builtMarkup(markSvg(app, scheme)));
+  } catch {
+    // The link keeps working without its mark.
+  }
   return box;
 }

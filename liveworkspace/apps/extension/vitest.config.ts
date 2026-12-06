@@ -12,7 +12,14 @@ export default defineProject({
     setupFiles: ['src/test/setup.ts'],
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.*', 'src/test/**', 'src/**/main.tsx', 'src/background/main.ts', 'src/manifest.ts', 'src/shared/vite-env.d.ts'],
+      exclude: [
+        'src/**/*.test.*',
+        'src/test/**',
+        'src/**/main.tsx',
+        'src/background/main.ts',
+        'src/manifest.ts',
+        'src/shared/vite-env.d.ts',
+      ],
     },
   },
 });
