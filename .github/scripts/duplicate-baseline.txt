@@ -89,7 +89,6 @@ livedocuments/apps/editor/app/document/[id]/useDocumentTrashed.ts	liveknowledge/
 livedocuments/apps/editor/app/new/new-document-settings.ts	liveknowledge/apps/editor/app/new/new-document-settings.ts
 livedocuments/apps/editor/components/automations/DocumentAutomationsGate.tsx	liveknowledge/apps/editor/components/automations/DocumentAutomationsGate.tsx
 livedocuments/apps/editor/components/automations/document-item.ts	liveknowledge/apps/editor/components/automations/document-item.ts
-livedocuments/apps/editor/components/canvas/PresentingContext.tsx	liveknowledge/apps/editor/components/canvas/PresentingContext.tsx
 livedocuments/apps/editor/components/canvas/boxed-element-style.ts	liveknowledge/apps/editor/components/canvas/boxed-element-style.ts
 livedocuments/apps/editor/components/canvas/canvas-main-style.ts	liveknowledge/apps/editor/components/canvas/canvas-main-style.ts
 livedocuments/apps/editor/components/canvas/collab/comment/MentionContext.tsx	liveknowledge/apps/editor/components/canvas/collab/comment/MentionContext.tsx
