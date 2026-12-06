@@ -192,6 +192,10 @@ export function createIndexAppClient({ app, key, baseUrl, fetch: doFetch }: Inde
     // know as this app's are left out. Read only.
     itemScopes: async (ids: readonly string[]): Promise<ItemScopeAnswer[]> =>
       (await post<{ scopes: ItemScopeAnswer[] }>('/item-scopes', { ids })).scopes,
+    // Which of up to ITEM_SCOPES_MAX items, of any app, stand in this app's item `hostId`'s own scope, out of the Trash
+    // (a published knowledgebase's embeds, live-embeds.md "Snapshots"). Read only.
+    embedScopes: async (hostId: string, ids: readonly string[]): Promise<string[]> =>
+      (await post<{ ids: string[] }>(`/items/${enc(hostId)}/embed-scopes`, { ids })).ids,
   };
 }
 
