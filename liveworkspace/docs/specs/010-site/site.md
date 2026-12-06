@@ -247,7 +247,7 @@ moves between them, and the one account that joins them.
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
    headline balances its lines, so no word is left alone on the last one.
 6. **Footer**: Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
-   comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI and Status)
+   comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Extension and CLI and Status)
    and Legal (the
    privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
    security policy on GitHub (`SECURITY_POLICY_URL`,
@@ -257,6 +257,23 @@ moves between them, and the one account that joins them.
 The illustrations are drawn in the page (HTML and SVG with the apps' own logos), not images. Their
 ambient motion (the current along the lines, drifting cursors and characters, a hearing ring's ripple, the cards settling) is in
 `app/landing-motion.css`, paced as content, and stops for reduced motion.
+
+### Extension and CLI (`/tools`)
+
+The browser extension ([extension.md](../024-extension/extension.md)) and the CLI, the two ways to reach every app from
+outside its tab, on one page beside Build with AI. Linked from the footer and the sitemap only for now (owner,
+2026-12-06); the header menus and the apps do not link to it yet.
+
+- **Hero:** "Extension and CLI", the promise, The Browser Extension and The CLI (to their sections), the browsers and
+  Node version it needs, and a drawing of the popup.
+- **Browser extension:** six features (search from any tab, Capture, the side panel, share with a right-click, live
+  links, calls), Add to Chrome (the store listing, `EXTENSION_STORE_URL`, or the help article until it is published)
+  and Read the Guide.
+- **CLI:** three steps (install, sign in once, read and change), each a copyable command, beside a drawing of a
+  terminal; four features (coding agents, one sign-in, files, scripts); Read the CLI Guide and Build with AI.
+- **Your account:** what each may read and how to take its access away.
+
+The drawings are HTML and SVG in the page (`components/tools/ToolsArt.tsx`), still and decorative.
 
 ### Privacy and terms (`/privacy`, `/terms`)
 
