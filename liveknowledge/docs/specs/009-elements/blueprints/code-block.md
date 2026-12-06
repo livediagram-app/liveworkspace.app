@@ -178,8 +178,8 @@ open suspends at its own boundary rather than the editor's.
 - Fixed identity: theme switches never recolour it; eight schemes, dark first.
 - Empty copy `// double-click to add code`; dialog title "Code", subtitle "Paste or type the
   snippet; pick a language for highlighting.", textarea placeholder `// your code here`.
-- Palette: Components category, caption "Code", blurb "Syntax-highlighted code card", untinted
-  tile. Kind label "Code Block".
+- Tile captioned "Code" (blurb "Syntax-highlighted code card", untinted) in the shared tile definitions; not in
+  liveknowledge's palette, which has no Components category. Kind label "Code Block".
 
 ## Accessibility
 

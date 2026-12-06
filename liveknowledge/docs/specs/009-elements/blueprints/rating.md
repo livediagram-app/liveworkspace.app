@@ -127,8 +127,9 @@ Five small SVGs per element; CSS-only animation on `transform` / `opacity`.
 
 ## Presentation and UX
 
-Five stars centred in the box, filled in the accent, empty in slate-300 outline. Palette: Data
-category, caption "Rating", blurb "A score out of five stars". The menu's Stroke sets the
+Five stars centred in the box, filled in the accent, empty in slate-300 outline. Tile captioned
+"Rating" (blurb "A score out of five stars") in the shared tile definitions; not in liveknowledge's palette, which
+has no Data category. The menu's Stroke sets the
 accent; its Fill writes a fill nothing paints [GE18].
 
 ## Accessibility

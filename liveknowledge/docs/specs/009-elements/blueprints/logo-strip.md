@@ -47,7 +47,7 @@ Banned synonyms: "logo wall" (the layout is a strip), "brand bar".
 
 ## Interfaces and contracts
 
-No new wire field: a strip is a stack and images. The palette tile is `{ type: 'component', kind: 'logo-strip' }`.
+No new wire field: a strip is a stack and images. The tile is `{ type: 'component', kind: 'logo-strip' }`, in the shared tile definitions; liveknowledge's palette has no Media category, so it shows no tile.
 
 ## Data and persistence
 

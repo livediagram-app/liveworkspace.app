@@ -7,8 +7,8 @@ no tiles, no zoom and no streets, and nothing is fetched from anywhere when it d
 
 ## Behaviour
 
-- Drag it in from the palette (Data category, after Rating) as **Add Map**. It drops as a 480 × 260
-  world map with no pins and no highlighted countries.
+- Not offered in liveknowledge's palette (Shapes, Write, Concepts, Icons); a map arrives in a livedocuments JSON
+  import. A new one is a 480 × 260 world map with no pins and no highlighted countries.
 - **Double-click** it, or press **Edit Map** in its menu, to open the **Map dialog**. Its context
   menu carries a **Map** section (in the Tools flyout, beside Rating and the charts) with a line
   saying what it shows, the Edit Map button and a **View** list of the regions (one country, a

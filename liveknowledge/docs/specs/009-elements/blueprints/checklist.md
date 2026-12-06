@@ -138,8 +138,8 @@ At most 30 rows of at most 200 characters; a tick is one small delta, not a whol
 ## Presentation and UX
 
 Themed card that follows the tab theme; the menu's Stroke and Fill set
-the accent and the card. Palette: Components category, caption "Checklist",
-blurb "Tickable to-do rows".
+the accent and the card. Tile captioned "Checklist" (blurb "Tickable to-do rows") in the shared tile
+definitions; not in liveknowledge's palette, which has no Components category.
 
 ## Accessibility
 

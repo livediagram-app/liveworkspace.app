@@ -200,8 +200,8 @@ is CSS only and compositor-friendly (`transform`, `opacity`, `stroke-dashoffset`
 
 - Colours: fill colour is the track, stroke colour the filled portion, text colour the label.
 - The label reads `{pct}%`; there is no empty, loading or error state.
-- Palette: Data category, captions "Progress" and "Donut", blurbs "How far along something is" and
-  "The same, as a donut meter".
+- Tiles captioned "Progress" and "Donut" (blurbs "How far along something is" and "The same, as a donut
+  meter") in the shared tile definitions; not in liveknowledge's palette, which has no Data category.
 
 ## Accessibility
 

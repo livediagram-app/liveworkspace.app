@@ -1,5 +1,9 @@
 # The logo strip
 
+**In liveknowledge** (Work Tracker 1596): the logo strip is not offered. The palette holds four categories (Shapes, Write,
+Concepts, Icons; [Palette top-level categories](../010-palette/palette-top-level-categories.md)) and none carries it.
+One still draws and edits as this spec says when it arrives in a livedocuments JSON import. A picture row in the writing is the Image block.
+
 ## What
 
 A **Logo Strip**: a row of customer or partner logos, evenly spaced and the same height, for a "Trusted by" section of
@@ -26,9 +30,8 @@ colour; a quiet greyscale row reads as one block and keeps the page's own colour
 
 ## Making one
 
-- **Palette**: **Logo Strip** in the **Media** category, after the Avatar ("A row of customer or partner logos, evenly
-  spaced"). Like the other components it arms the draw gesture: a tap drops the strip at its natural size centred on
-  the tap; a drag sizes it, the five logos sharing the dragged width (each at least 48 x 24) and taking its height.
+- **Palette**: not offered in liveknowledge; the strip has no tile in the four categories it shows (Shapes, Write,
+  Concepts, Icons). One arrives in a livedocuments JSON import, and is edited as below.
 - **Agents** make one as a stack holding image elements with `greyscale` ([Picture crop, mask and
   greyscale](picture-crop-and-mask.md) "Agents").
 

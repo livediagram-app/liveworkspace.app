@@ -86,8 +86,8 @@ control).
 - Line seeds `LINE_DEFAULT_CATEGORIES` (`Jan`..`Apr`) and `LINE_DEFAULT_SERIES` (two series);
   size 300 × 240.
 - Legend seeds `LEGEND_DEFAULT_ITEMS` (First, Second, Third, no colours); size 180 × 132.
-- Palette tiles in the Data category: `data:pie`, `data:bar`, `data:line`, `data:legend`, each a
-  row with a blurb.
+- Tiles `data:pie`, `data:bar`, `data:line`, `data:legend` in the shared tile definitions. liveknowledge's palette
+  has no Data category: the writing adds a chart from the slash menu (Bar Chart, Pie Chart, Line Chart).
 
 ### Colour ladder
 
