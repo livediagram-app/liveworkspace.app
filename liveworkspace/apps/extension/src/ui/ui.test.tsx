@@ -1,0 +1,178 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetChrome } from '../test/setup';
+import { writeSettings } from '../shared/settings';
+import type { ItemView } from '../shared/types';
+
+const rpc = vi.hoisted(() => ({ preview: vi.fn(), session: vi.fn(), signIn: vi.fn() }));
+vi.mock('./rpc', () => ({ rpc }));
+
+import { Avatar, colourOf, initialsOf } from './Avatar';
+import { useDebounced, useLoad, useSession } from './hooks';
+import { ItemRow, liveLine } from './ItemCard';
+import { Preview } from './Preview';
+import { Failed } from './SignedOut';
+import { appearanceOf, useAppearance } from './theme';
+
+const item: ItemView = {
+  id: 'a',
+  app: 'liveplanner',
+  title: 'Q1 Launch',
+  url: 'u',
+  teamId: null,
+  updatedAt: 1,
+  summary: null,
+  editor: null,
+  call: null,
+};
+
+let dark = false;
+beforeEach(() => {
+  resetChrome();
+  vi.clearAllMocks();
+  dark = false;
+  window.matchMedia = vi.fn(() => ({
+    matches: dark,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as never;
+});
+afterEach(cleanup);
+
+describe('Avatar', () => {
+  it('draws initials in the person’s colour, or one from their name', () => {
+    expect(initialsOf('Priya Shah')).toBe('PS');
+    expect(initialsOf('Lee')).toBe('LE');
+    expect(initialsOf('  ')).toBe('?');
+    expect(initialsOf('Ana Maria Ruiz')).toBe('AR');
+    expect(colourOf('Sam')).toBe(colourOf('Sam'));
+    render(<Avatar name="Sam Lee" colour="#123456" ring="#fff" />);
+    expect(screen.getByText('SL').getAttribute('style')).toContain('rgb(18, 52, 86)');
+  });
+});
+
+describe('liveLine and ItemRow', () => {
+  it('says a call, an editor, or the app and age', () => {
+    expect(liveLine({ ...item, call: { people: 1, names: ['A'], link: 'l' } })).toEqual({
+      text: 'In a call · 1 person',
+      live: true,
+    });
+    expect(liveLine({ ...item, call: { people: 3, names: [], link: 'l' } }).text).toBe(
+      'In a call · 3 people',
+    );
+    expect(liveLine({ ...item, editor: 'Sam' })).toEqual({
+      text: 'Sam edited it lately',
+      live: true,
+    });
+    expect(liveLine(item).live).toBe(false);
+  });
+
+  it('picks and hovers a row', () => {
+    const onPick = vi.fn();
+    const onHover = vi.fn();
+    render(
+      <ItemRow item={{ ...item, editor: 'Sam' }} selected onPick={onPick} onHover={onHover} />,
+    );
+    const row = screen.getByRole('option');
+    expect(row.getAttribute('aria-selected')).toBe('true');
+    fireEvent.mouseMove(row);
+    fireEvent.click(row);
+    expect(onHover).toHaveBeenCalled();
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  });
+});
+
+describe('Preview', () => {
+  it('shows the preview, and the app’s mark when there is none or it fails', async () => {
+    rpc.preview.mockResolvedValueOnce('data:image/svg+xml,<svg/>');
+    const { unmount } = render(<Preview item={item} appearance="light" fit="contain" />);
+    const img = await screen.findByRole('img', { name: 'Preview of Q1 Launch' });
+    expect(img.className).toContain('object-contain');
+    fireEvent.error(img);
+    await waitFor(() =>
+      expect(screen.queryByRole('img', { name: 'Preview of Q1 Launch' })).toBeNull(),
+    );
+    unmount();
+    rpc.preview.mockRejectedValueOnce(new Error('no'));
+    render(<Preview item={item} appearance="dark" />);
+    await waitFor(() =>
+      expect(rpc.preview).toHaveBeenLastCalledWith({ id: 'a', v: 1, appearance: 'dark' }),
+    );
+  });
+});
+
+describe('Failed', () => {
+  it('offers a retry', () => {
+    const retry = vi.fn();
+    render(<Failed message="Nope" onRetry={retry} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(retry).toHaveBeenCalled();
+  });
+});
+
+describe('hooks', () => {
+  it('asks who is signed in on opening and again on focus, signed out on failure', async () => {
+    rpc.session.mockResolvedValueOnce({ signedIn: true }).mockRejectedValueOnce(new Error('x'));
+    const { result } = renderHook(() => useSession());
+    await waitFor(() => expect(result.current.session).toEqual({ signedIn: true }));
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(result.current.session).toEqual({ signedIn: false }));
+    expect(rpc.session).toHaveBeenCalledWith({ fresh: true });
+  });
+
+  it('loads, reloads, and keeps an older answer from overwriting a newer one', async () => {
+    let resolveFirst: (v: string) => void = () => undefined;
+    const load = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
+      .mockResolvedValueOnce('second')
+      .mockRejectedValueOnce('boom');
+    const { result, rerender } = renderHook(({ k }) => useLoad(load, [k]), {
+      initialProps: { k: 1 },
+    });
+    rerender({ k: 2 });
+    await waitFor(() => expect(result.current.data).toBe('second'));
+    resolveFirst('first');
+    await Promise.resolve();
+    expect(result.current.data).toBe('second');
+    act(() => result.current.reload());
+    await waitFor(() => expect(result.current.error?.code).toBe('failed'));
+  });
+
+  it('settles a value after a pause', async () => {
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook(({ v }) => useDebounced(v, 100), {
+      initialProps: { v: 'a' },
+    });
+    rerender({ v: 'ab' });
+    expect(result.current).toBe('a');
+    act(() => void vi.advanceTimersByTime(100));
+    expect(result.current).toBe('ab');
+    vi.useRealTimers();
+  });
+});
+
+describe('theme', () => {
+  it('follows the browser unless the person chose', async () => {
+    expect(appearanceOf('dark')).toBe('dark');
+    expect(appearanceOf('light')).toBe('light');
+    dark = true;
+    expect(appearanceOf('system')).toBe('dark');
+    const root = document.createElement('div');
+    const { result } = renderHook(() => useAppearance(root));
+    expect(result.current).toBe('dark');
+    await act(async () => {
+      await writeSettings({ appearance: 'light' });
+    });
+    await waitFor(() => expect(result.current).toBe('light'));
+    expect(root.classList.contains('dark')).toBe(false);
+  });
+});

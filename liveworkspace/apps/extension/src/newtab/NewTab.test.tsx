@@ -1,0 +1,187 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, type Mock } from 'vitest';
+import { writeSettings } from '../shared/settings';
+import type { ItemView } from '../shared/types';
+import { resetChrome } from '../test/setup';
+import { choicesFor } from './AskBox';
+import { NewTab } from './NewTab';
+import { addressOf, dayLine, firstName, greeting, HINT_KEY } from './words';
+
+const mock = (f: unknown) => f as Mock<(...args: unknown[]) => unknown>;
+const item: ItemView = {
+  id: 'abc123',
+  app: 'livediagram',
+  title: 'Checkout Flow',
+  url: 'https://www.livediagram.app/document/abc123',
+  teamId: null,
+  updatedAt: 1,
+  summary: null,
+  editor: null,
+  call: null,
+};
+
+function answer(values: Record<string, unknown>) {
+  mock(chrome.runtime.sendMessage).mockImplementation(async (message: unknown) => {
+    const { rpc } = message as { rpc: string };
+    return rpc in values
+      ? { ok: true, value: values[rpc] }
+      : { ok: false, error: { code: 'failed', message: rpc } };
+  });
+}
+
+beforeEach(() => {
+  resetChrome();
+  localStorage.clear();
+  globalThis.matchMedia ??= (() => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof matchMedia;
+});
+afterEach(cleanup);
+
+describe('words', () => {
+  it('greets by the time of day', () => {
+    expect(greeting(3)).toBe('Good evening');
+    expect(greeting(9)).toBe('Good morning');
+    expect(greeting(14)).toBe('Good afternoon');
+    expect(greeting(20)).toBe('Good evening');
+  });
+
+  it('reads a first name from an email when it looks like one', () => {
+    expect(firstName('ada.lovelace@example.com')).toBe('Ada');
+    expect(firstName('SAM_r@example.com')).toBe('Sam');
+    expect(firstName('x1@example.com')).toBeNull();
+    expect(firstName(null)).toBeNull();
+  });
+
+  it('says the day', () => {
+    expect(dayLine(new Date(2026, 11, 6).getTime())).toBe('Sunday 6 December');
+  });
+
+  it('reads a typed web address', () => {
+    expect(addressOf('example.com/a')).toBe('https://example.com/a');
+    expect(addressOf('http://x.dev')).toBe('http://x.dev/');
+    expect(addressOf('localhost:3000')).toBe('http://localhost:3000/');
+    expect(addressOf('checkout flow')).toBeNull();
+    expect(addressOf('flow')).toBeNull();
+    expect(addressOf('https://')).toBeNull();
+  });
+
+  it('lists the box’s rows: an address, matches, the web, then Ask AI; only Ask AI when asking', () => {
+    expect(choicesFor('', [item], false)).toEqual([]);
+    expect(choicesFor('example.com', [item], false).map((c) => c.kind)).toEqual([
+      'go',
+      'item',
+      'web',
+      'ask',
+    ]);
+    expect(choicesFor('flow', [], false).map((c) => c.kind)).toEqual(['web', 'ask']);
+    expect(choicesFor('flow', [item], true).map((c) => c.kind)).toEqual(['ask']);
+  });
+});
+
+describe('the new tab', () => {
+  it('is a plain search box when off, searching with the browser’s engine', async () => {
+    render(<NewTab />);
+    const box = await screen.findByRole('textbox', { name: 'Search the web' });
+    fireEvent.change(box, { target: { value: 'weather' } });
+    fireEvent.submit(box.closest('form') as HTMLFormElement);
+    expect(mock(chrome.search.query)).toHaveBeenCalledWith({
+      text: 'weather',
+      disposition: 'CURRENT_TAB',
+    });
+    expect(screen.queryByText('Jump Back In')).toBeNull();
+  });
+
+  it('when on, greets the person and fills in their day', async () => {
+    await writeSettings({ newTab: true });
+    answer({
+      session: { signedIn: true, sub: 'me', email: 'ada@example.com', teams: [] },
+      home: {
+        recent: [item],
+        pins: [],
+        live: [
+          {
+            itemId: 'h1',
+            app: 'livehuddle',
+            title: 'Standup',
+            people: 2,
+            names: ['Sam'],
+            link: 'https://call',
+          },
+        ],
+        editing: 0,
+      },
+      dueCards: [
+        {
+          key: 'k',
+          app: 'liveplanner',
+          itemId: 'p',
+          itemTitle: 'Q1 Plan',
+          title: 'Fix the email',
+          ref: null,
+          column: null,
+          overdue: true,
+          url: 'https://p',
+        },
+      ],
+      inbox: { count: 0, rows: [] },
+      preview: null,
+      joinCall: null,
+    });
+    render(<NewTab />);
+    expect(await screen.findByText(/^Good \w+, Ada$/)).toBeTruthy();
+    expect(await screen.findByText('Checkout Flow')).toBeTruthy();
+    expect(await screen.findByText('Fix the email')).toBeTruthy();
+    expect(screen.getByText('Overdue')).toBeTruthy();
+    expect(await screen.findByText('You’re all caught up.')).toBeTruthy();
+    expect(localStorage.getItem(HINT_KEY)).toBe('1');
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
+      rpc: 'joinCall',
+      arg: { link: 'https://call' },
+    });
+  });
+
+  it('searches, and Tab turns the box into a question for AI', async () => {
+    await writeSettings({ newTab: true });
+    answer({
+      session: { signedIn: true, sub: 'me', email: null, teams: [] },
+      home: { recent: [], pins: [], live: [], editing: 0 },
+      dueCards: [],
+      inbox: { count: 0, rows: [] },
+      search: [item],
+      openAsk: null,
+    });
+    render(<NewTab />);
+    const box = await screen.findByRole('combobox', { name: 'Search or ask' });
+    fireEvent.change(box, { target: { value: 'checkout' } });
+    expect(await screen.findByText('Checkout Flow', {}, { timeout: 2000 })).toBeTruthy();
+    expect(screen.getByText(/Search the web for/)).toBeTruthy();
+    fireEvent.keyDown(box, { key: 'Tab' });
+    expect(screen.getByRole('combobox', { name: 'Ask AI' })).toBeTruthy();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
+      rpc: 'openAsk',
+      arg: { question: 'checkout' },
+    });
+  });
+
+  it('asks a signed-out person to sign in', async () => {
+    await writeSettings({ newTab: true });
+    answer({ session: { signedIn: false } });
+    render(<NewTab />);
+    expect(await screen.findByRole('button', { name: 'Sign In' })).toBeTruthy();
+  });
+
+  it('turns itself off from the page', async () => {
+    await writeSettings({ newTab: true });
+    answer({ session: { signedIn: false } });
+    render(<NewTab />);
+    const off = await screen.findByRole('button', { name: 'Use a Plain New Tab' });
+    await act(async () => fireEvent.click(off));
+    expect(await screen.findByRole('textbox', { name: 'Search the web' })).toBeTruthy();
+    expect(localStorage.getItem(HINT_KEY)).toBe('0');
+  });
+});

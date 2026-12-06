@@ -18,6 +18,7 @@ export const ORDER: readonly string[] = [
   'supported-devices/desktop',
   'supported-devices/tablet',
   'supported-devices/mobile',
+  'supported-devices/browser-extension',
   'knowledgebase/the-page-tree',
   'knowledgebase/writing-on-a-page',
   'knowledgebase/linking-pages',

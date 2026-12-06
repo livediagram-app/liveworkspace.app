@@ -60,6 +60,7 @@ export const ORDER: readonly string[] = [
   'supported-devices/desktop',
   'supported-devices/tablet',
   'supported-devices/mobile',
+  'supported-devices/browser-extension',
   'canvas/the-canvas',
   'selection-modes/select',
   'selection-modes/avatar-mode',

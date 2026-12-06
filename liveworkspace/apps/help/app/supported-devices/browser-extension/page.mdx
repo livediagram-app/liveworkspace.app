@@ -1,0 +1,76 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'The Browser Extension',
+  description:
+    'liveworkspace in Chrome and Brave: find your work from any tab, capture a page into a plan or knowledgebase, keep work in the side panel, and join calls.',
+  path: '/help/supported-devices/browser-extension/',
+});
+
+<ArticleLayout
+  path="supported-devices/browser-extension"
+  title="The Browser Extension"
+  description="Your work beside every tab in Chrome and Brave: search, capture, the side panel, live links and calls."
+  categoryTitle="Supported Devices"
+  categorySlug="supported-devices"
+>
+
+The liveworkspace extension puts your diagrams, plans, designs, spaces and knowledgebases one click or one shortcut away from any tab in Chrome, Brave and other Chromium browsers. It works with the account you're signed in to on liveworkspace.app in that browser: sign in there once and the extension is signed in too. Sign out there and it signs out with you.
+
+## The toolbar button
+
+Click the liveworkspace button in the toolbar (or press Alt Shift L) to open it:
+
+- **Search** everything you can open, as you type. Arrow keys pick a result and **Enter** opens it.
+- **Jump Back In**, **Starred** and **Shared With Me** show your items with their previews, and who is editing them now.
+- **Live Now** lists the calls on in your spaces, each with **Join**.
+- **Inbox** shows your newest comments, mentions and actions. **Reply** answers a comment where it is, and **Mark All Read** clears the count.
+- **New** makes a new item in any app, in the team you picked at the top.
+- **Capture** and **Open Side Panel** start those from here.
+
+The number on the button is your unread Inbox count. It turns green while you're in a call the extension opened.
+
+## The command bar
+
+Press **Alt L** on any page to search without leaving it. The highlighted result shows a large preview and its latest change, with:
+
+- **Insert Link Here** (**Enter**) puts a link to the item where you were typing, titled with its name. With nowhere to type, **Enter** copies the link instead.
+- **Open** (**Ctrl Enter**, **Cmd Enter** on a Mac), **In Side Panel** and **Copy Link**.
+
+Below the results, **Ask AI** asks about the page you're on, **Make a Card** turns it into a card on a plan, and **Capture** starts a capture.
+
+## Capture
+
+Press **Alt Shift S**, or right-click and pick “Capture part of this page”. Drag over the part you want, then mark it up with **Box**, **Arrow**, **Text** and **Blur** (blur hides anything private before it leaves the page). Then choose where it goes:
+
+- a **Card** on a plan's board,
+- a **Knowledge Page** section,
+- a picture on a **Design** or a **Diagram**,
+- the end of a **Doc**, as a quote with the page's link (a doc takes no picture).
+
+Add a note, and an AI summary of the page if you want one. The page's link always goes with it. **Saved** tells you where it landed, with **Open** and **Undo**. The next capture starts at the same place.
+
+Selected text works the same way: right-click it and pick “Clip … to liveworkspace”.
+
+## The side panel
+
+Open the side panel from the toolbar button, the command bar or the right-click menu. It keeps your starred items beside the page you're reading, each with a live preview that follows every change and **Open** to edit it in its own tab. Drag text, links and pictures onto it from the page to add them to the item. **Ask**, at the bottom, answers questions about the page with your work as its sources.
+
+## Live links
+
+Turn on **Live Links** in the extension's settings and links to your items, on any site, show the app's icon and a dot when someone is in them. Hover one for its preview, latest change and comments, with **Open**, **In Side Panel** and **Copy Link**. Pasting a link to an item offers to paste it as its title. Live links need the extension to read the pages you visit, so the browser asks you first; turn them off and it stops reading them.
+
+## Calls
+
+**Join** opens a call in a small window beside your tabs, so you keep browsing while you talk. When a call starts in one of your spaces you get a notification with **Join**. You can turn call and Inbox notifications off in the settings.
+
+## A new tab page
+
+Turn on **New Tab** in the settings for a new tab page with your greeting, search, your recent work, your calls, the cards due today and your Inbox. With it off, a new tab is a plain search box for your usual search engine.
+
+## What it reads
+
+The extension reaches liveworkspace's own sites with your sign-in. It reads a page you're on only when you use it there (the command bar, Capture, Ask), and every page only when Live Links is on. It never keeps your sign-in on disk.
+
+</ArticleLayout>

@@ -84,6 +84,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/telemetry           liveworkspace.app/api/telemetry: every product's events, own D1
 │  ├─ apps/status              liveworkspace.app/api/status: hourly checks of every service, 90 days kept, own D1
 │  ├─ apps/cli                 the one CLI, `liveworkspace` on npm: every app's commands (each app's `apps/cli`) in one package, `liveworkspace <app> …` and each app's own command
+│  ├─ apps/extension           liveworkspace for Chrome and Brave: popup, command bar, side panel, Capture, live links, calls and new tab, by the workspace token
 │  ├─ apps/mcp                 mcp.liveworkspace.app: the one MCP server: it runs every app's `apps/mcp` package in process, serves the old `mcp.<app>.app` hosts and holds the one consent
 │  ├─ apps/drive               liveworkspace.app/api/drive: the Google Drive mirror for every app, one Durable Object per person
 │  ├─ apps/export              Download Your Data's service, behind accounts only: one Durable Object per export, the zip in R2
