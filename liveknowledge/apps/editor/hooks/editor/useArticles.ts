@@ -32,9 +32,6 @@ import {
   withZoneWrap,
   type ArticleZoneAlign,
   type ArticleZoneWrap,
-  type ArticleLookId,
-  type ArticleStyle,
-  withArticleStyleChanged,
   withArticlePageCount,
   withArticlePageHeight,
   absentWriterPageCount,
@@ -110,11 +107,6 @@ export type ArticlesView = {
   // A zone dragged to the block boundary nearest a canvas point, or stepped a block up or down
   // (the grip's arrow keys), its elements with it.
   moveZone: (flow: string, zoneId: string, near: ZoneMoveTo) => void;
-  // An article's style changed (the Style tab): a look, or one field.
-  setStyle: (flow: string, change: ArticleStyleChange) => void;
-  // A style shown on an article while a Style tab choice is hovered.
-  stylePreview: { flow: string; style: ArticleStyle } | null;
-  setStylePreview: (preview: { flow: string; style: ArticleStyle } | null) => void;
   // What this browser measured each continuous page's writing to need at full width, by flow: the page's box is drawn
   // at the taller of it and the stored height (page-measured-height-store.ts), never stored.
   measured: MeasuredHeights;
@@ -147,15 +139,6 @@ const INSERT_EVENT = {
   embed: 'ArticleEmbed',
   drawing: 'ArticleDrawing',
 } as const;
-const LOOK_EVENT = {
-  clean: 'ArticleLookClean',
-  classic: 'ArticleLookClassic',
-  report: 'ArticleLookReport',
-  notebook: 'ArticleLookNotebook',
-  bold: 'ArticleLookBold',
-} as const;
-
-export type ArticleStyleChange = { look: ArticleLookId } | { patch: Partial<ArticleStyle> };
 
 export type ArticleInsert =
   'image' | 'table' | 'chart' | 'pie' | 'line' | 'callout' | 'sticky' | 'embed' | 'drawing';
@@ -669,24 +652,6 @@ export function useArticles(deps: {
     [tabId],
   );
 
-  const [stylePreview, setStylePreview] = useState<ArticlesView['stylePreview']>(null);
-  const setStyle = useCallback(
-    (flow: string, change: ArticleStyleChange) => {
-      const d = latest.current;
-      if (articleEditRefused(d.canEdit, d.activeTab, flow)) return;
-      setStylePreview(null);
-      // The look or value already chosen is no edit: no undo step.
-      if (withArticleStyleChanged(d.activeTab, flow, change) === d.activeTab) return;
-      articleHandleOf(flow)?.claimLayout();
-      track('Tab', 'Changed', 'look' in change ? LOOK_EVENT[change.look] : 'ArticleStyle');
-      d.commitTabs((ts) =>
-        ts.map((t) => (t.id === tabId ? withArticleStyleChanged(t, flow, change) : t)),
-      );
-      debugLog('[article] style changed', { tabId, flow, change });
-    },
-    [tabId],
-  );
-
   const measured = useMeasuredPageHeights(tabId);
 
   const undo = useCallback(() => latest.current.undo(), []);
@@ -719,9 +684,6 @@ export function useArticles(deps: {
     addReadingNote,
     openNote,
     moveZone,
-    setStyle,
-    stylePreview,
-    setStylePreview,
     measured,
   };
 }
