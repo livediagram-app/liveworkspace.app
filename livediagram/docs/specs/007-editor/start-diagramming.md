@@ -137,6 +137,16 @@ Participant at what they may add.
 
 A new tab opens on its mode's start (`newTabOpening` in `apps/editor/lib/new-tab-seed.ts`).
 
+**Never mid-session over a tab list that was taken away.** A start is for a new canvas, or one opened empty. When the
+room's tab list (a `document-meta` op, or the tab list a resync re-reads) leaves none of the tabs this editor had
+saved and brings new ones in their place, the canvas did not begin there: the usual case is a canvas whose only tab
+was a connected tab, whose file went to the Trash, so the index gave it an empty "Tab 1" ([Connected
+tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#when-the-file-goes-to-the-trash)). The new
+tabs' starts are closed, in every mode, for this session only (`closeStartsOnReplacedTabs`,
+`../packages/workbench/src/components/start/replaced-tab-starts.ts`, through `closeEmptyCardForSession`): the palette
+tray offers **Show Templates** as after a ×, and opening the canvas again offers the start as on any empty canvas. A
+list that keeps any saved tab (a peer's tab added, removed or renamed) closes nothing.
+
 An **explicit blank** opens with its start already closed (`closeStartForBlank`): a document made by Skip, Start
 Blank's `/new?blank=1`, a blank's `/new?template=` link, or the public sites' Start Blank
 (`/new?start=blank`, [New document route](new-document-route.md) "No welcome step").
@@ -302,6 +312,10 @@ chosen fires `Community · Copied · StartWith`. Import pressed fires `UI · Use
 - `../packages/workbench/src/components/start/best-match.test.ts`: which names lead, exact first, lifted out of their groups once.
 - `../packages/workbench/src/components/start/start-card-keys.test.ts`: where each arrow, Home and End go in a grid of cards.
 - `components/start/template-start-mode.test.ts`: when a start shows.
+- `components/start/replaced-tab-starts.test.tsx`: a canvas whose only connected tab is taken away keeps Tab 1
+  without a start (both the room's op and a resync's list), a new canvas still shows it, and a list that keeps a
+  saved tab closes nothing. `../packages/workbench/src/components/start/replaced-tab-starts.test.ts`: which tabs
+  count as replacements.
 - `components/start/StartFromTemplates.test.tsx`: titles per mode, choosing, the blank closing, the per-mode close,
   scroll to top; from the Community: tiles after a group's templates with their badge, none in Recommended, the
   rail's counts unchanged, search, choosing one (the telemetry and the copy link), nothing while closed or switched
