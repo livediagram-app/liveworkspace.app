@@ -710,6 +710,11 @@ between them, the same on every space and in every app's Explorer:
   with the Pro badge while the person has Pro, and one line, "Only you, unless you share it". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
   team's folder always was.
+- **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
+  layout switch, Help and Create on the right (Work Tracker 1607), as every list's toolbar is
+  ([explorer-filters.md](../../../liveplanner/docs/specs/013-workspace/explorer-filters.md#the-chip-row)); a view
+  that draws no chips (Assets, the Trash) keeps its controls on the right of the row. Below `sm` the chips take a
+  line of their own under the controls. The row keeps its height while the chips' code loads.
 - **The sidebar** keeps the space's row lit on every tab, and while the space is folded too. A space's row has a
   chevron only while it has folders.
 - **The phone**: the tabs scroll sideways under the header; the switch spans the width as three equal segments.

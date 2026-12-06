@@ -20,6 +20,7 @@ import { Button } from '@liveworkspace/ui';
 import { LocalFolderCard } from './this-browser-space/LocalFolderCard';
 import { LOCAL_FOLDER_COPY, useCreateLocalFolder } from './this-browser-space/space';
 import { FilteredEmpty, LensBar } from './lazy-lens';
+import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
 import { useLensContext } from './SearchField';
 import { itemsByFolder, narrowLocalFolders, narrowThisBrowser } from './this-browser-lens';
@@ -43,7 +44,7 @@ export function ThisBrowserPane({
   /** Its root, drawn inside Offline's page, which names the space over its tabs. */
   inSpacePage?: boolean;
 }) {
-  const { words, view, app, navigate, setRenamingId } = useExplorer();
+  const { words, kind, view, app, navigate, setRenamingId } = useExplorer();
   const { host, live } = useThisBrowserItems();
   const folders = useThisBrowserFolders(host ? app : null);
   useHandOver(host);
@@ -84,8 +85,13 @@ export function ThisBrowserPane({
         // At its root the space's page names Offline over its tabs (one-explorer.md "A space's tabs").
         title={open?.name ?? (inSpacePage ? undefined : BROWSER_STORAGE_COPY.label)}
         crumbs={inSpacePage ? [] : crumbs}
-
         onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
+        chips={host && holdsHere ? <LensBar parsed={parsed} /> : undefined}
+        below={
+          host && holdsHere && !filteredEmpty ? (
+            <LensIssues issues={parsed.issues} words={kind} />
+          ) : null
+        }
       />
       {open ? null : (
         <p className={`mb-5 max-w-prose text-sm ${MUTED}`}>
@@ -93,7 +99,6 @@ export function ThisBrowserPane({
           other devices.
         </p>
       )}
-      {host && holdsHere ? <LensBar parsed={parsed} showIssues={!filteredEmpty} /> : null}
       <LensAnnouncer lens={q} loading={false} shown={items.length} more={false} words={words} />
       {filteredEmpty ? (
         <FilteredEmpty
