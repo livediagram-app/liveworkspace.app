@@ -50,6 +50,7 @@ export * from './publish/publish-capability';
 export * from './publish/publish-address';
 export * from './publish/publish-scope';
 export * from './publish/publish-writing';
+export * from './publish/publish-embed';
 export * from './publish/publish-site-css';
 export * from './publish/publish-site';
 export * from './publish/publish-sitemap';

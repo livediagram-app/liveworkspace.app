@@ -33,6 +33,7 @@ import { escapeHtml, type ZoneFigure } from '@liveknowledge/knowledge';
 import { servableImageIds } from '../db/image-grants';
 import { pageFlowOf } from '../knowledge/page-read';
 import type { DocumentEnv } from '../types';
+import { embedCardHtml, embedStandIn, soleEmbed } from './published-embeds';
 
 /** A published picture's path: under its site, never naming the knowledgebase or its owner. */
 export const publishedMediaPath = (site: string, imageId: string): string =>
@@ -91,7 +92,13 @@ export async function servablePictures(
 /** A page's figures, cover and the pictures they place, as the site draws them (P31 to P33). */
 export type PageFigures = { figure: ZoneFigure; cover: string; media: Set<string> };
 
-type Look = { site: string; style: KnowledgeStyle };
+/** The site's address and style, and its embeds: the items whose pictures may show (P42) and the host their Open
+ *  links are built for. */
+type Look = {
+  site: string;
+  style: KnowledgeStyle;
+  embeds?: { shown: ReadonlySet<string>; host: string };
+};
 
 const KIND_OF = (zone: ArticleZoneBlock, members: readonly Element[]): string =>
   zone.zone === 'drawing'
@@ -106,19 +113,35 @@ export function pageFigures(
   servable: ReadonlySet<string>,
 ): PageFigures {
   const media = new Set<string>();
+  // A mixed zone's embeds' pictures (P42), by their stand-ins' ids.
+  const embedPictures = new Map<string, string>();
   const href = (id: string): string | undefined => {
+    const picture = embedPictures.get(id);
+    if (picture) return picture;
     if (!servable.has(id)) return undefined;
     media.add(id);
     return publishedMediaPath(look.site, id);
   };
   // In the knowledgebase's style, as its readers see the page (thumbnail.ts draws its preview the same way).
   let styled: Tab | null = null;
+  const shown = look.embeds?.shown ?? new Set<string>();
+  const host = look.embeds?.host ?? 'www.liveknowledge.app';
+  let embedsDrawn = 0;
   const figure: ZoneFigure = (zone) => {
     const at = objects.zones.get(zone.id);
     if (!at) return null;
-    styled ??= tabInKnowledgeStyle(objects.tab, look.style);
-    const ids = new Set(at.members.map((el) => el.id));
+    const wrap = zone.wrap === 'left' || zone.wrap === 'right' ? ` wrap-${zone.wrap}` : '';
+    const align = zone.align === 'left' || zone.align === 'right' ? zone.align : 'center';
     const { rect } = at;
+    // A zone holding one embed is its still card (P42): the public site frames nothing live.
+    const embed = soleEmbed(at.members);
+    if (embed) {
+      embedsDrawn += 1;
+      const card = embedCardHtml(embed, shown, host, `emb${embedsDrawn}-`);
+      return `<figure class="zone zone-embed align-${align}${wrap}" style="max-width:${Math.round(rect.width)}px">${card}</figure>`;
+    }
+    styled ??= withStandIns(tabInKnowledgeStyle(objects.tab, look.style), shown, embedPictures);
+    const ids = new Set(at.members.map((el) => el.id));
     const svg = renderElementsToSvg(styled, {
       // Framed to the zone, on no paper of its own: the page's ground shows through, and a drawing's ink is a light
       // page's (P31), so the dark appearance gives it a white card (publish-site-css.ts).
@@ -132,14 +155,18 @@ export function pageFigures(
       resolveIconArt: resolveIconExportArt,
       resolveStickerArt,
     });
-    const alt = imageAltTextOf(objects.tab.elements, ids);
+    const alt = imageAltTextOf(styled.elements, ids);
     const named = alt ? `role="img" aria-label="${escapeHtml(alt)}"` : 'aria-hidden="true"';
     const kind = KIND_OF(zone, at.members);
-    const wrap = zone.wrap === 'left' || zone.wrap === 'right' ? ` wrap-${zone.wrap}` : '';
-    const align = zone.align === 'left' || zone.align === 'right' ? zone.align : 'center';
     return `<figure class="zone zone-${kind} align-${align}${wrap}" style="max-width:${Math.round(rect.width)}px">${svg.replace('<svg ', `<svg ${named} `)}</figure>`;
   };
   return { figure, cover: coverHtml(objects, look, href), media };
+}
+
+// A drawing's embeds as their stand-ins (P42): a picture shown whole, or its name and why.
+function withStandIns(tab: Tab, shown: ReadonlySet<string>, pictures: Map<string, string>): Tab {
+  const elements = tab.elements.map((el) => embedStandIn(el, shown, pictures));
+  return elements.every((el, i) => el === tab.elements[i]) ? tab : { ...tab, elements };
 }
 
 // The cover band (P33): a picture the knowledgebase may serve, or a gradient in its style; nothing else.

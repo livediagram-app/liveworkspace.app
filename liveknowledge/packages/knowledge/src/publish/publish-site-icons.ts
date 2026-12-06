@@ -6,6 +6,8 @@ import {
   lucideArrowLeft,
   lucideArrowRight,
   lucideChevronRight,
+  lucideExternalLink,
+  lucideLock,
   lucidePanelLeft,
   lucideSearch,
   lucideX,
@@ -22,6 +24,9 @@ export const ARROW_RIGHT_SVG = line(lucideArrowRight, 16, 'arrow');
 export const SEARCH_SVG = line(lucideSearch, 16, 'search-icon');
 export const PAGES_SVG = line(lucidePanelLeft, 18, 'pages-icon');
 export const CLOSE_SVG = line(lucideX, 18, 'close-icon');
+/** An embed's Open, and its placeholder's lock (P42). */
+export const OPEN_SVG = line(lucideExternalLink, 14, 'embed-open-icon');
+export const LOCK_SVG = line(lucideLock, 20, 'embed-note-icon');
 
 let mark: string | undefined;
 

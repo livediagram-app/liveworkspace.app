@@ -6,6 +6,7 @@
 export type { Anchor, ArrowEnds, ArrowElement, Endpoint } from './arrow-types';
 export type { ShapeKind } from './shape-kind';
 export { SHAPE_GEOMETRY_KINDS } from './shape-kind';
+export { liveEmbedOf, type LiveEmbedOf } from './live-embed-of';
 export { ALL_ANCHORS } from './arrow-types';
 
 export {

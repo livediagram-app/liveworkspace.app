@@ -40,6 +40,7 @@ import {
   servablePictures,
   type PageFigures,
 } from './published-media';
+import { askEmbedScopes, embeddedItems, embedLinkHost } from './published-embeds';
 
 /** The outline's tabs as the scope reads them: no writing. */
 export const scopePagesOf = (outline: { tabs: readonly TabSummaryDTO[] }): ScopePage[] =>
@@ -315,6 +316,7 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
   const look: DrawLook = {
     site: site.address,
     style: meta?.knowledgeStyle ?? DEFAULT_KNOWLEDGE_STYLE,
+    host: embedLinkHost(env),
   };
   const tabs = scopePagesOf(outline);
   const scope = publishableScope(tabs, site.root) ?? { pages: [], leftOut: [] };
@@ -342,11 +344,13 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
 
   // Draw what is marked or new, in batches of bodies.
   const drawn = new Map<string, Drawn>();
+  // Pages whose embeds could not be cleared (P42): drawn with none shown, and drawn again at the next read.
+  const retry = new Set<string>();
   const firstPass = pathIn(knownEmpty, front);
   const due = scope.pages
     .map((p) => p.id)
     .filter((id) => dirty.has(id) || (!rows.has(id) && !knownEmpty.has(id)));
-  await drawPages(env, documentId, due, firstPass, look, drawn);
+  await drawPages(env, documentId, due, firstPass, look, drawn, retry);
 
   // The pages found empty leave the site, and their subpages move up.
   const empty = new Set(knownEmpty);
@@ -365,7 +369,7 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
       const links = drawn.get(id)?.links ?? parseLinks(rows.get(id)?.links ?? '{}');
       return Object.entries(links).some(([tab, to]) => finalPath(tab) !== to);
     });
-  await drawPages(env, documentId, relink, finalPath, look, drawn);
+  await drawPages(env, documentId, relink, finalPath, look, drawn, retry);
 
   if (site.showWriters) await nameWriters(env, [...drawn.values()]);
 
@@ -439,6 +443,11 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
     statements.push(db.prepare('INSERT OR IGNORE INTO published_empty (tab) VALUES (?)').bind(tab));
   for (const tab of dirty)
     statements.push(db.prepare('DELETE FROM published_dirty WHERE tab = ?').bind(tab));
+  for (const tab of retry)
+    if (keep.has(tab))
+      statements.push(
+        db.prepare('INSERT OR IGNORE INTO published_dirty (tab) VALUES (?)').bind(tab),
+      );
   statements.push(db.prepare('UPDATE published_site SET stale = 0'));
   await db.batch(statements);
   console.info('[publishing] refresh', {
@@ -448,11 +457,13 @@ export async function refreshPublished(env: DocumentEnv, documentId: string): Pr
   });
 }
 
-// The site's address and the knowledgebase's style, which a page's figures and cover are drawn in.
-type DrawLook = { site: string; style: KnowledgeStyle };
+// The site's address and the knowledgebase's style, which a page's figures and cover are drawn in, and the host an
+// embed's Open link is built for (P42).
+type DrawLook = { site: string; style: KnowledgeStyle; host: string };
 
 // Read and draw `ids`, PUBLISH_RENDER_BATCH bodies at a time, into `drawn`. A page gone since the outline is skipped.
-// Each batch asks once which of its pictures the knowledgebase may serve (P32).
+// Each batch asks once which of its pictures the knowledgebase may serve (P32) and which of its embeds' files may
+// show their pictures (P42); a page holding an embed when the second could not be answered goes into `retry`.
 async function drawPages(
   env: DocumentEnv,
   documentId: string,
@@ -460,6 +471,7 @@ async function drawPages(
   hrefOf: (tabId: string) => string | null,
   look: DrawLook,
   drawn: Map<string, Drawn>,
+  retry: Set<string>,
 ): Promise<void> {
   for (let i = 0; i < ids.length; i += PUBLISH_RENDER_BATCH) {
     const batch = ids.slice(i, i + PUBLISH_RENDER_BATCH);
@@ -470,20 +482,29 @@ async function drawPages(
     const pages = tabs.flatMap((tab) =>
       tab ? [{ ...pageObjectsOf(tab), updatedAt: tab.updatedAt }] : [],
     );
-    const [servable] = await Promise.all([
+    const embedsOf = (p: (typeof pages)[number]) =>
+      embeddedItems([...p.zones.values()].map((zone) => zone.members));
+    const [servable, scopes] = await Promise.all([
       servablePictures(env, documentId, pages),
+      askEmbedScopes(
+        env,
+        documentId,
+        embeddedItems(pages.flatMap((p) => [...p.zones.values()].map((z) => z.members))),
+      ),
       // A map's land, loaded only when a figure holds one.
       ...pages.flatMap((p) => [...p.zones.values()].map((zone) => ensureMapGeometry(zone.members))),
     ]);
+    const figureLook = { ...look, embeds: { shown: scopes.shown, host: look.host } };
     for (const objects of pages) {
       const { tab } = objects;
+      if (scopes.failed && embedsOf(objects).length > 0) retry.add(tab.id);
       drawn.set(
         tab.id,
         draw(
           tab,
           hrefOf,
           saved.get(tab.id) ?? objects.updatedAt,
-          pageFigures(objects, look, servable),
+          pageFigures(objects, figureLook, servable),
         ),
       );
     }
