@@ -535,9 +535,11 @@ describe('createIndexAppClient', () => {
   });
 
   it("asks which items stand in a host's scope, with the app's key, and throws a refusal", async () => {
-    const { seen, doFetch } = fakeFetch(() => Response.json({ ids: ['d1'] }));
+    const { seen, doFetch } = fakeFetch(() =>
+      Response.json({ items: [{ id: 'd1', updatedAt: 7 }] }),
+    );
     const app = createIndexAppClient({ app: 'liveknowledge', key: 'k', fetch: doFetch });
-    expect(await app.embedScopes('kb 1', ['d1', 'd2'])).toEqual(['d1']);
+    expect(await app.embedScopes('kb 1', ['d1', 'd2'])).toEqual([{ id: 'd1', updatedAt: 7 }]);
     expect(seen[0]).toMatchObject({
       method: 'POST',
       url: 'https://www.liveworkspace.app/api/index/app/items/kb%201/embed-scopes',

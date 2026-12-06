@@ -65,3 +65,6 @@ export const PUBLIC_LINK_CACHE = 'public, max-age=30';
 export const BRAND_CARD_REDIRECT_CACHE = 'public, max-age=300';
 // Each app's brand card, on its own origin (its marketing worker's Open Graph image).
 export const BRAND_CARD_PATH = '/opengraph-image';
+
+// An embedded file's picture (previews.md "An embedded file's picture"): the index's `updatedAt` it is fresh for.
+export const PREVIEW_VERSION_HEADER = 'X-Preview-Version';
