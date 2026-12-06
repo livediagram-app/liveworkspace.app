@@ -75,7 +75,8 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
-  useEffect(() => root.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(), []);
+  // Focus the dialog itself, so its keys work at once without a tool's tooltip opening over the tray.
+  useEffect(() => root.current?.focus({ preventScroll: true }), []);
 
   const room = { x: 16, y: 16, w: viewport.w - 32, h: viewport.h - trayHeight - 26 - 32 };
   const shown = placeCrop(area, room);
@@ -106,11 +107,12 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
   return (
     <div
       ref={root}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Capture"
       onKeyDown={onKeyDown}
-      className="pointer-events-auto fixed inset-0"
+      className="pointer-events-auto fixed inset-0 outline-none"
     >
       <div className="absolute inset-0 bg-slate-900/50" />
       <Stage
