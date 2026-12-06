@@ -263,10 +263,12 @@ workbench) shows its snapshot and Open only, so two files embedding each other n
   (`redactElementsForCommunity`), so a stranger is told of no other item, and nothing can open it.
 - **A published knowledgebase** (liveknowledge's [Publish to the
   Web](../../../../liveknowledge/docs/specs/030-knowledgebase/publishing.md#embedded-files-on-the-public-site)) draws
-  each embed as a still card, as its pages run no script: the app logo, the name and **Open in <App>**, and the
-  snapshot picture only when the file is in the knowledgebase's own scope (the same team, or the same owner's personal
-  files), asked of the index with `POST /app/items/:id/embed-scopes`; any other file shows "Only people with access
-  can see this <kind>." in its place.
+  each embed as a still card, as its pages run no script: the app logo, the name and **Open in <App>**, and a picture
+  only when the file is in the knowledgebase's own scope (the same team, or the same owner's personal files), asked of
+  the index with `POST /app/items/:id/embed-scopes`; any other file shows "Only people with access can see this
+  <kind>." in its place. The picture is the file's own vector preview, light and dark, drawn by the media service for
+  the knowledgebase ([previews.md "An embedded file's picture"](../006-media/previews.md#an-embedded-files-picture))
+  and served under the site; the element's snapshot picture stands in only when there is none.
 - **Agents** read the element as it is stored (the link and the name; the link is no secret) and cannot make one:
   choosing a file is the editor's, where the person's own access is at hand.
 - **No pass code lands anywhere.** No share code is stored on the element, in a snapshot, in an export, in a copy, in a

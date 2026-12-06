@@ -196,10 +196,23 @@ never shows a file live: it shows the embed as a card, drawn when the page is dr
   in words ("A <app> file, shown live to people with access."). An embed drawn among other things in one spot (a
   caption beside it) is drawn in that spot's picture the same way: its picture whole, or its name and why. The file's name is the embed's own text in the page,
   as an export shows it.
+- **The picture (decided, verifier's rework):** the file's own vector preview, the same drawing the Explorer shows,
+  so it stays sharp at any width (the embed's own snapshot is a small raster, at most 480 px on its long side). It is
+  drawn in the light and the dark appearance, and the visitor's browser shows the one matching their system, as the
+  rest of the page does. It is asked of the media service when the page is drawn, never per read, cleaned (no script,
+  no handler, no outside reference), kept with the published page and served under the site like any published
+  picture (`/kb/<site>/media/<id>`), so the page's own rule that pictures come only from the site holds. When the
+  service has none (the media service down, a preview that is not a clean picture), the embed's own snapshot shows
+  instead, and failing that the words above.
 - **Kept up:** whether a file is in the knowledgebase's hands is asked when the page is drawn (a save, a restyle, a
   publish). When the answer cannot be had (the index down), the page shows every embed's placeholder and is drawn
-  again at the next read, so it never shows a picture it was not cleared to. A site published before embeds were drawn
-  this way is drawn again once, at its next read.
+  again at the next read, so it never shows a picture it was not cleared to. When a file's picture cannot be drawn
+  (the media service down), the page shows its snapshot and is drawn again at the next read. And a page notices its
+  files changing without being saved: at most every 5 minutes, a read asks the index once whether any embedded file
+  changed, came into or left the knowledgebase's hands, or still waits for its picture, and draws those pages again.
+  So a file's newer picture reaches the public page within about 7 minutes of the edit (the index's minute, this check
+  and the site's minute of caching). A site published before embeds were drawn this way is drawn again once, at its
+  next read.
 - **Never published:** the file's share links, its owner and its team. **Open** carries the file's own address (its
   app and id), which is no secret and opens nothing by itself (live-embeds.md "Names").
 
