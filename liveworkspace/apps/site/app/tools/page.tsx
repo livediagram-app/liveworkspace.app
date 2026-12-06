@@ -12,7 +12,7 @@ import {
   extensionInstallUrl,
 } from '@liveworkspace/settings-ui/extension-links';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
-import { buttonClassName, ButtonContent, lucideGlyph } from '@liveworkspace/ui';
+import { buttonClassName, ButtonContent, GlyphDisc, lucideGlyph } from '@liveworkspace/ui';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
@@ -295,9 +295,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <div>
       <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-        <span className="flex size-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">
+        <GlyphDisc size={24} className="bg-brand-600 text-xs text-white">
           {n}
-        </span>
+        </GlyphDisc>
         {title}
       </p>
       {children}

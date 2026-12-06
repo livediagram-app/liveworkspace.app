@@ -27,7 +27,7 @@ export function PopupArt() {
             liveworkspace
           </span>
           <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            My Space
+            <span className="text-optical-centre">My Space</span>
           </span>
         </div>
         <div className="px-4 pt-3">

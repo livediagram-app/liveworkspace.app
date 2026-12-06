@@ -228,7 +228,7 @@ function ForYou({ itemId }: { itemId: string }) {
   return (
     <section
       aria-labelledby="for-you"
-      className="mx-3.5 mb-3 rounded-xl bg-red-50/60 px-3 pt-2 pb-1 dark:bg-red-950/30"
+      className="mx-3.5 mb-3 rounded-xl border border-red-200 bg-white px-3 pt-2 pb-1 dark:border-red-900/60 dark:bg-slate-900"
     >
       <h2
         id="for-you"
