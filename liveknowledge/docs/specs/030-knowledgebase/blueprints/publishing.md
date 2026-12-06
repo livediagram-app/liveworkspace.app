@@ -20,31 +20,32 @@ an identifier of this feature.
 
 ## Where the code is
 
-| Piece                                      | File                                                                                          |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| The capability check (P1)                  | `packages/knowledge/src/publish/publish-capability.ts`                                        |
-| Addresses: shape, reserved, from titles    | `packages/knowledge/src/publish/publish-address.ts`                                           |
-| Which pages go public                      | `packages/knowledge/src/publish/publish-scope.ts`                                             |
-| Writing to safe HTML                       | `packages/knowledge/src/publish/publish-writing.ts`                                           |
-| The site's pages (HTML, CSS, sitemap)      | `packages/knowledge/src/publish/publish-site.ts`, `publish-site-css.ts`, `publish-sitemap.ts` |
-| The site's tree rows and glyphs (P39, P40) | `packages/knowledge/src/publish/publish-site-tree.ts`, `publish-site-icons.ts`                |
-| The ways around the site (P41)             | `packages/knowledge/src/publish/publish-site-nav.ts`                                          |
-| The theme's accent (moved from the editor) | `packages/document/src/knowledge-accent.ts`                                                   |
-| Wire types                                 | `packages/api-schema/src/publishing.ts`                                                       |
-| The snapshot's tables                      | `apps/api/src/publishing/published-schema.ts`                                                 |
-| Writing and refreshing the snapshot        | `apps/api/src/publishing/published-snapshot.ts`                                               |
-| The public reads, in the room              | `apps/api/src/publishing/published-reads.ts`                                                  |
-| The site address registry                  | `apps/api/src/publishing/site-addresses.ts`                                                   |
-| The Editor's routes                        | `apps/api/src/publishing/publishing-routes.ts`                                                |
-| Public Knowledgebases, the tier's count    | `apps/api/src/publishing/published-gauge.ts`                                                  |
-| The public site, in the worker             | `apps/api/src/publishing/public-site.ts`                                                      |
-| A page's figures, cover and pictures       | `apps/api/src/publishing/published-media.ts`                                                  |
-| The public picture route                   | `apps/api/src/publishing/public-media.ts`                                                     |
-| The cover's colours (shared with editor)   | `packages/document/src/page-cover.ts` `coverThemeFrom`                                        |
-| The router's `/kb` line                    | `apps/router/src/index.ts`                                                                    |
-| The dialog                                 | `apps/editor/components/publishing/`                                                          |
-| The limit's words and its refusal          | `apps/editor/lib/publishing/publish-limit.ts`                                                 |
-| The client                                 | `apps/editor/lib/api/publishing.ts`                                                           |
+| Piece                                      | File                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| The capability check (P1)                  | `packages/knowledge/src/publish/publish-capability.ts`                                           |
+| Addresses: shape, reserved, from titles    | `packages/knowledge/src/publish/publish-address.ts`                                              |
+| Which pages go public                      | `packages/knowledge/src/publish/publish-scope.ts`                                                |
+| Writing to safe HTML                       | `packages/knowledge/src/publish/publish-writing.ts`                                              |
+| The site's pages (HTML, CSS, sitemap)      | `packages/knowledge/src/publish/publish-site.ts`, `publish-site-css.ts`, `publish-sitemap.ts`    |
+| The site's tree rows and glyphs (P39, P40) | `packages/knowledge/src/publish/publish-site-tree.ts`, `publish-site-icons.ts`                   |
+| The ways around the site (P41)             | `packages/knowledge/src/publish/publish-site-nav.ts`                                             |
+| The theme's accent (moved from the editor) | `packages/document/src/knowledge-accent.ts`                                                      |
+| Wire types                                 | `packages/api-schema/src/publishing.ts`                                                          |
+| The snapshot's tables                      | `apps/api/src/publishing/published-schema.ts`                                                    |
+| Writing and refreshing the snapshot        | `apps/api/src/publishing/published-snapshot.ts`                                                  |
+| The public reads, in the room              | `apps/api/src/publishing/published-reads.ts`                                                     |
+| The site address registry                  | `apps/api/src/publishing/site-addresses.ts`                                                      |
+| The Editor's routes                        | `apps/api/src/publishing/publishing-routes.ts`                                                   |
+| Public Knowledgebases, the tier's count    | `apps/api/src/publishing/published-gauge.ts`                                                     |
+| The public site, in the worker             | `apps/api/src/publishing/public-site.ts`                                                         |
+| A page's figures, cover and pictures       | `apps/api/src/publishing/published-media.ts`                                                     |
+| The public picture route                   | `apps/api/src/publishing/public-media.ts`                                                        |
+| An embedded file's card (P42)              | `packages/knowledge/src/publish/publish-embed.ts`, `apps/api/src/publishing/published-embeds.ts` |
+| The cover's colours (shared with editor)   | `packages/document/src/page-cover.ts` `coverThemeFrom`                                           |
+| The router's `/kb` line                    | `apps/router/src/index.ts`                                                                       |
+| The dialog                                 | `apps/editor/components/publishing/`                                                             |
+| The limit's words and its refusal          | `apps/editor/lib/publishing/publish-limit.ts`                                                    |
+| The client                                 | `apps/editor/lib/api/publishing.ts`                                                              |
 
 ## Behaviour and state
 
@@ -166,6 +167,23 @@ media/<id>" alt="" ...></div>` placed by its focus (`object-position: 50% <focus
   colours and a finite angle written (an animated cover is its gradient, still). No cover is `''`.
 - **P34 Restyle.** A change to the knowledgebase's style marks every published page dirty (trigger
   `published_pages_restyled`), as P31 and P33 draw in it.
+- **P42 An embedded file** (spec "Embedded files on the public site", Work Tracker 1609): an Embed element with a
+  link (`type: 'video'`, `embedProvider: 'live'`, a valid `liveItem`). Each drawn batch asks the index once which of
+  its embeds' items stand in the knowledgebase's own scope (`embedScopes`, `POST /app/items/:id/embed-scopes`, at
+  most `ITEM_SCOPES_MAX` ids a call); those are **shown**. A zone holding one embed and nothing else is drawn as
+  `<figure class="zone zone-embed align-<..>">` (`publishedEmbedHtml` in `publish-embed.ts`) instead of P31's SVG: a
+  name row (the app's mark, `brandMarkSvg`, ids prefixed per figure, and the escaped `liveName`, else "Untitled
+  <kind>"), then for a shown embed with a valid `livePoster` an `<img src="<poster>" alt="<name>" width height>`
+  drawn whole (`object-fit: contain` on the zone's shape), else the placeholder `<p class="embed-note">` ("Only people
+  with access can see this <kind>." for an embed not shown, "A <app> file, shown live to people with access." for a
+  shown one with no picture), then **Open in <App>** (`<a href="<item address>" target="_blank" rel="noopener
+noreferrer">`, the address `appItemHref(app, itemId, host)` from `@liveworkspace/sites`, `host` the api's
+  `APP_BASE_URL` host so a staging site links to staging). A zone mixing an embed with other elements keeps P31's
+  SVG with each embed's stand-in (`embedStandIn`): a shown embed with a picture is an image of it drawn whole
+  (`contain`, its id `live-embed-picture:<element id>`, which the figure's picture resolver answers with the
+  `livePoster`), any other a quiet box labelled with its name and the placeholder's words. When the index cannot be asked (an
+  error, or no `INDEX_KEY`), nothing is shown; after an error the batch's pages that hold an embed are marked dirty
+  again (`published_dirty`), so the next read draws them again (`[publishing] embed_scopes_failed`).
 
 - **P28 The count** (`published-gauge.ts`, spec "Tiers"): with Pro on, the subscription service's
   `publicKnowledgebases` gauge holds one key per published knowledgebase, its document id. The routes read the
@@ -260,9 +278,9 @@ table_info` before its `ALTER`, as V15 does. Every site there before reads NULL:
 - The public reads select only the public columns (P26); nothing else of the knowledgebase is read on a public
   request, so a draft, comment, Page Health field, approval, owner or id cannot be written into an answer.
 - **P22** Every text is HTML-escaped (`& < > " '`); attribute values too; hrefs are only `/kb/...` paths the
-  renderer built or `isSafeArticleHref` addresses. No script is ever sent: the answer's CSP is
+  renderer built or `isSafeArticleHref` addresses. No script is ever sent (`data:` pictures are an embed's raster snapshot, P42, which can carry none): the answer's CSP is
   `default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;
-img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`, with `X-Content-Type-Options:
+img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`, with `X-Content-Type-Options:
 nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - **P23** Search is limited per visitor's network on `SEARCH_RATE_LIMITER` (`kb:<network>`); over it
   `429` with `Retry-After: 60`. A query is cut to `SEARCH_MAX_QUERY_CHARS` and made safe by `searchTerms` and
@@ -335,7 +353,8 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - `[publishing] published { documentId, pages, leftOut }`, `[publishing] unpublished { documentId }`,
   `[publishing] refresh { documentId, rendered, removed }`, `[publishing] refresh_failed`, `[publishing] purge_failed`.
   `[publishing] refused { reason: 'tier_limit' }` (P30), `[publishing] gauge.sync.failed`, `gauge.leave.failed`,
-  `gauge.move.failed` (P37, P38). Never an address, title or name.
+  `gauge.move.failed` (P37, P38), `[publishing] embed_scopes_failed { documentId, asked }` (P42). Never an address, title
+  or name.
 
 ## Testing
 
@@ -356,6 +375,7 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 | P26 nothing private leaks | `published-leaks.test.ts`: a knowledgebase with a draft, margin notes, threads, a pending and a rejected page, an owner, verification, an approval and named editors; every public answer is searched for each private value                                                                                                    |
 | P27                       | `publish-writing.test.ts` CPU budget                                                                                                                                                                                                                                                                                            |
 | P31 to P36                | `published-media.test.ts`: a published page's picture, drawing and cover show signed out; an unplaced, a left-out and another knowledgebase's picture 404; removing a picture, leaving a page out and Unpublish take it down; a restyle redraws; cache headers, ETag and 304; the rate limit. `publish-writing.test.ts` "zones" |
+| P42                       | `publish-embed.test.ts` (the card, shown and not, no picture, escaping); `published-embeds.test.ts` (signed out end to end: the card shown and not, no picture, mixed zones' stand-ins, the CSP; the scope ask, chunks, failure marks dirty, no index); `embed-scopes.test.ts` in the index                                     |
 | P28 to P30, P37, P38      | `publishing-tier.test.ts`; the editor's `publish-limit.test.ts` and `PublishLimit.test.tsx`                                                                                                                                                                                                                                     |
 
 ## Constants and configuration

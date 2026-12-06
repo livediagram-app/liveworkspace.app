@@ -1155,6 +1155,13 @@ its team when it has one, else its owner.
 `{scopes: [{id, team, owner}]}` for those of the ids that are items of the calling app, in the Trash or not; an id
 it does not know, or another app's, is left out. Read only.
 
+`POST /app/items/:id/embed-scopes` takes `{ids}` (1 to 100 item ids of any app, `ITEM_SCOPES_MAX`) with the app's key,
+`:id` an item of the calling app (another app's is 403 `wrong_app`, an unknown one 404), and answers `{ids}`: those of
+the ids that stand in `:id`'s own scope, out of the Trash: the same team when `:id` is a team's, else a personal item of
+the same owner. Nothing else of them is told (no owner, team or app), and an id it does not know is left out, as is
+`:id` itself. Read only. It is how a published knowledgebase decides which embedded files' pictures its public pages
+may show ([live-embeds.md "Snapshots"](live-embeds.md#snapshots-exports-copies-and-community)).
+
 ## The migration's handoff
 
 For a browser's Local only documents from the old livediagram.app ([docs/migration.md](../../../../docs/migration.md)

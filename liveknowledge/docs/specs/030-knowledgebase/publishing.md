@@ -175,6 +175,33 @@ a public, read-only route to just the media a published page uses."
 - **A picture that cannot be read** (the media service down, the picture deleted from its owner's gallery) answers
   404; its spot shows its frame empty.
 
+## Embedded files on the public site
+
+Owner's card, Work Tracker 1609: "we have an embed on this public KB ... It doesn't work". A page's writing may hold an
+[embedded file](../../../../liveworkspace/docs/specs/004-index/live-embeds.md) (Embed File: a diagram, plan, document,
+design or knowledgebase shown live). The public site runs no script and its visitor holds no access to any file, so it
+never shows a file live: it shows the embed as a card, drawn when the page is drawn.
+
+- **The card:** a row with the file's app logo and its name (the name the embed last saw), the file's picture under it
+  at its own shape (never cropped or stretched to the embed's box), and **Open in <App>**, which opens the file at its
+  own address in its own app, in a new tab, with the reader's own access there: signed out, its sign-in; signed in
+  without access, that app's not-found page; with access, the file itself. A signed-in owner or team member therefore
+  reaches the file live in one click, and sees the embed live in the editor as before.
+- **Which files show their picture (decided):** a public visitor may see the picture of a file **in the
+  knowledgebase's own hands**, the same people who published the page: for a team knowledgebase, a file of the same
+  team; for a personal one, a personal file of the same owner. Any other file (another team's, someone else's, one
+  in the Trash, one the index does not know) shows no picture: its card says **"Only people with access can see this
+  <diagram|plan|document|design|knowledgebase>."** in place of the picture, never a blank box, an error or the
+  picture blurred (a blurred picture could still be fetched whole). An embed with no picture shows the same placeholder
+  in words ("A <app> file, shown live to people with access."). An embed drawn among other things in one spot (a
+  caption beside it) is drawn in that spot's picture the same way: its picture whole, or its name and why. The file's name is the embed's own text in the page,
+  as an export shows it.
+- **Kept up:** whether a file is in the knowledgebase's hands is asked when the page is drawn (a save, a restyle, a
+  publish). When the answer cannot be had (the index down), the page shows every embed's placeholder and is drawn
+  again at the next read, so it never shows a picture it was not cleared to.
+- **Never published:** the file's share links, its owner and its team. **Open** carries the file's own address (its
+  app and id), which is no secret and opens nothing by itself (live-embeds.md "Names").
+
 ## The public site
 
 - **Addresses:** `/kb/<site>` is the front page (the section's first page, or the knowledgebase's first top-level
