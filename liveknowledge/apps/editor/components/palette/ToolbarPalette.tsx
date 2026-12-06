@@ -29,11 +29,6 @@ type Props = Pick<PaletteProps, 'pendingDraw' | 'themeTint'> &
     hidden?: boolean;
   };
 
-// A drawing is drawn with the palette's Design kind (lib/palette-kind.ts), whatever the page around it is.
-const DRAWING_KIND = 'design' as const;
-/** The categories the strip offers: what a drawing is drawn with. */
-const DRAWING_CATEGORIES: ReadonlySet<string> = new Set(['shapes', 'write', 'concepts', 'icons']);
-
 export function ToolbarPalette(props: Props) {
   const { themeTint, pendingDraw } = props;
   const hidden = props.hidden;
@@ -51,18 +46,12 @@ export function ToolbarPalette(props: Props) {
     setPalettePopoverOpen(popoverOpen);
     return () => setPalettePopoverOpen(false);
   }, [popoverOpen]);
-  const { tabs: catalogueTabs, tileActions } = usePaletteCatalogue({
+  // What a drawing is made of (palette-layouts.ts).
+  const { tabs, tileActions } = usePaletteCatalogue({
     ...props,
-    paletteKind: DRAWING_KIND,
     // A tile used from a flyout closes it, so the page is clear to draw on.
     onTileUsed: () => bar.popover.setOpen(false),
   });
-  // What a drawing is made of. The Library is not in liveknowledge, and pictures, charts, tables and embeds are the
-  // writing's own, added from Insert and the slash menu.
-  const tabs = useMemo(
-    () => catalogueTabs.filter((t) => DRAWING_CATEGORIES.has(t.id)),
-    [catalogueTabs],
-  );
   // The bar's categories (bar-categories): one-word names.
   const barCategories = useMemo(() => barCategoriesFor(tabs), [tabs]);
   // UI scale (docs/specs/007-editor/ui-scale.md): the flyout is laid out against it.

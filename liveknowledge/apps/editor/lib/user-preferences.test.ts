@@ -243,19 +243,19 @@ describe('writeUserPreferences (server sync)', () => {
     const { storage, events } = mockBrowser();
     setWorkbenchConfinement({ scope: 'document', documentId: 'doc-1', ownerId: 'user_1' });
     try {
-      writeUserPreferences({ showMinimap: false }, 'user_1');
+      writeUserPreferences({ homeBanner: false }, 'user_1');
     } finally {
       setWorkbenchConfinement(null);
     }
     expect(mockedPut).not.toHaveBeenCalled();
-    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ showMinimap: false });
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ homeBanner: false });
     expect(events).toEqual([PREFERENCES_CHANGED_EVENT]);
   });
 
   it('still writes to localStorage when the PUT path runs (cache first, sync second)', () => {
     const { storage } = mockBrowser();
-    writeUserPreferences({ showMinimap: false }, 'owner-1');
-    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ showMinimap: false });
+    writeUserPreferences({ homeBanner: false }, 'owner-1');
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ homeBanner: false });
   });
 });
 

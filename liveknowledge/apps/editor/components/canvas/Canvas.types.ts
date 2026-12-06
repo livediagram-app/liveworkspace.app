@@ -219,10 +219,6 @@ export type CanvasProps = {
   // False while the active tab's content is still on its way (a tab never opened before): its elements arrive with
   // the board once it lands, not as additions. Omitted, the tab is loaded.
   activeTabLoaded?: boolean;
-  // Map panel (docs/specs/008-canvas/minimap.md) position + move/reset, shared with the other panels.
-  mapPosition: { x: number; y: number } | null;
-  onMoveMap: (x: number, y: number) => void;
-  onResetMap: () => void;
   // The tab's layers (docs/specs/006-document/layers.md), NORMALISED (bottom -> top, never empty), for Contents'
   // page pictures; `tabLayers` above stays the raw field for the render-order helpers.
   layers: Layer[];

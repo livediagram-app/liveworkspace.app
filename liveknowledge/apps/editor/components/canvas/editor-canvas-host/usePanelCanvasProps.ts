@@ -1,8 +1,7 @@
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 
-// The Canvas props for the floating panels and docks (EditorCanvasHost): the minimap, the laser,
-// spotlight and format panels, Theme & canvas, and the Collaborate panel's comment and action rows.
+// The Canvas props for the floating panels and docks (EditorCanvasHost): the format panel, Theme & canvas, and the Collaborate panel's comment and action rows.
 export function usePanelCanvasProps({
   styleOnPages,
   goToRowElement,
@@ -23,22 +22,14 @@ export function usePanelCanvasProps({
     commentsPanelPosition,
     embedMode,
     isReadOnly,
-    mapPosition,
     openActionPopover,
     completeAction,
     reopenAction,
     openComments,
     setCanvasThemeTab,
     setCommentsPanelPosition,
-    setMapPosition,
   } = useEditorContext();
   return {
-    mapPosition,
-    onMoveMap: (x: number, y: number) =>
-      // Equality-guarded so a drag tick that resolves to the same spot
-      // doesn't spin the render loop (max update depth).
-      setMapPosition((p) => (p && p.x === x && p.y === y ? p : { x, y })),
-    onResetMap: () => setMapPosition((p) => (p === null ? p : null)),
     formatConfig,
     onToggleFormatGroup,
     onSetFormatMode,
