@@ -109,7 +109,7 @@ No template places a whiteboard now ([App boards "Old whiteboards"](app-boards.m
 were, and what each template places instead:
 
 - **A wall Whiteboard became a Small Diagram Board** in its place: the Virtual Office's Meeting Room, the Team Pod,
-  the Interview Suite's two interview rooms and Debrief Room, the Client Lounge's Boardroom, the Document Room, the
+  the Interview Suite's two interview rooms and Debrief Room, the Client Lounge's Boardroom, the
   Company Campus's Desks and Meeting Room, the Conference Venue's three breakouts, the Startup HQ's Studio, the School
   Quad's two classrooms, the Hotel's Business Centre and Work suites, the Co-working Tower's three meeting rooms, the
   City Townhouse's Home Office, the Training Room, the Classroom's Classroom, the Hackathon Hall's Mentor Room, and

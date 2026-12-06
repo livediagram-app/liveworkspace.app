@@ -709,7 +709,7 @@ the pointer).
     Tracker 1427) the seat's view holds the Screen and you together, clear of the palette strip above and the Call dock
     below, at the closest zoom that fits both, never closer than that step and never below 60% (when even 60% cannot
     hold both, the Screen wins, its top at the top of the view). So a meeting table's seat zooms in when the room's
-    Screen still fits, and out only as far as it must; a seat at the back of a Document Room still sees the file.
+    Screen still fits, and out only as far as it must; a seat down the side or at the foot of a Document Room's table still sees the file.
   - **The way out.** Standing up after the way in started eases back from wherever the view is (partway in, or fully
     in) to the zoom you had when you sat down, centred on you, over the same ease. The way out follows you as you walk
     off (its end is wherever you are on each frame), so it never fights the walking camera, and it never snaps, never
