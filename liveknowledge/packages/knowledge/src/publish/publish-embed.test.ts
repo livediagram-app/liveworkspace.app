@@ -27,12 +27,26 @@ describe('publishedEmbedHtml', () => {
       '<span class="embed-name">Brand &lt;kit&gt; &amp; &quot;more&quot;</span>',
     );
     expect(html).toContain(
-      '<img class="embed-picture" src="data:image/png;base64,QUJD" alt="Brand &lt;kit&gt; &amp; &quot;more&quot;" width="820" height="616"',
+      '<img class="embed-picture embed-poster" src="data:image/png;base64,QUJD" alt="Brand &lt;kit&gt; &amp; &quot;more&quot;" width="820" height="616"',
     );
     expect(html).toContain(
       '<a class="embed-open" href="https://www.livedesign.app/design/d1?x=&quot;y&quot;" target="_blank" rel="noopener noreferrer">Open in livedesign',
     );
     expect(html).not.toContain('embed-note');
+  });
+
+  it("draws the file's vector preview in the visitor's appearance, before the poster", () => {
+    const html = publishedEmbedHtml({
+      ...base,
+      picture: { light: '/kb/s/media/ep-1-light-d"1', dark: '/kb/s/media/ep-1-dark-d1' },
+    });
+    expect(html).toContain(
+      '<picture><source media="(prefers-color-scheme: dark)" srcset="/kb/s/media/ep-1-dark-d1"><img class="embed-picture embed-vector" src="/kb/s/media/ep-1-light-d&quot;1"',
+    );
+    expect(html).not.toContain('data:image');
+    // No dark half: the light one for everyone.
+    const light = publishedEmbedHtml({ ...base, picture: { light: '/l', dark: null } });
+    expect(light).toContain('<picture><img class="embed-picture embed-vector" src="/l"');
   });
 
   it('says why there is no picture: not in the hands of the knowledgebase, or none kept', () => {

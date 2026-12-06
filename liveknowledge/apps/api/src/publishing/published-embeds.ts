@@ -8,6 +8,20 @@ import { liveEmbedOf, type Element } from '@liveknowledge/document';
 import { publishedEmbedHtml, publishedEmbedWords } from '@liveknowledge/knowledge';
 import { indexAppClient } from '../index-service';
 import type { DocumentEnv } from '../types';
+import type { EmbedPicture } from './embed-pictures';
+
+/** A published picture's path: under its site, never naming the knowledgebase or its owner. */
+export const publishedMediaPath = (site: string, imageId: string): string =>
+  `/kb/${site}/media/${encodeURIComponent(imageId)}`;
+
+/** How a page's embeds are drawn: the files cleared (id to the index's `updatedAt`), their pictures, the site their
+ *  pictures are served under and the host their Open links are built for. */
+export type EmbedLook = {
+  shown: ReadonlyMap<string, number>;
+  pictures: ReadonlyMap<string, EmbedPicture>;
+  site: string;
+  host: string;
+};
 
 /** The items a batch's embeds show, deduplicated, in the order met. */
 export function embeddedItems(elements: Iterable<readonly Element[]>): string[] {
@@ -20,11 +34,11 @@ export function embeddedItems(elements: Iterable<readonly Element[]>): string[] 
   return [...ids];
 }
 
-/** What the index said: the items whose pictures may show, and whether it could not be asked (so the pages holding
- *  an embed are drawn again at the next read). */
-export type EmbedScopes = { shown: ReadonlySet<string>; failed: boolean };
+/** What the index said: the items whose pictures may show, each with its last change, and whether it could not be
+ *  asked (so the pages holding an embed are drawn again at the next read). */
+export type EmbedScopes = { shown: ReadonlyMap<string, number>; failed: boolean };
 
-const NONE: EmbedScopes = { shown: new Set(), failed: false };
+const NONE: EmbedScopes = { shown: new Map(), failed: false };
 
 /** Ask the index which of `ids` stand in the knowledgebase's scope, ITEM_SCOPES_MAX at a time. With no index (no key,
  *  a test), nothing shows. A refusal or an error shows nothing and says so. */
@@ -36,18 +50,18 @@ export async function askEmbedScopes(
   if (ids.length === 0) return NONE;
   const index = indexAppClient(env);
   if (!index) return NONE;
-  const shown = new Set<string>();
+  const shown = new Map<string, number>();
   try {
     for (let i = 0; i < ids.length; i += ITEM_SCOPES_MAX)
-      for (const id of await index.embedScopes(documentId, ids.slice(i, i + ITEM_SCOPES_MAX)))
-        shown.add(id);
+      for (const item of await index.embedScopes(documentId, ids.slice(i, i + ITEM_SCOPES_MAX)))
+        shown.set(item.id, item.updatedAt);
   } catch (error) {
     console.warn('[publishing] embed_scopes_failed', {
       documentId,
       asked: ids.length,
       error: error instanceof Error ? error.message : String(error),
     });
-    return { shown: new Set(), failed: true };
+    return { shown: new Map(), failed: true };
   }
   return { shown, failed: false };
 }
@@ -71,22 +85,26 @@ export function soleEmbed(members: readonly Element[]): Element | null {
 export const EMBED_PICTURE_PREFIX = 'live-embed-picture:';
 
 /** An element as a mixed zone's drawing shows it (P42): an embed shown with a picture is that picture, whole (an image
- *  with the picture's id, `contain`); any other embed is a quiet box saying its name and why it shows nothing; anything
- *  else is itself. `pictures` collects each stand-in's picture by its id. */
+ *  with the picture's id, `contain`): the file's light preview, else its poster; any other embed is a quiet box saying
+ *  its name and why it shows nothing; anything else is itself. `pictures` collects each stand-in's picture address by
+ *  its id, and `used` the kept pictures the drawing places. */
 export function embedStandIn(
   el: Element,
-  shown: ReadonlySet<string>,
+  look: EmbedLook,
   pictures: Map<string, string>,
+  used: Map<string, string>,
 ): Element {
   const embed = liveEmbedOf(el);
   if (!embed) return el;
   const { width, height } = embed;
   const at = { id: el.id, x: (el as { x: number }).x, y: (el as { y: number }).y, width, height };
-  const visible = shown.has(embed.itemId);
+  const visible = look.shown.has(embed.itemId);
   const name = embed.name?.trim() || publishedEmbedWords.untitled(embed.app);
-  if (visible && embed.poster) {
+  const vector = visible ? look.pictures.get(embed.itemId)?.light : undefined;
+  if (vector || (visible && embed.poster)) {
     const pictureId = `${EMBED_PICTURE_PREFIX}${el.id}`;
-    pictures.set(pictureId, embed.poster);
+    if (vector) used.set(vector.image, vector.svg);
+    pictures.set(pictureId, vector ? publishedMediaPath(look.site, vector.image) : embed.poster!);
     return { ...at, type: 'image', imageId: pictureId, objectFit: 'contain', alt: name };
   }
   const why = visible
@@ -103,21 +121,28 @@ export function embedStandIn(
   };
 }
 
-/** The card's inside for a zone's one embed. */
+/** The card's inside for a zone's one embed. `used` collects the kept pictures it places. */
 export function embedCardHtml(
   el: Element,
-  shown: ReadonlySet<string>,
-  host: string,
+  look: EmbedLook,
   idPrefix: string,
+  used: Map<string, string>,
 ): string {
   const embed = liveEmbedOf(el)!;
-  const visible = shown.has(embed.itemId);
+  const visible = look.shown.has(embed.itemId);
+  const kept = visible ? look.pictures.get(embed.itemId) : undefined;
+  for (const picture of kept ? [kept.light, kept.dark] : [])
+    if (picture) used.set(picture.image, picture.svg);
+  const path = (image: string) => publishedMediaPath(look.site, image);
   return publishedEmbedHtml({
     app: embed.app,
     name: embed.name,
+    picture: kept
+      ? { light: path(kept.light.image), dark: kept.dark ? path(kept.dark.image) : null }
+      : null,
     poster: visible ? embed.poster : null,
     shown: visible,
-    href: appItemHref(embed.app, embed.itemId, host),
+    href: appItemHref(embed.app, embed.itemId, look.host),
     width: embed.width,
     height: embed.height,
     idPrefix,

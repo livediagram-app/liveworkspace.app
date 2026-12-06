@@ -19,6 +19,7 @@ import { servableImageIds } from '../db/image-grants';
 import type { DocumentEnv } from '../types';
 import { siteServes } from './published-gauge';
 import { readSite, refreshPublished } from './published-snapshot';
+import { isEmbedPictureId } from './embed-pictures';
 
 export type PublishedRead =
   | { kind: 'page'; address: string | null }
@@ -52,6 +53,8 @@ export type PublishedAnswer =
   | { status: 'moved'; address: string | null }
   // A picture a published page places, which the knowledgebase may serve (P35).
   | { status: 'media' }
+  // An embedded file's kept picture a published page places (P43), cleaned as it was kept.
+  | { status: 'embed-picture'; svg: string }
   | {
       status: 'ok';
       site: PublishedSiteAnswer;
@@ -102,6 +105,16 @@ export async function readPublished(
   } catch (error) {
     // The snapshot as it stands is still what was published: answer from it, and try again on the next read.
     console.warn('[publishing] refresh_failed', { documentId, error: String(error) });
+  }
+  if (read.kind === 'media' && isEmbedPictureId(read.imageId)) {
+    const kept = await knowledgeDb(env)
+      .prepare(
+        `SELECT e.svg AS svg FROM published_embed_pictures e JOIN published_pages p ON p.tab = e.tab
+          WHERE e.image = ? AND EXISTS (SELECT 1 FROM published_site) LIMIT 1`,
+      )
+      .bind(read.imageId)
+      .first<{ svg: string }>();
+    return kept ? { status: 'embed-picture', svg: kept.svg } : { status: 'none' };
   }
   if (read.kind === 'media')
     return (await servesPublishedPicture(env, documentId, read.imageId))

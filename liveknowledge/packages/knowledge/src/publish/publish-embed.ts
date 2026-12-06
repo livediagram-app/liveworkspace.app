@@ -1,7 +1,9 @@
 // An embedded file on the public site (docs/specs/030-knowledgebase/publishing.md "Embedded files on the public site";
 // blueprint P42): the page runs no script and its visitor holds no access, so an embed is a still card: the file's
 // app mark and name, its picture whole (only for a file in the knowledgebase's own hands) or a placeholder saying why
-// there is none, and Open in <App>. Every text is escaped; the picture is a raster data URL the caller has checked.
+// there is none, and Open in <App>. Every text is escaped. The picture is the file's own vector preview, served under
+// the site in the visitor's appearance (light, and dark when there is one); failing that, the embed's own raster
+// poster, a data URL the caller has checked.
 import { brandMarkSvg } from '@liveworkspace/brand/svg';
 import { LOCK_SVG, OPEN_SVG } from './publish-site-icons';
 import { escapeHtml } from './publish-writing';
@@ -31,7 +33,10 @@ export type PublishedEmbed = {
   app: PublishedEmbedApp;
   /** The name the embed last saw, as stored (untrimmed, possibly empty). */
   name: string | undefined;
-  /** The picture to show, or null: not in the knowledgebase's hands, or none kept. */
+  /** The file's vector preview under the site, light and (when drawn) dark, or null: none to show. */
+  picture?: { light: string; dark: string | null } | null;
+  /** The embed's own raster poster, shown when there is no `picture`, or null: not in the knowledgebase's hands, or
+   *  none kept. */
   poster: string | null;
   /** Whether the file is in the knowledgebase's hands (its picture may show). */
   shown: boolean;
@@ -60,11 +65,20 @@ export function publishedEmbedHtml(embed: PublishedEmbed): string {
     .join('');
   const w = Math.max(1, Math.round(embed.width));
   const h = Math.max(1, Math.round(embed.height));
-  const body = embed.poster
-    ? `<img class="embed-picture" src="${escapeHtml(embed.poster)}" alt="${escapeHtml(name)}" width="${w}" height="${h}" loading="lazy" decoding="async">`
-    : `<div class="embed-note" style="aspect-ratio:${w} / ${h}">${embed.shown ? '' : LOCK_SVG}<p>${escapeHtml(
-        embed.shown ? publishedEmbedWords.noPicture(app) : publishedEmbedWords.hidden(app),
-      )}</p></div>`;
+  const img = (src: string, kind: string) =>
+    `<img class="embed-picture ${kind}" src="${escapeHtml(src)}" alt="${escapeHtml(name)}" width="${w}" height="${h}" loading="lazy" decoding="async">`;
+  const picture = embed.picture;
+  const body = picture
+    ? `<picture>${
+        picture.dark
+          ? `<source media="(prefers-color-scheme: dark)" srcset="${escapeHtml(picture.dark)}">`
+          : ''
+      }${img(picture.light, 'embed-vector')}</picture>`
+    : embed.poster
+      ? img(embed.poster, 'embed-poster')
+      : `<div class="embed-note" style="aspect-ratio:${w} / ${h}">${embed.shown ? '' : LOCK_SVG}<p>${escapeHtml(
+          embed.shown ? publishedEmbedWords.noPicture(app) : publishedEmbedWords.hidden(app),
+        )}</p></div>`;
   return (
     `<div class="embed-head">${mark}<span class="embed-name">${escapeHtml(name)}</span></div>` +
     body +

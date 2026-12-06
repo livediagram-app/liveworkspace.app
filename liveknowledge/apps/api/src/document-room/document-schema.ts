@@ -47,6 +47,7 @@ import { pageApprovalsSchemaStep } from '../knowledge/page-approvals';
 import { pageThreadsSchemaStep } from '../knowledge/page-threads';
 import {
   publishedCountedStep,
+  publishedEmbedPicturesStep,
   publishedEmbedsRedrawStep,
   publishedMediaSchemaStep,
   publishedSchemaStep,
@@ -522,6 +523,11 @@ const V48 =
 // "Embedded files on the public site"). Marks rows only; runs again harmlessly.
 const V49 = publishedEmbedsRedrawStep;
 
+// Step 50: an embedded file's own picture on the public site, kept per page, with the version each file was drawn at,
+// and every published page drawn again once to fetch them (publishing/published-schema.ts; blueprint P43). Asks
+// before its ALTER; runs again harmlessly.
+const V50 = publishedEmbedPicturesStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -564,6 +570,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V47,
   V48,
   V49,
+  V50,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;
