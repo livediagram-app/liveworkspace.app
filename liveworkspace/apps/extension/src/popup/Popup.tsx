@@ -19,6 +19,7 @@ import { useAppearance } from '../ui/theme';
 import { InboxList, useInbox } from './InboxList';
 import { LiveNow } from './LiveNow';
 import { NewMenu } from './NewMenu';
+import { ResizeGrip, usePopupSize } from './size';
 import { TeamSwitch } from './TeamSwitch';
 
 type Tab = 'recent' | 'pinned' | 'inbox' | 'shared';
@@ -48,11 +49,12 @@ export function Popup() {
   const appearance = useAppearance();
   const { session } = useSession();
   const [team, setTeam] = useState<string | null>(null);
+  const { size, save: resize } = usePopupSize();
   useEffect(() => {
     void readSettings().then((s) => setTeam(s.team));
   }, []);
 
-  if (!session) return <div className="h-[584px] w-[800px]" aria-busy="true" />;
+  if (!session) return <div style={{ width: size.w, height: size.h }} aria-busy="true" />;
   if (!session.signedIn)
     return (
       <div className="w-[380px] font-sans">
@@ -66,8 +68,13 @@ export function Popup() {
   };
 
   return (
-    <div className="flex h-[584px] w-[800px] flex-col bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div
+      style={{ width: size.w, height: size.h }}
+      className="relative flex flex-col bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+    >
       <Body appearance={appearance} team={team} teams={session.teams} onTeam={chooseTeam} />
+      <ResizeGrip side="left" size={size} onResize={resize} />
+      <ResizeGrip side="right" size={size} onResize={resize} />
     </div>
   );
 }
@@ -291,7 +298,7 @@ function Body({
               />
             ) : (
               <div
-                className={`grid min-h-0 auto-rows-max content-start gap-2.5 overflow-y-auto pb-1 ${calls.length ? 'grid-cols-3' : 'grid-cols-4'}`}
+                className={`grid min-h-0 auto-rows-max content-start gap-2.5 overflow-y-auto pb-1 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]`}
               >
                 {loading && shown.length === 0
                   ? Array.from({ length: calls.length ? 6 : 8 }, (_, i) => (
