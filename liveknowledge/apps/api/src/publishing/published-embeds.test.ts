@@ -556,10 +556,62 @@ describe('the picture pieces', () => {
     expect(svg).toContain(`<text data-x-click='x()' data-x-mouseover=y>Hi</text>`);
     expect(svg).toContain('<image href="data:image/png;base64,AAAA"/>');
     expect(svg).toContain(`<image data-x-href='data:image/svg+xml;base64,AAAA'/>`);
-    expect(svg).toContain('<a data-x-xlink-href="alert(1)">');
+    expect(svg).toContain('<a data-x-xlink-href="javascript:alert(1)">');
     expect(svg).toContain(`style="fill:url('#x-https://x/y')" fill="url(#g)"`);
-    for (const banned of ['javascript', 'onclick', 'foreignObject', 'script', 'iframe', 'note'])
+    for (const banned of [' xlink:href=', 'onclick', 'foreignObject', '<script', 'iframe', 'note'])
       expect(svg).not.toContain(banned);
+  });
+
+  it('keeps only an in-picture fragment and a raster data image, and makes every other reference inert', () => {
+    const kept = [
+      '#g',
+      ' #g',
+      'data:image/png;base64,AAAA',
+      'DATA:Image/PNG;base64,AAAA',
+      'data:image/jpeg;base64,AAAA',
+      'data:image/gif;base64,AAAA',
+      'data:image/webp;base64,AAAA',
+    ];
+    const inert = [
+      'data:,hi',
+      'data:text/html,<b>x</b>',
+      'data:text/html;base64,AAAA',
+      'data:image/svg+xml;base64,AAAA',
+      'data:image/png,AAAA',
+      'vbscript:msgbox(1)',
+      'VBScript:msgbox(1)',
+      'JaVaScRiPt:alert(1)',
+      ' \t\n\r JAVAscript:alert(1)',
+      '\u0001javascript:alert(1)',
+      '&#x6A;avascript:alert(1)',
+      '&#35;g',
+      'https://tracker.example/p.png',
+      '//tracker.example/p.png',
+      'g',
+      '',
+    ];
+    const link = (value: string) => `<svg><image href="${value}"/></svg>`;
+    for (const value of kept) expect(cleanEmbedSvg(link(value))).toBe(link(value));
+    for (const value of inert) {
+      expect(cleanEmbedSvg(link(value))).toBe(`<svg><image data-x-href="${value}"/></svg>`);
+      expect(cleanEmbedSvg(`<svg><use xlink:href='${value}'/></svg>`)).toBe(
+        `<svg><use data-x-xlink-href='${value}'/></svg>`,
+      );
+      expect(cleanEmbedSvg(`<svg><rect fill="url(${value})"/></svg>`)).toBe(
+        `<svg><rect fill="url(#x-${value.trimStart()})"/></svg>`,
+      );
+    }
+    const spaced = '<svg><rect fill="url( #g)"/></svg>';
+    expect(cleanEmbedSvg(spaced)).toBe(spaced);
+  });
+
+  it('stops an animation from setting a link, and keeps one that animates anything else', () => {
+    for (const target of ['href', 'xlink:href', ' HREF'])
+      expect(cleanEmbedSvg(`<svg><a><set attributeName="${target}" to="#g"/></a></svg>`)).toBe(
+        `<svg><a><set data-x-attributename="${target}" to="#g"/></a></svg>`,
+      );
+    const fill = '<svg><rect><animate attributeName="fill" to="red"/></rect></svg>';
+    expect(cleanEmbedSvg(fill)).toBe(fill);
   });
 
   it('refuses a blocked element left open, a comment left open and one hidden from the first pass', () => {

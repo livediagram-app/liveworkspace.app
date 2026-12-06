@@ -45,14 +45,46 @@ const BLOCKED_NAMES = 'script|foreignObject|iframe|object|embed|audio|video';
 const BLOCKED = new RegExp(`<!--|<(${BLOCKED_NAMES})\\b[^<>]*>`, 'gi');
 const STILL_BLOCKED = new RegExp(`<(${BLOCKED_NAMES})\\b`, 'i');
 
-// What may load something: a link or source attribute, and a CSS url(), followed by anything but an in-picture
-// fragment or a raster data image. Matched by a fixed-length look ahead, so each costs the same whatever follows.
-const SAFE_AHEAD = String.raw`(?!\s*(?:#|data:image\/(?:png|jpeg|gif|webp);))`;
-const LOADING_ATTRIBUTE = new RegExp(
-  String.raw`(?<=\s)(xlink:href|href|src)\s*=\s*(["'])${SAFE_AHEAD}`,
-  'gi',
-);
-const LOADING_URL = new RegExp(String.raw`url\(\s*(["']?)${SAFE_AHEAD}`, 'gi');
+// What may load something: a link or source attribute, and a CSS url(). What follows each is read left to right by
+// allowedRef, never by a regex, so each costs the same whatever follows.
+const LOADING_ATTRIBUTE = /(?<=\s)(xlink:href|href|src)\s*=\s*(["'])/gi;
+const LOADING_URL = /url\(\s*(["']?)/gi;
+// An animation's target: one that sets a link would load (or run) whatever its `to` or `values` say.
+const ANIMATED_NAME = /(?<=\s)attributeName\s*=\s*(["'])/gi;
+
+/** The references a picture keeps, lower-cased: an in-picture fragment (a gradient, a marker, a `use`) and a raster
+ *  data image. Anything else (another scheme, a data image that is SVG or text, an entity-encoded one, a web address)
+ *  is made inert. An allow-list, so a scheme nobody listed (javascript:, vbscript:, data:text/html) never passes. */
+const ALLOWED_REFS = [
+  '#',
+  'data:image/png;base64,',
+  'data:image/jpeg;base64,',
+  'data:image/gif;base64,',
+  'data:image/webp;base64,',
+];
+
+/** Where the value starting at `at` begins, past the blanks and control characters a browser skips there. */
+function skipBlank(svg: string, at: number): number {
+  let i = at;
+  while (i < svg.length && svg.charCodeAt(i) <= 0x20) i += 1;
+  return i;
+}
+
+const startsWithFolded = (svg: string, at: number, prefix: string): boolean =>
+  svg.slice(at, at + prefix.length).toLowerCase() === prefix;
+
+/** Whether the value starting at `at` is a reference a picture keeps. */
+function allowedRef(svg: string, at: number): boolean {
+  const from = skipBlank(svg, at);
+  return ALLOWED_REFS.some((prefix) => startsWithFolded(svg, from, prefix));
+}
+
+/** Whether the animation target starting at `at` is a link (`href` or `xlink:href`). */
+function animatesLink(svg: string, at: number): boolean {
+  let from = skipBlank(svg, at);
+  if (startsWithFolded(svg, from, 'xlink:')) from += 6;
+  return startsWithFolded(svg, from, 'href');
+}
 
 /** `svg` without comments and the BLOCKED elements, in one pass: each one's close is looked for once, from where it
  *  opens, so the work stays linear. One left open is refused (null), not searched for again. */
@@ -94,16 +126,22 @@ export function cleanEmbedSvg(text: string): string | null {
   if (kept === null || STILL_BLOCKED.test(kept)) return null;
   // Each pass renames or defuses what it finds and keeps the rest as it is, so none searches past its own match:
   // an event handler becomes an inert data attribute, a link out an inert `data-x-<name>` (its value kept, loading
-  // nothing), a url() out a fragment that names nothing, an @import an at-rule nobody reads.
+  // nothing), a url() out a fragment that names nothing, an animation of a link an inert attribute (so it animates
+  // nothing), an @import an at-rule nobody reads.
   const svg = kept
     .replace(/(?<=\s)on([a-z]+)\s*=/gi, 'data-x-$1=')
     .replace(
       LOADING_ATTRIBUTE,
-      (_all, name: string, quote: string) => `data-x-${name.replace(':', '-')}=${quote}`,
+      (all: string, name: string, quote: string, at: number, whole: string) =>
+        allowedRef(whole, at + all.length) ? all : `data-x-${name.replace(':', '-')}=${quote}`,
     )
-    .replace(LOADING_URL, 'url($1#x-')
-    .replace(/@import/gi, '@x-import')
-    .replace(/javascript:/gi, '');
+    .replace(LOADING_URL, (all: string, quote: string, at: number, whole: string) =>
+      allowedRef(whole, at + all.length) ? all : `url(${quote}#x-`,
+    )
+    .replace(ANIMATED_NAME, (all: string, quote: string, at: number, whole: string) =>
+      animatesLink(whole, at + all.length) ? `data-x-attributename=${quote}` : all,
+    )
+    .replace(/@import/gi, '@x-import');
   // A closing tag must still be there: a cut-off answer is not drawn.
   return /<\/svg>\s*$/i.test(svg) ? svg.trim() : null;
 }

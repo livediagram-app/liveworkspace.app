@@ -196,9 +196,12 @@ noreferrer">`, the address `appItemHref(app, itemId, host)` from `@liveworkspace
   cleaned (`cleanEmbedSvg`: at most `EMBED_SVG_MAX_CHARS`; no `<!DOCTYPE`/`<!ENTITY`; one `<svg>` element, closed;
   comments and `script`, `foreignObject`, `iframe`, `object`, `embed`, `audio`, `video` removed with their insides in
   one pass, one left open refusing the picture; an `on*` attribute renamed `data-x-*`; an `href`, `xlink:href` or
-  `src` that is not a `#` fragment or a `data:image/(png|jpeg|gif|webp)` image renamed `data-x-<name>`, and such a
-  `url(` turned into a fragment (`url(#x-`); `@import` renamed `@x-import`; `javascript:` removed. Every pass is a
-  match of fixed reach, so the work is linear) and kept as `ep-<version>-<appearance>-<itemId>` (`embedPictureId`; the
+  `src` whose value (past leading blanks and control characters, case folded) does not start with an allowed prefix
+  (`#`, or `data:image/png|jpeg|gif|webp;base64,`) renamed `data-x-<name>`, and such a `url(` turned into a fragment
+  (`url(#x-`), so every other scheme (`javascript:`, `vbscript:`, `data:text/html`, `data:image/svg+xml`, an
+  entity-encoded one, a web address) is inert; an animation's `attributeName` naming `href` or `xlink:href` renamed
+  `data-x-attributename`; `@import` renamed `@x-import`. Every pass is a match of fixed reach, the value read left to
+  right, so the work is linear) and kept as `ep-<version>-<appearance>-<itemId>` (`embedPictureId`; the
   version the index's `updatedAt`, so a newer drawing is a new address). The card draws
   `<picture><source media="(prefers-color-scheme: dark)" srcset="<dark>"><img class="embed-picture embed-vector"
 src="<light>"></picture>` (no `<source>` when the dark one is missing). A file the service answers `404` for, or
