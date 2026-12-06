@@ -1,0 +1,98 @@
+# Browser extension blueprint
+
+How [extension.md](../extension.md) is built: the package `@liveworkspace/extension` at `liveworkspace/apps/extension`.
+
+## Files
+
+| Path                                                              | What                                                                                                                                                 |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/manifest.ts`                                                 | `buildManifest(env, version)`: Manifest V3, hosts per environment (`hostPermissions`), commands, side panel, options, new tab                        |
+| `scripts/build.mjs`                                               | Vite for the pages and the background module, then one IIFE per content script, then `manifest.json` from `manifest.ts`                              |
+| `scripts/zip.mjs`                                                 | `pnpm package`: the built `dist/` as `liveworkspace-extension-<version>.zip` (deflate, node's own zlib), for the Chrome Web Store                    |
+| `scripts/icons.ts`                                                | `pnpm icons`: the toolbar icons (16, 32, 48, 128) from the brand mark, tinted with the platform accent                                               |
+| `src/background/main.ts`                                          | the service worker: the handlers map (`serve`), the Ask port, the poll alarm, commands, the right-click menu, notifications, `start()`               |
+| `src/background/auth.ts`                                          | the workspace token: read with the browser's cookies, held in memory and `chrome.storage.session`, renewed before expiry and once on a 401           |
+| `src/background/api.ts`                                           | `createApi(auth)`: the index client and `raw` fetches, both with the bearer; `fromIndex` maps errors to `RpcError` codes                             |
+| `src/background/items.ts`                                         | Home, search, pins, Shared With Me, one item, previews (`PREVIEWS_KEPT`), the latest change in words (`EVENT_WORDS`, "You" for the signed-in person) |
+| `src/background/inbox.ts`                                         | the Inbox rows, Reply, Mark All Read, the unread count                                                                                               |
+| `src/background/calls.ts`                                         | Live Now: Home's live calls and the Inbox's call rows, one list                                                                                      |
+| `src/background/due.ts`                                           | the new tab's Due Today, from the Inbox's assigned cards (`DUE_MAX`)                                                                                 |
+| `src/background/notify.ts`                                        | the badge (count, green in a call) and notifications (first look only learns; `NOTIFY_AT_ONCE`, `NOTIFIED_KEPT`)                                     |
+| `src/background/open.ts`                                          | tabs, the side panel on an item, the call window (`CALL_WINDOW`), sign-in and sign-out, New per app                                                  |
+| `src/background/overlay.ts`                                       | `showOverlay(tab, command)`: injects `content/overlay.js` once per page (`activeTab` + `scripting`), then sends the command                          |
+| `src/background/destinations.ts`                                  | where Capture, Clip, Make a Card and side panel drops land: `places()` and `save()` with Undo, per kind (below)                                      |
+| `src/background/ask.ts`                                           | Ask over the `ask` port: the page's passages, the workspace's matches, livedocuments' `/api/ask` streamed back                                       |
+| `src/background/links.ts`                                         | Live links: registering the content script when `<all_urls>` is granted, the badge and hover-card reads (`LIVE_TTL_MS`, `BADGE_IDS_MAX`)             |
+| `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                   |
+| `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                            |
+| `src/popup/*`, `src/sidepanel/*`, `src/newtab/*`, `src/options/*` | the four extension pages                                                                                                                             |
+| `src/shared/*`                                                    | what both sides use: `rpc` (the typed message client and `serve`), settings, places, item links, the Ask port's messages, `changeWords`              |
+| `src/ui/*`                                                        | the pages' kit: `AppIcon`, `Preview`, `Avatar`, `Button`, `TipButton`, `ItemCard`, hooks, time and theme                                             |
+
+## EXT-S1 Manifest and permissions
+
+- `permissions`: `storage`, `alarms`, `sidePanel`, `contextMenus`, `scripting`, `activeTab`, `notifications`, `search`.
+- `host_permissions`: liveworkspace and the six apps' sites (`www.` and bare) in production; `http://localhost/*` and
+  `http://127.0.0.1/*` in a development build, named "liveworkspace (local)".
+- `optional_host_permissions`: `<all_urls>`, asked for only when Live links is turned on and given back when it is turned
+  off.
+- No `cookies`, `tabs`, `history` or `declarativeNetRequest`. `manifest.test.ts` holds the list.
+- Commands: `_execute_action` (Alt Shift L), `command-bar` (Alt L), `capture` (Alt Shift S).
+
+## EXT-S2 Build and pack
+
+- Vite 8 with `oxc` JSX; Tailwind 4 through PostCSS. Content scripts are IIFE libraries, since a content script cannot be
+  a module. `pnpm build` makes production, `pnpm build:dev` the local build, `pnpm package` the zip.
+- Sizes (production, minified): `content/overlay.js` 339 KB (about 98 KB gzipped, React DOM most of it), injected only
+  when the person opens the command bar or captures; `content/links.js` 33 KB on every page while Live links is on;
+  `background.js` 45 KB; the whole `dist/` 860 KB.
+
+## Messages
+
+- The pages and content scripts call the background through `createClient<Handlers>()`, a Proxy over
+  `runtime.sendMessage({ rpc, arg })`. `serve(handlers)` answers `{ ok: true, value }` or `{ ok: false, error }`;
+  `RpcError` codes are `signed_out`, `offline`, `refused`, `not_found`, `failed`.
+- Ask streams over a port named `ask`; the side panel and the command bar open it, the background closes it when the
+  answer ends.
+
+## Where things land (destinations.ts)
+
+Every call carries the workspace bearer.
+
+| Kind      | Places                                                              | Save                                                                                    | Undo                    |
+| --------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------- |
+| card      | index `listItems` liveplanner, `GET /api/projects/<p>/plan` columns | `POST /api/images?p=`, then `POST /api/projects/<p>/items`                              | `DELETE …/items/<card>` |
+| knowledge | index liveknowledge, `GET /api/documents/<kb>/pages`                | `POST /api/images`, then `PUT …/pages/<page>` (`mode: 'append'`)                        | the changeset reverted  |
+| diagram   | index livediagram                                                   | `POST /api/images`, then an image element and a sticky note with the link, by changeset | the changeset reverted  |
+| design    | index livedesign                                                    | the same as a diagram, under `/api/designs`                                             | the changeset reverted  |
+| doc       | index livedocuments                                                 | `POST …/tabs/<tab>/pages`, an article appended: a quote and the link, no picture        | the changeset reverted  |
+
+`PLACE_ITEMS` items, `PARTS_PER_ITEM` parts each; the last place per kind is kept in settings (`lastPlaces`).
+
+## The side panel
+
+The selected item is its `Preview` (the index's preview image, keyed by id, version and appearance), read again each
+minute while the panel is visible (`useFresh` in `ItemPane.tsx`), with its latest change and Open. It frames no editor:
+Chrome sends none of our sites' `SameSite=Lax` sign-in cookies into a frame inside an extension page, so a framed editor
+opens signed out. A signed-in editor in the panel would need a ticketed session for the extension's origin, as live
+embeds have ([workbench.md "Live embed tickets"](../../011-workbench/workbench.md#live-embed-tickets)); not built.
+
+## Cost
+
+- The poll alarm, once a minute: one Inbox read and one Home read, for the badge and notifications. Nothing else runs
+  while no page of the extension is open.
+- Live links: one Home read a minute serves every page's live dots; each hover reads one item, its preview and its
+  latest change, cached per item.
+- Previews: at most `PREVIEWS_KEPT` in memory in the background.
+
+## Not built
+
+- A workspace-wide Ask route: Ask uses livedocuments' `/api/ask` with the workspace's search matches as passages.
+- Ticking a due card off from the new tab: each opens its card.
+- Publishing to the Chrome Web Store (the owner's listing).
+
+## Tests
+
+Vitest with jsdom and a `chrome` stub (`src/test/setup.ts`, `resetChrome()`): the manifest, every background module,
+the RPC kit, each page's component, the overlay's command bar, capture tray and save sheet, the Live links script. Run
+`corepack pnpm --filter @liveworkspace/extension test`.

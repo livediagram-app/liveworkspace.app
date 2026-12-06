@@ -38,14 +38,14 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 
 - **Product**: Our Apps (`/#apps`), Pricing (with Pro on), Comparison (`/compare`) and Community (`/community`,
   every app's posts).
-- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Status (`/status`) and
-  Telemetry (`/telemetry`).
+- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Status (`/status`),
+  Telemetry (`/telemetry`) and GitHub Repository (the public repository, "Our open source code"; owner, 2026-12-06).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
-load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Below 768px (a phone or a narrow window) only the wordmark and the account control show; the footer has the
-rest. The
+load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, where an open menu spans the
+screen under the bar so it never runs off the edge. The
 Appearance toggle is never in the header: it is on the rail. The sign-in pages served under an app's own
 address wear that app's logo in place of the wordmark, linking to the app's home, with that app highlighted in the
 switcher (`HeaderLogo`), so the person stays in the app they came from; the page's first render, before it knows its
@@ -138,7 +138,11 @@ moves between them, and the one account that joins them.
    in liveknowledge. The six sit round the hub as a
    hexagon, clockwise from the top in the shared order. Each app there is a link to its
    site that lifts and rings in its accent on hover, and holds still while pointed at. On phones (below
-   `sm`) it is left out, and the hero's words, calls to action and promises are centred. **Height:** from `sm`
+   `sm`) the picture is left out and the hero is its own phone layout, centred: the first paragraph gives way to
+   one short line ("Six real-time apps that work as one."), then the second paragraph, the calls to action stacked
+   at the full width and the promises, so the way in sits on the first screen; under them, a grid of the apps, two
+   across, each a tile washed in its accent with its prism, its name and what it is for ("Sketch the idea"), linking
+   its site. **Height:** from `sm`
    it fills the first screen under the 64px header, capped at 72rem and never shorter than its content, the words
    and the prism centred in it (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`,
    the header's height handed over as `--hero-tall-header`); a phone keeps its content's height. **Paint:** the
@@ -342,9 +346,23 @@ the list still fails.
 
 Each app compares itself with the tools it answers on its own site, at `/alternatives` and
 `/alternatives/<slug>` ([@liveworkspace/comparisons](../../../../packages/comparisons/README.md)). This page
-only points at them: a card per app (its logo, its pitch and **See How <app> Compares**, in its deep
-accent), linked from the footer as **Comparison**. It has no data of its own, so a comparison
-added in an app needs nothing here.
+points at them, linked from the footer as **Comparison**, in the home page's look:
+
+- **Hero**: the eyebrow, "Weighing up another tool?", a lede saying every comparison names where the other tool is
+  the better pick, and a row of app chips (each app's prism and name) that jump to its section, with a count of the
+  comparisons and apps.
+- **One panel per app**, in the shared order, drawn like the home page's app sections (a rounded panel washed with the
+  app's accent): its logo, "<app> vs <first two tools> and N more" (or every tool, when there are one or two), its
+  summary, and **See Every Comparison** (its `/alternatives`, filled in its deep accent). Beside them, a tile per tool
+  it is compared with, linking straight to that comparison: the tool's generic glyph in its own tone (`COMPETITOR_LOOK`,
+  never its logo), "vs <tool>" and the job it is compared at. An app with one or two tools shows them as large
+  "<app> vs <tool>" tiles instead.
+- **How we compare**: three cards: every page says where the other tool is the better pick; each tool is compared at its
+  own job; every page names the day it was last reviewed.
+
+Which tools each app is compared with is `COMPARED_TOOLS` in the package, which each app's
+`lib/alternatives.test.ts` holds to its own list (the same slugs and names, in order), so a comparison added in an
+app fails its test until the directory follows, and this page then shows it with no change here.
 
 The comparisons lived here for a while, so every old address redirects permanently from
 `public/_redirects`: `/alternatives` to `/compare`, each `/alternatives/<slug>` to the same slug on the

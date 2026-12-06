@@ -51,6 +51,15 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M12 18.5h.01" />
     </Glyph>
   ),
+  // A browser window with a small panel in it: the extension that rides along in every tab.
+  'browser-extension': (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M2.5 8.5h19" />
+      <rect x="13" y="11.5" width="5.5" height="5.5" rx="1.25" />
+      <path d="M6 6.25h.01M8.5 6.25h.01" />
+    </Glyph>
+  ),
   // A page with a question mark's gap: a change that went missing.
   'page-changes-missing': (
     <Glyph>
@@ -204,6 +213,14 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
   'email-notifications': (
     <Glyph>
       <Prims prims={lucideMail} />
+    </Glyph>
+  ),
+  // A phone with a dot on its corner: a notification arriving on the device. `mobile` is the plain phone.
+  'phone-notifications': (
+    <Glyph>
+      <rect x="4" y="3" width="11" height="18" rx="2" />
+      <path d="M8 18h3" />
+      <circle cx="18.5" cy="6.5" r="2.8" />
     </Glyph>
   ),
   'data-privacy': (

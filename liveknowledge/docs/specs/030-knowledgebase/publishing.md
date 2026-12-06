@@ -77,8 +77,9 @@ the interface says "Publish to the Web", "public site" and "Published", never "P
 
 With Pro off nothing here applies: an owner publishes as many knowledgebases as they hold. With
 [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) the knowledgebases an owner has
-published at once, over all their knowledgebases, are limited by the **owner's tier** (Free 1, Pro 10, Pro for Teams
-unlimited; owner, 2026-11-22): a team's for a knowledgebase in a team's library, otherwise the owning person's
+published at once, over all their knowledgebases, are limited by the **owner's tier**: publishing is Pro's (owner,
+2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro and Pro for Teams any number. A site published
+on Free before keeps its place and keeps answering. It is a team's for a knowledgebase in a team's library, otherwise the owning person's
 ([tiers.md](tiers.md) "Public Knowledgebases").
 
 - **Publish** asks the subscription service for one more (its `publicKnowledgebases` gauge, keyed by the
@@ -112,14 +113,12 @@ unlimited; owner, 2026-11-22): a team's for a knowledgebase in a team's library,
 
 ### What the dialog shows
 
-Only with Pro on. A knowledgebase not published, while its owner has published every knowledgebase their tier
-allows (the state's `usage`, or a refused Publish's own numbers), shows a notice above What to Publish: "You have 1
-public Knowledgebase, the most Free publishes. Unpublish one to publish this, or publish up to 10 with Pro." Its
-button is **Upgrade to Pro** for the owner or a team admin. A team's other members read the sentence without its
-offer, "...Unpublish one to publish this.", with **Ask an Admin**; anyone else reads it with no button (the shared
-LimitNotice). On Pro the sentence names Pro and offers nothing more: "You have 10 public Knowledgebases, the most
-Pro publishes. Unpublish one to publish this." A guest's knowledgebase holds at most its own one site, so it never
-meets the limit. Publish stays on: the numbers may be from before an upgrade, so a press asks the api, which answers with the
+Only with Pro on. A knowledgebase not published on Free (the state's `usage` limit of 0, or a refused Publish's own
+numbers) shows a notice above What to Publish before any press: "Publishing to the web comes with Pro. Pro publishes
+as many as you like." Its button is **Upgrade to Pro** for the owner or a team admin. A team's other members read
+"Publishing to the web comes with Pro." with **Ask an Admin**; anyone else reads it with no button (the shared
+LimitNotice). A guest's knowledgebase reads the same, with no button. At a counted limit (a tier that publishes some,
+none today) it reads "You have 10 public Knowledgebases, the most X publishes. Unpublish one to publish this." Publish stays on: the numbers may be from before an upgrade, so a press asks the api, which answers with the
 limit when it still holds.
 
 ## What goes public, and what never does
@@ -184,28 +183,51 @@ a public, read-only route to just the media a published page uses."
   is `release-process`), made unique in the site with `-2`, `-3`. **Renaming a page keeps it stable**: the old
   address answers a permanent redirect to the new one, and so does a site address an Editor changed, until the site
   is unpublished.
-- **A page** is laid out like the editor: a sidebar down the left holds the knowledgebase's name (beside a square
-  mark of its first letter in the accent), the search field and the page tree, and the page reads in the column to
-  its right: the breadcrumb, the cover, the icon and title, when it was updated and the writers when chosen, the
-  writing, then **Previous** and **Next** in the tree's order. A "Published with liveknowledge" badge, carrying the
-  liveknowledge mark, closes it. There is no editor chrome: no toolbar, no Edit, no comments, no sign-in.
-- **The page tree** looks the same as the editor's: rows of the same height, indent and spacing, each page's icon
-  (its emoji, or its catalogue icon drawn as line art in the text's colour, as the editor draws it), the current page in the accent's tint, a page with subpages folding under a chevron that sits **inside** its
-  row (in the row's hover and current highlight, left of the icon, turned down while open). The current page's
-  ancestors are open, every other fold closed. Folding is the browser's own (`<details>`), with no script.
-- **Previous and Next** are two cards side by side under the writing, each with its direction and an arrow
-  ("Previous", "Next"), and the page's icon and title; Next stands on the right even when it is alone.
+- **The look** is editorial (owner, 2026-12-06, picked from four directions): a masthead across the top, the page
+  read in one centred column of about 680 px, its cover running the full width above it, and the ways to the rest of
+  the knowledgebase in the margins and at the page's foot. There is no editor chrome: no toolbar, no Edit, no
+  comments, no sign-in.
+- **The masthead** holds the knowledgebase's name (beside a round mark of its first letter in the accent), its
+  **sections** as tabs (each top-level page but the front page, at most six; the rest under **More**), the search
+  field and **Contents**. Pointing at a section, or tabbing to it, opens its menu: the section's pages (eight at
+  most) each with its subpages under it (four at most), and **All of <section>**. The menus need no script (they open
+  on hover and keyboard focus). Below 1100 px wide the tabs give way to **Contents**.
+- **A page** reads top to bottom: the cover (full width, when it has one), then a sheet over the cover's foot holding
+  the path to it (its ancestors in the accent, small capitals, each a link), the icon and title, a byline (the
+  writers when chosen, when it was updated and how long it takes to read, at 200 words a minute) and the writing.
+  The writing's first paragraph opens with a large initial in the accent.
+- **Finding subpages:** from 960 px wide the left margin holds **On this page** (the page's headings, the first
+  marked) and **Inside this page** (its subpages); both stay in view as the page scrolls. From 1600 px the right
+  margin lists the pages of the current section, the current one marked, then **All of <section>**. At the page's
+  foot, **Inside <page>** lists its subpages: for a section (a top-level page), every page in it as numbered
+  contents (2.3, then 2.3.1 for a subpage) with its first words and when it was updated; deeper down, a card for
+  each subpage. Then **Elsewhere in <parent>** names its siblings, then **Previous** and **Next**.
+- **The front page** is the first page drawn as the knowledgebase's home: the knowledgebase's name over the page's
+  title, a large search field, the page's own writing, then **Contents** (every section numbered, each page and
+  subpage under it, as a book's contents; the masthead's Contents goes here) and **Recently updated** (the three
+  pages saved last, with where they sit).
+- **The footer** is an index of the sections, each with its first six pages, then the "Published with
+  liveknowledge" badge, carrying the liveknowledge mark.
+- **The page tree** (the phone's Contents drawer) looks the same as the editor's: rows of the same height, indent
+  and spacing, each page's icon (its emoji, or its catalogue icon drawn as line art in the text's colour, as the
+  editor draws it), the current page in the accent's tint, a page with subpages folding under a chevron that sits
+  **inside** its row (turned down while open). The current page's ancestors are open, every other fold closed.
+  Folding is the browser's own (`<details>`), with no script.
+- **Previous and Next** follow the tree's order under the writing, each with its direction and an arrow and the
+  page's title; Next stands on the right even when it is alone.
 - **The writing** keeps the editor's type: the heading and body fonts, size and spacing of the Style, headings in
   the accent, quotes as a tinted card with the accent at their edge, code in a framed block, tables with a header
   row and rounded edges, and a table of contents as a card.
 - **The Style** is the knowledgebase's ([Knowledgebase Style](page-surface.md#knowledgebase-style)): the accent
   (held to 4.5:1 on the page in both appearances), the heading and body fonts, size, spacing and heading rule. The
   page follows the reader's light or dark appearance.
-- **On a phone** (under 960 px) the sidebar's name and search become a bar at the top with a **Pages** button that
-  slides the page tree in from the left as a drawer over a dimmed page (a tap outside closes it), with no script; the
-  column is the full width with a 16 px gutter, and the Previous and Next cards stack.
+- **On a phone** (under 960 px) the masthead is the name, a search button and **Contents**, which slides the page
+  tree in from the left as a drawer over a dimmed page (a tap outside closes it), with no script; the margins fold
+  away (their subpages are still at the page's foot), the column is the full width with a 20 px gutter, and the
+  cards stack.
 - **Search** finds words in the published pages only (their titles first), from the field at the head; with no
-  JavaScript it is a plain form. No result says so and offers the front page.
+  JavaScript it is a plain form. Each result names where it sits (its ancestors) over its title and the words that
+  matched. No result says so and offers the front page.
 - **SEO:** each page has its title ("Release Process · Acme Help"), a meta description from its first words (160
   characters), a canonical address, Open Graph and Twitter tags (the page's title and description, with liveknowledge's
   own social image; a card drawn for each page is a later step), and the sitemap lists every published page with its

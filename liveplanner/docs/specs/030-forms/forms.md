@@ -714,7 +714,7 @@ number).
 ### The Forms tour
 
 A guided tour, as [Plan's](../026-plan/plan-tour.md) is (`components/tour/FormTourHost.tsx`, its steps in
-`form-tour-steps.ts`), started from the footer's **Start Forms Tour** button, left of Search
+`form-tour-steps.ts`), started from the footer's **Start Forms Tour** button, left of Tools
 ([Editor tours](../007-editor/editor-tour.md) "Where it appears"). It is on offer while an Editor has a Form tab open
 and the editor is ready (hydrated, no start panel, not read-only, not locked, not embedded), until it is taken: then
 it is off the button until Settings' **Forms Tour** row is on again. A press while another tour is on screen does
@@ -1112,7 +1112,11 @@ board settings, for switching back.
 - **Email**: the project's owner gets "New response to Bug Report", naming the card's title and its project, with
   **Open the board**. At most one email per form per 15 minutes: the next one sent says "And 4 more responses have
   arrived since the last email." Turned off with **Someone Fills In My Form** in Settings' email notifications;
-  never sent where email is not configured (a deployment without it).
+  never sent where email is not configured (a deployment without it). On a team project the owner is whoever made it,
+  and only while they may still read it: once they leave or are removed from the team, neither this email nor the
+  suspended-form one reaches them (the shared check in
+  [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md), "Who gets
+  what").
 
 ## The Summary
 
@@ -1193,7 +1197,7 @@ session can add content elsewhere, never to a form.
 ### Tiers
 
 With Pro off nothing here applies. With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) each response spends one of the plan's **owner's** Form Responses
-for the UTC calendar month (Free 500, Pro 10,000, Pro for Teams 5,000 a member, pooled), counted over every form the
+for the UTC calendar month (Free 100 from 2026-12-06, Pro 10,000, Pro for Teams 5,000 a member, pooled), counted over every form the
 owner has in every plan (owner, 2026-11-22): a team's for a plan in a team's library, otherwise the owning person's,
 never the respondent's or a collaborator's.
 
@@ -1219,10 +1223,10 @@ never the respondent's or a collaborator's.
   say whether the form is paused and ask the subscription service which action to offer. What the owner used is
   theirs alone (019 "What a collaborator is told"): the editor reads it from the owner's own subscription.
 - **What the editor shows** (Pro on only): Share Form, once published, and Settings show the owner or a member of
-  the owning team a meter, **Form responses this month** ("120 of 500"), over every form they own. A form that is
+  the owning team a meter, **Form responses this month** ("60 of 100"), over every form they own. A form that is
   switched on with its owner's month used (the link read says so, or the meter's own count has reached the limit,
   so the owner never sees a full meter beside Accepting Responses) reads **Paused** in the status bar, in amber (it opens again by itself, so
-  never the red Not Taking Responses), and under the bar a notice: "Your forms have taken Free's 500 responses for
+  never the red Not Taking Responses), and under the bar a notice: "Your forms have taken Free's 100 responses for
   the month. This form takes responses again on 1 December, or now with 10,000 a month on Pro." with **Upgrade to
   Pro** for the plan's owner or an admin of the owning team (a team reads "This team's forms have taken…"), **Ask an
   Admin** for another member of it, and for anyone else "This plan's owner has used this month's form responses.

@@ -1,0 +1,125 @@
+// The person's workspace token (extension.md "Sign-in"): asked of liveworkspace.app with the browser's own cookies,
+// held in memory and the session store (never on disk), renewed a minute before it runs out. A guest's answer is
+// "signed out": the extension never acts as a guest.
+import { teamsOfToken, type TokenTeam } from '@liveworkspace/index-client/browser';
+import { workspaceOrigin } from '../shared/env';
+import { RpcError } from '../shared/rpc';
+
+export const RENEW_BEFORE_MS = 60_000;
+const STORE_KEY = 'workspaceToken';
+
+export type Held = { token: string; sub: string; email: string | null; expiresAt: number };
+
+export type Session =
+  { signedIn: false } | { signedIn: true; sub: string; email: string | null; teams: TokenTeam[] };
+
+type Deps = {
+  fetch: typeof fetch;
+  now: () => number;
+  store: {
+    get: () => Promise<Held | null>;
+    set: (held: Held | null) => Promise<void>;
+  };
+};
+
+const sessionStore: Deps['store'] = {
+  get: async () =>
+    ((await chrome.storage.session.get(STORE_KEY))[STORE_KEY] as Held | undefined) ?? null,
+  set: async (held) => {
+    if (held) await chrome.storage.session.set({ [STORE_KEY]: held });
+    else await chrome.storage.session.remove(STORE_KEY);
+  },
+};
+
+function emailOf(token: string): string | null {
+  try {
+    const part = token.split('.')[1] ?? '';
+    const claims = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      email?: unknown;
+    };
+    return typeof claims.email === 'string' ? claims.email : null;
+  } catch {
+    return null;
+  }
+}
+
+export function createAuth(deps: Partial<Deps> = {}) {
+  const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
+  const now = deps.now ?? Date.now;
+  const store = deps.store ?? sessionStore;
+  let held: Held | null | undefined;
+  let pending: Promise<Held | null> | null = null;
+  const listeners = new Set<(signedIn: boolean) => void>();
+
+  async function ask(): Promise<Held | null> {
+    const res = await doFetch(`${workspaceOrigin()}/api/auth/workspace-token`, {
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    if (!res.ok)
+      throw new RpcError(
+        res.status === 429 ? 'refused' : 'failed',
+        `Sign-in check ${res.status}`,
+        res.status,
+      );
+    const body = (await res.json()) as {
+      token?: unknown;
+      kind?: unknown;
+      sub?: unknown;
+      expiresAt?: unknown;
+    };
+    if (body.kind !== 'account' || typeof body.token !== 'string' || typeof body.sub !== 'string')
+      return null;
+    return {
+      token: body.token,
+      sub: body.sub,
+      email: emailOf(body.token),
+      expiresAt: typeof body.expiresAt === 'number' ? body.expiresAt : now() + 5 * 60_000,
+    };
+  }
+
+  async function current(force = false): Promise<Held | null> {
+    if (held === undefined) held = await store.get();
+    if (!force && held && now() < held.expiresAt - RENEW_BEFORE_MS) return held;
+    pending ??= ask()
+      .then(async (next) => {
+        const was = Boolean(held);
+        held = next;
+        await store.set(next);
+        if (was !== Boolean(next)) for (const listen of listeners) listen(Boolean(next));
+        return next;
+      })
+      .finally(() => {
+        pending = null;
+      });
+    return pending;
+  }
+
+  return {
+    /** The token, or null when nobody is signed in. */
+    token: async (force = false) => (await current(force))?.token ?? null,
+    /** The token, or a `signed_out` failure. */
+    require: async (force = false) => {
+      const token = (await current(force))?.token;
+      if (!token) throw new RpcError('signed_out', 'Sign in to liveworkspace');
+      return token;
+    },
+    session: async (force = false): Promise<Session> => {
+      const h = await current(force);
+      return h
+        ? { signedIn: true, sub: h.sub, email: h.email, teams: teamsOfToken(h.token) }
+        : { signedIn: false };
+    },
+    /** Forget the token: the next call asks again (a 401 from an API, or the person signed out). */
+    forget: async () => {
+      held = null;
+      await store.set(null);
+    },
+    onChange: (listen: (signedIn: boolean) => void) => {
+      listeners.add(listen);
+      return () => listeners.delete(listen);
+    },
+  };
+}
+
+export type Auth = ReturnType<typeof createAuth>;
