@@ -6,23 +6,22 @@ precision. Defaults are ledgered in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
 Scope, by file:
 
-| File                                                                                                              | Role                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `packages/model-core/src/rich-text.ts` (shared)                                                                   | `TextRun.highlight`, `TextRun.gradient`, `RunPatch`, `ATTR_KEYS`                                                       |
-| `packages/element-model/src/text-effects.ts` (shared)                                                             | `TEXT_GRADIENTS`, `TextGradientId`, `textGradientOf`, `isHighlightColour`, `highlightBandCss`, band geometry constants |
-| `liveknowledge/packages/document/src/shadow.ts`                                                                   | `supportsShadow` takes `text`; `shadowTextCss`                                                                         |
-| `liveknowledge/packages/document/src/element-types.ts`                                                            | `TextElement.shadow`                                                                                                   |
-| `liveknowledge/packages/document/src/svg-render-describe.ts`                                                      | `ExportRun.highlight` / `.gradient` resolved from runs                                                                 |
-| `packages/element-model/src/svg-render-labels.ts` (shared)                                                        | Band rects and gradient defs in `svgRichWrappedLabel`; `wrapExportRuns` keeps fragments apart by effect                |
-| `packages/element-model/src/svg-render-text-effects.ts` (shared)                                                  | `svgLineEffects`, `highlightBandRect`, `sameEffects`, `exportRunEffects`, `hasTextEffects`                             |
-| `apps/editor/components/canvas/label-style.ts`                                                                    | `effectiveRunStyle` paints both effects                                                                                |
-| `apps/editor/components/canvas/element-variant.ts`                                                                | Text `textShadow`                                                                                                      |
-| `../packages/workbench/src/components/label-editor/rich-text-dom.ts`                                              | `data-rt-highlight`, `data-rt-gradient` round trip                                                                     |
-| `../packages/workbench/src/components/label-editor/rich-text-format.ts`                                           | `ActiveFormat.highlight` / `.gradient` (uniform or null)                                                               |
-| `apps/editor/components/rich-text/TextEffectsPanel.tsx`                                                           | The panel (Highlight picker, Gradient tiles)                                                                           |
-| `apps/editor/components/canvas/RichTextToolbar.tsx`                                                               | The Text Effects dropdown                                                                                              |
-| `apps/editor/lib/export-tab-canvas-draw.ts`                                                                       | PNG bands and gradients                                                                                                |
-| `apps/editor/lib/office-export/pptx-native.ts`, `../packages/office-files/src/pptx-types.ts`, `pptx-slide-xml.ts` | `highlight`, `gradFill`, `outerShdw` on runs                                                                           |
+| File                                                                    | Role                                                                                                                   |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `packages/model-core/src/rich-text.ts` (shared)                         | `TextRun.highlight`, `TextRun.gradient`, `RunPatch`, `ATTR_KEYS`                                                       |
+| `packages/element-model/src/text-effects.ts` (shared)                   | `TEXT_GRADIENTS`, `TextGradientId`, `textGradientOf`, `isHighlightColour`, `highlightBandCss`, band geometry constants |
+| `liveknowledge/packages/document/src/shadow.ts`                         | `supportsShadow` takes `text`; `shadowTextCss`                                                                         |
+| `liveknowledge/packages/document/src/element-types.ts`                  | `TextElement.shadow`                                                                                                   |
+| `liveknowledge/packages/document/src/svg-render-describe.ts`            | `ExportRun.highlight` / `.gradient` resolved from runs                                                                 |
+| `packages/element-model/src/svg-render-labels.ts` (shared)              | Band rects and gradient defs in `svgRichWrappedLabel`; `wrapExportRuns` keeps fragments apart by effect                |
+| `packages/element-model/src/svg-render-text-effects.ts` (shared)        | `svgLineEffects`, `highlightBandRect`, `sameEffects`, `exportRunEffects`, `hasTextEffects`                             |
+| `apps/editor/components/canvas/label-style.ts`                          | `effectiveRunStyle` paints both effects                                                                                |
+| `apps/editor/components/canvas/element-variant.ts`                      | Text `textShadow`                                                                                                      |
+| `../packages/workbench/src/components/label-editor/rich-text-dom.ts`    | `data-rt-highlight`, `data-rt-gradient` round trip                                                                     |
+| `../packages/workbench/src/components/label-editor/rich-text-format.ts` | `ActiveFormat.highlight` / `.gradient` (uniform or null)                                                               |
+| `apps/editor/components/rich-text/TextEffectsPanel.tsx`                 | The panel (Highlight picker, Gradient tiles)                                                                           |
+| `apps/editor/components/canvas/RichTextToolbar.tsx`                     | The Text Effects dropdown                                                                                              |
+| `apps/editor/lib/export-tab-canvas-draw.ts`                             | PNG bands and gradients                                                                                                |
 
 ## Domain and naming
 
@@ -80,15 +79,6 @@ in a `defs` before the text.
 The same rects via `fillRect` (rounded with `roundRect` when present) before the fragment's text; a
 gradient fragment's `fillStyle` is `createLinearGradient(x, 0, x + width, 0)`.
 
-### PowerPoint
-
-`PptxRun.highlight?: OoxmlColour`, `PptxRun.gradient?: [OoxmlColour, OoxmlColour]`,
-`PptxRun.shadow?: { blurEmu, distEmu, dirDeg, alpha }`. `rPr` children in schema order: fill
-(`gradFill` with `gsLst` 0 and 100000 and `lin ang="0" scaled="0"`, else `solidFill`), `effectLst`
-with `outerShdw blurRad dist dir algn="ctr" rotWithShape="0"` over `srgbClr 0F172A` with `alpha`,
-`highlight`, then `latin`, `cs`. A text element with a shadow stays native; other shadowed kinds
-still return null.
-
 ## Interfaces and contracts
 
 No validation (cosmetic run attributes are lenient); renderers drop unrecognised values.
@@ -140,5 +130,4 @@ The session's `trackFormat` (`TextFormat`) through `onPatch(patch, 'Highlight' |
 - `label-style.test.ts`: the canvas style for band, gradient, both, and shadowed gradient.
 - `rich-text-dom.test.ts`: data attribute round trip.
 - `svg-render-labels.test.ts`: rect and gradient def positions; deterministic ids.
-- `pptx.test.ts`: `highlight`, `gradFill`, `outerShdw` on runs; shadowed text stays native.
 - `TextEffectsPanel.test.tsx`: picks call through; None clears.

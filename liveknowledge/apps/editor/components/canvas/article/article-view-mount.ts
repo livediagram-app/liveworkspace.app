@@ -19,7 +19,6 @@ import {
 import { flowFrame } from '@/lib/article/article-flow-geometry';
 import { continuousFootPadding } from '@/lib/article/continuous-page-height';
 import { articleStyleVars } from '@/lib/article/article-style-vars';
-import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { slashKey, slashPlugin, type SlashBridge } from '@/lib/article/article-slash';
 import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items';
 import { groupJump } from '@/lib/article/slash-menu-model';
@@ -98,7 +97,6 @@ type MountContext = {
   notesRef: MutableRefObject<FootnoteNotes | null>;
   announced: MutableRefObject<boolean>;
   blurTimer: MutableRefObject<number | null>;
-  barsCache: MutableRefObject<{ ink: string; ops: ArticleDrawOp[] } | null>;
   slashLive: MutableRefObject<{
     items: readonly SlashItem[];
     starts: readonly number[];
@@ -137,7 +135,6 @@ export function mountArticleView({
   notesRef,
   announced,
   blurTimer,
-  barsCache,
   slashLive,
   pickSlashRef,
   handleRef,
@@ -444,7 +441,6 @@ export function mountArticleView({
     committed,
     idle,
     lastLocal,
-    barsCache,
     flush,
     undoRedo,
     noteRoots: () => notesRef.current?.roots() ?? [],

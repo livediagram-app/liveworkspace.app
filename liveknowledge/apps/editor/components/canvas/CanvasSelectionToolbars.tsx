@@ -44,7 +44,7 @@ export function CanvasSelectionToolbars({
   // While a selection is moved, resized or reshaped the toolbar stands down and stops measuring
   // (docs/specs/008-canvas/canvas-performance.md); it comes back at the new place when it ends.
   const multiStale = selectionMoving(useCanvasGesture());
-  const { elements, readOnly, canvasTool, onOpenMultiContextMenu } = props;
+  const { elements, readOnly, onOpenMultiContextMenu } = props;
   return (
     <>
       {/* Marquee multi-selection toolbar — floats over the selection's union
@@ -55,7 +55,7 @@ export function CanvasSelectionToolbars({
           than the boxed-only resize box, so an arrow-only / mixed marquee still
           gets the toolbar — and its "More" entry into the Flow / animate menu.
           Gated on a true marquee multi-selection (2+), never in view-only. */}
-      {showMultiToolbar && multiToolbarBounds && canvasTool !== 'spotlight' ? (
+      {showMultiToolbar && multiToolbarBounds ? (
         <div
           className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] origin-center"
           style={{

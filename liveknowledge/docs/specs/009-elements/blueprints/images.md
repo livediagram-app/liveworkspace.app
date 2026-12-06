@@ -197,8 +197,7 @@ This api sweeps no images of its own. A null or `data:` id references nothing
 - Client: `loadTabImages` takes the distinct ids of the tab, uses a `data:` id as is, otherwise
   `apiFetchImageDataUrl` with `documentId` and `shareCode`, decodes each to an
   `HTMLImageElement`, concurrently, with no budget (D45). A failure skips that id.
-- Alt text in exports: `svgImageShape` writes `<title>` (escaped) inside `<image>` when `el.alt` is non-empty; the
-  PowerPoint picture of an image element carries `descr` (`PptxPicture.descr`, `pictureXml`); a Word zone's
+- Alt text in exports: `svgImageShape` writes `<title>` (escaped) inside `<image>` when `el.alt` is non-empty; a Word zone's
   `DocxImage.descr` is `imageAltTextOf(elements, ids)`, the non-empty `alt` of the zone's image members in paint order
   joined with `"; "`, written on `wp:docPr` and `pic:cNvPr`. PNG, GIF and PDF carry none.
 - `describeBoxedExport`: `radius = BORDER_RADIUS_PX[borderRadius]` or 4, `objectFit ??
@@ -529,49 +528,49 @@ O6 to O9 exist; the cap, R2 and sweep failures are the service's own logs ([medi
 
 ## Testing
 
-| Rule                                                    | Test                                                                                           | File                                                                       |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 503 without the service                                 | `503 without the media service…`                                                               | `apps/api/src/routes/images.test.ts`                                       |
-| Owner required                                          | `400 listing the gallery with no owner`                                                        | `apps/api/src/routes/images.test.ts`                                       |
-| Gallery from every app, remembered                      | `lists the gallery from every app…`                                                            | `apps/api/src/routes/images.test.ts`                                       |
-| Upload, dedupe, owner remembered; guest hashed          | `uploads to the service…`, `keeps a guest's id…`                                               | `apps/api/src/routes/images.test.ts`                                       |
-| Type and size refused before the service                | `refuses an unsupported type or an oversize file…`                                             | `apps/api/src/routes/images.test.ts`                                       |
-| Service refusals passed on                              | `passes the service's refusals on…`                                                            | `apps/api/src/routes/images.test.ts`                                       |
-| Hash shortcut only for the owner's editor (E4a)         | `the hash-only dedupe shortcut` suite                                                          | `apps/api/src/routes/images.test.ts`                                       |
-| Read: owner, unknown id remembered, document gate       | `the byte read` suite                                                                          | `apps/api/src/routes/images.test.ts`                                       |
-| Read of another app's upload through a document         | `serves an image uploaded in another app…`                                                     | `apps/api/src/routes/images.test.ts`                                       |
-| Workbench session read                                  | `under a workbench session` suite                                                              | `apps/api/src/routes/images.test.ts`                                       |
-| Delete: owner, idempotent, forgotten here               | `DELETE` suite                                                                                 | `apps/api/src/routes/images.test.ts`                                       |
-| A document's images pushed on save, link, unlink, purge | `a document's images` suite                                                                    | `apps/api/src/media.test.ts`                                               |
-| Account deletion and guest merge reach the service      | `the account` suite                                                                            | `apps/api/src/media.test.ts`                                               |
-| Hosted profile points at the media service              | `turns telemetry on and points each environment…`                                              | `apps/api/src/hosted-vars.test.ts`                                         |
-| Sniff, strip, caps, dedupe, racing inserts              | the service's suites                                                                           | `liveworkspace/apps/media/src/*.test.ts`                                   |
-| Whitelist, cap, no SVG                                  | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES`                                                      | `packages/api-schema/src/image-limits.test.ts`                             |
-| Usage from the media service                            | `usageOf`                                                                                      | `apps/api/src/routes/images.test.ts`                                       |
-| Reference index and its writers                         | [Image reference index](image-reference-index.md#testing)                                      |                                                                            |
-| Preview embeds, missing or unservable placeholder       | three `drawDocument` tests                                                                     | `apps/api/src/thumbnail.test.ts`                                           |
-| Embed budget in document order                          | `spends a total budget in document order…`                                                     | `packages/api-schema/src/embed-images.test.ts`                             |
-| Export embeds `<image>`, placeholder without href       | `image elements` suite                                                                         | `packages/document/src/svg-render.test.ts`                                 |
-| Client gate: type, size, empty, error mapping           | `uploadImageFile` suites                                                                       | `apps/editor/lib/upload-image.test.ts`                                     |
-| Upload headers, 503 → null                              | `apiUploadImage`, `apiListImages` suites                                                       | `apps/editor/lib/api-client.test.ts`                                       |
-| Alt text cleaned: bidi, white space, ends, cap, empty   | `cleanImageAlt` suite                                                                          | `packages/document/src/image-alt.test.ts`                                  |
-| Every stored path cleans `alt`; untouched list kept     | `cleanImageAlts` suite                                                                         | `packages/document/src/image-alt.test.ts`                                  |
-| Cleaning a large tab stays in budget                    | `alt text clean budgets` suite                                                                 | `packages/document/src/image-alt.perf.test.ts`                             |
-| A Participant's `alt` lands cleaned                     | `cleans a Participant's alt text…`                                                             | `packages/document/src/participant-content.test.ts`                        |
-| SVG `<title>` from alt                                  | `titles the picture with its alt text…`                                                        | `packages/document/src/svg-render.test.ts`                                 |
-| PowerPoint `descr`, Word zone `descr`                   | `writes an image’s alt text as its picture’s descr…`, `writes a zone’s alt text as its descr…` | `apps/editor/lib/office-export/pptx.test.ts`, `docx.test.ts`               |
-| Write, no-op on same, empty removes                     | `setImageAlt` suite                                                                            | `apps/editor/hooks/canvas/useEditorImages.test.ts`                         |
-| Field: draft, Enter, blur, Escape, read-only, count     | `ImageAltTextField` suite                                                                      | `apps/editor/components/palette/ImageAltTextField.test.tsx`                |
-| Editor's Image section offers it only with a picture    | `the Image section’s Alt Text` suite                                                           | `apps/editor/components/palette/EditorContextMenu.image-alt.test.tsx`      |
-| Viewer reads, Participant writes, in the role menu      | `ReadOnlyElementMenuHost alt text` suite                                                       | `apps/editor/components/palette/ReadOnlyElementMenuHost.alt-text.test.tsx` |
-| Canvas name is the alt text                             | `names a picture by its alt text…`                                                             | `apps/editor/lib/element-names.test.ts`                                    |
-| Placeholder factory, aspect lock on                     | `createImage drops a 200x150 placeholder…`                                                     | `packages/document/src/factories.test.ts`                                  |
-| No colour controls                                      | `supportsColours covers … freehand; not image`                                                 | `packages/document/src/geometry.test.ts`                                   |
-| Offline data-URI rewrite                                | `offline-images` suites                                                                        | `apps/editor/lib/offline/offline-images.test.ts`                           |
-| Palette hides without the service `[QB1]`               | none                                                                                           |                                                                            |
-| Set / Cleared image log `[QB4]` (retired)               | n/a                                                                                            |                                                                            |
-| Picker, placeholder states, paste, export in browser    | none (GB8)                                                                                     |                                                                            |
-| Escaped `href`, validated `imageId` (GB1)               | none                                                                                           |                                                                            |
+| Rule                                                    | Test                                                      | File                                                                       |
+| ------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 503 without the service                                 | `503 without the media service…`                          | `apps/api/src/routes/images.test.ts`                                       |
+| Owner required                                          | `400 listing the gallery with no owner`                   | `apps/api/src/routes/images.test.ts`                                       |
+| Gallery from every app, remembered                      | `lists the gallery from every app…`                       | `apps/api/src/routes/images.test.ts`                                       |
+| Upload, dedupe, owner remembered; guest hashed          | `uploads to the service…`, `keeps a guest's id…`          | `apps/api/src/routes/images.test.ts`                                       |
+| Type and size refused before the service                | `refuses an unsupported type or an oversize file…`        | `apps/api/src/routes/images.test.ts`                                       |
+| Service refusals passed on                              | `passes the service's refusals on…`                       | `apps/api/src/routes/images.test.ts`                                       |
+| Hash shortcut only for the owner's editor (E4a)         | `the hash-only dedupe shortcut` suite                     | `apps/api/src/routes/images.test.ts`                                       |
+| Read: owner, unknown id remembered, document gate       | `the byte read` suite                                     | `apps/api/src/routes/images.test.ts`                                       |
+| Read of another app's upload through a document         | `serves an image uploaded in another app…`                | `apps/api/src/routes/images.test.ts`                                       |
+| Workbench session read                                  | `under a workbench session` suite                         | `apps/api/src/routes/images.test.ts`                                       |
+| Delete: owner, idempotent, forgotten here               | `DELETE` suite                                            | `apps/api/src/routes/images.test.ts`                                       |
+| A document's images pushed on save, link, unlink, purge | `a document's images` suite                               | `apps/api/src/media.test.ts`                                               |
+| Account deletion and guest merge reach the service      | `the account` suite                                       | `apps/api/src/media.test.ts`                                               |
+| Hosted profile points at the media service              | `turns telemetry on and points each environment…`         | `apps/api/src/hosted-vars.test.ts`                                         |
+| Sniff, strip, caps, dedupe, racing inserts              | the service's suites                                      | `liveworkspace/apps/media/src/*.test.ts`                                   |
+| Whitelist, cap, no SVG                                  | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES`                 | `packages/api-schema/src/image-limits.test.ts`                             |
+| Usage from the media service                            | `usageOf`                                                 | `apps/api/src/routes/images.test.ts`                                       |
+| Reference index and its writers                         | [Image reference index](image-reference-index.md#testing) |                                                                            |
+| Preview embeds, missing or unservable placeholder       | three `drawDocument` tests                                | `apps/api/src/thumbnail.test.ts`                                           |
+| Embed budget in document order                          | `spends a total budget in document order…`                | `packages/api-schema/src/embed-images.test.ts`                             |
+| Export embeds `<image>`, placeholder without href       | `image elements` suite                                    | `packages/document/src/svg-render.test.ts`                                 |
+| Client gate: type, size, empty, error mapping           | `uploadImageFile` suites                                  | `apps/editor/lib/upload-image.test.ts`                                     |
+| Upload headers, 503 → null                              | `apiUploadImage`, `apiListImages` suites                  | `apps/editor/lib/api-client.test.ts`                                       |
+| Alt text cleaned: bidi, white space, ends, cap, empty   | `cleanImageAlt` suite                                     | `packages/document/src/image-alt.test.ts`                                  |
+| Every stored path cleans `alt`; untouched list kept     | `cleanImageAlts` suite                                    | `packages/document/src/image-alt.test.ts`                                  |
+| Cleaning a large tab stays in budget                    | `alt text clean budgets` suite                            | `packages/document/src/image-alt.perf.test.ts`                             |
+| A Participant's `alt` lands cleaned                     | `cleans a Participant's alt text…`                        | `packages/document/src/participant-content.test.ts`                        |
+| SVG `<title>` from alt                                  | `titles the picture with its alt text…`                   | `packages/document/src/svg-render.test.ts`                                 |
+| Word zone `descr`                                       | `writes a zone’s alt text as its descr…`                  | `apps/editor/lib/office-export/docx.test.ts`                               |
+| Write, no-op on same, empty removes                     | `setImageAlt` suite                                       | `apps/editor/hooks/canvas/useEditorImages.test.ts`                         |
+| Field: draft, Enter, blur, Escape, read-only, count     | `ImageAltTextField` suite                                 | `apps/editor/components/palette/ImageAltTextField.test.tsx`                |
+| Editor's Image section offers it only with a picture    | `the Image section’s Alt Text` suite                      | `apps/editor/components/palette/EditorContextMenu.image-alt.test.tsx`      |
+| Viewer reads, Participant writes, in the role menu      | `ReadOnlyElementMenuHost alt text` suite                  | `apps/editor/components/palette/ReadOnlyElementMenuHost.alt-text.test.tsx` |
+| Canvas name is the alt text                             | `names a picture by its alt text…`                        | `apps/editor/lib/element-names.test.ts`                                    |
+| Placeholder factory, aspect lock on                     | `createImage drops a 200x150 placeholder…`                | `packages/document/src/factories.test.ts`                                  |
+| No colour controls                                      | `supportsColours covers … freehand; not image`            | `packages/document/src/geometry.test.ts`                                   |
+| Offline data-URI rewrite                                | `offline-images` suites                                   | `apps/editor/lib/offline/offline-images.test.ts`                           |
+| Palette hides without the service `[QB1]`               | none                                                      |                                                                            |
+| Set / Cleared image log `[QB4]` (retired)               | n/a                                                       |                                                                            |
+| Picker, placeholder states, paste, export in browser    | none (GB8)                                                |                                                                            |
+| Escaped `href`, validated `imageId` (GB1)               | none                                                      |                                                                            |
 
 ## Constants and configuration
 

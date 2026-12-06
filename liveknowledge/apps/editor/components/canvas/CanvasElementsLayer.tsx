@@ -35,10 +35,8 @@ import { FindHighlightOverlay } from '@/components/find/FindHighlightOverlay';
 import { LayerSelectionChrome } from '@/components/canvas/LayerSelectionChrome';
 import type { BoxedShared } from '@/components/canvas/boxed-shared';
 import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
-import { ZoomedLaserOverlay } from '@/components/canvas/view-readers';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PageClip } from '@/components/canvas/PageClip';
-import { shownPagesOf } from '@/lib/flashcard-stack';
 
 // What a drawn arrow resolves its ends against on a board with no arrows yet.
 const EMPTY_ELEMENT_INDEX: ElementIndex = new Map();
@@ -85,7 +83,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     drawDrag,
     imageContext,
     isPaintMode,
-    laserTrails,
     onBeginArrowCurveDrag,
     onBeginArrowCurvePointDrag,
     onBeginArrowBend,
@@ -325,10 +322,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
             disabled in CSS, only the inner arrow line picks them up. */}
         {/* Pages mode cuts elements off at the page edges (PageClip). */}
         <PageClip
-          // A stack shows the page in front alone, so only its elements show (shownPagesOf).
-          pages={props.pagesMode ? shownPagesOf(props.pagesMode) : null}
-          // A page under a layout preview shows only the preview.
-          hiddenPageId={props.pagesMode?.layoutPreview?.pageId ?? null}
+          pages={props.pagesMode ? props.pagesMode.pages : null}
           elements={elements}
           layers={tabLayers}
         >
@@ -387,12 +381,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
           <FindHighlightOverlay elements={elements} />
 
           <RemoteCursors cursors={remoteCursors} paint={identityVars} />
-
-          {/* Laser overlay sits inside the viewport-transformed wrapper
-            so trail coordinates (canvas-space) pan + zoom with
-            elements. The overlay component owns its own RAF loop
-            and only runs while there's at least one active trail. */}
-          <ZoomedLaserOverlay trails={laserTrails} />
 
           {/* What a relayed changeset touched (docs/specs/024-agents/agent-changesets.md "In the editor"):
           above the elements, below the selection chrome. */}

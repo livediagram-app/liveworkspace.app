@@ -182,8 +182,9 @@ takes these blocks:
   `lvd-arrow-*`, `lvd-icon-*`, `lvd-prog-*`, `lvd-rating-*` and `lvd-pie-*`, with
   their reduced-motion block.
 - `[data-insert-shift]`.
-- The presentation slide transitions (`lvd-slide-*`, `[data-slide-move]` and the reduced-motion
-  fade).
+- The fork's slide-move rules (`lvd-slide-*`, `[data-slide-move]` and the reduced-motion fade). Nothing in
+  liveknowledge runs a slide move ([Not in liveknowledge](../../002-project-scope/not-in-liveknowledge.md)), so they
+  draw nothing.
 - `longpress-hold` and the new `element-pop-in`.
 
 The only change on the way is `element-pop-in`. Non-motion canvas rules stay in `globals.css`:
@@ -193,10 +194,6 @@ the sticky peel, cursors and note ink.
 
 - **The root takes no part**: `html { view-transition-name: none; }` in the editor's `globals.css`, so only a named
   surface is captured.
-- **The canvas surface** (slide moves) keeps its classes in `canvas-motion.css`: `slide-in`, `slide-forward`,
-  `slide-back` and `slide-fade`, on `::view-transition-old(.<class>)` and `::view-transition-new(.<class>)`, with
-  `::view-transition-group(.<class>)` held still (`animation: none`). They reuse the `lvd-slide-*` keyframes and
-  `--lvd-slide-ms`; the only other slide rule is the `[data-slide-move='pending']` hold.
 - **The page switch** (`page-switch`, docs/specs/030-knowledgebase/page-surface.md "Switching pages") keeps its
   class in `canvas-motion.css` too: the page's scroll container, its group held still, the old picture
   `lvd-page-out` 110 ms and the new `lvd-page-in` 220 ms after 70 ms (blueprint page-surface.md "Switching pages").
@@ -351,7 +348,6 @@ logging, because motion isn't a decision point.
 | Chrome animations settle in 250ms at runtime | `apps/editor/e2e/motion-budget.spec.ts`                                                         |
 | The root takes no View Transition part       | `apps/editor/app/view-transitions.test.ts`                                                      |
 | View Transition classes stay in their files  | `apps/editor/app/view-transitions.test.ts`                                                      |
-| Slide moves animate, reduced motion cuts     | `apps/editor/e2e/perf/slide-transition.perf.ts`, `PresentationHost.test.tsx`                    |
 
 ### The runtime guard
 

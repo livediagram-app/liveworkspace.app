@@ -36,22 +36,11 @@ export {
 // their buttons, docs/specs/007-editor/toolbar-layout.md).
 export type PanelId =
   | 'collaborate'
-  | 'minimap'
-  // Laser Panel (docs/specs/008-canvas/laser-panel.md): the pen's settings, present only while the Laser
+  // Format Panel (docs/specs/008-canvas/format-panel.md): what the painter copies, present only while the Format
   // tool is.
-  | 'laser'
-  // Spotlight Panel (docs/specs/008-canvas/spotlight-panel.md): the light's look, on the same terms.
-  | 'spotlight'
-  // Format Panel (docs/specs/008-canvas/format-panel.md): what the painter copies, on the same terms.
   | 'format';
 
-export const PANEL_IDS: readonly PanelId[] = [
-  'collaborate',
-  'minimap',
-  'laser',
-  'spotlight',
-  'format',
-];
+export const PANEL_IDS: readonly PanelId[] = ['collaborate', 'format'];
 
 export type PanelLayout = PanelLayoutOf<PanelId>;
 
@@ -61,11 +50,8 @@ export const DEFAULT_PANEL_CORNER: Record<PanelId, PanelCorner> = {
   // Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): a popover over its cluster
   // button, so its corner is only where a stored layout falls back to.
   collaborate: 'bottom-right',
-  minimap: 'bottom-left',
-  // The tool panels: bottom-right, above the bottom cluster. Each exists only while its tool does, so it joins and
+  // The Format Panel: bottom-right, above the bottom cluster. It exists only while its tool does, so it joins and
   // leaves its corner stack.
-  laser: 'bottom-right',
-  spotlight: 'bottom-right',
   format: 'bottom-right',
 };
 
@@ -87,7 +73,6 @@ export const {
   ids: PANEL_IDS,
   defaultCorner: DEFAULT_PANEL_CORNER,
   defaultStacks: {
-    'bottom-left': ['minimap'],
     'bottom-right': ['collaborate'],
   },
   storageKey: STORAGE_KEY,

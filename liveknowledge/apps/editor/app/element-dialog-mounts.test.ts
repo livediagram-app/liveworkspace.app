@@ -5,10 +5,5 @@ import { elementDialogMountGaps } from '@liveworkspace/workbench/lib/element-dia
 // Every open-for-id state the editor declares has its dialog mounted in components/dialogs/EditorElementDialogs.tsx.
 it('mounts a dialog for every open-for-id state', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  // Declared here, mounted by another file that gates itself.
-  const elsewhere = {
-    layoutsOpenFor:
-      'components/canvas/CanvasPages.tsx (a page layouts popover, not an element dialog)',
-  };
-  expect(elementDialogMountGaps(root, elsewhere)).toEqual([]);
+  expect(elementDialogMountGaps(root, {})).toEqual([]);
 });

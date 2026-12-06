@@ -8,13 +8,9 @@ import {
   flyoutTagline,
   SHORT_CARD_LIST,
 } from './category-flyout-groups';
-import { paletteCategoriesFor } from './palette-layouts';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // The category flyout's arrangement (docs/specs/007-editor/toolbar-layout.md "The category bar").
-
-const tiles = (id: string): PaletteTileDef[] =>
-  paletteCategoriesFor().find((c) => c.id === id)?.tiles ?? [];
 
 const tile = (id: string, dividerAfter = false): PaletteTileDef => ({
   id,
@@ -56,16 +52,6 @@ describe('a flyout’s layout', () => {
 });
 
 describe('a flyout’s groups', () => {
-  it('heads Data and Components by the tile that starts each group', () => {
-    expect(flyoutGroups(tiles('data')).map((g) => g.title)).toEqual(['Charts', 'Meters', 'Tables']);
-    expect(flyoutGroups(tiles('components')).map((g) => g.title)).toEqual([
-      'Layout',
-      'Page Blocks',
-      'Code',
-      'Lists',
-    ]);
-  });
-
   it('keeps a half-named category as one block, and has nothing to show for no tiles', () => {
     expect(flyoutGroups([tile('a', true), tile('b')])).toEqual([
       {

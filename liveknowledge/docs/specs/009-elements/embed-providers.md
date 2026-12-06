@@ -15,7 +15,7 @@ The parser, the poster URL and the embed origin are the only provider-specific p
 [YouTube video element](youtube-video.md), so each provider is one more case in them. There
 is no `provider` field: the provider is derived from the link, like the video id.
 
-Slides and articles show live third-party content: a prototype, a video, a doc. The hard part, an iframe that
+Pages show live third-party content: a prototype, a video, a doc. The hard part, an iframe that
 does not eat the canvas, is shared with the YouTube element.
 
 ## `embedTargetFor`
@@ -53,9 +53,10 @@ away the whole reason the poster-then-iframe design exists.
 
 ## One tile per provider
 
-The palette shows **seven tiles, not one generic Embed**: YouTube, Vimeo,
-Loom, Figma, Google Docs, Website and Embed File, collapsed behind a single **Embed** row in the Media
-tab that opens in place.
+In liveknowledge the writing embeds through the slash menu's **Embed File** block; the palette has no Media
+category. Where an editor's palette has one (livedocuments), it shows **seven tiles, not one generic Embed**:
+YouTube, Vimeo, Loom, Figma, Google Docs, Website and Embed File, collapsed behind a single **Embed** row that opens in
+place.
 
 A single generic tile hides which services actually work: somebody wanting to
 drop a Figma file has no way to know they can. Always-visible rows would

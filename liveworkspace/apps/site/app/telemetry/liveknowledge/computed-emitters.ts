@@ -65,15 +65,6 @@ const CLI_VERBS = countedVerbs().map((v) => pascalToken(v.id));
 // Each tool the MCP server registers, from its verb (packages/agent-verbs mcp-tools.ts), as pascalToken(name).
 const MCP_TOOLS = MCP_TOOL_VERBS.map((v) => pascalToken(v.mcp.tool));
 
-// The Quick Style bar's buttons (apps/editor/components/canvas/quick-style-sections.tsx QUICK_BAR_SECTIONS), the
-// `UI·Opened·QuickStyle<name>` type as a button's popover, or its row in a phone's Appearance sheet, opens.
-const QUICK_BAR_BUTTONS = (() => {
-  const source = read('editor/components/canvas/quick-style-sections.tsx');
-  const start = source.indexOf('export const QUICK_BAR_SECTIONS');
-  const block = source.slice(start, source.indexOf('];', start));
-  return [...block.matchAll(/\bname: '([A-Za-z]+)'/g)].map((m) => `QuickStyle${m[1]!}`);
-})();
-
 // The Appearance settings' labels (@liveworkspace/ui appearance-cycle.ts), the
 // editor's `UI·Toggled` type on an explicit pick.
 const APPEARANCE_LABELS = tokensAfter(
@@ -96,14 +87,6 @@ const TRASH_TYPES = tokensAfter(
   'const [from, setFrom] = useState<',
   '>',
 );
-
-// The presenter settings: `Presentation-<field>` per PresentationConfig key.
-const PRESENTATION_FIELDS = (() => {
-  const source = read('editor/lib/presentation-config.ts');
-  const start = source.indexOf('export type PresentationConfig = {');
-  const block = source.slice(start, source.indexOf('\n};', start));
-  return [...block.matchAll(/^ {2}([a-zA-Z]+)\??:/gm)].map((m) => `Presentation-${m[1]}`);
-})();
 
 // The Settings dialog's UI Scale part sliders (settings-catalogue.ts uiScalePartRow): each sends
 // `UI·Changed·<changed>` with the `changed` its call names.
@@ -280,7 +263,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ELEMENT_KINDS,
     open: ELEMENT_WHY,
   },
-  'apps/editor/app/document/[id]/useSlideDeck.ts UI·Changed': { values: PRESENTATION_FIELDS },
   'apps/editor/components/dialogs/settings/settings-catalogue.ts UI·Changed': {
     values: UI_SCALE_PARTS,
   },
@@ -330,19 +312,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // The landing funnel (docs/specs/019-marketing/landing-funnel.md): the CTA a /new visit came from.
   'apps/editor/app/new/useCtaAttribution.ts Cta·Opened': { values: ALL_CTA_SOURCES },
   'apps/editor/app/new/useCtaAttribution.ts Cta·Created': { values: ALL_CTA_SOURCES },
-  // A phone's Appearance (docs/specs/007-editor/pages-mode.md "Beside the cog"): opening it, then the row's own control.
-  'apps/editor/components/canvas/PageAppearanceButton.tsx UI·Opened': {
-    values: [
-      'PageAppearance',
-      'PageArticleStyleButton',
-      'ThemePicker',
-      'PageArticleTextButton',
-      'PageLayoutsButton',
-      'PageBackgroundButton',
-    ],
-    open: 'the Appearance sheet, or the row it opened',
-  },
-  'apps/editor/components/canvas/QuickStyleBar.tsx UI·Opened': { values: QUICK_BAR_BUTTONS },
   'apps/editor/components/dialogs/SettingsDialog.tsx UI·Opened': {
     values: ['SettingsAppearance', 'SettingsEditor', 'SettingsAccount', 'SettingsPrivacy'],
     open: 'Settings<Category>, one per Settings category',
@@ -366,10 +335,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
       'Command',
       'Workspace',
     ],
-  },
-  // Pages mode's Contents (the workbench's shared usePageContents hands its door the use to send).
-  'apps/editor/hooks/ui/usePageContents.ts UI·Used': {
-    values: ['PageContentsJump', 'PageContentsReorder'],
   },
   'packages/workbench/src/hooks/ui/useImageSearch.ts Error·Warning': {
     values: IMAGE_SEARCH_WARNINGS,
@@ -408,11 +373,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   },
   'apps/editor/components/tour/KnowledgeToursHost.tsx UI·View': {
     values: KNOWLEDGE_TOUR_STEP_SOURCE,
-  },
-  // The shared hook's flush on page hide sends what was scheduled: every canvas-panel slider.
-  // The laser and eraser settings each editor's tool configs name (hooks/canvas/use*Config.ts).
-  'packages/workbench/src/hooks/canvas/createToolConfig.ts UI·Changed': {
-    values: ['LaserWidth', 'LaserColour', 'LaserTrail', 'LaserEffect'],
   },
   'apps/editor/hooks/persistence/useOfflineConversion.ts Document·Moved': {
     values: ['SavedToCloud', 'TakenOffline'],

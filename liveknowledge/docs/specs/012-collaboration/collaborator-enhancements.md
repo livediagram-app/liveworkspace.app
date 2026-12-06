@@ -84,15 +84,14 @@ result for a click whose obvious meaning is "tell me about this person".
 
 ### The problem
 
-In a busy session everyone's cursor and name pill move over the canvas at once. Only presenting hid them
-([Presentation mode](presentation-mode.md)). One person who just wants to read or work without the movement had
+In a busy session everyone's cursor and name pill move over the canvas at once. One person who just wants to read or work without the movement had
 no way to turn them off for themselves.
 
 ### The behaviour
 
 - **One switch, Hide Participant Cursors**, off by default. On, this screen stops drawing other people's
   cursor arrows and name pills. Nothing else changes: avatars on the tabs, the Collaborators modal, Follow,
-  selection discs and locks, laser trails and agents' focus rings all stay, and everyone else still sees your
+  selection discs and locks and agents' focus rings all stay, and everyone else still sees your
   cursor.
 - **Two places, one value.** The switch is in Settings under **Panels › Collaborate**, and the same switch sits
   at the foot of the Collaborators modal, one click away when a session gets busy. Flipping either flips both.
@@ -108,7 +107,7 @@ no way to turn them off for themselves.
 - **Only where cursors are drawn.** The switch shows, in Settings and in the Collaborators modal, only while
   the tab you are on draws other people's cursors. Where none are drawn it is absent from both, and from search
   (the Settings dialog's and the editor's), since there it could change nothing. The stored value is untouched:
-  back on a tab that draws cursors, the switch is there again as you left it. In liveknowledge every tab draws them: infographic, slide and article pages all sit on the one canvas the cursors move over, so the switch always shows.
+  back on a tab that draws cursors, the switch is there again as you left it. In liveknowledge every page draws them (a knowledgebase page sits on the one canvas the cursors move over), so the switch always shows.
 
 ### Implementation notes
 

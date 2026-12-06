@@ -7,6 +7,10 @@ origin (`LIVEKNOWLEDGE_BASE_URL`) and its telemetry key (`LIVEKNOWLEDGE_TELEMETR
 custom domain on the one MCP that serves connections made before, narrowed to liveknowledge, until their token ends.
 Builds on [Public API and API tokens](public-api-and-tokens.md).
 
+The slide, infographic and paper page kinds some tools below still take are the document model's, which the editor no
+longer offers: they stay until the tools move to knowledgebase pages (build plan step 13,
+[Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why").
+
 ## 1. Goal
 
 Let a person connect liveknowledge to whatever AI tool they already drive (Claude
@@ -15,7 +19,7 @@ desktop/web, Claude Code, any MCP client) and, from inside that tool:
 1. **Find and view** the documents they already have: search by name, get back a
    link to open in the editor **and an inline image** of the document.
 2. **Create** a new document from a request, e.g. point the AI at a codebase and
-   have it write an article or a slide deck explaining it.
+   have it write knowledgebase pages explaining it.
 3. **Edit** an existing document: a full rework of a tab, or a small adjustment.
 
 **The calling LLM does the thinking; the MCP is only the bridge.** This is the
@@ -899,8 +903,8 @@ helpers are `@liveworkspace/mcp-kit`'s, the same for every product, so each find
 **Listing copy** (for the submission form):
 
 - **Server name:** liveknowledge
-- **One-liner:** Write articles, slide decks and infographics on liveknowledge from a chat.
-- **Description:** liveknowledge is a free editor for articles, slide decks and infographics, live for everyone on a document. Connect it and Claude can find your documents, read pages and articles, write an article from Markdown, add and lay out slides and infographic pages from ready-made layouts, change their text and elements, answer comment threads, share a link and tidy your library. Every change appears live for anyone with the document open.
+- **One-liner:** Read and write your team's knowledgebase on liveknowledge from a chat.
+- **Description:** liveknowledge is a team knowledgebase, for people and for AI, live for everyone on it. Connect it and Claude can find your knowledgebases, search and read their pages, write a page from Markdown, change its text and elements, answer comment threads, share a link and tidy your library. Every change appears live for anyone with the document open.
 - **Categories:** Productivity; Writing; Design
 - **Server URL:** `https://mcp.liveworkspace.app/mcp` (the one MCP)
 - **Documentation:** `https://www.liveknowledge.app/help/account-and-data/connect-ai-mcp/`
@@ -911,8 +915,7 @@ helpers are `@liveworkspace/mcp-kit`'s, the same for every product, so each find
 - **Allowed link URIs:** `https://www.liveknowledge.app`
 - **Use cases:**
   - Write a report or a brief as an article.
-  - Turn notes into a slide deck from ready-made layouts.
-  - Make a poster or an infographic page.
+  - Turn meeting notes into a page of the team handbook.
   - Read a document and revise it as asked.
 - **Before connecting:** a free liveworkspace account (sign-in is required; guests can't connect).
 - **Reads and writes:** both. Reads: find, read, and list templates, icons, images, threads and the Trash. Writes:

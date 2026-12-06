@@ -38,7 +38,7 @@ content write (editor, collaborators, MCP, API token), so the version covers eve
 
 ### Pages tabs
 
-A first tab in Pages (pages: infographics, slides, articles)
+A first tab with pages (a knowledgebase page; or another kind a livedocuments JSON import brought)
 draws as **its first page alone**, drawn as the page export draws it
 (`renderPageToSvg`, [Pages](../007-editor/pages-mode.md) "Export"): the page's sheet and
 background, an article page's estimated writing, and the elements reaching

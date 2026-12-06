@@ -314,7 +314,6 @@ export function ElementDataSections({
               target={shapeTarget}
               sectionProps={sectionProps}
               onSetRows={props.onSetWebRows}
-              ops={props.elementStyle}
             />
           ) : null}
           {/* Checklist (docs/specs/009-elements/checklist.md) — the rows: done toggles, text, add / remove. */}

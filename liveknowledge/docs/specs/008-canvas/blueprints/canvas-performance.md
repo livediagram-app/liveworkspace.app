@@ -21,13 +21,7 @@ Derived from [Canvas performance](../canvas-performance.md). The measurements it
 | `../packages/element-model/src/svg-render-arrows.ts`                   | The export builds one grid per render and queries it                                                                                                                                                                                                                                               |
 | `../packages/workbench/src/hooks/canvas/useArrowLabelLayouts.ts`       | `draftLayout` identity-stable across passes                                                                                                                                                                                                                                                        |
 | `apps/editor/lib/stock-colour-projector.ts`                            | Same board in, same array out (`lastIn` / `lastOut`)                                                                                                                                                                                                                                               |
-| `../packages/workbench/src/hooks/canvas/useSettledElements.ts`         | What the Map draws: frozen during element gestures, throttled otherwise                                                                                                                                                                                                                            |
 | `apps/editor/hooks/canvas/useDocumentHistory.ts`                       | `historyTick` through `withPresent`: an unchanged tab hands back the same history                                                                                                                                                                                                                  |
-| `../packages/workbench/src/components/canvas/PageTitleBar.tsx`         | The page's title bar card: no backdrop filter                                                                                                                                                                                                                                                      |
-| `apps/editor/components/canvas/CanvasPageSheet.tsx`                    | One page's sheet and chrome, memoised; `PageSheetActions`                                                                                                                                                                                                                                          |
-| `apps/editor/lib/article/page-writing-bars.ts`                         | `writingBarsByPage` (every page's bars in one pass), `sameBars`                                                                                                                                                                                                                                    |
-| `apps/editor/hooks/ui/usePageThumbnails.ts`                            | Keeps a page's picture while its elements, bars and article style hold                                                                                                                                                                                                                             |
-| `apps/editor/components/canvas/Minimap.tsx`                            | Draws `useSettledElements(elements)`                                                                                                                                                                                                                                                               |
 | `../packages/workbench/src/hooks/canvas/useEdgeAwarePlacement.ts`      | Takes `suspended`; never measures while suspended                                                                                                                                                                                                                                                  |
 | `apps/editor/components/canvas/CanvasSelectionToolbars.tsx`            | `toolbarsStale` includes `selectionMoving`                                                                                                                                                                                                                                                         |
 | `../packages/workbench/src/hooks/canvas/useCanvasLongTaskLog.ts`       | The `[canvas-perf] long task` debug log                                                                                                                                                                                                                                                            |
@@ -62,7 +56,6 @@ Derived from [Canvas performance](../canvas-performance.md). The measurements it
 | Element grid     | `ElementGrid`                   | The spatial index of boxed element bounds                                                     |
 | Arrow frame      | `ArrowViewFrame`                | An arrow's resolved `from`, `to`, `pathD`, `curveAnchors`, `curveControl`, `elbowPoint`       |
 | Holes            | `holes: Rect[]`                 | The route-behind rects punched from an arrow                                                  |
-| Settled elements | `useSettledElements`            | The elements the Map draws                                                                    |
 | Reference board  | `buildReferenceBoard`           | The seeded synthetic board                                                                    |
 | Budget row       | `BudgetRow`                     | One line of the spec's budget table, with its measured value and verdict                      |
 
@@ -98,8 +91,6 @@ Derived from [Canvas performance](../canvas-performance.md). The measurements it
 - `createStockColourProjector` keeps the last board it was given (`lastIn`) and its projection
   (`lastOut`): the same array on the same surface returns `lastOut` without walking it. A surface
   change clears both, with the per-element cache.
-- `visibleLayerElements` is memoised over `elements` and `tabLayers` where the Map reads it
-  (`useCanvasChromePanels`).
 
 ### An update that changes nothing renders nothing
 
@@ -109,61 +100,6 @@ Derived from [Canvas performance](../canvas-performance.md). The measurements it
   the same history React bails out of the editor's render.
 - Measured on a 100-page article (1,102 blocks, 60 margin notes), WebKit at 1180x820, 20 keys:
   React commits 40 → 12; the editor root's renders 20 → 3.
-
-### Chrome on every page draws no backdrop filter
-
-- `PageTitleBar`'s card is `bg-white/95` (`dark:bg-slate-900/95`) with its border and shadow, and no
-  `backdrop-blur-*`. Measured on the same article, WebKit at 1180x820, 20 keys: the time from each
-  key's `input` to the next task 45 → 5 ms; frames over 50 ms 31 → 0; p95 frame 102 → 27 ms. Taking
-  the blur off alone, or the card's shadow alone, gave the same: the blur is what re-runs.
-
-### A render of the pages re-renders only the pages it changed
-
-- `CanvasPages` renders each page as `CanvasPageSheet` (`components/canvas/CanvasPageSheet.tsx`, `React.memo`): the
-  page (one `LaidOutPage` per change of the stored pages), the zoom, and per-page values (its background, name, article
-  style, the buttons it shows, its open, request and invite state as booleans and counters). What it does goes
-  through one `PageSheetActions` bag from `useStableCallbacks`, whose handles keep their identity and run the newest
-  closure, so the editor's new view, new `PageEdits` and new closures on every render reach no sheet. A value only a
-  few pages use (the deck for Notes, the edits for Tidy, a stack's row and article) is passed only to a page whose
-  button shows it.
-- `usePagesMode` keeps `themeBackgrounds` per theme (`useMemo`), so the Background button's presets hold.
-- Measured on the same 100-page article, WebKit at 1180x820 (React renders counted per component): six bursts of
-  typing with a second's pause after each, page title bar renders 1,632 to 2,016 → 96 (one zoom step of the view,
-  which every page shows); twenty keys, 480 → 0; every component's renders over the twenty keys 13,650 → 6,900.
-
-### Pictures of every page
-
-- `writingBarsByPage(pages, ink?, source?)`: the pages grouped by `flow`; for a flow with a mounted
-  editor, `handle.bars(ink)` once, each `rect` op given to the page whose rect holds it (the
-  predicate `pageWritingBars` keeps by: `x` in `[r.x - 1, r.x + r.width]`, `y` in
-  `[r.y - 1, r.y + r.height]`), found by a binary search on the pages' left edges; the ops keep
-  their order. A flow with no editor reads `pageWritingBars(page, ink, source)` page by page (its
-  estimate). Pages without a flow are absent from the map.
-- `sameBars(a, b)`: the same length and each pair the same object or two `rect`s with equal
-  `x`, `y`, `w`, `h`, `fill`, `r`.
-- `slideThumbFor` takes `writingBars` and draws them instead of reading `pageWritingBars`.
-- A page's picture redraws the parts that changed. `slideThumbFor` returns `parts` beside `markup`
-  (their markups joined): `{ key: 'page' }` (the sheet), `{ key: 'writing' }` (its bars, when there
-  are any), then each element by its id, boxes then arrows. Each box's markup is carried over in a
-  module `WeakMap` by its element while its key holds: the icon catalogues, the tab's font and
-  finish, the page's surface, the chart palette, whether it is a Sketch backdrop, what a chart sits
-  on and its pictures' URLs (`thumbImageIds([el])` resolved). Arrows are drawn every time (they
-  read their ends, their holes and the tab's label pass).
-- `PageContentsList`'s `Picture` (`@liveworkspace/workbench`) draws `thumb.parts`, when given, as one
-  `PicturePart` each: a memoised `<g>` whose markup is sanitized and set only when its string
-  changed, keyed by the part's key. A thumb with no parts sets `markup` whole, as before.
-- Measured on the reference board, its page in the docked sidebar, at the reference speed: a drop's
-  picture task (build, sanitize, parse) and the frame after it (a restyle of about 4,000 nodes,
-  layout, paint) were 43 and 56 ms.
-- `usePageThumbnails`: the shared inputs (a change redraws every picture) are the tab id, layers,
-  font, finish, the icon catalogues and the canvas surface; `articles` is not among them. Each
-  page's entry keeps `bars` and `style` (`tab.articles[page.flow]?.style`) beside its page,
-  elements and picture URLs, and redraws when any of them differs.
-- `Minimap` reads every page's bars from one `writingBarsByPage` call.
-- Measured on the same article with the Contents sidebar docked, Chrome: the pictures' memo on a
-  commit 26 → 9.5 ms (what is left is reading the writing's lines off the layout). WebKit at
-  1180x820, six words each followed by a pause: frames over 50 ms 4 to 9 → 1 to 2, worst frame 128 to
-  143 → 51 to 69 ms.
 
 ### Element views render only for their own changes
 
@@ -226,9 +162,7 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
   and end, a drawn element landing) restyles no element view. It does not cover:
   - a path in its edit mode, whose cursor passes through the plane on purpose (above), so a path hover still
     restyles the board;
-  - the spotlight, whose own rules match every `[data-element-id]`, so switching to or from it restyles each
-    element once;
-  - the world's other children (`ArticleFlows`, `CanvasPages`),
+  - the world's other children (`ArticleFlows`),
     which sit outside the plane and inherit the world's cursor (pages rely on it: no cursor of their own), so a
     pan restyles an article's text.
 
@@ -248,7 +182,7 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
   arrow's `arrowViewGeometry` (frame and holes).
 - `routeBehindQueryRect(from, to)` is the rect to ask: the arrow's bounds padded by twice
   `ROUTE_BEHIND_MARGIN`, so every box whose inflated hole could meet the padded bounds is a candidate.
-- Exports, thumbnails and the Map pass a list to `svgArrow`, which asks `elementGridFor(list)` (one
+- Exports and thumbnails pass a list to `svgArrow`, which asks `elementGridFor(list)` (one
   grid per list, cached in a `WeakMap`). `DrawnArrowPreview` does the same for its occluders.
 
 ### Selection chrome while a selection moves
@@ -265,25 +199,6 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
 - `useCanvasClientOrigin(wrapperRef, active, viewKey)` measures the wrapper on activating and when
   `viewKey` changes, never after every commit. `CanvasChrome` derives `viewKey` from the pan
   offset, the zoom and `<main>`'s size, and hands it to `CanvasGuideOverlay` and `CanvasDrawPreview`; a move's frames keep it, so alignment guides read no layout.
-- The Quick Style panel's placement re-runs on `transitionend` only from the panel or an obstacle.
-
-### The Map draws settled elements
-
-- `useSettledElements(elements)`:
-  - during an element gesture it returns the elements it last returned;
-  - when that gesture ends it returns the current elements on the next render;
-  - otherwise a change shows at once if `MAP_REDRAW_MIN_MS` has passed since the last change it
-    showed, else when that much time has passed (one trailing timer, replaced, never stacked).
-- `Minimap` reads the settled elements through `useDeferredValue`, so the change that settles them (a
-  drag's release) commits first and the Map's rebuild and image parse follow as their own render
-  (measured on the reference board: the worst task after a release fell from 171-219 ms to at most
-  128 ms). `Minimap` memoises its markup on the deferred elements. Its `elements` input is memoised in
-  `useCanvasChromePanels` on `(elements, tabLayers)`, so a hidden layer never yields a new
-  array per render.
-- Pan and zoom never redraw the markup; they move only the viewport rectangle.
-- On mount the deferral has an initial value: `useDeferredValue(settled, NO_ELEMENTS)`. The first
-  render draws no picture (a server render shows it: `Minimap.test.tsx`), so opening a board mounts
-  the board in its first task and the Map's picture is built in a background render after it.
 
 ### Opening animates nothing across the board
 
@@ -351,24 +266,6 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
 - Tests: `tab-style-ease.test.ts` (busy surface attribute, root class otherwise, `easedStyleChange`), `SnapWidth.test.tsx` (no read on a re-render; the observer measures; grown content widens the box at once), `useEdgeAwarePlacement.test.tsx` (nothing read in a commit; one frame places), `app/canvas-motion.test.ts`
   (the surface attribute in the ease rule).
 
-### The Map is one image
-
-- `Minimap`'s memo builds the board's markup (`svgBoxed` / `svgArrow`, stacks first, arrows on
-  top) and wraps it in a standalone document over the padded content box (`minimapPicture`, `MinimapMap` in
-  `@liveworkspace/workbench`): `<svg xmlns viewBox width height>` + `svgShadowDefs(elements)` + the markup. Arrowheads
-  are inline polygons and masks travel with their arrows, so nothing references the page's defs.
-- It is shown as one SVG `<image>` at that box in the map's world-space `viewBox`, from a
-  `data:image/svg+xml;charset=utf-8,` URL (pure: no object URL to create or revoke), on the paper
-  colour. The window and the dim are a second `<svg>` over it (`data-minimap-view`, same box and
-  `viewBox`, `pointer-events-none`, `will-change: transform`), so a pan repaints that layer alone;
-  presses land on the picture's `<svg>`, whose `getScreenCTM` maps them to the board. Each app's
-  `Minimap` builds the picture and puts `MinimapMap` in its own panel.
-- No labels: the memo draws `elements.map(withoutLabel)` (each element without `label` / `richText`),
-  so the picture carries no `<text>` and the arrow label pass has nothing to lay out. Measured on the
-  reference board: the picture drops from 417 KB to 305 KB (550 texts, 642 lines gone), and Chrome's
-  parse-and-paint at 4x from about 210 ms to about 100 ms. `svgFontDefs` stays left out.
-- Tests: `Minimap.test.tsx` (one `<image>`, no board nodes in the page; a standalone picture).
-
 ### What comes and goes beside the board
 
 - `SplitViewFrame` calls `useBodyEndAnchor()` first: its effect appends a hidden, `aria-hidden` `div[data-body-end]`
@@ -396,16 +293,6 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
   setter. `useFollowMe` reads the followed peer's entry through `useStoreSlice`, so a viewport from
   anyone else selects the same value and renders nothing. Held by `useFollowMe.test.tsx` ("renders
   for the followed peer's viewport alone"): a hundred viewports from a peer not followed, no render.
-
-### Peers' laser trails
-
-- `usePresenceState` holds every peer's laser trail in a `createStateStore` store, and hands the
-  presence coalescer its `set`. `usePresenceRows` joins it with the local trail and the presence
-  rows through `mapStore` (`@liveworkspace/workbench/lib/state-store`), made again only when those
-  render inputs change, so `laserTrails` reaches the canvas as a store. `ZoomedLaserOverlay`
-  (`view-readers.tsx`) is the one reader (`useSyncExternalStore`). Held by
-  `usePresenceRows.test.tsx` ("renders nothing for a peer's laser trail"): fifty trail frames, no
-  render of the hook that owns the rows, and every frame reaches a subscriber.
 
 ### Typing in a long label
 
@@ -566,10 +453,6 @@ export function CanvasZoomProvider(props: { zoom: number; children: ReactNode })
 export function useCanvasZoom(): number;
 export function CounterScaled(props: ComponentProps<'div'>): ReactElement;
 
-// ../packages/workbench/src/hooks/canvas/useSettledElements.ts
-export const MAP_REDRAW_MIN_MS = 250;
-export function useSettledElements(elements: Element[]): Element[];
-
 // ../packages/workbench/src/hooks/canvas/useEdgeAwarePlacement.ts (one hook for every editor; it was a copy in each)
 export function useEdgeAwarePlacement(
   bounds: Bounds, canvasOffset: XY, zoom: number, gap: number, suspended?: boolean,
@@ -606,10 +489,7 @@ afresh the arrows pinned to a changed box, those pinned to the other end of one 
 pins, those whose reach (`routeBehindQueryRect`) meets a changed rect, and every arrow with an end on another arrow and
 the ones at its pins. No arrow is `structural`: this document has no mind map, and the layer draws every arrow along its
 own ends. The layer's geometry reads nothing but the board, so its `key` is a constant; a new key, or an element with no
-rect, derives the board. `components/canvas/drag-affected-arrows.ts` binds it for the layer (`arrowGeometryCache`);
-`Minimap.tsx` binds it for the picture's arrows (`minimapParts`), keyed by the render inputs, beside a box markup cache
-keyed by element, the render inputs, the box's page surface and its chart ground. An arrow carried over under another
-page surface is drawn again. `minimapBuild` draws the pages afresh each build. The layer diffs every element, drawn or not, since an arrow's ends resolve against all of them, and keys the cache on the tab's layers (and finish), so showing or hiding a layer derives the board.
+rect, derives the board. `components/canvas/drag-affected-arrows.ts` binds it for the layer (`arrowGeometryCache`). The layer diffs every element, drawn or not, since an arrow's ends resolve against all of them, and keys the cache on the tab's layers (and finish), so showing or hiding a layer derives the board.
 
 `CanvasElementList` hands each `PreviewedElement` an `ElementRow` (geometry, label render, the free arrow's board,
 opacity) and one `RowShared` object held by `useShallowStable` (`@liveworkspace/workbench/hooks/ui/useShallowStable`);
@@ -618,7 +498,7 @@ label's render object while `sameLabelRender` holds.
 
 ## Data and persistence
 
-- Nothing is persisted: the gesture store, the grid, the settled elements and the zoom context
+- Nothing is persisted: the gesture store, the grid and the zoom context
   are session state. The reference board is never stored outside the probe's own e2e database.
 - The probe's report, traces and screenshots stay in `test-results/perf` on the machine that ran it.
 
@@ -629,13 +509,12 @@ label's render object while `sameLabelRender` holds.
 | A gesture source unmounts mid-gesture             | Its cleanup calls `end()`; the snapshot falls back to the previous open gesture or `idle` |
 | `pointercancel`, window blur during a drag        | The sources' existing cancel paths call `end()`                                           |
 | Two gestures overlap (a wheel zoom during a drag) | The later is the snapshot; ending it restores the earlier                                 |
+| A gesture never ends (a lost pointerup)           | `useEditorDrag`'s existing `pointerup` on window ends it                                  |
+| A hidden layer                                    | Hidden elements stay out of the grid (`drawnElements`)                                    |
 | `end()` called twice                              | No-op                                                                                     |
-| A gesture never ends (a lost pointerup)           | `useEditorDrag`'s existing `pointerup` on window ends it; the Map unfreezes with it       |
 | An element with `NaN` or infinite bounds          | Not bucketed; `[element-grid] skipped element` logged once per id                         |
 | A giant element (a stack over the whole board)    | Oversize list, returned by every query                                                    |
 | Arrow-to-arrow and group-anchored ends            | Resolved by `deriveArrowViewFrame` as today; the frame compares by value                  |
-| A hidden layer                                    | The Map's input is memoised; hidden elements stay out of the grid (`drawnElements`)       |
-| A remote edit during a local drag                 | The Map stays frozen until the drag ends, then shows the latest elements                  |
 | The selection is deleted mid-drag by a peer       | The drag ends through its existing path, ending the gesture                               |
 | Reduced motion                                    | The toolbar fade is the existing micro transition, which reduced motion already flattens  |
 | Probe: seeding or the stack fails                 | The test fails as an error, not as a budget miss                                          |
@@ -654,7 +533,6 @@ label's render object while `sameLabelRender` holds.
 - Frames per frame of a one-element move: 300 `deriveArrowViewFrame` calls, constant each.
 - Element view renders per frame of a one-element move: 1 + its pinned arrows + arrows with
   changed holes, versus every view today.
-- The Map: one full rebuild per gesture instead of one per frame.
 - Selection chrome: zero `getBoundingClientRect` calls per gesture frame.
 
 ## Presentation and UX
@@ -665,8 +543,6 @@ label's render object while `sameLabelRender` holds.
 - With the selection kept, a zoom change alone (a pinch, a zoom shortcut) re-places them as a
   move or pan does: at the new zoom they still clear the selection and stay inside the canvas
   area (`useEdgeAwarePlacement` depends on the zoom, one measure per zoom step, Work Tracker 898).
-- The Map keeps its last drawing through an element gesture, with the viewport rectangle live;
-  on release the drawing catches up in one step.
 - No new copy, empty, loading or error states: nothing a user reads changes.
 
 ## Accessibility
@@ -690,7 +566,6 @@ label's render object while `sameLabelRender` holds.
 - `[element-grid] skipped element` (debug) `{ id }`, once per id per grid.
 - `[element-grid] bad query rect` (debug) `{ rect }`, once per session.
 - `[canvas-gesture] begin` / `end` (debug) `{ kind, open }`, behind the `canvas-gesture` scope.
-- `[map] redraw` (debug) `{ reason: 'gesture-end' | 'change' | 'trailing', count }`.
 
 ## Testing
 
@@ -700,17 +575,13 @@ label's render object while `sameLabelRender` holds.
 | A pan or zoom moves the canvas, not its elements | `CanvasElementsLayer.renders.test.tsx`: re-render with the same inputs renders no view; a zoom renders zoom consumers only                                                                                          |
 | No layout read in a gesture frame                | `useEdgeAwarePlacement.test.tsx`: no measure while suspended, one on resume                                                                                                                                         |
 | Selection chrome hidden while moving             | `CanvasSelectionToolbars.test.tsx`: stale under `move`, `resize`, `reshape`                                                                                                                                         |
-| The Map redraws when a gesture ends              | `useSettledElements.test.tsx`: frozen, released, throttled, trailing; `Minimap.test.tsx`: held mid-move                                                                                                             |
 | Questions about neighbours ask the index         | `element-grid.test.ts`; `arrow-behind.test.ts`: grid candidates give the same holes                                                                                                                                 |
 | Whole-board passes linear and once               | `useArrowLabelLayouts.hook.test.tsx`: `draftLayout` stable across element changes                                                                                                                                   |
 | The canvas's cursor stays off the elements       | `CanvasElementsLayer.renders.test.tsx`: every element (boxed and arrow) sits in the one element plane; `app/canvas-motion.test.ts`: `globals.css` keeps the plane's `cursor: auto`                                  |
 | A move re-renders what moved                     | `CanvasElementsLayer.renders.test.tsx`: moving one element renders it; a preview frame renders no layer; `useLayerDragPreview.test.ts`; `useSnapGuideState.test.ts`: a guide set tells its readers only on a change |
 | A drop redraws what it reached                   | `arrow-geometry-cache.test.ts`: carried-over geometry equals fresh after seeded edits, workbench's: what each change reaches; `CanvasElementsLayer.renders.test.tsx`: a moved box walks its slot and its arrow's    |
-| The Map draws what changed                       | `Minimap.build.test.ts`: the carried-over picture equals a fresh one after seeded edits and page fills; another surface draws every part again                                                                      |
 | An update that changes nothing renders nothing   | `useDocumentHistory.test.ts`: a tick that maps to the same tabs returns the same history                                                                                                                            |
 | Chrome on every page draws no backdrop filter    | `PageTitleBar.test.tsx` (`@liveworkspace/workbench`): the card has no `backdrop-` class                                                                                                                             |
-| A render of the pages re-renders what changed    | `CanvasPages.renders.test.tsx`: a new view re-renders no title bar; a cog opened re-renders its page's alone; a zoom re-renders all                                                                                 |
-| Pictures of every page redraw only what changed  | `page-writing-bars.test.ts`: each page's bars equal `pageWritingBars`', unmounted flows estimated, 100 pages inside a CPU budget; `sameBars`                                                                        |
 | Gesture store semantics                          | `canvas-gesture.test.ts`                                                                                                                                                                                            |
 | Reference board deterministic, mix as specced    | `reference-board.test.ts`                                                                                                                                                                                           |
 | Budget evaluation and table                      | `budget.test.ts` (e2e-kit)                                                                                                                                                                                          |

@@ -25,7 +25,6 @@ Scope, by file:
 | `../packages/workbench/src/components/canvas/ImageCropBar.tsx`     | Aspect, Zoom, Reset, Cancel, Done                                                                                                                                                                                                                |
 | `apps/editor/hooks/canvas/useEditorImages.ts`                      | `commitImageCrop` on `imageContext` (Editors only)                                                                                                                                                                                               |
 | `apps/editor/components/palette/ImagePictureControls.tsx`          | Mask tiles and the Greyscale toggle; Crop Image sits in `ElementContentSections.tsx`                                                                                                                                                             |
-| `apps/editor/lib/office-import/pptx.ts`, `build-deck.ts`           | `a:srcRect` into `crop`                                                                                                                                                                                                                          |
 
 ## Domain and naming
 
@@ -197,7 +196,6 @@ server.
 | Crop Image tile, locked           | `apps/editor/components/palette/EditorContextMenu.image-crop.test.tsx`  |
 | Overlay keys and Done / Cancel    | `../packages/workbench/src/components/canvas/ImageCropOverlay.test.tsx` |
 | Editor-only commit                | `apps/editor/hooks/canvas/useEditorImages.test.ts`                      |
-| PPTX srcRect                      | `apps/editor/lib/office-import/pptx.test.ts`                            |
 
 ## Constants and configuration
 

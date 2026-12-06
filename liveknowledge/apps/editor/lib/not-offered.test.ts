@@ -1,21 +1,15 @@
-// The doors liveknowledge closes on the fork (docs/specs/002-project-scope/not-in-liveknowledge.md "Unreachable, to
-// delete"): nothing here makes, lays out or presents a slide or an infographic.
+// What liveknowledge does not offer (docs/specs/002-project-scope/not-in-liveknowledge.md): nothing here makes, lays
+// out or presents a slide or an infographic, imports or exports PowerPoint, or sets up presenting.
 import { describe, expect, it } from 'vitest';
 import { TEMPLATES, isTemplateKind, templatePageKind } from '@liveknowledge/templates';
-import { newKnowledgebasePageContent, pagesOf, type Tab } from '@liveknowledge/document';
+import { newKnowledgebasePageContent } from '@liveknowledge/document';
 import { PAGES_FORMATS } from '@/components/dialogs/export-formats';
 import { knowledgebaseStart } from '@/components/start/start-structure-items';
 import { SETTINGS_CATEGORIES } from '@/components/dialogs/settings/settings-catalogue';
-import { pageEdits } from '@/hooks/editor/page-edits';
 import { dropImportHint } from './drop-import-hint';
 import { importFormatsFor } from './import-formats';
-import { CUT_FROM_FORK } from './not-in-liveknowledge';
 
 describe('what liveknowledge does not offer', () => {
-  it('keeps every door closed', () => {
-    expect(CUT_FROM_FORK).toBe(false);
-  });
-
   it('lists only templates of writing, and starts a knowledgebase from no slide, infographic or canvas', () => {
     for (const t of TEMPLATES) expect(templatePageKind(t.kind), t.kind).toBe('article');
     for (const kind of ['slide-deck', 'blank-slide-deck', 'blank-infographic', 'event-poster'])
@@ -38,35 +32,5 @@ describe('what liveknowledge does not offer', () => {
     const keys = SETTINGS_CATEGORIES.flatMap((c) => c.rows.map((r) => r.key));
     expect(keys).not.toContain('contentsPlacement');
     expect(keys.filter((k) => k.startsWith('presentation-'))).toEqual([]);
-  });
-
-  it('adds, copies, removes, splits, sizes and turns no page, and offers no page kind', () => {
-    const tab: Tab = {
-      id: 't',
-      name: 'Start Here',
-      elements: [],
-      ...newKnowledgebasePageContent(),
-    };
-    let commits = 0;
-    const edits = pageEdits({
-      tabId: tab.id,
-      tab,
-      current: pagesOf(tab),
-      elements: tab.elements,
-      commitTabs: () => {
-        commits += 1;
-      },
-      onGoTo: () => {},
-    } as unknown as Parameters<typeof pageEdits>[0]);
-    expect(edits.addPage).toBeUndefined();
-    expect(edits.addPageLike).toBeUndefined();
-    expect(edits.duplicatePage).toBeUndefined();
-    expect(edits.removePage).toBeUndefined();
-    const pageId = pagesOf(tab)[0]!.id;
-    edits.choosePageKind(pageId, 'slide');
-    edits.setSize(pageId, 'a3');
-    edits.setOrientation(pageId, 'landscape');
-    edits.splitPage(pageId);
-    expect(commits).toBe(0);
   });
 });

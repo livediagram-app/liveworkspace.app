@@ -342,7 +342,7 @@ there is no New Page or knowledgebase rename. Tested a role at a time in `PageTr
    regenerated). Kept on purpose: "Word document" (a `.docx` is one), the flowchart shape named Document, telemetry
    types (`Document`, `Tab`), the settings category id `documents` and its `/documents` alias, and keywords that
    still match "document" in the command search. Left: the start panel's Blank Pages line (it names slides and
-   infographics, which liveknowledge has none of), the unreachable presenting chrome, the shared dialogs in
+   infographics, which liveknowledge has none of), the shared dialogs in
    `packages/` that take no noun, the end-to-end specs, marketing and the help articles.
 2. **Nothing is verified in a browser.** Unit and component tests only: the sidebar's look, the menu box joined
    above it, the rail, the drag's insertion line, the phone button's place and the breadcrumb's place in the title

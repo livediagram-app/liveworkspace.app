@@ -14,7 +14,7 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 import { articleHandleOf } from './article-editor-store';
-import { estimatedBars, estimatedPageOps } from './article-estimate-cache';
+import { estimatedPageOps } from './article-estimate-cache';
 import { bandDocumentName, pageBandLayout, type PageBandLayout } from './article-band-layout';
 import type { ArticleDrawOp } from './article-snapshot';
 
@@ -85,31 +85,6 @@ export function bandOps(layout: PageBandLayout | null, r: LaidOutPage['rect']): 
     }
   }
   return ops;
-}
-
-/** The soft bars' ink when none is given: a muted slate. */
-export const WRITING_BAR_INK = 'rgb(100 116 139 / 0.45)';
-
-/** An article page's writing as soft bars, one per line of text: a thumbnail's or the Map's. */
-export function pageWritingBars(
-  page: LaidOutPage,
-  ink = WRITING_BAR_INK,
-  // The tab, or what holds its `articles`: an unmounted card's bars are drawn from its estimated lines.
-  source?: object,
-): ArticleDrawOp[] {
-  if (!page.flow) return [];
-  const handle = articleHandleOf(page.flow);
-  const estimated = !handle && source ? estimatedPageOps(source, page) : undefined;
-  const bars = handle ? handle.bars(ink) : estimated ? estimatedBars(estimated, ink) : [];
-  const r = page.rect;
-  return bars.filter(
-    (op) =>
-      op.k === 'rect' &&
-      op.x >= r.x - 1 &&
-      op.x <= r.x + r.width &&
-      op.y >= r.y - 1 &&
-      op.y <= r.y + r.height,
-  );
 }
 
 /** An article page's Lines drawn on its writing's baselines inside its margins. */

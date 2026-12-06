@@ -102,34 +102,6 @@ export function FormatIcon({ kind }: { kind: Format }) {
           <path d="M11 20h8M11 23h6" stroke="rgb(148 163 184)" strokeWidth="1.1" />
         </svg>
       );
-    case 'pptx':
-      // A slide: a title bar over a body, in PowerPoint's orange.
-      return (
-        <svg width="32" height="22" viewBox="0 0 32 22" aria-hidden>
-          <rect
-            x="1"
-            y="1"
-            width="30"
-            height="20"
-            rx="2"
-            fill="rgb(255 237 213)"
-            stroke="rgb(251 146 60)"
-            strokeWidth="1.25"
-          />
-          <rect x="5" y="5" width="14" height="2.5" rx="1" fill="rgb(234 88 12)" />
-          <text
-            x="16"
-            y="17"
-            textAnchor="middle"
-            fontFamily="system-ui, sans-serif"
-            fontSize="7"
-            fontWeight="700"
-            fill="rgb(194 65 12)"
-          >
-            PPTX
-          </text>
-        </svg>
-      );
     case 'docx':
       // A page of writing, in Word's blue.
       return (

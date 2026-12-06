@@ -51,31 +51,6 @@ const FIXED_SIGN: Partial<Record<DragMode, { sx: number; sy: number }>> = {
   'resize-nw': { sx: 1, sy: 1 },
 };
 
-/** The move (dx, dy) with the box's centre held on `rect`: a box moved off a stack's page in front stops with its
- *  centre at the page's edge, half hanging off (clipped as anything off a page is). A box whose centre starts off it
- *  (placed there before the tab was stacked) moves freely. */
-export function keepCentreOn(
-  rect: { x: number; y: number; width: number; height: number },
-  box: { x: number; y: number; width: number; height: number },
-  dx: number,
-  dy: number,
-): { dx: number; dy: number } {
-  const cx = box.x + box.width / 2;
-  const cy = box.y + box.height / 2;
-  const inside = (x: number, y: number) =>
-    x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
-  if (!inside(cx, cy)) return { dx, dy };
-  // Each axis given back as it came unless the edge holds it: `(cx + dx) - cx` is not always `dx` in floating
-  // point, and a caller tells a held move by `kept.dx !== dx`, so a re-derived delta read as held on every frame and
-  // turned snapping off for the whole stack (Work Tracker 1499).
-  const held = (c: number, d: number, lo: number, hi: number) =>
-    c + d < lo ? lo - c : c + d > hi ? hi - c : d;
-  return {
-    dx: held(cx, dx, rect.x, rect.x + rect.width),
-    dy: held(cy, dy, rect.y, rect.y + rect.height),
-  };
-}
-
 // Resolve one move frame: snap the primary's candidate bounds to align
 // with other elements' edges / centres (equal-spacing distribution
 // filling the axes alignment didn't claim), returning the total
@@ -90,7 +65,6 @@ export function resolveBoxedMove({
   dy,
   noSnap,
   guidesOn,
-  keepOn,
 }: {
   elements: Element[];
   startBounds: ReadonlyMap<string, ShapeBounds>;
@@ -108,9 +82,6 @@ export function resolveBoxedMove({
   // The user's alignment-guides preference (guides only; the snap still
   // applies when it's off).
   guidesOn: boolean;
-  // On a stack, the page in front's rect: the moved box's centre stays on it, so a drop off its edge never lands
-  // on a page hidden behind it (docs/specs/007-editor/pages-mode.md "Stacked infographics").
-  keepOn?: { x: number; y: number; width: number; height: number } | null;
 }): {
   tx: number;
   ty: number;
@@ -119,13 +90,6 @@ export function resolveBoxedMove({
 } {
   const primaryStart = startBounds.get(primaryId);
   if (!primaryStart) return { tx: dx, ty: dy, guides: [], distGuides: [] };
-  if (keepOn) {
-    const kept = keepCentreOn(keepOn, primaryStart, dx, dy);
-    if (kept.dx !== dx || kept.dy !== dy) {
-      // Held at the page's edge: no snapping can carry it past.
-      return { tx: kept.dx, ty: kept.dy, guides: [], distGuides: [] };
-    }
-  }
   if (noSnap) return { tx: dx, ty: dy, guides: [], distGuides: [] };
   const memberIds = new Set(startBounds.keys());
   const candidate = {
@@ -176,11 +140,6 @@ export function resolveBoxedMove({
     : [];
   const tx = dx + snapDx;
   const ty = dy + snapDy;
-  if (keepOn) {
-    const kept = keepCentreOn(keepOn, primaryStart, tx, ty);
-    if (kept.dx !== tx || kept.dy !== ty)
-      return { tx: kept.dx, ty: kept.dy, guides: [], distGuides: [] };
-  }
   return { tx, ty, guides, distGuides };
 }
 

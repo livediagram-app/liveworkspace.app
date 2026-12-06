@@ -5,7 +5,6 @@
 // would break them, each word measured by a canvas (canvas-text-measure.ts); a web font that loads makes it again.
 import { canvasTextMeasure, measureGeneration } from './canvas-text-measure';
 import {
-  BOLD_EM,
   estimateArticle,
   getBuiltInTheme,
   laidOutPagesOf,
@@ -14,9 +13,6 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@liveknowledge/document';
-
-// An average glyph's advance as a share of the font size, as the estimate sets a line.
-const CHAR_EM = 0.52;
 
 type Entry = { key: string; ops: ReadonlyMap<string, ArticleDrawOp[]> };
 const cache = new WeakMap<object, Entry>();
@@ -51,27 +47,4 @@ export function estimatedPageOps(
   const { ops } = estimateArticle(source, flow, own, accent, canvasTextMeasure());
   cache.set(raw, { key, ops });
   return ops.get(page.id);
-}
-
-/** Estimated writing as soft bars, one per line, as the editor's own bars (snapshotBars) draw it. */
-export function estimatedBars(ops: readonly ArticleDrawOp[], ink: string): ArticleDrawOp[] {
-  const out: ArticleDrawOp[] = [];
-  for (const op of ops) {
-    if (op.k !== 'text' || !op.text.trim()) continue;
-    const em = CHAR_EM * (Number(op.weight) >= 600 ? BOLD_EM : 1);
-    const lineHeight = op.size * 1.3;
-    const top = op.y - op.size;
-    const width = op.text.length * op.size * em;
-    const x = op.anchor === 'end' ? op.x - width : op.anchor === 'middle' ? op.x - width / 2 : op.x;
-    out.push({
-      k: 'rect',
-      x,
-      y: top + lineHeight * 0.25,
-      w: width,
-      h: lineHeight * 0.5,
-      fill: ink,
-      r: 2,
-    });
-  }
-  return out;
 }

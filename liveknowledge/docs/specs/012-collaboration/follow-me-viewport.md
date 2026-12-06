@@ -6,10 +6,8 @@ take the canvas back.
 ## Why
 
 "Look at this" is the most common sentence spoken over a shared canvas, and the
-canvas answers it worst. The tools that exist all point AT something from where
-the speaker already is (the laser ([Laser Panel](../008-canvas/laser-panel.md)), the spotlight ([Spotlight Panel](../008-canvas/spotlight-panel.md))), and every one of them is useless to the person
-who is scrolled somewhere else entirely. Presentation mode ([Presentation mode](presentation-mode.md)) is still
-draft and solves a different problem: an authored sequence, not a live one.
+canvas answers it worst. A cursor points AT something from where the speaker already is, and is useless to the
+person who is scrolled somewhere else entirely.
 
 Following is the missing half: instead of moving the pointer to the audience,
 move the audience to the pointer.
@@ -20,15 +18,15 @@ A new **`viewport` RoomOp**: `{ kind: 'viewport', tabId, pan: {x, y}, zoom, size
 
 A `viewport` is presence from any share level, so it is checked (`parseViewport`, `@liveworkspace/api-schema/viewport`, one copy for every product) where the room relays it and again where a screen applies it: a `tabId` of 1 to 128 characters, a finite `pan`, and a finite `zoom` above 0. One that fails reaches nobody, so a malformed camera never sends a follower's canvas to a blank view or stops their editor. A `size` that is not two positive sides up to 100,000 px is left out, read as unknown.
 
-Ephemeral presence exactly like `cursor` / `laser`: throttled, never
+Ephemeral presence exactly like `cursor`: throttled, never
 logged, never ordered (no `seq`), never replayed to a reconnecting client.
 
 - **Sent on change only**, throttled to ~10 Hz. A camera is not a pointer;
   10 Hz is smooth for a pan and a third of the traffic of the cursor stream, and
   an idle participant sends nothing at all.
 - **Sent by everyone, not on request.** The alternative (a follower asks, the
-  presenter starts publishing) needs a second op kind, a re-request on every
-  reconnect, and a rule for what happens when the presenter reloads mid-follow.
+  person followed starts publishing) needs a second op kind, a re-request on every
+  reconnect, and a rule for what happens when the person followed reloads mid-follow.
   For three numbers on an already-throttled channel, the handshake costs more
   than the traffic it saves. The cost is real and accepted: a room where nobody
   follows anybody still carries viewport frames while people scroll.
@@ -52,7 +50,7 @@ recognise itself in a peer's message.
   alone: the presence ids following them, sorted. Nobody else hears it.
 - A new socket is a new presence id: the client empties its followers list when
   a socket opens and says its own follow again right after `hello`.
-- The presenter's own avatar in the tab presence stack carries the count, and its
+- The followed person's own avatar in the tab presence stack carries the count, and its
   hover card names it ("2 Following You").
 
 ## Starting and stopping
@@ -63,15 +61,15 @@ recognise itself in a peer's message.
   you act on it.
 - **You land on their view at once.** Viewports go out on change only, so the person followed publishes theirs
   again whenever the set of people following them changes (`useShowFollowersMyView`): one frame per follow. Without
-  it, a follower who joined after the presenter's last pan read "Following Alex" over a view of their own until
+  it, a follower who joined after the followed person's last pan read "Following Alex" over a view of their own until
   Alex next moved.
 - While following, a pill reads **"Following Alex"** with a **Stop**.
 - **Any canvas gesture of your own breaks it, instantly and silently**: pan,
-  zoom, pinch, arrow keys, fit-to-screen, the minimap ([Minimap](../008-canvas/minimap.md)). Grabbing the
+  zoom, pinch, arrow keys, fit-to-screen. Grabbing the
   canvas IS the statement that you want your own view back, and a follow that
   survives it would be a fight the user cannot win. No confirmation, no toast:
   it ends the moment you move, and the pill going away says so.
-- Following also **follows their tab**: the presenter's existing `tab-focus` op
+- Following also **follows their tab**: the followed person's existing `tab-focus` op
   switches you with them, so "look at this" works when the this is on tab 3.
 - A follow ends by itself when the person you're following **leaves the room**,
   with a one-line notice so the sudden freedom is explained.
@@ -83,7 +81,7 @@ recognise itself in a peer's message.
   is exactly who most needs it.
 - **It is unilateral and needs no consent.** Being in the room is the consent;
   a request/approve flow is friction in the precise moment the feature exists
-  to serve. The presenter sees a small count on their own presence chip
+  to serve. The person followed sees a small count on their own presence chip
   ("2 following") so they know to narrate rather than mouse in silence.
 - **Following someone who is following you is refused**, with a line saying
   why ("Alex is following you, so you can't follow them back."). Two mirrors
@@ -94,5 +92,5 @@ recognise itself in a peer's message.
 - **Zoom is mirrored exactly, not fitted.** A follower on a smaller screen sees
   the same zoom level and therefore less of the canvas, centred on the same
   point. Re-fitting to show the same CONTENT would silently change the zoom the
-  presenter is talking about ("see how small this is") and puts every follower
+  person followed is talking about ("see how small this is") and puts every follower
   on a different view of a feature whose entire promise is the same view.

@@ -1,25 +1,21 @@
-# Stat row: big numbers, changes and count-up
+# Stat row: big numbers and changes
 
 ## What
 
-The Stat row ([Web components are elements](web-components-and-no-groups.md)) is the deck's number element. Pitch
-decks, reports and dashboards lean on stats, and a stat on a slide usually says three things: the number, what it
-counts, and how it moved. Three additions make it carry all three and land with some ceremony:
+The Stat row ([Web components are elements](web-components-and-no-groups.md)) is the page's number element. Reports
+and dashboards lean on stats, and a stat on a page usually says three things: the number, what it counts, and how it
+moved. Two additions make it carry all three:
 
 1. **A change line** on each stat: an optional short line such as "▲ 12%" or "-3 pts", coloured up or down.
-2. **Count-up when presented**: while a slide is presented, each number counts up from zero to its value as the
-   slide comes on.
-3. **The Big Number**: a palette preset that places a stat row holding one large stat with a change line, the big
-   number tile a pitch deck puts on a slide on its own.
+2. **The Big Number**: a palette preset that places a stat row holding one large stat with a change line, a number
+   tile on its own.
 
 None of this is a new element. A big number tile is a stat row with one stat; the change is a field of each stat.
 
 ## Why
 
-Before this the stat row held a value and a caption, and decks that wanted "86k active teams, +24% on last year"
-built it from loose text boxes (the Three Stats slide layout still does, for its type). Loose boxes come apart and
-can't animate as a number. The change line belongs to the stat it describes, and counting a number up is the one
-animation a stat has that nothing else does.
+Before this the stat row held a value and a caption, and pages that wanted "86k active teams, +24% on last year"
+built it from loose text boxes. Loose boxes come apart. The change line belongs to the stat it describes.
 
 ## The stat
 
@@ -54,29 +50,12 @@ rounded, at the caption's size. A flat change has a wash of the ink. The layout 
 third line, so its values are a little smaller than a row without one at the same height, and every card in the row
 lines up whether or not its own stat has a change.
 
-## Count-up when presented
+## Count-up (kept in the model only)
 
-While the open tab is presented ([Presentation mode](../012-collaboration/presentation-mode.md)), each stat's value
-counts up from zero to itself as the element comes on screen: when its slide is shown (a slide is mounted fresh), or
-when Present starts with it showing. It plays once and holds the value.
-
-- **What counts.** A value counts when it reads as a number with words round it: an optional prefix without digits
-  ("$", "€", "~", "#"), a number (digits, an optional `,` thousands grouping, an optional decimal part), and an
-  optional suffix without digits ("%", "k", "M", "x", "+", " users"). "$1.2M", "98%", "3,400", "4.8", "12k" count.
-  "24/7", "Q3", "v2.1", "1-2", "N/A" do not, and show as they are.
-- **How it counts.** From 0 to the number over `STAT_COUNT_MS` (1,200 ms), easing out (cubic), with the number's own
-  decimal places and its grouping kept at every frame ("3,400" passes "1,700", "4.8" passes "2.4"), and the prefix
-  and suffix shown throughout. Digits are tabular, so the width does not jitter as it counts.
-- **Reduced motion.** With `prefers-reduced-motion: reduce` there is no count: the value shows at once.
-- **Off switch.** `statCountUp: false` on the element turns it off for that row; absent is on. The Stats section of
-  the element's menu carries a **Count Up When Presented** toggle.
-- **Never in the editor or an export.** Editing, Viewing outside a presentation, thumbnails and every export (SVG,
-  PNG, PDF, PowerPoint) show the value as typed. Nothing is broadcast: each screen counts on its own as the slide
-  appears there.
-- **Screen readers** hear the value as typed: the counting text is hidden from them and the card carries the value as
-  its label.
-- **Cost.** The count runs inside the stat row alone: one animation-frame loop per counting row, writing the digits
-  straight into its own text nodes, ending after 1.2 s. The editor does not re-render for it.
+The fork from livedocuments counted each stat up from zero while a slide was presented. liveknowledge never presents
+([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)), so a stat always shows its value as typed, in
+the editor and in every export. The element keeps its `statCountUp` field, so a document imported from livedocuments
+(JSON) keeps its setting.
 
 ## The Big Number
 
@@ -93,9 +72,8 @@ largest value the layout allows (`STAT_VALUE_MAX_PX`, 96 px, raised from 72 so a
   that has a change line (any of its stats has a change), a stat without one shows a faint "Change" placeholder
   while the row is selected and editable, so the others can be filled in place; unselected it draws nothing.
   Committing an empty line removes the change.
-- The **Stats** section of the menu (Tools flyout) shows each stat's value, caption and change, and the Count Up When
-  Presented toggle.
-- Roles: an Editor edits the change and the toggle; a Participant and a Viewer cannot (the stat row is not one of the
+- The **Stats** section of the menu (Tools flyout) shows each stat's value, caption and change.
+- Roles: an Editor edits the change; a Participant and a Viewer cannot (the stat row is not one of the
   fields a Participant may write).
 
 ## Agents and import / export

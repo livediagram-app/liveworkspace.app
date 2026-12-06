@@ -215,8 +215,6 @@ Layouts are `O(rows)` with at most 8 rows.
   the inline icon, else "i" [QA4].
 - Disc glyphs (a card's badge, the header monogram, the process step numbers) sit on their cap
   band: `GlyphDisc` on the canvas, `capBandBaselineY` in the export.
-- Quick Style Panel: the same predicates as the menu (`supportsBorderControls`,
-  `acceptsInlineIcon`), and text alignment on every web component.
 - Placeholders while empty: "Subtitle", "Heading", "0", "Caption", "Step", "Link", "Title",
   "Supporting line".
 
@@ -239,26 +237,25 @@ None: web components log nothing of their own.
 
 ## Testing
 
-| Rule                                         | Test                                                                                  | File                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| One element per component, no `groupId` (I1) | every component builds exactly one element                                            | `packages/document/src/web-components.test.ts`                     |
-| Colours per family                           | dresses the accent-bar kinds in the accent with white text                            | `packages/document/src/web-components.test.ts`                     |
-| Hero is an image with a caption              | the hero is an image with a caption card in the accent                                | `packages/document/src/web-components.test.ts`                     |
-| Bounds (I3)                                  | validation bounds the rows (three cases)                                              | `packages/document/src/web-components.test.ts`                     |
-| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                                             | `packages/document/src/web-components.test.ts`                     |
-| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke                                         | `packages/document/src/web-components.test.ts`                     |
-| Export draws rows, title once, hero caption  | headless render (three cases)                                                         | `packages/document/src/web-components.test.ts`                     |
-| `withWebRows` / `appendWebRow`               | row writes (two cases)                                                                | `packages/document/src/web-components.test.ts`                     |
-| Faces commit, inert until selected           | web component faces (six cases)                                                       | `apps/editor/components/canvas/web/WebComponentFace.test.tsx`      |
-| Menu add, remove, reorder, bounds            | WebRowsMenuSection (five cases)                                                       | `apps/editor/components/palette/context-menu-web-editors.test.tsx` |
-| Setters, caption toggle                      | useWebComponentSetters (five cases)                                                   | `apps/editor/hooks/canvas/useWebComponentSetters.test.ts`          |
-| ⌘G left to the browser                       | leaves Cmd+G to the browser now that there are no groups                              | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.test.ts`      |
-| Single selection bounds itself               | a single selection is bounded by the element itself                                   | `apps/editor/lib/canvas-selection.test.ts`                         |
-| Drag-to-draw sizes per axis                  | sizes to the dragged box, per axis                                                    | `apps/editor/lib/draw-commit.test.ts`                              |
-| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                                             | `packages/document/src/svg-cap-band-render.test.ts`                |
-| Text alignment in the Quick Style Panel      | offers no text alignment on a kind with its own face, but keeps it on a web component | `apps/editor/lib/quick-style.test.ts`                              |
-| Ring add hidden when full                    | none [GA14]                                                                           |                                                                    |
-| Export draws the inline icon                 | none [GA2]                                                                            |                                                                    |
+| Rule                                         | Test                                                       | File                                                               |
+| -------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| One element per component, no `groupId` (I1) | every component builds exactly one element                 | `packages/document/src/web-components.test.ts`                     |
+| Colours per family                           | dresses the accent-bar kinds in the accent with white text | `packages/document/src/web-components.test.ts`                     |
+| Hero is an image with a caption              | the hero is an image with a caption card in the accent     | `packages/document/src/web-components.test.ts`                     |
+| Bounds (I3)                                  | validation bounds the rows (three cases)                   | `packages/document/src/web-components.test.ts`                     |
+| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                  | `packages/document/src/web-components.test.ts`                     |
+| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke              | `packages/document/src/web-components.test.ts`                     |
+| Export draws rows, title once, hero caption  | headless render (three cases)                              | `packages/document/src/web-components.test.ts`                     |
+| `withWebRows` / `appendWebRow`               | row writes (two cases)                                     | `packages/document/src/web-components.test.ts`                     |
+| Faces commit, inert until selected           | web component faces (six cases)                            | `apps/editor/components/canvas/web/WebComponentFace.test.tsx`      |
+| Menu add, remove, reorder, bounds            | WebRowsMenuSection (five cases)                            | `apps/editor/components/palette/context-menu-web-editors.test.tsx` |
+| Setters, caption toggle                      | useWebComponentSetters (five cases)                        | `apps/editor/hooks/canvas/useWebComponentSetters.test.ts`          |
+| ⌘G left to the browser                       | leaves Cmd+G to the browser now that there are no groups   | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.test.ts`      |
+| Single selection bounds itself               | a single selection is bounded by the element itself        | `apps/editor/lib/canvas-selection.test.ts`                         |
+| Drag-to-draw sizes per axis                  | sizes to the dragged box, per axis                         | `apps/editor/lib/draw-commit.test.ts`                              |
+| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                  | `packages/document/src/svg-cap-band-render.test.ts`                |
+| Ring add hidden when full                    | none [GA14]                                                |                                                                    |
+| Export draws the inline icon                 | none [GA2]                                                 |                                                                    |
 
 ## Constants and configuration
 

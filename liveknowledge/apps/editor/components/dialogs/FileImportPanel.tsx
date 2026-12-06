@@ -20,15 +20,6 @@ const COPY: Record<
       '.docx,.docm,.dotx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     google: 'From Google Docs: File › Download › Microsoft Word',
   },
-  powerpoint: {
-    title: 'PowerPoint',
-    drop: 'Drop a PowerPoint deck here',
-    touch: 'Choose a PowerPoint deck',
-    reading: 'Reading the deck…',
-    accept:
-      '.pptx,.pptm,.ppsx,.potx,application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    google: 'From Google Slides: File › Download › Microsoft PowerPoint',
-  },
 };
 
 /** The stage line while an import runs. */
@@ -39,7 +30,7 @@ export function stageLine(format: FileImportFormat, stage: FileImportStage | nul
   return COPY[format].reading;
 }
 
-// The file sub-view for a Word or PowerPoint import: a drop area naming the format, Choose a File under it, the
+// The file sub-view for a Word import: a drop area naming the format, Choose a File under it, the
 // Google route beside the help link, the stage while it runs and the error if it fails. Owns its own busy / stage /
 // error, as the text panel does.
 export function FileImportPanel({

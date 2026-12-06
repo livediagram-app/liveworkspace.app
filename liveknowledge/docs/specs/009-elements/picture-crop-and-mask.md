@@ -11,10 +11,10 @@ Three ways to shape the picture an [image element](images.md) shows, without cha
 
 ## Why
 
-Slides lean on photos: a portrait cut to a circle, a product shot cropped to its subject, a photo filling half a
-slide ([Pages](../007-editor/pages-mode.md) "Slide layouts", Pictures). Without a crop the box shows the whole picture
+Pages lean on photos: a portrait cut to a circle, a product shot cropped to its subject, a photo filling half a
+page. Without a crop the box shows the whole picture
 (or covers and crops it about its centre); the person had to crop the file in another app and upload it again. A
-mask turns a rectangle into the shape the slide wants without a separate shape element on top.
+mask turns a rectangle into the shape the page wants without a separate shape element on top.
 
 ## The fields
 
@@ -80,7 +80,7 @@ image on the canvas:
     frame's centre, kept covering the frame.
   - **Reset** (back to the whole picture at the box's size, still cropping), **Cancel** and **Done**.
 - **Ending**: **Done** or Enter applies; **Cancel** or Escape leaves the image as it was; a press anywhere off the
-  picture applies, as clicking away does in a slide app. Selecting another element, an undo (Ctrl or Cmd+Z, which
+  picture applies, as clicking away does in a drawing app. Selecting another element, an undo (Ctrl or Cmd+Z, which
   then undoes as usual), the image leaving the tab or losing its picture ends cropping without a change.
 - **The bar keeps its keys.** With focus on one of its controls, Enter presses that control (Enter on Cancel cancels)
   and the arrows step the Zoom slider; Escape still cancels. A text field or a dialog elsewhere (Search, opened by its
@@ -110,9 +110,6 @@ The Image section's **Greyscale** toggle ("Draw the picture in shades of grey.")
   `feColorMatrix` filter. Every renderer, the api's preview included, draws these SVG constructs.
 - **PNG and PDF** draw the same geometry onto the canvas: the clip is the mask's path (`Path2D`), and greyscale is the
   canvas filter where the browser has one, else the picture's pixels turned grey once per export.
-- **PowerPoint** draws slides as pictures (Office export), so it shows the crop, the mask and the greyscale as drawn.
-- **Office import**: a picture cropped in a PowerPoint file (`a:srcRect`) comes in with that crop as `crop`, instead
-  of covering its box about the centre.
 
 ## Share roles
 

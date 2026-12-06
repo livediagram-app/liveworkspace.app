@@ -1,5 +1,10 @@
 # Pages
 
+> **The editor draws one continuous page per tab** ([The page surface](../030-knowledgebase/page-surface.md)): no
+> paper sheets in a row, no page title bar, page panel or Contents, no slides and no presenting
+> ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)). The page model below stays for JSON
+> imports from livedocuments, export and agents; sections on the fork's page UI are marked retired.
+
 liveknowledge has one editor mode, **Pages**: every tab is laid out as **pages**, sheets on the
 canvas, each built up into one finished visual. This spec is what a page **is** and everything a
 page offers: its size, its background, a ready-made layout to start from, the page's own actions,
@@ -98,7 +103,7 @@ page is and offers; this section is the basics.
 ## Selecting on a page
 
 **Select All** (Cmd/Ctrl+A on the canvas) selects what is on the **page someone is on**: the page
-they last pressed on, went to (its label, the page navigator, Contents), added, or the one in view
+they last pressed on, went to (in the page tree), added, or the one in view
 as the tab opened. Elements on other pages, and those off every page, are left out, as are hidden
 and locked layers' anywhere. With no page known yet it selects the whole tab, as in every other
 mode.
@@ -138,12 +143,12 @@ afterwards (the one exception: the first page's own choice, below). Every page o
 one kind ("One kind a tab"):
 
 - **Infographic** (`kind: 'infographic'`, or absent: unchosen, and every page from before kinds):
-  a sheet to lay out elements on, freely, starting from a layout. Everything in this spec applies to it.
-- **Article** (`kind: 'article'`): a page to write on, its text flowing through the linked pages
+  a sheet to lay out elements on, freely, starting from a layout. Met only in a JSON import. Everything in this spec applies to it.
+- **Article** (`kind: 'article'`): every knowledgebase page; a page to write on, its text flowing through the linked pages
   of one article ([Article pages](article-pages.md)). This spec applies to it except where a
   rule names infographic pages; [Article pages](article-pages.md) adds the rest.
-- **Slide** (`kind: 'slide'`): one slide of a deck, to lay out like an infographic page and
-  present. Always landscape, in a slide size (16:9, or the classic 4:3); it offers no orientation
+- **Slide** (`kind: 'slide'`): one slide of a livedocuments deck, met only in a JSON import
+  (nothing in liveknowledge makes or presents one). Always landscape, in a slide size (16:9, or the classic 4:3); it offers no orientation
   and no other size. It starts from the **slide layouts** rather than the infographic ones.
   Everything in this spec for infographic pages applies to it except where a rule says otherwise.
 
@@ -154,123 +159,27 @@ the tab's kind**, the kind of its first page (`tabPageKind`, `packages/document/
 unchosen first page reads as infographic). A deck holds only slides, an infographic tab only
 infographic pages, an article tab only articles (one or more, each flowing over its own pages).
 
-- The kind is set by the first page's choice (below), by the template a tab is made from, or by
-  putting anything on an unchosen first page (which is choosing Infographic by doing). It is never
-  changed afterwards: the first page's choice is offered only while the tab's only page is unchosen
-  and empty.
-- Adding a page (the +, Contents' **Add Page**, an agent's `add`, `write_article`'s new article)
+- The kind is set by the template a tab is made from (every listed template is an article), or by
+  the JSON a tab is imported from. It is never changed afterwards.
+- Adding a page (the page tree's **+** and **New Page**, an agent's `add`, `write_article`'s new article)
   only ever adds a page of the tab's kind. A page of any other kind is refused
   (`kind_not_offered`): someone who wants another kind starts another tab.
 - A duplicate is of its page's kind, so it keeps the rule.
 - A tab stored with pages of more than one kind (made before this rule) opens as it is: nothing
   is taken away or changed, and a page added to it is of its first page's kind.
 
-**Adding a page**: the **+** sits after the last page (centred in the gap after it, level with its
-middle, or, zoomed out so far that the gap is narrower than it, kept 12 screen px clear of the
-page), held at one screen size. It adds **another page like the last one**, at once: its kind and
-shape (an infographic page's size and orientation, a slide's size, an article's paper for a new
-article). It carries the last page's background as every new page does, never its content. Its
-tooltip and name say what it adds: **Add Slide**, **Add Infographic Page**, **Add
-Another Article**, **Add Card**. There is no way to choose another kind: the tab has one ("One kind a tab").
-
-**Where a new page goes** (2026-11-04): right after the page someone is on, never at the end by default. Contents'
-**Add Page** (Add Slide, Add Card, ...) adds it after the page Contents marks as here (the card in front on a stack);
-the **+** beside a page adds it after that page; with no page here, after the last. An article is one unit: a new
-article goes after the whole article the page here belongs to, never inside its flow. The pages after it move along,
-their content with them (as a moved page's does), it wears the background of the page it follows, and the view goes
-to it; one edit, one undo. An agent's `add` keeps its own placement.
-
-The first page's own choice (below) shows the kinds as cards, two by two, arrow keys moving between them. A new
-infographic page takes the last infographic page's size and orientation (else A4 portrait; A4 in
-its orientation after a Fit to Content page, whose sides are that page's alone); a new
-article is as [Article pages](article-pages.md) "An article" says; a new slide takes the last
-slide's size (else 16:9), landscape. Whatever its
-kind, a new page **carries over the background** of the page before it (the last page): its fill
-and pattern. It is the new page's own
-from then on.
-
-**A new page's background.** A new infographic page with nothing to carry over (after the plain
-paper, or the first page once it is chosen as an infographic, or a Blank Infographic's page)
-starts on the tab theme's **Dusk** gradient (the Gradient category's Theme Dusk: the theme's
-accent shaded 65% toward black at the top into its second colour shaded 40%), so a fresh page looks
-designed rather than bare; light ink reads on it at 4.5:1 or better on every built-in theme. A new
-slide document's slide (a Blank Slide Deck's, or the first page chosen as a slide) starts on the
-**Steel** gradient (a cool light grey, `#f1f5f9` to `#cbd5e1`, where dark ink reads at 7:1); a
-slide added to a deck carries over the slide before it, as every page does. A new article
-starts on the plain paper as before, and a template that comes with content keeps the paper it
-was designed on. Every path that makes a page lands the same: adding
-one, choosing the first page's kind, the template picker and an AI tool's template.
-
-**The tab's own New Page Background** (Tab Style's New Page Background,
-[Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#new-page-background)): a tab may hold a background its new
-pages start on (`Tab.newPageBackground`, a fill and a pattern, never a picture; `{}` is the plain paper chosen).
-While it has one, **every page made on it starts on that** instead of carrying over the page before or taking its
-kind's default: an added page of any kind, a page added like another, the first page's kind chosen (an article and a
-card included), and an agent's added page. A page keeps its own from then on; a duplicate copies its source as
-ever. Without one, the rules above stand (`newPageBackgroundOf`, `packages/document/src/tab-new-page-background.ts`).
-
-A tab with no pages stored starts with one page, its kind unchosen.
-
-**The first page's choice**: while a tab's only page is unchosen and empty, it offers the four kinds
-inside itself, for someone who may edit: a card centred on the page, held at one screen size (420 px
-wide, never wider than the screen less a 16 px gutter a side, so a phone shows all of it, and over the
-canvas's + after the page),
-**What Is This Page For?** ("Choose now: every page of this tab will be this kind."), over three
-cards:
-
-- **Infographic**: "A page to lay out: layouts, icons, charts and media."
-- **Article**: "A page to write on, flowing onto new pages as it grows."
-- **Slide**: "A slide for a deck: widescreen, ready to present."
-
-**Infographic** keeps the page, now chosen (`kind: 'infographic'`), and the
-choice goes; **Article** makes it the first page of a new article, the caret in its title (a page set to a size
-an article does not offer, the 16:9 Slide, becomes A4);
-**Slide** turns it into a 16:9 landscape slide (`kind: 'slide'`), its slide layouts inviting. One
-edit each. Anything put on the page first (a layout, an element) is choosing Infographic by doing: the
-offer goes while the page has content, and comes back if it is emptied while still unchosen. The
-empty page offers nothing on itself, so the choice is the only card on it. Not offered in zen,
-nor on a second page (a page added from the + is of the tab's kind).
+**Adding a page** is the page tree's (**+** beside a page, **New Page** at its foot): a knowledgebase page is an
+article page. The fork's **+** after a paper sheet and its first page's choice of kind (**What Is This Page For?**)
+are retired with the sheets (Work Tracker 1596).
 The **Project Brief** template (kind `article`) in /new starts a tab with one article.
 
 ## The page panel
 
-- Opens beside the page, to the right of its cog, so the sheet stays in view; where the window has
-  no room there, it opens under the cog. Screen-space, one size at any zoom; it scrolls when taller
-  than the window.
-- Top to bottom: on every unlocked page, **Help** (its kind's article; its Show Me went with the [Pages tour](pages-tour.md)); the **name** field (placeholder `Page n`, or `Untitled page` while there is one
-  page; on an unnamed article page or card, its article's title, drawn in the name's own ink so it
-  reads as the name it goes by, and a name typed over it still wins; renamed on Enter, on leaving the
-  field, or on closing the panel), then its **Page** section while it has a size or orientation to
-  choose (the **Size** tiles, each drawn to scale, and **Orientation**, Portrait / Landscape on the
-  shared segmented control), then the action row (Split Into Pages on a Fit to Content page,
-  Duplicate, Move left, Move right, Delete) as icon buttons with tooltips, but for the move chevrons. No tabs: everything else
-  a page has is a button beside the cog ("Beside the cog" below), its **Background** included on
-  every kind (an infographic, slide or article page and a card), so the panel never repeats it. With
-  no Page section (a card), one hairline parts the name from the actions.
+Retired (Work Tracker 1596). The fork's page panel opened from a paper sheet's cog. A knowledgebase page has no sheet and no cog ([The page surface](../030-knowledgebase/page-surface.md)): it is named by its Title and arranged in the page tree.
 
 ### Page names
 
-A page's name is its own, typed in its panel or in Contents. Until it has one, it goes by its own
-title, so nobody has to rename a page to tell it apart: an article page or a card goes by its
-article's title (or its first heading; never "Untitled"), in its label, its panel and its cog's
-tooltip; Contents also names a slide or an infographic by its biggest words ("Contents" "The
-list"). The title is never written onto the page: it keeps following the title as it changes, and a
-name of its own always wins (`apps/editor/lib/article-page-name.ts`, the articles' titles read once
-per change, not per page per render).
-
-- **Hover previews**: hovering (or focusing) a background swatch or pattern paints it on the page
-  at once; leaving the section puts the page back; a press commits.
-- **On a phone** (the mobile viewport) the panel is a **bottom sheet** (up to 60% of the screen,
-  swipe down or an outside press to close), the page above it; the layout invite in the title bar
-  shows its icon only.
-- Focus moves into the panel as it opens. One panel per page: pressing another page's cog opens
-  that page's panel afresh. It closes when its page goes or editing does (zen, a lock, a view
-  role), and never reopens on its own.
-- Closes on an outside press, **Escape** (focus returns to the cog; a typed name is kept), or a wheel over the canvas (a
-  pan or zoom would leave it stranded from its cog). After a move the panel follows its cog.
-
-"Template" stays the name of a whole-tab starting point
-([Templates](../008-canvas/canvas-and-palette.md)); what goes onto **one page** is a **layout**.
+Retired with "The page panel" above.
 
 ## A page
 
@@ -525,8 +434,8 @@ drawing only, never stored:
   already reaches 3:1 is drawn exactly as it is.
 - **The chart's own text** (its axis labels, its key, a Sankey's node names) is held to **4.5:1**, and taken to **7:1** when under it,
   the same way, as re-inked text is.
-- **Everywhere it is drawn alike**: the canvas, the image exports of a page (SVG, PNG, PDF), the
-  slide thumbnails and the minimap use the same adaptation (`chart-ink.ts`), so a chart exports as
+- **Everywhere it is drawn alike**: the canvas, and the image exports of a page (SVG, PNG, PDF) use
+  the same adaptation (`chart-ink.ts`), so a chart exports as
   it shows. A page export also draws its charts in the tab theme's ramp, as the canvas does.
 - The axis lines keep their fixed faint greys: they are guides, not data.
 
@@ -572,8 +481,8 @@ press sets it (`Tab · Changed · PageBackgroundAnimated`).
   everything that reads a gradient reads it unchanged: re-inking measures its tones, thumbnails
   draw the still gradient, AI tools see a gradient. A motion the editor does not know is dropped
   on reading, leaving the gradient.
-- **Where it moves**: on the slide on screen and while presenting, its moving parts over the
-  gradient and under everything on the slide. In an export, a thumbnail and with Reduce Motion on
+- **Where it moves**: on the page on screen (a page cover, or an imported slide), its moving parts over the
+  gradient and under everything on the page. In an export, a thumbnail and with Reduce Motion on
   it is still: under Reduce Motion each part rests where it stands, a finished background in
   itself (a streak still points its way, a planet keeps its place on its orbit, each bar stands at
   its own height and the confetti hangs scattered down the slide).
@@ -661,8 +570,8 @@ An infographic, slide or article page can be painted with a picture:
 - **On the canvas** the sheet paints the picture as CSS background layers (the pattern, the
   overlay, the picture, and its tone under them while it loads). Its bytes are fetched once per
   picture while the editor is open, never per frame, pan or zoom.
-- **Exports** (PNG, PDF, SVG) embed the picture, cropped the same way, under its overlay. The Map,
-  slide thumbnails and layout previews paint the page in its tone: a picture at their size is a
+- **Exports** (PNG, PDF, SVG) embed the picture, cropped the same way, under its overlay. Layout
+  previews paint the page in its tone: a picture at their size is a
   smudge, and they draw without the image store.
 - **Stored like an image element's picture**, never as a web address: `imageId` is a gallery id
   (1 to 128 letters, digits, `-` or `_`) or an Offline Mode document's base64 PNG, JPEG, GIF or WebP
@@ -722,124 +631,11 @@ given in one go rather than page by page.
 
 ### Beside the cog
 
-**One toolbar card.** A page's controls above its top-right corner sit together on one small card
-(`PageTitleBar`, `packages/workbench/src/components/canvas/PageTitleBar.tsx`, shared by every editor
-with pages) rather than loose on the canvas: a white card, a hairline border and a soft shadow, its
-buttons 28 px tall, quiet until hovered and tinted while their popover is open or their tool is on.
-They come in groups, a short hairline between, read left to right: **how the page looks** (**Style**,
-the tab's look, opening Tab Style ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md)
-"Behaviour"), for an Editor; on an article page its own Style, leading with a Tab Style row; then an
-article's Text, Layout, Background), then **tools** (Notes, Tidy), then **the page
-itself** (its lock, then its cog), last at the corner. A group with nothing to show is left out with
-its hairline. The label beside it shows the page's name in the label's strong ink and the rest
-(its size, its kind) muted, so the name reads first. **The label wears the same card** (`PageLabelCard`,
-`packages/workbench/src/components/canvas/PageLabelCard.tsx`, shared by every editor with pages): its text on
-the bar's near-solid white card (dark in dark mode), hairline border and soft shadow, as tall as the bar, so
-it reads over whatever is behind it, the canvas, another page or a stack's pages fanned out behind the page
-in front, and the two read as a pair. One press target inside it, quiet until hovered as the bar's buttons are;
-a name too long for its room truncates and the label's hover card says it whole. No backdrop blur, as on the bar.
-
-**On a phone, three buttons at most.** A phone (the mobile viewport) has no room for a row of small
-controls, so its bar is simplified to **Appearance**, **Notes** (a slide in the deck) and the **cog**, each a 44 px
-touch target:
-
-- **Appearance** (a sparkles glyph, named **Appearance** beside it while the page on screen holds the named bar,
-  `appearanceNamed`, its icon alone on a page too narrow; `APPEARANCE_LABELLED_ROOM` 108 px) gathers how the page looks. It
-  opens a bottom sheet of rows, one per look control the page would show on a desktop for that person: **Style**
-  (the tab's look; on an article page the article's own Style, leading with its Tab Style row), **Layout** (an
-  infographic or slide page), **Background**, and **Text** (an article page). Each row has its icon, its name and a
-  short line; a press closes the Appearance sheet and opens that control's own sheet, the very sheet its desktop
-  button opens (one body, one place to change it). A locked page's Appearance holds Style alone (the tab's look, as
-  its desktop bar keeps Style); a page with no look controls at all shows no Appearance. Telemetry `UI / Opened / PageAppearance` as it opens; the control it then opens tracks as its own
-  button does (`PageAppearanceRows`, `apps/editor/components/canvas/PageAppearanceButton.tsx`).
-  While something on the page is selected that the Quick Style bar styles, the sheet goes on under a hairline and a
-  **Selected Element** heading with one row per Quick Style button that applies (Stroke, Fill, Text, Width, Line,
-  Align, Icon), each showing its value as its icon; a press closes Appearance and opens that row's choices in their
-  own bottom sheet, named by the row's full name ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a
-  phone").
-- **No Tidy** on a phone: it straightens a page by a few pixels, which is a desktop's precision job.
-- **No lock button** on a phone. A lock is still honoured (a locked page's Appearance offers only Style, and its panel says it
-  is locked), and the page's cog sheet holds **Lock** or **Unlock** in its actions row, so a phone can still lock
-  and unlock a page.
-- **No page label** above a page's top-left corner on a phone: its name is read in Contents, renamed in the cog
-  sheet's name field, and a page moves with the cog sheet's Move Left and Move Right (or in Contents), so the
-  label's rename is never the only way.
-- A Participant or a Viewer sees no title-bar controls, on a phone as on a desktop.
-
-**Named while there is room.** On a desktop the title bar's buttons (Layout, Background, Add
-Notes, Tidy, the lock) name themselves beside their icons only while
-the page is wide enough on screen to hold them named and still leave the label its least room
-(40 px); zoomed out further, they all drop to their icons (with their tooltips), as on a phone.
-
-An article page's title bar holds **Style** and **Text** before its Background
-([Article pages](article-pages.md) "Article style").
-
-An infographic, slide or article page's title bar holds a **Background** button before its lock and cog,
-the cog's size with a tooltip, for someone who may edit (an Editor; a Participant or Viewer sees
-no title-bar controls). It opens a popover anchored to it holding the **Background** and **Pattern** sections (a
-page's panel has no Background: this is its one place), with the same hover previews; a press commits, one edit, and the
-popover stays open for another pick. Leaving the popover, or closing it (an outside press, Escape,
-the button again), drops any preview. It is tinted while its popover is open. On a desktop it
-names itself beside its icon (**Background**); a phone shows the icon alone. A locked page shows
-no Background button (its panel says it is locked). The page label truncates before it. Article
-pages keep their background in the panel only. Opening it is tracked as
-`UI / Opened / PageBackgroundButton`.
+Retired (Work Tracker 1596). The page title bar's card (`PageTitleBar`) sat above a paper sheet, and liveknowledge draws no sheet ([The page surface](../030-knowledgebase/page-surface.md)). Knowledgebase Style is in the footer's **Style** ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md)).
 
 ### Tidy
 
-An infographic or slide page's title bar holds a **Tidy** button in its tools group (named
-**Tidy** beside its broom while the bar is named, its icon alone otherwise), shown only while a
-press would visibly change something: some block would move at least 1% of the page's short side, and never less
-than 8 px (`pageTidyMinMove`: about 8 px on A4, 11 px on a slide). Below that a press looks like it did nothing, and a
-designed layout's own small offsets (a template's 5 px nudges) are tidy, so a page fresh from a template or a layout
-offers no Tidy. A page already tidy, empty, or only a nudge nobody would see from tidy
-shows none, so the button is never offered for nothing, the cog's
-size with a tooltip ("Tidy: align and space what is on this page"), its glyph a broom. A page has no graph to lay out from, so it keeps the author's layout and straightens it.
-
-- **Decided beside the editor.** Whether a page would change is worked out in a worker each time what is on it
-  changes, never on the main thread: a drop on a page of a thousand elements spent about a second there deciding
-  its button (measured 2026-11-13, CPU throttled 3x). Until the answer comes back (a moment later) the button stays as
-  it was. Where a worker cannot start, the page works it out itself.
-- **Runs at once.** One tidier, so no popover: a press tidies the page, one edit, one undo. On a
-  desktop pointer, hovering the button shows the tidied page in place (nothing written); leaving the button puts it back. A page already tidy says so in a
-  toast ("This page is already tidy.") and writes nothing.
-- **What it tidies**: the elements on the page (centre on the page, as everywhere else), as
-  **blocks**: an element with others wholly inside it (a card and its text, a background and
-  everything on it) carries them, and what is inside a block is tidied inside it the same way.
-  Blocks of one size (the cards of a grid, the columns of a comparison) have what is inside them
-  lined up together, so every card's icon, figure and caption sit in the same place in it.
-- **What it does**, in order, each a small move that keeps the layout the author made:
-  1. **Inside the margins**: a block poking out of the page's content box (the page less its
-     margins) is nudged back in, never scaled. A block bigger than the box on a side (a full-bleed
-     background, a banner) is left where it is on that side.
-  2. **Shared lines**: left edges that nearly line up are put on one line, as are right edges and
-     centres; across, tops, bottoms and middles. "Nearly" is within 2% of the page's short side
-     (about 16 px on A4), or a run of many copies of one line each a little off. A line that near
-     a margin, or the page's centre, goes on it; else the line most of them already share, else
-     the middle one's, so the fewest things move. A block already on a shared line stays on it.
-  3. **Even gaps**: three or more blocks of a similar size side by side in a row (or stacked in a
-     column), on one line, whose gaps are already close (within a quarter of their mean) get one
-     gap: the first and last stay, the ones between are spaced evenly.
-     What lines up with nothing stays where the author put it, and no size changes: Tidy moves,
-     it never resizes (an earlier fine grid snapped loose positions and sizes by up to 2 px, which
-     offered Tidy on almost every page for changes nobody could see).
-- **What it never does**: it never makes two blocks overlap that did not, never takes a block out
-  of the block it sat in, never moves anything far (only within the nearly-lined-up distance, or
-  back inside the margins), never changes the paint order, and never moves a locked element, a
-  turned (rotated) one or anything on a locked layer ([Layout cleanup](../008-canvas/layout-cleanup.md#locked-elements-stay-put)),
-  which stays where it is and is kept clear of like any other block. Arrows pinned to what moves
-  follow their ends; a free arrow end stays. Running it twice changes nothing the second time.
-- **Where it shows**: infographic pages only (a slide page lays out from its own layouts, an
-  article flows its writing). A locked page shows no
-  Tidy, like its Background.
-
-| Role        | Tidy                                                                                    |
-| ----------- | --------------------------------------------------------------------------------------- |
-| Editor      | Sees the button and uses it.                                                            |
-| Participant | No button: a tidy moves every element on the page, and a Participant never reshapes it. |
-| Viewer      | No button.                                                                              |
-
-Pressing it is tracked as `Tab / Aligned / PageTidyUp`.
+Retired (Work Tracker 1596): Tidy was a button in a paper sheet's title bar, and liveknowledge draws no sheet.
 
 ## Layouts
 
@@ -1258,15 +1054,6 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   - A picture a layout leaves for the author shows in its tile as a **sample picture** (a soft
     drawn landscape, the palettes taken in turn), so a picture-led layout reads as one; what lands
     is the ordinary picture placeholder.
-- **The Layout button**: an infographic or slide page's title bar always holds a **Layout**
-  button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
-  its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
-  page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (580 px,
-  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet.
-  Hovering a tile previews it on the page; pressing one places it (over anything there, at once)
-  and closes the popover; closing it takes any preview away. Opening it is tracked as
-  `UI / Opened / PageLayoutsButton`. These pages' panels hold no Layouts tab: the button is their
-  one way in.
 - **An empty page offers a layout, quietly**: an empty infographic or slide page (nothing on
   it) shows a small **Use a Layout** invite in its middle, for an Editor: a soft white card (a
   hairline border, a gentle shadow, dark in dark mode) holding a brand tile with the layouts glyph,
@@ -1305,240 +1092,11 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
 
 ## Contents
 
-**Contents** is every page of the Pages tab in one list, in every Pages tab and for every role:
-finding your way round a long document is everyone's. It has two homes on a desktop, and the person
-chooses between them. Each row's picture is the page as the canvas shows it: a page with no fill on
-the canvas's own paper (white, or slate `#0f172a` in dark mode, as the Map draws it) in the
-canvas's ink.
-
-- **Docked as a sidebar** (the default): a filmstrip pinned flush against the canvas's left edge,
-  the way a slide editor shows its slides. It starts below the Toolbar strip and runs down to the
-  canvas's foot, 236 px wide (at the panels' UI scale) up to a 1,439 px window and wider on wider windows (272, 296
-  and 320 px from 1,440, 1,520 and 1,600 px), resizable by dragging its right edge (double-click resets; the width is
-  kept per browser; the shared rule is liveworkspace/docs/specs/011-workbench/sidebar-width.md), its pictures and
-  names filling its width and a name still cut off shown whole in a tooltip, opaque, with no gap at its edge, so no page
-  shows round or through it; only its inner top corner is rounded, and a border and a soft shadow
-  part it from the canvas. It has no header of its own: the list starts at its top, and its foot
-  holds Add Page with **Contents Options** to its right (a square button the height of Add Page, a
-  cog glyph; tooltip "Contents Options"; tinted while its menu is open). It opens a small menu above it
-  (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages**, a switch
-  for the tab ("Stacked or side by side"; an Editor's, on a tab not locked and not an article's), then, under a
-  separator, **Collapse Contents** (tuck Contents into its button, bottom right; was the foot's own Minimise button
-  before 2026-11-04). A Viewer or Participant, who has no Add Page, finds the cog alone at the foot's right, holding
-  Collapse Contents alone. It is
-  always on the left: it cannot be moved to the other side. It stays open while the person works;
-  the cluster has no Contents button while it shows, and the corner panels on the left start past
-  it. The bottom-right cluster stops 16px short of the sidebar and, in a window too narrow for it in one row, wraps upward from the right rather than
-  run under Add Page (`contentsClusterLeft`).
-- **Joined to the menu box**: the sidebar rises to the canvas's top and the menu box
-  (the menu button and the tab's name, top left) becomes its top row, so the two read as one panel
-  rather than a card floating over a sidebar. The box's own border, fill and shadow fade away
-  (200 ms, none under reduced motion) and the sidebar's surface carries it; the box reaches across
-  the sidebar (8 px short of its inner edge), the tab's name cut short to fit, then a hairline, then
-  the list exactly where it starts without the join. The menu button itself never moves or
-  changes: the same glyph, size, hover and pressed look, and the Explorer still hangs under it. A
-  workspace frame's Back takes the row the same way. The palette strip keeps clear of the whole row
-  and centres in what shows beside the sidebar, as a page is framed beside it, so a laptop's strip
-  keeps its category names. Minimised, and on a phone (which has no sidebar), the box is its
-  usual card. It is the same for every role: a Viewer's box
-  joins as an Editor's does.
-- **Minimised to its button**: the bottom-right cluster holds **Contents** (a list glyph, named
-  beside it on a desktop), left of the Theme & canvas button. It opens the **Contents** popover
-  above it, whose header adds **Dock as Sidebar** (a panel-open glyph; HoverCard "Dock as Sidebar",
-  "Keep Contents open beside the canvas."), which closes the popover and docks the sidebar.
-
-Which home is the person's own, kept in their synced preferences (`contentsPlacement`,
-[User preferences](user-preferences.md)), so it follows them across devices and documents; Settings
-› Editor's Pages section › **Contents** (Sidebar or Button) sets it too. The sidebar docks from the
-tab's first page: it is where pages are added, named and reordered, so it is there from the start
-rather than appearing with a second page and shifting the canvas. A phone never has the sidebar, whatever the
-choice: there Contents is always the button, opening a bottom sheet. Zen mode and presenting hide
-both. The sidebar slides in from the left as it docks (a 200 ms fade and 12 px slide), with none
-under reduced motion.
-
-**Framing beside it**: a page framed on screen (a press in the list, the pages row's arrows,
-opening the tab) centres in what shows beside the sidebar, never under it. Docking it (from the
-popover, opening the tab) frames the page in view again beside it,
-measured where the sidebar comes to rest rather than mid-slide;
-minimising it frames that page again across the whole canvas. **Fit** (the zoom cluster's, and
-Shift+1) frames the page nearest the middle of what shows, not the whole tab.
-
-Both show the same list:
-
-- **Header**: the popover's reads "Contents" (no page count: the list says it), and Escape closes
-  it. The sidebar has none. There is no Find box: the tab's own Find ([Find and replace](find-and-replace.md))
-  searches the pages.
-- **The list**: every page in row order, one row each: its number, a live thumbnail of the page as
-  it is (its background, motion still, and everything on it, drawn by the same renderer as the
-  exports' thumbnails, 16:9, A4 or square as the page is; in the sidebar a page narrower than a slide, such as
-  a portrait A4, sits centred in the row's picture space), and its name: its own, else
-  its title, else its place ("Page 3"). A slide's or an infographic's title is the first line of
-  its biggest words, the topmost (then leftmost) where two are as big, cut at 60 characters
-  (`lib/page-title.ts`), read as the tab's words settle rather than on every frame of a drag or
-  every key a peer types; an article's or a card deck's is its title (and its line then leaves the
-  title out, unless the page has a name of its own, when the line says it). Nobody has to rename a
-  page for its row to say what it is; renaming it still wins. A locked page's row carries the padlock. Nothing more: the picture says what the page is. The
-  sidebar lays them out as a filmstrip: the number beside a picture as wide as the column, up to
-  124 px tall for a portrait page, left-aligned with the name under it. The page in view is marked
-  by its row's tint and its picture's accent ring (and, in the popover, an accent bar down the
-  row's left edge).
-- **Pictures in the thumbnails**: an image element and a page painted with a picture show the
-  picture itself, as on the canvas, fetched from the image store with the same access the canvas
-  has (an Editor's, or a share link's for a Participant or Viewer), once per picture and shared
-  with the canvas's own copy. Only the rows drawn so far ask for theirs. Until a picture arrives,
-  or where it can't be read, its place shows the image placeholder (a page picture, its tone).
-- **A page's actions** (an Editor's), down the row's left, so the picture and its name keep the
-  row's whole width:
-  - **In the sidebar** the column beside the picture stacks, under the page's number, the **grip**
-    (drag to reorder), **Delete** (a bin; not on a locked page) and **⋯** (the page's
-    menu), each a glyph with its Tooltip. They show while the row is hovered, focused or marked, or
-    while its menu is open, and always to a finger, where each keeps a 44 px tap area (the stack
-    spaces itself out under a coarse pointer).
-  - **In the popover** (a bottom sheet on a phone) the rows are compact, one line each: the **⋯**
-    sits under the page's number, and the grip stays at the row's right edge, where a thumb finds
-    it. Delete is in the menu.
-  - **One reveal rule** for both homes: a row's grip and its ⋯ show and hide together. Under a mouse
-    or pen they show while the row is hovered or holds focus (and in the sidebar while it is the page
-    here), or while its menu is open; to a finger they always show. The pointer decides, never the
-    window's width, so a desktop window about 450 px wide with a mouse, where Contents is the bottom
-    sheet, reveals both on hover as a wide one does.
-  - **The ⋯ menu** (also a right-click on the row, or a long press on it by a finger) is one menu for
-    the whole list, a header naming the page, then in groups: **Page Settings** (the cog: glides to
-    the page and opens its settings, where it is renamed and resized); the page's place in the
-    show ("Slides" below): **Add to Slides** on any page the deck has no slide of, else **Present From
-    Here** (while its slide is shown) and **Hide in Slides** or **Show in Slides**; **Duplicate** (while the copy fits under
-    the page limit), **Move Up** and **Move Down** (while the page's unit has a neighbour that way:
-    an article moves whole), **Lock** or **Unlock**; then, under its own separator, **Delete**, last
-    (not on a locked page), in the menu's own tones ([Destructive actions](../004-interface-design/destructive-actions.md)). Each does exactly what the page's title bar or cog does; none but Page
-    Settings glides to the page. A Participant and a Viewer see no grip,
-    no Delete and no ⋯, and a right-click or long press opens nothing.
-    A row's tools keep its arrows their own, but a Cmd or Ctrl chord (undo, redo, search) still
-    reaches the editor from them. Deleting a page from its row (its bin or its menu) moves focus to
-    the row before it (the next, when the first goes), never to the page's body.
-  - A row's name carries the padlock on a locked page.
-  - A page whose slide is hidden in the deck is set aside in its picture, so a skipped slide shows
-    at a glance: the picture fades to grey behind a soft frosted veil with faint diagonal lines, a
-    small dark pill in its middle reads **Hidden** with a crossed eye (the eye alone where the
-    picture is too narrow for the word), and a dashed edge takes the place of the sheet's solid one.
-    The page in view keeps its brand ring over that. A pointer resting on the row lifts the veil a
-    little, to peek. Hiding or showing eases the veil in or out (150 ms, at once with reduced
-    motion). Its name dims a step. A screen reader hears **Hidden in Slides** as the row's
-    description. The name line carries no second mark.
-- **Going there**: a press (or Enter) glides the canvas to the page, as the pages row's arrows do,
-  and marks it as here. On a desktop the popover stays open, so a reader can hop from page to page;
-  on a phone the sheet closes so the page shows. Up and Down move between rows, Home and End to
-  the first and last; the list scrolls the marked page into view when it opens.
-- **Following the view**: the sidebar keeps marking the page in view as the view moves (a pan, a
-  zoom, the pages row's arrows), read once the view has rested 150 ms, and scrolls its row into view.
-  The page in view is the one holding the middle of what shows beside the sidebar, else the nearest.
-- **Reordering**: an Editor drags a row to move its page: a caret shows where it will land and
-  the move commits on release, one edit (one undo), the page's content with it, as the cog panel's Move Left and Move Right do. A page moves with its unit, so an article's pages
-  move together, and a drop beside any of an article's pages is a drop beside the whole article.
-  A mouse or pen drags the whole row; a finger drags the row's grip (always shown to a finger, on
-  hover to a mouse or pen, by the one reveal rule), so the list still scrolls by touch. The release is not a press of the row: it
-  does not glide there, but marks the moved page as here. A Participant and a Viewer see no grip
-  and cannot drag. The drag is the shared row drag (`useRowReorderDrag`).
-- **For a screen reader** the rows are a list named Pages. Each row opens through one button stretched across it,
-  named by the page and `aria-current="page"` on the one here; its toolbar (or ⋯ menu) and grip sit above that
-  button as controls of their own. Rows that were listbox options held those buttons, controls nested in a
-  control. Up, Down, Home and End move between the rows' buttons.
-- **Adding**: an Editor's footer is the canvas's + after the last page ("Adding a
-  page"): a wide **Add Page** button, with the add icon, that adds another page like the last (its
-  tooltip names what it adds, **Add Slide**: its kind and
-  shape), always of the tab's kind ("One kind a tab"). A new page lands right after the page here ("Where a new page goes") (carrying the background, theme's Dusk for a new infographic), glides into view and the list scrolls to its new row, marked as here. At the page
-  limit the button is disabled with the limit in
-  its tooltip. A Participant and a Viewer see the list without the footer.
-- **Cost**: thumbnails are drawn when the popover opens and redrawn only when the tab's elements
-  or pages change while it is open, arrow labels laid out once for the tab rather than once a
-  page; nothing is drawn while it is closed. The sidebar stays on screen while the person works, so
-  its thumbnails redraw only once the tab has rested 250 ms, never on every frame of a drag or every
-  key typed, and the page in view is read on the view's rest, never on every frame of a pan.
-- **Telemetry**: `UI · Opened · PageContents` on opening; `UI · Used · PageContentsJump` on going
-  to a page; `UI · Used · PageContentsReorder` on moving one; adding a page counts as the row's + does,
-  and a page's actions as its title bar's. Minimising sends `UI · Changed · ContentsPlacementButton`,
-  docking `UI · Changed · ContentsPlacementSidebar`, before the choice is kept.
+Retired (Work Tracker 1596). Contents listed a tab's paper pages; a knowledgebase's pages are its page tree ([Knowledgebases and pages](../030-knowledgebase/knowledgebases-and-pages.md)). An article's own contents block is unchanged ([Article pages](article-pages.md)).
 
 ## Slide layouts
 
-A **slide** page's **Layout** button, and its in-page **Start From a Layout** card, offer the **slide
-layouts** in place of the infographic ones, in the same layout gallery (placed at once, hover
-previews and rendered tiles). They are
-built for a landscape slide's content box (16:9 or 4:3), in the tab's theme, with type sized to
-be read across a room:
-
-- **Openers**: **Title Slide** (a large title, a subtitle, an accent rule, and the presenter and
-  date at the foot), **Section Header** (a big section number, an accent rule, the section's title
-  and a line), **Agenda** (the infographic Agenda), **Title and Image** (an eyebrow, a title, a rule
-  and a subtitle on the left half, a picture filling the right), **Keynote Title** (everything
-  centred: an eyebrow, a large title, a rule, a subtitle, the event at the foot), **Opening
-  Question** (an eyebrow, one question set very large, a rule and a line), **About the Speaker** (a
-  round photo, an eyebrow, the name, the role, a rule and three facts), **Objectives** (three
-  numbered cards, each a name and a note), **Agenda Grid** (four cards, two by two, each a large
-  number, the part and its time) and **Agenda and Image** (a picture down the left edge, full
-  bleed, four numbered parts beside it).
-- **Content**: **Title and Bullets** (a title over five bullet points, each a dot beside a line),
-  **Two Columns** (a title over two columns, each a heading and three bullet points), **Image and
-  Text** (an image filling the left half, a title, a line and three bullet points to its right),
-  **Statement** (an accent rule, one sentence set very large, centred, and a line under it),
-  **Quote** (the infographic Quote), **Three Points** (three icons in discs, each a heading and a
-  line), **Full Image** (a picture filling the slide under a caption card at its lower left), **Key
-  Takeaway** (a card holding the one thing to remember, set large, beside three supporting points),
-  **Four Ideas** (four cards, two by two, each an icon in a disc, a heading and a line), **Title
-  Only** (a title, a lead line and a rule, the rest of the slide left for the author's own content),
-  **Sidebar Title** (a panel in the theme's fill down the left edge, full bleed, holding an eyebrow
-  and the title, five bullet points beside it), **Compare Two** (two cards side by side, each a
-  name, a line and three points, a "vs" disc between them), **Logo Strip** (an eyebrow, a title and
-  a line over six greyscale logos evenly spaced, [Logo strip](../009-elements/logo-strip.md)) and
-  **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and
-  role; see [quote.md](../009-elements/quote.md)).
-- **Pictures**: slides led by a picture, as a slide app lays them out. **Text and Picture** (an
-  eyebrow, a two-line title, a rule, a lead and three points on the left half, a picture filling
-  the right half to the slide's edges), **Picture and Text** (the same words on the right, a
-  picture filling the left two-fifths), **Hero Picture** (a picture filling the slide under a dark
-  scrim, an eyebrow, a large title and a line centred over it in white), **Picture Band** (a
-  picture across the top half, edge to edge, an eyebrow and title beside a paragraph under it),
-  **Picture and Card** (a picture filling the slide, a full-height card on its right holding an
-  eyebrow, a title, a rule and three points), **Quote and Picture** (an eyebrow over a Plain quote on the left, its
-  mark, its words, the speaker's initial, name and role, a picture filling the right to the edges), **Two
-  Pictures** and **Three Pictures** (a title over pictures side by side, a name and a caption under
-  each) and **Picture Mosaic** (an eyebrow, a title, a rule and a line beside one large picture and
-  two small ones stacked).
-- **Data**: **Big Number**, **Number and Picture** (a picture down the left edge, full bleed, an
-  eyebrow, one large figure, a rule, what it counts, a note and a source beside it), **Key Stats**, **Chart Story**, **Comparison**, **KPI Dashboard** and
-  **Market Share** (the infographic ones, side by side), **Three Big Numbers** (three figures
-  across, fitted as the longest so all stand the same size, a rule, a caption and a note under
-  each), **Big Chart** (a full-height bar chart and its headline figure on a card beside it),
-  **Chart and Insights** (an area chart beside three numbered insights) and **Goals Progress**
-  (three progress rings, never wider than their column, each a goal and its target) and **Pricing
-  Table** (a title and a lead over one table: features down the side, three plans across in ticks,
-  crosses and prices, the middle plan's column highlighted; see
-  [comparison-tables.md](../009-elements/comparison-tables.md)). Each of the slide's own figures
-  cites its source at the foot.
-- **Steps and Time**: **Process**, **Timeline**, **Roadmap**, **Funnel**, **Cycle** and **Project
-  Plan** (the infographic ones), **Process Flow** (four steps as pills joined by arrows, a note under
-  each), **Milestones** (five years along a rail, a dot on it for each, what happened under it) and
-  **Now, Next, Later** (three cards of bullet points).
-- **Closers**: **Thank You** (a large "Thank you", "Questions?", and a contact line), **Team** (the
-  infographic Team), **Team of Three** (three round photos, each a name, a role and a line), **Summary** (three numbered takeaways, each a bold line and a note), **Call to
-  Action** (an eyebrow, one bold ask centred, a button-like pill and a link), **Next Steps** (four
-  actions, each with a tick, its owner and its date, a hairline between), **Contact** (a round
-  photo, an eyebrow, the name, the role and three ways to get in touch), **Questions** (an icon in
-  a disc over "Questions?" set large and how to ask later), **Thank You and Image** (a thank you
-  beside a full-height picture) and **Resources** (four links, each an icon in a disc, a title and
-  where to find it).
-
-Sixty-four in all, in six categories (Openers, Content, Pictures, Data, Steps and Time, Closers), at
-least nine to a category; a slide layout reused from the infographics is the same layout (same id,
-same build), filed under the slide category. Every one fits a 16:9 and a 4:3 slide inside its
-margins, every icon is one the catalogue draws, and no two of its text boxes overlap on either
-shape.
-
-**Full bleed.** A layout is built in the page's content box, and is told how far the page runs
-past it (the margin, its **bleed**). A picture or panel set to the slide's edges reaches exactly that
-far, square-cornered, so it meets the page's own edge; it never stops in the margin short of it, and
-nothing else passes the margins. The words always stay inside them. Words a layout sets over a
-picture (Hero Picture) carry their own colours on a scrim of their own, so they read on any picture
-in any theme.
+Retired (Work Tracker 1596). liveknowledge makes no slide pages ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)); the slide layout builders stay with the template model, unlisted.
 
 ## Page actions
 
@@ -1621,66 +1179,14 @@ is while the rest of the tab is worked on.
 
 ## Stacked infographics
 
-A tab of infographic pages switched to stand as a **stack** (Stack Pages in Contents Options, "Stacked or side by
-side"; they stand side by side by default) shows one page at a time rather than a row side by side: the **page in
-front**, framed as any page is, with up to six of the pages after it fanned out behind it (`FLASHCARD_FAN`, each in
-its own background, dimmer the further back) and pages before it not drawn (`lib/flashcard-stack.ts`:
-`stacksPages`, `cardInFrontOf`, `cardStageOf`, `flashcardStage`, `shownPagesOf`). Going to another page **flips**:
-the page in front turns away over the next (`FLASHCARD_FLIP_MS`, at once under reduced motion;
-`lib/flashcard-flip.ts`).
-
-- **Only the page in front's elements show**: the elements are cut to the page in front (`PageClip` takes
-  `shownPagesOf`), so a page behind shows its sheet in the fan and none of its content. The pages keep their places in
-  the row underneath (an element belongs to the page it lies on, as ever). **A move stays on the page in front**: a
-  box dragged toward its edge stops with its centre on the edge, half hanging off (that half clipped, as anything off
-  a page is), however far the pointer goes and whatever it would snap to, so a drop never lands on a page hidden
-  behind and vanishes (`keepCentreOn`, `apps/editor/hooks/canvas/boxed-drag-resolve.ts`). Short of the edge the move
-  is left exactly as it came, so a move on a stack snaps and shows its guides as it does in a row, to what is on the
-  page in front alone (Work Tracker 1499: a delta re-derived through the box's centre read as held on most frames,
-  and snapping stopped on every stack). A box already off the page
-  when the tab was stacked moves freely. To move content to another page, cut and paste it there.
-- **Going to a page flips**: Contents, the arrow keys, a page just added or duplicated, a swipe or a pan let go
-  toward a neighbour, and the page's own **Previous** and **Next** bring a page to the front by the flip, the leaving
-  page pictured with its elements. A delete brings the page before forward; undo works as ever; a peer's edit to a page
-  behind changes it in the fan, never the page in front.
-- **Its own Previous and Next**: inside the page in front's bottom-right corner, 10 screen px in from its edges (below the page it fell on the bottom-right cluster's row, which a framed page sits just
-  above), held at one screen size (as the title bar is) in a small card like the title bar's: Previous, **Page 3 of 10**,
-  Next (**Slide 3 of 10** on stacked slides; `PageStackNav`). For every role; not in zen or presenting; left out of
-  exports. On a stack the cluster's page navigator is not shown ("Getting around the pages").
-- **The wheel** pans up and down only on a stack: it has no row to pan along.
-- The **title bar** and the **page label** are the page in front's alone; the **+ (Add Page)** sits beside the page
-  in front, adds a page as Add Page does, and the new page comes to the front. **Zoom to fit** frames the page in
-  front. **Alignment** keeps to the page anyway ("Snapping on a page"). Contents reorders a stack.
-- **Exports** and **presenting** are unchanged: every page exports, and presenting shows each page in turn.
-- Infographic pages and slides keep their row by default; an article always does.
+Retired (Work Tracker 1596): stacks and flashcards are deleted ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
 
 ## Stacked or side by side
 
-How a tab's pages stand is the tab's own (`Tab.pageArrangement`: `stack` or `row`; absent, its kind's default, read
-by `tabStacksPages` in `@liveknowledge/document`): **every kind stands side by side by default**. Whatever the kind, the stack's Previous and Next, its flip and its up-and-down-only wheel follow
-whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Options switches it for the tab, for any kind but an article.
-
-- **Not for an article**: an article's writing runs on from page to page, so it is read along the row; its Contents
-  Options hold Collapse Contents alone, and a stored `stack` on an article's tab is ignored.
-- One edit to the tab: one undo puts it back, and it syncs to everyone on the document as any tab setting does. An
-  Editor's alone (on a tab not locked); Viewers and Participants see the tab as it was set.
-- The page in view stays in view: switching to a stack brings it to the front; switching to the row leaves the view on
-  it, its neighbours now beside it.
-- Telemetry `Tab · Changed · PagesStacked` / `PagesSideBySide`.
+Retired (Work Tracker 1596) with "Stacked infographics" above: liveknowledge draws one continuous page per tab.
 
 ## Getting around the pages
 
-- **A page's label zooms to it**: a press on the label fits that page in the view, as landing on
-  the tab fits the page you were on: the page itself fills the view (below the Toolbar strip), whatever its
-  shape, not a square around it.
-- **The Map shows the pages**: each page's sheet in its own background (a picture as its tone) with a crisp outline,
-  under the content, counted in the Map's bounds (so a tab of empty pages still has a Map), and
-  each element inked for its page.
-- **A page's label does not drag**: pressing it fits the page to the screen (a double press stays the
-  rename), and that is all. Pages reorder in Contents (drag a row) or with the cog panel's Move left and
-  Move right.
-- **The label fits its page**: it truncates to the page's width on screen less the title bar's
-  buttons, and hides when under 40 px.
 - **Snapping to the pages**: while a move or a resize is in hand, an element
   snaps to the edges, the centre lines and the margins (7% of the short side) of its page, with
   the same guides as element-to-element alignment (not to the pages' spacing: equal-spacing snaps
@@ -1692,20 +1198,8 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
   what is off every page. Outside Pages mode, everything (`snapScope`, `../packages/workbench/src/lib/page-snap-scope.ts`,
   through `apps/editor/lib/page-snap-scope.ts`: a centre and a binary search over the row per element,
   O(n log p) a frame).
-- **The page navigator**: in the bottom-right cluster, right of Undo / Redo (first when there is
-  no Undo / Redo), while there are two pages or more: a cluster strip of the cluster's own 44 px
-  controls, **Previous page**, the place of the page someone is on ("2 of 5"), **Next page**
-  (disabled at either end). An arrow fits that neighbouring page in the view, as a press on its label does, gliding
-  there (an ease-out over `VIEW_GLIDE_MS`, 280ms, `../packages/workbench/src/lib/viewport-glide.ts`) so the eye follows the
-  move; a page just added glides into view the same way, and under reduced motion each lands at
-  once. A second press mid-glide starts from where the view has got to. For everyone who can see
-  the pages; only while Contents is minimised to its button (the docked sidebar already shows
-  every page and the one in view), not in zen, and not on a phone, whose bottom row has no room
-  for it (a swipe moves between pages there); and not on a stack, whose page in front carries its own Previous and Next
-  ("Stacked infographics").
 - **The arrow keys**: with nothing selected (and no text being typed in), **Right** and **Down** go
-  to the next page and **Left** and **Up** to the previous one, from the page someone is on, as the
-  navigator's arrows do (gliding there, the page fitted); at either end of the row the key does
+  to the next page and **Left** and **Up** to the previous one, from the page someone is on, (gliding there, the page fitted); at either end of the row the key does
   nothing. When the page they were on is gone (deleted, by them or someone else), Right and Down land on the first
   page and Left and Up on the last. With a selection the arrows nudge it, as everywhere. For every role: it only moves the
   view.
@@ -1713,7 +1207,7 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
   zoomed out past a page. Pan and zoom as freely as ever while a hand is on it (a drag, a finger, a
   pinch, a wheel or trackpad); the moment it lets go, the view glides (`VIEW_GLIDE_MS`, at once
   under reduced motion) onto one page:
-  - **Which page**: the one holding the middle of what shows (beside the Contents sidebar), else
+  - **Which page**: the one holding the middle of what shows , else
     the nearest. From a page seen whole, a pan of a fifth of the view's width toward a neighbour,
     or a quicker flick of at least 24 px, turns to that neighbour, as swiping a slide deck does, so
     getting to the next page never needs a long drag. A pinch or a zoom never turns the page.
@@ -1725,7 +1219,7 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
     another page) lands on the new page seen whole, at its own fit, whatever the zoom was: a watch
     fits far closer than an article, and its zoom never carries over.
   - **Whenever the view rests**: the same holds after anything else that moves the view (the zoom
-    cluster's buttons, the Map, the arrow keys) once the view has rested 250 ms with no pointer
+    keys, the arrow keys) once the view has rested 250 ms with no pointer
     held. Not while following someone (their view is the follow's, and a move of your own would
     end it), and not while text on the page has the caret (an article's writing, or a label, a cell
     or a line being written on): the view moves for the caret then (kept in sight as it is written
@@ -1750,12 +1244,11 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
 
 The Export dialog exports **pages**, not the tab's content bounds.
 
-- **Formats**: **PDF**, **PNG** and **SVG**, **PowerPoint** for a
-  slide tab and **Word** for an article tab (editable `.pptx` and `.docx`:
-  [PowerPoint and Word export](../020-import-export/office-export.md)), **Print** on every kind (the current
+- **Formats**: **PDF**, **PNG** and **SVG**, and **Word** for an article tab (an editable `.docx`:
+  [Word export](../020-import-export/office-export.md)), **Print** on every kind (the current
   page or the whole document, to the printer: [Print](../020-import-export/print.md)), plus **JSON** (the tab
   itself, a backup that imports back). **Markdown** is offered on an article tab only, the article's writing
-  ([Markdown export](../020-import-export/markdown-import.md)); an infographic or slide page is not an outline.
+  ([Markdown export](../020-import-export/markdown-import.md)); an imported infographic or slide page is not an outline.
 - **Pages**: every format asks **All pages** or **One page** (a segmented control), and with One
   page, which page (each by its label). PDF starts on All pages; PNG and SVG start on One page,
   the first.
@@ -1780,9 +1273,7 @@ The Export dialog exports **pages**, not the tab's content bounds.
 
 The Import dialog offers **JSON** (a liveknowledge tab, which may carry pages) on every tab, **Markdown**
 ([Markdown import](../020-import-export/markdown-import.md)) and **Word** (a `.docx` as an article) on an article
-tab or an empty one, and **PowerPoint** (a `.pptx` as slide pages, a page a slide, its speaker notes on its slide, in
-the title bar's Notes) on a slide deck tab or an empty one
-([Word and PowerPoint import](../020-import-export/office-import.md); the table is Markdown import's "Where it is
+tab or an empty one ([Word import](../020-import-export/office-import.md); the table is Markdown import's "Where it is
 offered").
 
 ## Telemetry
@@ -1791,15 +1282,12 @@ offered").
 `PageBackground`, `PageBackgroundImage`, `PagePattern`, `PageBackgroundAppliedToAll` (Apply to All),
 `PageBackgroundPainted` (the Format tool, page onto page), `PageRenamed`, `PageDuplicated`, `PageMoved`, `PageLayout`,
 `PageLayoutSurprise` (the layout gallery's Surprise Me), `PageLocked`, `PageUnlocked`,
-`PageFitToContent` (content put onto a page on opening), `PagesLaidOut` (Split Into Pages), `SlidePageAdded`
-(and `ArticleAdded`, the article's add), `PageKindInfographic` / `PageKindArticle` / `PageKindSlide`
-(the first page's own choice);
+`PageFitToContent` (content put onto a page on opening), `PagesLaidOut` (Split Into Pages), `ArticleAdded` (the
+article's add), `PageKindArticle` (the first page's own choice);
 `Document · Exported · PagesPNG / PagesSVG / PagesPDF / PagesGIF` (one page) and
-`PagesPNGPages / PagesSVGPages / PagesPDFPages / PagesGIFPages` (all pages); `PagesPPTX / PagesDOCX` (a
-PowerPoint deck or a Word document);
-`UI · Added · PageSlide`; `UI · Used · PresentFromHere`; `UI · Used · PageSwipe` (a short pan or a flick
-turning to the neighbouring page, never the snap itself); `Tab · Aligned · PageTidyUp` (an infographic
-page's Tidy). Never a colour, name or layout content.
+`PagesPNGPages / PagesSVGPages / PagesPDFPages / PagesGIFPages` (all pages); `PagesDOCX` (a Word document).
+Never a colour, name or layout content. The fork's slide, presenting, swipe and Tidy events are retired
+([Telemetry](../017-telemetry/telemetry.md#retired-features)).
 
 ## Into pages
 
@@ -1850,101 +1338,15 @@ separate pages. It is explicit: never run on opening a tab.
 
 ## Slides
 
-- **Slide pages are the deck's slides, in page order.** Every slide page (`kind: 'slide'`) of an
-  Pages tab has a page slide in the deck, whoever made the page: a Slide Deck template, Add
-  Page, a duplicate, a layout, an agent, a peer or an undo. A Slide Deck template opens ready to
-  present. A tab's page slides run in its page order: move a page and its slide moves with it. The
-  slots those slides take in the deck keep their places among the other slides (another tab's, an
-  element slide, a card); only which page fills which slot follows the pages, and a new slide
-  page's slide joins the tab's run (its last slot, or the deck's end for a tab with none yet).
-  `deckFollowingPages` (`slide-deck-pages.ts`), run whenever a loaded Pages tab's pages or
-  their kinds change (`deckPagesKey`), never on an element edit, and only once the document and
-  its stored deck have loaded, so the pass builds on the stored deck. An Editor's pass is saved; a
-  Viewer or Participant sees the same deck without writing it. A slide page's slide is named by
-  its tab and page (`pageSlideIdFor`), so two editors adding it at once write the same slide.
-  - The order is Contents': dragging a row there (or the cog panel's Move Left and Move Right) moves the page,
-    and its slide follows. There is no other order to keep in step.
-  - A slide page's slide is never deleted by hand (it would come straight back); **Hide in Slides**
-    leaves it out of the show.
-  - **A deleted page leaves the deck with it.** The follow pass removes every slide of a page its
-    tab no longer has: the slide page's own slide, its copies, and a slide added for a non-slide
-    page. Only on a tab whose pages have loaded, so a tab still loading never loses its slides,
-    and a page's id is never reused, so a missing id is a deleted page. The session remembers
-    the slides it removed (`GoneSlides`, at most `GONE_SLIDES_MAX` = 200), and the page coming
-    back, by an undo or a peer's undo, brings them back as they were, hidden ones hidden, into the
-    tab's run in page order. A slide handed back is forgotten, so one deleted by hand after it came
-    back stays deleted. A reload forgets the memory: a slide page then gets a fresh slide, as any
-    slide page does.
-- **A show is the open tab's** (presentation-mode.md "One tab, one show"): Present runs this tab's
-  slides alone, in its page order as Contents lists them (`presentableSlides`). Another tab's slides
-  are its own show. A deck stored across tabs in another order (A, C, A) gives A's show A's slides and
-  C's show C's; nothing is rewritten.
-- A **page slide** (`Slide.pageId`, docs/specs/012-collaboration/presentation-mode.md) is the page,
-  resolved live: it shows whatever is on the page now and is framed to exactly the page, so it
-  follows the page's edits, reorders and size changes. Once the tab's pages are read, a deleted
-  page's slides leave the deck (above).
-- **A page's place in the deck lives in Contents**, the one home of the deck: there is no Slide Deck
-  panel and no Slides button (retired 2026-11-04, "Retired: the Slide Deck panel" below), and the
-  page's title bar has no deck button. In the page's ⋯ menu in Contents (above):
-  - **Add to Slides** on any page the deck has no slide of: a slide page whose slide is missing, or
-    an infographic or article page (a page slide of it, joining its tab's run in page order).
-  - **Present From Here** on a page whose slide is shown: presents from that slide, as the header's
-    Present does from the first (`start(slideId)`, the same tab loading and overlay preload).
-  - **Hide in Slides** (keeps the slide but skips it when presenting) or **Show in Slides** on any
-    page the deck has a slide of.
-
-  These are an Editor's, as the menu is; a Participant and a Viewer present from the header's
-  Present.
-  Contents sets a hidden page's picture aside under a **Hidden** veil (above). Telemetry `UI · Added · PageSlide`,
-  `UI · Toggled · SlideHidden / SlideShown`, and `UI · Used · PresentFromHere` before the show's own
-  `UI · Started · Presentation`.
-
-- **Notes**: first in the title bar once the deck has a slide of the page, **Notes** (a
-  stack-of-cards glyph) opens a popover holding that slide's speaker notes as note cards, the deck
-  slide's own: the same cards the presenter view flips through,
-  never drawn on the slide ([Speaker note cards](../012-collaboration/speaker-note-cards.md)). Once
-  the slide has a card with words the button reads **Notes**, pressed. Every keystroke writes the
-  deck. Telemetry `UI · Opened · PageNotesButton`. An Editor's alone. It is
-  offered on a phone too (icon only, its popover a bottom sheet), so cards can be written anywhere.
-- **Stored slides the panel made**: a deck saved before 2026-11-04 may hold slides nothing makes any
-  more, a slide built from a selection of elements, or a second copy of a page's slide. They keep
-  presenting where their tab's run puts them (a selection slide after the slides before it in the
-  stored deck), with their names, notes, budgets and hidden state as stored; nothing edits or
-  deletes them, and the follow pass still removes a copy whose page is deleted. Contents' Hide in
-  Slides acts on a page's first slide.
-- **A page slide presents full screen**: it is fitted with no margin, the page edge to edge on the
-  screen's limiting side, and everything round the sheet is black (a letterbox), so a 16:9 slide
-  fills a 16:9 screen and any other shape sits between black bars, as a projector shows it.
-- Zen and presenting show the sheets alone: no labels, cogs, layout invites or
-  add button. While a
-  page slide presents, the canvas shows that page's sheet alone (its neighbours are not drawn), as
-  it shows only a slide's elements.
+Retired (Work Tracker 1596). Nothing in liveknowledge presents, and it makes no slide pages ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)). A slide page from a JSON import keeps its `kind: 'slide'` and draws on the page surface with no sheet.
 
 ## Chrome
 
-- **Contents button**: in the bottom-right cluster, left of the brush, while Contents is minimised
-  (above). There is no Slides button beside it ("Retired: the Slide Deck panel").
-- **No Layers**: there is no Layers button or panel (a page is arranged by its pages, not layers; the panel was
-  removed on 8 November 2026, [Layers](../006-document/layers.md) "Retired: the Layers panel"); a tab's stored
-  layers are left untouched and keep shaping the canvas.
+Retired (Work Tracker 1596): the Contents and Slides buttons went with their panels. There is no Layers button or panel either; a tab's stored layers are left untouched ([Layers](../006-document/layers.md) "Retired: the Layers panel").
 
 ## Retired: the Slide Deck panel
 
-**Retired 2026-11-04.** The **Slide Deck** panel (a tool panel, the Slide Deck canvas tool and its
-command, and the **Slides** popover over its cluster button) was a second list of the same pages
-Contents already shows. Everything it did that still matters is in Contents and the title bar:
-
-- a show is the open tab's, in Contents' page order ("Slides" above);
-- Add to Slides, Hide in Slides, Show in Slides and Present From Here are on a page's ⋯ menu;
-- speaker notes are the title bar's **Notes**; presenter settings are Settings > Presenting and the
-  HUD's cog;
-- Present is the header's.
-
-Gone with it, and not replaced: making a slide from a selection of elements, adding to or removing
-from one, duplicating, renaming, reordering or deleting a slide by hand, and writing a slide's minute
-budget (a stored budget still shows in the HUD with Show Slide Budget on). Its telemetry
-(`UI · Opened · SlideDeck`, `UI · Added · Slide`, `UI · Removed · Slide`, `UI · Moved · Slide`, the
-Pages tour's deck steps) and its help articles are retired ([Telemetry](../017-telemetry/telemetry.md#retired-features)).
+Retired 2026-11-04, and the rest of slides and presenting with it on 2026-12-06 (Work Tracker 1596). Its telemetry is listed in [Telemetry](../017-telemetry/telemetry.md#retired-features).
 
 ## Non-goals
 

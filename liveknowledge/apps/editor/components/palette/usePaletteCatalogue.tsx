@@ -1,6 +1,3 @@
-import type { PaletteKind } from '@/lib/palette-kind';
-import { libraryLast } from '@liveworkspace/workbench/components/palette/library-last';
-import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { EmbedProvider } from '@liveknowledge/document';
 import { useState } from 'react';
@@ -51,8 +48,7 @@ export function usePaletteCatalogue({
   onBeginPolygon,
   pendingDraw,
   onTileUsed,
-  paletteKind,
-}: Deps & { paletteKind: PaletteKind }) {
+}: Deps) {
   // Close a popover palette after adding a shape / tool so the user can draw
   // immediately without dismissing it manually.
   // `opts` is the creation-time choice for the kinds that have one: which
@@ -148,17 +144,8 @@ export function usePaletteCatalogue({
 
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.
-  // In Pages mode, the palette's kind (lib/palette-kind.ts): the tab's. Each kind is its own layout
-  // (palette-layouts.ts).
-  // The Library (liveworkspace/docs/specs/006-media/libraries.md) only where the editor has one.
-  const hasLibrary = useLibrary() !== null;
-  // Always last (library-last.ts).
-  const categories = libraryLast(
-    paletteCategoriesFor({ pagesKind: paletteKind }).filter(
-      (c) => hasLibrary || c.id !== 'library',
-    ),
-    'library',
-  );
+  // The one layout (palette-layouts.ts); the Library is not in liveknowledge.
+  const categories = paletteCategoriesFor();
   const tabs = paletteCategoryTabs({
     insertLibraryItem,
     categories,

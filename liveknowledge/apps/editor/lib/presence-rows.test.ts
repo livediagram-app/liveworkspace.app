@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Participant } from './identity';
 import {
-  buildLaserTrailRows,
   buildParticipantsByTab,
   buildRemoteCursorRows,
   buildRemoteSelectionsByElement,
   remoteSelectionOf,
-  shownRemoteSelections,
 } from './presence-rows';
 
 const p = (id: string, over: Partial<Participant> = {}): Participant => ({
@@ -204,26 +202,6 @@ describe('buildRemoteCursorRows', () => {
   });
 });
 
-describe('buildLaserTrailRows', () => {
-  it('puts the local trail first, then active-tab present peers', () => {
-    const self = p('me', { color: '#fff' });
-    const a = p('a', { color: '#aaa' });
-    const rows = buildLaserTrailRows({
-      localLaserTrail: [{ x: 0, y: 0, t: 1 }],
-      remoteLaserTrails: new Map([
-        ['a', { tabId: 't1', points: [{ x: 1, y: 1, t: 2 }] }],
-        ['b', { tabId: 't2', points: [{ x: 2, y: 2, t: 3 }] }], // other tab -> dropped
-      ]),
-      livePresenceById: byId(self, a),
-      selfId: 'me',
-      selfColor: '#fff',
-      activeId: 't1',
-    });
-    expect(rows.map((r) => r.participantId)).toEqual(['me', 'a']);
-    expect(rows[0]!.color).toBe('#fff');
-  });
-});
-
 describe('buildRemoteSelectionsByElement', () => {
   // docs/specs/007-editor/editor-app.md "The whole selection holds" (Work Tracker 862): a marquee holds every element, and an
   // element let go of until its change lands holds with no primary element.
@@ -300,19 +278,5 @@ describe('buildRemoteSelectionsByElement holds', () => {
     expect(out.get('b')?.[0]?.holds).toBe(true);
     expect(out.get('c')?.[0]?.holds).toBe(true);
     expect(out.get('d')?.[0]?.holds).toBe(true);
-  });
-});
-
-describe('shownRemoteSelections', () => {
-  const byElement = new Map([['e1', [{ id: 'b', name: 'B', color: '#f00', holds: true }]]]);
-
-  it('draws every remote selection while editing', () => {
-    expect(shownRemoteSelections(byElement, false)).toBe(byElement);
-  });
-
-  it('draws none on a presented slide, the same empty map each time', () => {
-    const shown = shownRemoteSelections(byElement, true);
-    expect(shown.size).toBe(0);
-    expect(shownRemoteSelections(byElement, true)).toBe(shown);
   });
 });

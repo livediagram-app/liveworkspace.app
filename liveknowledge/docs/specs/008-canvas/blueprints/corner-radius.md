@@ -40,10 +40,6 @@ export function cornerRadiusPx(
 The PNG export rasterises the SVG export, so it follows. Web component faces whose sub-boxes (a stat
 row's cards) are smaller than the element pass the sub-box size.
 
-## Quick style: the Corners row
-
-See the quick style blueprint's "Corners row".
-
 ## Testing
 
 | Rule                                                              | Test                                                                          |

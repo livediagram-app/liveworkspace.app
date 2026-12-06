@@ -13,11 +13,11 @@ Participant level is the middle: edit the text and comment, never reshape the do
 
 ## The levels
 
-| Level           | Wire name     | May                                                                                                                                                                                                                             |
-| --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Viewer**      | `view`        | Look only: open and read every tab it admits; pan, zoom, point, use the laser and spotlight, follow and be followed, appear in the presence stack, present on their own screen, export. Writes nothing: no comment or reaction. |
-| **Participant** | `participate` | All of Viewer; comment, reply, resolve and reopen; react; edit the text of what is already on the pages and write in an article (see [What a Participant changes](#what-a-participant-changes)).                                |
-| **Editor**      | `edit`        | All of Participant; change anything on the pages, its tabs and its tools' configuration.                                                                                                                                        |
+| Level           | Wire name     | May                                                                                                                                                                                              |
+| --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Viewer**      | `view`        | Look only: open and read every tab it admits; scroll, point, follow and be followed, appear in the presence stack, export. Writes nothing: no comment or reaction.                               |
+| **Participant** | `participate` | All of Viewer; comment, reply, resolve and reopen; react; edit the text of what is already on the pages and write in an article (see [What a Participant changes](#what-a-participant-changes)). |
+| **Editor**      | `edit`        | All of Participant; change anything on the pages, its tabs and its tools' configuration.                                                                                                         |
 
 - **In liveknowledge a Participant is an Editor minus three things** (owner, 2026-11-21): the Review Period,
   Knowledgebase Style and automations. It edits pages, changes the page tree, sets

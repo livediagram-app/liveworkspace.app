@@ -1,6 +1,6 @@
 # Stat row: blueprint
 
-Derived from [Stat row: big numbers, changes and count-up](../stat-row.md) and the stat row's row of
+Derived from [Stat row: big numbers and changes](../stat-row.md) and the stat row's row of
 [Web components are elements](../web-components-and-no-groups.md). The spec decides; this file only adds
 engineering precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and
 cited as `Dn`.
@@ -20,20 +20,19 @@ Scope, by file:
 | `apps/editor/components/canvas/web/StatRowFace.tsx`                                   | The face, the change pill, `CountUpValue`                                                             |
 | `apps/editor/components/canvas/useCountUp.ts`                                         | The animation-frame count                                                                             |
 | `apps/editor/components/canvas/PresentingContext.tsx`                                 | `PresentingProvider`, `usePresenting`                                                                 |
-| `apps/editor/components/canvas/EditorCanvasHost.tsx`                                  | Provides `presenting = presentingElements != null`                                                    |
 | `apps/editor/components/palette/context-menu-web-editors.tsx`                         | The Stats section: change inputs and the Count Up When Presented toggle                               |
 | `apps/editor/components/palette/palette-element-presets.tsx`, `palette-tile-defs.tsx` | The Big Number tile                                                                                   |
 
 ## Domain and naming
 
-| Term       | Identifier                       | Meaning                                                                |
-| ---------- | -------------------------------- | ---------------------------------------------------------------------- |
-| Change     | `StatItem.change`                | The optional third line of a stat                                      |
-| Trend      | `StatTrend`, `statTrend(change)` | `'up' \| 'down' \| 'flat'`, read from the change's first character     |
-| Countable  | `parseCountable(value)`          | `{ prefix, number, decimals, grouped, suffix }` or `null`              |
-| Count-up   | `useCountUp`, `statCountUp`      | The presented-slide animation and its per-element switch (absent = on) |
-| Presenting | `usePresenting()`                | Whether the canvas is showing a presented slide                        |
-| Big Number | variant `big-number`             | The one-stat preset                                                    |
+| Term       | Identifier                       | Meaning                                                            |
+| ---------- | -------------------------------- | ------------------------------------------------------------------ |
+| Change     | `StatItem.change`                | The optional third line of a stat                                  |
+| Trend      | `StatTrend`, `statTrend(change)` | `'up' \| 'down' \| 'flat'`, read from the change's first character |
+| Countable  | `parseCountable(value)`          | `{ prefix, number, decimals, grouped, suffix }` or `null`          |
+| Count-up   | `useCountUp`, `statCountUp`      | The fork's presented-slide animation and its per-element switch    |
+| Presenting | `usePresenting()`                | Always false: no `PresentingProvider` is mounted in liveknowledge  |
+| Big Number | variant `big-number`             | The one-stat preset                                                |
 
 Banned synonyms: "delta" (say change), "KPI tile" in code (say stat), "ticker".
 
@@ -61,6 +60,10 @@ Banned synonyms: "delta" (say change), "KPI tile" in code (say stat), "ticker".
 
 ### Count-up
 
+Dormant in liveknowledge: nothing mounts a `PresentingProvider`, so `usePresenting()` is false and `active` below never
+turns true ([Stat row](../stat-row.md) "Count-up (kept in the model only)"). The steps are what the code does if it
+ever is.
+
 1. `parseCountable(value)` matches `^([^\d\-−]*?)([−-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?([^\d]*)$` on the
    trimmed value. A suffix or prefix holding a digit fails the match, so "24/7" is not countable.
 2. `countFrame(c, t)` for `t` in `[0, 1]`: `eased = 1 - (1 - t)^3`, `n = c.number * eased`, printed with
@@ -70,7 +73,7 @@ Banned synonyms: "delta" (say change), "KPI tile" in code (say stat), "ticker".
    until `t = 1`, then writes `value`. It cancels on unmount, on `active` false and on a value change; React state is
    never set, so the face renders once per count.
 4. `active = presenting && element.statCountUp !== false`.
-5. While presenting the value is a plain `span` (`CountUpValue`), since nothing on a slide is editable; outside it
+5. While presenting the value is a plain `span` (`CountUpValue`), since nothing presented is editable; outside it
    the value stays an `InlineTextLine`.
 
 ### Edit
@@ -88,7 +91,7 @@ Banned synonyms: "delta" (say change), "KPI tile" in code (say stat), "ticker".
 
 ## Performance and limits
 
-- The count writes at most 6 text nodes per frame for 1.2 s per row, outside React. A slide with N rows runs N loops
+- The count writes at most 6 text nodes per frame for 1.2 s per row, outside React. A presented page with N rows runs N loops
   (each ends by itself).
 - `statRowLayout` is pure arithmetic, called once per render of the face.
 
@@ -100,12 +103,12 @@ Banned synonyms: "delta" (say change), "KPI tile" in code (say stat), "ticker".
 
 ## Constants and configuration
 
-| Constant              | Value | Why                                                                                             |
-| --------------------- | ----- | ----------------------------------------------------------------------------------------------- |
-| `STAT_CHANGE_MAX`     | 24    | A change is a few characters ("▲ 24% on last year" is 18)                                       |
-| `STAT_COUNT_MS`       | 1200  | Long enough to read as counting, short enough to land with the slide                            |
-| `STAT_VALUE_MAX_PX`   | 96    | A one-stat tile reads as a headline (was 72)                                                    |
-| `STAT_COUNT_DELAY_MS` | 300   | The slide's own move in (slide, fade, the entrance) lands first, so the count is seen from zero |
+| Constant              | Value | Why                                                                                       |
+| --------------------- | ----- | ----------------------------------------------------------------------------------------- |
+| `STAT_CHANGE_MAX`     | 24    | A change is a few characters ("▲ 24% on last year" is 18)                                 |
+| `STAT_COUNT_MS`       | 1200  | Long enough to read as counting, short enough to land with the page                       |
+| `STAT_VALUE_MAX_PX`   | 96    | A one-stat tile reads as a headline (was 72)                                              |
+| `STAT_COUNT_DELAY_MS` | 300   | The page's own move in (a fade, the entrance) lands first, so the count is seen from zero |
 
 ## Testing
 

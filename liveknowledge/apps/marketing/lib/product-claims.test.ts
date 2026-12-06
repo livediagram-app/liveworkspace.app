@@ -45,7 +45,7 @@ const copy = [...landing, ...faq, ...comparisons];
 // The one sentence that may name what the fork brought: it says liveknowledge is NOT that, and where to go.
 const WHAT_IT_IS_NOT = 'faq: What is liveknowledge not?';
 
-const CUT_FROM_FORK: { pattern: RegExp; why: string }[] = [
+const NOT_IN_LIVEKNOWLEDGE: { pattern: RegExp; why: string }[] = [
   { pattern: /\bslides?\b|\bslide decks?\b|\bdecks?\b/i, why: 'slides were cut from the fork' },
   {
     pattern: /infographic|flashcard|\bposters?\b/i,
@@ -96,7 +96,7 @@ describe('product claims in marketing copy', () => {
     expect(comparisons.length).toBeGreaterThan(200);
   });
 
-  for (const { pattern, why } of CUT_FROM_FORK) {
+  for (const { pattern, why } of NOT_IN_LIVEKNOWLEDGE) {
     it(`never sells ${pattern.source}: ${why}`, () => {
       const hits = copy
         .filter((c) => c.where !== WHAT_IT_IS_NOT && pattern.test(c.text))

@@ -18,9 +18,8 @@ each be sized on their own (see "The setting"):
 - **Every panel**: each `MovablePanel`, docked into a corner,
   dragged, or open as a popover (the Explorer, the Contents /
   Collaborate cluster popovers).
-  That covers the Explorer, Map, Collaborate
+  That covers the Explorer, Collaborate
   and the session and tool panels.
-- **The Quick Style panel** ([Quick style panel](../008-canvas/quick-style-panel.md)).
 - **The Tab Style panel** ([Tab Style dialog](../011-theme/canvas-and-theme-dialog.md)), flown out of the Theme &
   Canvas button or centred, its anchored offsets converted to its own px.
 
@@ -84,7 +83,7 @@ value as a percentage ("110%"):
 | Row                  | Footnote                                                                                                                                                                                   | Event                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
 | UI Scale             | "Makes the panels, the toolbar and the buttons in the bottom-right corner bigger or smaller. The canvas, dialogs and menus stay as they are. Sets all three; adjust one on its own below." | `UiScale`              |
-| Panel Scale          | "Every panel, docked or opened from a button, and the Quick Style panel."                                                                                                                  | `UiScalePanels`        |
+| Panel Scale          | "Every panel, docked or opened from a button."                                                                                                                                             | `UiScalePanels`        |
 | Toolbar Scale        | "The toolbar strip and its menu button."                                                                                                                                                   | `UiScaleToolbar`       |
 | Corner Buttons Scale | "Edit, Save and Cancel in the page’s corner."                                                                                                                                              | `UiScaleCornerButtons` |
 

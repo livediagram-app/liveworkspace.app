@@ -6,7 +6,6 @@ import { RELATIVE_TICK_MS } from '@/lib/relative-time';
 
 // What presence statuses render from: each peer's last-seen instant and the clock they are read at.
 export type PresenceClock = { now: number; lastSeen: ReadonlyMap<string, number> };
-import type { LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
 import type { RemoteViewport } from '@/hooks/collab/useFollowMe';
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 
@@ -92,17 +91,6 @@ export function usePresenceState() {
   const [remoteCursors, setRemoteCursors] = useState<
     Map<string, { tabId: string; x: number; y: number } | null>
   >(new Map());
-  // Per-participant laser-pointer trails, keyed by participant id.
-  // Each entry is a buffer of recent points; the LaserOverlay filters
-  // them by age and renders the fading line. Trail buffers are
-  // bounded both by time (LIFETIME_MS in the overlay) and by a hard
-  // cap of 60 points in the receive handler so a flood can't grow the
-  // buffer without bound. Scoped per tab in the op itself.
-  // Held in a store, not state here: a trail moves a frame at a time while a peer points, and state rendered the
-  // whole editor for each frame. Only the laser overlay reads it (docs/specs/008-canvas/canvas-performance.md).
-  const [remoteLaserTrails] = useState(() =>
-    createStateStore<Map<string, { tabId: string; points: LaserPoint[] }>>(new Map()),
-  );
   // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): where each peer is looking. Unsolicited, so it is
   // collected for everyone and read only while somebody is being followed: held in a store, not state here, since each
   // peer who pans sends ten a second and state would render the whole editor for every one; only the follow reads it,
@@ -128,8 +116,6 @@ export function usePresenceState() {
     setRemoteSelections,
     remoteCursors,
     setRemoteCursors,
-    remoteLaserTrails,
-    setRemoteLaserTrails: remoteLaserTrails.set,
     remoteViewports,
     setRemoteViewports: remoteViewports.set,
     followerIds,

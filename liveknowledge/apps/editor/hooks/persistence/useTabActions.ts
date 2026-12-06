@@ -100,8 +100,6 @@ type TabActionsDeps = {
   // Notes an import's view and elements, so its undo can bring the view back
   // (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
   noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
-  // Hands an imported deck's speaker notes and hidden slides to the Slide Deck (office-import.md).
-  onSlidesImported?: Parameters<typeof useTabImport>[0]['onSlidesImported'];
   // Re-pulls the owner's document list after a cross-document tab link.
   refreshDocumentList: (ownerId: string) => void;
   toast: ReturnType<typeof useToast>;
@@ -195,7 +193,6 @@ export function useTabActions(deps: TabActionsDeps) {
     noteImport,
     ownerId,
     documentId,
-    onSlidesImported: deps.onSlidesImported,
   });
 
   const toggleActiveTabLock = () => {

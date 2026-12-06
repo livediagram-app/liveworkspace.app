@@ -19,7 +19,7 @@ A snapshot names the pictures its file places by their gallery ids, and the docu
 
 - **Every tab**, with its id, order and folder, written as a save writes it (its revision moves forward); a tab made
   since is deleted, and one removed since comes back.
-- **The slide deck** becomes the snapshot's.
+- **The slide deck** a document carries (the model keeps it, [Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why") becomes the snapshot's.
 - **Version History is kept, beside it** ([version-history.md](../006-document/version-history.md)): a revert
   writes each tab as a save does, so the idle trigger may keep a tab's previous content as an automatic
   version, and named versions stay. Version History restores one tab; a snapshot reverts the whole document.

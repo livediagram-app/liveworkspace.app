@@ -332,8 +332,8 @@ creating stage and the editor's own load (`DocumentLoading`) render the same
 full-screen component, so the handoff above never visibly changes screens.
 Its label moves from **"Creating your document"** (over "Setting up its first
 page") to **"Opening your document"** (over "Getting everything in place");
-everything else stays put. A document is pages (articles, slides and
-infographics), never a canvas, so the copy says page.
+everything else stays put. A document is pages (article pages), never a
+canvas, so the copy says page.
 
 - **Surface:** headerless and full height, on the canvas colour
   (`slate-50` / `slate-950`) with the editor's dot grid faded out towards the
@@ -343,7 +343,8 @@ infographics), never a canvas, so the copy says page.
   whose heading and paragraphs write themselves line by line behind a caret,
   while a collaborator cursor labelled "You" drags a picture in between them;
   then the work fans out into its other shapes, an infographic to one side
-  and a slide to the other, a sheen runs across the page, and it all
+  and a slide to the other (picture only: the loader is shared art, not something liveknowledge makes), a sheen
+  runs across the page, and it all
   dissolves before the loop restarts. Each product's loader shows that product's own work.
 - **Continuity:** the loop's phase is measured from the first time the
   animation mounts in the document, so a remount (the creating stage giving
@@ -414,7 +415,8 @@ carries a theme id (`onPick`, `commitNewDocument`, `buildTemplatedTab` take a `s
 - `/new` → created at once on liveknowledge, filed in the person's default folder for it.
 - `/new?blank=1` → blank document created, its start closed.
 - `/new?blank=1&folder=<id>` → the blank document files into that folder.
-- `/new?template=slide-deck` → a slide deck created and the editor loads on `/document/<id>`.
+- `/new?template=status-report` → a status report created and the editor loads on `/document/<id>`.
+- `/new?template=slide-deck` → a document that opens on its start: a slide deck is not a listed template.
 - `/new?template=not-a-kind` → a document that opens on its start.
 - `/new?q=article` → on the new document Start Making Pages opens with its search reading "article".
 

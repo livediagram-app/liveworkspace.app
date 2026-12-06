@@ -1,16 +1,11 @@
-// The palette per page kind (docs/specs/007-editor/pages-mode.md "The palette's kind"): which
-// categories each kind's palette offers, in order, what each is called there, and which tiles it
-// holds. A category's identity (its glyph, and the label, blurb and band it wears by default)
-// lives in PALETTE_CATEGORIES; a tile's identity in PALETTE_TILES. A layout only arranges them,
-// so the same tile can sit in different categories in different kinds, and a category can be
-// renamed or re-filled for one kind without touching another.
+// The palette's layout (docs/specs/007-editor/toolbar-layout.md): which categories the strip offers, in order, what
+// each is called there, and which tiles it holds. A category's identity (its glyph, and the label, blurb and band it
+// wears by default) lives in PALETTE_CATEGORIES; a tile's identity in PALETTE_TILES. The layout only arranges them.
 //
-// An entry with no `tiles` holds its category's own tiles (tilesForCategory), so a layout spells
-// out only where a kind differs. The catalogue categories (Icons, Stickers, Tech) are
-// bodies with their own content and take no tile list.
+// An entry with no `tiles` holds its category's own tiles (tilesForCategory), so the layout spells out only where it
+// differs. The catalogue category (Icons) is a body with its own content and takes no tile list.
 import { PALETTE_CATEGORIES } from './palette-categories';
 import { tileById, tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
-import type { PaletteKind } from '@/lib/palette-kind';
 
 type PaletteLayoutEntry = {
   // A PALETTE_CATEGORIES id: the glyph, and the default label, blurb and band.
@@ -39,103 +34,22 @@ const ICONS_WITH_STICKERS =
   'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
 
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
-  'icons',
-  'technology',
-  'library',
-]);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'technology']);
 
-// The concept graphics, then the Sankey (Pages mode's Concepts).
+// The concept graphics, then the Sankey.
 const CONCEPTS_WITH_SANKEY = [...tilesForCategory('concepts').map((t) => t.id), 'tools:sankey'];
 
-// Pages mode's Components: Layout first (what a page is laid out with: the Hero, Header and Banner, the Stack that
-// lines blocks up, and the Devices row, whose frames a screen design or a screenshot is set in), then the web blocks,
-// then Code, then the Checklist under Lists; no data-model Entity.
-const PAGES_COMPONENTS = [
-  'components:hero',
-  'components:header',
-  'components:banner',
-  'tools:stack',
-  'components:devices',
-  DIVIDE,
-  'components:card',
-  'components:badge',
-  'components:step',
-  'components:callout',
-  'components:stat',
-  'components:big-number',
-  'components:quote',
-  'components:process',
-  DIVIDE,
-  'tools:code-block',
-  DIVIDE,
-  'tools:checklist',
-];
-
-// The Pages palette's Write.
-const PAGES_WRITE = tilesForCategory('write').map((t) => t.id);
-
-// Pages mode: the mock-up kit, glyphs, stickers, pictures and charts; no pens, tech icons or
-// behaviours.
-const PAGES: PaletteLayout = {
+// What a drawing on a knowledgebase page is drawn with (docs/specs/030-knowledgebase/page-surface.md): shapes, words,
+// the concept graphics and the glyphs with their stickers. Pictures, charts, tables and embeds are the writing's own,
+// added from Insert and the slash menu.
+export const PALETTE_LAYOUT: PaletteLayout = {
   categories: [
     { id: 'shapes' },
-    { id: 'write', tiles: PAGES_WRITE },
-    // No Build (docs/specs/010-palette/build-category.md "In Pages: no Build"): frames organise a diagram, not a
-    // visual page, and the Build tiles a page uses join the categories they sit
-    // beside: the Stack in Components and the Table in Data. The Timeline is in Concepts, as everywhere.
+    { id: 'write', tiles: tilesForCategory('write').map((t) => t.id) },
     { id: 'concepts', tiles: CONCEPTS_WITH_SANKEY },
-    { id: 'components', tiles: PAGES_COMPONENTS },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
-    { id: 'library' },
-    { id: 'media' },
-    // The charts and meters, then the Table: a page reports in rows as often as in a chart.
-    {
-      id: 'data',
-      tiles: [...tilesForCategory('data').map((t) => t.id), DIVIDE, 'tools:table'],
-    },
   ],
 };
-
-// The Pages palette by its kind (docs/specs/007-editor/pages-mode.md "The palette's kind"): Design is PAGES; a slide
-// has its own, offering what a slide is made of and nothing it has no use for.
-// Every tile is in one category.
-
-// A slide (docs/specs/007-editor/pages-mode.md "The palette's kind"): what a talk is told with. Words, shapes, pictures
-// and the embeds a talk plays first (Common), then what explains a point (Structure: charts, concept graphics, and the
-// ready-made blocks with the device frames for a screenshot), then the decorations; no website Header.
-const PAGES_SLIDE: PaletteLayout = {
-  categories: [
-    { id: 'write', tiles: PAGES_WRITE },
-    { id: 'shapes' },
-    // Pictures and the embeds a talk plays (a video, a prototype, a page), in Common: a slide reaches for them first.
-    { id: 'media', band: 0 },
-    {
-      id: 'data',
-      tiles: [...tilesForCategory('data').map((t) => t.id), DIVIDE, 'tools:table'],
-    },
-    { id: 'concepts', tiles: CONCEPTS_WITH_SANKEY },
-    // The blocks that make a point on a slide; no website Header.
-    {
-      id: 'components',
-      tiles: PAGES_COMPONENTS.filter((id) => id !== 'components:header'),
-    },
-    { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
-    { id: 'library' },
-  ],
-};
-
-export const PALETTE_LAYOUTS: Readonly<Record<PaletteKind, PaletteLayout>> = {
-  design: PAGES,
-  slide: PAGES_SLIDE,
-  // An article's strip is its formatting (the docked page toolbar); its Search keeps Pages'.
-  article: PAGES,
-};
-
-/** The layout the palette shows, for its kind. */
-function paletteLayoutFor(pagesKind: PaletteKind = 'design'): PaletteLayout {
-  return PALETTE_LAYOUTS[pagesKind];
-}
 
 export type ResolvedPaletteCategory = (typeof PALETTE_CATEGORIES)[number] & {
   // The tiles it holds, in order; null for a catalogue category, whose body is its own.
@@ -179,17 +93,15 @@ function resolve(entry: PaletteLayoutEntry): ResolvedPaletteCategory {
   };
 }
 
-/** The categories the palette offers for its kind (`pagesKind`), in order, with their tiles. */
-export function paletteCategoriesFor({
-  pagesKind,
-}: { pagesKind?: PaletteKind } = {}): ResolvedPaletteCategory[] {
-  return paletteLayoutFor(pagesKind).categories.map(resolve);
+/** The categories the palette offers, in order, with their tiles. */
+export function paletteCategoriesFor(): ResolvedPaletteCategory[] {
+  return PALETTE_LAYOUT.categories.map(resolve);
 }
 
 /** Whether the palette offers category `id`. */
 export function paletteCategoryOffered(id: string): boolean {
   // Stickers are the Icons category's Stickers side, where a layout offers them.
   if (id === 'stickers')
-    return paletteLayoutFor().categories.some((e) => e.id === 'icons' && e.stickers);
-  return paletteLayoutFor().categories.some((e) => e.id === id);
+    return PALETTE_LAYOUT.categories.some((e) => e.id === 'icons' && e.stickers);
+  return PALETTE_LAYOUT.categories.some((e) => e.id === id);
 }

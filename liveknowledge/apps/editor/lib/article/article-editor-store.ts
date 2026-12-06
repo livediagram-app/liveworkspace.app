@@ -100,8 +100,6 @@ export type ArticleEditorHandle = {
   caretCanvasPoint: () => { x: number; y: number } | null;
   // The writing as laid out now, as draw operations in canvas coordinates (an export).
   snapshot: () => import('./article-snapshot').ArticleDrawOp[];
-  // The writing as soft bars, one per line (a thumbnail, the Map).
-  bars: (ink: string) => import('./article-snapshot').ArticleDrawOp[];
   // The editor's state now (the Table menu asks it which entries may run).
   state: () => EditorState;
   // Each heading's page as laid out now (1 the first page), by block id: a Word export's contents.
@@ -238,11 +236,10 @@ export function useActiveArticle(): ActiveArticle | null {
   return useSyncExternalStore(listeners.subscribe, getActiveArticle, () => null);
 }
 
-// Requests the page toolbar answers: ⌘K in the writing opens its link field; its Article style
-// button asks the page's panel to open on Style. Counters, so the same request twice is two.
-type Signal = { seq: number; pageId?: string };
+// Requests the page toolbar answers: ⌘K in the writing opens its link field. Counters, so the same request twice is
+// two.
+type Signal = { seq: number };
 let linkSignal: Signal = { seq: 0 };
-const panelSignal: Signal = { seq: 0 };
 
 let commentSignal = 0;
 
@@ -270,14 +267,6 @@ export function useArticleLinkRequest(): number {
     listeners.subscribe,
     () => linkSignal.seq,
     () => 0,
-  );
-}
-
-export function useStylePanelRequest(): Signal {
-  return useSyncExternalStore(
-    listeners.subscribe,
-    () => panelSignal,
-    () => panelSignal,
   );
 }
 

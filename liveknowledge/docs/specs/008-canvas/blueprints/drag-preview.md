@@ -145,7 +145,7 @@ drags for collaborators.
   `style.transform = translate(<dx>px, <dy>px)` (no `will-change`, D126); each child gets `translate` = its own
   offset less the plane's. The element plane's CSS (`app/globals.css`): `[data-element-plane] { pointer-events:
 none }`, in `@layer base` `[data-element-plane] > * { pointer-events: auto }` and `[data-elements-inert]
-[data-element-plane] > * { pointer-events: none }` (the canvas layer sets `data-elements-inert` beside its `pointer-events-none` in Spotlight).
+[data-element-plane] > * { pointer-events: none }` (the canvas layer sets `data-elements-inert` while its elements take no presses).
 - Dropping the offsets: when the preview ends, the store keeps them while the layer draws the same
   `drawnElements` they were written over; the layout effect of the render that draws another board (the
   release's write) drops them before that paint. A `requestAnimationFrame` set when the preview ends drops them

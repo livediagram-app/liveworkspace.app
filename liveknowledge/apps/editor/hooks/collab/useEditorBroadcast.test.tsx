@@ -17,34 +17,11 @@ function setup(overrides: Partial<Deps> = {}) {
     documentShareable: true,
     documentTeamId: null,
     activeId: 'tab1',
-    canvasTool: 'laser',
     ...overrides,
   };
   const hook = renderHook((d: Deps) => useEditorBroadcast(d), { initialProps: deps });
   return { hook, deps, sent };
 }
-
-describe('useEditorBroadcast laser trail', () => {
-  it('draws the local trail and clears it on a tool or tab change', () => {
-    let now = 1000;
-    vi.spyOn(performance, 'now').mockImplementation(() => (now += 100));
-    const { hook, deps } = setup();
-    act(() => {
-      hook.result.current.broadcastLaser(1, 2);
-      hook.result.current.broadcastLaser(3, 4);
-    });
-    expect(hook.result.current.localLaserTrail.map((p) => [p.x, p.y])).toEqual([
-      [1, 2],
-      [3, 4],
-    ]);
-    hook.rerender({ ...deps, activeId: 'tab2' });
-    expect(hook.result.current.localLaserTrail).toEqual([]);
-    act(() => hook.result.current.broadcastLaser(5, 6));
-    expect(hook.result.current.localLaserTrail).toHaveLength(1);
-    hook.rerender({ ...deps, activeId: 'tab2', canvasTool: 'select' });
-    expect(hook.result.current.localLaserTrail).toEqual([]);
-  });
-});
 
 // docs/specs/015-api/api.md `cursor`: peers see the cursor where it stopped.
 describe('useEditorBroadcast cursor', () => {
@@ -52,7 +29,7 @@ describe('useEditorBroadcast cursor', () => {
     vi.useFakeTimers();
     let now = 1000;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
-    const { hook, sent } = setup({ canvasTool: 'select' });
+    const { hook, sent } = setup();
     act(() => hook.result.current.broadcastCursor({ x: 1, y: 1 }));
     now += 5;
     act(() => hook.result.current.broadcastCursor({ x: 2, y: 2 }));
@@ -75,7 +52,7 @@ describe('useEditorBroadcast cursor', () => {
     vi.useFakeTimers();
     let now = 1000;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
-    const { hook, sent } = setup({ canvasTool: 'select' });
+    const { hook, sent } = setup();
     act(() => hook.result.current.broadcastCursor({ x: 1, y: 1 }));
     now += 5;
     act(() => hook.result.current.broadcastCursor({ x: 2, y: 2 }));

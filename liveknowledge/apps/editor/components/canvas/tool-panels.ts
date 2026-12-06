@@ -1,5 +1,2 @@
-// The tool-config panels, in one module so they load together, on demand, the first time a tool that
-// has one is picked (useCanvasToolPanels; lib/editor-deferred-code.ts).
-export { LaserPanel } from '@/components/panels/LaserPanel';
-export { SpotlightPanel } from '@/components/panels/SpotlightPanel';
+// The Format tool's panel, in its own module so it loads on demand, the first time the tool is picked (useCanvasToolPanels; lib/editor-deferred-code.ts).
 export { FormatPanel } from '@/components/panels/FormatPanel';

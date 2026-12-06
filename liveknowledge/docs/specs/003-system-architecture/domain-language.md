@@ -5,11 +5,11 @@
 Three words describe how a document and its pages differ. They answer different questions and are never
 interchangeable.
 
-| Term          | Answers                        | Values                                           | Where it lives                                     |
-| ------------- | ------------------------------ | ------------------------------------------------ | -------------------------------------------------- |
-| **mode**      | How is a tab worked on?        | Pages (`EditorMode`)                             | `editor-mode.ts`; a new document's creation intent |
-| **page kind** | What is a page?                | a slide, an infographic, an article (`PageKind`) | `Page.kind`; a tab's is its first page's           |
-| **template**  | What was a document made from? | a Pages template (`TemplateKind`)                | Captured once, at creation                         |
+| Term          | Answers                        | Values                                            | Where it lives                                     |
+| ------------- | ------------------------------ | ------------------------------------------------- | -------------------------------------------------- |
+| **mode**      | How is a tab worked on?        | Pages (`EditorMode`)                              | `editor-mode.ts`; a new document's creation intent |
+| **page kind** | What is a page?                | an article; imports may carry others (`PageKind`) | `Page.kind`; a tab's is its first page's           |
+| **template**  | What was a document made from? | a Pages template (`TemplateKind`)                 | Captured once, at creation                         |
 
 ### Mode
 
@@ -22,17 +22,17 @@ interchangeable.
 
 ### Page kind
 
-- What a **page** is (an infographic or design page, a slide or an article page) is the page's kind
-  ([Pages mode](../007-editor/pages-mode.md)). Every page of a tab is of one page kind, its first page's
-  (`tabPageKind`), so a deck holds only slides. A tab itself has no kind.
-- A **note card** is not a page kind: it is one card of a slide's speaker notes (`Slide.noteCards`), plain text on
-  the deck's slide ([Speaker note cards](../012-collaboration/speaker-note-cards.md)). A note card is never a page.
+- What a **page** is is the page's kind ([Pages mode](../007-editor/pages-mode.md)). A knowledgebase page is an
+  article page; the model's other kinds (infographic, slide) arrive only in a JSON import from livedocuments
+  ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)). Every page of a tab is of one page kind, its
+  first page's (`tabPageKind`). A tab itself has no kind.
 
 ### Template
 
 - A **template** is what a document was made from. It shapes the starting pages of a tab and then has no further
   hold on it.
-- A template is never a kind or a type: a slide deck is a tab of slides made from the Slide Deck template.
+- A template is never a kind or a type: a team handbook is a tab of article pages made from the Team Handbook
+  template.
 - Code, copy and specs use these words only in these meanings.
 
 ## Page elements

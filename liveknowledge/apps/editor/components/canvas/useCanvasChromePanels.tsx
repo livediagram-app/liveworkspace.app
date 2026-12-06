@@ -5,10 +5,8 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import type { PanelId } from '@/lib/panel-layout';
-import { visibleLayerElements } from '@liveknowledge/document';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
 import { LazyExplorer } from '@/components/panels/LazyExplorer';
-import { ViewMinimap } from '@/components/canvas/view-readers';
 import type { RenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import type { CanvasChromeProps } from './CanvasChrome';
 import { usePaletteChrome } from './usePaletteChrome';
@@ -77,7 +75,6 @@ export function useCanvasChromePanels({
     currentDocumentId,
     currentShareCode,
     onRenameCurrentDocument,
-    elements,
     onMoveCommentsPanel,
     onNewDocument,
     explorerMenuActions,
@@ -88,7 +85,6 @@ export function useCanvasChromePanels({
     onResetCommentsPanel,
     setActiveDockAnchor,
     setActiveDockPanel,
-    settings,
     tabThemeId,
     zenMode,
   } = props;
@@ -134,7 +130,7 @@ export function useCanvasChromePanels({
     setActiveDockAnchor(null);
   }, [setActiveDockPanel, setActiveDockAnchor]);
   // The theme tint for the palette tiles: see usePaletteChrome.
-  const { paletteTheme, paletteTint } = usePaletteChrome({ tabThemeId });
+  const { paletteTint } = usePaletteChrome({ tabThemeId });
 
   // --- Corner panels as elements (docs/specs/007-editor/panel-docking.md) ---
   // Built once with docking-aware wiring, then rendered either inline (zen)
@@ -157,7 +153,7 @@ export function useCanvasChromePanels({
     isMobile,
     treeWidth: pageTree.docked ? pageTree.width * panelScale : 0,
   });
-  const { laserEl, spotlightEl, formatEl } = useCanvasToolPanels({
+  const { formatEl } = useCanvasToolPanels({
     props,
     chromeHidden,
     panelWiringFor,
@@ -229,47 +225,10 @@ export function useCanvasChromePanels({
       />
     ) : null;
 
-  // Minimap (docs/specs/008-canvas/minimap.md) routed through docking like the other panels: it
-  // docks in the bottom-left and snaps / persists the same way. Desktop-only, gated on the map
-  // setting + a few elements; hidden in zen / welcome (chromeHidden).
-  const mapEnabled = settings?.showMinimap !== false;
-  const mapAccent = paletteTheme.elementStroke;
-  const minimapWiring = panelWiringFor('minimap', props.mapPosition, props.onResetMap);
-  // Hidden layers (docs/specs/006-document/layers.md) drop out of the miniature too, so the map
-  // matches the canvas. Memoised: with a hidden layer the filter returns a new array, which would
-  // rebuild the Map's whole drawing on every render (docs/specs/008-canvas/canvas-performance.md).
-  const mapElements = useMemo(
-    () => visibleLayerElements(elements, props.tabLayers),
-    [elements, props.tabLayers],
-  );
-  // The Map is for a canvas without pages: Pages has Contents for its pages.
-  const mapMode = !props.pagesMode;
-  const minimapEl =
-    !chromeHidden && !isMobile && mapEnabled && mapMode && elements.length >= 4 ? (
-      <ViewMinimap
-        elements={mapElements}
-        tabFont={props.tabFont}
-        setViewportOffset={props.setViewportOffset}
-        setViewportZoom={props.setViewportZoom}
-        mainSize={props.mainSize}
-        paperColor={props.tabBackgroundColor}
-        accentColor={mapAccent}
-        position={minimapWiring.position}
-        onMove={props.onMoveMap}
-        onResetPosition={minimapWiring.onReset}
-        dock={minimapWiring.dock}
-        dimOutside={settings?.mapDimOutside !== false}
-        size={settings?.mapSize ?? 'medium'}
-      />
-    ) : null;
-
   // Map of panel id → element for the docked-layout distribution.
   const panelEls: Partial<Record<PanelId, ReactNode>> = {
     // Collaborate renders outside the corner layer (collaborateEl, below).
     collaborate: null,
-    minimap: minimapEl,
-    laser: laserEl,
-    spotlight: spotlightEl,
     format: formatEl,
   };
   return {

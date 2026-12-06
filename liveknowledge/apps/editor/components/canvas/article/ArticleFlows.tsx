@@ -33,7 +33,6 @@ import {
   requestArticleLink,
   useActiveArticle,
 } from '@/lib/article/article-editor-store';
-import { previewedBackground, usePageBackgroundPreview } from '@/lib/page-background-preview';
 import { ZoneBar, ZoneResizeGrips } from './ZoneBar';
 import { useZoneDrag, type ZoneDragState } from './useZoneDrag';
 import { useObjectDropCaret } from './useObjectDropCaret';
@@ -83,7 +82,6 @@ export function ArticleFlows({
   const articles = view.articles;
   const surface = useCanvasSurface();
   // A background hovered in a page's panel inks the writing as it would on the press.
-  const preview = usePageBackgroundPreview();
   // Each article's pages, in order, kept by identity while the pages are.
   const row = view.rowPages ?? view.pages;
   const byFlow = useMemo(() => {
@@ -228,27 +226,13 @@ export function ArticleFlows({
                 reshape={articles.reshape && writable(flow)}
                 interactive={interactive}
                 zoom={zoom}
-                ink={inkOf(
-                  { ...lead, background: previewedBackground(lead, pages, preview) },
-                  surface,
-                )}
+                ink={inkOf(lead, surface)}
                 themeAccent={view.themeAccent}
                 // Every page is drawn in the knowledgebase's style (page-surface.md "Knowledgebase Style"): a
                 // flow stores none of its own.
-                styleOverride={
-                  articles.stylePreview?.flow === flow
-                    ? articles.stylePreview.style
-                    : view.articleStyle
-                }
-                margin={articleMarginPx(
-                  articles.stylePreview?.flow === flow ? articles.stylePreview.style : doc.style,
-                )}
-                topMin={
-                  ARTICLE_TOP_MIN_PX +
-                  articleHeaderBandPx(
-                    articles.stylePreview?.flow === flow ? articles.stylePreview.style : doc.style,
-                  )
-                }
+                styleOverride={view.articleStyle}
+                margin={articleMarginPx(doc.style)}
+                topMin={ARTICLE_TOP_MIN_PX + articleHeaderBandPx(doc.style)}
                 onCommit={articles.onCommit}
                 onLayout={articles.onLayout}
                 onUndo={articles.undo}
@@ -273,8 +257,7 @@ export function ArticleFlows({
               topRoomOf={(pageId) => {
                 const flow = row.find((p) => p.id === pageId)?.flow;
                 const doc = flow ? articles.flows[flow] : undefined;
-                const preview = articles.stylePreview;
-                const style = preview && preview.flow === flow ? preview.style : doc?.style;
+                const style = doc?.style;
                 // The header's band sits under the toolbar's room, never under the card.
                 return (articleTopMarginPx(style) - articleHeaderBandPx(style)) * zoom;
               }}

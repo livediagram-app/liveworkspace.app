@@ -1,31 +1,18 @@
-// Fixture tabs for the office export tests (docs/specs/020-import-export/blueprints/office-export.md "Testing"): a
-// slide tab with every element kind on its pages, an article tab with every block kind, and the long deck and
-// article the speed tests time. Test-only.
+// Fixture tabs for the office export tests (docs/specs/020-import-export/blueprints/office-export.md "Testing"): an
+// article tab with every block kind, and the long article the speed tests time. Test-only.
 
 import {
-  createArrow,
-  createFreehand,
   createImage,
-  createLinkCard,
   createShape,
-  createSticky,
-  createTable,
-  createText,
-  createVideo,
   layOutPages,
-  newSlidePage,
-  SHAPE_KINDS,
   withArticleFlow,
   withPageKindChosen,
   pagesOf,
   type ArticleBlock,
-  type Deck,
-  type Element,
   type LaidOutPage,
-  type ShapeKind,
   type Tab,
 } from '@liveknowledge/document';
-import type { PageDrawer } from './pptx-build';
+import type { PageDrawer } from './page-drawer';
 
 // The smallest valid PNG (one transparent pixel): what the fake drawer hands back.
 export const ONE_PIXEL_PNG = Uint8Array.from(
@@ -62,71 +49,6 @@ export function fakeDrawer(): PageDrawer & {
       return ONE_PIXEL_PNG;
     },
   };
-}
-
-const at = <T extends Element>(el: T, page: LaidOutPage, x: number, y: number): T => ({
-  ...el,
-  id: `${el.type}-${'shape' in el ? el.shape : ''}-${page.id}-${x}-${y}`,
-  x: page.rect.x + x,
-  y: page.rect.y + y,
-});
-
-/** Every shape kind and element kind, twelve to a slide. */
-export function everyKindDeck(): { tab: Tab; pages: LaidOutPage[]; deck: Deck } {
-  const kinds = [...SHAPE_KINDS] as ShapeKind[];
-  const others = ['text', 'sticky', 'table', 'image', 'link-card', 'video', 'freehand', 'arrow'];
-  const count = Math.ceil((kinds.length + others.length) / 12);
-  const pages = Array.from({ length: count }, (_, i) => newSlidePage(`page-${i + 1}`));
-  const laid = layOutPages(pages);
-  const elements: Element[] = [];
-  const all = [...kinds.map((k) => ({ shape: k })), ...others.map((o) => ({ other: o }))];
-  all.forEach((item, i) => {
-    const page = laid[Math.floor(i / 12)]!;
-    const x = 80 + (i % 4) * 440;
-    const y = 80 + Math.floor((i % 12) / 4) * 320;
-    if ('shape' in item) {
-      elements.push(at({ ...createShape(item.shape, 0, 0), label: item.shape }, page, x, y));
-      return;
-    }
-    const make: Record<string, () => Element> = {
-      text: () => ({ ...createText(0, 0), label: 'Every word\nand a second line', textBold: true }),
-      sticky: () => ({ ...createSticky(0, 0), label: 'A sticky note' }),
-      table: () => createTable(0, 0),
-      image: () => createImage(0, 0),
-      'link-card': () => createLinkCard(0, 0),
-      video: () => createVideo(0, 0),
-      freehand: () =>
-        createFreehand(
-          [
-            { x: 0, y: 0 },
-            { x: 40, y: 30 },
-            { x: 80, y: 0 },
-          ],
-          false,
-        ),
-    };
-    if (item.other === 'arrow') {
-      const ox = page.rect.x + x;
-      const oy = page.rect.y + y;
-      elements.push({ ...createArrow(ox, oy, ox + 200, oy + 120), id: `arrow-${page.id}` });
-      return;
-    }
-    elements.push(at(make[item.other]!(), page, x, y));
-  });
-  const tab: Tab = { id: 'deck', name: 'Deck', elements, pages, templateChosen: true };
-  const deck: Deck = {
-    slides: [
-      {
-        id: `page:deck:page-1`,
-        tabId: 'deck',
-        elementIds: [],
-        pageId: 'page-1',
-        notes: 'Open with the numbers.',
-      },
-      { id: `page:deck:page-2`, tabId: 'deck', elementIds: [], pageId: 'page-2', hidden: true },
-    ],
-  };
-  return { tab, pages: laid, deck };
 }
 
 /** One of every article block, with every run format, and a zone of each kind and wrap. */
@@ -215,25 +137,6 @@ export function everyBlockArticle(): { tab: Tab; pages: LaidOutPage[] } {
   ];
   const tab = { ...withArticleFlow(chosen, 'flow-1', { blocks }), elements: [image, shape] };
   return { tab, pages: laid };
-}
-
-/** A deck of `n` slides, each with a title, a body, two shapes and a chart. */
-export function longDeckTab(n: number): { tab: Tab; pages: LaidOutPage[] } {
-  const pages = Array.from({ length: n }, (_, i) => newSlidePage(`page-${i + 1}`));
-  const laid = layOutPages(pages);
-  const elements: Element[] = laid.flatMap((page, i) => [
-    at({ ...createText(0, 0), label: `Slide ${i + 1}`, width: 1600, height: 120 }, page, 160, 80),
-    at(
-      { ...createText(0, 0), label: 'A line of body text\nand another', width: 1600, height: 300 },
-      page,
-      160,
-      260,
-    ),
-    at({ ...createShape('square', 0, 0), label: 'One' }, page, 160, 640),
-    at({ ...createShape('circle', 0, 0), label: 'Two' }, page, 560, 640),
-    at({ ...createShape('pie-chart', 0, 0) }, page, 1100, 600),
-  ]);
-  return { tab: { id: 'long', name: 'Long', elements, pages, templateChosen: true }, pages: laid };
 }
 
 /** An article of `pages` pages' worth of writing: a heading, five paragraphs, a list and a zone a page. */

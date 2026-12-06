@@ -38,7 +38,8 @@ export function createPresenceCoalescer({
   setRemoteLaserTrails,
 }: {
   setRemoteCursors: Dispatch<SetStateAction<Map<string, CursorPos>>>;
-  setRemoteLaserTrails: Dispatch<SetStateAction<Map<string, LaserTrail>>>;
+  // Absent in an editor with no laser (liveknowledge): its trails are never kept.
+  setRemoteLaserTrails?: Dispatch<SetStateAction<Map<string, LaserTrail>>>;
 }): PresenceCoalescer {
   const pendingCursors = new Map<string, CursorPos>();
   const pendingLasers = new Map<string, LaserTrail>();
@@ -58,7 +59,7 @@ export function createPresenceCoalescer({
     if (pendingLasers.size > 0) {
       const trails = new Map(pendingLasers);
       pendingLasers.clear();
-      setRemoteLaserTrails((prev) => {
+      setRemoteLaserTrails?.((prev) => {
         const next = new Map(prev);
         for (const [id, incoming] of trails) {
           const existing = next.get(id);
