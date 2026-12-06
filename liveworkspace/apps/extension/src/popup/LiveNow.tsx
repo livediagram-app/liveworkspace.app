@@ -12,7 +12,7 @@ export function LiveNow({ calls }: { calls: LiveCall[]; appearance: Appearance }
   return (
     <section
       aria-label="Live now"
-      className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/40"
+      className="rounded-xl border border-emerald-200 bg-linear-to-b from-emerald-50 to-white p-3 dark:border-emerald-900 dark:from-emerald-950/50 dark:to-slate-900"
     >
       <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
         <span className="relative flex size-2">
