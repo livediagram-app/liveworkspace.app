@@ -20,17 +20,14 @@ import {
   ROW_BUTTON,
   ROW_CONTROLS_HIDDEN,
   ROW_CONTROLS_SHOWN,
-  ROW_INSET,
+  ROW_ICON_SLOT,
   ROW_REST,
   ROW_TOUCH_BUTTON,
+  rowGutter,
+  rowIndent,
 } from './page-tree-row-styles';
 import { useRowMark, type PageTreeUi } from './page-tree-ui';
-import {
-  PAGE_TREE_INDENT,
-  PAGE_TREE_ROW,
-  PAGE_TREE_TOUCH_ROW,
-  type PageRow,
-} from './page-tree-view';
+import { PAGE_TREE_ROW, PAGE_TREE_TOUCH_ROW, type PageRow } from './page-tree-view';
 
 type ConnectedTreeRowProps = {
   row: PageRow;
@@ -73,7 +70,7 @@ function ConnectedTreeRowView({
   // Mounted on the Tab stop row too, so its button, which takes Tab, never re-mounts under the focus (PageTreeRow).
   const cards = active || tabStop;
   const name = row.name || 'Untitled File';
-  const indent = ROW_INSET + (row.level - 1) * PAGE_TREE_INDENT;
+  const indent = rowIndent(row.level);
   const broken = state.kind === 'broken';
   const where = appName(app);
   const label = broken ? `${name}, ${where}, Can't Open` : `${name}, ${where}, opens in a new tab`;
@@ -126,11 +123,10 @@ function ConnectedTreeRowView({
           style={{ left: indent }}
         />
       ) : null}
-      {/* The chevron's room, so the logo stands where a page's chevron does and the names line up. */}
-      <span
-        aria-hidden
-        className={`flex shrink-0 items-center justify-center ${touch ? 'w-7' : 'w-5'}`}
-      >
+      {/* A page's geometry (page-tree-row-styles.ts): the chevron's gutter, empty (a connected row holds no subpages),
+          then the logo in the icon's slot, so its logo and name line up with its sibling pages' icons and titles. */}
+      <span aria-hidden data-row-gutter="" className={`shrink-0 ${rowGutter(touch)}`} />
+      <span aria-hidden data-row-icon-slot="" className={`flex items-center ${ROW_ICON_SLOT}`}>
         <AppMark app={app} className={`size-4 ${broken ? 'opacity-60' : ''}`} />
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1">
