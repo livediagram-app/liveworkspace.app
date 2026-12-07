@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   CARD_PREVIEW_FIELDS_MAX,
   CARD_PREVIEW_LABELS_MAX,
@@ -159,8 +160,7 @@ describe('cardPreviewText', () => {
   });
 
   it('stays linear on a long hostile run', () => {
-    const start = performance.now();
-    cardPreviewText(`${'['.repeat(20_000)}${'('.repeat(20_000)}`);
-    expect(performance.now() - start).toBeLessThan(200);
+    const ms = cpuMsOf(() => cardPreviewText(`${'['.repeat(20_000)}${'('.repeat(20_000)}`));
+    expect(ms).toBeLessThan(cpuBudgetMs(200));
   });
 });
