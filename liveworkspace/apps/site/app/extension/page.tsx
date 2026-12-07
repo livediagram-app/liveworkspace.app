@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
 };
 
-const GUIDE = `${EXTENSION_HELP_PATH}/`;
+const GUIDE = EXTENSION_HELP_PATH;
 
 const STEPS: readonly ToolStep[] = [
   {
@@ -91,9 +91,8 @@ const FEATURES: readonly Feature[] = [
 ];
 
 export default function ExtensionPage() {
-  // The store listing once published; until then the help article, with the help centre's trailing slash
-  // (its address without one 404s).
-  const install = EXTENSION_STORE_URL ?? `${extensionHelpUrl(PLATFORM_SITE.url)}/`;
+  // The store listing once published; until then the help article (its address ends in the help centre's slash).
+  const install = EXTENSION_STORE_URL ?? extensionHelpUrl(PLATFORM_SITE.url);
   return (
     <>
       <CliHashRedirect />

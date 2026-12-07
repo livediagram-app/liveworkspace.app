@@ -5,8 +5,9 @@ import { PLATFORM_SITE, workspaceOriginFor } from '@liveworkspace/sites';
 /** The extension's Chrome Web Store listing; null until it is published. */
 export const EXTENSION_STORE_URL: string | null = null;
 
-/** The help article on installing and using the extension, on liveworkspace.app's help centre. */
-export const EXTENSION_HELP_PATH = '/help/supported-devices/browser-extension';
+/** The help article on installing and using the extension, on liveworkspace.app's help centre. With its trailing
+ *  slash, as every help page's address has (liveworkspace/docs/specs/017-help/help-centre.md "The trailing slash"). */
+export const EXTENSION_HELP_PATH = '/help/supported-devices/browser-extension/';
 
 const workspaceOrigin = () =>
   typeof window === 'undefined' ? PLATFORM_SITE.url : workspaceOriginFor(window.location.host);

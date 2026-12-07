@@ -39,7 +39,7 @@ describe('SettingsRowShell', () => {
     );
     expect(screen.queryByText('All apps')).toBeNull();
     expect(screen.getByRole('link', { name: 'Learn More' }).getAttribute('href')).toBe(
-      '/help/minimap',
+      '/help/minimap/',
     );
   });
 });
