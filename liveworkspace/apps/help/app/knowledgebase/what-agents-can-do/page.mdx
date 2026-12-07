@@ -19,7 +19,7 @@ An agent connected to a Knowledgebase can do three kinds of thing, each called a
 | --------- | ----------------------------------------------------------------------------------------- |
 | `read`    | Read the context pages, the page tree and pages; search; report a question nobody could answer |
 | `suggest` | Everything `read` does, plus create a page, suggest an edit to a page, and move a page nobody has verified |
-| `write`   | Everything `suggest` does, plus replace a page's writing (as far as AI Editing allows) and move any page |
+| `write`   | Everything `suggest` does, plus replace a page's writing (as far as AI Editing allows), move any page, and move a page to the Trash or bring it back |
 
 - An **Editor's** full API token, and a connection their AI tool made through the MCP server, hold all three.
 - A **Participant's** holds `read` and `suggest`.
@@ -27,11 +27,19 @@ An agent connected to a Knowledgebase can do three kinds of thing, each called a
 
 ## Moving Pages
 
-An agent that builds pages can also put them in order. With `suggest`, it moves a page to another parent or another place in the tree when the page, and every page under it, has never been verified: the drafts it made. Moving changes none of a page's writing, and links to it keep working.
+An agent that builds pages can also put them in order. With `suggest`, it moves a page to another parent or another place in the tree when the page, and every page under it, has never been verified, such as the pages it made. Moving changes none of a page's writing, and links to it keep working.
 
 - A page that is **Verified** or **Review Due**, or one with such a page under it, still needs `write`. The agent is told which page holds it back, and can ask you to move it.
 - AI Editing does not limit moving: it bounds what an agent writes, and a move writes nothing.
 - Anyone watching the page hears of a move to a new parent under the agent's name, as they would of yours.
+
+## The Trash
+
+An Editor's agent can move a page, with every page under it, to the Knowledgebase's Trash, and is told how many pages went. It can list the Trash and restore a page, so it can undo its own move. It never deletes a page forever or empties the Trash: only a person does that, in the editor. A Participant's or a Viewer's agent cannot use the Trash.
+
+## Straight Answers
+
+When AI Editing lets an agent change a page itself, the agent is told so, and a page it makes or writes is live at once: it is not waiting for anyone to review it. Its verification status still says nobody has verified it yet. Under Suggest Edits Only, the agent suggests changes instead, and is told each suggestion waits for an Editor.
 
 ## The Person Behind the Agent Still Counts
 

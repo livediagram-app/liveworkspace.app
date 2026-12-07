@@ -20,14 +20,25 @@ The liveknowledge tools, served by liveworkspace's one MCP at `https://mcp.livew
 | `get_knowledge_context`  | The Always in Context pages, whole, as Markdown, in tree order and within 8,000 tokens; the caller's role and scopes; the Review Period. Call it first | `read`    |
 | `list_knowledge_pages`   | The page tree: each page's id, title, depth, parent, subpage count, owner and trust, and the Review Period once     | `read`    |
 | `search_knowledge_pages` | Passages that match a query: titles first, then passages, verified pages before others, each with its page and headings | `read`    |
-| `read_knowledge_page`    | One page as Markdown, with the pages that link to it and its subpages                                               | `read`    |
+| `read_knowledge_page`    | One page as Markdown, with the pages that link to it and its subpages, and `direct_write`: whether `write_knowledge_page` changes it now | `read`    |
 | `report_knowledge_gap`   | Records a question the Knowledgebase does not answer, for Questions Nobody Could Answer. Changes no page            | `read`    |
-| `create_knowledge_page`  | A new page from Markdown, under a parent or at the top level. Never Verified                                        | `suggest` |
+| `create_knowledge_page`  | A new page from Markdown, under a parent or at the top level. Live at once; its verification status is never-verified | `suggest` |
 | `suggest_knowledge_edit` | A change to a page, with a reason: replace a passage (`old_text` with `new_text`) or append. Waits for a person      | `suggest` |
 | `write_knowledge_page`   | Replaces a page's writing with Markdown, or appends to it, at once, as far as the Knowledgebase's AI Editing allows | `write`   |
 | `move_knowledge_page`    | Moves a page and its subpages to another parent or the top level, before a named sibling or last                    | `suggest` for a never-verified subtree, else `write` |
+| `trash_knowledge_page`   | Moves a page and every page under it to the Knowledgebase's page Trash, and says how many moved. Restorable for 30 days | `write`   |
+| `list_knowledge_page_trash` | The page Trash, newest first: each page with the pages that went with it, who moved it, when, and the days left | `write`   |
+| `restore_knowledge_page` | Brings a page in the Trash back with its subpages, where it stood (at the top level when its parent is gone)        | `write`   |
 
-A page is named by its id, or by its title where one page alone has that title. `[[Title]]` in Markdown is a link to the page of that title.
+A page is named by its id, or by its title where one page alone has that title; a title several pages share is refused, naming each page's id. `[[Title]]` in Markdown is a link to the page of that title.
+
+## Answers Follow AI Editing
+
+`read_knowledge_page` and `create_knowledge_page` answer `direct_write`: whether `write_knowledge_page` changes that page now, from the connection's scopes and the Knowledgebase's [AI Editing](/help/knowledgebase/what-agents-can-do/). Where it does, the answer's next step names `write_knowledge_page`; where it does not, `suggest_knowledge_edit`, whose own answer says the suggestion waits for an Editor. A page an agent makes is live at once: `never-verified` is its verification status, not a draft waiting for review.
+
+## The Page Trash
+
+`trash_knowledge_page` moves a page, and every page under it, to the Knowledgebase's page Trash, as Delete does in the editor, and names how many pages moved. `list_knowledge_page_trash` and `restore_knowledge_page` let an agent undo its own move. They are for an Editor's connection only, the same people who can use the Trash in the editor. The last page and a locked page are refused. No tool deletes a page forever or empties the Trash: that stays with a person, in the editor. `delete_knowledgebase` with a page moves it the same way.
 
 ## The Trust Fields
 
@@ -62,11 +73,11 @@ A search is at most 200 characters, a gap's question 1,000, a suggestion 20,000 
 
 ## The Scopes
 
-`read` covers the five read tools; `suggest` adds `create_knowledge_page`, `suggest_knowledge_edit`, and `move_knowledge_page` for a page whose subtree has never been verified; `write` adds `write_knowledge_page`, and `move_knowledge_page` for any page. The scopes come from the person a connection acts for, and nothing is granted per connection: an Editor's holds all three, a Participant's `read` and `suggest`, and a Viewer's, or a read-only one, `read`. How far `write` reaches is the Knowledgebase's AI Editing, the same for every agent. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+`read` covers the five read tools; `suggest` adds `create_knowledge_page`, `suggest_knowledge_edit`, and `move_knowledge_page` for a page whose subtree has never been verified; `write` adds `write_knowledge_page`, `move_knowledge_page` for any page, and the page Trash tools. The scopes come from the person a connection acts for, and nothing is granted per connection: an Editor's holds all three, a Participant's `read` and `suggest`, and a Viewer's, or a read-only one, `read`. How far `write` reaches is the Knowledgebase's AI Editing, the same for every agent. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
 
 ## The Knowledgebase Tools
 
-liveknowledge has 29 tools in all, and the same ten core tools as every app. An AI tool finds them with `list_app_tools` (kind `knowledgebase`) and runs one with `read_with_app_tool` or `change_with_app_tool`, or by name when its client asks for every tool at once (the address with `?tools=all`). Besides the page tools, there are the tools every liveworkspace app has, in a Knowledgebase's words: `find_knowledgebases`, `create_knowledgebase`, `rename_knowledgebase`, `share_knowledgebase`, `archive_knowledgebase`, `unarchive_knowledgebase`, `delete_knowledgebase`, `restore_knowledgebase`, `list_knowledge_trash` and `list_knowledge_templates`, the comment tools `list_knowledge_threads` and `change_knowledge_threads`, the Automations rule tools `list_knowledge_rules` and `change_knowledge_rules`, and the picture tools `list_knowledge_images`, `upload_knowledge_image` and `delete_knowledge_image`. Three more work at a page's foot: `request_knowledge_approval` puts a page Pending Approval for a person to approve or reject, and `list_knowledge_page_comments` and `change_knowledge_page_comments` read and work its comment threads, each comment marked Generated by AI. Sharing, archiving and deleting a whole Knowledgebase need a full token, whatever the scopes. The same ten core tools (`find_items`, `read_item`, `create_item` and the rest) reach a Knowledgebase too, by its ref, `knowledgebase:` followed by its id.
+liveknowledge has 33 tools in all, and the same ten core tools as every app. An AI tool finds them with `list_app_tools` (kind `knowledgebase`) and runs one with `read_with_app_tool` or `change_with_app_tool`, or by name when its client asks for every tool at once (the address with `?tools=all`). Besides the page tools, there are the tools every liveworkspace app has, in a Knowledgebase's words: `find_knowledgebases`, `create_knowledgebase`, `rename_knowledgebase`, `share_knowledgebase`, `archive_knowledgebase`, `unarchive_knowledgebase`, `delete_knowledgebase`, `restore_knowledgebase`, `list_knowledge_trash` and `list_knowledge_templates`, the comment tools `list_knowledge_threads` and `change_knowledge_threads`, the Automations rule tools `list_knowledge_rules` and `change_knowledge_rules`, and the picture tools `list_knowledge_images`, `upload_knowledge_image` and `delete_knowledge_image`. Three more work at a page's foot: `request_knowledge_approval` puts a page Pending Approval for a person to approve or reject, and `list_knowledge_page_comments` and `change_knowledge_page_comments` read and work its comment threads, each comment marked Generated by AI. Sharing, archiving and deleting a whole Knowledgebase need a full token, whatever the scopes. The same ten core tools (`find_items`, `read_item`, `create_item` and the rest) reach a Knowledgebase too, by its ref, `knowledgebase:` followed by its id.
 
 ## Good to Know
 
