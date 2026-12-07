@@ -4,7 +4,15 @@
 // with the settings chosen, a change that saves at once and keeps the link (and goes back when the save fails), the
 // suggestion form rules, Copy Link, Unpublish behind its confirm, the privacy note, the board picker, and the
 // failures. The tab menu's row draws only with the door the host sets.
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { typeShowsVotes, type ItemTypeCatalogue, type ItemTypeDef } from '@liveplanner/items';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,6 +24,7 @@ import type {
 } from '@liveplanner/api-schema';
 import { RoadmapDialog, namesOf } from './RoadmapDialog';
 import { RoadmapHost } from './RoadmapHost';
+import { previewZoom } from './RoadmapPreview';
 import { useRoadmapToolsItem } from './roadmap-tools-item';
 
 const client = vi.hoisted(() => ({
@@ -176,7 +185,7 @@ describe('Not published', () => {
     expect(
       // Outside an editor no form can be made here, so it says how to take suggestions.
       screen.getByText(
-        'Hide a column above to take suggestions: they wait there until you move them.',
+        'Hide a column below to take suggestions: they wait there until you move them.',
       ),
     ).toBeTruthy();
   });
@@ -193,7 +202,9 @@ describe('Not published', () => {
 describe('Published', () => {
   it('shows the live link to copy and open, and saves a change at once keeping the link', async () => {
     await open({ roadmaps: [live()] });
-    expect(screen.getByText('Your roadmap is live.')).toBeTruthy();
+    expect(document.querySelector('[data-roadmap-status="published"]')?.textContent).toContain(
+      'Live',
+    );
     const url = `${window.location.origin}/roadmap/p1/${CODE}`;
     expect(screen.getByLabelText<HTMLInputElement>('Roadmap link').value).toBe(url);
     expect(screen.getByRole('link', { name: 'Open Roadmap' }).getAttribute('href')).toBe(url);
@@ -286,6 +297,100 @@ describe('boards', () => {
   });
 });
 
+// The wide dialog (Work Tracker 1623, spec "The dialog"): the status strip, the labelled sections and the preview.
+describe('the layout', () => {
+  it('says a draft is not published, and groups the settings into labelled sections', async () => {
+    await open({ boards: [BOARD, OTHER] });
+    const strip = document.querySelector('[data-roadmap-status]')!;
+    expect(strip.getAttribute('data-roadmap-status')).toBe('draft');
+    expect(strip.textContent).toContain('Not published');
+    expect(screen.queryByLabelText('Roadmap link')).toBeNull();
+    expect(screen.getByText('A public page of the cards you choose.')).toBeTruthy();
+    for (const name of ['Board', 'Page', 'What Shows', 'Visitors'])
+      expect(screen.getByRole('region', { name })).toBeTruthy();
+    // Title and Suggest an Idea sit in Page; Voting in Visitors.
+    const page = screen.getByRole('region', { name: 'Page' });
+    expect(within(page).getByLabelText('Title')).toBeTruthy();
+    expect(within(page).getByLabelText('Suggest an Idea')).toBeTruthy();
+    expect(
+      within(screen.getByRole('region', { name: 'Visitors' })).getByRole('switch', {
+        name: /Voting/,
+      }),
+    ).toBeTruthy();
+  });
+
+  it('has no Board section when there is nothing to choose', async () => {
+    await open({});
+    expect(screen.queryByRole('region', { name: 'Board' })).toBeNull();
+  });
+
+  it('previews the chosen columns, following each change and the title as it is typed', async () => {
+    await open({});
+    const preview = () => document.querySelector('[data-roadmap-preview]')!;
+    const columns = () =>
+      [...preview().querySelectorAll('[data-roadmap-column] h2')].map((h) => h.textContent);
+    expect(columns()).toEqual(['Planned', 'In Progress', 'Shipped']);
+    expect(preview().textContent).toContain('Product');
+    expect(preview().textContent).toContain('Vote for the ideas you want most.');
+    // A picture only: nothing in it can be pressed or read out twice.
+    expect(preview().querySelector('[inert]')).toBeTruthy();
+    fireEvent.click(chip('Under Review'));
+    expect(columns()).toEqual(['Under Review', 'Planned', 'In Progress', 'Shipped']);
+    fireEvent.click(screen.getByRole('switch', { name: /Voting/ }));
+    expect(preview().textContent).not.toContain('Vote for the ideas you want most.');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Typed Title' } });
+    await waitFor(() => expect(preview().textContent).toContain('Typed Title'));
+    // Nothing was saved for the typing: a draft only moves.
+    expect(client.saveRoadmap).not.toHaveBeenCalled();
+  });
+
+  it('shows Suggest an Idea on the preview once a form is chosen', async () => {
+    await open({});
+    const preview = document.querySelector('[data-roadmap-preview]')!;
+    expect(preview.textContent).not.toContain('Suggest an Idea');
+    fireEvent.change(screen.getByLabelText('Suggest an Idea'), { target: { value: 'f-hidden' } });
+    expect(preview.textContent).toContain('Suggest an Idea');
+  });
+
+  it('puts the live link in the frame’s address bar once published', async () => {
+    await open({ roadmaps: [live()] });
+    expect(document.querySelector('[data-roadmap-preview]')!.textContent).toContain(
+      `/roadmap/p1/${CODE}`,
+    );
+  });
+
+  it('builds and draws no preview on a phone or a narrow window', async () => {
+    const before = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(max-width: 767.98px)',
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      await open({});
+      expect(document.querySelector('[data-roadmap-preview]')).toBeNull();
+      // The settings are all there, in one column.
+      expect(screen.getByLabelText('Title')).toBeTruthy();
+    } finally {
+      window.matchMedia = before;
+    }
+  });
+
+  it('says where the preview shows while a board cannot be published', async () => {
+    await open({ boards: [{ ...BOARD, publishable: false }] });
+    expect(screen.getByText('The preview shows here once a board can be published.')).toBeTruthy();
+  });
+
+  it('scales the page to fit its pane, within a readable range', () => {
+    expect(previewZoom(0, 3)).toBe(0.66);
+    expect(previewZoom(10_000, 1)).toBe(0.66);
+    expect(previewZoom(100, 6)).toBe(0.42);
+    // Three columns of 320 with their gaps and padding are 1040 wide: 520 shows them at half size.
+    expect(previewZoom(520, 3)).toBe(0.5);
+  });
+});
+
 // The Tools row that opens it (roadmap-tools-item), in place of the old tab menu row.
 function ToolsRow() {
   const item = useRoadmapToolsItem();
@@ -297,26 +402,58 @@ function ToolsRow() {
 }
 
 describe('the Tools row', () => {
+  // Share roles (spec "Share roles"): an Editor, Participant or Viewer on a share link holds no scope
+  // (roadmapScopeFor, roadmap-gate.test.ts), so nothing of Publish Roadmap is drawn or read for them.
+  it.each(['Editor', 'Participant', 'Viewer'])(
+    'gives a share link’s %s no row, no dialog and no read',
+    (role) => {
+      render(
+        <RoadmapHost scope={null} hasBoards activeTabId="t1">
+          <ToolsRow />
+          <span>{role}</span>
+        </RoadmapHost>,
+      );
+      expect(screen.queryByRole('button', { name: 'Publish Roadmap…' })).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.querySelector('[data-roadmap-dialog-state]')).toBeNull();
+      expect(client.readRoadmaps).not.toHaveBeenCalled();
+    },
+  );
+
+  it('opens its own dialog, outside Tools, named with an ellipsis', () => {
+    const { result } = renderHook(() => useRoadmapToolsItem(), {
+      wrapper: ({ children }) => (
+        <RoadmapHost scope={SCOPE} hasBoards activeTabId="t1">
+          {children}
+        </RoadmapHost>
+      ),
+    });
+    const seen = { item: result.current };
+    expect(seen.item).toMatchObject({ label: 'Publish Roadmap…', group: 'collaborate' });
+    // Not drawn inside Tools: Tools closes and the wide dialog opens as a modal.
+    expect(seen.item?.inPlace).toBeUndefined();
+  });
+
   it('shows only with a scope and a board on the plan, and opens the dialog', async () => {
     const { rerender } = render(
       <RoadmapHost scope={null} hasBoards activeTabId="t1">
         <ToolsRow />
       </RoadmapHost>,
     );
-    expect(screen.queryByRole('button', { name: 'Publish Roadmap' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish Roadmap…' })).toBeNull();
     rerender(
       <RoadmapHost scope={SCOPE} hasBoards={false} activeTabId="t1">
         <ToolsRow />
       </RoadmapHost>,
     );
-    expect(screen.queryByRole('button', { name: 'Publish Roadmap' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish Roadmap…' })).toBeNull();
     client.readRoadmaps.mockResolvedValue({ roadmaps: [], boards: [BOARD], forms: [] });
     rerender(
       <RoadmapHost scope={SCOPE} hasBoards activeTabId="t1">
         <ToolsRow />
       </RoadmapHost>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Publish Roadmap' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish Roadmap…' }));
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'Roadmap');
     await waitFor(() => expect(client.readRoadmaps).toHaveBeenCalledWith(SCOPE));
   });
@@ -466,7 +603,7 @@ describe('Votes on a public roadmap', () => {
         <ToolsRow />
       </RoadmapHost>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Publish Roadmap' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish Roadmap…' }));
     await waitFor(() => expect(saves).toHaveBeenCalledTimes(1));
     expect(shows(saved(), 'feature')).toBe(true);
   });
