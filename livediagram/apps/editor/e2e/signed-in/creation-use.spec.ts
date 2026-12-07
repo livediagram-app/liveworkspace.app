@@ -67,8 +67,9 @@ async function fillNew(page: Page, headers: Record<string, string>): Promise<voi
   for (let i = 1; i <= 4; i++) await apiCreate(page, headers, `Newer ${i}`, { markUsed: false });
 }
 
-// What Home's Recent and Most Used read: the person's opens (Recent's first page) and its Most Used. A use is an open,
-// so it is read here: Home's Live Now lists every document edited in the past hour, used or not, and claims it first.
+// What Home's Recent and Most Used read: the person's opens (Recent's first page) and its Most Used, each item once. A
+// use is an open, so it is read here: Home's Live Now lists every document edited in the past hour, used or not, and
+// claims it first.
 async function homeOpened(page: Page, headers: Record<string, string>): Promise<string[]> {
   const res = await page.request.get(
     '/api/index/items?app=livediagram&view=recent&limit=10&used=5',
@@ -77,8 +78,14 @@ async function homeOpened(page: Page, headers: Record<string, string>): Promise<
     },
   );
   expect(res.ok(), `index recent: ${res.status()}`).toBe(true);
-  const body = (await res.json()) as { items: { title: string }[]; mostUsed?: { title: string }[] };
-  return [...(body.mostUsed ?? []), ...body.items].map((item) => item.title);
+  type Row = { id: string; title: string };
+  const body = (await res.json()) as { items: Row[]; mostUsed?: Row[] };
+  // Most Used and Recent's page are two lists in one answer (one-explorer-contracts.md, `used=N`): an opened item is
+  // in both, and Home shows it once. Read each item once, by id (the two-board import's are also "Sprint board").
+  const byId = new Map(
+    [...(body.mostUsed ?? []), ...body.items].map((item) => [item.id, item.title]),
+  );
+  return [...byId.values()];
 }
 
 // On Home, wherever it shows: a Live Now row, a Continue or Recent card, or a Most Used row. Names match exactly:
