@@ -126,7 +126,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: livediagram-app/livediagram.app/livediagram/apps/cli/github-action@main
+      - uses: livediagram-app/liveworkspace.app/livediagram/apps/cli/github-action@main
 ```
 
 The pictures are kept on a `livediagram-previews` branch of your repository, so only people who can read the repository can see them. When a pull request closes, the Action removes its folder from that branch, so the branch doesn't keep growing; leave `closed` out of `types` to keep the pictures. The comment draws up to ten tabs and lists the rest, and it has an **Open in livediagram** link for each canvas. Images on a canvas are drawn as placeholder boxes. A pull request from a fork can't comment, so its pictures are attached to the workflow run instead.

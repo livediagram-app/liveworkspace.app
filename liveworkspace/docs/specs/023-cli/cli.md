@@ -19,13 +19,16 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 | `liveworkspace <app> <words…>`             | That app's CLI with the rest of the words, exactly as its own spec says                                  |
 | `livediagram <words…>`                     | `liveworkspace diagram <words…>`; likewise `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge` |
 | `liveworkspace --help`                     | The apps, one line each, and how to sign in                                                              |
+| `liveworkspace help <app> [words…]`        | That app's help for those words, as `liveworkspace <app> <words…> --help`                                |
 | `liveworkspace --version`                  | The package's version                                                                                    |
 | `liveworkspace auth login\|status\|logout` | Sign-in for every app at once (below)                                                                    |
 | `liveworkspace skill install [--to <dir>]` | Every app's agent skill into that skills directory                                                       |
 
 `<app>` is `diagram`, `plan`, `doc`, `design` or `knowledge`, the one MCP's kinds (`knowledgebase` and `kb` are
 accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`). An unknown app is a usage error
-(exit 2) naming the five.
+(exit 2) naming the five. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
+they are handed on to the app, `--host` and `--profile` with their values. Flags alone print the suite help, or the
+version with `--version`. In any app a leading `help` word is `--help` (`livediagram help tab view`).
 
 The package installs all six commands. The app-named ones are shortcuts, so every example in an app's help, guides
 and skill (`livediagram tab view …`) runs unchanged.
@@ -33,7 +36,9 @@ and skill (`livediagram tab view …`) runs unchanged.
 ## Sign-in
 
 - **One token for every app.** `LIVEWORKSPACE_TOKEN` comes first; an app's own variable (`LIVEDIAGRAM_TOKEN`, …)
-  is read after it, so existing CI keeps working.
+  is read after it, so existing CI keeps working. A variable set to the empty string counts as unset, for the token,
+  the host and the profile alike. Every sign-in hint names `liveworkspace auth login, or set LIVEWORKSPACE_TOKEN`;
+  `auth logout` with a token in the environment names the variable that holds it.
 - **One stored sign-in.** `auth login` from any app, or from `liveworkspace`, stores the token for every app. It signs
   in as the `liveworkspace-cli` OAuth client of the one MCP's authorization server
   ([One AI connection](../021-mcp/mcp.md)), whose token is named **liveworkspace CLI**. `liveworkspace auth` acts
@@ -61,8 +66,18 @@ and skill (`livediagram tab view …`) runs unchanged.
 ## Shared settings
 
 One config folder, `~/.config/liveworkspace/`, holds the credentials, `config.toml` (its `telemetry` setting
-included) and `update.json`. `LIVEWORKSPACE_DEBUG`, `LIVEWORKSPACE_TELEMETRY` and `LIVEWORKSPACE_NO_UPDATE_CHECK`
+included) and `update.json`. The usage count's notice is said once for every app, not once an app: it names every
+app and how to turn the count off, and its state is `~/.cache/liveworkspace/state.json`. `LIVEWORKSPACE_DEBUG`, `LIVEWORKSPACE_TELEMETRY` and `LIVEWORKSPACE_NO_UPDATE_CHECK`
 apply to every app; each app's own names (`LIVEDIAGRAM_DEBUG`, …) keep working beside them.
+
+## Every app's requests
+
+- **A rate limit is waited out.** A `429` answer with `rate_limited` is tried again after 5, 15 and 30 seconds
+  (a `Retry-After` the host sends is honoured, up to a minute), saying so on stderr each time; the fourth is the
+  command's failure (exit 6). Other 429s (an AI quota) are not retried. Bulk commands (`export --all`) keep their own
+  longer wait on top.
+- **A closed pipe ends quietly.** Output piped into a reader that stops early (`| head`) ends the command with exit
+  141, as a shell tool does, never a stack trace.
 
 ## Updates
 
