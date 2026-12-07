@@ -37,6 +37,8 @@ Work Tracker 1617) is the one `/new` that makes nothing on arrival. It shows the
 header and plain ground (`app/new/StartFirstScreen.tsx`, the shared `StartFirstScreen`), so the person picks a template
 or the blank before anything is made. A `?mode=` with it picks the mode whose start shows (Draw's or Workshop's), and the blank made is that mode's. An unknown category shows the start on its usual first one.
 
+- **The band’s line** says the × goes back (“or close this to go back”), not that it starts a blank: here it
+  makes nothing.
 - **Back**, or the start's ×, returns to the page the link was pressed on (Home) with nothing made. A restore from the
   back/forward cache shows the start again, as it was; it never backs out.
 - **A pick** is handed on (`handStartChoice`, this browser tab's session storage, read once and only for two minutes),
