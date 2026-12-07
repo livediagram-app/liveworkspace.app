@@ -85,13 +85,35 @@ one undo step for each kind of edit (the Undo under the turn takes them all back
 
 ### On a board
 
-The board's columns, the card types it takes (each with its fields), and its cards (number, title, type, column,
-assignee, priority, dates, labels, description's first 200 characters and each custom field), up to the bound below.
+The board's columns, the card types it takes (each with the fields its cards have: the built-in ones it offers, then
+its custom fields with their kinds), and its cards (number, title, type, column, assignee, priority, dates, labels,
+description's first 200 characters and each custom field), up to the bound below.
 Changes are `change_items`'s ([Plan for agents](plan-agents.md#naming-things-as-people-do)): **add** (a title, a
 type, a column and fields by name), **set** (a card by number: fields by name, `clear` to empty them), **move** (a
-card to a column) and **delete** (to the Trash). Names are read as an agent's are: "in progress" is the In Progress
+card to a column) and **delete** (to the Trash), and one of `change_card_types`'s, **add_field** (Work Tracker 1616).
+Names are read as an agent's are: "in progress" is the In Progress
 column, "#12" is card 12, "Sam" is Sam. New cards are made as one write (as a board's Import CSV makes them), moves as
 one, changes as one; a turn's undo takes them all back.
+
+**A field goes on the card type first.** A card only ever holds values in the fields its type has, so a field the AI
+gives cards is one their type shows, in Card Types, the card's panel, the Filter widget, sort and swimlanes alike:
+
+- **add_field** (`{"op":"add_field","type":"<card type name>","name":"<field name>","kind":"<kind>","options":[...]}`)
+  adds a field to a card type the board takes, as Card Types' Add Field does; with no `type`, to each type the board
+  takes that lacks it. A built-in field's name (Priority, Due, Start, Labels, Assignee, Estimate, Description, Colour,
+  Checklist) turns on that built-in field, never a custom field of the same name beside it; any other name adds a
+  custom field of `kind` (Text when absent; a Choice's `options`). A type that already has it is left as it is. Its
+  line: "Added the field Priority to Task cards".
+- A **set** or **add** naming a built-in field its card's type doesn't have (Priority on a type without it) turns that
+  field on for the type first, as add_field would, so a model that skips add_field still never leaves values outside
+  the type.
+- A custom field the type lacks is refused as ever ("Task cards have no field “Size”."), so the AI adds it with
+  add_field first.
+- The turn's card type changes are one write and one undo step, made before its cards' writes; the turn's Undo takes
+  them back with the rest.
+- A Participant may not change card types: add_field is left out for them (said as "Only an Editor can delete cards or
+  change card types."), and a set naming a field the type lacks is refused with "Task cards have no Priority: an
+  Editor can add it in Card Types."
 
 ### On a sheet
 
@@ -130,7 +152,7 @@ name) and **clear_slot**. Every limit of the layout holds (12 rows, 4 slots a ro
 
 - **Editor**: asks, and every change above is made.
 - **Participant**: asks, and changes cards on a board and cells on a sheet (what they may do by hand); a change to a
-  sheet's shape, a form or a dashboard is not asked for, and the instructions say so.
+  sheet's shape, a card type, a form or a dashboard is not asked for, and the instructions say so.
 - **Viewer**: asks only. The AI is told the person may not change the tab, and the api drops any change it answers;
   the panel shows the note **You Can View This Plan**, "AI answers your questions, and changes nothing.", and the
   editor never makes a change for a Viewer whatever comes back.

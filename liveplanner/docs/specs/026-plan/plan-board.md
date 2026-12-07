@@ -778,6 +778,13 @@ In Plan mode:
   - **Details panel** on the right: the fields in no tab, as label and value rows (Status first, as a coloured
     picker), then **Created by** and **Last edited by** (each with when), each with the person's disc (initials on
     their colour) beside their name.
+  - **A built-in value its type doesn't offer** (a Priority an agent or Plan AI wrote before Work Tracker 1616 made
+    them add the field first, or one kept from a type the card had before) is a Details row too, after the type's
+    own. Under its value a muted line says "Not a {Type} field", and for an Editor a small text button beside it,
+    **Add to {Type}**, turns that built-in field on for the card type (one card type write, one undo step, as Card
+    Types' Add Field does). Nothing on any card is moved or rewritten: every card of the type keeps the value it
+    holds under that field, and they all show in the type's fields, the Filter widget, sort and swimlanes at once.
+    A Participant and a Viewer see the line without the button.
   - **On a phone** it is a sheet of one column, as tall as a sheet goes (85% of the screen): the title, then a tab bar whose first tab is
     **Details** (the side panel's fields), then the type's tabs.
 - **Vote**: during the tab's session vote each card the board shows has the vote's stepper in its corner; the
