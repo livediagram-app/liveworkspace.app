@@ -7,10 +7,10 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { LATEST_PROTOCOL_VERSION, type Implementation } from '@modelcontextprotocol/sdk/types.js';
 import type { jsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/types.js';
 
-// Every product lists under the GitHub organisation that owns the monorepo (livediagram-app/livediagram.app), so
+// Every product lists under the GitHub organisation that owns the monorepo (livediagram-app/liveworkspace.app), so
 // one GitHub sign-in, or the repo's own OIDC token, proves the namespace for all of them.
 export const REGISTRY_NAMESPACE = 'io.github.livediagram-app';
-export const REPOSITORY_URL = 'https://github.com/livediagram-app/livediagram.app';
+export const REPOSITORY_URL = 'https://github.com/livediagram-app/liveworkspace.app';
 // The registry's own limit on a listing's description.
 export const DESCRIPTION_MAX = 100;
 export const SERVER_CARD_PATH = '/.well-known/mcp/server-card.json';
