@@ -1,7 +1,15 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { EditorHeader } from '@/components/chrome/EditorHeader';
 import { ApiErrorPage } from '@liveworkspace/workbench/components/chrome/ApiErrorPage';
 import type { NewProjectSettings } from './new-project-settings';
@@ -43,6 +51,7 @@ import {
   choosePlacementAgainUrl,
   newProjectKind,
   newProjectQuery,
+  newProjectStartFirst,
   placementParamsFromSearch,
 } from '@/lib/new-project-params';
 import { useBackOutOnRestore } from '@liveworkspace/workbench/hooks/ui/useBackOutOnRestore';
@@ -50,6 +59,11 @@ import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
 import { useResolveSelf } from '@liveworkspace/workbench/hooks/persistence/useResolveSelf';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';
+import {
+  handStartChoice,
+  type StartChoice,
+} from '@liveworkspace/workbench/components/start/start-first';
+import { StartFirstScreen } from './StartFirstScreen';
 import { NEW_PROJECT_THEME_ID, newProjectContent } from '@/lib/new-project-content';
 
 // In-place handoff (docs/specs/007-editor/new-project-route.md): once a project is created, this page
@@ -65,6 +79,13 @@ const EditorPage = dynamic(loadEditor, {
 // Dedicated create-new flow, see docs/specs/007-editor/new-project-route.md. Owns identity bootstrap and the
 // "commit a new project" handoff: it asks nothing, makes the project the URL names (a blank one, or `?template=`)
 // as it mounts, and hands it to the editor in place, where an empty tab opens on Start Planning.
+// The start-first category (`?category=`), read as an external store whose server snapshot is null: the static export
+// prerenders the page without a query string, so the hydration render matches the server HTML (the opening screen).
+// The URL does not change under the page, so nothing needs to subscribe.
+const subscribeNever = () => () => {};
+const startFirstFromUrl = () => newProjectStartFirst(window.location.search);
+const noStartFirst = () => null;
+
 const PENDING_SELF: Participant = {
   id: 'pending',
   name: 'Guest',
@@ -103,6 +124,11 @@ export default function NewProjectPage() {
         ? { id: baseId, name: seed.name, color: seed.color, status: 'online' }
         : PENDING_SELF;
   const [submitting, setSubmitting] = useState(false);
+  // A `/new?category=` link shows Start Planning before anything is made (new-project-route.md "Start first"); the pick
+  // made there, once made, which the plan's own Start Planning then makes.
+  const startCategory = useSyncExternalStore(subscribeNever, startFirstFromUrl, noStartFirst);
+  const [startChoice, setStartChoice] = useState<StartChoice | null>(null);
+  const startChoiceRef = useRef<StartChoice | null>(null);
   // Set once the created project has been handed to the in-place editor. The ref mirrors it for the
   // bfcache listener, which must stand down once this project IS the editor.
   const [openedId, setOpenedId] = useState<string | null>(null);
@@ -191,8 +217,10 @@ export default function NewProjectPage() {
   ) => {
     if (submitting) return;
     setSubmitting(true);
-    // A `?q=` preset becomes the search in the new project's Start Planning (start-query.ts).
+    // A `?q=` preset becomes the search in the new project's Start Planning (start-query.ts), and a pick made before
+    // it was made is made there (start-first.tsx); none clears a stale one.
     handStartQuery(newProjectQuery(window.location.search));
+    handStartChoice(startChoiceRef.current);
     // Save location (docs/specs/006-project/save-locations.md): only Offline takes the offline branch.
     const offline = isOfflineLocation(settings.saveLocation);
     const { projectId, tabId } = createIdsFor(retrying);
@@ -285,6 +313,8 @@ export default function NewProjectPage() {
       // lands on a 404). Surface the error card instead: Retry re-runs this exact create from
       // lastCreateArgs; a refused placement offers another place.
       const failure = createFailureCopy(err);
+      // No plan to make the pick on: never on another one's empty tab. Retry hands it again.
+      handStartChoice(null);
       debugLog(`[new] create failed action=${failure.action}`);
       setSubmitting(false);
       setCreateError(failure);
@@ -323,6 +353,12 @@ export default function NewProjectPage() {
   // once is safe. The ref makes it once-only under Strict Mode's double-invoked effects.
   const created = useRef(false);
   const createOnMount = useEffectEvent(() => {
+    // Start first: nothing is made until a pick on Start Planning (chooseFirst). A restore from the back/forward cache
+    // shows it again, as it was: there is nothing to back out of.
+    if (newProjectStartFirst(window.location.search)) {
+      handedOff.current = true;
+      return;
+    }
     const kind = newProjectKind(window.location.search);
     // A template link's adoption signal (docs/specs/017-telemetry/telemetry.md): a fixed preset, never user content.
     if (kind) track('UI', 'Used', 'TemplateLink');
@@ -333,6 +369,14 @@ export default function NewProjectPage() {
     created.current = true;
     createOnMount();
   }, []);
+
+  // The pick on Start Planning before anything was made: the blank plan is made now, and the pick handed to it.
+  const chooseFirst = (choice: StartChoice) => {
+    startChoiceRef.current = choice;
+    handedOff.current = false;
+    setStartChoice(choice);
+    void createByDefault(null);
+  };
 
   // Keyed on the id so a second handoff (not reachable today) would remount a fresh editor.
   if (openedId) return <EditorPage key={openedId} />;
@@ -362,6 +406,10 @@ export default function NewProjectPage() {
         </main>
       </div>
     );
+  }
+
+  if (startCategory && !startChoice) {
+    return <StartFirstScreen category={startCategory} onChoose={chooseFirst} />;
   }
 
   // The opening screen, at its "creating" stage, holds the screen from mount to the handoff

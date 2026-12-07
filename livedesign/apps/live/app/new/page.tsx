@@ -1,7 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { EditorHeader } from '@/components/chrome/EditorHeader';
 import { ApiErrorPage } from '@liveworkspace/workbench/components/chrome/ApiErrorPage';
 import type { NewDesignSettings } from './new-design-settings';
@@ -35,12 +42,18 @@ import {
   newDesignQuery,
   newDesignStartsBlank,
   placementParamsFromSearch,
+  newDesignStartFirst,
 } from '@/lib/new-design-params';
 import { useBackOutOnRestore } from '@liveworkspace/workbench/hooks/ui/useBackOutOnRestore';
 import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
 import { useResolveSelf } from '@liveworkspace/workbench/hooks/persistence/useResolveSelf';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';
+import {
+  handStartChoice,
+  type StartChoice,
+} from '@liveworkspace/workbench/components/start/start-first';
+import { StartFirstScreen } from './StartFirstScreen';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { NEW_DESIGN_THEME_ID, newDesignContent } from '@/lib/new-design-content';
 
@@ -63,6 +76,13 @@ const PENDING_SELF: Participant = {
   color: '#0ea5e9',
   status: 'online',
 };
+
+// The start-first category (`?category=`), read as an external store whose server snapshot is null: the static export
+// prerenders the page without a query string, so the hydration render matches the server HTML (the opening screen).
+// The URL does not change under the page, so nothing needs to subscribe.
+const subscribeNever = () => () => {};
+const startFirstFromUrl = () => newDesignStartFirst(window.location.search);
+const noStartFirst = () => null;
 
 export default function NewDesignPage() {
   // Stable placeholder so the first paint matches the SSG render; the
@@ -89,6 +109,11 @@ export default function NewDesignPage() {
         ? { id: baseId, name: seed.name, color: seed.color, status: 'online' }
         : PENDING_SELF;
   const [submitting, setSubmitting] = useState(false);
+  // A `/new?category=` link shows the start before anything is made (new-design-route.md "Start first"); the pick made
+  // there, once made, which the design's own start then makes.
+  const startCategory = useSyncExternalStore(subscribeNever, startFirstFromUrl, noStartFirst);
+  const [startChoice, setStartChoice] = useState<StartChoice | null>(null);
+  const startChoiceRef = useRef<StartChoice | null>(null);
   // Set once the created design has been handed to the in-place editor. The ref mirrors it for the
   // bfcache listener, which must stand down once this design IS the editor.
   const [openedId, setOpenedId] = useState<string | null>(null);
@@ -184,6 +209,8 @@ export default function NewDesignPage() {
     setSubmitting(true);
     // A `?q=` preset becomes the search in the new design's start (start-query.ts).
     handStartQuery(newDesignQuery(window.location.search));
+    // A pick made on the start before it was made is made there (start-first.tsx); none clears a stale one.
+    handStartChoice(startChoiceRef.current);
     const startsBlank = newDesignStartsBlank(window.location.search);
     // Save location (docs/specs/006-design/save-locations.md): only Offline takes the offline branch.
     const offline = isOfflineLocation(settings.saveLocation);
@@ -256,6 +283,8 @@ export default function NewDesignPage() {
       // lands on a 404). Surface the error card instead: Retry re-runs this exact create from
       // lastCreateArgs; a refused placement offers another place.
       const failure = createFailureCopy(err);
+      // No design to make the pick on: never on another one's empty tab. Retry hands it again.
+      handStartChoice(null);
       debugLog(`[new] create failed action=${failure.action}`);
       setSubmitting(false);
       setCreateError(failure);
@@ -294,6 +323,12 @@ export default function NewDesignPage() {
   // once is safe. The ref makes it once-only under Strict Mode's double-invoked effects.
   const created = useRef(false);
   const createOnMount = useEffectEvent(() => {
+    // Start first: nothing is made until a pick on the start (chooseFirst). A restore from the back/forward cache shows
+    // it again, as it was: there is nothing to back out of.
+    if (newDesignStartFirst(window.location.search)) {
+      handedOff.current = true;
+      return;
+    }
     const kind = newDesignKind(window.location.search);
     // A template link's adoption signal (docs/specs/017-telemetry/telemetry.md): a fixed preset, never user content.
     if (kind) track('UI', 'Used', 'TemplateLink');
@@ -304,6 +339,14 @@ export default function NewDesignPage() {
     created.current = true;
     createOnMount();
   }, []);
+
+  // The pick on the start before anything was made: the blank is made now, and the pick handed to it.
+  const chooseFirst = (choice: StartChoice) => {
+    startChoiceRef.current = choice;
+    handedOff.current = false;
+    setStartChoice(choice);
+    void createByDefault(null);
+  };
 
   // Keyed on the id so a second handoff (not reachable today) would remount a fresh editor.
   if (openedId) return <EditorPage key={openedId} />;
@@ -333,6 +376,10 @@ export default function NewDesignPage() {
         </main>
       </div>
     );
+  }
+
+  if (startCategory && !startChoice) {
+    return <StartFirstScreen category={startCategory} onChoose={chooseFirst} />;
   }
 
   // The opening screen, at its "creating" stage, holds the screen from mount to the handoff

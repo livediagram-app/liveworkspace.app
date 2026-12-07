@@ -1,4 +1,5 @@
 import { templateKindOf, type TemplateKind } from '@livedesign/templates';
+import { startFirstCategory } from '@liveworkspace/workbench/components/start/start-first';
 
 // What a /new URL asks for (docs/specs/007-editor/new-design-route.md): `/new` makes a design at once and opens it
 // on its start, where the templates are; `?blank=1` makes a blank one with its start closed; `?template=<kind>` (built
@@ -52,4 +53,13 @@ export function placementParamsFromSearch(search: string): { folderId?: string; 
   const folderId = params.get('folder') || undefined;
   const teamId = params.get('team') || undefined;
   return { ...(folderId ? { folderId } : {}), ...(teamId ? { teamId } : {}) };
+}
+
+/**
+ * The start's category a `/new?category=<id>` link (Explorer Home's hero) opens on before anything is made
+ * (docs/specs/007-editor/new-design-route.md "Start first"), or null. A link that already says what to make (a
+ * template, a blank) wins: it is made at once, as asked.
+ */
+export function newDesignStartFirst(search: string): string | null {
+  return newDesignKind(search) || newDesignStartsBlank(search) ? null : startFirstCategory(search);
 }

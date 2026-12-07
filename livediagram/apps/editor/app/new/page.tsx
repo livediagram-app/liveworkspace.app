@@ -55,6 +55,11 @@ import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
 import { useResolveSelf } from '@liveworkspace/workbench/hooks/persistence/useResolveSelf';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';
+import {
+  handStartChoice,
+  type StartChoice,
+} from '@liveworkspace/workbench/components/start/start-first';
+import { StartFirstScreen } from './StartFirstScreen';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { isBlankTemplate } from '@livediagram/templates';
 import {
@@ -134,6 +139,10 @@ export default function NewDocumentPage() {
   const [createError, setCreateError] = useState<CreateFailure | null>(null);
   // Set by Start Blank and the template links: the new tab opens with its start closed (closeStartForBlank).
   const explicitBlank = useRef(false);
+  // A `/new?category=` link shows the start before anything is made (new-document-route.md "Start first"): the pick made
+  // there, once made, which the canvas's own start then makes.
+  const [startChoice, setStartChoice] = useState<StartChoice | null>(null);
+  const startChoiceRef = useRef<StartChoice | null>(null);
   const lastCreateArgs = useRef<{
     kind: TemplateKind | null;
     // Where it goes (new-document-settings.ts): store and placement, decided at commit.
@@ -170,7 +179,10 @@ export default function NewDocumentPage() {
   // navigates forward, so it goes back again (or home), creating nothing.
   useEffect(() => {
     const onPageShow = (e: PageTransitionEvent) => {
-      if (!e.persisted || handedOff.current) return;
+      // The start shown before anything is made has nothing to back out of: it shows again, as it was.
+      const startFirstOpen =
+        newDocumentKind(window.location.search).startFirst !== null && !startChoiceRef.current;
+      if (!e.persisted || handedOff.current || startFirstOpen) return;
       const target = backOutTarget({
         referrer: document.referrer,
         origin: window.location.origin,
@@ -233,6 +245,8 @@ export default function NewDocumentPage() {
     setSubmitting(true);
     // A `?q=` preset becomes the search in the new document's start panel (start-query.ts).
     handStartQuery(presetQuery);
+    // A pick made on the start before it was made is made there (start-first.tsx); none clears a stale one.
+    handStartChoice(startChoiceRef.current);
     // Save location (docs/specs/006-document/save-locations.md): only Offline takes the offline branch.
     const offline = isOfflineLocation(settings.saveLocation);
     const { documentId, tabId } = createIdsFor(retrying);
@@ -302,6 +316,8 @@ export default function NewDocumentPage() {
       // lands on a 404). Surface the error card instead: Retry re-runs this exact create from
       // lastCreateArgs; a refused placement offers another place.
       const failure = createFailureCopy(err);
+      // No canvas to make the pick on: never on another one's empty tab. Retry hands it again.
+      handStartChoice(null);
       debugLog(`[new] create failed action=${failure.action}`);
       setSubmitting(false);
       setCreateError(failure);
@@ -350,11 +366,17 @@ export default function NewDocumentPage() {
     if (next.link) track('UI', 'Used', next.link === 'blank' ? 'JustDraw' : 'TemplateLink');
     void createByDefault(next.kind, next.startClosed);
   });
+  // Start first: nothing is made until a pick on the start (chooseFirst).
+  const waitingOnStart = !!plan?.startFirst && !startChoice;
   useEffect(() => {
-    if (!plan || fired.current) return;
+    if (!plan || waitingOnStart || fired.current) return;
     fired.current = true;
     fire(plan);
-  }, [plan]);
+  }, [plan, waitingOnStart]);
+  const chooseFirst = (choice: StartChoice) => {
+    startChoiceRef.current = choice;
+    setStartChoice(choice);
+  };
 
   // Keyed on the id so a second handoff (not reachable today) would remount a fresh editor.
   if (openedId) return <EditorPage key={openedId} />;
@@ -384,6 +406,10 @@ export default function NewDocumentPage() {
         </main>
       </div>
     );
+  }
+
+  if (plan && waitingOnStart && plan.startFirst) {
+    return <StartFirstScreen mode={plan.mode} category={plan.startFirst} onChoose={chooseFirst} />;
   }
 
   // The opening screen, at its "creating" stage, holds the screen from first paint (the prerender too) to the
