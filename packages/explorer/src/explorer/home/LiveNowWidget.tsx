@@ -5,6 +5,7 @@
 // line says so when nothing else is live.
 
 import { memo, type ReactNode } from 'react';
+import { HoverCard } from '@liveworkspace/ui';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { DashEmpty } from './DashEmpty';
@@ -25,7 +26,7 @@ import {
 } from './HomeItem';
 import { JoinIcon } from './home-icons';
 import type { Look } from './RecentWidget';
-import { bodyHeight } from './rows';
+import { liveBodyHeight } from './rows';
 import type { ShownLive } from './useHomeDash';
 
 export function LiveNowWidget({
@@ -36,6 +37,7 @@ export function LiveNowWidget({
   viewerId,
   editBar,
   steady = false,
+  twoLine = false,
   className = '',
 }: {
   live: readonly ShownLive[];
@@ -44,6 +46,8 @@ export function LiveNowWidget({
   showApp: boolean;
   viewerId: string | null;
   editBar?: ReactNode;
+  /** The desktop side column: each row's who-line wraps to two lines, every row the same height. */
+  twoLine?: boolean;
   /** Beside Recent: keep the full list's height whatever is left (rows.ts). */
   steady?: boolean;
   className?: string;
@@ -57,7 +61,7 @@ export function LiveNowWidget({
       count={loading || live.length === 0 ? null : String(live.length)}
       busy={loading}
       editBar={editBar}
-      minBody={steady ? bodyHeight('live', look) : undefined}
+      minBody={steady ? liveBodyHeight(look, twoLine) : undefined}
       className={className}
       aside={<span className={`text-[12.5px] font-semibold ${MUTED}`}>Past Hour</span>}
     >
@@ -81,7 +85,7 @@ export function LiveNowWidget({
         <ul className={`grid gap-1 ${wide ? 'grid-cols-2' : ''}`}>
           {live.map((l) => (
             <li key={l.item.id} className="min-w-0">
-              <LiveRow live={l} showApp={showApp} viewerId={viewerId} />
+              <LiveRow live={l} showApp={showApp} viewerId={viewerId} twoLine={twoLine} />
             </li>
           ))}
         </ul>
@@ -94,10 +98,12 @@ const LiveRow = memo(function LiveRow({
   live,
   showApp,
   viewerId,
+  twoLine,
 }: {
   live: ShownLive;
   showApp: boolean;
   viewerId: string | null;
+  twoLine: boolean;
 }) {
   const { item, call, editor, editedAt } = live;
   const handle = useHomeItem(item);
@@ -111,6 +117,7 @@ const LiveRow = memo(function LiveRow({
       ? `${named.who} edited ${now ? minutesAgo(editedAt, now) : ''}`
       : `Edited ${now ? minutesAgo(editedAt, now) : ''}`;
   const place = bits.place?.label;
+  const line = place ? `${who} · ${place}` : who;
   return (
     <div
       data-item-card={item.id}
@@ -122,7 +129,7 @@ const LiveRow = memo(function LiveRow({
       <Link
         href={bits.href}
         aria-label={title}
-        className={`flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 ${call?.link ? 'pr-28' : 'pr-16'} transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
+        className={`flex ${twoLine ? 'min-h-[72px]' : 'min-h-14'} min-w-0 items-center gap-3 rounded-[14px] p-2 ${call?.link ? 'pr-28' : 'pr-16'} transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
       >
         <span className="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700">
           <HomePreview item={item} className="h-full w-full" />
@@ -137,10 +144,17 @@ const LiveRow = memo(function LiveRow({
             />
             <AiMark item={item} />
           </span>
-          <ItemLine>
-            {call ? <span className="font-semibold text-red-600 dark:text-red-400">● </span> : null}
-            {place ? `${who} · ${place}` : who}
-          </ItemLine>
+          {/* The full line on hover, where even two lines may cut it. */}
+          <HoverCard title={title} description={line} block className="min-w-0">
+            <span data-live-line="" className="block w-full min-w-0">
+              <ItemLine twoLines={twoLine}>
+                {call ? (
+                  <span className="font-semibold text-red-600 dark:text-red-400">● </span>
+                ) : null}
+                {line}
+              </ItemLine>
+            </span>
+          </HoverCard>
         </span>
       </Link>
       <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">

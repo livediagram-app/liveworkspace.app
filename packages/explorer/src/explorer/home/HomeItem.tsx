@@ -279,9 +279,21 @@ export function Faces({
 }
 
 /** The quiet line under a card's name. */
-export function ItemLine({ children, id }: { children: ReactNode; id?: string }) {
+export function ItemLine({
+  children,
+  id,
+  twoLines = false,
+}: {
+  children: ReactNode;
+  id?: string;
+  /** Wrap to at most two lines instead of one (Live Now's who-line in the desktop side column). */
+  twoLines?: boolean;
+}) {
   return (
-    <span id={id} className={`block min-w-0 truncate text-xs leading-[18px] ${MUTED}`}>
+    <span
+      id={id}
+      className={`block min-w-0 ${twoLines ? 'line-clamp-2 break-words' : 'truncate'} text-xs leading-[18px] ${MUTED}`}
+    >
       {children}
     </span>
   );

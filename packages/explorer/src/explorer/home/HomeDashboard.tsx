@@ -456,6 +456,7 @@ export function HomeDashboard() {
             showApp={showApp}
             viewerId={viewerId}
             steady={steady}
+            twoLine={look === 'narrow' && !phone}
             editBar={editBar}
             className={`h-full ${ring}`}
           />

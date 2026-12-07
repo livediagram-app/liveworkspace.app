@@ -390,7 +390,9 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   the heading says (**Past Hour**). There is no window to choose.
   - Each row: thumbnail, name (the app's mark before it), and who: the people in its call now ("Sam, Jo and Alex in
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
-  - Narrow: a list. Wide: a two-column grid.
+  - Narrow: a list. Wide: a two-column grid. In the desktop side column the who-line takes up to two lines, every
+    row as tall so the column never jumps; on a phone and in one column it stays one line. Its full text shows on
+    hover.
   - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). It leaves out only
     what Continue and Pinned show (they carry their own Live mark), and takes its rows before Recent and Most Used do,
     wherever it sits. With none left after Continue and Pinned, its empty panel (below).

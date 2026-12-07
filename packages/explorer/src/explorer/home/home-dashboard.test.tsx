@@ -455,6 +455,35 @@ describe('Live Now and Most Used', () => {
     expect(row.querySelector('[aria-hidden] .text-optical-centre')?.textContent).toBe('BI');
     expect(document.body.textContent).toMatch(/Edited by Bob Ito 2 min ago/);
     expect(asked).toEqual([['user_bob']]);
+    // The desktop side column: the who-line wraps to two lines, every row as tall, the full line on hover.
+    const line = row.querySelector<HTMLElement>('[data-live-line]')!;
+    expect(await hintOf(line)).toBe('Plan 20Bob Ito edited 2 min ago · My Work');
+    expect(line.firstElementChild!.className).toContain('line-clamp-2');
+    expect(row.querySelector('a')!.className).toContain('min-h-[72px]');
+  });
+
+  it('keeps Live Now’s who-line to one line on a phone, its full text on hover', async () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 390,
+      height: 800,
+      top: 0,
+      left: 0,
+      right: 390,
+      bottom: 800,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    home(createFakeIndex({ items: opened(), live: [live(20)] }));
+    const row = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-live-row][data-item-card="item-20"]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    const line = row.querySelector<HTMLElement>('[data-live-line]')!;
+    expect(line.firstElementChild!.className).toContain('truncate');
+    expect(line.firstElementChild!.className).not.toContain('line-clamp-2');
+    expect(await hintOf(line)).toMatch(/^Plan 20Sam Lee edited 2 min ago/);
   });
 
   it('shows an item opened lately and edited since in Live Now, not in Recent', async () => {
