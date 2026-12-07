@@ -312,7 +312,9 @@ column?, color?, votes? }[] }`.
   and Intro `TextInput`s, Suggest an Idea `Select` (On This Page, None, the forms, Create) and, with On This Page,
   New Ideas Land In; What Shows: Columns, Card Types and Fields as accordion `ToggleList`s, one
   open at a time; Visitors: Voting `SettingsToggleRow` and the Votes line), then the warning `Callout`. The footer:
-  Publish Roadmap, or Unpublish (`ConfirmPopover`) and Done. Published: each change `PUT`s at once (optimistic,
+  Publish Roadmap, or Unpublish (`ConfirmPopover`) and Done; stacked full width on a phone, a row at the end from `md`
+  (so its confirm opens beside Unpublish, inside the dialog). The hero's three columns sit at `right-16`, clear of
+  the close button. Published: each change `PUT`s at once (optimistic,
   rolled back with "Couldn't save. Try again.").
 - Preview: `useRoadmapPreview(board, settings)` finds the board's element on `ctx.tabs` (`normaliseBoardSetup` of its
   `planBoard`) and its tab's `formLook`, and runs `publicRoadmapOf` over `ctx.plan.context.items` and `.types` with
