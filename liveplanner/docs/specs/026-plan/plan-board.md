@@ -408,7 +408,8 @@ Where each is set, so a setting lives with what it changes, never in one central
   - **Minimal**: the title (two lines at most) and nothing else, but a session vote's stepper during a vote.
   - **Detailed** (the default): a header of the **type chip** (its glyph and name on a tint of its colour), the
     number on its type's colour, the item's own colour dot (when it has one) and, at the end, the **priority** as signal bars with its name (Low one bar, Medium two, High three,
-    Urgent three in its red); the title (three lines); the project it sits under; two lines of its description;
+    Urgent three in its red); the title (three lines); the project it sits under; two lines of its description,
+    as plain words with its Markdown marks dropped and links reduced to their text (the same run the Inbox card shows);
     custom fields shown on cards, as name and value; up to four **label chips** (each in its label's colour, the
     same as in the card panel, "+2" for the rest); then a footer of **pills**: the start date ("From 1 Oct"), the
     due date, the estimate, checklist progress ("2/5", green when complete), comments and votes, with the
