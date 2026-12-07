@@ -21,7 +21,7 @@ describe('InviteLinkDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Turn On Link' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Turn On Link' })).toBeTruthy());
     show(LINK);
-    await waitFor(() => expect(document.activeElement?.textContent).toBe('Copy'));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Copy Link'));
   });
 
   it('leaves the keyboard alone when a failed Turn On Link is followed by a change from elsewhere', async () => {
@@ -33,7 +33,7 @@ describe('InviteLinkDialog', () => {
     outside.focus();
     // Another admin turns it on: the dialog shows it without taking the keyboard.
     show(LINK);
-    await screen.findByRole('button', { name: 'Copy' });
+    await screen.findByRole('button', { name: 'Copy Link' });
     expect(document.activeElement).toBe(outside);
     outside.remove();
   });

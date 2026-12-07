@@ -172,7 +172,7 @@ describe('Publish Roadmap at the owner’s limit', () => {
     expect(client.unpublishRoadmap.mock.invocationCallOrder[0]!).toBeLessThan(
       client.saveRoadmap.mock.invocationCallOrder[0]!,
     );
-    expect(await screen.findByText('Your roadmap is live.')).toBeTruthy();
+    expect(await screen.findByLabelText('Roadmap link')).toBeTruthy();
     expect(panel()).toBeNull();
   });
 
@@ -228,7 +228,7 @@ describe('Publish Roadmap at the owner’s limit', () => {
     render(
       withPro(<RoadmapDialog scope={SCOPE} startTabId="t1" onClose={() => {}} />, service.fetcher),
     );
-    expect(await screen.findByText('Your roadmap is live.')).toBeTruthy();
+    expect(await screen.findByLabelText('Roadmap link')).toBeTruthy();
     expect(panel()).toBeNull();
   });
 

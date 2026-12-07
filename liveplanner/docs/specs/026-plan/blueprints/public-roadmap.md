@@ -34,11 +34,14 @@ sort, the editor's Publish Roadmap dialog and the public page.
 - `apps/api/src/roadmap/roadmap-code.ts`: `newRoadmapCode()`, `publicVoterId(planId, browser)`.
 - `apps/api/src/roadmap/roadmap-boards.ts`: `roadmapBoardsOf(env, planId)`, `roadmapFormsOf(env, planId)`,
   `formStatusesOf(form)`, `boardOnTab(tab, boardId)`.
-- `apps/api/src/roadmap/roadmap-view.ts` (pure): `onRoadmap(roadmap, setup, item, types)`, `publicRoadmapOf(input)`,
+- `packages/api-schema/src/roadmap-view.ts` (pure, exported from `@liveplanner/api-schema`): `onRoadmap(roadmap, setup,
+item, types)`, `publicRoadmapOf(input)` (`RoadmapViewInput`),
   `publicCardOf(item, settings, types, voter, { whole })`, `publicCardViewOf(input)`, `summaryOf(text)`,
   `roadmapColumnColor(setup, status, palette)` (the column's colour, else the theme palette's in the board's order).
   Its inputs take `palette`, which `roadmap-public.ts` and `roadmap-ideas.ts` fill from `themePalette(tab)`
   (`packages/project/src/form-look.ts`: the light half's palette strokes, at most eight; empty without a palette).
+  Shared: the public route builds the page with it and the dialog's preview builds the same page from the editor's
+  cards (Work Tracker 1623).
 - `apps/api/src/roadmap/roadmap-ideas.ts` (in the room): `sendIdea` (the POST), `myIdeas` (Your Ideas), `roadmapPerson`
   (the maker), `ideaText`, `ROADMAP_IDEAS_PER_BROWSER_HOUR` (5), `ROADMAP_IDEAS_PER_HOUR` (50).
 - `apps/api/src/roadmap/roadmap-ideas-store.ts`: `ROADMAP_IDEAS_SCHEMA` (V47), `roadmapIdeasThisHour`,
@@ -62,7 +65,11 @@ sort, the editor's Publish Roadmap dialog and the public page.
 - Editor `components/roadmap/`: `roadmap-client.ts` (the three managing calls), `roadmap-gate.ts`
   (`roadmapScopeFor`), `roadmap-defaults.ts` (`defaultRoadmapSettings`, `defaultIdeasStatus`, `TRIAGE_NAMES`), `RoadmapContext.tsx`,
   `RoadmapHost.tsx` (the door; the dialog loads on first open), `RoadmapDialog.tsx`, `RoadmapSettingsForm.tsx`,
-  `roadmap-tools-item.tsx` (the Tools row, `useRoadmapToolsItem`). `RoadmapHost` takes the plan's `itemTypes`
+  `RoadmapSection.tsx` (a labelled section), `RoadmapSourcePicker.tsx` (the Board section: Tab and Board pills),
+  `RoadmapStatus.tsx` (the status strip), `RoadmapPreview.tsx` (`RoadmapPreview`, `previewZoom`),
+  `use-roadmap-preview.ts` (`useRoadmapPreview(board, settings)`, `ROADMAP_PREVIEW_CARDS` 4), `RoadmapSkeleton.tsx`,
+  `roadmap-tools-item.tsx` (the Tools row, `useRoadmapToolsItem`: **Publish Roadmap…**, not `inPlace`, so Tools
+  closes and the dialog opens as a modal). `RoadmapHost` takes the plan's `itemTypes`
   (`ItemTypesSlice`, from `ctx.plan.context`) and hands it to the dialog as `cardTypes`, which it changes to add Votes
   to a published roadmap's types (an effect, each type tried once per opening); `namesOf` joins type names.
 - Editor, the board's Roadmap pill (spec "On the board"): `RoadmapContext.tsx` also holds `RoadmapBoardsContext`
@@ -256,6 +263,11 @@ column?, color?, votes? }[] }`.
   `readItems` of at most 50. An idea: one indexed count, the create (`listItemPlaces`, as every create) and one insert.
 - The page's body shrinks: each card carries at most a 240-character summary in place of up to 1,000 characters.
 - The editor's dialog and the public page's code each load on their own (`next/dynamic`, its own route bundle).
+- The dialog's preview builds the page once per change of the columns, types, fields, Voting, the cards or the board
+  (`publicRoadmapOf`, linear in the plan's cards: the same work the public route does per build, measured 1.3 ms median,
+  2.5 ms worst of 20, on a 3,000-card plan), never per keystroke: the title redraws the heading alone, and each column draws at most
+  `ROADMAP_PREVIEW_CARDS` cards. Below `md` (`useMediaQuery('(max-width: 767.98px)')`) it is
+  neither built nor drawn.
 - The board's Roadmap pill costs one managing `GET` a plan opening, for someone who may publish, only once a board
   header is drawn (a plan open on a Sheet tab reads nothing), and nothing per header or render after it: the pills
   share one map in `RoadmapHost`, updated by the dialog's own writes. Share-link holders never read.
@@ -288,11 +300,35 @@ column?, color?, votes? }[] }`.
 
 ## Presentation and UX
 
-- Dialog: `Dialog` size `md`, `phoneSheet`, the hero header with a signpost of three columns; a board `Select` when
-  the tab holds several; Title (text field), Columns and Card Types (checkbox lists, each with its count shown),
-  Fields (checkbox list), Voting (`SettingsToggleRow`), Suggest an Idea (`Select`, unpickable forms disabled with
-  their reason); the note; footer: Publish Roadmap, or Copy Link, Open Roadmap and Unpublish (`ConfirmPopover`).
-  Published: each change `PUT`s at once (optimistic, rolled back with "Couldn't save. Try again.").
+- Dialog (Work Tracker 1623): `Dialog` size `3xl`, `phoneSheet`, one height (`sm:h-[min(46rem,calc(100dvh-2rem))]`,
+  `max-sm:h-[85dvh]`, `overflow-hidden`); `HeroDialogHeader` (`roadmapHeroArt`, subtitle "A public page of the cards
+  you choose.", `underHandle`). Under it `RoadmapStatus` while a board can be published: `data-roadmap-status`
+  `draft` ("Not published", "Only your team sees this board. Publish it to get a link.") or `published` (Live, the
+  shared `CopyLinkField` labelled "Roadmap link" whose copy tracks `Plan·Copied·Roadmap`, Open Roadmap in a new tab;
+  a grid: one row from `md`, the mark and Open Roadmap over the link below it). "Couldn't save. Try again." sits under
+  the strip. Then two panes: the settings (`data-roadmap-settings`, `md:w-[24rem]`, its own scroll) and, from `md`,
+  the preview pane (`aside` "Preview", `data-roadmap-preview-pane`). The settings: `RoadmapSourcePicker` (Board,
+  only with a choice), the limit panel or guest note, `RoadmapSettingsForm` in `RoadmapSection`s (Page: Title
+  and Intro `TextInput`s, Suggest an Idea `Select` (On This Page, None, the forms, Create) and, with On This Page,
+  New Ideas Land In; What Shows: Columns, Card Types and Fields as accordion `ToggleList`s, one
+  open at a time; Visitors: Voting `SettingsToggleRow` and the Votes line), then the warning `Callout`. The footer:
+  Publish Roadmap, or Unpublish (`ConfirmPopover`) and Done; stacked full width on a phone, a row at the end from `md`
+  (so its confirm opens beside Unpublish, inside the dialog). The hero's three columns sit at `right-16`, clear of
+  the close button. Published: each change `PUT`s at once (optimistic,
+  rolled back with "Couldn't save. Try again.").
+- Preview: `useRoadmapPreview(board, settings)` finds the board's element on `ctx.tabs` (`normaliseBoardSetup` of its
+  `planBoard`) and its tab's `formLook`, and runs `publicRoadmapOf` over `ctx.plan.context.items` and `.types` with
+  the settings (title blank, voter null), slicing each column to `ROADMAP_PREVIEW_CARDS` (its `count` whole). Its
+  memo keys on the columns, types and fields joined as strings, Voting, the board, the found set-up, the items and
+  the types, never the title. Without the editor or the board's element: the chosen columns, empty, `look` null.
+  `RoadmapPreview` draws a browser frame (dots, the address: the live link or "Your roadmap's link, once published")
+  over the page's backdrop (`formLookProps`, `--bd-light`/`--bd-dark`), the content `inert` and `aria-hidden`, at
+  `zoom` `previewZoom(paneWidth, columns)` (the page's width of 320px columns, 16px gaps and 48px padding fitted to the
+  pane, clamped to 0.36..0.66, so four columns fit; the pane measured by a `ResizeObserver`). Its heading is the title as typed
+  (`onTitleInput` from the form, `useDeferredValue`), its columns a memoised `PreviewColumns` of `RoadmapColumn`s, so a
+  keystroke redraws the heading alone. "Vote for the ideas you want most." with Voting; Suggest an Idea with a form
+  chosen or pending. Loading: `RoadmapPreviewSkeleton`; a board that cannot be published: "The preview shows here once
+  a board can be published."
 - Public page: the form page's look (`formLookProps`, `FormCanvasLayer`); a header card (a band through the column
   colours, title, Intro, count, Your Ideas and Suggest an Idea in the accent); a sticky toolbar; Board view: columns
   300 to 440 px in a grid that scrolls sideways (column pills on a phone); List view (the page's full width, the phone's default);
@@ -326,7 +362,7 @@ column?, color?, votes? }[] }`.
   the hidden field; ideas off 404; the browser's and the roadmap's hourly limits; its own per-network key), Your Ideas
   (states, newest first, other browsers' left out, empty after Unpublish). `routes/roadmap-routes.test.ts`: intro and
   ideas kept or refused, ideas with a form refused.
-- `apps/api` `roadmap/roadmap-view.test.ts`: the allowlist (summary on the page, the description only in the idea
+- `packages/api-schema` `roadmap-view.test.ts`: the allowlist (summary on the page, the description only in the idea
   view, the type colour only with the type), `summaryOf`, `publicCardViewOf`, intro and ideas: each optional field absent unless chosen; people
   (assignee, Person fields, makers, voters), comments and threads, custom fields, priority, estimate, checklist,
   attachments, parent and links, status and stamps never present; unchosen columns and types, archived and trashed
@@ -345,7 +381,11 @@ column?, color?, votes? }[] }`.
   roadmap's 429 and none on a form's.
 - Editor: `roadmap-gate.test.ts` (the gate, the tab's boards, the defaults and rules), `roadmap-client.test.ts`,
   `RoadmapDialog.test.tsx` (with the host and the menu row; Add Votes: the types named, one catalogue change, the
-  note gone, nothing offered with Voting off or without the card types), `roadmap-path.test.ts`,
+  note gone, nothing offered with Voting off or without the card types; the layout: the status strip's two states,
+  the sections, the preview following columns, Voting, Suggest an Idea and the typed title, its address, its
+  placeholder and `previewZoom`; share-link roles reach no row, dialog or read; the row not `inPlace`),
+  `use-roadmap-preview.test.tsx` (the allowlist over the editor's cards, the card cap and whole count, the memo kept
+  across a title change, the empty fallback), `packages/ui` `CopyLinkField.test.tsx`, `roadmap-path.test.ts`,
   `RoadmapPage.test.tsx` (through `roadmaps-public.ts`; Busy: the words, the read after the window, again while
   busy, Try Again, `retryAfterMs` bounds; search and sort in the address; the idea view, Next, `?idea=` and a gone
   idea; Suggest an Idea sent, its refusals, Your Ideas asked for only after one), `roadmap-view-state.test.ts` (the

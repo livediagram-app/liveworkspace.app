@@ -10,6 +10,8 @@ import {
   ROADMAP_IDEA_TITLE_MAX,
   ROADMAP_IDEA_TITLE_MIN,
   ROADMAP_MY_IDEAS_MAX,
+  onRoadmap,
+  roadmapColumnColor,
   type RoadmapIdeaResponse,
   type RoadmapMyIdea,
   type RoadmapMyIdeasResponse,
@@ -35,7 +37,6 @@ import { planTypesOf, roadmapBoardNow } from './roadmap-boards';
 import { publicVoterId } from './roadmap-code';
 import { recordRoadmapIdea, roadmapIdeasOf, roadmapIdeasThisHour } from './roadmap-ideas-store';
 import type { RoadmapRow } from './roadmap-store';
-import { onRoadmap, roadmapColumnColor } from './roadmap-view';
 import { themePalette } from '@liveplanner/project';
 
 // How many ideas one browser key sends a roadmap an hour, and one roadmap takes from everyone (spec "Ideas: limits

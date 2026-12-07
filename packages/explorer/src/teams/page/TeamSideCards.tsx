@@ -4,13 +4,12 @@
 // for admins, the team's plan, what each role can do, and Leave Team.
 
 import { useState, type ReactNode } from 'react';
-import { Button } from '@liveworkspace/ui';
+import { Button, CopyLinkField } from '@liveworkspace/ui';
 import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { teamErrorMessage, type InviteLink } from '../../data/teams';
 import { LogOutIcon } from '../../ui/icons';
 import { useToast } from '../../ui/Toasts';
 import type { TeamActions } from '../useTeamActions';
-import { copyText } from './copy-link';
 
 const SIDE_CARD =
   'flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800';
@@ -58,28 +57,8 @@ export function InviteLinkCard({
             Anyone signed in who opens it joins as a Member. Ends{' '}
             {DAY_MONTH_YEAR.format(link.expiresAt)}.
           </p>
-          <div className="flex gap-2">
-            <input
-              readOnly
-              aria-label="Join link"
-              value={link.url}
-              onFocus={(e) => e.currentTarget.select()}
-              className="h-9 min-w-0 flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-[13px] text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-            />
-            <Button
-              size="sm"
-              className="h-9 shrink-0"
-              onClick={() =>
-                void copyText(link.url).then((copied) =>
-                  copied
-                    ? toast.show('Link copied.', { tone: 'success' })
-                    : toast.error('Couldn’t copy the link. Select it and copy it instead.'),
-                )
-              }
-            >
-              Copy
-            </Button>
-          </div>
+          {/* Keyed by the link: a new one never shows the old one's Copied. */}
+          <CopyLinkField key={link.url} value={link.url} linkLabel="Join link" />
           <div className="flex gap-4">
             <button
               type="button"

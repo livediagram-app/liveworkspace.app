@@ -6,7 +6,7 @@ import {
   ROADMAP_FIELDS,
   ROADMAP_SUMMARY_MAX,
   type RoadmapSettings,
-} from '@liveplanner/api-schema';
+} from './roadmap';
 import {
   ITEMS_MAX,
   ITEM_TYPES,

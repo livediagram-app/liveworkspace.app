@@ -6,12 +6,11 @@
 import { Callout } from '@liveworkspace/ui/callout';
 import { useEffect, useId, useRef, useState } from 'react';
 import { teamErrorMessage, type InviteLink, type TeamResult } from '../data/teams';
-import { Button } from '@liveworkspace/ui';
+import { Button, CopyLinkField } from '@liveworkspace/ui';
 import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
 import { Dialog, DialogFooter } from '../ui/Dialog';
-import { TEAM_FIELD } from './TeamFormDialog';
 
 const formatDate = (at: number) => DAY_MONTH_YEAR.format(at);
 
@@ -30,8 +29,6 @@ export function InviteLinkDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const fieldId = useId();
   const titleId = useId();
   // Turning the link on or off swaps the buttons: the one pressed goes. The keyboard follows to what took its
   // place (Copy once it's on, Turn On Link once it's off) rather than dropping to the dialog's top.
@@ -51,26 +48,12 @@ export function InviteLinkDialog({
     changed.current = turnsOn !== on;
     setBusy(true);
     setError(null);
-    setCopied(false);
     const result = await run();
     if (!result.ok) {
       changed.current = false;
       setError(teamErrorMessage(result.error));
     }
     setBusy(false);
-  }
-
-  async function copy() {
-    if (!link) return;
-    try {
-      await navigator.clipboard.writeText(link.url);
-      setCopied(true);
-    } catch {
-      // No clipboard (an insecure context, a refused permission): the field is selected instead.
-      const field = document.getElementById(fieldId) as HTMLInputElement | null;
-      field?.focus();
-      field?.select();
-    }
   }
 
   return (
@@ -91,29 +74,11 @@ export function InviteLinkDialog({
       <div className="flex flex-col gap-3 px-6 py-4" data-invite-link={link ? 'on' : 'off'}>
         {link ? (
           <>
-            <div className="flex items-center gap-2">
-              <label htmlFor={fieldId} className="sr-only">
-                Join link
-              </label>
-              <input
-                id={fieldId}
-                readOnly
-                value={link.url}
-                onFocus={(e) => e.currentTarget.select()}
-                className={`${TEAM_FIELD} font-mono text-xs`}
-              />
-              <Button ref={copyRef} size="sm" onClick={() => void copy()} className="shrink-0">
-                {copied ? 'Copied' : 'Copy'}
-              </Button>
-            </div>
+            {/* Keyed by the link: New Link's fresh one never shows the old one's Copied. */}
+            <CopyLinkField key={link.url} ref={copyRef} value={link.url} linkLabel="Join link" />
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Works until {formatDate(link.expiresAt)}. A new link stops this one working.
             </p>
-            {copied ? (
-              <p role="status" className="sr-only">
-                Link copied.
-              </p>
-            ) : null}
           </>
         ) : (
           <>

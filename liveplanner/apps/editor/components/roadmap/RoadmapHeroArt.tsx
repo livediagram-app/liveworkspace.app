@@ -2,13 +2,7 @@
 // header's tokens: a faint grid fading out toward the title, and in the bottom right three short columns rising off
 // the band's foot, their cards plain except one, whose upvote is lit and rings out, motion allowing. The title mark
 // is a megaphone, as the tab menu's row.
-import {
-  HERO_MOTION,
-  HERO_PLACE,
-  HERO_SVG,
-  heroTexture,
-  type HeroArt,
-} from '@liveworkspace/ui/dialog-hero';
+import { HERO_MOTION, HERO_SVG, heroTexture, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 
 // Each column's cards (how many), the lit card in the middle column's first place.
 const COLUMNS = [3, 2, 3];
@@ -19,7 +13,8 @@ const PIECES = (
     width="72"
     height="46"
     viewBox="0 0 72 46"
-    className={HERO_PLACE.bottomRight}
+    // Clear of the close button above it: HERO_PLACE.bottomRight moved in past the button (right-16, not right-3).
+    className="absolute bottom-0 right-16 max-sm:hidden"
     data-roadmap-columns=""
   >
     {COLUMNS.map((cards, col) => (

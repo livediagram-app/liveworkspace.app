@@ -1,6 +1,6 @@
 // The Public Roadmap article's scenes (docs/specs/026-plan/public-roadmap.md): the Tools menu with Publish Roadmap
-// under the pointer, the dialog's Published state (the live link, the chosen columns and fields as chips, Voting and
-// the privacy note), and the public page a visitor sees (the chosen columns, each card's vote button, Suggest an
+// under the pointer, the dialog's Published state (the Live strip with the link, the settings in sections beside the
+// preview of the page), and the public page a visitor sees (the chosen columns, each card's vote button, Suggest an
 // Idea). Composed from the shared primitives so the house style holds.
 
 import { Scene, Label, Dialog, Button } from '@liveworkspace/help-site/art/primitives';
@@ -9,63 +9,115 @@ import { ToolsMenuFigure } from './tools-menu';
 
 /** The footer's Tools menu with Publish Roadmap, under Collaborate, under the pointer. */
 export function RoadmapMenu() {
-  return <ToolsMenuFigure highlight="Publish Roadmap" />;
+  return <ToolsMenuFigure highlight="Publish Roadmap…" />;
 }
 
-// A chip that is on (tinted, ticked) or off (outlined), as the dialog's Columns and Fields draw them.
-function Chip({ x, y, label, on }: { x: number; y: number; label: string; on: boolean }) {
-  const w = label.length * 5.6 + (on ? 30 : 20);
+// One of the dialog's collapsed lists (Columns, Card Types, Fields): its name, what is on and its count.
+function ListRow({
+  x,
+  y,
+  w,
+  name,
+  on,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  name: string;
+  on: string;
+}) {
   return (
     <g>
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={18}
-        rx={9}
-        className={on ? 'fill-brand-50 stroke-brand-300' : 'fill-white stroke-slate-200'}
-      />
-      {on ? (
-        <path
-          d={`M${x + 9} ${y + 9}l2.5 2.5 4.5-5`}
-          fill="none"
-          className="stroke-brand-700"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : null}
-      <Label
-        x={x + (on ? 20 : 10)}
-        y={y + 9.5}
-        size={9}
-        weight={500}
-        className={on ? 'fill-brand-800' : 'fill-slate-600'}
-      >
-        {label}
+      <rect x={x} y={y} width={w} height={22} rx={6} className="fill-white stroke-slate-200" />
+      <Label x={x + 8} y={y + 11.5} size={9} weight={600} tone="strong">
+        {name}
+      </Label>
+      <Label x={x + w - 8} y={y + 11.5} size={8.5} tone="muted" anchor="end">
+        {on}
       </Label>
     </g>
   );
 }
 
-/** Publish Roadmap once published: the live link with Copy Link, the Columns and Fields chips (triage hidden),
- *  Voting on and the amber privacy note. */
+// A section's small heading.
+function Heading({ x, y, children }: { x: number; y: number; children: string }) {
+  return (
+    <Label x={x} y={y} size={8} weight={700} tone="muted">
+      {children}
+    </Label>
+  );
+}
+
+// A preview column: its name, its count and a few cards, each with its vote box.
+function PreviewColumn({
+  x,
+  y,
+  name,
+  cards,
+}: {
+  x: number;
+  y: number;
+  name: string;
+  cards: number;
+}) {
+  return (
+    <g>
+      <rect x={x} y={y} width={62} height={104} rx={6} className="fill-white/60 stroke-slate-200" />
+      <Label x={x + 5} y={y + 9} size={6} weight={700} className="fill-slate-600">
+        {name}
+      </Label>
+      {Array.from({ length: cards }, (_, i) => (
+        <g key={i}>
+          <rect
+            x={x + 4}
+            y={y + 16 + i * 22}
+            width={54}
+            height={18}
+            rx={3}
+            className="fill-white stroke-slate-200"
+          />
+          <rect
+            x={x + 7}
+            y={y + 19 + i * 22}
+            width={8}
+            height={12}
+            rx={2}
+            className="fill-slate-50 stroke-slate-200"
+          />
+          <rect
+            x={x + 18}
+            y={y + 21 + i * 22}
+            width={34}
+            height={3}
+            rx={1.5}
+            className="fill-slate-300"
+          />
+          <rect
+            x={x + 18}
+            y={y + 26 + i * 22}
+            width={24}
+            height={2.5}
+            rx={1.25}
+            className="fill-slate-200"
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Publish Roadmap once published (Work Tracker 1623): the Live strip with the link, Copy Link inside its end and
+ *  Open Roadmap; the settings in sections (Page, What Shows, Visitors) beside the preview of the page. */
 export function RoadmapDialog() {
-  const W = 420;
-  const H = 316;
-  const dx = 30;
+  const W = 560;
+  const H = 300;
+  const dx = 10;
   const dy = 8;
-  const dw = 360;
+  const dw = 540;
   const x = dx + 16;
-  const w = dw - 32;
-  const chips = (y: number, items: [string, boolean][]) => {
-    let at = x;
-    return items.map(([label, on]) => {
-      const node = <Chip key={label} x={at} y={y} label={label} on={on} />;
-      at += label.length * 5.6 + (on ? 30 : 20) + 5;
-      return node;
-    });
-  };
+  const split = dx + 210;
+  const px = split + 14;
+  const pw = dx + dw - 14 - px;
   return (
     <Scene w={W} h={H}>
       <Dialog
@@ -78,56 +130,115 @@ export function RoadmapDialog() {
         sceneH={H}
         scrim={false}
       >
-        <Label x={x} y={dy + 52} size={10} weight={600} className="fill-emerald-700">
-          Your roadmap is live.
+        {/* The status strip: Live, the link with Copy Link inside it, Open Roadmap. */}
+        <rect
+          x={dx + 1}
+          y={dy + 34}
+          width={dw - 2}
+          height={36}
+          className="fill-emerald-50 stroke-emerald-200"
+          strokeWidth={0.5}
+        />
+        <circle cx={x + 3} cy={dy + 52} r={3} className="fill-emerald-500" />
+        <Label x={x + 11} y={dy + 52.5} size={10} weight={700} className="fill-emerald-800">
+          Live
         </Label>
         <rect
-          x={x}
-          y={dy + 62}
-          width={w - 86}
-          height={24}
-          rx={5}
+          x={x + 40}
+          y={dy + 41}
+          width={dw - 166}
+          height={22}
+          rx={6}
           className="fill-slate-50 stroke-slate-200"
         />
-        <Label x={x + 8} y={dy + 75} size={9} tone="body" className="fill-slate-600 font-mono">
-          …/roadmap/…/lpr_4fQ…
+        <Label x={x + 48} y={dy + 52.5} size={8.5} tone="body" className="fill-slate-600 font-mono">
+          liveplanner.app/roadmap/…/lpr_4fQ…
         </Label>
-        <Button x={x + w - 78} y={dy + 61} w={78} label="Copy Link" variant="primary" />
-        <Label x={x} y={dy + 108} size={9} weight={700} tone="muted">
-          COLUMNS
+        <Label
+          x={x + dw - 136}
+          y={dy + 52.5}
+          size={8.5}
+          weight={600}
+          className="fill-brand-700"
+          anchor="end"
+        >
+          Copy Link
         </Label>
-        {chips(dy + 116, [
-          ['Under Review', false],
-          ['Planned', true],
-          ['In Progress', true],
-          ['Shipped', true],
-        ])}
-        <Label x={x} y={dy + 150} size={9} weight={700} tone="muted">
-          FIELDS
-        </Label>
-        {chips(dy + 158, [
-          ['Description', true],
-          ['Labels', false],
-          ['Due Date', false],
-        ])}
-        <Label x={x + 4} y={dy + 198} size={10} weight={600} tone="strong">
-          Voting
-        </Label>
-        <Switch x={x + w - 30} y={dy + 190} on />
+        <Button x={dx + dw - 104} y={dy + 40} w={88} h={24} label="Open Roadmap" />
+        {/* The settings, in sections. */}
+        <Heading x={x} y={dy + 88}>
+          PAGE
+        </Heading>
         <rect
           x={x}
-          y={dy + 218}
-          width={w}
-          height={44}
-          rx={7}
-          className="fill-amber-50 stroke-amber-200"
+          y={dy + 95}
+          width={split - x - 14}
+          height={22}
+          rx={6}
+          className="fill-white stroke-slate-200"
         />
-        <Label x={x + 12} y={dy + 234} size={9.5} weight={600} className="fill-amber-900">
-          Anyone with the link sees the chosen columns and fields.
+        <Label x={x + 8} y={dy + 106.5} size={9} tone="strong">
+          Product Roadmap
         </Label>
-        <Label x={x + 12} y={dy + 250} size={9.5} className="fill-amber-900">
-          People, comments and other fields are never shown.
+        <Heading x={x} y={dy + 134}>
+          WHAT SHOWS
+        </Heading>
+        <ListRow
+          x={x}
+          y={dy + 141}
+          w={split - x - 14}
+          name="Columns"
+          on="Planned, In Progress +1  3/4"
+        />
+        <ListRow x={x} y={dy + 167} w={split - x - 14} name="Card Types" on="2/2" />
+        <ListRow x={x} y={dy + 193} w={split - x - 14} name="Fields" on="Description  1/6" />
+        <Heading x={x} y={dy + 232}>
+          VISITORS
+        </Heading>
+        <Label x={x} y={dy + 252} size={10} weight={600} tone="strong">
+          Voting
         </Label>
+        <Switch x={split - 44} y={dy + 244} on />
+        {/* The preview, beside them. */}
+        <rect
+          x={split}
+          y={dy + 70}
+          width={dx + dw - split - 1}
+          height={H - 16 - 70 - 1}
+          className="fill-slate-50"
+        />
+        <line
+          x1={split}
+          y1={dy + 70}
+          x2={split}
+          y2={dy + H - 17}
+          className="stroke-slate-200"
+          strokeWidth={0.75}
+        />
+        <Heading x={px} y={dy + 88}>
+          PREVIEW
+        </Heading>
+        <rect
+          x={px}
+          y={dy + 95}
+          width={pw}
+          height={170}
+          rx={7}
+          className="fill-violet-50 stroke-slate-200"
+        />
+        <rect x={px} y={dy + 95} width={pw} height={12} rx={6} className="fill-slate-100" />
+        <circle cx={px + 7} cy={dy + 101} r={2} className="fill-rose-300" />
+        <circle cx={px + 13} cy={dy + 101} r={2} className="fill-amber-300" />
+        <circle cx={px + 19} cy={dy + 101} r={2} className="fill-emerald-300" />
+        <Label x={px + 10} y={dy + 122} size={11} weight={700} tone="strong">
+          Product Roadmap
+        </Label>
+        <Label x={px + 10} y={dy + 134} size={7} tone="muted">
+          Vote for the ideas you want most.
+        </Label>
+        <PreviewColumn x={px + 10} y={dy + 144} name="PLANNED" cards={3} />
+        <PreviewColumn x={px + 80} y={dy + 144} name="IN PROGRESS" cards={2} />
+        <PreviewColumn x={px + 150} y={dy + 144} name="SHIPPED" cards={4} />
       </Dialog>
     </Scene>
   );

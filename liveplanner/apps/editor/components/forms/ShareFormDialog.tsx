@@ -7,7 +7,7 @@
 // Share dialog's prompt), then carries straight on to publishing as the project stops being offline.
 // Published, More Ways to Share (closed, loaded on first open) offers a QR code, an embed code and a pre-filled link.
 import { useId, useState } from 'react';
-import { Button, SwitchRow, useCopiedFlash } from '@liveplanner/ui';
+import { Button, CopyLinkField, SwitchRow } from '@liveplanner/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import type { DestinationProblem, PublicForm, PublishProblem } from '@liveplanner/forms';
 import { SyncProjectPrompt } from '@/components/dialogs/SyncProjectPrompt';
@@ -56,7 +56,6 @@ export function ShareFormDialog({
   form?: PublicForm;
 }) {
   const titleId = useId();
-  const { copied, flash } = useCopiedFlash(1800);
   const [confirmAt, setConfirmAt] = useState<HTMLElement | null>(null);
   const live = link.link?.link ?? null;
   const url = live?.code ? formUrlFor(window.location.origin, live.code) : null;
@@ -94,30 +93,16 @@ export function ShareFormDialog({
             </p>
           ) : live && url ? (
             <>
-              <div className="flex items-stretch gap-2 max-sm:flex-col">
-                <input
-                  readOnly
-                  aria-label="Form link"
-                  value={url}
-                  onFocus={(e) => e.target.select()}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[13px] text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                />
+              <div className="flex items-center gap-2">
+                <CopyLinkField value={url} linkLabel="Form link" className="flex-1" />
                 <Button
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(url).then(() => {
-                      flash();
-                    });
-                  }}
+                  variant="secondary"
+                  className="h-10 shrink-0"
+                  onClick={() => window.open(url, '_blank', 'noopener')}
                 >
-                  {copied ? 'Copied' : 'Copy Link'}
-                </Button>
-                <Button variant="secondary" onClick={() => window.open(url, '_blank', 'noopener')}>
                   Open
                 </Button>
               </div>
-              <span role="status" className="sr-only">
-                {copied ? 'Link copied' : ''}
-              </span>
               <div className="rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
                 <SwitchRow
                   checked={live.open}

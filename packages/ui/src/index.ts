@@ -50,6 +50,7 @@ export { SheetHandle, SHEET_HANDLE_PX } from './SheetHandle';
 export { Tooltip, type TooltipProps } from './Tooltip';
 export { HoverCard, type HoverCardProps } from './HoverCard';
 export { PublicLinkPopover } from './PublicLinkPopover';
+export { COPY_LINK_FLASH_MS, CopyLinkField, type CopyLinkFieldProps } from './CopyLinkField';
 export { VideoDialog } from './VideoDialog';
 export { ToolFooter, ToolFooterButton } from './ToolFooter';
 // The "this app or All Apps" switch the Explorer and the Community page share (AppScopeToggle.tsx).

@@ -1,6 +1,8 @@
 // What a visitor is sent (docs/specs/026-plan/public-roadmap.md "The allowlist"; blueprint public-roadmap.md
-// "Security and trust"). Pure. Each card is built field by field from the allowlist, never by copying the card and
-// leaving things out, so a field added to cards later is never sent until it is added here on purpose.
+// "Security and trust"). Pure, and shared: the public route builds the page with it, and Publish Roadmap's preview
+// draws the same page from the editor's cards, so the preview never shows a field the page would not. Each card is
+// built field by field from the allowlist, never by copying the card and leaving things out, so a field added to
+// cards later is never sent until it is added here on purpose.
 import {
   ROADMAP_COLUMN_CARDS_MAX,
   ROADMAP_DESCRIPTION_MAX,
@@ -10,7 +12,7 @@ import {
   type PublicRoadmapCardView,
   type PublicRoadmapColumn,
   type RoadmapSettings,
-} from '@liveplanner/api-schema';
+} from './roadmap';
 import type { FormLook } from '@liveplanner/project';
 import {
   boardShowsType,
@@ -123,7 +125,7 @@ export function publicCardOf(
   return card;
 }
 
-type RoadmapViewInput = {
+export type RoadmapViewInput = {
   settings: RoadmapSettings;
   setup: PlanBoardSetup;
   items: readonly Item[];

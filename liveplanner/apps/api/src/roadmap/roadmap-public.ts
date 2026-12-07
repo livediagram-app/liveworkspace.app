@@ -10,6 +10,9 @@
 import {
   ROADMAP_BROWSER_PATTERN,
   ROADMAP_CODE_PATTERN,
+  onRoadmap,
+  publicCardViewOf,
+  publicRoadmapOf,
   type RoadmapVoteResponse,
 } from '@liveplanner/api-schema';
 import { formLook, themePalette } from '@liveplanner/project';
@@ -43,7 +46,6 @@ import {
 } from './roadmap-store';
 import { roadmapServes } from './roadmap-gauge';
 import { pageFor, shownOf, type BuiltRoadmap } from './roadmap-memo';
-import { onRoadmap, publicCardViewOf, publicRoadmapOf } from './roadmap-view';
 import { myIdeas, sendIdea } from './roadmap-ideas';
 
 // How many votes one roadmap takes an hour from everyone, as a form's responses (forms.md "Abuse and limits").
