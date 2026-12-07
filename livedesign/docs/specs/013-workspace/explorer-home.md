@@ -141,8 +141,9 @@ them. It follows the share-role rule trivially: it is the person's own Home, wit
 
 ## The dashboard
 
-What each panel holds, and the rule that each design shows once (in the top-most panel that wants it: Continue, Pinned,
-then the widgets in the person's order), is [One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard). What livedesign adds is what a
+What each panel holds, and the rule that each design shows once (in the first panel that claims it: Continue, Pinned,
+then Live Now wherever it sits, so a design edited in the past hour shows there even when the person opened it lately,
+then the other widgets in the person's order), is [One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard). What livedesign adds is what a
 design is on it.
 
 - **Continue** is the design the person last opened or made. **Pinned** holds up to six designs they chose (Pin to Home

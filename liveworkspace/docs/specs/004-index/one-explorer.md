@@ -301,10 +301,13 @@ two fixed panels, then four widgets the person arranges. The same in every app's
 the editors' panel keeps its own Home ("The editors' panel's Home" below), and a first run shows its starting points
 in its place, as it does for the rest.
 
-**Each item shows once**, in the top-most section that wants it: Continue, then Pinned, then the movable widgets in
-the person's order (the main column top to bottom, then the side column's). Pinned always keeps what is pinned, so
-Continue's runner-ups skip pinned items, and Recent, Live Now and Most Used leave out whatever a section above them
-shows, each filling to its size from the next items in its own order. The Inbox lists messages, not items, and is
+**Each item shows once**, in the first section that claims it: Continue, then Pinned, then **Live Now wherever it
+sits**, then the other movable widgets in the person's order (the main column top to bottom, then the side column's).
+Pinned always keeps what is pinned, so Continue's runner-ups skip pinned items. Live Now is the one widget about right
+now, so it claims before Recent and Most Used: an item edited in the past hour that the person also opened lately shows
+in Live Now ("Sam edited 4 min ago"), not in Recent. Recent and Most Used then leave out whatever Continue, Pinned or
+a widget claiming before them shows, and each widget fills to its size from the next items in its own order (one
+Live Now has no room for falls to Recent). The Inbox lists messages, not items, and is
 not part of it. The rule is one pure function (`homeDashboard`, `home/dashboard.ts`), run once per change of its
 inputs, never per render; a CPU-time guard keeps it linear.
 
@@ -364,7 +367,8 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   beside Recent keeps the height of its full list (`home/rows.ts`) whatever it is left with, so Recent's size never
   depends on what the lists above it took (Recent fits to its height, and they fill after it).
 
-- **Recent.** What the person opened or made lately and no section above shows, newest first, up to 24. It takes
+- **Recent.** What the person opened or made lately and no section claiming before it shows (Live Now's included),
+  newest first, up to 24. It takes
   only the items it has room to show, so the widgets after it get the rest.
   - Wide: app filter chips (All, then one chip per app with items here, each the app's prism mark and its logotype,
     "live" in the app's colour, with how many as the shared count pill, `CountBadge`: neutral, brand on the chosen
@@ -386,8 +390,12 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   - Each row: thumbnail, name (the app's mark before it), and who: the people in its call now ("Sam, Jo and Alex in
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
   - Narrow: a list. Wide: a two-column grid.
-  - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). With none left
-    after the sections above, its empty panel (below).
+  - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). It leaves out only
+    what Continue and Pinned show (they carry their own Live mark), and takes its rows before Recent and Most Used do,
+    wherever it sits. With none left after Continue and Pinned, its empty panel (below).
+  - Every save counts, whoever made it: an app pushes its summary (moving the item's `updatedAt`) and an `edited`
+    event from the same outbox on every write, a person's in the editor and an AI agent's through MCP or the CLI
+    alike, so Live Now reads what agents change too.
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
     link, never another person's); the app filter applies.
 - **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
