@@ -7,6 +7,8 @@
 import {
   ROADMAP_BROWSER_PATTERN,
   ROADMAP_CODE_PATTERN,
+  onRoadmap,
+  publicRoadmapOf,
   type RoadmapVoteResponse,
 } from '@liveplanner/api-schema';
 import { formLook } from '@liveplanner/project';
@@ -47,7 +49,6 @@ import {
 } from './roadmap-store';
 import { roadmapServes } from './roadmap-gauge';
 import { pageFor, shownOf, type BuiltRoadmap } from './roadmap-memo';
-import { onRoadmap, publicRoadmapOf } from './roadmap-view';
 
 // How many votes one roadmap takes an hour from everyone, as a form's responses (forms.md "Abuse and limits").
 // Safe range 100..2000.
