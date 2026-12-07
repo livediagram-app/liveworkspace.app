@@ -31,11 +31,30 @@ async function importBoards(page: Page, boards: 1 | 2): Promise<void> {
   await expect(page.getByTestId('import-documents')).toContainText(SINGLE_BOARD);
 }
 
-// Home's opened documents: Most Used's rows, and the Continue and Recent cards that say Opened (`data-activity`).
-// Names match exactly: Continue's button is a second link, "Continue <name>".
-const homeOpened = (page: Page) =>
-  page.locator('[data-home-section="most-used"] [data-item-card], [data-activity="opened"]');
-const homeMade = (page: Page) => page.locator('[data-activity="made"]');
+// Whether an item counts as used is the index's call, read as Home reads it: Recent's page (opened items only) and
+// Most Used, sent side by side (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "GET /items"). Home places
+// an item in its first claiming part, so a board edited this hour sits in Live Now, which says nothing about use; the
+// read does. Kept once per id, as Home does, then named.
+async function usedTitles(page: Page, owner: string): Promise<string[]> {
+  const res = await page.request.get(
+    '/api/index/items?app=livediagram&view=recent&limit=10&used=5',
+    {
+      headers: ownerHeaders(owner),
+    },
+  );
+  expect(res.ok(), `index read: ${res.status()}`).toBe(true);
+  const body = (await res.json()) as {
+    items?: { id: string; title: string }[];
+    mostUsed?: { id: string; title: string }[];
+  };
+  const byId = new Map<string, string>();
+  for (const it of [...(body.items ?? []), ...(body.mostUsed ?? [])]) byId.set(it.id, it.title);
+  return [...byId.values()];
+}
+// Home itself: the board shows somewhere on it (a Live Now row, a card or a Most Used row). Exact names: Continue's
+// button is a second link, "Continue <name>".
+const onHome = (page: Page, name: string) =>
+  page.locator('[data-item-card]').getByRole('link', { name, exact: true }).first();
 
 // Home shows each item once (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"): Continue takes
 // the latest activity. Four newer boards, made with markUsed: false (never a use), are later, so Continue is one of
@@ -74,10 +93,10 @@ test('a board imported on its own is in Home’s Most Used or Recent without bei
   await importBoards(page, 1);
   await fillNew(page, owner);
 
+  await expect.poll(() => usedTitles(page, owner), { timeout: 30_000 }).toEqual([SINGLE_BOARD]);
   await page.goto('/explorer/home');
-  const tile = homeOpened(page).getByRole('link', { name: SINGLE_BOARD, exact: true });
+  const tile = onHome(page, SINGLE_BOARD);
   await expect(tile).toBeVisible();
-  await expect(homeOpened(page)).toHaveCount(1);
   await page.screenshot({ path: test.info().outputPath('single-import-home-desktop.png') });
 
   // A phone: the same board in the strip, before its See More tile.
@@ -95,11 +114,11 @@ test('a two-board import marks neither used: Most Used and Recent stay away, All
   await page.setViewportSize({ width: 1280, height: 800 });
   await importBoards(page, 2);
 
+  // Never opened, so neither is a use: the read holds nothing, though Home still shows both (made this hour).
+  expect(await usedTitles(page, owner)).toEqual([]);
   await page.goto('/explorer/home');
-  // Never opened, so both say Made (Continue and a Recent card); nothing in Most Used or opened.
-  await expect(homeMade(page)).toHaveCount(2);
-  await expect(homeOpened(page)).toHaveCount(0);
-  await expect(homeOpened(page).getByRole('link')).toHaveCount(0);
+  await expect(onHome(page, SINGLE_BOARD)).toBeVisible();
+  await expect(onHome(page, UNTITLED_BOARD)).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('bulk-import-home-desktop.png') });
 
   // Never opened, so not in Recent either: All lists every item the person can open.
@@ -112,12 +131,6 @@ test('a two-board import marks neither used: Most Used and Recent stay away, All
   await page.getByRole('link', { name: SINGLE_BOARD }).first().click();
   await expect(page).toHaveURL(/\/document\//);
   await expect(page.getByText(SINGLE_BOARD).first()).toBeVisible();
-  await page.goto('/explorer/home');
-  await expect(
-    homeOpened(page).getByRole('link', { name: SINGLE_BOARD, exact: true }),
-  ).toBeVisible();
-  await expect(
-    homeOpened(page).getByRole('link', { name: UNTITLED_BOARD, exact: true }),
-  ).toHaveCount(0);
+  await expect.poll(() => usedTitles(page, owner), { timeout: 30_000 }).toEqual([SINGLE_BOARD]);
   expectNoPageErrors(pageErrors);
 });
