@@ -56,7 +56,11 @@ export function useItemUndo(history: {
     const step = journalUndoTarget(j, atRef.current);
     if (step) {
       step.undo();
-      setJournal(journalAfterUndo(j, atRef.current));
+      // Read at once by an undo called straight after this one (a Plan AI turn's Undo takes several steps in one go):
+      // the state lands only at the next render, so without this the second call would take back the same step again.
+      const next = journalAfterUndo(j, atRef.current);
+      journalRef.current = next;
+      setJournal(next);
       // Its canvas step goes back with it (a type change's filters, item-undo-journal.ts).
       if (step.canvas) history.undo();
       return;
@@ -70,7 +74,9 @@ export function useItemUndo(history: {
     if (step) {
       if (step.canvas) history.redo();
       step.redo();
-      setJournal(journalAfterRedo(j, atRef.current));
+      const next = journalAfterRedo(j, atRef.current);
+      journalRef.current = next;
+      setJournal(next);
       return;
     }
     if (history.canRedo) history.redo();
