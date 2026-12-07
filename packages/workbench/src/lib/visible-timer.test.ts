@@ -96,6 +96,18 @@ describe('startVisibleTimer', () => {
     expect(fire).toHaveBeenCalledTimes(1);
   });
 
+  it('restarts once per deadline, then fires on the next late tick', () => {
+    const fire = vi.fn();
+    startVisibleTimer(30_000, fire, { now: clock, doc: fakeDoc() });
+    now += 20 * 60_000;
+    vi.advanceTimersByTime(30_000);
+    expect(fire).not.toHaveBeenCalled();
+    // Still late on the grace: a starved page, not one that was away.
+    now += RESUME_GRACE_MS + SUSPENDED_AFTER_MS + 1;
+    vi.advanceTimersByTime(RESUME_GRACE_MS);
+    expect(fire).toHaveBeenCalledTimes(1);
+  });
+
   it('still fires when a timer runs a little late', () => {
     const fire = vi.fn();
     startVisibleTimer(10_000, fire, { now: clock, doc: fakeDoc() });

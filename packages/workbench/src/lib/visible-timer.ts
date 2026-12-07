@@ -37,6 +37,9 @@ export function startVisibleTimer(
   let segmentStart = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let done = false;
+  // One restart per deadline: a page whose timers keep running late while in view is starved, not away, and the
+  // deadline then fires on its next late tick rather than restarting forever.
+  let restarted = false;
 
   const hidden = () => doc?.visibilityState === 'hidden';
 
@@ -49,7 +52,8 @@ export function startVisibleTimer(
   function tick(): void {
     timer = null;
     const late = now() - segmentStart - remaining;
-    if (late > SUSPENDED_AFTER_MS) {
+    if (late > SUSPENDED_AFTER_MS && !restarted) {
+      restarted = true;
       // The page was suspended while it counted as in view: how much of the wait it really ran is unknown, so the
       // deadline starts again from the grace rather than firing on a clock that kept going without it.
       remaining = grace;

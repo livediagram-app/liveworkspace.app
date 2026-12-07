@@ -81,7 +81,8 @@ later. In production every liveplanner timeout from 30 November to 2 December ar
 - **Back in view, a grace.** A deadline that resumes gets at least **10 seconds** (or its whole length, if
   shorter), so what stalled while the page was away can finish.
 - **Suspended while counted as in view.** A timer that fires more than **5 seconds** after it was due means the page
-  was not running (a machine asleep with the tab on screen): it starts again from the grace instead of firing.
+  was not running (a machine asleep with the tab on screen): it starts again from the grace instead of firing, once
+  per deadline, so a page whose timers keep running late while in view still times out.
 
 ## The recovery card
 
