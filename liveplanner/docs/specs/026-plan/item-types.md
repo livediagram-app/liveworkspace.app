@@ -1022,6 +1022,9 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     the same way and, when it holds more, a small count after it ("+4"), named "{Field}: 5 images". With no value it
     is not drawn. Thumbnails load as cards scroll into view, each picture fetched once and shared by every card and
     panel showing it; a card face never fetches more than its first picture.
+  - **In the Explorer**: every picture uploaded here is in its uploader's Image Gallery (`/explorer/images`), which
+    liveplanner's Explorer reads from liveplanner's own api (`GET /api/images`, its usage and its delete, [api.md](../015-api/api.md)
+    "Images"), with Used in naming the plans whose cards and forms hold it.
   - **Reading the bytes** (the api): `GET /api/images/{id}?p={planId}` answers the picture to its uploader, and to
     anyone who may read plan `{planId}` (its owner, its team, and every share role: Editor, Participant and Viewer)
     when that plan **serves** it: one of its cards holds the id (as an Image field's value, inside a Several Images

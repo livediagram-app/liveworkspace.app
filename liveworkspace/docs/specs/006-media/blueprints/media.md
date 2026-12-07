@@ -210,6 +210,21 @@ who acts for it, with `@liveworkspace/media`'s `team-gallery.ts`:
 | `DELETE /api/images/<id>?team=<id>`   | an admin                                  | `{ ok: true }`; `403 admin_only` for a member; `404` for anyone else                                   |
 | `GET /api/images/<id>`                | the owner, or a member of the owning team | the bytes (no `?d=` needed)                                                                            |
 
+Every app's api, liveplanner's included, answers the list, the usage and the delete through one door,
+`@liveworkspace/api-kit`'s `image-gallery.ts` (Work Tracker 1612), binding only what is its own: who the caller is
+(`own`, the media owner; `person`, for whose items count in the usage), `?team=` (null for a workbench session), the
+caller's teams (`createTeamAccess`), the index lookup, and the editor picker's item grant (`?d=`, none on
+liveplanner). Each answers `{ status, body }`, or `unavailable` (no service key, the service's `401` or `5xx`):
+
+| Function                                                       | What it answers                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `galleryListAnswer({ media, caller, pickerItem?, onListed? })` | `{ images, storage?, team?, space? }`: `space: { id, name, admin }` for `?team=`, so the Explorer offers Delete to admins alone; `404` for a team the caller is not in                                                                                                                                      |
+| `galleryUsageAnswer({ media, caller, index, everyItem? })`     | `galleryUsage` over the service's references, the caller's own items kept (`everyItem`: every item they can open, livedesign's rule; a team's: every item the index shows); the index (`index()`, one batched lookup) asked only when a picture is placed; `usageUnknown()` when the service or index fails |
+| `galleryDeleteAnswer({ media, caller, imageId, onRemoved? })`  | `{ ok: true }`; `403 admin_only` for a team's member; `404` for anyone else                                                                                                                                                                                                                                 |
+
+Each app's Explorer reads its own api (`imagesPath` is set for every app in `@liveworkspace/sites`; a test fails if
+one is null), so `@liveworkspace/explorer` never sends one app's token to another app's api.
+
 Placement (`packages/index-app/src/image-grants.ts`): `servableImageIds` serves `team:<T>`'s picture in an item whose
 `teamId` is `T`; `entitled` counts a `team:<T>` picture when an editor since the last push is one of `T`'s joined
 members; `grantOwn` grants one to a member of `T`. Each team's members are read once per isolate per
