@@ -114,9 +114,21 @@ the keyboard's menu key on one, opens its menu at the pointer, kept inside the w
   level for every tab is reused when it has one; otherwise a new one is made, never expiring, as the Share dialog's
   default. Only someone who may share the item gets one; anyone else sees why.
 - **Pin** or **Unpin**.
-- **Move to Trash**, after a confirm in the menu; it is restored from the Explorer's Trash.
+- **Move to Trash**, after a confirm in the menu. The menu then says "Moved to the Trash" with **Undo** for a few
+  seconds, which brings it back where it was; after that it is restored from the Explorer's Trash.
 
 A copy says so in the menu ("View link copied") before it closes. Arrow keys move, Escape closes.
+
+## After an update
+
+The extension's pages (popup, side panel, new tab, settings) load the newest files, but the background that answers
+them can keep running an older copy until the browser restarts it (an unpacked build rebuilt in place does this
+every time). When a page asks the background for something it doesn't know yet, the extension restarts itself so the
+newest copy answers, and the page says "liveworkspace was just updated and is restarting. Open it again and try once
+more." It restarts at most once an hour, so a request it can never answer doesn't restart it again and again; past
+that, the page says to reload liveworkspace from the browser's Extensions page. A request that finds the background
+asleep is sent once more before it fails. No failure ever shows an internal call name: a page says what went wrong
+in plain words and what to do (sign in, check the connection, try again).
 
 ## Speed
 
