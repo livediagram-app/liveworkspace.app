@@ -12,7 +12,7 @@ export type HeaderMenuName = 'Product' | 'Support';
  */
 export const headerMenuPages = (menu: HeaderMenuName): readonly string[] =>
   menu === 'Support'
-    ? ['/help', '/ai', '/status', '/telemetry']
+    ? ['/help', '/ai', '/cli', '/extension', '/status', '/telemetry']
     : [...(proOn() ? ['/pricing'] : []), '/compare', '/community'];
 
 /** The page a row is for: the same path (`/#apps` is the home page's section, never "current"). */

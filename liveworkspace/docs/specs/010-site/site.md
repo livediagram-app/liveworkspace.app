@@ -38,8 +38,10 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 
 - **Product**: Our Apps (`/#apps`), Pricing (with Pro on), Comparison (`/compare`) and Community (`/community`,
   every app's posts).
-- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Status (`/status`),
-  Telemetry (`/telemetry`) and GitHub Repository (the public repository, "Our open source code"; owner, 2026-12-06).
+- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Build with CLI (`/cli`),
+  Web Extension (`/extension`), Status (`/status`), Telemetry (`/telemetry`) and GitHub Repository (the public
+  repository, "Our open source code"; owner, 2026-12-06). The three ways to reach every app from outside its tab sit
+  together, in this order (owner, 2026-12-07).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
@@ -247,7 +249,7 @@ moves between them, and the one account that joins them.
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
    headline balances its lines, so no word is left alone on the last one.
 6. **Footer**: Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
-   comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Extension and CLI and Status)
+   comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Build with CLI, Web Extension and Status)
    and Legal (the
    privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
    security policy on GitHub (`SECURITY_POLICY_URL`,
@@ -258,22 +260,52 @@ The illustrations are drawn in the page (HTML and SVG with the apps' own logos),
 ambient motion (the current along the lines, drifting cursors and characters, a hearing ring's ripple, the cards settling) is in
 `app/landing-motion.css`, paced as content, and stops for reduced motion.
 
-### Extension and CLI (`/tools`)
+### Build with CLI (`/cli`) and Web Extension (`/extension`)
 
-The browser extension ([extension.md](../024-extension/extension.md)) and the CLI, the two ways to reach every app from
-outside its tab, on one page beside Build with AI. Linked from the footer and the sitemap only for now (owner,
-2026-12-06); the header menus and the apps do not link to it yet.
+The CLI and the browser extension ([extension.md](../024-extension/extension.md)), the two ways besides
+[Build with AI](#build-with-ai-ai) to reach every app from outside its tab, each on a page of its own (owner,
+2026-12-07: "I don't like Extension and CLI being the same page, split them into two"). Both are listed, after Build
+with AI, in the header's Support menu (a row current on its own page), the footer and the sitemap, and answer
+Markdown to an agent like the site's other static pages ([Markdown for agents](markdown-for-agents.md)). Each one's
+metadata names the page and the site (`Build with CLI · liveworkspace`, `Web Extension · liveworkspace`), with its
+own Open Graph block and canonical. The pages are public, outside any item, so Editor, Participant and Viewer do not
+apply: what the CLI or the extension may do is the signed-in account's business.
 
-- **Hero:** "Extension and CLI", the promise, The Browser Extension and The CLI (to their sections), the browsers and
-  Node version it needs, and a drawing of the popup.
-- **Browser extension:** six features (search from any tab, Capture, the side panel, share with a right-click, live
-  links, calls), Add to Chrome (the store listing, `EXTENSION_STORE_URL`, or the help article until it is published)
-  and Read the Guide.
-- **CLI:** three steps (install, sign in once, read and change), each a copyable command, beside a drawing of a
-  terminal; four features (coding agents, one sign-in, files, scripts); Read the CLI Guide and Build with AI.
-- **Your account:** what each may read and how to take its access away.
+The two pages share one shape (`components/tool-page/`): a hero (eyebrow, headline, lede, two buttons, what it
+needs, and a drawing), how to start, what it does, what it may read, and **More Ways In**, two cards to the other
+two pages of the three, so a reader who came to the wrong one is one click from the right one.
 
-The drawings are HTML and SVG in the page (`components/tools/ToolsArt.tsx`), still and decorative.
+**Build with CLI (`/cli`)**
+
+- **Hero:** "Build with CLI", "Every app, from your terminal", one npm package with a command for each app; Read the
+  CLI Guide (`/help/developers/cli/`) and Get Started (to the steps); Node 22 or later, free; a drawing of a terminal.
+- **Get started:** three steps (install, sign in once, read and change), each a copyable command.
+- **What it does:** four features (coding agents, one sign-in, files, scripts).
+- **Your account:** it asks you to approve it, can be read-only, and shows in Settings, Developers, API Tokens, where
+  you can revoke it.
+- **More Ways In:** Web Extension and Build with AI.
+
+**Web Extension (`/extension`)**
+
+- **Hero:** "Web Extension", "Every app, beside every tab", the lede; Add to Chrome (the store listing,
+  `EXTENSION_STORE_URL`, or the help article until it is published) and Read the Guide; the browsers it works in,
+  free; a drawing of the popup.
+- **Get started:** three steps (add it, sign in to liveworkspace in that browser, press Alt L on any page).
+- **What it does:** six features (search from any tab, Capture, the side panel, share with a right-click, live links,
+  calls).
+- **Your account:** it uses the browser's sign-in and never keeps it on disk; it reads a page only when you use it
+  there, or every page only with Live Links on.
+- **More Ways In:** Build with CLI and Build with AI.
+
+The drawings are HTML and SVG in the page (`components/tool-page/PopupArt.tsx` and `TerminalArt.tsx`), still and
+decorative.
+
+**The old address.** Both used to be one page, Extension and CLI at `/tools` (2026-12-06). `/tools` and `/tools/`
+redirect permanently to `/extension` (`public/_redirects`, pinned by `lib/tools-redirect.test.ts`), so links already
+shared keep landing. A redirect never sees the address's `#section`, but the browser keeps it, so the old
+`/tools#cli` arrives as `/extension#cli`, and the Web Extension page sends that one on to `/cli` as it loads
+(`CliHashRedirect`, a `location.replace`, so Back skips it). Without script, `#cli` lands on the page's More Ways In
+card for Build with CLI.
 
 ### Privacy and terms (`/privacy`, `/terms`)
 
