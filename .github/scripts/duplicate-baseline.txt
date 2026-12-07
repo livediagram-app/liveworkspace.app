@@ -30,7 +30,7 @@ livedesign/packages/ui/src/browser-repair/index.ts	livediagram/packages/ui/src/b
 livedesign/packages/ui/src/icons/index.ts	livediagram/packages/ui/src/icons/index.ts	livedocuments/packages/ui/src/icons/index.ts	livehuddle/packages/ui/src/icons/index.ts	liveknowledge/packages/ui/src/icons/index.ts	liveplanner/packages/ui/src/icons/index.ts
 livediagram/apps/api/src/routes/document-shared-tabs-route.ts	livehuddle/apps/api/src/routes/document-shared-tabs-route.ts
 livediagram/apps/api/src/routes/share.ts	livehuddle/apps/api/src/routes/share.ts
-livediagram/apps/api/src/routes/tab-render-route.ts	livedocuments/apps/api/src/routes/tab-render-route.ts	liveknowledge/apps/api/src/routes/tab-render-route.ts
+livediagram/apps/api/src/routes/tab-render-route.ts	liveknowledge/apps/api/src/routes/tab-render-route.ts
 livediagram/apps/editor/app/document/[id]/page.tsx	livedocuments/apps/editor/app/document/[id]/page.tsx	livehuddle/apps/editor/app/document/[id]/page.tsx	liveknowledge/apps/editor/app/document/[id]/page.tsx
 livediagram/apps/editor/app/document/[id]/room-refusal.ts	livehuddle/apps/editor/app/document/[id]/room-refusal.ts
 livediagram/apps/editor/app/document/[id]/useWorkbenchEnd.ts	livedocuments/apps/editor/app/document/[id]/useWorkbenchEnd.ts	liveknowledge/apps/editor/app/document/[id]/useWorkbenchEnd.ts

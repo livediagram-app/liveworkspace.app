@@ -33,6 +33,8 @@ const host: Route = (_r, url) => {
     // One page alone: the second exists, the ninth does not.
     if (url.searchParams.get('page') === '9')
       return Response.json({ error: 'not_found' }, { status: 404 });
+    if (url.searchParams.get('page') === '3')
+      return Response.json({ error: 'denied' }, { status: 403 });
     if (url.searchParams.get('page') === '2')
       return new Response(SVG.replace('Web app', 'Page two'));
     return new Response(SVG);
@@ -64,6 +66,8 @@ describe('tab render', () => {
     expect(none.code).toBe(3);
     expect(none.err).toContain('"Main" has no page 9');
     expect(none.err).toContain('livedocuments page ls');
+    // Any other refusal is the api's own.
+    expect((await cli(['tab', 'render', DOC, '--page', '3', '--svg', 'x.svg'])).code).toBe(4);
   });
 
   it('writes the tab as a PNG at scale 1, and as SVG as served', async () => {

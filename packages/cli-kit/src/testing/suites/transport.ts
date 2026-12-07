@@ -120,6 +120,17 @@ export function describeTransport<Io extends FakeIo>(
         status: 429,
       });
       expect(quota.requests).toHaveLength(1);
+
+      // A 429 that is not JSON is no rate limit the CLI knows: answered as it came.
+      const bare = fakeIo({ routes: [() => new Response('busy', { status: 429 })] });
+      await expect(
+        transport(bare, API, () => {})
+          .forToken('lwt_new')
+          .json(items),
+      ).rejects.toMatchObject({
+        status: 429,
+      });
+      expect(bare.requests).toHaveLength(1);
     });
 
     it('retries every request refused in parallel, not only the first to refresh', async () => {

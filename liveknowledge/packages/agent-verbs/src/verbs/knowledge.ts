@@ -48,7 +48,7 @@ const docArg = z.string().describe('The knowledgebase: a name, id prefix or live
 const pageArg = z.string().describe('The page: its id, or its title when one page alone has it');
 
 // The knowledgebase a command names, its share code applied.
-async function knowledgebaseOf(ctx: VerbContext, doc: string): Promise<string> {
+export async function knowledgebaseOf(ctx: VerbContext, doc: string): Promise<string> {
   const resolved = await resolveDocument(ctx.api, doc, ctx.host, ctx.log);
   if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
   return resolved.id;

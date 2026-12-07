@@ -15,5 +15,12 @@ describe('cellsCsv', () => {
   it('makes a value a spreadsheet would run inert, and answers nothing for no range', () => {
     expect(cellsCsv('A1', [{ at: 'A1', display: '=HYPERLINK("x")' }])).not.toMatch(/^=/);
     expect(cellsCsv('', [])).toBe('');
+    // A cell outside the range, or not a cell at all, is left out.
+    expect(
+      cellsCsv('A1', [
+        { at: 'B2', display: 'x' },
+        { at: 'nope', display: 'y' },
+      ]),
+    ).toBe('\r\n');
   });
 });

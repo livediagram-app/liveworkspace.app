@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseConfig } from './config-file';
 import { resolveCredential, signInHint } from './credentials';
 import { debugLog } from './debug';
+import { suiteCacheDir } from './paths';
 import { envSetting, suiteProduct } from './product';
 import { resolveProfile } from './profiles';
 import { SUITE } from './suite';
@@ -96,5 +97,17 @@ describe('an app inside the suite', () => {
     // One sign-in for every app: each app's hint names the suite's command.
     expect(signInHint(DIAGRAM)).toBe('liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
     expect(signInHint(PLANNER)).toBe('liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
+  });
+});
+
+describe('suiteCacheDir', () => {
+  it('is the suite’s folder under the cache home, every app sharing it', () => {
+    const product = { home: { name: 'liveworkspace' } } as never;
+    expect(suiteCacheDir(fakeIo(DIAGRAM, { env: {} }), product)).toMatch(
+      /\/\.cache\/liveworkspace$/,
+    );
+    expect(suiteCacheDir(fakeIo(DIAGRAM, { env: { XDG_CACHE_HOME: '/c' } }), product)).toBe(
+      '/c/liveworkspace',
+    );
   });
 });

@@ -72,6 +72,24 @@ describe('trash', () => {
     expect(lines[2]).toMatch(/^bbbb0003 {2}"Holidays" · deleted 2026-12-06 · \d+ days left$/);
   });
 
+  it('lists one day left in the singular, and quiet prints each page id', async () => {
+    const { ctx } = setup({
+      [`${base}/trash`]: { pages: [{ ...TRASHED[1]!, trashedAt: NOW - 29 * DAY }] },
+    });
+    const out = await run(trash, ctx, { doc: DOC_A });
+    expect(trash.text!(out)[0]).toMatch(/ · 1 day left$/);
+    expect(trash.quiet!(out)).toEqual(['bbbb0003']);
+  });
+
+  it('names a knowledgebase with spaces quoted in the restore line', async () => {
+    const moved = { page: 'p1', title: 'Solo', trashed: ['p1', 'p2', 'p3'], subpages: 2 };
+    const { ctx } = setup({ [`${base}/trash/p1`]: moved });
+    const out = await run(trash, ctx, { doc: DOC_A, page: 'p1' });
+    expect(trash.text!({ ...out, kb: 'Team handbook' })).toEqual([
+      '- "Solo" (p1) and 2 subpages to the page Trash · restore: liveknowledge restore "Team handbook" p1',
+    ]);
+  });
+
   it('says the Trash is empty', async () => {
     const { ctx } = setup({ [`${base}/trash`]: { pages: [] } });
     expect(trash.text!((await run(trash, ctx, { doc: DOC_A })) as never)).toEqual([
@@ -100,14 +118,17 @@ describe('restore', () => {
     expect(restore.text!(out)).toEqual([
       '+ "Steps" restored at the top level: its old parent is gone',
     ]);
+    expect(restore.quiet!(out)).toEqual(['aaaa0002']);
   });
 });
 
 describe('trashedPageNamed', () => {
   it('takes an id, an id prefix of four or more, or a title one page alone has', () => {
-    expect(trashedPageNamed(TRASHED, 'bbbb0003').id).toBe('bbbb0003');
-    expect(trashedPageNamed(TRASHED, 'bbbb').id).toBe('bbbb0003');
-    expect(trashedPageNamed(TRASHED, 'STEPS').id).toBe('aaaa0002');
+    expect(trashedPageNamed(TRASHED, 'bbbb0003', 'kb').id).toBe('bbbb0003');
+    expect(trashedPageNamed(TRASHED, 'bbbb', 'kb').id).toBe('bbbb0003');
+    expect(trashedPageNamed(TRASHED, 'STEPS', 'kb').id).toBe('aaaa0002');
+    // Under four characters is never read as the start of an id.
+    expect(() => trashedPageNamed(TRASHED, 'bbb', 'kb')).toThrow(VerbRefusal);
   });
 
   it('refuses a page not in the Trash, and a name two pages share, naming each', () => {
@@ -118,11 +139,16 @@ describe('trashedPageNamed', () => {
     );
     const twins = [...TRASHED, { ...TRASHED[1]!, id: 'cccc0004' }];
     try {
-      trashedPageNamed(twins, 'Holidays');
+      trashedPageNamed(twins, 'Holidays', 'kb');
       expect.unreachable();
     } catch (err) {
       expect((err as VerbRefusal).code).toBe('ambiguous');
       expect((err as VerbRefusal).lines).toEqual(['bbbb0003  "Holidays"', 'cccc0004  "Holidays"']);
     }
+    // An id start two trashed pages share is refused the same way.
+    const prefixed = [...TRASHED, { ...TRASHED[1]!, id: 'bbbb0009', name: 'Other' }];
+    expect(() => trashedPageNamed(prefixed, 'bbbb', 'kb')).toThrow(
+      expect.objectContaining({ code: 'ambiguous' }),
+    );
   });
 });

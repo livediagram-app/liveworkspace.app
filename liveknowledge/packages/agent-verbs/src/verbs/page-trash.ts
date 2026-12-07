@@ -11,17 +11,11 @@ import {
   type TrashedPage,
   type TrashPagesResponse,
 } from '@liveknowledge/api-schema';
-import { resolveDocument } from '../addressing';
-import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
+import { defineVerb, VerbRefusal, type Verb } from '../define';
 import { jsonBody, knowledgePath } from '../knowledge';
+import { knowledgebaseOf } from './knowledge';
 
 const docArg = z.string().describe('The knowledgebase: a name, id prefix or liveknowledge URL');
-
-async function knowledgebaseOf(ctx: VerbContext, doc: string): Promise<string> {
-  const resolved = await resolveDocument(ctx.api, doc, ctx.host, ctx.log);
-  if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
-  return resolved.id;
-}
 
 const trashPath = (id: string, ...rest: string[]) => knowledgePath(id, 'trash', ...rest);
 
@@ -35,7 +29,7 @@ const subpagesWords = (n: number) =>
 export function trashedPageNamed(
   pages: readonly TrashedPage[],
   named: string,
-  kb = '<kb>',
+  kb: string,
 ): { id: string; name: string } {
   const rows = pages.flatMap((p) => [{ id: p.id, name: p.name }, ...p.subpages]);
   const byId = rows.filter((r) => r.id === named);
@@ -123,13 +117,13 @@ export const trash = defineVerb({
       ? [
           `- "${moved.title}" (${moved.page})${subpagesWords(moved.subpages)} to the page Trash · restore: liveknowledge restore ${shellWord(kb)} ${moved.page}`,
         ]
-      : (pages ?? []).length === 0
+      : pages!.length === 0
         ? ['the page Trash is empty']
-        : (pages ?? []).flatMap((p) => [
+        : pages!.flatMap((p) => [
             `${p.page}  "${p.title}"${subpagesWords(p.subpages.length)} · deleted ${p.deletedAt.slice(0, 10)}${p.deletedBy ? ` by ${p.deletedBy}` : ''} · ${p.daysLeft} ${p.daysLeft === 1 ? 'day' : 'days'} left`,
             ...p.subpages.map((s) => `  ${s.page}  "${s.title}"`),
           ]),
-  quiet: ({ moved, pages }) => (moved ? moved.trashed : (pages ?? []).map((p) => p.page)),
+  quiet: ({ moved, pages }) => (moved ? moved.trashed : pages!.map((p) => p.page)),
   cli: {
     positionals: ['doc', 'page'],
     examples: ['liveknowledge trash Handbook "Old process"', 'liveknowledge trash Handbook'],

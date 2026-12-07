@@ -108,6 +108,13 @@ describe('context', () => {
     ]);
   });
 
+  it('counts one page in the singular', async () => {
+    const { ctx } = setup({ [`${base}/context`]: { ...answer, pageCount: 1 } });
+    expect(context.text!(await run(context, ctx, { doc: DOC_A }))[0]).toContain(
+      'Handbook · 1 page · ',
+    );
+  });
+
   it('states the knowledgebase’s Review Period once, whatever it is', async () => {
     for (const [reviewEvery, period, words] of [
       [30, '30 days', 'reviews every 30 days'],
