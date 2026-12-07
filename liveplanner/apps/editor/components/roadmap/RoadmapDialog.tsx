@@ -54,6 +54,9 @@ const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
 });
 
 // "Project", "Project and Bug", "Project, Bug and Task".
+// The footer's buttons from md: sized to their words, not the dialog's width.
+const FOOTER_BUTTON = 'md:w-auto md:min-w-[8.5rem] md:px-5';
+
 // Below this the dialog is one column, with no preview (spec "The dialog").
 const NARROW = '(max-width: 767.98px)';
 
@@ -588,10 +591,13 @@ export function RoadmapDialog({
         </aside>
       </div>
       {ready ? (
-        // The tools' one footer look (owner, 2026-11-17): full width, pinned at the foot, the main action last.
-        <ToolFooter>
+        // The tools' one footer look (owner, 2026-11-17): pinned at the foot, the main action last. Stacked full width on
+        // a phone; from md a row at the end, so the wide dialog keeps its height for the settings, and Unpublish's
+        // confirm has room to open beside it, inside the dialog.
+        <ToolFooter className="md:flex-row md:justify-end md:px-6 md:py-3">
           {state === 'draft' ? (
             <ToolFooterButton
+              className={FOOTER_BUTTON}
               busy={busy || makingForm}
               // Never held off by the limit as last read (the owner may have upgraded since): a press asks the
               // api, which answers with the limit when it still holds.
@@ -604,13 +610,16 @@ export function RoadmapDialog({
           {state === 'published' ? (
             <>
               <ToolFooterButton
+                className={FOOTER_BUTTON}
                 variant="secondary"
                 busy={busy}
                 onClick={(e) => setConfirming(e.currentTarget)}
               >
                 Unpublish
               </ToolFooterButton>
-              <ToolFooterButton onClick={onClose}>Done</ToolFooterButton>
+              <ToolFooterButton className={FOOTER_BUTTON} onClick={onClose}>
+                Done
+              </ToolFooterButton>
             </>
           ) : null}
         </ToolFooter>
