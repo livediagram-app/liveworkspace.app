@@ -18,8 +18,9 @@ export const LIVE_NOW_MINUTES = 60;
  *  those who joined (first come), and the Participant link that lets a reader in ('' with none). */
 export type ItemPresence = { people: number; names: string[]; link: string };
 
-/** Who last edited an item, as its app reported it: their id (null once their account is closed) and name. */
-export type ItemEditor = { id: string | null; name: string | null };
+/** Who last edited an item, as its app reported it: their id (null once their account is closed) and name, and the
+ *  agent that wrote for them through MCP or the CLI ("Claude Code"; left out for a person's own edit). */
+export type ItemEditor = { id: string | null; name: string | null; agent?: string };
 
 /** One of Live Now's rows: an item in one of the person's spaces edited within the window, who edited it last and
  *  when, and its call when one is on. */

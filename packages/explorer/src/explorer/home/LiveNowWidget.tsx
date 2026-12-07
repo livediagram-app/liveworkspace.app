@@ -1,10 +1,11 @@
 'use client';
 
 // Live Now on Home's dashboard (one-explorer.md "The movable widgets"): items in the person's spaces edited in the
-// past hour, each with who is in its call now (Join opens the call) or who edited it last and when. Narrow, a list; wide, two columns. What Continue and Pinned show is left out (Live Now claims before the other widgets), so the
+// past hour, each with who is in its call now (Join opens the call) or who edited it last and when (an agent for its person: "Claude Code for you"). Narrow, a list; wide, two columns. What Continue and Pinned show is left out (Live Now claims before the other widgets), so the
 // line says so when nothing else is live.
 
 import { memo, type ReactNode } from 'react';
+import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { DashEmpty } from './DashEmpty';
@@ -103,10 +104,16 @@ const LiveRow = memo(function LiveRow({
   const { Link, bits, title } = handle;
   const now = useNow();
   const mine = editor?.id !== null && editor?.id === viewerId;
+  // An agent's edit names the agent and whose token it wrote with, as History does ("Claude Code for you").
+  const editorWords = editor?.agent
+    ? agentForPerson(editor.agent, mine ? 'you' : editor.name)
+    : mine
+      ? 'You'
+      : (editor?.name ?? 'Someone');
   const who = call
     ? `${callWords(call)} in the call`
     : editor
-      ? `${mine ? 'You' : (editor.name ?? 'Someone')} edited ${now ? minutesAgo(editedAt, now) : ''}`
+      ? `${editorWords} edited ${now ? minutesAgo(editedAt, now) : ''}`
       : `Edited ${now ? minutesAgo(editedAt, now) : ''}`;
   const place = bits.place?.label;
   return (

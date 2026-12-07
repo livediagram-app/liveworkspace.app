@@ -396,6 +396,26 @@ describe('Live Now and Most Used', () => {
     expect(within(widget).getByText('Past Hour')).toBeTruthy();
   });
 
+  it('names an agent’s edit with the person it wrote for', async () => {
+    home(
+      createFakeIndex({
+        items: opened(),
+        live: [
+          live(20, { editor: { id: 'user_me', name: 'Me', agent: 'Claude Code' } }),
+          live(21, { editor: { id: 'user_sam', name: 'Sam Lee', agent: 'Claude Code' } }),
+        ],
+      }),
+    );
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toContain('Plan 21');
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Claude Code for you edited 2 min ago/);
+    expect(widget.textContent).toMatch(/Claude Code for Sam Lee edited 2 min ago/);
+    expect(widget.textContent).not.toMatch(/You edited/);
+  });
+
   it('shows an item opened lately and edited since in Live Now, not in Recent', async () => {
     // Plan 6 was opened 6 minutes ago (Recent's) and edited since by Sam: Live Now claims it first.
     home(createFakeIndex({ items: opened(), live: [live(6)] }));

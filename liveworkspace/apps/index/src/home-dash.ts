@@ -26,7 +26,7 @@ export type BuiltQuery = { sql: string; args: unknown[] };
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 const MINUTE_MS = 60_000;
 
-/** A Live Now row: the item and its newest `edited` event's actor, as `[id, name]` JSON (null with none). */
+/** A Live Now row: the item and its newest `edited` event's actor, as `[id, name, agent]` JSON (null with none). */
 export type LiveNowRow = ItemRow & { editor: string | null };
 
 /**
@@ -60,7 +60,8 @@ export function buildPinsQuery(person: Person, now: number, app?: App | null): B
  * scope is nobody's), in `app` when asked, changed within the last `minutes`, the latest first, at most LIVE_NOW_MAX.
  * Each scope walks `items_live_app` (`items_live` with no app) newest first and stops at the window's edge or
  * LIVE_NOW_MAX, whichever comes first; the scopes go in as one JSON parameter, so it is one statement whatever the
- * number of teams. Each of the few rows left reads its newest `edited` event through `events_item`.
+ * number of teams. Each of the few rows left reads its newest `edited` event through `events_item`, and the agent
+ * that wrote it, if any, from that one event's detail.
  */
 export function buildLiveNowQuery(
   person: Person,
@@ -70,7 +71,7 @@ export function buildLiveNowQuery(
 ): BuiltQuery {
   const index = app ? 'items_live_app' : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
-  const sql = `SELECT ${ITEM_COLUMNS}, (SELECT json_array(e.actor_id, e.actor_name) FROM events e
+  const sql = `SELECT ${ITEM_COLUMNS}, (SELECT json_array(e.actor_id, e.actor_name, CASE WHEN json_valid(e.detail) THEN json_extract(e.detail, '$.agent') END) FROM events e
         WHERE e.item_id = i.id AND e.type = 'edited' ORDER BY e.occurred_at DESC, e.id DESC LIMIT 1) AS editor
     FROM json_each(?) s JOIN items i ON i.id IN (
       SELECT x.id FROM items x INDEXED BY ${index}
@@ -140,15 +141,17 @@ export async function liveCallsOf(
   return presenceById(env, results, now);
 }
 
-/** The newest `edited` event's actor: id null once their account is closed. */
+/** The newest `edited` event's actor: id null once their account is closed; the agent that wrote for them, if any. */
 export function editorOf(raw: string | null): ItemEditor | null {
   if (!raw) return null;
   try {
-    const [id, name] = JSON.parse(raw) as [unknown, unknown];
+    const [id, name, agent] = JSON.parse(raw) as [unknown, unknown, unknown];
     if (typeof id !== 'string') return null;
+    const agentName = typeof agent === 'string' ? agent.trim() : '';
     return {
       id: id === ANONYMISED_PERSON ? null : id,
       name: typeof name === 'string' ? name : null,
+      ...(agentName ? { agent: agentName } : {}),
     };
   } catch {
     return null;
