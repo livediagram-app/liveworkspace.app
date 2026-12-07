@@ -203,3 +203,24 @@ export async function createItemGrant(
     return respond({ error: 'index_unavailable' }, 503);
   }
 }
+
+// An API client's create the index made the item for (`createItemGrant`'s `item`) whose Durable Object then refused it
+// with a 4xx (a template it cannot build, a tab past its size, a date or intent it refuses): the item is purged, so a
+// refused create leaves nothing in the person's lists. A purge that fails is logged; the refusal stays the answer.
+export async function dropRefusedCreate(
+  service: IndexService,
+  env: IndexEnv,
+  caller: GrantCaller,
+  itemId: string,
+  status: number,
+): Promise<void> {
+  if (status < 400 || status >= 500) return;
+  const client = service.clientFor(env, caller);
+  if (!client) return;
+  try {
+    await client.deleteItem(itemId, { permanent: true });
+    console.info('[index] refused create dropped', { itemId, status });
+  } catch (err) {
+    console.warn('[index] refused create not dropped', { itemId, status, error: String(err) });
+  }
+}

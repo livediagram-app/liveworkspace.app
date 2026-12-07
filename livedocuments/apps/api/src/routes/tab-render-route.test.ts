@@ -22,6 +22,8 @@ beforeEach(() => {
     INSERT INTO document_tabs (document_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
     INSERT INTO document_tabs (document_id, tab_id, order_index, added_at) VALUES ('d1', 't2', 1, 1);
     INSERT INTO document_tabs (document_id, tab_id, order_index, added_at) VALUES ('d1', 't3', 2, 1);
+    INSERT INTO tabs (id, name, data, updated_at, element_count) VALUES ('t4', 'Deck', '{"elements":[],"pages":[{"id":"s1","orientation":"landscape","size":"slide","kind":"slide"},{"id":"s2","orientation":"landscape","size":"slide","kind":"slide"}]}', 1, 0);
+    INSERT INTO document_tabs (document_id, tab_id, order_index, added_at) VALUES ('d1', 't4', 3, 1);
   `);
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -44,6 +46,19 @@ describe('the tab render route', () => {
     const res = await call('t2/render.svg');
     expect(res.status).toBe(200);
     expect((await res.text()).startsWith('<svg')).toBe(true);
+  });
+
+  it('draws one page of a Pages tab alone with ?page=, and answers 404 for a page it does not have', async () => {
+    const whole = await (await call('t4/render.svg')).text();
+    const first = await call('t4/render.svg?page=1');
+    expect(first.status).toBe(200);
+    const one = await first.text();
+    expect(one.startsWith('<svg')).toBe(true);
+    expect(one).not.toBe(whole);
+    expect((await call('t4/render.svg?page=2')).status).toBe(200);
+    expect((await call('t4/render.svg?page=3')).status).toBe(404);
+    expect((await call('t4/render.svg?page=0')).status).toBe(404);
+    expect((await call('t4/render.svg?page=two')).status).toBe(404);
   });
 
   it('answers 404 for a tab not in the document or one that does not parse, and refuses a stranger', async () => {

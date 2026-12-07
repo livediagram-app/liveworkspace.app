@@ -135,3 +135,44 @@ describe("an API client's create", () => {
     expect(routed).toHaveLength(0);
   });
 });
+
+describe('a create the room refuses', () => {
+  function refusing(status: number) {
+    const env = {
+      DOCUMENT_ROOM: {
+        idFromName: (name: string) => name,
+        get: () => ({
+          route: async () => Response.json({ error: 'invalid_value' }, { status }),
+        }),
+      },
+    } as unknown as Env;
+    const deleted = vi.fn(async () => undefined);
+    vi.spyOn(indexService, 'clientFor').mockReturnValue({
+      createItem: async (input: { id?: string }) => ({
+        item: filedItem(input, null, null),
+        grant: { grant: grantFor('P1') } as never,
+      }),
+      deleteItem: deleted,
+    } as unknown as IndexClient);
+    const ctx = makeTestRouteContext('POST', '/api/documents', {
+      owner: 'user_a',
+      verifiedUserId: 'user_a',
+      token: { id: 'tok_1' },
+      body: { id: 'P1', name: 'Deck', tabs: [{ id: 't1', name: 'Deck', template: 'nope' }] },
+      grant: null,
+    });
+    return { res: handleDocuments({ ...ctx, env }), deleted };
+  }
+
+  it('purges the item the index made, so a refused create leaves nothing in the lists', async () => {
+    const { res, deleted } = refusing(422);
+    expect((await res).status).toBe(422);
+    expect(deleted).toHaveBeenCalledWith('P1', { permanent: true });
+  });
+
+  it('keeps the item when the room failed rather than refused', async () => {
+    const { res, deleted } = refusing(503);
+    expect((await res).status).toBe(503);
+    expect(deleted).not.toHaveBeenCalled();
+  });
+});
