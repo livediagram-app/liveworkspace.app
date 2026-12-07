@@ -10,8 +10,8 @@ import type { App, ShareLink } from '@liveworkspace/index-client';
 import { BrandMark } from '@liveworkspace/brand';
 import { timeLeftCompact } from '../../time';
 import { scopeWords } from '../../words';
-import { Button, Chip, ConfirmPopover, HoverCard, Select, Tooltip } from '@liveworkspace/ui';
-import { CheckIcon, CopyIcon, LinkIcon, LockIcon, TrashIcon } from '../../ui/icons';
+import { Button, Chip, ConfirmPopover, CopyLinkField, HoverCard, Select } from '@liveworkspace/ui';
+import { LinkIcon, LockIcon, TrashIcon } from '../../ui/icons';
 import { CopyMenu } from './CopyMenu';
 import { CodeGlyph, ImageGlyph, MarkdownGlyph, SmallClockGlyph } from './glyphs';
 import { embedSnippet, liveImageHtml, liveImageMarkdown, type ShareHandOver } from './handover';
@@ -98,29 +98,15 @@ export function ActivePass({
       highlight={highlight}
       leaving={exit.leaving}
     >
-      <div className="relative flex items-center">
-        <input
-          readOnly
-          value={url}
-          onFocus={(e) => e.currentTarget.select()}
-          aria-label={passName}
-          className="min-w-0 flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-2.5 pr-10 font-mono text-[11px] text-slate-700 outline-none focus:border-brand-400 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
-        />
-        <Tooltip label={copied ? 'Copied' : 'Copy link'}>
-          <button
-            type="button"
-            onClick={onCopy}
-            aria-label={copied ? 'Copied' : `Copy ${passName}`}
-            className={`absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md transition duration-micro ${
-              copied
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-slate-400 hover:bg-slate-200/70 hover:text-brand-700 dark:hover:bg-slate-700 dark:hover:text-brand-300'
-            }`}
-          >
-            {copied ? <CheckIcon size={14} /> : <CopyIcon />}
-          </button>
-        </Tooltip>
-      </div>
+      <CopyLinkField
+        value={url}
+        linkLabel={passName}
+        size="sm"
+        compact
+        copyLabel={`Copy ${passName}`}
+        copied={copied}
+        onCopy={onCopy}
+      />
 
       {link.connection ? <ConnectedFrom connection={link.connection} /> : null}
       {community ? (

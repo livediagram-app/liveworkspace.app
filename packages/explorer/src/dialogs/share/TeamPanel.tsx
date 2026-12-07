@@ -9,9 +9,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf } from '@liveworkspace/model-core/names';
-import { Button, CountBadge, PictureDisc, SkeletonRows } from '@liveworkspace/ui';
+import { Button, CopyLinkField, CountBadge, PictureDisc, SkeletonRows } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
-import { CheckIcon, CopyIcon, LinkIcon } from '../../ui/icons';
 import { writeClipboard } from './CopyMenu';
 import { PILL, PILL_QUIET, RolePill } from '../../teams/RolePill';
 import { memberName } from '../../teams/rules';
@@ -78,29 +77,12 @@ export function TeamPanel({
           <p id="share-team-link" className={SECTION_LABEL}>
             Link for the team
           </p>
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="relative min-w-0 flex-1">
-              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-                <LinkIcon size={13} />
-              </span>
-              <input
-                readOnly
-                value={url}
-                aria-label={`Link to this ${word}`}
-                onFocus={(e) => e.currentTarget.select()}
-                className="h-9 w-full truncate rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2 font-mono text-xs text-slate-700 outline-none transition duration-micro focus:border-brand-400 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:focus:ring-brand-500/20"
-              />
-            </div>
-            <Button
-              onClick={() => void copy()}
-              className="h-9 shrink-0 whitespace-nowrap shadow-sm"
-            >
-              <span aria-hidden className="flex">
-                {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-              </span>
-              {copied ? 'Copied' : 'Copy Link'}
-            </Button>
-          </div>
+          <CopyLinkField
+            value={url}
+            linkLabel={`Link to this ${word}`}
+            copied={copied}
+            onCopy={() => void copy()}
+          />
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             The link grants nothing by itself: anyone outside the team who opens it sees Not Found.
           </p>

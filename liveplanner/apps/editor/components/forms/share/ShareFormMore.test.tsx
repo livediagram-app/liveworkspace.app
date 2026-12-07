@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { PublicForm } from '@liveplanner/forms';
 import type { FormLinkState } from '@/hooks/forms/useFormLink';
 
@@ -86,6 +86,14 @@ beforeAll(async () => {
   await import('./ShareWays');
 }, 60_000);
 
+// The pre-filled link's own Copy Link, beside the form link's.
+const prefillCopy = () =>
+  within(
+    screen
+      .getByRole('textbox', { name: 'Pre-filled link' })
+      .closest('[data-copy-link-field]') as HTMLElement,
+  ).getByRole<HTMLButtonElement>('button', { name: 'Copy Link' });
+
 describe('More Ways to Share', () => {
   it('is not offered before the form is published', () => {
     open(false);
@@ -135,18 +143,14 @@ describe('More Ways to Share', () => {
     expect(
       screen.getByText('Pick answers above to fill them in for whoever opens the link.'),
     ).toBeTruthy();
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Copy Pre-filled Link' }).disabled,
-    ).toBe(true);
+    expect(prefillCopy().disabled).toBe(true);
     // The Other option is not offered: an address never carries typed text.
     expect(screen.queryByRole('radio', { name: /Other/ })).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ada Lovelace' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Salad' }));
     expect(out.value).toBe(`${URL_}?q.q-name=Ada+Lovelace&q.q-food=Salad`);
-    await act(async () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Copy Pre-filled Link' })),
-    );
+    await act(async () => fireEvent.click(prefillCopy()));
     expect(writeText).toHaveBeenCalledWith(out.value);
     expect(track).toHaveBeenCalledWith('Form', 'Shared', 'Prefilled');
 
