@@ -147,7 +147,8 @@ then shown even before the person has a team), `onPick({ teamId, folderId })` an
 
 The `gallery` and `shapeLibraries` hosts over an app's API, from the sites registry's `imagesPath` and
 `shapeLibrariesPath`, with `token()` as the bearer. `origin` defaults to the app's site (liveworkspace.app reads
-cross-origin with the workspace token); an app's editor passes its own. One set per app, origin and token reader, so
+cross-origin with the workspace token); an app's editor passes its own. Every app keeps an `imagesPath`, and its
+Gallery reads only its own API (Work Tracker 1612). One set per app, origin and token reader, so
 the Explorer's reads key on stable objects.
 
 ### `<ShareDialog>`

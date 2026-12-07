@@ -12,17 +12,8 @@ import {
   parseUnusedImageIds,
   withoutRetained,
 } from '@liveworkspace/media';
-import {
-  galleryStorageOf,
-  imageUploadAllowance,
-  readImageUpload,
-} from '@liveworkspace/api-kit/image-upload';
-import {
-  galleryUsage,
-  IMAGE_GRANT_IDS_MAX,
-  parseImageGrantIds,
-  type MediaClient,
-} from '@liveworkspace/media';
+import { imageUploadAllowance, readImageUpload } from '@liveworkspace/api-kit/image-upload';
+import { IMAGE_GRANT_IDS_MAX, parseImageGrantIds } from '@liveworkspace/media';
 import { designRoom } from '../design-client';
 import { imageSummary, MEDIA_APP, mediaClient, mediaImageOwnerFor, mediaOwner } from '../media';
 import {
@@ -36,14 +27,15 @@ import {
 import { requireOwner, type RouteContext } from './context';
 import { resolveDesignGrant } from './design-grant';
 import { clientFor } from './index-adapters';
-import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
 import {
-  pickerTeamGallery,
-  readsTeamPicture,
-  requestGalleryOf,
-  uploadGalleryOf,
-  type GalleryTeamsReader,
-} from '@liveworkspace/media';
+  galleryDeleteAnswer,
+  galleryListAnswer,
+  galleryUsageAnswer,
+  type GalleryAnswer,
+  type GalleryCaller,
+} from '@liveworkspace/api-kit/image-gallery';
+import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
+import { readsTeamPicture, uploadGalleryOf, type GalleryTeamsReader } from '@liveworkspace/media';
 import { accountCredentials } from '../auth/accounts';
 
 // A team's gallery (liveworkspace/docs/specs/006-media/media.md "Team galleries"): every member sees, uploads to and
@@ -83,38 +75,19 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
   const media = mediaClient(env);
   if (!media) return imagesUnavailable();
 
-  // GET /api/images: the owner's gallery, from every app. Owner only. A design of theirs placing one uploaded in
-  // another app serves it: whose an image is is the service's answer, wherever it was uploaded.
+  // GET /api/images: the owner's gallery, from every app, or `?team=`'s for a member, with `space` (whether they are
+  // its admin); a picker on a team's item (`?d=`) also gets that team's pictures. Owner only. The one door every
+  // app's api answers it through (@liveworkspace/api-kit image-gallery, Work Tracker 1612).
   if (segments.length === 2 && request.method === 'GET') {
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
-    const teams = teamsOf(ctx, owner);
-    // `?team=`: that team's gallery, for a member (media.md "Team galleries"); else the caller's own.
-    const gallery = await requestGalleryOf({
-      own: await mediaOwner(owner),
-      team: teamParam(ctx),
-      teams,
-    });
-    if (!gallery) return notFound();
-    const listed = await media.list(gallery.owner);
-    if (!listed.ok) return serviceAnswer(listed);
-    // A picker on a team's design (`?d=`) also gets that team's pictures, to show first.
-    const team =
-      gallery.team || ctx.workbench
-        ? null
-        : await pickerTeamGallery({
-            item: itemGrantOf(ctx),
-            teams,
-            list: async (teamOwner) => {
-              const read = await media.list(teamOwner);
-              return read.ok ? read.value.images.map(imageSummary) : null;
-            },
-          });
-    return json({
-      images: listed.value.images.map(imageSummary),
-      ...galleryStorageOf(listed.value),
-      ...(team ? { team } : {}),
-    });
+    const caller = await galleryCallerOf(ctx);
+    if (caller instanceof Response) return caller;
+    return answerOf(
+      await galleryListAnswer({
+        media,
+        caller,
+        pickerItem: ctx.workbench ? null : itemGrantOf(ctx),
+      }),
+    );
   }
 
   // POST /api/images: upload, deduped. Body: the raw image bytes. Owner only. The service checks the
@@ -186,20 +159,21 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     });
   }
 
-  // GET /api/images/usage: owner-only. The inverse index the Explorer's Image Gallery shows: imageId →
-  // [{ id, name, app }] for every item, in any app, the caller can open that places it, from the media service's
-  // references (each item sends its own) with the names from the index. An image nothing places has no entry.
-  // See docs/specs/013-workspace/folders.md + docs/specs/009-elements/images.md.
+  // GET /api/images/usage: owner-only. The Explorer Image Gallery's "Used in": imageId -> [{ id, name, app }] for
+  // every item, in any app, that places it, the caller's own (a team's gallery: every item the index shows them),
+  // named through the index in batches (liveworkspace/docs/specs/006-media/media.md "Usage").
   if (segments.length === 3 && segments[2] === 'usage' && request.method === 'GET') {
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
-    const gallery = await requestGalleryOf({
-      own: await mediaOwner(owner),
-      team: teamParam(ctx),
-      teams: teamsOf(ctx, owner),
-    });
-    if (!gallery) return notFound();
-    return imageUsage(ctx, media, gallery.owner);
+    const caller = await galleryCallerOf(ctx);
+    if (caller instanceof Response) return caller;
+    return answerOf(
+      await galleryUsageAnswer({
+        media,
+        caller,
+        index: () => usageLookup(ctx),
+        // Every design and item the caller can open that places it (docs/specs/009-elements/images.md).
+        everyItem: true,
+      }),
+    );
   }
 
   // GET /api/images/unused?d=<designId>&ids=a,b: which of the caller's own pictures nothing but design `d` uses, in any
@@ -309,53 +283,48 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     return new Response(object.body, { headers });
   }
 
-  // DELETE /api/images/:id: gallery delete. Owner only, which the
-  // service checks. Existing references on designs stay; the
-  // renderer falls back to a broken-image placeholder.
+  // DELETE /api/images/:id: gallery delete. The owner's own, or with `?team=` the team's, by its admins alone
+  // (media.md "Team galleries"). Existing references stay; the renderer falls back to a broken-image placeholder.
   if (segments.length === 3 && request.method === 'DELETE') {
-    const imageId = segments[2]!;
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
-    // `?team=`: one of the team's pictures, deleted by its admins alone (media.md "Team galleries").
-    const gallery = await requestGalleryOf({
-      own: await mediaOwner(owner),
-      team: teamParam(ctx),
-      teams: teamsOf(ctx, owner),
-    });
-    if (!gallery) return notFound();
-    if (gallery.team && !gallery.team.admin) return json({ error: 'admin_only' }, { status: 403 });
-    const removed = await media.remove(gallery.owner, imageId);
-    if (!removed.ok) return serviceAnswer(removed);
-    return json({ ok: true });
+    const caller = await galleryCallerOf(ctx);
+    if (caller instanceof Response) return caller;
+    return answerOf(
+      await galleryDeleteAnswer({
+        media,
+        caller,
+        imageId: segments[2]!,
+      }),
+    );
   }
 
   return notFound();
 }
 
-// The items, in every app, that place each image (@liveworkspace/media galleryUsage): the gallery lists every app's
-// images, so an image placed only in another app's items is used there, not "Not used". Every item is looked up, in
-// batches; one in the Trash still counts, marked; an image whose items could not be checked is listed as unchecked
-// (liveworkspace/docs/specs/006-media/media.md "Usage").
-async function imageUsage(
-  ctx: RouteContext,
-  media: MediaClient,
-  galleryOwner: string,
-): Promise<Response> {
-  const answered = await media.usage(galleryOwner);
-  if (!answered.ok) return serviceAnswer(answered);
-  // Held by a Library item: used, though no document places them (libraries.md "Pictures").
-  const library = answered.value.library ?? [];
-  if (Object.keys(answered.value.usage).length === 0) {
-    return json({ usage: {}, unchecked: [], library });
-  }
+// The index's lookup for the Gallery's usage, as the caller; null when this api can't reach the index.
+function usageLookup(ctx: RouteContext) {
   const client = clientFor(ctx);
-  if (client instanceof Response) return client;
-  // Gone, another app's id or not the caller's to open: the index leaves it out.
-  return json(
-    await galleryUsage(answered.value.usage, async (ids) => (await client.lookupItems(ids)).items, {
-      library,
-    }),
-  );
+  return client instanceof Response
+    ? null
+    : async (ids: string[]) => (await client.lookupItems(ids)).items;
+}
+
+// The gallery's caller: the owner, their media owner, `?team=` and their teams.
+async function galleryCallerOf(ctx: RouteContext): Promise<GalleryCaller | Response> {
+  const owner = requireOwner(ctx);
+  if (owner instanceof Response) return owner;
+  return {
+    person: owner,
+    own: await mediaOwner(owner),
+    team: teamParam(ctx),
+    teams: teamsOf(ctx, owner),
+  };
+}
+
+// The door's answer as this api's Response.
+function answerOf(answer: GalleryAnswer): Response {
+  if (answer.unavailable) return imagesUnavailable();
+  if (answer.notFound) return notFound();
+  return json(answer.body, { status: answer.status });
 }
 
 // A refusal from the service, passed on as it came (a full gallery, an unsupported file), except one

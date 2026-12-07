@@ -683,10 +683,10 @@ between them, the same on every space and in every app's Explorer:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
   (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so every old link
   lands on the same pictures. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
-  Tracker 1572): images are the platform's, kept by the media service for every app, so an app whose own API keeps no
-  `imagesPath` (liveplanner) reads them through the first app that does (`galleryAppOf` in
-  `@liveworkspace/explorer`'s `library/http.ts`), and a space with none shows the Gallery's empty state, never a
-  missing tab. The Gallery lists a space's images the same from every app's Explorer and under either scope (an image
+  Tracker 1572): images are the platform's, kept by the media service for every app, and every app's API keeps the
+  whole gallery (`imagesPath`, [media.md](../006-media/media.md#team-galleries)), so each app's Explorer reads its own
+  API with the person's token for that app, never another app's (Work Tracker 1612: a token minted for one app is
+  refused by another's API), and a space with none shows the Gallery's empty state, never a missing tab. The Gallery lists a space's images the same from every app's Explorer and under either scope (an image
   belongs to its space, not to an app); the Show chips narrow it to one app's uses. Shapes and Walkthroughs show where
   the host keeps them; Offline has no Assets tab. Opening Assets from the tabs goes to the kind last picked in this browser
   (`liveworkspace:explorer-assets`), else the first. The switch is a `radiogroup` of three segments, each its glyph,
