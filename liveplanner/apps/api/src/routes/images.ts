@@ -4,7 +4,10 @@
 // (liveworkspace/docs/specs/006-media/media.md, src/media.ts), in their uploader's gallery: this route keeps who may
 // upload for a plan and who may see what, and the service keeps the bytes, the dedupe and the caps. Each plan
 // records the pictures uploaded for it (plan-room/image-grants.ts). The person's own gallery is listed here only for
-// a form's picture picker (Your Images), which then claims one for the plan; usage and delete are the Explorer's.
+// a form's picture picker (Your Images), which then claims one for the plan. The Explorer's Image Gallery reads this
+// api too (its list, usage and delete, and its team galleries), through the door every app's api answers it with
+// (@liveworkspace/api-kit image-gallery, liveworkspace/docs/specs/006-media/media.md "Team galleries", Work Tracker
+// 1612), never another app's api, which would refuse liveplanner's token.
 
 import {
   IMAGE_GRANT_CHECK_MAX,
@@ -18,13 +21,22 @@ import {
   imageSourceOf,
   imageTooLargeBody,
   ORIGINAL_NAME_MAX,
+  readsTeamPicture,
+  requestGalleryOf,
+  type GalleryTeamsReader,
   type MediaClient,
 } from '@liveworkspace/media';
 import {
-  galleryStorageOf,
-  imageUploadAllowance,
-  readImageUpload,
-} from '@liveworkspace/api-kit/image-upload';
+  galleryDeleteAnswer,
+  galleryListAnswer,
+  galleryUsageAnswer,
+  type GalleryAnswer,
+  type GalleryCaller,
+} from '@liveworkspace/api-kit/image-gallery';
+import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
+import { accountCredentials } from '../auth/accounts';
+import { indexFor } from '../index-service';
+import { imageUploadAllowance, readImageUpload } from '@liveworkspace/api-kit/image-upload';
 import {
   imageSummary,
   MEDIA_APP,
@@ -43,20 +55,51 @@ import {
   json,
   notFound,
 } from '../responses';
-import { COMMUNITY_CONTENT, grantOn, readBody, requireOwner, type RouteContext } from './context';
+import {
+  COMMUNITY_CONTENT,
+  grantCallerOf,
+  grantOn,
+  readBody,
+  requireOwner,
+  type RouteContext,
+} from './context';
 import { resolvePlanGrant } from './plan-grant';
 import type { PlanGrant } from '../index-service';
 
 // The longest plan id `p` takes, as the plan routes (routes/projects.ts).
 const PLAN_ID_MAX = 200;
 
-// Without the service (no MEDIA_KEY) both answer 503, so the editor says uploads aren't available here.
+// A team's gallery (media.md "Team galleries"): every member sees, uploads to and places from it; its admins delete.
+// The caller's teams are their token's claim, and accounts' answer when the claim lacks the team in question (one
+// joined since), remembered a moment (@liveworkspace/index-app createTeamAccess), as on every app's api.
+const teamAccess = createTeamAccess();
+const teamsOf =
+  (ctx: RouteContext, person: string): GalleryTeamsReader =>
+  (need) =>
+    teamAccess.teamsOf(
+      accountsTeamReader(accountCredentials(ctx.env)),
+      person,
+      ctx.teams ?? null,
+      need,
+    );
+
+// `?team=` is a person's or their token's, never a workbench session's (it reaches its one plan only).
+const teamParam = (ctx: RouteContext): string | null =>
+  ctx.workbench ? null : ctx.url.searchParams.get('team') || null;
+
+// Without the service (no MEDIA_KEY) every route answers 503, so the editor says uploads aren't available here.
 export async function handleImages(ctx: RouteContext): Promise<Response> {
   const { request, segments } = ctx;
   const media = mediaClient(ctx.env);
   if (!media) return imagesUnavailable();
   if (segments.length === 2 && request.method === 'POST') return upload(ctx, media);
   if (segments.length === 2 && request.method === 'GET') return gallery(ctx, media);
+  if (segments.length === 3 && segments[2] === 'usage' && request.method === 'GET') {
+    return usage(ctx, media);
+  }
+  if (segments.length === 3 && segments[2] && request.method === 'DELETE') {
+    return remove(ctx, media, segments[2]);
+  }
   if (
     segments.length === 4 &&
     segments[3] === 'claim' &&
@@ -94,6 +137,10 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   if (session ? planId !== session.projectId : planId !== null && planId.length > PLAN_ID_MAX) {
     return notFound();
   }
+  // `?team=` (the Explorer's team Gallery): that team's gallery, for a member. A plan's picture stays its uploader's
+  // (media.md "Team galleries": liveplanner), so a plan and a team are never named together.
+  const team = teamParam(ctx);
+  if (team !== null && planId !== null) return badRequest('name a plan or a team, not both');
   const declaredType = (request.headers.get('Content-Type') ?? '').toLowerCase();
   if (!(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(declaredType)) {
     return json(
@@ -111,7 +158,12 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   // read. The grant is read once, for the limit and for who may upload.
   let grantRead: ReturnType<typeof resolvePlanGrant> | undefined;
   const grantOf = (plan: string) => (grantRead ??= resolvePlanGrant(ctx, plan));
-  const named = await mediaOwner(owner);
+  const own = await mediaOwner(owner);
+  const teamGallery =
+    team === null ? null : await requestGalleryOf({ own, team, teams: teamsOf(ctx, owner) });
+  if (team !== null && !teamGallery) return notFound();
+  // The gallery it goes to: the team's (whose Image Storage it counts against), or the uploader's own.
+  const named = teamGallery?.owner ?? own;
   const allowance = await imageUploadAllowance(env, MEDIA_APP, named, async () => {
     const grant = planId === null ? null : await grantOf(planId);
     return grant && !(grant instanceof Response) ? grant : null;
@@ -155,7 +207,12 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   const { image, deduped } = uploaded.value;
   rememberMediaOwner(image.id, named);
   if (planId !== null) await planRoom(env, planId).grantImage(image.id);
-  return json({ image: imageSummary(image), deduped });
+  const held = teamGallery?.team;
+  return json({
+    image: imageSummary(image),
+    deduped,
+    ...(held ? { team: { id: held.id, name: held.name } } : {}),
+  });
 }
 
 // POST /api/images/grants?p={planId}: which of `ids` were uploaded for plan `p`, each with its upload's name, size and
@@ -248,6 +305,11 @@ async function read(ctx: RouteContext, media: MediaClient, imageId: string): Pro
     const imageOwner = await mediaImageOwner(media, imageId);
     if (imageOwner === '') return notFound();
     allowed = imageOwner === (await mediaOwner(caller));
+    // A team's picture, read by one of its members, as an owner reads their own (media.md "Team galleries"). Only a
+    // `team:` owner asks for the caller's teams.
+    if (!allowed && ctx.accountUserId) {
+      allowed = await readsTeamPicture(imageOwner, teamsOf(ctx, caller));
+    }
   }
   const planId = ctx.url.searchParams.get('p');
   if (!allowed && planId && planId.length <= PLAN_ID_MAX) {
@@ -279,20 +341,62 @@ async function read(ctx: RouteContext, media: MediaClient, imageId: string): Pro
   return new Response(object.body, { headers });
 }
 
-// GET /api/images: the person's own gallery, every app's pictures, newest first (docs/specs/030-forms/forms.md
-// "Cover": a form's picture picker's Your Images). Only the person themself: never a workbench session or an API
-// token, which act for them without being them.
+// GET /api/images[?team=]: the person's own gallery, every app's pictures, newest first (docs/specs/030-forms/forms.md
+// "Cover": a form's picture picker's Your Images; and the Explorer's Image Gallery), or a team's for a member, with
+// `space` saying whether they are its admin. Only the person themself: never a workbench session or an API token,
+// which act for them without being them (no liveplanner tool reads the gallery).
 async function gallery(ctx: RouteContext, media: MediaClient): Promise<Response> {
+  const caller = await galleryCallerOf(ctx);
+  if (caller instanceof Response) return caller;
+  return answerOf(
+    await galleryListAnswer({ media, caller, onListed: rememberMediaOwner }),
+    PRIVATE,
+  );
+}
+
+// GET /api/images/usage[?team=]: the Gallery's Used in, every app's items that place each picture (plans' Image
+// fields, Attachments and form pictures among them, as each plan reports its pictures to the media service), named
+// through the index in batches of 200 ids, never a read per plan (media.md "Usage"). The person themself only.
+async function usage(ctx: RouteContext, media: MediaClient): Promise<Response> {
+  const caller = await galleryCallerOf(ctx);
+  if (caller instanceof Response) return caller;
+  // The index, asked only when some picture is placed.
+  const index = () => {
+    const client = indexFor(ctx.env, grantCallerOf(ctx));
+    return client ? async (ids: string[]) => (await client.lookupItems(ids)).items : null;
+  };
+  return answerOf(await galleryUsageAnswer({ media, caller, index }), PRIVATE);
+}
+
+// DELETE /api/images/{id}[?team=]: the person's own picture, or a team's by its admins alone (media.md "Team
+// galleries"). Cards and forms that hold it show a broken picture. The person themself only.
+async function remove(ctx: RouteContext, media: MediaClient, imageId: string): Promise<Response> {
+  if (imageId.length > IMAGE_ID_MAX) return notFound();
+  const caller = await galleryCallerOf(ctx);
+  if (caller instanceof Response) return caller;
+  return answerOf(await galleryDeleteAnswer({ media, caller, imageId }));
+}
+
+const PRIVATE = { 'Cache-Control': 'private, no-store' };
+
+// The gallery's caller: the person themself, signed in or a guest, never a workbench session or an API token.
+async function galleryCallerOf(ctx: RouteContext): Promise<GalleryCaller | Response> {
   if (ctx.workbench || ctx.token) return forbidden();
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const listed = await media.list(await mediaOwner(owner));
-  if (!listed.ok) return serviceAnswer(listed);
-  return json(
-    // With Pro on, what the person's pictures use of their Image Storage, as the service counted it.
-    { images: listed.value.images.map(imageSummary), ...galleryStorageOf(listed.value) },
-    { headers: { 'Cache-Control': 'private, no-store' } },
-  );
+  return {
+    person: owner,
+    own: await mediaOwner(owner),
+    team: teamParam(ctx),
+    teams: teamsOf(ctx, owner),
+  };
+}
+
+// The door's answer as this api's Response.
+function answerOf(answer: GalleryAnswer, headers?: Record<string, string>): Response {
+  if (answer.unavailable) return imagesUnavailable();
+  if (answer.notFound) return notFound();
+  return json(answer.body, { status: answer.status, ...(headers ? { headers } : {}) });
 }
 
 // POST /api/images/{id}/claim?p={planId}: a picture already in the person's gallery taken for plan `p` (a form's

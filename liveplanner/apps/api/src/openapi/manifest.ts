@@ -81,6 +81,13 @@ export interface RouteSpec {
 // are the ONLY hand-written shapes; the payloads they reference come from the
 // generated component schemas.
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+// A team's gallery, for a member (liveworkspace/docs/specs/006-media/media.md "Team galleries").
+const teamGalleryQuery = {
+  name: 'team',
+  required: false,
+  description: "A team's gallery instead of the caller's own, for a member; 404 otherwise.",
+};
+
 // With subscriptions on, what the caller's pictures use of their Image Storage, on the list of their images
 // (liveworkspace/docs/specs/006-media/media.md "With Pro on"); left out with them off.
 const imageStorage = {
@@ -2094,7 +2101,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 404, 503],
   },
 
-  // ---- Images (docs/specs/026-plan/item-types.md "Image fields") ----
+  // ---- Images (docs/specs/026-plan/item-types.md "Image fields"; the Explorer's Image Gallery, Work Tracker 1612) ----
   {
     method: 'POST',
     path: '/images',
@@ -2110,6 +2117,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         required: false,
         description:
           "The plan the picture is for; left out (an offline plan), it only goes into the caller's gallery.",
+      },
+      {
+        name: 'team',
+        required: false,
+        description:
+          "Instead of p: the team whose gallery the picture goes into (the Explorer's team Gallery), for a member; 404 otherwise.",
       },
     ],
     requestSchema: { type: 'string', format: 'binary' },
@@ -2130,6 +2143,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           required: ['id', 'contentType', 'byteSize', 'width', 'height', 'createdAt'],
         },
         deduped: { type: 'boolean' },
+        // With ?team=: the team the picture went to.
+        team: {
+          type: 'object',
+          properties: { id: { type: 'string' }, name: { type: 'string' } },
+          required: ['id', 'name'],
+        },
       },
       required: ['image', 'deduped'],
     },
@@ -2177,8 +2196,9 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "The caller's own gallery, every app's pictures, newest first (a form's picture picker's Your Images). Never for a token or a workbench session.",
+      "The caller's own gallery, every app's pictures, newest first (a form's picture picker's Your Images, and the Explorer's Image Gallery), or with team a team's for a member, with space saying whether they are its admin. Never for a token or a workbench session.",
     auth: 'guest-or-clerk',
+    query: [teamGalleryQuery],
     responseSchema: {
       type: 'object',
       properties: {
@@ -2199,10 +2219,61 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           },
         },
         storage: imageStorage,
+        // With ?team=: the team gallery, and whether the caller is its admin (who alone deletes).
+        space: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+            admin: { type: 'boolean' },
+          },
+          required: ['id', 'name', 'admin'],
+        },
       },
       required: ['images'],
     },
-    statuses: [200, 400, 403, 503],
+    statuses: [200, 400, 403, 404, 503],
+  },
+  {
+    method: 'GET',
+    path: '/images/usage',
+    segment: 'images',
+    tag: 'Images',
+    summary:
+      "The Image Gallery's Used in: each of the gallery's pictures to the items, in every app, that place it (the caller's own, or for a team's gallery every item they can open), named through the index in batches. Never for a token or a workbench session.",
+    auth: 'guest-or-clerk',
+    query: [teamGalleryQuery],
+    responseSchema: {
+      type: 'object',
+      properties: {
+        // Image id to the items placing it; an image placed nowhere is absent.
+        usage: {
+          type: 'object',
+          additionalProperties: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                name: { type: 'string' },
+                app: { type: 'string' },
+                // In the owner's Trash: still a use.
+                trashed: { type: 'boolean' },
+              },
+              required: ['id', 'name', 'app'],
+            },
+          },
+        },
+        // Images whose items could not be checked (past 5,000, or a failed lookup): never unused.
+        unchecked: { type: 'array', items: { type: 'string' } },
+        // Images a Library item holds: used, though no item places them.
+        library: { type: 'array', items: { type: 'string' } },
+        // The media service or the index was unreachable: nothing was checked.
+        unknown: { type: 'boolean' },
+      },
+      required: ['usage', 'unchecked'],
+    },
+    statuses: [200, 400, 403, 404, 503],
   },
   {
     method: 'POST',
@@ -2232,6 +2303,22 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     query: [{ name: 'p', required: false, description: 'The plan whose card shows the picture.' }],
     responseSchema: { type: 'string', format: 'binary' },
     statuses: [200, 404, 503],
+  },
+  {
+    method: 'DELETE',
+    path: '/images/{id}',
+    segment: 'images',
+    tag: 'Images',
+    summary:
+      "Delete a picture from the caller's gallery, or with team from a team's, by its admins alone (403 admin_only for a member). Cards that hold it show a broken picture. Never for a token or a workbench session.",
+    auth: 'guest-or-clerk',
+    query: [teamGalleryQuery],
+    responseSchema: {
+      type: 'object',
+      properties: { ok: { type: 'boolean' } },
+      required: ['ok'],
+    },
+    statuses: [200, 400, 403, 404, 503],
   },
 
   // ---- Walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md) ----
