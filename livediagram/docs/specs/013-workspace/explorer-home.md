@@ -11,8 +11,10 @@ answers the question a returning person brings, in one screen: "what was I worki
   drawing today?" (`heroWords` for the Canvas kind), its status pill counts canvases in every space the person is in (My Work and each team, each canvas once), and its search field's button
   is **New Canvas**, the `/new` flow ([Explorer structure](explorer-structure.md#what-livediagram-lends-it)).
 - **What it makes.** The hero shows livediagram's four kinds of work, a **Flowchart**, a **Mind Map**, a
-  **Whiteboard** and a **Workshop**, each a small picture in livediagram's blue that starts one (`/new?template=`
-  `flowchart`, `mindmap`, `whiteboard`, `blank-session`), laid out as every app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero").
+  **Whiteboard** and a **Workshop**, each a small picture in livediagram's blue that opens its mode's start on the
+  category holding it, with nothing made until a pick (`/new?category=processes`, `?category=ideas`,
+  `?mode=draw&category=recommended`, `?mode=workshop&category=recommended`; [New document
+  route](../007-editor/new-document-route.md) "Start first", Work Tracker 1617), laid out as every app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero").
 - **The first run.** When Home finds nothing yet, the shared Explorer shows its welcome in place of empty lists, from
   livediagram's welcome manifest (`packages/templates/welcome.json`, the package's `./welcome.json` export: the blanks and Popular templates it offers
   to start from), loaded once, only then. The manifest is written beside the template catalogue by

@@ -12,11 +12,13 @@ answers the question a returning person brings, in one screen: "what was I worki
   is **New Space**, the `/new` flow ([Explorer structure](explorer-structure.md#what-livehuddle-lends-it)).
 - **What it makes.** The hero shows livehuddle's four Spaces, a **Virtual Office**, a **Team Pod**, a **Coworking
   Space** and an **All-Hands Hall**, each its floor plan with a few avatars in it, drawn in livehuddle's green, that
-  starts one (`/new?template=` `virtual-office`, `team-pod`, `coworking-space`, `all-hands-hall`), laid out as every
+  opens Start a Space on the category holding it, with nothing made until a pick (`/new?category=office` for the
+  first three, `?category=events` for the All-Hands Hall; [New document route](../007-editor/new-document-route.md)
+  "Start first", Work Tracker 1617), laid out as every
   app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on
   Home's hero"). Blank Space, the catalogue's fifth template, is the hero's New Space. Under All Apps livehuddle's
   tile is the Virtual Office, named **Space**. `apps/editor/lib/explorer-work-kinds.test.ts` holds every kind to a
-  template `/new` opens ([Templates by mode](../007-editor/templates-by-mode.md)).
+  category Start a Space shows that holds its Space ([Templates by mode](../007-editor/templates-by-mode.md)).
 - **The first run.** When Home finds nothing yet, the shared Explorer shows its welcome in place of empty lists, from
   livehuddle's welcome manifest (`packages/templates/welcome.json`, the package's `./welcome.json` export: the blanks and Popular templates it offers
   to start from), loaded once, only then. The manifest is written beside the template catalogue by

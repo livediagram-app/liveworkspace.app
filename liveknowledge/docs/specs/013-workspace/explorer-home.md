@@ -34,8 +34,9 @@ loaded once, only then, in a chunk of its own (`liveworkspace/apps/site/lib/expl
 Beside the field (from `lg` up) or under it, the hero shows **what liveknowledge makes**: a **Company Wiki**, a
 **Team Handbook**, an **Engineering Handbook** and **Runbooks**, each a small picture with its name, laid out as every
 app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on
-Home's hero"; `packages/explorer/src/hero/work-kinds.tsx`). Each starts that knowledgebase whole
-(`/new?structure=`). **Nothing is fetched** to draw them.
+Home's hero"; `packages/explorer/src/hero/work-kinds.tsx`). Each opens the start on the group holding it, with nothing made until a pick
+(`/new?category=team` for the first two, `?category=engineering` for the others; [New document
+route](../007-editor/new-document-route.md) "Start first", Work Tracker 1617). **Nothing is fetched** to draw them.
 
 **It comes and goes with Home.** Leaving Home for another Explorer page folds the hero away (its height to nothing as
 it fades), and the page under it slides up; returning to Home unfolds it again, over the `long` motion token

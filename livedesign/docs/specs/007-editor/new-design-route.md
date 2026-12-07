@@ -15,6 +15,26 @@ one editor mode, Pages, so it makes the design as it mounts (`apps/live/app/new/
 | `/new`                | Create a design and open it     | Identity, the create, the in-place handoff to the editor.                                                               |
 | `/design`             | The editor's own empty route    | Hands off to `/new`.                                                                                                    |
 
+## Start first
+
+`/new?category=<id>` (a tile in "What you can make" on Explorer Home's hero,
+[one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero",
+Work Tracker 1617) is the one `/new` that makes nothing on arrival. It shows the start on that category, over the editor's
+header and plain ground (`app/new/StartFirstScreen.tsx`, the shared `StartFirstScreen`), so the person picks a template
+or the blank before anything is made. An unknown category shows the start on its usual first one.
+
+- **Back**, or the start's ×, returns to the page the link was pressed on (Home) with nothing made. A restore from the
+  back/forward cache shows the start again, as it was; it never backs out.
+- **A pick** is handed on (`handStartChoice`, this browser tab's session storage, read once and only for two minutes),
+  then the blank design is made as `/new` makes one, and its first tab's own start makes the pick as though it were
+  pressed there, so every choice, and what it does, is the editor's own. A create that fails clears the hand-over;
+  Retry hands it again.
+- **A Community tile** goes to its copy, as it does in the editor, with no blank made first.
+- **Connect File**, and a search's matches in other modes, wait for the editor: they change a tab, and there is none
+  yet.
+- A link that says what to make (`?template=`, `?blank=1`, `?start=blank`) wins over `?category=`: it is made at
+  once, as before.
+
 ## Path scheme
 
 Editor URLs use a path segment rather than a query string. `output: 'export'` can't enumerate user-minted UUIDs
