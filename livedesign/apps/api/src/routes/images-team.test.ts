@@ -73,15 +73,16 @@ describe("a team's gallery, by role", () => {
     expect(body.team).toEqual({ id: 't1', name: 'Design' });
     const id = body.image.id;
 
-    for (const [who, teams] of [
-      ['user_ada', ADMIN],
-      ['user_bob', MEMBER],
+    for (const [who, teams, admin] of [
+      ['user_ada', ADMIN, true],
+      ['user_bob', MEMBER, false],
     ] as const) {
       const list = await call('GET', '/api/images?team=t1', who, teams);
       expect(list.status).toBe(200);
-      expect((await list.json<{ images: { id: string }[] }>()).images.map((i) => i.id)).toEqual([
-        id,
-      ]);
+      const listed = await list.json<{ images: { id: string }[]; space: unknown }>();
+      expect(listed.images.map((i) => i.id)).toEqual([id]);
+      // The Explorer offers Delete to admins alone (Work Tracker 1612: livedesign's list left `space` out).
+      expect(listed.space).toEqual({ id: 't1', name: 'Design', admin });
       expect((await call('GET', `/api/images/${id}`, who, teams)).status).toBe(200);
       expect((await call('GET', '/api/images/usage?team=t1', who, teams)).status).toBe(200);
     }
