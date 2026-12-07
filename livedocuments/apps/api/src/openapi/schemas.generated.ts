@@ -1110,6 +1110,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "type": "string"
       },
+      "roomAbove": {
+        "const": true,
+        "type": "boolean"
+      },
       "type": {
         "const": "zone",
         "type": "string"

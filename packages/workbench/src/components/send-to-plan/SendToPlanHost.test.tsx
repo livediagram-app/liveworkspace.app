@@ -77,7 +77,6 @@ describe('SendToPlanHost', () => {
         at: { x: 10, y: 10 },
         placement: 'below-start',
         docked: false,
-        quiet: true,
         actions: {
           cut: null,
           copy: vi.fn(),

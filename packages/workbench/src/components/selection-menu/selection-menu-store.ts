@@ -26,9 +26,6 @@ export type SelectionMenuAsk = {
   placement: 'below-start' | 'above-start';
   // Docked to the screen's edge on a touch screen, clear of the browser's own callout.
   docked: boolean;
-  // Opened by the press that picked the words as it let go: focus stays where it was (so ⌘C and the note keys still
-  // reach the words), and any other press or a scroll lets it go.
-  quiet?: boolean;
   actions: SelectionMenuActions;
 };
 

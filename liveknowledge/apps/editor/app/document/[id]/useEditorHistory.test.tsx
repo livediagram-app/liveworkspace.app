@@ -9,7 +9,7 @@ vi.mock('@liveworkspace/workbench/lib/announcer', () => ({ announce: vi.fn() }))
 // A locked tab pauses undo and redo on every route (docs/specs/008-canvas/canvas-and-palette.md
 // "A locked tab pauses undo and redo"): the flags the toolbar and the command palette read, and
 // the handlers the keyboard shortcuts call.
-function setup(tabLocked: boolean) {
+function setup(tabLocked: boolean, readStep?: { undo: boolean; redo: boolean }) {
   const undoHistory = vi.fn();
   const redoHistory = vi.fn();
   const { result } = renderHook(() =>
@@ -19,6 +19,7 @@ function setup(tabLocked: boolean) {
       canUndo: true,
       canRedo: true,
       tabLocked,
+      ...(readStep ? { readStep } : {}),
       tickTabs: vi.fn(),
       undoHistory,
       redoHistory,
@@ -47,5 +48,23 @@ describe('useEditorHistory on a locked tab', () => {
     result.current.redo();
     expect(undoHistory).toHaveBeenCalledTimes(1);
     expect(redoHistory).toHaveBeenCalledTimes(1);
+  });
+});
+
+// docs/specs/030-knowledgebase/links-and-embeds.md "What a send made": a send's embed put in while reading is one undo
+// step there too, under the read lens's lock; every other step stays paused (lib/page-edit/read-step.ts).
+describe('useEditorHistory with the step made while reading', () => {
+  it('undoes that step under the lock, and redoes it once undone', () => {
+    const undoing = setup(true, { undo: true, redo: false });
+    expect(undoing.result.current.canUndo).toBe(true);
+    expect(undoing.result.current.canRedo).toBe(false);
+    undoing.result.current.undo();
+    undoing.result.current.redo();
+    expect(undoing.undoHistory).toHaveBeenCalledTimes(1);
+    expect(undoing.redoHistory).not.toHaveBeenCalled();
+    const redoing = setup(true, { undo: false, redo: true });
+    expect(redoing.result.current.canUndo).toBe(false);
+    redoing.result.current.redo();
+    expect(redoing.redoHistory).toHaveBeenCalledTimes(1);
   });
 });

@@ -48,6 +48,11 @@ the graph to the index.
 - **Refusals** are fixed words: no words, too many words, a limit, built-in AI not set up or unable to answer, "The AI
   couldn't find a diagram in these words", or the provider's failure kind (`modelFailureWords`).
 
+## What it leaves on the page
+
+A send from a page's writing (the selection menu, the page toolbar) that succeeds embeds the diagram under the words'
+last paragraph, for a person who may change the page ([Links and embeds "What a send made"](../030-knowledgebase/links-and-embeds.md#what-a-send-made), Work Tracker 1619).
+
 ## Who sees it
 
 | Role                             | Entry                                          |

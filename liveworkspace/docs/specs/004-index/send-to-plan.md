@@ -182,9 +182,16 @@ of the browser's (Work Tracker 1462). It holds **Cut**, **Copy** and **Paste**, 
   the app registers them (`setSelectionNoteEntry`) and they show only while it says the session may note these words;
   where the session may note but not here (the app names why: a Title, a table), they show greyed with that reason
   under them. Elsewhere the rows are absent, and the menu opens for them alone where the session may note but not
-  send. Where the rows show, a press with a mouse, a pen or a trackpad that picks the words opens the menu by itself
-  as it lets go (Work Tracker 1597), under the words' last line where it let go, leaving focus where it was; a press
-  anywhere else closes it. An app with no note rows (livedocuments) keeps the menu to the right-click.
+  send.
+- **Never opened by picking words.** Picking words with a mouse, a pen, a trackpad or the keyboard opens nothing, in
+  every app, so copying them is left alone (owner, 2026-12-07, Work Tracker 1621: "this should only happen on a long
+  press or right click, not automatic"). The menu opens only on a right-click, a long press on a touch screen, or the
+  menu key (Shift+F10). A press anywhere else closes it.
+- **The send's place, embedded back** (Work Tracker 1619): in an app that keeps what a send made beside its words
+  (liveknowledge, [Links and embeds](../../../../liveknowledge/docs/specs/030-knowledgebase/links-and-embeds.md#what-a-send-made)),
+  a send from the selection menu or the page toolbar that succeeds hands the app the file it went to (the plan, or
+  the diagram on its tab), with the block the words end in. A send cancelled or refused hands nothing. An app that
+  registers nothing (livedocuments) is unchanged.
 - **Only while the session may send** (the "Who may send" above) **or note the words.** Where it can do neither (a
   guest with no note rows, Offline, an embed, Community), the browser's own menu is left alone, since the custom one
   would only repeat it. A guest who may comment in liveknowledge gets the menu with Copy, Comment and Add Action.

@@ -641,3 +641,49 @@ describe('SendToPlanDialog, back on the page (Work Tracker 1460)', () => {
     expect(screen.getByRole('button', { name: /Sprint 12/ })).toBeTruthy();
   });
 });
+
+describe('what the send made, for the place to embed (Work Tracker 1619)', () => {
+  const openTold = (c: ReturnType<typeof client>, onSent: () => void, onClose = vi.fn()) =>
+    render(
+      <SendToPlanDialog
+        request={{ places: [place('Fix login')], noun: 'words', onSent }}
+        sourceId="D"
+        sourceTitle="Retro"
+        onClose={onClose}
+        client={c as never}
+        today={TODAY}
+      />,
+    );
+  const ready = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /Sprint/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Send to Plan' }).hasAttribute('disabled')).toBe(
+        false,
+      ),
+    );
+  };
+
+  it('tells the place the plan once the cards are made', async () => {
+    const onSent = vi.fn();
+    const onClose = vi.fn();
+    openTold(client(), onSent, onClose);
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Plan' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSent).toHaveBeenCalledTimes(1);
+    expect(onSent).toHaveBeenCalledWith({
+      item: { app: 'liveplanner', itemId: 'P' },
+      name: 'Sprint',
+    });
+  });
+
+  it('tells nothing when the send fails or the picker closes', async () => {
+    const onSent = vi.fn();
+    openTold(client({ sendToPlan: vi.fn().mockRejectedValue(new Error('down')) }), onSent);
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Plan' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onSent).not.toHaveBeenCalled();
+  });
+});

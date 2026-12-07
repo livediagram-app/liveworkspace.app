@@ -27,6 +27,7 @@ function stateOf(
   const nodes = blocks.map(node);
   const $from = {
     depth: sel.depth ?? 1,
+    parentOffset: 1,
     node: () => nodes[sel.block ?? 0]!,
     parent: nodes[sel.block ?? 0]!,
   };
@@ -49,7 +50,17 @@ function stateOf(
         });
       },
       content: { size: 100 },
-      resolve: () => $from,
+      // The selection's start, else the block holding the position (its offset in it).
+      resolve: (pos: number) => {
+        if (pos === sel.from) return $from;
+        let start = 0;
+        for (const n of nodes) {
+          if (pos < start + n.nodeSize)
+            return { depth: 1, parentOffset: pos - start - 1, node: () => n, parent: n };
+          start += n.nodeSize;
+        }
+        return $from;
+      },
       textBetween: () => 'picked words',
     },
     selection: { from: sel.from, to: sel.to ?? sel.from, $from },
@@ -97,6 +108,13 @@ describe('the words a send from the writing takes', () => {
     expect(articleSendPick(stateOf(blocks, { from: 1 }))).toEqual({
       blockId: 'b1',
       text: 'Ship it',
+    });
+    // Across two blocks: the one they end in too (Work Tracker 1619).
+    const two = [...blocks, { id: 'b2', text: 'Then test' }];
+    expect(articleSendPick(stateOf(two, { from: 1, to: 12 }))).toEqual({
+      blockId: 'b1',
+      text: 'picked words',
+      lastBlockId: 'b2',
     });
     expect(articleSendPick(stateOf(blocks, { from: 0, depth: 0 }))).toBeNull();
     expect(articleSendPick(stateOf([{ id: '', text: 'x' }], { from: 1 }))).toBeNull();

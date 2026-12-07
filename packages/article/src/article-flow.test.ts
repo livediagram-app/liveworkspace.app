@@ -98,6 +98,27 @@ describe('article writing: reading it', () => {
     expect(
       parseArticleBlock({ id: 'a', type: 'zone', zone: 'other', width: 50, height: 50 }),
     ).toBeUndefined();
+    // Room above for its object's tools: kept when true, dropped otherwise.
+    expect(
+      parseArticleBlock({
+        id: 'a',
+        type: 'zone',
+        zone: 'object',
+        width: 50,
+        height: 50,
+        roomAbove: true,
+      }),
+    ).toMatchObject({ roomAbove: true });
+    expect(
+      parseArticleBlock({
+        id: 'a',
+        type: 'zone',
+        zone: 'object',
+        width: 50,
+        height: 50,
+        roomAbove: 1,
+      }),
+    ).not.toHaveProperty('roomAbove');
     expect(parseArticleBlock({ id: '', type: 'divider' })).toBeUndefined();
     expect(parseArticleBlock({ id: 'a', type: 'video' })).toBeUndefined();
   });

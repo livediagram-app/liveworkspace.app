@@ -51,6 +51,46 @@ embed, placed from the slash menu, which is not the card described below: the bl
   the frame with "You Don't Have Access to This".
 - External links (YouTube, Figma, Loom and the rest) embed as they do in livedocuments, and land aligned left too.
 
+## What a send made
+
+Owner, 2026-12-07 (Work Tracker 1619): "in a knowledgebase if I select text and send to a plan or a diagram etc, under
+that paragraph should be added an embed to the place I output to". Words sent from a page's writing leave a trace the
+reader can open: the file they went to, embedded under them.
+
+- **Which sends.** Send to Plan and Send to Diagram from the writing: the
+  [selection menu](../../../../liveworkspace/docs/specs/004-index/send-to-plan.md#the-selection-menu) on words picked
+  (reading or editing), and the page toolbar's while editing. They are the sends a page's writing has; a send to
+  another kind of file added later takes the same path. A send from a canvas element, a thread or an Ask answer adds
+  nothing.
+- **When.** Only once the send succeeds: the cards made, the diagram drawn. A send closed, cancelled or refused adds
+  nothing; so does Open Card on words already sent.
+- **What.** The platform's live embed of the file the words went to, as Embed File places one (spanning the text
+  column, 4:3, aligned left): the plan, whole (a board is not a tab of it), or the diagram on the tab drawn (a new
+  diagram shows whole). Its name is the file's as the send named it; its picture arrives as any live embed's does. It
+  keeps room above it for its tools (move, open), so they never cover the words' last line.
+- **Where.** Directly under the block the words end in: one paragraph's words go under it; words across several
+  paragraphs go under the last of them. Words that end before the first character of a later paragraph (a triple
+  click reaches its start) end in the paragraph before it. Under a list or a table it goes after the whole list or
+  table, the block the words are in.
+- **Once.** A send again of the same words to the same file (Send Again, or a diagram's Update) adds no second embed
+  when the block after them is already an embed of that file.
+- **Who.** Only a person who may change the page: an Editor or a Participant (inserting an embed is writing, below),
+  on a page that is not locked. A Viewer's or a link visitor's send makes its card or diagram and adds nothing to the
+  page. Reading, the embed is written straight into the page as saved, as a comment on words is
+  ([Comments on the writing](page-comments.md#comments-on-the-writing)); editing, into the draft with the rest of the
+  edit.
+- **One edit.** The embed goes in as one change of the page: one undo step, synced to everyone on the page like any
+  edit, so a paragraph someone else is writing meanwhile is untouched. Everything below it moves down with the
+  writing in that same change: every later embed, picture or drawing with its zone, and the page as much taller, so
+  nothing lands on top of what was there, reading or editing. On a page drawn narrower than it is stored (a narrow
+  window, [the narrow view](blueprints/page-surface.md)), the embed is written in the page's stored places: the new
+  zone placed by the nearest embed above it, and everything below moved down by what the zone takes.
+- **Undo while reading.** Reading pauses undo, as any lock does, but for this one step: while the embed is the newest
+  change, Undo (Cmd+Z or Ctrl+Z) takes it back, what it moved down with it, and Redo puts it again. Any other step
+  (made while editing) stays paused while reading.
+- **A reader who can't open the file** sees the embed's own "You Don't Have Access to This", with its name and
+  **Open** as for any embed ([Live embeds](../../../../liveworkspace/docs/specs/004-index/live-embeds.md)).
+
 ## Connected files in the sidebar
 
 Owner, 2026-11-21: "Connect File shouldn't be a tab, we should be able to add it to the sidebar and then clicking it

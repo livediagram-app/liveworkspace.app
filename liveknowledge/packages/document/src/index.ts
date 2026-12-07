@@ -164,6 +164,7 @@ export * from './page-meta-row';
 export * from './article-notes';
 export * from './article-note-anchors';
 export * from './article-intake';
+export * from './article-sent-embed';
 export * from '@liveworkspace/article/article-markdown';
 export * from '@liveworkspace/article/article-markdown-io';
 export * from './article-readability';

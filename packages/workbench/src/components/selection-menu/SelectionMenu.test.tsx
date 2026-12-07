@@ -22,7 +22,7 @@ const verbs = (over: Partial<SelectionMenuActions> = {}): SelectionMenuActions =
   ...over,
 });
 
-function open(actions: SelectionMenuActions, docked = false, quiet = false) {
+function open(actions: SelectionMenuActions, docked = false) {
   const anchor = document.createElement('div');
   document.body.append(anchor);
   act(() => {
@@ -31,7 +31,6 @@ function open(actions: SelectionMenuActions, docked = false, quiet = false) {
       at: { x: 40, y: 60 },
       placement: 'below-start',
       docked,
-      quiet,
       actions,
     });
   });
@@ -110,14 +109,12 @@ describe('the selection menu', () => {
     expect(currentSelectionMenu()).not.toBeNull();
   });
 
-  it('opened by the press that picked the words, shows its keys and moves no focus', async () => {
+  it('shows the note rows’ keys, and focuses its first row from a right-click or the menu key', async () => {
     render(<SelectionMenuHost />);
-    const before = document.activeElement;
-    open(verbs({ comment: vi.fn(), addAction: vi.fn() }), false, true);
+    open(verbs({ comment: vi.fn(), addAction: vi.fn() }));
     const comment = await screen.findByRole('menuitem', { name: /^Comment/ });
     expect(comment.textContent).toMatch(/(⌘⌥M|Ctrl\+Alt\+M)$/);
-    await new Promise((done) => setTimeout(done, 50));
-    expect(document.activeElement).toBe(before);
+    await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('menuitem'));
   });
 
   it('adds Comment and Add Action after Copy where the app notes the words, and leaves out the sends it may not make', async () => {

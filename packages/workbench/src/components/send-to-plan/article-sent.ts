@@ -9,7 +9,7 @@
 import { elementSends, onSendsChanged } from './send-store';
 import { elementDiagramSends, onDiagramSendsChanged } from '../send-to-diagram/diagram-send-store';
 import { diagramChipDom } from '../send-to-diagram/diagram-chip-dom';
-import { sentChipDom, type ArticlePick } from './article-send-dom';
+import { endBlockOf, sentChipDom, type ArticlePick } from './article-send-dom';
 import { bindSelectionMenu } from '../selection-menu/article-selection-menu';
 
 type PMNode = {
@@ -18,7 +18,12 @@ type PMNode = {
   readonly nodeSize: number;
   readonly textContent: string;
 };
-type PMResolved = { readonly depth: number; node(depth: number): PMNode; readonly parent: PMNode };
+type PMResolved = {
+  readonly depth: number;
+  readonly parentOffset: number;
+  node(depth: number): PMNode;
+  readonly parent: PMNode;
+};
 type PMDoc = PMNode & {
   forEach(f: (node: PMNode, offset: number, index: number) => void): void;
   readonly content: { readonly size: number };
@@ -67,7 +72,8 @@ export type ArticleSentDraw<Deco, Set, State extends PMState> = {
 const SENT = 'article-sent';
 
 /** The words a send takes: those picked (in one block or several), else those of the paragraph, item or table cell the
- *  caret is in; null with none. The place is the top-level block they start in. */
+ *  caret is in; null with none. The place is the top-level block they start in; words across several blocks name the
+ *  one they end in too (`lastBlockId`). */
 export function articleSendPick(state: PMState): ArticlePick | null {
   const { from, to, $from } = state.selection;
   if ($from.depth < 1) return null;
@@ -76,7 +82,9 @@ export function articleSendPick(state: PMState): ArticlePick | null {
   const text = (
     from < to ? state.doc.textBetween(from, to, '\n', ' ') : $from.parent.textContent
   ).trim();
-  return text ? { blockId, text } : null;
+  if (!text) return null;
+  const lastBlockId = from < to ? endBlockOf(state.doc, to, blockId) : blockId;
+  return lastBlockId !== blockId ? { blockId, text, lastBlockId } : { blockId, text };
 }
 
 /** A transaction that only redraws the chips: no commit, no toolbar update. */

@@ -198,6 +198,15 @@ export function SendToDiagramDialog({
         action: { label: 'Open Diagram', onSelect: () => window.open(href, '_blank', 'noopener') },
       });
       onClose();
+      // The diagram, on the tab drawn unless it is new (its only tab), for the place the words came from to embed back.
+      const title = send?.diagram.title || item.title;
+      request.onSent?.({
+        item: { app: 'livediagram', itemId: send?.diagram.id ?? item.id },
+        name: title,
+        ...(where.mode !== 'new' && send?.tabId
+          ? { tab: { id: send.tabId, name: name.trim() } }
+          : {}),
+      });
     } catch (err) {
       tab?.close();
       workbench.track('UI', 'Refused', 'SendToDiagram');

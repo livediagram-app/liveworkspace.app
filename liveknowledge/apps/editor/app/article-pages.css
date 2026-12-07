@@ -259,6 +259,11 @@
   outline-offset: 2px;
   transition: outline-color 120ms ease;
 }
+/* Room above for its object's tools (an embed's move and open buttons sit over its top edge), so they never cover the
+   line above: what a send made, embedded under its words (links-and-embeds.md "What a send made"). */
+.article-flow .article-zone.article-zone-room-above {
+  margin-top: max(calc(0.4 * var(--article-line)), 44px);
+}
 .article-flow .article-zone-inline.article-zone-align-center {
   margin-left: auto;
   margin-right: auto;

@@ -72,7 +72,7 @@ describe('the entry', () => {
     const stop = onSendToDiagram((r) => heard.push(r));
     sendArticleWordsToDiagram(null);
     sendArticleWordsToDiagram({ blockId: 'b2', text: ' ' });
-    sendArticleWordsToDiagram({ blockId: 'b2', text: 'Ship it' }, 'Release');
+    sendArticleWordsToDiagram({ blockId: 'b2', text: 'Ship it' }, { label: 'Release' });
     sendArticleWordsToDiagram({ blockId: 'b3', text: 'Plain' });
     expect(heard.map((r) => [r.elementId, r.label])).toEqual([
       ['b2', 'Release'],
@@ -129,7 +129,7 @@ describe("an article's words", () => {
     sendArticleWordsToDiagram(null);
     sendArticleWordsToDiagram({ blockId: 'b1', text: '  ' });
     expect(heard).toEqual([]);
-    sendArticleWordsToDiagram({ blockId: 'b1', text: 'Words' }, 'Onboarding');
+    sendArticleWordsToDiagram({ blockId: 'b1', text: 'Words' }, { label: 'Onboarding' });
     expect(heard[0]).toMatchObject({ words: 'Words', elementId: 'b1', label: 'Onboarding' });
     stop();
   });

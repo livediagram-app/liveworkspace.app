@@ -94,7 +94,7 @@ function drawEntry(who: Who) {
     state: {
       doc: {
         content: { size: 100 },
-        resolve: () => ({ depth: 1, node: () => ({ attrs: { id: 'b1' } }) }),
+        resolve: () => ({ depth: 1, parentOffset: 1, node: () => ({ attrs: { id: 'b1' } }) }),
       },
       tr: { deleteSelection: vi.fn() },
     },
@@ -128,12 +128,13 @@ const letGo = (pointerType = 'mouse') => {
 
 describe('Comment and Add Action in the selection menu, by role', () => {
   for (const who of WRITERS)
-    it(`opens the menu with them for ${who === 'editor' ? 'an' : 'a'} ${who} once the press lets go`, () => {
-      const { addReadingNote, pickWords, unbind } = drawEntry(who);
+    it(`gives ${who === 'editor' ? 'an' : 'a'} ${who} them on a right-click, never on the pick itself (Work Tracker 1621)`, () => {
+      const { addReadingNote, pickWords, writing, unbind } = drawEntry(who);
       pickWords();
       letGo();
+      expect(currentSelectionMenu()).toBeNull();
+      fireEvent.contextMenu(writing, { clientX: 410, clientY: 310, button: 2 });
       const menu = currentSelectionMenu()!;
-      expect(menu.quiet).toBe(true);
       expect(menu.actions.comment).toBeTruthy();
       expect(menu.actions.noteWhy).toBeNull();
       menu.actions.addAction!();
@@ -142,9 +143,10 @@ describe('Comment and Add Action in the selection menu, by role', () => {
     });
 
   it('floats nothing over the words: no toolbar, the one menu carries the rows', () => {
-    const { pickWords, unbind } = drawEntry('editor');
+    const { pickWords, writing, unbind } = drawEntry('editor');
     pickWords();
     letGo();
+    fireEvent.contextMenu(writing, { clientX: 410, clientY: 310, button: 2 });
     expect(screen.queryByRole('toolbar')).toBeNull();
     expect(document.querySelector('[data-reading-note-bar]')).toBeNull();
     unbind();
@@ -159,7 +161,7 @@ describe('Comment and Add Action in the selection menu, by role', () => {
     unbind();
   });
 
-  it('greys them with the reason in the Title and a table’s cell, and opens nothing by itself there', () => {
+  it('greys them with the reason in the Title and a table’s cell', () => {
     // The menu a right-click opens there is the sends' (a session that may send).
     setSendSource('K', null, { planSends: vi.fn().mockResolvedValue({ sends: [] }) });
     setSendHere({ app: 'liveknowledge', tabId: 't1' });
@@ -181,9 +183,9 @@ describe('Comment and Add Action in the selection menu, by role', () => {
   });
 
   it('puts a comment on the words with ⌘⌥M (Ctrl+Alt+M), and the menu goes', () => {
-    const { addReadingNote, pickWords, unbind } = drawEntry('participant');
+    const { addReadingNote, pickWords, writing, unbind } = drawEntry('participant');
     pickWords();
-    letGo();
+    fireEvent.contextMenu(writing, { clientX: 410, clientY: 310, button: 2 });
     expect(currentSelectionMenu()).not.toBeNull();
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     fireEvent.keyDown(document, { code: 'KeyM', altKey: true, metaKey: mac, ctrlKey: !mac });

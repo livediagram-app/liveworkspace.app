@@ -39,9 +39,11 @@ export type ArticleEditorHandle = {
     from: number,
     to: number,
   ) => { x: number; y: number; w: number; h: number } | null;
-  // A zone put into the writing at the block boundary nearest a canvas point (or after the block
-  // the caret is in), the writing so far taken as written: its blocks, the zone's id, and where it
-  // landed (its page by index among the article's pages, and its spot from that page's corner).
+  // A zone put into the writing at the block boundary nearest a canvas point, after the top-level
+  // block with an id (`after`: what a send made, embedded under its words; null with no such block),
+  // or after the block the caret is in, the writing so far taken as written: its blocks, the zone's
+  // id, and where it landed (its page by index among the article's pages, and its spot from that
+  // page's corner).
   insertZone: (
     spec: {
       zone: 'object' | 'drawing';
@@ -49,14 +51,21 @@ export type ArticleEditorHandle = {
       height: number;
       // Its place across the text; absent is the zone's default, centre.
       align?: import('@liveknowledge/document').ArticleZoneAlign;
+      // Room above for its object's tools (ArticleZoneBlock.roomAbove).
+      roomAbove?: true;
     },
-    near: { x: number; y: number } | null,
+    near: { x: number; y: number } | { after: string } | null,
   ) => {
     id: string;
     blocks: import('@liveknowledge/document').ArticleBlock[];
     index: number;
     x: number;
     y: number;
+    // Every zone of the writing where it lies now, the new one too (as a layout's FlowLayout.zones): what the
+    // insert pushed down settles by these in the same edit where no layout of the writer's settles it (reading).
+    zones: { id: string; index: number; x: number; y: number; height: number }[];
+    // How much further down the writing's last line ends than before the insert, canvas px.
+    grown: number;
   } | null;
   // Each of the article's pages' block ids, in order, as laid out now (a block starting on a page
   // is that page's).

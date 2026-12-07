@@ -122,6 +122,9 @@ export type ArticleZoneBlock = {
   align?: ArticleZoneAlign;
   width: number;
   height: number;
+  // Room above it for its object's tools, so they never cover the line above: what a send made, embedded under its
+  // words (liveknowledge/docs/specs/030-knowledgebase/links-and-embeds.md "What a send made"). Absent is none.
+  roomAbove?: true;
   // Where the zone was last laid out: the page it fell on and its top-left from that page's
   // top-left corner (canvas px). Elements whose centre is inside it there are its elements
   // (livedocuments/docs/specs/007-editor/article-pages.md "Zones"). Absent until first laid out.
@@ -378,6 +381,7 @@ export function parseArticleBlock(v: unknown): ArticleBlock | undefined {
         ...(b.align === 'left' || b.align === 'right' ? { align: b.align } : {}),
         width,
         height,
+        ...(b.roomAbove === true ? { roomAbove: true as const } : {}),
         ...(at && typeof at === 'object' && isId(at.page) && finite(at.x) && finite(at.y)
           ? { at: { page: at.page, x: at.x, y: at.y } }
           : {}),

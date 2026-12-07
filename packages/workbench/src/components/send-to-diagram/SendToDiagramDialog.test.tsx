@@ -12,6 +12,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn(), warning: vi.f
 vi.mock('../../hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('../../lib/index-client', () => ({ indexClient: {} }));
 
+import type { SentTarget } from '../send-to-plan/sent-embed-entry';
 import { SendToDiagramDialog, diagramName } from './SendToDiagramDialog';
 import { elementDiagramSends, setDiagramSendSource } from './diagram-send-store';
 
@@ -53,6 +54,7 @@ function setup(
     earlier?: DiagramSend | null;
     items?: unknown[];
     linkedTabs?: ReturnType<typeof vi.fn>;
+    onSent?: (target: SentTarget) => void;
   } = {},
 ) {
   const drafter = over.drafter ?? vi.fn().mockResolvedValue(GRAPH);
@@ -67,7 +69,7 @@ function setup(
   const open = vi.spyOn(window, 'open').mockReturnValue(tab as never);
   const dialog = (
     <SendToDiagramDialog
-      request={request}
+      request={over.onSent ? { ...request, onSent: over.onSent } : request}
       source={source}
       sourceTitle="Handbook"
       drafter={drafter as never}
@@ -380,6 +382,53 @@ describe('SendToDiagramDialog', () => {
 });
 
 // Connect as tabs (connected-tabs.md "Linked from a Send to").
+describe('what the send made, for the place to embed (Work Tracker 1619)', () => {
+  it('tells the place a new diagram, whole, once it is drawn', async () => {
+    const onSent = vi.fn();
+    const { onClose } = setup({ onSent });
+    await previewThenMake();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSent).toHaveBeenCalledWith({
+      item: { app: 'livediagram', itemId: 'D' },
+      name: 'Onboarding diagram',
+    });
+  });
+
+  it('tells the place the tab it redrew', async () => {
+    const onSent = vi.fn();
+    const { onClose } = setup({ onSent, earlier: SEND });
+    await previewThenMake('Update Tab');
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSent).toHaveBeenCalledWith({
+      item: { app: 'livediagram', itemId: 'D' },
+      name: 'Onboarding diagram',
+      tab: { id: 'tab-1', name: 'Onboarding diagram' },
+    });
+  });
+
+  it('names the item the index gave when it recorded no send', async () => {
+    const onSent = vi.fn();
+    const send = vi
+      .fn()
+      .mockResolvedValue({ item: { id: 'D2', title: 'Plain' }, link: 'https://ld/document/D2' });
+    const { onClose } = setup({ onSent, send });
+    await previewThenMake();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSent).toHaveBeenCalledWith({
+      item: { app: 'livediagram', itemId: 'D2' },
+      name: 'Plain',
+    });
+  });
+
+  it('tells nothing when the index refuses', async () => {
+    const onSent = vi.fn();
+    setup({ onSent, send: vi.fn().mockRejectedValue(new Error('down')) });
+    await previewThenMake();
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(onSent).not.toHaveBeenCalled();
+  });
+});
+
 describe('connect as tabs', () => {
   it('links the source with the new diagram once it is made, naming the diagram it will be', async () => {
     const { linkedTabs, linkTabs, onClose } = setup();

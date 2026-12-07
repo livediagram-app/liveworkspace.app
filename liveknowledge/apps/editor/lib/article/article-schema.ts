@@ -324,6 +324,8 @@ export const articleSchema = new Schema({
         align: { default: 'center' },
         width: { default: 400 },
         height: { default: 240 },
+        // Room above for its object's tools (ArticleZoneBlock.roomAbove).
+        roomAbove: { default: false },
         // Where it was last laid out (ArticleZoneAt), kept as it is: the layout settle's to change.
         at: { default: null },
       },
@@ -331,10 +333,11 @@ export const articleSchema = new Schema({
       parseDOM: [],
       toDOM(node): DOMOutputSpec {
         const { zone, wrap, align, width, height } = node.attrs as Record<string, string | number>;
+        const room = node.attrs.roomAbove === true ? ' article-zone-room-above' : '';
         return [
           'div',
           {
-            class: `article-block article-zone article-zone-${wrap} article-zone-align-${align}`,
+            class: `article-block article-zone article-zone-${wrap} article-zone-align-${align}${room}`,
             'data-block-id': textAttr(node.attrs, 'id'),
             'data-zone': zone,
             contenteditable: 'false',
