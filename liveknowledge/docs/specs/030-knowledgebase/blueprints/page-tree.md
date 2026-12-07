@@ -377,7 +377,8 @@ as every tab is, with `parent` placing it.
 - **Editor**: `lib/knowledge/connected-row-store.ts` asks the index where each row leads (`openConnection`, at most 4
   at once, once a connection per session, one store per knowledgebase for the last 8). `components/page-tree/`
   `ConnectedTreeRow.tsx` (the `<a target="_blank" rel="noopener">` row, the app's logo, the arrow-out mark, Can't
-  Open), `ConnectedRowMenu.tsx` (Open, Copy Link, Connect Again, the moves, Remove from Sidebar), `connected-rows.ts`
+  Open; its geometry is the page row's, from `page-tree-row-styles.ts`: `rowIndent`, the `rowGutter` chevron gutter
+  and the `ROW_ICON_SLOT` its logo stands in, so the two kinds of row cannot drift apart), `ConnectedRowMenu.tsx` (Open, Copy Link, Connect Again, the moves, Remove from Sidebar), `connected-rows.ts`
   (the tree's `connected` prop, the Can't Open words), `useConnectedRows.tsx` (the store, the verbs, the names that
   follow the files, the Connect File dialog), `AddToSidebar.tsx` (the foot's New Page and Add to Sidebar menu) and
   Connect File Here in `PageTreeRowMenu.tsx`. `components/connect/ConnectFileDialog.tsx` wraps the shared

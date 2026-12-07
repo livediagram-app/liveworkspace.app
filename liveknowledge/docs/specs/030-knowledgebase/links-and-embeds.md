@@ -60,6 +60,10 @@ opens that in a new tab". (This replaces the earlier ask that connected files sh
   document, design or Space) to the page tree as a **connected row**: led by its app's logo, its name following the
   file's own name, with a small arrow-out mark after it. It is placed like a page (at the top level or under a page)
   and moved by drag as pages are, but it holds no subpages.
+- **It stands in line with the pages.** A connected row shares a page row's geometry at every depth: the same indent
+  a level, the same chevron gutter (always empty, as it holds no subpages), its logo in the slot a page's icon takes
+  and its name where a sibling page's title starts, on touch and with a mouse alike (owner 2026-12-07, Work Tracker
+  1615: its logo had stood in the chevron gutter, left of its sibling pages).
 - **Pressing it opens the file in its own app in a new browser tab** (`target="_blank"`, `noopener`). It never opens
   inside the knowledgebase: there is no connected tab, no host view and no footer tab for it.
 - Its row menu: Open (new tab), Copy Link, Move To, Remove from Sidebar (the file itself is untouched). Pressing the
