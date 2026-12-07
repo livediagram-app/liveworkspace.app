@@ -32,7 +32,7 @@ function fieldsOf(text: string): Record<string, string> {
 
 describe('the reporting addresses', () => {
   it('are GitHub private advisories on the one public repository', () => {
-    expect(PUBLIC_REPO_URL).toBe('https://github.com/livediagram-app/livediagram.app');
+    expect(PUBLIC_REPO_URL).toBe('https://github.com/livediagram-app/liveworkspace.app');
     expect(SECURITY_ADVISORY_URL).toBe(`${PUBLIC_REPO_URL}/security/advisories/new`);
     expect(SECURITY_POLICY_URL).toBe(`${PUBLIC_REPO_URL}/security/policy`);
   });

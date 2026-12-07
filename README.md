@@ -62,7 +62,7 @@ format, test and Next.js settings are shared (`packages/oxlint-config`, `prettie
 ## Security
 
 Found a vulnerability in liveworkspace.app or any app? Please report it privately through
-[GitHub's advisory form](https://github.com/livediagram-app/livediagram.app/security/advisories/new), never in a public
+[GitHub's advisory form](https://github.com/livediagram-app/liveworkspace.app/security/advisories/new), never in a public
 issue. [SECURITY.md](SECURITY.md) has the policy, and the specs are in
 [Vulnerability disclosure](liveworkspace/docs/specs/001-platform-scope/vulnerability-disclosure.md).
 

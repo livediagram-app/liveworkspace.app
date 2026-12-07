@@ -977,7 +977,7 @@ read its server card, because `/mcp` answers only a signed-in caller.
 - **Descriptor.** livedesign's former server.json, under the registry's `2025-12-11` schema.
   Name `io.github.livediagram-app/livedesign`: every product lists under
   `io.github.livediagram-app`, the GitHub organisation that owns the monorepo
-  (`livediagram-app/livediagram.app`, public), so a GitHub sign-in as one of its
+  (`livediagram-app/liveworkspace.app`, public), so a GitHub sign-in as one of its
   members, or the repo's own GitHub OIDC token, proves the namespace: no DNS
   record and no stored secret. `title` `livedesign`, a `description` of at most 100
   characters, `websiteUrl` `https://www.livedesign.app`, `repository` the monorepo with
