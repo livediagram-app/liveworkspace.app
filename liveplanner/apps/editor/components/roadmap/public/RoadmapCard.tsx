@@ -91,7 +91,7 @@ export function OpenTitle({ card, onOpen }: { card: PublicRoadmapCard; onOpen: (
       className="cursor-pointer text-left [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-none"
     >
       {number ? (
-        <span className="mr-1.5 font-medium tabular-nums text-slate-400 dark:text-slate-500">
+        <span className="mr-1.5 font-medium tabular-nums text-slate-500 dark:text-slate-400">
           {number}
         </span>
       ) : null}

@@ -149,7 +149,8 @@ export async function sendIdea(
   await appendItemHistory(ctx.env, planId, [{ before: null, after: item }], undefined, {
     role: 'system',
   });
-  ctx.waitUntil?.(reportServerEvent(ctx.env, 'Plan', 'Sent', 'Idea'));
+  const { env } = ctx;
+  ctx.waitUntil?.(reportServerEvent(env, 'Plan', 'Sent', 'Idea'));
   ideaLog('made');
   const answer: RoadmapIdeaResponse = {
     id: item.id,

@@ -862,6 +862,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Plan|Changed|Roadmap': "Someone changed a published roadmap's settings, keeping its link.",
   'Plan|Copied|Roadmap': "Someone copied a published roadmap's link.",
   'Plan|Ended|Roadmap': 'Someone unpublished a roadmap: its link stopped at once.',
+  'Plan|Sent|Idea':
+    'A visitor suggested an idea on a public roadmap page, making a card on its board.',
   'UI|Opened|EmailIntake': 'Someone opened Email to Board from the tab menu.',
   'Plan|Created|EmailIntake':
     "Someone turned on a board's own email address: mail to it becomes cards in its first column.",
@@ -2839,6 +2841,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Used':
     "Someone applied one of a board's saved filters, started a card from one of its card type's templates, or decided a card in a Session tab.",
   'Plan|Copied': 'Someone copied something from a plan, like a new webhook secret.',
+  'Plan|Sent':
+    'Something came in to a plan from outside it, like an idea suggested on a public roadmap.',
   'Plan|Shared': 'Someone handed something from a plan to another app, like a calendar link.',
   'Plan|Renamed': "Someone renamed one of a board's saved filters.",
   'Plan|Toggled':

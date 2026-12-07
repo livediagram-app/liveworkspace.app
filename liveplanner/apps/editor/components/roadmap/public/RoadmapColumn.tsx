@@ -17,12 +17,15 @@ export type CardHandlers = {
 
 export function ColumnCount({ count }: { count: number }) {
   return (
-    <span className="rounded-full bg-slate-900/[0.06] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-slate-600 dark:bg-white/10 dark:text-slate-300">
-      <span aria-hidden>{count}</span>
-      <span className="sr-only">
-        {count} {count === 1 ? 'idea' : 'ideas'}
+    <>
+      <span
+        aria-hidden
+        className="rounded-full bg-slate-900/[0.06] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-slate-600 dark:bg-white/10 dark:text-slate-300"
+      >
+        <span className="text-optical-line">{count}</span>
       </span>
-    </span>
+      <span className="sr-only">{`${count} ${count === 1 ? 'idea' : 'ideas'}`}</span>
+    </>
   );
 }
 

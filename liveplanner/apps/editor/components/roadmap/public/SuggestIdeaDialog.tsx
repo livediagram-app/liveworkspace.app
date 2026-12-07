@@ -34,7 +34,7 @@ const FIELD =
 function Count({ n, max }: { n: number; max: number }) {
   return (
     <span
-      className={`text-[12px] tabular-nums ${n > max * 0.9 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}`}
+      className={`text-[12px] tabular-nums ${n > max * 0.9 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}
     >
       {n}/{max}
     </span>

@@ -17,7 +17,7 @@ function StatePill({ idea }: { idea: RoadmapMyIdea }) {
         style={{ background: `color-mix(in srgb, ${dotColor(idea.color)} 14%, transparent)` }}
       >
         <Dot color={idea.color} />
-        <span className="truncate">{idea.column}</span>
+        <span className="text-optical-line truncate">{idea.column}</span>
       </span>
     );
   return (
@@ -28,7 +28,7 @@ function StatePill({ idea }: { idea: RoadmapMyIdea }) {
           : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
       }`}
     >
-      {idea.state === 'review' ? 'In Review' : 'Closed'}
+      <span className="text-optical-line">{idea.state === 'review' ? 'In Review' : 'Closed'}</span>
     </span>
   );
 }

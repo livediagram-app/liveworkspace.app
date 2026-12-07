@@ -106,7 +106,7 @@ export function IdeaDialog({
           style={{ background: `color-mix(in srgb, ${dotColor(column.color)} 14%, transparent)` }}
         >
           <Dot color={column.color} />
-          <span className="truncate">{column.name}</span>
+          <span className="text-optical-line truncate">{column.name}</span>
         </span>
         <span className="ml-auto flex items-center gap-0.5">
           <span className="mr-1 hidden text-[12px] tabular-nums text-slate-500 sm:inline dark:text-slate-400">
@@ -139,7 +139,7 @@ export function IdeaDialog({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5 sm:px-7">
         {number ? (
-          <p className="text-[13px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">
+          <p className="text-[13px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
             {number}
           </p>
         ) : null}
@@ -155,7 +155,10 @@ export function IdeaDialog({
           <div className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
             {description}
             {reading ? (
-              <span className="mt-2 block text-[13px] text-slate-400" role="status">
+              <span
+                className="mt-2 block text-[13px] text-slate-500 dark:text-slate-400"
+                role="status"
+              >
                 Loading the rest…
               </span>
             ) : null}
@@ -166,7 +169,9 @@ export function IdeaDialog({
             ) : null}
           </div>
         ) : (
-          <p className="mt-5 text-[14px] text-slate-500 dark:text-slate-400">No details yet.</p>
+          <p className="mt-5 text-[14px] text-slate-500 dark:text-slate-400">
+            The team hasn’t written more about this idea.
+          </p>
         )}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-200/80 bg-slate-50/80 px-5 py-3 dark:border-slate-700/70 dark:bg-slate-950/40">

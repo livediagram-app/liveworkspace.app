@@ -41,8 +41,8 @@ export function RoadmapBoardView({
               }`}
             >
               {i === at ? null : <Dot color={column.color} />}
-              {column.name}
-              <span className="tabular-nums opacity-75">{column.count}</span>
+              <span className="text-optical-line">{column.name}</span>
+              <span className="text-optical-line tabular-nums opacity-75">{column.count}</span>
             </button>
           ))}
         </div>

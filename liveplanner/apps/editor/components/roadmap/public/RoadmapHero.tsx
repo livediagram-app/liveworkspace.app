@@ -86,7 +86,7 @@ export function RoadmapHero({
               >
                 Your Ideas
                 <span className="rounded-full bg-slate-900/[0.07] px-1.5 text-[12px] font-semibold tabular-nums dark:bg-white/10">
-                  {myIdeas}
+                  <span className="text-optical-line">{myIdeas}</span>
                 </span>
               </button>
             ) : null}
