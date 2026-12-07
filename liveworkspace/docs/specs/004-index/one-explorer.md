@@ -322,7 +322,8 @@ The top row's left panel: the one thing the person was last on.
   height; on the right its kind and app ("Canvas · livediagram", the app's mark before it), its name, where it lives
   ("Design Team"), when it was opened or made ("Opened 12 minutes ago"), and who is in it now: the people in its
   live call ("Priya and Sam are here", their faces over the preview's corner), or else who edited it last when that
-  was someone else, from Live Now's read ("Edited by Priya 5 minutes ago"). **Continue** opens it. The tab the person
+  was someone else or an agent, from Live Now's read ("Edited by Priya 5 minutes ago", her face; "Edited by Claude
+  Code for you 2 minutes ago"), named as Live Now's rows name them (below). **Continue** opens it. The tab the person
   was on is not kept anywhere per person today, so Continue opens the item as any open does (its editor's own last
   tab in that browser), and the card says nothing about a tab. Its ⋯ menu is the item's.
 - **Before that.** Up to three runner-ups under it on a pane at least 72rem wide, the next items by the same rule
@@ -398,6 +399,11 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
     alike, so Live Now reads what agents change too. An agent's edit names the agent and the person whose token it
     wrote with, as History does ("Claude Code for you edited 2 min ago", "Claude Code for Sam edited 6 min ago"):
     the row reads the agent from its newest `edited` event's detail, never the person alone.
+  - The editor's name: the index keeps only the editor's id (apps send none), so the Explorer names them from its
+    one people store, the same that names History's events and the Owner column: the editors' ids missing a name go
+    in one batched request (at most `PEOPLE_MAX` a request, none twice, kept for the page), and each row, Continue's
+    "Edited by" line and the Live mark name them with their face once it answers ("Bob Ito edited 3 min ago",
+    "Claude Code for Bob Ito edited 2 min ago"). Until then, or with no accounts reader, a row says "Someone".
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
     link, never another person's); the app filter applies.
 - **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
