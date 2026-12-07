@@ -118,6 +118,7 @@ function open(
     moveItems,
     patchItems: vi.fn(),
     trashItems: vi.fn(() => 1),
+    itemTypes: { catalogue: { version: 1, types: TYPES }, saveCatalogue: vi.fn() },
     ...planOver,
   };
   render(<PlanAiPanel onPopoverClose={() => {}} />);
@@ -171,6 +172,35 @@ describe('PlanAiPanel', () => {
     expect(tracked).toContain('UI·Changed·AskAiBuiltIn');
     fireEvent.click(screen.getByText('New Chat'));
     expect(screen.getByText('Ask or Tell AI')).toBeTruthy();
+  });
+
+  it('"add a priority to the cards" puts Priority on the card type first, one undo step with the values', async () => {
+    // Work Tracker 1616: a type without Priority gets it before its cards hold one, so the Filter and sort see it.
+    const types = TYPES.map((t) =>
+      t.id === 'task' ? { ...t, fields: t.fields.filter((f) => f !== 'priority') } : t,
+    );
+    const saveCatalogue = vi.fn();
+    const patchItems = vi.fn();
+    asked.fn.mockResolvedValue({
+      reply: 'Gave each card a priority.',
+      changes: [{ op: 'set', item: '#1', fields: { Priority: 'high' } }],
+      provider: 'built-in',
+      dropped: 0,
+      role: 'edit',
+    });
+    const { undo } = open(
+      boardTab,
+      {},
+      { types, patchItems, itemTypes: { catalogue: { version: 1, types }, saveCatalogue } },
+    );
+    fireEvent.click(screen.getByText('Ask or tell AI about this board'));
+    await screen.findByText('Gave each card a priority.');
+    expect(screen.getByText('Added the field Priority to Task cards')).toBeTruthy();
+    const saved = saveCatalogue.mock.calls[0]![0] as { types: { id: string; fields: string[] }[] };
+    expect(saved.types.find((t) => t.id === 'task')!.fields).toContain('priority');
+    expect(patchItems).toHaveBeenCalledWith([{ id: 'i1', patch: { set: { priority: 'high' } } }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(undo).toHaveBeenCalledTimes(2);
   });
 
   it('a Viewer is told nothing changes, and their turn changes nothing', async () => {

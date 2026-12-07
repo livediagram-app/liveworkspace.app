@@ -39,6 +39,13 @@ export function hostInputOf(
           moveItems: plan.moveItems,
           patchItems: plan.patchItems,
           trashItems: plan.trashItems,
+          // Card types change only for an Editor (plan-ai.md "A field goes on the card type first").
+          ...(ctx.isReadOnly
+            ? {}
+            : {
+                catalogue: plan.itemTypes.catalogue,
+                saveCatalogue: plan.itemTypes.saveCatalogue,
+              }),
         }
       : null,
     changeForm: ctx.forms.changeForm,
