@@ -27,6 +27,7 @@
       "default": "./scripts/hosted-vars.mjs"
     },
     "./hidden-people": "./src/hidden-people.ts",
+    "./image-gallery": "./src/image-gallery.ts",
     "./image-ref-index": "./src/image-ref-index.ts",
     "./image-upload": "./src/image-upload.ts",
     "./image-refs": "./src/image-refs.ts",

@@ -1,8 +1,26 @@
 // The page tree row's look (docs/specs/030-knowledgebase/blueprints/page-tree.md "The sidebar"), shared by a page's
 // row (PageTreeRow) and a connected file's (ConnectedTreeRow), so the two stand in one list as one kind of row.
+import { PAGE_TREE_INDENT } from './page-tree-view';
 
 // The row's left inset before its first level's indent.
 export const ROW_INSET = 8;
+
+// The row's geometry, one for both kinds of row (links-and-embeds.md "Connected files in the sidebar"): the indent for
+// its depth, then the chevron's gutter (the chevron, or the same room empty), then the icon's slot (a page's icon, a
+// connected file's app mark, or the same room empty), then the title. A connected row holds no subpages, so its
+// gutter is always empty and its mark stands where a page's icon does (Work Tracker 1615: it once stood in the gutter,
+// a level's worth left of its sibling pages' titles).
+export function rowIndent(level: number): number {
+  return ROW_INSET + (level - 1) * PAGE_TREE_INDENT;
+}
+// The chevron gutter's width: 20 px with a mouse, 28 px on a touch screen.
+export function rowGutter(touch: boolean): string {
+  return touch ? 'w-7' : 'w-5';
+}
+// The icon's slot: 16 px square and 6 px before the title.
+export const ROW_ICON_SIZE = 16;
+export const ROW_ICON_GAP = 'mr-1.5';
+export const ROW_ICON_SLOT = `${ROW_ICON_GAP} w-4 shrink-0`;
 
 // `outline-none` sets Tailwind's outline style to none, so the focus ring names its own style (`outline-solid`) or
 // never draws (it did not, before WI-1344).

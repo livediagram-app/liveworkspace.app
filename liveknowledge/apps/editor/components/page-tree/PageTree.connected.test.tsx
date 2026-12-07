@@ -73,7 +73,7 @@ const READY: Record<string, ConnectedRowState> = {
   [MAP.id]: { kind: 'broken', reason: 'gone' },
 };
 
-function mount({ canEdit = true, states = READY, canConnect = true } = {}) {
+function mount({ canEdit = true, states = READY, canConnect = true, touch = false } = {}) {
   const act_ = actions();
   const connected = connectedOf(storeWith(states), canConnect);
   render(
@@ -85,6 +85,7 @@ function mount({ canEdit = true, states = READY, canConnect = true } = {}) {
       canEdit={canEdit}
       actions={act_}
       connected={connected}
+      touch={touch}
     />,
   );
   return { actions: act_, connected };
@@ -128,6 +129,46 @@ describe('a connected row', () => {
       'Architecture Map',
       'Notes',
     ]);
+  });
+
+  // Work Tracker 1615: its logo once stood in the chevron's gutter, a level's worth left of its sibling pages' titles.
+  it.each([false, true])('shares the page row geometry at every depth (touch %s)', (touch) => {
+    mount({ touch });
+    // The row's lead, in order: the indent, the chevron's gutter (its width), the icon's slot, then the title.
+    const lead = (row: HTMLElement) => {
+      const gutter = row.querySelector<HTMLElement>('[data-row-gutter]')!;
+      const slot = row.querySelector<HTMLElement>('[data-row-icon-slot]');
+      const title = row.querySelector<HTMLElement>('[data-page-title]')!;
+      const width = gutter.className.split(' ').find((c) => /^w-/.test(c));
+      const order = [gutter, slot, title].every(
+        (el, i, all) =>
+          i === 0 ||
+          (el !== null &&
+            all[i - 1]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+      return {
+        indent: row.style.paddingLeft,
+        width,
+        slot: slot?.className.includes('w-4') ?? false,
+        order,
+      };
+    };
+    const row = (name: RegExp) => screen.getByRole('treeitem', { name });
+    // Nested: Launch Plan beside Release Process, under Handbook (its sibling keeps the icon's room empty).
+    expect(lead(plan())).toEqual(lead(row(/^Release Process/)));
+    expect(lead(plan())).toEqual({
+      indent: '28px',
+      width: touch ? 'w-7' : 'w-5',
+      slot: true,
+      order: true,
+    });
+    // Top level: Architecture Map beside Notes (an empty gutter) and Handbook (its chevron in the gutter).
+    expect(lead(map())).toEqual(lead(row(/^Notes/)));
+    expect(lead(map())).toEqual(lead(row(/^Handbook/)));
+    expect(lead(map()).indent).toBe('8px');
+    // The logo is in the icon's slot, never the gutter.
+    expect(plan().querySelector('[data-row-gutter]')!.childElementCount).toBe(0);
+    expect(plan().querySelector('[data-row-icon-slot]')!.childElementCount).toBe(1);
   });
 
   it('opens in a new tab and never becomes the open page', () => {

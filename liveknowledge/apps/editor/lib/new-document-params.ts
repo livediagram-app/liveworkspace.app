@@ -1,4 +1,5 @@
 import { templateKindOf, type TemplateKind } from '@liveknowledge/templates';
+import { startFirstCategory } from '@liveworkspace/workbench/components/start/start-first';
 
 // What a /new URL asks for (docs/specs/007-editor/new-document-route.md): `/new` makes a document at once and opens it
 // on its start, where the templates are; `?structure=<id>` does too, with that structure picked on it; `?blank=1`
@@ -67,4 +68,15 @@ export function placementParamsFromSearch(search: string): { folderId?: string; 
   const folderId = params.get('folder') || undefined;
   const teamId = params.get('team') || undefined;
   return { ...(folderId ? { folderId } : {}), ...(teamId ? { teamId } : {}) };
+}
+
+/**
+ * The start's category a `/new?category=<id>` link (Explorer Home's hero) opens on before anything is made
+ * (docs/specs/007-editor/new-document-route.md "Start first"), or null. A link that already says what to make (a
+ * template, a blank, a structure) wins: it is made at once, as asked.
+ */
+export function newDocumentStartFirst(search: string): string | null {
+  return newDocumentKind(search) || newDocumentStartsBlank(search) || newDocumentStructure(search)
+    ? null
+    : startFirstCategory(search);
 }

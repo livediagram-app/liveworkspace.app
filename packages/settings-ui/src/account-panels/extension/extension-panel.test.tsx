@@ -52,10 +52,10 @@ describe('Browser Extension', () => {
 
   it('builds its links on liveworkspace.app', () => {
     expect(extensionHelpUrl('https://www.liveworkspace.app')).toBe(
-      'https://www.liveworkspace.app/help/supported-devices/browser-extension',
+      'https://www.liveworkspace.app/help/supported-devices/browser-extension/',
     );
     expect(extensionInstallUrl(null, 'https://www.liveworkspace.app')).toBe(
-      'https://www.liveworkspace.app/help/supported-devices/browser-extension',
+      'https://www.liveworkspace.app/help/supported-devices/browser-extension/',
     );
     expect(extensionInstallUrl('https://store/x', 'https://www.liveworkspace.app')).toBe(
       'https://store/x',

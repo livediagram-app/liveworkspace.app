@@ -9,7 +9,9 @@ import {
   lucideGitFork,
   lucideHeartPulse,
   lucideLayoutGrid,
+  lucidePuzzle,
   lucideSparkles,
+  lucideSquareTerminal,
   lucideTag,
   lucideUsers,
 } from '@liveworkspace/icons/lucide';
@@ -69,6 +71,19 @@ const SUPPORT_ROWS: Row[] = [
     label: 'Build with AI',
     hint: 'Connect your AI to every app',
     icon: lucideGlyph(lucideSparkles, 16),
+  },
+  // The other two ways in from outside a tab, beside Build with AI (site.md "Build with CLI and Web Extension").
+  {
+    href: '/cli',
+    label: 'Build with CLI',
+    hint: 'Every app from your terminal',
+    icon: lucideGlyph(lucideSquareTerminal, 16),
+  },
+  {
+    href: '/extension',
+    label: 'Web Extension',
+    hint: 'Every app beside every tab',
+    icon: lucideGlyph(lucidePuzzle, 16),
   },
   {
     href: '/status',

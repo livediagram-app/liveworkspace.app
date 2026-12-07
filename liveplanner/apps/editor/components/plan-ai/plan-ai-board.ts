@@ -2,9 +2,19 @@
 // each named as an agent names it (plan-agents.md "Naming things as people do") and resolved against the board and the
 // cards as they are, then made through the editor's own card writes: the new cards as one write, the moves as one, the
 // changes as one and the Trash as one, each one undo step. The first change that can't be made stops the rest and says
-// why; the ones before it are made. Pure but for `actions`.
+// why; the ones before it are made. A field goes on the card type before its values (plan-ai.md "A field goes on the
+// card type first", Work Tracker 1616): add_field, and a built-in field a set or add names that its type lacks, change
+// the turn's card types first, saved as one write before the cards'. Pure but for `actions`.
 import {
+  applyCardTypeChanges,
   boardAddTypes,
+  builtInFieldNamed,
+  builtInsNotOffered,
+  BUILT_IN_FIELD_NAMES,
+  notOfferedWords,
+  statusKey,
+  typesOf,
+  withInheritance,
   isTrashed,
   itemTitle,
   missingRequiredFields,
@@ -25,6 +35,8 @@ import {
   type ItemTypeDef,
   type PlanAiChange,
   type PlanBoardSetup,
+  type CardTypeChange,
+  type ItemTypeCatalogue,
 } from '@liveplanner/items';
 import { forPeople, type PlanAiApplied, type PlanAiLine } from './plan-ai-lines';
 
@@ -33,6 +45,10 @@ export type BoardActions = {
   moveItems?: ((moves: readonly ItemMoveOf[]) => void) | undefined;
   patchItems?: ((patches: readonly ItemPatchOf[]) => void) | undefined;
   trashItems: (itemIds: readonly string[]) => number;
+  // The plan's card types as stored and their one write: an Editor's alone. Absent, a change that needs a card type
+  // changed stops and says an Editor can.
+  catalogue?: ItemTypeCatalogue | null | undefined;
+  saveCatalogue?: ((next: ItemTypeCatalogue) => void) | undefined;
 };
 
 class Stop extends Error {}
@@ -66,11 +82,16 @@ export async function applyBoardChanges(input: {
   changes: readonly PlanAiChange[];
   actions: BoardActions;
 }): Promise<PlanAiApplied> {
-  const { setup, types, changes, actions } = input;
+  const { setup, changes, actions } = input;
+  let types = input.types;
   const live = [...input.items.values()].filter((i) => !isTrashed(i));
   const statuses = setup.columns.map((c) => ({ status: c.status, name: c.name }));
   const naming = { statuses, items: live };
-  const taken = boardAddTypes(setup, types);
+  // The board's types as the turn's card type changes leave them.
+  const taken = () => boardAddTypes(setup, types);
+  // The catalogue the turn's card type changes are made on, saved once when any were.
+  let catalogue = actions.catalogue ?? null;
+  let typesChanged = false;
   const creates: ItemCreate[] = [];
   const moves: ItemMoveOf[] = [];
   const patches: ItemPatchOf[] = [];
@@ -78,19 +99,83 @@ export async function applyBoardChanges(input: {
   const lines: PlanAiLine[] = [];
   const refOf = (item: Item) => `${cardRefOrKey(item, types)} ${itemTitle(item)}`.trim();
 
+  // Card type changes made on the turn's catalogue, each later change reading the types as they now are.
+  const changeTypes = (made: readonly CardTypeChange[]) => {
+    const r = applyCardTypeChanges(catalogue, made, statuses, live);
+    if (!r.ok) throw new Stop(r.message);
+    catalogue = r.catalogue;
+    types = withInheritance(typesOf(catalogue));
+    typesChanged = true;
+  };
+  // A card's type with the built-in fields `fields` names turned on (a set or an add naming Priority on a type without
+  // it), its line said first; an Editor's alone.
+  const offering = (type: ItemTypeDef, fields: Readonly<Record<string, unknown>>): ItemTypeDef => {
+    const missing = builtInsNotOffered(fields, type);
+    if (missing.length === 0) return type;
+    if (!actions.saveCatalogue)
+      throw new Stop(
+        `${notOfferedWords(type, missing)}: an Editor can add ${missing.length === 1 ? 'it' : 'them'} in Card Types.`,
+      );
+    changeTypes([{ op: 'set', type: type.id, addFields: missing }]);
+    lines.push({
+      text: `Added the field ${missing.map((id) => BUILT_IN_FIELD_NAMES[id]).join(', ')} to ${type.label} cards`,
+      ok: true,
+    });
+    return typeIn(types, type.id);
+  };
+  // add_field: a built-in field turned on, else a custom field of its kind, on the type named or on each type the board
+  // takes that lacks it.
+  const addField = (c: PlanAiChange): string => {
+    const name = str(c['name']) ?? str(c['field']);
+    if (!name) throw new Stop('Say which field to add.');
+    const named = str(c['type']);
+    const targets = named ? [must(resolveType(named, taken())).type] : taken();
+    if (targets.length === 0)
+      throw new Stop('This board takes no card type yet: add one in Card Types.');
+    const builtIn = builtInFieldNamed(name);
+    const label = builtIn ? BUILT_IN_FIELD_NAMES[builtIn] : name;
+    const lacking = targets.filter((t) =>
+      builtIn
+        ? !t.fields.includes(builtIn)
+        : !(t.custom ?? []).some((f) => statusKey(f.label) === statusKey(name)),
+    );
+    const which = (ts: readonly ItemTypeDef[]) => ts.map((t) => t.label).join(', ');
+    if (lacking.length === 0) return `${which(targets)} cards already have ${label}`;
+    if (!actions.saveCatalogue) throw new Stop('Only an Editor can change card types.');
+    const options = Array.isArray(c['options'])
+      ? c['options'].filter((o): o is string => typeof o === 'string')
+      : undefined;
+    changeTypes(
+      lacking.map((t): CardTypeChange =>
+        builtIn
+          ? { op: 'set', type: t.id, addFields: [builtIn] }
+          : {
+              op: 'set',
+              type: t.id,
+              addCustom: [
+                { name, kind: str(c['kind']) ?? 'text', ...(options ? { options } : {}) },
+              ],
+            },
+      ),
+    );
+    return `Added the field ${label} to ${which(lacking)} cards`;
+  };
+
   const resolve = (c: PlanAiChange): string => {
     switch (c.op) {
       case 'add': {
         const named = str(c['type']);
-        const type = named ? must(resolveType(named, taken)).type : taken[0];
-        if (!type) throw new Stop('This board takes no card type yet: add one in Card Types.');
+        const asked = named ? must(resolveType(named, taken())).type : taken()[0];
+        if (!asked) throw new Stop('This board takes no card type yet: add one in Card Types.');
+        const given = must(resolveFields(fieldsIn(c['fields']), asked, naming));
+        const type = offering(asked, given.fields);
         const wanted = str(c['status']);
         const status = wanted
           ? must(resolveStatus(wanted, statuses)).status
           : (setup.columns.find((col) => typeAllowsStatus(type, col.status))?.status ??
             setup.columns[0]?.status);
         if (!status) throw new Stop('This board has no column to put a card in.');
-        const { fields } = must(resolveFields(fieldsIn(c['fields']), type, naming));
+        const { fields } = given;
         const title = str(c['title']) ?? str(fields['title']) ?? type.newTitle ?? 'New card';
         const all: ItemFields = { ...(fields as ItemFields), title };
         const valid = validateFields(all, 'create');
@@ -102,8 +187,9 @@ export async function applyBoardChanges(input: {
       }
       case 'set': {
         const { item } = must(resolveItem(text(c['item']), live));
-        const type = typeIn(types, item.type);
-        const { fields, clear = [] } = must(resolveFields(fieldsIn(c['fields']), type, naming));
+        const was = typeIn(types, item.type);
+        const { fields, clear = [] } = must(resolveFields(fieldsIn(c['fields']), was, naming));
+        const type = offering(was, fields);
         const cleared = Array.isArray(c['clear'])
           ? c['clear'].flatMap((name) => {
               const key = Object.keys(
@@ -130,6 +216,8 @@ export async function applyBoardChanges(input: {
         moves.push({ id: item.id, move: { status } });
         return `Moved ${refOf(item)} to ${name}`;
       }
+      case 'add_field':
+        return addField(c);
       case 'delete': {
         const { item } = must(resolveItem(text(c['item']), live));
         trashed.push(item.id);
@@ -151,6 +239,11 @@ export async function applyBoardChanges(input: {
   }
 
   let steps = 0;
+  // The card types first, so the cards' values land in fields their types have.
+  if (typesChanged && catalogue && actions.saveCatalogue) {
+    actions.saveCatalogue(catalogue);
+    steps++;
+  }
   if (creates.length && actions.addItems) {
     const made = await actions.addItems(creates);
     if (made) steps++;

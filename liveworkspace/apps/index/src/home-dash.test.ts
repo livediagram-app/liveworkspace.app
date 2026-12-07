@@ -12,7 +12,7 @@ import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time
 import type { SQLInputValue } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import type { Person } from './auth';
-import { buildCallsQuery, buildLiveNowQuery, buildPinsQuery } from './home-dash';
+import { buildCallsQuery, buildLiveNowQuery, buildPinsQuery, editorOf } from './home-dash';
 import { body, call, h, makeItem, person, useHarness } from './test-support';
 
 useHarness();
@@ -106,6 +106,77 @@ describe('Live Now', () => {
       'Team',
       'Own',
     ]);
+  });
+
+  it("lists an item its app saved in the window, an agent's edit through MCP included, with who edited it", async () => {
+    // What every write pushes, the editor's and an MCP agent's alike: the app's summary (moving updatedAt) and its
+    // `edited` event (WT 1613: Live Now's read is not what leaves it empty).
+    const ada = await person('user_ln_m', { teams: [{ id: 'team_lnm' }] });
+    const bob = await person('user_ln_n', { teams: [{ id: 'team_lnm' }] });
+    const plan = await makeItem(bob.auth, { title: 'Tracker', teamId: 'team_lnm' });
+    changedAt(plan.id, Date.now() - 3 * 60 * MINUTE);
+    expect(liveTitles((await list(ada.auth, 'view=recent&dash=1')).dash)).toEqual([]);
+    const savedAt = Date.now() - 2 * MINUTE;
+    const asApp = (path: string, payload: unknown) =>
+      call(path, {
+        method: 'PUT',
+        auth: 'lp-key',
+        headers: { 'X-Index-App': 'liveplanner' },
+        body: payload,
+      });
+    expect(
+      (
+        await asApp(`/app/items/${plan.id}/summary`, {
+          summary: { elements: 3 },
+          updatedAt: savedAt,
+        })
+      ).status,
+    ).toBe(204);
+    expect(
+      (
+        await asApp(`/app/items/${plan.id}/events`, {
+          events: [
+            {
+              type: 'edited',
+              actorId: bob.id,
+              agent: { name: 'Claude Code', via: 'mcp' },
+              at: savedAt,
+            },
+          ],
+        })
+      ).status,
+    ).toBe(204);
+    const [row] = (await list(ada.auth, 'view=recent&dash=1')).dash!.live;
+    expect(row).toMatchObject({ item: { id: plan.id }, editedAt: savedAt });
+    // As apps push it: the editor's id and the agent, no name (the Explorer names the id from its people store, so the
+    // row reads "Claude Code for Bob Ito").
+    expect(row!.editor).toEqual({ id: bob.id, name: null, agent: 'Claude Code' });
+  });
+
+  it("names no agent for a person's own edit, and reads past a detail that is not JSON", async () => {
+    const ada = await person('user_ln_j');
+    const item = await makeItem(ada.auth, { title: 'Odd' });
+    h.db.sql
+      .prepare(
+        `INSERT INTO events (id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at)
+         VALUES ('ev-odd', 'liveplanner', ?, ?, 'Ada', 'edited', 't', 'not json', ?)`,
+      )
+      .run(item.id, ada.id, Date.now());
+    const [row] = (await list(ada.auth, 'view=recent&dash=1')).dash!.live;
+    expect(row!.editor).toEqual({ id: ada.id, name: 'Ada' });
+  });
+
+  it('reads the editor and its agent, and nothing from a broken row', () => {
+    expect(editorOf('["user_a","Ada","  Claude Code "]')).toEqual({
+      id: 'user_a',
+      name: 'Ada',
+      agent: 'Claude Code',
+    });
+    expect(editorOf('["user_a",null,"  "]')).toEqual({ id: 'user_a', name: null });
+    expect(editorOf('["user_a","Ada",null]')).toEqual({ id: 'user_a', name: 'Ada' });
+    expect(editorOf('[1,"Ada"]')).toBeNull();
+    expect(editorOf('{oops')).toBeNull();
+    expect(editorOf(null)).toBeNull();
   });
 
   it('stops at LIVE_NOW_MAX', async () => {
@@ -214,8 +285,9 @@ describe('the bound', () => {
        VALUES (?, ?, 'plan', ?, ?, ?, NULL, ?, '{}', ?, ?)`,
     );
     const event = db.prepare(
-      `INSERT INTO events (id, app, item_id, actor_id, actor_name, type, title, occurred_at)
-       VALUES (?, 'liveplanner', ?, 'user_big', 'Big', 'edited', 't', ?)`,
+      // Each an agent's edit, so the read parses every row's detail (its worst case).
+      `INSERT INTO events (id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at)
+       VALUES (?, 'liveplanner', ?, 'user_big', 'Big', 'edited', 't', '{"agent":"Claude Code","via":"mcp"}', ?)`,
     );
     const scopes = [
       { scope: 'p:user_big', team: null as string | null },

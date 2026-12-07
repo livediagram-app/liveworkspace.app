@@ -164,7 +164,10 @@ Every write takes what a person would say, and stores the ids:
   project already has that id), so "Sam" is the same person on every card.
 - **Unknown names are refused, never stored**: a status no board names is `status_unknown`, a type the catalogue
   lacks is `type_unknown`, a custom field the type lacks is `field_unknown`, a Choice value not offered is
-  `choice_unknown`. Each refusal lists what is there ("Columns: Backlog, In Progress, Review, Done"). A card that
+  `choice_unknown`. A built-in field the card's type doesn't offer (Priority on a type without it) is `field_unknown`
+  too, naming the `change_card_types` change that turns it on (`{"op":"set","type":"Task","addFields":["priority"]}`),
+  so a value is never stored where the type's fields, the card face, the Filter widget and sort can't see it (Work
+  Tracker 1616). Each refusal lists what is there ("Columns: Backlog, In Progress, Review, Done"). A card that
   should wait off every board is made with no status. A key a change does not take is refused as well, never dropped
   (`column` for `status` would otherwise leave the card off every board with nothing said).
 - A refused change stops the batch; the answer says what was applied before it, and why the rest was not.
@@ -379,7 +382,9 @@ the room and fifty of the token's 300 writes a minute, 1.5 s measured locally wh
 defaultStatus?, statuses? }`: edit a type. Statuses here are named as above. `statuses` is the whole ordered list
     of the statuses the type uses (its order is every status menu's for its cards); a status left out of it is one
     the type's cards can never move into; absent, a new type uses every status the boards name. Removing a field never deletes
-    values. `editCustom` `[{ field, name?, options?, linkTypes?, calculation?, formula?, result?, through?, aggregate?, source?, showAs?, onCard?, required? }]` edits a custom field in place, as the
+    values. A custom field named as a built-in field (an `addCustom` named "Priority", "Due" or "Labels") is refused
+    with the `addFields` change that turns the built-in on: a field of that name would sit beside the built-in, and
+    `change_items` reads the name as the built-in, never it. `editCustom` `[{ field, name?, options?, linkTypes?, calculation?, formula?, result?, through?, aggregate?, source?, showAs?, onCard?, required? }]` edits a custom field in place, as the
     type editor's field form does: a new name, a Choice field's options replaced whole (any other kind is refused),
     a Card field's card types replaced whole (any other kind is refused), a Calculated field's calculation, a Formula's formula and result (any
     other kind is refused) and its `showAs` (`"percent"` or `"number"`; only a Children Done or a Formula with a

@@ -1,18 +1,19 @@
 // What the app makes, on Home's hero (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero"): a
 // tile per kind of work (WORK_KINDS), each its picture over its name, in its own app's brand colours whatever the
-// host's, so every app's set looks alike and All shows each app's in that app's colour. A tile starts its kind
-// through the app's New route with its template. Static SVG; nothing is fetched.
+// host's, so every app's set looks alike and All shows each app's in that app's colour. A tile opens the app's
+// start on its kind's category, through the app's New route, before anything is made. Static SVG; nothing is fetched.
 
 import { BRAND_APPS, type BrandStep } from '@liveworkspace/brand';
 import type { App } from '@liveworkspace/index-client';
 import { APP_ITEMS, workspaceOriginFor } from '@liveworkspace/sites';
 import type { CSSProperties } from 'react';
 import { siteOf } from '../words';
-import { workTiles, type WorkTile } from './work-kinds';
+import { workKindQuery, workTiles, type WorkTile } from './work-kinds';
 import { Tooltip } from '@liveworkspace/ui';
 
-/** Where a tile starts its kind: the app's New route with the template, or null for no link. */
-export type TemplateHref = (app: App, template: string, param?: 'structure') => string | null;
+/** Where a tile opens: the app's New route with its start query (`category=boards`, workKindQuery), or null for no
+ *  link. */
+export type StartHref = (app: App, query: string) => string | null;
 
 const WORK_KINDS_COPY = { heading: 'What you can make', kits: 'Start a Project' } as const;
 
@@ -41,12 +42,12 @@ function rampOf(app: App): CSSProperties {
   return vars;
 }
 
-/** The app's New route with the template: the host app's on this origin, another app's on that app's own site (as an
+/** The app's New route with the start query: the host app's on this origin, another app's on that app's own site (as an
  *  editor opens another app's items there). */
-export const defaultTemplateHref =
-  (host: App): TemplateHref =>
-  (app, template, param = undefined) =>
-    `${app === host ? '' : siteOf(app).url}${APP_ITEMS[app].newPath}?${param ?? 'template'}=${encodeURIComponent(template)}`;
+export const defaultStartHref =
+  (host: App): StartHref =>
+  (app, query) =>
+    `${app === host ? '' : siteOf(app).url}${APP_ITEMS[app].newPath}?${query}`;
 
 const TILE =
   'flex h-full min-w-0 flex-col gap-1.5 rounded-xl border border-slate-200 bg-white/90 p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:border-slate-700 dark:bg-slate-800/80';
@@ -115,13 +116,13 @@ const LABEL_ALL =
 export function WorkKinds({
   app,
   all,
-  templateHref,
+  startHref,
 }: {
   app: App;
   all: boolean;
-  templateHref?: TemplateHref;
+  startHref?: StartHref;
 }) {
-  const hrefOf = templateHref ?? defaultTemplateHref(app);
+  const hrefOf = startHref ?? defaultStartHref(app);
   const tiles = workTiles(app, all);
   return (
     <section aria-labelledby={HEADING_ID} data-work-kinds={all ? 'all' : app}>
@@ -146,11 +147,7 @@ export function WorkKinds({
       <ul className={`grid ${all ? GRID.all : GRID.app} sm:gap-3`}>
         {tiles.map((tile) => (
           <li key={`${tile.app}:${tile.kind.id}`} className="min-w-0">
-            <Tile
-              tile={tile}
-              all={all}
-              href={hrefOf(tile.app, tile.kind.template, tile.kind.param)}
-            />
+            <Tile tile={tile} all={all} href={hrefOf(tile.app, workKindQuery(tile.kind))} />
           </li>
         ))}
       </ul>

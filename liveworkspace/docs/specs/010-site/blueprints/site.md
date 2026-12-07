@@ -383,6 +383,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/account/settings`         | `liveworkspace/apps/site/app/account/settings/page.tsx`         |                                                                                                                                                                             |
 | `/account/tokens`           | `liveworkspace/apps/site/app/account/tokens/page.tsx`           |                                                                                                                                                                             |
 | `/ai`                       | `liveworkspace/apps/site/app/ai/page.tsx`                       | Build with AI: the shared BuildWithAi bound to the one MCP (lib/ai.ts), with its cross-app art and app cards (components/ai/).                                              |
+| `/cli`                      | `liveworkspace/apps/site/app/cli/page.tsx`                      | Build with CLI: the CLI's install, steps and features, in the shared tool-page shape (components/tool-page/).                                                               |
 | `/community`                | `liveworkspace/apps/site/app/community/page.tsx`                | The Community, every app's posts; each app's router serves it at its own `/community`.                                                                                      |
 | `/community/post`           | `liveworkspace/apps/site/app/community/post/page.tsx`           | A post's shell; its head is filled by the post's app's router.                                                                                                              |
 | `/compare`                  | `liveworkspace/apps/site/app/compare/page.tsx`                  |                                                                                                                                                                             |
@@ -412,6 +413,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/explorer/timeline`        | `liveworkspace/apps/site/app/explorer/timeline/page.tsx`        | A retired Explorer address, kept so links already out there land somewhere real: ExplorerShell (the layout) replaces it with Home (lib/explorer/host.ts).                   |
 | `/explorer/trash`           | `liveworkspace/apps/site/app/explorer/trash/page.tsx`           |                                                                                                                                                                             |
 | `/explorer/unsorted`        | `liveworkspace/apps/site/app/explorer/unsorted/page.tsx`        | A retired Explorer address, kept so links already out there land somewhere real: ExplorerShell (the layout) replaces it with My Work, whose root lists what is in no folde… |
+| `/extension`                | `liveworkspace/apps/site/app/extension/page.tsx`                | Web Extension: the browser extension's install, steps and features, in the shared tool-page shape (components/tool-page/); sends the old `/tools#cli` on to `/cli`.         |
 | `/join/decline`             | `liveworkspace/apps/site/app/join/decline/page.tsx`             |                                                                                                                                                                             |
 | `/join`                     | `liveworkspace/apps/site/app/join/page.tsx`                     |                                                                                                                                                                             |
 | `/kits`                     | `liveworkspace/apps/site/app/kits/page.tsx`                     | Start a Project: the kits, the setup and a run (components/kits/, [kits.md](../../004-index/kits.md)).                                                                      |
@@ -872,6 +874,7 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 - `liveworkspace/apps/site/lib/status/probe.test.ts`
 - `liveworkspace/apps/site/lib/teams-redirects.test.ts`
 - `liveworkspace/apps/site/lib/teams.test.ts`
+- `liveworkspace/apps/site/lib/tools-redirect.test.ts`
 - `liveworkspace/apps/site/motion-budget.test.ts`
 - `liveworkspace/apps/site/optical-guard.test.ts`
 - `liveworkspace/apps/site/touch-target-guard.test.ts`

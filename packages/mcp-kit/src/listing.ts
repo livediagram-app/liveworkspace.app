@@ -52,7 +52,7 @@ export function mcpListing(input: {
     version,
     websiteUrl: site,
     iconUrl: `${site}/${product}-icon-512.png`,
-    documentationUrl: `${site}/help/account-and-data/connect-ai-mcp`,
+    documentationUrl: `${site}/help/account-and-data/connect-ai-mcp/`,
     remoteUrl: `https://mcp.${product}.app/mcp`,
   };
 }

@@ -6,6 +6,13 @@
 /account/teams/:id /explorer/team?id=:id 301
 /account/teams/:id/ /explorer/team?id=:id 301
 
+# Extension and CLI was one page at /tools; Build with CLI (/cli) and Web Extension (/extension) are a page each now
+# (liveworkspace/docs/specs/010-site/site.md "Build with CLI and Web Extension", "The old address"). The old address
+# moves to Web Extension permanently, so links already shared keep landing; the browser keeps an old #cli, which that
+# page sends on to /cli. lib/tools-redirect.test.ts pins them.
+/tools /extension 301
+/tools/ /extension 301
+
 # The comparison pages are each app's own again (packages/comparisons/README.md). The hub here moves to
 # /compare, which points at each app's, and every comparison to the same slug on the app it speaks
 # for, permanently, so old links and search results keep landing. lib/comparison-redirects.test.ts

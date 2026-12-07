@@ -1,4 +1,5 @@
 import { templateKindOf, type TemplateKind } from '@livehuddle/templates';
+import { startFirstCategory } from '@liveworkspace/workbench/components/start/start-first';
 
 // What a /new link asks for (docs/specs/007-editor/new-document-route.md "What a /new link can ask for"). Every /new
 // creates at once; the query only says what and where. One reader so the page and its bfcache cleanup agree.
@@ -56,4 +57,13 @@ export function placementParamsFromSearch(search: string): { folderId?: string; 
   const folderId = params.get('folder') || undefined;
   const teamId = params.get('team') || undefined;
   return { ...(folderId ? { folderId } : {}), ...(teamId ? { teamId } : {}) };
+}
+
+/**
+ * The start's category a `/new?category=<id>` link (Explorer Home's hero) opens on before anything is made
+ * (docs/specs/007-editor/new-document-route.md "Start first"), or null. A link that already says what to make (a
+ * template, a blank) wins: it is made at once, as asked.
+ */
+export function newSpaceStartFirst(search: string): string | null {
+  return linkedTemplateKind(search) || startsBlank(search) ? null : startFirstCategory(search);
 }

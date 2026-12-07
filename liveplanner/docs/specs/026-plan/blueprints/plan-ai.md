@@ -13,9 +13,9 @@ like the person's: undoable, synced live, held by their role and the tab's lock.
   `PLAN_AI_CHANGE_CHARS_MAX = 20000` (one change's JSON), `PLAN_AI_TURNS_MAX = 4` earlier turns,
   `PLAN_AI_TURN_REPLY_MAX = 1000`, `PLAN_AI_MAX_TOKENS = 3000` (on a key), `PLAN_AI_BUILT_IN_MAX_TOKENS = 1200`
   (built-in AI, whose model writes slower), `PLAN_AI_BODY_MAX = 64 KiB`.
-- `PLAN_AI_OPS[kind]`: the ops a kind takes (a board `change_items`'s four, a sheet `change_sheet`'s 22, a form
+- `PLAN_AI_OPS[kind]`: the ops a kind takes (a board `change_items`'s four and `add_field`, a sheet `change_sheet`'s 22, a form
   `change_form`'s nine that change the form itself, a dashboard's ten layout ops); `PLAN_AI_PARTICIPANT_OPS` (a
-  board's add, set and move; a sheet's set, clear and format); `planAiOpsFor(kind, role)` (none for a Viewer).
+  board's add, set and move, never `add_field`; a sheet's set, clear and format); `planAiOpsFor(kind, role)` (none for a Viewer).
 - `planAiRequest(ask, previous?)`: the fixed system message (the data rule, the kind's task with every op's JSON
   shape and its guidance: a sort's range is the data rows alone, never a header or total row; a form never gains a
   question that repeats one; a dashboard's reply names slots and widths as people do, never twelfths; the role's rule,
@@ -69,7 +69,13 @@ canEditCards)`; `latest()` builds the host from the newest values.
 - Appliers, each answering `PlanAiApplied` `{ lines, steps }`, stopping at the first change that can't be made:
   - `plan-ai-board.ts`: names resolved with `resolveType`, `resolveStatus`, `resolveItem` and `resolveFields`, values
     checked with `validateFields` and the type's required fields; then `addItems` (one write), `moveItems`,
-    `patchItems` and `trashItems`, a step each.
+    `patchItems` and `trashItems`, a step each. Card type changes (Work Tracker 1616) go first: `add_field` and the
+    built-in fields a set or add names that its type lacks (`builtInsNotOffered`) become `change_card_types` `set`
+    changes (`addFields` for a built-in's name, `builtInFieldNamed`; `addCustom` otherwise), made with
+    `applyCardTypeChanges` on the turn's catalogue, so each later change reads the types as they are now; the
+    catalogue is saved once through `saveCatalogue` (the plan's `itemTypes.saveCatalogue`, one step) before the card
+    writes. With no `saveCatalogue` (a Participant), such a change stops with "{Type} cards have no {Field}: an
+    Editor can add it in Card Types."
   - `plan-ai-sheet.ts`: each change parsed with `sheetChange` and built with `buildSheetChange` on a copy of the tab's
     workbook, each write applied to the copy so the next reads it; the writes go to the store's `writeAll` (one step);
     charts added (`sheetChartElements`), cleared (`chartsCleared`) and moved (`chartsFollowing`) go through the
@@ -88,7 +94,10 @@ canEditCards)`; `latest()` builds the host from the newest values.
   (`plan-ai-client.ts`, a named refusal thrown as a `DraftRefusal` in the api's words), and on the answer, unless the
   answer's role or the editor's is a Viewer, builds the host again and makes the changes there, refusing if the tab
   changed meanwhile (`Plan·Changed·PlanAiChange` when any step was taken). Stop aborts and drops the answer. The
-  turn's Undo calls the editor's `undo` once a step, only on the newest turn (`Plan·Undone·PlanAiChange`).
+  turn's Undo calls the editor's `undo` once a step, only on the newest turn (`Plan·Undone·PlanAiChange`), and only when
+  the timeline's mark (`useItemUndo` `mark()`: `branch`, raised by every new step, and `total`, the history depth plus
+  the item journal's length) moved by exactly the turn's steps since the mark taken before its changes were made;
+  otherwise it adds `PLAN_AI_UNDO_STALE` to the turn's lines and sets its steps to 0 (Work Tracker 1616).
 
 ## Tests
 

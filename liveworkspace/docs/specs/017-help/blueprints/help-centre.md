@@ -25,7 +25,8 @@ pages that do not apply to it.
 The Worker (`src/worker.ts`, logic in `src/help-scope.ts`) runs first on every request: the scope is `x-help-app`
 when it names an app, else `all`; it strips a leading `/help` (liveworkspace.app's routes keep it, the routers strip
 it), answers a redirect from the map, answers `308` to the canonical address for an article or landing that does
-not apply to the scope (on staging, staging's address), and otherwise serves `/<scope><path>` from its assets, with
+not apply to the scope (on staging, staging's address), answers `308` to the path with a trailing slash for a page
+asked for without one (a relative Location, query kept; the router puts `/help` back on an app's), and otherwise serves `/<scope><path>` from its assets, with
 the security headers each product's `_headers` file carried and `Vary: x-help-app`. A page (a path with no file
 extension) goes through `negotiatePage` (`@liveworkspace/agent-markdown/negotiate`, with `trailingSlash`): a request
 that prefers `text/markdown` gets the page's `index.md` when the scope has one, and every page's answer adds

@@ -95,7 +95,18 @@ function open(
   over: Record<string, unknown> = {},
   planOver: Record<string, unknown> = {},
 ) {
-  const undo = vi.fn();
+  // The editor's undo timeline (useItemUndo's mark): each write the turn makes is a step on it, undo takes one off.
+  const timeline = { branch: 0, total: 0 };
+  const stepped =
+    <A extends unknown[], R>(fn: (...a: A) => R) =>
+    (...a: A): R => {
+      timeline.branch += 1;
+      timeline.total += 1;
+      return fn(...a);
+    };
+  const undo = vi.fn(() => {
+    timeline.total -= 1;
+  });
   const moveItems = vi.fn();
   ctx.value = {
     accountUserId: 'u1',
@@ -105,6 +116,7 @@ function open(
     tabs: [tab],
     isReadOnly: false,
     undo,
+    undoMark: () => ({ ...timeline }),
     forms: { changeForm: vi.fn(), renameForm: vi.fn() },
     planTabs: { changeDashboard: vi.fn() },
     sheetsBridge: null,
@@ -118,8 +130,14 @@ function open(
     moveItems,
     patchItems: vi.fn(),
     trashItems: vi.fn(() => 1),
+    itemTypes: { catalogue: { version: 1, types: TYPES }, saveCatalogue: vi.fn() },
     ...planOver,
   };
+  const p = plan.value as Record<string, unknown>;
+  for (const k of ['addItems', 'moveItems', 'patchItems', 'trashItems'])
+    p[k] = stepped(p[k] as (...a: unknown[]) => unknown);
+  const types = p.itemTypes as { saveCatalogue: (...a: unknown[]) => unknown };
+  p.itemTypes = { ...types, saveCatalogue: stepped(types.saveCatalogue) };
   render(<PlanAiPanel onPopoverClose={() => {}} />);
   return { undo, moveItems };
 }
@@ -171,6 +189,35 @@ describe('PlanAiPanel', () => {
     expect(tracked).toContain('UI·Changed·AskAiBuiltIn');
     fireEvent.click(screen.getByText('New Chat'));
     expect(screen.getByText('Ask or Tell AI')).toBeTruthy();
+  });
+
+  it('"add a priority to the cards" puts Priority on the card type first, one undo step with the values', async () => {
+    // Work Tracker 1616: a type without Priority gets it before its cards hold one, so the Filter and sort see it.
+    const types = TYPES.map((t) =>
+      t.id === 'task' ? { ...t, fields: t.fields.filter((f) => f !== 'priority') } : t,
+    );
+    const saveCatalogue = vi.fn();
+    const patchItems = vi.fn();
+    asked.fn.mockResolvedValue({
+      reply: 'Gave each card a priority.',
+      changes: [{ op: 'set', item: '#1', fields: { Priority: 'high' } }],
+      provider: 'built-in',
+      dropped: 0,
+      role: 'edit',
+    });
+    const { undo } = open(
+      boardTab,
+      {},
+      { types, patchItems, itemTypes: { catalogue: { version: 1, types }, saveCatalogue } },
+    );
+    fireEvent.click(screen.getByText('Ask or tell AI about this board'));
+    await screen.findByText('Gave each card a priority.');
+    expect(screen.getByText('Added the field Priority to Task cards')).toBeTruthy();
+    const saved = saveCatalogue.mock.calls[0]![0] as { types: { id: string; fields: string[] }[] };
+    expect(saved.types.find((t) => t.id === 'task')!.fields).toContain('priority');
+    expect(patchItems).toHaveBeenCalledWith([{ id: 'i1', patch: { set: { priority: 'high' } } }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(undo).toHaveBeenCalledTimes(2);
   });
 
   it('a Viewer is told nothing changes, and their turn changes nothing', async () => {

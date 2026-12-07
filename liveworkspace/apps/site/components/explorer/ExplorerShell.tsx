@@ -69,7 +69,7 @@ import {
   lensTemplatesFor,
   newItemHref,
   platformHelpHref,
-  templateHref,
+  startHref,
   rememberApp,
   shareUrl,
   type Arrival,
@@ -454,7 +454,7 @@ export function ExplorerShell() {
             archivedOnArrival={archived}
             arrivedItem={itemArrival.arrivedItem}
             welcome={welcome}
-            templateHref={templateHref}
+            startHref={startHref}
             thisBrowser={thisBrowser}
             allLabel="All Apps"
             // In no app there is no app to narrow to: every app's work, and no switch naming one.

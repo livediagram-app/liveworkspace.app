@@ -124,10 +124,10 @@ export function newItemHref(app: App, placement: Placement | null): string {
   return `${appUrl(app)}${APP_ITEMS[app].newPath}${query ? `?${query}` : ''}`;
 }
 
-/** A kind of work on Home's hero: the app's New flow with the template that starts it (`?template=`, the address its
- *  welcome uses), in that app. */
-export function templateHref(app: App, template: string, param?: 'structure'): string {
-  return `${appUrl(app)}${APP_ITEMS[app].newPath}?${param ?? 'template'}=${encodeURIComponent(template)}`;
+/** A kind of work on Home's hero: the app's New flow with its start query (`?category=`, workKindQuery), in that app,
+ *  where its start opens on that category before anything is made. */
+export function startHref(app: App, query: string): string {
+  return `${appUrl(app)}${APP_ITEMS[app].newPath}?${query}`;
 }
 
 /** The app's view of what it keeps only in this browser: Offline in the Explorer on the app's address

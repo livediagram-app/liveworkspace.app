@@ -19,6 +19,7 @@ import {
   detailsGlyphOf,
   tabGlyphOf,
   isArchived,
+  isBuiltInFieldId,
   isFlagged,
   itemTitle,
   ITEM_TITLE_MAX,
@@ -26,6 +27,7 @@ import {
   tabsOf,
   typeIn,
   type Item,
+  type ItemFieldId,
   type ItemFields,
   type ItemFieldValue,
   type ItemPatch,
@@ -53,6 +55,7 @@ import { useAutomationHistory } from '@/components/automations/set-by-automation
 import { SetByAutomationChip } from '@/components/automations/SetByAutomationChip';
 import { LinkedCardsTab, linkedCardCount } from './LinkedCardsTab';
 import { HiddenValuesTab } from './HiddenValuesTab';
+import { UnofferedFieldNote } from './UnofferedFieldNote';
 import { BlockedBySections } from './BlockedBy';
 import { LinkedActionBanner } from './LinkedActionBanner';
 import type { PlanContextValue } from './PlanContext';
@@ -120,6 +123,9 @@ export type ItemPanelProps = {
   onClose: () => void;
   // Edit Card Type in the ⋯ menu: closes the panel and opens the card's type in the type editor.
   onEditType?: (() => void) | undefined;
+  // Add to {Type} under a built-in value the card's type doesn't offer (plan-board.md "A built-in value its type doesn't
+  // offer"): turns the field on for the type. Absent (a Participant, a Viewer), the row says so without it.
+  onOfferField?: ((field: ItemFieldId) => void) | undefined;
   // Copy Card Link in the ⋯ menu (docs/specs/026-plan/plan-board.md "Its address"); absent, no row.
   onCopyLink?: (() => void) | undefined;
   // The cards opened before this one from inside the panel, ending on it (docs/specs/026-plan/plan-board.md
@@ -252,6 +258,7 @@ function ItemPanelContent({
   onArchive,
   onClose,
   onEditType,
+  onOfferField,
   onCopyLink,
   trail,
   linkedGroups = NO_GROUPS,
@@ -470,6 +477,12 @@ function ItemPanelContent({
         <ItemFieldEditor f={f} ctx={ctx} />
       )}
       {setByAutomation.has(f) ? <SetByAutomationChip /> : null}
+      {offered.has(f) || !isBuiltInFieldId(f) ? null : (
+        <UnofferedFieldNote
+          typeLabel={type.label}
+          onAdd={onOfferField && !practice ? () => onOfferField(f) : undefined}
+        />
+      )}
     </ItemDetailsRow>
   );
 

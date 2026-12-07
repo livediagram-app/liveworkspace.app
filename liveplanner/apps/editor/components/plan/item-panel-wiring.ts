@@ -23,6 +23,7 @@ import { newCardStatus } from './new-card-status';
 import { liveTrail } from './item-trail';
 import { toggleFlag } from './item-flag';
 import { linkExistingCard } from './link-existing';
+import { offerField } from './offer-field';
 import type { PlanContextValue } from './PlanContext';
 import type { ItemPanelProps } from './ItemPanel';
 import { track } from '@/lib/telemetry';
@@ -148,5 +149,7 @@ export function itemPanelProps(
       closeItem();
       ctx.editType({ id: item.type });
     },
+    // Card types are an Editor's (plan-board.md "A built-in value its type doesn't offer").
+    ...(ctx.canEdit ? { onOfferField: (field) => offerField(ctx, item.type, field) } : {}),
   };
 }

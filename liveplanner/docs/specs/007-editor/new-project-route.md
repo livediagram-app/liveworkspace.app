@@ -14,7 +14,8 @@ nothing.
 
 ## Goals
 
-- `/new` mints, creates, files and hands off; nothing on it is a choice.
+- `/new` mints, creates, files and hands off; nothing on it is a choice, except Start Planning shown first for a
+  `?category=` link ("Start first").
 - The editor route is editor-only. Its index (`app/page.tsx`, reached only through the editor app directly, since the
   router serves the marketing home at `/`) forwards a `?s=<code>` to `/project/shared?s=<code>` and anything else to
   `/new`.
@@ -25,7 +26,8 @@ nothing.
 - The visitor `?s=<code>` flow. A visitor lands on `/project/shared?s=<code>` and confirms their name there; the
   `identityOnlyScreenOpen` mini-flow is the editor's, because it is about the visitor's session, not a new project.
 - Choosing a template on `/new`. An empty tab's Start Planning holds the Plan templates, in the editor, where the
-  project is already loaded.
+  project is already loaded; a `?category=` link shows that same Start Planning first, and its pick is made there
+  ("Start first").
 
 ## Route map
 
@@ -35,6 +37,26 @@ nothing.
 | `/project/<id>`        | Editor for an existing owned project | Static placeholder file fronts every id (see "Path scheme" below). Client reads the id from `window.location.pathname`. |
 | `/project/shared?s=<>` | Visitor view of a shared project     | Same placeholder file. Client reads the share code from the `s` query param.                                            |
 | `/new`                 | Creator URL, no screen of its own    | Identity, then POSTs the project and hands off to `/project/<id>` in place.                                             |
+
+## Start first
+
+`/new?category=<id>` (a tile in "What you can make" on Explorer Home's hero,
+[one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero",
+Work Tracker 1617) is the one `/new` that makes nothing on arrival. It shows Start Planning on that category, over the editor's
+header and plain ground (`app/new/StartFirstScreen.tsx`, the shared `StartFirstScreen`), so the person picks a template
+or the blank before anything is made. An unknown category shows the start on its usual first one.
+
+- **Back** returns to the page the link was pressed on (Home) with nothing made (this start has no ×). A restore from the
+  back/forward cache shows the start again, as it was; it never backs out.
+- **A pick** is handed on (`handStartChoice`, this browser tab's session storage, read once and only for two minutes),
+  then the blank plan is made as `/new` makes one, and its first tab's own start makes the pick as though it were
+  pressed there, so every choice, and what it does, is the editor's own. A create that fails clears the hand-over;
+  Retry hands it again.
+- **A Community tile** goes to its copy, as it does in the editor, with no blank made first.
+- **Connect File**, and a search's matches in other modes, wait for the editor: they change a tab, and there is none
+  yet.
+- A link that says what to make (`?template=`, `?blank=1`, `?start=blank`) wins over `?category=`: it is made at
+  once, as before.
 
 ## Path scheme
 

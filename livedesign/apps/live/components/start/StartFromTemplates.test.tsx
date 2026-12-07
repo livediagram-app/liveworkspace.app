@@ -7,6 +7,7 @@ import { resetCommunityStartForTests } from '@liveworkspace/community-ui/start';
 import { track } from '@/lib/telemetry';
 import { templatePageKind, type TemplateKind } from '@livedesign/templates';
 import { StartFromTemplates } from './StartFromTemplates';
+import { StartFirst } from '@liveworkspace/workbench/components/start/start-first';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -274,5 +275,27 @@ describe('StartFromTemplates, by page type', () => {
     });
     expect(shownKinds()).not.toContain('logo-design');
     for (const k of shownKinds()) expect(templatePageKind(k), k).toBe('wireframe');
+  });
+});
+
+// docs/specs/007-editor/new-*-route.md "Start first": before anything is made, the × goes back, and the line says so.
+describe('StartFromTemplates, before anything is made', () => {
+  it('says its × goes back, not that it starts a blank', () => {
+    const { unmount } = render(
+      <StartFromTemplates mode="pages" tabId="t1" onTemplate={vi.fn()} leave={vi.fn()} />,
+    );
+    expect(
+      screen.getByText('Pick something to make, or close this to start from a blank page.'),
+    ).toBeTruthy();
+    unmount();
+    render(
+      <StartFirst category="recommended" onChoose={vi.fn()}>
+        <StartFromTemplates mode="pages" tabId="t1" onTemplate={vi.fn()} leave={vi.fn()} />
+      </StartFirst>,
+    );
+    expect(screen.getByText('Pick something to make, or close this to go back.')).toBeTruthy();
+    expect(
+      screen.queryByText('Pick something to make, or close this to start from a blank page.'),
+    ).toBeNull();
   });
 });

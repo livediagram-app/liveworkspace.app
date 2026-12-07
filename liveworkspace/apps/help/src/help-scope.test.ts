@@ -102,6 +102,46 @@ describe('the help Worker', () => {
     });
   });
 
+  it('adds the trailing slash to a page asked for without one, keeping the query, on every address', () => {
+    expect(answer(manifest, 'all', '/help/supported-devices/browser-extension', '?a=1')).toEqual({
+      kind: 'redirect',
+      location: '/help/supported-devices/browser-extension/?a=1',
+    });
+    // An app's router strips /help and puts it back on the relative Location.
+    expect(answer(manifest, 'livediagram', '/tabs/using-tabs', '')).toEqual({
+      kind: 'redirect',
+      location: '/tabs/using-tabs/',
+    });
+    expect(answer(manifest, 'livediagram', '/getting-started', '?q=x')).toEqual({
+      kind: 'redirect',
+      location: '/getting-started/?q=x',
+    });
+    // A moved or out-of-scope page goes straight to its slashed target, one hop.
+    expect(answer(manifest, 'livedesign', '/tabs/using-tabs', '')).toEqual({
+      kind: 'redirect',
+      location: 'https://www.liveworkspace.app/help/tabs/using-tabs/',
+    });
+    expect(answer(manifest, 'livedocuments', '/canvas/links', '')).toEqual({
+      kind: 'redirect',
+      location: '/canvas/',
+    });
+  });
+
+  it('serves the help home, a slashed page, a file and /_next as they are, so nothing loops', () => {
+    for (const [scope, path] of [
+      ['all', '/help'],
+      ['all', '/help/'],
+      ['livediagram', '/'],
+      ['livediagram', '/tabs/using-tabs/'],
+      ['all', '/help/_next/static/chunks/main.js'],
+      ['livediagram', '/_next/static/media'],
+      ['livediagram', '/favicon.ico'],
+      ['all', '/help/tabs/using-tabs/index.md'],
+    ] as const) {
+      expect(answer(manifest, scope, path, '').kind, `${scope} ${path}`).toBe('asset');
+    }
+  });
+
   it('sets the security headers and varies on the app header', () => {
     const out = withHelpHeaders(new Response('ok', { headers: { Vary: 'Accept-Encoding' } }));
     expect(out.headers.get('x-frame-options')).toBe('DENY');

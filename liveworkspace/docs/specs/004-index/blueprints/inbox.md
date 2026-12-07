@@ -239,6 +239,32 @@ every app's calls and by concurrent callers. liveworkspace.app's site keeps its 
 Reply and Resolve only when `item.access` (the index's item read, cached as the thumbnail's) is at least
 `participate`; `loadThread` reads a card thread from `GET /projects/:id/threads?item=<card id>`.
 
+### The card picture (`packages/explorer` `inbox/InboxCardPreview.tsx`, `inbox-card-preview.ts`)
+
+Spec: [inbox-reading.md "The picture"](../inbox-reading.md#the-picture-the-card-itself-not-its-board).
+
+- `InboxActions.loadCard(row, cardId, signal)` (`createInboxActions`): for a liveplanner row, `GET
+/projects/:id/items/:cardId/preview` through `api('liveplanner')`; `null` without a caller (a local row, no `api`,
+  another app) and on `403`, `404` or `410`; any other failure throws (the pane keeps it as `null` for the visit,
+  `useSettledRead`). The answer is read by `inboxCardPreviewOf`, which keeps only well-formed parts and cuts each to
+  its cap (below), so a bad answer draws less, never throws: no title, or no type label, reads as `null`; a colour only as
+  `#rgb` or `#rrggbb`.
+- `InboxReader`: a `Card` or `CardThread` row whose host has `loadCard`, not local, reads the card once the choice
+  has rested (`useSettledRead`, a `BoundedCache` of 64 per `actions`), keyed `<itemId>:<cardId>`. The card id is
+  `row.card.id`, else the row's `elementId` (a row from before card threads). The frame
+  (`data-inbox-card-frame`, `h-60`, `h-52` with `onBack`) holds `InboxCardFace` (`data-inbox-card`) while the read
+  is pending (`aria-busy`, placeholder lines `data-inbox-card-pending`) or answered; once answered `null` it holds the
+  host's `renderThumbnail(item, 'card')` (`data-inbox-thumb`) when it draws one, else the row-only face. Any other
+  row keeps the thumbnail frame as before.
+- `InboxCardFace` draws: the type chip (`inboxHost.cardGlyph(type)`, the type's colour as its ink on a tint, the
+  neutral slate before the read lands), the number, the priority signal (three bars lit to its level, Low one,
+  Medium two, High and Urgent three, in the colour the answer names, liveplanner's `PRIORITY_COLOURS`; its name
+  beside them), the title (`line-clamp-2`), the description (`line-clamp-2`, one line compact), the fields (`<dl>`,
+  name then value, two lines at most, one compact), the labels (four, then "+n", each tinted by the colour the answer
+  names, liveplanner's `labelColour`), the status (`row.card.column`: its colour dot, name, a check when done) and the
+  assignee (their colour disc and name). A colour the answer leaves out or that is not `#rgb`/`#rrggbb` draws in the
+  neutral slate `#64748b`.
+
 ## Data and persistence
 
 | Table                  | Key                                             | Indexes                                                                                                                | Written by                    | Read by             |
@@ -304,26 +330,28 @@ on production with `--remote`.
 
 ## Testing
 
-| Test                                                            | Pins                                                                                        |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/inbox.test.ts` (11)               | Inbox threads, cards, forms; the Inbox at scale                                             |
-| `liveworkspace/apps/index/src/updates.test.ts`                  | the updates push and read: replace, reach, Trash, 14 days, refusals, 50 × 200, sweep, purge |
-| `packages/explorer/src/explorer/inbox/updates.test.tsx`         | update rows: never counted, the filter, words, the pane, Open at the page, the notice       |
-| `liveworkspace/apps/index/src/calendar-feeds.test.ts`           | feed make, reset, read, turn off, token lookup, the cards read's reach and refusals         |
-| `liveworkspace/apps/index/src/app.test.ts` (15)                 | app pushes and the Inbox among the rest                                                     |
-| `liveworkspace/apps/index/src/inbox-suggestions.test.ts`        | suggested edits: pushed, replaced, cut, refused, whose, trashed, one batch                  |
-| `packages/index-app/src/outbox.test.ts`                         | the outbox's keys, drain, caps and retries                                                  |
-| `packages/index-app/src/outbox-suggestions-cap.test.ts`         | `capCollabPush`'s suggestions: cut, newest 50, fixed order, counted in the bytes            |
-| `packages/explorer/src/explorer/inbox/suggestions.test.tsx`     | the suggestion row, its count, filter, pane, Accept and Dismiss, their errors               |
-| `packages/index-app/src/cards.test.ts`, `forms.test.ts`         | cards under `~cards`; a form's code lookup                                                  |
-| `packages/explorer/src/inbox-apps.test.tsx`                     | no Inbox for livehuddle; the other four keep it                                             |
-| `packages/explorer/src/data/inbox-settled.test.ts`              | the hold across a reload, its cap and hour, broken storage, other tabs                      |
-| `packages/explorer/src/data/useInbox.test.tsx`                  | a row done from the pane stays out after a reload, back once it changes                     |
-| `liveworkspace/apps/index/src/inbox-reads.test.ts`              | read, unread, read all, the cap, refusals, the answer's `read`, quiet and asking threads    |
-| `packages/model-core/src/comment-ai.test.ts`                    | `threadAiState`: quiet, ask, a person's reply ending an ask, the latest agent               |
-| `packages/explorer/src/explorer/inbox/inbox-reading.test.tsx`   | unread dots, read after a second, Mark Unread, Mark All Read, the count, AI rows, roles     |
-| `packages/explorer/src/inbox-cross-app.test.ts`                 | the token asked once and renewed, another app's api called with it, refusals                |
-| `liveworkspace/apps/index/src/livehuddle-inbox-cleanup.test.ts` | the cleanup deletes livehuddle's thread, people and action rows only, twice safely          |
+| Test                                                               | Pins                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/inbox.test.ts` (11)                  | Inbox threads, cards, forms; the Inbox at scale                                             |
+| `liveworkspace/apps/index/src/updates.test.ts`                     | the updates push and read: replace, reach, Trash, 14 days, refusals, 50 × 200, sweep, purge |
+| `packages/explorer/src/explorer/inbox/updates.test.tsx`            | update rows: never counted, the filter, words, the pane, Open at the page, the notice       |
+| `liveworkspace/apps/index/src/calendar-feeds.test.ts`              | feed make, reset, read, turn off, token lookup, the cards read's reach and refusals         |
+| `liveworkspace/apps/index/src/app.test.ts` (15)                    | app pushes and the Inbox among the rest                                                     |
+| `liveworkspace/apps/index/src/inbox-suggestions.test.ts`           | suggested edits: pushed, replaced, cut, refused, whose, trashed, one batch                  |
+| `packages/index-app/src/outbox.test.ts`                            | the outbox's keys, drain, caps and retries                                                  |
+| `packages/index-app/src/outbox-suggestions-cap.test.ts`            | `capCollabPush`'s suggestions: cut, newest 50, fixed order, counted in the bytes            |
+| `packages/explorer/src/explorer/inbox/suggestions.test.tsx`        | the suggestion row, its count, filter, pane, Accept and Dismiss, their errors               |
+| `packages/index-app/src/cards.test.ts`, `forms.test.ts`            | cards under `~cards`; a form's code lookup                                                  |
+| `packages/explorer/src/inbox-apps.test.tsx`                        | no Inbox for livehuddle; the other four keep it                                             |
+| `packages/explorer/src/data/inbox-settled.test.ts`                 | the hold across a reload, its cap and hour, broken storage, other tabs                      |
+| `packages/explorer/src/data/useInbox.test.tsx`                     | a row done from the pane stays out after a reload, back once it changes                     |
+| `liveworkspace/apps/index/src/inbox-reads.test.ts`                 | read, unread, read all, the cap, refusals, the answer's `read`, quiet and asking threads    |
+| `packages/model-core/src/comment-ai.test.ts`                       | `threadAiState`: quiet, ask, a person's reply ending an ask, the latest agent               |
+| `packages/explorer/src/explorer/inbox/inbox-reading.test.tsx`      | unread dots, read after a second, Mark Unread, Mark All Read, the count, AI rows, roles     |
+| `packages/explorer/src/inbox-cross-app.test.ts`                    | the token asked once and renewed, another app's api called with it, refusals                |
+| `packages/explorer/src/explorer/inbox/inbox-card-preview.test.tsx` | the card picture: at once from the row, filled in, the fallback, roles, a bad answer, caps  |
+| `packages/explorer/src/inbox-actions.test.ts`                      | `loadCard`: the route, `null` on 403/404/410 and off liveplanner, a throw on 500            |
+| `liveworkspace/apps/index/src/livehuddle-inbox-cleanup.test.ts`    | the cleanup deletes livehuddle's thread, people and action rows only, twice safely          |
 
 ## Constants and configuration
 
@@ -333,7 +361,8 @@ on production with `--remote`.
 `capCollabPush` sends), `COLLAB_TEXT_MAX` 500, `COLLAB_PEOPLE_MAX` 100 (`packages/index-client`); `LABEL_MAX` 200,
 `TEXT_MAX` 500 (`COLLAB_TEXT_MAX`), `UPDATES_PUSH_MAX` 50, `UPDATE_ACTORS_MAX` 5, `UPDATE_PEOPLE_MAX` 200,
 `UPDATE_TAB_NAME_MAX` 200, `UPDATE_ACTOR_NAME_MAX` 80, `INBOX_UPDATES_MS` 14 days (`packages/index-client` `updates.ts`), `INBOX_READS_MAX` 1,000,
-`INBOX_READ_BATCH_MAX` 200, `INBOX_ROW_KEY_MAX` 300 (`packages/index-client` `inbox-keys.ts`), `READ_AFTER_MS` 1 s
+`INBOX_READ_BATCH_MAX` 200, `INBOX_ROW_KEY_MAX` 300 (`packages/index-client` `inbox-keys.ts`), `READ_AFTER_MS` 1 s,
+`INBOX_CARD_FIELDS_MAX` 4, `INBOX_CARD_LABELS_MAX` 6 (4 drawn, then "+n"), `INBOX_CARD_TEXT_MAX` 200, `INBOX_CARD_VALUE_MAX` 80
 (`packages/explorer`),
 `COLOR_MAX` 32, `CALENDAR_CARDS_MAX` 1,000 (`calendar-feeds.ts`), `PEOPLE_MAX` 100 (`COLLAB_PEOPLE_MAX`),
 `RESPONSES_MAX` 10,000,000 (`collab-push.ts`); `INBOX_LIMIT_DEFAULT` 100 (`config.ts`); `FUTURE_SLACK_MS` 5 min
