@@ -23,8 +23,6 @@ import {
   dockSpot,
   livePick,
   onWords,
-  PICK_GAP_PX,
-  pickSpot,
   screenBox,
   type SelectionView,
 } from './article-selection-menu';
@@ -44,6 +42,7 @@ import {
 } from '../send-to-diagram/send-to-diagram-entry';
 import { PRESS_HOLD_MS } from '../send-to-plan/press-hold';
 import { setSelectionNoteEntry } from './selection-note-entry';
+import { setSentEmbedEntry } from '../send-to-plan/sent-embed-entry';
 
 const LINE = { left: 0, right: 80, top: 100, bottom: 120 };
 
@@ -60,7 +59,7 @@ function writing(blockId: unknown = 'b1', depth = 1) {
     state: {
       doc: {
         content: { size: 10 },
-        resolve: () => ({ depth, node: () => ({ attrs: { id: blockId } }) }),
+        resolve: () => ({ depth, parentOffset: 1, node: () => ({ attrs: { id: blockId } }) }),
       },
       tr,
     },
@@ -639,136 +638,109 @@ describe('the menu closed from its own side', () => {
 });
 
 // A press letting go, as the browser sends it.
-const letGo = (
-  target: EventTarget,
-  init: { x?: number; button?: number; pointerType?: string } = {},
-) => {
-  const e = new MouseEvent('pointerup', {
-    bubbles: true,
-    button: init.button ?? 0,
-    clientX: init.x ?? 40,
-  });
-  Object.defineProperty(e, 'pointerType', { value: init.pointerType ?? 'mouse' });
+const letGo = (target: EventTarget, pointerType = 'mouse') => {
+  const e = new MouseEvent('pointerup', { bubbles: true, button: 0, clientX: 40 });
+  Object.defineProperty(e, 'pointerType', { value: pointerType });
   target.dispatchEvent(e);
 };
 
-describe('opened by the press that picked the words (Work Tracker 1597)', () => {
-  beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => {
-      f(0);
-      return 1;
-    });
-    vi.stubGlobal('cancelAnimationFrame', () => {});
-  });
-
-  it('opens quietly under the words’ last line where the press let go, where the app notes them', () => {
+describe('picking words opens nothing (Work Tracker 1621)', () => {
+  it('leaves a mouse’s, a pen’s and the keyboard’s pick alone, even where the app notes the words', () => {
+    vi.useFakeTimers();
     const { dom, view } = writing();
     const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
     const unbind = bindSelectionMenu(view, () => false);
+    press(dom, 'mouse');
     pick(dom, 4);
-    // A pointer the browser leaves unnamed counts as a mouse.
-    letGo(dom, { x: 40, pointerType: '' });
-    const menu = currentSelectionMenu()!;
-    expect(menu).toMatchObject({
-      quiet: true,
-      docked: false,
-      placement: 'below-start',
-      at: { x: 40, y: LINE.bottom + PICK_GAP_PX },
-    });
-    expect(menu.actions.comment).not.toBeNull();
-    expect(menu.actions.sendToPlan).not.toBeNull();
-    unbind();
-    unregister();
-  });
-
-  it('opens nothing by itself in an app with no note rows, for a touch, a right button or no words', () => {
-    const { dom, view } = writing();
-    const unbind = bindSelectionMenu(view, () => false);
-    pick(dom, 4);
+    changed();
     letGo(dom);
+    letGo(dom, 'pen');
+    // Shift+Arrow picks words from the keyboard: a selectionchange, no press.
+    pick(dom, 8);
+    changed();
+    dom.dispatchEvent(
+      new KeyboardEvent('keyup', { key: 'ArrowRight', shiftKey: true, bubbles: true }),
+    );
+    vi.advanceTimersByTime(DOCK_SETTLE_MS * 4);
     expect(currentSelectionMenu()).toBeNull();
-    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
-    letGo(dom, { pointerType: 'touch' });
-    letGo(dom, { button: 2 });
-    expect(currentSelectionMenu()).toBeNull();
-    document.getSelection()!.removeAllRanges();
-    letGo(dom);
-    expect(currentSelectionMenu()).toBeNull();
-    unbind();
-    unregister();
-  });
-
-  it('never opens again from a press on the menu itself', () => {
-    const { dom, view } = writing();
-    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
-    const unbind = bindSelectionMenu(view, () => false);
-    pick(dom, 4);
-    const row = document.createElement('div');
-    row.setAttribute(SELECTION_MENU_ATTR, '');
-    document.body.append(row);
-    letGo(row);
-    expect(currentSelectionMenu()).toBeNull();
-    unbind();
-    unregister();
-  });
-
-  it('goes on a press anywhere else and on a scroll, while a right-click’s menu stays through a scroll', () => {
-    const { dom, view } = writing();
-    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
-    const unbind = bindSelectionMenu(view, () => false);
-    pick(dom, 4);
-    letGo(dom);
-    expect(currentSelectionMenu()).not.toBeNull();
-    press(dom);
-    expect(currentSelectionMenu()).toBeNull();
-    letGo(dom);
-    expect(currentSelectionMenu()).not.toBeNull();
-    window.dispatchEvent(new Event('scroll'));
-    expect(currentSelectionMenu()).toBeNull();
+    // A right-click on them, and the menu key, still open it with the same rows.
     expect(rightClick(dom)).toBe(true);
-    window.dispatchEvent(new Event('scroll'));
-    expect(currentSelectionMenu()).not.toBeNull();
-    unbind();
-    unregister();
-  });
-  it('stays through a side panel’s scroll, and goes on a scroll of the box the writing scrolls in', () => {
-    const { dom, view } = writing();
-    const scroller = document.createElement('div');
-    dom.replaceWith(scroller);
-    scroller.append(dom);
-    const panel = document.createElement('div');
-    document.body.append(panel);
-    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
-    const unbind = bindSelectionMenu(view, () => false);
-    pick(dom, 4);
-    letGo(dom);
-    panel.dispatchEvent(new Event('scroll'));
-    expect(currentSelectionMenu()).not.toBeNull();
-    scroller.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()!.actions.comment).not.toBeNull();
+    press(document.body);
     expect(currentSelectionMenu()).toBeNull();
+    expect(rightClick(dom, { x: 0, y: 0 }, { button: 0, pointerType: '' })).toBe(true);
+    expect(currentSelectionMenu()).toMatchObject({
+      docked: false,
+      at: { x: LINE.left, y: LINE.bottom },
+    });
     unbind();
     unregister();
-    panel.remove();
   });
 });
 
-describe('where a pick’s menu opens', () => {
-  it('holds the x to the last line, under it', () => {
-    const { dom } = writing();
-    const range = pick(dom, 4);
-    const lines = [
-      { left: 0, right: 200, top: 100, bottom: 120, width: 200, height: 20 },
-      { left: 0, right: 60, top: 120, bottom: 140, width: 60, height: 20 },
-    ];
-    range.getClientRects = () => lines as unknown as DOMRectList;
-    expect(pickSpot(range, 150)).toEqual({ x: 60, y: 140 + PICK_GAP_PX });
-    expect(pickSpot(range, 30)).toEqual({ x: 30, y: 140 + PICK_GAP_PX });
+describe('what a send made, embedded back (Work Tracker 1619)', () => {
+  // A writing of two blocks, "Book the" (b1, positions 0 to 7) and " venue" (b2, from 8), a position a character.
+  function twoBlocks() {
+    const made = writing();
+    const view = {
+      ...made.view,
+      state: {
+        ...made.view.state,
+        doc: {
+          content: { size: 20 },
+          resolve: (pos: number) => ({
+            depth: 1,
+            parentOffset: pos >= 8 ? pos - 8 : pos,
+            node: () => ({ attrs: { id: pos >= 8 ? 'b2' : 'b1' } }),
+          }),
+        },
+      },
+      posAtDOM: (_node: Node, offset: number) => offset,
+    } satisfies SelectionView;
+    made.dom.dataset.articleFlow = 'f1';
+    return { dom: made.dom, view };
+  }
+
+  it('hands each send the app’s embed under the block the words end in', () => {
+    const embed = vi.fn();
+    const unregister = setSentEmbedEntry(embed);
+    setDiagramDrafter(vi.fn());
+    const { dom, view } = twoBlocks();
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 12);
+    rightClick(dom);
+    currentSelectionMenu()!.actions.sendToPlan!();
+    expect(heard[0]!.places[0]).toMatchObject({ elementId: 'b1' });
+    const target = { item: { app: 'liveplanner' as const, itemId: 'P1' }, name: 'Launch' };
+    heard[0]!.onSent!(target);
+    expect(embed).toHaveBeenLastCalledWith('f1', 'b2', target);
+    rightClick(dom);
+    currentSelectionMenu()!.actions.sendToDiagram!();
+    drew[0]!.onSent!(target);
+    expect(embed).toHaveBeenLastCalledWith('f1', 'b2', target);
+    // Words that end at the start of the next block end in the one before it.
+    pick(dom, 8);
+    rightClick(dom);
+    currentSelectionMenu()!.actions.sendToPlan!();
+    heard[1]!.onSent!(target);
+    expect(embed).toHaveBeenLastCalledWith('f1', 'b1', target);
+    unbind();
+    unregister();
   });
 
-  it('falls back to the words’ box when no line has a size', () => {
-    const { dom } = writing();
-    const range = pick(dom, 4);
-    range.getClientRects = () => [] as unknown as DOMRectList;
-    expect(pickSpot(range, 500)).toEqual({ x: LINE.right, y: LINE.bottom + PICK_GAP_PX });
+  it('hands none where no app embeds, or the writing names no article', () => {
+    const { dom, view } = twoBlocks();
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    rightClick(dom);
+    currentSelectionMenu()!.actions.sendToPlan!();
+    expect(heard[0]!.onSent).toBeUndefined();
+    const unregister = setSentEmbedEntry(vi.fn());
+    delete dom.dataset.articleFlow;
+    rightClick(dom);
+    currentSelectionMenu()!.actions.sendToPlan!();
+    expect(heard[1]!.onSent).toBeUndefined();
+    unbind();
+    unregister();
   });
 });
