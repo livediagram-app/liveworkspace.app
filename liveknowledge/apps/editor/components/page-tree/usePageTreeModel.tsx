@@ -71,9 +71,10 @@ export function usePageTreeModel(): PageTreeModel {
   const followerCount = useEditorChrome((s) => s.followMe.followerCount);
 
   // What this reader has opened, per knowledgebase, in this browser: every page starts closed but the first, so its
-  // subpages (the knowledgebase's categories) show until the reader closes it (Work Tracker 1489).
+  // subpages (the knowledgebase's categories) show until the reader closes it (Work Tracker 1489). The open page is
+  // revealed as it opens, then the reader may close any branch, its own parent too (Work Tracker 1622).
   const first = useMemo(() => firstPageOf(tabs), [tabs]);
-  const { opened, onSetOpen } = useOpenedPages(documentId, first);
+  const { opened, onSetOpen } = useOpenedPages(documentId, first, tabs, activeId);
 
   // The handlers read the newest view-model when they run, so the object keeps its identity and the rows stay put.
   const actions = useMemo<PageTreeActions>(

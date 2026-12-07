@@ -177,7 +177,7 @@ test('the tree collapses to a rail and back, and this browser remembers what was
 }) => {
   await threeLevels(page);
 
-  // Notes is the open page, so Guides may be closed (the open page's ancestors always show).
+  // Guides closes by its chevron.
   await pageRow(page, 'Guides').getByRole('button', { name: 'Collapse Guides' }).click();
   expect(await treeShape(page)).toEqual(['1 Guides', '1 Notes']);
   await expectKeptOffline(page, 'Notes');
@@ -205,5 +205,67 @@ test('the tree collapses to a rail and back, and this browser remembers what was
 
   // A page opened from the tree shows its writing.
   await openPage(page, 'Deploy');
+  expectNoPageErrors(pageErrors);
+});
+
+test('the open page’s parent closes by hand and stays closed, and opening a page shows one level (Work Tracker 1622)', async ({
+  page,
+  pageErrors,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await threeLevels(page);
+  // Steps under Setup: the new page is the open one, its parents opened to show it.
+  await addSubpage(page, 'Setup', 'Steps');
+  await expect
+    .poll(() => treeShape(page))
+    .toEqual(['1 Guides', '2 Setup', '3 Steps', '2 Deploy', '1 Notes']);
+
+  // The open page's parent and grandparent close by hand, and a save does not open them again.
+  await pageRow(page, 'Setup').getByRole('button', { name: 'Collapse Setup' }).click();
+  await expect.poll(() => treeShape(page)).toEqual(['1 Guides', '2 Setup', '2 Deploy', '1 Notes']);
+  await pageRow(page, 'Guides').getByRole('button', { name: 'Collapse Guides' }).click();
+  await expect.poll(() => treeShape(page)).toEqual(['1 Guides', '1 Notes']);
+  await expectKeptOffline(page, 'Steps');
+  await expect(pageRow(page, 'Guides')).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => treeShape(page)).toEqual(['1 Guides', '1 Notes']);
+
+  // Opened by its link (a reload of the page's address), the page is revealed: its ancestors open.
+  await page.reload();
+  await titleOf(page).waitFor();
+  await expect(pageRow(page, 'Steps')).toHaveAttribute('aria-current', 'page');
+  await expect
+    .poll(() => treeShape(page))
+    .toEqual(['1 Guides', '2 Setup', '3 Steps', '2 Deploy', '1 Notes']);
+
+  // Opening a page shows its direct subpages only: Setup stays closed under Guides.
+  await openPage(page, 'Notes');
+  await openPage(page, 'Guides');
+  await expect.poll(() => treeShape(page)).toEqual(['1 Guides', '2 Setup', '2 Deploy', '1 Notes']);
+  await expect(pageRow(page, 'Setup')).toHaveAttribute('aria-expanded', 'false');
+
+  // The open page's own row closes by its chevron and opens again when pressed.
+  await pageRow(page, 'Guides').getByRole('button', { name: 'Collapse Guides' }).click();
+  await expect.poll(() => treeShape(page)).toEqual(['1 Guides', '1 Notes']);
+  await pageRow(page, 'Guides').click();
+  await expect.poll(() => treeShape(page)).toEqual(['1 Guides', '2 Setup', '2 Deploy', '1 Notes']);
+
+  // The same on a phone's Pages sheet: the open page's parent closes by its chevron, and a page chosen opens one level.
+  await pageRow(page, 'Setup').getByRole('button', { name: 'Expand Setup' }).click();
+  await openPage(page, 'Steps');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Pages' });
+  const sheetRow = (name: string) => sheet.getByRole('treeitem', { name, exact: true });
+  await expect(sheetRow('Steps')).toHaveAttribute('aria-current', 'page');
+  await sheetRow('Setup').getByRole('button', { name: 'Collapse Setup' }).click();
+  await expect(sheetRow('Steps')).toHaveCount(0);
+  await expect(sheetRow('Setup')).toHaveAttribute('aria-expanded', 'false');
+  await sheetRow('Guides').click();
+  await expect(titleOf(page)).toHaveText('Guides');
+  await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  await expect(sheetRow('Setup')).toBeVisible();
+  await expect(sheetRow('Setup')).toHaveAttribute('aria-expanded', 'false');
+  await expect(sheetRow('Steps')).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });

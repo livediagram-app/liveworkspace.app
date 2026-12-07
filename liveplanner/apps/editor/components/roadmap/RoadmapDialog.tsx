@@ -49,6 +49,8 @@ const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
   fields: r.fields,
   voting: r.voting,
   formCode: r.formCode,
+  ...(r.intro ? { intro: r.intro } : {}),
+  ideas: r.ideas ?? null,
 });
 
 // "Project", "Project and Bug", "Project, Bug and Task".
@@ -571,8 +573,9 @@ export function RoadmapDialog({
             <RoadmapPreview
               page={preview}
               title={previewTitle || settings.title}
+              intro={settings.intro ?? ''}
               voting={settings.voting}
-              suggest={!!settings.formCode || formPending}
+              suggest={!!settings.ideas || !!settings.formCode || formPending}
               url={url}
             />
           ) : state === 'loading' ? (

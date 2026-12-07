@@ -1058,13 +1058,15 @@ allowing. On a phone the header keeps its desktop look (100px, the mark, the tit
 - Four tabs: **Rules · n**, **Audit Trail**, **Templates** and **Connections**. Connections lists the plan's
   [connections](../../../../liveworkspace/docs/specs/004-index/webhooks.md) (Send Test, Pause or Resume, Delete,
   Recent Deliveries) under the same header and tabs, its list scrolling in the tab's panel with **Add Connection**
-  pinned at the panel's foot. On a phone the bar is 48 px tall, each tab a 44 px
-  target with its label centred in it, the active tab's underline along the bar's foot. The bar is one Tab stop, the
+  pinned at the panel's foot. On a wide screen the bar is 40 px tall, each tab's label vertically centred in it
+  (as much room above the label as below it), the active tab's underline lying on the bar's bottom border. On a
+  phone the bar is 48 px tall, each tab a 44 px target with its label centred in it, the active tab's underline
+  along the bar's foot. The bar is one Tab stop, the
   open tab: Left and Right move to the next tab and open it (wrapping), Home and End to the first and last, and the
   open tab names its panel.
 - A **Runs today** meter at the right of the tabs, beside the tab list rather than in it: "142 of 1,000" (No Match runs are not counted).
   On a wide screen the meter, its label and the Refresh button are vertically centred in the tab bar's height, the
-  section they stand in, in every app's Automations screen.
+  section they stand in, on the same line as the tab labels, in every app's Automations screen.
 - A **Refresh** button right beside the meter (at its right, on a phone too, where the meter is stacked at the
   screen's foot): the refresh glyph alone, named Refresh by its tooltip and to screen readers, the quiet (ghost)
   icon button. It reads again everything the screen shows: the rules list (each rule's Last Run, This Week, next

@@ -2,8 +2,10 @@
 
 // The Automations screen's tabs (liveplanner/docs/specs/026-plan/automations.md "The Automations screen"): Rules · n,
 // Audit Trail, Templates and Connections, then any tab an app's own view asks for, with the Runs today meter at the
-// right (under the tab on a phone, where the dialog draws it). On a phone the bar is 48 px tall and each tab fills
-// it, its label centred in a 44 px target, the underline at its foot. The bar is one Tab stop, the open tab: Left and
+// right (under the tab on a phone, where the dialog draws it). On a wide screen the bar is 40 px tall and each tab
+// fills it, its label centred between the bar's top and its bottom border, the underline lying on that border, so
+// the labels and the meter share one centre line. On a phone the bar is 48 px tall and each tab fills it, its label
+// centred in a 44 px target, the underline at its foot. The bar is one Tab stop, the open tab: Left and
 // Right open the next tab (wrapping), Home and End the first and last, and focus follows. The meter stands beside the
 // tab list, never in it (a tab list holds only tabs).
 
@@ -46,12 +48,14 @@ export function screenTabKey(
   return null;
 }
 
+// The label sits in the tab's middle: a transparent top border matches the underline below it, so the label is
+// centred in the bar's height rather than riding high, and -mb-px lays the underline on the bar's own border.
 const TAB =
-  'touch-target-y relative -mb-px cursor-pointer border-b-2 px-1 pb-2.5 pt-1 text-[13px] font-medium transition motion-reduce:transition-none';
+  'touch-target-y relative -mb-px flex h-10 cursor-pointer items-center whitespace-nowrap border-y-2 border-transparent px-1 text-[13px] font-medium transition motion-reduce:transition-none';
 // On a phone the four tabs can be wider than the screen: the list scrolls sideways (PHONE_LIST), and it, not each
 // tab, sits over the bar's line, so nothing a tab draws is clipped.
 const PHONE_TAB =
-  'relative flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap border-y-2 border-t-transparent px-1 text-[14px] font-medium transition focus-visible:-outline-offset-2 motion-reduce:transition-none';
+  'relative flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap border-y-2 border-transparent px-1 text-[14px] font-medium transition focus-visible:-outline-offset-2 motion-reduce:transition-none';
 const PHONE_LIST =
   '-mb-px min-w-0 items-stretch gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none]';
 // On a phone, an edge with more tabs past it fades out, so a cut tab reads as "scroll for more", never as a clipped
@@ -71,9 +75,10 @@ export function fadeOf(el: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'cli
   return start && end ? 'both' : start ? 'start' : end ? 'end' : 'none';
 }
 
-const TAB_ON = 'border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-300';
-const TAB_OFF =
-  'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100';
+// Only the bottom border takes the colour: the top one stays transparent in both themes (a `dark:` border colour
+// would outrank a plain top-side one and draw a line over the open tab).
+const TAB_ON = 'border-b-brand-600 text-brand-700 dark:border-b-brand-400 dark:text-brand-300';
+const TAB_OFF = 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100';
 
 export function ScreenTabs({
   idPrefix,

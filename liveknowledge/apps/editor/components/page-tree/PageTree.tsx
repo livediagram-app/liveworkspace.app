@@ -139,10 +139,7 @@ export function PageTree({
   className = '',
 }: PageTreeProps) {
   // Read once per change of the list, of what is opened or of the filter, never per row.
-  const rows = useMemo(
-    () => visiblePageRows(tabs, opened, activeId, only),
-    [tabs, opened, activeId, only],
-  );
+  const rows = useMemo(() => visiblePageRows(tabs, opened, only), [tabs, opened, only]);
   const [ui] = useState(createPageTreeUi);
   const tree = useRef<HTMLDivElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -236,6 +233,15 @@ export function PageTree({
         tree.current?.querySelector<HTMLElement>(`[data-page-row="${CSS.escape(rowId)}"]`) ?? null,
     });
   };
+  // Choosing a page opens it one level deep (Work Tracker 1622): a closed row with subpages opens as it is pressed, so
+  // the open page's own row opens again after the reader closed it. Another page's subpages below that level close as
+  // it becomes the open one (useOpenedPages).
+  const choose = (id: string) => {
+    const { rows: now, actions: act, onSetOpen: setOpen } = latest.current;
+    const at = now.find((r) => r.id === id);
+    if (at && at.subpages > 0 && !at.open) setOpen(id, true);
+    act.onSelect(id);
+  };
   const onVerb = (verb: PageMenuVerb, id: string) =>
     runPageVerb(verb, id, { ...latest.current, rename: setEditingId, deleteFocus });
   const onConnectedVerb = (verb: ConnectedMenuVerb, id: string) =>
@@ -288,7 +294,7 @@ export function PageTree({
     if (control && row instanceof HTMLAnchorElement) e.preventDefault();
     // A menu a right-click hung on this row takes no outside press from it: any other press on the row closes it.
     if (control !== 'menu') setMenu(null);
-    const { rows: now, actions: act, onSetOpen: setOpen, isOutOfScope: outside } = latest.current;
+    const { rows: now, onSetOpen: setOpen, isOutOfScope: outside } = latest.current;
     if (control === 'toggle') {
       const at = now.find((r) => r.id === id);
       if (at) setOpen(id, !at.open);
@@ -312,7 +318,7 @@ export function PageTree({
       }
       return;
     }
-    act.onSelect(id);
+    choose(id);
   };
 
   const onDoubleClick = (e: MouseEvent<HTMLDivElement>) => {
@@ -326,13 +332,7 @@ export function PageTree({
     if (inField(e.target) || e.altKey || e.metaKey || e.ctrlKey) return;
     const id = rowOf(e.target)?.dataset.pageRow;
     if (!id || (e.target as HTMLElement).dataset.pageRow !== id) return;
-    const {
-      rows: now,
-      actions: act,
-      onSetOpen: setOpen,
-      canEdit: may,
-      isOutOfScope: outside,
-    } = latest.current;
+    const { rows: now, onSetOpen: setOpen, canEdit: may, isOutOfScope: outside } = latest.current;
     const action = treeKeyAction(now, id, e.key, e.shiftKey);
     if (!action) {
       const at = Date.now();
@@ -359,7 +359,7 @@ export function PageTree({
         if (outside?.(action.id)) return;
         const link = connectedId(action.id);
         if (link) link.onOpen(action.id);
-        else act.onSelect(action.id);
+        else choose(action.id);
         return;
       }
       case 'rename':

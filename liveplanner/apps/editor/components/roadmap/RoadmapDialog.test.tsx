@@ -67,6 +67,7 @@ const DEFAULTS: RoadmapSettings = {
   fields: ['description'],
   voting: true,
   formCode: null,
+  ideas: { status: 'inbox' },
 };
 const live = (s: Partial<RoadmapSettings> = {}): PublishedRoadmap => ({
   ...DEFAULTS,
@@ -166,11 +167,12 @@ describe('Not published', () => {
     const select = screen.getByLabelText<HTMLSelectElement>('Suggest an Idea');
     const options = [...select.options];
     expect(options.map((o) => o.textContent)).toEqual([
+      'On This Page',
       'None',
       'Suggest an Idea',
       'Bug Report (its cards would show on the roadmap at once)',
     ]);
-    expect(options[2]!.disabled).toBe(true);
+    expect(options[3]!.disabled).toBe(true);
     fireEvent.change(select, { target: { value: 'f-hidden' } });
     expect(select.value).toBe('f-hidden');
     expect(
@@ -182,12 +184,44 @@ describe('Not published', () => {
 
   it('says so when the plan has no form to take suggestions', async () => {
     await open({ forms: [] });
+    fireEvent.change(screen.getByLabelText('Suggest an Idea'), { target: { value: '' } });
     expect(
       // Outside an editor no form can be made here, so it says how to take suggestions.
       screen.getByText(
         'Hide a column below to take suggestions: they wait there until you move them.',
       ),
     ).toBeTruthy();
+  });
+
+  it('takes ideas on the page by default, landing in a hidden column, and says when they would show at once', async () => {
+    await open({});
+    const land = screen.getByLabelText<HTMLSelectElement>('New Ideas Land In');
+    expect(land.value).toBe('inbox');
+    expect([...land.options].map((o) => o.textContent)).toEqual([
+      'Under Review (hidden)',
+      'Planned',
+      'In Progress',
+      'Shipped',
+    ]);
+    expect(screen.getByText(/They wait in Under Review until you move them/)).toBeTruthy();
+    fireEvent.change(land, { target: { value: 'todo' } });
+    expect(screen.getByText(/they show on the roadmap at once/)).toBeTruthy();
+    // Choosing a form lets the page's ideas go.
+    fireEvent.change(screen.getByLabelText('Suggest an Idea'), { target: { value: 'f-hidden' } });
+    expect(screen.queryByLabelText('New Ideas Land In')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Suggest an Idea'), { target: { value: '__page__' } });
+    expect(screen.getByLabelText<HTMLSelectElement>('New Ideas Land In').value).toBe('inbox');
+  });
+
+  it('publishes the Intro, trimmed, and none when it is left empty', async () => {
+    await open({});
+    const intro = screen.getByLabelText<HTMLInputElement>(/Intro/);
+    fireEvent.change(intro, { target: { value: '  Tell us what to build.  ' } });
+    fireEvent.blur(intro);
+    client.saveRoadmap.mockResolvedValue({ roadmap: live() });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish Roadmap' }));
+    await waitFor(() => expect(client.saveRoadmap).toHaveBeenCalled());
+    expect(client.saveRoadmap.mock.calls[0]![2]).toMatchObject({ intro: 'Tell us what to build.' });
   });
 
   it('says a publish failed and stays as it was', async () => {
@@ -344,12 +378,26 @@ describe('the layout', () => {
     expect(client.saveRoadmap).not.toHaveBeenCalled();
   });
 
-  it('shows Suggest an Idea on the preview once a form is chosen', async () => {
+  it('shows Suggest an Idea on the preview with ideas on the page or a form, and not with None', async () => {
     await open({});
     const preview = document.querySelector('[data-roadmap-preview]')!;
+    const suggest = screen.getByLabelText('Suggest an Idea');
+    fireEvent.change(suggest, { target: { value: '' } });
     expect(preview.textContent).not.toContain('Suggest an Idea');
-    fireEvent.change(screen.getByLabelText('Suggest an Idea'), { target: { value: 'f-hidden' } });
+    fireEvent.change(suggest, { target: { value: 'f-hidden' } });
     expect(preview.textContent).toContain('Suggest an Idea');
+    fireEvent.change(suggest, { target: { value: '__page__' } });
+    expect(preview.textContent).toContain('Suggest an Idea');
+  });
+
+  it('shows the Intro on the preview once it is set', async () => {
+    await open({});
+    const intro = screen.getByLabelText(/Intro/);
+    fireEvent.change(intro, { target: { value: 'Tell us what to build.' } });
+    fireEvent.blur(intro);
+    expect(document.querySelector('[data-roadmap-preview]')!.textContent).toContain(
+      'Tell us what to build.',
+    );
   });
 
   it('puts the live link in the frame’s address bar once published', async () => {

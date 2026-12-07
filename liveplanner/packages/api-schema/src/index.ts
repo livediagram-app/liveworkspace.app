@@ -343,7 +343,15 @@ export * from './calendar-feed';
 // The public roadmap (docs/specs/026-plan/public-roadmap.md).
 export * from './roadmap';
 // What a visitor is sent, built from the board's cards: the public route's and the dialog's preview.
-export { onRoadmap, publicCardOf, publicRoadmapOf, type RoadmapViewInput } from './roadmap-view';
+export {
+  onRoadmap,
+  publicCardOf,
+  publicCardViewOf,
+  publicRoadmapOf,
+  roadmapColumnColor,
+  summaryOf,
+  type RoadmapViewInput,
+} from './roadmap-view';
 // Email to Board (docs/specs/026-plan/email-to-board.md).
 export * from './email-intake';
 export * from './sheets';

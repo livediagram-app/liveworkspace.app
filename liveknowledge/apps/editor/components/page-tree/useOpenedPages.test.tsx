@@ -86,4 +86,94 @@ describe('useOpenedPages', () => {
     reloaded.unmount();
     expect(renderHook(() => useOpenedPages('k1', 'a')).result.current.opened.has('a')).toBe(true);
   });
+
+  describe('the open page, revealed once (Work Tracker 1622)', () => {
+    // Guides > (Setup > Steps, Deploy), Notes
+    const pages = [
+      { id: 'g' },
+      { id: 's', parent: 'g' },
+      { id: 'x', parent: 's' },
+      { id: 'd', parent: 'g' },
+      { id: 'n' },
+    ];
+    const hook = (
+      activeId: string | null,
+      list: readonly { id: string; parent?: string }[] = pages,
+    ) =>
+      renderHook(({ id, tabs }) => useOpenedPages('k1', null, tabs, id), {
+        initialProps: { id: activeId, tabs: list },
+      });
+
+    it('opens the pages above a page opened by its link, and keeps them', () => {
+      const { result, unmount } = hook('x');
+      expect([...result.current.opened].sort()).toEqual(['g', 's']);
+      unmount();
+      // Written to this browser like any other open.
+      expect([...renderHook(() => useOpenedPages('k1')).result.current.opened].sort()).toEqual([
+        'g',
+        's',
+      ]);
+    });
+
+    it('lets the reader close the open page’s parent, and a render or a sync does not open it again', () => {
+      const { result, rerender } = hook('x');
+      act(() => result.current.onSetOpen('s', false));
+      act(() => result.current.onSetOpen('g', false));
+      expect(result.current.opened.size).toBe(0);
+      // A sync: a new list, the same tree.
+      rerender({ id: 'x', tabs: pages.map((p) => ({ ...p })) });
+      expect(result.current.opened.size).toBe(0);
+      rerender({ id: 'x', tabs: pages });
+      expect(result.current.opened.size).toBe(0);
+    });
+
+    it('opens a page the reader moves to one level deep, its subpages’ own subpages closed', () => {
+      const { result, rerender } = hook('n');
+      act(() => result.current.onSetOpen('s', true));
+      expect(result.current.opened.has('s')).toBe(true);
+      rerender({ id: 'g', tabs: pages });
+      expect([...result.current.opened]).toEqual(['g']);
+    });
+
+    it('reveals again when the open page moves under another page', () => {
+      const { result, rerender } = hook('x');
+      act(() => result.current.onSetOpen('g', false));
+      act(() => result.current.onSetOpen('s', false));
+      const moved = pages.map((p) => (p.id === 'x' ? { id: 'x', parent: 'd' } : p));
+      rerender({ id: 'x', tabs: moved });
+      expect([...result.current.opened].sort()).toEqual(['d', 'g']);
+    });
+
+    it('opens the first page it loads on as it was left, and only its ancestors', () => {
+      window.localStorage.setItem(
+        'liveknowledge:v3:page-tree-opened',
+        JSON.stringify({ k1: ['s'] }),
+      );
+      // The open page arrives before the list: its ancestors are revealed once the list comes.
+      const { result, rerender } = hook('g', []);
+      expect([...result.current.opened]).toEqual(['s']);
+      rerender({ id: 'g', tabs: pages });
+      expect([...result.current.opened]).toEqual(['s']);
+      // No open page reveals nothing and keeps the last one for the next move.
+      rerender({ id: null, tabs: pages });
+      rerender({ id: 'd', tabs: pages });
+      expect([...result.current.opened]).toEqual(['s', 'g']);
+    });
+
+    it('opens one level deep from a chevron too', () => {
+      const { result } = hook('n');
+      act(() => result.current.onSetOpen('s', true));
+      act(() => result.current.onSetOpen('g', true));
+      expect([...result.current.opened]).toEqual(['g']);
+    });
+
+    it('starts again for another knowledgebase', () => {
+      const { result, rerender } = renderHook(({ doc }) => useOpenedPages(doc, null, pages, 'x'), {
+        initialProps: { doc: 'k1' },
+      });
+      act(() => result.current.onSetOpen('g', false));
+      rerender({ doc: 'k2' });
+      expect([...result.current.opened].sort()).toEqual(['g', 's']);
+    });
+  });
 });

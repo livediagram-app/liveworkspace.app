@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formLook } from './form-look';
+import { formLook, themePalette } from './form-look';
 import { contrastRatio } from './colors';
 import { THEMES } from './themes-data';
 import { getBuiltInTheme } from './themes';
@@ -92,5 +92,16 @@ describe('a form button label on every theme', () => {
     const look = formLook({ theme });
     for (const half of ['light', 'dark'] as const)
       expect(contrastRatio(look.onAccent[half], look.accent[half])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// A public roadmap's column colours (docs/specs/026-plan/public-roadmap.md "What a visitor sees").
+describe('themePalette', () => {
+  it('gives a palette theme’s light-half strokes, at most eight, and none for a theme without one', () => {
+    const strokes = (getBuiltInTheme('gemstone', 'light').palette ?? []).map((e) => e.stroke);
+    const gemstone = themePalette({ theme: 'gemstone' });
+    expect(gemstone).toHaveLength(6);
+    expect(gemstone).toEqual(strokes);
+    expect(themePalette({ theme: 'forest' })).toEqual([]);
   });
 });

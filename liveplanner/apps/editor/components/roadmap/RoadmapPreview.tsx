@@ -10,7 +10,7 @@ import type { PublicRoadmapColumn } from '@liveplanner/api-schema';
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideLightbulb, lucideLock } from '@liveworkspace/icons/lucide';
 import { formLookProps } from '@/components/forms/form-look';
-import { RoadmapColumn } from './public/RoadmapColumn';
+import { RoadmapColumn, type CardHandlers } from './public/RoadmapColumn';
 import type { RoadmapPreviewPage } from './use-roadmap-preview';
 
 const LightbulbIcon = lucideGlyph(lucideLightbulb, 16);
@@ -32,7 +32,12 @@ export function previewZoom(paneWidth: number, columns: number): number {
 }
 
 const NO_PENDING: ReadonlySet<string> = new Set();
-const noVote = () => {};
+const nothing = () => {};
+// The cards' handlers, one per Voting: the preview is a picture, so a vote or an open does nothing.
+const HANDLERS: Readonly<Record<'on' | 'off', CardHandlers>> = {
+  on: { voting: true, pending: NO_PENDING, onVote: nothing, onOpen: nothing },
+  off: { voting: false, pending: NO_PENDING, onVote: nothing, onOpen: nothing },
+};
 
 const PreviewColumns = memo(function PreviewColumns({
   columns,
@@ -45,7 +50,11 @@ const PreviewColumns = memo(function PreviewColumns({
     <div className="flex flex-row items-start gap-4 px-6">
       {columns.map((column, i) => (
         <div key={`${i}-${column.name}`} className="w-[320px] shrink-0">
-          <RoadmapColumn column={column} voting={voting} pending={NO_PENDING} onVote={noVote} />
+          <RoadmapColumn
+            column={column}
+            filtering={false}
+            handlers={HANDLERS[voting ? 'on' : 'off']}
+          />
         </div>
       ))}
     </div>
@@ -55,14 +64,17 @@ const PreviewColumns = memo(function PreviewColumns({
 export function RoadmapPreview({
   page,
   title,
+  intro,
   voting,
   suggest,
   url,
 }: {
   page: RoadmapPreviewPage;
   title: string;
+  // The Intro under the title, or blank.
+  intro: string;
   voting: boolean;
-  // A suggestion form is chosen (or will be made): the page offers Suggest an Idea.
+  // Ideas on the page, or a suggestion form chosen (or to be made): the page offers Suggest an Idea.
   suggest: boolean;
   // The live link, once published; the frame's address bar shows it.
   url: string | null;
@@ -118,6 +130,11 @@ export function RoadmapPreview({
               <p className="text-[32px] font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] dark:text-slate-50">
                 {title}
               </p>
+              {intro ? (
+                <p className="mt-1 max-w-[40rem] text-[15px] text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
+                  {intro}
+                </p>
+              ) : null}
               {voting ? (
                 <p className="mt-1 text-[15px] text-slate-600 dark:text-slate-300">
                   Vote for the ideas you want most.

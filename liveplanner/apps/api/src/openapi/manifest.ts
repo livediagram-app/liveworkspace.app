@@ -902,7 +902,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'roadmaps',
     tag: 'Roadmaps',
     summary:
-      "A published board as a public roadmap: its chosen columns in the board's order, each card with only the allowlisted fields its owner chose (title always; description, number, card type, labels, start and due when chosen; its vote total when voting is on). Never people, comments, custom fields or other columns. ?browser=<key> marks that browser's own votes. Never cached; every unknown, unpublished, trashed or deleted roadmap answers the same 404. Limited per network.",
+      "A published board as a public roadmap: its title and intro, whether it takes ideas on the page, its chosen columns in the board's order with their colours, each card with only the allowlisted fields its owner chose (title always; a summary of the description, number, card type and its colour, labels, start and due when chosen; its vote total when voting is on). Never people, comments, custom fields or other columns. ?browser=<key> marks that browser's own votes. Never cached; every unknown, unpublished, trashed or deleted roadmap answers the same 404. Limited per network.",
     auth: 'public',
     statuses: [200, 404, 405, 429],
   },
@@ -915,6 +915,36 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       "Give ({ card, browser, up: true }) or take back an upvote on a card of a public roadmap: one per browser key per card, kept in the card's Votes. Answers the card's count and whether this browser votes for it. 404 for a card not on the roadmap or with voting off; 409 when the card holds the most voters; 429 past 500 votes an hour to the roadmap or the per-network limit.",
     auth: 'public',
     statuses: [200, 201, 400, 404, 405, 409, 429],
+  },
+  {
+    method: 'GET',
+    path: '/roadmaps/{projectId}/{code}/cards/{cardId}',
+    segment: 'roadmaps',
+    tag: 'Roadmaps',
+    summary:
+      "One card of a public roadmap, for its idea view: the same allowlisted fields with the description whole (up to 10,000 characters), and its column's name and colour. ?browser=<key> marks that browser's vote. 404 card_not_found for a card not on the roadmap. Never cached; limited per network.",
+    auth: 'public',
+    statuses: [200, 404, 405, 429],
+  },
+  {
+    method: 'POST',
+    path: '/roadmaps/{projectId}/{code}/ideas',
+    segment: 'roadmaps',
+    tag: 'Roadmaps',
+    summary:
+      "Suggest an idea on a public roadmap that takes ideas on its page ({ title, details, browser }): made into a card in the roadmap's Ideas column, by the roadmap, carrying this browser's vote. Answers its id, title and whether it shows on the roadmap now. 400 for a title under 3 or over 120 characters or details over 2,000; 404 on a roadmap not taking ideas; 429 past 5 ideas an hour from one browser, 50 an hour to the roadmap, or the per-network limit.",
+    auth: 'public',
+    statuses: [201, 400, 404, 405, 429],
+  },
+  {
+    method: 'GET',
+    path: '/roadmaps/{projectId}/{code}/ideas',
+    segment: 'roadmaps',
+    tag: 'Roadmaps',
+    summary:
+      'Your Ideas: the ideas ?browser=<key> suggested on this roadmap, newest first (at most 50), each with where it is now: shown (its column, colour and votes), in review (a column the roadmap does not show) or closed (archived). Never cached; limited per network.',
+    auth: 'public',
+    statuses: [200, 404, 405, 429],
   },
   {
     method: 'GET',

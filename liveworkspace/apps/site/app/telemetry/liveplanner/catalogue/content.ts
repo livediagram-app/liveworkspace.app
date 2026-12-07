@@ -1250,6 +1250,15 @@ export const PLAN_ROADMAPS_UNPUBLISHED = chart(
   { types: ['Roadmap'], rising: 'neutral' },
 );
 
+// Ideas visitors suggested on a public roadmap page (the api's own count). Never the idea, the roadmap or the visitor.
+export const PLAN_ROADMAP_IDEAS = chart(
+  'Plan',
+  'Sent',
+  'Roadmap Ideas Suggested',
+  'A visitor sent Suggest an Idea on a public roadmap page: a card made on the board.',
+  { types: ['Idea'] },
+);
+
 // Email to Board (docs/specs/026-plan/email-to-board.md "Telemetry", in the liveplanner folder): addresses turned on,
 // re-addressed, their senders changed, copied and turned off, and the cards mail made (the api's own count). Its
 // dialog opening is a Dialogs & Panels chart (features.ts). Never a plan, a board, an address or a sender.
@@ -1804,6 +1813,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_ROADMAPS_CHANGED,
   PLAN_ROADMAPS_COPIED,
   PLAN_ROADMAPS_UNPUBLISHED,
+  PLAN_ROADMAP_IDEAS,
   PLAN_EMAIL_INTAKES_ON,
   PLAN_EMAIL_INTAKES_READDRESSED,
   PLAN_EMAIL_INTAKE_SENDERS,

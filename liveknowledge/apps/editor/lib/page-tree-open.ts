@@ -7,7 +7,9 @@
 // dropped past PAGE_TREE_KEPT. The older v2 record held closed pages (open until closed) and is not read.
 import {
   isConnectedRow,
+  pageAncestors,
   pageParents,
+  pageSubtreeIds,
   type TreePage as DocumentTreePage,
 } from '@liveknowledge/document';
 import {
@@ -81,19 +83,23 @@ export function openedWithFirst(
 
 /**
  * The stored set with `id` opened or closed: opening drops any closed mark, and closing the page that opens by default
- * (`first`) keeps a mark, so it stays closed for this reader. Answers `stored` itself when nothing changes.
+ * (`first`) keeps a mark, so it stays closed for this reader. Opening also closes `below`, the pages under `id`, so it
+ * shows its direct subpages one level deep and no further (Work Tracker 1622). Answers `stored` itself when nothing
+ * changes.
  */
 export function withPageOpen(
   stored: ReadonlySet<string>,
   id: string,
   open: boolean,
   first: string | null,
+  below: Iterable<string> = [],
 ): ReadonlySet<string> {
   const mark = closedMark(id);
   const next = new Set(stored);
   if (open) {
     next.add(id);
     next.delete(mark);
+    for (const under of below) next.delete(under);
   } else {
     next.delete(id);
     if (id === first) next.add(mark);
@@ -169,4 +175,19 @@ export function readTreeCollapsed(): boolean {
 
 export function writeTreeCollapsed(collapsed: boolean): void {
   writeLocalStorageSafe(COLLAPSED_KEY, collapsed ? '1' : '0');
+}
+
+/** The pages under `id` (its subpages and theirs), not `id` itself: what opening it one level deep closes. */
+export function pagesBelow(pages: readonly DocumentTreePage[], id: string): string[] {
+  return pageSubtreeIds(pages, id).slice(1);
+}
+
+/**
+ * What the tree reveals the open page by: its id and the ids of the pages above it, top first. The tree reveals the
+ * open page again only when this changes (another page opens, or the open page moves), never on a render or a sync
+ * that leaves it as it was, so a branch the reader closed stays closed. Empty for no open page.
+ */
+export function revealKeyOf(pages: readonly DocumentTreePage[], activeId: string | null): string {
+  if (activeId === null) return '';
+  return [...pageAncestors(pages, activeId).map((p) => p.id), activeId].join('/');
 }

@@ -21,17 +21,30 @@ const TRIAGE_NAMES = new Set([
 
 export const readsLikeTriage = (name: string) => TRIAGE_NAMES.has(name.trim().toLowerCase());
 
-/** A new roadmap of the board: its title, every column but the triage ones, every type, Description, voting on. */
+/** Where a roadmap's new ideas land to begin with (public-roadmap.md "The settings"): the first hidden column whose
+ *  name reads like triage, else the first hidden one, else the first column. Null for a board with no columns. */
+export function defaultIdeasStatus(board: RoadmapBoard, shown: readonly string[]): string | null {
+  const hidden = board.columns.filter((c) => !shown.includes(c.status));
+  return (
+    (hidden.find((c) => readsLikeTriage(c.name)) ?? hidden[0] ?? board.columns[0])?.status ?? null
+  );
+}
+
+/** A new roadmap of the board: its title, every column but the triage ones, every type, Description, voting on, and
+ *  ideas on the page landing in a hidden column when there is one. */
 export function defaultRoadmapSettings(board: RoadmapBoard): RoadmapSettings {
-  const shown = board.columns.filter((c) => !readsLikeTriage(c.name)).map((c) => c.status);
+  const visible = board.columns.filter((c) => !readsLikeTriage(c.name)).map((c) => c.status);
+  // At least one column: a board of triage columns alone shows them all.
+  const columns = visible.length > 0 ? visible : board.columns.map((c) => c.status);
+  const ideas = defaultIdeasStatus(board, columns);
   return {
     title: (board.title.trim() || board.tabName.trim() || 'Roadmap').slice(0, ROADMAP_TITLE_MAX),
-    // At least one column: a board of triage columns alone shows them all.
-    columns: shown.length > 0 ? shown : board.columns.map((c) => c.status),
+    columns,
     types: board.types.map((t) => t.id),
     fields: [...ROADMAP_DEFAULT_FIELDS],
     voting: true,
     formCode: null,
+    ideas: ideas ? { status: ideas } : null,
   };
 }
 

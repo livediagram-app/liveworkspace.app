@@ -206,7 +206,7 @@ const TAGS = [
   {
     name: 'Roadmaps',
     description:
-      'Public roadmaps: a board published as a live public page of chosen columns, card types and allowlisted fields, with upvotes.',
+      'Public roadmaps: a board published as a live public page of chosen columns, card types and allowlisted fields, with upvotes, ideas suggested on the page and Your Ideas.',
   },
   { name: 'Sharing', description: 'Share links, passwords, and the plans shared with you.' },
   { name: 'Folders', description: 'Organise plans into a personal or team folder tree.' },

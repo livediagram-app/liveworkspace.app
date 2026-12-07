@@ -265,7 +265,14 @@ async function routeApiRequest(
   const isRoadmapRequest = segments[1] === 'roadmaps';
   if ((isFormRequest || isRoadmapRequest) && env.FORM_RATE_LIMITER) {
     // A form's pictures have a key of their own, so a form with pictures never eats its reads' allowance.
-    const door = isRoadmapRequest ? 'roadmap' : segments[3] === 'images' ? 'form-image' : 'form';
+    // A roadmap's ideas have a key of their own, so a burst of votes never stops an idea, nor ideas the votes.
+    const door = isRoadmapRequest
+      ? segments[4] === 'ideas' && isWrite
+        ? 'roadmap-idea'
+        : 'roadmap'
+      : segments[3] === 'images'
+        ? 'form-image'
+        : 'form';
     const ok = await env.FORM_RATE_LIMITER.limit({
       key: `${isWrite ? door : `${door}-read`}:${clientNetwork(clientIp(request))}`,
     });

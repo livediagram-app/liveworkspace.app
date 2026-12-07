@@ -75,13 +75,15 @@ describe('useRoadmapPreview', () => {
     const [column] = result.current!.columns;
     expect(column!.count).toBe(7);
     expect(column!.cards).toHaveLength(ROADMAP_PREVIEW_CARDS);
-    expect(column!.cards[0]).toEqual({
+    expect(column!.cards[0]).toMatchObject({
       id: cards[0]!.id,
       title: 'Card 0',
       votes: 0,
       voted: false,
-      description: 'Shown',
     });
+    // The chosen field is on the card; nothing outside the allowlist is (the public route's own builder).
+    expect(JSON.stringify(column!.cards[0])).toContain('Shown');
+    expect(JSON.stringify(column!.cards[0])).not.toContain('createdBy');
     expect(result.current!.look).not.toBeNull();
   });
 
@@ -102,7 +104,14 @@ describe('useRoadmapPreview', () => {
     const { result } = renderHook(() => useRoadmapPreview(BOARD, SETTINGS));
     expect(result.current).toEqual({
       look: null,
-      columns: [{ name: setup.columns[0]!.name, count: 0, cards: [] }],
+      columns: [
+        {
+          name: setup.columns[0]!.name,
+          color: setup.columns[0]!.color ?? null,
+          count: 0,
+          cards: [],
+        },
+      ],
     });
     expect(renderHook(() => useRoadmapPreview(null, SETTINGS)).result.current).toBeNull();
   });

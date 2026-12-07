@@ -1,4 +1,4 @@
-// /api/roadmaps/:planId/:code[/votes]: a public roadmap's doors in the worker (docs/specs/026-plan/public-roadmap.md
+// /api/roadmaps/:planId/:code[/votes | /cards/:cardId | /ideas]: a public roadmap's doors in the worker (docs/specs/026-plan/public-roadmap.md
 // "How it answers"). The worker's limits have already run (index.ts: per network, apart from everyone's project
 // writes); here the path's shape (404) and the method (405) are checked, and the request goes to that plan's room,
 // which answers it as no one (plan-room.ts `roadmap`, ../roadmap/roadmap-public.ts): there every unknown code,
@@ -18,6 +18,10 @@ export function handleRoadmaps(ctx: RouteContext): Promise<Response> {
     if (method !== 'GET') return Promise.resolve(methodNotAllowed());
   } else if (segments.length === 5 && segments[4] === 'votes') {
     if (method !== 'POST') return Promise.resolve(methodNotAllowed());
+  } else if (segments.length === 5 && segments[4] === 'ideas') {
+    if (method !== 'GET' && method !== 'POST') return Promise.resolve(methodNotAllowed());
+  } else if (segments.length === 6 && segments[4] === 'cards' && segments[5]) {
+    if (method !== 'GET') return Promise.resolve(methodNotAllowed());
   } else {
     return Promise.resolve(notFound());
   }

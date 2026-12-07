@@ -324,7 +324,7 @@ describe('Connect File', () => {
 
 describe('the rows and the open page', () => {
   it('reads a connected row with its connection and app, a page with none', () => {
-    const rows = visiblePageRows(TABS, new Set(), 'b');
+    const rows = visiblePageRows(TABS, new Set(['a']));
     expect(rows.find((r) => r.id === 'p')).toMatchObject({
       connectionId: PLAN.id,
       app: 'liveplanner',

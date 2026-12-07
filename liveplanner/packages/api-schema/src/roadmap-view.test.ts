@@ -4,6 +4,7 @@ import {
   ROADMAP_COLUMN_CARDS_MAX,
   ROADMAP_DESCRIPTION_MAX,
   ROADMAP_FIELDS,
+  ROADMAP_SUMMARY_MAX,
   type RoadmapSettings,
 } from './roadmap';
 import {
@@ -14,7 +15,13 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { formLook } from '@liveplanner/project';
-import { onRoadmap, publicCardOf, publicRoadmapOf } from './roadmap-view';
+import {
+  onRoadmap,
+  publicCardOf,
+  publicCardViewOf,
+  publicRoadmapOf,
+  summaryOf,
+} from './roadmap-view';
 
 // The allowlist (docs/specs/026-plan/public-roadmap.md "The allowlist"): a visitor is sent a card's id and title, its
 // vote count with voting, and each optional field only when chosen. People, comments, custom fields and every other
@@ -141,7 +148,8 @@ describe('publicCardOf', () => {
       types,
       null,
     );
-    const key = field === 'number' ? 'number' : field;
+    // On the page a description is sent as its summary.
+    const key = field === 'description' ? 'summary' : field;
     expect(off).not.toHaveProperty(key);
     const on = publicCardOf(c, settings({ fields: [field] }), types, null);
     expect(on).toHaveProperty(key);
@@ -154,10 +162,11 @@ describe('publicCardOf', () => {
       title: 'Dark mode',
       votes: 3,
       voted: true,
-      description: 'Night owls rejoice',
+      summary: 'Night owls rejoice',
       number: c.key,
       ref: `F-${c.key}`,
       type: 'Feature',
+      typeColor: '#16a34a',
       labels: ['ui', 'Secret label'],
       start: '2027-03-03',
       due: '2027-04-14',
@@ -180,12 +189,94 @@ describe('publicCardOf', () => {
     ).toEqual({ id: c.id, title: 'Untitled', number: c.key, ref: `#${c.key}` });
   });
 
-  it('cuts a long description and sends no vote count with voting off', () => {
+  it('sends a summary and never the description on the page, and no vote count with voting off', () => {
     const c = card({ title: 'Long', description: 'x'.repeat(5000) });
     const out = publicCardOf(c, settings({ fields: ['description'], voting: false }), types, null);
-    expect(out.description).toHaveLength(ROADMAP_DESCRIPTION_MAX);
+    expect(out.summary).toHaveLength(ROADMAP_SUMMARY_MAX);
+    expect(out.more).toBe(true);
+    expect(out).not.toHaveProperty('description');
     expect(out).not.toHaveProperty('votes');
     expect(out).not.toHaveProperty('voted');
+  });
+
+  it('sends the description whole, cut at ROADMAP_DESCRIPTION_MAX, only for the idea view', () => {
+    const c = card({ title: 'Long', description: 'x'.repeat(ROADMAP_DESCRIPTION_MAX + 50) });
+    const out = publicCardOf(c, settings({ fields: ['description'] }), types, null, {
+      whole: true,
+    });
+    expect(out.description).toHaveLength(ROADMAP_DESCRIPTION_MAX);
+    expect(out).not.toHaveProperty('summary');
+    const off = publicCardOf(c, settings({ fields: [] }), types, null, { whole: true });
+    expect(off).not.toHaveProperty('description');
+  });
+
+  it('sends the type colour only with the type', () => {
+    const c = loaded();
+    expect(publicCardOf(c, settings({ fields: ['labels'] }), types, null)).not.toHaveProperty(
+      'typeColor',
+    );
+  });
+});
+
+describe('summaryOf', () => {
+  it('keeps a short text whole', () => {
+    expect(summaryOf('Short and sweet')).toEqual({ summary: 'Short and sweet', more: false });
+  });
+  it('cuts a long text on a word, within ROADMAP_SUMMARY_MAX', () => {
+    const text = 'word '.repeat(100).trim();
+    const { summary, more } = summaryOf(text);
+    expect(more).toBe(true);
+    expect(summary.length).toBeLessThanOrEqual(ROADMAP_SUMMARY_MAX);
+    expect(summary.endsWith('word')).toBe(true);
+  });
+});
+
+describe('publicCardViewOf', () => {
+  it('answers a card on the roadmap with its whole description and its column', () => {
+    const c = card({ title: 'Dark mode', description: 'All of it', status: 'doing' });
+    const view = publicCardViewOf({
+      settings: settings({ fields: ['description'] }),
+      setup,
+      item: c,
+      types,
+      voter: null,
+    });
+    expect(view).toEqual({
+      card: { id: c.id, title: 'Dark mode', votes: 0, voted: false, description: 'All of it' },
+      column: { name: 'In Progress', color: null },
+    });
+  });
+  it('answers null for a card off the roadmap', () => {
+    const hidden = card({ title: 'Triage', status: 'backlog' });
+    expect(
+      publicCardViewOf({ settings: settings(), setup, item: hidden, types, voter: null }),
+    ).toBeNull();
+  });
+  it('never sends a field off the allowlist', () => {
+    const view = publicCardViewOf({
+      settings: settings({ fields: [...ROADMAP_FIELDS] }),
+      setup,
+      item: loaded(),
+      types,
+      voter: 'rv:abc',
+    });
+    const body = JSON.stringify(view);
+    for (const word of FORBIDDEN) expect(body, word).not.toContain(word);
+  });
+});
+
+describe('the intro and ideas', () => {
+  it('sends the intro, and no suggestion form while the page takes ideas', () => {
+    const out = publicRoadmapOf({
+      settings: settings({ intro: '  Tell us  ', ideas: { status: 'backlog' }, formCode: null }),
+      setup,
+      items: [],
+      types,
+      look,
+      voter: null,
+      suggestPath: '/form/abc',
+    });
+    expect(out).toMatchObject({ intro: 'Tell us', ideas: true, suggestPath: null });
   });
 });
 
@@ -230,7 +321,8 @@ describe('publicRoadmapOf', () => {
     expect(out.suggestPath).toBe('/form/abc');
     expect(out.columns.map((c) => c.name)).toEqual(['In Progress', 'Done']);
     expect(out.columns[0]!.cards.map((c) => c.title)).toEqual(['B', 'A']);
-    expect(out.columns[1]).toEqual({ name: 'Done', count: 0, cards: [] });
+    expect(out.columns[1]).toEqual({ name: 'Done', color: null, count: 0, cards: [] });
+    expect(out).toMatchObject({ intro: null, ideas: false });
     const body = JSON.stringify(out);
     expect(body).not.toContain('Under review idea');
     expect(body).not.toContain('Backlog');

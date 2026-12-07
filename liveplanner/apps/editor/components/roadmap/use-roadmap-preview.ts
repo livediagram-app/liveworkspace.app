@@ -14,7 +14,7 @@ import {
   type RoadmapSettings,
 } from '@liveplanner/api-schema';
 import { normaliseBoardSetup, type Item } from '@liveplanner/items';
-import { formLook, type FormLook } from '@liveplanner/project';
+import { formLook, themePalette, type FormLook } from '@liveplanner/project';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 
 /** The cards each preview column draws: enough to read as the page, few enough to stay light on a big board. */
@@ -41,7 +41,7 @@ export function useRoadmapPreview(
       const el = tab.elements.find((e) => e.id === board.id) as { planBoard?: unknown } | undefined;
       if (!el) continue;
       const setup = normaliseBoardSetup(el.planBoard);
-      return setup ? { setup, look: formLook(tab) } : null;
+      return setup ? { setup, look: formLook(tab), palette: themePalette(tab) } : null;
     }
     return null;
   }, [board, tabs]);
@@ -60,7 +60,7 @@ export function useRoadmapPreview(
         look: null,
         columns: board.columns
           .filter((c) => columns.includes(c.status))
-          .map((c) => ({ name: c.name || 'Untitled', count: 0, cards: [] })),
+          .map((c) => ({ name: c.name || 'Untitled', color: c.color, count: 0, cards: [] })),
       };
     }
     const page = publicRoadmapOf({
@@ -78,6 +78,7 @@ export function useRoadmapPreview(
       look: found.look,
       voter: null,
       suggestPath: null,
+      palette: found.palette,
     });
     return {
       look: found.look,
