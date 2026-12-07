@@ -21,7 +21,7 @@ const COLUMN_PX = 320;
 const GAP_PX = 16;
 const PAGE_PAD_PX = 48;
 // The scale the page is drawn at: as large as fits, within a range that keeps it readable and never life-size.
-const ZOOM_MIN = 0.42;
+const ZOOM_MIN = 0.36;
 const ZOOM_MAX = 0.66;
 
 export function previewZoom(paneWidth: number, columns: number): number {

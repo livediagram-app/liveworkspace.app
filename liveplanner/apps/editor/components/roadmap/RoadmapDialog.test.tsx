@@ -433,7 +433,7 @@ describe('the layout', () => {
   it('scales the page to fit its pane, within a readable range', () => {
     expect(previewZoom(0, 3)).toBe(0.66);
     expect(previewZoom(10_000, 1)).toBe(0.66);
-    expect(previewZoom(100, 6)).toBe(0.42);
+    expect(previewZoom(100, 6)).toBe(0.36);
     // Three columns of 320 with their gaps and padding are 1040 wide: 520 shows them at half size.
     expect(previewZoom(520, 3)).toBe(0.5);
   });

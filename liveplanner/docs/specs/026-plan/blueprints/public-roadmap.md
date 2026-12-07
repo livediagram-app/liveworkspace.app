@@ -324,7 +324,7 @@ column?, color?, votes? }[] }`.
   `RoadmapPreview` draws a browser frame (dots, the address: the live link or "Your roadmap's link, once published")
   over the page's backdrop (`formLookProps`, `--bd-light`/`--bd-dark`), the content `inert` and `aria-hidden`, at
   `zoom` `previewZoom(paneWidth, columns)` (the page's width of 320px columns, 16px gaps and 48px padding fitted to the
-  pane, clamped to 0.42..0.66; the pane measured by a `ResizeObserver`). Its heading is the title as typed
+  pane, clamped to 0.36..0.66, so four columns fit; the pane measured by a `ResizeObserver`). Its heading is the title as typed
   (`onTitleInput` from the form, `useDeferredValue`), its columns a memoised `PreviewColumns` of `RoadmapColumn`s, so a
   keystroke redraws the heading alone. "Vote for the ideas you want most." with Voting; Suggest an Idea with a form
   chosen or pending. Loading: `RoadmapPreviewSkeleton`; a board that cannot be published: "The preview shows here once
