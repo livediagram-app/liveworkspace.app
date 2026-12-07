@@ -39,6 +39,37 @@ or wider, in the list's place on a phone and in every editor's panel, under the 
 "for <person>" (the person whose token it wrote with: **for You** when that is the reader). A read that fails keeps
 the row's latest comment, as before.
 
+## The picture: the card itself, not its board
+
+Under the verbs the pane shows a picture of what the row is about, in one rounded frame with a caption under it
+(the item, then where in it). For most rows that is the item's thumbnail. For a **Plan card's row** (one of a card's
+threads, or a card assigned to the reader) the board's thumbnail can't say which card it is, so the frame shows
+**the card itself**, as liveplanner draws a Detailed card (Work Tracker 1611):
+
+- Along the top, its type chip (the type's glyph and colour, and its name), its number ("WI-1592") and its priority
+  signal; then its title (up to two lines); the opening of its description (up to two lines); up to four of the
+  fields its type's Detailed face shows, each as its name and value ("App liveworkspace, liveplanner"); its labels
+  (up to four, then "+2"); and at the foot its status (the column's colour dot and name, a check on a done column)
+  and who has it. A part the type's Detailed face leaves off is left off here too, so the card reads as it does on
+  its board. The card sits centred in the frame, on the frame's soft ground, at most 26rem wide.
+- **At once, then whole.** The number, type, title and status the Inbox row already holds draw at once, with no
+  request. The rest comes from one read of that card from liveplanner, `GET /api/projects/:id/items/:card/preview`
+  ([items.md "In the Inbox"](../../../../liveplanner/docs/specs/026-plan/items.md#where-it-shows)), asked once the
+  choice has rested, as the thread is, and kept for the visit. While it reads, quiet placeholder lines stand where
+  the description and fields will be. The frame has one fixed height on every width (15rem; 13rem in the editor's
+  panel and on a phone), so nothing below it moves when the card arrives or when the picture changes.
+- **Only what the reader may see.** The read answers whoever may read the card (an Editor, a Participant and a
+  Viewer alike, since its board shows each of them all of it), and only what the card's Detailed face shows: never
+  a field its type hides, its comments, history or attachments. The pane's verbs don't change with it: a Viewer
+  still reads "You can view this plan but not reply or resolve."
+- **When the card can't be read** (deleted, in the Trash or archived; the reader lost access; a link confined to
+  one tab; liveplanner unreachable; an item only this browser holds; a page with no way to call liveplanner), the
+  frame shows the item's thumbnail instead, as before, with no error. With no thumbnail either, it keeps the card
+  drawn from the row alone.
+- **Other apps' rows** keep the item's thumbnail. A diagram shape's, a design element's or a page's own picture
+  would need each app to draw that element alone (the previews service draws whole items), which none can do from
+  the Inbox today; their row titles already name the element.
+
 ## Acting in place, in every app, for every app's threads
 
 The pane's verbs:

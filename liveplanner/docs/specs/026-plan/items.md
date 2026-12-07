@@ -743,6 +743,15 @@ beside the votes; exports and thumbnails draw it too.
 **In the Inbox**: each thread is one Inbox item ([Inbox](../013-workspace/inbox.md) §2.5), titled with its title and
 placed on its card (its number and title, and the board that shows it), listed for the people in it, those it
 mentions, and the plan's owner, until it is resolved. A thread shared into two plans lists once for a reader of both.
+Opened in the Inbox, a card's thread (and a card assigned to the reader) shows **the card itself** in place of the
+board's thumbnail ([inbox-reading.md "The picture"](../../../../liveworkspace/docs/specs/004-index/inbox-reading.md#the-picture-the-card-itself-not-its-board)),
+read from `GET /api/projects/:id/items/:itemId/preview`: what the card's Detailed face shows, as text, for anyone who
+may read the card (an Editor, a Participant or a Viewer; a tab-scoped link only for a card its tab shows). It answers
+the card's number, title and type (name, colour, glyph), and, where its type's Detailed face shows them, its priority,
+the opening of its description (at most 200 characters, its formatting dropped), up to four of its custom fields as
+name and value (none that only another card or a picture could show), its labels (at most six) and who has it. Never
+a field its type hides, its comments, history or attachments. A card that is not in the store, in the Trash or
+archived answers `404 item_not_found`, and the Inbox shows the board's thumbnail instead.
 
 ### Writes
 

@@ -1433,8 +1433,10 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   the index once the choice has rested 200 ms and kept, at most 64; an editor's thumbnail draws another app's item
   with no picture as the neutral box with that app's mark, `OtherAppThumbnail` from
   `@liveworkspace/explorer/other-app-thumbnail`, never its own app's empty sketch, as the Explorer page's preview
-  shows its icon), then the thread, the action's note or the
-  form's responses, and a reply field where Reply is offered.
+  shows its icon); for a Plan card's row (a card's thread, a card assigned to the reader) the card itself in that
+  frame, drawn from the row at once and filled in by the host's `InboxActions.loadCard`, the item's thumbnail when
+  the card can't be read ([inbox-reading.md "The picture"](inbox-reading.md#the-picture-the-card-itself-not-its-board));
+  then the thread, the action's note or the form's responses, and a reply field where Reply is offered.
 - **The header's own doors.** An app may add quiet glyph buttons to the Inbox's header, beside the filter, through
   the host's `InboxHost.headerActions` (`{ id, label, icon, onClick }`, each a header icon button named by its label
   and tooltip): in the editor's panel in the panel's header row, on the page in the pane header. liveplanner's
