@@ -113,7 +113,7 @@ export function RoadmapPreview({
         }`}
       >
         <div inert aria-hidden style={{ zoom }} className="w-max pb-6 pt-6">
-          <header className="flex items-end justify-between gap-8 px-6">
+          <div className="flex items-end justify-between gap-8 px-6">
             <div className="min-w-0">
               <p className="text-[32px] font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] dark:text-slate-50">
                 {title}
@@ -136,7 +136,7 @@ export function RoadmapPreview({
                 Suggest an Idea
               </span>
             ) : null}
-          </header>
+          </div>
           <div className="mt-6">
             <PreviewColumns columns={page.columns} voting={voting} />
           </div>

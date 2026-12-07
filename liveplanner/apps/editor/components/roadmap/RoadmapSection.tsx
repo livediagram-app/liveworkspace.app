@@ -17,7 +17,7 @@ export function RoadmapSection({
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3" data-roadmap-section={data}>
-      <header className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-0.5">
         <h3
           id={id}
           className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
@@ -25,7 +25,7 @@ export function RoadmapSection({
           {title}
         </h3>
         {hint ? <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p> : null}
-      </header>
+      </div>
       {children}
     </section>
   );

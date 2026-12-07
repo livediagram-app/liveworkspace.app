@@ -561,12 +561,12 @@ export function RoadmapDialog({
           className="hidden min-w-0 flex-1 flex-col gap-3 bg-slate-50 p-5 md:flex dark:bg-slate-950/40"
           data-roadmap-preview-pane=""
         >
-          <header className="flex items-baseline justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Preview
             </h3>
             <span className="text-xs text-slate-500 dark:text-slate-400">As visitors see it</span>
-          </header>
+          </div>
           {ready && preview && settings ? (
             <RoadmapPreview
               page={preview}
