@@ -7,6 +7,7 @@ import {
   readsLikeTriage,
   settingsReady,
   withColumnToggled,
+  defaultIdeasStatus,
 } from './roadmap-defaults';
 
 // docs/specs/026-plan/public-roadmap.md "Who may publish" and "The settings": who sees the row (share roles: the owner
@@ -72,6 +73,7 @@ describe('defaults', () => {
       fields: ['description'],
       voting: true,
       formCode: null,
+      ideas: { status: 'new' },
     });
   });
   it('shows every column when they all read like triage, and names a nameless board', () => {
@@ -84,6 +86,18 @@ describe('defaults', () => {
       ],
     };
     expect(defaultRoadmapSettings(triage)).toMatchObject({ title: 'Roadmap', columns: ['a', 'b'] });
+  });
+  it('lands new ideas in a hidden triage column, else the first hidden one, else the first column', () => {
+    const cols = [
+      { status: 'a', name: 'Planned', color: null },
+      { status: 'b', name: 'Parked', color: null },
+      { status: 'c', name: 'Inbox', color: null },
+    ];
+    const board = { ...BOARD, columns: cols };
+    expect(defaultIdeasStatus(board, ['a'])).toBe('c');
+    expect(defaultIdeasStatus(board, ['a', 'c'])).toBe('b');
+    expect(defaultIdeasStatus(board, ['a', 'b', 'c'])).toBe('a');
+    expect(defaultIdeasStatus({ ...BOARD, columns: [] }, [])).toBeNull();
   });
   it.each(['Under Review', 'inbox', 'Triage', 'Ideas', 'To Review', 'New', 'Suggestions'])(
     'reads %s as triage',

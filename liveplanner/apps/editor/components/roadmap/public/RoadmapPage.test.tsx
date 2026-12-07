@@ -7,19 +7,23 @@ import { RoadmapPage, waitPhrase } from './RoadmapPage';
 import { retryAfterMs } from '@/lib/api/roadmaps-public';
 import { roadmapDay } from './RoadmapCard';
 
-// A public roadmap's page (docs/specs/026-plan/public-roadmap.md "What a visitor sees", "Upvotes", "States"): its four
-// states, the chosen columns with only what the api sends, an upvote shown at once and settled by the api, each
-// refusal said, Show More, and Suggest an Idea.
+// A public roadmap's page (docs/specs/026-plan/public-roadmap.md "What a visitor sees", "The idea view", "Suggest an
+// Idea on the page", "Your Ideas", "Upvotes", "States"): its states, the chosen columns with only what the api sends,
+// search and sort, an upvote shown at once and settled by the api, each refusal said, the idea view with its whole
+// description, Previous and Next and its address, and an idea sent from the page and followed under Your Ideas.
 
 const CODE = 'lpr_AbCdEfGhIjKlMnOpQrStUv';
 const ROADMAP: PublicRoadmap = {
   title: 'Acme Roadmap',
+  intro: null,
   voting: true,
+  ideas: false,
   suggestPath: '/form/AbCdEfGhIjKlMnOpQrStU1',
   look: formLook({ theme: 'forest', finish: 'sketch', font: 'caveat' }),
   columns: [
     {
       name: 'Planned',
+      color: '#1d4ed8',
       count: 2,
       cards: [
         {
@@ -28,16 +32,19 @@ const ROADMAP: PublicRoadmap = {
           votes: 4,
           voted: false,
           number: 12,
+          ref: 'F-12',
           type: 'Feature',
+          typeColor: '#be123c',
           labels: ['UI'],
-          description: 'x'.repeat(400),
+          summary: 'Night owls want it',
+          more: true,
           start: '2027-03-03',
           due: '2027-04-14',
         },
         { id: 'c2', title: 'Offline', votes: 1, voted: true },
       ],
     },
-    { name: 'Shipped', count: 0, cards: [] },
+    { name: 'Shipped', color: null, count: 0, cards: [] },
   ],
 };
 
@@ -85,9 +92,12 @@ describe('the read', () => {
     expect(browser).toBeTruthy();
     expect(calls[0]!.url).toContain(`/roadmaps/plan-1/${CODE}?browser=${browser}`);
     expect(screen.getByRole('heading', { name: 'Planned' })).toBeTruthy();
-    expect(screen.getByText('2 cards')).toBeTruthy();
+    expect(screen.getByText('2 ideas')).toBeTruthy();
     expect(screen.getByText('Nothing here yet.')).toBeTruthy();
-    expect(screen.getByText('#12')).toBeTruthy();
+    expect(screen.getByText('F-12')).toBeTruthy();
+    expect(screen.getByText('Night owls want it')).toBeTruthy();
+    // The header's count: the columns' cards and the votes on the page.
+    expect(screen.getByText('2 ideas · 5 votes')).toBeTruthy();
     expect(screen.getByText('Feature')).toBeTruthy();
     expect(screen.getByText('UI')).toBeTruthy();
     expect(screen.getByText(`Starts ${roadmapDay('2027-03-03')}`)).toBeTruthy();
@@ -100,12 +110,10 @@ describe('the read', () => {
     await waitFor(() => expect(document.title).toBe('Acme Roadmap | liveplanner'));
   });
 
-  it('folds a long description to three lines with Show More', async () => {
-    await ready();
-    const more = screen.getByRole('button', { name: 'Show More' });
-    expect(more.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(more);
-    expect(screen.getByRole('button', { name: 'Show Less' })).toBeTruthy();
+  it('shows the Intro in place of the voting line', async () => {
+    await ready({ ...ROADMAP, intro: 'Tell us what to build.' });
+    expect(screen.getByText('Tell us what to build.')).toBeTruthy();
+    expect(screen.queryByText('Vote for the ideas you want most.')).toBeNull();
   });
 
   it('draws no vote button and no Suggest an Idea when the roadmap has neither', async () => {
@@ -240,7 +248,7 @@ describe('upvotes', () => {
     replies.push({ status: 404, body: { error: 'card_not_found' } });
     replies.push({
       status: 200,
-      body: { ...ROADMAP, columns: [{ name: 'Planned', count: 0, cards: [] }] },
+      body: { ...ROADMAP, columns: [{ name: 'Planned', color: null, count: 0, cards: [] }] },
     });
     fireEvent.click(voteButton('Dark mode'));
     expect(await screen.findByText('That idea isn’t on the roadmap any more.')).toBeTruthy();
@@ -254,5 +262,155 @@ describe('upvotes', () => {
     expect(
       await screen.findByText('We couldn’t save your vote. Check your connection and try again.'),
     ).toBeTruthy();
+  });
+});
+
+describe('search and sort', () => {
+  it('keeps the cards a search finds, puts it in the address, and offers Clear Search when none match', async () => {
+    await ready();
+    const search = screen.getByRole('searchbox', { name: 'Search ideas' });
+    fireEvent.change(search, { target: { value: 'offline' } });
+    expect(screen.queryByText('Dark mode')).toBeNull();
+    expect(screen.getByText('Offline')).toBeTruthy();
+    expect(window.location.search).toBe('?q=offline');
+    fireEvent.change(search, { target: { value: 'zebra' } });
+    expect(screen.getByText('No ideas match “zebra”.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Search' }));
+    expect(screen.getByText('Dark mode')).toBeTruthy();
+    expect(window.location.search).toBe('');
+  });
+
+  it('sorts by votes, and reads the sort from the address', async () => {
+    window.history.replaceState(null, '', `/roadmap/plan-1/${CODE}?sort=votes`);
+    await ready({
+      ...ROADMAP,
+      columns: [
+        {
+          ...ROADMAP.columns[0]!,
+          cards: [
+            { id: 'a', title: 'Few', votes: 1 },
+            { id: 'b', title: 'Many', votes: 9 },
+          ],
+        },
+      ],
+    });
+    const titles = [...document.querySelectorAll('[data-roadmap-card] h3')].map(
+      (h) => h.textContent,
+    );
+    expect(titles).toEqual(['Many', 'Few']);
+    expect(screen.getByRole('button', { name: 'Most Votes' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+});
+
+describe('the idea view', () => {
+  it('opens a card with its whole description, steps to the next, and closes back to the page', async () => {
+    await ready();
+    replies.push({
+      status: 200,
+      body: {
+        card: { ...ROADMAP.columns[0]!.cards[0]!, description: 'Night owls want it. All of it.' },
+        column: { name: 'Planned', color: '#1d4ed8' },
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'F-12 Dark mode' }));
+    expect(await screen.findByText('Night owls want it. All of it.')).toBeTruthy();
+    expect(window.location.search).toBe('?idea=c1');
+    expect(calls[1]!.url).toContain(`/roadmaps/plan-1/${CODE}/cards/c1?browser=`);
+    expect(screen.getByText('1 of 2')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Next Idea' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Offline' })).toBeTruthy();
+    expect(window.location.search).toBe('?idea=c2');
+    // A card with no more to read asks for nothing.
+    expect(calls).toHaveLength(2);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next Idea' }).disabled).toBe(
+      true,
+    );
+  });
+
+  it('opens the card the address names, and says so when it is not on the roadmap', async () => {
+    window.history.replaceState(null, '', `/roadmap/plan-1/${CODE}?idea=c2`);
+    await ready();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Offline' })).toBeTruthy();
+    cleanup();
+    window.history.replaceState(null, '', `/roadmap/plan-1/${CODE}?idea=gone`);
+    await ready();
+    expect(await screen.findByText('That idea isn’t on the roadmap any more.')).toBeTruthy();
+    expect(window.location.search).toBe('');
+  });
+});
+
+describe('Suggest an Idea on the page', () => {
+  const IDEAS: PublicRoadmap = { ...ROADMAP, ideas: true, suggestPath: null };
+
+  it('points to a card that sounds alike, sends the idea, and follows it under Your Ideas', async () => {
+    await ready(IDEAS);
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest an Idea' }));
+    const title = await screen.findByPlaceholderText('What would you like?');
+    fireEvent.change(title, { target: { value: 'A dark mode for reading' } });
+    expect(screen.getByText('Already on the roadmap?')).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(/Tell us more/), {
+      target: { value: 'At night.' },
+    });
+    replies.push({
+      status: 201,
+      body: { id: 'n1', title: 'A dark mode for reading', shown: false },
+    });
+    replies.push({ status: 200, body: IDEAS });
+    replies.push({
+      status: 200,
+      body: { ideas: [{ id: 'n1', title: 'A dark mode for reading', state: 'review' }] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send Idea' }));
+    expect(await screen.findByText('Thanks, your idea is in.')).toBeTruthy();
+    expect(screen.getByText(/The team reads every idea/)).toBeTruthy();
+    const sent = calls.find((c) => c.url.endsWith('/ideas'))!;
+    expect(JSON.parse(sent.init!.body as string)).toEqual({
+      title: 'A dark mode for reading',
+      details: 'At night.',
+      browser: localStorage.getItem('liveplanner:form-browser'),
+      website: '',
+    });
+    expect(localStorage.getItem(`liveplanner:roadmap-ideas:${CODE}`)).toBe('1');
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Your Ideas/ }));
+    expect(await screen.findByText('In Review')).toBeTruthy();
+  });
+
+  it('asks for Your Ideas only in a browser that has sent one here', async () => {
+    await ready(IDEAS);
+    expect(calls.filter((c) => c.url.includes('/ideas'))).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: /Your Ideas/ })).toBeNull();
+  });
+
+  it.each([
+    [400, 'roadmap_idea_invalid', 'Please give your idea a title.'],
+    [429, 'roadmap_idea_limit', 'Too many ideas from you just now. Try again in a while.'],
+    [429, 'roadmap_ideas_busy', 'This roadmap has had a lot of ideas this hour. Try again later.'],
+    [404, 'roadmap_not_found', 'This roadmap isn’t taking ideas right now.'],
+  ])(
+    'says why an idea was refused (%i %s) and keeps what was typed',
+    async (status, error, words) => {
+      await ready(IDEAS);
+      fireEvent.click(screen.getByRole('button', { name: 'Suggest an Idea' }));
+      const title = await screen.findByPlaceholderText('What would you like?');
+      fireEvent.change(title, { target: { value: 'Something new' } });
+      replies.push({ status, body: { error } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send Idea' }));
+      expect(await screen.findByText(words)).toBeTruthy();
+      expect((title as HTMLInputElement).value).toBe('Something new');
+    },
+  );
+
+  it('refuses a title too short without asking the api', async () => {
+    await ready(IDEAS);
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest an Idea' }));
+    fireEvent.change(await screen.findByPlaceholderText('What would you like?'), {
+      target: { value: 'ab' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send Idea' }));
+    expect(await screen.findByText('Please give your idea a title.')).toBeTruthy();
+    expect(calls.filter((c) => c.url.endsWith('/ideas'))).toHaveLength(0);
   });
 });

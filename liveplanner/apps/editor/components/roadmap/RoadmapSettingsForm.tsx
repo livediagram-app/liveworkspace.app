@@ -1,7 +1,8 @@
 'use client';
 
-// Publish Roadmap's settings (docs/specs/026-plan/public-roadmap.md "The settings"): the Title, the board's Columns
-// and Card Types and the allowlisted Fields as chips that flip, Voting, and the Suggest an Idea form. The dialog
+// Publish Roadmap's settings (docs/specs/026-plan/public-roadmap.md "The settings"): the Title and Intro, the board's
+// Columns and Card Types and the allowlisted Fields as chips that flip, Voting, and Suggest an Idea (On This Page and
+// the column its ideas land in, a form, or None). The dialog
 // decides what a change does: the settings to publish with, or a save that keeps the link. The title is handed up
 // when the field is left (or Enter), so typing does not save on every key.
 import { isComposingKey } from '@liveworkspace/ui';
@@ -9,6 +10,7 @@ import { useEffect, useId, useState } from 'react';
 import {
   ROADMAP_FIELDS,
   ROADMAP_FIELD_LABELS,
+  ROADMAP_INTRO_MAX,
   ROADMAP_TITLE_MAX,
   type RoadmapBoard,
   type RoadmapField,
@@ -27,13 +29,15 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { PlanTypeGlyph } from '@/components/plan/plan-type-glyph';
 import { ToggleList } from '@/components/primitives/ToggleList';
-import { formFits, toggled, withColumnToggled } from './roadmap-defaults';
+import { defaultIdeasStatus, formFits, toggled, withColumnToggled } from './roadmap-defaults';
 
 const DoneIcon = lucideGlyph(lucideCircleCheck, 14);
 
 // No suggestion form, and the option that makes one when the roadmap is published.
 const NO_FORM = '';
 const CREATE_FORM = '__create__';
+// Ideas on the page itself.
+const ON_PAGE = '__page__';
 
 // Each field's glyph on a soft tile, in the brand's tint.
 const FIELD_ICONS: Readonly<Record<RoadmapField, ReturnType<typeof lucideGlyph>>> = {
@@ -96,10 +100,21 @@ export function RoadmapSettingsForm({
     | undefined;
 }) {
   const titleId = useId();
+  const introId = useId();
   const formId = useId();
+  const landId = useId();
   const [title, setTitle] = useState(settings.title);
   // oxlint-disable-next-line react/set-state-in-effect -- the field follows a title that changed outside it (a failed save going back)
   useEffect(() => setTitle(settings.title), [settings.title]);
+  const [intro, setIntro] = useState(settings.intro ?? '');
+  // oxlint-disable-next-line react/set-state-in-effect -- the field follows an intro that changed outside it (a failed save going back)
+  useEffect(() => setIntro(settings.intro ?? ''), [settings.intro]);
+  const commitIntro = () => {
+    const next = intro.trim();
+    if (next !== (settings.intro ?? '')) onChange({ ...settings, intro: next });
+  };
+  const ideas = settings.ideas ?? null;
+  const landing = ideas ? board.columns.find((c) => c.status === ideas.status) : undefined;
   const commitTitle = () => {
     const next = title.trim();
     if (!next) {
@@ -139,6 +154,28 @@ export function RoadmapSettingsForm({
             if (isComposingKey(e)) return;
             if (e.key === 'Enter') commitTitle();
           }}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label
+          htmlFor={introId}
+          className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
+          Intro <span className="font-normal normal-case tracking-normal">(optional)</span>
+        </label>
+        <TextInput
+          id={introId}
+          value={intro}
+          maxLength={ROADMAP_INTRO_MAX}
+          disabled={disabled}
+          placeholder="Tell us what to build next. Vote for what matters to you."
+          onChange={(e) => setIntro(e.target.value)}
+          onBlur={commitIntro}
+          onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
+            if (e.key === 'Enter') commitIntro();
+          }}
+          data-roadmap-intro=""
         />
       </div>
       <ToggleList
@@ -250,22 +287,29 @@ export function RoadmapSettingsForm({
         </label>
         <Select
           id={formId}
-          value={createForm?.pending ? CREATE_FORM : (settings.formCode ?? NO_FORM)}
-          disabled={
-            disabled || createForm?.busy || (forms.length === 0 && !createForm?.hiddenColumn)
+          value={
+            createForm?.pending ? CREATE_FORM : ideas ? ON_PAGE : (settings.formCode ?? NO_FORM)
           }
+          disabled={disabled || createForm?.busy}
           onChange={(e) => {
             const v = e.target.value;
             if (v === CREATE_FORM) {
               createForm?.choose(true);
+              onChange({ ...settings, ideas: null });
               return;
             }
             createForm?.choose(false);
-            onChange({ ...settings, formCode: v === NO_FORM ? null : v });
+            if (v === ON_PAGE) {
+              const status = defaultIdeasStatus(board, settings.columns);
+              onChange({ ...settings, formCode: null, ideas: status ? { status } : null });
+              return;
+            }
+            onChange({ ...settings, ideas: null, formCode: v === NO_FORM ? null : v });
           }}
           selectClassName="w-full truncate"
           data-roadmap-form=""
         >
+          <option value={ON_PAGE}>On This Page</option>
           <option value={NO_FORM}>None</option>
           {forms.map((f) => (
             <option key={f.code} value={f.code} disabled={!formFits(f, settings.columns)}>
@@ -279,16 +323,48 @@ export function RoadmapSettingsForm({
             <option value={CREATE_FORM}>＋ Create a Suggestion Form</option>
           ) : null}
         </Select>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {createForm?.busy
-            ? 'Making the form…'
-            : createForm?.pending
-              ? `A new form is made as you publish; its cards wait in ${createForm.hiddenColumn} until you move them.`
-              : chosenForm
-                ? 'Suggestions land in a hidden column until you move them.'
-                : createForm?.hiddenColumn
-                  ? 'Pick a form, or create one: its cards wait in a hidden column.'
-                  : 'Hide a column above to take suggestions: they wait there until you move them.'}
+        {ideas ? (
+          <div className="mt-1 flex flex-col gap-1.5">
+            <label
+              htmlFor={landId}
+              className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+            >
+              New Ideas Land In
+            </label>
+            <Select
+              id={landId}
+              value={ideas.status}
+              disabled={disabled}
+              onChange={(e) => onChange({ ...settings, ideas: { status: e.target.value } })}
+              selectClassName="w-full truncate"
+              data-roadmap-ideas=""
+            >
+              {board.columns.map((c) => (
+                <option key={c.status} value={c.status}>
+                  {c.name || 'Untitled'}
+                  {settings.columns.includes(c.status) ? '' : ' (hidden)'}
+                </option>
+              ))}
+            </Select>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {landing && !settings.columns.includes(landing.status)
+                ? `Visitors suggest ideas right on the page. They wait in ${landing.name || 'Untitled'} until you move them onto the roadmap.`
+                : 'Visitors suggest ideas right on the page, and they show on the roadmap at once.'}
+            </p>
+          </div>
+        ) : null}
+        <p className="text-xs text-slate-500 dark:text-slate-400 empty:hidden">
+          {ideas
+            ? null
+            : createForm?.busy
+              ? 'Making the form…'
+              : createForm?.pending
+                ? `A new form is made as you publish; its cards wait in ${createForm.hiddenColumn} until you move them.`
+                : chosenForm
+                  ? 'Suggestions land in a hidden column until you move them.'
+                  : createForm?.hiddenColumn
+                    ? 'Pick a form, or create one: its cards wait in a hidden column.'
+                    : 'Hide a column above to take suggestions: they wait there until you move them.'}
         </p>
         {createForm?.problem ? (
           <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
