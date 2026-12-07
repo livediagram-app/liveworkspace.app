@@ -46,7 +46,7 @@ import { ContainingFolderProvider } from './containing-folder';
 import { HostExtrasProvider } from './host';
 import { useThisBrowserItems } from './ThisBrowser';
 import { WelcomeProvider } from '../welcome/context';
-import { WorkKinds, type TemplateHref } from '../hero/WorkKinds';
+import { WorkKinds, type StartHref } from '../hero/WorkKinds';
 import { ExtrasProvider } from './extras';
 import { useIntentPrefetch } from './use-intent-prefetch';
 import { TeamsProvider, useTeams } from '../teams/context';
@@ -118,7 +118,7 @@ function ExplorerInner({
   header,
   onOpenSearch,
   onPrepareSearch,
-  templateHref,
+  startHref,
   heroWords,
   heroHidden: controlledHeroHidden,
   onHideHero,
@@ -293,7 +293,7 @@ function ExplorerInner({
                         }`}
                       >
                         <div className="min-h-0 overflow-hidden">
-                          <HeroWithCount templateHref={templateHref} onHide={hideHero} />
+                          <HeroWithCount startHref={startHref} onHide={hideHero} />
                         </div>
                       </div>
                     ) : null}
@@ -379,13 +379,7 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 }
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
-function HeroWithCount({
-  templateHref,
-  onHide,
-}: {
-  templateHref?: TemplateHref;
-  onHide: () => void;
-}) {
+function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
   const { client, app, filter, epoch } = useExplorerContext();
   const indexed = useItemCount(client, app, filter, true, epoch);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
@@ -396,8 +390,8 @@ function HeroWithCount({
   );
   // What the app makes, the same set on a first run as on any other visit.
   const kinds = useMemo(
-    () => <WorkKinds app={app} all={filter === 'all'} templateHref={templateHref} />,
-    [app, filter, templateHref],
+    () => <WorkKinds app={app} all={filter === 'all'} startHref={startHref} />,
+    [app, filter, startHref],
   );
   return <HomeHero items={items} kinds={kinds} onHide={onHide} />;
 }

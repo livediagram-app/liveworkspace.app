@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '@liveworkspace/index-client';
 import { appOrigin, pageApp } from './page-app';
-import { appItemHref, itemHref, newItemHref, shareUrl, templateHref } from './host';
+import { appItemHref, itemHref, newItemHref, shareUrl, startHref } from './host';
 
 const item = { app: 'liveplanner', id: 'p1' } as Item;
 
@@ -26,8 +26,8 @@ describe('the Explorer on staging', () => {
     );
     expect(appItemHref('livediagram', 'd1')).toMatch(/^https:\/\/staging\.livediagram\.app\//);
     expect(newItemHref('livedesign', null)).toMatch(/^https:\/\/staging\.livedesign\.app\//);
-    expect(templateHref('livedesign', 'blank-logo')).toMatch(
-      /^https:\/\/staging\.livedesign\.app\/.*template=blank-logo$/,
+    expect(startHref('livedesign', 'category=blank-pages')).toMatch(
+      /^https:\/\/staging\.livedesign\.app\/.*category=blank-pages$/,
     );
   });
 

@@ -24,7 +24,7 @@ import type { DefaultFolderOption } from '../defaults/entries';
 import { type HelpHref, type FolderShown, type NavigateOptions } from './context';
 import { type SidebarLink } from './host';
 import { type ThisBrowserHost } from './ThisBrowser';
-import { type TemplateHref } from '../hero/WorkKinds';
+import { type StartHref } from '../hero/WorkKinds';
 import type { WelcomeOptions } from '../welcome/types';
 import { type ViewModeTelemetry } from './extras';
 import type { ExplorerAccounts } from '../data/accounts';
@@ -94,7 +94,7 @@ export type ExplorerProps = {
   /** Where Home's hero starts a kind of work: the app's New route with the template (`/new?template=`), or null for
    *  no link. By default the host app's own `/new?template=<template>` on this origin, and another app's on that
    *  app's site. */
-  templateHref?: TemplateHref;
+  startHref?: StartHref;
   /** The hero's question and lead; each app's kind has its own by default. */
   heroWords?: HeroWords;
   /** Controlled: whether the person hid Home's hero (a synced setting). Uncontrolled (remembered in this
