@@ -96,7 +96,7 @@ describe('the tree', () => {
     ]);
     expect(items.map((el) => el.getAttribute('aria-level'))).toEqual(['1', '2', '2', '1']);
     expect(row('Handbook').getAttribute('aria-expanded')).toBe('true');
-    // The current page's ancestors are open whatever was opened; the current page itself is as it was left.
+    // What is opened shows open; the current page itself is as it was left.
     expect(row('Release Process').getAttribute('aria-expanded')).toBe('false');
     expect(row('Notes').hasAttribute('aria-expanded')).toBe(false);
     expect(row('Onboarding').getAttribute('aria-posinset')).toBe('2');
@@ -110,17 +110,45 @@ describe('the tree', () => {
     expect(row('Handbook').getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('opens the current page’s ancestors with nothing opened, so a deep link shows where it is', () => {
+  it('never forces the current page’s ancestors open, so its parent may be closed (Work Tracker 1622)', () => {
+    // The tree reveals the open page once, as it opens (useOpenedPages); drawn, it shows what is opened alone.
     mount({ opened: new Set(), activeId: 'd' });
     expect(screen.getAllByRole('treeitem').map((el) => el.getAttribute('aria-label'))).toEqual([
       'Handbook',
-      'Release Process',
-      'Checklist',
-      'Onboarding',
       'Notes',
     ]);
-    expect(row('Handbook').getAttribute('aria-expanded')).toBe('true');
-    expect(row('Release Process').getAttribute('aria-expanded')).toBe('true');
+    expect(row('Handbook').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('closes the open page’s parent from its chevron', () => {
+    const { onSetOpen } = mount({ opened: new Set(['a', 'b']), activeId: 'd' });
+    fireEvent.click(
+      within(row('Release Process')).getByRole('button', { name: 'Collapse Release Process' }),
+    );
+    expect(onSetOpen).toHaveBeenCalledWith('b', false);
+    fireEvent.click(within(row('Handbook')).getByRole('button', { name: 'Collapse Handbook' }));
+    expect(onSetOpen).toHaveBeenCalledWith('a', false);
+  });
+
+  it('opens a closed page with subpages as it is chosen, the open page’s own row too', () => {
+    const { onSetOpen, actions: act_ } = mount({ opened: new Set(), activeId: 'a' });
+    fireEvent.click(row('Handbook'));
+    expect(onSetOpen).toHaveBeenCalledWith('a', true);
+    expect(act_.onSelect).toHaveBeenCalledWith('a');
+    // Enter does the same.
+    onSetOpen.mockClear();
+    act(() => row('Handbook').focus());
+    fireEvent.keyDown(row('Handbook'), { key: 'Enter' });
+    expect(onSetOpen).toHaveBeenCalledWith('a', true);
+  });
+
+  it('leaves an open page, and a page with no subpages, as they are when chosen', () => {
+    const { onSetOpen, actions: act_ } = mount({ opened: new Set(['a']), activeId: 'e' });
+    fireEvent.click(row('Handbook'));
+    fireEvent.click(row('Notes'));
+    expect(onSetOpen).not.toHaveBeenCalled();
+    expect(act_.onSelect).toHaveBeenCalledWith('a');
+    expect(act_.onSelect).toHaveBeenCalledWith('e');
   });
 
   it('opens a closed page with Right, from a tree that starts closed', () => {

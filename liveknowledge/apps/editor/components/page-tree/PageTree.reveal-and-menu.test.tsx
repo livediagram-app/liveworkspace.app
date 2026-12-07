@@ -253,7 +253,6 @@ describe('the keyboard (WI-1344)', () => {
     const rows = visiblePageRows(
       [tab('a', 'Alpha'), tab('b', ''), tab('c', 'Apple'), tab('d', 'Secret')],
       new Set(),
-      null,
     );
     const shown = (r: (typeof rows)[number]) =>
       r.id === 'd' ? 'Not Shared' : r.name || 'Untitled Page';

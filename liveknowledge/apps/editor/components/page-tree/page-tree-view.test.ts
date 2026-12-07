@@ -24,7 +24,7 @@ const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 
 describe('visiblePageRows', () => {
   it('lists every page in tree order, a level deeper under its parent, once its parents are opened', () => {
-    const rows = visiblePageRows(TABS, ALL, null);
+    const rows = visiblePageRows(TABS, ALL);
     expect(rows.map((r) => [r.id, r.level, r.parent, r.open])).toEqual([
       ['a', 1, undefined, true],
       ['b', 2, 'a', true],
@@ -51,7 +51,7 @@ describe('visiblePageRows', () => {
       tab('d'),
       tab('e'),
     ];
-    const rows = visiblePageRows(tabs, ALL, null);
+    const rows = visiblePageRows(tabs, ALL);
     expect(rows.map((r) => [r.id, r.icon !== null, r.iconSlot])).toEqual([
       ['a', false, false],
       ['b', true, false],
@@ -62,7 +62,7 @@ describe('visiblePageRows', () => {
   });
 
   it('starts every page closed, so only the top-level pages show', () => {
-    const rows = visiblePageRows(TABS, NONE, null);
+    const rows = visiblePageRows(TABS, NONE);
     expect(rows.map((r) => [r.id, r.open, r.subpages])).toEqual([
       ['a', false, 3],
       ['e', false, 0],
@@ -70,21 +70,12 @@ describe('visiblePageRows', () => {
   });
 
   it('folds a closed page’s subpages away, at every level under it', () => {
-    expect(ids(visiblePageRows(TABS, new Set(['b']), null))).toEqual(['a', 'e']);
-    expect(ids(visiblePageRows(TABS, new Set(['a']), null))).toEqual(['a', 'b', 'c', 'e']);
-  });
-
-  it('always opens the current page’s ancestors: opening a page by its link shows where it is', () => {
-    const rows = visiblePageRows(TABS, NONE, 'd');
-    expect(ids(rows)).toEqual(['a', 'b', 'd', 'c', 'e']);
-    expect(rows.filter((r) => r.open).map((r) => r.id)).toEqual(['a', 'b']);
-    // The current page itself stays as the person left it: closed until opened.
-    expect(ids(visiblePageRows(TABS, NONE, 'a'))).toEqual(['a', 'e']);
-    expect(ids(visiblePageRows(TABS, new Set(['a']), 'a'))).toEqual(['a', 'b', 'c', 'e']);
+    expect(ids(visiblePageRows(TABS, new Set(['b'])))).toEqual(['a', 'e']);
+    expect(ids(visiblePageRows(TABS, new Set(['a'])))).toEqual(['a', 'b', 'c', 'e']);
   });
 
   it('names a locked page and a page with no name as they are', () => {
-    const rows = visiblePageRows([{ id: 'x', name: '', locked: true }], NONE, null);
+    const rows = visiblePageRows([{ id: 'x', name: '', locked: true }], NONE);
     expect(rows[0]).toMatchObject({ name: '', locked: true, subpages: 0, open: false });
   });
 
@@ -94,7 +85,7 @@ describe('visiblePageRows', () => {
     );
     const every = new Set(full.map((t) => t.id));
     const start = cpuNowMs();
-    const rows = visiblePageRows(full, every, `t${MAX_KNOWLEDGEBASE_PAGES - 1}`);
+    const rows = visiblePageRows(full, every);
     expect(cpuNowMs() - start).toBeLessThan(cpuBudgetMs(50));
     expect(rows).toHaveLength(MAX_KNOWLEDGEBASE_PAGES);
   });
@@ -103,7 +94,7 @@ describe('visiblePageRows', () => {
 describe('visiblePageRows under a label filter (page-surface.md "The label filter")', () => {
   it('keeps the matches and the pages above them, open whatever is opened, the rest away', () => {
     // d matches under b under a; e matches at the top. a and b are closed.
-    const rows = visiblePageRows(TABS, NONE, null, new Set(['d', 'e']));
+    const rows = visiblePageRows(TABS, NONE, new Set(['d', 'e']));
     expect(rows.map((r) => [r.id, r.open, r.subpages, r.context])).toEqual([
       ['a', true, 1, true],
       ['b', true, 1, true],
@@ -114,15 +105,15 @@ describe('visiblePageRows under a label filter (page-surface.md "The label filte
   });
 
   it('counts the matches under a match, and shows none for no match', () => {
-    const rows = visiblePageRows(TABS, NONE, null, new Set(['a', 'c', 'd']));
+    const rows = visiblePageRows(TABS, NONE, new Set(['a', 'c', 'd']));
     expect(rows.map((r) => [r.id, r.subpages, r.context])).toEqual([
       ['a', 2, false],
       ['b', 1, true],
       ['d', 0, false],
       ['c', 0, false],
     ]);
-    expect(visiblePageRows(TABS, NONE, 'd', new Set())).toEqual([]);
-    expect(visiblePageRows(TABS, NONE, null).every((r) => !r.context)).toBe(true);
+    expect(visiblePageRows(TABS, NONE, new Set())).toEqual([]);
+    expect(visiblePageRows(TABS, NONE).every((r) => !r.context)).toBe(true);
   });
 
   it('filters a full knowledgebase (500 pages, 8 levels) within budget', () => {
@@ -133,7 +124,7 @@ describe('visiblePageRows under a label filter (page-surface.md "The label filte
     const last = (i: number) => i % MAX_PAGE_DEPTH === MAX_PAGE_DEPTH - 1 || i === full.length - 1;
     const only = new Set(full.filter((_, i) => last(i)).map((t) => t.id));
     const start = cpuNowMs();
-    const rows = visiblePageRows(full, NONE, null, only);
+    const rows = visiblePageRows(full, NONE, only);
     expect(cpuNowMs() - start).toBeLessThan(cpuBudgetMs(50));
     expect(rows).toHaveLength(MAX_KNOWLEDGEBASE_PAGES);
     expect(rows.filter((r) => !r.context)).toHaveLength(only.size);
@@ -141,7 +132,7 @@ describe('visiblePageRows under a label filter (page-surface.md "The label filte
 });
 
 describe('treeKeyAction', () => {
-  const rows = visiblePageRows(TABS, new Set(['a']), null); // a, b (closed), c, e
+  const rows = visiblePageRows(TABS, new Set(['a'])); // a, b (closed), c, e
   const key = (from: string, k: string, shift = false) => treeKeyAction(rows, from, k, shift);
 
   it('moves through the rows on screen with Up, Down, Home and End', () => {
@@ -190,7 +181,7 @@ describe('the drop', () => {
     expect(dropZoneOf(5, 0)).toBe('inside');
   });
 
-  const rows = visiblePageRows(TABS, ALL, null);
+  const rows = visiblePageRows(TABS, ALL);
   const order = (id: string, target: string, zone: 'before' | 'after' | 'inside') => {
     const moved = withPageMoved(TABS, id, dropMove(rows, target, zone)!);
     return moved?.map((t) => `${t.id}${t.parent ? `<${t.parent}` : ''}`).join(' ');
@@ -215,7 +206,7 @@ describe('the drop', () => {
   });
 
   it('lands after the whole closed page when it is closed', () => {
-    const closed = visiblePageRows(TABS, NONE, null);
+    const closed = visiblePageRows(TABS, NONE);
     expect(dropMove(closed, 'a', 'after')).toEqual({ parent: undefined, before: 'e' });
   });
 

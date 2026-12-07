@@ -1,13 +1,7 @@
 // The page tree as the sidebar draws it (docs/specs/030-knowledgebase/blueprints/page-tree.md "The sidebar"): the
 // rows on screen, where the arrow keys go, and where a dragged row lands. Pure, over the tree functions
 // (@liveknowledge/document page-tree.ts): the list of tabs in, rows or a move out.
-import {
-  pageAncestors,
-  pageIconKey,
-  pageTreeRows,
-  type PageMove,
-  type TreePage,
-} from '@liveknowledge/document';
+import { pageIconKey, pageTreeRows, type PageMove, type TreePage } from '@liveknowledge/document';
 import type { App } from '@liveworkspace/index-client';
 import { connectionOf } from '@liveworkspace/workbench/components/connect/tab-connection';
 
@@ -61,8 +55,9 @@ export type PageRow = {
 
 /**
  * The rows on screen, top to bottom: every page not under a closed one. A page with subpages is closed unless it is in
- * `opened`, so a knowledgebase loads with only its top-level pages showing; the current page's ancestors are always
- * open, so the page you are on is never folded out of sight.
+ * `opened`, so a knowledgebase loads with only its top-level pages showing. The current page's ancestors are not
+ * forced open: the tree reveals the page once as it opens (useOpenedPages), and the reader may then close its parent
+ * (Work Tracker 1622).
  *
  * Under a label filter, `only` holds the pages that match (page-surface.md "The label filter"): the rows are those
  * pages and the pages they sit under, every one of those open whatever is opened, so no match is folded away. A row's
@@ -72,10 +67,8 @@ export type PageRow = {
 export function visiblePageRows(
   tabs: readonly TreeTab[],
   opened: ReadonlySet<string>,
-  activeId: string | null,
   only: ReadonlySet<string> | null = null,
 ): PageRow[] {
-  const forced = new Set(activeId ? pageAncestors(tabs, activeId).map((p) => p.id) : []);
   const all = pageTreeRows(tabs);
   const kept = only ? keptUnderFilter(all, only) : null;
   const rows = kept ? all.filter((row) => kept.has(row.page.id)) : all;
@@ -106,7 +99,7 @@ export function visiblePageRows(
     const { page } = row;
     const connection = connectionOf(page);
     const subpages = kept ? kept.get(page.id)! : row.subpages;
-    const open = subpages > 0 && (kept !== null || forced.has(page.id) || opened.has(page.id));
+    const open = subpages > 0 && (kept !== null || opened.has(page.id));
     if (subpages > 0 && !open) foldedBelow = row.depth;
     out.push({
       id: page.id,
