@@ -56,23 +56,39 @@ export function ToolSection({
   );
 }
 
+/**
+ * Steps in words sit side by side on a wide screen. Steps with commands stack, each its words beside its command, so
+ * a command has the width to show whole rather than scroll in a third of the row.
+ */
 export function StepList({ steps }: { steps: readonly ToolStep[] }) {
+  const commands = steps.some((step) => step.code);
   return (
-    <ol className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <ol
+      className={`mt-12 grid grid-cols-1 gap-4 ${commands ? 'mx-auto max-w-4xl' : 'lg:grid-cols-3'}`}
+    >
       {steps.map((step, i) => (
-        <li key={step.title} className={`${BAND_CARD} flex min-w-0 flex-col gap-3 p-5`}>
-          <p className="flex items-center gap-2.5 text-base font-semibold text-slate-900 dark:text-slate-100">
-            <GlyphDisc size={26} className="bg-brand-600 text-xs text-white">
-              {i + 1}
-            </GlyphDisc>
-            {step.title}
-          </p>
-          {step.text ? (
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {step.text}
+        <li
+          key={step.title}
+          className={`${BAND_CARD} flex min-w-0 flex-col gap-3 p-5 ${commands ? 'md:grid md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-center md:gap-6' : ''}`}
+        >
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="flex items-center gap-2.5 text-base font-semibold text-slate-900 dark:text-slate-100">
+              <GlyphDisc size={26} className="bg-brand-600 text-xs text-white">
+                {i + 1}
+              </GlyphDisc>
+              {step.title}
             </p>
+            {step.text ? (
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {step.text}
+              </p>
+            ) : null}
+          </div>
+          {step.code ? (
+            <div className="min-w-0">
+              <CodeSnippet lang="bash" code={step.code} />
+            </div>
           ) : null}
-          {step.code ? <CodeSnippet lang="bash" code={step.code} /> : null}
         </li>
       ))}
     </ol>

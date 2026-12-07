@@ -37,6 +37,8 @@ describe('/extension', () => {
       );
     for (const link of screen.getAllByRole('link', { name: 'Read the Guide' }))
       expect(link.getAttribute('href')).toBe('/help/supported-devices/browser-extension/');
+    // Steps in words sit side by side on a wide screen.
+    expect(container.querySelector('#start ol')!.className).toContain('lg:grid-cols-3');
     const steps = within(container.querySelector('#start ol')!).getAllByRole('listitem');
     expect(steps).toHaveLength(3);
     expect(steps[2]!.textContent).toContain('Press Alt L on any page');

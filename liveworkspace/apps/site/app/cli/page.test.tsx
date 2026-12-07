@@ -29,6 +29,8 @@ describe('/cli', () => {
     expect(container.querySelector('#start')).toBeTruthy();
     for (const link of screen.getAllByRole('link', { name: 'Read the CLI Guide' }))
       expect(link.getAttribute('href')).toBe('/help/developers/cli/');
+    // Steps with commands stack, so each command has the width to show whole.
+    expect(container.querySelector('#start ol')!.className).toContain('max-w-4xl');
     const steps = within(container.querySelector('#start ol')!).getAllByRole('listitem');
     expect(steps.map((s) => s.querySelector('p')?.textContent)).toEqual([
       '1Install it',
