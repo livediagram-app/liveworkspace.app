@@ -46,10 +46,12 @@ group is a labelled group for screen readers; the arrow keys walk the rows strai
   is still seen with the menu shut, and the button's name says so ("Tools, a rule is paused").
 - **Walkthroughs** keeps the count of recorded walkthroughs at the row's end (none at 0). It never puts a dot on Tools:
   a walkthrough is there to play when wanted, not news.
-- Choosing a row opens its tool **inside Tools** (below), sending the same telemetry the button did. **Search** and
-  liveplanner's **Automations** are the exceptions (owner, 2026-11-17): each closes Tools and opens its own modal, Search
-  the universal search panel and Automations its full-size screen of rules, as before. Their rows read **Search…** and **Automations…**,
-  the ellipsis saying they open outside Tools.
+- Choosing a row opens its tool **inside Tools** (below), sending the same telemetry the button did. **Search**,
+  liveplanner's **Automations** (owner, 2026-11-17) and liveplanner's **Publish Roadmap** (owner, 2026-12-07: its
+  settings sit beside a preview of the page, wider than Tools) are the exceptions: each closes Tools and opens its own
+  modal, Search the universal search panel, Automations its full-size screen of rules and Publish Roadmap its wide
+  dialog. Their rows read **Search…**, **Automations…** and **Publish Roadmap…**, the ellipsis saying they open
+  outside Tools.
 
 ## History, with Snapshots in it
 

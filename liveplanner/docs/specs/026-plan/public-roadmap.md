@@ -38,28 +38,46 @@ the fields listed under [What a visitor sees](#what-a-visitor-sees) and nothing 
 
 ### Where it lives
 
-**Publish Roadmap** in the footer's **Tools** menu, in Collaborate beside Subscribe to Calendar (owner, 2026-11-17;
-no longer in the tab menu), for someone who may publish, on a plan with at least one Plan board on any tab. It opens
-inside Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md). At the top, **Tab** lists the plan's tabs holding
+**Publish Roadmap…** in the footer's **Tools** menu, in Collaborate beside Subscribe to Calendar (owner, 2026-11-17;
+no longer in the tab menu), for someone who may publish, on a plan with at least one Plan board on any tab. Like
+Automations, it closes Tools and opens its own wide dialog (owner, 2026-12-07, Work Tracker 1623: settings beside a
+preview need more room than Tools' 480px), so its row ends in an ellipsis
+(liveworkspace/docs/specs/004-index/footer-tools-menu.md). At the top, **Tab** lists the plan's tabs holding
 a Plan board as pills (a board glyph, the tab's name, a green dot where a board on it is published), starting on the
 tab in view when it holds one (else the first); **Board** pills under it show when the chosen tab holds several.
 Changing the tab starts on its first board. The Card Types offered are the chosen board's own (the types it shows).
 
 ### The dialog
 
-A centred dialog (a bottom sheet on a phone) titled **Publish Roadmap**, subtitled "A public page of the cards you
-choose.", in two states:
+A wide centred dialog titled **Publish Roadmap**, subtitled "A public page of the cards you choose." (Work Tracker
+1623, owner 2026-12-07: "not just a long list of confusing settings displayed in a stack"). It keeps one height
+whatever opens inside it, its settings scrolling within.
 
-- **Not published**: the roadmap's settings (below) and **Publish Roadmap**.
-- **Published**: "Your roadmap is live." with the link in a read-only field, **Copy Link** and **Open Roadmap** (a new
-  tab), the settings, which save as they change (the link kept), and **Unpublish** behind a confirm: "Unpublish this
-  roadmap? Its link stops working at once. Publishing again makes a new link."
+- **The status strip**, under the header, says where the roadmap stands:
+  - **Not published**: a grey "Not published" mark and "Only your team sees this board. Publish it to get a link."
+  - **Published**: a green **Live** mark, the link in the shared copy-link field (the read-only link with **Copy
+    Link** inside its end, which reads **Copied** for a moment and is announced; with no clipboard the link is
+    selected to copy by hand) and **Open Roadmap** (a new tab).
+- **The settings** sit in labelled sections, each a small heading over its controls:
+  - **Board**: the Tab and Board pills ([Where it lives](#where-it-lives)), only when there is a choice.
+  - **Page**: Title and Suggest an Idea, what the page's header shows.
+  - **What Shows**: Columns, Card Types and Fields.
+  - **Visitors**: Voting.
+  - Under them, in the dialog's warning tone: "Anyone with the link can see the chosen columns, card types and
+    fields. People, comments and other fields are never shown."
+- **The preview**, beside the settings on a desktop: the page as visitors will see it, drawn from the board's own
+  cards with the same allowlist the public page is built from, in the board tab's look, under "Preview" and "As
+  visitors see it". It follows every change at once, the title as it is typed, and is a picture only: nothing in it
+  can be pressed. Each column shows its first few cards and its whole count. With the plan's cards not at hand it
+  shows the chosen columns empty.
+- **On a phone and a narrow window** (below 768px) it is one column: the status strip, then the sections, with no
+  preview; on a phone it rises as a sheet.
+- **The footer**: **Publish Roadmap** when not published; **Unpublish** (behind a confirm: "Unpublish this roadmap?
+  Its link stops working at once. Publishing again makes a new link.") and **Done** when published. A published
+  roadmap's settings save as they change, the link kept.
 
-Under the settings, in the dialog's warning tone: "Anyone with the link can see the chosen columns, card types and
-fields. People, comments and other fields are never shown."
-
-While it reads, a quiet loading row; when the read fails, "Couldn't load your roadmap." with **Try Again**. When a
-write fails, the dialog stays as it was and says "Couldn't save. Try again."
+While it reads, skeletons in the dialog's own shape; when the read fails, "Couldn't load your roadmap." with **Try
+Again**. When a write fails, the dialog stays as it was and says "Couldn't save. Try again."
 
 ### The settings
 

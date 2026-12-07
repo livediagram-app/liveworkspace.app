@@ -95,6 +95,23 @@ Derived from [Action parity](../action-parity.md). Paths start at the repo root.
     Attendance and Send Stickies to Plan); each editor's `TabPill.test.tsx` keeps its role checks (no menu for a
     Viewer or a Participant; livehuddle's Attendance-only menu).
 
+## A link shown to copy (CopyLinkField)
+
+- `packages/ui/src/CopyLinkField.tsx`, exported from `@liveworkspace/ui` (and so `@liveplanner/ui`): `CopyLinkField`
+  (`forwardRef` to its button), `COPY_LINK_FLASH_MS` (1800). Props: `value`, `linkLabel` (the field's name, never printed), `copiedMessage`
+  (default "Link copied"), `onCopied`, a host's own `copied` and `onCopy`, `compact` with `copyLabel`, `disabled`,
+  `size` (`sm` 32px, `md` 40px), `className`.
+- The field: read-only, monospaced, `spellCheck` off, selected on focus, right padding for the button. The button sits
+  inside the field's end: a copy glyph and **Copy Link**, **Copied** with a check (emerald) after a copy, for
+  `COPY_LINK_FLASH_MS` (`useCopiedFlash`); `aria-describedby` the field's label, so two in one dialog stay told apart;
+  compact, the glyph alone with `aria-label` `copyLabel` (or Copied). Always inside `Tooltip`, which stays quiet while
+  the words show. Its own copy: `navigator.clipboard.writeText`, then `onCopied`; refused, the field is focused and
+  selected. A polite `role="status"` says `copiedMessage`, except for a host that copies itself (`onCopy`), which
+  announces on its own.
+- Used by: liveplanner's Publish Roadmap (`RoadmapStatus`), Share Form and its pre-filled link, Subscribe to Calendar
+  (`CalendarFeedLink`); `PublicLinkPopover` (walkthroughs); the Explorer's share passes (`ActivePass`, compact, the
+  host copying), the Team panel's link (host copying), Invite by Link and the team page's join link card.
+
 ## Tests to run
 
 `vitest related` on the changed files in each touched package and app, each editor's `shortcut-sections.test.ts`,
