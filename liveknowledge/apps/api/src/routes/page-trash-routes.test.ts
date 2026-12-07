@@ -229,8 +229,10 @@ describe('who', () => {
     ['link', 403, 403],
     ['page-link', 403, 403],
     ['page-edit-link', 403, 403],
-    ['agent', 403, 403],
+    // An Editor's token lists and restores, to undo its own move, but never deletes forever (Work Tracker 1626).
+    ['agent', 200, 403],
     ['participant-agent', 403, 403],
+    ['viewer-agent', 403, 403],
   ])('%s: list %i, Delete Forever %i', async (who, list, forever) => {
     const kit = await knowledgeKit();
     await deleteDeploys(kit);
@@ -239,16 +241,160 @@ describe('who', () => {
     expect((await kit.call(who, 'DELETE', '/api/documents/kb/trash')).status).toBe(forever);
   });
 
-  it('refuses an agent with the reason', async () => {
+  it('refuses an agent Delete Forever and Empty Trash with the reason', async () => {
     const kit = await knowledgeKit();
-    const res = await kit.call('agent', 'GET', '/api/documents/kb/trash');
-    expect(await res.json()).toEqual({ error: 'trash_is_a_persons' });
+    await deleteDeploys(kit);
+    for (const path of ['/api/documents/kb/trash/deploys', '/api/documents/kb/trash']) {
+      const res = await kit.call('agent', 'DELETE', path);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: 'trash_is_a_persons' });
+    }
+    expect((await trash(kit)).map((p) => p.id)).toEqual(['deploys']);
   });
 
   it('answers the wrong method', async () => {
     const kit = await knowledgeKit();
     expect((await kit.call('editor', 'POST', '/api/documents/kb/trash')).status).toBe(405);
     expect((await kit.call('editor', 'GET', '/api/documents/kb/trash/x/restore')).status).toBe(405);
-    expect((await kit.call('editor', 'POST', '/api/documents/kb/trash/x')).status).toBe(405);
+    expect((await kit.call('editor', 'PUT', '/api/documents/kb/trash/x')).status).toBe(405);
+  });
+});
+
+// POST trash/<page>: a live page and every page under it into the Trash, as the editor's Delete takes them, for a
+// person or an Editor's agent (knowledgebases-and-pages.md "The page Trash", "Agents"; Work Tracker 1626).
+const moveIn = (kit: Kit, who: Who, ref: string) =>
+  kit.call(who, 'POST', `/api/documents/kb/trash/${encodeURIComponent(ref)}`);
+
+describe('Move to the Trash', () => {
+  it('moves a page and its subpages together, and says how many', async () => {
+    const kit = await knowledgeKit();
+    const res = await moveIn(kit, 'agent', 'deploys');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      page: 'deploys',
+      title: 'Deploys',
+      trashed: ['deploys', 'rollbacks'],
+      subpages: 1,
+    });
+    expect(await tree(kit)).toEqual(['holidays']);
+    const pages = await trash(kit, 'agent');
+    expect(pages.map((p) => [p.id, p.subpages.map((s) => s.id), p.trashedBy])).toEqual([
+      ['deploys', ['rollbacks'], expect.any(String)],
+    ]);
+  });
+
+  it('takes a page by its title', async () => {
+    const kit = await knowledgeKit();
+    const res = await moveIn(kit, 'editor', 'Holidays');
+    expect(await res.json()).toMatchObject({
+      page: 'holidays',
+      trashed: ['holidays'],
+      subpages: 0,
+    });
+  });
+
+  it('round-trips: a restore puts the page and its subpages back where they stood', async () => {
+    const kit = await knowledgeKit();
+    expect((await moveIn(kit, 'agent', 'Deploys')).status).toBe(200);
+    const back = await kit.call('agent', 'POST', '/api/documents/kb/trash/deploys/restore');
+    expect(back.status).toBe(200);
+    expect(await back.json()).toEqual({ restored: ['deploys', 'rollbacks'], topLevel: false });
+    expect(await tree(kit)).toEqual(['deploys', 'rollbacks<deploys', 'holidays']);
+    expect(await trash(kit)).toEqual([]);
+  });
+
+  it('refuses an unknown page, naming the pages there are', async () => {
+    const kit = await knowledgeKit();
+    const res = await moveIn(kit, 'agent', 'Nope');
+    expect(res.status).toBe(409);
+    const body = await res.json<{ error: string; message: string }>();
+    expect(body.error).toBe('page_unknown');
+    expect(body.message).toContain('"Deploys" (deploys)');
+    expect(await tree(kit)).toEqual(['deploys', 'rollbacks<deploys', 'holidays']);
+  });
+
+  it('reads a malformed escape as no page', async () => {
+    const kit = await knowledgeKit();
+    const res = await kit.call('editor', 'POST', '/api/documents/kb/trash/%E0%A4%A');
+    expect(res.status).toBe(409);
+    expect(await tree(kit)).toEqual(['deploys', 'rollbacks<deploys', 'holidays']);
+  });
+
+  it('refuses a title several pages share, naming each, and moves nothing', async () => {
+    const kit = await knowledgeKit(undefined, [
+      page('a', 'Notes', []),
+      page('b', 'Notes', []),
+      page('c', 'Other', []),
+    ]);
+    const res = await moveIn(kit, 'agent', 'Notes');
+    expect(res.status).toBe(409);
+    const body = await res.json<{ error: string; message: string }>();
+    expect(body.error).toBe('page_ambiguous');
+    expect(body.message).toContain('(a, b)');
+    expect(await trash(kit)).toEqual([]);
+  });
+
+  it('keeps the last page, even with every page under it', async () => {
+    const kit = await knowledgeKit(undefined, [
+      page('top', 'Top', []),
+      page('under', 'Under', [], { parent: 'top' }),
+    ]);
+    const res = await moveIn(kit, 'editor', 'top');
+    expect(res.status).toBe(409);
+    expect(await trash(kit)).toEqual([]);
+  });
+
+  it('refuses a page with a locked page in it, as the editor does', async () => {
+    const kit = await knowledgeKit();
+    // Locked as the editor's tab menu saves it: `locked` in the tab's body.
+    kit.db.sql.exec(
+      "UPDATE tabs SET data = json_set(data, '$.locked', json('true')), rev = rev + 1 WHERE id = 'rollbacks'",
+    );
+    const res = await moveIn(kit, 'agent', 'deploys');
+    expect(res.status).toBe(409);
+    const body = await res.json<{ error: string; message: string }>();
+    expect(body.error).toBe('page_locked');
+    expect(body.message).toContain('"Rollbacks" is locked');
+    expect(await trash(kit)).toEqual([]);
+  });
+
+  it('moves a folder of 300 subpages inside a request’s budget', async () => {
+    const kit = await knowledgeKit();
+    const under = 300;
+    for (let i = 0; i < under; i++)
+      kit.db.sql.exec(
+        `INSERT INTO tabs (id, name, data, updated_at, element_count) VALUES ('s${i}', 'S${i}', '{"parent":"deploys"}', 1, 0);
+         INSERT INTO document_tabs (document_id, tab_id, order_index, added_at) VALUES ('kb', 's${i}', ${i + 10}, 1);`,
+      );
+    const started = process.cpuUsage();
+    const res = await moveIn(kit, 'agent', 'deploys');
+    const used = process.cpuUsage(started);
+    expect(res.status).toBe(200);
+    expect((await res.json<{ subpages: number }>()).subpages).toBe(under + 1);
+    expect(await tree(kit)).toEqual(['holidays']);
+    expect((used.user + used.system) / 1000).toBeLessThan(cpuBudgetMs(800));
+  });
+
+  it.each<[Who, number]>([
+    // The editor's Delete: an Editor and a Participant in person, an Editor's agent; never a Viewer or a token of
+    // a Participant or a Viewer, nor a link confined to one page.
+    ['editor', 200],
+    ['participant', 200],
+    ['agent', 200],
+    ['viewer', 403],
+    ['link', 403],
+    ['page-edit-link', 403],
+    ['participant-agent', 403],
+    ['viewer-agent', 403],
+    ['agent-read-only', 403],
+  ])('%s: moves in %i, restores the same', async (who, status) => {
+    const kit = await knowledgeKit();
+    expect((await moveIn(kit, who, 'holidays')).status).toBe(status);
+    if (status !== 200) {
+      expect(await trash(kit)).toEqual([]);
+      expect((await del(kit, 'editor', 'holidays')).status).toBe(204);
+    }
+    const back = await kit.call(who, 'POST', '/api/documents/kb/trash/holidays/restore');
+    expect(back.status).toBe(status);
   });
 });

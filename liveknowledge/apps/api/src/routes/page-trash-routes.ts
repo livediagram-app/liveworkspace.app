@@ -1,17 +1,20 @@
 // A knowledgebase's page Trash (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The page Trash"):
 //   GET    /api/documents/<id>/trash                    the Trash, newest first        a Writer
+//   POST   /api/documents/<id>/trash/<page>             a page and its subpages in     a Writer (page-trash-move.ts)
 //   POST   /api/documents/<id>/trash/<page>/restore     a page and its subpages back   a Writer
-//   DELETE /api/documents/<id>/trash/<page>             one deleted forever             an Editor
-//   DELETE /api/documents/<id>/trash                    Empty Trash                     an Editor
-// Each is a person's, in the editor, on the whole knowledgebase: a token (an agent) is refused, as is a link confined
-// to one page, a Viewer and a Community visitor. A page reaches the Trash by the tab DELETE
-// (document-subresource-routes.ts), whoever sends it.
+//   DELETE /api/documents/<id>/trash/<page>             one deleted forever             an Editor, in person
+//   DELETE /api/documents/<id>/trash                    Empty Trash                     an Editor, in person
+// Each is on the whole knowledgebase: a link confined to one page, a Viewer and a Community visitor are refused. An
+// Editor's token (an agent: trash_page, list_page_trash, restore_page) moves pages in, lists and restores, so it can
+// undo its own move; removing a page for good is a person's alone, in the editor (owner 2026-12-07, Work Tracker
+// 1626). The tab DELETE (document-subresource-routes.ts) still moves one page in, whoever sends it.
 import { NOT_IN_TRASH, TRASH_IS_A_PERSONS } from '@liveknowledge/api-schema';
 import { getDocument } from '../db';
 import { deleteForever, emptyTrash, listTrash, restorePages } from '../document-room/page-trash';
 import { conflict, forbidden, json, methodNotAllowed, noContent } from '../responses';
 import { relayDocumentTree } from '../room-tree';
 import { gateGrant, missingDocument, writesPages, type DocumentRouteContext } from './context';
+import { trashPageTree } from './page-trash-move';
 
 const notInTrash = () =>
   json({ error: NOT_IN_TRASH, message: 'That page is not in the Trash.' }, { status: 404 });
@@ -34,12 +37,13 @@ export async function handlePageTrashRoutes(ctx: DocumentRouteContext): Promise<
   if (!document) return missingDocument(ctx, id);
   const grant = await gateGrant(ctx, id, document.ownerId, document.teamId);
   if (!grant) return forbidden();
-  // An agent never lists, restores or empties the Trash: its delete moves a page there, and a person decides.
-  if (ctx.token) return forbidden(TRASH_IS_A_PERSONS);
   if (grant.tabScope !== null || grant.community || !writesPages(grant)) return forbidden();
   const editor = grant.role === 'edit';
   const method = request.method;
   const page = segments[4];
+  // An agent never removes a page for good: Delete Forever and Empty Trash are a person's, who decides.
+  const forever = method === 'DELETE';
+  if (ctx.token && forever) return forbidden(TRASH_IS_A_PERSONS);
   if (segments.length === 4) {
     if (method === 'GET') return json({ pages: await listTrash(env, id) });
     if (method !== 'DELETE') return methodNotAllowed();
@@ -62,6 +66,8 @@ export async function handlePageTrashRoutes(ctx: DocumentRouteContext): Promise<
     await relayDocumentTree(env, id, '[trash]');
     return json(outcome);
   }
+  // A live page into the Trash, with every page under it (page-trash-move.ts).
+  if (method === 'POST') return trashPageTree(ctx, document, page!);
   if (method !== 'DELETE') return methodNotAllowed();
   if (!editor) return forbidden();
   if (!(await deleteForever(env, id, page!))) return notInTrash();

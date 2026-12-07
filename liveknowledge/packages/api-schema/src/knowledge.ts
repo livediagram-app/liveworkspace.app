@@ -586,6 +586,10 @@ export type KnowledgePageRead = KnowledgePageRef & {
   icon?: AgentPageIcon;
   /** The page's labels by name (page-surface.md "Page labels"); absent for none. */
   labels?: string[];
+  /** Whether `write_page` (`PUT .../pages/<tab>`) rewrites this page for this caller now: an Editor in person, or a
+   *  token holding `write` that the knowledgebase's AI Editing reaches the page with (ai-editing.md "For agents").
+   *  Absent from an older api, read as false. */
+  aiWrite?: boolean;
 };
 export type KnowledgePageReadResponse = { page: KnowledgePageRead };
 /** `GET .../context`: the Always in Context pages as Markdown in tree order, within the budget, with what the
@@ -621,6 +625,8 @@ export type CreatePageRequest = {
 export type CreatePageResponse = {
   page: KnowledgePageRef & { parent?: string; rev: number };
   trust?: 'never-verified' | 'off';
+  /** Whether `write_page` rewrites the new page for this caller now (as `KnowledgePageRead.aiWrite`). */
+  aiWrite?: boolean;
 };
 /** `PUT .../pages/<tab>`: the page's writing replaced by the Markdown, or the Markdown added after it. Answers as
  *  the article write does (`PagesAnswer`). */

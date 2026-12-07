@@ -31,7 +31,17 @@ export type PageTrashResponse = { pages: TrashedPage[] };
  *  parent is gone. */
 export type PageRestoreResponse = { restored: string[]; topLevel: boolean };
 
-/** The refusal every Trash door answers a token with: the Trash is a person's, in the editor. */
+/** `POST .../trash/<page>`: a live page and every page under it moved to the Trash. `trashed` holds the page ids that
+ *  went, the page first; `subpages` counts the pages under it. */
+export type TrashPagesResponse = {
+  page: string;
+  title: string;
+  trashed: string[];
+  subpages: number;
+};
+
+/** The refusal Delete Forever and Empty Trash answer a token with: removing a page for good is a person's, in the
+ *  editor. */
 export const TRASH_IS_A_PERSONS = 'trash_is_a_persons';
 
 /** A Trash door named a page that is not in the Trash. */
