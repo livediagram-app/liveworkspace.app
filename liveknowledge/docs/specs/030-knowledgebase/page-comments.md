@@ -73,17 +73,17 @@ writing, so the anchor moves with the text through any edit, live co-editing inc
   Participant who picks words in the writing gets **Comment** (a speech bubble) and **Add Action** (a tick in a ring)
   as rows of the one **selection menu** ([The selection menu](../../../../liveworkspace/docs/specs/004-index/send-to-plan.md#the-selection-menu)),
   grouped with **Send to Plan** and **Send to Diagram** after Copy: no separate bar floats over the words (owner,
-  2026-12-06, Work Tracker 1597: "these should be in the context menu inside like Send to Plan is"). With a mouse, a
-  pen or a trackpad the menu opens by itself the moment the press that picked the words lets go, under their last
-  line where the press let go, leaving focus where it was (so ⌘C and the keys still reach the words); a right-click
-  on the words, or the menu key, opens the same menu. Each row shows its key: "⌘⌥M" and "⌘⌥A" (Ctrl+Alt elsewhere),
-  and the keys work while words are picked without the menu. The menu goes when the words go, on Escape, and on a
-  press anywhere else. It opens by itself only where the rows would show: a Viewer or a link visitor who may only
-  view picks words with no menu, as before (a right-click still gives them Copy and the sends where they may send).
+  2026-12-06, Work Tracker 1597: "these should be in the context menu inside like Send to Plan is"). Picking words
+  never opens the menu by itself, so selecting to copy is left alone (owner, 2026-12-07, Work Tracker 1621: "this
+  should only happen on a long press or right click, not automatic, its annoying"): a right-click on the words, a
+  long press on a touch screen, or the menu key (Shift+F10) opens it. Each row shows its key: "⌘⌥M" and "⌘⌥A"
+  (Ctrl+Alt elsewhere), and the keys work while words are picked without the menu. The menu goes when the words go,
+  on Escape, and on a press anywhere else. A Viewer or a link visitor who may only view gets no note rows (a
+  right-click still gives them Copy and the sends where they may send).
 - **Where no note goes** (the Title, a table's cell; a note marks a block's own runs): the menu opened there (a
   right-click, a long press) shows Comment and Add Action greyed with the reason under each ("Not available in the
-  Title", "Not available in a table", as the edit toolbar says it), and a press that picks them opens no menu by itself. Words across
-  the meta row or the foot are outside the writing and get no rows at all.
+  Title", "Not available in a table", as the edit toolbar says it). Words across the meta row or the foot are outside
+  the writing and get no rows at all.
 - **On a touch screen** the menu docks to the screen's edge as it does for Send to Plan, clear of the browser's own
   callout, with the same rows in the same order, so a long press, then a tap on the menu, comments without fighting
   the callout.

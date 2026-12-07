@@ -138,7 +138,7 @@ article-send-dom.ts    a sent block's chip in an article's writing, and sendArti
 The selection menu (send-to-plan.md "The selection menu", Work Tracker 1462), `src/components/selection-menu/`:
 
 ```
-selection-menu-store.ts    the one open request (anchor, point, placement, docked, quiet, the rows' verbs and noteWhy),
+selection-menu-store.ts    the one open request (anchor, point, placement, docked, the rows' verbs and noteWhy),
                            a module relay
 selection-note-entry.ts    setSelectionNoteEntry({ canNote, whyNot?, note }) (liveknowledge's Comment and Add Action);
                            selectionNoteVerb, canNoteHere, selectionNoteWhyNot (the reason only where canNote is false)
@@ -150,11 +150,10 @@ article-selection-menu.ts  bindSelectionMenu(view, editable), bound by articleSe
                            rows began within PRESS_HOLD_MS); dockScreen() is the visual viewport inside the writing's
                            scrolling box, its foot raised past controls floating over it (elementFromPoint, at most
                            DOCK_CLEAR_STEPS); dockSpot() centres the menu at that foot, or its top while the words sit
-                           in the bottom DOCK_ROOM_PX. Where canNoteHere (an app with note rows), a non-touch, button-0
-                           `pointerup` off the menu opens it the next frame, `quiet` (no focus moved), at pickSpot()
-                           (the words' last line, PICK_GAP_PX 6 under it, x held to that line); a non-touch
-                           `pointerdown` off the menu closes it, and a `scroll` (capture) of the page or of a box
-                           holding the writing closes a quiet one; a side panel's scroll leaves it (Work Tracker 1597)
+                           in the bottom DOCK_ROOM_PX. A non-touch `pointerdown` off the menu closes it. No
+                           `pointerup` or keyboard pick opens it (Work Tracker 1621: the menu opens only on a
+                           right-click, a long press or the menu key). Each send row passes sentEmbedOf(the writing's
+                           `data-article-flow`, the pick's lastBlockId) as the send's onSent
 selection-clipboard.ts     runClipboardCommand (execCommand copy/cut), writeClipboardText (the fallback; a cut deletes
                            only once the words are on it), pasteClipboard (clipboard.read, else readText, into
                            view.pasteHTML / pasteText with a ClipboardEvent carrying a DataTransfer)
@@ -163,8 +162,21 @@ SelectionMenu.tsx          SelectionMenuHost, mounted by SendToPlanHost while th
                            Copy, Paste, a separator, then one group of Comment, Add Action (greyed with noteWhy as
                            MenuActionRow's `why` line where the words take no note), Send to Plan, Send to Diagram;
                            Paste greyed without a clipboard read, Escape on the document closes it, the first row
-                           takes focus off-dock (even from the writing being edited), none docked or quiet
+                           takes focus off-dock (even from the writing being edited), none docked
 ```
+
+What a send made, embedded back at its words (send-to-plan.md "The selection menu", Work Tracker 1619),
+`src/components/send-to-plan/sent-embed-entry.ts`: `SentTarget` (`{ item: LiveItem; name; tab?: LiveTab }`) and a
+module relay, `setSentEmbedEntry((flow, blockId, target) => void)` (liveknowledge's), `sentEmbedOf(flow, blockId)`
+answering the `onSent` to hand a send or undefined (no entry, no flow, no block). `SendRequest.onSent` and
+`DiagramSendRequest.onSent` carry it: `sendFromHere(kind, noun, of, onTab?, onSent?)` and `sendWordsToDiagram({ ...,
+onSent })` set it; SendToPlanDialog calls it once the cards are made (`{ item: { app: 'liveplanner', itemId: plan.id },
+name: plan.title }`: a board is an element of the plan, not a tab, so the embed shows the whole plan),
+SendToDiagramDialog once the diagram is drawn (`{ item: { app: 'livediagram', itemId }, name, tab }`, the tab drawn
+unless the diagram is new). Never on a refusal, a close or Open Card. `ArticlePick.lastBlockId` (`endBlockOf`, in
+article-send-dom.ts): the top-level block the words end in; words that end before the first character of a later block
+(a triple-click reaches the next block's start) end in the block before it. `sendArticleWords(pick, flow?)` and
+`sendArticleWordsToDiagram(pick, flow?)` look the embed up for that flow.
 
 Touch (send-to-plan.md "On a touch screen"): SendWordsButton, SendWordsToDiagramButton and each app's article page
 toolbar hold the words on `pointerdown` (`pressHold`) and send `take() ?? now` on click; the selection menu holds through a
@@ -187,5 +199,6 @@ Each editor binds its own parts: what a place's words are, its menu entries, whe
   reads and its signal, the picker's flow and its keyboard, the chip's states, each app's entries and its roles.
 - Touch: a touch press's words sent though the selection cleared before the click; a stale hold ignored.
 - Selection menu: a right-click on the words (reading: Copy and the sends; editing: Cut and Paste too), off the words,
-  Shift, a touch, a session that can't send, the keyboard's menu key; the dock after the words hold still, at the foot
+  Shift, a touch, a session that can't send, the keyboard's menu key; a mouse's or the keyboard's pick opening nothing,
+  even where the app notes words; the send rows handing the app's embed entry the block the words end in; the dock after the words hold still, at the foot
   or the top, held through a tap on a row; the clipboard's every fallback; each app's real view cutting and pasting.

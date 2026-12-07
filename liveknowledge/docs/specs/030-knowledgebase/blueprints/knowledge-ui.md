@@ -488,6 +488,33 @@ No test draws the embed in the writing: `embed-insert.test.ts` holds the slash e
 its picker are the platform's own tested code. That a `video` element is taken into a zone like the other inserts
 has not been seen in a browser.
 
+## What a send made (built)
+
+Derived from [Links and embeds](../links-and-embeds.md) "What a send made" (Work Tracker 1619).
+
+- **Entry.** `hooks/editor/useSentEmbed.ts`, called by `useEditorArticles` with the active tab, `canEdit` (an Editor
+  or a Participant, `writesKnowledgebase`) and the commit the writing uses, registers the workbench's
+  `setSentEmbedEntry((flow, blockId, target) => addSentEmbed(...))` for the editor's life. The selection menu and the
+  page toolbar's Send to Plan and Send to Diagram pass `sentEmbedOf(flow, pick.lastBlockId)` as the send's `onSent`;
+  the dialogs call it once the send succeeds.
+- **addSentEmbed(deps, flow, blockId, target): boolean.** Refused (false, nothing written) with no article handle for
+  the flow, `!canEdit`, `articleLocked(tab, flow)` (a locked page; the read lens's own lock is no refusal, as for a
+  note while reading), no article, or no block `blockId` in it; skipped when `sentEmbedBelow(tab, flow, blockId,
+  itemId)` (the block after it is a zone holding a live embed of the same item). Otherwise the element is
+  `withLiveEmbedChoice({ ...createVideo(0, 0, 'live'), ...liveEmbedPageSize(textWidth) }, { liveItem, liveName, liveTab })`,
+  its zone `zonePlanFor([el], [el], width, height)` (an object zone, aligned left), put in by the handle's
+  `insertZone(spec, { after: blockId })`, then one `commitTabs`: `withZoneLanded`, the element added and moved into the
+  zone (`withElementsIntoZone`). One commit is one undo step and one synced edit.
+- **insertZone's `{ after }`** (`article-editor-handle.ts`): the zone goes at the end of the top-level block with that
+  id (null when there is none), never taking an empty paragraph's place as a caret insert does.
+- **`sentEmbedBelow`** (`@liveknowledge/document` `article-sent-embed.ts`, pure): the block after `blockId` is a zone
+  standing where it was laid out (`zoneCanvasRect`) with a member (`zoneMemberIds`) whose `liveEmbedOf` names the item.
+- **Tests**: `article-sent-embed.test.ts` (next block a zone of the item, of another item, not a zone, the last block,
+  no such block), `useSentEmbed.test.ts` (an Editor's and a Participant's embed in one commit under the block, a
+  Viewer's none, a locked page's none, no handle, a missing block, the second send of the same file), the handle's
+  `{ after }` on a real view, the workbench's dialogs calling `onSent` on success only and the menu's rows passing the
+  last block.
+
 ## Not built
 
 The Ask tab, the Insights tab, Settings > AI and Home (another change's), over the client above.
