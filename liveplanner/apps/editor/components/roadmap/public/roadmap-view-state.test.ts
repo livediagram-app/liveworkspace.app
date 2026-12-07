@@ -108,10 +108,12 @@ describe('similar cards', () => {
         votes: j,
       })),
     }));
-    const t = performance.now();
+    // CPU time, so a busy runner's waiting is not counted.
+    const start = process.cpuUsage();
     similarCards(big, 'Exports for reports dashboards in bulk');
     shownColumns(big, { ...EMPTY_VIEW, q: 'exports reports', sort: 'votes' });
-    expect(performance.now() - t).toBeLessThan(150);
+    const used = process.cpuUsage(start);
+    expect((used.user + used.system) / 1000).toBeLessThan(150);
   });
 });
 
