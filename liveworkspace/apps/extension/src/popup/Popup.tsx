@@ -137,6 +137,7 @@ function Body({
       if (tab === 'pinned') lists.reload();
     },
     onTrashed: (item) => setGone((g) => new Set(g).add(item.id)),
+    onRestored: (item) => setGone((g) => new Set([...g].filter((id) => id !== item.id))),
   });
   const make = (app: AppName) => {
     void rpc.newItem({ app, team: teamForNew(team) });

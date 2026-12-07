@@ -172,6 +172,7 @@ function Day({
     pinned: new Set((home.data?.pins ?? []).map((p) => p.id)),
     onPinned: () => home.reload(),
     onTrashed: (i) => setGone((g) => new Set(g).add(i.id)),
+    onRestored: (i) => setGone((g) => new Set([...g].filter((id) => id !== i.id))),
   });
   const inbox = useInbox();
   const inboxEmpty = Boolean(inbox.data && !inbox.data.rows.length);

@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { ActivityView } from '../shared/types';
 import { Avatar } from '../ui/Avatar';
-import { RpcError } from '../shared/rpc';
+import { failureText, RpcError } from '../shared/rpc';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 
@@ -44,7 +44,7 @@ export function Activity({ itemId, updatedAt }: { itemId: string; updatedAt: num
           if (!live) return;
           if (error instanceof RpcError && (error.code === 'not_found' || error.code === 'refused'))
             setFailed('private');
-          else setFailed(error instanceof Error && error.message ? error.message : 'unknown');
+          else setFailed(failureText(error, 'unknown'));
         },
       );
     };

@@ -55,6 +55,7 @@ export function resetChrome() {
       onStartup: event(),
       connect: vi.fn(),
       openOptionsPage: vi.fn(),
+      reload: vi.fn(),
       getURL: (p: string) => `chrome-extension://test-extension/${p}`,
       lastError: undefined,
     },

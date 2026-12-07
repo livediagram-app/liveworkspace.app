@@ -29,6 +29,8 @@ const rpc = vi.hoisted(() => ({
   history: vi.fn(async (): Promise<unknown> => []),
   capture: vi.fn(async () => true),
   joinCall: vi.fn(async () => undefined),
+  trash: vi.fn(async () => undefined),
+  restore: vi.fn(async () => undefined),
 }));
 vi.mock('../ui/rpc', () => ({ rpc }));
 
@@ -175,6 +177,24 @@ describe('SidePanel', () => {
       (chrome.tabs.onActivated as unknown as { fire: () => void }).fire();
     });
     expect(await screen.findByText('news.example')).toBeTruthy();
+  });
+
+  it('moves a pinned row to the Trash, and Undo reads Pinned again', async () => {
+    rpc.home.mockResolvedValue({ recent: [], pins: [], live: [], editing: 0 });
+    render(<SidePanel />);
+    fireEvent.contextMenu(await screen.findByRole('button', { name: /Checkout Flow/ }), {
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(rpc.trash).toHaveBeenCalledWith({ id: 'd1' });
+    expect(screen.queryByRole('button', { name: /Checkout Flow/ })).toBeNull();
+    const reads = rpc.pins.mock.calls.length;
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Undo' })));
+    expect(rpc.restore).toHaveBeenCalledWith({ id: 'd1' });
+    await waitFor(() => expect(rpc.pins.mock.calls.length).toBeGreaterThan(reads));
+    expect(await screen.findByRole('button', { name: /Checkout Flow/ })).toBeTruthy();
   });
 
   it('reads a picked item again when the panel comes into view, so its preview follows edits', async () => {

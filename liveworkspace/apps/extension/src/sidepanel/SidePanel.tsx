@@ -163,6 +163,11 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
       setPinsHere(pins.filter((p) => p.id !== item.id));
       if (picked?.id === item.id) setPicked(null);
     },
+    // Back from the Trash: the pinned list is read again, since it may have been pinned.
+    onRestored: () => {
+      setPinsHere(null);
+      pinsRead.reload();
+    },
   });
 
   const openSwitcher = (mode: 'open' | 'pin') => {

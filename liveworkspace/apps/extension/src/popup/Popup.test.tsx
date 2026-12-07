@@ -20,6 +20,8 @@ const rpc = vi.hoisted(() => ({
   joinCall: vi.fn(async () => undefined),
   capture: vi.fn(async () => true),
   openInPanel: vi.fn(async () => undefined),
+  trash: vi.fn(async () => undefined),
+  restore: vi.fn(async () => undefined),
 }));
 vi.mock('../ui/rpc', () => ({ rpc }));
 
@@ -121,6 +123,19 @@ describe('Popup', () => {
     fireEvent.click(await screen.findByText('Diagram a'));
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.livediagram.app/d/a' });
     expect(close).toHaveBeenCalled();
+  });
+
+  it('moves an item to the Trash from its menu, and Undo brings it back', async () => {
+    render(<Popup />);
+    fireEvent.contextMenu(await screen.findByText('Diagram a'), { clientX: 20, clientY: 20 });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(rpc.trash).toHaveBeenCalledWith({ id: 'a' });
+    // Only the menu's own heading still names it.
+    expect(screen.getAllByText('Diagram a')).toHaveLength(1);
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Undo' })));
+    expect(rpc.restore).toHaveBeenCalledWith({ id: 'a' });
+    expect(screen.getAllByText('Diagram a')).toHaveLength(2);
   });
 
   it('joins a call in its small window', async () => {

@@ -26,7 +26,7 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 | `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                                                                                                                                     |
 | `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                                                                                                                                              |
 | `src/popup/*`, `src/sidepanel/*`, `src/newtab/*`, `src/options/*` | the four extension pages; `options/Welcome` is the first run (Settings at `#welcome`, opened by `onInstalled` on install); `popup/size` the remembered popup size; `sidepanel/useTabContext` follows the tab beside the panel, `Overview` and `Activity` its two views |
-| `src/shared/*`                                                    | what both sides use: `rpc` (the typed message client and `serve`), settings, places, item links, the Ask port's messages, `changeWords`, `scope`                                                                                                                       |
+| `src/shared/*`                                                    | what both sides use: `rpc` (the typed message client and `serve`), `stale` (the self-restart when the background is older than a page), settings, places, item links, the Ask port's messages, `changeWords`, `scope`                                                  |
 | `src/ui/*`                                                        | the pages' kit: `AppIcon`, `Preview`, `Avatar`, `Button`, `TipButton`, `ItemCard`, `ItemMenu` (the right-click menu), hooks (`useLoad`'s kept answers), time and theme                                                                                                 |
 
 ## EXT-S1 Manifest and permissions
@@ -51,7 +51,18 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 
 - The pages and content scripts call the background through `createClient<Handlers>()`, a Proxy over
   `runtime.sendMessage({ rpc, arg })`. `serve(handlers)` answers `{ ok: true, value }` or `{ ok: false, error }`;
-  `RpcError` codes are `signed_out`, `offline`, `refused`, `not_found`, `failed`.
+  `RpcError` codes are `signed_out`, `offline`, `refused`, `not_found`, `failed`, `updating`.
+- A call no handler answers means the background is older than the page (extension.md "After an update"):
+  `serve(handlers, { onUnknown })` asks `createReloadForUnknown()` (`src/shared/stale.ts`), which keeps the time of its
+  last self-restart in `chrome.storage.local` (`rpcReloadedAt`). Under an hour ago it answers `failed` with the
+  Extensions-page advice; otherwise it records the time, answers `updating`, and calls `chrome.runtime.reload()` a
+  moment later so the answer reaches the page first. The unknown call's name goes to the console only.
+- A background from before this answers an unknown call with "Unknown call <name>" and restarts nothing. The pages'
+  client (`src/ui/rpc.ts`, `createClient(send, { onStale })`) reads that answer as the same sign and restarts the
+  extension itself, under the same guard; a content script, which can't, is told to reload from the Extensions page.
+- The client sends a call once more, 250 ms later, when the browser says nothing is listening ("Receiving end does
+  not exist": the background was starting or restarting); any other send failure, and a second miss, is `failed`
+  with a plain message. `failureText(error, fallback)` (`src/shared/rpc.ts`) is the one way a page words a failure.
 - Ask streams over a port named `ask`; the side panel and the command bar open it, the background closes it when the
   answer ends.
 
@@ -94,5 +105,5 @@ embeds have ([workbench.md "Live embed tickets"](../../011-workbench/workbench.m
 ## Tests
 
 Vitest with jsdom and a `chrome` stub (`src/test/setup.ts`, `resetChrome()`): the manifest, every background module,
-the RPC kit, each page's component, the overlay's command bar, capture tray and save sheet, the Live links script. Run
+the RPC kit (the unknown-call restart and its hourly guard, the resend, a trash call end to end), each page's component, the overlay's command bar, capture tray and save sheet, the Live links script. Run
 `corepack pnpm --filter @liveworkspace/extension test`.
