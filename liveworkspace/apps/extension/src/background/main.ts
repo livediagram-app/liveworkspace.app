@@ -14,6 +14,7 @@ import { createItems, previewStore } from './items';
 import { createLinks, syncLinks } from './links';
 import { notificationAction, notifyCall, notifyInbox, paintBadge as paint } from './notify';
 import { actingTab, showOverlay } from './overlay';
+import { createReloadForUnknown } from '../shared/stale';
 import {
   newUrl,
   openCallWindow,
@@ -141,7 +142,7 @@ export const handlers = {
 
 export type Handlers = typeof handlers;
 
-chrome.runtime.onMessage.addListener(serve(handlers));
+chrome.runtime.onMessage.addListener(serve(handlers, { onUnknown: createReloadForUnknown() }));
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name === ASK_PORT) serveAsk(api, port);
 });
