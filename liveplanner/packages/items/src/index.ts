@@ -61,6 +61,7 @@ export * from './plan-diagram-graph';
 export * from './plan-make';
 export * from './removal-guard';
 export * from './plan-names';
+export * from './offered-fields';
 export * from './type-changes';
 export * from './type-change-face';
 export * from './board-place';

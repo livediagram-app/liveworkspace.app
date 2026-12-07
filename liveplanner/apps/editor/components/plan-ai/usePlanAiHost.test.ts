@@ -55,12 +55,24 @@ describe('hostInputOf', () => {
 
   it('takes the board from the plan and changes a dashboard as a row change', () => {
     const ctx = ctxOf();
-    const plan = { items: ITEMS, types: TYPES } as unknown as PlanContextValue;
+    const itemTypes = { catalogue: { version: 1, types: TYPES }, saveCatalogue: vi.fn() };
+    const plan = { items: ITEMS, types: TYPES, itemTypes } as unknown as PlanContextValue;
     const input = hostInputOf(ctx, plan);
     expect(input.board?.items).toBe(ITEMS);
     expect(input.board?.types).toBe(TYPES);
+    // An Editor's board changes card types (plan-ai.md "A field goes on the card type first").
+    expect(input.board?.catalogue).toBe(itemTypes.catalogue);
+    expect(input.board?.saveCatalogue).toBe(itemTypes.saveCatalogue);
     const change = { rows: [] } as never;
     input.changeDashboard(change);
     expect(ctx.planTabs.changeDashboard).toHaveBeenCalledWith(change, 'DashboardRow');
+  });
+
+  it('never hands a Participant or a Viewer the card types to change', () => {
+    const itemTypes = { catalogue: { version: 1, types: TYPES }, saveCatalogue: vi.fn() };
+    const plan = { items: ITEMS, types: TYPES, itemTypes } as unknown as PlanContextValue;
+    const input = hostInputOf(ctxOf({ isReadOnly: true }), plan);
+    expect(input.board?.catalogue).toBeUndefined();
+    expect(input.board?.saveCatalogue).toBeUndefined();
   });
 });

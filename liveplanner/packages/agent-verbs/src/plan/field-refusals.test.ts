@@ -125,3 +125,46 @@ describe('applyItemChanges', () => {
     });
   });
 });
+
+describe('a built-in field the card type lacks (Work Tracker 1616)', () => {
+  const plan = (patched: (body: unknown) => void) =>
+    fakeApi({
+      [`/projects/${D}/items`]: { items: [card], rev: 1 },
+      [`/projects/${D}/plan`]: {
+        boards: [],
+        statuses: [{ status: 'todo~x', name: 'To Do' }],
+        types: [...ITEM_TYPES, IDEA, OTHER],
+      },
+      [`/projects/${D}/items/aaa111`]: async (req: Request) => {
+        patched(await req.json());
+        return Response.json({ item: card });
+      },
+    });
+
+  it('is refused, never stored, naming the change_card_types change that adds it', async () => {
+    const writes: unknown[] = [];
+    const api = plan((b) => writes.push(b));
+    const r = await applyItemChanges(
+      api,
+      D,
+      [{ op: 'set', item: '#1', fields: { Priority: 'high' } }],
+      await readPlanState(api, D),
+    );
+    expect(r.refusal).toEqual({
+      code: 'field_unknown',
+      message:
+        'Pitch cards have no Priority. Add it to the type first with change_card_types: ' +
+        '{"op":"set","type":"Pitch","addFields":["priority"]}.',
+    });
+    expect(r.applied).toEqual([]);
+    expect(writes).toEqual([]);
+    // A new card too, with them all named.
+    const add = await applyItemChanges(
+      api,
+      D,
+      [{ op: 'add', type: 'Pitch', title: 'Next', fields: { priority: 'low', Due: '2026-12-01' } }],
+      await readPlanState(api, D),
+    );
+    expect(add.refusal?.message).toContain('Pitch cards have no Priority or Due Date. Add them');
+  });
+});

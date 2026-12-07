@@ -107,7 +107,11 @@ describe('readBoard', () => {
       items,
       types: [...TYPES, note],
     });
-    expect(text).toContain('- Task: Size (number)\n- Note\n');
+    // Each type with the fields its cards have: the built-ins it offers, then its own (Work Tracker 1616).
+    expect(text).toContain(
+      '- Task: Description; Assignee; Priority; Due; Labels; Size (number)\n- Note: only a title\n',
+    );
+    expect(text).toContain('each with the fields its cards have (every card has a Title)');
     expect(text).not.toContain('Severity');
     expect(text).toContain('Column "To Do" (3 cards):');
     expect(text).toContain('Column "Done" (1 card):');
@@ -126,7 +130,7 @@ describe('readBoard', () => {
     });
     expect(archive).toContain('Column "Later" (0 cards):');
     expect(archive).toContain('Filed');
-    expect(archive).toContain('- Bug: Severity (choice: Low, High)');
+    expect(archive).toContain('- Bug: Priority; Severity (choice: Low, High)');
     expect(archive).toContain('Severity: High');
 
     const bare = readBoard({ setup: { ...SETUP, columns: [], addTypes: [] }, items, types: TYPES });
@@ -203,7 +207,9 @@ describe('droppedLine and replyShown', () => {
       'Only an Editor can change the layout.',
     );
     expect(droppedLine('form', 'participate', 2).text).toBe('Only an Editor can change the form.');
-    expect(droppedLine('board', 'participate', 1).text).toBe('Only an Editor can delete cards.');
+    expect(droppedLine('board', 'participate', 1).text).toBe(
+      'Only an Editor can delete cards or change card types.',
+    );
     expect(droppedLine('sheet', 'participate', 1).text).toMatch(/^Only an Editor/);
     expect(droppedLine('sheet', 'view', 3)).toEqual({
       text: 'You can view this tab, not change it.',

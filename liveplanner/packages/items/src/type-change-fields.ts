@@ -25,6 +25,8 @@ import {
   type Calculation,
 } from './item-types';
 import { fieldKeyOf, resolveType } from './plan-names';
+import { BUILT_IN_FIELD_NAMES } from './built-in-field-labels';
+import { builtInFieldNamed } from './offered-fields';
 import { statusKey } from './status-names';
 import { newCustomFieldId } from './type-catalogue';
 import { canBeRequired } from './required-fields';
@@ -151,6 +153,15 @@ export function customOf(
       `"${input.kind}" is not a custom field kind. Kinds: ${OFFERED_FIELD_KINDS.join(', ')}.`,
     );
   const name = input.name.trim();
+  // A built-in's name is the built-in's (Work Tracker 1616): a custom field so named would sit beside it, and every
+  // write by that name would reach the built-in, never it.
+  const builtIn = builtInFieldNamed(name);
+  if (builtIn)
+    throw invalid(
+      type.fields.includes(builtIn)
+        ? `${type.label} already has the built-in field ${BUILT_IN_FIELD_NAMES[builtIn]}.`
+        : `"${name}" is a built-in field: turn it on with "${builtIn}" in addFields (fields, on a new type).`,
+    );
   if ((type.custom ?? []).some((f) => statusKey(f.label) === statusKey(name)))
     throw invalid(`${type.label} already has a field "${name}".`);
   const field: { -readonly [K in keyof CustomFieldDef]: CustomFieldDef[K] } = {

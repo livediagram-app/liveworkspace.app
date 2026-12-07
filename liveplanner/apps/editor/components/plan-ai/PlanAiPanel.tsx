@@ -155,6 +155,7 @@ function PlanAiThread() {
     teamId: scope.teamId,
     builtIn: view.using === 'built-in' && !!view.key,
     undo: ctx.undo,
+    undoMark: ctx.undoMark,
   });
   const asking = turns[turns.length - 1]?.status === 'asking';
 

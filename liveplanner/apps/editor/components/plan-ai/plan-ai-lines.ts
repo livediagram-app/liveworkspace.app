@@ -21,7 +21,7 @@ export const unreadableChange = (op: string) =>
 
 // What a role may not change on each kind, said when the api left a change out for it (spec "Share roles").
 const EDITOR_ONLY: Readonly<Record<PlanAiKind, string>> = {
-  board: 'Only an Editor can delete cards.',
+  board: 'Only an Editor can delete cards or change card types.',
   sheet: 'Only an Editor can change more than the cells: their values and formats.',
   form: 'Only an Editor can change the form.',
   dashboard: 'Only an Editor can change the layout.',

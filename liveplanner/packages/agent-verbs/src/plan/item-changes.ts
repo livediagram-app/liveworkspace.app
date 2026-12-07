@@ -40,6 +40,8 @@ import {
   withTypeChangeFields,
   withDefaultStatuses,
   ITEM_BULK_MAX,
+  builtInsNotOffered,
+  notOfferedWords,
   type BlockingChange,
   type CardTemplate,
   type Item,
@@ -266,6 +268,15 @@ export async function applyItemChanges(
   // (docs/specs/026-plan/plan-agents.md "Clearing a field").
   const fieldsFor = (input: Readonly<Record<string, unknown>>, type: ItemTypeDef) => {
     const { fields, clear = [] } = must(resolveFields(input, type, naming()));
+    // A built-in field the type doesn't offer is never stored on the card (plan-agents.md "Naming things as people
+    // do", Work Tracker 1616): the type, its Filter and its sort could not see it.
+    const unoffered = builtInsNotOffered(fields, type);
+    if (unoffered.length)
+      throw new Stop(
+        'field_unknown',
+        `${notOfferedWords(type, unoffered)}. Add ${unoffered.length === 1 ? 'it' : 'them'} to the type first with ` +
+          `change_card_types: {"op":"set","type":${JSON.stringify(type.label)},"addFields":${JSON.stringify(unoffered)}}.`,
+      );
     const calculated = calculatedWritten([type], { type: type.id, fields: fields as ItemFields });
     if (calculated) {
       // calculatedWritten names only a field the type has.

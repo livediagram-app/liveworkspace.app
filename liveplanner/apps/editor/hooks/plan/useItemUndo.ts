@@ -14,6 +14,8 @@ import {
   type ItemUndoStep,
 } from './item-undo-journal';
 
+export type UndoMark = { branch: number; total: number };
+
 // Wraps the tab history's undo and redo so item changes take their turn in one timeline with
 // canvas edits (docs/specs/026-plan/items.md "Undo"; ./item-undo-journal.ts says how).
 export function useItemUndo(history: {
@@ -56,7 +58,11 @@ export function useItemUndo(history: {
     const step = journalUndoTarget(j, atRef.current);
     if (step) {
       step.undo();
-      setJournal(journalAfterUndo(j, atRef.current));
+      // Read at once by an undo called straight after this one (a Plan AI turn's Undo takes several steps in one go):
+      // the state lands only at the next render, so without this the second call would take back the same step again.
+      const next = journalAfterUndo(j, atRef.current);
+      journalRef.current = next;
+      setJournal(next);
       // Its canvas step goes back with it (a type change's filters, item-undo-journal.ts).
       if (step.canvas) history.undo();
       return;
@@ -70,14 +76,28 @@ export function useItemUndo(history: {
     if (step) {
       if (step.canvas) history.redo();
       step.redo();
-      setJournal(journalAfterRedo(j, atRef.current));
+      const next = journalAfterRedo(j, atRef.current);
+      journalRef.current = next;
+      setJournal(next);
       return;
     }
     if (history.canRedo) history.redo();
   };
 
+  // Where the one undo timeline stands (docs/specs/026-plan/plan-ai.md "The panel": a Plan AI turn's Undo): `branch`
+  // rises with every new step, canvas or item, and `total` counts the steps undo can take. Two marks a few steps apart
+  // say whether exactly those steps were added since, and none undone.
+  const mark = useCallback(
+    (): UndoMark => ({
+      branch: atRef.current.branch,
+      total: atRef.current.depth + journalRef.current.undo.length,
+    }),
+    [atRef, journalRef],
+  );
+
   return {
     push,
+    mark,
     undo,
     redo,
     canUndo: history.canUndo || itemUndo !== null,
