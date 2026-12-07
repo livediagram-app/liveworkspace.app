@@ -13,6 +13,7 @@ import {
   isPasswordRefusal,
 } from './core';
 import { ApiError } from './api-error';
+import { noteTokenAnswer, resetTokenAnswerForTests } from './token-answer-note';
 
 // The XMLHttpRequest transport (xhr-fetch.test.ts covers it): here only which requests take it.
 const xhr = vi.hoisted(() => ({ xhrFetch: vi.fn() }));
@@ -289,6 +290,27 @@ describe('identity', () => {
     await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
     expect(report.noSessionToken).toHaveBeenCalledTimes(1);
     expect(report.markReported).toHaveBeenCalledWith(expect.any(SessionTokenUnavailableError));
+    expect(report.apiWarning).not.toHaveBeenCalled();
+  });
+
+  // Work Tracker 1624: a refusal whose token ask got no answer it could read says so, so a spike tells an
+  // unreachable api from sessions that ended.
+  it('warns SessionToken.Unreachable beside the refusal when the last ask was unknown, not when signed out', async () => {
+    const { core, report } = setup();
+    core.setTokenProvider(async () => null);
+    try {
+      noteTokenAnswer('unknown');
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      expect(report.apiWarning).toHaveBeenCalledWith('SessionToken.Unreachable');
+      expect(report.noSessionToken).toHaveBeenCalledTimes(1);
+      report.apiWarning.mockClear();
+      noteTokenAnswer('signed-out');
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      expect(report.apiWarning).not.toHaveBeenCalled();
+      expect(report.noSessionToken).toHaveBeenCalledTimes(2);
+    } finally {
+      resetTokenAnswerForTests();
+    }
   });
 });
 

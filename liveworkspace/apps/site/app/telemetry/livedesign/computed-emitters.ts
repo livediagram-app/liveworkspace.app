@@ -469,7 +469,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'DesignLoad.<ErrorName>',
   },
   'apps/live/components/providers/ErrorTelemetryBoot.tsx Error·Warning': {
-    values: ['OfflineStore.Unavailable', 'SessionToken.TimedOut'],
+    values: ['OfflineStore.Unavailable', 'SessionToken.TimedOut', 'SessionToken.Unreachable'],
   },
   'apps/live/components/providers/ErrorTelemetryBoot.tsx Error·Api': {
     values: API_ERRORS,

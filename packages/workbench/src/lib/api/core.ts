@@ -8,6 +8,7 @@ import { isAccountIdShape } from '@liveworkspace/api-kit/request-auth';
 import { readErrorCode } from '@liveworkspace/api-schema/http-errors';
 import { readLocalStorageSafe, writeLocalStorageSafe } from '../local-storage-safe';
 import { ApiError } from './api-error';
+import { lastTokenAnswer } from './token-answer-note';
 import { API_BASE } from './base';
 import { xhrFetch, type UploadProgress } from './xhr-fetch';
 
@@ -317,6 +318,9 @@ export function createApiCore(config: ApiCoreConfig) {
     try {
       h = identityHeaders(ownerId, token);
     } catch (err) {
+      // The session's ask answered nothing it could read (token-answer-note.ts): say so beside the refusal, so a
+      // spike reads as unreachable rather than as sessions ending.
+      if (lastTokenAnswer() === 'unknown') report.apiWarning('SessionToken.Unreachable');
       report.noSessionToken();
       report.markReported(err);
       throw err;
