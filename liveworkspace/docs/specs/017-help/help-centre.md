@@ -324,6 +324,11 @@ that link one article contextually (`help-articles.ts`) are the contextual help 
 ## Addresses, canonicals and the old paths
 
 - An article's path is `/help/<categorySlug>/<slug>/`, the same on every address it applies to.
+- **The trailing slash.** Every help page's address ends in `/`. A page asked for without it (`/help/tabs/using-tabs`)
+  answers `308` to the same path with the slash, its query kept (a browser keeps the `#fragment` itself), on every
+  address: liveworkspace.app and each app's `/help`. A file (its last segment has an extension) and `/_next/` are
+  served as they are. A link the code builds to a help page is written with the slash, so it never takes the hop; a
+  test fails a help link written without one.
 - **Canonical.** An article for one app is canonical on that app's `www` address. An article for two or more apps is
   canonical on `www.liveworkspace.app/help/…`, and the app copies point there, so search engines index one page.
 - An app address asked for an article that does not apply to it answers `308` to the article on its canonical
