@@ -27,26 +27,26 @@ design decision.
 
 ## Constants and configuration
 
-| Constant                        | Value                           | Where                            | Provenance                                       |
-| ------------------------------- | ------------------------------- | -------------------------------- | ------------------------------------------------ |
-| `LOAD_TIMEOUT_MS`               | `30_000`                        | `lib/load-progress.ts`           | Spec: 30 seconds                                 |
-| `AUTO_RELOAD_DELAY_MS`          | `1_500`                         | `lib/load-progress.ts`           | Default D63                                      |
-| `AUTO_RELOAD_WINDOW_MS`         | `600_000`                       | `lib/load-progress.ts`           | Spec: 10 minutes                                 |
-| `AUTO_RELOAD_KEY`               | `liveplanner:load-auto-reloads` | sessionStorage                   | Default D64                                      |
-| `OFFLINE_STORE_OPEN_TIMEOUT_MS` | `4_000`                         | `lib/offline/offline-store.ts`   | Spec: 4 seconds; = `INDEXED_DB_PROBE_TIMEOUT_MS` |
-| `SESSION_TOKEN_TIMEOUT_MS`      | `10_000`                        | workbench `lib/api/core.ts`      | Spec: 10 seconds per attempt                     |
-| `GUEST_ID_PREFIX_LENGTH`        | `8`                             | `packages/ui/.../identity.ts`    | Spec: first 8 characters                         |
-| `COPIED_FOR_MS`                 | `2_000`                         | `BrowserRepairPanel.tsx`         | Default D65                                      |
-| `SLOW_AFTER_MS`                 | `10_000`                        | `ProjectLoading.tsx`             | Unchanged                                        |
-| `SUSPENDED_AFTER_MS`            | `5_000`                         | workbench `lib/visible-timer.ts` | Spec: 5 seconds                                  |
-| `RESUME_GRACE_MS`               | `10_000`                        | workbench `lib/visible-timer.ts` | Spec: 10 seconds                                 |
+| Constant                        | Value                           | Where                                            | Provenance                                       |
+| ------------------------------- | ------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| `LOAD_TIMEOUT_MS`               | `30_000`                        | `lib/load-progress.ts`                           | Spec: 30 seconds                                 |
+| `AUTO_RELOAD_DELAY_MS`          | `1_500`                         | `lib/load-progress.ts`                           | Default D63                                      |
+| `AUTO_RELOAD_WINDOW_MS`         | `600_000`                       | `lib/load-progress.ts`                           | Spec: 10 minutes                                 |
+| `AUTO_RELOAD_KEY`               | `liveplanner:load-auto-reloads` | sessionStorage                                   | Default D64                                      |
+| `OFFLINE_STORE_OPEN_TIMEOUT_MS` | `4_000`                         | `lib/offline/offline-store.ts`                   | Spec: 4 seconds; = `INDEXED_DB_PROBE_TIMEOUT_MS` |
+| `SESSION_TOKEN_TIMEOUT_MS`      | `10_000`                        | workbench `lib/api/core.ts`                      | Spec: 10 seconds per attempt                     |
+| `GUEST_ID_PREFIX_LENGTH`        | `8`                             | `packages/ui/.../identity.ts`                    | Spec: first 8 characters                         |
+| `COPIED_FOR_MS`                 | `2_000`                         | `BrowserRepairPanel.tsx`                         | Default D65                                      |
+| `SLOW_AFTER_MS`                 | `10_000`                        | `ProjectLoading.tsx`                             | Unchanged                                        |
+| `SUSPENDED_AFTER_MS`            | `5_000`                         | `../packages/workbench/src/lib/visible-timer.ts` | Spec: 5 seconds                                  |
+| `RESUME_GRACE_MS`               | `10_000`                        | `../packages/workbench/src/lib/visible-timer.ts` | Spec: 10 seconds                                 |
 
 ## Behaviour and state
 
 `LoadProgress = { step, startedAt, timedOut, healing }`, an external store.
 
 1. `armLoadWatchdog` sets `{ step: 'identity', startedAt: now, timedOut: false, healing: false }` and
-   starts a `LOAD_TIMEOUT_MS` timer, `startVisibleTimer` (workbench `lib/visible-timer.ts`): it counts only time
+   starts a `LOAD_TIMEOUT_MS` timer, `startVisibleTimer` (`../packages/workbench/src/lib/visible-timer.ts`): it counts only time
    the page is in view, and a tick more than `SUSPENDED_AFTER_MS` late restarts from `RESUME_GRACE_MS`. The opening
    screen's `SLOW_AFTER_MS` message uses the same timer.
 2. The load calls `setLoadStep` at `participant` (after the guest identity), `share` or `project`

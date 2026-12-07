@@ -52,7 +52,7 @@ that had been away mid-load and 4 were recoveries). Every app splits it by actio
 A report of errors counts the hard failures only: `Error·Api` (without the server crashes,
 `Internal.<Method>.<Route>`, which repeat the `Http500` their callers saw) and `Error·Client` without the
 recoveries. That is the Exceptions headline on each app's dashboard (Failed Requests and Client Exceptions), and the
-rule `error-kinds.ts` reads. Warnings and recoveries are reported apart.
+rule `apps/site/app/telemetry/_shared/error-kinds.ts` reads. Warnings and recoveries are reported apart.
 
 ## Sending events
 
