@@ -43,6 +43,7 @@ import {
 import { GITHUB_PULLS_SCHEMA, GITHUB_SCHEMA } from './github/github-schema';
 import { addCalendarFeedTypes, CALENDAR_FEEDS_SCHEMA } from '../calendar/feed-store';
 import { ROADMAPS_COUNTED_COLUMN, ROADMAPS_SCHEMA } from '../roadmap/roadmap-store';
+import { ROADMAP_IDEAS_SCHEMA } from '../roadmap/roadmap-ideas-store';
 import { addIntakeTarget, EMAIL_INTAKES_SCHEMA } from '../email-intake/intake-store';
 import { PLAN_METERS_SCHEMA } from './tier/plan-meters';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
@@ -645,6 +646,10 @@ const V46 =
   SNAPSHOT_SCHEMA +
   snapshotImagesSchema({ table: 'outbox', itemColumn: 'plan_id' }, { table: 'plan', key: 'id' });
 
+// Step 47: the ideas visitors suggest on a public roadmap (roadmap/roadmap-ideas-store.ts; docs/specs/026-plan/
+// public-roadmap.md "Ideas: limits and trust"): which card each made and the browser's hashed voter id.
+const V47 = ROADMAP_IDEAS_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -692,6 +697,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V44,
   V45,
   V46,
+  V47,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

@@ -54,7 +54,7 @@ describe('the read', () => {
     });
     expect(body.columns.map((c) => c.name)).toEqual(['To Do', 'In Progress', 'Done']);
     expect(body.columns[0]!.cards).toEqual([
-      { id: shown.id, title: 'Dark mode', votes: 0, voted: false, description: 'Soon' },
+      { id: shown.id, title: 'Dark mode', votes: 0, voted: false, summary: 'Soon' },
     ]);
     expect(JSON.stringify(body)).not.toContain('Secret triage');
     expect(JSON.stringify(body)).not.toContain('Backlog');

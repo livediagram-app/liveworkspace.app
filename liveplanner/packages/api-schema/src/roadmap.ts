@@ -151,7 +151,12 @@ export type PublicRoadmapCardView = {
 };
 
 /** POST /api/roadmaps/:planId/:code/ideas: `{ title, details, browser, website }`. */
-export type RoadmapIdeaRequest = { title: string; details?: string; browser: string; website?: string };
+export type RoadmapIdeaRequest = {
+  title: string;
+  details?: string;
+  browser: string;
+  website?: string;
+};
 
 /** The idea made: its card id, title, and whether it shows on the roadmap now (its column is a shown one). */
 export type RoadmapIdeaResponse = { id: string; title: string; shown: boolean };

@@ -4,8 +4,10 @@
 import {
   ROADMAP_COLUMN_CARDS_MAX,
   ROADMAP_DESCRIPTION_MAX,
+  ROADMAP_SUMMARY_MAX,
   type PublicRoadmap,
   type PublicRoadmapCard,
+  type PublicRoadmapCardView,
   type PublicRoadmapColumn,
   type RoadmapSettings,
 } from '@liveplanner/api-schema';
@@ -45,7 +47,20 @@ export function onRoadmap(
 }
 
 const textOf = (v: unknown): string | undefined =>
-  typeof v === 'string' && v.trim() ? v.slice(0, ROADMAP_DESCRIPTION_MAX) : undefined;
+  typeof v === 'string' && v.trim() ? v.trim().slice(0, ROADMAP_DESCRIPTION_MAX) : undefined;
+
+// A summary cut before this many characters looks for a space to end on past this point, so it stops on a word.
+const SUMMARY_WORD_FROM = ROADMAP_SUMMARY_MAX - 60;
+
+/** A description's summary on the page: its first ROADMAP_SUMMARY_MAX characters, ending on a word where it is cut,
+ *  and whether there is more. */
+export function summaryOf(text: string): { summary: string; more: boolean } {
+  if (text.length <= ROADMAP_SUMMARY_MAX) return { summary: text, more: false };
+  const cut = text.slice(0, ROADMAP_SUMMARY_MAX);
+  const space = cut.search(/\s\S*$/);
+  const summary = (space >= SUMMARY_WORD_FROM ? cut.slice(0, space) : cut).trimEnd();
+  return { summary, more: true };
+}
 
 const dayOf = (v: unknown): string | undefined =>
   typeof v === 'string' && DAY.test(v) ? v : undefined;
@@ -58,12 +73,14 @@ function labelsOf(v: unknown): string[] | undefined {
   return out.length ? out : undefined;
 }
 
-/** One card as the page may show it. `voter` is this browser's voter id, when it named one. */
+/** One card as the page may show it. `voter` is this browser's voter id, when it named one. On the page a chosen
+ *  description is sent as its summary (`summary`, `more`); `whole` sends it whole, for the idea view. */
 export function publicCardOf(
   item: Item,
   settings: Pick<RoadmapSettings, 'fields' | 'voting'>,
   types: readonly ItemTypeDef[],
   voter: string | null,
+  { whole = false }: { whole?: boolean } = {},
 ): PublicRoadmapCard {
   const card: PublicRoadmapCard = { id: item.id, title: itemTitle(item) || 'Untitled' };
   if (settings.voting) {
@@ -77,11 +94,19 @@ export function publicCardOf(
   }
   if (chosen.has('description')) {
     const d = textOf(item.fields['description']);
-    if (d) card.description = d;
+    if (d && whole) card.description = d;
+    else if (d) {
+      const { summary, more } = summaryOf(d);
+      card.summary = summary;
+      if (more) card.more = true;
+    }
   }
   if (chosen.has('type')) {
     const t = types.find((x) => x.id === item.type);
-    if (t) card.type = t.label;
+    if (t) {
+      card.type = t.label;
+      if (t.color) card.typeColor = t.color;
+    }
   }
   if (chosen.has('labels')) {
     const l = labelsOf(item.fields['labels']);
@@ -106,7 +131,20 @@ type RoadmapViewInput = {
   look: FormLook;
   voter: string | null;
   suggestPath: string | null;
+  // The tab theme's palette (themePalette), for columns with no colour of their own.
+  palette?: readonly string[];
 };
+
+/** A column's colour on the page: its own, else the tab theme's palette in the board's order, else none. */
+export function roadmapColumnColor(
+  setup: PlanBoardSetup,
+  status: string | undefined,
+  palette: readonly string[],
+): string | null {
+  const i = setup.columns.findIndex((c) => c.status === status);
+  if (i < 0) return null;
+  return setup.columns[i]!.color ?? (palette.length ? palette[i % palette.length]! : null);
+}
 
 /** The roadmap as the public route answers it: the shown columns in the board's order, their cards in its order. */
 export function publicRoadmapOf(input: RoadmapViewInput): PublicRoadmap {
@@ -121,17 +159,47 @@ export function publicRoadmapOf(input: RoadmapViewInput): PublicRoadmap {
     const ordered = sortCards(ranked, setup.sortBy, types);
     columns.push({
       name: column.name,
+      color: roadmapColumnColor(setup, column.status, input.palette ?? []),
       count: ordered.length,
       cards: ordered
         .slice(0, ROADMAP_COLUMN_CARDS_MAX)
         .map((i) => publicCardOf(i, settings, types, voter)),
     });
   }
+  const ideas = !!settings.ideas;
   return {
     title: settings.title,
+    intro: settings.intro?.trim() || null,
     voting: settings.voting,
-    suggestPath: input.suggestPath,
+    ideas,
+    // The page takes ideas itself, or sends them to a form: never both.
+    suggestPath: ideas ? null : input.suggestPath,
     look: input.look,
     columns,
+  };
+}
+
+type CardViewInput = {
+  settings: RoadmapSettings;
+  setup: PlanBoardSetup;
+  item: Item;
+  types: readonly ItemTypeDef[];
+  voter: string | null;
+  palette?: readonly string[];
+};
+
+/** One card for the idea view: its allowlisted fields with the description whole, and its column; null for a card
+ *  not on the roadmap. */
+export function publicCardViewOf(input: CardViewInput): PublicRoadmapCardView | null {
+  const { settings, setup, item, types, voter } = input;
+  if (!onRoadmap(settings, setup, item, types)) return null;
+  const column = setup.columns.find((c) => c.status === itemStatus(item));
+  if (!column) return null;
+  return {
+    card: publicCardOf(item, settings, types, voter, { whole: true }),
+    column: {
+      name: column.name,
+      color: roadmapColumnColor(setup, column.status, input.palette ?? []),
+    },
   };
 }

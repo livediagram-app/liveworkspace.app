@@ -10,11 +10,12 @@ import {
   type ItemTypeDef,
   type PlanBoardSetup,
 } from '@liveplanner/items';
-import { liveFormLinksOf } from '../db';
+import { getTab, liveFormLinksOf } from '../db';
 import { readFormTab } from '../forms/form-tab';
 import { parseTypes } from '../plan-room/plan-cards-push';
 import { planTabs } from '../routes/plan-route';
 import type { PlanEnv } from '../types';
+import type { RoadmapRow } from './roadmap-store';
 
 /** The plan's card type catalogue, read from its row. */
 export async function planTypesOf(env: PlanEnv, planId: string): Promise<readonly ItemTypeDef[]> {
@@ -106,3 +107,10 @@ export async function roadmapFormsOf(env: PlanEnv, planId: string): Promise<Road
 /** Whether a suggestion form would put its cards straight onto the roadmap: any of its columns is a shown one. */
 export const landsOnRoadmap = (statuses: readonly string[], columns: readonly string[]): boolean =>
   statuses.some((s) => columns.includes(s));
+
+/** The board a roadmap shows, as its tab holds it now; null once it is gone or can no longer be published. */
+export async function roadmapBoardNow(env: PlanEnv, planId: string, roadmap: RoadmapRow) {
+  const tab = await getTab(env, planId, roadmap.tabId);
+  const setup = tab ? boardOnTab(tab.elements, roadmap.boardId) : null;
+  return tab && setup && publishable(setup) ? { tab, setup } : null;
+}
