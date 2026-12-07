@@ -1465,6 +1465,12 @@ to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `
 right-to-left name, or one holding a bidi override, stays inside its own run and never turns the words after it
 around.
 
+**Toasts with Undo are short.** The Explorer's confirmations with an Undo ("Moved “Plan” to Roadmaps.", "Moved
+“Plan” to the Trash.", a drag's move), and its one other toast with a button (a drop's Open), stay up 5 seconds
+(`EXPLORER_UNDO_TOAST_MS`), not the shared 10 for a toast with buttons, so a run of moves or deletes never piles up over the list (the owner, Work Tracker 1628). Hovering,
+focusing or hiding the page pauses them as every toast; a plain confirmation ("“Plan” restored.") times out by its
+tone, 4 seconds. A missed Undo is still a Restore in the Trash ([Toasts](../016-notifications/toasts.md) "Timing").
+
 **Focus when a row leaves.** When the row keyboard focus was on leaves the list (deleted, moved to another folder or
 team, restored or deleted for good from the Trash, dismissed from Shared With Me), focus goes to the same control on
 the row that took its place, or on the row before when it was the last, never to the page's body. A row the list
