@@ -9,6 +9,7 @@
 
 import type { ReactNode } from 'react';
 import type { CardColumn } from '@liveworkspace/index-client';
+import { initialsOf } from '@liveworkspace/model-core/names';
 import type { InboxCardPreview } from '../../types';
 import { CheckIcon } from '../../ui/icons';
 
@@ -205,12 +206,10 @@ export function InboxCardFace({ basics, preview, glyph, compact = false }: Props
             >
               <span
                 aria-hidden
-                className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white"
+                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white"
                 style={{ backgroundColor: p.assignee.color ?? NEUTRAL }}
               >
-                <span className="text-optical-centre">
-                  {p.assignee.name.slice(0, 1).toUpperCase()}
-                </span>
+                <span className="text-optical-centre">{initialsOf(p.assignee.name)}</span>
               </span>
               <span className="truncate">
                 <span className="sr-only">Assigned to </span>

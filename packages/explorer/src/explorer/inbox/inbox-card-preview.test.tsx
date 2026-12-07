@@ -181,6 +181,8 @@ describe('the card picture', () => {
     ).toHaveLength(5);
     expect(card.getByText('+1')).toBeTruthy();
     expect(card.getByText('Ada King')).toBeTruthy();
+    // The assignee's disc carries their initials, as the board's does.
+    expect(card.getByText('AK')).toBeTruthy();
     expect(face()!.querySelector('[data-inbox-card-pending]')).toBeNull();
     expect(face()!.hasAttribute('aria-busy')).toBe(false);
     // The same frame, the same height: nothing below it moved.
@@ -368,7 +370,7 @@ describe('InboxCardFace', () => {
     const face = container.querySelector('[data-inbox-card]') as HTMLElement;
     expect(face.className).toContain('px-3 py-2.5');
     expect(face.querySelector('[data-inbox-card-fields]')!.getAttribute('style')).toContain('1rem');
-    expect(face.querySelector('[data-inbox-card-assignee]')!.textContent).toContain('B');
+    expect(face.querySelector('[data-inbox-card-assignee]')!.textContent).toContain('BO');
     const neutral = 'rgb(100, 116, 139)';
     const status = face.querySelector('[data-inbox-card-status] [aria-hidden]') as HTMLElement;
     expect(status.style.backgroundColor).toBe(neutral);
