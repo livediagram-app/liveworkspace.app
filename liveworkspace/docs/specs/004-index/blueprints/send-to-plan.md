@@ -176,7 +176,7 @@ SendToDiagramDialog once the diagram is drawn (`{ item: { app: 'livediagram', it
 unless the diagram is new). Never on a refusal, a close or Open Card. `ArticlePick.lastBlockId` (`endBlockOf`, in
 article-send-dom.ts): the top-level block the words end in; words that end before the first character of a later block
 (a triple-click reaches the next block's start) end in the block before it. `sendArticleWords(pick, flow?)` and
-`sendArticleWordsToDiagram(pick, flow?)` look the embed up for that flow.
+`sendArticleWordsToDiagram(pick, { label?, flow? })` look the embed up for that flow.
 
 Touch (send-to-plan.md "On a touch screen"): SendWordsButton, SendWordsToDiagramButton and each app's article page
 toolbar hold the words on `pointerdown` (`pressHold`) and send `take() ?? now` on click; the selection menu holds through a

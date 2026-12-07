@@ -2,6 +2,7 @@ import { actionNoteOpens } from '@/lib/action-note-open';
 import { useMemo, useRef } from 'react';
 import { isBoxed, elementActions } from '@liveknowledge/document';
 import { useArticles } from '@/hooks/editor/useArticles';
+import { useSentEmbed } from '@/hooks/editor/useSentEmbed';
 import { usePageTitleFocus } from '@/hooks/editor/usePageTitleFocus';
 import { useElementCreation } from '../useElementCreation';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -85,6 +86,12 @@ export function useEditorArticles({
       if (pagesMode.framing?.()) return;
       scrollIntoView(x, y, w, h);
     },
+  });
+  // What a send from the writing made, embedded under its words (links-and-embeds.md "What a send made").
+  useSentEmbed({
+    activeTab,
+    canEdit: !isReadOnly,
+    commitTabs: participant.participating ? guardedCommitTabs : commitTabs,
   });
   useAssignRef(articleFocusRef, (flow: string) => articles?.requestFocus(flow, 'start'));
   // A page made here (New Page, Add Subpage, Create Page, a new knowledgebase's first) opens with the caret in its

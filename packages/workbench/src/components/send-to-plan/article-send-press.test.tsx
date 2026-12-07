@@ -19,7 +19,7 @@ const stateOn = (from: number, to: number): PMState => {
     nodeSize: 16,
     textContent: 'Book the venue',
   };
-  const $from = { depth: 1, node: () => block, parent: block };
+  const $from = { depth: 1, parentOffset: 1, node: () => block, parent: block };
   return {
     doc: {
       ...block,

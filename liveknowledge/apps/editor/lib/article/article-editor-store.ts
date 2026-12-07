@@ -39,9 +39,11 @@ export type ArticleEditorHandle = {
     from: number,
     to: number,
   ) => { x: number; y: number; w: number; h: number } | null;
-  // A zone put into the writing at the block boundary nearest a canvas point (or after the block
-  // the caret is in), the writing so far taken as written: its blocks, the zone's id, and where it
-  // landed (its page by index among the article's pages, and its spot from that page's corner).
+  // A zone put into the writing at the block boundary nearest a canvas point, after the top-level
+  // block with an id (`after`: what a send made, embedded under its words; null with no such block),
+  // or after the block the caret is in, the writing so far taken as written: its blocks, the zone's
+  // id, and where it landed (its page by index among the article's pages, and its spot from that
+  // page's corner).
   insertZone: (
     spec: {
       zone: 'object' | 'drawing';
@@ -50,7 +52,7 @@ export type ArticleEditorHandle = {
       // Its place across the text; absent is the zone's default, centre.
       align?: import('@liveknowledge/document').ArticleZoneAlign;
     },
-    near: { x: number; y: number } | null,
+    near: { x: number; y: number } | { after: string } | null,
   ) => {
     id: string;
     blocks: import('@liveknowledge/document').ArticleBlock[];

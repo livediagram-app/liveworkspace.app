@@ -500,7 +500,7 @@ Derived from [Links and embeds](../links-and-embeds.md) "What a send made" (Work
 - **addSentEmbed(deps, flow, blockId, target): boolean.** Refused (false, nothing written) with no article handle for
   the flow, `!canEdit`, `articleLocked(tab, flow)` (a locked page; the read lens's own lock is no refusal, as for a
   note while reading), no article, or no block `blockId` in it; skipped when `sentEmbedBelow(tab, flow, blockId,
-  itemId)` (the block after it is a zone holding a live embed of the same item). Otherwise the element is
+itemId)` (the block after it is a zone holding a live embed of the same item). Otherwise the element is
   `withLiveEmbedChoice({ ...createVideo(0, 0, 'live'), ...liveEmbedPageSize(textWidth) }, { liveItem, liveName, liveTab })`,
   its zone `zonePlanFor([el], [el], width, height)` (an object zone, aligned left), put in by the handle's
   `insertZone(spec, { after: blockId })`, then one `commitTabs`: `withZoneLanded`, the element added and moved into the
@@ -510,10 +510,11 @@ Derived from [Links and embeds](../links-and-embeds.md) "What a send made" (Work
 - **`sentEmbedBelow`** (`@liveknowledge/document` `article-sent-embed.ts`, pure): the block after `blockId` is a zone
   standing where it was laid out (`zoneCanvasRect`) with a member (`zoneMemberIds`) whose `liveEmbedOf` names the item.
 - **Tests**: `article-sent-embed.test.ts` (next block a zone of the item, of another item, not a zone, the last block,
-  no such block), `useSentEmbed.test.ts` (an Editor's and a Participant's embed in one commit under the block, a
-  Viewer's none, a locked page's none, no handle, a missing block, the second send of the same file), the handle's
-  `{ after }` on a real view, the workbench's dialogs calling `onSent` on success only and the menu's rows passing the
-  last block.
+  no such block), `useSentEmbed.test.ts` (a writer's embed in one commit under the block, the diagram's tab, a
+  Viewer's none, a locked page's none, no handle, a missing block, the second send of the same file, a zone that
+  could not be placed), `insert-zone-after.test.ts` (the handle's `{ after }` on a real view), the workbench's dialogs
+  calling `onSent` on success only and the menu's rows passing the last block (`sent-embed-entry.test.ts`,
+  `article-selection-menu.test.ts`).
 
 ## Not built
 

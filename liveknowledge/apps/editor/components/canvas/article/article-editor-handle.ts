@@ -368,7 +368,15 @@ export function createArticleHandle({
         const $p = doc.resolve(Math.min(at, doc.content.size));
         return $p.depth >= 1 ? { start: $p.before(1), end: $p.after(1) } : null;
       };
-      if (near) {
+      if (near && 'after' in near) {
+        // Under a block by id (a send's words, embedded back): its end, or nothing without it.
+        let end = -1;
+        doc.forEach((n, pos) => {
+          if (n.attrs.id === near.after) end = pos + n.nodeSize;
+        });
+        if (end < 0) return null;
+        at = end;
+      } else if (near) {
         const found = boundaryNear(near, null);
         if (found) at = found.pos;
       } else {
@@ -382,7 +390,7 @@ export function createArticleHandle({
         return n?.type === articleSchema.nodes.paragraph && n.content.size === 0 ? n : null;
       };
       let replaceTo = at;
-      if (caretBlock && view.state.selection.empty) {
+      if (caretBlock && view.state.selection.empty && !(near && 'after' in near)) {
         const n = emptyAt(caretBlock.start);
         if (n && (caretBlock.end === at || caretBlock.start === at)) {
           at = caretBlock.start;
