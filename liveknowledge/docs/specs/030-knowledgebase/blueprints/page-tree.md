@@ -178,8 +178,8 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   holds a swipe at its end, and a box that cannot scroll must never carry it. `PageTree.test.tsx` holds both.
 - **Collapsed** (`readTreeCollapsed`, per browser): a rail `PAGE_TREE_RAIL_WIDTH` (48) wide under the menu box,
   which keeps its own card, with Show Pages and, for an Editor, New Page.
-- **Rows.** `visiblePageRows(tabs, opened, activeId)` once per change of the list, of what is opened or of the
-  current page; 20 px a level (`PAGE_TREE_INDENT`); 32 px tall, 44 px on a touch screen. A row is `role="treeitem"`
+- **Rows.** `visiblePageRows(tabs, opened, only)` once per change of the list, of what is opened or of the
+  label filter; 20 px a level (`PAGE_TREE_INDENT`); 32 px tall, 44 px on a touch screen. A row is `role="treeitem"`
   with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (a page with subpages) and `aria-current` (the
   current page, in `brand-100` with `brand-900` text: 10.1:1). One row is the Tab stop (roving tabindex): the last one
   focused, else the current page.
@@ -245,8 +245,19 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   top-level pages showing (Work Tracker 1486), but for the first page (`firstPageOf`: the first top-level page in
   tree order, a connected row skipped), open by default so its subpages show (Work Tracker 1489). `useOpenedPages`
   shows `openedWithFirst(stored, first)`; closing the first page stores `!<page id>` (`closedMark`, `withPageOpen`) in
-  the same list, so it stays closed for that reader, and opening it again drops the mark. The current page's ancestors are open whatever is stored, which is how
-  a page opened by its link (`#t=<page>`) shows where it is. The older `v2:page-tree-closed` record (open until
+  the same list, so it stays closed for that reader, and opening it again drops the mark. Opening a page shows its
+  direct subpages only: `withPageOpen(stored, id, true, first, below)` drops every page under it (`below`,
+  `pageSubtreeIds` less the page) from the set, so grandchildren start closed whatever was stored (Work Tracker 1622).
+- **The open page is revealed once** (`useOpenedPages(documentId, first, pages, activeId)`), never forced: a reader
+  may close the open page's parent or any ancestor and it stays closed. The hook keeps a reveal key, the open page's
+  id and its ancestors' ids (`revealKeyOf`); when the key changes it adds the ancestors to the set
+  (`withParentsOpened`), which is how a page opened by its link (`#t=<page>`), search or the breadcrumb shows where it
+  is. When the open page itself changed from an earlier one (a navigation, not the first page a knowledgebase loads
+  on, nor the ancestors arriving with the list), the page is opened one level too (`withPageOpen` with its `below`).
+  A render, a sync or a typing commit that leaves the key as it was reveals nothing, so a branch just closed stays
+  closed; a collaborator moving the open page under another page changes the key and reveals it again. The revealed
+  set is written to storage like any other open. A press on a closed row with subpages (or Enter on it) opens it
+  through `onSetOpen` as it selects the page, so pressing the open page's own row opens it again after a close. The older `v2:page-tree-closed` record (open until
   closed) is not read: its meaning was the reverse, and every tree simply starts closed once.
 - **What a person makes or moves shows where it went.** `openParentsOf(documentId, pages, ids)` (`lib/page-tree-open.ts`)
   adds every page above `ids` to the stored set and tells the open tree (`subscribeOpenedPages`, heard by

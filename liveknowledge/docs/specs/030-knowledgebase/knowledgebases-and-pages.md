@@ -72,7 +72,13 @@ Web](publishing.md)): its "public site", never its "Public".
   subpages, those too, so a reader sees its categories at once (Work Tracker 1489). The first page stays open until the
   reader closes it, and then stays closed for them; a page the reader opens stays open,
   kept per browser, per knowledgebase (a viewer's own, never written to the knowledgebase, so one reader's tree never
-  changes another's). The current page's ancestors are always open, so a page opened by its link shows where it is.
+  changes another's). Opening a page (a press on its row, a link, search, the breadcrumb) opens the pages above it, so
+  a page opened by its link shows where it is, and opens the page itself one level deep: its direct subpages show, and
+  every page below them starts closed (Work Tracker 1622). That happens once, as the page opens: the reader may then
+  close any page by its chevron, the open page's parent and ancestors too, and it stays closed until they open it again
+  or open another page (owner 2026-12-07: "I should be able to collapse a parent folder by manually clicking it, even
+  if I am in a document within it"). Pressing the open page's own row again opens it if it was closed. Opening a page
+  by its chevron (or the Right key) shows its direct subpages the same way.
   A page the reader makes or moves under another opens the pages above it, and they stay open: Add Subpage, a page
   link's Create Page, an Import, a structure from the start screen or Describe to Set Up, an Indent and a drop onto a
   page all show the new or moved page where it went. The current page wears the brand tint. A button at the sidebar's head collapses it to a narrow rail
