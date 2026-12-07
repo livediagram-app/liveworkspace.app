@@ -5,8 +5,8 @@ import { freshUserId, installSession, type StubUser } from './session';
 
 // Making a document is a use, a bulk import is not (docs/specs/013-workspace/explorer-home.md
 // "Making a document"; docs/specs/015-api/api.md "Marking a document used"), signed in, against the
-// signed-in export: a board imported on its own and a document an API client makes are in Jump
-// back in unopened; one the API client makes with markUsed: false is not, nor a two-board import.
+// signed-in export: a board imported on its own and a document an API client makes are in Home's Recent read (the
+// person's opens) unopened; one the API client makes with markUsed: false is not, nor a two-board import.
 
 test.use({ colorScheme: 'dark', viewport: { width: 1280, height: 800 } });
 
@@ -62,18 +62,33 @@ async function importBoards(page: Page, boards: 1 | 2): Promise<void> {
 
 // Home shows each item once (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"): Continue takes
 // the latest activity. Four newer ones, made with markUsed: false (never a use), are later, so Continue is one of
-// them and the earlier ones are in Recent (or Most Used), whose cards say whether each was opened or made.
+// them and the earlier ones are in Live Now (made this hour, whether used or not) or Recent and Most Used.
 async function fillNew(page: Page, headers: Record<string, string>): Promise<void> {
   for (let i = 1; i <= 4; i++) await apiCreate(page, headers, `Newer ${i}`, { markUsed: false });
 }
 
-// Home's opened documents: Most Used's rows, and the Continue and Recent cards that say Opened (`data-activity`).
-// Names match exactly: Continue's button is a second link, "Continue <name>".
-const homeOpened = (page: Page) =>
-  page.locator('[data-home-section="most-used"] [data-item-card], [data-activity="opened"]');
-const homeMade = (page: Page) => page.locator('[data-activity="made"]');
+// What Home's Recent and Most Used read: the person's opens (Recent's first page) and its Most Used. A use is an open,
+// so it is read here: Home's Live Now lists every document edited in the past hour, used or not, and claims it first.
+async function homeOpened(page: Page, headers: Record<string, string>): Promise<string[]> {
+  const res = await page.request.get(
+    '/api/index/items?app=livediagram&view=recent&limit=10&used=5',
+    {
+      headers,
+    },
+  );
+  expect(res.ok(), `index recent: ${res.status()}`).toBe(true);
+  const body = (await res.json()) as { items: { title: string }[]; mostUsed?: { title: string }[] };
+  return [...(body.mostUsed ?? []), ...body.items].map((item) => item.title);
+}
 
-test('an API client’s document is in Home’s Most Used or Recent unless it says markUsed: false', async ({
+// On Home, wherever it shows: a Live Now row, a Continue or Recent card, or a Most Used row. Names match exactly:
+// Continue's button is a second link, "Continue <name>".
+const onHome = (page: Page) =>
+  page.locator(
+    '[data-live-row], [data-activity], [data-home-section="most-used"] [data-item-card]',
+  );
+
+test('an API client’s document is in Home’s Recent read unless it says markUsed: false', async ({
   page,
   pageErrors,
 }) => {
@@ -82,38 +97,44 @@ test('an API client’s document is in Home’s Most Used or Recent unless it sa
   await apiCreate(page, headers, 'One of a batch', { markUsed: false });
   await fillNew(page, headers);
 
+  await expect
+    .poll(() => homeOpened(page, headers), { timeout: 30_000 })
+    .toContain('Made by a script');
+  expect(await homeOpened(page, headers)).not.toContain('One of a batch');
   await page.goto('/explorer/home');
   await expect(
-    homeOpened(page).getByRole('link', { name: 'Made by a script', exact: true }),
+    onHome(page).getByRole('link', { name: 'Made by a script', exact: true }),
   ).toBeVisible({
     timeout: 30_000,
   });
-  await expect(
-    homeOpened(page).getByRole('link', { name: 'One of a batch', exact: true }),
-  ).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });
 
-test('signed in, a single imported board is in Home’s Most Used or Recent; a two-board import is not', async ({
+test('signed in, a single imported board is in Home’s Recent read; a two-board import is not', async ({
   page,
   pageErrors,
 }) => {
   const headers = await signedIn(page, freshUserId('importer'));
   await importBoards(page, 2);
   await page.goto('/explorer/home');
-  // Both are made, never opened: Continue and a Recent card that say Made; nothing in Most Used or opened.
-  await expect(homeMade(page)).toHaveCount(2, {
+  // Both are made, never opened: on Home (Continue and Live Now), and in neither Recent's read nor Most Used.
+  await expect(
+    onHome(page).getByRole('link', { name: 'Sprint board', exact: true }).first(),
+  ).toBeVisible({
     timeout: 30_000,
   });
-  await expect(homeOpened(page)).toHaveCount(0);
+  expect(await homeOpened(page, headers)).toEqual([]);
 
   await importBoards(page, 1);
   await fillNew(page, headers);
+  // The one imported alone is a use: Recent's read holds it, and only it.
+  await expect.poll(() => homeOpened(page, headers), { timeout: 30_000 }).toEqual(['Sprint board']);
   await page.goto('/explorer/home');
-  await expect(homeOpened(page)).toHaveCount(1);
   await expect(
-    homeOpened(page).getByRole('link', { name: 'Sprint board', exact: true }),
-  ).toBeVisible();
+    onHome(page).getByRole('link', { name: 'Sprint board', exact: true }).first(),
+  ).toBeVisible({
+    timeout: 30_000,
+  });
   await page.screenshot({ path: test.info().outputPath('signed-in-import-home.png') });
   expectNoPageErrors(pageErrors);
 });
