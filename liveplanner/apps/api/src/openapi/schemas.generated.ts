@@ -4281,6 +4281,117 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "CardPreview": {
+    "additionalProperties": false,
+    "properties": {
+      "assignee": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "color"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fields": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "labels": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "priority": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Priority"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ref": {
+        "description": "\"WI-1592\"; '' for a card of no number.",
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "type": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "color",
+          "glyph"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "ref",
+      "title",
+      "type",
+      "priority",
+      "description",
+      "fields",
+      "labels",
+      "assignee"
+    ],
+    "type": "object"
+  },
   "CardRef": {
     "additionalProperties": false,
     "description": "One card a thread is on: its plan and id, its number, and (a card in another plan) that plan's name when the thread was added there. `ref`, its prefixed number when it was added (\"WI-12\"), is what another plan, which has none of this plan's card types, shows (docs/specs/026-plan/item-types.md \"Card number prefixes\" \"Across plans\").",
@@ -9624,6 +9735,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "string"
       }
     },
+    "type": "object"
+  },
+  "ItemPreviewResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "preview": {
+        "$ref": "#/components/schemas/CardPreview"
+      }
+    },
+    "required": [
+      "preview"
+    ],
     "type": "object"
   },
   "ItemResponse": {

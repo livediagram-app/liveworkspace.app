@@ -41,6 +41,7 @@ import {
 } from '../db';
 import { forbidden, json, methodNotAllowed, noContent } from '../responses';
 import { startOnCard } from './card-thread-routes';
+import { itemPreview } from './item-preview-route';
 import { cardLeftThreads, threadLinksOf } from './card-thread-cards';
 import {
   calculatedSet,
@@ -402,6 +403,9 @@ export async function handleItemRoutes(ctx: PlanRouteContext): Promise<Response 
   // The card's history (docs/specs/026-plan/items.md "History"), read when its panel opens.
   if (segments.length === 6 && segments[5] === 'history')
     return itemHistory(ctx, projectId, itemId);
+  // The card as the Inbox draws it (docs/specs/026-plan/items.md "In the Inbox").
+  if (segments.length === 6 && segments[5] === 'preview')
+    return itemPreview(ctx, projectId, itemId);
   // A Session tab's outcome, kept in the card's history (docs/specs/026-plan/session-tabs.md "History").
   if (segments.length === 6 && segments[5] === 'session')
     return recordSessionOutcome(ctx, projectId, itemId);

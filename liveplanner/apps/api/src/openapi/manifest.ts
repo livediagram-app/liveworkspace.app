@@ -1523,6 +1523,19 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/projects/{id}/items/{itemId}/preview',
+    segment: 'projects',
+    tag: 'Items',
+    summary:
+      "A card as the Inbox draws it: its number, title and type, and what its type's Detailed face shows of its priority, description (the opening 200 characters), custom fields (at most four, as text), labels and assignee. Anyone who may read the card may read it; a card in the Trash or archived is not found.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    query: [ITEM_TAB_QUERY],
+    responseSchema: 'ItemPreviewResponse',
+    statuses: [200, 401, 403, 404, 410],
+  },
+  {
+    method: 'GET',
     path: '/projects/{id}/flow',
     segment: 'projects',
     tag: 'Items',

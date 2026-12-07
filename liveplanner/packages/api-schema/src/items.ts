@@ -2,6 +2,7 @@
 // contracts"). Item shapes come from @liveplanner/items; these are the request and response bodies.
 
 import type {
+  CardPreview,
   Item,
   ItemAssistant,
   ItemCreate,
@@ -18,6 +19,7 @@ import type {
 
 // The item shapes the api projects, re-exported so the OpenAPI generator finds them here.
 export type {
+  CardPreview,
   Item,
   ItemCreate,
   ItemFields,
@@ -67,6 +69,10 @@ export type ItemAssistantsResponse = { assistants: ItemAssistant[] };
 // GET /api/projects/:id/items/:itemId/history (docs/specs/026-plan/items.md "History"): the card's history, newest
 // first, grouped. An author is named by name and colour; `mine` marks the caller's own.
 export type ItemHistoryResponse = { entries: ItemHistoryEntry[] };
+
+// GET /api/projects/:id/items/:itemId/preview[?tabId=]: the card as the Inbox draws it, what its Detailed face shows
+// (docs/specs/026-plan/items.md "In the Inbox").
+export type ItemPreviewResponse = { preview: CardPreview };
 
 // A card comment add's answer also names the comment it wrote, so the editor can point the mention email at
 // the stored comment (docs/specs/012-collaboration/comment-mentions.md "The email").

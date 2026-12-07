@@ -3,6 +3,7 @@
 
 export * from './item';
 export * from './card-text';
+export * from './card-preview';
 export * from './item-types';
 export * from './blocked-by';
 export * from './glyphs';
