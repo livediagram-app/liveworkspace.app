@@ -58,6 +58,7 @@ import { PersonDisc, PresenceTag } from './PersonDisc';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { ColourDot } from './ColourSwatches';
 import { AttachmentsPill, CardCover } from './CardCover';
+import { CardFaceDescription } from './CardFaceDescription';
 import { AgePill } from './card-age';
 import { StampBit } from './card-stamps';
 import {
@@ -379,13 +380,7 @@ export function PlanCardFace({
         ) : null;
       case 'description':
         return typeof description === 'string' && description.trim() ? (
-          <p
-            key={f}
-            className="line-clamp-2 w-full text-[length:calc(12px*var(--plan-text-scale,1))] leading-snug"
-            style={{ color: palette.muted }}
-          >
-            {description}
-          </p>
+          <CardFaceDescription key={f} text={description} color={palette.muted} />
         ) : null;
       default: {
         // A Pull Request field, or a Link field holding a pull request's address, draws as its state's pill
