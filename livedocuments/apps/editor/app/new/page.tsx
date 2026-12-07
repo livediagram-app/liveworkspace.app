@@ -352,7 +352,8 @@ export default function NewDocumentPage() {
     startChoiceRef.current = choice;
     handedOff.current = false;
     setStartChoice(choice);
-    void createByDefault(null);
+    // No template: the start-first link names none (the same reader as the create on mount).
+    void createByDefault(newDocumentKind(window.location.search));
   };
 
   // Keyed on the id so a second handoff (not reachable today) would remount a fresh editor.
