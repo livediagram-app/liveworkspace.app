@@ -774,6 +774,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode documents.",
   'Error|Warning|SessionToken.TimedOut':
     "A signed-in browser's session did not hand out a token within 10 seconds, so the request gave up instead of waiting forever.",
+  'Error|Warning|SessionToken.Unreachable':
+    'A signed-in browser had no token to send because its last ask for one got no answer it could read (the service unreachable, or the network not back yet), not because the session ended.',
   'Error|Warning|AiQuota.BrowserReader':
     "Someone imported sticky notes from a photo of a wall, and livehuddle's free hosted quota for reading the handwriting had run out, so it fell back to the slower job of reading it in the visitor's own browser.",
   'Facilitator|Changed|Granted':

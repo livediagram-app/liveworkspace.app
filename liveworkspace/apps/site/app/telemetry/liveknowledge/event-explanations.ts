@@ -483,6 +483,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode documents.",
   'Error|Warning|SessionToken.TimedOut':
     "A signed-in browser's session did not hand out a token within 10 seconds, so the request gave up instead of waiting forever.",
+  'Error|Warning|SessionToken.Unreachable':
+    'A signed-in browser had no token to send because its last ask for one got no answer it could read (the service unreachable, or the network not back yet), not because the session ended.',
   'Facilitator|Changed|Unlocked':
     'Someone freed an element a peer had locked by selecting it, so someone else could work on it.',
   'Folder|Created|': 'A new folder was created in the document explorer.',

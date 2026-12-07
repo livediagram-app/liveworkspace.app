@@ -597,6 +597,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode projects.",
   'Error|Warning|SessionToken.TimedOut':
     "A signed-in browser's session did not hand out a token within 10 seconds, so the request gave up instead of waiting forever.",
+  'Error|Warning|SessionToken.Unreachable':
+    'A signed-in browser had no token to send because its last ask for one got no answer it could read (the service unreachable, or the network not back yet), not because the session ended.',
   'Facilitator|Changed|Granted':
     'The facilitator of a live session handed the role to someone else.',
   'Facilitator|Changed|Unlocked':
