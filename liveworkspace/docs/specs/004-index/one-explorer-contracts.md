@@ -461,8 +461,9 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
     Trash or Archived. An app acting for a person sees its own app's pins only.
   - `live`: Live Now, `[{item, editedAt, editor, call}]`, the live items in the person's own space and each team's
     (never a link's, never Archived), in `app` when asked, whose `updatedAt` is within the last M minutes, the latest
-    first, at most `LIVE_NOW_MAX` (12). `editor` is the actor of the item's newest `edited` event (`{id, name}`, id null
-    once their account is closed), or null with none. Each scope walks `items_live_app` (`items_live`) newest first
+    first, at most `LIVE_NOW_MAX` (12). `editor` is the actor of the item's newest `edited` event (`{id, name, agent?}`, id
+    null once their account is closed; `agent` the agent that wrote for them through MCP or the CLI, read from that
+    event's detail, left out for a person's own edit), or null with none. Each scope walks `items_live_app` (`items_live`) newest first
     and stops at 12; the scopes go in as one `json_each` parameter.
   - `calls`: `{[itemId]: {people, names, link}}` for every item in the answer (the page, `mostUsed`, `newest`, the
     pins and Live Now) with a live call about it or in it (a call's Space): as `GET /items/:id/calls` answers it,

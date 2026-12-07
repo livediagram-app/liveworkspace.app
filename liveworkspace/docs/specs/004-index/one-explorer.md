@@ -395,7 +395,9 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
     wherever it sits. With none left after Continue and Pinned, its empty panel (below).
   - Every save counts, whoever made it: an app pushes its summary (moving the item's `updatedAt`) and an `edited`
     event from the same outbox on every write, a person's in the editor and an AI agent's through MCP or the CLI
-    alike, so Live Now reads what agents change too.
+    alike, so Live Now reads what agents change too. An agent's edit names the agent and the person whose token it
+    wrote with, as History does ("Claude Code for you edited 2 min ago", "Claude Code for Sam edited 6 min ago"):
+    the row reads the agent from its newest `edited` event's detail, never the person alone.
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
     link, never another person's); the app filter applies.
 - **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
