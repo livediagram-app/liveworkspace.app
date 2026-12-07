@@ -214,7 +214,8 @@ export function HomeDashboard() {
   );
   const nameOf = (id: HomeWidgetId) => widgetName(id, folderName);
 
-  // Recent takes only what it shows, so Most Used and Live Now below it still fill: the widget says how many fit.
+  // Recent takes only what it shows, so Most Used below it still fills: the widget says how many fit. Live Now claims
+  // before both (dashboard.ts claimOrder).
   const [recentFit, setRecentFit] = useState<number | null>(null);
   const fitChanges = useRef(0);
   const onRecentFit = useCallback((n: number) => {

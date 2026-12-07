@@ -108,6 +108,53 @@ describe('Live Now', () => {
     ]);
   });
 
+  it("lists an item its app saved in the window, an agent's edit through MCP included, with who edited it", async () => {
+    // What every write pushes, the editor's and an MCP agent's alike: the app's summary (moving updatedAt) and its
+    // `edited` event (WT 1613: Live Now's read is not what leaves it empty).
+    const ada = await person('user_ln_m', { teams: [{ id: 'team_lnm' }] });
+    const bob = await person('user_ln_n', { teams: [{ id: 'team_lnm' }] });
+    const plan = await makeItem(bob.auth, { title: 'Tracker', teamId: 'team_lnm' });
+    changedAt(plan.id, Date.now() - 3 * 60 * MINUTE);
+    expect(liveTitles((await list(ada.auth, 'view=recent&dash=1')).dash)).toEqual([]);
+    const savedAt = Date.now() - 2 * MINUTE;
+    const asApp = (path: string, payload: unknown) =>
+      call(path, {
+        method: 'PUT',
+        auth: 'lp-key',
+        headers: { 'X-Index-App': 'liveplanner' },
+        body: payload,
+      });
+    expect(
+      (
+        await asApp(`/app/items/${plan.id}/summary`, {
+          summary: { elements: 3 },
+          updatedAt: savedAt,
+        })
+      ).status,
+    ).toBe(204);
+    expect(
+      (
+        await asApp(`/app/items/${plan.id}/events`, {
+          events: [
+            {
+              type: 'edited',
+              actorId: bob.id,
+              actorName: 'Bob',
+              agent: { name: 'Claude Code', via: 'mcp' },
+              at: savedAt,
+            },
+          ],
+        })
+      ).status,
+    ).toBe(204);
+    const [row] = (await list(ada.auth, 'view=recent&dash=1')).dash!.live;
+    expect(row).toMatchObject({
+      item: { id: plan.id },
+      editedAt: savedAt,
+      editor: { id: bob.id, name: 'Bob' },
+    });
+  });
+
   it('stops at LIVE_NOW_MAX', async () => {
     const ada = await person('user_ln_c');
     for (let k = 0; k < LIVE_NOW_MAX + 3; k++) await makeItem(ada.auth, { title: `I${k}` });

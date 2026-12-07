@@ -396,6 +396,24 @@ describe('Live Now and Most Used', () => {
     expect(within(widget).getByText('Past Hour')).toBeTruthy();
   });
 
+  it('shows an item opened lately and edited since in Live Now, not in Recent', async () => {
+    // Plan 6 was opened 6 minutes ago (Recent's) and edited since by Sam: Live Now claims it first.
+    home(createFakeIndex({ items: opened(), live: [live(6)] }));
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toContain('Plan 6');
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Sam Lee edited 2 min ago/);
+    // Recent moves on to the next one opened.
+    const recent = await waitFor(() => {
+      const el = section('recent');
+      expect(el?.textContent).toContain('Plan 7');
+      return el!;
+    });
+    expect(recent.textContent).not.toContain('Plan 6');
+  });
+
   it('marks a live pin, and says so when nothing is live', async () => {
     const index = createFakeIndex({
       items: opened(12),

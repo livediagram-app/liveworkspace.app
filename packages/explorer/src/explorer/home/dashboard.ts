@@ -1,9 +1,10 @@
 // What each part of Home's dashboard shows (liveworkspace/docs/specs/004-index/one-explorer.md "Home's dashboard",
 // "Each item shows once"): one pure pass over Home's one read, run once per change of what it reads, never per render.
 //
-// Continue first, then Pinned, then the movable widgets in the person's order (main column top to bottom, then the
-// side column's). Pinned always keeps what is pinned, so Continue skips pinned items; each widget leaves out what a
-// section above it shows and fills to its size from the next items in its own order. The Inbox lists messages, not
+// Continue first, then Pinned, then Live Now wherever it sits (the one widget about right now), then the other
+// movable widgets in the person's order (main column top to bottom, then the side column's). Pinned always keeps what
+// is pinned, so Continue skips pinned items; each widget leaves out what one claiming before it shows and fills to its
+// size from the next items in its own order. The Inbox lists messages, not
 // items, and takes no part. Every step is one walk over its list with a Set, so the pass is linear in its input.
 
 import type { HomeLayout, HomeWidgetId, LiveNowItem } from '@liveworkspace/index-client';
@@ -52,6 +53,15 @@ export function widgetOrder(layout: HomeLayout): HomeWidgetId[] {
   return [...layout.main, ...layout.side];
 }
 
+/**
+ * The order the widgets claim items in: Live Now first wherever it sits, so an item edited in the past hour shows
+ * there and not in Recent or Most Used (one-explorer.md "Each item shows once"), then the rest in reading order.
+ */
+export function claimOrder(layout: HomeLayout): HomeWidgetId[] {
+  const order = widgetOrder(layout);
+  return order.includes('live') ? ['live', ...order.filter((w) => w !== 'live')] : order;
+}
+
 export type HomeDashboardInput<T extends { id: string }, U extends { id: string }> = {
   activity: readonly Activity<T>[];
   pins: readonly U[];
@@ -74,7 +84,7 @@ export type HomeDashboardParts<T, U> = {
   used: U[];
 };
 
-/** Each part of the dashboard, each item once, in the top-most part that wants it. */
+/** Each part of the dashboard, each item once: Continue, Pinned, Live Now, then the rest in reading order. */
 export function homeDashboard<T extends { id: string }, U extends { id: string }>(
   input: HomeDashboardInput<T, U>,
 ): HomeDashboardParts<T, U> {
@@ -101,7 +111,7 @@ export function homeDashboard<T extends { id: string }, U extends { id: string }
     live: [],
     used: [],
   };
-  for (const widget of widgetOrder(input.layout)) {
+  for (const widget of claimOrder(input.layout)) {
     if (widget === 'recent') {
       const max = input.recentMax ?? HOME_RECENT_MAX;
       for (const a of rest) {

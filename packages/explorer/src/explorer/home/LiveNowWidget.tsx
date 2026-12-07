@@ -1,7 +1,7 @@
 'use client';
 
 // Live Now on Home's dashboard (one-explorer.md "The movable widgets"): items in the person's spaces edited in the
-// past hour, each with who is in its call now (Join opens the call) or who edited it last and when. Narrow, a list; wide, two columns. What a section above shows is left out, so the
+// past hour, each with who is in its call now (Join opens the call) or who edited it last and when. Narrow, a list; wide, two columns. What Continue and Pinned show is left out (Live Now claims before the other widgets), so the
 // line says so when nothing else is live.
 
 import { memo, type ReactNode } from 'react';
