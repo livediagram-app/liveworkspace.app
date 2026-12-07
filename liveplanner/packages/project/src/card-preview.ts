@@ -1,16 +1,25 @@
 // A card as the Inbox draws it (docs/specs/026-plan/items.md "In the Inbox", Work Tracker 1611): what the card's
-// Detailed face shows, as text, so a page outside liveplanner can draw the card itself rather than its board's
-// picture. Only what the type's Detailed face shows: never a field its type hides, its comments, history or
-// attachments. Pure.
+// Detailed face shows, as text and the colours the face paints it with, so a page outside liveplanner can draw the
+// card itself rather than its board's picture. Only what the type's Detailed face shows: never a field its type
+// hides, its comments, history or attachments. Pure.
 
-import { cardRef } from './card-prefix';
-import { customFieldText } from './card-text';
-import { typeCardDisplay } from './card-display';
-import { isCustomCardField } from './board-model';
-import { isPriority, type Priority } from './fields';
-import { itemAssignee, itemLabels, itemTitle, type Item } from './item';
-import type { CustomFieldKind, ItemTypeDef } from './item-types';
-import { typeIn } from './type-catalogue';
+import {
+  PRIORITY_LABELS,
+  cardRef,
+  customFieldText,
+  isCustomCardField,
+  isPriority,
+  itemAssignee,
+  itemLabels,
+  itemTitle,
+  typeCardDisplay,
+  typeIn,
+  type CustomFieldKind,
+  type Item,
+  type ItemTypeDef,
+  type Priority,
+} from '@liveplanner/items';
+import { PRIORITY_COLOURS, labelColour } from './plan-palette';
 
 /** At most this many of the card's custom fields. */
 export const CARD_PREVIEW_FIELDS_MAX = 4;
@@ -29,10 +38,12 @@ export type CardPreview = {
   ref: string;
   title: string;
   type: { id: string; label: string; color: string; glyph: string };
-  priority: Priority | null;
+  /** Its level, its name ("High") and the colour its signal is drawn in. */
+  priority: { level: Priority; label: string; color: string } | null;
   description: string | null;
   fields: { label: string; value: string }[];
-  labels: string[];
+  /** Each label with its swatch, as its chips draw it. */
+  labels: { name: string; color: string }[];
   assignee: { name: string; color: string } | null;
 };
 
@@ -47,7 +58,7 @@ const SKIPPED: ReadonlySet<CustomFieldKind> = new Set<CustomFieldKind>([
 const cut = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 
-/** A description's text as one quiet run: links and images to their words, markdown marks dropped, whitespace
+/** A description's opening as one quiet run: links and images to their words, markdown marks dropped, whitespace
  *  run together. */
 export function cardPreviewText(text: string): string {
   return text
@@ -75,14 +86,18 @@ export function cardPreviewOf(item: Item, types: readonly ItemTypeDef[]): CardPr
     if (value) fields.push({ label: def.label, value: cut(value, CARD_PREVIEW_VALUE_MAX) });
   }
   const assignee = shows.has('assignee') ? itemAssignee(item) : undefined;
+  const labels = shows.has('labels') ? itemLabels(item).slice(0, CARD_PREVIEW_LABELS_MAX) : [];
   return {
     ref: cardRef(item, types),
     title: itemTitle(item) || 'Untitled',
     type: { id: type.id, label: type.label, color: type.color, glyph: type.glyph },
-    priority: shows.has('priority') && isPriority(priority) ? priority : null,
+    priority:
+      shows.has('priority') && isPriority(priority)
+        ? { level: priority, label: PRIORITY_LABELS[priority], color: PRIORITY_COLOURS[priority] }
+        : null,
     description: text ? cut(text, CARD_PREVIEW_TEXT_MAX) : null,
     fields,
-    labels: shows.has('labels') ? itemLabels(item).slice(0, CARD_PREVIEW_LABELS_MAX) : [],
+    labels: labels.map((name) => ({ name, color: labelColour(name) })),
     assignee: assignee ? { name: assignee.name, color: assignee.color } : null,
   };
 }

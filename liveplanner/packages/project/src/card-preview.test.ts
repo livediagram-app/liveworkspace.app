@@ -7,8 +7,8 @@ import {
   cardPreviewOf,
   cardPreviewText,
 } from './card-preview';
-import type { Item } from './item';
-import { ITEM_TYPES, type CustomFieldDef, type ItemTypeDef } from './item-types';
+import { ITEM_TYPES, type CustomFieldDef, type Item, type ItemTypeDef } from '@liveplanner/items';
+import { PRIORITY_COLOURS, labelColour } from './plan-palette';
 
 // The Inbox's card picture (docs/specs/026-plan/items.md "In the Inbox"): what the card's Detailed face shows, as
 // text, and nothing it hides.
@@ -75,10 +75,13 @@ describe('cardPreviewOf', () => {
       ref: 'WI-1592',
       title: 'Inbox picture shows the card',
       type: { id: 'wi', label: 'Work Item', color: '#7c3aed', glyph: 'task' },
-      priority: 'high',
+      priority: { level: 'high', label: 'High', color: PRIORITY_COLOURS.high },
       description: 'Problem The board shows, not the card.',
       fields: [{ label: 'App', value: 'liveworkspace, liveplanner' }],
-      labels: ['inbox', 'ui'],
+      labels: [
+        { name: 'inbox', color: labelColour('inbox') },
+        { name: 'ui', color: labelColour('ui') },
+      ],
       assignee: { name: 'Ada', color: '#2563eb' },
     });
   });

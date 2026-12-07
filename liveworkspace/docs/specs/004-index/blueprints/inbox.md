@@ -247,7 +247,8 @@ Spec: [inbox-reading.md "The picture"](../inbox-reading.md#the-picture-the-card-
 /projects/:id/items/:cardId/preview` through `api('liveplanner')`; `null` without a caller (a local row, no `api`,
   another app) and on `403`, `404` or `410`; any other failure throws (the pane keeps it as `null` for the visit,
   `useSettledRead`). The answer is read by `inboxCardPreviewOf`, which keeps only well-formed parts and cuts each to
-  its cap (below), so a bad answer draws less, never throws: no title, or no type label, reads as `null`.
+  its cap (below), so a bad answer draws less, never throws: no title, or no type label, reads as `null`; a colour only as
+  `#rgb` or `#rrggbb`.
 - `InboxReader`: a `Card` or `CardThread` row whose host has `loadCard`, not local, reads the card once the choice
   has rested (`useSettledRead`, a `BoundedCache` of 64 per `actions`), keyed `<itemId>:<cardId>`. The card id is
   `row.card.id`, else the row's `elementId` (a row from before card threads). The frame
@@ -256,10 +257,13 @@ Spec: [inbox-reading.md "The picture"](../inbox-reading.md#the-picture-the-card-
   host's `renderThumbnail(item, 'card')` (`data-inbox-thumb`) when it draws one, else the row-only face. Any other
   row keeps the thumbnail frame as before.
 - `InboxCardFace` draws: the type chip (`inboxHost.cardGlyph(type)`, the type's colour as its ink on a tint, the
-  neutral slate before the read lands), the number, the priority signal (`urgent` rose, `high` orange, `medium`
-  amber, `low` slate: four bars filled to its level, its name beside them), the title (`line-clamp-2`), the
-  description (`line-clamp-2`), the fields (`<dl>`, name then value, one wrapping line), the labels, the status
-  (`row.card.column`: its colour dot, name and a check when done) and the assignee (their colour disc and name).
+  neutral slate before the read lands), the number, the priority signal (three bars lit to its level, Low one,
+  Medium two, High and Urgent three, in the colour the answer names, liveplanner's `PRIORITY_COLOURS`; its name
+  beside them), the title (`line-clamp-2`), the description (`line-clamp-2`, one line compact), the fields (`<dl>`,
+  name then value, two lines at most, one compact), the labels (four, then "+n", each tinted by the colour the answer
+  names, liveplanner's `labelColour`), the status (`row.card.column`: its colour dot, name, a check when done) and the
+  assignee (their colour disc and name). A colour the answer leaves out or that is not `#rgb`/`#rrggbb` draws in the
+  neutral slate `#64748b`.
 
 ## Data and persistence
 

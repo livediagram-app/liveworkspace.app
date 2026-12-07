@@ -719,13 +719,14 @@ The Inbox's card picture (spec items.md "In the Inbox", Work Tracker 1611): `GET
   `isTrashed` or `isArchived`: `404 item_not_found`. Then `cardPreviewOf(item, typesOf(doc.itemTypes))`. Logs
   `[items] preview.read` (the field and label counts) and `[items] preview.missing`. Registered in
   `openapi/manifest.ts` (tag `Items`, token-usable).
-- `packages/items/src/card-preview.ts` `cardPreviewOf(item, types)` (pure): the type's Detailed display
+- `packages/project/src/card-preview.ts` `cardPreviewOf(item, types)` (pure; in `@liveplanner/project` for its
+  `PRIORITY_COLOURS` and `labelColour`, which moved there from the editor's `label-colour.ts`, re-exported there): the type's Detailed display
   (`typeCardDisplay(type, 'detailed')`) decides each part. `ref` is `cardRef` ('' for none), `title` `itemTitle` or
-  `Untitled`, `type` `{ id, label, color, glyph }`; `priority` when shown and `isPriority`; `description` when shown:
+  `Untitled`, `type` `{ id, label, color, glyph }`; `priority` when shown and `isPriority`, as `{ level, label, color }` (`PRIORITY_LABELS`, `PRIORITY_COLOURS`); `description` when shown:
   `cardPreviewText` (markdown marks, links and images dropped, whitespace run together) cut to
   `CARD_PREVIEW_TEXT_MAX` 200 with an ellipsis; `fields`: the shown custom fields in the type's order, each
   `customFieldText` cut to `CARD_PREVIEW_VALUE_MAX` 80, skipping `card`, `calculated`, `image`, `comments` and any
-  with no text, at most `CARD_PREVIEW_FIELDS_MAX` 4; `labels` when shown, at most `CARD_PREVIEW_LABELS_MAX` 6;
+  with no text, at most `CARD_PREVIEW_FIELDS_MAX` 4; `labels` when shown, at most `CARD_PREVIEW_LABELS_MAX` 6, each `{ name, color }` (`labelColour`);
   `assignee` `{ name, color }` when shown. A part not shown is `null` (or empty).
 
 ### Editor
@@ -1398,7 +1399,7 @@ include `fields` or comment text.
 | Projection: columns, lanes, unplaced, quick                         | `board.test.ts`                                                                                                                                                                                                                                                                                                                                           |
 | Tab-scoped set                                                      | `board.test.ts` (`itemIdsShownOnTab`)                                                                                                                                                                                                                                                                                                                     |
 | Routes: gates, rejections, keys, cascade, copy                      | `apps/api/src/routes/item-routes.test.ts`                                                                                                                                                                                                                                                                                                                 |
-| The Inbox card picture: parts by the Detailed face, caps, text      | `packages/items/src/card-preview.test.ts`, `apps/api/src/routes/item-preview-route.test.ts` (roles, tab scope, Trash, archive, missing)                                                                                                                                                                                                                   |
+| The Inbox card picture: parts by the Detailed face, caps, text      | `packages/project/src/card-preview.test.ts`, `apps/api/src/routes/item-preview-route.test.ts` (roles, tab scope, Trash, archive, missing)                                                                                                                                                                                                                 |
 | Room op redacted for a tab-scoped session                           | `apps/api/src/room-scope.test.ts`                                                                                                                                                                                                                                                                                                                         |
 | Store transitions, inverses, sync order                             | `packages/items/src/store.test.ts`                                                                                                                                                                                                                                                                                                                        |
 | Undo interleaving                                                   | `apps/editor/hooks/plan/item-undo-journal.test.ts`                                                                                                                                                                                                                                                                                                        |

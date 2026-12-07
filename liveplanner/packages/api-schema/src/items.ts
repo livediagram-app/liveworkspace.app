@@ -1,8 +1,8 @@
 // The item store on the wire (docs/specs/026-plan/items.md, blueprint item-store.md "Interfaces and
 // contracts"). Item shapes come from @liveplanner/items; these are the request and response bodies.
 
+import type { CardPreview } from '@liveplanner/project';
 import type {
-  CardPreview,
   Item,
   ItemAssistant,
   ItemCreate,
@@ -18,8 +18,8 @@ import type {
 } from '@liveplanner/items';
 
 // The item shapes the api projects, re-exported so the OpenAPI generator finds them here.
+export type { CardPreview } from '@liveplanner/project';
 export type {
-  CardPreview,
   Item,
   ItemCreate,
   ItemFields,

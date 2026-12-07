@@ -111,10 +111,10 @@ describe('GET /items/:itemId/preview', () => {
       ref: `WI-${card.key}`,
       title: 'Inbox picture',
       type: { id: 'task', label: 'Task' },
-      priority: 'high',
+      priority: { level: 'high', label: 'High' },
       description: 'Shows the card, not the board.',
       fields: [{ label: 'App', value: 'liveplanner' }],
-      labels: ['inbox'],
+      labels: [{ name: 'inbox' }],
     });
     expect(JSON.stringify(res.body)).not.toContain('hidden from the face');
     // Nothing beyond the face: no fields map, no comments, no history.

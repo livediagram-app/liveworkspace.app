@@ -4,7 +4,8 @@
 // store, in the Trash or archived is not found: the Inbox then shows the item's thumbnail.
 
 import type { ItemPreviewResponse } from '@liveplanner/api-schema';
-import { cardPreviewOf, isArchived, isTrashed, typesOf } from '@liveplanner/items';
+import { isArchived, isTrashed, typesOf } from '@liveplanner/items';
+import { cardPreviewOf } from '@liveplanner/project';
 import { readItem } from '../db';
 import { json, methodNotAllowed } from '../responses';
 import type { PlanRouteContext } from './context';

@@ -4333,20 +4333,52 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "array"
       },
       "labels": {
+        "description": "Each label with its swatch, as its chips draw it.",
         "items": {
-          "type": "string"
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "type": "object"
         },
         "type": "array"
       },
       "priority": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/Priority"
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "level": {
+                "$ref": "#/components/schemas/Priority"
+              }
+            },
+            "required": [
+              "level",
+              "label",
+              "color"
+            ],
+            "type": "object"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Its level, its name (\"High\") and the colour its signal is drawn in."
       },
       "ref": {
         "description": "\"WI-1592\"; '' for a card of no number.",
