@@ -19,7 +19,7 @@ export const publicRefusal = (error: RoadmapError | 'method_not_allowed', status
   publicAnswer({ error }, status);
 
 type MissReason =
-  'malformed' | 'no_plan' | 'unknown_code' | 'no_board' | 'voting_off' | 'uncounted';
+  'malformed' | 'no_plan' | 'unknown_code' | 'no_board' | 'voting_off' | 'uncounted' | 'ideas_off';
 
 /** The one answer for every roadmap that is not there now, its reason logged. */
 export function roadmapMissed(reason: MissReason): Response {

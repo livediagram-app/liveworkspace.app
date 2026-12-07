@@ -2,8 +2,8 @@
 
 A **public roadmap** is one Plan board published as a live, read-only page anyone can open without an account: the
 columns the team chooses (Planned, In Progress, Shipped), the card types it chooses and, on each card, only the fields
-on the roadmap's allowlist. Visitors upvote ideas, one vote per browser, and suggest new ones through a form the plan
-already has. Product teams use it to answer "is X coming?" once, in public, and to hear what customers want most
+on the roadmap's allowlist. Visitors open a card to read all of it, upvote ideas (one vote per browser), suggest new
+ones right on the page, and follow what became of the ideas they suggested and voted for. Product teams use it to answer "is X coming?" once, in public, and to hear what customers want most
 (Work Tracker 936; competitors: Canny, Productboard Portal, Trello public boards).
 
 It is a new anonymous read and write surface on plan data, so its first rule is the allowlist: the public route sends
@@ -11,15 +11,19 @@ the fields listed under [What a visitor sees](#what-a-visitor-sees) and nothing 
 
 ## Domain language
 
-| Term                | Meaning                                                                                    | Not                         |
-| ------------------- | ------------------------------------------------------------------------------------------ | --------------------------- |
-| **public roadmap**  | One board published as a public page: its chosen columns, card types and fields            | public board, portal        |
-| **roadmap link**    | The page's address, `/roadmap/<plan id>/<roadmap code>`, the same for as long as it is up  | share link, embed           |
-| **roadmap code**    | The random part of the link (`lpr_…`); kept as it is, since the link is meant to be shared | token, password             |
-| **roadmap fields**  | The card fields the roadmap shows, chosen from the allowlist                               | columns, properties         |
-| **upvote**          | One browser's vote for one card on the roadmap, taken back by pressing again               | dot, like                   |
-| **suggestion form** | A Form tab of the plan whose link the page offers as **Suggest an Idea**                   | feedback widget, idea board |
-| **Unpublish**       | Takes the roadmap down: its link answers "not available" at once                           | delete, archive             |
+| Term                | Meaning                                                                                       | Not                         |
+| ------------------- | --------------------------------------------------------------------------------------------- | --------------------------- |
+| **public roadmap**  | One board published as a public page: its chosen columns, card types and fields               | public board, portal        |
+| **roadmap link**    | The page's address, `/roadmap/<plan id>/<roadmap code>`, the same for as long as it is up     | share link, embed           |
+| **roadmap code**    | The random part of the link (`lpr_…`); kept as it is, since the link is meant to be shared    | token, password             |
+| **roadmap fields**  | The card fields the roadmap shows, chosen from the allowlist                                  | columns, properties         |
+| **upvote**          | One browser's vote for one card on the roadmap, taken back by pressing again                  | dot, like                   |
+| **suggestion form** | A Form tab of the plan whose link the page offers as **Suggest an Idea**                      | feedback widget, idea board |
+| **idea**            | A card a visitor suggested on the page (Suggest an Idea), made by the roadmap, never a person | post, request, ticket       |
+| **Ideas column**    | The board column a roadmap's new ideas land in; hidden from the page means reviewed first     | inbox, intake               |
+| **idea view**       | One card opened on the page: all of its shown fields, its column and its vote                 | card panel, detail page     |
+| **Your Ideas**      | The ideas this browser suggested, with where each one is now                                  | my posts, account           |
+| **Unpublish**       | Takes the roadmap down: its link answers "not available" at once                              | delete, archive             |
 
 ## Who may publish
 
@@ -64,6 +68,8 @@ write fails, the dialog stays as it was and says "Couldn't save. Try again."
 ### The settings
 
 - **Title**: the page's heading, the board's title to begin with (1 to 80 characters).
+- **Intro**: an optional line under the title saying what the page is for ("Tell us what to build next. Vote for
+  what matters to you."), up to 280 characters, empty to begin with.
   Columns, Card Types and Fields are each a collapsed section (owner, 2026-11-17), and only one opens at a time, so
   the page stays short. Closed, a section's head shows its name, what is on as a line of names ("Needs Info, Confirmed,
   Won't Fix +1") and a count ("4/5"); open, a hint, **All** and **None**, and a card of rows, each a glyph, its name and
@@ -86,13 +92,23 @@ write fails, the dialog stays as it was and says "Couldn't save. Try again."
   votes."). Nothing is added while the roadmap is only a draft, or with Voting off, and a type is tried once per
   opening, so a save that does not take is not repeated. The board's own Roadmap preset needs nothing: its Project
   type carries Votes from the start ([items.md](items.md) "Item types").
-- **Suggest an Idea**: **None**, or one of the plan's published forms whose responses become cards in a column the
-  roadmap does not show. A form whose responses would land in a shown column is listed but cannot be picked, with
-  "Its cards would show on the roadmap at once."; a form with no live link or one sending to a Sheet is not listed.
-  Its last option, **＋ Create a Suggestion Form**, shown while a column is hidden, makes a "Suggest an Idea" Form
-  tab after the board's tab (its cards land in the first hidden column as the first type shown), publishes its link
-  and picks it, without leaving the page. On a roadmap not yet out it is made when **Publish Roadmap** is pressed (the
-  line under it says so); on one already out, at once.
+- **Suggest an Idea**: how visitors suggest ideas, one of:
+  - **On This Page** (to begin with): the page's own Suggest an Idea, a title and details in a dialog on the page,
+    with no form to make or keep (owner, 2026-12-07). Under it, **New Ideas Land In** picks the board column, the
+    first hidden column to begin with (the first column whose name reads like triage, else the first one not shown),
+    else the first column. Its hint says what that means: a hidden column, "New ideas wait in Under Review until you
+    move them onto the roadmap."; a shown one, "New ideas show on the roadmap at once." An idea is the first chosen
+    card type the board shows.
+  - **A form**: one of the plan's published forms whose responses become cards in a column the roadmap does not
+    show, opened in a new tab, as before. A form whose responses would land in a shown column is listed but cannot be
+    picked, with "Its cards would show on the roadmap at once."; a form with no live link or one sending to a Sheet is
+    not listed. **＋ Create a Suggestion Form**, shown while a column is hidden, makes a "Suggest an Idea" Form tab
+    after the board's tab (its cards land in the first hidden column as the first type shown), publishes its link and
+    picks it, without leaving the page. On a roadmap not yet out it is made when **Publish Roadmap** is pressed; on
+    one already out, at once.
+  - **None**: no Suggest an Idea.
+
+  A roadmap published before 2026-12-07 keeps what it had (its form, or None) until the owner picks On This Page.
 
 An **All Cards** board or an archive board has no columns to choose, so it cannot be published (the dialog says "This
 board has no columns to publish.").
@@ -137,31 +153,99 @@ Counts only, never a plan, a board, a column or a link: the dialog opened (UI·O
 (Plan·Created·Roadmap), its settings changed (Plan·Changed·Roadmap), its link copied (Plan·Copied·Roadmap) and
 unpublished (Plan·Ended·Roadmap), and a suggestion form made by Create a Suggestion Form (Form·Created·Roadmap). The
 board's Roadmap pill counts its Copy Roadmap Link as the dialog's Copy Link (Plan·Copied·Roadmap) and its Roadmap
-Settings as the dialog opening (UI·Opened·Roadmap).
+Settings as the dialog opening (UI·Opened·Roadmap). On the public page, the server counts an idea sent
+(Plan·Sent·Idea), never its text.
 
 ## What a visitor sees
 
-The page at the roadmap link, in the board tab's look (its theme's backdrop and accent, its finish and font, as a form
-on its tab is drawn): the title, **Suggest an Idea** when the roadmap has a suggestion form, then the chosen columns in
-the board's order, each with its name, its card count and its cards in the board's order (its Sort Cards when set,
-else rank). On a phone the columns stack; on a wider screen they sit side by side and scroll sideways.
+A page a team is proud to send its customers to: in the board tab's look throughout, and built around three things a
+visitor comes to do (see what is coming, say what they want, and follow it).
+
+- **The look.** The tab's theme dresses the whole page: its backdrop (and canvas style, when the tab has one), its
+  accent, its finish (Flexible, Professional, Sketch or Marker boxes) and its font, as a form on its tab is drawn. The
+  accent also tints the header, the column tops, the chips and every button, so two roadmaps on two themes look like
+  two brands, never like the same page with a different background. Each column wears its board colour (a bar along
+  its top and its dot; a column with none takes the theme's palette colours in turn, and on a theme without a palette
+  the accent), each card type its own colour on its chip. Text sits on boxes, so it reads in light and dark
+  whatever the theme.
+- **The header**: the title, the Intro when set, a quiet count ("9 ideas · 128 votes", the votes only with Voting on),
+  and **Suggest an Idea**, the page's one filled button, when the roadmap takes ideas.
+- **The toolbar**, kept in view as the page scrolls: **Search** (number, title, summary, type and labels, as the
+  visitor types), filter pills (**All Types** and each card type, when the roadmap shows several and their names, and
+  **Voted**, the ideas this browser voted for, with Voting on), **Sort** (Board Order, Most Votes; only with Voting
+  on), and **Board** or **List** (icon buttons with their names as tooltips). **Your Ideas** sits in the header, by
+  Suggest an Idea, once this browser has suggested one here (with its count). Search, sort, filters and view are kept
+  in the address (`?q=`, `?sort=votes`, `?type=`, `?voted=1`, `?view=list`), so a link shares what the visitor sees.
+- **Board** (the default from a small screen up): the chosen columns side by side in the board's order, each with its
+  colour, name and card count, its cards in the board's order (its Sort Cards when set, else rank) or the toolbar's
+  sort. They share the width when they fit (300 to 440 px each) and scroll sideways when they do not. **On a phone** one column shows at a time, picked from a
+  row of column pills with their counts, so no one scrolls past a whole column to reach the next.
+- **List**: one list of every shown card, grouped under its column's name, each row its vote, title, chips and a
+  one-line summary. The phone's default.
+- **A card** shows its vote button, its number, its title, its type and labels, a summary of its description (at most
+  two lines; the summary is the description's first 240 characters), its dates, and nothing else. The whole card is a
+  button: it opens the idea view. A search that finds nothing says "No ideas match “{q}”." with **Clear Search**.
+
+### The idea view
+
+A centred dialog (a bottom sheet on a phone) over the page: the card's column as a pill in its colour (where it is on
+the roadmap), its number, title, type and labels, its dates, its whole description (up to 10,000 characters, its own
+line breaks kept, links in it shown as text, never followed or fetched), and a large vote button with the count.
+**Copy Link** copies the page's address with `?idea=<card id>`, which opens the page with that card's view open, so a
+team can answer "is X coming?" with one link. **Previous** and **Next** (and the arrow keys) step through the cards in
+the order the page shows them. The address follows the open card, and Back closes the view. A link naming a card that
+is not on the roadmap (moved to a hidden column, archived, gone) opens the page with "That idea isn’t on the roadmap
+any more." Its description is read when the view opens (the page itself carries only summaries), with a quiet line
+while it reads.
+
+### Suggest an Idea on the page
+
+A centred dialog (a bottom sheet on a phone), its header in the roadmap's accent: **Your Idea** ("What would you like?",
+3 to 120 characters, required) and **Details** ("Tell us more: what you're trying to do and why it matters.",
+optional, up to 2,000 characters), each with its count near its end. **Send Idea** sends it.
+
+- **Before sending**, as the title is typed, the page lists up to three shown cards whose titles share its words
+  ("Already on the roadmap?"), each with its vote button, so a visitor votes for the idea that is there instead of
+  sending it again. The match runs on the page's own cards, in the browser.
+- **Sent**: the dialog says "Thanks, your idea is in." and, when it lands in a hidden column, "The team reads every
+  idea before it goes on the roadmap. Follow it under Your Ideas."; in a shown one, "It's on the roadmap now." with
+  **View Idea**. The idea carries this browser's vote from the start.
+- The idea becomes a card of the roadmap's idea type, in its Ideas column, at the column's end: its title, and its
+  details as the description. Its maker is the roadmap (its title, with "roadmap" after it unless the title ends so; never a visitor), so the team sees
+  where it came from, and nothing about the visitor is kept on it.
+- **Refused**: "Please give your idea a title." (a title under 3 characters), "Too many ideas from you just now. Try
+  again in a while." (this browser's or this network's limit), "This roadmap has had a lot of ideas this hour. Try
+  again later." (the roadmap's), "This roadmap isn't taking ideas right now." (Suggest an Idea turned off or set to a
+  form meanwhile), "We couldn't send your idea. Check your connection and try again." (anything else). The dialog
+  keeps what was typed.
+
+### Your Ideas
+
+The ideas this browser has suggested on this roadmap, newest first, in a dialog from the toolbar: each one's title
+and where it is now, as a pill: its column's name and colour when it is on the roadmap (with its votes, and opening
+its view), **In Review** while it sits in a column the roadmap does not show, **Closed** once it is archived. One the
+team deleted is left out. The browser is the same random key the votes use, so it is the only one that sees them;
+"Ideas you suggest from this browser show here." when there are none. A visitor sees the ideas they voted for with
+**Voted** in the toolbar.
 
 ### The allowlist
 
 A card on the roadmap is a **live card** (not archived, not in the Trash) whose status is one of the chosen columns'
 and whose type is one of the chosen types the board shows. Of it, the public route sends:
 
-| Field           | Sent                       | Shown                                                             |
-| --------------- | -------------------------- | ----------------------------------------------------------------- |
-| card id         | always (the vote names it) | never                                                             |
-| **Title**       | always                     | the heading (`Untitled` for none)                                 |
-| **Votes**       | when Voting is on          | the vote button's count: the card's Votes total, never who voted  |
-| **Description** | when chosen (default)      | as plain text, up to 1,000 characters, three lines with Show More |
-| **Number**      | when chosen                | `#12` before the title                                            |
-| **Card Type**   | when chosen                | the type's name as a chip                                         |
-| **Labels**      | when chosen                | chips                                                             |
-| **Start Date**  | when chosen                | "Starts 3 Mar 2027" (a day)                                       |
-| **Due Date**    | when chosen                | "Target 14 Apr 2027" (a day)                                      |
+| Field           | Sent                       | Shown                                                                                                                                            |
+| --------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| card id         | always (the vote names it) | never                                                                                                                                            |
+| **Title**       | always                     | the heading (`Untitled` for none)                                                                                                                |
+| **Votes**       | when Voting is on          | the vote button's count: the card's Votes total, never who voted                                                                                 |
+| **Description** | when chosen (default)      | the page: a summary (its first 240 characters, `summary`, with `more` when there is more); the idea view: as plain text, up to 10,000 characters |
+| **Number**      | when chosen                | `#12` before the title                                                                                                                           |
+| **Card Type**   | when chosen                | the type's name as a chip                                                                                                                        |
+| **Labels**      | when chosen                | chips                                                                                                                                            |
+| **Start Date**  | when chosen                | "Starts 3 Mar 2027" (a day)                                                                                                                      |
+| **Due Date**    | when chosen                | "Target 14 Apr 2027" (a day)                                                                                                                     |
+| column colour   | always                     | the column's bar and dot, and its pill in the idea view                                                                                          |
+| type colour     | when Card Type is chosen   | the type chip's colour                                                                                                                           |
 
 **Never sent**, whichever fields are chosen: people (Assignee, every Person field, who made or last edited a card,
 who voted), comments and comment threads, custom fields of every kind, Priority, Estimate, Checklist, Attachments and
@@ -189,17 +273,30 @@ roadmap_busy`, "Voting is busy. Try again in a few minutes."); a hidden field th
   fills it answered as a success and dropped.
 - With Voting off, the page draws no vote button and the vote route answers `404`.
 
-### Suggest an Idea
+### Suggest an Idea through a form
 
-A button under the title opening the suggestion form's own page in a new tab. Its cards land where the form sends them,
-a column the roadmap does not show, so the team reads, edits or merges a suggestion before moving it into a shown
-column, and only then does it appear. The api refuses a suggestion form whose default column or any card type rule's
-column is a shown one (400 `roadmap_suggestions_public`), and the public read leaves the button out while the form's
-link is gone or suspended, or once a later change sends its cards to a shown column.
+With a form picked in place of On This Page, Suggest an Idea opens the form's own page in a new tab. Its cards land
+where the form sends them, a column the roadmap does not show. The api refuses a suggestion form whose default column
+or any card type rule's column is a shown one (400 `roadmap_suggestions_public`), and the public read leaves the
+button out while the form's link is gone or suspended, or once a later change sends its cards to a shown column.
+
+### Ideas: limits and trust
+
+- **Limits**: 5 ideas an hour from one browser key (past it `429 roadmap_idea_limit`), 60 a minute from one network (the roadmap doors' per-network
+  limit, on a key of its own, `roadmap-idea:`), and 50 an hour to one roadmap from everyone (past it `429
+roadmap_ideas_busy`). A hidden field the page never fills, as a vote's: an idea that fills it is answered as a
+  success and dropped.
+- **Text**: the title trimmed, 3 to 120 characters, one line; the details trimmed, up to 2,000 characters; control
+  characters other than line breaks dropped. Stored as plain text, never as Markdown or HTML.
+- **What is kept**: the card, and a row of the roadmap's ideas (the card, the browser's voter id, the hashed `rv:`
+  one, and when). No address, name or email. Unpublish drops the rows; publishing again starts with none.
+- **The plan's limits**: an idea is a card like any other, counted against the plan's card and field budgets; a full
+  plan refuses it ("This roadmap isn't taking ideas right now.").
+- **The team hears of it** as of any new card: it lands on their board live, in the Ideas column.
 
 ### States
 
-- **Loading**: column skeletons.
+- **Loading**: the header and column skeletons, in the theme once it is known.
 - **Not available** (unknown code, unpublished, a plan archived, in the Trash or gone, a board deleted): "This roadmap isn't
   available" and "It may have been unpublished, or the link may be wrong."
 - **Error**: "We couldn't load this roadmap" with **Try Again**.
@@ -218,6 +315,15 @@ link is gone or suspended, or once a later change sends its cards to a shown col
   (a card, a vote, a column, a card type, a form link, the roadmap's settings, Publish or Unpublish) clears it, so an
   edit, a column change or an Unpublish still shows on the next read. Only `voted` is worked out per read, for the
   browser asking.
+- `GET /api/roadmaps/<plan id>/<code>/cards/<card id>`: one card on the roadmap as the idea view shows it, its
+  description whole (up to 10,000 characters), with its column's name and colour; `404 card_not_found` for a card
+  not on the roadmap. Read from the plan's tables, never kept.
+- `POST /api/roadmaps/<plan id>/<code>/ideas` with `{ title, details, browser, website }`: an idea suggested;
+  answers 201 `{ id, title, shown }` (`shown` whether it is on the roadmap now). `404 roadmap_not_found` on a roadmap
+  not taking ideas on the page.
+- `GET /api/roadmaps/<plan id>/<code>/ideas?browser=<key>`: Your Ideas, `{ ideas: { id, title, column, color,
+votes?, state }[] }` (`state` `shown`, `review` or `closed`; `column` and `color` only when shown), at most 50,
+  newest first.
 - `POST /api/roadmaps/<plan id>/<code>/votes` with `{ card, browser, up, website }`: a vote given (`up: true`) or
   taken back; answers the card's new count and whether this browser now votes for it.
 - **One answer for every miss**: an unknown or unpublished code, a plan that was never stored, is archived, in the
@@ -316,4 +422,6 @@ A published roadmap's own view never shows the panel: changing or unpublishing i
 ## Not yet
 
 - Votes by email through a form (option (b) on the card was not chosen: one vote per browser).
-- Embedding the page on another site, a custom domain, and comments from visitors.
+- Following an idea by email (an address would be the first personal data the page keeps), and comments from visitors.
+- Merging duplicate ideas from the page (the team merges cards on the board).
+- Embedding the page on another site, and a custom domain.

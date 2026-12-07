@@ -57,6 +57,8 @@ const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
   fields: r.fields,
   voting: r.voting,
   formCode: r.formCode,
+  ...(r.intro ? { intro: r.intro } : {}),
+  ideas: r.ideas ?? null,
 });
 
 // "Project", "Project and Bug", "Project, Bug and Task".

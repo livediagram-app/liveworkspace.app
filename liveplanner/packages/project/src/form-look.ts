@@ -119,3 +119,15 @@ export function formLook(tab: CanvasTab & { finish?: unknown; font?: string }): 
     ...(canvas ? { canvas } : {}),
   };
 }
+
+/** The theme's own colours, in its palette's order (each entry's stroke, the light half's: saturated enough for a bar
+ *  or a dot on light and dark alike), at most eight; empty for a theme with none (Default). A public roadmap colours a
+ *  column that has no colour of its own with these, in the board's order (docs/specs/026-plan/public-roadmap.md
+ *  "What a visitor sees"). */
+export function themePalette(tab: Pick<Tab, 'theme'>): string[] {
+  const light = getBuiltInTheme(tab.theme, 'light');
+  return (light.palette ?? [])
+    .map((e) => e.stroke)
+    .filter((c): c is string => typeof c === 'string' && c.length > 0)
+    .slice(0, 8);
+}

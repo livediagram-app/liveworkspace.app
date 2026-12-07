@@ -10,12 +10,15 @@ const card = (id: string, votes: Record<string, number> = {}) =>
 
 const page = (voting = true): PublicRoadmap => ({
   title: 'Roadmap',
+  intro: null,
   voting,
+  ideas: false,
   suggestPath: null,
   look: {} as PublicRoadmap['look'],
   columns: [
     {
       name: 'Now',
+      color: null,
       count: 2,
       cards: [
         { id: 'a', title: 'A', votes: 1, voted: false },

@@ -9,6 +9,7 @@
 //   DELETE /:boardId Unpublish (204 either way)
 import {
   ROADMAP_FIELDS,
+  ROADMAP_INTRO_MAX,
   ROADMAP_TITLE_MAX,
   roadmapPath,
   type PublishedRoadmap,
@@ -38,6 +39,7 @@ import {
   unpublishRoadmap,
   type RoadmapRow,
 } from '../roadmap/roadmap-store';
+import { dropRoadmapIdeas } from '../roadmap/roadmap-ideas-store';
 import { grantOn, missingProject, readBody, requireOwner, type PlanRouteContext } from './context';
 import {
   claimRoadmap,
@@ -113,19 +115,38 @@ function settingsOf(
   const fields =
     Array.isArray(fieldsRaw) && fieldsRaw.length === 0 ? [] : picked(fieldsRaw, ROADMAP_FIELDS);
   if (!columns || !types || !fields || typeof raw['voting'] !== 'boolean') return invalid();
+  const introRaw = raw['intro'] ?? '';
+  if (typeof introRaw !== 'string') return invalid();
+  const intro = introRaw.trim();
+  if (intro.length > ROADMAP_INTRO_MAX) return invalid();
+  // Ideas on the page land in any of the board's columns, shown or hidden (spec "The settings").
+  const ideasRaw = raw['ideas'] ?? null;
+  const ideaStatus =
+    ideasRaw !== null && typeof ideasRaw === 'object'
+      ? (ideasRaw as Record<string, unknown>)['status']
+      : undefined;
+  if (
+    ideasRaw !== null &&
+    (typeof ideaStatus !== 'string' || !board.columns.some((c) => c.status === ideaStatus))
+  )
+    return invalid();
   const formCode = raw['formCode'] ?? null;
   if (formCode !== null && typeof formCode !== 'string') return invalid();
+  // On the page or through a form, never both.
+  if (formCode !== null && ideasRaw !== null) return invalid();
   const form = formCode === null ? null : forms.find((f) => f.code === formCode);
   if (formCode !== null && !form) return invalid();
   if (form && landsOnRoadmap(form.statuses, columns))
     return refuse(400, 'roadmap_suggestions_public', 'suggestions_public');
   return {
     title,
+    ...(intro ? { intro } : {}),
     columns,
     types,
     fields: fields as RoadmapField[],
     voting: raw['voting'],
     formCode,
+    ideas: typeof ideaStatus === 'string' ? { status: ideaStatus } : null,
   };
 }
 
@@ -273,6 +294,9 @@ async function put(ctx: PlanRouteContext, projectId: string, boardId: string): P
 }
 
 async function remove(ctx: PlanRouteContext, projectId: string, boardId: string) {
+  const row = (await roadmapsOf(ctx.env, projectId)).find((r) => r.boardId === boardId);
+  // Its ideas' rows go with it: publishing again starts with none (spec "Ideas: limits and trust").
+  if (row) await dropRoadmapIdeas(ctx.env, row.code);
   if (await unpublishRoadmap(ctx.env, projectId, boardId))
     console.info('[roadmap] manage', { action: 'unpublished' });
   // Given back whether or not it was published: taking off a key that is not there changes nothing.
