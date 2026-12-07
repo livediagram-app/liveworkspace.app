@@ -35,7 +35,7 @@ const BUG = {
   ...ITEM_TYPES[1],
   id: 'bug',
   label: 'Bug',
-  fields: ['title', 'status', 'f-sev'],
+  fields: ['title', 'status', 'assignee', 'f-sev'],
   custom: [{ id: 'f-sev', label: 'Severity', kind: 'choice' as const, options: ['S1', 'S2'] }],
 };
 const BOARD = (types: string[] | null = null) => ({

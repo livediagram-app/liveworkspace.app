@@ -70,8 +70,8 @@ const fieldsArg = z
       '("Severity": "S2"; a Card field takes "#12"; a field marked multiple takes a list or a comma list, "Sam, Ana" or ' +
       '"#3, #5", and [] or null clears it; a longtext field takes Markdown, as description does). ' +
       FIELD_LIMITS +
-      ' A field the card type lacks is refused: add it with ' +
-      'change_card_types. A new card must give every custom field list_items marks required. An image field ' +
+      ' A field the card type lacks, built-in (priority on a type without it) or custom, is refused: add it with ' +
+      'change_card_types first (addFields or addCustom). A new card must give every custom field list_items marks required. An image field ' +
       '(one picture, or several with multiple) and attachments take picture ids from upload_image: ' +
       '{"add": ["<id>"]} (added at the end, up to 20; an image field holding one is set to it), {"remove": ["<id>"]}, ' +
       'both, or [] to clear; a bare id or a list of ids reads as add. Only a picture uploaded for this plan is placed.',
