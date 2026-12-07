@@ -5,6 +5,7 @@ import { Button, DesignBuildAnimation, LoadingSweep, RefreshIcon } from '@livede
 import { getLoadProgress, subscribeLoadProgress } from '@/lib/load-progress';
 import { track } from '@/lib/telemetry';
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
+import { startVisibleTimer } from '@liveworkspace/workbench/lib/visible-timer';
 
 // The opening screen (docs/specs/007-editor/new-design-route.md): the one
 // full-height screen between a click and the editor. /new renders it at the
@@ -52,11 +53,13 @@ const CSS = `
 export function DesignLoading({ stage = 'opening' }: { stage?: DesignLoadingStage }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => {
+    // Ten seconds the page was in view: a page hidden or suspended part way through (a background tab, a laptop
+    // asleep) is not a slow load (visible-timer.ts).
+    const timer = startVisibleTimer(SLOW_AFTER_MS, () => {
       setSlow(true);
       if (stage === 'opening') track('Error', 'Warning', 'DesignLoad.Slow');
-    }, SLOW_AFTER_MS);
-    return () => window.clearTimeout(id);
+    });
+    return timer.cancel;
   }, [stage]);
   // Offline wins over both (docs/specs/007-editor/load-recovery.md "Offline"): a Refresh would only
   // swap in the browser's own error page.

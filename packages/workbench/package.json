@@ -621,6 +621,8 @@
     "./lib/key-label": "./src/lib/key-label.ts",
     "./lib/live-editor-build": "./src/lib/live-editor-build.ts",
     "./lib/load-progress": "./src/lib/load-progress.ts",
+    "./lib/visible-timer": "./src/lib/visible-timer.ts",
+    "./lib/api/token-answer-note": "./src/lib/api/token-answer-note.ts",
     "./lib/listeners": "./src/lib/listeners.ts",
     "./lib/layout-preview-settle": "./src/lib/layout-preview-settle.ts",
     "./lib/page-layout-preview": "./src/lib/page-layout-preview.ts",
