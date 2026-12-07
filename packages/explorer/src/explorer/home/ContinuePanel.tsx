@@ -192,7 +192,7 @@ function ContinueFacts({
   if (live?.kind === 'edited' && now)
     lines.push(
       <span key="edit" className="inline-flex items-center gap-1.5">
-        {live.name ? <Faces names={[live.name]} size={18} /> : null}
+        {live.face ? <Faces names={[live.face]} size={18} /> : null}
         {`Edited by ${live.name ?? 'someone'} ${minutesAgo(live.at, now)}`}
       </span>,
     );

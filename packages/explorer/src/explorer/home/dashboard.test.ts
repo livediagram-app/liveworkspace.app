@@ -1,5 +1,5 @@
-// Home's dashboard pass (one-explorer.md "Each item shows once"): Continue, then Pinned, then the widgets in the
-// person's order, each item once; and the layout's moves.
+// Home's dashboard pass (one-explorer.md "Each item shows once"): Continue, then Pinned, then Live Now, then the
+// other widgets in the person's order, each item once; and the layout's moves.
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
@@ -10,6 +10,7 @@ import {
 import { makeItem } from '../../test/fakeClient';
 import {
   activityOf,
+  claimOrder,
   crossWidget,
   homeDashboard,
   moveId,
@@ -87,7 +88,7 @@ describe('homeDashboard', () => {
     expect(parts.continueWith).toBeNull();
   });
 
-  it('lets each widget take only what one above it did not, in the person’s order', () => {
+  it('lets Live Now claim first, then each widget take only what one before it did not, in the person’s order', () => {
     const used = [makeItem(6), makeItem(7), makeItem(11)];
     const live = [liveOf(7), liveOf(12)];
     const recentFirst = homeDashboard({
@@ -99,16 +100,16 @@ describe('homeDashboard', () => {
       beforeMax: 0,
       recentMax: 6,
     });
-    // Recent takes 2 to 7; Live Now and Most Used then leave 6 and 7 out.
+    // Live Now takes 7 and 12 though it sits below Recent; Recent takes 2 to 8 without 7; Most Used leaves 6 out.
+    expect(actIds(recentFirst.live)).toEqual(['item-7', 'item-12']);
     expect(actIds(recentFirst.recent)).toEqual([
       'item-2',
       'item-3',
       'item-4',
       'item-5',
       'item-6',
-      'item-7',
+      'item-8',
     ]);
-    expect(actIds(recentFirst.live)).toEqual(['item-12']);
     expect(ids(recentFirst.used)).toEqual(['item-11']);
 
     const usedFirst = homeDashboard({
@@ -120,7 +121,8 @@ describe('homeDashboard', () => {
       beforeMax: 0,
       recentMax: 6,
     });
-    expect(ids(usedFirst.used)).toEqual(['item-6', 'item-7', 'item-11']);
+    expect(actIds(usedFirst.live)).toEqual(['item-7', 'item-12']);
+    expect(ids(usedFirst.used)).toEqual(['item-6', 'item-11']);
     expect(actIds(usedFirst.recent)).toEqual([
       'item-2',
       'item-3',
@@ -129,7 +131,45 @@ describe('homeDashboard', () => {
       'item-8',
       'item-9',
     ]);
-    expect(actIds(usedFirst.live)).toEqual(['item-12']);
+  });
+
+  it('keeps a recently opened, recently edited item in Live Now, and out of Recent', () => {
+    // Opened a minute ago and edited since (by a teammate, or an AI agent through MCP).
+    const parts = homeDashboard({
+      activity,
+      pins: [],
+      live: [liveOf(6)],
+      used: [],
+      layout: HOME_LAYOUT_DEFAULT,
+      beforeMax: 3,
+    });
+    expect(actIds(parts.live)).toEqual(['item-6']);
+    expect(actIds(parts.recent)).not.toContain('item-6');
+    expect(actIds(parts.recent)).toEqual(['item-5', 'item-7', 'item-8', 'item-9', 'item-10']);
+  });
+
+  it('leaves Continue and Pinned what they show, and gives Recent a live item past Live Now’s size', () => {
+    const parts = homeDashboard({
+      activity,
+      pins: [makeItem(9)],
+      live: [liveOf(1), liveOf(2), liveOf(9), liveOf(6), liveOf(7)],
+      used: [],
+      layout: HOME_LAYOUT_DEFAULT,
+      beforeMax: 1,
+      liveMax: 1,
+    });
+    // Continue (1) and its runner-up (2) and the pin (9) keep theirs; Live Now shows one row (6); 7 falls to Recent.
+    expect(parts.continueWith?.item.id).toBe('item-1');
+    expect(actIds(parts.before)).toEqual(['item-2']);
+    expect(actIds(parts.live)).toEqual(['item-6']);
+    expect(actIds(parts.recent)).toEqual([
+      'item-3',
+      'item-4',
+      'item-5',
+      'item-7',
+      'item-8',
+      'item-10',
+    ]);
   });
 
   it('caps each widget at its size', () => {
@@ -178,6 +218,8 @@ describe('the layout’s moves', () => {
 
   it('reads the order main first, and where each widget is', () => {
     expect(widgetOrder(layout)).toEqual(['recent', 'inbox', 'live', 'used']);
+    expect(claimOrder(layout)).toEqual(['live', 'recent', 'inbox', 'used']);
+    expect(claimOrder({ main: ['recent'], side: ['used'] })).toEqual(['recent', 'used']);
     expect(placeOf(layout, 'live')).toEqual({ column: 'side', index: 1, size: 3 });
   });
 

@@ -396,6 +396,114 @@ describe('Live Now and Most Used', () => {
     expect(within(widget).getByText('Past Hour')).toBeTruthy();
   });
 
+  it('names an agent’s edit with the person it wrote for', async () => {
+    home(
+      createFakeIndex({
+        items: opened(),
+        live: [
+          // Plan 1 is Continue's: an agent's edit for the person marks it too.
+          live(1, { editor: { id: 'user_me', name: 'Me', agent: 'Claude Code' } }),
+          live(20, { editor: { id: 'user_me', name: 'Me', agent: 'Claude Code' } }),
+          live(21, { editor: { id: 'user_sam', name: 'Sam Lee', agent: 'Claude Code' } }),
+        ],
+      }),
+    );
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toContain('Plan 21');
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Claude Code for you edited 2 min ago/);
+    expect(widget.textContent).toMatch(/Claude Code for Sam Lee edited 2 min ago/);
+    expect(widget.textContent).not.toMatch(/You edited/);
+    expect(document.body.textContent).toMatch(/Edited by Claude Code for you 2 min ago/);
+  });
+
+  it('names an editor the index has only the id of, with their face, in Live Now and on Continue', async () => {
+    // Apps send no names on `edited` events: the Explorer's people store names Bob, in one request.
+    const asked: string[][] = [];
+    const accounts = {
+      people: async (ids: readonly string[]) => {
+        asked.push([...ids]);
+        return new Map(
+          ids.flatMap((id) =>
+            id === 'user_bob' ? [[id, { name: 'Bob Ito', picture: null }]] : [],
+          ),
+        ) as Map<string, { name: string; picture: null }>;
+      },
+    };
+    const bob = { id: 'user_bob', name: null };
+    home(
+      createFakeIndex({
+        items: opened(),
+        live: [
+          // Plan 1 is Continue's: its card says who edited it.
+          live(1, { editor: bob }),
+          live(20, { editor: bob }),
+          live(21, { editor: { ...bob, agent: 'Claude Code' } }),
+        ],
+      }),
+      { accounts },
+    );
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toMatch(/Plan 20Bob Ito edited 2 min ago/);
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Claude Code for Bob Ito edited 2 min ago/);
+    const row = widget.querySelector('[data-item-card="item-20"]')!;
+    expect(row.querySelector('[aria-hidden] .text-optical-centre')?.textContent).toBe('BI');
+    expect(document.body.textContent).toMatch(/Edited by Bob Ito 2 min ago/);
+    expect(asked).toEqual([['user_bob']]);
+    // The desktop side column: the who-line wraps to two lines, every row as tall, the full line on hover.
+    const line = row.querySelector<HTMLElement>('[data-live-line]')!;
+    expect(await hintOf(line)).toBe('Plan 20Bob Ito edited 2 min ago · My Work');
+    expect(line.firstElementChild!.className).toContain('line-clamp-2');
+    expect(row.querySelector('a')!.className).toContain('min-h-[72px]');
+  });
+
+  it('keeps Live Now’s who-line to one line on a phone, its full text on hover', async () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 390,
+      height: 800,
+      top: 0,
+      left: 0,
+      right: 390,
+      bottom: 800,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    home(createFakeIndex({ items: opened(), live: [live(20)] }));
+    const row = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-live-row][data-item-card="item-20"]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    const line = row.querySelector<HTMLElement>('[data-live-line]')!;
+    expect(line.firstElementChild!.className).toContain('truncate');
+    expect(line.firstElementChild!.className).not.toContain('line-clamp-2');
+    expect(await hintOf(line)).toMatch(/^Plan 20Sam Lee edited 2 min ago/);
+  });
+
+  it('shows an item opened lately and edited since in Live Now, not in Recent', async () => {
+    // Plan 6 was opened 6 minutes ago (Recent's) and edited since by Sam: Live Now claims it first.
+    home(createFakeIndex({ items: opened(), live: [live(6)] }));
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toContain('Plan 6');
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Sam Lee edited 2 min ago/);
+    // Recent moves on to the next one opened.
+    const recent = await waitFor(() => {
+      const el = section('recent');
+      expect(el?.textContent).toContain('Plan 7');
+      return el!;
+    });
+    expect(recent.textContent).not.toContain('Plan 6');
+  });
+
   it('marks a live pin, and says so when nothing is live', async () => {
     const index = createFakeIndex({
       items: opened(12),
