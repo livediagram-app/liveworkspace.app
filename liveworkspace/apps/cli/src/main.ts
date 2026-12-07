@@ -61,23 +61,49 @@ async function runEvery(words: string[], deps: SuiteDeps, apps: readonly AppSpec
   return code;
 }
 
+// The flags that take the next word as their value, so a word after one is no app (cli-kit globals.ts).
+const VALUED_FLAGS = new Set(['--host', '--profile']);
+
+// Where the first word that is not a flag (or a flag's value) stands: `--json diagram ls` names diagram.
+function firstWordAt(argv: readonly string[]): number {
+  for (let i = 0; i < argv.length; i++) {
+    const word = argv[i]!;
+    if (!word.startsWith('-')) return i;
+    if (VALUED_FLAGS.has(word)) i += 1;
+  }
+  return argv.length;
+}
+
 export async function runSuite(argv: readonly string[], deps: SuiteDeps): Promise<number> {
   const apps = deps.apps ?? APPS;
-  const [first, ...rest] = argv;
-  const json = argv.includes('--json');
+  const at = firstWordAt(argv);
+  // Flags before the app's word are the app's, as they are after it.
+  const leading = argv.slice(0, at);
+  const first = argv[at];
+  const rest = [...leading, ...argv.slice(at + 1)];
+  const json = argv.some((word) => word === '--json' || word.startsWith('--json='));
   try {
-    if (first === undefined || HELP_WORDS.has(first)) {
-      deps.io.stdout(topHelp(apps));
+    if (first === undefined) {
+      // Flags alone: the version when asked, else the suite's help.
+      const version = leading.some((w) => w === '--version' || w === '-V');
+      deps.io.stdout(version ? `${SUITE.version}\n` : topHelp(apps));
       return EXIT.done;
     }
-    if (first === '--version' || first === '-V') {
-      deps.io.stdout(`${SUITE.version}\n`);
-      return EXIT.done;
+    // `help` alone is the suite's help; `help <app> …` is that app's.
+    if (HELP_WORDS.has(first)) {
+      const named = rest.find((w) => !w.startsWith('-'));
+      const helped = named === undefined ? null : appOf(named, apps);
+      if (!helped) {
+        deps.io.stdout(topHelp(apps));
+        return EXIT.done;
+      }
+      const after = rest.filter((_, i) => i !== rest.indexOf(named!));
+      return await runApp(helped, [...after, '--help'], deps);
     }
     const app = appOf(first, apps);
     if (app) return await runApp(app, rest, deps);
-    if (SHARED_THROUGH_DIAGRAM.has(first)) return await runApp(apps[0]!, [...argv], deps);
-    if (first === 'skill') return await runEvery([...argv], deps, apps);
+    if (SHARED_THROUGH_DIAGRAM.has(first)) return await runApp(apps[0]!, [first, ...rest], deps);
+    if (first === 'skill') return await runEvery([first, ...rest], deps, apps);
     const ids = apps.map((a) => a.id);
     const near = didYouMean(first, ids);
     throw new CliError({
@@ -86,7 +112,7 @@ export async function runSuite(argv: readonly string[], deps: SuiteDeps): Promis
       message: `${first} is not an app; the apps are ${ids.join(', ')}`,
       hint: near
         ? `${SUITE.name} ${near} ${rest.join(' ')}`.trim()
-        : `${SUITE.name} diagram ${argv.join(' ')}`,
+        : `${SUITE.name} diagram ${[first, ...rest].join(' ')}`,
     });
   } catch (err) {
     if (!(err instanceof CliError)) throw err;

@@ -121,6 +121,18 @@ describe('naming a rule and a tab', () => {
     expect(resolveRule('  rule 4 ', rules, 'document')).toMatchObject({ value: { id: 'r4' } });
   });
 
+  it('finds a rule by the start of its id, four characters or more, when no other id starts so', () => {
+    const long = [
+      listed({ id: '2e631c37-d13a', name: 'Stamp' }),
+      listed({ id: '2e63ffff-0000', name: 'Other' }),
+    ];
+    expect(resolveRule('2e631c', long, 'document')).toMatchObject({
+      value: { id: '2e631c37-d13a' },
+    });
+    expect(resolveRule('2e63', long, 'document')).toMatchObject({ ok: false });
+    expect(resolveRule('2e6', [long[0]!], 'document')).toMatchObject({ ok: false });
+  });
+
   it('refuses an unknown rule with the first ten there are', () => {
     const found = resolveRule('Nope', rules, 'document');
     expect(found).toMatchObject({ ok: false, code: 'rule_unknown' });

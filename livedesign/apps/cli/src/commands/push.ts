@@ -15,6 +15,7 @@ import type { ChangesetResponse, DesignResponse } from '@livedesign/api-schema';
 import type { Tab } from '@livedesign/design';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
+import { PRODUCT } from '../product';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '../output/failure-of';
 import { parsePullFile, pullFileText, tabHashes, type PullFile } from '../sync/pull-file';
@@ -123,5 +124,11 @@ export async function pushFile(
     landed = true;
   }
   if (landed) await io.files.write(input.file, pullFileText(file));
+  // A stale tab changed on the host since the pull: say how to bring the file up to date (pull.ts refuses to
+  // overwrite unpushed changes unless --force).
+  if (exit === EXIT.conflict)
+    io.stderr(
+      `hint: see the host's version beside yours: ${PRODUCT.name} pull ${designId} --to <another folder>; redo your edits on it, or drop them: ${PRODUCT.name} pull ${designId} --force\n`,
+    );
   return { lines, exit };
 }

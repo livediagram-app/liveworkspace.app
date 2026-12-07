@@ -35,6 +35,47 @@ describe('document ls', () => {
     expect(api.calls).not.toContain('/documents');
   });
 
+  it('lists the Trash with --trash: newest deleted first, each with its days left', async () => {
+    const DAY = 86_400_000;
+    const ctx = contextOf(
+      fakeApi({
+        '/trash': {
+          trash: [
+            {
+              id: DOC_A,
+              name: 'Old flow',
+              teamId: null,
+              teamName: null,
+              trashedAt: Date.UTC(2026, 9, 1),
+              purgeAt: Date.UTC(2026, 9, 1) + 30 * DAY,
+              reason: 'deleted',
+            },
+            {
+              id: DOC_C,
+              name: 'Team map',
+              teamId: 't1',
+              teamName: 'Platform',
+              trashedAt: Date.UTC(2026, 9, 3),
+              purgeAt: Date.UTC(2026, 9, 3) + 30 * DAY,
+              reason: 'deleted',
+            },
+          ],
+        },
+      }),
+    );
+    const trashed = await documentLs.run!(ctx, documentLs.input.parse({ trash: true }));
+    expect(trashed.documents.map((d) => [d.name, d.library, d.updated])).toEqual([
+      ['Team map', 'Platform', '2026-10-03'],
+      ['Old flow', 'personal', '2026-10-01'],
+    ]);
+    const lines = documentLs.text!(trashed);
+    expect(lines[0]).toMatch(
+      /^bbbb {2}"Team map" {2}Platform {2}deleted 2026-10-03 · purged in .+$/,
+    );
+    const one = await documentLs.run!(ctx, documentLs.input.parse({ trash: true, query: 'old' }));
+    expect(one.documents.map((d) => d.name)).toEqual(['Old flow']);
+  });
+
   it('lists newest first with refs, and narrows by a query', async () => {
     const ctx = contextOf(fakeApi(library));
     const all = await documentLs.run!(ctx, documentLs.input.parse({}));

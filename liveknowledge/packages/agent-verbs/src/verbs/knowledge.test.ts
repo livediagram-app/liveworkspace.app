@@ -100,12 +100,19 @@ describe('context', () => {
     });
     expect(context.text!(out)).toEqual([
       'Handbook · 4 pages · reviews every 90 days · AI Editing: suggest edits only · you act as participate · scopes: read, suggest · 20 of 8000 tokens',
-      'AI Editing is Suggest Edits Only: change a page with suggest_edit, for a person to accept. write_page is refused.',
+      'AI Editing is Suggest Edits Only: change a page with liveknowledge suggest, for a person to accept. liveknowledge write is refused.',
       '',
       '--- "Deploys" (deploys) · verified 2026-10-01, review due 2026-12-30',
       'On Tuesdays.',
       'left out (over the budget): "Holidays" (holidays), 9000 tokens',
     ]);
+  });
+
+  it('counts one page in the singular', async () => {
+    const { ctx } = setup({ [`${base}/context`]: { ...answer, pageCount: 1 } });
+    expect(context.text!(await run(context, ctx, { doc: DOC_A }))[0]).toContain(
+      'Handbook · 1 page · ',
+    );
   });
 
   it('states the knowledgebase’s Review Period once, whatever it is', async () => {

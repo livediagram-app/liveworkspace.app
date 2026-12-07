@@ -10,6 +10,7 @@ import { columns } from '../listing';
 import {
   RULE_RUNS_DEFAULT,
   RULE_RUNS_MAX,
+  ruleBodyOf,
   type RuleChange,
   type RuleListing,
   type RuleListingInput,
@@ -99,7 +100,7 @@ export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBindi
   const tabFlag = z.string().optional().describe('The tab the run is about, by its id or name');
 
   const LS_HINT = `list the rules with: ${cli} rule ls <${arg}>`;
-  const FORMAT_HINT = `the rule format is change_rules’ (${cli} rule get <${arg}> <rule> prints one): {"name":"Comments by email","trigger":{"kind":"comment_added"},"steps":[{"kind":"email","to":{"owner":true},"subject":"New comment","body":"{{comment}}"}]}`;
+  const FORMAT_HINT = `a rule is a JSON object, as ${cli} rule get <${arg}> <rule> prints one: {"name":"Comments by email","trigger":{"kind":"comment_added"},"steps":[{"kind":"email","to":{"owner":true},"subject":"New comment","body":"{{comment}}"}]}`;
 
   const itemOf = (ctx: VerbContext, input: Record<string, unknown>) =>
     resolveFile(ctx.api, input[arg] as string, ctx.host, ctx.log);
@@ -143,14 +144,9 @@ export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBindi
 
   // A JSON object from a file or stdin, or a usage refusal saying what it should be.
   async function objectFrom(ctx: VerbContext, path: string): Promise<Record<string, unknown>> {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(await ctx.readInput(path));
-    } catch {
-      parsed = undefined;
-    }
-    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed))
-      return parsed as Record<string, unknown>;
+    // A file that cannot be read is refused as one that is no rule.
+    const body = ruleBodyOf(await ctx.readInput(path).catch(() => ''));
+    if (body) return body;
     throw new VerbRefusal({
       status: 400,
       code: 'usage',

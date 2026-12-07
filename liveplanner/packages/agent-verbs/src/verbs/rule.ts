@@ -8,6 +8,7 @@ import { readRuleListing, type RuleListing } from '../rules/rule-read';
 import { applyRuleChanges, type RuleChange } from '../rules/rule-changes';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { columns, projectOf } from './shared';
+import { ruleBodyOf } from '@liveworkspace/agent-verbs/rules';
 
 const projectArg = z.string().describe('A name, id prefix or liveplanner URL');
 const ruleArg = z.string().describe('The rule, by its id or exact name');
@@ -16,7 +17,7 @@ const fileArg = z.string().describe('A JSON file, or - for stdin');
 
 const LS_HINT = 'list the rules with: liveplanner rule ls <project>';
 const FORMAT_HINT =
-  'the rule format is change_rules’ (liveplanner rule get <project> <rule> prints one): {"name":"Done stamp","trigger":{"kind":"card_moved","to":["Done"]},"steps":[{"kind":"add_label","label":"shipped"}]}';
+  'a rule is a JSON object, as liveplanner rule get <project> <rule> prints one: {"name":"Done stamp","trigger":{"kind":"card_moved","to":["Done"]},"steps":[{"kind":"add_label","label":"shipped"}]}';
 
 const ruleOut = z.object({
   id: z.string(),
@@ -102,14 +103,9 @@ async function changeOne(
 
 // A JSON object from a file or stdin, or a usage refusal saying what it should be.
 async function objectFrom(ctx: VerbContext, path: string): Promise<Record<string, unknown>> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(await ctx.readInput(path));
-  } catch {
-    parsed = undefined;
-  }
-  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed))
-    return parsed as Record<string, unknown>;
+  // A file that cannot be read is refused as one that is no rule.
+  const body = ruleBodyOf(await ctx.readInput(path).catch(() => ''));
+  if (body) return body;
   throw new VerbRefusal({
     status: 400,
     code: 'usage',

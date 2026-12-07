@@ -112,7 +112,7 @@ describe('rule add and rule set', () => {
 
   it('refuses a file that is not a JSON object, with the format', async () => {
     const { ctx } = ctxWith([listed()], { 'list.json': '[1]', 'bad.json': 'nope' });
-    for (const file of ['list.json', 'bad.json'])
+    for (const file of ['list.json', 'bad.json', 'missing.json'])
       await expect(ruleAdd.run!(ctx, { project: DOC_A, file })).rejects.toMatchObject({
         status: 400,
         code: 'usage',

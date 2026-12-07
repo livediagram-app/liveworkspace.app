@@ -23,6 +23,8 @@ describe('argvToOperationLine', () => {
     expect(argvToOperationLine('connect', ['web', 'api', 'label=calls'])).toBe(
       'connect web -> api label=calls',
     );
+    // A quoted arrow the person typed themselves is kept, never doubled.
+    expect(argvToOperationLine('connect', ['web', '->', 'api'])).toBe('connect web -> api');
     expect(argvToOperationLine('connect', ['web'])).toBe('connect web');
   });
 });

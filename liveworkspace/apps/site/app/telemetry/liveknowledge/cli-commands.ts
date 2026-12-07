@@ -13,6 +13,12 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'Write', command: 'write', what: 'writing a page directly' },
   { type: 'Move', command: 'move', what: 'moving a page in the tree' },
   {
+    type: 'Trash',
+    command: 'trash',
+    what: 'moving a page to the page Trash, or listing the Trash',
+  },
+  { type: 'Restore', command: 'restore', what: 'bringing a page back from the page Trash' },
+  {
     type: 'Approval',
     command: 'approval',
     what: 'asking for a page to be approved, or taking the request back',

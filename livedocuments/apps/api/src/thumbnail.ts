@@ -73,10 +73,12 @@ export async function firstPageHasElements(env: DocumentEnv, documentId: string)
 // One tab drawn by the shared renderer, for `GET .../tabs/:tabId/render.svg` (docs/specs/015-api/api.md): the
 // CLI's pull --svg and tab render, and any script. Unlike a preview it draws an empty tab too, and with no image
 // store its images keep their placeholders. Null when the tab is not in the document or its body does not parse.
+// `page` (1-based) draws that page of a Pages tab alone, as an export draws it; null when the tab has no such page.
 export async function renderTabSvg(
   env: DocumentEnv,
   documentId: string,
   tabId: string,
+  page?: number,
 ): Promise<string | null> {
   let stored: Awaited<ReturnType<typeof getTab>>;
   try {
@@ -87,16 +89,29 @@ export async function renderTabSvg(
   }
   if (!stored) return null;
   const tab = migrateStoredTab({ ...stored, elements: stored.elements ?? [] });
+  const onePage = page === undefined ? undefined : laidOutPagesOf(tab)[page - 1];
+  if (page !== undefined && !onePage) return null;
   const [images] = await Promise.all([
-    loadEmbeddedImages(env, documentId, tab),
+    loadEmbeddedImages(
+      env,
+      documentId,
+      onePage
+        ? {
+            ...tab,
+            elements: elementsOnPage(tab.elements, laidOutPagesOf(tab), onePage.id),
+            pages: pagesOf(tab).filter((p) => p.id === onePage.id),
+          }
+        : tab,
+    ),
     // A map's land (docs/specs/009-elements/map.md), loaded only when the tab has one.
     ensureMapGeometry(tab.elements),
   ]);
-  return renderElementsToSvg(tab, {
-    resolveImageHref: (id) => images.get(id),
+  const drawWith = {
+    resolveImageHref: (id: string) => images.get(id),
     resolveIconArt: resolveIconExportArt,
     resolveStickerArt,
-  });
+  };
+  return onePage ? renderPageToSvg(tab, onePage, drawWith) : renderElementsToSvg(tab, drawWith);
 }
 
 // Turn a stored tab body into an SVG, for the first tab or one tab. Null when the body is absent, unparseable, or has

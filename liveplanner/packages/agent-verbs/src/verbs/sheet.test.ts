@@ -65,6 +65,16 @@ describe('sheet ls and get', () => {
     expect(sheetGet.text!(out).at(-1)).toBe(out.note);
   });
 
+  it('prints the range as CSV with --csv, every row, values as shown', async () => {
+    const { ctx } = ctxWith();
+    const out = await sheetGet.run!(
+      ctx,
+      sheetGet.input.parse({ project: DOC_A, sheet: 'Costs', range: 'A2:B3', csv: true }),
+    );
+    expect(out.csv).toMatch(/\r\n$/);
+    expect(sheetGet.text!(out)).toEqual(out.csv!.split('\r\n').slice(0, -1));
+  });
+
   it('prints each cell, a formula with what it works out to', async () => {
     const { ctx } = ctxWith();
     const out = await sheetGet.run!(

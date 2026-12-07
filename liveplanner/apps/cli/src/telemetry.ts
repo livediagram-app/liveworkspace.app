@@ -6,7 +6,8 @@
 import { errorTypeToken, pascalToken } from '@liveplanner/api-schema';
 import { ApiError, postEvents } from '@liveworkspace/api-client';
 import type { ConfigFile } from '@liveworkspace/cli-kit/config-file';
-import { cacheDir } from './config/paths';
+import { suiteCacheDir } from '@liveworkspace/cli-kit/paths';
+import { PRODUCT } from './product';
 import type { DebugLog } from './debug';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { isNetworkFailure } from './output/failure-of';
@@ -14,7 +15,7 @@ import { isNetworkFailure } from './output/failure-of';
 const TELEMETRY_FLUSH_TIMEOUT_MS = 300;
 
 export const telemetryNotice = (host: string) =>
-  `liveplanner counts which commands succeed (the command's name only: never arguments, plans or hosts) and sends the count to ${host}. Turn it off: liveplanner telemetry off, or LIVEWORKSPACE_TELEMETRY=0.`;
+  `liveworkspace counts which commands succeed, for every app (the command's name only: never arguments, items or hosts), and sends the count to ${host}. Turn it off: liveworkspace telemetry off, or LIVEWORKSPACE_TELEMETRY=0.`;
 
 export type TelemetrySink = { io: CliIo; apiBase: string; log: DebugLog };
 
@@ -44,14 +45,16 @@ export async function report(
   sink.log(`telemetry sent ${category}·${action}·${type}`);
 }
 
-const statePath = (io: CliIo) => `${cacheDir(io)}/state.json`;
+// One notice for the whole package: its state sits in the suite's cache folder, which every app reads.
+const stateDir = (io: CliIo) => suiteCacheDir(io, PRODUCT);
+const statePath = (io: CliIo) => `${stateDir(io)}/state.json`;
 
 async function noticeOnce(sink: TelemetrySink, host: string): Promise<void> {
   const { io } = sink;
   const state = await io.files.read(statePath(io));
   if (state !== null && state.includes('telemetryNoticeAt')) return;
   io.stderr(`${telemetryNotice(host)}\n`);
-  await io.files.mkdir(cacheDir(io), 0o700);
+  await io.files.mkdir(stateDir(io), 0o700);
   await io.files.write(statePath(io), JSON.stringify({ telemetryNoticeAt: io.now() }), 0o600);
 }
 

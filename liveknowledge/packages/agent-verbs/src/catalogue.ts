@@ -50,6 +50,7 @@ import { tabLint, tabLs, tabView } from './verbs/tab';
 import { pagesVerbs } from './verbs/pages';
 import { knowledgeVerbs } from './verbs/knowledge';
 import { pageFeedbackVerbs } from './verbs/page-feedback';
+import { pageTrashVerbs } from './verbs/page-trash';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
 import { ruleVerbs } from './rules';
@@ -59,6 +60,7 @@ export const VERBS: readonly Verb[] = [
   ...knowledgeVerbs,
   // Approval and a page's comments (verbs/page-feedback.ts).
   ...pageFeedbackVerbs,
+  ...pageTrashVerbs,
   documentLs,
   documentView,
   documentCreate,
@@ -158,6 +160,8 @@ export const TOP_LEVEL = [
   'write',
   'move',
   'gap',
+  'trash',
+  'restore',
   'approval',
   'comments',
   'discuss',

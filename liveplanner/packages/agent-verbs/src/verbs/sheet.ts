@@ -9,6 +9,7 @@ import { addSheet } from '../sheets/add-sheet';
 import { changeSheet } from '../sheets/change-sheet';
 import { listSheets } from '../sheets/sheet-listing';
 import { readSheet } from '../sheets/read-sheet';
+import { cellsCsv } from '../sheets/cells-csv';
 import type { SheetChange } from '../sheets/sheet-change-build';
 import { columns, projectOf } from './shared';
 
@@ -91,10 +92,18 @@ export const sheetGet = defineVerb({
     project: projectArg,
     sheet: sheetArg,
     range: z.string().optional().describe('A cell or range in A1 form, like A1:D20'),
+    csv: z
+      .boolean()
+      .optional()
+      .describe(
+        'Print the range as CSV instead: every row, the values as shown (what sheet add --csv reads)',
+      ),
   }),
   output: z.object({
     title: z.string(),
     range: z.string(),
+    // The range as CSV, under --csv.
+    csv: z.string().optional(),
     cells: z.array(
       z.object({
         at: z.string(),
@@ -117,26 +126,31 @@ export const sheetGet = defineVerb({
       range: read.range,
       cells: read.cells,
       ...(read.note ? { note: read.note } : {}),
+      ...(input.csv ? { csv: cellsCsv(read.range, read.cells) } : {}),
     };
   },
-  text: ({ cells, note }) => [
-    ...columns(
-      cells.map((c) => [
-        c.at,
-        c.input.startsWith('=') || !c.input ? `${c.input}  → ${c.display}` : c.input,
-      ]),
-    ),
-    ...(note ? [note] : []),
-  ],
+  text: ({ cells, note, csv }) =>
+    csv !== undefined
+      ? csv.split('\r\n').slice(0, -1)
+      : [
+          ...columns(
+            cells.map((c) => [
+              c.at,
+              c.input.startsWith('=') || !c.input ? `${c.input}  → ${c.display}` : c.input,
+            ]),
+          ),
+          ...(note ? [note] : []),
+        ],
   quiet: ({ cells }) => cells.map((c) => c.display),
   listKey: 'cells',
   cli: {
     positionals: ['project', 'sheet', 'range'],
     examples: [
       'liveplanner sheet get "Budget 2027" Costs',
-      'liveplanner sheet get 3f9c Costs B2:D40',
+      'liveplanner sheet get 3f9c Costs B2:D40 --csv > costs.csv',
     ],
-    prints: '<cell>  <input>, and → <value> after a formula, one cell a line',
+    prints:
+      '<cell>  <input>, and → <value> after a formula, one cell a line; under --csv, the rows as CSV',
   },
 });
 

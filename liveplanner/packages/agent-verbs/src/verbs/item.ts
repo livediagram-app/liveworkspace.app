@@ -86,7 +86,10 @@ async function changeOne(
       status: 400,
       code: result.refusal.code,
       message: result.refusal.message,
-      hint: 'list the columns, card types and fields with: liveplanner item ls <project>',
+      hint:
+        state.plan.boards.length === 0
+          ? `add a board first: liveplanner board add ${JSON.stringify(projectRef)} --preset kanban`
+          : 'list the columns, card types and fields with: liveplanner item ls <project>',
     });
   // An add, set or move that was not refused always answers its item.
   return { item: result.touched[0]!, types: state.plan.types };
@@ -144,12 +147,15 @@ function closedLeftOutLine(closed: number): string {
   );
 }
 
+// The no-board note in the CLI's words: its command where the tool's note names add_board.
+const NO_BOARD_CLI_LINE = NO_BOARD_HINT.replace('add_board', 'liveplanner board add');
+
 export const itemLs = defineVerb({
   id: 'item.ls',
   summary: 'The items of a plan',
   description:
     'Lists the items Plan boards show: number, type, status and title, narrowed by types, columns, text or when ' +
-    'they changed. Every card is listed unless --query or --updated-since is given; then, as list_items does, a ' +
+    'they changed. Every card is listed unless --query or --updated-since is given; then a ' +
     'closed card (in a done column, trashed or archived) is left out unless --include-closed is, or --status names ' +
     'its column.',
   behaviour: 'read',
@@ -170,9 +176,7 @@ export const itemLs = defineVerb({
     updatedSince: z
       .string()
       .optional()
-      .describe(
-        'Only items changed at or after this ISO date or time (2026-11-01, 2026-11-01T09:00:00Z)',
-      ),
+      .describe('Only items changed at or after this ISO date or time (2026-11-01)'),
     includeClosed: z
       .boolean()
       .optional()
@@ -234,7 +238,7 @@ export const itemLs = defineVerb({
         (b.widgets?.length ? ` | Widgets: ${b.widgets.join(', ')}` : ''),
     );
     return {
-      boards: state.plan.boards.length === 0 ? [NO_BOARD_HINT] : boards,
+      boards: state.plan.boards.length === 0 ? [NO_BOARD_CLI_LINE] : boards,
       items: kept.map((item) => {
         const i = lister(item);
         const assistant = itemAssistantOf(item);

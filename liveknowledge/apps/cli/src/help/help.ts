@@ -4,8 +4,9 @@
 import { COMMAND_ALIASES, RESOURCES, verbsOf, type Verb } from '@liveknowledge/agent-verbs';
 import { fieldsOf, flagOf, keyOf, restName } from '@liveworkspace/cli-kit/fields';
 
-// 540 since approval, comments and discuss joined the top level (docs/specs/030-knowledgebase/approval.md).
-export const HELP_TOP_MAX_TOKENS = 540;
+// 540 since approval, comments and discuss joined the top level (docs/specs/030-knowledgebase/approval.md); 560 since
+// trash and restore did (the page Trash).
+export const HELP_TOP_MAX_TOKENS = 560;
 export const HELP_RESOURCE_MAX_TOKENS = 250;
 export const HELP_VERB_MAX_TOKENS = 400;
 
@@ -63,6 +64,7 @@ export function topHelp(): string {
     '',
     '  context, pages, search, read    read a knowledgebase',
     '  new, suggest, write, move, gap  change its pages; report a gap',
+    '  trash, restore                  the page Trash: move a page in, bring one back',
     '  approval, comments, discuss     ask for approval; comment',
     '  import, export                  a Markdown folder in or out',
     '',
@@ -103,6 +105,9 @@ export function resourceHelp(resource: string): string {
   ].join('\n');
 }
 
+// A flag name longer than this (an enum's every value) keeps its description beside it, out of the column.
+const FLAG_COLUMN_MAX = 28;
+
 export function verbHelp(verb: Verb): string {
   const command = verb.id.includes('.') ? verb.id.replace('.', ' ') : verb.id;
   const positionals = verb.cli?.positionals ?? [];
@@ -118,13 +123,19 @@ export function verbHelp(verb: Verb): string {
     ...positionals.map(shown),
     ...(fields.some((f) => !keys.includes(f.key)) ? ['[flags]'] : []),
   ].join(' ');
-  const flags = fields
+  const named = fields
     .filter((f) => !keys.includes(f.key))
     .map((f) => {
       const short = verb.cli?.flags?.[f.key]?.short;
       const name = `${short ? `-${short}, ` : ''}${flagOf(f.key)}${f.kind === 'boolean' ? '' : ` <${f.values ? f.values.join('|') : f.kind === 'number' ? 'n' : 'text'}>`}`;
-      return `  ${name}  ${f.description}`;
+      return { name, description: f.description };
     });
+  // The descriptions in one column, past the longest name that is not a long list of values.
+  const column = Math.max(
+    0,
+    ...named.map((f) => f.name.length).filter((n) => n <= FLAG_COLUMN_MAX),
+  );
+  const flags = named.map(({ name, description }) => `  ${name.padEnd(column)}  ${description}`);
   return [
     verb.description,
     '',

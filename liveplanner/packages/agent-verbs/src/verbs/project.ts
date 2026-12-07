@@ -5,6 +5,7 @@ import { defineVerb } from '../define';
 import { ARCHIVED_READ_MAX } from '@liveworkspace/agent-verbs/verbs/archive';
 import { listAllProjects, searchProjects, type FoundProject } from '../find-projects';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
+import { readTrash } from '@liveworkspace/agent-verbs/trash';
 import { columns, day, projectOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
 const listedProject = z.object({
@@ -13,6 +14,8 @@ const listedProject = z.object({
   name: z.string(),
   library: z.string(),
   updated: z.string(),
+  // In the Trash: how long until it is purged.
+  purges: z.string().optional(),
 });
 type ListedProject = z.infer<typeof listedProject>;
 
@@ -42,7 +45,14 @@ export function projectListText({
 }): string[] {
   return [
     ...(projects.length === 0 ? [query ? `no plans match "${query}"` : 'no plans'] : []),
-    ...columns(projects.map((d) => [d.ref, JSON.stringify(d.name), d.library, d.updated])),
+    ...columns(
+      projects.map((d) => [
+        d.ref,
+        JSON.stringify(d.name),
+        d.library,
+        d.purges ? `deleted ${d.updated} · purged in ${d.purges}` : d.updated,
+      ]),
+    ),
     ...(more > 0 ? [moreLine(projects.length, more, LIST_MAX_LIMIT, 'narrow with a query')] : []),
   ];
 }
@@ -63,6 +73,12 @@ export const projectLs = defineVerb({
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
     archived: z.boolean().optional().describe('List your Archived plans instead'),
+    trash: z
+      .boolean()
+      .optional()
+      .describe(
+        'List the Trash instead: newest deleted first, each until it is purged (liveplanner project restore brings one back)',
+      ),
   }),
   output: z.object({
     projects: z.array(listedProject),
@@ -70,7 +86,25 @@ export const projectLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'projects',
-  run: async (ctx, { query, limit, archived }) => {
+  run: async (ctx, { query, limit, archived, trash }) => {
+    if (trash) {
+      const trashed = await readTrash(ctx.api, ctx.now());
+      const trashRefs = shortestUniquePrefixes(trashed.map((d) => d.id));
+      const q = query?.toLowerCase();
+      const kept = q ? trashed.filter((d) => d.name.toLowerCase().includes(q)) : trashed;
+      return {
+        projects: kept.slice(0, limit).map((d) => ({
+          ref: trashRefs.get(d.id)!,
+          id: d.id,
+          name: d.name,
+          library: d.library,
+          updated: day(d.trashedAt),
+          purges: d.purgesIn,
+        })),
+        more: Math.max(0, kept.length - limit),
+        ...(query ? { query } : {}),
+      };
+    }
     // Archived files are in no live library: the index lists them, one page.
     const all = archived
       ? await searchProjects(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
@@ -88,7 +122,7 @@ export const projectLs = defineVerb({
   quiet: ({ projects }) => projects.map((d) => d.ref),
   cli: {
     positionals: ['query'],
-    examples: ['liveplanner project ls', 'liveplanner project ls auth --limit 5'],
+    examples: ['liveplanner project ls', 'liveplanner project ls auth --limit 5 --trash'],
     prints: 'one plan a line: ref, name, library, last saved',
   },
 });
