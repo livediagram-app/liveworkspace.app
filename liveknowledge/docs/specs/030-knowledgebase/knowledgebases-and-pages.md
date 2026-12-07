@@ -212,9 +212,19 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
   | See the Trash, Restore a page     | yes    | yes         | no     |
   | Delete Forever, Empty Trash       | yes    | no          | no     |
 
-  A link confined to one page and a Community visitor never see it. An agent's page delete (the MCP server's
-  `delete_document` with a page, the CLI's `tab rm`, `DELETE .../tabs/<page>`) also moves the page to the Trash, and
-  says so in its result; an agent never lists, restores or empties the Trash, which is a person's in the editor.
+  A link confined to one page and a Community visitor never see it.
+
+- **Agents** (owner 2026-12-07, Work Tracker 1626). An agent moves a page to the Trash with the MCP server's
+  `trash_knowledge_page` (`trash_page` in liveknowledge's own tool list), by the page's id or its title, through
+  `POST .../trash/<page>`: the page and every page under it go, as the editor's Delete takes them, and the answer
+  names how many pages moved and that `restore_knowledge_page` brings them back. `delete_knowledgebase` with a page
+  goes the same way. A title several pages share is refused, naming each by its id; an unknown page is refused, naming
+  the pages there are. `list_knowledge_page_trash` lists the Trash and `restore_knowledge_page` restores a page with
+  its subpages, so an agent can undo its own move. Only an Editor's connection may: the same gate as the editor's
+  Delete, Restore and Trash list (a Participant's token writes no page, a Viewer's reads). The last page is refused,
+  and so is a page with a locked page in it, as in the editor. No agent deletes a page forever or empties the Trash:
+  those doors refuse a token (`403 trash_is_a_persons`) and stay a person's, in the editor. `DELETE .../tabs/<page>`
+  (the CLI's `tab rm`) still moves that one page alone, as before.
 
 ## The knowledgebase's menu
 
