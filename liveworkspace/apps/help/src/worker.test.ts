@@ -68,4 +68,13 @@ describe('the help Worker', () => {
     expect(moved.headers.get('Location')).toBe('/tabs/using-tabs/');
     expect((await worker.fetch(get('/', '*/*', 'POST'), env)).status).toBe(405);
   });
+
+  it('sends a page asked for without its trailing slash to the slashed one, query kept', async () => {
+    for (const accept of ['text/html', 'text/markdown']) {
+      const res = await worker.fetch(get('/tabs/using-tabs?ref=settings', accept), env);
+      expect(res.status).toBe(308);
+      expect(res.headers.get('Location')).toBe('/tabs/using-tabs/?ref=settings');
+      expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+    }
+  });
 });
