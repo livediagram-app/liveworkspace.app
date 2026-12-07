@@ -1,9 +1,10 @@
 // The item menu (extension.md "Item menu"): a right-click (or the keyboard's menu key) on any item in the popup, the
 // new tab or the side panel. Open, Open in Side Panel, Copy Link, Copy View Link and Copy Edit Link (a share link to
-// hand someone, made if the item has none), Pin or Unpin, and Move to Trash, which asks once first. A copy says so in
-// place before the menu goes.
+// hand someone, made if the item has none), Pin or Unpin, and Move to Trash, which asks once first and then offers Undo
+// for a few seconds. A copy says so in place before the menu goes; a failure says what to do, never an internal name.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ItemView } from '../shared/types';
+import { failureText } from '../shared/rpc';
 import { copyText } from './clipboard';
 import { CheckIcon, LinkIcon, OpenIcon, PanelIcon, PeopleIcon, StarIcon, TrashIcon } from './icons';
 import { rpc } from './rpc';
@@ -18,6 +19,8 @@ type Host = {
   onPinned?: (item: ItemView, on: boolean) => void;
   /** After a move to the Trash, so the list can drop it. */
   onTrashed?: (item: ItemView) => void;
+  /** After Undo brings a trashed item back, so the list can show it again. */
+  onRestored?: (item: ItemView) => void;
   /** Open in Side Panel is offered unless the menu is in the panel already. */
   inPanel?: boolean;
 };
@@ -44,11 +47,13 @@ export function useItemMenu(host: Host) {
 
 type Step =
   | { kind: 'menu' }
-  | { kind: 'done'; message: string }
+  | { kind: 'done'; message: string; undo?: () => Promise<void> }
   | { kind: 'confirm' }
   | { kind: 'error'; message: string };
 
 const DONE_MS = 900;
+/** How long Undo stays after a move to the Trash. */
+export const UNDO_MS = 5000;
 const EDGE = 8;
 
 function ItemMenu({
@@ -58,6 +63,7 @@ function ItemMenu({
   pinned,
   onPinned,
   onTrashed,
+  onRestored,
   inPanel = false,
   onClose,
 }: Host & { item: ItemView; at: MenuAt; onClose: () => void }) {
@@ -103,21 +109,19 @@ function ItemMenu({
 
   useEffect(() => {
     if (step.kind !== 'done') return;
-    const id = setTimeout(onClose, DONE_MS);
+    const id = setTimeout(onClose, step.undo ? UNDO_MS : DONE_MS);
     return () => clearTimeout(id);
   }, [step, onClose]);
 
-  const run = async (work: () => Promise<string | null>) => {
+  const run = async (work: () => Promise<string | Step | null>) => {
     setBusy(true);
     try {
-      const message = await work();
-      if (message) setStep({ kind: 'done', message });
+      const done = await work();
+      if (typeof done === 'string') setStep({ kind: 'done', message: done });
+      else if (done) setStep(done);
       else onClose();
     } catch (error) {
-      setStep({
-        kind: 'error',
-        message: error instanceof Error && error.message ? error.message : 'That didn’t work',
-      });
+      setStep({ kind: 'error', message: failureText(error, 'That didn’t work. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -163,7 +167,21 @@ function ItemMenu({
           className="flex items-center gap-2 px-2.5 py-2 font-semibold text-emerald-700 dark:text-emerald-400"
         >
           <CheckIcon size={14} />
-          {step.message}
+          <span className="min-w-0 flex-1">{step.message}</span>
+          {step.undo && (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busy}
+              onClick={() => {
+                const undo = step.undo;
+                if (undo) void run(async () => (await undo(), 'Back where it was'));
+              }}
+              className="rounded-md px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              Undo
+            </button>
+          )}
         </p>
       ) : step.kind === 'confirm' ? (
         <div className="px-2.5 pt-1 pb-2">
@@ -187,7 +205,14 @@ function ItemMenu({
                 void run(async () => {
                   await rpc.trash({ id: item.id });
                   onTrashed?.(item);
-                  return 'Moved to the Trash';
+                  return {
+                    kind: 'done',
+                    message: 'Moved to the Trash',
+                    undo: async () => {
+                      await rpc.restore({ id: item.id });
+                      onRestored?.(item);
+                    },
+                  } satisfies Step;
                 })
               }
               className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"

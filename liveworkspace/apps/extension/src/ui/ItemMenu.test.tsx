@@ -6,12 +6,14 @@ import { resetChrome } from '../test/setup';
 const rpc = vi.hoisted(() => ({
   shareLink: vi.fn(async () => 'https://www.liveplanner.app/project/shared?s=abc'),
   trash: vi.fn(async () => undefined),
+  restore: vi.fn(async () => undefined),
   pin: vi.fn(async () => undefined),
   openInPanel: vi.fn(async () => undefined),
 }));
 vi.mock('./rpc', () => ({ rpc }));
 
-import { useItemMenu } from './ItemMenu';
+import { RpcError, UPDATING } from '../shared/rpc';
+import { UNDO_MS, useItemMenu } from './ItemMenu';
 
 const item: ItemView = {
   id: 'plan1',
@@ -25,7 +27,7 @@ const item: ItemView = {
   call: null,
 };
 
-const host = { onOpen: vi.fn(), onPinned: vi.fn(), onTrashed: vi.fn() };
+const host = { onOpen: vi.fn(), onPinned: vi.fn(), onTrashed: vi.fn(), onRestored: vi.fn() };
 
 function Card({ pinned = new Set<string>() }: { pinned?: Set<string> }) {
   const menu = useItemMenu({ ...host, pinned });
@@ -96,6 +98,63 @@ describe('item menu', () => {
     await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
     expect(rpc.trash).toHaveBeenCalledWith({ id: 'plan1' });
     expect(host.onTrashed).toHaveBeenCalledWith(item);
+    expect(screen.getByRole('status').textContent).toContain('Moved to the Trash');
+  });
+
+  it('offers Undo after a move to the Trash, which brings it back', async () => {
+    render(<Card />);
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Undo' })));
+    expect(rpc.restore).toHaveBeenCalledWith({ id: 'plan1' });
+    expect(host.onRestored).toHaveBeenCalledWith(item);
+    expect(screen.getByRole('status').textContent).toBe('Back where it was');
+  });
+
+  it('keeps Undo up for its few seconds, then closes', async () => {
+    vi.useFakeTimers();
+    try {
+      render(<Card />);
+      openMenu();
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+      await act(async () =>
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })),
+      );
+      act(() => {
+        vi.advanceTimersByTime(UNDO_MS - 1);
+      });
+      expect(screen.getByRole('menuitem', { name: 'Undo' })).toBeTruthy();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.queryByRole('menu')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says what to do when the background is restarting, never the call’s name', async () => {
+    rpc.trash.mockRejectedValueOnce(new RpcError('updating', UPDATING));
+    render(<Card />);
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(screen.getByRole('alert').textContent).toBe(UPDATING);
+    expect(host.onTrashed).not.toHaveBeenCalled();
+  });
+
+  it('words a sign-in failure, and falls back when a failure has no words', async () => {
+    rpc.trash.mockRejectedValueOnce(new RpcError('signed_out', 'Unauthorized', 401));
+    render(<Card />);
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(screen.getByRole('alert').textContent).toBe('Sign in to liveworkspace first.');
+    rpc.trash.mockRejectedValueOnce(new Error(''));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(screen.getByRole('alert').textContent).toBe('That didn’t work. Try again.');
   });
 
   it('pins and unpins, offers the side panel, and closes on Escape', async () => {

@@ -149,6 +149,35 @@ describe('the new tab', () => {
     });
   });
 
+  it('moves a card to the Trash through the background, and Undo brings it back', async () => {
+    await writeSettings({ newTab: true });
+    answer({
+      session: { signedIn: true, sub: 'me', email: null, teams: [] },
+      home: { recent: [item], pins: [], live: [], editing: 0 },
+      dueCards: [],
+      inbox: { count: 0, rows: [] },
+      preview: null,
+      trash: null,
+      restore: null,
+    });
+    render(<NewTab />);
+    fireEvent.contextMenu(await screen.findByText('Checkout Flow'), { clientX: 20, clientY: 20 });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
+      rpc: 'trash',
+      arg: { id: 'abc123' },
+    });
+    // Only the menu's own heading still names it.
+    expect(screen.getAllByText('Checkout Flow')).toHaveLength(1);
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Undo' })));
+    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
+      rpc: 'restore',
+      arg: { id: 'abc123' },
+    });
+    expect(screen.getAllByText('Checkout Flow')).toHaveLength(2);
+  });
+
   it('searches, and Tab turns the box into a question for AI', async () => {
     await writeSettings({ newTab: true });
     answer({
