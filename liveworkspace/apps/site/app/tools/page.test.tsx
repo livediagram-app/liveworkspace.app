@@ -28,7 +28,7 @@ describe('/tools', () => {
     expect(screen.getByRole('heading', { name: 'Every app, from your terminal' })).toBeTruthy();
     // Until the store listing is published, Add to Chrome goes to the help article.
     expect(screen.getByRole('link', { name: 'Add to Chrome' }).getAttribute('href')).toBe(
-      'https://www.liveworkspace.app/help/supported-devices/browser-extension',
+      'https://www.liveworkspace.app/help/supported-devices/browser-extension/',
     );
     expect(screen.getByRole('link', { name: 'Read the CLI Guide' }).getAttribute('href')).toBe(
       '/help/developers/cli/',

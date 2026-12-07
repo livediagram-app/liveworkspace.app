@@ -167,7 +167,7 @@ export default function ToolsPage() {
                   <ArrowIcon aria-hidden />
                 </a>
                 <a
-                  href={`${EXTENSION_HELP_PATH}/`}
+                  href={EXTENSION_HELP_PATH}
                   className={buttonClassName({ variant: 'secondary', size: 'cta' })}
                 >
                   <ButtonContent>Read the Guide</ButtonContent>
