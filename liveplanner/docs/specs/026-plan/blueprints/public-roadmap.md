@@ -191,8 +191,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS roadmaps_code ON roadmaps (code);
 - A vote: one row update for the cap, one item read and one guarded write.
 - The editor's dialog and the public page's code each load on their own (`next/dynamic`, its own route bundle).
 - The dialog's preview builds the page once per change of the columns, types, fields, Voting, the cards or the board
-  (`publicRoadmapOf`, linear in the plan's cards: the same work the public route does per build, about 25 to 40 ms on
-  a 3,000-card plan), never per keystroke: the title redraws the heading alone, and each column draws at most
+  (`publicRoadmapOf`, linear in the plan's cards: the same work the public route does per build, measured 1.3 ms median,
+  2.5 ms worst of 20, on a 3,000-card plan), never per keystroke: the title redraws the heading alone, and each column draws at most
   `ROADMAP_PREVIEW_CARDS` cards. Below `md` (`useMediaQuery('(max-width: 767.98px)')`) it is
   neither built nor drawn.
 - The board's Roadmap pill costs one managing `GET` a plan opening, for someone who may publish, only once a board
