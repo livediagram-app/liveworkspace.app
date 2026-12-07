@@ -75,13 +75,15 @@ describe('HeaderMenus', () => {
     ]);
   });
 
-  it('opens Support with Help, Build with AI, Status, Telemetry and the GitHub repository, current under a subpath', () => {
+  it('opens Support with Help, the three ways in, Status, Telemetry and the GitHub repository, current under a subpath', () => {
     state.path = '/help/livediagram';
     act(() => root.render(<HeaderMenus />));
     const rows = open('Support');
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/help',
       '/ai',
+      '/cli',
+      '/extension',
       '/status',
       '/telemetry',
       PUBLIC_REPO_URL,
@@ -92,16 +94,23 @@ describe('HeaderMenus', () => {
       null,
       null,
       null,
+      null,
+      null,
     ]);
   });
 
-  it('lists Build with AI in Support, current on /ai', () => {
-    state.path = '/ai';
+  it.each([
+    ['/ai', 'Build with AIConnect your AI to every app'],
+    ['/cli', 'Build with CLIEvery app from your terminal'],
+    ['/extension', 'Web ExtensionEvery app beside every tab'],
+  ])('lists %s in Support, current on its own page alone', (path, text) => {
+    state.path = path;
     act(() => root.render(<HeaderMenus />));
     expect(trigger('Support').className).toContain('text-slate-900 dark:text-white');
-    const row = open('Support').find((r) => r.getAttribute('href') === '/ai')!;
-    expect(row.textContent).toContain('Build with AIConnect your AI to every app');
-    expect(row.getAttribute('aria-current')).toBe('page');
+    const rows = open('Support');
+    const row = rows.find((r) => r.getAttribute('href') === path)!;
+    expect(row.textContent).toContain(text);
+    expect(rows.filter((r) => r.getAttribute('aria-current') === 'page')).toEqual([row]);
   });
 
   it.each([true, false])('each button knows its menu’s pages without the rows (Pro %s)', (pro) => {
