@@ -95,7 +95,18 @@ function open(
   over: Record<string, unknown> = {},
   planOver: Record<string, unknown> = {},
 ) {
-  const undo = vi.fn();
+  // The editor's undo timeline (useItemUndo's mark): each write the turn makes is a step on it, undo takes one off.
+  const timeline = { branch: 0, total: 0 };
+  const stepped =
+    <A extends unknown[], R>(fn: (...a: A) => R) =>
+    (...a: A): R => {
+      timeline.branch += 1;
+      timeline.total += 1;
+      return fn(...a);
+    };
+  const undo = vi.fn(() => {
+    timeline.total -= 1;
+  });
   const moveItems = vi.fn();
   ctx.value = {
     accountUserId: 'u1',
@@ -105,6 +116,7 @@ function open(
     tabs: [tab],
     isReadOnly: false,
     undo,
+    undoMark: () => ({ ...timeline }),
     forms: { changeForm: vi.fn(), renameForm: vi.fn() },
     planTabs: { changeDashboard: vi.fn() },
     sheetsBridge: null,
@@ -121,6 +133,11 @@ function open(
     itemTypes: { catalogue: { version: 1, types: TYPES }, saveCatalogue: vi.fn() },
     ...planOver,
   };
+  const p = plan.value as Record<string, unknown>;
+  for (const k of ['addItems', 'moveItems', 'patchItems', 'trashItems'])
+    p[k] = stepped(p[k] as (...a: unknown[]) => unknown);
+  const types = p.itemTypes as { saveCatalogue: (...a: unknown[]) => unknown };
+  p.itemTypes = { ...types, saveCatalogue: stepped(types.saveCatalogue) };
   render(<PlanAiPanel onPopoverClose={() => {}} />);
   return { undo, moveItems };
 }

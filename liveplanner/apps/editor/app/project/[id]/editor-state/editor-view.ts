@@ -519,6 +519,8 @@ export function buildEditorView(slices: {
     toggleLockSelected: styleSlice.toggleLockSelected,
     toggleTextStyleSelected: styleSlice.toggleTextStyleSelected,
     undo: tabsSlice.undo,
+    // Where the undo timeline stands, for a Plan AI turn's own Undo (useItemUndo).
+    undoMark: projectSlice.itemUndo.mark,
     unresolveThread: collaborationSlice.unresolveThread,
     userPreferences: collaborationSlice.userPreferences,
     // The server copy merged in (or failed to arrive): a once-ever offer (the tours) waits for it, so a

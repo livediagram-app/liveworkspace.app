@@ -5,7 +5,12 @@ import type { PlanAiResponse } from '@liveplanner/api-schema';
 import type { PlanAiRole } from '@liveplanner/items';
 import { DraftRefusal } from '@/components/describe/draft-client';
 import { planAiRoleOf } from './usePlanAiHost';
-import { PLAN_AI_LOADING, PLAN_AI_MOVED_ON, usePlanAiRun } from './usePlanAiRun';
+import {
+  PLAN_AI_LOADING,
+  PLAN_AI_MOVED_ON,
+  PLAN_AI_UNDO_STALE,
+  usePlanAiRun,
+} from './usePlanAiRun';
 import { PLAN_AI_NONE_MADE, PLAN_AI_SOME_MADE } from './plan-ai-lines';
 import type { PlanAiTab } from './plan-ai-host';
 import {
@@ -56,7 +61,18 @@ function setup(
   tab = host(),
   extra: { builtIn?: boolean; teamId?: string | null } = {},
 ) {
-  const undo = vi.fn();
+  // The editor's undo timeline: the turn's changes add their steps to it, the editor's undo takes one off.
+  const mark = { branch: 0, total: 0 };
+  const made = tab.apply;
+  tab.apply = vi.fn(async (changes: Parameters<PlanAiTab['apply']>[0]) => {
+    const applied = await made(changes);
+    mark.branch += applied.steps;
+    mark.total += applied.steps;
+    return applied;
+  });
+  const undo = vi.fn(() => {
+    mark.total -= 1;
+  });
   const view = renderHook(() =>
     usePlanAiRun({
       tabId: 't1',
@@ -67,9 +83,10 @@ function setup(
       teamId: extra.teamId ?? null,
       builtIn: extra.builtIn ?? false,
       undo,
+      undoMark: () => ({ ...mark }),
     }),
   );
-  return { run: view.result, tab, undo };
+  return { run: view.result, tab, undo, mark };
 }
 
 const last = () => planAiThread('t1').at(-1)!;
@@ -99,6 +116,33 @@ describe('usePlanAiRun', () => {
     act(() => run.current.undo(last().id));
     expect(undo).toHaveBeenCalledTimes(2);
     expect(tracked.at(-1)).toBe('Plan·Undone·PlanAiChange');
+  });
+
+  it('Undo leaves an edit made after the turn alone, and says to use the editor’s Undo (Work Tracker 1616)', async () => {
+    asked.fn.mockResolvedValue(answer());
+    const { run, undo, mark } = setup('edit');
+    act(() => void run.current.ask('Move the brief to Done'));
+    await waitFor(() => expect(last().status).toBe('done'));
+    // A widget added by hand after the turn: the turn's steps are no longer the newest.
+    mark.branch += 1;
+    mark.total += 1;
+    act(() => run.current.undo(last().id));
+    expect(undo).not.toHaveBeenCalled();
+    expect(last().undone).toBeUndefined();
+    expect(last().steps).toBe(0);
+    expect(last().lines.at(-1)).toEqual({ text: PLAN_AI_UNDO_STALE, ok: false });
+    expect(tracked).not.toContain('Plan·Undone·PlanAiChange');
+  });
+
+  it('Undo refuses once one of the turn’s steps was already undone with the editor’s Undo', async () => {
+    asked.fn.mockResolvedValue(answer());
+    const { run, undo, mark } = setup('edit');
+    act(() => void run.current.ask('Move the brief to Done'));
+    await waitFor(() => expect(last().status).toBe('done'));
+    mark.total -= 1;
+    act(() => run.current.undo(last().id));
+    expect(undo).not.toHaveBeenCalled();
+    expect(last().steps).toBe(0);
   });
 
   it('sends the last turns with a follow-up', async () => {
@@ -207,6 +251,7 @@ describe('usePlanAiRun', () => {
         teamId: null,
         builtIn: false,
         undo,
+        undoMark: () => ({ branch: 0, total: 0 }),
       }),
     );
     act(() => {

@@ -65,9 +65,14 @@ panel wears: the sparkle over a board, a sheet and a form, titled **AI**. Under 
   of that was made: the changes below are what was." Under it, who
   answered and, on the newest turn while its changes stand, **Undo**: it presses the editor's Undo once for each step
   the turn's changes took (one a turn on a form or a dashboard; on a board one each for new, moved, changed and
-  trashed cards; on a sheet one for the cells and one for its charts), and the box then reads **Undone** with its
-  lines struck through. Undo is offered only on the newest turn: an older turn's changes come back through the
-  editor's own Undo.
+  trashed cards; a card type change one more; on a sheet one for the cells and one for its charts), and the box then
+  reads **Undone** with its lines struck through. Undo is offered only on the newest turn: an older turn's changes
+  come back through the editor's own Undo. It takes back the turn's own steps and nothing else (Work Tracker 1616):
+  only while they are still the newest on the editor's undo timeline, all of them in place. When anything was changed
+  after the turn (a widget added, a card moved by hand) or one of its steps was already undone, pressing it changes
+  nothing: the Changes box gains the line "Something changed after this turn, so its Undo would take that back too.
+  Use the editor's Undo instead." and Undo goes. The editor's undo timeline is one stack of whole steps, so a step
+  under a later one can't be taken out on its own without taking the later one with it.
 - **The box**: the shared Ask box (`AskComposer`) with its AI pill (`AnswerWith`), placeholder "Ask or tell AI about
   this {board}", Enter to send. It is the one prompt field every AI box shares, so what it gains (a microphone, Work
   Tracker 1510) reaches this one too. **New Chat** clears the thread.

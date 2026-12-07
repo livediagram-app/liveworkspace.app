@@ -94,7 +94,10 @@ canEditCards)`; `latest()` builds the host from the newest values.
   (`plan-ai-client.ts`, a named refusal thrown as a `DraftRefusal` in the api's words), and on the answer, unless the
   answer's role or the editor's is a Viewer, builds the host again and makes the changes there, refusing if the tab
   changed meanwhile (`Plan·Changed·PlanAiChange` when any step was taken). Stop aborts and drops the answer. The
-  turn's Undo calls the editor's `undo` once a step, only on the newest turn (`Plan·Undone·PlanAiChange`).
+  turn's Undo calls the editor's `undo` once a step, only on the newest turn (`Plan·Undone·PlanAiChange`), and only when
+  the timeline's mark (`useItemUndo` `mark()`: `branch`, raised by every new step, and `total`, the history depth plus
+  the item journal's length) moved by exactly the turn's steps since the mark taken before its changes were made;
+  otherwise it adds `PLAN_AI_UNDO_STALE` to the turn's lines and sets its steps to 0 (Work Tracker 1616).
 
 ## Tests
 
