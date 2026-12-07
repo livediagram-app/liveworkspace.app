@@ -4,39 +4,54 @@ import { type App } from '@liveworkspace/index-client';
 import { APP_NAMES } from '@liveworkspace/sites';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
-import { WorkKinds, defaultTemplateHref, kitsUrl } from './WorkKinds';
-import { WORK_KINDS, WORK_KINDS_PER_APP, workTiles } from './work-kinds';
+import { WorkKinds, defaultStartHref, kitsUrl } from './WorkKinds';
+import { WORK_KINDS, WORK_KINDS_PER_APP, workKindQuery, workTiles } from './work-kinds';
 
 // What Home's hero pictures (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero"): each app's own
-// kinds, one per app under All, every set built the same way, each tile in its own app's colours and starting its
-// template.
+// kinds, one per app under All, every set built the same way, each tile in its own app's colours and opening its app's
+// start on its kind's category, before anything is made (Work Tracker 1617).
 
 const APPS = APP_NAMES;
 
-const EXPECTED: Record<App, { labels: string[]; templates: string[] }> = {
+const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
   livediagram: {
     labels: ['Flowchart', 'Mind Map', 'Whiteboard', 'Workshop'],
-    templates: ['flowchart', 'mindmap', 'whiteboard', 'blank-session'],
+    queries: [
+      'category=processes',
+      'category=ideas',
+      'mode=draw&category=recommended',
+      'mode=workshop&category=recommended',
+    ],
   },
   liveplanner: {
     labels: ['Board', 'Sheet', 'Dashboard', 'Form'],
-    templates: ['kanban', 'blank-spreadsheet', 'project-planner', 'blank-form'],
+    queries: ['category=boards', 'category=sheets', 'category=dashboards', 'category=forms'],
   },
   livedocuments: {
     labels: ['Article', 'Slide Deck', 'Infographic', 'Poster'],
-    templates: ['blank-article', 'blank-slide-deck', 'blank-infographic', 'event-poster'],
+    queries: [
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=events',
+    ],
   },
   livedesign: {
     labels: ['Logo', 'App Wireframe', 'Web Wireframe', 'Photo'],
-    templates: ['blank-logo', 'blank-wireframe-phone', 'blank-wireframe-browser', 'photo-edit'],
+    queries: [
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=photos',
+    ],
   },
   livehuddle: {
     labels: ['Virtual Office', 'Team Pod', 'Coworking Space', 'All-Hands Hall'],
-    templates: ['virtual-office', 'team-pod', 'coworking-space', 'all-hands-hall'],
+    queries: ['category=office', 'category=office', 'category=office', 'category=events'],
   },
   liveknowledge: {
     labels: ['Company Wiki', 'Team Handbook', 'Engineering Handbook', 'Runbooks'],
-    templates: ['company-knowledgebase', 'team-handbook', 'engineering-handbook', 'runbooks'],
+    queries: ['category=team', 'category=team', 'category=engineering', 'category=engineering'],
   },
 };
 
@@ -56,19 +71,18 @@ function shape(root: HTMLElement): string {
   return clone.outerHTML;
 }
 
-const href = (app: App, template: string, param: 'structure' | undefined = undefined) =>
-  `https://${app}.test/new?${param ?? (app === 'liveknowledge' ? 'structure' : 'template')}=${template}`;
+const href = (app: App, query: string) => `https://${app}.test/new?${query}`;
 
 describe('WorkKinds', () => {
-  it.each(APPS)('shows %s’s own kinds, each starting its template in its app', (app) => {
-    const { container } = render(<WorkKinds app={app} all={false} templateHref={href} />);
+  it.each(APPS)('shows %s’s own kinds, each opening its app’s start on its category', (app) => {
+    const { container } = render(<WorkKinds app={app} all={false} startHref={href} />);
     const set = screen.getByRole('region', { name: 'What you can make' });
     expect(set.getAttribute('data-work-kinds')).toBe(app);
     const tiles = tilesOf(container);
     expect(tiles.map((t) => t.textContent)).toEqual(EXPECTED[app].labels);
     expect(tiles.map((t) => t.getAttribute('data-work-app'))).toEqual(Array(4).fill(app));
     expect(tiles.map((t) => t.getAttribute('href'))).toEqual(
-      EXPECTED[app].templates.map((t) => href(app, t)),
+      EXPECTED[app].queries.map((q) => href(app, q)),
     );
     for (const [i, label] of EXPECTED[app].labels.entries())
       expect(within(set).getByRole('link', { name: `New ${label}` })).toBe(tiles[i]);
@@ -81,9 +95,7 @@ describe('WorkKinds', () => {
 
   it('builds every app’s set the same way: one layout, size and spacing', () => {
     const shapes = APPS.map((app) => {
-      const { container, unmount } = render(
-        <WorkKinds app={app} all={false} templateHref={href} />,
-      );
+      const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
       const s = shape(container.firstElementChild as HTMLElement);
       unmount();
       return s;
@@ -93,11 +105,9 @@ describe('WorkKinds', () => {
   });
 
   it('lays an app’s four two by two once the hero is wide, and All’s six three over three', () => {
-    const { container: one } = render(
-      <WorkKinds app="livehuddle" all={false} templateHref={href} />,
-    );
+    const { container: one } = render(<WorkKinds app="livehuddle" all={false} startHref={href} />);
     expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2 @4xl:grid-cols-2');
-    const { container: all } = render(<WorkKinds app="livehuddle" all templateHref={href} />);
+    const { container: all } = render(<WorkKinds app="livehuddle" all startHref={href} />);
     const grid = all.querySelector('ul')!.className;
     expect(grid).toContain('grid-cols-3');
     expect(grid).not.toContain('@4xl:grid-cols');
@@ -109,7 +119,7 @@ describe('WorkKinds', () => {
   });
 
   it('shows one per app under All, each in that app’s colours and named by its kind', () => {
-    const { container } = render(<WorkKinds app="liveplanner" all templateHref={href} />);
+    const { container } = render(<WorkKinds app="liveplanner" all startHref={href} />);
     const tiles = tilesOf(container);
     expect(tiles.map((t) => t.getAttribute('data-work-app'))).toEqual([...APPS]);
     expect(tiles).toHaveLength(6);
@@ -122,7 +132,7 @@ describe('WorkKinds', () => {
       'Knowledgebase',
     ]);
     expect(tiles.map((t) => t.getAttribute('href'))).toEqual(
-      APPS.map((app) => href(app, EXPECTED[app].templates[0]!)),
+      APPS.map((app) => href(app, EXPECTED[app].queries[0]!)),
     );
     expect(tiles[0]!.getAttribute('aria-label')).toBe('New Canvas in livediagram');
     expect(tiles[4]!.getAttribute('aria-label')).toBe('New Space in livehuddle');
@@ -131,15 +141,20 @@ describe('WorkKinds', () => {
     );
   });
 
-  it('starts the host app’s kinds on its own New route by default, and another app’s on its site', () => {
-    expect(defaultTemplateHref('livedesign')('livedesign', 'blank-logo')).toBe(
-      '/new?template=blank-logo',
+  it('opens the host app’s start on its own New route by default, and another app’s on its site', () => {
+    expect(defaultStartHref('livedesign')('livedesign', 'category=blank-pages')).toBe(
+      '/new?category=blank-pages',
     );
-    expect(defaultTemplateHref('livedesign')('liveplanner', 'kanban')).toBe(
-      'https://www.liveplanner.app/new?template=kanban',
+    expect(defaultStartHref('livedesign')('liveplanner', 'category=boards')).toBe(
+      'https://www.liveplanner.app/new?category=boards',
     );
     const { container } = render(<WorkKinds app="livedesign" all />);
-    expect(tilesOf(container)[3]!.getAttribute('href')).toBe('/new?template=blank-logo');
+    expect(tilesOf(container)[3]!.getAttribute('href')).toBe('/new?category=blank-pages');
+  });
+
+  it('names a mode only where the kind’s start is not the app’s first', () => {
+    expect(WORK_KINDS.livediagram.map(workKindQuery)).toEqual(EXPECTED.livediagram.queries);
+    expect(WORK_KINDS.liveplanner.every((k) => k.mode === undefined)).toBe(true);
   });
 
   it('draws a kind the host cannot start as a picture, not a link', () => {
@@ -147,7 +162,7 @@ describe('WorkKinds', () => {
       <WorkKinds
         app="livedesign"
         all={false}
-        templateHref={(app, t) => (t === 'photo-edit' ? null : href(app, t))}
+        startHref={(app, q) => (q === 'category=photos' ? null : href(app, q))}
       />,
     );
     const tiles = tilesOf(container);
@@ -158,9 +173,7 @@ describe('WorkKinds', () => {
 
   it('draws each picture without a raw colour, so the app’s ramp and the dark look reach every part', () => {
     for (const app of APPS) {
-      const { container, unmount } = render(
-        <WorkKinds app={app} all={false} templateHref={href} />,
-      );
+      const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
       for (const el of container.querySelectorAll('svg *')) {
         expect(el.getAttribute('fill')).toBeNull();
         expect(el.getAttribute('stroke')).toBeNull();
@@ -174,9 +187,7 @@ describe('WorkKinds', () => {
     const counts: number[] = [];
     const ms = cpuMsOf(() => {
       for (const app of APPS) {
-        const { container, unmount } = render(
-          <WorkKinds app={app} all={false} templateHref={href} />,
-        );
+        const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
         counts.push(container.querySelectorAll('svg *').length);
         unmount();
       }

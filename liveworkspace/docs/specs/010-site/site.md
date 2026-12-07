@@ -667,9 +667,10 @@ built once here. It is shown here and, through each switched-on app's router, at
 - **First run.** An empty Home shows the app's welcome and starts, from that app's templates manifest
   (`@<app>/templates/welcome.json`, loaded only when Home is empty).
 - **What you can make.** Home's hero pictures the kinds of work the filtered app makes (one per app under All
-  Apps), drawn by the Explorer itself from `@liveworkspace/ui/work-art`, so nothing is loaded for them. Each starts
-  its template in its app: the page hands the Explorer `templateHref` (`lib/explorer/host.ts`), the app's own
-  `/new?template=` ([one-explorer.md](../004-index/one-explorer.md) "What you can make, on Home's hero").
+  Apps), drawn by the Explorer itself from `@liveworkspace/ui/work-art`, so nothing is loaded for them. Each opens
+  its app's start on its category, before anything is made: the page hands the Explorer `startHref`
+  (`lib/explorer/host.ts`), the app's own `/new?category=` ([one-explorer.md](../004-index/one-explorer.md) "What you
+  can make, on Home's hero").
   Under All Apps the heading carries **Start a Project** on its right, to this site's `/kits` (below): one press
   makes a whole project across the apps.
 - **Previews.** Every app's items have one, from liveworkspace's previews on the page's own origin

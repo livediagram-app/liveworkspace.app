@@ -12,6 +12,7 @@
 // under it is the one the editor drew before.
 import {
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -40,6 +41,8 @@ import { RailFoot, RailFootButton, type RailFootColours } from './RailFoot';
 import { isStartCardKey, nextCardIndex } from './start-card-keys';
 import { noteStartPanelLeft, startPanelJustLeft } from './start-panel-open';
 import { takeStartQuery } from './start-query';
+import { communityStartPostId } from '@liveworkspace/community-ui/start';
+import { leaveStartFirst, takeStartChoice, useStartFirst } from './start-first';
 import { useStartEscape } from './useStartEscape';
 import { StartHeaderBand } from './StartHeaderBand';
 import { StartTitleMark } from './StartTitleMark';
@@ -48,6 +51,7 @@ import type {
   StartPanelCardBase,
   StartPanelCategory,
   StartPanelConfig,
+  StartPanelFootAction,
   StartPanelPaletteBase,
   StartPanelProps,
   StartPanelResult,
@@ -113,10 +117,10 @@ export function createStartPanel<
     onChoose,
     elsewhere,
     onChooseElsewhere,
-    onClose,
+    onClose: closeStart,
     lead,
     footer,
-    connect,
+    connect: connectFile,
     footActions = [],
     footLead = [],
   }: StartPanelProps<C, P, K, H, G, M>) {
@@ -131,10 +135,40 @@ export function createStartPanel<
     const [swapped] = useState(() => startPanelJustLeft());
     const [calm, setCalm] = useState(swapped);
     useEffect(() => () => noteStartPanelLeft(), []);
-    const [category, setCategory] = useState<C>(initialCategory);
+    // Shown before anything is made (start-first.tsx): it opens on the category the link asked for, and a pick goes to
+    // the frame, which makes the item. Else the pick made there, handed to the new item's first start, once.
+    const first = useStartFirst();
+    // Connect File makes a tab of the item: not before there is one.
+    const connect = first ? undefined : connectFile;
+    // Its × goes back where the link was pressed, nothing made (a start that can close; one that cannot has none).
+    const onClose = closeStart && first ? leaveStartFirst : closeStart;
+    const [handed] = useState(() => (first ? null : takeStartChoice()));
+    const [category, setCategory] = useState<C>(() => {
+      const asked = first?.category ?? handed?.category;
+      return categories.find((c) => c.id === asked)?.id ?? initialCategory;
+    });
     // The chosen category while the rail still shows it, else the rail's first: a filter over the start (a page
     // type) can take the chosen group out of the rail, and it comes back chosen once the filter does.
     const current = categories.some((c) => c.id === category) ? category : categories[0]!.id;
+    // A Community tile is the start's own even here: its copy is made through the post's link, never on a blank.
+    const choose = first
+      ? (card: string) =>
+          communityStartPostId(card) ? onChoose(card) : first.onChoose({ category: current, card })
+      : onChoose;
+    const footPick = (a: StartPanelFootAction) =>
+      first ? () => first.onChoose({ category: current, card: a.id }) : a.onPick;
+    // The pick handed from before the item was made, made once the start is drawn: a card of its, or an entry at the
+    // rail's foot. One this start does not offer (a guest's Import) leaves it open on the category.
+    const madeHanded = useRef(false);
+    const makeHanded = useEffectEvent(() => {
+      if (!handed || madeHanded.current) return;
+      madeHanded.current = true;
+      const foot = [...footLead, ...footActions].find((a) => a.id === handed.card);
+      if (foot) foot.onPick();
+      else if (categories.some((c) => cardsIn(c.id).some((k) => k.id === handed.card)))
+        onChoose(handed.card);
+    });
+    useEffect(() => makeHanded(), []);
     // Connect File chosen in the rail: its list stands in the cards' place until a category is picked.
     const [connecting, setConnecting] = useState(false);
     // A search handed over by /new?q= (start-query.ts), else none.
@@ -163,7 +197,8 @@ export function createStartPanel<
     const { best, groups: results } = searching
       ? liftBestMatch<K, StartPanelResult<C, K>>(search(query), query)
       : { best: [], groups: [] };
-    const others = searching && elsewhere && onChooseElsewhere ? elsewhere(query) : [];
+    // Another mode's matches switch the tab's mode: not before there is a tab.
+    const others = searching && elsewhere && onChooseElsewhere && !first ? elsewhere(query) : [];
     const nameOf = (id: C) => categories.find((c) => c.id === id)?.name ?? id;
     // The cards' scroller: a category picked opens at its top, never part way down the last one's cards.
     const cardsScroller = useRef<HTMLDivElement>(null);
@@ -248,7 +283,7 @@ export function createStartPanel<
       <RailFootButton
         key={a.id}
         railId={a.id}
-        onPick={a.onPick}
+        onPick={footPick(a)}
         colours={footColours}
         icon={<span className="shrink-0">{a.icon}</span>}
         name={a.name}
@@ -262,7 +297,7 @@ export function createStartPanel<
       <RailFootButton
         key={a.id}
         railId={a.id}
-        onPick={a.onPick}
+        onPick={footPick(a)}
         colours={footColours}
         icon={<span className="shrink-0">{a.icon}</span>}
         name={a.name}
@@ -274,7 +309,7 @@ export function createStartPanel<
     // grid is keyed by what it shows, so a change remounts it).
     const shown = categories.find((c) => c.id === current)!;
     const cards = (list: readonly K[]) => (
-      <CardGrid cards={list} palette={palette} cascade={!calm} onChoose={onChoose} />
+      <CardGrid cards={list} palette={palette} cascade={!calm} onChoose={choose} />
     );
     // The arrow keys move among the cards, Up from the first row back to the search (start-card-keys.ts).
     const onCardsKey = (e: KeyboardEvent<HTMLDivElement>) => {

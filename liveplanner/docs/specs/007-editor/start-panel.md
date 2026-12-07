@@ -65,6 +65,13 @@ index anything only for a pick on a noted plan, of a template with a family.
 A `/new?q=<words>` link hands its words to the new Project's Start Planning as its search, so the choices it meant are
 the ones shown. They are kept for the browser tab only and read once (`start-query.ts`).
 
+## Shown first, and a pick handed over
+
+A `/new?category=<id>` link (a tile on Explorer Home's hero) shows Start Planning on that category before any plan is
+made ([New project route](new-project-route.md) "Start first"). There it makes nothing: a pick is handed to the new
+plan's Start Planning, which opens on the same category and makes it once, as though it were pressed there
+(`start-first.tsx`). A pick it does not offer (an entry the person may not use) leaves it open on the category.
+
 ## The header band
 
 The header is drawn over the app's own band: its Explorer hero backdrop ([The start header wears the same

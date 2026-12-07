@@ -44,6 +44,7 @@ import { StartPanel } from './StartPanel';
 import { StartSaveSwitch } from './StartSaveSwitch';
 import { templateCard } from './template-card';
 import { setStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
+import { useStartFirst } from '@liveworkspace/workbench/components/start/start-first';
 import { startClosedKey } from './start-closed-key';
 import { templateStartFor, type StartPageType } from './start-template-items';
 import { START_PAGE_TYPES } from './start-page-types';
@@ -83,11 +84,12 @@ function WebsitesIcon() {
 
 const COPY: Record<
   EditorMode,
-  { title: string; line: string; noMatch: string; help: HelpArticleKey }
+  { title: string; line: string; firstLine: string; noMatch: string; help: HelpArticleKey }
 > = {
   pages: {
     title: 'Start Designing',
     line: 'Pick something to make, or close this to start from a blank page.',
+    firstLine: 'Pick something to make, or close this to go back.',
     noMatch: 'page templates',
     help: 'templates',
   },
@@ -120,6 +122,7 @@ export function StartFromTemplates({
   const withCommunity = pageType === 'all';
   const start = templateStartFor(mode, pageType);
   const copy = COPY[mode];
+  const first = useStartFirst();
   const categories = useMemo(
     () =>
       start.groups.map((g) => ({
@@ -158,7 +161,8 @@ export function StartFromTemplates({
     <StartPanel
       titleId={`start-${mode}-title`}
       title={copy.title}
-      line={copy.line}
+      // Shown before anything is made, its × goes back (start-first.tsx): the line says so, not that it starts a blank.
+      line={first ? copy.firstLine : copy.line}
       searchLabel="Find a template"
       noMatchNoun={copy.noMatch}
       helpArticle={copy.help}

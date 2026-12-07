@@ -213,13 +213,14 @@ describe('Home’s hero', () => {
     expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
   });
 
-  it('shows what the app makes, each kind starting its template through the host', async () => {
+  // Work Tracker 1617: the Board tile opens Start Planning on Boards, making nothing until a pick.
+  it('shows what the app makes, each kind opening its start on its category through the host', async () => {
     renderHome(createFakeIndex(), {
-      templateHref: (app, template) => `https://${app}.test/new?template=${template}`,
+      startHref: (app, query) => `https://${app}.test/new?${query}`,
     });
     const set = await screen.findByRole('region', { name: 'What you can make' });
     expect(within(set).getByRole('link', { name: 'New Board' }).getAttribute('href')).toBe(
-      'https://liveplanner.test/new?template=kanban',
+      'https://liveplanner.test/new?category=boards',
     );
     expect(set.closest('[data-home-hero]')).toBeTruthy();
   });

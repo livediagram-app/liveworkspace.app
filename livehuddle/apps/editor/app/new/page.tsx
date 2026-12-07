@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { EditorHeader } from '@/components/chrome/EditorHeader';
 import { ApiErrorPage } from '@liveworkspace/workbench/components/chrome/ApiErrorPage';
 import type { NewDocumentSettings } from './new-document-settings';
@@ -37,6 +37,7 @@ import { creationIntentOf } from '@livehuddle/api-schema';
 import {
   choosePlacementAgainUrl,
   linkedTemplateKind,
+  newSpaceStartFirst,
   newSpaceKind,
   placementParamsFromSearch,
   startPresetQuery,
@@ -48,6 +49,11 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useResolveSelf } from '@liveworkspace/workbench/hooks/persistence/useResolveSelf';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';
+import {
+  handStartChoice,
+  type StartChoice,
+} from '@liveworkspace/workbench/components/start/start-first';
+import { StartFirstScreen } from './StartFirstScreen';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { isBlankTemplate } from '@livehuddle/templates';
 import { NEW_DOCUMENT_THEME_ID, newDocumentTabs } from '@/lib/new-document-content';
@@ -71,6 +77,13 @@ const PENDING_SELF: Participant = {
   color: '#0ea5e9',
   status: 'online',
 };
+
+// The start-first category (`?category=`), read as an external store whose server snapshot is null: the static export
+// prerenders the page without a query string, so the hydration render matches the server HTML (the opening screen).
+// The URL does not change under the page, so nothing needs to subscribe.
+const subscribeNever = () => () => {};
+const startFirstFromUrl = () => newSpaceStartFirst(window.location.search);
+const noStartFirst = () => null;
 
 export default function NewDocumentPage() {
   // Stable placeholder so the first paint matches the SSG render; the
@@ -103,6 +116,12 @@ export default function NewDocumentPage() {
         ? { id: baseId, name: seed.name, color: seed.color, status: 'online' }
         : PENDING_SELF;
   const [submitting, setSubmitting] = useState(false);
+  // A `/new?category=` link shows Start a Space before anything is made (new-document-route.md "Start first"); the
+  // pick made there, once made, which the Space's own start then makes.
+  const startCategory = useSyncExternalStore(subscribeNever, startFirstFromUrl, noStartFirst);
+  const [startChoice, setStartChoice] = useState<StartChoice | null>(null);
+  const startChoiceRef = useRef<StartChoice | null>(null);
+  const waitingOnStart = !!startCategory && !startChoice;
   // Set once the created document has been handed to the in-place editor. The ref mirrors it for the
   // bfcache listener, which must stand down once this document IS the editor.
   const [openedId, setOpenedId] = useState<string | null>(null);
@@ -155,7 +174,10 @@ export default function NewDocumentPage() {
   // behind a page that always moves forward, so it backs out instead ("What a /new link can ask for").
   useEffect(() => {
     const onPageShow = (e: PageTransitionEvent) => {
-      if (e.persisted && !handedOff.current) backOut();
+      // The start shown before anything is made has nothing to back out of: it shows again, as it was.
+      const startFirstOpen =
+        !!newSpaceStartFirst(window.location.search) && !startChoiceRef.current;
+      if (e.persisted && !handedOff.current && !startFirstOpen) backOut();
     };
     window.addEventListener('pageshow', onPageShow);
     return () => window.removeEventListener('pageshow', onPageShow);
@@ -210,6 +232,8 @@ export default function NewDocumentPage() {
     setSubmitting(true);
     // A `?q=` preset becomes the search in the new document's start panel (start-query.ts).
     handStartQuery(startPresetQuery(window.location.search));
+    // A pick made on the start before it was made is made there (start-first.tsx); none clears a stale one.
+    handStartChoice(startChoiceRef.current);
     // Save location (docs/specs/006-document/save-locations.md): only Offline takes the offline branch.
     const offline = isOfflineLocation(settings.saveLocation);
     const { documentId, tabId } = createIdsFor(retrying);
@@ -275,6 +299,8 @@ export default function NewDocumentPage() {
       // lands on a 404). Surface the error card instead: Retry re-runs this exact create from
       // lastCreateArgs; a refused placement offers another place.
       const failure = createFailureCopy(err);
+      // No Space to make the pick on: never on another one's empty tab. Retry hands it again.
+      handStartChoice(null);
       debugLog(`[new] create failed action=${failure.action}`);
       setSubmitting(false);
       setCreateError(failure);
@@ -326,7 +352,8 @@ export default function NewDocumentPage() {
   const fired = useRef(false);
   const createOnMount = useLatest(createFromUrl);
   useEffect(() => {
-    if (fired.current || !authLoaded) return;
+    // Start first: nothing is made until a pick on the start (chooseFirst).
+    if (fired.current || !authLoaded || waitingOnStart) return;
     fired.current = true;
     // Link adoption (docs/specs/017-telemetry/telemetry.md): a fixed token per entry point, never user content. The
     // template itself is reported by the Document / Created event the commit fires.
@@ -334,7 +361,11 @@ export default function NewDocumentPage() {
     if (startsBlank(search)) track('UI', 'Used', 'JustDraw');
     else if (linkedTemplateKind(search)) track('UI', 'Used', 'TemplateLink');
     void createOnMount.current();
-  }, [createOnMount, authLoaded]);
+  }, [createOnMount, authLoaded, waitingOnStart]);
+  const chooseFirst = (choice: StartChoice) => {
+    startChoiceRef.current = choice;
+    setStartChoice(choice);
+  };
 
   // Keyed on the id so a second handoff (not reachable today) would remount a fresh editor.
   if (openedId) return <EditorPage key={openedId} />;
@@ -364,6 +395,10 @@ export default function NewDocumentPage() {
         </main>
       </div>
     );
+  }
+
+  if (startCategory && waitingOnStart) {
+    return <StartFirstScreen category={startCategory} onChoose={chooseFirst} />;
   }
 
   // The opening screen, at its "creating" stage, holds the screen from first paint to the handoff, in the prerendered

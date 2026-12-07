@@ -48,6 +48,7 @@ import { StartSaveSwitch } from './StartSaveSwitch';
 import { otherModeMatches } from './other-mode-matches';
 import { templateCard } from './template-card';
 import { setStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
+import { useStartFirst } from '@liveworkspace/workbench/components/start/start-first';
 import { startClosedKey } from './start-closed-key';
 import { TEMPLATE_STARTS, type TemplateStartMode } from './start-template-items';
 import { StartModeSwitch } from '@/components/start/StartModeSwitch';
@@ -85,23 +86,26 @@ const RAIL_ICONS: Readonly<
 
 const COPY: Record<
   TemplateStartMode,
-  { title: string; line: string; noMatch: string; help: HelpArticleKey }
+  { title: string; line: string; firstLine: string; noMatch: string; help: HelpArticleKey }
 > = {
   diagram: {
     title: 'Start Diagramming',
     line: 'Pick a template to build on, or close this to start from a blank canvas.',
+    firstLine: 'Pick a template to build on, or close this to go back.',
     noMatch: 'diagram templates',
     help: 'yourFirstDiagram',
   },
   draw: {
     title: 'Start Drawing',
     line: 'Pick something to sketch on, or close this to start from a blank whiteboard.',
+    firstLine: 'Pick something to sketch on, or close this to go back.',
     noMatch: 'drawing templates',
     help: 'drawMode',
   },
   workshop: {
     title: 'Start a Workshop',
     line: 'Pick a session format to run, or close this to start from a blank workshop.',
+    firstLine: 'Pick a session format to run, or close this to go back.',
     noMatch: 'session templates',
     help: 'templates',
   },
@@ -137,6 +141,7 @@ export function StartFromTemplates({
   const canSwitch = useEditorModeState()?.canSwitch === true;
   const start = TEMPLATE_STARTS[mode];
   const copy = COPY[mode];
+  const first = useStartFirst();
   const categories = useMemo(
     () =>
       start.groups.map((g) => ({
@@ -177,7 +182,8 @@ export function StartFromTemplates({
       <StartPanel
         titleId={`start-${mode}-title`}
         title={copy.title}
-        line={copy.line}
+        // Shown before anything is made, its × goes back (start-first.tsx): the line says so, not that it starts a blank.
+        line={first ? copy.firstLine : copy.line}
         searchLabel="Find a template"
         noMatchNoun={copy.noMatch}
         helpArticle={copy.help}

@@ -5,6 +5,7 @@ import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideSearch } from '@liveworkspace/icons/lucide';
 import { setPalettePopoverOpen } from '../../lib/palette-popover-open';
 import { handStartQuery } from './start-query';
+import { START_FIRST_HOME, StartFirst, StartFirstScreen, handStartChoice } from './start-first';
 import { noteStartPanelLeft } from './start-panel-open';
 import {
   createStartPanel,
@@ -152,6 +153,121 @@ const rail = (name: string) => screen.getByRole('button', { name: new RegExp(`^$
 afterEach(() => {
   setPalettePopoverOpen(false);
   vi.unstubAllGlobals();
+});
+
+describe('the start panel, before anything is made', () => {
+  // liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero": a hero tile opens the start
+  // on its category, nothing made until a pick; the pick is handed to the new item's first start.
+  it('opens on the asked category, and hands a pick to the frame, never to the start', () => {
+    const onChoose = vi.fn();
+    const onFirst = vi.fn();
+    const onPick = vi.fn();
+    render(
+      <StartFirst category="more" onChoose={onFirst}>
+        <Sheet
+          {...base({
+            onChoose,
+            connect: () => <p>Connect list</p>,
+            footLead: [{ id: 'describe', name: 'Describe', icon: <Icon />, onPick }],
+            elsewhere: () => [{ mode: 'other', cards: [{ id: 'far', name: 'Retro Far' }] }],
+            onChooseElsewhere: vi.fn(),
+          })}
+        />
+      </StartFirst>,
+    );
+    expect(rail('More').getAttribute('aria-current')).toBe('true');
+    // Connect File and other modes make a tab: not before there is one.
+    expect(screen.queryByRole('button', { name: /Connect File/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retro' }));
+    expect(onFirst).toHaveBeenCalledWith({ category: 'more', card: 'retro' });
+    fireEvent.click(screen.getByRole('button', { name: /^Describe/ }));
+    expect(onFirst).toHaveBeenLastCalledWith({ category: 'more', card: 'describe' });
+    fireEvent.change(box(), { target: { value: 'retro' } });
+    expect(screen.queryByRole('region', { name: 'In Other Modes' })).toBeNull();
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('goes back on its ×, nothing made, and lets a Community tile through to its copy', () => {
+    const onChoose = vi.fn();
+    const onFirst = vi.fn();
+    const onClose = vi.fn();
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    const referrer = vi
+      .spyOn(document, 'referrer', 'get')
+      .mockReturnValue('https://x.test/explorer');
+    const length = vi.spyOn(window.history, 'length', 'get').mockReturnValue(2);
+    render(
+      <StartFirstScreen header={<p>Header</p>} category="more" onChoose={onFirst}>
+        <Sheet
+          {...base({
+            onChoose,
+            onClose,
+            cardsIn: (c) =>
+              c === 'more' ? [...CARDS.more, { id: 'community:p1', name: 'Shared' }] : CARDS[c],
+          })}
+        />
+      </StartFirstScreen>,
+    );
+    expect(screen.getByText('Header')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Shared' }));
+    expect(onChoose).toHaveBeenCalledWith('community:p1');
+    expect(onFirst).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    // Opened on its own, with nothing to go back to: the app's Explorer.
+    length.mockReturnValue(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(assign).toHaveBeenCalledWith(START_FIRST_HOME);
+    back.mockRestore();
+    referrer.mockRestore();
+    length.mockRestore();
+  });
+
+  it('opens on its own first category when the asked one is not there', () => {
+    render(
+      <StartFirst category="gone" onChoose={vi.fn()}>
+        <Sheet {...base({ initialCategory: 'more' })} />
+      </StartFirst>,
+    );
+    expect(rail('More').getAttribute('aria-current')).toBe('true');
+  });
+
+  it('makes a handed pick once on the next start, on its category', () => {
+    const onChoose = vi.fn();
+    handStartChoice({ category: 'more', card: 'retro' });
+    const { unmount } = render(<Sheet {...base({ onChoose })} />);
+    expect(onChoose).toHaveBeenCalledTimes(1);
+    expect(onChoose).toHaveBeenCalledWith('retro');
+    expect(rail('More').getAttribute('aria-current')).toBe('true');
+    unmount();
+    // Read once: the next start makes nothing.
+    render(<Sheet {...base({ onChoose })} />);
+    expect(onChoose).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes a handed rail-foot pick, and leaves one it does not offer open on the category', () => {
+    const onPick = vi.fn();
+    const onChoose = vi.fn();
+    handStartChoice({ category: 'basic', card: 'import' });
+    const { unmount } = render(
+      <Sheet
+        {...base({
+          onChoose,
+          footActions: [{ id: 'import', name: 'Import', icon: <Icon />, onPick }],
+        })}
+      />,
+    );
+    expect(onPick).toHaveBeenCalledTimes(1);
+    unmount();
+    handStartChoice({ category: 'more', card: 'not-offered' });
+    render(<Sheet {...base({ onChoose })} />);
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(rail('More').getAttribute('aria-current')).toBe('true');
+  });
 });
 
 describe('the start panel', () => {

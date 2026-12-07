@@ -28,9 +28,10 @@ Top to bottom, left column:
 
 Beside the field (from `lg` up) or under it, the hero shows **what a plan can hold**: a **Board**, a **Sheet**, a
 **Dashboard** and a **Form**, each a small picture in liveplanner's violet with its name, laid out as every app's are
-([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero"). Each starts one: the Board a Kanban board (`/new?template=kanban`), the Sheet a blank spreadsheet
-(`blank-spreadsheet`), the Dashboard the Project Planner, whose Overview tab is a dashboard (`project-planner`), and the
-Form a blank form (`blank-form`). **Nothing is fetched** to draw them.
+([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero"). Each opens **Start Planning on its category**, with nothing made until the person picks (Work Tracker 1617): the
+Board on Boards (`/new?category=boards`), the Sheet on Spreadsheets (`sheets`), the Dashboard on Dashboards
+(`dashboards`) and the Form on Forms (`forms`). Back returns to Home with nothing made; a pick makes the plan and the
+pick on its first tab ([New project route](../007-editor/new-project-route.md) "Start first"). **Nothing is fetched** to draw them.
 
 **It comes and goes with Home.** Leaving Home for another Explorer page folds the hero away (its height to nothing as
 it fades), and the page under it slides up; returning to Home unfolds it again, over the `long` motion token

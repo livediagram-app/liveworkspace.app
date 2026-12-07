@@ -39,6 +39,7 @@ import { StartPanel } from './StartPanel';
 import { StartSaveSwitch } from './StartSaveSwitch';
 import { templateCard } from './template-card';
 import { setStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
+import { useStartFirst } from '@liveworkspace/workbench/components/start/start-first';
 import { startClosedKey } from './start-closed-key';
 import { TEMPLATE_STARTS, type TemplateStartMode } from './start-template-items';
 import { useStartPalette } from '@/components/start/useStartPalette';
@@ -66,11 +67,12 @@ const RAIL_ICONS: Readonly<
 
 const COPY: Record<
   TemplateStartMode,
-  { title: string; line: string; noMatch: string; help: HelpArticleKey }
+  { title: string; line: string; firstLine: string; noMatch: string; help: HelpArticleKey }
 > = {
   workshop: {
     title: 'Start a Space',
     line: 'Walk into an office, a hall, a bar or a garden. Close this to start from a blank space.',
+    firstLine: 'Walk into an office, a hall, a bar or a garden. Close this to go back.',
     noMatch: 'templates',
     help: 'templates',
   },
@@ -103,6 +105,7 @@ export function StartFromTemplates({
   };
   const start = TEMPLATE_STARTS[mode];
   const copy = COPY[mode];
+  const first = useStartFirst();
   const categories = useMemo(
     () =>
       start.groups.map((g) => ({
@@ -145,7 +148,8 @@ export function StartFromTemplates({
     <StartPanel
       titleId={`start-${mode}-title`}
       title={copy.title}
-      line={copy.line}
+      // Shown before anything is made, its × goes back (start-first.tsx): the line says so, not that it starts a blank.
+      line={first ? copy.firstLine : copy.line}
       searchLabel="Find a template"
       noMatchNoun={copy.noMatch}
       helpArticle={copy.help}

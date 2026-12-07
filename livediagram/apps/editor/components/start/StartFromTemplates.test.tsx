@@ -6,6 +6,7 @@ import { resetCommunityEnabledForTests } from '@liveworkspace/community-ui';
 import { resetCommunityStartForTests } from '@liveworkspace/community-ui/start';
 import { track } from '@/lib/telemetry';
 import { StartFromTemplates } from './StartFromTemplates';
+import { StartFirst } from '@liveworkspace/workbench/components/start/start-first';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -219,5 +220,44 @@ describe('StartFromTemplates, from the Community', () => {
     mount('diagram');
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/007-editor/new-*-route.md "Start first": before anything is made, the × goes back, and the line says so.
+describe('StartFromTemplates, before anything is made', () => {
+  it('says its × goes back, not that it starts a blank', () => {
+    const mode = 'diagram';
+    const { unmount } = render(
+      <StartFromTemplates
+        key={mode}
+        mode={mode}
+        tabId="t1"
+        onTemplate={vi.fn()}
+        onOtherModeTemplate={vi.fn()}
+        leave={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText('Pick a template to build on, or close this to start from a blank canvas.'),
+    ).toBeTruthy();
+    unmount();
+    render(
+      <StartFirst category="software" onChoose={vi.fn()}>
+        <StartFromTemplates
+          key={mode}
+          mode={mode}
+          tabId="t1"
+          onTemplate={vi.fn()}
+          onOtherModeTemplate={vi.fn()}
+          leave={vi.fn()}
+        />
+      </StartFirst>,
+    );
+    expect(screen.getByText('Pick a template to build on, or close this to go back.')).toBeTruthy();
+    expect(
+      screen.queryByText(
+        'Pick a template to build on, or close this to start from a blank canvas.',
+      ),
+    ).toBeNull();
   });
 });

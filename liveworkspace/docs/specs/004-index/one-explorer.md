@@ -227,22 +227,29 @@ All's five keep the same tile: below `lg` one row of five (so the hero is no tal
 a row of its own), a tighter 4 px gap and 11 px names below `sm` so the longest, Document, holds one line on a 390 px
 phone; from `lg` three over two in the right column, the two centred under the three, each tile the same size. The same set shows on a first run, in the welcome's hero.
 
-Each tile starts that kind of work: it is a link to the app's own New route with the template that makes it
-(`/new?template=<template>`, the address the app's welcome uses), on the app's address (the host's `templateHref`;
-without one, the host app's own `/new` on the same origin and another app's on that app's site). Hover lifts its edge
+Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
+link to the app's own New route with the start's category (`/new?category=<id>`, after `mode=<mode>` where the kind's
+start is another mode's than the app's first), on the app's address (the host's `startHref`; without one, the host
+app's own `/new` on the same origin and another app's on that app's site). `/new` then shows the editor's start on that
+category over the editor's header and ground, with nothing made: the person picks a template or the blank there, and
+only then is the item made, as `/new` makes a blank, and the pick made on its first tab by its own start, exactly as a
+pick there would be (`StartFirst` and `handStartChoice` in `@liveworkspace/workbench/components/start/start-first`).
+Back, or the start's × where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
+the editor. A link that already says what to make (`?template=`, `?blank=1`, `?start=blank`, liveknowledge's
+`?structure=`) is made at once, as before. Hover lifts its edge
 in the app's colour over `duration-micro`. The pictures are static SVG drawn in the page's light or dark look; nothing
 is fetched to draw them. They took the place of each app's fan of template previews (`heroArt`, from the apps' hero
 manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing under
 All Apps.
 
-| App           | Its kinds, and the template each starts                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| livediagram   | Flowchart (`flowchart`), Mind Map (`mindmap`), Whiteboard (`whiteboard`), Workshop (`blank-session`)                             |
-| liveplanner   | Board (`kanban`), Sheet (`blank-spreadsheet`), Dashboard (`project-planner`, whose Overview tab is one), Form (`blank-form`)     |
-| livedocuments | Article (`blank-article`), Slide Deck (`blank-slide-deck`), Infographic (`blank-infographic`), Poster (`event-poster`)           |
-| livedesign    | Logo (`blank-logo`), App Wireframe (`blank-wireframe-phone`), Web Wireframe (`blank-wireframe-browser`), Photo (`photo-edit`)    |
-| livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`), Coworking Space (`coworking-space`), All-Hands Hall (`all-hands-hall`) |
-| liveknowledge | Company Wiki, Team Handbook, Engineering Handbook, Runbooks: knowledgebase structures (`/new?structure=<id>`, 2026-11-21)        |
+| App           | Its kinds, and the start category each opens (`/new?category=`)                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| livediagram   | Flowchart (Processes), Mind Map (Brainstorming), Whiteboard (Draw mode's Recommended), Workshop (Workshop mode's Recommended) |
+| liveplanner   | Board (Boards), Sheet (Spreadsheets), Dashboard (Dashboards), Form (Forms)                                                    |
+| livedocuments | Article, Slide Deck and Infographic (Blank Pages), Poster (Events)                                                            |
+| livedesign    | Logo, App Wireframe and Web Wireframe (Blank Pages), Photo (Photos)                                                           |
+| livehuddle    | Virtual Office, Team Pod and Coworking Space (Office), All-Hands Hall (Events)                                                |
+| liveknowledge | Company Wiki and Team Handbook (Company), Engineering Handbook and Runbooks (Engineering)                                     |
 
 liveknowledge's kinds are pages a knowledgebase is often started from, each a template the fork carries from
 livedocuments and each drawn as the article miniature until it has pictures of its own. Under All Apps the set is one
