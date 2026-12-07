@@ -33,7 +33,7 @@ describe('/extension', () => {
     // Until the store listing is published, Add to Chrome goes to the help article.
     for (const link of screen.getAllByRole('link', { name: 'Add to Chrome' }))
       expect(link.getAttribute('href')).toBe(
-        'https://www.liveworkspace.app/help/supported-devices/browser-extension',
+        'https://www.liveworkspace.app/help/supported-devices/browser-extension/',
       );
     for (const link of screen.getAllByRole('link', { name: 'Read the Guide' }))
       expect(link.getAttribute('href')).toBe('/help/supported-devices/browser-extension/');

@@ -1,7 +1,8 @@
 import { lucideArrowRight } from '@liveworkspace/icons/lucide';
 import {
   EXTENSION_HELP_PATH,
-  extensionInstallUrl,
+  EXTENSION_STORE_URL,
+  extensionHelpUrl,
 } from '@liveworkspace/settings-ui/extension-links';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { buttonClassName, ButtonContent, lucideGlyph } from '@liveworkspace/ui';
@@ -90,7 +91,9 @@ const FEATURES: readonly Feature[] = [
 ];
 
 export default function ExtensionPage() {
-  const install = extensionInstallUrl(undefined, PLATFORM_SITE.url);
+  // The store listing once published; until then the help article, with the help centre's trailing slash
+  // (its address without one 404s).
+  const install = EXTENSION_STORE_URL ?? `${extensionHelpUrl(PLATFORM_SITE.url)}/`;
   return (
     <>
       <CliHashRedirect />

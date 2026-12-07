@@ -55,7 +55,7 @@ const STEPS: readonly ToolStep[] = [
   {
     title: 'Read and change your work',
     text: 'List, view, pull and push, in any app.',
-    code: 'liveplanner project ls sprint\nlivediagram tab view "Shop"\nlivedesign pull "Shop" --to docs --svg',
+    code: 'liveplanner project ls sprint\nlivediagram tab view "Shop"\nlivedesign pull "Shop" --svg',
   },
 ];
 
