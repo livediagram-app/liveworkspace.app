@@ -36,6 +36,24 @@ livedocuments', livedesign's, livehuddle's and liveknowledge's), and only stores
 itself is one copy (`@liveworkspace/telemetry` `telemetryEventCheck`): each api-schema binds it to its categories,
 actions and its page-view, call-to-action and timing checks.
 
+### Counting errors
+
+The `Error` category holds more than failures, so its total is never an error count (Work Tracker 1624: a weekly
+report that summed it read liveplanner's errors as rising from 21 to 80, when 45 of the 80 were warnings from pages
+that had been away mid-load and 4 were recoveries). Every app splits it by action:
+
+| Action    | What it is                                                                                          | A hard failure?            |
+| --------- | --------------------------------------------------------------------------------------------------- | -------------------------- |
+| `Api`     | A request a caller saw fail (`Http*`, `Network.*`, `Auth.NoSessionToken`), and a server's own crash | Yes                        |
+| `Client`  | An uncaught exception, rejection or area that failed to render                                      | Yes, but for the two below |
+| `Client`  | `RealtimeResync` and `StaleChunkReload`: the editor recovering by itself                            | No: recoveries             |
+| `Warning` | A degradation the person was carried through (a slow load, a token ask that gave up)                | No: warnings               |
+
+A report of errors counts the hard failures only: `Error·Api` (without the server crashes,
+`Internal.<Method>.<Route>`, which repeat the `Http500` their callers saw) and `Error·Client` without the
+recoveries. That is the Exceptions headline on each app's dashboard (Failed Requests and Client Exceptions), and the
+rule `error-kinds.ts` reads. Warnings and recoveries are reported apart.
+
 ## Sending events
 
 `POST https://www.liveworkspace.app/api/telemetry/events` with a JSON body:

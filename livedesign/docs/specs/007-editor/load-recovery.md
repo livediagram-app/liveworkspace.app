@@ -69,6 +69,21 @@ The opening screen escalates on its own:
    repeated in a loop.
 3. **After that:** the load-error screen with the recovery card.
 
+## Time the page was away
+
+The 10-second message and the 30-second watchdog count only the time the page was in view and running
+(Work Tracker 1624). Measured on the wall clock, a page hidden or suspended part way through a load (a tab in the
+background, a phone switching apps, a laptop asleep) came back with both deadlines long past: the message and the
+watchdog fired together the moment it ran again, and the self-healing reload threw away a load that landed seconds
+later.
+
+- **Hidden, the clock stops.** While the page is hidden neither deadline counts down; a page opened in the
+  background starts counting when it is first shown.
+- **Back in view, a grace.** A deadline that resumes gets at least **10 seconds** (or its whole length, if
+  shorter), so what stalled while the page was away can finish.
+- **Suspended while counted as in view.** A timer that fires more than **5 seconds** after it was due means the page
+  was not running (a machine asleep with the tab on screen): it starts again from the grace instead of firing.
+
 ## The recovery card
 
 The load-error screen ("Couldn't load design") carries, beneath its Retry
@@ -176,6 +191,9 @@ link, the repair, another browser or network).
 - `Error·Warning·OfflineStore.Unavailable`: the offline store did not open in
   time.
 - `Error·Warning·SessionToken.TimedOut`: a token request gave up.
+- `Error·Warning·SessionToken.Unreachable`: a signed-in request went unsent for want of a token,
+  and the last token ask got no answer it could read (the api or the accounts Worker unreachable, or the
+  network not back yet), so the `Auth.NoSessionToken` beside it is not a session that ended.
 - `UI·Copied·Diagnostics` and `UI·Cleared·BrowserRepair`, typed by surface
   where it matters (`Diagnostics` from the editor, `Diagnostics.Help` from the
   help page; `BrowserRepair` and `BrowserRepair.Help`). A repair fires before
