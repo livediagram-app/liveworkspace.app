@@ -12,3 +12,9 @@ export function configDir(io: CliIo, product: Pick<CliProduct, 'home'>): string 
 export function cacheDir(io: CliIo, product: Pick<CliProduct, 'name' | 'home'>): string {
   return `${io.env.XDG_CACHE_HOME || `${io.homedir}/.cache`}/${product.home.name}/${product.name}`;
 }
+
+// The suite's own cache folder, every app's beside each other in it: what is shown once for the whole package (the
+// telemetry notice) is kept here, not once per app.
+export function suiteCacheDir(io: CliIo, product: Pick<CliProduct, 'home'>): string {
+  return `${io.env.XDG_CACHE_HOME || `${io.homedir}/.cache`}/${product.home.name}`;
+}

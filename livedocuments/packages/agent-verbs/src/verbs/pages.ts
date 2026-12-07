@@ -131,16 +131,13 @@ export const pageDesigns = defineVerb({
   },
 });
 
-const sizeArg = z
-  .string()
-  .optional()
-  .describe('A page size id: a4, letter, a3, square, slide, ...');
+const sizeArg = z.string().optional().describe('a4, letter, a3, square, slide, ...');
 
 export const pageSet = defineVerb({
   id: 'page.set',
   summary: "Change a tab's pages",
   description:
-    'Adds, changes, lays out, moves, duplicates or deletes pages in one edit: --changes takes a JSON list (a file, or - for stdin) of up to 50; the flags make one.',
+    'Adds, changes, moves, copies or deletes pages: --changes takes up to 50 as a JSON list (a file, or -); the flags make one.',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,

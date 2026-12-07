@@ -45,8 +45,8 @@ describe('help', () => {
   it("shows a verb's usage, flags, examples and what it prints", () => {
     const view = verbHelp(VERBS.find((v) => v.id === 'tab.view')!);
     expect(view).toContain('Usage: livedesign tab view <doc> [flags]');
-    expect(view).toContain('  --budget <n>  Fit the view to about this many tokens');
-    expect(view).toContain('  --coarse  layout: rows instead of geometry');
+    expect(view).toMatch(/^ {2}--budget <n> +Fit the view to about this many tokens/m);
+    expect(view).toMatch(/^ {2}--coarse +layout: rows instead of geometry/m);
     expect(view).toContain('  --view <outline|graph|layout|comments|show|find|pages>');
     expect(view).toContain('Prints: the view as the api serves it');
     expect(verbHelp(VERBS.find((v) => v.id === 'guide')!)).toContain(

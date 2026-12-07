@@ -37,5 +37,8 @@ export function envSetting(
   product: Pick<CliProduct, 'envPrefix' | 'home'>,
   suffix: string,
 ): string | undefined {
-  return env[`${product.home.envPrefix}_${suffix}`] ?? env[`${product.envPrefix}_${suffix}`];
+  // An empty variable (`LIVEWORKSPACE_PROFILE=`) is an unset one, as a shell's `VAR= cmd` means it.
+  return (
+    env[`${product.home.envPrefix}_${suffix}`] || env[`${product.envPrefix}_${suffix}`] || undefined
+  );
 }

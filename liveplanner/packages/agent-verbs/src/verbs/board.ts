@@ -117,7 +117,7 @@ export const boardSet = defineVerb({
       .string()
       .optional()
       .describe(
-        'Sort Cards: up to two fields, comma separated, each optionally followed by ascending or descending ("Priority descending, Due Date"); "none" turns it off',
+        'Sort Cards: up to two fields, comma separated ("Priority descending, Due Date"); "none" for no sort',
       ),
     done: z
       .string()

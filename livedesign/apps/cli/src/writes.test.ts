@@ -117,7 +117,9 @@ describe('writing from the CLI', () => {
     expect(await cli(io, ['edit', 'Auth flow', '-f', '-', '--dry-run'])).toEqual({
       code: 0,
       out: 'dry run · rev 5 · lint clean · nothing written\n',
-      err: 'warning: no_base\n',
+      err: expect.stringMatching(
+        /^warning: written without a read of the tab, .* tab view\) to have one caught\n$/,
+      ),
     });
   });
 

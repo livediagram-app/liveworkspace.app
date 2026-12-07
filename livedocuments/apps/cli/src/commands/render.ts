@@ -25,10 +25,23 @@ function targetOf(flags: PictureFlags): { path: string; format: 'png' | 'svg' } 
 export async function renderTab(
   io: CliIo,
   ctx: VerbContext,
-  input: { doc: string; tab?: string } & PictureFlags,
+  input: { doc: string; tab?: string; page?: number } & PictureFlags,
 ): Promise<{ lines: string[] }> {
   const target = targetOf(input);
   const { document, tab } = await tabOf(ctx, input.doc, input.tab);
-  const { body } = await ctx.api.text(`${tabPath(document.id, tab.id)}/render.svg`);
+  const page = input.page === undefined ? '' : `?page=${input.page}`;
+  const { body } = await ctx.api
+    .text(`${tabPath(document.id, tab.id)}/render.svg${page}`)
+    .catch((err: unknown) => {
+      // A page past the tab's last is the api's 404 on a tab it found: say which.
+      if (input.page !== undefined && (err as { status?: number }).status === 404)
+        throw new CliError({
+          exit: EXIT.notFound,
+          code: 'not_found',
+          message: `"${tab.name}" has no page ${input.page}`,
+          hint: `its pages: livedocuments page ls ${JSON.stringify(input.doc)} --tab ${JSON.stringify(tab.name)}`,
+        });
+      throw err;
+    });
   return { lines: [pictureLine(await writePicture(io, target.path, body, target.format))] };
 }

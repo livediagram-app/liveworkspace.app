@@ -30,6 +30,11 @@ const host: Route = (_r, url) => {
     });
   if (path === `/api/documents/${DOC}/tabs/main/render.svg`) {
     renders += 1;
+    // One page alone: the second exists, the ninth does not.
+    if (url.searchParams.get('page') === '9')
+      return Response.json({ error: 'not_found' }, { status: 404 });
+    if (url.searchParams.get('page') === '2')
+      return new Response(SVG.replace('Web app', 'Page two'));
     return new Response(SVG);
   }
   if (path === `/api/documents/${DOC}/tabs/main`)
@@ -51,6 +56,16 @@ async function cli(
 let renders = 0;
 
 describe('tab render', () => {
+  it('draws one page alone with --page, and names a page the tab lacks', async () => {
+    const one = await cli(['tab', 'render', DOC, '--page', '2', '--svg', 'two.svg']);
+    expect(one.code).toBe(0);
+    expect(one.io.fileMap.get('two.svg')!.data).toContain('Page two');
+    const none = await cli(['tab', 'render', DOC, '--page', '9', '--svg', 'nine.svg']);
+    expect(none.code).toBe(3);
+    expect(none.err).toContain('"Main" has no page 9');
+    expect(none.err).toContain('livedocuments page ls');
+  });
+
   it('writes the tab as a PNG at scale 1, and as SVG as served', async () => {
     const png = await cli(['tab', 'render', DOC, '--png', 'shop.png']);
     expect(png.code).toBe(0);

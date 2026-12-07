@@ -26,6 +26,21 @@ describe('GLOBAL_FLAGS', () => {
 });
 
 describe('splitGlobals', () => {
+  it('reads a leading help word as --help, and help anywhere else as a word', () => {
+    expect(splitGlobals(['help', 'tab', 'view'])).toMatchObject({
+      globals: { help: true },
+      words: ['tab', 'view'],
+    });
+    expect(splitGlobals(['--profile', 'w', 'help'])).toMatchObject({
+      globals: { help: true },
+      words: [],
+    });
+    expect(splitGlobals(['gap', 'kb', 'help'])).toMatchObject({
+      globals: { help: false },
+      words: ['gap', 'kb', 'help'],
+    });
+  });
+
   it('takes the global flags wherever they stand and leaves the rest', () => {
     expect(
       splitGlobals([

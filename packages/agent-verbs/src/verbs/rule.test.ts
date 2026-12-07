@@ -222,7 +222,7 @@ describe('rule add, set, on, off, rm, duplicate, test and run', () => {
         (e: unknown) => e,
       );
       expect(refused).toMatchObject({ status: 400, code: 'usage' });
-      expect((refused as VerbRefusal).hint).toContain('the rule format is change_rules’');
+      expect((refused as VerbRefusal).hint).toContain('a rule is a JSON object, as acme rule get');
     }
   });
 
@@ -235,9 +235,9 @@ describe('rule add, set, on, off, rm, duplicate, test and run', () => {
     const cases: [string, number, number, string][] = [
       ['automations_need_editor', 403, 403, 'rule ls'],
       ['read_only_token', 403, 403, 'rule ls'],
-      ['automation_needs_a_person', 403, 403, 'rule format'],
+      ['automation_needs_a_person', 403, 403, 'a rule is a JSON object'],
       ['automation_not_found', 404, 404, 'rule ls'],
-      ['automation_invalid', 400, 400, 'rule format'],
+      ['automation_invalid', 400, 400, 'a rule is a JSON object'],
     ];
     for (const [code, status, exit, hint] of cases) {
       const refused = await verb('rule.off').run!(ctxOf(refusing(code, status)), {

@@ -5,7 +5,13 @@ import { createFakeApi, DOC_A } from './testing/fake-api';
 import { memoryCopies as memoryCopiesOf } from './testing/memory-copies';
 import { TEST_HOST, TEST_PRODUCT } from './testing/product';
 import { box, fingerprint, plainTab, revOfEtag, tabAnswer, type TestTab } from './testing/tabs';
-import { createWrite, HELD_RETRY_INTERVAL_MS, writeFlagsOf, type ChangesetAnswer } from './write';
+import {
+  createWrite,
+  HELD_RETRY_INTERVAL_MS,
+  warningLines,
+  writeFlagsOf,
+  type ChangesetAnswer,
+} from './write';
 
 type ChangesetRequest = { operations?: string; base?: unknown; strict?: boolean; summary?: string };
 type ChangesetResponse = ChangesetAnswer & { changeset: { rev: number } | null };
@@ -139,7 +145,18 @@ describe('submitChangeset', () => {
       undefined,
       undefined,
     ]);
-    expect(ctx.notices).toEqual(['warning: no_base', 'warning: no_base', 'warning: no_base']);
+    expect(ctx.notices).toHaveLength(3);
+    for (const notice of ctx.notices)
+      expect(notice).toMatch(/^warning: written without a read of the tab, .*tab view\)/);
+  });
+
+  it('says a warning the result text already explains only once', () => {
+    expect(
+      warningLines('x', {
+        warnings: ['colour_overrides_theme', 'label_capped'],
+        text: '! colour_overrides_theme dot fill',
+      }),
+    ).toEqual(['warning: label_capped']);
   });
 
   it('keeps the older copy after a write that rebased over others', async () => {

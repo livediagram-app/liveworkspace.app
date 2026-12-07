@@ -69,6 +69,32 @@ describe('the one CLI', () => {
     }
   });
 
+  it("prints an app's help for help <app>, and help after the app's word", async () => {
+    expect((await suite(['help', 'diagram'])).ran).toEqual([{ app: 'diagram', words: ['--help'] }]);
+    expect((await suite(['help', 'kb', 'search'])).ran).toEqual([
+      { app: 'knowledge', words: ['search', '--help'] },
+    ]);
+    expect((await suite(['--help', 'plan'])).ran).toEqual([{ app: 'plan', words: ['--help'] }]);
+    const unknown = await suite(['help', 'nope']);
+    expect(unknown.out).toBe(topHelp());
+  });
+
+  it('finds the app after global flags and hands the flags on', async () => {
+    expect((await suite(['--json', 'diagram', 'document', 'ls'])).ran).toEqual([
+      { app: 'diagram', words: ['--json', 'document', 'ls'] },
+    ]);
+    expect((await suite(['--profile', 'work', 'plan', 'project', 'ls'])).ran).toEqual([
+      { app: 'plan', words: ['--profile', 'work', 'project', 'ls'] },
+    ]);
+    expect((await suite(['--json', 'auth', 'status'])).ran).toEqual([
+      { app: 'diagram', words: ['auth', '--json', 'status'] },
+    ]);
+    const bogus = await suite(['--json', 'bogus']);
+    expect(JSON.parse(bogus.err)).toMatchObject({
+      message: expect.stringContaining('bogus is not an app'),
+    });
+  });
+
   it('lines up the start lines in one column', () => {
     const lines = topHelp().split('\n');
     const start = lines.slice(lines.indexOf('start:') + 1).filter(Boolean);

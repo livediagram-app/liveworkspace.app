@@ -29,6 +29,9 @@ describe('an app inside the suite', () => {
   it("reads a setting by the suite's variable first, then the app's", () => {
     expect(envSetting({ LIVEWORKSPACE_X: 'a', LIVEDIAGRAM_X: 'b' }, DIAGRAM, 'X')).toBe('a');
     expect(envSetting({ LIVEDIAGRAM_X: 'b' }, DIAGRAM, 'X')).toBe('b');
+    // An empty variable is an unset one.
+    expect(envSetting({ LIVEWORKSPACE_X: '', LIVEDIAGRAM_X: 'b' }, DIAGRAM, 'X')).toBe('b');
+    expect(envSetting({ LIVEWORKSPACE_X: '' }, DIAGRAM, 'X')).toBeUndefined();
     expect(envSetting({}, DIAGRAM, 'X')).toBeUndefined();
   });
 
@@ -90,7 +93,8 @@ describe('an app inside the suite', () => {
   });
 
   it('offers the one sign-in fix, naming the suite token', () => {
-    expect(signInHint(DIAGRAM)).toBe('livediagram auth login, or set LIVEWORKSPACE_TOKEN');
-    expect(signInHint(PLANNER)).toBe('liveplanner auth login, or set LIVEWORKSPACE_TOKEN');
+    // One sign-in for every app: each app's hint names the suite's command.
+    expect(signInHint(DIAGRAM)).toBe('liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
+    expect(signInHint(PLANNER)).toBe('liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
   });
 });

@@ -13,10 +13,10 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   suggest_edit: 'suggest',
   write_page: 'write',
   move_page: 'move',
-  // The page Trash's doors (knowledgebases-and-pages.md "The page Trash"), through the api passthrough.
-  trash_page: 'api POST /documents/<id>/trash/<page>',
-  list_page_trash: 'api GET /documents/<id>/trash',
-  restore_page: 'api POST /documents/<id>/trash/<page>/restore',
+  // The page Trash (knowledgebases-and-pages.md "The page Trash").
+  trash_page: 'trash',
+  list_page_trash: 'trash',
+  restore_page: 'restore',
   request_approval: 'approval',
   list_page_comments: 'comments',
   change_page_comments: 'discuss',

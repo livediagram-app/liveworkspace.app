@@ -87,8 +87,11 @@ export const context = defineVerb({
     };
   },
   text: (o) => [
-    `${o.knowledgebase} · ${o.page_count} pages · ${reviewPeriodLine(o.review_period)} · ${aiEditingLine(o)} · you act as ${o.role} · scopes: ${o.scopes.join(', ')} · ${o.tokens} of ${o.budget_tokens} tokens`,
-    o.ai_editing_allows,
+    `${o.knowledgebase} · ${o.page_count} ${o.page_count === 1 ? 'page' : 'pages'} · ${reviewPeriodLine(o.review_period)} · ${aiEditingLine(o)} · you act as ${o.role} · scopes: ${o.scopes.join(', ')} · ${o.tokens} of ${o.budget_tokens} tokens`,
+    // The sentence names the MCP's tools; on the command line they are its commands.
+    o.ai_editing_allows
+      .replace(/\bsuggest_edit\b/g, 'liveknowledge suggest')
+      .replace(/\bwrite_page\b/g, 'liveknowledge write'),
     ...o.pages.flatMap((p) => ['', `--- ${named(p)} · ${trustLine(p)}`, p.markdown.trimEnd()]),
     ...o.left_out.map((p) => `left out (over the budget): ${named(p)}, ${p.tokens} tokens`),
   ],

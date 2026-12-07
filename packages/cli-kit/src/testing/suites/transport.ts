@@ -53,6 +53,75 @@ export function describeTransport<Io extends FakeIo>(
       expect(io.requests).toHaveLength(3);
     });
 
+    it('sends a rate-limited request again after the host’s Retry-After, body intact, then answers', async () => {
+      let refused = 2;
+      const busy: Route = (request) =>
+        refused-- > 0
+          ? Response.json(
+              { error: 'rate_limited' },
+              { status: 429, headers: refused === 1 ? { 'Retry-After': '7' } : {} },
+            )
+          : Response.json({ ok: true, body: request.method === 'POST' ? 'sent' : null });
+      const io = fakeIo({ routes: [busy] });
+      const api = transport(io, API, () => {}).forToken('lwt_new');
+
+      expect(await api.json(items, { method: 'POST', body: '{"a":1}' })).toEqual({
+        ok: true,
+        body: 'sent',
+      });
+      expect(io.requests).toHaveLength(3);
+      expect(await io.requests[2]!.text()).toBe('{"a":1}');
+      // The first wait is the host's, the second the CLI's own.
+      expect(io.slept).toEqual([7_000, 15_000]);
+      expect(io.err()).toContain('rate limited by the host; trying again in 7 s');
+    });
+
+    it('times each attempt on its own, so a wait never aborts the next, and keeps the caller’s abort', async () => {
+      let refused = 1;
+      const io = fakeIo({
+        routes: [
+          () =>
+            refused-- > 0
+              ? Response.json({ error: 'rate_limited' }, { status: 429 })
+              : Response.json({ ok: true }),
+        ],
+      });
+      const caller = new AbortController();
+      const api = transport(io, API, () => {}).forToken('lwt_new');
+      expect(await api.json(items, { signal: caller.signal })).toEqual({ ok: true });
+      expect(io.requests.map((r) => r.signal.aborted)).toEqual([false, false]);
+      expect(io.requests[0]!.signal).not.toBe(io.requests[1]!.signal);
+      caller.abort();
+      expect(io.requests.every((r) => r.signal.aborted)).toBe(true);
+    });
+
+    it('gives up on the rate limit after a few tries, and never retries a quota', async () => {
+      const limited = fakeIo({
+        routes: [() => Response.json({ error: 'rate_limited' }, { status: 429 })],
+      });
+      await expect(
+        transport(limited, API, () => {})
+          .forToken('lwt_new')
+          .json(items),
+      ).rejects.toMatchObject({
+        status: 429,
+      });
+      expect(limited.requests).toHaveLength(4);
+      expect(limited.slept).toEqual([5_000, 15_000, 30_000]);
+
+      const quota = fakeIo({
+        routes: [() => Response.json({ error: 'ai_quota' }, { status: 429 })],
+      });
+      await expect(
+        transport(quota, API, () => {})
+          .forToken('lwt_new')
+          .json(items),
+      ).rejects.toMatchObject({
+        status: 429,
+      });
+      expect(quota.requests).toHaveLength(1);
+    });
+
     it('retries every request refused in parallel, not only the first to refresh', async () => {
       const io = fakeIo({ routes: [host] });
       const api = transport(io, API, () => {}).forCredential('lwt_old', async () => 'lwt_new');

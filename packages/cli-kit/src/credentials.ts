@@ -10,14 +10,17 @@ import { CliError } from './cli-error';
 import { EXIT } from './exit-codes';
 import { configDir } from './paths';
 import type { CliProduct } from './product';
+import { SUITE } from './suite';
 import { eraseToken, loadToken, saveToken, type SavedToken } from './keychain';
 
 // What the credentials need of a product: its command and its environment variables' prefix.
 type Product = Pick<CliProduct, 'name' | 'envPrefix' | 'home'>;
 
 // The fix to offer when a command needs a credential and there is none: sign in, or the one token every app reads first.
-export const signInHint = (product: Pick<CliProduct, 'name'>): string =>
-  `${product.name} auth login, or set LIVEWORKSPACE_TOKEN`;
+// One sign-in serves every app (liveworkspace/docs/specs/023-cli/cli.md "Sign-in"), so the hint names the suite's command,
+// which every app's run reaches; `product` is kept so callers read the same.
+export const signInHint = (_product?: Pick<CliProduct, 'name'>): string =>
+  `${SUITE.name} auth login, or set ${SUITE.envPrefix}_TOKEN`;
 
 export type CredentialDetails = {
   host: string;
@@ -131,19 +134,26 @@ export async function tokenOf(
       exit: EXIT.auth,
       code: 'auth',
       message: `the token for profile ${profile} is no longer in this system's keychain`,
-      hint: `${product.name} auth login`,
+      hint: `${SUITE.name} auth login`,
     });
   return { token, source: 'token' in stored ? 'file' : 'keychain' };
 }
+
+/** The environment variable the token comes from, LIVEWORKSPACE_TOKEN before the app's own, or null when neither is set. */
+export const envTokenVariable = (
+  io: Pick<CliIo, 'env'>,
+  product: Pick<Product, 'envPrefix' | 'home'>,
+): string | null =>
+  [product.home.envPrefix, product.envPrefix]
+    .map((prefix) => `${prefix}_TOKEN`)
+    .find((name) => io.env[name]?.trim()) ?? null;
 
 export async function resolveCredential(
   io: CliIo,
   product: Product,
   profile: string,
 ): Promise<Credential | null> {
-  const variable = [product.home.envPrefix, product.envPrefix]
-    .map((prefix) => `${prefix}_TOKEN`)
-    .find((name) => io.env[name]?.trim());
+  const variable = envTokenVariable(io, product);
   const env = variable ? io.env[variable]!.trim() : undefined;
   if (env) {
     if (!isApiTokenFormat(env))

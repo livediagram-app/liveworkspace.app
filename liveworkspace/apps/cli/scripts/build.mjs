@@ -163,10 +163,10 @@ await writeFile(
       homepage: 'https://www.liveworkspace.app',
       repository: {
         type: 'git',
-        url: 'git+https://github.com/livediagram-app/livediagram.app.git',
+        url: 'git+https://github.com/livediagram-app/liveworkspace.app.git',
         directory: 'liveworkspace/apps/cli',
       },
-      bugs: 'https://github.com/livediagram-app/livediagram.app/issues',
+      bugs: 'https://github.com/livediagram-app/liveworkspace.app/issues',
       keywords: ['cli', 'agents', 'liveworkspace', 'diagram', 'planner', 'knowledgebase'],
     },
     null,
