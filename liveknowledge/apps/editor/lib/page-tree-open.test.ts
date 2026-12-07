@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { vi } from 'vitest';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
+import { MAX_KNOWLEDGEBASE_PAGES, MAX_PAGE_DEPTH } from '@liveknowledge/document';
 import {
   closedMark,
   firstPageOf,
   openedWithFirst,
+  pagesBelow,
+  revealKeyOf,
   withPageOpen,
   openParentsOf,
   subscribeOpenedPages,
@@ -135,5 +139,49 @@ describe('the first page, open by default (Work Tracker 1489)', () => {
     expect([...withPageOpen(new Set(['b']), 'b', false, 'a')]).toEqual([]);
     const same = new Set(['b']);
     expect(withPageOpen(same, 'b', true, 'a')).toBe(same);
+  });
+});
+
+describe('one level deep and the reveal key (Work Tracker 1622)', () => {
+  // a > b > d, a > c, e
+  const pages = [
+    { id: 'a' },
+    { id: 'b', parent: 'a' },
+    { id: 'd', parent: 'b' },
+    { id: 'c', parent: 'a' },
+    { id: 'e' },
+  ];
+
+  it('opening a page closes every page under it, so only its direct subpages show', () => {
+    expect(pagesBelow(pages, 'a')).toEqual(['b', 'd', 'c']);
+    expect(pagesBelow(pages, 'e')).toEqual([]);
+    expect(pagesBelow(pages, 'gone')).toEqual([]);
+    const opened = withPageOpen(new Set(['b', 'e']), 'a', true, null, pagesBelow(pages, 'a'));
+    expect([...opened].sort()).toEqual(['a', 'e']);
+    // Closing leaves the pages under it as they were.
+    expect([...withPageOpen(new Set(['a', 'b']), 'a', false, null, ['b'])]).toEqual(['b']);
+  });
+
+  it('keys the reveal on the open page and the pages above it', () => {
+    expect(revealKeyOf(pages, null)).toBe('');
+    expect(revealKeyOf(pages, 'd')).toBe('a/b/d');
+    expect(revealKeyOf(pages, 'e')).toBe('e');
+    // Moved under another page, the key changes.
+    expect(
+      revealKeyOf([...pages.slice(0, 2), { id: 'd', parent: 'e' }, ...pages.slice(3)], 'd'),
+    ).toBe('e/d');
+  });
+
+  it('reads a full knowledgebase (500 pages, 8 levels deep) within budget', () => {
+    const full = Array.from({ length: MAX_KNOWLEDGEBASE_PAGES }, (_, i) =>
+      i % MAX_PAGE_DEPTH === 0 ? { id: `t${i}` } : { id: `t${i}`, parent: `t${i - 1}` },
+    );
+    const start = cpuNowMs();
+    for (let i = 0; i < 20; i++) {
+      revealKeyOf(full, `t${MAX_KNOWLEDGEBASE_PAGES - 1}`);
+      pagesBelow(full, 't0');
+    }
+    expect(cpuNowMs() - start).toBeLessThan(cpuBudgetMs(50));
+    expect(pagesBelow(full, 't0')).toHaveLength(MAX_PAGE_DEPTH - 1);
   });
 });
