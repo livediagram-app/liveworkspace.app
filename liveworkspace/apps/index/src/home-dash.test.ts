@@ -139,7 +139,6 @@ describe('Live Now', () => {
             {
               type: 'edited',
               actorId: bob.id,
-              actorName: 'Bob',
               agent: { name: 'Claude Code', via: 'mcp' },
               at: savedAt,
             },
@@ -149,8 +148,9 @@ describe('Live Now', () => {
     ).toBe(204);
     const [row] = (await list(ada.auth, 'view=recent&dash=1')).dash!.live;
     expect(row).toMatchObject({ item: { id: plan.id }, editedAt: savedAt });
-    // The agent rides with its person, as History names it ("Claude Code for Bob").
-    expect(row!.editor).toEqual({ id: bob.id, name: 'Bob', agent: 'Claude Code' });
+    // As apps push it: the editor's id and the agent, no name (the Explorer names the id from its people store, so the
+    // row reads "Claude Code for Bob Ito").
+    expect(row!.editor).toEqual({ id: bob.id, name: null, agent: 'Claude Code' });
   });
 
   it("names no agent for a person's own edit, and reads past a detail that is not JSON", async () => {

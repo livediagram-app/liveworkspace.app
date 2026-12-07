@@ -401,6 +401,8 @@ describe('Live Now and Most Used', () => {
       createFakeIndex({
         items: opened(),
         live: [
+          // Plan 1 is Continue's: an agent's edit for the person marks it too.
+          live(1, { editor: { id: 'user_me', name: 'Me', agent: 'Claude Code' } }),
           live(20, { editor: { id: 'user_me', name: 'Me', agent: 'Claude Code' } }),
           live(21, { editor: { id: 'user_sam', name: 'Sam Lee', agent: 'Claude Code' } }),
         ],
@@ -414,6 +416,45 @@ describe('Live Now and Most Used', () => {
     expect(widget.textContent).toMatch(/Claude Code for you edited 2 min ago/);
     expect(widget.textContent).toMatch(/Claude Code for Sam Lee edited 2 min ago/);
     expect(widget.textContent).not.toMatch(/You edited/);
+    expect(document.body.textContent).toMatch(/Edited by Claude Code for you 2 min ago/);
+  });
+
+  it('names an editor the index has only the id of, with their face, in Live Now and on Continue', async () => {
+    // Apps send no names on `edited` events: the Explorer's people store names Bob, in one request.
+    const asked: string[][] = [];
+    const accounts = {
+      people: async (ids: readonly string[]) => {
+        asked.push([...ids]);
+        return new Map(
+          ids.flatMap((id) =>
+            id === 'user_bob' ? [[id, { name: 'Bob Ito', picture: null }]] : [],
+          ),
+        ) as Map<string, { name: string; picture: null }>;
+      },
+    };
+    const bob = { id: 'user_bob', name: null };
+    home(
+      createFakeIndex({
+        items: opened(),
+        live: [
+          // Plan 1 is Continue's: its card says who edited it.
+          live(1, { editor: bob }),
+          live(20, { editor: bob }),
+          live(21, { editor: { ...bob, agent: 'Claude Code' } }),
+        ],
+      }),
+      { accounts },
+    );
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toMatch(/Plan 20Bob Ito edited 2 min ago/);
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Claude Code for Bob Ito edited 2 min ago/);
+    const row = widget.querySelector('[data-item-card="item-20"]')!;
+    expect(row.querySelector('[aria-hidden] .text-optical-centre')?.textContent).toBe('BI');
+    expect(document.body.textContent).toMatch(/Edited by Bob Ito 2 min ago/);
+    expect(asked).toEqual([['user_bob']]);
   });
 
   it('shows an item opened lately and edited since in Live Now, not in Recent', async () => {

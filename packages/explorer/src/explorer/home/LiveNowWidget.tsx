@@ -5,7 +5,6 @@
 // line says so when nothing else is live.
 
 import { memo, type ReactNode } from 'react';
-import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { DashEmpty } from './DashEmpty';
@@ -20,6 +19,7 @@ import {
   LivePulse,
   NameLead,
   callWords,
+  editorWords,
   minutesAgo,
   useHomeItem,
 } from './HomeItem';
@@ -103,17 +103,12 @@ const LiveRow = memo(function LiveRow({
   const handle = useHomeItem(item);
   const { Link, bits, title } = handle;
   const now = useNow();
-  const mine = editor?.id !== null && editor?.id === viewerId;
   // An agent's edit names the agent and whose token it wrote with, as History does ("Claude Code for you").
-  const editorWords = editor?.agent
-    ? agentForPerson(editor.agent, mine ? 'you' : editor.name)
-    : mine
-      ? 'You'
-      : (editor?.name ?? 'Someone');
+  const named = editor ? editorWords(editor, viewerId) : null;
   const who = call
     ? `${callWords(call)} in the call`
-    : editor
-      ? `${editorWords} edited ${now ? minutesAgo(editedAt, now) : ''}`
+    : named
+      ? `${named.who} edited ${now ? minutesAgo(editedAt, now) : ''}`
       : `Edited ${now ? minutesAgo(editedAt, now) : ''}`;
   const place = bits.place?.label;
   return (
@@ -161,7 +156,7 @@ const LiveRow = memo(function LiveRow({
             Join
           </a>
         ) : (
-          <Faces names={call ? call.names : editor?.name && !mine ? [editor.name] : []} />
+          <Faces names={call ? call.names : named?.face ? [named.face] : []} />
         )}
         <HomeItemMenu handle={handle} item={item} />
       </span>
