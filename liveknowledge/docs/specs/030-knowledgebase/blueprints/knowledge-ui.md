@@ -512,6 +512,15 @@ itemId)` (the block after it is a zone holding a live embed of the same item). O
   id (null when there is none), never taking an empty paragraph's place as a caret insert does. Every insert's result
   also carries `zones` (each `.article-zone` measured as `article-measure.ts` does) and `grown` (the writing's last
   line's foot after the insert less before it, canvas px).
+- **The narrow view** (`hooks/editor/sent-embed-stored.ts`, pure `withSentEmbedStored`): the view's lowering keeps
+  every stored zone's `at` and puts its elements back, so a settle measured in a narrow window never reaches the stored
+  page, and the new zone kept this window's place over the stored zones below (a send above an existing embed left that
+  embed's element where it was). When `isPageViewLens(activeTab)` and `commitStored` is given (useEditorDocument
+  `commitPastView`: the edit lens, no view lens; absent for a Participant, whose commits pass its guard), the one commit
+  writes in stored places: the embed sized for the stored column, its zone after the block at the drawn place moved by
+  the nearest earlier zone's stored-less-drawn offset, every later zone on the page and its members
+  (`zoneMemberIds`, `withElementsMoved`) moved down by `max(height + room, what keeps the first clear)` where room is
+  `grown` less the zone's drawn height (`zones[].height`), and the continuous page as much taller.
 - **`roomAbove`** (`ArticleZoneBlock.roomAbove?: true` in `@liveworkspace/article`, the schema's `roomAbove` attr and
   the `article-zone-room-above` class): `margin-top: max(0.4 line, 44px)`, room for the embed's tools over its top edge.
   Only a sent embed's zone has it, so no saved zone's layout moves.
@@ -527,7 +536,8 @@ itemId)` (the block after it is a zone holding a live embed of the same item). O
   Viewer's none, a locked page's none, no handle, a missing block, the second send of the same file, a zone that
   could not be placed, a later embed and the page moved down by what the zone took, the read step marked only while
   reading), `insert-zone-after.test.ts` (the handle's `{ after }` on a real view, the zones and growth measured, the
-  room-above class), `read-step.test.ts`, `useEditorHistory.test.tsx` (the read step through the lock), the workbench's dialogs
+  room-above class), `read-step.test.ts`, `useEditorHistory.test.tsx` (the read step through the lock), `sent-embed-stored.test.ts` (an
+  existing embed below moved with its zone and the page, the place by the zone above, a gone article or block), the workbench's dialogs
   calling `onSent` on success only and the menu's rows passing the last block (`sent-embed-entry.test.ts`,
   `article-selection-menu.test.ts`).
 

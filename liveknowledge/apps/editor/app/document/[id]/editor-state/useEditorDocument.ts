@@ -11,6 +11,9 @@ import type { LensWriter } from '@/lib/page-edit/lens';
 import { throughPageLens } from '@/lib/page-edit/through-lens';
 
 // The guard every local edit of the active tab passes (Pages mode): locked pages, saying why after the commit.
+// No page drawn through the narrow view: what commitPastView passes as the view's page.
+const NO_PAGE_VIEW = { current: null } as const;
+
 const guardPagesIn = (prev: readonly Tab[], next: Tab[], guard: PageLockGuard | null): Tab[] =>
   guardLockedPagesIn(prev, next, guard);
 
@@ -104,8 +107,13 @@ export function useEditorDocument(opts: { surface?: EditorSurface } = {}) {
     localEditSeqRef.current += 1;
     rawCommitTabs(mapTabs);
   };
-  const commitTabs = (mapTabsOuter: (ts: Tab[]) => Tab[]) => {
-    const mapTabs = throughLens(mapTabsOuter);
+  const commitTabs = (mapTabsOuter: (ts: Tab[]) => Tab[]) =>
+    commitMapped(throughLens(mapTabsOuter));
+  // A commit past the narrow view, through the edit lens alone: a change already in the page's stored places (what a
+  // send made, hooks/editor/sent-embed-stored.ts), which the narrow view's lowering would put back.
+  const commitPastView = (mapTabsOuter: (ts: Tab[]) => Tab[]) =>
+    commitMapped(throughPageLens(pageEditRef, NO_PAGE_VIEW, mapTabsOuter));
+  function commitMapped(mapTabs: (ts: Tab[]) => Tab[]) {
     localEditSeqRef.current += 1;
     // Layer stamping (docs/specs/006-document/layers.md): elements APPEARING in this commit without
     // a valid layerId land on the active layer. One choke point, so no
@@ -133,7 +141,7 @@ export function useEditorDocument(opts: { surface?: EditorSurface } = {}) {
         return els === t.elements ? t : { ...t, elements: els };
       });
     });
-  };
+  }
   const markCheckpoint = rawMarkCheckpoint;
   // Stable identity: usePerTabLoad takes this, and an identity that changed
   // every render once turned a failed tab load into a refetch on every
@@ -219,6 +227,7 @@ export function useEditorDocument(opts: { surface?: EditorSurface } = {}) {
     tickTabs,
     commitTabs,
     commitRealTabs,
+    commitPastView,
     editingTabId,
     setEditingTabIdState,
     pageEditRef,

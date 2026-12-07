@@ -82,7 +82,9 @@ reader can open: the file they went to, embedded under them.
 - **One edit.** The embed goes in as one change of the page: one undo step, synced to everyone on the page like any
   edit, so a paragraph someone else is writing meanwhile is untouched. Everything below it moves down with the
   writing in that same change: every later embed, picture or drawing with its zone, and the page as much taller, so
-  nothing lands on top of what was there, reading or editing.
+  nothing lands on top of what was there, reading or editing. On a page drawn narrower than it is stored (a narrow
+  window, [the narrow view](blueprints/page-surface.md)), the embed is written in the page's stored places: the new
+  zone placed by the nearest embed above it, and everything below moved down by what the zone takes.
 - **Undo while reading.** Reading pauses undo, as any lock does, but for this one step: while the embed is the newest
   change, Undo (Cmd+Z or Ctrl+Z) takes it back, what it moved down with it, and Redo puts it again. Any other step
   (made while editing) stays paused while reading.

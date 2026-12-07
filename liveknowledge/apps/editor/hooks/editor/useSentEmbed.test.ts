@@ -18,6 +18,8 @@ import { clearReadStep, readStepUndoable } from '@/lib/page-edit/read-step';
 
 const handle = vi.hoisted(() => ({ flow: 'a', insertZone: vi.fn() }));
 const handles = vi.hoisted(() => ({ on: true }));
+const narrow = vi.hoisted(() => ({ on: false }));
+vi.mock('@/lib/page-surface/page-view-lens', () => ({ isPageViewLens: () => narrow.on }));
 vi.mock('@/lib/article/article-editor-store', () => ({
   articleHandleOf: () => (handles.on ? handle : null),
 }));
@@ -60,7 +62,7 @@ function landAfter(after: string, grown = 0) {
     return {
       ...LANDED,
       blocks: [...blocks.slice(0, at), zone, ...blocks.slice(at)],
-      zones: [{ id: 'z1', index: 0, x: LANDED.x, y: LANDED.y }],
+      zones: [{ id: 'z1', index: 0, x: LANDED.x, y: LANDED.y, height: 150 }],
       grown,
     };
   });
@@ -76,6 +78,7 @@ function deps(tab: Tab, canEdit = true): SentEmbedDeps & { applied: () => Tab } 
 
 beforeEach(() => {
   clearReadStep();
+  narrow.on = false;
   handles.on = true;
   handle.insertZone.mockReset();
 });
@@ -239,6 +242,29 @@ describe('addSentEmbed', () => {
     const editing = { ...deps(tabWith()), history: { depth: 3, branch: 5 } };
     expect(addSentEmbed(editing, 'a', 'p1', PLAN)).toBe(true);
     expect(readStepUndoable('t', 4, 6)).toBe(false);
+  });
+
+  it('writes in the stored places on a page drawn through the narrow view, past the view', () => {
+    landAfter('p1');
+    narrow.on = true;
+    const tab = { ...tabWith(), locked: true } as Tab;
+    const d = deps(tab);
+    let stored: Tab | null = null;
+    const commitStored = vi.fn((map: (ts: Tab[]) => Tab[]) => {
+      stored = map([tab, { id: 'other' } as Tab]).find((t) => t.id === tab.id)!;
+    });
+    expect(
+      addSentEmbed({ ...d, commitStored, history: { depth: 0, branch: 0 } }, 'a', 'p1', PLAN),
+    ).toBe(true);
+    expect(d.commitTabs).not.toHaveBeenCalled();
+    expect(commitStored).toHaveBeenCalledTimes(1);
+    const written = (stored!.articles as { a: { blocks: ArticleBlock[] } }).a.blocks;
+    expect(written.map((b) => b.id)).toEqual(['p1', 'z1', 'p2']);
+    expect(readStepUndoable('t', 1, 1)).toBe(true);
+    // A Participant (no commit past the view) commits as usual.
+    const participant = deps(tabWith());
+    expect(addSentEmbed(participant, 'a', 'p1', PLAN)).toBe(true);
+    expect(participant.commitTabs).toHaveBeenCalledTimes(1);
   });
 
   it('adds nothing when the writing cannot place the zone', () => {

@@ -92,6 +92,7 @@ export function useEditorArticles({
     activeTab,
     canEdit: !isReadOnly,
     commitTabs: participant.participating ? guardedCommitTabs : commitTabs,
+    ...(participant.participating ? {} : { commitStored: documentSlice.commitPastView }),
     history: { depth: documentSlice.historyDepth, branch: documentSlice.historyBranch },
   });
   useAssignRef(articleFocusRef, (flow: string) => articles?.requestFocus(flow, 'start'));

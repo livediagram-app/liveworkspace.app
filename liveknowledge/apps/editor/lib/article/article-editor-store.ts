@@ -63,7 +63,7 @@ export type ArticleEditorHandle = {
     y: number;
     // Every zone of the writing where it lies now, the new one too (as a layout's FlowLayout.zones): what the
     // insert pushed down settles by these in the same edit where no layout of the writer's settles it (reading).
-    zones: { id: string; index: number; x: number; y: number }[];
+    zones: { id: string; index: number; x: number; y: number; height: number }[];
     // How much further down the writing's last line ends than before the insert, canvas px.
     grown: number;
   } | null;

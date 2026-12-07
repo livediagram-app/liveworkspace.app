@@ -100,7 +100,7 @@ describe('what the insert pushed down', () => {
     const first = handle.insertZone({ zone: 'object', width: 300, height: 200 }, { after: 'p2' })!;
     // Under p2: the fourth block, 300 px down the writing, under the page's 72 px top margin; the writing grew by
     // one block and the paragraph after it.
-    expect(first.zones).toEqual([{ id: first.id, index: 0, x: 72, y: 372 }]);
+    expect(first.zones).toEqual([{ id: first.id, index: 0, x: 72, y: 372, height: 100 }]);
     expect(first.grown).toBe(200);
     const second = handle.insertZone(
       { zone: 'object', width: 300, height: 200, roomAbove: true },
@@ -108,8 +108,8 @@ describe('what the insert pushed down', () => {
     )!;
     // The earlier zone now one block further down.
     expect(second.zones).toEqual([
-      { id: second.id, index: 0, x: 72, y: 172 },
-      { id: first.id, index: 0, x: 72, y: 472 },
+      { id: second.id, index: 0, x: 72, y: 172, height: 100 },
+      { id: first.id, index: 0, x: 72, y: 472, height: 100 },
     ]);
     expect(second.grown).toBe(100);
     const dom = view!.dom.querySelector(`[data-block-id="${second.id}"]`)!;

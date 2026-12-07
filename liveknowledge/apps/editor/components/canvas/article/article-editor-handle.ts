@@ -225,7 +225,7 @@ export function createArticleHandle({
     const r = el.getBoundingClientRect();
     const place = pagePlaceOf(frame, { x: (r.left - root.left) / z, y: (r.top - root.top) / z });
     // Every zone where it lies now, measured as the layout pass measures them (article-measure.ts).
-    const zones: { id: string; index: number; x: number; y: number }[] = [];
+    const zones: { id: string; index: number; x: number; y: number; height: number }[] = [];
     view.dom.querySelectorAll<HTMLElement>('.article-zone').forEach((zone) => {
       const b = zone.getBoundingClientRect();
       const at = pagePlaceOf(frame, { x: (b.left - root.left) / z, y: (b.top - root.top) / z });
@@ -234,6 +234,7 @@ export function createArticleHandle({
         index: at.index,
         x: Math.round(at.x * 2) / 2,
         y: Math.round(at.y * 2) / 2,
+        height: b.height / z,
       });
     });
     const blocks = takeBlocks();

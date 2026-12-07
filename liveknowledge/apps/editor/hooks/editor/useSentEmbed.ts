@@ -30,12 +30,17 @@ import { articleTextBox } from '@/lib/article/article-flow-geometry';
 import { liveEmbedPageSize } from '@/lib/article/article-embed-size';
 import { articleLocked } from '@/lib/article/article-lock';
 import { markReadStep } from '@/lib/page-edit/read-step';
+import { isPageViewLens } from '@/lib/page-surface/page-view-lens';
+import { withSentEmbedStored } from './sent-embed-stored';
 
 export type SentEmbedDeps = {
   activeTab: Tab;
   // An Editor or a Participant (writesKnowledgebase): a Viewer's send adds nothing.
   canEdit: boolean;
   commitTabs: (map: (ts: Tab[]) => Tab[]) => void;
+  // A commit past the narrow view, through the edit lens alone (useEditorDocument commitPastView): what a page drawn
+  // through it writes. Absent (a Participant, whose commits pass its guard), the commit above is used.
+  commitStored?: (map: (ts: Tab[]) => Tab[]) => void;
   // The document history's place now: a send while reading marks its step as reading's to undo (read-step.ts).
   history?: { depth: number; branch: number };
 };
@@ -62,11 +67,14 @@ export function addSentEmbed(
   }
   const box = articleTextBox(layOutPages(pagesOf(tab)), flow, doc.style);
   // As Embed File places one (links-and-embeds.md "Embeds from other apps"): the text column's width, 4:3.
-  const el = withLiveEmbedChoice(
-    { ...createVideo(0, 0, 'live'), ...liveEmbedPageSize(box.width) },
-    sentEmbedChoice(target),
-  ) as Element;
-  const plan = zonePlanFor([el], [el], box.width, box.height);
+  const make = (width: number, height: number) => {
+    const made = withLiveEmbedChoice(
+      { ...createVideo(0, 0, 'live'), ...liveEmbedPageSize(width) },
+      sentEmbedChoice(target),
+    ) as Element;
+    return { el: made, plan: zonePlanFor([made], [made], width, height) };
+  };
+  const { el, plan } = make(box.width, box.height);
   const res = handle.insertZone(
     {
       zone: plan.zone,
@@ -82,6 +90,16 @@ export function addSentEmbed(
   if (!res) return false;
   // Reading (the read lens's lock): the step is still one undo step, there too.
   if (tab.locked === true && d.history) markReadStep(tab.id, d.history.depth, d.history.branch);
+  // A page drawn through the narrow view: written in the page's stored places (sent-embed-stored.ts), since the view
+  // keeps every stored zone where it stood and this window's places are never stored.
+  if (d.commitStored && isPageViewLens(tab)) {
+    const commitStored = d.commitStored;
+    commitStored((ts) =>
+      ts.map((t) => (t.id === tab.id ? withSentEmbedStored(t, flow, blockId, res, make) : t)),
+    );
+    debugLog('[article] sent embed added (narrow view)', { flow, blockId, grown: res.grown });
+    return true;
+  }
   d.commitTabs((ts) =>
     ts.map((t) => {
       if (t.id !== tab.id) return t;
@@ -98,7 +116,13 @@ export function addSentEmbed(
       };
     }),
   );
-  debugLog('[article] sent embed added', { flow, blockId, app: target.item.app });
+  debugLog('[article] sent embed added', {
+    flow,
+    blockId,
+    app: target.item.app,
+    zones: res.zones,
+    grown: res.grown,
+  });
   return true;
 }
 
