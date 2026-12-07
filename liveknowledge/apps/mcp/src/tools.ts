@@ -14,6 +14,7 @@ import {
   PAGE_TRASH_DAYS,
   restorableDaysOf,
   type TrashedDocument,
+  type TrashPagesResponse,
 } from '@liveknowledge/api-schema';
 import { templateCatalogue } from '@liveknowledge/templates';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
@@ -29,6 +30,7 @@ import { registerCreateTool } from './create-tool';
 import { registerKnowledgeReadTools } from './knowledge-read-tools';
 import { registerKnowledgeWriteTools } from './knowledge-write-tools';
 import { registerPageFeedbackTools } from './page-feedback-tools';
+import { registerPageTrashTools } from './page-trash-tools';
 
 import { pageRowNamed } from './page-named';
 import {
@@ -57,6 +59,8 @@ export function registerTools(server: McpServer, env: Env): void {
   // The page tools, get_context at their head (docs/specs/024-agents/knowledgebase-for-agents.md).
   registerKnowledgeReadTools(server, env);
   registerKnowledgeWriteTools(server, env);
+  // The page Trash: a page and its subpages in, the Trash listed, a page back (page-trash-tools.ts).
+  registerPageTrashTools(server, env);
   registerPageFeedbackTools(server, env);
 
   registerTool(server, env, mcpFindDocuments, async (args, extra) => {
@@ -182,24 +186,30 @@ export function registerTools(server: McpServer, env: Env): void {
     // is the REST API's, never an AI tool's. A page goes to its knowledgebase's page Trash (knowledgebases-and-
     // pages.md "The page Trash"), which a person restores from in the editor.
     const page = args.page ? await pageIdOf(env, token, args.documentId, args.page) : null;
-    const path = page
-      ? knowledgePath(args.documentId, 'tabs', page)
-      : knowledgePath(args.documentId);
-    // DELETE returns 204 with no body, so use apiFetch (apiJson would choke
-    // parsing an empty response) and surface a clear message on failure.
-    const res = await apiFetch(env, token, path, { method: 'DELETE' });
+    // A page goes with every page under it, as trash_page and the editor's Delete take it (POST .../trash/<page>);
+    // a knowledgebase by its DELETE, which answers 204 with no body, so apiFetch reads either.
+    const res = page
+      ? await apiFetch(env, token, knowledgePath(args.documentId, 'trash', page), {
+          method: 'POST',
+        })
+      : await apiFetch(env, token, knowledgePath(args.documentId), { method: 'DELETE' });
     if (!res.ok) {
       // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
       // a 4xx (bad id, last page) is model-correctable and not reported.
       if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
-      return errorResult(`Could not delete (${res.status}). ${deleteWords(res.status, !!page)}`);
+      const said = page ? await refusalMessage(res) : null;
+      return errorResult(
+        `Could not delete (${res.status}). ${said ?? deleteWords(res.status, !!page)}`,
+      );
     }
+    const moved = page ? await res.json<TrashPagesResponse>() : null;
     return textResult(
       page
         ? {
             deleted: 'page',
             documentId: args.documentId,
             page,
+            pages: moved?.trashed?.length ?? 1,
             trashed: true,
             restorableForDays: PAGE_TRASH_DAYS,
           }
@@ -274,6 +284,18 @@ export function registerTools(server: McpServer, env: Env): void {
 
   // Automations rules (docs/specs/013-workspace/automations.md "Agents"): list_rules and change_rules.
   registerRuleTools(server, env);
+}
+
+// A page move's refusal in the api's own words (a locked page, the last page), when it sent some.
+async function refusalMessage(res: Response): Promise<string | null> {
+  try {
+    const { error, message } = await res.json<{ error?: unknown; message?: unknown }>();
+    // The last page is said in this product's words below; every other refusal as the api words it.
+    if (error === 'last_tab') return null;
+    return typeof message === 'string' && message ? message : null;
+  } catch {
+    return null;
+  }
 }
 
 // Why a delete was refused, in this product's words: the shared ones name a page a tab and point at a tool this

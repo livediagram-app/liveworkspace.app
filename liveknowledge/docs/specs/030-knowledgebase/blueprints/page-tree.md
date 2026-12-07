@@ -449,13 +449,24 @@ DEFAULT '', trashed_by_name TEXT NOT NULL DEFAULT '')`, `page_trash_at` on `tras
 | Route (under `/api/documents/<id>/`) | Who                                  | Answers                                                                               |
 | ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------- |
 | `DELETE tabs/<page>`                 | a Writer (`gateWrite`), a token too  | 204; the page is in the Trash                                                         |
+| `POST trash/<page>`                  | a Writer of the whole knowledgebase  | `TrashPagesResponse`; 409 `page_unknown`, `last_tab`, `page_locked`                   |
 | `GET trash`                          | a Writer of the whole knowledgebase  | `{ pages: TrashedPage[] }`, newest root first; a subpage is a root's `subpages` entry |
 | `POST trash/<page>/restore`          | a Writer of the whole knowledgebase  | `{ restored: string[], topLevel: boolean }`; 404 `not_in_trash`; 409 `page_limit`     |
 | `DELETE trash/<page>`                | an Editor of the whole knowledgebase | 204; 404 `not_in_trash`                                                               |
 | `DELETE trash`                       | an Editor of the whole knowledgebase | 204                                                                                   |
 
-A token (an agent) is refused `403 trash_is_a_persons` on the four Trash routes; a link confined to one page, a
-Viewer and a Community visitor `403 forbidden`. A Trash row's `subpages` are the names of the trashed pages under it,
+A token (an agent) is refused `403 trash_is_a_persons` on Delete Forever and Empty Trash alone; an Editor's token
+moves a page in, lists and restores (`writesPages`, so a Participant's token is `403 forbidden`), and a link confined to
+one page, a Viewer and a Community visitor are `403 forbidden` on every one.
+
+`POST trash/<page>` (`trashPageTree` in `routes/page-trash-move.ts`): the page by id or title (`pageNamed` over the
+pages, never a connected row: `409 page_unknown` with `pageUnknownBody`, which names every page sharing a title); its
+subtree from the stored tree (`readStoredPages`, `pageSubtreeIds`); `409 last_tab` when the subtree holds every page;
+`409 page_locked` when a page in it has `$.locked`; then each tab of the subtree, deepest first, through
+`removeTabToTrash` (the tab DELETE's own body: `asTabWriter` `tab_removed`, `trashPage`, or `deleteTabRow` for a
+connected row or a shared tab), one `noteWatched` `deleted` for the trashed pages, and `relayDocumentTree`.
+Answers `{ page, title, trashed, subpages }`, `subpages` the count under the page. A subtree is at most the
+knowledgebase's 500 pages, so the worst case is 500 small batches in the room's own SQLite. A Trash row's `subpages` are the names of the trashed pages under it,
 in tree order. A trashed page whose parent is also trashed is never a root; a connected row in the Trash is never
 listed.
 

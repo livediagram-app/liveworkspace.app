@@ -29,6 +29,7 @@ const OUTPUT = resolve(here, '../src/openapi/schemas.generated.ts');
 export const ROOT_TYPES = [
   // The knowledge routes (docs/specs/015-api/api.md "Knowledge").
   'KnowledgeSearchResponse',
+  'TrashPagesResponse',
   'KnowledgeBacklinksResponse',
   'PageKnowledgeResponse',
   'PageHealthResponse',

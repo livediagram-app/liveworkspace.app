@@ -74,6 +74,9 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'Writing a page directly, where the agent is allowed to and the page is not verified.',
   ),
   mcpTool('MovePage', 'Move Page', 'Moving a page, with the pages under it, in the tree.'),
+  mcpTool('TrashPage', 'Trash Page', 'Moving a page, with the pages under it, to the page Trash.'),
+  mcpTool('ListPageTrash', 'List Page Trash', 'Listing what is in the page Trash.'),
+  mcpTool('RestorePage', 'Restore Page', 'Putting a page back from the page Trash.'),
   mcpTool(
     'RequestApproval',
     'Request Approval',

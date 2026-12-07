@@ -22,11 +22,12 @@ import { jsonBody, knowledgePath } from '@liveknowledge/agent-verbs';
 import { knowledgeApi } from './knowledge-client';
 import { registerTool } from './tool-annotations';
 import { deepLink, errorResult, textResult } from './tool-helpers';
+import { createdNext } from './change-next';
 
 export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpCreatePage, async (args, extra) => {
     const api = await knowledgeApi(server, env, extra);
-    const { page, trust, sentFrom } = await api.json<
+    const { page, trust, aiWrite, sentFrom } = await api.json<
       CreatePageResponse & { sentFrom?: 'recorded' | 'not recorded' }
     >(
       knowledgePath(args.documentId, 'pages'),
@@ -37,18 +38,16 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
         ...(args.sentFrom ? { sentFrom: args.sentFrom } : {}),
       }),
     );
+    const verified = trust ?? 'never-verified';
     return textResult({
       page: page.tab,
       title: page.title,
       ...(page.parent ? { parent: page.parent } : {}),
-      verified: trust ?? 'never-verified',
+      verified,
+      direct_write: aiWrite === true,
       ...(sentFrom ? { sentFrom } : {}),
       url: deepLink(env, args.documentId),
-      // Verification off (review_period "never"): nobody verifies it, so it is not called a draft.
-      next:
-        trust === 'off'
-          ? 'The page is there to read: this knowledgebase does not verify pages. read_page reads it back; suggest_edit proposes a change to it.'
-          : 'The page is a draft until a person verifies it: tell the user it is there to review. read_page reads it back; suggest_edit proposes a change to it.',
+      next: createdNext(verified, aiWrite === true),
     });
   });
 

@@ -18,6 +18,7 @@ import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import {
   agentScopesFor,
   type CreatePageRequest,
+  type CreatePageResponse,
   type KnowledgeAgentContextResponse,
   type KnowledgePageRead,
   type KnowledgePageRef,
@@ -93,6 +94,7 @@ import type { DocumentDTO } from '../types';
 import { refreshAfterRead } from './changesets';
 import { handleTabPages } from './tab-pages-route';
 import { requireOwner, writesPages } from './context';
+import { aiWriteFor } from './agent-write-gate';
 import { withAgentSentFrom } from './agent-sent-from';
 import { labelNamesOf, labelScopeOf, labelsParam } from '../knowledge/label-scope';
 import type { KnowledgeRoute } from './knowledge-routes';
@@ -245,6 +247,8 @@ async function handleRead(route: KnowledgeRoute, summary: Summary): Promise<Resp
   // Its labels by name (page-surface.md "Page labels").
   const labels = labelNamesOf(document, summary.labels);
   if (labels) page.labels = labels;
+  // Whether write_page takes it now, so an agent's next step follows AI Editing (ai-editing.md "For agents").
+  page.aiWrite = aiWriteFor(route.grant, document, summary.id);
   return json({ page }, { headers: { ETag: `"${stored.rev}"` } });
 }
 
@@ -471,7 +475,9 @@ async function handleCreate(route: KnowledgeRoute): Promise<Response> {
       page: { tab: id, title, ...(under ? { parent: under } : {}), rev },
       // A new page is never verified; under a Review Period of Never verification is off (verification.md).
       trust: verificationOn(document.knowledgeSettings.reviewEvery) ? 'never-verified' : 'off',
-    },
+      // A new page is never verified, so write_page takes it wherever AI Editing is above Suggest Edits Only.
+      aiWrite: aiWriteFor(grant, document, id),
+    } satisfies CreatePageResponse,
     { status: 201 },
   );
 }

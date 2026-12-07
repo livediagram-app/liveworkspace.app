@@ -272,6 +272,7 @@ export const read = defineVerb({
       backlinks: page.backlinks.map(pageRefOf),
       subpages: page.subpages.map(pageRefOf),
       ...trustFieldsOf(page.trust),
+      direct_write: page.aiWrite === true,
     };
   },
   text: (o) => [
@@ -298,7 +299,7 @@ export const newPage = defineVerb({
   id: 'new',
   summary: 'Add a page from Markdown',
   description:
-    'Adds a page to the knowledgebase from a Markdown file (or - for stdin), under --parent or at the top level. [[Title]] links to the page of that title. The page is never verified: a draft until a person verifies it. Needs the suggest scope.',
+    'Adds a page to the knowledgebase from a Markdown file (or - for stdin), under --parent or at the top level. [[Title]] links to the page of that title. The page is live at once, its verification status never-verified until a person verifies it. Needs the suggest scope.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
@@ -313,7 +314,7 @@ export const newPage = defineVerb({
   run: async (ctx, input) => {
     const markdown = input.file === undefined ? '' : await ctx.readInput(input.file);
     const id = await knowledgebaseOf(ctx, input.doc);
-    const { page, trust } = await ctx.api.json<CreatePageResponse>(
+    const { page, trust, aiWrite } = await ctx.api.json<CreatePageResponse>(
       knowledgePath(id, 'pages'),
       jsonBody('POST', {
         title: input.title,
@@ -326,6 +327,7 @@ export const newPage = defineVerb({
       title: page.title,
       ...(page.parent ? { parent: page.parent } : {}),
       verified: trust ?? 'never-verified',
+      direct_write: aiWrite === true,
     };
   },
   text: (o) => [

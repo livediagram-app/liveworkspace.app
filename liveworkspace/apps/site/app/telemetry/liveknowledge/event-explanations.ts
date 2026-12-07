@@ -628,6 +628,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'An AI tool connected over MCP suggested a change to a page, for an Editor to accept or dismiss.',
   'Mcp|Used|WritePage': 'An AI tool connected over MCP wrote a page directly.',
   'Mcp|Used|MovePage': 'An AI tool connected over MCP moved a page in the page tree.',
+  'Mcp|Used|TrashPage':
+    'An AI tool connected over MCP moved a page, with its subpages, to the page Trash.',
+  'Mcp|Used|ListPageTrash': 'An AI tool connected over MCP listed the page Trash.',
+  'Mcp|Used|RestorePage': 'An AI tool connected over MCP restored a page from the page Trash.',
   'Note|Added|': 'A note was added to an element (first non-empty save).',
   'Note|Changed|': "An existing note's text was edited.",
   'Note|Deleted|': 'A note was cleared from an element.',

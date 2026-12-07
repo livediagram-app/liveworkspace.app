@@ -44,6 +44,14 @@ const pageRef = z.object({
   page: z.string().describe('The page id.'),
   title: z.string().describe('The page title.'),
 });
+// Whether write_page changes the page directly now (ai-editing.md "For agents"): the connection holds write and the
+// knowledgebase's AI Editing reaches the page. False means a change goes through suggest_edit, for a person to accept.
+const directWrite = z
+  .boolean()
+  .describe(
+    'Whether write_page changes this page directly now, as the knowledgebase’s AI Editing allows this connection. ' +
+      'False: change it with suggest_edit, for a person to accept.',
+  );
 
 /** The trust fields every page and passage answer carries. Dates are ISO timestamps. */
 export const trustFields = {
@@ -147,7 +155,7 @@ export const getContextOutput = {
   scopes: z
     .array(z.enum(['read', 'suggest', 'write']))
     .describe(
-      'What this connection may do here, from its token and its person’s role (nothing is granted per agent): read; suggest (suggest_edit, create_page, and move_page for a page whose subtree is all never-verified), a Participant’s and an Editor’s; write (write_page, and move_page for any page), an Editor’s alone. A read-only token only reads.',
+      'What this connection may do here, from its token and its person’s role (nothing is granted per agent): read; suggest (suggest_edit, create_page, and move_page for a page whose subtree is all never-verified), a Participant’s and an Editor’s; write (write_page, move_page for any page, and trash_page, list_page_trash and restore_page), an Editor’s alone. A read-only token only reads.',
     ),
   review_period: reviewPeriod,
   ai_editing: z
@@ -397,6 +405,7 @@ export const readPageOutput = {
   cover: coverOut,
   labels: pageLabels,
   ...trustFields,
+  direct_write: directWrite,
   next,
 };
 
@@ -461,8 +470,10 @@ export const createPageOutput = {
   verified: z
     .enum(['never-verified', 'off'])
     .describe(
-      'A new page is a draft until a person verifies it; "off" where the knowledgebase does not verify pages.',
+      'The new page’s verification status: live at once and never-verified until a person verifies it; "off" ' +
+        'where the knowledgebase does not verify pages.',
     ),
+  direct_write: directWrite,
   sentFrom: sentFromAnswer,
   url,
   next,
@@ -576,5 +587,54 @@ export const movePageOutput = {
   ...pageRef.shape,
   parent: z.string().optional().describe('The id of the page it now sits under.'),
   depth: z.number().describe('Its depth now: 1 at the top level.'),
+  next,
+};
+
+// The page Trash for agents (knowledgebases-and-pages.md "The page Trash", "Agents"): in, listed, and back again.
+export const trashPageShape = {
+  documentId,
+  page: page.describe(
+    'The page to move to the Trash, with every page under it: its id, or its title when one page alone has it.',
+  ),
+};
+export const trashPageOutput = {
+  ...pageRef.shape,
+  trashed: z.array(z.string()).describe('The ids of every page that moved, the page first.'),
+  subpages: z.number().describe('How many pages under it moved with it.'),
+  restorableForDays: z
+    .number()
+    .describe('How many days the Trash keeps them before they go for good.'),
+  next,
+};
+
+export const listPageTrashShape = { documentId };
+export const listPageTrashOutput = {
+  count: z.number().describe('How many rows the Trash holds.'),
+  pages: z
+    .array(
+      z.object({
+        ...pageRef.shape,
+        subpages: z.array(pageRef).describe('The pages that went with it, in tree order.'),
+        deletedBy: z.string().nullable().describe('Who moved it there; null when not known.'),
+        deletedAt: z.string().describe('When it was moved there (ISO).'),
+        daysLeft: z.number().describe('Days before it is removed for good.'),
+      }),
+    )
+    .describe('Each page moved there, newest first, with the pages that went with it.'),
+  next,
+};
+
+export const restorePageShape = {
+  documentId,
+  page: z
+    .string()
+    .min(1)
+    .describe('The page in the Trash to bring back: its id or its title (from list_page_trash).'),
+};
+export const restorePageOutput = {
+  restored: z.array(z.string()).describe('The ids of every page brought back, the page first.'),
+  topLevel: z
+    .boolean()
+    .describe('True when it came back at the top level because its old parent is gone.'),
   next,
 };

@@ -516,7 +516,7 @@ export const articles: Article[] = [
     description:
       'The tools an AI agent gets from the liveknowledge MCP server, what each returns and which scope it needs.',
     keywords:
-      'mcp tools get_knowledge_context list_knowledge_pages search_knowledge_pages read_knowledge_page create_knowledge_page suggest_knowledge_edit write_knowledge_page move_knowledge_page request_knowledge_approval list_knowledge_page_comments change_knowledge_page_comments report_knowledge_gap get_context list_pages search_pages read_page create_page suggest_edit write_page move_page request_approval list_page_comments change_page_comments report_gap scopes read suggest write trust fields verified stale',
+      'mcp tools get_knowledge_context list_knowledge_pages search_knowledge_pages read_knowledge_page create_knowledge_page suggest_knowledge_edit write_knowledge_page move_knowledge_page trash_knowledge_page list_knowledge_page_trash restore_knowledge_page request_knowledge_approval list_knowledge_page_comments change_knowledge_page_comments report_knowledge_gap get_context list_pages search_pages read_page create_page suggest_edit write_page move_page trash_page list_page_trash restore_page request_approval list_page_comments change_page_comments report_gap scopes read suggest write trust fields verified stale delete page trash restore ai editing direct_write',
     category: 'Developers',
     categorySlug: 'developers',
     ...APPS,
@@ -538,7 +538,7 @@ export const articles: Article[] = [
     description:
       'The REST routes behind pages, search, Ask and Insights, and where to find their OpenAPI reference.',
     keywords:
-      'api rest routes endpoints openapi json http curl bearer token pages knowledge search ask summary knowledge-settings suggestions scopes',
+      'api rest routes endpoints openapi json http curl bearer token pages knowledge search ask summary knowledge-settings suggestions scopes trash restore delete aiwrite',
     category: 'Developers',
     categorySlug: 'developers',
     ...APPS,

@@ -215,21 +215,47 @@ describe('delete_document', () => {
     expect(out).toMatchObject({ deleted: 'document', documentId: 'kb', trashed: true });
   });
 
-  it('deletes one page, named by its title', async () => {
-    const { call, sent } = await connect();
+  it('moves one page and every page under it to the page Trash, named by its title', async () => {
+    const { call, sent } = await connect({
+      'POST /documents/kb/trash/holidays': () =>
+        Response.json({
+          page: 'holidays',
+          title: 'Holidays',
+          trashed: ['holidays', 'summer'],
+          subpages: 1,
+        }),
+    });
     const { out } = await call('delete_document', { documentId: 'kb', page: 'Holidays' });
+    // As trash_page and the editor's Delete take it: never the one-tab DELETE, which left subpages behind.
     expect(sent.at(-1)).toEqual({
-      method: 'DELETE',
-      path: '/documents/kb/tabs/holidays',
+      method: 'POST',
+      path: '/documents/kb/trash/holidays',
       body: null,
     });
     expect(out).toEqual({
       deleted: 'page',
       documentId: 'kb',
       page: 'holidays',
+      pages: 2,
       trashed: true,
       restorableForDays: 30,
     });
+  });
+
+  it('says a locked page in the api’s words', async () => {
+    const { call } = await connect({
+      'POST /documents/kb/trash/deploys': () =>
+        Response.json(
+          {
+            error: 'page_locked',
+            message: '"Deploys" is locked: a person unlocks a page before it is deleted.',
+          },
+          { status: 409 },
+        ),
+    });
+    const { isError, text } = await call('delete_document', { documentId: 'kb', page: 'deploys' });
+    expect(isError).toBe(true);
+    expect(text).toContain('is locked');
   });
 
   it.each([
@@ -243,7 +269,7 @@ describe('delete_document', () => {
     const refuse = () => new Response('{}', { status });
     const { call } = await connect({
       'DELETE /documents/kb': refuse,
-      'DELETE /documents/kb/tabs/deploys': refuse,
+      'POST /documents/kb/trash/deploys': refuse,
     });
     const { isError, text } = await call('delete_document', {
       documentId: 'kb',

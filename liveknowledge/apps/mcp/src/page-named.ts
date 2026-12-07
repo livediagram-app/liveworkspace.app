@@ -9,7 +9,15 @@ const titleKey = (title: string) => title.toLowerCase().replace(/\s+/g, ' ').tri
 /** How many pages a refusal names before it points at list_pages. */
 const PAGES_NAMED = 12;
 
-export function pageRowNamed<T extends NamedRow>(rows: readonly T[], ref: string): T {
+/** Where the rows are, for a refusal: the knowledgebase's tree by default, or its page Trash. */
+type Place = { in: string; lister: string };
+const TREE: Place = { in: 'in this knowledgebase', lister: 'list_pages' };
+
+export function pageRowNamed<T extends NamedRow>(
+  rows: readonly T[],
+  ref: string,
+  place: Place = TREE,
+): T {
   const byId = rows.find((r) => r.tab === ref);
   if (byId) return byId;
   const key = titleKey(ref);
@@ -22,9 +30,11 @@ export function pageRowNamed<T extends NamedRow>(rows: readonly T[], ref: string
   const some = rows.slice(0, PAGES_NAMED).map((r) => `"${r.title}" (${r.tab})`);
   const more =
     rows.length > PAGES_NAMED
-      ? `, and ${rows.length - PAGES_NAMED} more (list_pages lists them)`
+      ? `, and ${rows.length - PAGES_NAMED} more (${place.lister} lists them)`
       : '';
   throw new ToolInputError(
-    `No page "${ref}" in this knowledgebase. Pages: ${some.join(', ')}${more}.`,
+    rows.length === 0
+      ? `No page "${ref}" ${place.in}: it holds no pages.`
+      : `No page "${ref}" ${place.in}. Pages: ${some.join(', ')}${more}.`,
   );
 }
