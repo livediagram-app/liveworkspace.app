@@ -6,11 +6,14 @@ import { useEffect, useRef } from 'react';
 import {
   articlesOf,
   createVideo,
+  isContinuousPage,
   layOutPages,
   pagesOf,
   sentEmbedBelow,
+  withArticlePageHeight,
   withElementsIntoZone,
   withZoneLanded,
+  withZonesSettled,
   zonePlanFor,
   type Element,
   type Tab,
@@ -26,12 +29,15 @@ import { articleHandleOf } from '@/lib/article/article-editor-store';
 import { articleTextBox } from '@/lib/article/article-flow-geometry';
 import { liveEmbedPageSize } from '@/lib/article/article-embed-size';
 import { articleLocked } from '@/lib/article/article-lock';
+import { markReadStep } from '@/lib/page-edit/read-step';
 
 export type SentEmbedDeps = {
   activeTab: Tab;
   // An Editor or a Participant (writesKnowledgebase): a Viewer's send adds nothing.
   canEdit: boolean;
   commitTabs: (map: (ts: Tab[]) => Tab[]) => void;
+  // The document history's place now: a send while reading marks its step as reading's to undo (read-step.ts).
+  history?: { depth: number; branch: number };
 };
 
 /**
@@ -68,24 +74,41 @@ export function addSentEmbed(
       height: plan.height,
       // Aligned left, level with the text, as every new embed is (links-and-embeds.md).
       align: 'left',
+      // With room above for the embed's tools, so they never cover the words' last line.
+      roomAbove: true,
     },
     { after: blockId },
   );
   if (!res) return false;
+  // Reading (the read lens's lock): the step is still one undo step, there too.
+  if (tab.locked === true && d.history) markReadStep(tab.id, d.history.depth, d.history.branch);
   d.commitTabs((ts) =>
     ts.map((t) => {
       if (t.id !== tab.id) return t;
       const landed = withZoneLanded(t, flow, res);
       if (!landed.rect) return landed.tab;
-      const elements = [...landed.tab.elements, el];
+      // What the zone pushed down moves with the writing in the same edit (one undo step): every later zone and
+      // its elements to where the writing now holds it, and a continuous page as much taller as the writing grew.
+      // Editing, the writer's layout would settle them a moment later; reading, nothing else would.
+      const settled = withRoomFor(withZonesSettled(landed.tab, flow, res.zones), flow, res.grown);
+      const elements = [...settled.elements, el];
       return {
-        ...landed.tab,
+        ...settled,
         elements: withElementsIntoZone(elements, new Set([el.id]), plan, landed.rect),
       };
     }),
   );
   debugLog('[article] sent embed added', { flow, blockId, app: target.item.app });
   return true;
+}
+
+/** The tab with its article's continuous page `grown` px taller: the writing grew by that much. The same tab when it
+ *  did not grow, or the page is not continuous (paper pages are added by the writer's layout). */
+function withRoomFor(tab: Tab, flow: string, grown: number): Tab {
+  if (grown <= 0) return tab;
+  const page = pagesOf(tab).find((p) => p.flow === flow);
+  const height = page && isContinuousPage(page) ? page.fit?.height : undefined;
+  return height === undefined ? tab : withArticlePageHeight(tab, flow, height + grown);
 }
 
 /** Registers addSentEmbed for this editor, on what the editor holds when a send succeeds. */

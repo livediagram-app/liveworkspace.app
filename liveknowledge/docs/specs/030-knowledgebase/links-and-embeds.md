@@ -66,7 +66,8 @@ reader can open: the file they went to, embedded under them.
   nothing; so does Open Card on words already sent.
 - **What.** The platform's live embed of the file the words went to, as Embed File places one (spanning the text
   column, 4:3, aligned left): the plan, whole (a board is not a tab of it), or the diagram on the tab drawn (a new
-  diagram shows whole). Its name is the file's as the send named it; its picture arrives as any live embed's does.
+  diagram shows whole). Its name is the file's as the send named it; its picture arrives as any live embed's does. It
+  keeps room above it for its tools (move, open), so they never cover the words' last line.
 - **Where.** Directly under the block the words end in: one paragraph's words go under it; words across several
   paragraphs go under the last of them. Words that end before the first character of a later paragraph (a triple
   click reaches its start) end in the paragraph before it. Under a list or a table it goes after the whole list or
@@ -79,7 +80,12 @@ reader can open: the file they went to, embedded under them.
   ([Comments on the writing](page-comments.md#comments-on-the-writing)); editing, into the draft with the rest of the
   edit.
 - **One edit.** The embed goes in as one change of the page: one undo step, synced to everyone on the page like any
-  edit, so a paragraph someone else is writing meanwhile is untouched.
+  edit, so a paragraph someone else is writing meanwhile is untouched. Everything below it moves down with the
+  writing in that same change: every later embed, picture or drawing with its zone, and the page as much taller, so
+  nothing lands on top of what was there, reading or editing.
+- **Undo while reading.** Reading pauses undo, as any lock does, but for this one step: while the embed is the newest
+  change, Undo (Cmd+Z or Ctrl+Z) takes it back, what it moved down with it, and Redo puts it again. Any other step
+  (made while editing) stays paused while reading.
 - **A reader who can't open the file** sees the embed's own "You Don't Have Access to This", with its name and
   **Open** as for any embed ([Live embeds](../../../../liveworkspace/docs/specs/004-index/live-embeds.md)).
 

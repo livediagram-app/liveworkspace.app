@@ -216,12 +216,26 @@ export function createArticleHandle({
   };
   // Where a zone now in the writing landed, the writing taken as written: the host writes these
   // blocks, the zone placed, in one edit.
-  const landedOf = (id: string) => {
-    const { frame, root, z } = scale();
+  // `bottom` is where the writing's last line ended before the change (writingBottom), for how much it grew.
+  const landedOf = (id: string, bottom?: number) => {
+    const s = scale();
+    const { frame, root, z } = s;
     const el = view.dom.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(id)}"]`);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     const place = pagePlaceOf(frame, { x: (r.left - root.left) / z, y: (r.top - root.top) / z });
+    // Every zone where it lies now, measured as the layout pass measures them (article-measure.ts).
+    const zones: { id: string; index: number; x: number; y: number }[] = [];
+    view.dom.querySelectorAll<HTMLElement>('.article-zone').forEach((zone) => {
+      const b = zone.getBoundingClientRect();
+      const at = pagePlaceOf(frame, { x: (b.left - root.left) / z, y: (b.top - root.top) / z });
+      zones.push({
+        id: zone.dataset.blockId ?? '',
+        index: at.index,
+        x: Math.round(at.x * 2) / 2,
+        y: Math.round(at.y * 2) / 2,
+      });
+    });
     const blocks = takeBlocks();
     lastLocal.current = Date.now();
     return {
@@ -230,7 +244,17 @@ export function createArticleHandle({
       index: place.index,
       x: Math.round(place.x * 2) / 2,
       y: Math.round(place.y * 2) / 2,
+      zones,
+      grown: bottom === undefined ? 0 : Math.max(0, writingBottom(s) - bottom),
     };
+  };
+  // The foot of the writing's last line, from the writing's top, canvas px (as article-measure.ts reads it).
+  const writingBottom = ({ root, z }: ReturnType<typeof scale>) => {
+    let bottom = 0;
+    for (const child of Array.from(view.dom.children))
+      for (const r of Array.from(child.getClientRects()))
+        if (r.width !== 0 || r.height !== 0) bottom = Math.max(bottom, (r.bottom - root.top) / z);
+    return bottom;
   };
 
   return {
@@ -397,13 +421,14 @@ export function createArticleHandle({
           replaceTo = caretBlock.end;
         }
       }
+      const bottom = writingBottom(scale());
       const tr = view.state.tr.replaceWith(at, replaceTo, node);
       // Always somewhere to write after it; the caret goes there, so writing carries on below.
       if (at + node.nodeSize >= tr.doc.content.size)
         tr.insert(tr.doc.content.size, articleSchema.nodes.paragraph.create());
       tr.setSelection(TextSelection.near(tr.doc.resolve(at + node.nodeSize + 1)));
       view.dispatch(tr);
-      return landedOf(id);
+      return landedOf(id, bottom);
     },
     snapshot: () => {
       const s = scale();

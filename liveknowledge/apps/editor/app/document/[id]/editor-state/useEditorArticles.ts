@@ -92,6 +92,7 @@ export function useEditorArticles({
     activeTab,
     canEdit: !isReadOnly,
     commitTabs: participant.participating ? guardedCommitTabs : commitTabs,
+    history: { depth: documentSlice.historyDepth, branch: documentSlice.historyBranch },
   });
   useAssignRef(articleFocusRef, (flow: string) => articles?.requestFocus(flow, 'start'));
   // A page made here (New Page, Add Subpage, Create Page, a new knowledgebase's first) opens with the caret in its

@@ -14,6 +14,7 @@ import {
   type SentTarget,
 } from '@liveworkspace/workbench/components/send-to-plan/sent-embed-entry';
 import { addSentEmbed, useSentEmbed, type SentEmbedDeps } from './useSentEmbed';
+import { clearReadStep, readStepUndoable } from '@/lib/page-edit/read-step';
 
 const handle = vi.hoisted(() => ({ flow: 'a', insertZone: vi.fn() }));
 const handles = vi.hoisted(() => ({ on: true }));
@@ -52,11 +53,16 @@ const DIAGRAM: SentTarget = {
 
 // The zone as the writing lands it: after p1, on the first page.
 const LANDED = { id: 'z1', index: 0, x: 72, y: 140 };
-function landAfter(after: string) {
+function landAfter(after: string, grown = 0) {
   handle.insertZone.mockImplementation((spec: { width: number; height: number }) => {
     const at = blocks.findIndex((b) => b.id === after) + 1;
     const zone = { id: 'z1', type: 'zone', zone: 'object', ...spec };
-    return { ...LANDED, blocks: [...blocks.slice(0, at), zone, ...blocks.slice(at)] };
+    return {
+      ...LANDED,
+      blocks: [...blocks.slice(0, at), zone, ...blocks.slice(at)],
+      zones: [{ id: 'z1', index: 0, x: LANDED.x, y: LANDED.y }],
+      grown,
+    };
   });
 }
 
@@ -69,6 +75,7 @@ function deps(tab: Tab, canEdit = true): SentEmbedDeps & { applied: () => Tab } 
 }
 
 beforeEach(() => {
+  clearReadStep();
   handles.on = true;
   handle.insertZone.mockReset();
 });
@@ -79,7 +86,7 @@ describe('addSentEmbed', () => {
     const d = deps(tabWith());
     expect(addSentEmbed(d, 'a', 'p1', PLAN)).toBe(true);
     expect(handle.insertZone).toHaveBeenCalledWith(
-      expect.objectContaining({ zone: 'object', align: 'left' }),
+      expect.objectContaining({ zone: 'object', align: 'left', roomAbove: true }),
       { after: 'p1' },
     );
     expect(d.commitTabs).toHaveBeenCalledTimes(1);
@@ -156,6 +163,82 @@ describe('addSentEmbed', () => {
     expect(addSentEmbed(d, 'a', 'p1', PLAN)).toBe(false);
     expect(handle.insertZone).not.toHaveBeenCalled();
     expect(addSentEmbed(d, 'a', 'p1', DIAGRAM)).toBe(true);
+  });
+
+  it('moves every later zone and its elements, and the page, down by what the zone took, in the same commit', () => {
+    // A continuous page with an embed already lower down, under p2.
+    const continuous = (t: Tab): Tab =>
+      ({
+        ...t,
+        pages: (t.pages as object[]).map((p) => ({
+          ...p,
+          size: 'fit',
+          fit: { width: 1056, height: 900 },
+        })),
+      }) as unknown as Tab;
+    const page = layOutPages(continuous(tabWith()).pages as never)[0]!.rect;
+    const below = {
+      id: 'e0',
+      type: 'video',
+      embedProvider: 'live',
+      liveItem: { app: 'livediagram', itemId: 'D0' },
+      x: page.x + 72,
+      y: page.y + 300,
+      width: 200,
+      height: 150,
+    } as Element;
+    const z0 = {
+      id: 'z0',
+      type: 'zone',
+      zone: 'object',
+      width: 200,
+      height: 150,
+      at: { page: 'a1', x: 72, y: 300 },
+    } as ArticleBlock;
+    const tab = continuous(tabWith({ blocks: [...blocks, z0], elements: [below] }));
+    // The writing put the new zone after p1 and pushed z0 down by its height and margins.
+    const PUSH = 520;
+    handle.insertZone.mockImplementation((spec: { width: number; height: number }) => ({
+      ...LANDED,
+      blocks: [blocks[0], { id: 'z1', type: 'zone', zone: 'object', ...spec }, blocks[1], z0],
+      zones: [
+        { id: 'z1', index: 0, x: LANDED.x, y: LANDED.y },
+        { id: 'z0', index: 0, x: 72, y: 300 + PUSH },
+      ],
+      grown: PUSH,
+    }));
+    const d = deps(tab);
+    expect(addSentEmbed(d, 'a', 'p1', PLAN)).toBe(true);
+    expect(d.commitTabs).toHaveBeenCalledTimes(1);
+    const out = d.applied();
+    const written = (out.articles as { a: { blocks: ArticleBlock[] } }).a.blocks;
+    expect(written.map((b) => b.id)).toEqual(['p1', 'z1', 'p2', 'z0']);
+    expect((written[3] as Extract<ArticleBlock, { type: 'zone' }>).at).toEqual({
+      page: 'a1',
+      x: 72,
+      y: 300 + PUSH,
+    });
+    const moved = out.elements.find((e) => e.id === 'e0') as Element & { x: number; y: number };
+    expect(moved.y).toBe((below as typeof moved).y + PUSH);
+    expect(moved.x).toBe((below as typeof moved).x);
+    // The new embed is in its own zone, not moved with the later one.
+    const added = out.elements.find((e) => e.id !== 'e0') as Element & { y: number };
+    expect(added.y).toBe(page.y + LANDED.y);
+    expect((out.pages as { fit?: { height: number } }[])[0]!.fit!.height).toBe(900 + PUSH);
+  });
+
+  it('marks the step as reading’s to undo when sent while reading, and not while editing', () => {
+    // Paper pages: the writing's growth adds no height (the writer's layout adds pages).
+    landAfter('p1', 40);
+    const reading = { ...tabWith(), locked: true } as Tab;
+    const d = { ...deps(reading), history: { depth: 3, branch: 5 } };
+    expect(addSentEmbed(d, 'a', 'p1', PLAN)).toBe(true);
+    expect(d.applied().pages).toEqual(reading.pages);
+    expect(readStepUndoable('t', 4, 6)).toBe(true);
+    clearReadStep();
+    const editing = { ...deps(tabWith()), history: { depth: 3, branch: 5 } };
+    expect(addSentEmbed(editing, 'a', 'p1', PLAN)).toBe(true);
+    expect(readStepUndoable('t', 4, 6)).toBe(false);
   });
 
   it('adds nothing when the writing cannot place the zone', () => {

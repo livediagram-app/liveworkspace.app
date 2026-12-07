@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { ArticleBlock, LaidOutPage } from '@liveknowledge/document';
@@ -20,6 +20,7 @@ const page = {
 
 let view: EditorView | null = null;
 afterEach(() => {
+  vi.restoreAllMocks();
   view?.destroy();
   view = null;
   document.body.replaceChildren();
@@ -71,5 +72,48 @@ describe("insertZone's after", () => {
     expect(
       handle.insertZone({ zone: 'object', width: 300, height: 200 }, { after: 'gone' }),
     ).toBeNull();
+  });
+});
+
+// A layout stand-in: each top-level block of the writing 100 px tall, one under another.
+function stubLayout() {
+  const rect = (el: Element) => {
+    const parent = el.parentElement;
+    const i = parent && parent === view?.dom ? Array.from(parent.children).indexOf(el) : -1;
+    const top = i < 0 ? 0 : i * 100;
+    // The writing's own box has no size, so its scale is the zoom's (1).
+    return i < 0 ? new DOMRect(0, 0, 0, 0) : new DOMRect(0, top, 600, 100);
+  };
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return rect(this);
+  });
+  vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
+    const r = rect(this);
+    return [r] as unknown as DOMRectList;
+  });
+}
+
+describe('what the insert pushed down', () => {
+  it('measures every zone where it lies now, and how much the writing grew', () => {
+    const handle = handleOver('p1');
+    stubLayout();
+    const first = handle.insertZone({ zone: 'object', width: 300, height: 200 }, { after: 'p2' })!;
+    // Under p2: the fourth block, 300 px down the writing, under the page's 72 px top margin; the writing grew by
+    // one block and the paragraph after it.
+    expect(first.zones).toEqual([{ id: first.id, index: 0, x: 72, y: 372 }]);
+    expect(first.grown).toBe(200);
+    const second = handle.insertZone(
+      { zone: 'object', width: 300, height: 200, roomAbove: true },
+      { after: 'p1' },
+    )!;
+    // The earlier zone now one block further down.
+    expect(second.zones).toEqual([
+      { id: second.id, index: 0, x: 72, y: 172 },
+      { id: first.id, index: 0, x: 72, y: 472 },
+    ]);
+    expect(second.grown).toBe(100);
+    const dom = view!.dom.querySelector(`[data-block-id="${second.id}"]`)!;
+    expect(dom.classList.contains('article-zone-room-above')).toBe(true);
+    expect(second.blocks.find((b) => b.id === second.id)).toMatchObject({ roomAbove: true });
   });
 });
