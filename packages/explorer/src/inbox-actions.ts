@@ -13,6 +13,8 @@
 //   place. Anywhere else an element's action is marked done through the app's action route
 //   (`POST /<items>/:id/tabs/:tabId/actions/:actionId/status`, livediagram's), which the open editors hear live.
 //
+// - A Plan card's row reads the card itself for the pane's picture, `GET /projects/:id/items/:cardId/preview`
+//   (`loadCard`), with the same `api(app)`.
 // - A suggested edit (liveknowledge) is accepted or dismissed through the app's suggestion routes,
 //   `POST /<items>/:id/suggestions/:suggestionId/accept` and `…/dismiss`, with the same `api(app)`. A refusal throws
 //   `InboxActionError` with the status and the body's code, so the pane can say why (403, 409 `suggestion_stale`).
@@ -23,6 +25,7 @@
 import type { App } from '@liveworkspace/index-client';
 import { APP_ITEMS, isAppName } from '@liveworkspace/sites';
 import type { InboxActions, InboxComment, InboxTarget, InboxVerb } from './types';
+import { inboxCardPreviewOf } from './inbox-card-preview';
 
 /** A call to one app's api as the person: `path` is under its `/api` (`/documents/…`), `body` sent as JSON. */
 export type InboxApi = (
@@ -225,6 +228,18 @@ export function createInboxActions({ api, openAction }: InboxActionsOptions): In
     },
     accept: (t) => answerSuggestion(t, 'accept'),
     dismiss: (t) => answerSuggestion(t, 'dismiss'),
+    // A Plan card itself, for the pane's picture (inbox-reading.md "The picture"): gone or out of reach is null, and
+    // the pane shows the item's thumbnail; anything else throws, kept as null for the visit.
+    loadCard: async (t, cardId, signal) => {
+      const c =
+        t.app === 'liveplanner' && (t.kind === 'Card' || t.kind === 'CardThread')
+          ? caller(t)
+          : null;
+      if (!c) return null;
+      const res = await c.call(`${c.base}/items/${enc(cardId)}/preview`, { method: 'GET', signal });
+      if (res.status === 403 || res.status === 404 || res.status === 410) return null;
+      return inboxCardPreviewOf(await (await ok(res)).json());
+    },
     loadThread: async (t, signal) => {
       const c = caller(t);
       if (!c) return null;

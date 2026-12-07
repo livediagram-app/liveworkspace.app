@@ -68,6 +68,7 @@ export type {
   RenderItemMark,
   RenderThumbnail,
   InboxActions,
+  InboxCardPreview,
   InboxComment,
   InboxHost,
   InboxHeaderAction,
