@@ -8,6 +8,25 @@ import { contrastRatio, hexToRgb, isLightColor, type CanvasSurface } from './col
 import { mixHex } from './svg-render-face-kit';
 import { planPresetColours } from './plan-presets';
 
+// A label's colour (docs/specs/026-plan/items.md "Fields"): one of the Plan swatches, the same for the same label
+// everywhere it shows (the card panel's label editor, a card face's label chips, the Inbox's card picture).
+export const LABEL_COLOURS = [
+  '#2563eb',
+  '#16a34a',
+  '#7c3aed',
+  '#d97706',
+  '#0d9488',
+  '#db2777',
+  '#ea580c',
+  '#0891b2',
+];
+
+export function labelColour(label: string): string {
+  let h = 0;
+  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return LABEL_COLOURS[h % LABEL_COLOURS.length]!;
+}
+
 // A card's priority dot and tint, the same on the canvas and in the export: they read as urgency, not
 // as theme.
 export const PRIORITY_COLOURS = {

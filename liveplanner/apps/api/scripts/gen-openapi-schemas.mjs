@@ -50,6 +50,7 @@ export const ROOT_TYPES = [
   'SheetWriteResponse',
   'ItemResponse',
   'ItemHistoryResponse',
+  'ItemPreviewResponse',
   'ItemAssistantsResponse',
   'FlowResponse',
   'CardThreadsResponse',

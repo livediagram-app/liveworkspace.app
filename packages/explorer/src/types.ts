@@ -147,6 +147,26 @@ export type InboxComment = {
   needsResponse?: boolean;
 };
 
+/** A Plan card as the reading pane draws it (inbox-reading.md "The picture"): what the card's Detailed face shows, as
+ *  text, read from liveplanner's `GET /projects/:id/items/:card/preview`. `ref` '' for a card of no number; a part the
+ *  face leaves off is null or empty. */
+export type InboxCardPreview = {
+  ref: string;
+  title: string;
+  type: { id: string; label: string; color: string | null };
+  /** Its level, its name ("High") and the colour its signal bars are drawn in. */
+  priority: {
+    level: 'urgent' | 'high' | 'medium' | 'low';
+    label: string;
+    color: string | null;
+  } | null;
+  description: string | null;
+  fields: { label: string; value: string }[];
+  /** Each label with its swatch, as liveplanner's label chips draw it. */
+  labels: { name: string; color: string | null }[];
+  assignee: { name: string; color: string | null } | null;
+};
+
 /** What the reading pane can do on this page, through the app's own code. Each verb is offered only where `offers`
  *  names it for the row, so a page never shows a button it can't carry out; Open in the app is always there. The
  *  calls resolve once the change is made (the row then leaves the list) and reject when it wasn't. */
@@ -163,6 +183,13 @@ export type InboxActions = {
   /** The thread's comments, oldest first, when this page can read them; the pane asks once per thread, after the
    *  selection settles, and keeps the answer. Null (or no function) shows the latest comment the index holds. */
   loadThread?: (row: InboxTarget, signal: AbortSignal) => Promise<InboxComment[] | null>;
+  /** A Plan card's row (`Card`, `CardThread`): the card `cardId` itself, for the pane's picture in place of its
+   *  board's. Null when this page can't read it or it is gone (403, 404, 410): the pane shows the item's thumbnail. */
+  loadCard?: (
+    row: InboxTarget,
+    cardId: string,
+    signal: AbortSignal,
+  ) => Promise<InboxCardPreview | null>;
   /** A way to call an app's api as the person, or null where this page can't (`createInboxActions`'s `api`). Home's
    *  Ask Knowledge reads liveknowledge's search and pages through it (one-explorer.md "Widgets you add"). */
   api?: (app: App) => InboxApi | null;

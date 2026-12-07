@@ -711,6 +711,24 @@ hands each card its threads (`InboxCardSource.threads`); `cardsCollabPush` pushe
 (`elementId` the thread id, `elementLabel` its title, `card` its first card here, with `card.id`), once however
 many of the plan's cards it is on.
 
+The Inbox's card picture (spec items.md "In the Inbox", Work Tracker 1611): `GET /items/:itemId/preview`, gate
+`read`, answers `ItemPreviewResponse { preview: CardPreview }` (`packages/api-schema/src/items.ts`).
+
+- `routes/item-preview-route.ts` `itemPreview(ctx, projectId, itemId)`: GET only (`405` otherwise); the caller
+  (`itemCaller(..., 'read')`), a tab-scoped caller only for a card in scope; `readItem`; a card not in the store,
+  `isTrashed` or `isArchived`: `404 item_not_found`. Then `cardPreviewOf(item, typesOf(doc.itemTypes))`. Logs
+  `[items] preview.read` (the field and label counts) and `[items] preview.missing`. Registered in
+  `openapi/manifest.ts` (tag `Items`, token-usable).
+- `packages/project/src/card-preview.ts` `cardPreviewOf(item, types)` (pure; in `@liveplanner/project` for its
+  `PRIORITY_COLOURS` and `labelColour`, which moved there from the editor's `label-colour.ts`, re-exported there): the type's Detailed display
+  (`typeCardDisplay(type, 'detailed')`) decides each part. `ref` is `cardRef` ('' for none), `title` `itemTitle` or
+  `Untitled`, `type` `{ id, label, color, glyph }`; `priority` when shown and `isPriority`, as `{ level, label, color }` (`PRIORITY_LABELS`, `PRIORITY_COLOURS`); `description` when shown:
+  `cardPreviewText` (markdown marks, links and images dropped, whitespace run together) cut to
+  `CARD_PREVIEW_TEXT_MAX` 200 with an ellipsis; `fields`: the shown custom fields in the type's order, each
+  `customFieldText` cut to `CARD_PREVIEW_VALUE_MAX` 80, skipping `card`, `calculated`, `image`, `comments` and any
+  with no text, at most `CARD_PREVIEW_FIELDS_MAX` 4; `labels` when shown, at most `CARD_PREVIEW_LABELS_MAX` 6, each `{ name, color }` (`labelColour`);
+  `assignee` `{ name, color }` when shown. A part not shown is `null` (or empty).
+
 ### Editor
 
 - `lib/api/card-threads.ts`: `fetchThreads(scope)`, `writeThread(scope, action)` (`ThreadAction = start { itemId,
@@ -837,6 +855,7 @@ history.retention` with the count.
 | Method | Path                     | Gate | Answers                           |
 | ------ | ------------------------ | ---- | --------------------------------- |
 | GET    | `/items/:itemId/history` | read | `ItemHistoryResponse { entries }` |
+| GET    | `/items/:itemId/preview` | read | `ItemPreviewResponse { preview }` |
 
 - `routes/item-history-route.ts`: the caller (`itemCaller(..., 'read')`), a tab-scoped caller only for a card in scope,
   `404 item_not_found` for a card not in the store; then `readItemHistory`, `groupHistory`, `historyForReader`.
@@ -1358,6 +1377,7 @@ WHERE dirty = 0` and the presence of a dirty row (then now). `noteWrite()` (afte
 Log fingerprints (console, `[items]`): `items.write.retry`, `items.write.busy`, `items.rejected <error>`,
 `items.refetch.gap`, `items.refetch.stale`, `items.offline.write`, `items.offline.rejected`, `items.offline.comment`, `items.comment.failed` (editor), `items.write.partial` (api),
 `comment added`, `comment deleted`, `comments resolved|reopened|unchanged`, `comments.full` (api), `history.read`,
+`preview.read`, `preview.missing` (api),
 `history.append.failed`, `history.retention`, `flow.retention`, `flow.read` (api), `items.history.failed` (editor), `[repeats] made`,
 `[repeats] settled` (a copy already there), `[repeats] items_full`, `[repeats] plan_full`, `[repeats] failed` (api). Api logs never
 include `fields` or comment text.
@@ -1379,6 +1399,7 @@ include `fields` or comment text.
 | Projection: columns, lanes, unplaced, quick                         | `board.test.ts`                                                                                                                                                                                                                                                                                                                                           |
 | Tab-scoped set                                                      | `board.test.ts` (`itemIdsShownOnTab`)                                                                                                                                                                                                                                                                                                                     |
 | Routes: gates, rejections, keys, cascade, copy                      | `apps/api/src/routes/item-routes.test.ts`                                                                                                                                                                                                                                                                                                                 |
+| The Inbox card picture: parts by the Detailed face, caps, text      | `packages/project/src/card-preview.test.ts`, `apps/api/src/routes/item-preview-route.test.ts` (roles, tab scope, Trash, archive, missing)                                                                                                                                                                                                                 |
 | Room op redacted for a tab-scoped session                           | `apps/api/src/room-scope.test.ts`                                                                                                                                                                                                                                                                                                                         |
 | Store transitions, inverses, sync order                             | `packages/items/src/store.test.ts`                                                                                                                                                                                                                                                                                                                        |
 | Undo interleaving                                                   | `apps/editor/hooks/plan/item-undo-journal.test.ts`                                                                                                                                                                                                                                                                                                        |
