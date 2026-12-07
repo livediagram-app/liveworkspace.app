@@ -822,7 +822,7 @@ read its server card, because `/mcp` answers only a signed-in caller.
   of the descriptor, kept for the identity the server card still carries.
   Name `io.github.livediagram-app/liveknowledge`: every product lists under
   `io.github.livediagram-app`, the GitHub organisation that owns the monorepo
-  (`livediagram-app/livediagram.app`, public), so a GitHub sign-in as one of its
+  (`livediagram-app/liveworkspace.app`, public), so a GitHub sign-in as one of its
   members, or the repo's own GitHub OIDC token, proves the namespace: no DNS
   record and no stored secret. `title` `liveknowledge`, a `description` of at most 100
   characters, `websiteUrl` `https://www.liveknowledge.app`, `repository` the monorepo with

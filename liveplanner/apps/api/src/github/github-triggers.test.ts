@@ -151,12 +151,12 @@ describe('a rule on a GitHub trigger', () => {
       type: 'task',
       fields: {
         title: 'Card',
-        'f-pr': 'https://github.com/livediagram-app/livediagram.app/pull/1668',
+        'f-pr': 'https://github.com/livediagram-app/liveworkspace.app/pull/1668',
       },
       place: { status: 'todo' },
     });
     const c = (await res.json<{ item: Item }>()).item;
-    const delivered = await pr({ fullName: 'livediagram-app/livediagram.app', number: 1668 });
+    const delivered = await pr({ fullName: 'livediagram-app/liveworkspace.app', number: 1668 });
     expect(delivered.status).toBe(202);
     await room().alarm();
     expect(itemStatus(await card(c.id))).toBe('review');

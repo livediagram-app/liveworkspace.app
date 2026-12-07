@@ -12,7 +12,7 @@ import { EXIT, exitCodeForStatus } from '@liveworkspace/cli-kit/exit-codes';
 export const isNetworkFailure = (err: unknown): err is Error =>
   err instanceof Error && ['TypeError', 'TimeoutError', 'AbortError'].includes(err.name);
 
-export const ISSUES_URL = 'https://github.com/livediagram-app/livediagram.app/issues';
+export const ISSUES_URL = 'https://github.com/livediagram-app/liveworkspace.app/issues';
 
 function addressFailure(err: AddressError): CliFailure {
   const { kind, candidates, message, hint } = err.failure;

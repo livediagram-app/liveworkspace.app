@@ -3,8 +3,8 @@
 // The repository's address lives here and nowhere else in code, so renaming it is this one line; security.test.ts
 // holds every copy in prose (SECURITY.md files, READMEs, help articles, specs) to it.
 
-/** The public repository, the monorepo every product lives in (it keeps its livediagram name for now). */
-export const PUBLIC_REPO_URL = 'https://github.com/livediagram-app/livediagram.app';
+/** The public repository, the monorepo every product lives in. */
+export const PUBLIC_REPO_URL = 'https://github.com/livediagram-app/liveworkspace.app';
 
 /** The private report form: a new security advisory only the reporter and the maintainers can see. */
 export const SECURITY_ADVISORY_URL = `${PUBLIC_REPO_URL}/security/advisories/new`;
