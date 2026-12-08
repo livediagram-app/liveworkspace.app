@@ -9360,6 +9360,9 @@ importers:
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../telemetry-client
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../trusted-types
       '@liveworkspace/ui':
         specifier: workspace:*
         version: link:../ui

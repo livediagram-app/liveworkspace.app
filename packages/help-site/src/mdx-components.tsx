@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { articleHref, categoryHref } from '@liveworkspace/help-registry';
 import { APP_NOTE_MARK, AppNote, type AppNoteProps } from './components/AppNote';
 import { NoteIcon, TipIcon } from './components/chrome-icons';
-import { AllLabel, AppName, Noun, TabWord } from './components/ScopeWords';
+import { AllLabel, AppName, Cli, Noun, Per, TabWord, type PerProps } from './components/ScopeWords';
 import { ForApps, NotFor } from './components/ForApps';
 import { Figure, figureShowsIn } from './components/Figure';
 import { FEATURE_FALLBACK_HEX, FEATURE_TILE_CLASS, featureTileStyle } from './lib/feature-tile';
@@ -12,7 +12,8 @@ import { headingId } from './lib/heading-id';
 import type { HelpSite } from './site';
 
 // What an article's MDX renders with (liveworkspace/docs/specs/017-help/help-centre.md "MDX"): the house styles for markdown's own
-// elements, and the article components (Step, Tip, Note, Feature, FeatureGrid, Figure, AppNote, Noun, AppName) the
+// elements, and the article components (Step, Tip, Note, Feature, FeatureGrid, Figure, AppNote, Noun, AppName, Cli,
+// Per) the
 // articles use without an
 // import. Each app's mdx-components.tsx, the file @next/mdx looks for, is one line:
 // `export const useMDXComponents = createUseMdxComponents(site)`.
@@ -212,6 +213,8 @@ export function createUseMdxComponents(
     <Noun scope={scope} {...props} />
   );
   const BoundAppName = () => <AppName scope={scope} />;
+  const BoundCli = () => <Cli scope={scope} />;
+  const BoundPer = (props: PerProps) => <Per scope={scope} {...props} />;
   const BoundAllLabel = () => <AllLabel scope={scope} />;
   const BoundFigure = ({ app, ...props }: ComponentProps<typeof Figure> & { app?: string }) =>
     figureShowsIn(app, site.scope) ? <Figure {...props} /> : null;
@@ -293,6 +296,8 @@ export function createUseMdxComponents(
     ForApps: BoundForApps,
     NotFor: BoundNotFor,
     AppName: BoundAppName,
+    Cli: BoundCli,
+    Per: BoundPer,
     AllLabel: BoundAllLabel,
     ...components,
   });

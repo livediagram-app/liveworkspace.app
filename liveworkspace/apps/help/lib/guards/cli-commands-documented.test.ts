@@ -7,6 +7,8 @@ import * as livediagram from '@livediagram/agent-verbs';
 import * as livedocuments from '@livedocuments/agent-verbs';
 import * as liveknowledge from '@liveknowledge/agent-verbs';
 import * as liveplanner from '@liveplanner/agent-verbs';
+import { isAppId } from '@liveworkspace/help-registry';
+import { scopeWords } from '../testing/scoped-articles';
 
 // The help centre is the CLI's one manual (liveworkspace/docs/specs/023-cli/cli.md): every command each app's CLI has
 // is named on a developer CLI page that app's readers see. The source of truth is each app's verb catalogue
@@ -16,7 +18,8 @@ import * as liveplanner from '@liveplanner/agent-verbs';
 // command (`liveknowledge write`) or opening a code span (`` `write <kb> <page>` ``). A resource alias counts
 // (`el add` for `element add`), and so does a command word that names the verb (`edit`, `schema`).
 //
-// A page's text counts for an app when it sits outside every <AppNote>, or inside one whose `app` names it.
+// A page's text counts for an app when it sits outside every <AppNote>, or inside one whose `app` names it, with its
+// <Cli /> and <Per> read as that app's words.
 
 type Catalogue = {
   VERBS: readonly { id: string }[];
@@ -50,10 +53,13 @@ const PAGES = CLI_PAGES.flatMap((dir) => mdxUnder(join(DEVELOPERS, dir))).map((p
 const APP_NOTE = /<AppNote app="([^"]+)">([\s\S]*?)<\/AppNote>/g;
 
 /** What `app`'s readers see of a page: its AppNotes for other apps taken out. */
-const textFor = (page: string, app: string) =>
-  page.replace(APP_NOTE, (_, apps: string, body: string) =>
+const textFor = (page: string, app: string) => {
+  const own = page.replace(APP_NOTE, (_, apps: string, body: string) =>
     apps.split(',').some((a) => a.trim() === app) ? body : '',
   );
+  // Its <Cli /> and <Per> as the app's readers read them.
+  return isAppId(app) ? scopeWords(own, app) : own;
+};
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

@@ -13,6 +13,9 @@ import type { AppId, Article, HelpScope } from '@liveworkspace/help-registry';
 import { AppMark } from './AppMarks';
 import { useSiteHref } from './SiteLink';
 import { HELP_APPLIES_ATTR } from './AppSwitch';
+import { htmlProps } from '@liveworkspace/trusted-types';
+import { LENS_BOOT_SCRIPT, lensCss } from './Lens';
+import { LensPicker } from './LensPicker';
 import { AppliesTo } from './ScopeWords';
 import { DialogCloseButton, JsonLd, GlyphDisc } from '@liveworkspace/ui';
 import { useHelpClient } from '../client';
@@ -22,6 +25,8 @@ import { useArticleVote } from '../lib/use-article-vote';
 import type { ArticleLink } from '../types';
 import { ClockIcon, ContentsIcon } from './chrome-icons';
 import { HelpHero } from './HelpHero';
+
+const LENS_CSS = lensCss();
 import { ArticlePager, StillNeedHelp } from './ArticlePager';
 
 /** Sidebar card: shows the TOC and/or a "Learn More" list of related
@@ -200,12 +205,18 @@ export function ArticleShell({
     parentTitle: parentArticle?.title,
   });
 
+  const lensed = scope === 'all' && (apps?.length ?? 0) > 1;
+
   // Article structured data (liveworkspace/docs/specs/017-help/help-centre.md). The Breadcrumb component already emits
   // the BreadcrumbList, so this only adds the TechArticle node, at this
   // page's own URL (selfHref, above).
 
   return (
     <div {...(apps && { [HELP_APPLIES_ATTR]: apps.join(',') })}>
+      {/* Under All Apps, an article for several apps reads one at a time (help-centre.md "One app at a time under All
+          Apps"): the kept choice set before the body paints, and the styles that show it. */}
+      {lensed && <script {...htmlProps(LENS_BOOT_SCRIPT)} />}
+      {lensed && <style>{LENS_CSS}</style>}
       <JsonLd
         data={articleJsonLd(facts, { title, description: description ?? '', appPath: selfHref })}
       />
@@ -221,7 +232,13 @@ export function ArticleShell({
         }
         title={title}
         lede={description}
-        aside={scope && apps ? <AppliesTo apps={apps} scope={scope} /> : undefined}
+        aside={
+          lensed && apps ? (
+            <LensPicker apps={apps} />
+          ) : scope && apps ? (
+            <AppliesTo apps={apps} scope={scope} />
+          ) : undefined
+        }
       >
         {/* The row keeps its height before the time is counted, so nothing below it moves. */}
         <div className="mt-5 flex min-h-5 items-center gap-4 text-xs text-(--hero-muted)">

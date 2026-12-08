@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import type { HelpScope } from '@liveworkspace/help-registry';
+import { APP_ORDER, type HelpScope } from '@liveworkspace/help-registry';
 import { noteApps } from './AppNote';
+import { LensFor } from './Lens';
 
 // An inline version of the app note (liveworkspace/docs/specs/017-help/help-centre.md "App notes"): a phrase or a
 // sentence only some apps' help shows, as plain text with no box, so it sits in a paragraph or a list item.
 // `<ForApps app="livediagram,livehuddle">…</ForApps>` shows in those apps' helps; `<NotFor app="liveknowledge">…
-// </NotFor>` shows in every help but those. Under All Apps both show, as every note does there.
+// </NotFor>` shows in every help but those. Under All Apps both show under All, and through the lens of the apps
+// they are for (help-centre.md "One app at a time under All Apps").
 
 interface InlineProps {
   scope: HelpScope | undefined;
@@ -21,11 +23,15 @@ export function showsFor(apps: readonly string[], scope: HelpScope | undefined):
 }
 
 export function ForApps({ scope, children, ...props }: InlineProps) {
-  return showsFor(noteApps(props), scope) ? <>{children}</> : null;
+  const apps = noteApps(props);
+  if (scope === 'all') return <LensFor apps={apps}>{children}</LensFor>;
+  return showsFor(apps, scope) ? <>{children}</> : null;
 }
 
 export function NotFor({ scope, children, ...props }: InlineProps) {
   const apps = noteApps(props);
-  if (!scope || scope === 'all') return <>{children}</>;
+  if (scope === 'all')
+    return <LensFor apps={APP_ORDER.filter((a) => !apps.includes(a))}>{children}</LensFor>;
+  if (!scope) return <>{children}</>;
   return apps.includes(scope) ? null : <>{children}</>;
 }

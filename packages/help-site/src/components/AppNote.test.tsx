@@ -4,13 +4,15 @@ import {
   AppNote,
   AppNotesFold,
   findAppNotes,
+  groupNotes,
   notedApps,
   noteApps,
   noteOpenIn,
   SameIn,
 } from './AppNote';
 import { cardAppsLabel } from './CategoryCard';
-import { AllLabel, AppName, appliesToLine, Noun, TabWord } from './ScopeWords';
+import { AllLabel, AppName, appliesToLine, Cli, Noun, Per, TabWord } from './ScopeWords';
+import { lensCss } from './Lens';
 import { rowOrder } from './AppMarks';
 
 // liveworkspace/docs/specs/017-help/help-centre.md "Articles and the apps they apply to".
@@ -34,8 +36,43 @@ describe('app notes', () => {
           <p>Only here.</p>
         </AppNote>,
       );
-    expect(html('liveplanner')).toContain('In livediagram and liveplanner');
+    // In its own app's help a note is the article's own text: no box, no label.
+    expect(html('liveplanner')).toBe(
+      '<div data-app-note="livediagram,liveplanner"><p>Only here.</p></div>',
+    );
     expect(html('livedesign')).toBe('');
+    // Under All Apps, a box with its apps' row, for the lens.
+    expect(html('all')).toContain('data-note-group=""');
+    expect(html('all')).toContain('data-lens-for="livediagram liveplanner"');
+    expect(html('all')).toContain('In livediagram and liveplanner');
+  });
+
+  it('puts notes side by side in one box under All Apps, the first showing', () => {
+    // As MDX makes a body: the notes as elements, the blank lines between them as text.
+    const Note = (props: { app: string; children: string }) => <AppNote scope="all" {...props} />;
+    (Note as unknown as Record<string, boolean>).helpAppNote = true;
+    const body = [
+      <p key="a">Shared.</p>,
+      '\n',
+      <Note key="b" app="livediagram">
+        Diagram.
+      </Note>,
+      '\n',
+      <Note key="c" app="liveplanner">
+        Planner.
+      </Note>,
+      '\n',
+      <p key="d">More.</p>,
+      <Note key="e" app="livedesign">
+        Design.
+      </Note>,
+    ];
+    const html = renderToStaticMarkup(<>{groupNotes(body)}</>);
+    expect(html.match(/data-note-group=""/g)).toHaveLength(2);
+    expect(html.match(/data-note-panel=""/g)).toHaveLength(3);
+    expect(html.match(/data-note-first=""/g)?.length).toBe(4); // two panels and two buttons
+    expect(html).toContain('data-lens-for="livediagram liveplanner"');
+    expect(html.indexOf('Diagram.')).toBeLessThan(html.indexOf('Planner.'));
   });
 
   it('finds notes anywhere in the body, and folds the ones for other apps', () => {
@@ -67,13 +104,58 @@ describe('app notes', () => {
 describe('scope words', () => {
   it("names the scope's work and app", () => {
     expect(renderToStaticMarkup(<Noun scope="livedesign" plural capital />)).toBe('Designs');
-    expect(renderToStaticMarkup(<Noun scope="all" />)).toBe('file');
     // A knowledgebase's tabs are pages (automations.md "Naming"); every other scope's are tabs.
     expect(renderToStaticMarkup(<TabWord scope="liveknowledge" plural capital />)).toBe('Pages');
     expect(renderToStaticMarkup(<TabWord scope="liveknowledge" />)).toBe('page');
     expect(renderToStaticMarkup(<TabWord scope="livedocuments" />)).toBe('tab');
-    expect(renderToStaticMarkup(<TabWord scope="all" capital />)).toBe('Tab');
+    expect(renderToStaticMarkup(<TabWord scope="all" capital />)).toContain(
+      '<span data-lens-all="">Tab</span>',
+    );
     expect(renderToStaticMarkup(<AppName scope="livehuddle" />)).toBe('livehuddle');
+    expect(renderToStaticMarkup(<Cli scope="liveplanner" />)).toBe('<code>liveplanner</code>');
+  });
+
+  it('carries every app word under All Apps, the shared one first and the rest for the lens', () => {
+    const all = renderToStaticMarkup(<AppName scope="all" />);
+    expect(all).toContain('<span data-lens-all="">liveworkspace</span>');
+    expect(all).toContain(
+      '<span data-lens-only="liveplanner" data-agent-skip="">liveplanner</span>',
+    );
+    expect(renderToStaticMarkup(<Cli scope="all" />)).toContain(
+      '<span data-lens-all=""><code>liveworkspace</code></span>',
+    );
+    expect(renderToStaticMarkup(<Noun scope="all" />)).toContain(
+      '<span data-lens-all="">file</span>',
+    );
+  });
+
+  it('writes a word per app once with Per', () => {
+    const per = (scope: Parameters<typeof Per>[0]['scope'], extra = {}) =>
+      renderToStaticMarkup(
+        <Per
+          scope={scope}
+          livediagram="canvases"
+          liveplanner="plans"
+          livedesign="designs"
+          {...extra}
+        />,
+      );
+    expect(per('liveplanner')).toBe('plans');
+    expect(per('all')).toContain('<span data-lens-all="">canvases, plans or designs</span>');
+    expect(per('all', { join: 'and' })).toContain('canvases, plans and designs');
+    expect(per('all', { all: 'files' })).toContain('<span data-lens-all="">files</span>');
+    // An app with no word reads the shared one.
+    expect(per('livedocuments', { all: 'files' })).toBe('files');
+  });
+
+  it('styles one lens per app', () => {
+    const css = lensCss();
+    expect(css).toContain(
+      'html[data-lens="liveplanner"] [data-lens-only~="liveplanner"]{display:revert}',
+    );
+    expect(css).toContain(
+      'html[data-lens="liveknowledge"] [data-lens-for]:not([data-lens-for~="liveknowledge"]){display:none}',
+    );
     // The Explorer's every-app switch: "All" in an app's Explorer, "All Apps" on liveworkspace.app's.
     expect(renderToStaticMarkup(<AllLabel scope="livedocuments" />)).toBe('All');
     expect(renderToStaticMarkup(<AllLabel scope="all" />)).toBe('All Apps');

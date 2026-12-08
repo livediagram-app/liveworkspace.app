@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { articlePath, SCOPE_WORDS, scopeName, type HelpScope } from '@liveworkspace/help-registry';
+import { articlePath, SCOPE_WORDS, type HelpScope } from '@liveworkspace/help-registry';
 import { articlesFor, categoriesFor } from '@liveworkspace/help-registry/catalogue';
 import { figureShowsIn } from '@liveworkspace/help-site/components/Figure';
 import { SCOPE } from '@/lib/scope.generated';
@@ -66,9 +66,42 @@ export function forScope(source: string, scope: HelpScope = SCOPE): string {
     figureShowsIn(app, scope) ? figure : '',
   );
   if (scope === 'all') return figures;
-  return figures.replace(NOTE, (note, attrs: string) =>
-    ((attrs.match(APP_IDS) ?? []) as string[]).includes(scope) ? note : '',
+  return scopeWords(
+    figures.replace(NOTE, (note, attrs: string) =>
+      ((attrs.match(APP_IDS) ?? []) as string[]).includes(scope) ? note : '',
+    ),
+    scope,
   );
+}
+
+const PER = /<Per\b([^>]*?)\/>/g;
+const ATTR = /\b(\w+)="([^"]*)"/g;
+
+/** `source` with its `<Cli />` and `<Per … />` written out as `scope` reads them (ScopeWords in
+ *  @liveworkspace/help-site): the app's command as code, and the app's word in a Per, else its `all`, else the apps'
+ *  words as a list. */
+export function scopeWords(source: string, scope: HelpScope = SCOPE): string {
+  return source
+    .replace(/<Cli\s*\/>/g, `\`${SCOPE_WORDS[scope].cli}\``)
+    .replace(PER, (_, attrs: string) => {
+      const values = Object.fromEntries(
+        [...attrs.matchAll(ATTR)].map((m) => [m[1]!, m[2]!] as const),
+      );
+      const own = scope === 'all' ? undefined : values[scope];
+      if (own !== undefined) return own;
+      if (values.all !== undefined) return values.all;
+      const words = [
+        ...new Set(
+          Object.entries(values)
+            .filter(([k]) => k.startsWith('live'))
+            .map(([, v]) => v),
+        ),
+      ];
+      const join = values.join === 'and' ? 'and' : 'or';
+      return words.length <= 1
+        ? words.join('')
+        : `${words.slice(0, -1).join(', ')} ${join} ${words[words.length - 1]}`;
+    });
 }
 
 /** A page file's source (relative to app/) as `scope` reads it. */
@@ -87,14 +120,15 @@ export function scopedArticleSources(
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
-/** `source` with its <Noun /> and <AppName /> written out as `scope`'s words (ScopeWords in @liveworkspace/help-site),
+/** `source` with its <Noun />, <AppName />, <Cli /> and <Per> written out as `scope`'s words (ScopeWords in @liveworkspace/help-site),
  *  so a check against an editor's strings reads **Sync <Noun capital />** as the label the reader looks for. */
 export function inScopeWords(source: string, scope: HelpScope = SCOPE): string {
   const words = SCOPE_WORDS[scope];
-  return source
+  const named = source
     .replace(/<Noun\b([^>]*?)\s*\/>/g, (_, attrs: string) => {
       const word = /\bplural\b/.test(attrs) ? words.nouns : words.noun;
       return /\bcapital\b/.test(attrs) ? capitalised(word) : word;
     })
-    .replace(/<AppName\s*\/>/g, scopeName(scope));
+    .replace(/<AppName\s*\/>/g, words.name);
+  return scopeWords(named, scope);
 }

@@ -1,4 +1,11 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react';
+import {
+  cloneElement,
+  createElement,
+  Fragment,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import {
   APP_ORDER,
   appList,
@@ -14,12 +21,15 @@ import {
 } from '../lib/app-palette';
 import { AppMark, AppMarkRow } from './AppMarks';
 import { ChevronDownIcon } from './chrome-icons';
+import { lensList, noteLabel } from './Lens';
+import { LensButton } from './LensPicker';
 
-// What is true for one app only, inside an article for several (liveworkspace/docs/specs/017-help/help-centre.md
-// "App notes"): an accented box in that app's palette, its mark at the start and "In <app>" as its label. In an app's
-// help that app's notes are open where the author put them and the other apps' fold into one closed row the article
-// layout places at the end (AppNotesFold); under All Apps every note is open in place. The apps with no note are
-// named in one quiet line (SameIn).
+// What is really different for one app, inside an article for several (liveworkspace/docs/specs/017-help/help-centre.md
+// "App notes"). In an app's help that app's notes are the article's own text, with no box (the reader is in that app),
+// and the other apps' fold into one closed row the article layout places at the end (AppNotesFold). Under All Apps a
+// note is an accented box in its app's palette, and notes side by side are one box with a row of their apps
+// (AppNoteGroup, "One app at a time under All Apps"): the first app's note shows, and choosing an app turns the page
+// to it. The apps with no note are named in one quiet line (SameIn).
 
 // How the article layout finds the notes in an article's body: the components the MDX renders carry this mark,
 // whichever binding (createUseMdxComponents) made them.
@@ -99,13 +109,16 @@ export function noteOpenIn(apps: readonly AppId[], scope: HelpScope | undefined)
 
 /**
  * The note as an article's MDX writes it (`<AppNote app="liveplanner">…</AppNote>`, or `app="livediagram,liveplanner"`
- * for several), bound to the help centre's scope by createUseMdxComponents: open when it names the scope's app and
- * under All Apps, nothing in place otherwise (the fold at the end shows it). A help centre with no scope shows every
- * note open.
+ * for several), bound to the help centre's scope by createUseMdxComponents. In an app's help: the article's own text
+ * when it names that app, nothing in place otherwise (the fold at the end shows it). Under All Apps the layout puts
+ * every note in a box (AppNoteGroup); one it did not reach is a box of its own. A help centre with no scope shows
+ * every note as a box.
  */
 export function AppNote({ scope, children, ...props }: AppNoteProps & { scope?: HelpScope }) {
   const apps = noteApps(props);
   if (!noteOpenIn(apps, scope)) return null;
+  if (scope && scope !== 'all') return <div data-app-note={apps.join(',')}>{children}</div>;
+  if (scope === 'all') return <AppNoteGroup notes={[{ apps, children }]} />;
   return (
     <NoteBox apps={apps} scope={scope}>
       {children}
@@ -194,10 +207,110 @@ export function SameIn({ apps }: { apps: readonly AppId[] }) {
   return (
     <p
       data-same-in=""
+      data-lens-shared=""
       className="mt-6 flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400"
     >
       <AppMarkRow apps={apps} scope={undefined} size={16} />
       <span>{`Works the same in ${appList(apps)}.`}</span>
     </p>
   );
+}
+
+/**
+ * Notes side by side, under All Apps, as one box (help-centre.md "One app at a time under All Apps"): a row of the
+ * apps they name, each a button that turns the page to that app, and the first note under it. Through an app's lens
+ * the box and its row are gone and that app's note reads as the article's own text (the lens styles, Lens.tsx). Each
+ * note keeps its "In <app>" label for a reader with no styles, and for Markdown for agents, which reads them all.
+ */
+export function AppNoteGroup({ notes }: { notes: readonly FoundNote[] }) {
+  const first = notes[0];
+  if (!first) return null;
+  const union = APP_ORDER.filter((a) => notes.some((n) => n.apps.includes(a)));
+  return (
+    <section
+      data-note-group=""
+      data-lens-for={lensList(union)}
+      aria-label={noteLabel(union)}
+      className={`my-5 rounded-xl border p-4 ${NOTE_BOX_CLASS}`}
+      style={appNoteStyle(first.apps[0]!)}
+    >
+      <div data-lens-shared="" className="mb-2 flex flex-wrap items-center gap-1">
+        {notes.map((note, i) => (
+          <LensButton
+            key={`${note.apps.join(',')}-${i}`}
+            apps={note.apps}
+            first={i === 0}
+            label={noteLabel(note.apps)}
+          />
+        ))}
+      </div>
+      {notes.map((note, i) => (
+        <div
+          key={`${note.apps.join(',')}-${i}`}
+          data-note-panel=""
+          data-note-first={i === 0 ? '' : undefined}
+          data-lens-for={lensList(note.apps)}
+          data-app-note={note.apps.join(',')}
+          className={`text-sm leading-relaxed ${NOTE_TEXT_CLASS} [&_li]:text-(--note-text) [&_p]:mb-2 [&_p]:text-sm [&_p]:text-(--note-text) [&_p:last-child]:mb-0 dark:[&_li]:text-(--note-text-dark) dark:[&_p]:text-(--note-text-dark)`}
+        >
+          <p className="sr-only">{noteLabel(note.apps)}</p>
+          {note.children}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function isNote(
+  n: ReactNode,
+): n is ReactElement<{ app?: unknown; apps?: unknown; children?: ReactNode }> {
+  if (!isValidElement(n)) return false;
+  const type = n.type as unknown as Record<string, unknown> | string;
+  return typeof type !== 'string' && type?.[APP_NOTE_MARK] === true;
+}
+
+const isBlank = (n: ReactNode) => typeof n === 'string' && n.trim() === '';
+
+/**
+ * An article's body with its notes in boxes, for All Apps: every run of notes side by side (nothing but white space
+ * between them) becomes one AppNoteGroup, wherever it sits in the tree.
+ */
+export function groupNotes(node: ReactNode): ReactNode {
+  if (Array.isArray(node)) {
+    const out: ReactNode[] = [];
+    const items = node as readonly ReactNode[];
+    let changed = false;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (!isNote(item)) {
+        const grouped = groupNotes(item);
+        if (grouped !== item) changed = true;
+        out.push(grouped);
+        continue;
+      }
+      changed = true;
+      const run: FoundNote[] = [];
+      let j = i;
+      while (j < items.length) {
+        const n = items[j];
+        if (isNote(n)) {
+          run.push({ apps: noteApps(n.props), children: n.props.children });
+          j++;
+        } else if (isBlank(n) && j + 1 < items.length && isNote(items[j + 1])) j++;
+        else break;
+      }
+      out.push(<AppNoteGroup notes={run} />);
+      i = j - 1;
+    }
+    // As arguments, not a list: the body's children were never a list that needs keys.
+    return changed ? createElement(Fragment, null, ...out) : node;
+  }
+  if (isNote(node)) {
+    return <AppNoteGroup notes={[{ apps: noteApps(node.props), children: node.props.children }]} />;
+  }
+  if (!isValidElement(node)) return node;
+  const el = node as ReactElement<{ children?: ReactNode }>;
+  if (el.props.children === undefined) return node;
+  const grouped = groupNotes(el.props.children);
+  return grouped === el.props.children ? node : cloneElement(el, undefined, grouped);
 }
