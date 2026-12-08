@@ -204,7 +204,7 @@ glyph-per-module split (#1525) saved 2.8 KiB. `/explorer` is below its baseline 
 panels moved out of its first load. The page's HTML (51.7 KiB gzipped on `/`) is not part of this budget.
 
 The site's `build` ends with `scripts/first-load-budget.ts` (`lib/first-load/budget.ts`): it sums the same numbers
-from `out/` and fails the build when `/` passes 216 KiB or `/explorer` 388 KiB. `app/first-load-lazy.test.ts` keeps
+from `out/` and fails the build when `/` passes 216 KiB or `/explorer` 390 KiB. `app/first-load-lazy.test.ts` keeps
 the error files' imports light and the check in the build.
 
 **The root error boundary reads light or dark off the page it replaces (2026-11-14, Work Tracker 772).**
@@ -273,6 +273,18 @@ Next 16.4.6 to 16.5.0 changes no site code. Measured from production builds of m
 Next's own runtime (its React and router chunks and Turbopack's runtime) and 0.7 KiB is Turbopack 16.5 splitting one
 shared chunk of 20.7 KiB in two. Neither is site code to make lazy, so the budgets move by the same few KiB of room
 they had: 216 and 388 KiB.
+
+**The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
+Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
+component). Imported statically, the two buttons took `/explorer` from 396,914 bytes (387.6 KiB, 23 scripts) on main
+to 398,734 (389.4 KiB, 24 scripts): their menu button, glyph and the account menu's palette came into the first load
+and the bundler split one more script. So the Explorer's header loads them as a `lazyPanel` of their own
+(`components/explorer/ExplorerHeader.tsx`), fetched as the module loads on liveworkspace.app's own address and never
+on an app's, and their open menu stays the further chunk it is on every page (`HeaderMenuSurface.tsx`). Measured the
+same way, with the header's room rules (the search square up to `lg` beside them) and the menus' right-edge
+alignment: 397,485 bytes (388.2 KiB), the same 23 scripts, 571 bytes over main: the lazy wrapper, its import and the
+header's class switches, 173 bytes past a budget main had kept 398 bytes under; `/` measured 219,442 bytes against main's 219,566. The budget is 390 KiB; the next addition to the
+Explorer's first load needs its own saving.
 
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,

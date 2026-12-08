@@ -117,7 +117,11 @@ export type HeaderMenuSurfaceProps = {
   close: () => void;
 };
 
-/** Drawn only while its menu is open. */
+/**
+ * Drawn only while its menu is open. From `sm` it hangs from its button's right edge: both buttons stand at the bar's
+ * right, and Support's menu, hung from its left edge, ran 63px off a 1024 or 1280px window. On a phone it spans the
+ * screen under the bar.
+ */
 export function HeaderMenuSurface({
   menu,
   path,
@@ -133,7 +137,7 @@ export function HeaderMenuSurface({
     <div
       ref={attach}
       {...surfaceProps}
-      className="absolute top-full left-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none animate-fade-in rounded-xl border border-(--account-line) bg-(--account-surface) p-1.5 shadow-lg shadow-slate-900/10 motion-reduce:animate-none"
+      className="absolute top-full right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none animate-fade-in rounded-xl border border-(--account-line) bg-(--account-surface) p-1.5 shadow-lg shadow-slate-900/10 motion-reduce:animate-none"
     >
       {rows.map((row) => (
         <a
