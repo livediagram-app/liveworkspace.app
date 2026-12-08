@@ -254,7 +254,8 @@ describe('contactSheetTab', () => {
 
 // upload_image and delete_image (docs/specs/015-api/mcp-server.md §4.5c, §4.5d): wired to the caller's own api, as
 // they are; a refusal answers as a tool error in words.
-function galleryHarness() {
+// `uploadAnswer`: what the api answers an upload instead of the new image.
+function galleryHarness(uploadAnswer?: () => Response) {
   const calls: { method: string; path: string; headers: Headers; bytes: number }[] = [];
   const handlers = new Map<string, Handler>();
   const server = {
@@ -273,6 +274,7 @@ function galleryHarness() {
           bytes: body.byteLength,
         });
         if (url.pathname === '/api/images' && request.method === 'POST') {
+          if (uploadAnswer) return uploadAnswer();
           const image = { ...GALLERY.images[0]!, id: 'new-1', originalName: 'Chart.png' };
           return Response.json({ image, deduped: false });
         }
@@ -323,6 +325,25 @@ describe('upload_image', () => {
     expect(inward.isError).toBe(true);
     expect(inward.content[0]!.text).toContain('private, loopback, link-local or internal address');
     expect(calls).toEqual([]);
+  });
+
+  // Work Tracker 1632: a valid PNG the server did not store answers in words that say the picture was fine, never
+  // "The api refused it (invalid_body)." with nothing to act on.
+  it('says the image store did not take a valid picture, and names any other refusal with its status', async () => {
+    const down = galleryHarness(() =>
+      Response.json({ error: 'images_unavailable' }, { status: 503 }),
+    );
+    const unavailable = await down.call('upload_image', { data: PNG_BASE64 });
+    expect(unavailable.isError).toBe(true);
+    expect(unavailable.content[0]!.text).toMatch(
+      /^The image store did not take the picture \(a PNG, 1 by 1, \d+ B\).+The picture is not at fault/,
+    );
+    const odd = galleryHarness(() => Response.json({ error: 'invalid_body' }, { status: 405 }));
+    const refused = await odd.call('upload_image', { data: PNG_BASE64 });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]!.text).toMatch(
+      /^The server refused the upload \(invalid_body, HTTP 405\), after the picture passed every check here/,
+    );
   });
 });
 

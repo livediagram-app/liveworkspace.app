@@ -163,6 +163,38 @@ describe('createMediaClient', () => {
     });
   });
 
+  // Work Tracker 1632: an HTML page in front of the service answered a valid PNG's upload, and the client named it
+  // `invalid_body` at its own 4xx, which the app passed on as the caller's input refused.
+  it('makes an upload answer that is not JSON a 502 media_unreadable, never a refusal of the picture', async () => {
+    const client = createMediaClient({
+      app: 'livedocuments.app',
+      key: 'k',
+      fetch: async () =>
+        new Response('<html><title>405 Not Allowed</title></html>', {
+          status: 405,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+    });
+    const out = await client.upload({
+      owner: 'user_1',
+      bytes: new ArrayBuffer(4),
+      contentType: 'image/png',
+      byteSize: 4,
+      width: 1,
+      height: 1,
+    });
+    expect(out).toEqual({
+      ok: false,
+      status: 502,
+      body: {
+        error: 'media_unreadable',
+        status: 405,
+        contentType: 'text/html',
+        sample: '<html><title>405 Not Allowed</title></html>',
+      },
+    });
+  });
+
   it('names the document an upload is for, and leaves it out when there is none', async () => {
     const seen: Headers[] = [];
     const client = createMediaClient({

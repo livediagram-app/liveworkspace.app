@@ -353,6 +353,90 @@ describe('uploadToGallery', () => {
       uploadToGallery(refusing(403, { error: 'forbidden' }), prepared, 'mcp', WORDS),
     ).rejects.toThrow('api 403');
   });
+
+  // Work Tracker 1632: every refusal after the picture passed its checks here is in words that say so, never a bare
+  // "The api refused it (invalid_body)." for a valid PNG.
+  describe('a refusal after the checks here', () => {
+    const CHECKED = '(a PNG, 64 by 48, 29 B)';
+    const refused = (status: number, body: unknown) =>
+      refusalOf(() => uploadToGallery(refusing(status, body), prepared, 'mcp', WORDS));
+
+    it('says the image store did not take the picture, which passed its checks', async () => {
+      const down = await refused(503, { error: 'images_unavailable' });
+      expect(down).toMatchObject({ status: 503, code: 'images_unavailable' });
+      expect(down.message).toBe(
+        `The image store did not take the picture ${CHECKED}: images are not available on this server right now, or its image store did not answer. The picture is not at fault: try the same call again later.`,
+      );
+    });
+
+    it.each([
+      [
+        409,
+        'upload_conflict',
+        /^Another upload changed the gallery at the same moment.+same call again\.$/,
+      ],
+      [
+        415,
+        'malformed_jpeg',
+        /^The image store could not read that JPEG \(a PNG, 64 by 48, 29 B\)/,
+      ],
+      [
+        400,
+        'invalid_dimensions',
+        /the picture’s own header \(a PNG, 64 by 48, 29 B\)\. Export it again/,
+      ],
+      [415, 'unsupported_type', /though it reads as a PNG, 64 by 48, 29 B here\. Convert it/],
+    ])('words the media service’s %s %s with what to do', async (status, code, words) => {
+      const refusal = await refused(status, { error: code });
+      expect(refusal).toMatchObject({ status, code });
+      expect(refusal.message).toMatch(words);
+      expect(refusal.hint).not.toBe('');
+    });
+
+    it('names any other refusal by its code and status, quoting what the api said', async () => {
+      const bad = await refused(400, {
+        error: 'bad_request',
+        message: 'missing or invalid Content-Length',
+      });
+      expect(bad).toMatchObject({ status: 400, code: 'bad_request' });
+      expect(bad.message).toBe(
+        `The server refused the upload (bad_request, HTTP 400): "missing or invalid Content-Length", after the picture passed every check here ${CHECKED}, so the picture is not at fault. Make the same call again; if it is refused again, tell the person the image gallery is not taking uploads, naming this code.`,
+      );
+      // The code the report showed: named with its status, never alone.
+      const old = await refused(400, { error: 'invalid_body' });
+      expect(old.message).toMatch(
+        /^The server refused the upload \(invalid_body, HTTP 400\), after/,
+      );
+      // A body that names no code, or a message that is blank, or a body that is not JSON.
+      expect((await refused(405, '<html>405</html>')).code).toBe('http_405');
+      expect((await refused(422, { error: 'x', message: '  ' })).message).toMatch(
+        /^The server refused the upload \(x, HTTP 422\), after/,
+      );
+      expect((await refused(400, 'null')).code).toBe('http_400');
+      const long = await refused(400, { error: 'x', message: 'y'.repeat(500) });
+      expect(long.message).toContain(`"${'y'.repeat(200)}"`);
+      expect(long.message).not.toContain('y'.repeat(201));
+    });
+
+    it('lets a request that never completed through as it failed', async () => {
+      const unreachable = fakeApi({
+        '/images': () => {
+          throw new TypeError('network down');
+        },
+      });
+      await expect(uploadToGallery(unreachable, prepared, 'mcp', WORDS)).rejects.toThrow(
+        'network down',
+      );
+    });
+
+    it('leaves a refusal each product words, and a failure, to the caller', async () => {
+      for (const status of [401, 403, 404, 410, 429, 500, 502]) {
+        await expect(
+          uploadToGallery(refusing(status, { error: 'whatever' }), prepared, 'mcp', WORDS),
+        ).rejects.toThrow(`api ${status}`);
+      }
+    });
+  });
 });
 
 describe('addImage', () => {
