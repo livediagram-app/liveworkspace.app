@@ -447,6 +447,22 @@ describe('tab add, rename and rm', () => {
     });
   });
 
+  it('takes the document’s theme when none is named, and not when a look is', async () => {
+    const { seen, route } = recorder(() => Response.json(written('rev 0→1')));
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [`/documents/${DOC_A}/tabs/tab-two-0000`]: { tab: { theme: 'forest' } },
+      [`/documents/${DOC_A}/tabs/new-1/changesets`]: route,
+      [`/documents/${DOC_A}/tabs/new-2/changesets`]: route,
+    });
+    const ctx = contextOf(api);
+    await tabAdd.run!(ctx, tabAdd.input.parse({ doc: 'Auth flow', name: 'Plain' }));
+    expect((seen[0]!.body as { replace: unknown }).replace).toMatchObject({ theme: 'forest' });
+    await tabAdd.run!(ctx, tabAdd.input.parse({ doc: 'Auth flow', name: 'Own', theme: 'ocean' }));
+    expect((seen[1]!.body as { replace: unknown }).replace).toMatchObject({ theme: 'ocean' });
+  });
+
   it('renames through the name route and deletes through the tab route', async () => {
     const { seen, route } = recorder((_, method) =>
       method === 'PUT' ? Response.json({ tab: { name: 'Summary' } }) : undefined,

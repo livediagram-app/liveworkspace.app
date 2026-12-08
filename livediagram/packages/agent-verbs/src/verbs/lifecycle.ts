@@ -2,6 +2,7 @@
 // document is compiled by POST /api/documents and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
+import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -359,7 +360,18 @@ export const tabAdd = defineVerb({
       `livediagram tab add ${JSON.stringify(input.doc)} ${JSON.stringify(input.name)}, then livediagram edit`,
     );
     const asked = askedLook(input, source);
-    const look = lookOf(ctx, asked, [{ name: input.name, body: source }]);
+    // No theme or look named: the document's own, so the tab matches the others.
+    const theme =
+      asked.theme === undefined && asked.style === undefined
+        ? await firstTabTheme(
+            ctx.api,
+            `/documents/${encodeURIComponent(document.id)}`,
+            document.tabs,
+          )
+        : undefined;
+    const look = lookOf(ctx, theme ? { ...asked, theme } : asked, [
+      { name: input.name, body: source },
+    ]);
     const body = dressed(
       laidOut(ctx, source, input, input.name),
       source.template !== undefined ? look.template : look.drawn,
