@@ -79,7 +79,7 @@ export function pageSummaries(tab: PagesTab, laidOut?: LaidOutTexts): PageSummar
 
 /** The answer's line for laid-out pages whose texts did not fit it, or null. */
 export const pagesTextsLeftOut = (pages: readonly PageSummary[], laidOut?: LaidOutTexts) =>
-  textsLeftOutLine(pages, laidOut, 'read_document with view "pages"');
+  textsLeftOutLine(pages, laidOut, 'the pages view (view "pages")');
 
 /** Every article as the answers list it, in row order. */
 export function articleSummaries(tab: PagesTab): ArticleSummary[] {

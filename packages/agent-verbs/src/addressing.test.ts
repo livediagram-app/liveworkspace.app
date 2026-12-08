@@ -102,6 +102,23 @@ describe('resolveDocument', () => {
     expect(api.calls).toEqual([`/sketches/${DOC_A}`, `/sketches/${DOC_A}`]);
   });
 
+  it('reads an MCP ref of its own kind as the id, and points another kind at its app', async () => {
+    const api = fakeApi({ [`/sketches/${DOC_A}`]: { sketch: { id: DOC_A, name: 'Auth flow' } } });
+    const diagrams = createAddressing({
+      product: { ...TEST_PRODUCT, cli: 'livediagram' },
+      listAllFiles,
+    });
+    expect(await diagrams.resolveFile(api, `diagram:${DOC_A}`, HOST)).toEqual({
+      id: DOC_A,
+      name: 'Auth flow',
+    });
+    expect(await failureOf(diagrams.resolveFile(api, `plan:${DOC_A}`, HOST))).toMatchObject({
+      kind: 'usage',
+      message: `plan:${DOC_A} is a plan, not one of livediagram's sketches`,
+      hint: 'liveplanner --help',
+    });
+  });
+
   it('lets the api answer an unknown full id', async () => {
     await expect(resolveDocument(fakeApi({}), DOC_A, HOST)).rejects.toMatchObject({
       status: 404,

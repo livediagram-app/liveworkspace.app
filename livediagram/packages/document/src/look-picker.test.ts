@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GraphInput } from '@livediagram/document';
+import type { GraphInput } from './graph-input';
 import { lookLine, pickLook } from './look-picker';
 
 // docs/specs/011-theme/style-guide.md "The look an agent leaves out".

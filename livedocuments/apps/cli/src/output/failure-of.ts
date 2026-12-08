@@ -1,6 +1,7 @@
 // Any thrown thing as the failure the CLI reports (docs/specs/015-api/cli.md "Exit codes", blueprint CLI14-16):
 // its exit code, a stable code, one line, candidates and a runnable fix. Never a stack trace.
 
+import { guidePage } from '@liveworkspace/cli-kit/suite';
 import { signInHint } from '@liveworkspace/cli-kit/credentials';
 import { PRODUCT } from '../product';
 import { AddressError, VerbRefusal } from '@livedocuments/agent-verbs';
@@ -84,7 +85,7 @@ export function failureOf(err: unknown, host: string): CliFailure {
       exit: EXIT.failure,
       code: 'network',
       message: `could not reach ${host} (${err.message})`,
-      hint: 'check the connection, or choose another host with --host',
+      hint: `check the connection, or choose another host with --host (${guidePage('troubleshooting')})`,
     };
   return {
     exit: EXIT.failure,

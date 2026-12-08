@@ -386,7 +386,7 @@ describe('ruleRefusalOf', () => {
     expect(ruleRefusalOf(err(400, { error: 'automation_value_unknown' }))).toEqual({
       code: 'automation_value_unknown',
       message:
-        'The api refused the rule (automation_value_unknown). A {{value}} the rule does not know: the values are listed in change_rules’ rule format.',
+        'The api refused the rule (automation_value_unknown). A {{value}} the rule does not know: the values are listed in the rule format (change_rules).',
     });
     expect(ruleRefusalOf(err(403, { error: 'read_only_token' }))!.message).toMatch(
       /^The api refused it \(read_only_token\): this token is read-only/,

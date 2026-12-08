@@ -1,0 +1,179 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Files, Exports and Pictures with the CLI',
+  description:
+    'Pull a copy of your work to disk with the CLI, edit it and push it back safely, export everything you can read as a backup, and render a tab as PNG or SVG.',
+  path: '/help/developers/cli/local-files/',
+});
+
+<ArticleLayout
+  path="developers/cli/local-files"
+  title="Files, Exports and Pictures with the CLI"
+  description="Copies on disk and back, backups of everything, and a tab as a picture."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+The CLI works on the live <Noun /> by default: your work stays on the server, and the CLI keeps only a small copy of each tab it reads, to check your writes against. These commands give you files of your own.
+
+## Pull and Push One <Noun capital />
+
+<AppNote app="livediagram">
+
+```bash
+livediagram pull "Shop" --to docs --svg            # docs/shop.livediagram.json, plus an SVG per tab
+# edit the file however you like
+livediagram push docs/shop.livediagram.json        # send back each tab whose elements changed
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner pull "Sprint 14" --to backup --svg     # backup/sprint-14.liveplanner.json, plus an SVG per tab
+# edit the file however you like
+liveplanner push backup/sprint-14.liveplanner.json # send back each tab whose elements changed
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments pull "Shop" --to docs --svg          # docs/shop.livedocuments.json, plus an SVG per tab
+# edit the file however you like
+livedocuments push docs/shop.livedocuments.json    # send back each tab whose elements changed
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign pull "Shop" --to docs --svg             # docs/shop.livedesign.json, plus an SVG per tab
+# edit the file however you like
+livedesign push docs/shop.livedesign.json          # send back each tab whose elements changed
+```
+
+</AppNote>
+
+A pull file holds the <Noun />, its tabs and each tab's revision, in the format the editor imports. Without `--to` it goes in the current folder, and `--svg` adds a drawing of each tab. You can also [read a pull file offline](/help/developers/cli/finding-and-reading/) with the read commands. You will not lose work:
+
+- `pull` never overwrites a file holding changes you have not pushed yet: push them first, or add `--force` to drop them.
+- `push` sends each changed tab as a changeset based on the revision you pulled. A tab that changed on <AppName /> since is refused and named as stale: pull again and redo your edit.
+- Only elements travel: each changed tab's elements are replaced by the file's, so an element you removed from the file is removed from the tab, and a tab the <Noun /> lacks is created. A changed tab name, theme or background, or a tab you removed from the file, is listed as not pushed (a tab a push creates goes up with its name). A push never deletes a tab or a <Noun />.
+- `push --dry-run` shows what it would send and writes nothing; `--summary` and `--wait-held` work as they do on [every edit](/help/developers/cli/making-changes/#options-on-every-edit).
+
+<AppNote app="liveplanner">
+
+Cards travel with the plan's item store, not with a tab, so a push never changes them.
+
+</AppNote>
+
+<AppNote app="livediagram">
+
+To keep a repository's diagrams in step with livediagram, link it instead: see [Diagrams in Your Repository](/help/developers/repositories/).
+
+</AppNote>
+
+## Back Up Everything
+
+<AppNote app="livediagram">
+
+```bash
+livediagram export --all --to backup --format json,svg,png,mermaid,md
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner export --all --to backup --format json,svg,png,md
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments export --all --to backup --format json,svg,png,md
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign export --all --to backup --format json,svg,png
+```
+
+</AppNote>
+
+`export --all` writes every <Noun /> your token can read, for backups and docs: one `.json` file per <Noun />, and one file per tab for each other format. `--all` is required, and `json` is the default format. Each app offers its own formats:
+
+| App             | `--format` takes                      |
+| --------------- | ------------------------------------- |
+| `livediagram`   | `json`, `svg`, `png`, `mermaid`, `md` |
+| `liveplanner`   | `json`, `svg`, `png`, `md`            |
+| `livedocuments` | `json`, `svg`, `png`, `md`            |
+| `livedesign`    | `json`, `svg`, `png`                  |
+
+A long export rides out a busy minute: if the host rate-limits your token, the CLI waits and tries again rather than stopping halfway ([Scripting the CLI](/help/developers/cli/scripting/#rate-limits-are-waited-out)).
+
+## Pictures
+
+<AppNote app="livediagram">
+
+```bash
+livediagram tab render "Auth flow" --png auth.png
+livediagram tab render "Auth flow" --svg auth.svg
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner tab render "Sprint 14" --png sprint.png
+liveplanner tab render "Sprint 14" --svg sprint.svg
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments tab render "Launch deck" --png launch.png
+livedocuments tab render "Launch deck" --page 3 --png slide-3.png   # one page or slide on its own
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign tab render "Brand kit" --png brand.png
+livedesign tab render "Brand kit" --svg brand.svg
+```
+
+</AppNote>
+
+`tab render` takes one of `--png` or `--svg`, writes the file, and prints its path, its size in pixels and in KB, never the image bytes. It is drawn by the same renderer as the AI connector, so it looks the same.
+
+<AppNote app="livedocuments">
+
+`--page` draws one page or slide on its own, counted from 1, at its own size (a 16:9 slide comes out 1920 by 1080). A page the tab does not have exits `3` and names `livedocuments page ls` to list them. Without `--page`, `tab render` draws every page side by side.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+A Sheet saves as CSV instead: `sheet get <plan> <sheet> [range] --csv > costs.csv` writes a range with its values as the sheet shows them. See [liveplanner CLI Commands](/help/developers/cli/liveplanner-commands/#sheets).
+
+</AppNote>
+
+</ArticleLayout>

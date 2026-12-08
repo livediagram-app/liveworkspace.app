@@ -6,11 +6,20 @@ import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
   ChangesetReplaceBody,
+  ChangesetResponse,
   DocumentResponse,
   ShareLink,
+  TabResponse,
   TrashedDocument,
 } from '@livedocuments/api-schema';
-import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livedocuments/api-schema';
+import {
+  CREATION_INTENT,
+  restorableDaysOf,
+  TRASH_DAYS_PHRASE,
+  trashDaysWords,
+} from '@livedocuments/api-schema';
+import { buildTab, FONTS, STYLE_RECIPES, type Element } from '@livedocuments/document';
+import { resolveTemplate, templateTabName } from '@livedocuments/templates';
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
@@ -18,12 +27,22 @@ import { classifySource } from '../source-kind';
 import { submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
-import { documentOf } from './shared';
+import { apiRefusalOf } from '../api-refusal';
+import { documentOf, tabPath } from './shared';
+import { addTabShape, createDocumentShape } from '../mcp/schema';
+import { changePages } from '../pages/pages-calls';
+import type { PageChange } from '@livedocuments/api-schema';
 
 const docArg = z.string().describe('A name, id prefix or livedocuments URL');
 const sourceFlags = {
-  file: z.string().optional().describe('An elements file to fill it from, or - for stdin'),
+  file: z.string().optional().describe('An elements file (or -); with --template, added to it'),
   template: z.string().optional().describe('A template kind to build it from'),
+};
+// The look a new tab is made in, as create_document and add_tab take it: their own fields, in short words.
+const lookFlags = {
+  theme: createDocumentShape.theme.describe('A theme id'),
+  finish: createDocumentShape.finish.describe('How it is drawn'),
+  layout: createDocumentShape.layout.describe('Lay out the elements, or keep their x/y'),
 };
 
 // A document ref in what a lifecycle verb prints: eight characters of its id, unique in practice and short.
@@ -40,22 +59,27 @@ async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<
 const docPath = (id: string) => `/documents/${encodeURIComponent(id)}`;
 
 // What a new tab is made from: a file's elements, a template, or nothing (an empty tab).
+// Beside --template, a file's elements are added to the tab the template builds (create_document's and add_tab's
+// elements with a template), so the template's own `elements: []` is no source of its own.
 async function replaceSourceOf(
   ctx: VerbContext,
   input: { file?: string; template?: string },
   editHint: string,
 ): Promise<ChangesetReplaceBody> {
-  if (input.file !== undefined && input.template !== undefined)
-    throw new VerbRefusal({
-      status: 400,
-      code: 'usage',
-      message: 'give -f or --template, not both',
-      hint: editHint,
-    });
-  if (input.template !== undefined) return { template: input.template };
-  if (input.file === undefined) return { elements: [] };
-  const named = input.file === '-' ? 'stdin' : input.file;
-  const source = classifySource(await ctx.readInput(input.file));
+  if (input.file === undefined)
+    return input.template !== undefined ? { template: input.template } : { elements: [] };
+  const read = await fileSourceOf(ctx, input.file, editHint);
+  if (input.template === undefined) return read;
+  return { ...read, template: input.template };
+}
+
+async function fileSourceOf(
+  ctx: VerbContext,
+  file: string,
+  editHint: string,
+): Promise<ChangesetReplaceBody> {
+  const named = file === '-' ? 'stdin' : file;
+  const source = classifySource(await ctx.readInput(file));
   ctx.log(`source ${source.kind}`);
   if (source.kind === 'operations')
     throw new VerbRefusal({
@@ -78,39 +102,202 @@ const lineOutput = z.object({ text: z.string(), id: z.string() });
 const lineText = ({ text }: { text: string }) => [text];
 const quietId = ({ id }: { id: string }) => [id];
 
+// A tab of a new document as create_document takes one: a template, elements, or both (the elements added to the
+// template's first page), and its own theme.
+type NewTab = {
+  name?: string;
+  template?: string;
+  elements?: Record<string, unknown>[];
+  theme?: string;
+  layout?: 'auto' | 'preserve';
+};
+
+const createTabs = createDocumentShape.tabs.unwrap();
+
+const usage = (message: string, hint: string) =>
+  new VerbRefusal({ status: 400, code: 'usage', message, hint });
+
+// What --tabs or the one tab's flags and -f hold, checked with create_document's own tab shape.
+async function newTabsOf(
+  ctx: VerbContext,
+  input: { name: string; tab?: string; file?: string; template?: string; tabs?: string },
+  editHint: string,
+): Promise<NewTab[]> {
+  if (input.tabs === undefined) {
+    const source = await replaceSourceOf(ctx, input, editHint);
+    const one = createTabs.element.safeParse({
+      name: input.tab ?? input.name,
+      ...(source.template !== undefined ? { template: source.template } : {}),
+      ...(source.elements !== undefined ? { elements: source.elements } : {}),
+      ...(source.theme !== undefined ? { theme: source.theme } : {}),
+    });
+    if (!one.success)
+      throw usage(issueOf(one.error, ''), 'expected elements: livedocuments guide build');
+    return [{ ...one.data, ...(source.layout ? { layout: source.layout } : {}) }];
+  }
+  const others = (['tab', 'file', 'template'] as const).filter((k) => input[k] !== undefined);
+  if (others.length)
+    throw usage(
+      `--tabs holds every tab: give it without ${others.map((k) => (k === 'file' ? '-f' : `--${k}`)).join(', ')}`,
+      editHint,
+    );
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await ctx.readInput(input.tabs));
+  } catch {
+    throw usage(
+      '--tabs is not JSON',
+      'a list: [{"name":"Deck","template":"slide-deck"},{"name":"Notes","elements":[...]}]',
+    );
+  }
+  const tabs = createTabs.safeParse(parsed);
+  if (!tabs.success)
+    throw usage(
+      `--tabs ${issueOf(tabs.error, 'tab ')}`,
+      'a list of 1 to 20: [{"name","template" or "elements","theme"}]',
+    );
+  return tabs.data;
+}
+
+// The first issue zod found, where: "tab 2 elements.0: ..." (places counted from 1).
+function issueOf(error: z.ZodError, item: string): string {
+  const [issue] = error.issues;
+  const path = issue!.path.map((p, i) =>
+    i === 0 && item && typeof p === 'number' ? `${item}${p + 1}` : String(p),
+  );
+  return `${path.length ? `${path.join(' ')}: ` : ''}${issue!.message}`;
+}
+
+// A style or font is checked before anything is made, so a typo never leaves a document in the wrong look.
+function lookIssue(look: { style?: string; font?: string }): string | null {
+  if (
+    look.style !== undefined &&
+    look.style !== 'auto' &&
+    !STYLE_RECIPES.some((r) => r.id === look.style)
+  )
+    return `unknown style "${look.style}"; auto or one of: ${STYLE_RECIPES.map((r) => r.id).join(', ')}`;
+  if (look.font !== undefined && !FONTS.some((f) => f.id === look.font))
+    return `unknown font "${look.font}"; one of: ${FONTS.map((f) => f.id).join(', ')}`;
+  return null;
+}
+
+// A new tab as POST /documents seeds it: a template compiled by the api in its theme, or elements built as
+// create_document builds them (laid out, in the theme) when a layout or theme is asked, else as given.
+function seedOf(
+  id: string,
+  index: number,
+  t: NewTab,
+  doc: { theme?: string; layout?: 'auto' | 'preserve' },
+): Record<string, unknown> {
+  const theme = t.theme ?? doc.theme;
+  if (t.template !== undefined) {
+    const kind = resolveTemplate(t.template);
+    const name = kind ? templateTabName(t.name, kind) : (t.name ?? `Tab ${index + 1}`);
+    return { id, name, template: t.template, ...(theme ? { theme } : {}) };
+  }
+  const name = t.name ?? `Tab ${index + 1}`;
+  const elements = t.elements ?? [];
+  const layout = t.layout ?? doc.layout;
+  if (layout || theme) return buildTab(id, name, elements as unknown as Element[], layout, theme);
+  return { id, name, elements };
+}
+
 export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from elements or a template',
   description:
-    'Creates a document with one tab, compiled by the api from -f (elements) or --template; empty without either. Prints its ref, name and link.',
+    'Creates a document in your default folder from -f (elements), --template, both, or --tabs (several); empty without any.',
   behaviour: 'write',
   input: z.object({
-    name: z.string().min(1).describe('The new document\u2019s name'),
-    tab: z
+    name: z.string().min(1).describe('The new document’s name'),
+    tab: z.string().optional().describe('The first tab’s name; the document’s name by default'),
+    ...sourceFlags,
+    tabs: z
       .string()
       .optional()
-      .describe('The first tab\u2019s name; the document\u2019s name by default'),
-    ...sourceFlags,
+      .describe('A JSON file (or -) of tabs: {name, template or elements, theme}'),
+    ...lookFlags,
+    font: z.string().optional().describe('A font id'),
+    style: z.string().optional().describe('A whole look: auto, or a recipe id'),
+    design: z.string().optional().describe('A page design id, saved:<id>, or auto'),
   }),
   output: lineOutput,
   run: async (ctx, input) => {
+    const issue = lookIssue(input);
+    if (issue)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'invalid_value',
+        message: issue,
+        hint: 'see the looks with: livedocuments document create --help',
+      });
+    const editHint = `livedocuments document create ${JSON.stringify(input.name)}, then livedocuments edit`;
+    const given = await newTabsOf(ctx, input, editHint);
     const id = ctx.newId();
-    const source = await replaceSourceOf(
-      ctx,
-      input,
-      `livedocuments document create ${JSON.stringify(input.name)}, then livedocuments edit`,
-    );
-    const { theme: _t, layout: _l, name: _n, ...tabSource } = source;
-    const tab = { id: ctx.newId(), name: input.tab ?? input.name, ...tabSource };
+    const seeds = given.map((t, i) => seedOf(ctx.newId(), i, t, input));
     const { document } = await ctx.api.json<DocumentResponse>('/documents', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab] }),
+      // The creation intent files it in the person's default folder, as create_document's does.
+      body: JSON.stringify({
+        id,
+        name: input.name,
+        source: 'cli',
+        intent: CREATION_INTENT,
+        tabs: seeds,
+      }),
     });
-    const tabs = document.tabs.length;
-    return {
-      id: document.id,
-      text: `+ document ${refOf(document.id)} ${JSON.stringify(document.name)} · ${tabs} tab${tabs === 1 ? '' : 's'} · ${ctx.host}/document/${document.id}`,
-    };
+    const lines = [
+      `+ document ${refOf(document.id)} ${JSON.stringify(document.name)} · ${document.tabs.length} tab${document.tabs.length === 1 ? '' : 's'} · ${ctx.host}/document/${document.id}`,
+    ];
+    // What a refusal after the create says: the document is made, and what is left to do.
+    const after = (what: string, err: { code: string; message: string }, hint: string) =>
+      new VerbRefusal({
+        status: 400,
+        code: err.code,
+        message: `the document was made (${refOf(document.id)}), but ${what}: ${err.message}`,
+        hint,
+      });
+    // Elements given beside a template go onto the tab it built, as add ops (create_document's elements with a
+    // template).
+    for (const [i, t] of given.entries()) {
+      if (t.template === undefined || !t.elements?.length) continue;
+      const tabId = seeds[i]!.id as string;
+      const { tab } = await ctx.api.json<TabResponse>(tabPath(document.id, tabId));
+      try {
+        await addElements(
+          ctx,
+          { documentId: document.id, tabId, tabName: tab.name, doc: document.id },
+          t.elements,
+          tab.rev,
+        );
+      } catch (err) {
+        const refused = refusalWordsOf(err);
+        if (!refused) throw err;
+        throw after(
+          `its elements for tab ${JSON.stringify(tab.name)} were refused`,
+          refused,
+          `add them with: livedocuments edit ${document.id} --tab ${tabId} -f <file>`,
+        );
+      }
+    }
+    // A style, font, finish or design is every new tab's, as create_document makes them: one page edit a tab.
+    const changes = lookChanges(input);
+    for (const seed of changes.length ? seeds : []) {
+      const done = await changePages(
+        ctx.api,
+        document.id,
+        { tabId: seed.id as string, changes },
+        'cli',
+      );
+      if (!done.ok)
+        throw after(
+          'its look was refused',
+          done,
+          `restyle it with: livedocuments tab style ${document.id}`,
+        );
+      lines.push(...done.lines.map((l) => `~ ${seed.name as string}: ${l}`));
+    }
+    return { id: document.id, text: lines.join('\n') };
   },
   text: lineText,
   quiet: quietId,
@@ -118,12 +305,76 @@ export const documentCreate = defineVerb({
     positionals: ['name'],
     flags: { file: { short: 'f' } },
     examples: [
-      'livedocuments document create "Shop" -f arch.json',
-      'livedocuments document create "Pitch" --template slide-deck',
+      'livedocuments document create "Shop" -f arch.json --layout auto',
+      'livedocuments document create "Launch" --tabs tabs.json --theme forest',
     ],
-    prints: '+ document <ref> "<name>" · <n> tabs · <link>',
+    prints: '+ document <ref> "<name>" · <n> tabs · <link>, then any restyle',
   },
 });
+
+// The page changes a new tab's look takes: tab_style for a style, font or finish (a theme beside a style wins over
+// the recipe's; alone it was given to the tab as it was made), and tab_design for a design.
+function lookChanges(look: {
+  style?: string;
+  theme?: string;
+  font?: string;
+  finish?: 'flexible' | 'professional' | 'sketch' | 'marker';
+  design?: string;
+}): PageChange[] {
+  const style = {
+    ...(look.style !== undefined ? { style: look.style } : {}),
+    ...(look.font !== undefined ? { font: look.font } : {}),
+    ...(look.finish !== undefined ? { finish: look.finish } : {}),
+  };
+  return [
+    ...(Object.keys(style).length
+      ? [
+          {
+            op: 'tab_style',
+            ...style,
+            ...(look.style !== undefined && look.theme ? { theme: look.theme } : {}),
+          } as PageChange,
+        ]
+      : []),
+    ...(look.design !== undefined
+      ? [
+          {
+            op: 'tab_design',
+            design: look.design === 'auto' ? 'auto' : { id: look.design },
+          } as PageChange,
+        ]
+      : []),
+  ];
+}
+
+// A refusal in the api's own words where it gave some, else as agents read it; null for a failure that is no
+// refusal (a 5xx), which throws as it is.
+function refusalWordsOf(err: unknown): { code: string; message: string } | null {
+  const known = apiRefusalOf(err);
+  if (!known || !(err instanceof ApiError)) return known;
+  let body: { message?: unknown } = {};
+  try {
+    body = JSON.parse(err.body) as typeof body;
+  } catch {
+    /* not JSON: the generic words */
+  }
+  return typeof body.message === 'string' ? { code: known.code, message: body.message } : known;
+}
+
+// Elements added to a tab a template built, as one changeset of add ops on the revision it was made at.
+function addElements(
+  ctx: VerbContext,
+  target: { documentId: string; tabId: string; tabName: string; doc: string },
+  elements: readonly Record<string, unknown>[],
+  rev: number,
+): Promise<ChangesetResponse> {
+  return submitChangeset(
+    ctx,
+    target,
+    { operations: elements.map((element) => ({ op: 'add', element })) },
+    { base: rev },
+  );
+}
 
 export const documentRename = defineVerb({
   id: 'document.rename',
@@ -265,7 +516,7 @@ export const documentRestore = defineVerb({
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
         ),
-        hint: 'livedocuments api GET /trash',
+        hint: 'livedocuments document ls --trash',
       });
     const [doc] = matches;
     await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });
@@ -290,7 +541,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from elements or a template',
   description:
-    'Adds a tab to a document as one changeset on a new tab, filled from -f (elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    'Adds a tab as one changeset, from -f (elements), --template or both (the elements added to it); empty without any.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
@@ -301,8 +552,11 @@ export const tabAdd = defineVerb({
       .min(1)
       .max(TAB_FOLDER_NAME_MAX)
       .optional()
-      .describe('A tab folder to put it in: an existing name joins it, a new name starts one'),
+      .describe('A tab folder to put it in, new or existing'),
     ...sourceFlags,
+    theme: addTabShape.theme.describe('A theme id'),
+    finish: lookFlags.finish,
+    layout: lookFlags.layout,
     ...writeFlags,
   }),
   output: z.object({
@@ -323,13 +577,29 @@ export const tabAdd = defineVerb({
       tabName: input.name,
       doc: input.doc,
     };
+    // Beside a template, the file's elements are added to what it built, in a changeset of their own.
+    const { elements: extra, ...built } = source;
+    const replace: ChangesetReplaceBody = {
+      ...(source.template !== undefined ? built : source),
+      ...(input.layout ? { layout: input.layout } : {}),
+      ...(input.theme ? { theme: input.theme } : {}),
+      ...(input.finish ? { finish: input.finish } : {}),
+      name: input.name,
+    };
     // A new tab was read at revision 0 by definition: the base says so, and no copy is needed.
-    const response = await submitChangeset(
+    let response = await submitChangeset(
       ctx,
       target,
-      { replace: { ...source, name: input.name } },
+      { replace },
       { ...(input as WriteFlags), base: 0 },
     );
+    if (source.template !== undefined && extra?.length && response.changeset)
+      response = await addElements(
+        ctx,
+        target,
+        extra as Record<string, unknown>[],
+        response.changeset.rev,
+      );
     // Reverting the changeset takes the tab's elements back but leaves the tab, so the footer names what removes it.
     const footer = response.text.replace(
       /revert: livedocuments changeset revert \S+ \S+$/m,

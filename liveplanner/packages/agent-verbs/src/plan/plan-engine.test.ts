@@ -556,6 +556,7 @@ describe('planListing', () => {
         expect(seen.find((c) => c.path === 'add')?.body).toEqual({
           type: 'job',
           fields: { title: 'Later' },
+          place: { status: 'todo~x' },
         });
         expect(result.applied[0]).toContain('cleared Blocked By');
       }
@@ -767,8 +768,8 @@ describe('flagging a card', () => {
     );
     expect(result.refusal).toBeUndefined();
     expect(seen.map((s) => s.body)).toEqual([
-      { type: 'bug', fields: { flagged: true, title: 'New' } },
-      { type: 'task', fields: { title: 'New' } },
+      { type: 'bug', fields: { flagged: true, title: 'New' }, place: { status: 'todo~x' } },
+      { type: 'task', fields: { title: 'New' }, place: { status: 'todo~x' } },
       { set: { flagged: true } },
       { clear: ['flagged'] },
       { clear: ['flagged'] },

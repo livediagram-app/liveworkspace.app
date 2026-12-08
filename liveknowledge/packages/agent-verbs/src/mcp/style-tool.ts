@@ -29,3 +29,27 @@ export const mcpStyleDocument = mcpTool('style_document', {
   inputSchema: styleDocumentShape,
   outputSchema: styleDocumentOutput,
 });
+
+type StyleArgs = Omit<
+  { [K in keyof typeof styleDocumentShape]?: z.infer<(typeof styleDocumentShape)[K]> },
+  'documentId'
+>;
+
+/** The metadata write's knowledgeStyle the fields ask for: `font` sets both fonts unless one is named beside it. Null
+ *  when no field is given. The MCP's style_document and the CLI's `document style` send the same. */
+export function knowledgeStyleWriteOf(args: StyleArgs): Record<string, string | null> | null {
+  const { font, ...rest } = args;
+  const write: Record<string, string | null> = {};
+  for (const [k, v] of Object.entries(rest)) if (v !== undefined) write[k] = v;
+  if (font !== undefined) {
+    write.headingFont ??= font;
+    write.bodyFont ??= font;
+  }
+  return Object.keys(write).length === 0 ? null : write;
+}
+
+/** What a restyle did, in words. */
+export const restyledLine = (write: Record<string, string | null>): string =>
+  `Restyled the knowledgebase: ${Object.entries(write)
+    .map(([k, v]) => `${k} ${v === null ? 'the theme’s' : v}`)
+    .join(', ')}.`;

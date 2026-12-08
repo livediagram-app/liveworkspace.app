@@ -7,7 +7,8 @@ vi.mock('./image-result', () => ({
 }));
 
 import { toolsHarness } from './tools-harness';
-import { nextCallNotes, untangleStep } from './untangle-step';
+import { untangleStep } from '@livediagram/agent-verbs/mcp';
+import { nextCallNotes } from './untangle-step';
 
 // Crossings fixed, or the next call named (docs/specs/015-api/mcp-server.md §4.3).
 

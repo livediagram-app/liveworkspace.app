@@ -5,6 +5,9 @@ each app's own (`livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `li
 [One CLI](../../docs/specs/023-cli/cli.md) and its [blueprint](../../docs/specs/023-cli/blueprints/cli.md). Each app's
 commands live in that app's `apps/cli` (`livediagram/apps/cli`, …), which this package runs.
 
+How to use it is in the help centre, the one place the CLI is documented: [CLI docs](https://www.liveworkspace.app/help/developers/cli/). Change those pages in
+the same pull request as a command.
+
 ## Develop
 
 ```bash

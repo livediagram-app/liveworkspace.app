@@ -1,0 +1,50 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'livedesign CLI Commands',
+  description:
+    'Add and lay out logo, wireframe, photo and model pages from the livedesign CLI, make and change components, and lint a page for text that does not fit.',
+  path: '/help/developers/cli/livedesign-commands/',
+});
+
+<ArticleLayout
+  path="developers/cli/livedesign-commands"
+  title="livedesign CLI Commands"
+  description="Pages, components and their instances, and the design lint, from a terminal."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+`livedesign` has the commands every app's CLI shares ([The livedesign CLI](/help/developers/cli/)), with a design's resource called `design` (`doc` for short), and these of its own.
+
+## Pages
+
+```bash
+livedesign page ls "Brand kit"                                       # each page, its refs and layouts
+livedesign page set "Brand kit" --add logo --layout logo-icon-above  # add, lay out, move, copy or delete pages
+livedesign page set "Brand kit" --page 3 --delete                    # a page and everything on it, for good
+```
+
+`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes`. Here `--add` takes `logo`, `wireframe`, `photo` or `model`, and every page of a tab is one kind. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
+
+## Components
+
+A design's components (a main, and instances of it that redraw when it changes) have commands of their own:
+
+```bash
+livedesign component ls "Shop"                                  # each main and the elements an instance overrides
+livedesign component make "Shop" logo menu cart --name "Nav bar"  # these elements become a main, and one instance takes their place
+livedesign component set "Shop" "Nav bar" --name "Top bar"      # rename, --archived, --restore, or --patch a JSON file
+livedesign element detach "Shop" nav-bar                        # an instance back into plain elements
+```
+
+`component make` takes up to 200 elements, but no image, video, link card, tab window or locked element, and is one changeset. `component set` changes a main, and every instance follows; `--archived` takes it out of the palette and `--restore` puts it back. An instance is placed with an ordinary `element add instance componentId=<main>`.
+
+## Lint
+
+`tab lint` checks a page's design: a label or text that needs more room than its box, or text printed over other text. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
+
+The image gallery your designs draw from is in [Making Changes with the CLI](/help/developers/cli/making-changes/#pictures).
+
+</ArticleLayout>

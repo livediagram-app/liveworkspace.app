@@ -35,6 +35,7 @@ import {
 import {
   createPageOutput,
   getContextOutput,
+  LIST_PAGES_MAX_LIMIT,
   listPagesOutput,
   movePageOutput,
   readPageOutput,
@@ -43,6 +44,16 @@ import {
   suggestEditOutput,
   writePageOutput,
 } from '../mcp/knowledge-schema';
+import {
+  coverFlags,
+  coverOf,
+  coverWords,
+  sentFromFlag,
+  sentFromLine,
+  sentFromOf,
+} from './knowledge-write-flags';
+
+type SentFromAnswer = 'recorded' | 'not recorded';
 
 const docArg = z.string().describe('The knowledgebase: a name, id prefix or liveknowledge URL');
 const pageArg = z.string().describe('The page: its id, or its title when one page alone has it');
@@ -53,6 +64,14 @@ export async function knowledgebaseOf(ctx: VerbContext, doc: string): Promise<st
   if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
   return resolved.id;
 }
+
+// The AI Editing sentence names the MCP's tools; on the command line, text and --json alike, it names the commands.
+const aiEditingInCliWords = <T extends { ai_editing_allows: string }>(f: T): T => ({
+  ...f,
+  ai_editing_allows: f.ai_editing_allows
+    .replace(/\bsuggest_edit\b/g, 'liveknowledge suggest')
+    .replace(/\bwrite_page\b/g, 'liveknowledge write'),
+});
 
 // Each command answers its tool's output, without the line that names the next tool to call.
 const named = (p: { page: string; title: string }) => `"${p.title}" (${p.page})`;
@@ -73,7 +92,7 @@ export const context = defineVerb({
       role: c.role,
       scopes: c.scopes,
       review_period: reviewPeriodOf(c.reviewEvery),
-      ...aiEditingFieldsOf(c.aiEditing, c.aiEditUnverifies, c.scopes),
+      ...aiEditingInCliWords(aiEditingFieldsOf(c.aiEditing, c.aiEditUnverifies, c.scopes)),
       budget_tokens: c.budget,
       tokens: c.tokens,
       pages: c.pages.map((p) => ({
@@ -88,10 +107,7 @@ export const context = defineVerb({
   },
   text: (o) => [
     `${o.knowledgebase} · ${o.page_count} ${o.page_count === 1 ? 'page' : 'pages'} · ${reviewPeriodLine(o.review_period)} · ${aiEditingLine(o)} · you act as ${o.role} · scopes: ${o.scopes.join(', ')} · ${o.tokens} of ${o.budget_tokens} tokens`,
-    // The sentence names the MCP's tools; on the command line they are its commands.
-    o.ai_editing_allows
-      .replace(/\bsuggest_edit\b/g, 'liveknowledge suggest')
-      .replace(/\bwrite_page\b/g, 'liveknowledge write'),
+    o.ai_editing_allows,
     ...o.pages.flatMap((p) => ['', `--- ${named(p)} · ${trustLine(p)}`, p.markdown.trimEnd()]),
     ...o.left_out.map((p) => `left out (over the budget): ${named(p)}, ${p.tokens} tokens`),
   ],
@@ -106,20 +122,47 @@ export const pages = defineVerb({
   id: 'pages',
   summary: 'The page tree',
   description:
-    'Prints the knowledgebase’s pages in tree order: each page’s title and id, indented under its parent, with how far it can be trusted (verified, review due, never verified, in conflict), after one line saying the knowledgebase’s Review Period. --under prints one page and the pages under it.',
+    'Prints the knowledgebase’s pages in tree order: each page’s title and id, indented under its parent, with how far it can be trusted (verified, review due, never verified, in conflict), after one line saying the knowledgebase’s Review Period. --under prints one page and the pages under it, --labels the pages carrying a label; --limit and --offset print part of the list.',
   behaviour: 'read',
   input: z.object({
     doc: docArg,
     under: z.string().optional().describe('Only this page and the pages under it'),
+    labels: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('Only pages carrying any of these labels, by name, comma separated'),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(LIST_PAGES_MAX_LIMIT)
+      .optional()
+      .describe('At most this many rows (default all)'),
+    offset: z.coerce.number().int().min(0).optional().describe('Skip this many rows'),
   }),
-  output: z.object(listPagesOutput).omit({ next: true, more: true }),
+  output: z.object(listPagesOutput).omit({ next: true }),
   listKey: 'pages',
   run: async (ctx, input) => {
     const id = await knowledgebaseOf(ctx, input.doc);
-    const listed = await ctx.api.json<KnowledgePagesResponse>(knowledgePath(id, 'pages'));
-    const rows = listed.pages.map(treeRowOf);
+    const listed = await ctx.api.json<KnowledgePagesResponse>(
+      knowledgePath(id, 'pages') +
+        (input.labels ? `?labels=${encodeURIComponent(input.labels)}` : ''),
+    );
     const review_period = reviewPeriodOf(listed.reviewEvery);
-    if (input.under === undefined) return { count: rows.length, review_period, pages: rows };
+    // Matched rows, then the part --offset and --limit ask for: count is every match, more what follows the part.
+    const part = (rows: ReturnType<typeof treeRowOf>[]) => {
+      const from = input.offset ?? 0;
+      const shown = rows.slice(from, input.limit === undefined ? undefined : from + input.limit);
+      return {
+        count: rows.length,
+        review_period,
+        pages: shown,
+        more: Math.max(0, rows.length - from - shown.length),
+      };
+    };
+    const rows = listed.pages.map(treeRowOf);
+    if (input.under === undefined) return part(rows);
     const key = input.under.toLowerCase().replace(/\s+/g, ' ').trim();
     const tops = rows.filter(
       (r) => r.page === input.under || r.title.toLowerCase().replace(/\s+/g, ' ').trim() === key,
@@ -137,8 +180,7 @@ export const pages = defineVerb({
       });
     const at = rows.indexOf(tops[0]!);
     const end = rows.findIndex((r, i) => i > at && r.depth <= tops[0]!.depth);
-    const under = rows.slice(at, end < 0 ? rows.length : end);
-    return { count: under.length, review_period, pages: under };
+    return part(rows.slice(at, end < 0 ? rows.length : end));
   },
   text: (o) =>
     o.pages.length === 0
@@ -149,11 +191,15 @@ export const pages = defineVerb({
           ...o.pages.map(
             (p) => `${'  '.repeat(p.depth - 1)}${p.title}  (${p.page})  ${treeRowLine(p)}`,
           ),
+          ...(o.more > 0 ? [`${o.more} more: raise --limit or --offset`] : []),
         ],
   quiet: (o) => o.pages.map((p) => p.page),
   cli: {
     positionals: ['doc'],
-    examples: ['liveknowledge pages Handbook', 'liveknowledge pages Handbook --under Deploys -q'],
+    examples: [
+      'liveknowledge pages Handbook --labels Engineering',
+      'liveknowledge pages Handbook --under Deploys --limit 20 -q',
+    ],
     prints:
       'the page count and the Review Period, then one line a page: its title, id and trust, indented by depth',
   },
@@ -241,7 +287,7 @@ export const read = defineVerb({
   id: 'read',
   summary: 'Print a page as Markdown',
   description:
-    'Prints one page as Markdown, its links to other pages as [[Title]] with their current titles, then a footer: how far the page can be trusted, the pages that link to it and the pages under it. --heading prints one section, --max-chars the first part. The Markdown is what write and suggest take.',
+    'Prints one page as Markdown, its links to other pages as [[Title]] with their current titles, then a footer: how far the page can be trusted, the pages that link to it, the pages under it, its labels and its cover. --heading prints one section, --max-chars the first part. The Markdown is what write and suggest take.',
   behaviour: 'read',
   input: z.object({
     doc: docArg,
@@ -274,6 +320,8 @@ export const read = defineVerb({
       ...(page.parent ? { parent: page.parent } : {}),
       backlinks: page.backlinks.map(pageRefOf),
       subpages: page.subpages.map(pageRefOf),
+      ...(page.cover ? { cover: page.cover } : {}),
+      ...(page.labels?.length ? { labels: page.labels } : {}),
       ...trustFieldsOf(page.trust),
       direct_write: page.aiWrite === true,
     };
@@ -285,6 +333,8 @@ export const read = defineVerb({
     ...(o.left_out > 0 ? [`--- ${o.left_out} of ${o.chars} characters left out`] : []),
     ...(o.backlinks.length ? [`--- linked from: ${o.backlinks.map(named).join(', ')}`] : []),
     ...(o.subpages.length ? [`--- subpages: ${o.subpages.map(named).join(', ')}`] : []),
+    ...(o.labels?.length ? [`--- labels: ${o.labels.join(', ')}`] : []),
+    ...(o.cover ? [`--- cover: ${coverWords(o.cover)}`] : []),
   ],
   // The Markdown alone, to edit and write back.
   quiet: (o) => [o.markdown.trimEnd()],
@@ -294,7 +344,7 @@ export const read = defineVerb({
       'liveknowledge read Handbook Deploys',
       'liveknowledge read Handbook Deploys --heading "When we deploy" -q > section.md',
     ],
-    prints: 'the page as Markdown, then its trust, backlinks and subpages',
+    prints: 'the page as Markdown, then its trust, backlinks, subpages, labels and cover',
   },
 });
 
@@ -312,36 +362,42 @@ export const newPage = defineVerb({
       .optional()
       .describe('The Markdown file, or - for stdin; an empty page without'),
     parent: z.string().optional().describe('The page to put it under: its id or title'),
+    sentFrom: sentFromFlag,
   }),
   output: z.object(createPageOutput).omit({ next: true, url: true }),
   run: async (ctx, input) => {
+    const sentFrom = sentFromOf(input.sentFrom);
     const markdown = input.file === undefined ? '' : await ctx.readInput(input.file);
     const id = await knowledgebaseOf(ctx, input.doc);
-    const { page, trust, aiWrite } = await ctx.api.json<CreatePageResponse>(
+    const made = await ctx.api.json<CreatePageResponse & { sentFrom?: SentFromAnswer }>(
       knowledgePath(id, 'pages'),
       jsonBody('POST', {
         title: input.title,
         ...(markdown.trim() ? { markdown } : {}),
         ...(input.parent ? { parent: input.parent } : {}),
+        ...(sentFrom ? { sentFrom } : {}),
       }),
     );
+    const { page, trust, aiWrite } = made;
     return {
       page: page.tab,
       title: page.title,
       ...(page.parent ? { parent: page.parent } : {}),
       verified: trust ?? 'never-verified',
       direct_write: aiWrite === true,
+      ...(made.sentFrom ? { sentFrom: made.sentFrom } : {}),
     };
   },
   text: (o) => [
     `+ page ${named(o)}${o.parent ? ` under ${o.parent}` : ''} · ${o.verified === 'off' ? 'verification off' : 'never verified'}`,
+    ...(o.sentFrom ? [sentFromLine(o.sentFrom)] : []),
   ],
   quiet: (o) => [o.page],
   cli: {
     positionals: ['doc', 'title', 'file'],
     examples: [
       'liveknowledge new Handbook Hotfixes hotfixes.md --parent Deploys',
-      'echo "Any day." | liveknowledge new Handbook Hotfixes -',
+      'echo "Any day." | liveknowledge new Handbook Hotfixes - --sent-from liveplanner:3f9c2a71',
     ],
     prints: 'the new page’s title and id',
   },
@@ -406,31 +462,65 @@ export const write = defineVerb({
   id: 'write',
   summary: 'Write a page directly',
   description:
-    'Replaces a page’s whole writing with a Markdown file (or - for stdin), or adds it after the last block with --append, at once and with no review. Only for an Editor’s credential, and goes only as far as the knowledgebase’s AI Editing allows (context prints it): Suggest Edits Only refuses it, Edit Unverified Pages refuses a verified page and one whose review is due, Edit Any Page takes every page. Suggest the change where it is refused.',
+    'Replaces a page’s writing with a Markdown file (- for stdin), or adds it with --append (under a heading with --after), at once, with no review; the --cover flags set or remove its cover, with or without a file. Only for an Editor’s credential, as far as AI Editing allows (context prints it); else use suggest.',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
     page: pageArg,
-    file: z.string().describe('The Markdown file, or - for stdin'),
+    file: z.string().optional().describe('The Markdown file, or - for stdin'),
     append: z.boolean().optional().describe('Add after the last block instead of replacing'),
+    after: z.string().optional().describe('With --append: under this heading'),
+    ...coverFlags,
+    sentFrom: sentFromFlag,
   }),
   output: z.object(writePageOutput).omit({ next: true, url: true }),
   run: async (ctx, input) => {
-    const markdown = await ctx.readInput(input.file);
+    const cover = coverOf(input);
+    const sentFrom = sentFromOf(input.sentFrom);
+    if (input.file === undefined && cover === undefined)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: 'write needs a Markdown file (or - for stdin), or a cover flag',
+        hint: 'liveknowledge write <kb> <page> page.md',
+      });
+    if (input.after !== undefined && !input.append)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: '--after goes with --append',
+        hint: 'liveknowledge write <kb> <page> more.md --append --after "When we deploy"',
+      });
+    const markdown = input.file === undefined ? undefined : await ctx.readInput(input.file);
     const id = await knowledgebaseOf(ctx, input.doc);
-    const done = await ctx.api.json<PagesAnswer>(
+    const done = await ctx.api.json<PagesAnswer & { sentFrom?: SentFromAnswer }>(
       knowledgePath(id, 'pages', input.page),
-      jsonBody('PUT', { markdown, ...(input.append ? { mode: 'append' } : {}) }),
+      jsonBody('PUT', {
+        ...(markdown !== undefined ? { markdown } : {}),
+        ...(input.append ? { mode: 'append' } : {}),
+        ...(input.after !== undefined ? { after: input.after } : {}),
+        ...(sentFrom ? { sentFrom } : {}),
+        ...(cover !== undefined ? { cover } : {}),
+      }),
     );
-    return { page: done.tab.id, rev: done.tab.rev, lines: done.lines };
+    return {
+      page: done.tab.id,
+      rev: done.tab.rev,
+      lines: done.lines,
+      ...(done.sentFrom ? { sentFrom: done.sentFrom } : {}),
+    };
   },
-  text: (o) => [...o.lines.map((l) => `~ ${l}`), `~ page ${o.page} · rev ${o.rev}`],
+  text: (o) => [
+    ...o.lines.map((l) => `~ ${l}`),
+    ...(o.sentFrom ? [sentFromLine(o.sentFrom)] : []),
+    `~ page ${o.page} · rev ${o.rev}`,
+  ],
   quiet: (o) => [o.page],
   cli: {
     positionals: ['doc', 'page', 'file'],
     examples: [
-      'liveknowledge write Handbook Hotfixes hotfixes.md',
-      'liveknowledge read Handbook Notes -q | sed s/teh/the/ | liveknowledge write Handbook Notes -',
+      'liveknowledge write Handbook Deploys more.md --append --after "When we deploy"',
+      'liveknowledge write Handbook Deploys --cover-gradient theme-dawn',
     ],
     prints: 'what was written, and the page’s new revision',
   },

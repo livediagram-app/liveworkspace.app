@@ -1,0 +1,364 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Making Changes with the CLI',
+  description:
+    'Change a tab from the CLI with one edit or a file of many, preview it, undo it, and create, share, archive and delete whole files, tabs, pictures and rules.',
+  path: '/help/developers/cli/making-changes/',
+});
+
+<ArticleLayout
+  path="developers/cli/making-changes"
+  title="Making Changes with the CLI"
+  description="One edit or many at once, previews and undo, and whole files, tabs, pictures and rules."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+## One Change
+
+<AppNote app="livediagram">
+
+```bash
+livediagram element add "Auth flow" shape label="Cache" below:"API"
+livediagram element set "Auth flow" Cache fill=green
+livediagram element connect "Auth flow" API Cache
+livediagram element rm "Auth flow" "Old service"
+```
+
+Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`, `insert` or `wrap`. `connect` needs no arrow between its two ends; a quoted one works too (`livediagram el connect "Auth flow" API "->" Cache`), but left unquoted the shell reads it as a redirect.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner element set "Sprint 14" --tab Flow 0a78 label="Kick-off"
+liveplanner element rm "Sprint 14" --tab Flow 0a78
+```
+
+A plan's `element` (`el` for short) has `set` and `rm`, each one edit operation. Cards, boards and Sheets have simpler commands of their own: see [liveplanner CLI Commands](/help/developers/cli/liveplanner-commands/).
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments element add "Launch deck" square id=pilot label="Pilot" below:n3
+livedocuments element set "Launch deck" n3 label="Beta" shape=stadium
+livedocuments element rm "Launch deck" n7
+```
+
+Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect` or `insert`.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign element add "Brand kit" square id=verify label="Verify email" below:n3
+livedesign element set "Brand kit" n3 label="Sign in" shape=stadium
+livedesign element rm "Brand kit" n7
+```
+
+Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`, `insert` or `wrap`, and `element detach` turns a component instance back into plain elements.
+
+</AppNote>
+
+## Many Changes as One
+
+Write one edit operation a line in a file, or pipe them in, and send them together:
+
+<AppNote app="livediagram">
+
+```bash
+livediagram edit "Auth flow" -f ops.txt
+cat ops.txt | livediagram edit "Auth flow" -f -
+```
+
+The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists what you can write, and `livediagram guide edit` explains it in the terminal. To replace a whole tab, give `edit` a graph, Mermaid, PlantUML or elements file instead of operations: the CLI tells them apart by what is in them, and it is still one change you can undo.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner edit "Sprint 14" --tab Flow -f ops.txt
+cat ops.txt | liveplanner edit "Sprint 14" --tab Flow -f -
+```
+
+The [Edit Operations Reference](/help/developers/working-with-projects/edit-operations/) lists what you can write, and `liveplanner guide edit` explains it in the terminal.
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments edit "Launch deck" -f ops.txt
+cat ops.txt | livedocuments edit "Launch deck" -f -
+```
+
+The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists what you can write, and `livedocuments guide edit` explains it in the terminal. To replace a whole tab, give `edit` an elements file instead of operations; it is still one change you can undo.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign edit "Brand kit" -f ops.txt
+cat ops.txt | livedesign edit "Brand kit" -f -
+```
+
+The [Edit Operations Reference](/help/developers/working-with-designs/edit-operations/) lists what you can write, and `livedesign guide edit` explains it in the terminal. To replace a whole tab, give `edit` an elements file instead of operations; it is still one change you can undo.
+
+</AppNote>
+
+`edit` is short for `changeset apply`. The whole file goes in as one change: all of it applies, or none of it does.
+
+## What a Write Prints
+
+Each write prints what changed (one line per element), the new revision, the changeset's id and **the command that undoes it**.
+
+<AppNote app="livediagram,livedocuments,livedesign">
+
+It also prints a lint summary, so you know whether the tab is still sound.
+
+</AppNote>
+
+`changeset ls` lists a tab's recent changesets, `changeset show` one of them, and `changeset revert` undoes one as a new changeset, leaving alone anything someone changed since and saying which. [Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/) shows each, with what they print.
+
+## Options on Every Edit
+
+These work on `element`, `edit` and `tab add`, and `push` takes `--dry-run`, `--summary` and `--wait-held`:
+
+| Option            | Does                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `--dry-run`       | Shows the plan and writes nothing                                                       |
+| `--summary "…"`   | Says what the change is for, in the history, up to 80 characters                       |
+| `--strict`        | Refuses the change if anything on the tab changed since the revision it is based on     |
+| `--base <rev>`    | Builds on a revision you name, not the one you last read                                |
+| `--wait-held <s>` | Keeps retrying for up to that many seconds while someone holds the elements             |
+
+## How Changes Stay Safe
+
+You, other people and agents can all edit the same <Noun /> without losing each other's work:
+
+- **Every change is a changeset.** The CLI never saves a whole tab over what is there: even a single `set` goes in as a list of operations the server checks and applies together, all or nothing, recorded with who made it and your `--summary`.
+- **It knows what you last saw.** When you read a tab, the CLI keeps a small copy of it with its revision. When you write, it tells the server which revision the change is based on and what each element you are changing looked like. If someone changed **those same elements** since, the write is refused with exit `5`: read the tab again and redo the change. Changes to other parts of the tab do not get in your way, unless you add `--strict`.
+- **Held edits wait.** If someone is in the middle of editing the elements you are changing, they are held for a moment; `--wait-held <seconds>` keeps trying for that long instead of failing straight away.
+- **The server does the real work.** The CLI reads your command and sends it; the server decides what it means and how views look. So an old copy of the CLI never saves the old way: if your copy is too old for the server, writes are refused with a message naming the version to install, and reads keep working. If the server stores <Noun plural /> in a newer format than your copy reads, the commands that work on local files (`pull`, `push`, `export`) are refused the same way.
+
+## Whole <Noun plural capital /> and Tabs
+
+<AppNote app="livediagram">
+
+```bash
+livediagram document create "Shop" -f arch.json            # from a graph, Mermaid, PlantUML or elements file
+livediagram document create "Retro" --template start-stop-continue
+livediagram document rename "Shop" "Storefront"
+livediagram document share "Shop" --role view --expiry week
+livediagram tab add "Auth flow" Details -f detail.mmd       # a new tab, empty, from a file or --template
+livediagram tab rename "Auth flow" Details "Detail view"
+livediagram tab folder "Auth flow" --tab Details --folder Plans  # into a tab folder; --loose, --rename, --ungroup
+livediagram tab rm "Auth flow" Scratch                      # delete one tab; the others stay
+livediagram folder create Architecture                      # a folder in My Work; --in for inside another
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner project create "Sprint 14" --template kanban
+liveplanner project create "Budget 2027" --template budget-planner
+liveplanner project rename "Sprint 14" "Sprint 15"
+liveplanner project share "Sprint 14" --role participate
+liveplanner tab add "Sprint 14" Roadmap --template project-planner   # a new tab, empty or from a template
+liveplanner tab rename "Sprint 14" Roadmap "Roadmap 2027"
+liveplanner tab folder "Sprint 14" --tab Roadmap --folder Plans      # into a tab folder; --loose takes it out
+liveplanner tab rm "Sprint 14" Scratch                               # delete one tab; the others stay
+liveplanner folder create Sprints                                    # a folder in My Work; --in for inside another
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments document create "Shop" -f arch.json            # from an elements file
+livedocuments document create "Pitch" --template slide-deck
+livedocuments document rename "Pitch" "Investor pitch"
+livedocuments document share "Launch deck" --role participate
+livedocuments tab add "Launch deck" Details -f detail.json   # a new tab, empty, from a file or --template
+livedocuments tab rename "Launch deck" Details "Appendix"
+livedocuments tab folder "Launch deck" --tab Details --folder Plans  # into a tab folder; --loose, --rename, --ungroup
+livedocuments tab rm "Launch deck" Scratch                   # delete one tab; the others stay
+livedocuments folder create Launches                         # a folder in My Work; --in for inside another
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign design create "Shop" -f arch.json                 # from an elements file
+livedesign design create "Coffee app" --template wireframe-mobile-app
+livedesign design rename "Auth flow" "Sign-in flow"
+livedesign design share "Auth flow" --role edit --expiry week
+livedesign tab add "Auth flow" Details -f detail.json        # a new tab, empty, from a file or --template
+livedesign tab rename "Auth flow" Details "Detail view"
+livedesign tab folder "Auth flow" --tab Details --folder Plans   # into a tab folder; --loose, --rename, --ungroup
+livedesign tab rm "Auth flow" Scratch                        # delete one tab; the others stay
+livedesign folder create Brands                              # a folder in My Work; --in for inside another
+```
+
+</AppNote>
+
+A create the server refuses (an unknown `--template`, for example) leaves nothing behind in your lists. `tab add` prints the `tab rm` that undoes it.
+
+<AppNote app="livediagram">
+
+`document share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the document's links, and `--domains` lets in only accounts at the email domains you name (one rule for every link).
+
+</AppNote>
+
+<AppNote app="liveplanner,livedocuments,livedesign">
+
+`share` makes a share link: `view` unless you give `--role participate` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the <Noun />'s links, and `--domains` lets in only accounts at the email domains you name (one rule for every link).
+
+</AppNote>
+
+<AppNote app="livediagram,livedocuments">
+
+`document rm` moves a <Noun /> to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `document restore` brings it back to its folder (or the top level, when that folder is gone). `document archive` puts a <Noun /> you own away in Archived, out of every list with its share links ended, and `document unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+`project rm` moves a plan to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `project restore` brings it back to its folder (or the top level, when that folder is gone). `project archive` puts a plan you own away in Archived, out of every list with its share links ended, and `project unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+`design rm` moves a design to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `design restore` brings it back to its folder (or the top level, when that folder is gone). `design archive` puts a design you own away in Archived, out of every list with its share links ended, and `design unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
+
+</AppNote>
+
+## What Cannot Come Back
+
+The CLI has no permanent delete for a whole <Noun />, and `push` never deletes anything on the server. Locked tabs and locked elements refuse changes. A few commands do remove things for good, with no Trash and no `restore`, so check the name before you run them, or try `--dry-run` where the command has one.
+
+`tab rm` deletes a whole tab, `rule rm` an Automations rule, and `comment delete` a comment an agent wrote.
+
+<AppNote app="livediagram">
+
+`image rm` deletes a picture from your gallery.
+
+</AppNote>
+
+<AppNote app="livedocuments,livedesign">
+
+`image rm` deletes a picture from your gallery, and `page set --delete` a page with everything on it.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+`thread delete` deletes a comment an agent wrote on a card, `item rm` a card (its number is not used again), and `sheet rm-rows` and `rm-cols` rows and columns of a Sheet.
+
+</AppNote>
+
+## Pictures
+
+<AppNote app="livediagram">
+
+```bash
+livediagram image ls                 # your pictures: id, pixels, size, name
+livediagram image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
+livediagram image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments image ls                 # your pictures: id, pixels, size, name
+livedocuments image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
+livedocuments image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign image ls                 # your pictures: id, pixels, size, name
+livedesign image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
+livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+```
+
+</AppNote>
+
+<AppNote app="livediagram,livedocuments,livedesign">
+
+`image add` prints the id an image element's `imageId` takes; uploading the same picture again gives back the one you already have. There is no Trash for pictures.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+`image add <file or url>` uploads a picture for a plan's cards and prints its id.
+
+</AppNote>
+
+## Automations Rules
+
+`rule` reads and works a <Noun />'s [Automations](/help/tools/automations/): `ls`, `get`, `add`, `set`, `on`, `off`, `rm`, `duplicate`, `test`, `run`, and `log` for the Audit Trail. A rule is named by its id, its name, or the start of its id (four characters or more, when no other rule's id starts the same way). `add` and `set` read the rule as JSON from a file or `-` for stdin, and what `rule get` prints, as text or with `--json`, goes straight back into `rule set`. `test` shows what a rule would do and changes nothing; `run` counts toward the <Noun />'s 1,000 runs a day. Rules need an Editor of the whole <Noun />; a read-only token lists them and nothing else.
+
+<AppNote app="livediagram">
+
+```bash
+livediagram rule ls "Auth flow"
+livediagram rule get "Auth flow" 2e63 > rule.txt   # edit rule.txt, then:
+livediagram rule set "Auth flow" 2e63 rule.txt
+```
+
+`livediagram guide rules` is the how-to.
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments rule ls "Launch deck"
+livedocuments rule get "Launch deck" 2e63 > rule.txt   # edit rule.txt, then:
+livedocuments rule set "Launch deck" 2e63 rule.txt
+```
+
+`livedocuments guide rules` is the how-to.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign rule ls "Brand kit"
+livedesign rule get "Brand kit" 2e63 > rule.txt   # edit rule.txt, then:
+livedesign rule set "Brand kit" 2e63 rule.txt
+```
+
+`livedesign guide rules` is the how-to.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+A plan's rules, with a worked example, are in [liveplanner CLI Commands](/help/developers/cli/liveplanner-commands/#automations).
+
+</AppNote>
+
+</ArticleLayout>

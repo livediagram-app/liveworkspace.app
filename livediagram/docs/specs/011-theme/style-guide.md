@@ -4,7 +4,7 @@ When to use each part of a tab's style, so an agent dresses a diagram for its co
 [Tab Style](canvas-and-theme-dialog.md) (owner, 2026-12-02: "each theme and style describes when to use it ... a non
 formal document might use marker and a less formal font, but a system diagram would probably use professional"). It
 follows livedocuments' style guide (livedocuments `docs/specs/011-theme/style-guide.md`). Code:
-`packages/document/src/style-guide.ts` (the notes and looks) and `apps/mcp/src/look-picker.ts` (the choice an
+`packages/document/src/style-guide.ts` (the notes and looks) and `packages/document/src/look-picker.ts` (the choice an
 agent leaves to the server).
 
 ## What it holds

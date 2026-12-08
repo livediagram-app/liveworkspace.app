@@ -32,6 +32,24 @@ const connect: ParsableVerb = {
 };
 
 describe('parseVerbArgs', () => {
+  it('turns a switch off with --no-<flag>, the last of the two winning, never after --', () => {
+    expect(parseVerbArgs('x', itemSet, ['P', '1', '--no-dry-run'])).toMatchObject({
+      dryRun: false,
+    });
+    expect(parseVerbArgs('x', itemSet, ['P', '1', '--dry-run', '--no-dry-run'])).toMatchObject({
+      dryRun: false,
+    });
+    expect(parseVerbArgs('x', itemSet, ['P', '1', '--no-dry-run', '--dry-run'])).toMatchObject({
+      dryRun: true,
+    });
+    expect(parseVerbArgs('x', connect, ['D', '--', '--no-tab'])).toMatchObject({
+      words: ['--no-tab'],
+    });
+    expect(failureOf(() => parseVerbArgs('x', itemSet, ['P', '1', '--no-fields']))).toMatchObject({
+      code: 'usage',
+    });
+  });
+
   it('reads positionals in order and flags by their kebab-case names', () => {
     expect(parseVerbArgs('x', itemSet, ['Plan', '12', '--dry-run'])).toEqual({
       project: 'Plan',

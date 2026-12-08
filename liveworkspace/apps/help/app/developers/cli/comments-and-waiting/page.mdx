@@ -1,0 +1,201 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Comments, Presence and Waiting in the CLI',
+  description:
+    "Read and answer comment threads from the CLI, show the people in a file what your agent is doing, and wait for their reply or stream every change.",
+  path: '/help/developers/cli/comments-and-waiting/',
+});
+
+<ArticleLayout
+  path="developers/cli/comments-and-waiting"
+  title="Comments, Presence and Waiting in the CLI"
+  description="Answer comment threads, show people what your agent is doing, and wait for them."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+These commands let an agent work beside the people who have a <Noun /> open: talk to them in comment threads, show them where it is working, and pick up their reply. [Comments and Presence for Agents](/help/developers/agent-comments-presence/) has the API underneath and what people see.
+
+## Comments
+
+<AppNote app="livediagram,livedocuments,livedesign">
+
+Threads are attached to elements, so you name the element by its ref (from any view) or its label:
+
+</AppNote>
+
+<AppNote app="livediagram">
+
+```bash
+livediagram comment ls "Auth flow"                  # open threads; --status resolved or all
+livediagram comment add "Auth flow" api "Should this retry?"
+livediagram comment reply "Auth flow" api "Yes, three times"
+livediagram comment resolve "Auth flow" api         # and comment reopen
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments comment ls "Launch deck"                  # open threads; --status resolved or all
+livedocuments comment add "Launch deck" n3 "Is this the final date?"
+livedocuments comment reply "Launch deck" n3 "Yes, the 14th"
+livedocuments comment resolve "Launch deck" n3          # and comment reopen
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign comment ls "Brand kit"                   # open threads; --status resolved or all
+livedesign comment add "Brand kit" n3 "Is this the final colour?"
+livedesign comment reply "Brand kit" n3 "Yes, the darker one"
+livedesign comment resolve "Brand kit" n3           # and comment reopen
+```
+
+</AppNote>
+
+<AppNote app="livediagram,livedocuments,livedesign">
+
+`comment edit` and `comment delete` work only on a comment an agent wrote, by its id from `comment ls`; a person's comment is refused. A deleted comment cannot be brought back, and deleting a thread's last comment deletes the thread.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+liveplanner splits comments in two. `thread` works the comment threads on cards (`ls`, `start`, `reply`, `resolve`, `reopen`, `edit`, `delete`), and `comment` the threads on Sheet cells and other elements on a tab:
+
+```bash
+liveplanner thread ls "Sprint 14" --item "#12"
+liveplanner thread reply "Sprint 14" th-3k9 "Fixed in #131."
+liveplanner comment ls "Sprint 14"
+liveplanner comment add "Budget" 1e17 --cell B4 "Is hosting monthly or yearly?"
+```
+
+`thread edit` and `thread delete` work only on a comment an agent wrote; a deleted comment cannot be brought back. See [Comments and Presence for Agents](/help/developers/agent-comments-presence/#list-the-threads) for how threads are named.
+
+</AppNote>
+
+Comments the CLI adds are yours, since the token is, and are marked as written by AI. Agents cannot be @mentioned: they read new comments as they arrive, or on their next read.
+
+## Presence: Show What You Are Doing
+
+<AppNote app="livediagram">
+
+```bash
+livediagram presence set "Auth flow" --status "Tidying the backend" --focus api,db
+livediagram presence clear "Auth flow"
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner presence set "Sprint 14" --status "Sorting the backlog"
+liveplanner presence clear "Sprint 14"
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments presence set "Launch deck" --status "Rewriting slide 3" --focus n3
+livedocuments presence clear "Launch deck"
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign presence set "Brand kit" --status "Trying a darker palette" --focus n3
+livedesign presence clear "Brand kit"
+```
+
+</AppNote>
+
+Everyone with the <Noun /> open sees the status on that tab, under your name, so they know an agent is working there and, with `--focus` (refs, comma separated), on what. It lasts 30 seconds unless you give `--ttl` (1 to 120 seconds), and every change the token writes on that tab keeps it up. Setting it again replaces both the status and the focus.
+
+## Waiting for People
+
+<AppNote app="livediagram">
+
+```bash
+livediagram wait "Auth flow" --for comment --timeout 600
+livediagram wait "Auth flow" --for change
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner wait "Sprint 14" --for comment --timeout 600
+liveplanner wait "Sprint 14" --for change
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments wait "Launch deck" --for comment --timeout 600
+livedocuments wait "Launch deck" --for change
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign wait "Brand kit" --for comment --timeout 600
+livedesign wait "Brand kit" --for change
+```
+
+</AppNote>
+
+`wait` blocks until someone comments or the <Noun /> changes (a burst of edits counts as one change), prints it and exits `0`, so an agent can ask you something, then read and answer your reply. `--tab` narrows it to one tab. If the timeout runs out it prints a line saying nothing came, and still exits `0`; Ctrl-C stops it with exit `1`.
+
+## Watching
+
+<AppNote app="livediagram">
+
+```bash
+livediagram watch "Auth flow"
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner watch "Sprint 14"
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments watch "Launch deck"
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign watch "Brand kit"
+```
+
+</AppNote>
+
+`watch` prints a line for every changeset, element change, comment and tab change until you press Ctrl-C (exit `0`). Add `--json` for one object a line.
+
+</ArticleLayout>

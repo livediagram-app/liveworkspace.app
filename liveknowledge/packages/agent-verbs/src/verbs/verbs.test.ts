@@ -49,7 +49,18 @@ describe('document ls', () => {
       'aaaa1  "Auth flow"     personal  2026-10-01',
     ]);
     expect(documentLs.quiet!(all)).toEqual(['aaaa2', 'bbbb', 'aaaa1']);
-    const some = await documentLs.run!(ctx, documentLs.input.parse({ query: 'AUTH', limit: '1' }));
+    // A query is find_documents' search at the index: each word in the name or the folder's name.
+    const found = fakeApi({
+      ...library,
+      '/documents?team=all&limit=200&q=AUTH': {
+        documents: library['/documents'].documents.filter((d) => d.name.startsWith('Auth')),
+      },
+    });
+    const some = await documentLs.run!(
+      contextOf(found),
+      documentLs.input.parse({ query: 'AUTH', limit: '1' }),
+    );
+    expect(found.calls).toContain('/documents?team=all&limit=200&q=AUTH');
     expect(some).toMatchObject({ more: 1, query: 'AUTH' });
     expect(documentLs.text!(some).at(-1)).toBe('… 1 more; --limit 2, or narrow with a query');
     // Past the flag's maximum, the line suggests narrowing, never a --limit the flag would refuse.

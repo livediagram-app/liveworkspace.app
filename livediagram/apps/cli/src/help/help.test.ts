@@ -72,8 +72,8 @@ describe('help for writes', () => {
     expect(verbHelp(VERBS.find((v) => v.id === 'element.set')!)).toContain(
       'Usage: livediagram element set <doc> <words…> [flags]',
     );
-    expect(verbHelp(VERBS.find((v) => v.id === 'changeset.apply')!)).toContain(
-      '  -f, --file <text>  The file to send, or - for stdin',
+    expect(verbHelp(VERBS.find((v) => v.id === 'changeset.apply')!)).toMatch(
+      /\n {2}-f, --file <text> +The file to send, or - for stdin\n/,
     );
     expect(topHelp()).toMatch(/\n {2}changeset +apply \(edit\), ls, show, revert\n/);
   });

@@ -1,5 +1,5 @@
 // `tab render` (docs/specs/015-api/blueprints/cli.md "Previews", CLI30): a tab as the api draws it (render.svg),
-// written as SVG or PNG.
+// written as SVG or PNG; `--page` draws one page of a Pages tab (`?page=`).
 
 import { tabOf, tabPath, type VerbContext } from '@livedesign/agent-verbs';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
@@ -25,10 +25,23 @@ function targetOf(flags: PictureFlags): { path: string; format: 'png' | 'svg' } 
 export async function renderTab(
   io: CliIo,
   ctx: VerbContext,
-  input: { doc: string; tab?: string } & PictureFlags,
+  input: { doc: string; tab?: string; page?: string } & PictureFlags,
 ): Promise<{ lines: string[] }> {
   const target = targetOf(input);
   const { design, tab } = await tabOf(ctx, input.doc, input.tab);
-  const { body } = await ctx.api.text(`${tabPath(design.id, tab.id)}/render.svg`);
+  const page = input.page === undefined ? '' : `?page=${encodeURIComponent(input.page)}`;
+  const { body } = await ctx.api
+    .text(`${tabPath(design.id, tab.id)}/render.svg${page}`)
+    .catch((err: unknown) => {
+      // A page the tab does not hold is the api's 404 on a tab it found: say which, and where the pages are listed.
+      if (input.page !== undefined && (err as { status?: number }).status === 404)
+        throw new CliError({
+          exit: EXIT.notFound,
+          code: 'not_found',
+          message: `"${tab.name}" has no page ${JSON.stringify(input.page)}`,
+          hint: `its pages: livedesign page ls ${JSON.stringify(input.doc)} --tab ${JSON.stringify(tab.name)}`,
+        });
+      throw err;
+    });
   return { lines: [pictureLine(await writePicture(io, target.path, body, target.format))] };
 }

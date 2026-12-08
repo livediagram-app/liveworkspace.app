@@ -216,6 +216,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'liveplanner-commands',
+    title: 'liveplanner CLI Commands',
+    description:
+      "What only liveplanner's CLI does: cards, boards and card types, Sheets, forms, Automations and card threads.",
+    keywords:
+      'cli item card items board column card type sheet cells csv form automations rule thread hand back flagged import trello asana jira linear',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'project-not-loading',
     title: 'A Plan Will Not Load',
     description: 'What to check when a plan is blank or stuck loading.',

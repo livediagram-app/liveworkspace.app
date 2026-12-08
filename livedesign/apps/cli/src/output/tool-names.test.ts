@@ -25,6 +25,19 @@ describe('the CLI words for MCP tools', () => {
     );
   });
 
+  it('writes read_design with a view as the command that shows it', () => {
+    expect(inCliWords('The main (an id read_design view "components" prints).')).toBe(
+      'The main (an id livedesign component ls prints).',
+    );
+    expect(inCliWords('Read them with read_design with view "pages".')).toBe(
+      'Read them with livedesign page ls.',
+    );
+    expect(inCliWords('See read_design view "layout".')).toBe(
+      'See livedesign tab view --view layout.',
+    );
+    expect(inCliWords('Restyle with style_design.')).toBe('Restyle with livedesign tab style.');
+  });
+
   it('prints an error in those words, text and JSON alike', () => {
     const failure = { exit: 3 as const, code: 'page_none', message: 'Add one with change_pages.' };
     expect(formatError(failure, false)).toBe('error: Add one with livedesign page set.\n');

@@ -281,18 +281,113 @@ export const articles: Article[] = [
     slug: 'cli',
     title: 'The CLI',
     description:
-      'Read, build, edit and discuss your work from a terminal: install, sign in, the commands, and profiles.',
+      'Read, build, edit and discuss your work from a terminal: install it, sign in, and your first five minutes.',
     keywords:
-      'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token keychain export pull push profile host document project component image gallery share rename',
+      'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token getting started first five minutes overview',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
     byApp: {
       livediagram: { title: 'The livediagram CLI' },
       liveplanner: { title: 'The liveplanner CLI' },
       livedocuments: { title: 'The livedocuments CLI' },
       livedesign: { title: 'The livedesign CLI' },
     },
+  },
+  {
+    slug: 'finding-and-reading',
+    title: 'Finding and Reading with the CLI',
+    description: 'List your work, name what you mean, and read a tab as text in the view you need.',
+    keywords:
+      'cli ls list find search name id prefix link tab view outline graph layout comments show find budget only raw lint diff overview template icon schema trash archived offline pull file',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+  },
+  {
+    slug: 'making-changes',
+    title: 'Making Changes with the CLI',
+    description:
+      'Change a tab one edit or many at once, preview it, undo it, and create, share and remove whole files.',
+    keywords:
+      'cli edit element set add rm connect changeset apply revert undo dry run summary strict base wait held conflict create rename share archive trash restore delete tab add folder rules automations',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+  },
+  {
+    slug: 'comments-and-waiting',
+    title: 'Comments, Presence and Waiting in the CLI',
+    description:
+      'Answer comment threads, show people what your agent is doing, and wait for their reply.',
+    keywords:
+      'cli comment reply resolve reopen thread presence status focus ttl wait watch stream change ctrl c agent ai collaborate',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+  },
+  {
+    slug: 'local-files',
+    title: 'Files, Exports and Pictures with the CLI',
+    description:
+      'Pull a copy to disk and push it back, back everything up, and draw a tab as a picture.',
+    keywords:
+      'cli pull push export backup all format json svg png mermaid md markdown render picture image file disk force stale csv',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+  },
+  {
+    slug: 'scripting',
+    title: 'Scripting the CLI: Output and Exit Codes',
+    description:
+      'Clean stdout, JSON and quiet output, fixed exit codes and automatic retries, for scripts and CI.',
+    keywords:
+      'cli script ci json quiet fields exit code status pipe head 141 rate limit retry 429 debug api escape hatch no flag stdout stderr automation',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+  },
+  {
+    slug: 'sign-in-profiles-and-privacy',
+    title: 'CLI Sign-In, Profiles and Privacy',
+    description:
+      'How the CLI signs in and keeps your token, which credentials win, other hosts, updates and what it counts.',
+    keywords:
+      'cli auth login logout status device code token keychain secret store credentials profile host config toml self hosted local telemetry update check privacy do not track',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+  },
+  {
+    slug: 'coding-agents',
+    title: 'Using the CLI with a Coding Agent',
+    description:
+      "Give your coding agent the CLI's skill and guides, its own token, and a way to work beside you.",
+    keywords:
+      'cli coding agent claude code skill install print guide help agents token read only workbench selected',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+  },
+  {
+    slug: 'troubleshooting',
+    title: 'CLI Troubleshooting',
+    description:
+      'Fix sign-in problems, network and host errors, rate limits and the other errors the CLI can show.',
+    keywords:
+      'cli error not signed in network host offline rate limited conflict ambiguous not found exit code 141 pipe update required old @livediagram/cli install npm report bug stuck debug',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
   },
   {
     slug: 'errors-and-rate-limits',

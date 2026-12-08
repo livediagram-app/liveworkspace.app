@@ -90,10 +90,24 @@ export function parseVerbArgs(cli: string, verb: ParsableVerb, words: readonly s
     }),
   );
   const listFlags = new Set(fields.filter((f) => f.kind === 'list').map((f) => flagOf(f.key)));
+  // `--no-<flag>` turns a switch off (`--no-require-sign-in`), the last of the two forms given winning; read here, as
+  // parseArgs takes it only from Node 22.4.
+  const switches = new Map(
+    fields
+      .filter((f) => f.kind === 'boolean')
+      .map((f) => [`--no-${flagOf(f.key).slice(2)}`, f.key]),
+  );
+  const off = new Map<string, number>();
+  const end = words.indexOf('--');
+  const kept = words.filter((word, i) => {
+    const key = (end === -1 || i < end) && switches.get(word);
+    if (key) off.set(key, i);
+    return !key;
+  });
   let parsed: ReturnType<typeof parseArgs>;
   try {
     parsed = parseArgs({
-      args: normalised(words, listFlags),
+      args: normalised(kept, listFlags),
       options,
       strict: true,
       allowPositionals: true,
@@ -113,6 +127,10 @@ export function parseVerbArgs(cli: string, verb: ParsableVerb, words: readonly s
   for (const field of fields) {
     const value = parsed.values[flagOf(field.key).slice(2)];
     if (value !== undefined) input[field.key] = value;
+  }
+  for (const [key, at] of off) {
+    const on = words.lastIndexOf(flagOf(key));
+    if (on < at) input[key] = false;
   }
   const checked = verb.input.safeParse(input);
   if (!checked.success) {

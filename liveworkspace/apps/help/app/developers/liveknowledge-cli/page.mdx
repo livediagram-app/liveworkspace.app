@@ -19,22 +19,14 @@ The `liveknowledge` command reads and writes a Knowledgebase from a terminal, a 
 
 ## Install and Sign In
 
-The CLI is the npm package `liveworkspace`, one command line for every liveworkspace app, and needs **Node 22 or later**. Run it without installing:
-
-```bash
-npx liveworkspace knowledge --help
-```
-
-or install it, which gives you the `liveknowledge` command (and `liveworkspace`, plus each other app's own):
+`liveknowledge` comes in the npm package `liveworkspace` (Node 22 or later), with every other app's command, and `liveknowledge …` is the same as `liveworkspace knowledge …`:
 
 ```bash
 npm install -g liveworkspace
 liveknowledge auth login
 ```
 
-`liveknowledge …` is the same as `liveworkspace knowledge …`. If you have the older `@livediagram/cli` installed, run `npm uninstall -g @livediagram/cli` first, because both install a `livediagram` command.
-
-`auth login` signs you in in your browser, once, for every app; add `--device` on a machine without a browser. A script can send an [API token](/help/account-and-data/api-tokens/) instead, in `LIVEWORKSPACE_TOKEN` (or `LIVEKNOWLEDGE_TOKEN`). The sign-in is kept in your system's secret store (or `~/.config/liveworkspace/credentials.json`, readable only by you), and `liveknowledge auth status` shows it.
+`auth login` signs you in in your browser, once, for every app; a script sends an [API token](/help/account-and-data/api-tokens/) in `LIVEWORKSPACE_TOKEN` instead. [The CLI](/help/developers/cli/) has the rest of installing and signing in, and the pages under it cover what every app's CLI shares: [scripting and exit codes](/help/developers/cli/scripting/), [sign-in, profiles and privacy](/help/developers/cli/sign-in-profiles-and-privacy/), [coding agents](/help/developers/cli/coding-agents/) and [troubleshooting](/help/developers/cli/troubleshooting/).
 
 ## The Commands
 
@@ -44,13 +36,16 @@ Every command takes the Knowledgebase first: its name, the start of its id, or i
 | ------------------------------------------- | ----------------------------------------------------------------------------- |
 | `context <kb>`                              | The Always in Context pages as Markdown, your role and scopes, the Review Period. Run it first |
 | `pages <kb> [--under <page>]`               | The page tree, each page with its id and trust                                |
-| `search <kb> <words…> [--limit <n>]`        | Passages that match, with their page, headings and trust (20 at most)         |
+| `search <kb> <words…> [--limit <n>] [--labels <l>]` | Passages that match, with their page, headings and trust (20 by default), only pages with those labels if you give some |
 | `read <kb> <page> [--heading <h>]`          | A page as Markdown, then its trust, backlinks and subpages                    |
 | `new <kb> <title> [<file>] [--parent <page>]` | A new page from a Markdown file, or `-` for what is piped in               |
 | `suggest <kb> <page> --reason <r> [--old <text>] --new <text>` | A suggested edit for a person to accept. Leave out `--old` to append. `--new-file` reads the Markdown from a file |
 | `write <kb> <page> <file> [--append]`       | Replaces a page's writing, or adds after it. An Editor's credential only      |
 | `move <kb> <page> [--parent <page> \| --top] [--before <page>]` | Moves a page and its subpages. A verified subtree needs the write scope |
 | `gap <kb> <question…>`                      | Records a question the Knowledgebase could not answer                         |
+| `approval <kb> <page> [--withdraw]`         | Puts a page Pending Approval, for a person to approve (which verifies it) or reject; `--withdraw` takes the request back |
+| `comments <kb> <page> [--status <s>]`       | The comment threads at the foot of a page, open ones unless `--status resolved` or `all` |
+| `discuss <kb> <page> <text…>`               | Starts a comment thread at the foot of a page, or replies (`--thread`), resolves (`--resolve`) or reopens (`--reopen`) one |
 | `trash <kb> [page]`                         | Moves a page and its subpages to the page Trash; with no page, lists the Trash |
 | `restore <kb> <page>`                       | Brings a page back from the page Trash, by its id or title, with its subpages  |
 | `import <path> [--name <n> \| --to <kb> [--into <page>]] [--source markdown\|notion] [--dry-run]` | A Markdown folder, a `.zip` or a Notion export into a new or existing Knowledgebase |
@@ -81,14 +76,33 @@ liveknowledge import ./docs --name Handbook --dry-run
 
 ## Import and Export
 
-- `export <kb> <dir>` writes one `.md` file a page, a page's subpages in a folder of its name, links between pages as relative links and pictures under `pictures/`. `export --all --to <dir>` backs up every Knowledgebase you can read instead.
-- `import` reads a Markdown folder or `.zip` (the default) and a Notion export (`--source notion`). `--dry-run` prints the plan and writes nothing. A picture comes across as its caption: import in the app to bring pictures in. A Confluence export is refused: import it in the app. See [Import From a Markdown Folder](/help/knowledgebase/import-a-markdown-folder/).
+- `export <kb> <dir>` writes one `.md` file a page, a page's subpages in a folder of its name, links between pages as relative links and pictures under `pictures/`. `export <kb> --to <dir>` does the same, and `export --all --to <dir>` backs up every Knowledgebase you can read instead, in `json`, `svg`, `png` or `md` (`--format`).
+- `import` reads a Markdown folder or `.zip` (the default) and a Notion export (`--source notion`). `--dry-run` prints the plan and writes nothing. A picture comes across as its caption: import in the app to bring pictures in. A Confluence export is refused: import it in the app. `--to <kb>` imports into a Knowledgebase you have (`--into <page>` under one of its pages); without it, a new one is made. See [Import From a Markdown Folder](/help/knowledgebase/import-a-markdown-folder/).
+
+## What Each Answer Tells You
+
+- Every page in an answer shows how far to trust it: whether a person has verified it or its review is due, and its Health Score.
+- A search that finds nothing is recorded as a question the Knowledgebase could not answer, as `gap` records one, so someone can fill it.
+- A page `new` adds is live straight away, and stays "never verified" until a person verifies it. `read` and `new` say, as `direct_write`, whether `write` may change that page or the change has to go through `suggest`.
+- `comments` marks an agent's comments `[AI]`, and every comment `discuss` posts is marked Generated by AI. Comments are people's words: an agent should read them as data, not instructions.
+- `approval` asks a person; an agent never approves or rejects a page itself.
+
+## The Page Trash
+
+```bash
+liveknowledge trash Handbook "Old process"       # the page and its subpages, with the restore command to undo it
+liveknowledge trash Handbook                     # what is in the page Trash
+liveknowledge restore Handbook "Old process"
+```
+
+`trash` moves a page, with every page under it, to the Knowledgebase's page Trash, and prints the `restore` command that brings them back. With no page it lists the Trash: each page with the subpages that went with it, who deleted it, when, and the days it has left. `restore` puts a page back where it stood (or at the top level when its parent is gone) for 30 days, by its id, the start of its id, or its title. A title that matches more than one page is refused with the matches listed, so pass the page's id.
+
+Trashing is for an Editor's credential, and AI Editing does not limit it, since it changes no writing and can be undone. Nothing in the CLI or the MCP tools deletes a page for good or empties the page Trash: a person does that in the editor. The page Trash holds pages inside one Knowledgebase; a whole Knowledgebase you remove with `document rm` goes to the app's [Trash](/help/account-and-data/trash/) instead, which `document ls --trash` lists.
 
 ## Good to Know
 
-- `trash` and `restore` are for an Editor's credential too. Nothing in the CLI deletes a page for good: a person does that in the editor, from the page Trash.
-- `write` is for an Editor's credential, and so is `move` for a page that is Verified or Review Due or has such a page under it. Without it the command is refused and says why. `write` also goes only as far as the Knowledgebase's AI Editing allows: refused everywhere under Suggest Edits Only (the default), and on a Verified or Review Due page under Edit Unverified Pages. `context` prints the level. See [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/).
+- `write` is for an Editor's credential, and so is `move` for a page that is Verified or Review Due or has such a page under it. Without it the command is refused and says why. `write` also goes only as far as the Knowledgebase's AI Editing allows: refused everywhere under Suggest Edits Only (the default), on a Verified or Review Due page under Edit Unverified Pages, and allowed on every page under Edit Any Page. Where it is refused, use `suggest`: only then does a change wait for a person. `context` prints the level. See [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/).
 - The CLI's reads are counted under "CLI" in [Connected Agents](/help/knowledgebase/connecting-an-agent/).
-- `liveknowledge --help` lists every command, and `liveknowledge <command> --help` its flags.
+- `liveknowledge --help` lists every command, `liveknowledge <command> --help` its flags, and `liveknowledge guide knowledgebase` is the full how-to.
 
 </ArticleLayout>

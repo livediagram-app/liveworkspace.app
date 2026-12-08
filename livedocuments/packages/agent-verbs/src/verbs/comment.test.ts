@@ -209,6 +209,17 @@ describe('comment add, reply, resolve, reopen', () => {
     ]);
   });
 
+  // A comment that asks for an answer reaches Inbox (inbox-reading.md "AI comments"); others stay out.
+  it('asks for a response only with --needs-response', async () => {
+    const { seen, ctx } = setUp();
+    await commentAdd.run!(ctx, { doc: DOC_A, ref: 'api-gw', text: 'Which?', needsResponse: true });
+    await commentReply.run!(ctx, { doc: DOC_A, ref: 'api-gw', text: 'Ok?', needsResponse: true });
+    expect(seen.map((s) => s.body)).toEqual([
+      { elementId: 'api-gw', text: 'Which?', needsResponse: true },
+      { text: 'Ok?', needsResponse: true },
+    ]);
+  });
+
   it('refuses a ref that matches nothing or several, and an element with no thread', async () => {
     const { ctx } = setUp();
     const refusal = (p: Promise<unknown>) =>

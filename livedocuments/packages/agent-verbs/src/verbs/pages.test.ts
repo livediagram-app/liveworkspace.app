@@ -3,7 +3,8 @@ import type { PagesAnswer } from '@livedocuments/api-schema';
 import { VerbRefusal } from '../define';
 import { changePages, pagesTabOf, readArticle, writeArticle } from '../pages/pages-calls';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { articleGet, articleSet, pageLs, pageSet } from './pages';
+import { articleGet, articleSet, pageLs, pageSet, tabStyle } from './pages';
+import { styleTabs } from '../pages/style-tabs';
 
 // The Pages verbs and calls (docs/specs/024-agents/pages-for-agents.md "The front doors",
 // "Which tab").
@@ -430,7 +431,27 @@ describe('article get and article set', () => {
       },
     ]);
     expect(out).toMatchObject({ flow: 'art-1', title: 'Brief', created: true, rev: 5 });
-    expect(articleSet.text!(out)).toEqual(['~ Added page 2 (slide, Slide (16:9)).']);
+    expect(articleSet.text!(out)).toEqual([
+      '~ Added page 2 (slide, Slide (16:9)).',
+      'article art-1 "Brief" · page 2 · 4 words · about 1 page laid out · 1 min read · Fairly easy to read',
+    ]);
+    // Its pages, a word, the pages it runs to and its look, as the MCP's answer gives them.
+    const long = {
+      ...out,
+      articles: [
+        {
+          ...ANSWER.articles[0]!,
+          pages: [2, 3],
+          words: 1,
+          estimatedPages: 3,
+          look: 'report',
+          readability: { ...ANSWER.articles[0]!.readability, readingMinutes: 0, level: null },
+        },
+      ],
+    };
+    expect(articleSet.text!(long)[1]).toBe(
+      'article art-1 "Brief" · pages 2,3 · 1 word · about 3 pages laid out · look report',
+    );
     expect(articleSet.quiet!(out)).toEqual(['art-1']);
   });
 
@@ -488,5 +509,170 @@ describe('article get and article set', () => {
     await expect(
       articleSet.run!(refused.ctx, articleSet.input.parse({ doc: DOC_A, file: '-' })),
     ).rejects.toBeInstanceOf(VerbRefusal);
+  });
+});
+
+describe('page set: background, lock, laid-out texts and checked changes', () => {
+  it('sets a background or the paper, and locks or unlocks a page', async () => {
+    const cases: [Record<string, unknown>, unknown][] = [
+      [
+        { page: '2', background: '#0f172a' },
+        { op: 'set', page: 2, background: { color: '#0f172a' } },
+      ],
+      [
+        { page: '2', background: 'paper', locked: false },
+        { op: 'set', page: 2, background: { paper: true }, locked: false },
+      ],
+      [
+        { page: 'Cover', locked: true },
+        { op: 'set', page: 'Cover', locked: true },
+      ],
+      [
+        { add: 'slide', background: '#fff' },
+        { op: 'add', kind: 'slide', background: { color: '#fff' } },
+      ],
+    ];
+    for (const [flags, change] of cases) {
+      const { ctx, sent } = setUp();
+      await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags }));
+      expect(sent).toEqual([{ pages: [change] }]);
+    }
+    // --no-locked beside --add, or beside a move, is a second change.
+    for (const flags of [
+      { add: 'slide', locked: false },
+      { page: '2', move: 1, locked: false },
+      { changes: 'c', locked: true },
+    ]) {
+      const { ctx } = setUp(undefined, undefined, '[{"op":"add","kind":"slide"}]');
+      await expect(
+        pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags })),
+      ).rejects.toMatchObject({ message: expect.stringContaining('--locked') });
+    }
+  });
+
+  it('checks --changes with change_pages’ own schema, naming the change and field', async () => {
+    const refused = async (input: string) => {
+      const { ctx, sent } = setUp(undefined, undefined, input);
+      const out = await pageSet.run!(
+        ctx,
+        pageSet.input.parse({ doc: DOC_A, changes: 'c.json' }),
+      ).catch((e: unknown) => e);
+      expect(sent).toEqual([]);
+      return out;
+    };
+    expect(
+      await refused('[{"op":"add","kind":"slide"},{"op":"set","page":2,"locked":"yes"}]'),
+    ).toMatchObject({
+      code: 'invalid_value',
+      message: expect.stringMatching(/^change 2 locked: /),
+    });
+    expect(await refused('[{"op":"fly"}]')).toMatchObject({
+      message: expect.stringMatching(/^change 1 op: /),
+    });
+    expect(await refused('[7]')).toMatchObject({ message: expect.stringMatching(/^change 1: /) });
+  });
+
+  it('prints the texts a layout put on each page, by ref and slot, marking the samples', async () => {
+    const laid = {
+      ...ANSWER,
+      pages: [
+        {
+          ...ANSWER.pages[0]!,
+          texts: [
+            { ref: 'n1', slot: 'title', text: 'Your title', sample: true as const },
+            { ref: 'n2', part: 'stats[0].value', slot: null, text: '73%' },
+          ],
+        },
+      ],
+    };
+    const { ctx } = setUp(undefined, () => Response.json(laid));
+    const out = await pageSet.run!(
+      ctx,
+      pageSet.input.parse({ doc: DOC_A, page: '1', layout: 'slide-title' }),
+    );
+    expect(pageSet.text!(out)).toEqual([
+      '~ Added page 2 (slide, Slide (16:9)).',
+      '1  slide  slide  -960,-540 1920x1080  Cover',
+      '   n1  title  "Your title"  (sample)',
+      '   n2 stats[0].value  -  "73%"',
+    ]);
+  });
+});
+
+describe('tab style and style_document', () => {
+  const STYLED = {
+    tab: { id: ONE, rev: 6 },
+    lines: ['Restyled the tab: theme forest.'],
+    pages: [],
+    articles: [],
+    changesetId: null,
+  };
+
+  it('restyles every tab it can reach, one edit each, or the tab named', async () => {
+    const { ctx, sent } = setUp(undefined, () => Response.json(STYLED));
+    const out = await tabStyle.run!(ctx, tabStyle.input.parse({ doc: DOC_A, theme: 'forest' }));
+    expect(sent).toEqual([
+      { pages: [{ op: 'tab_style', theme: 'forest' }] },
+      { pages: [{ op: 'tab_style', theme: 'forest' }] },
+    ]);
+    expect(out.tabs.map((t) => t.name)).toEqual(['Details', 'Overview']);
+    expect(tabStyle.text!(out)[0]).toBe('~ "Details": Restyled the tab: theme forest.');
+    expect(tabStyle.quiet!(out)).toEqual([TWO, ONE]);
+    const one = setUp(undefined, () => Response.json(STYLED));
+    await tabStyle.run!(
+      one.ctx,
+      tabStyle.input.parse({
+        doc: DOC_A,
+        tab: 'Overview',
+        style: 'auto',
+        finish: 'sketch',
+        font: 'inter',
+      }),
+    );
+    expect(one.sent).toEqual([
+      { pages: [{ op: 'tab_style', style: 'auto', font: 'inter', finish: 'sketch' }] },
+    ]);
+  });
+
+  it('asks for a look, and names the tabs restyled before a refusal', async () => {
+    const { ctx, sent } = setUp();
+    await expect(tabStyle.run!(ctx, tabStyle.input.parse({ doc: DOC_A }))).rejects.toMatchObject({
+      message: 'Give at least one of style, theme, font and finish.',
+      hint: 'give --style, --theme, --font or --finish',
+    });
+    expect(sent).toEqual([]);
+    let calls = 0;
+    const second = setUp(undefined, () =>
+      calls++ === 0
+        ? Response.json(STYLED)
+        : Response.json({ error: 'invalid_value', message: 'Unknown theme.' }, { status: 400 }),
+    );
+    await expect(
+      tabStyle.run!(second.ctx, tabStyle.input.parse({ doc: DOC_A, theme: 'nope' })),
+    ).rejects.toMatchObject({
+      code: 'invalid_value',
+      message: 'Unknown theme. ("Details" restyled first)',
+      hint: 'see the flags with: livedocuments tab style --help',
+    });
+    const first = setUp(undefined, () =>
+      Response.json({ error: 'tab_locked', message: 'Locked.' }, { status: 400 }),
+    );
+    expect(await styleTabs(first.api, DOC_A, ONE, { theme: 'x' }, 'mcp')).toEqual({
+      ok: false,
+      code: 'tab_locked',
+      message: 'Locked.',
+    });
+  });
+
+  it('names a tab by its id when the document does not list it', async () => {
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [tabPath('extra')]: { tab: { id: 'extra', elements: [] } },
+      [`${tabPath('extra')}/pages`]: () =>
+        Response.json({ ...STYLED, tab: { id: 'extra', rev: 1 } }),
+    });
+    const done = await styleTabs(api, DOC_A, 'extra', { font: 'inter' }, 'cli');
+    expect(done).toMatchObject({ ok: true, tabs: [{ tabId: 'extra', name: 'extra' }] });
   });
 });

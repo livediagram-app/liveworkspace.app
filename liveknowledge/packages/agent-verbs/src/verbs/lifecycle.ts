@@ -10,13 +10,19 @@ import type {
   ShareLink,
   TrashedDocument,
 } from '@liveknowledge/api-schema';
-import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@liveknowledge/api-schema';
+import {
+  DEFAULT_MCP_SHARE_LEVEL,
+  restorableDaysOf,
+  TRASH_DAYS_PHRASE,
+  trashDaysWords,
+} from '@liveknowledge/api-schema';
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { classifySource } from '../source-kind';
 import { submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { documentOf } from './shared';
+import { createWithPages, pagesOf } from './create-pages';
 
 const docArg = z.string().describe('A name, id prefix or liveknowledge URL');
 const sourceFlags = {
@@ -80,7 +86,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from elements or a template',
   description:
-    'Creates a document with one tab, compiled by the api from -f (elements) or --template; empty without either. Prints its ref, name and link.',
+    'Creates a knowledgebase with one page, compiled by the api from -f (elements) or --template, empty without either; or with --pages, the pages of a JSON file (up to 20: title, markdown, and parent, the title of an earlier page). --no-mark-used keeps it off Most Used and Recent. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
@@ -89,9 +95,34 @@ export const documentCreate = defineVerb({
       .optional()
       .describe('The first tab\u2019s name; the document\u2019s name by default'),
     ...sourceFlags,
+    pages: z
+      .string()
+      .optional()
+      .describe('A JSON file of pages [{title, markdown, parent}], or - for stdin'),
+    markUsed: z
+      .boolean()
+      .optional()
+      .describe('Put it on Most Used and Recent at once (default); --no-mark-used for a batch'),
   }),
   output: lineOutput,
   run: async (ctx, input) => {
+    const markUsed = input.markUsed !== undefined ? { markUsed: input.markUsed } : {};
+    if (input.pages !== undefined) {
+      if (input.file !== undefined || input.template !== undefined || input.tab !== undefined)
+        throw new VerbRefusal({
+          status: 400,
+          code: 'usage',
+          message: '--pages makes every page: give it without -f, --template or --tab',
+          hint: `liveknowledge document create ${JSON.stringify(input.name)} --pages pages.json`,
+        });
+      const named = input.pages === '-' ? 'stdin' : input.pages;
+      const pages = pagesOf(await ctx.readInput(input.pages), named);
+      const made = await createWithPages(ctx, { name: input.name, ...markUsed }, pages);
+      return {
+        id: made.id,
+        text: `+ document ${refOf(made.id)} ${JSON.stringify(made.name)} · ${made.pages} page${made.pages === 1 ? '' : 's'} · ${ctx.host}/document/${made.id}`,
+      };
+    }
     const id = ctx.newId();
     const source = await replaceSourceOf(
       ctx,
@@ -102,7 +133,7 @@ export const documentCreate = defineVerb({
     const tab = { id: ctx.newId(), name: input.tab ?? input.name, ...tabSource };
     const { document } = await ctx.api.json<DocumentResponse>('/documents', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab] }),
+      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab], ...markUsed }),
     });
     const tabs = document.tabs.length;
     return {
@@ -117,9 +148,9 @@ export const documentCreate = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'liveknowledge document create "Shop" -f arch.json',
-      'liveknowledge document create "Pitch" --template slide-deck',
+      'liveknowledge document create Handbook --pages pages.json --no-mark-used',
     ],
-    prints: '+ document <ref> "<name>" · <n> tabs · <link>',
+    prints: '+ document <ref> "<name>" · <n> tabs (or pages) · <link>',
   },
 });
 
@@ -157,14 +188,14 @@ export const documentShare = defineVerb({
   id: 'document.share',
   summary: 'Make a share link',
   description:
-    'Creates a share link to a document: view (default) lets people open and read it, participate also lets them edit text and comment, but not add, move or restyle anything, edit lets them change anything; none needs sign-in. Expires never (default), in a week, a month or six months.',
+    'Creates a share link to a document: participate (default) lets people edit text and comment, but not add, move or restyle anything, view only lets them open and read it, edit lets them change anything; none needs sign-in. Expires never (default), in a week, a month or six months.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
     role: z
       .enum(['view', 'participate', 'edit'])
-      .default('view')
-      .describe('view, participate or edit'),
+      .default(DEFAULT_MCP_SHARE_LEVEL as 'participate')
+      .describe('participate (default), view or edit'),
     expiry: z
       .enum(['never', 'week', 'month', 'sixMonths'])
       .default('never')
@@ -249,7 +280,7 @@ export const documentRestore = defineVerb({
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
         ),
-        hint: 'liveknowledge api GET /trash',
+        hint: 'liveknowledge document ls --trash',
       });
     const [doc] = matches;
     await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });

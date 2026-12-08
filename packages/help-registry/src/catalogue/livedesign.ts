@@ -251,6 +251,18 @@ export const articles: Article[] = [
     parentSlug: 'working-with-designs',
     apps: ['livedesign'],
   },
+  {
+    slug: 'livedesign-commands',
+    title: 'livedesign CLI Commands',
+    description:
+      "What only livedesign's CLI does: pages, components and their instances, the image gallery and design lint.",
+    keywords:
+      'cli page logo wireframe photo model component main instance detach image gallery upload lint export formats',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livedesign'],
+  },
   // ---- Troubleshooting ----
   {
     slug: 'design-not-loading',

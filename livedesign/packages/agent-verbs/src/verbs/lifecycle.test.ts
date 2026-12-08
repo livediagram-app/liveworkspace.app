@@ -56,25 +56,26 @@ describe('design create', () => {
         id: 'new-1',
         name: 'Shop',
         source: 'cli',
-        tabs: [{ id: 'new-2', name: 'Shop', elements: [{ id: 'a', type: 'text' }] }],
+        tabs: [{ id: 'new-2', name: 'Shop', elements: [{ id: 'a', type: 'text' }], compile: true }],
       },
       {
         id: 'new-3',
         name: 'Retro',
         source: 'cli',
-        tabs: [{ id: 'new-4', name: 'Board', template: 'logo-design' }],
+        tabs: [{ id: 'new-4', name: 'Board', template: 'logo-design', compile: true }],
       },
       {
         id: 'new-5',
         name: 'Blank',
         source: 'cli',
-        tabs: [{ id: 'new-6', name: 'Blank', elements: [] }],
+        tabs: [{ id: 'new-6', name: 'Blank', elements: [], compile: true }],
       },
       {
         id: 'new-7',
         name: 'R',
         source: 'cli',
-        tabs: [{ id: 'new-8', name: 'R', elements: [] }],
+        // The file's theme is kept, for the api to paint the tab in.
+        tabs: [{ id: 'new-8', name: 'R', elements: [], theme: 'ocean', compile: true }],
       },
     ]);
     expect(designCreate.text!(out)).toEqual([
@@ -108,15 +109,110 @@ describe('design create', () => {
     expect(
       await designCreate.run!(ctx, { name: 'S', file: 'x.json' }).catch((e: unknown) => e),
     ).toMatchObject({ code: 'unknown_source', message: "can't tell what x.json holds" });
-    expect(
-      await designCreate.run!(ctx, { name: 'S', file: 'x.json', template: 'logo-design' }).catch(
-        (e: unknown) => e,
-      ),
-    ).toMatchObject({ message: 'give -f or --template, not both' });
     const stdin = contextOf(fakeApi({}), [], [], { readInput: async () => 'rm n1' });
     expect(
       await designCreate.run!(stdin, { name: 'S', file: '-' }).catch((e: unknown) => e),
     ).toMatchObject({ message: 'stdin holds edit operations, which change a tab that exists' });
+  });
+});
+
+describe('design create: style, both sources, several tabs', () => {
+  const posted = () => {
+    const { seen, route } = recorder((_, __, body) => {
+      const b = body as { id: string; name: string; tabs: unknown[] };
+      return Response.json({ design: { id: b.id, name: b.name, tabs: b.tabs } }, { status: 201 });
+    });
+    return { seen, api: fakeApi({ '/designs': route }) };
+  };
+  const files: Record<string, string> = {
+    'e.json': '[{"id":"a","type":"text"}]',
+    'r.json': '{"replace":{"elements":[],"theme":"ocean","finish":"marker","layout":"preserve"}}',
+    'tabs.json': JSON.stringify([
+      { name: 'Logo', template: 'blank-logo', elements: [{ id: 'b', type: 'text' }] },
+      { elements: [{ id: 'c', type: 'text' }], theme: 'forest' },
+      { template: 'logo-design' },
+      {},
+    ]),
+    'one.json': '{"name":"Solo","elements":[]}',
+    'bad.json': '[{"theme":"nope"}]',
+    'none.json': '[]',
+    'junk.json': '{',
+  };
+  const read = { readInput: async (p: string) => files[p]! };
+
+  it("sends --theme and --finish, winning over the file, and a template with the file's elements", async () => {
+    const { seen, api } = posted();
+    const ctx = contextOf(api, [], [], read);
+    await designCreate.run!(
+      ctx,
+      designCreate.input.parse({ name: 'A', file: 'r.json', theme: 'mocha', finish: 'sketch' }),
+    );
+    await designCreate.run!(ctx, { name: 'B', file: 'e.json', template: 'blank-logo' });
+    expect(seen.map((s) => (s.body as { tabs: unknown[] }).tabs[0])).toEqual([
+      {
+        id: 'new-2',
+        name: 'A',
+        elements: [],
+        layout: 'preserve',
+        theme: 'mocha',
+        finish: 'sketch',
+        compile: true,
+      },
+      {
+        id: 'new-4',
+        name: 'B',
+        elements: [{ id: 'a', type: 'text' }],
+        template: 'blank-logo',
+        compile: true,
+      },
+    ]);
+  });
+
+  it("makes several tabs from --tabs, checked by create_design's schema", async () => {
+    const { seen, api } = posted();
+    const ctx = contextOf(api, [], [], read);
+    const out = await designCreate.run!(
+      ctx,
+      designCreate.input.parse({ name: 'L', tabs: 'tabs.json', theme: 'ocean', finish: 'sketch' }),
+    );
+    const tabs = (seen[0]!.body as { tabs: { name: string }[] }).tabs;
+    expect(tabs[0]).toEqual({
+      id: 'new-2',
+      name: 'Logo',
+      template: 'blank-logo',
+      elements: [{ id: 'b', type: 'text' }],
+      theme: 'ocean',
+      finish: 'sketch',
+      compile: true,
+    });
+    expect(tabs[1]).toMatchObject({ name: 'Tab 2', theme: 'forest', compile: true });
+    expect(tabs[2]!.name).not.toBe('Tab 3');
+    expect(tabs[3]).toMatchObject({ name: 'Tab 4', elements: [] });
+    expect(out.text).toContain('· 4 tabs ·');
+    await designCreate.run!(ctx, { name: 'S', tabs: 'one.json' });
+    expect((seen[1]!.body as { tabs: unknown[] }).tabs).toEqual([
+      { id: 'new-7', name: 'Solo', elements: [], compile: true },
+    ]);
+  });
+
+  it('refuses --tabs beside -f, --template or --tab, and a file that is not JSON or not tabs', async () => {
+    const ctx = contextOf(fakeApi({}), [], [], read);
+    const refused = (input: Parameters<NonNullable<typeof designCreate.run>>[1]) =>
+      designCreate.run!(ctx, input).catch((e: unknown) => e);
+    expect(await refused({ name: 'S', tabs: 'tabs.json', tab: 'X' })).toMatchObject({
+      code: 'usage',
+      message: 'give --tabs, or -f, --template and --tab, not both',
+    });
+    expect(await refused({ name: 'S', tabs: 'junk.json' })).toMatchObject({
+      message: '--tabs is not JSON',
+    });
+    expect(await refused({ name: 'S', tabs: 'bad.json' })).toMatchObject({
+      code: 'invalid_value',
+      message: expect.stringMatching(/^--tabs 0\.theme: /),
+    });
+    expect(await refused({ name: 'S', tabs: 'none.json' })).toMatchObject({
+      message: expect.stringMatching(/^--tabs: /),
+    });
   });
 });
 
@@ -226,7 +322,11 @@ describe('design rename, share, rm and restore', () => {
     });
     expect(
       await designRestore.run!(contextOf(api), { doc: 'nope' }).catch((e: unknown) => e),
-    ).toMatchObject({ code: 'not_found', message: 'nothing in the Trash matches "nope"' });
+    ).toMatchObject({
+      code: 'not_found',
+      message: 'nothing in the Trash matches "nope"',
+      hint: 'livedesign design ls --trash',
+    });
     expect(designRestore.quiet!({ id: 'x', text: '' })).toEqual(['x']);
   });
 });
@@ -265,6 +365,38 @@ describe('tab add, rename and rm', () => {
     ]);
     expect(tabAdd.quiet!(out)).toEqual(['cs_1']);
     expect(tabAdd.quiet!({ ...out, changeset: null })).toEqual([]);
+  });
+
+  it("fills a new tab from a file, the flags winning over the file's theme, finish and layout", async () => {
+    const { seen, route } = recorder(() => Response.json(written('rev 0→1 · cs_1 · lint clean')));
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [`/designs/${DOC_A}/tabs/new-1/changesets`]: route,
+    });
+    const files: Record<string, string> = {
+      'r.json': '{"replace":{"elements":[],"theme":"ocean","finish":"marker","layout":"auto"}}',
+    };
+    const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
+    await tabAdd.run!(
+      ctx,
+      tabAdd.input.parse({
+        doc: 'Auth flow',
+        name: 'B',
+        file: 'r.json',
+        finish: 'sketch',
+        layout: 'preserve',
+      }),
+    );
+    expect(seen[0]!.body).toMatchObject({
+      replace: { elements: [], theme: 'ocean', finish: 'sketch', layout: 'preserve', name: 'B' },
+    });
+    expect(
+      await tabAdd.run!(
+        ctx,
+        tabAdd.input.parse({ doc: 'Auth flow', name: 'B', file: 'r.json', template: 'blank-logo' }),
+      ).catch((e: unknown) => e),
+    ).toMatchObject({ code: 'usage', message: 'give -f or --template, not both' });
   });
 
   it('renames through the name route and deletes through the tab route', async () => {

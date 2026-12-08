@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { diagramLookById } from '@livediagram/document';
+import { diagramLookById } from './style-guide';
 import { lookIssue, resolveTabLook, styleIssue } from './tab-look';
 
 // docs/specs/011-theme/style-guide.md "The look an agent leaves out": explicit choices always win.

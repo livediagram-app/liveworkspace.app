@@ -26,47 +26,25 @@ Coming from `@livediagram/cli`? Run `npm uninstall -g @livediagram/cli` first: b
 
 ## Sign in
 
-Sign in once, for every app, through your browser, or with a device code on a machine without one:
-
 ```bash
-liveworkspace auth login            # opens a sign-in page
-liveworkspace auth login --device   # prints a page and a code to enter on any device
+liveworkspace auth login            # through your browser, once for every app
+export LIVEWORKSPACE_TOKEN=lwt_...  # or a token, for CI and agents
 ```
 
-Either creates an API token named **liveworkspace CLI**, with an optional **Read-only access** switch. For CI and
-agents, create a token on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens) or in any app's
-Settings › API Tokens (up to 20 at a time, each optionally read-only), then either set it:
+## Documentation
 
-```bash
-export LIVEWORKSPACE_TOKEN=lwt_...
-```
-
-or store it for this machine:
-
-```bash
-printf %s "$TOKEN" | liveworkspace auth login --with-token
-```
-
-The CLI never prompts when its input or output is not a terminal, so it is safe in pipes and CI. Another server for
-an app, such as local development, is reached with `--host https://…` or that app's variable (`LIVEDIAGRAM_HOST`).
-
-## Start
-
-```bash
-livediagram document ls auth            # find a diagram
-livediagram tab view "Auth flow"        # its first tab, as an outline
-liveplanner item ls "Roadmap"           # a plan's cards
-liveknowledge search "Team wiki" "how do we deploy"
-livediagram guide edit                  # how edit operations read
-```
-
-Every write is one changeset, checked against what you last read, and prints how to revert it.
-`liveworkspace skill install --to ~/.claude/skills` gives a coding agent every app's skill.
+Everything else, from your first commands to scripting, exit codes and troubleshooting, is in the help centre:
+**[liveworkspace CLI docs](https://www.liveworkspace.app/help/developers/cli/)**. Each app's own commands are in its
+help: [livediagram](https://www.livediagram.app/help/developers/cli/),
+[liveplanner](https://www.liveplanner.app/help/developers/cli/),
+[livedocuments](https://www.livedocuments.app/help/developers/cli/),
+[livedesign](https://www.livedesign.app/help/developers/cli/),
+[liveknowledge](https://www.liveknowledge.app/help/developers/liveknowledge-cli/). In a terminal, `<app> --help` and
+`<app> guide <topic>` say the same.
 
 ## Privacy
 
-The CLI counts which commands succeed (the command's name only: never arguments, documents or hosts) and sends the
-count to the app it talks to. Turn it off with `liveworkspace telemetry off`, `LIVEWORKSPACE_TELEMETRY=0` or
-`DO_NOT_TRACK=1`.
+The CLI counts which commands succeed (the command's name only: never arguments, documents or hosts). Turn it off with
+`liveworkspace telemetry off`, `LIVEWORKSPACE_TELEMETRY=0` or `DO_NOT_TRACK=1`.
 
 MIT licensed. The notices of bundled packages are in `THIRD_PARTY_LICENSES`.

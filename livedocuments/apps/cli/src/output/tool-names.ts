@@ -6,7 +6,7 @@
 export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   find_documents: 'document ls',
   read_document: 'document view',
-  view_tab: 'tab view',
+  view_tab: 'tab render',
   view_live: 'watch',
   list_templates: 'template ls',
   search_icons: 'icon search',
@@ -15,9 +15,9 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   update_document: 'changeset apply',
   share_document: 'document share',
   rename_document: 'document rename',
-  style_document: 'page set',
+  style_document: 'tab style',
   delete_document: 'document rm',
-  list_trash: 'api GET /trash',
+  list_trash: 'document ls --trash',
   restore_document: 'document restore',
   archive_document: 'document archive',
   unarchive_document: 'document unarchive',
@@ -31,8 +31,8 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   delete_image: 'image rm',
   change_pages: 'page set',
   write_article: 'article set',
-  list_versions: 'api GET /documents/<id>/tabs/<tabId>/versions',
-  restore_version: 'api POST /documents/<id>/tabs/<tabId>/versions/<versionId>/restore',
+  list_versions: 'version ls',
+  restore_version: 'version restore',
 };
 
 const TOOL_WORD = new RegExp(`\\b(${Object.keys(COMMAND_OF_TOOL).join('|')})\\b`, 'g');

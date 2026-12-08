@@ -95,6 +95,28 @@ describe('comment verbs on a Sheet cell', () => {
     expect(seen[0]!.body).toEqual({ elementId: 'budget-sheet', text: 'Check', cell: B4 });
   });
 
+  it('asks for an answer with --needs-response, adding or replying', async () => {
+    const { seen, ctx } = setUp();
+    await commentAdd.run!(ctx, {
+      project: DOC_A,
+      ref: 'budget',
+      text: 'Monthly?',
+      cell: 'B4',
+      needsResponse: true,
+    });
+    await commentReply.run!(ctx, {
+      project: DOC_A,
+      ref: 'budget',
+      text: 'Still?',
+      cell: 'B4',
+      needsResponse: true,
+    });
+    expect(seen.map((s) => (s.body as { needsResponse?: boolean }).needsResponse)).toEqual([
+      true,
+      true,
+    ]);
+  });
+
   it('replies to and resolves the cell thread through its last comment', async () => {
     const { seen, ctx } = setUp();
     await commentReply.run!(ctx, { project: DOC_A, ref: 'budget', text: 'Fixed', cell: 'B4' });

@@ -192,6 +192,24 @@ describe('the thread writes', () => {
     ]);
   });
 
+  // inbox-reading.md "AI comments": only a comment that asks reaches people's Inbox.
+  it('asks for an answer with --needs-response, and only then', async () => {
+    const { ctx, bodies } = ctxWith();
+    await threadStart.run!(ctx, { project: DOC_A, item: '#12', text: 'Ok?', needsResponse: true });
+    await threadReply.run!(ctx, {
+      project: DOC_A,
+      thread: THREAD.id,
+      text: 'Still ok?',
+      needsResponse: true,
+    });
+    await threadReply.run!(ctx, { project: DOC_A, thread: THREAD.id, text: 'Done.' });
+    expect(bodies.map((b) => (b as { needsResponse?: boolean }).needsResponse)).toEqual([
+      true,
+      true,
+      undefined,
+    ]);
+  });
+
   it('starts one in a Comments field named with --field, and refuses one the card’s type lacks', async () => {
     const { ctx, bodies } = ctxWith();
     await threadStart.run!(

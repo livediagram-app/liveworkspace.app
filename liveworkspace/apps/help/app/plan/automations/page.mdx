@@ -221,7 +221,7 @@ The owner, and the owning team, see **Runs This Month** in place of **Runs today
 
 ## Agents and the CLI
 
-An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/), can read and work your rules as you would:
+An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/liveplanner-commands/#automations), can read and work your rules as you would:
 
 - **List rules** (`list_plan_rules`, or `liveplanner rule ls`) reads each rule's sentence, whether it is on, paused or needs attention, its last run, its runs this week and its next run. Ask for one rule by its name to get it whole (`liveplanner rule get`), or for the Audit Trail (`liveplanner rule log`) to see what recent runs did.
 - **Change rules** (`change_plan_rules`) adds, changes, turns on and off, copies and deletes rules, tests one on a card and runs a Run from a Card rule. On the command line those are `rule add`, `rule set`, `rule on`, `rule off`, `rule duplicate`, `rule rm`, `rule test` and `rule run`, a rule written as JSON in a file.

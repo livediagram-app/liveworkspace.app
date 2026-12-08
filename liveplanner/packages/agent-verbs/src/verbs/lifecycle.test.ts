@@ -192,6 +192,12 @@ describe('project rename, share, rm and restore', () => {
       projectShare.input.parse({ project: 'Auth flow', role: 'view' }),
     );
     expect(seen[1]!.body).toEqual({ role: 'view', expiry: 'never' });
+    // --no-require-sign-in lets guests open the links again.
+    await projectShare.run!(
+      contextOf(api),
+      projectShare.input.parse({ project: 'Auth flow', requireSignIn: false }),
+    );
+    expect(seen[2]!.body).toEqual({ role: 'view', expiry: 'never', requireSignIn: false });
   });
 
   it('moves a project to the Trash, naming how to restore it; a refusal throws', async () => {
@@ -230,7 +236,11 @@ describe('project rename, share, rm and restore', () => {
     });
     expect(
       await projectRestore.run!(contextOf(api), { project: 'nope' }).catch((e: unknown) => e),
-    ).toMatchObject({ code: 'not_found', message: 'nothing in the Trash matches "nope"' });
+    ).toMatchObject({
+      code: 'not_found',
+      message: 'nothing in the Trash matches "nope"',
+      hint: 'list the Trash with: liveplanner project ls --trash',
+    });
     expect(projectRestore.quiet!({ id: 'x', text: '' })).toEqual(['x']);
   });
 });

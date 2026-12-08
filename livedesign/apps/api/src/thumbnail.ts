@@ -36,6 +36,7 @@ import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { photoBlobKey, tabHoldsBlobs } from './db/photo-blobs';
 import { readComponentsById } from './db/components';
 import { photosOf } from '@livedesign/photo-engine';
+import { resolvePage } from '@livedesign/edit-operations';
 import { mediaClient } from './media';
 import type { DesignEnv } from './types';
 
@@ -102,11 +103,14 @@ export async function firstPageHasSomethingToShow(
 
 // One tab drawn by the shared renderer, for `GET .../tabs/:tabId/render.svg` (docs/specs/015-api/api.md): the
 // CLI's pull --svg and tab render, and any script. Unlike a preview it draws an empty tab too, and with no image
-// store its images keep their placeholders. Null when the tab is not in the design or its body does not parse.
+// store its images keep their placeholders. `page` (an id, a place counted from 1, or a name, as read_design's) draws
+// that page of a Pages tab alone, as an export draws it. Null when the tab is not in the design, its body does not
+// parse, or it has no such page.
 export async function renderTabSvg(
   env: DesignEnv,
   designId: string,
   tabId: string,
+  page?: string,
 ): Promise<string | null> {
   let stored: Awaited<ReturnType<typeof getTab>>;
   try {
@@ -120,12 +124,17 @@ export async function renderTabSvg(
     env,
     migrateStoredTab({ ...stored, elements: stored.elements ?? [] }),
   );
+  const pages = page === undefined ? [] : laidOutPagesOf(tab);
+  const named = page === undefined ? undefined : resolvePage(pages, page);
+  const onePage = named && pages.find((p) => p.id === named.id);
+  if (page !== undefined && !onePage) return null;
   const images = await loadEmbeddedImages(env, designId, tab);
-  return renderElementsToSvg(tab, {
-    resolveImageHref: (id) => images.get(id),
+  const drawWith = {
+    resolveImageHref: (id: string) => images.get(id),
     resolveIconArt: resolveIconExportArt,
     resolveStickerArt,
-  });
+  };
+  return onePage ? renderPageToSvg(tab, onePage, drawWith) : renderElementsToSvg(tab, drawWith);
 }
 
 // A tab with every instance drawn as its main (docs/specs/009-elements/components.md "Exports, thumbnails and

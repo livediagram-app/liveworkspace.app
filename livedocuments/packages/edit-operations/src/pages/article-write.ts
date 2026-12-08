@@ -146,7 +146,7 @@ export function applyArticleWrite(
   if (pagesOf(current).some((p) => p.flow === flow && p.locked))
     return refuse(
       'page_locked',
-      'A page of that article is locked: unlock it first (change_pages set { locked: false }).',
+      'A page of that article is locked: unlock it first (its locked set to false with change_pages).',
     );
 
   // The writing.

@@ -98,6 +98,10 @@ describe('context', () => {
       page_count: 4,
       review_period: '90 days',
     });
+    // --json names the commands too, not the MCP's tools.
+    expect(out.ai_editing_allows).toBe(
+      'AI Editing is Suggest Edits Only: change a page with liveknowledge suggest, for a person to accept. liveknowledge write is refused.',
+    );
     expect(context.text!(out)).toEqual([
       'Handbook · 4 pages · reviews every 90 days · AI Editing: suggest edits only · you act as participate · scopes: read, suggest · 20 of 8000 tokens',
       'AI Editing is Suggest Edits Only: change a page with liveknowledge suggest, for a person to accept. liveknowledge write is refused.',
@@ -211,7 +215,34 @@ describe('pages', () => {
   });
 
   it('says so when there are none', () => {
-    expect(pages.text!({ count: 0, review_period: 'never', pages: [] })).toEqual(['no pages']);
+    expect(pages.text!({ count: 0, review_period: 'never', pages: [], more: 0 })).toEqual([
+      'no pages',
+    ]);
+  });
+
+  it('narrows to labels, and prints part of the list with --limit and --offset', async () => {
+    const path = `${base}/pages?labels=Engineering%2COnboarding`;
+    const { ctx, api } = setup({ [path]: { reviewEvery: 90, pages: ROWS } });
+    const out = await run(pages, ctx, {
+      doc: DOC_A,
+      labels: 'Engineering,Onboarding',
+      offset: 1,
+      limit: 2,
+    });
+    expect(api.calls).toEqual([base, path]);
+    expect(out).toMatchObject({ count: 4, more: 1 });
+    expect(out.pages.map((p) => p.page)).toEqual(['deploys', 'rollbacks']);
+    expect(pages.text!(out).at(-1)).toBe('1 more: raise --limit or --offset');
+    // An offset alone prints the rest; --under counts the subtree.
+    const rest = await run(pages, ctx, { doc: DOC_A, labels: 'Engineering,Onboarding', offset: 3 });
+    expect(rest).toMatchObject({ count: 4, more: 0 });
+    const under = await run(pages, ctx, {
+      doc: DOC_A,
+      labels: 'Engineering,Onboarding',
+      under: 'Operations',
+      limit: 1,
+    });
+    expect(under).toMatchObject({ count: 3, more: 2 });
   });
 });
 
@@ -378,6 +409,32 @@ describe('read', () => {
       '--- "Deploys" (deploys) · rev 7 · never verified',
     ]);
     expect(out).not.toHaveProperty('parent');
+    expect(out).not.toHaveProperty('cover');
+    expect(out).not.toHaveProperty('labels');
+  });
+
+  it('prints the page’s labels and cover', async () => {
+    const covers = [
+      [{ kind: 'image', imageId: 'img-1', focus: 20 }, 'picture img-1 at 20'],
+      [{ kind: 'image', imageId: 'img-1' }, 'picture img-1'],
+      [{ kind: 'gradient', preset: 'theme-dawn' }, 'gradient theme-dawn'],
+      [{ kind: 'animated', preset: 'aurora' }, 'animated aurora'],
+      [
+        { kind: 'animated', preset: 'waves', colouring: 'night', speed: 2 },
+        'animated waves (night, speed 2)',
+      ],
+    ] as const;
+    for (const [cover, words] of covers) {
+      const { ctx } = setup({
+        [`${base}/pages/deploys`]: { page: { ...page, labels: ['Engineering', 'Ops'], cover } },
+      });
+      const out = await run(read, ctx, { doc: DOC_A, page: 'deploys' });
+      expect(out).toMatchObject({ labels: ['Engineering', 'Ops'], cover });
+      expect(read.text!(out).slice(-2)).toEqual([
+        '--- labels: Engineering, Ops',
+        `--- cover: ${words}`,
+      ]);
+    }
   });
 });
 
@@ -416,6 +473,25 @@ describe('new', () => {
     const out = await run(newPage, ctx, { doc: DOC_A, title: 'Later' });
     expect(out).toMatchObject({ verified: 'off' });
     expect(newPage.text!(out)).toEqual(['+ page "Later" (n) · verification off']);
+  });
+
+  it('links back to the item it came from', async () => {
+    const { ctx, sent } = setup({
+      [`${base}/pages`]: { page: { tab: 'n', title: 'Later', rev: 1 }, sentFrom: 'recorded' },
+    });
+    const out = await run(newPage, ctx, {
+      doc: DOC_A,
+      title: 'Later',
+      sentFrom: 'liveplanner:p-1:t-2',
+    });
+    expect(sent[0]!.body).toEqual({
+      title: 'Later',
+      sentFrom: { app: 'liveplanner', itemId: 'p-1', tabId: 't-2' },
+    });
+    expect(newPage.text!(out)).toEqual([
+      '+ page "Later" (n) · never verified',
+      'sent from: the link back was recorded',
+    ]);
   });
 });
 
@@ -477,6 +553,79 @@ describe('write', () => {
     ]);
     expect(write.text!(out)).toEqual(['~ Wrote the article.', '~ page deploys · rev 8']);
     expect(write.quiet!(out)).toEqual(['deploys']);
+  });
+
+  it('appends under a heading, from another app’s item', async () => {
+    const { ctx, sent } = setup(
+      { [path]: { ...done, sentFrom: 'not recorded' } },
+      { 'more.md': 'More.' },
+    );
+    const out = await run(write, ctx, {
+      doc: DOC_A,
+      page: 'deploys',
+      file: 'more.md',
+      append: true,
+      after: 'When',
+      sentFrom: 'livediagram:d-1',
+    });
+    expect(sent[0]!.body).toEqual({
+      markdown: 'More.',
+      mode: 'append',
+      after: 'When',
+      sentFrom: { app: 'livediagram', itemId: 'd-1' },
+    });
+    expect(write.text!(out)).toEqual([
+      '~ Wrote the article.',
+      'sent from: not recorded (an item you cannot read); the page was still written',
+      '~ page deploys · rev 8',
+    ]);
+  });
+
+  it('sets or removes the cover, with no file', async () => {
+    const { ctx, sent } = setup({ [path]: done });
+    for (const flags of [
+      { coverImage: 'img-1', coverFocus: 30 },
+      { coverImage: 'img-1' },
+      { coverGradient: 'theme-dawn' },
+      { coverAnimated: 'aurora', coverColouring: 'deep', coverSpeed: 1.5 },
+      { coverAnimated: 'aurora' },
+      { noCover: true },
+    ])
+      await run(write, ctx, { doc: DOC_A, page: 'deploys', ...flags });
+    expect(sent.map((s) => s.body)).toEqual([
+      { cover: { kind: 'image', imageId: 'img-1', focus: 30 } },
+      { cover: { kind: 'image', imageId: 'img-1' } },
+      { cover: { kind: 'gradient', preset: 'theme-dawn' } },
+      { cover: { kind: 'animated', preset: 'aurora', colouring: 'deep', speed: 1.5 } },
+      { cover: { kind: 'animated', preset: 'aurora' } },
+      { cover: null },
+    ]);
+  });
+
+  it('refuses what it cannot send, before asking the api', async () => {
+    const { ctx, api } = setup({ [path]: done }, { 'p.md': 'x' });
+    for (const [flags, message] of [
+      [{}, 'write needs a Markdown file (or - for stdin), or a cover flag'],
+      [{ file: 'p.md', after: 'When' }, '--after goes with --append'],
+      [{ noCover: true, coverGradient: 'theme-dawn' }, '--no-cover takes no other cover flag'],
+      [
+        { coverGradient: 'theme-dawn', coverImage: 'i' },
+        'one cover at a time: --cover-image, --cover-gradient or --cover-animated',
+      ],
+      [{ coverFocus: 10, coverGradient: 'theme-dawn' }, '--cover-focus goes with --cover-image'],
+      [{ coverSpeed: 2 }, '--cover-colouring and --cover-speed go with --cover-animated'],
+      [{ coverColouring: 'deep' }, '--cover-colouring and --cover-speed go with --cover-animated'],
+      [{ coverGradient: 'pink' }, /^cover preset: /],
+      [{ file: 'p.md', sentFrom: 'figma:1' }, /^--sent-from is <app>:<itemId>\[:<tabId>\]/],
+      [{ file: 'p.md', sentFrom: 'livediagram:1:2:3' }, /^--sent-from is /],
+    ] as const)
+      await expect(
+        run(write, ctx, { doc: DOC_A, page: 'deploys', ...flags }),
+      ).rejects.toMatchObject({
+        code: 'usage',
+        message: typeof message === 'string' ? message : expect.stringMatching(message),
+      });
+    expect(api.calls).toEqual([]);
   });
 });
 

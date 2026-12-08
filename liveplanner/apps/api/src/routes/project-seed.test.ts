@@ -29,3 +29,16 @@ describe('seededTabName', () => {
     expect(made).toEqual(names);
   });
 });
+
+describe('a seeded template asked for a finish', () => {
+  it('gives it to every tab the template makes', () => {
+    const compiled = compileSeededTabs(
+      [{ id: 't1', name: 'Hiring', template: 'hiring-pipeline', finish: 'sketch' }],
+      'd1',
+    );
+    if ('refusal' in compiled) throw new Error('refused');
+    const finishes = (compiled.tabs as { finish?: string }[]).map((t) => t.finish);
+    expect(finishes.length).toBeGreaterThan(1);
+    expect(new Set(finishes)).toEqual(new Set(['sketch']));
+  });
+});

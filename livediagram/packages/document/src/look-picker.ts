@@ -2,16 +2,16 @@
 // out"): each signal in the tabs (the graph's style, the Mermaid type, the nodes and elements, the templates, the
 // words) adds to one or more looks, the most points win (ties to the guide's order), and the reasons are said back in
 // one short line. One look a document: every tab's signals count together.
+import { styleWords } from '@liveworkspace/element-model/style-notes';
+import { TECH_ICON_CATALOG } from '@liveworkspace/icons/tech-icon-catalog';
+import type { GraphInput } from './graph-input';
 import {
   diagramLookById,
   DIAGRAM_LOOK_IDS,
   DIAGRAM_LOOKS,
   type DiagramLook,
   type DiagramLookId,
-  styleWords,
-  type GraphInput,
-} from '@livediagram/document';
-import { TECH_ICON_CATALOG } from '@liveworkspace/icons/tech-icon-catalog';
+} from './style-guide';
 
 /** What one tab of the call gives the picker. */
 export type LookTab = {
@@ -195,11 +195,15 @@ const FINISH_FACE: Readonly<Record<string, string>> = {
   marker: 'its marker lettering',
 };
 
+// How a look is changed after, as the MCP words it; the CLI names its own command.
+export const LOOK_CHANGE_MCP = 'style_document (theme, finish, font or style)';
+
 /** `architecture (steel, professional, Inter): the C4 style, technology icons. Change it with style_document.` */
 export function lookLine(
   picked: { look: DiagramLook; reasons: readonly string[] },
   given: { theme?: string; finish?: string; font?: string },
   fontLabel: (id: string) => string,
+  how: string = LOOK_CHANGE_MCP,
 ): string {
   const { look } = picked;
   const theme = given.theme ?? look.theme;
@@ -209,5 +213,5 @@ export function lookLine(
   const why = picked.reasons.length
     ? `: ${picked.reasons.join(', ')}`
     : ': nothing in it points to another look';
-  return `${look.id} (${parts})${why}. Change it with style_document (theme, finish, font or style).`;
+  return `${look.id} (${parts})${why}. Change it with ${how}.`;
 }

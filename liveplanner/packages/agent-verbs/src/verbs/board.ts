@@ -1,7 +1,7 @@
 // The board verb (docs/specs/026-plan/plan-agents.md "Adding a board"): `board add` puts a Plan board on a tab,
 // from a preset or columns by name, through the Plan engine the MCP's add_board shares.
 import { z } from 'zod';
-import { PLAN_BOARD_PRESET_IDS } from '@liveplanner/items';
+import { CARD_SIZES, PLAN_BOARD_PRESET_IDS } from '@liveplanner/items';
 import { defineVerb, VerbRefusal } from '../define';
 import { addBoard } from '../plan/add-board';
 import { changeBoard, EVERY_TYPE } from '../plan/change-board';
@@ -98,40 +98,60 @@ export function sortLevels(
   });
 }
 
+// `old=new` pairs as change_board's renameColumns: none when none is given.
+export function renamesOf(
+  pairs: readonly string[] | undefined,
+): Record<string, string> | undefined {
+  if (!pairs?.length) return undefined;
+  const out: Record<string, string> = {};
+  for (const pair of pairs) {
+    const at = pair.indexOf('=');
+    const from = pair.slice(0, at).trim();
+    const to = pair.slice(at + 1).trim();
+    if (at < 0 || !from || !to)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: `--rename-columns takes old=new, got ${JSON.stringify(pair)}`,
+        hint: 'for example: liveplanner board set <project> <board> --rename-columns "To Do=Backlog"',
+      });
+    out[from] = to;
+  }
+  return out;
+}
+
 export const boardSet = defineVerb({
   id: 'board.set',
   summary: 'Change a Plan board',
   description:
-    "Changes a board's title, its columns (every column by name: names it has keep their cards), the card types it takes or its header widgets.",
+    "Changes a board's title, columns (a name it has keeps its cards), card types, sort, widgets, cards or swimlanes.",
   behaviour: 'write',
   input: z.object({
     project: z.string().describe('A name, id prefix or liveplanner URL'),
     board: z.string().describe('The board, by title or element id'),
     title: z.string().optional().describe('A new title'),
-    columns: z.string().optional().describe('Every column, comma separated, left to right'),
-    types: z
-      .string()
-      .optional()
-      .describe('The card types it takes, comma separated; "all" for every type'),
+    columns: z.string().optional().describe('Every column, comma separated'),
+    types: z.string().optional().describe('Card types, comma separated; "all"'),
     sort: z
       .string()
       .optional()
-      .describe(
-        'Sort Cards: up to two fields, comma separated ("Priority descending, Due Date"); "none" for no sort',
-      ),
-    done: z
-      .string()
-      .optional()
-      .describe(
-        'The columns whose cards count as done, comma separated; "none" for no done column',
-      ),
+      .describe('Up to two fields, comma separated ("Priority desc, Due Date"); "none"'),
+    done: z.string().optional().describe('Done columns, comma separated; "none"'),
     addWidgets: z
       .string()
       .optional()
-      .describe(
-        'Widgets to add, comma separated: an id (count, due...) or field and view ("Budget Sum")',
-      ),
-    removeWidgets: z.string().optional().describe('Widgets to take off, comma separated'),
+      .describe('Widgets to add, comma separated (count, due, "Budget Sum")'),
+    removeWidgets: z.string().optional().describe('Widgets to take off'),
+    cardSize: z.enum(CARD_SIZES).optional().describe('One line, or every field'),
+    cardFields: z
+      .string()
+      .optional()
+      .describe('Built-in fields its cards show, comma separated; "none"'),
+    swimlanes: z.string().optional().describe('none, assignee, type, priority, status or a field'),
+    renameColumns: z
+      .array(z.string())
+      .optional()
+      .describe('old=new, keeping its cards and WIP limit; repeatable'),
   }),
   output: z.object({
     elementId: z.string(),
@@ -140,16 +160,21 @@ export const boardSet = defineVerb({
       z.object({ name: z.string(), status: z.string(), done: z.literal(true).optional() }),
     ),
     takes: z.union([z.array(z.string()), z.literal('every type')]),
+    cardSize: z.string(),
+    cardFields: z.array(z.string()),
     sortBy: z.array(z.string()),
     widgets: z.array(z.string()),
   }),
   run: async (ctx, input) => {
+    const renameColumns = renamesOf(input.renameColumns);
     const project = await projectOf(ctx, input.project);
     const columns = csv(input.columns);
     const types = input.types?.trim().toLowerCase() === 'all' ? EVERY_TYPE : csv(input.types);
     const doneColumns = input.done?.trim().toLowerCase() === 'none' ? [] : csv(input.done);
     const add = csv(input.addWidgets);
     const remove = csv(input.removeWidgets);
+    const cardFields =
+      input.cardFields?.trim().toLowerCase() === 'none' ? [] : csv(input.cardFields);
     const result = await changeBoard(
       ctx.api,
       project.id,
@@ -161,6 +186,10 @@ export const boardSet = defineVerb({
         ...(input.sort !== undefined ? { sortBy: sortLevels(input.sort) } : {}),
         ...(doneColumns ? { doneColumns } : {}),
         ...(add || remove ? { widgets: { add, remove } } : {}),
+        ...(input.cardSize ? { cardSize: input.cardSize } : {}),
+        ...(cardFields ? { cardFields } : {}),
+        ...(input.swimlanes !== undefined ? { swimlanes: input.swimlanes } : {}),
+        ...(renameColumns ? { renameColumns } : {}),
       },
       'cli',
     );
@@ -176,6 +205,8 @@ export const boardSet = defineVerb({
       title: result.title,
       columns: result.columns,
       takes: result.takes,
+      cardSize: result.cardSize,
+      cardFields: result.cardFields,
       sortBy: result.sortBy,
       widgets: result.widgets,
     };
@@ -190,11 +221,10 @@ export const boardSet = defineVerb({
   cli: {
     positionals: ['project', 'board'],
     examples: [
-      'liveplanner board set "Sprint 14" Kanban --types Task,Bug --add-widgets "Budget Sum,due"',
-      'liveplanner board set 3f9c Roadmap --columns "Now,Next,Later,Done" --done "Done" --sort "Priority descending, Due Date"',
+      'liveplanner board set 3f9c Roadmap --columns "Now,Next,Done" --sort "Priority desc"',
+      'liveplanner board set 3f9c Kanban --rename-columns "To Do=Backlog" --swimlanes assignee',
     ],
-    prints:
-      '~ board "<title>": <column> · <done column> ✓ ... (takes <types>)[, sorted by <field> (<direction>)]\n  widgets: <widget> · ...',
+    prints: '~ board "<title>": its columns and types, then its widgets',
   },
 });
 

@@ -1,0 +1,215 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Finding and Reading with the CLI',
+  description:
+    'List and find your work from the CLI, name it by name, id or link, and read a tab as text: outline, graph, layout, comments, one element or a search.',
+  path: '/help/developers/cli/finding-and-reading/',
+});
+
+<ArticleLayout
+  path="developers/cli/finding-and-reading"
+  title="Finding and Reading with the CLI"
+  description="List your work, name what you mean, and read a tab as text in the view you need."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+## Finding Things
+
+<AppNote app="livediagram">
+
+```bash
+livediagram document ls                  # newest first; doc is short for document
+livediagram document ls billing          # names containing "billing"
+livediagram document ls --archived       # what you put away in Archived
+livediagram document ls --trash          # what you deleted, with how long each has left
+livediagram folder ls                    # your folders, as paths with their ids
+livediagram tab ls "Auth flow"           # a document's tabs
+livediagram document view "Auth flow"    # one line per tab: its counts and revision
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner project ls                   # newest first
+liveplanner project ls sprint            # names containing "sprint"
+liveplanner project ls --archived        # what you put away in Archived
+liveplanner project ls --trash           # what you deleted, with how long each has left
+liveplanner folder ls                    # your folders, as paths with their ids
+liveplanner tab ls "Sprint 14"           # a plan's tabs
+liveplanner project view "Sprint 14"     # one line per tab: its counts and revision
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments document ls                # newest first; doc is short for document
+livedocuments document ls launch         # names containing "launch"
+livedocuments document ls --archived     # what you put away in Archived
+livedocuments document ls --trash        # what you deleted, with how long each has left
+livedocuments folder ls                  # your folders, as paths with their ids
+livedocuments tab ls "Launch deck"       # a document's tabs
+livedocuments document view "Launch deck"   # one line per tab: its counts and revision
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign design ls                     # newest first; doc is short for design
+livedesign design ls logo                # names containing "logo"
+livedesign design ls --archived          # what you put away in Archived
+livedesign design ls --trash             # what you deleted, with how long each has left
+livedesign folder ls                     # your folders, as paths with their ids
+livedesign tab ls "Brand kit"            # a design's tabs
+livedesign design view "Brand kit"       # one line per tab: its counts and revision
+```
+
+</AppNote>
+
+The list covers your personal library and every team you have joined, newest first. `--limit <n>` shows fewer, and a query and `--limit` narrow `--trash` and `--archived` as they do the live list.
+
+## Naming a <Noun capital />
+
+Wherever a command takes a <Noun />, you can give:
+
+- its **name**, such as `"Auth flow"`;
+- the **start of its id**, such as `3f9c`;
+- a **link pasted from your browser**, including a share link, in which case the CLI acts through that link's access;
+- a **file you pulled**, to read it offline: the overview (`view`), `tab ls` and `tab view` read a [pull file](/help/developers/cli/local-files/) with no sign-in, and any other command given one exits `2`.
+
+A name that matches more than one <Noun /> changes nothing: the CLI lists the matches so you can pick one. `--tab` works the same way, by a tab's name or the start of its id, and the first tab is used when you leave it out.
+
+## Views: Read a Tab as Text
+
+`tab view` shows a tab as one of several views, compact text an agent can read cheaply. Pick one with `--view`:
+
+| View                   | Answers                                                                     |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `outline` (default)    | What does this tab mean?                                                    |
+| `graph`                | What connects to what?                                                      |
+| `layout`               | Where does everything sit?                                                  |
+| `comments`             | What are people saying? (`--all` adds resolved threads)                     |
+| `show`, with `--ref`   | Everything about one element (`--ref selected` for what you have selected) |
+| `find`, with `--text`  | Where is this?                                                              |
+
+<AppNote app="liveplanner">
+
+A plan's tabs take `outline`, `comments`, `show` and `find`.
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+`pages` adds a Pages tab's pages and articles.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+`pages` adds a Pages tab's pages.
+
+</AppNote>
+
+<AppNote app="livediagram">
+
+```bash
+livediagram tab view "Auth flow"                         # the first tab, as an outline
+livediagram tab view "Auth flow" --tab Flow --view graph
+livediagram tab view 3f9c --view show --ref orders
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner tab view "Sprint 14"                         # the first tab, as an outline
+liveplanner tab view "Sprint 14" --tab Flow --view show --ref 0a78
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments tab view "Launch deck"                     # the first tab, as an outline
+livedocuments tab view "Launch deck" --tab Slides --view pages
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign tab view "Brand kit"                          # the first tab, as an outline
+livedesign tab view "Brand kit" --tab Logos --view pages
+```
+
+</AppNote>
+
+Add `--budget <n>` to fit a big tab to about that many tokens, `--only <ref>` for one element and what nests under it (outline and layout), `--json` for data you can process, or `--raw` for the tab as it is stored instead of a view.
+
+<AppNote app="livediagram,livedocuments,livedesign">
+
+`tab lint` says what is wrong with how a tab is drawn. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
+
+</AppNote>
+
+`tab diff --since <rev>` shows what changed in a tab since a revision this CLI read, whoever changed it ([Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/) has more). To draw a tab as a picture, see [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures).
+
+## Templates, Icons and Element Kinds
+
+A few commands read <AppName />'s catalogues rather than your <Noun plural />, which helps before writing anything:
+
+<AppNote app="livediagram">
+
+```bash
+livediagram template ls                       # the templates a document or tab can start from
+livediagram template view retrospective       # one template, as the outline of the tab it builds
+livediagram icon search "message queue"       # icons by name, best match first, for iconId=
+livediagram schema sticky                     # the element kinds, or one kind's fields and values
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner template ls                       # the templates a plan or tab can start from
+liveplanner template view kanban              # one template, as the outline of the tab it builds
+liveplanner schema plan-view                  # the element kinds, or one kind's fields and values
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments template ls                     # the templates a document or tab can start from
+livedocuments template view slide-deck        # one template, as the outline of the tab it builds
+livedocuments icon search "message queue"     # icons by name, best match first, for iconId=
+livedocuments schema sticky                   # the element kinds, or one kind's fields and values
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign template ls                         # the templates a design or tab can start from
+livedesign template view wireframe-mobile-app  # one template, as the outline of the tab it builds
+livedesign icon search "message queue"         # icons by name, best match first, for iconId=
+livedesign schema sticky                       # the element kinds, or one kind's fields and values
+```
+
+</AppNote>
+
+</ArticleLayout>

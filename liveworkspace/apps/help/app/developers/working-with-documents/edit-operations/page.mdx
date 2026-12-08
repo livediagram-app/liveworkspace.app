@@ -341,7 +341,15 @@ Terms combine: `type:room label~focus` is the rooms whose label mentions focus.
 
 </AppNote>
 
-Without a placement, a new element goes beside the last one added, or to the right of everything. A spot already taken moves along the placement's direction until it is free. In the JSON form a placement is `{ "rel": "below", "ref": "n2", "gap": 40 }` or `{ "rel": "at", "x": 0, "y": 200 }`, and `by=dx,dy` is `"by": [dx, dy]`.
+Without a placement, a new element goes beside the last one added, or to the right of everything. A spot already taken moves along the placement's direction until it is free.
+
+<AppNote app="livediagram">
+
+A new box starts at the size of the boxes it joins. A box placed beside one inside a frame or lane joins it, and the frame grows to fit; to stay outside, place it against the frame itself (`below:<frame>`, with `align:<x>` to line it up with a member).
+
+</AppNote>
+
+In the JSON form a placement is `{ "rel": "below", "ref": "n2", "gap": 40 }` or `{ "rel": "at", "x": 0, "y": 200 }`, and `by=dx,dy` is `"by": [dx, dy]`.
 
 What you did not ask to change stays put. `set` moves nothing except a box that grows around its centre to fit a longer label (reported). Only `layout` and a whole-tab `replace` lay out many elements, and only the ones they name.
 

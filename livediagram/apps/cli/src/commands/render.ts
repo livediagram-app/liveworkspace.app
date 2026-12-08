@@ -1,9 +1,10 @@
 // `tab render` and `graph render` (docs/specs/015-api/blueprints/cli.md "Previews", CLI30): a tab as the api draws
-// it (render.svg), or a graph or Mermaid file laid out as the api would lay it out, written as SVG or PNG.
+// it (render.svg), or a graph or Mermaid file laid out as the api would lay it out, written as SVG or PNG. A tab also
+// goes out as Mermaid, the editor's export (mermaidFromTab), as the MCP's export_document gives it.
 
 import { graphOfSource, tabOf, tabPath, type VerbContext } from '@livediagram/agent-verbs';
 import { lintGraph } from '@livediagram/diagram-lint';
-import { renderElementsToSvg } from '@livediagram/document';
+import { mermaidFromTab, renderElementsToSvg, type Tab } from '@livediagram/document';
 import { resolveIconExportArt, resolveStickerArt } from '@liveworkspace/icons/resolve';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
@@ -11,6 +12,26 @@ import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import { pictureLine, writePicture } from '../render/png';
 
 type PictureFlags = { png?: string; svg?: string };
+
+// A tab's boxes and arrows as a Mermaid flowchart, printed (-) or written; alone, never beside a picture.
+async function mermaidOfTab(
+  io: CliIo,
+  ctx: VerbContext,
+  input: { doc: string; tab?: string; mermaid: string } & PictureFlags,
+): Promise<{ lines: string[] }> {
+  if (input.png !== undefined || input.svg !== undefined)
+    throw new CliError({
+      exit: EXIT.usage,
+      code: 'usage',
+      message: 'give --png, --svg or --mermaid, one of them',
+    });
+  const { document, tab } = await tabOf(ctx, input.doc, input.tab);
+  const text = mermaidFromTab((await ctx.api.json<{ tab: Tab }>(tabPath(document.id, tab.id))).tab);
+  if (input.mermaid === '-') return { lines: [text] };
+  await io.files.write(input.mermaid, text);
+  const bytes = new TextEncoder().encode(text).length;
+  return { lines: [`${input.mermaid}  ${Math.max(1, Math.round(bytes / 1024))} KB`] };
+}
 
 // Exactly one of --png and --svg: where to write, and as what.
 function targetOf(flags: PictureFlags): { path: string; format: 'png' | 'svg' } {
@@ -28,8 +49,10 @@ function targetOf(flags: PictureFlags): { path: string; format: 'png' | 'svg' } 
 export async function renderTab(
   io: CliIo,
   ctx: VerbContext,
-  input: { doc: string; tab?: string } & PictureFlags,
+  input: { doc: string; tab?: string; mermaid?: string } & PictureFlags,
 ): Promise<{ lines: string[] }> {
+  if (input.mermaid !== undefined)
+    return mermaidOfTab(io, ctx, { ...input, mermaid: input.mermaid });
   const target = targetOf(input);
   const { document, tab } = await tabOf(ctx, input.doc, input.tab);
   const { body } = await ctx.api.text(`${tabPath(document.id, tab.id)}/render.svg`);

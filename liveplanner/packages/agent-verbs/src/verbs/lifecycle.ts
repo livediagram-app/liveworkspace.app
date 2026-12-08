@@ -18,7 +18,11 @@ import { classifySource } from '../source-kind';
 import { submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
-import { projectOf } from './shared';
+import { FINISHES, type Finish } from '@liveplanner/project';
+import { addTabShape, createProjectTab } from '../mcp/schema';
+import { projectDashboard } from '../plan/project-dashboard';
+import { unknownThemeText } from '../theme-ids';
+import { jsonFileOf, projectOf } from './shared';
 
 const projectArg = z.string().describe('A name, id prefix or liveplanner URL');
 const sourceFlags = {
@@ -74,6 +78,63 @@ async function replaceSourceOf(
   return source.body.replace!;
 }
 
+// How a new tab or plan is painted and drawn: a theme id and a finish, as create_project and add_tab take them.
+const lookFlags = {
+  theme: z.string().optional().describe('A theme id'),
+  finish: z
+    .enum(FINISHES as unknown as [Finish, ...Finish[]])
+    .optional()
+    .describe('How it is drawn'),
+};
+
+// A theme no catalogue holds, refused naming the ones there are.
+function checkTheme(theme: string | undefined): void {
+  const unknown = theme === undefined ? null : unknownThemeText(theme);
+  if (unknown)
+    throw new VerbRefusal({
+      status: 400,
+      code: 'usage',
+      message: unknown,
+      hint: 'for example: --theme forest',
+    });
+}
+
+const TABS_HINT =
+  'for example: [{"name":"Board","template":"kanban"},{"name":"Notes","elements":[]}]; add a dashboard after with liveplanner tab add --dashboard';
+
+// `--tabs file.json`: several tabs, each a template or elements (a dashboard is added after, by tab add, once the
+// tabs it shows exist).
+async function seededTabsOf(ctx: VerbContext, path: string): Promise<Record<string, unknown>[]> {
+  const tabs = await jsonFileOf(
+    ctx,
+    path,
+    z.array(createProjectTab).min(1).max(20),
+    'the --tabs file is not a list of tabs',
+    TABS_HINT,
+  );
+  return tabs.map((t, i) => {
+    const alone = t.dashboard
+      ? 'a dashboard is added once the plan exists'
+      : t.template && t.elements?.length
+        ? 'give a template or elements, then add to it with liveplanner edit'
+        : null;
+    if (alone)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: `tab ${i + 1}: ${alone}`,
+        hint: TABS_HINT,
+      });
+    const name = t.name ?? `Tab ${i + 1}`;
+    return {
+      id: ctx.newId(),
+      name,
+      ...(t.template ? { template: t.template } : { elements: t.elements ?? [] }),
+      ...(t.theme ? { theme: t.theme } : {}),
+    };
+  });
+}
+
 const lineOutput = z.object({ text: z.string(), id: z.string() });
 const lineText = ({ text }: { text: string }) => [text];
 const quietId = ({ id }: { id: string }) => [id];
@@ -82,7 +143,7 @@ export const projectCreate = defineVerb({
   id: 'project.create',
   summary: 'Create a plan, empty or from a template or elements',
   description:
-    'Creates a plan with one tab, compiled by the api from --template or -f (elements); empty without either. Prints its ref, name and link.',
+    'Creates a plan with one tab, compiled by the api from --template or -f (elements), or several from --tabs; empty without any. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new plan\u2019s name'),
@@ -91,25 +152,61 @@ export const projectCreate = defineVerb({
       .optional()
       .describe('The first tab\u2019s name; the plan\u2019s name by default'),
     ...sourceFlags,
+    tabs: z
+      .string()
+      .optional()
+      .describe('A JSON file of several tabs, each a name with a template or elements'),
+    ...lookFlags,
+    markUsed: z
+      .boolean()
+      .optional()
+      .describe('--no-mark-used keeps it out of Most Used and Recent on Home'),
   }),
   output: lineOutput,
   run: async (ctx, input) => {
+    checkTheme(input.theme);
+    if (
+      input.tabs !== undefined &&
+      (input.tab !== undefined || input.file !== undefined || input.template !== undefined)
+    )
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: 'give --tabs, or --tab with -f or --template, not both',
+        hint: TABS_HINT,
+      });
     const id = ctx.newId();
-    const source = await replaceSourceOf(
-      ctx,
-      input,
-      `liveplanner project create ${JSON.stringify(input.name)}, then liveplanner edit`,
-    );
-    const { theme: _t, name: _n, ...tabSource } = source;
-    const tab = { id: ctx.newId(), name: input.tab ?? input.name, ...tabSource };
+    let tabs: Record<string, unknown>[];
+    if (input.tabs !== undefined) tabs = await seededTabsOf(ctx, input.tabs);
+    else {
+      const source = await replaceSourceOf(
+        ctx,
+        input,
+        `liveplanner project create ${JSON.stringify(input.name)}, then liveplanner edit`,
+      );
+      const { theme: _t, name: _n, ...tabSource } = source;
+      tabs = [{ id: ctx.newId(), name: input.tab ?? input.name, ...tabSource }];
+    }
+    // The plan's theme paints every tab that names none; its finish is every tab's (docs/specs/008-canvas/finish.md).
+    tabs = tabs.map((t) => ({
+      ...t,
+      ...(input.theme && t['theme'] === undefined ? { theme: input.theme } : {}),
+      ...(input.finish ? { finish: input.finish } : {}),
+    }));
     const { project } = await ctx.api.json<ProjectResponse>('/projects', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab] }),
+      body: JSON.stringify({
+        id,
+        name: input.name,
+        source: 'cli',
+        tabs,
+        ...(input.markUsed !== undefined ? { markUsed: input.markUsed } : {}),
+      }),
     });
-    const tabs = project.tabs.length;
+    const made = project.tabs.length;
     return {
       id: project.id,
-      text: `+ project ${refOf(project.id)} ${JSON.stringify(project.name)} · ${tabs} tab${tabs === 1 ? '' : 's'} · ${ctx.host}/project/${project.id}`,
+      text: `+ project ${refOf(project.id)} ${JSON.stringify(project.name)} · ${made} tab${made === 1 ? '' : 's'} · ${ctx.host}/project/${project.id}`,
     };
   },
   text: lineText,
@@ -119,7 +216,7 @@ export const projectCreate = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'liveplanner project create "Sprint 14" --template kanban',
-      'liveplanner project create "Retro" --template start-stop-continue',
+      'liveplanner project create "Launch" --tabs tabs.json --theme forest --finish sketch',
     ],
     prints: '+ project <ref> "<name>" · <n> tabs · <link>',
   },
@@ -267,7 +364,7 @@ export const projectRestore = defineVerb({
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
         ),
-        hint: 'liveplanner api GET /trash',
+        hint: 'list the Trash with: liveplanner project ls --trash',
       });
     const [doc] = matches;
     await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });
@@ -289,7 +386,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from a template or elements',
   description:
-    'Adds a tab to a plan as one changeset on a new tab, filled from --template or -f (elements); empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    'Adds a tab as one changeset on a new tab: from --template, -f (elements) or --dashboard, else empty. Prints the tab, the result lines and the tab rm that undoes it.',
   behaviour: 'write',
   input: z.object({
     project: projectArg,
@@ -300,8 +397,13 @@ export const tabAdd = defineVerb({
       .min(1)
       .max(TAB_FOLDER_NAME_MAX)
       .optional()
-      .describe('A tab folder to put it in: an existing name joins it, a new name starts one'),
+      .describe('A tab folder: an existing name joins it, a new one starts'),
     ...sourceFlags,
+    dashboard: z
+      .string()
+      .optional()
+      .describe('A Dashboard JSON file: tabs, metrics, charts, notes'),
+    ...lookFlags,
     ...writeFlags,
   }),
   output: z.object({
@@ -310,12 +412,39 @@ export const tabAdd = defineVerb({
     changeset: z.object({ id: z.string(), rev: z.number() }).nullable(),
   }),
   run: async (ctx, input) => {
+    checkTheme(input.theme);
+    const editHint = `liveplanner tab add ${JSON.stringify(input.project)} ${JSON.stringify(input.name)}, then liveplanner edit`;
+    if (input.dashboard !== undefined && (input.file !== undefined || input.template !== undefined))
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: 'a dashboard is given alone, never with -f or --template',
+        hint: editHint,
+      });
+    const dashboardInput =
+      input.dashboard !== undefined
+        ? await jsonFileOf(
+            ctx,
+            input.dashboard,
+            addTabShape.dashboard,
+            'the --dashboard file is not a dashboard',
+            'for example: {"tabs":"every","metrics":["count","progress"],"charts":[{"view":"gantt"}]}',
+          )
+        : undefined;
     const project = await projectOf(ctx, input.project);
-    const source = await replaceSourceOf(
-      ctx,
-      input,
-      `liveplanner tab add ${JSON.stringify(input.project)} ${JSON.stringify(input.name)}, then liveplanner edit`,
-    );
+    let source: ChangesetReplaceBody;
+    if (dashboardInput) {
+      // Named as people name them, resolved against the plan's tabs and card types, as add_tab resolves them.
+      const resolved = await projectDashboard(ctx.api, project.id, dashboardInput);
+      if (!resolved.ok)
+        throw new VerbRefusal({
+          status: 400,
+          code: 'dashboard_invalid',
+          message: resolved.message,
+          hint: `list the tabs with: liveplanner tab ls ${JSON.stringify(input.project)}`,
+        });
+      source = { dashboard: resolved.spec };
+    } else source = await replaceSourceOf(ctx, input, editHint);
     const target = {
       projectId: project.id,
       tabId: ctx.newId(),
@@ -326,7 +455,14 @@ export const tabAdd = defineVerb({
     const response = await submitChangeset(
       ctx,
       target,
-      { replace: { ...source, name: input.name } },
+      {
+        replace: {
+          ...source,
+          name: input.name,
+          ...(input.theme ? { theme: input.theme } : {}),
+          ...(input.finish ? { finish: input.finish } : {}),
+        },
+      },
       { ...(input as WriteFlags), base: 0 },
     );
     // Reverting the changeset takes the tab's elements back but leaves the tab, so the footer names what removes it.
@@ -353,7 +489,7 @@ export const tabAdd = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'liveplanner tab add "Sprint 14" Roadmap --template project-planner',
-      'liveplanner tab add 3f9c Board --template kanban',
+      'liveplanner tab add 3f9c Overview --dashboard d.json --theme forest',
     ],
     prints:
       '+ tab <id> "<name>", the result lines, then the revision and the tab rm that undoes it',

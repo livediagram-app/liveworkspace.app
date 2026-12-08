@@ -1,0 +1,53 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'livediagram CLI Commands',
+  description:
+    'Draw a canvas from Mermaid or PlantUML with the livediagram CLI, check a graph file before sending it, tidy a tab, and draw your infrastructure from code.',
+  path: '/help/developers/cli/livediagram-commands/',
+});
+
+<ArticleLayout
+  path="developers/cli/livediagram-commands"
+  title="livediagram CLI Commands"
+  description="Draw from Mermaid or PlantUML, check a file first, tidy a tab, and draw your infrastructure."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+`livediagram` has every command the other apps' CLIs share ([The livediagram CLI](/help/developers/cli/)), and these of its own.
+
+## Draw From Text
+
+```bash
+livediagram document create "Checkout" -f checkout.mmd     # Mermaid
+livediagram document create "Login" -f login.puml          # PlantUML
+livediagram tab add "Checkout" Refunds -f refunds.mmd      # a new tab from a file
+livediagram edit "Checkout" --tab Refunds -f refunds.mmd   # redraw a tab from a file, as one change
+```
+
+`-f` on `document create`, `tab add` and `edit` takes a graph, Mermaid, PlantUML or elements file, or `-` for stdin, and the CLI tells them apart by what is in them. PlantUML sequence, class, component and activity diagrams are read on your machine, and the lines livediagram does not draw yet are listed on stderr rather than failing the command. A PlantUML kind it does not read (a mind map or a Gantt chart, say) is refused.
+
+## Check a File Before You Send It
+
+```bash
+livediagram graph lint checkout.mmd                   # a graph, Mermaid or PlantUML file
+livediagram graph render checkout.mmd --png flow.png  # a picture of a graph or Mermaid file
+```
+
+`graph lint` and `graph render` work on the file alone, on your own machine: neither signs in or saves anything to your account. `graph lint` exits `1` when it finds an error, like `tab lint`.
+
+## Tidy and Check a Tab
+
+- `tab lint` finds overlapping boxes, arrows that go nowhere, cramped labels and similar problems, each with the edit that fixes it.
+- The `layout` edit operation tidies only the part you select (`style=flow`, `tree` or `mindmap`), and `wrap … in frame tidy` groups elements in a frame and lays them out neatly.
+
+The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) has every operation, selector and lint finding.
+
+## Your Infrastructure and Your Repository
+
+- `link from-code` draws Cloudflare `wrangler.toml`, Docker Compose, Terraform and Kubernetes files as one laid-out tab, and redraws it when they change: see [Drawing Your Infrastructure](/help/developers/repositories/#drawing-your-infrastructure).
+- `link` and `sync` keep a repository's diagrams in step with livediagram, and `link review` puts pictures of changed diagrams in a pull request: see [Diagrams in Your Repository](/help/developers/repositories/).
+
+</ArticleLayout>

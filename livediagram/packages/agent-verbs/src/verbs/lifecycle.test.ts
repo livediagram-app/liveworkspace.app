@@ -74,7 +74,7 @@ describe('document create', () => {
         id: 'new-7',
         name: 'R',
         source: 'cli',
-        tabs: [{ id: 'new-8', name: 'R', graph: { nodes: [] } }],
+        tabs: [{ id: 'new-8', name: 'R', graph: { nodes: [] }, theme: 'ocean' }],
       },
     ]);
     expect(documentCreate.text!(out)).toEqual([
@@ -143,6 +143,110 @@ describe('document create', () => {
     expect(
       await documentCreate.run!(stdin, { name: 'S', file: '-' }).catch((e: unknown) => e),
     ).toMatchObject({ message: 'stdin holds edit operations, which change a tab that exists' });
+  });
+});
+
+describe('document create with a look, a layout and several tabs', () => {
+  function creating(files: Record<string, string>) {
+    const { seen, route } = recorder((_, __, body) => {
+      const b = body as { id: string; name: string; tabs: unknown[] };
+      return Response.json({ document: { id: b.id, name: b.name, tabs: b.tabs } }, { status: 201 });
+    });
+    const ctx = contextOf(fakeApi({ '/documents': route }), [], [], {
+      readInput: async (p) => {
+        if (!(p in files)) throw new Error(`no ${p}`);
+        return files[p]!;
+      },
+    });
+    const tabsOf = () => (seen.at(-1)!.body as { tabs: Record<string, unknown>[] }).tabs;
+    return { ctx, tabsOf };
+  }
+  const box = { id: 'a', type: 'shape', shape: 'square', x: 0, y: 0, width: 120, height: 60 };
+
+  it("honours a replace file's theme, layout and name, the flags winning", async () => {
+    const { ctx, tabsOf } = creating({
+      'r.json': JSON.stringify({
+        replace: { elements: [box], layout: 'preserve', theme: 'ocean', name: 'Boxes' },
+      }),
+      'g.json': JSON.stringify({ replace: { graph: { nodes: [], edges: [] }, theme: 'ocean' } }),
+    });
+    await documentCreate.run!(ctx, documentCreate.input.parse({ name: 'R', file: 'r.json' }));
+    // Elements asked to be laid out or dressed are compiled here, as a replace compiles them.
+    expect(tabsOf()[0]).toMatchObject({ id: 'new-2', name: 'Boxes', theme: 'ocean' });
+    expect(tabsOf()[0]).not.toHaveProperty('layout');
+    await documentCreate.run!(
+      ctx,
+      documentCreate.input.parse({ name: 'G', file: 'g.json', theme: 'forest', finish: 'sketch' }),
+    );
+    expect(tabsOf()).toEqual([
+      {
+        id: 'new-4',
+        name: 'G',
+        graph: { nodes: [], edges: [] },
+        theme: 'forest',
+        finish: 'sketch',
+      },
+    ]);
+  });
+
+  it('makes several tabs from --tabs, each its own theme, names filled in, a look picked for auto', async () => {
+    const { ctx, tabsOf } = creating({
+      'tabs.json': JSON.stringify({
+        tabs: [
+          { name: 'Stack', graph: { style: 'c4', nodes: [{ id: 'a', label: 'API' }], edges: [] } },
+          { template: 'swot' },
+          { mermaid: 'flowchart LR\n a --> b', theme: 'ocean' },
+          { elements: [box] },
+        ],
+      }),
+      'list.json': JSON.stringify([{ template: 'blank' }]),
+    });
+    await documentCreate.run!(
+      ctx,
+      documentCreate.input.parse({ name: 'Map', tabs: 'tabs.json', style: 'auto' }),
+    );
+    const tabs = tabsOf();
+    expect(tabs.map((t) => [t.name, t.theme])).toEqual([
+      ['Stack', 'steel'],
+      ['SWOT', undefined],
+      ['Tab 3', 'ocean'],
+      ['Tab 4', 'steel'],
+    ]);
+    expect(tabs[3]).toHaveProperty('elements');
+    expect(ctx.notices).toEqual([expect.stringMatching(/^look: architecture /)]);
+    await documentCreate.run!(ctx, documentCreate.input.parse({ name: 'L', tabs: 'list.json' }));
+    expect(tabsOf()).toEqual([{ id: expect.any(String), name: 'Tab 1', template: 'blank' }]);
+  });
+
+  it('refuses --tabs beside a single tab, a file that is no JSON or no tabs, and a tab with two sources', async () => {
+    const { ctx } = creating({
+      'bad.txt': 'flowchart LR',
+      'none.json': '{"tabs":[]}',
+      'two.json': JSON.stringify([
+        { graph: { nodes: [{ id: 'a', label: 'A' }], edges: [] }, template: 'swot' },
+      ]),
+    });
+    const refusal = (input: Record<string, unknown>) =>
+      documentCreate.run!(ctx, documentCreate.input.parse({ name: 'S', ...input })).catch(
+        (e: unknown) => e,
+      );
+    expect(await refusal({ tabs: 'none.json', template: 'kanban' })).toMatchObject({
+      code: 'usage',
+      message: 'give --tabs, or --tab with -f or --template, not both',
+    });
+    expect(await refusal({ tabs: 'x.json', file: 'a' })).toMatchObject({ code: 'usage' });
+    expect(await refusal({ tabs: 'x.json', tab: 'a' })).toMatchObject({ code: 'usage' });
+    expect(await refusal({ tabs: 'bad.txt' })).toMatchObject({ message: 'bad.txt is not JSON' });
+    expect(await refusal({ tabs: '-' })).toMatchObject({ message: 'stdin is not JSON' });
+    expect(await refusal({ tabs: 'none.json' })).toMatchObject({
+      code: 'invalid_value',
+      message: 'none.json holds no tabs create can make',
+      lines: [expect.stringMatching(/^tabs: /)],
+    });
+    expect(await refusal({ tabs: 'two.json' })).toMatchObject({
+      message: 'tab 1: give one of graph, mermaid, elements or template',
+    });
+    expect(await refusal({ style: 'nope' })).toMatchObject({ code: 'invalid_value' });
   });
 });
 
@@ -298,6 +402,45 @@ describe('tab add, rename and rm', () => {
     ]);
     expect(tabAdd.quiet!(out)).toEqual(['cs_1']);
     expect(tabAdd.quiet!({ ...out, changeset: null })).toEqual([]);
+  });
+
+  it('dresses a new tab in the look asked and lays it out, a template only in a named look', async () => {
+    const { seen, route } = recorder(() => Response.json(written('rev 0→1')));
+    const files: Record<string, string> = {
+      'g.json': '{"nodes":[{"id":"a","label":"A"}],"edges":[]}',
+    };
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [`/documents/${DOC_A}/tabs/new-1/changesets`]: route,
+      [`/documents/${DOC_A}/tabs/new-2/changesets`]: route,
+    });
+    const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
+    await tabAdd.run!(
+      ctx,
+      tabAdd.input.parse({
+        doc: 'Auth flow',
+        name: 'Flow',
+        file: 'g.json',
+        style: 'process',
+        font: 'inter',
+        layout: 'auto',
+      }),
+    );
+    expect((seen[0]!.body as { replace: unknown }).replace).toMatchObject({
+      graph: { nodes: [{ id: 'a' }] },
+      layout: 'auto',
+      font: 'inter',
+      name: 'Flow',
+    });
+    await tabAdd.run!(
+      ctx,
+      tabAdd.input.parse({ doc: 'Auth flow', name: 'Board', template: 'kanban', style: 'auto' }),
+    );
+    expect((seen[1]!.body as { replace: unknown }).replace).toEqual({
+      template: 'kanban',
+      name: 'Board',
+    });
   });
 
   it('renames through the name route and deletes through the tab route', async () => {

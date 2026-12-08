@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES } from '@liveplanner/items';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { boardAdd, boardSet, sortLevels } from './board';
+import { boardAdd, boardSet, renamesOf, sortLevels } from './board';
 import { typeApply, typeLs } from './card-type';
 
 // The board and card type verbs (docs/specs/026-plan/plan-agents.md; docs/specs/015-api/cli.md "Commands").
@@ -205,6 +205,40 @@ describe('board set', () => {
       operations: [{ fields: { planBoard: { widgets: ['count', 'progress', 'due', 'points'] } } }],
     });
     expect(boardSet.text!(out)[1]).toBe('  widgets: Item Count · Completion · Due Soon · Points');
+  });
+
+  // docs/specs/026-plan/plan-agents.md "Changing a board": change_board's card size, card fields, swimlanes and
+  // columns renamed in place.
+  it('sets the card size and fields, the swimlanes, and renames a column in place', async () => {
+    const { ctx, sent } = ctxWith();
+    const out = await boardSet.run!(
+      ctx,
+      boardSet.input.parse({
+        project: DOC_A,
+        board: 'sprint',
+        cardSize: 'minimal',
+        cardFields: 'Assignee, Due Date',
+        swimlanes: 'assignee',
+        renameColumns: ['To Do = Backlog'],
+      }),
+    );
+    expect(out).toMatchObject({ cardSize: 'minimal', cardFields: ['Assignee', 'Due Date'] });
+    expect(out.columns[0]).toMatchObject({ name: 'Backlog' });
+    expect(sent[0]).toMatchObject({
+      operations: [{ fields: { planBoard: { cardSize: 'minimal' } } }],
+    });
+    const none = await boardSet.run!(
+      ctx,
+      boardSet.input.parse({ project: DOC_A, board: 'sprint', cardFields: 'none' }),
+    );
+    expect(none.cardFields).toEqual([]);
+  });
+
+  it('refuses a rename that is not old=new', () => {
+    expect(renamesOf(undefined)).toBeUndefined();
+    expect(renamesOf([])).toBeUndefined();
+    for (const bad of ['Backlog', '=Backlog', 'To Do='])
+      expect(() => renamesOf([bad])).toThrow(`--rename-columns takes old=new, got "${bad}"`);
   });
 
   it('sorts the board from --sort, and prints the sort', async () => {

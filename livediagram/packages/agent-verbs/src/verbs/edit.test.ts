@@ -57,6 +57,36 @@ describe('changeset apply', () => {
     expect(changesetApply.quiet!({ ...out, changeset: null })).toEqual([]);
   });
 
+  it('lays a replaced tab out as asked, and refuses --tidy or --layout for edit operations', async () => {
+    const { requests, api } = recording();
+    const files: Record<string, string> = {
+      'ops.txt': 'rm n1\n',
+      'els.json':
+        '[{"id":"a","type":"shape","shape":"square","x":0,"y":0,"width":120,"height":60}]',
+    };
+    const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
+    await changesetApply.run!(
+      ctx,
+      changesetApply.input.parse({
+        doc: 'Auth flow',
+        file: 'els.json',
+        layout: 'auto',
+        tidy: true,
+      }),
+    );
+    expect(requests).toEqual([{ replace: { elements: [expect.any(Object)], layout: 'auto' } }]);
+    for (const flag of [{ tidy: true }, { layout: 'preserve' }])
+      expect(
+        await changesetApply.run!(
+          ctx,
+          changesetApply.input.parse({ doc: 'Auth flow', file: 'ops.txt', ...flag }),
+        ).catch((e: unknown) => e),
+      ).toMatchObject({
+        code: 'usage',
+        message: `--${'tidy' in flag ? 'tidy' : 'layout'} redraws a whole tab, and ops.txt holds edit operations`,
+      });
+  });
+
   it('heads the lines with the answer’s notes, and reads an answer without them as before', async () => {
     const said = 'drawn right, not down as asked: down crossed 6 lines, right crosses 1.';
     const api = fakeApi({

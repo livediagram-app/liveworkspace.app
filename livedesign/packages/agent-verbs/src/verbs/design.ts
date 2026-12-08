@@ -61,10 +61,13 @@ export const designLs = defineVerb({
   id: 'design.ls',
   summary: 'Designs in the personal library and joined teams, newest first',
   description:
-    'Lists the designs the token can reach: the personal library and every joined team, newest saved first. A query keeps the designs whose name contains it.',
+    "Lists the designs the token can reach: the personal library and every joined team, newest saved first. A query keeps the designs whose name, or whose folder's name, holds each of its words.",
   behaviour: 'read',
   input: z.object({
-    query: z.string().optional().describe('Keep designs whose name contains this'),
+    query: z
+      .string()
+      .optional()
+      .describe("Keep designs whose name or folder's name holds these words"),
     limit: z.coerce
       .number()
       .int()
@@ -105,16 +108,22 @@ export const designLs = defineVerb({
         ...(query ? { query } : {}),
       };
     }
-    // Archived files are in no live library: the index lists them, one page.
-    const all = archived
-      ? await searchDesigns(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
-      : await listAllDesigns(ctx.api);
-    const refs = shortestUniquePrefixes(all.map((d) => d.id));
-    const q = query?.toLowerCase();
-    const kept = q ? all.filter((d) => d.name.toLowerCase().includes(q)) : all;
+    // A query matches a design's name or its folder's, each word, as find_designs does: the index searches. Archived
+    // files are in no live library: the index lists them, one page. Refs stay unique among every design listed.
+    const q = query?.trim() || undefined;
+    const [all, kept] = await Promise.all([
+      archived ? [] : listAllDesigns(ctx.api),
+      archived || q
+        ? searchDesigns(ctx.api, q, archived ? ARCHIVED_READ_MAX : LIST_MAX_LIMIT, {
+            ...(archived ? { archived: true } : {}),
+          })
+        : null,
+    ]);
+    const found = kept ?? all;
+    const refs = shortestUniquePrefixes([...new Set([...all, ...found].map((d) => d.id))]);
     return {
-      designs: designRows(kept.slice(0, limit), refs),
-      more: Math.max(0, kept.length - limit),
+      designs: designRows(found.slice(0, limit), refs),
+      more: Math.max(0, found.length - limit),
       ...(query ? { query } : {}),
     };
   },

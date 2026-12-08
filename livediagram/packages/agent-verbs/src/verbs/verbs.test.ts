@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChangesetSummary, LintReport } from '@livediagram/api-schema';
-import { contextOf, DOC_A, DOC_C, fakeApi, library, tabsOfA } from '../testing/fake-api';
+import { contextOf, DOC_A, DOC_B, DOC_C, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { changesetLs, changesetRevert, changesetShow } from './changeset';
 import { documentLs, documentView } from './document';
 import { columns } from './shared';
@@ -77,7 +77,18 @@ describe('document ls', () => {
   });
 
   it('lists newest first with refs, and narrows by a query', async () => {
-    const ctx = contextOf(fakeApi(library));
+    // The index matches a word in the name or the folder's name, as find_documents does: Shop is in an Auth folder.
+    const ctx = contextOf(
+      fakeApi({
+        ...library,
+        '/documents?team=all&limit=200&q=AUTH': {
+          documents: [
+            { id: DOC_B, name: 'Auth flow v2', savedAt: Date.UTC(2026, 9, 3), ownerId: 'u' },
+            { id: DOC_C, name: 'Shop', savedAt: Date.UTC(2026, 9, 2), ownerId: 'u' },
+          ],
+        },
+      }),
+    );
     const all = await documentLs.run!(ctx, documentLs.input.parse({}));
     expect(all.documents.map((d) => [d.ref, d.name, d.updated])).toEqual([
       ['aaaa2', 'Auth flow v2', '2026-10-03'],
@@ -93,6 +104,11 @@ describe('document ls', () => {
     const some = await documentLs.run!(ctx, documentLs.input.parse({ query: 'AUTH', limit: '1' }));
     expect(some).toMatchObject({ more: 1, query: 'AUTH' });
     expect(documentLs.text!(some).at(-1)).toBe('… 1 more; --limit 2, or narrow with a query');
+    const both = await documentLs.run!(ctx, documentLs.input.parse({ query: ' AUTH ' }));
+    expect(both.documents.map((d) => [d.ref, d.name])).toEqual([
+      ['aaaa2', 'Auth flow v2'],
+      ['bbbb', 'Shop'],
+    ]);
     // Past the flag's maximum, the line suggests narrowing, never a --limit the flag would refuse.
     expect(documentLs.text!({ documents: [], more: 250 }).at(-1)).toBe(
       '… 250 more; narrow with a query (--limit goes up to 200)',
