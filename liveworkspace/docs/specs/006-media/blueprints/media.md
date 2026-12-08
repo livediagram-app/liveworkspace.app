@@ -337,6 +337,7 @@ R2 (`MEDIA`, `liveworkspace-media`): image bytes at `<uuid>` (`customMetadata { 
 | The app cannot draw (timeout, error)    | a stale private picture, else `503`                                                           |
 | No door configured for an app           | its items have no previews (`app_not_configured`)                                             |
 | Share password                          | the share doors answer `404` (an `<img>` can't send one)                                      |
+| An answer the client can't read as JSON | `createMediaClient`: `502 media_unreadable { status, contentType, sample }`; apps log, `503`  |
 
 ## Security and trust
 

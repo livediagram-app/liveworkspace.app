@@ -400,6 +400,7 @@ reads a 503 as `null`.
 | E5a  | Racing uploads that together pass a cap              | The service refuses the later insert and deletes its bytes; 403 `gallery_full`, or 409                        |
 | E6   | Upload without a valid sha header at a full gallery  | The service checks the caps before body dedupe: 403 even when the bytes are already stored                    |
 | E7   | Service refuses the key, or fails                    | 401 / 5xx → 503 `images_unavailable`, logged `[images] media service answered`                                |
+| E7a  | Something not JSON answers the service's URL         | The client makes it 502 `media_unreadable` `{ status, contentType, sample }`; → 503, logged as E7             |
 | E8   | Delete of a referenced image                         | 200; references render **broken**                                                                             |
 | E9   | Referenced id the service does not know              | `''` remembered, so later reads 404 without asking; canvas **broken**; snapshot placeholder                   |
 | E10  | Snapshot images over the budget                      | Placeholder for each that does not fit                                                                        |
