@@ -131,7 +131,7 @@ export function LensButton({
           <AppMark key={a} app={a} size={16} />
         ))}
       </span>
-      <span className="uppercase tracking-widest">{label}</span>
+      <span>{label}</span>
     </button>
   );
 }

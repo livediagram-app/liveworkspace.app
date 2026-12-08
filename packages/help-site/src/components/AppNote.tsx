@@ -240,7 +240,7 @@ export function AppNoteGroup({ notes }: { notes: readonly FoundNote[] }) {
             key={`${note.apps.join(',')}-${i}`}
             apps={note.apps}
             first={i === 0}
-            label={noteLabel(note.apps)}
+            label={appList(note.apps)}
           />
         ))}
       </div>

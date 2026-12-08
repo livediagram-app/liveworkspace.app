@@ -67,6 +67,7 @@ export function normalise(text: string): string[] {
     .toLowerCase()
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/<[^>]+>/g, ' ')
+    .replace(/\]\([^)]*\)/g, ' ')
     .replace(/@livediagram\/cli/g, ' ')
     .replace(APP_WORDS, ' app ')
     .replace(/[^a-z0-9 ]+/g, ' ')
