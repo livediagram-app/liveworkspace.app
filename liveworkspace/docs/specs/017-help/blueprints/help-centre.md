@@ -71,14 +71,16 @@ interface Category {
 
 ## MDX components (`@liveworkspace/help-site/mdx-components`)
 
-| Component                      | Renders                                                                                                                                                                                                                                                        |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<AppNote app="…">…</AppNote>` | the accented note; open for the scope's app and under All Apps, folded for other apps. `app` may list several (`app="livediagram,liveplanner"`, or an `apps` array): each app's mark in the label, the scope's palette when it is listed, else the first app's |
-| `<AppNotesFold />`             | placed by the layout, not by authors: the "How this works in N other apps" row and its notes                                                                                                                                                                   |
-| `<SameIn />`                   | placed by the layout: "Works the same in …" for apps with no note                                                                                                                                                                                              |
-| `<Noun />`, `<AppName />`      | the scope's word for the work (`noun.ts`) and the app's name; "file" and "every app" for `all`                                                                                                                                                                 |
-| `<Figure app="…" />`           | a figure for the listed apps' helps only (comma list); `app="all"` for All Apps' slate variant; no `app`, everywhere                                                                                                                                           |
-| `<AppliesTo />`                | the header's logo row (`BrandGlyph`), current app first and ringed                                                                                                                                                                                             |
+| Component                            | Renders                                                                                                                                                                                                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<AppNote app="…">…</AppNote>`       | what really differs for the listed apps. In an app's help, its own app's notes are plain text and the others fold to the end; under All Apps a box, notes side by side one box with an app row (`AppNoteGroup`). `app` may list several (comma list, or an `apps` array) |
+| `<AppNotesFold />`                   | placed by the layout, not by authors: the "How this works in N other apps" row and its notes                                                                                                                                                                             |
+| `<SameIn />`                         | placed by the layout: "Works the same in …" for apps with no note                                                                                                                                                                                                        |
+| `<Noun />`, `<AppName />`, `<Cli />` | the scope's word for the work, the app's name and its command; "file", "liveworkspace" and `liveworkspace` under All Apps, each app's through the lens                                                                                                                   |
+| `<Per livediagram="…" … all="…" />`  | any other word that differs per app: the scope's value, else `all`, else under All Apps the values as a list (`join="and"`)                                                                                                                                              |
+| `<Figure app="…" />`                 | a figure for the listed apps' helps only (comma list); `app="all"` for All Apps' slate variant; no `app`, everywhere                                                                                                                                                     |
+| `<AppliesTo />`                      | the header's logo row (`BrandGlyph`), current app first and ringed; under All Apps on an article for several apps, the lens picker (`LensPicker`)                                                                                                                        |
+| `<LensScript />`, lens styles        | placed by the article shell under All Apps: sets `data-lens` on `<html>` from `localStorage` before paint; `lens-styles.ts` hides what the chosen app does not read                                                                                                      |
 
 Note palettes come from each app's brand ramp (`@liveworkspace/brand` `BRAND_APPS`): background brand-50, border
 brand-200, label brand-700, text brand-900, dark mode the 950/800/300/100 steps.
@@ -214,6 +216,7 @@ Written once for the one centre (`@liveworkspace/help-site` owns the code, `apps
 - Query carry: with text in the search box every switch href carries `q`; without, none does; a page loaded with
   `q` shows the query and its results and drops `q` from the address.
 - Notes: an `<AppNote>` for an app the article does not apply to fails the build.
+- Echoes: `lib/guards/note-echoes.test.ts` fails on notes side by side that read the same once each app's words are out, and on a note naming every app its article applies to.
 - Canonicals: every article's canonical matches its `apps`.
 - Redirects: every path of the five old registries answers 200 or a 308 that lands on a 200.
 - Routers: each app router's test covers `/help` and `/help/...` forwarded over the `HELP` binding with `x-help-app` set to its app.
