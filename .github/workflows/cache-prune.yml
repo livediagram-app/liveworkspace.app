@@ -1,4 +1,4 @@
-name: Cache prune
+name: Cache Prune
 
 # Deletes the caches main's newer runs have replaced (docs/ci.md "Cache pruning"), once CI or E2E
 # finishes on main: they save the caches. It runs main's own script and checks out nothing else, so

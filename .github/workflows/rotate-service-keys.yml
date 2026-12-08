@@ -1,4 +1,4 @@
-name: Rotate service keys
+name: Rotate Service Keys
 
 # Gives every rotatable service key of one environment a new value, with no downtime (docs/ci.md "Service keys";
 # liveworkspace/docs/specs/001-platform-scope/service-keys.md). Three phases, one wrangler update per Worker each:

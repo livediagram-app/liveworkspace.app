@@ -1,4 +1,4 @@
-name: Lucide re-vendor
+name: Lucide Re-Vendor
 
 # A Dependabot bump of lucide-static leaves the vendored glyphs and the manifest's pin behind, which
 # packages/icons' tests fail on (each product's docs/specs/004-interface-design/iconography.md). This regenerates
