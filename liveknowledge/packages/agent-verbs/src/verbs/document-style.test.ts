@@ -83,3 +83,15 @@ describe('knowledgeStyleWriteOf', () => {
     expect(knowledgeStyleWriteOf({ theme: undefined })).toBeNull();
   });
 });
+
+describe('document style --accent', () => {
+  it('takes a hex colour or none, and refuses anything else in the flag’s own words', () => {
+    expect(documentStyle.input.safeParse({ doc: 'k', accent: '#2563EB' }).success).toBe(true);
+    expect(documentStyle.input.safeParse({ doc: 'k', accent: '#fff' }).success).toBe(true);
+    expect(documentStyle.input.safeParse({ doc: 'k', accent: 'none' }).success).toBe(true);
+    const bad = documentStyle.input.safeParse({ doc: 'k', accent: 'nope' });
+    expect(bad.error?.issues[0]?.message).toBe(
+      'a hex colour such as #2563eb, or none for the theme’s own',
+    );
+  });
+});

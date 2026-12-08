@@ -2,6 +2,7 @@
 // project is compiled by POST /api/projects and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
+import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -256,13 +257,13 @@ export const projectShare = defineVerb({
   id: 'project.share',
   summary: 'Make a share link',
   description:
-    'Creates a share link to a plan: view (default) lets people open and read it, participate also lets them comment, vote and work cards and Sheet cells without reshaping a board, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
+    'Creates a share link to a plan: participate (default) lets people comment, vote and work cards and Sheet cells without reshaping a board, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
   behaviour: 'write',
   input: z.object({
     project: projectArg,
     role: z
       .enum(['view', 'participate', 'edit'])
-      .default('view')
+      .default('participate')
       .describe('view, participate or edit'),
     expiry: z
       .enum(['never', 'week', 'month', 'sixMonths'])
@@ -451,6 +452,11 @@ export const tabAdd = defineVerb({
       tabName: input.name,
       project: input.project,
     };
+    // No theme named: the plan's own, as add_tab takes it, so the tab matches the others.
+    const theme =
+      input.theme ??
+      source.theme ??
+      (await firstTabTheme(ctx.api, `/projects/${encodeURIComponent(project.id)}`, project.tabs));
     // A new tab was read at revision 0 by definition: the base says so, and no copy is needed.
     const response = await submitChangeset(
       ctx,
@@ -459,7 +465,7 @@ export const tabAdd = defineVerb({
         replace: {
           ...source,
           name: input.name,
-          ...(input.theme ? { theme: input.theme } : {}),
+          ...(theme ? { theme } : {}),
           ...(input.finish ? { finish: input.finish } : {}),
         },
       },

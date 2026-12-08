@@ -2,6 +2,7 @@
 // document is compiled by POST /api/documents and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
+import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -410,13 +411,13 @@ export const documentShare = defineVerb({
   id: 'document.share',
   summary: 'Make a share link',
   description:
-    'Creates a share link to a document: view (default) lets people open and read it, participate also lets them edit text and comment, but not add, move or restyle anything, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
+    'Creates a share link to a document: participate (default) lets people edit text and comment, but not add, move or restyle anything, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
     role: z
       .enum(['view', 'participate', 'edit'])
-      .default('view')
+      .default('participate')
       .describe('view, participate or edit'),
     expiry: z
       .enum(['never', 'week', 'month', 'sixMonths'])
@@ -582,10 +583,19 @@ export const tabAdd = defineVerb({
     const replace: ChangesetReplaceBody = {
       ...(source.template !== undefined ? built : source),
       ...(input.layout ? { layout: input.layout } : {}),
-      ...(input.theme ? { theme: input.theme } : {}),
       ...(input.finish ? { finish: input.finish } : {}),
       name: input.name,
     };
+    // No theme named: the document's own, as add_tab takes it, so the tab matches the others.
+    const theme =
+      input.theme ??
+      replace.theme ??
+      (await firstTabTheme(
+        ctx.api,
+        `/documents/${encodeURIComponent(document.id)}`,
+        document.tabs,
+      ));
+    if (theme) replace.theme = theme;
     // A new tab was read at revision 0 by definition: the base says so, and no copy is needed.
     let response = await submitChangeset(
       ctx,

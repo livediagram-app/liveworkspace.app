@@ -46,6 +46,17 @@ function parse(words: readonly string[]) {
   return { query, passed, kind, json, quiet };
 }
 
+// An app's JSON error line as the text one, `livediagram: error: …` and its hint; anything else as it came.
+export function asText(text: string, command: string): string {
+  try {
+    const { message, hint } = JSON.parse(text) as { message?: unknown; hint?: unknown };
+    if (typeof message !== 'string') return text;
+    return `${command}: error: ${message}\n${typeof hint === 'string' ? `hint: ${hint}\n` : ''}`;
+  } catch {
+    return text;
+  }
+}
+
 // The rows of a list's JSON answer: its one array of files, each with an id and a name.
 function rowsOf(text: string): { id: string; name: string }[] {
   // An app that printed nothing (or not JSON) found nothing.
@@ -89,6 +100,9 @@ export async function find(words: readonly string[], deps: FindDeps): Promise<nu
       stdout: (text: string) => {
         out += text;
       },
+      // The list runs under --json, so its errors come as JSON: said as text, naming the app, unless find's own
+      // answer is JSON too.
+      stderr: (text: string) => io.stderr(json ? text : asText(text, app.command)),
     } as never);
     if (code !== EXIT.done) {
       failed += 1;

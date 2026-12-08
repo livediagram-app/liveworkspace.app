@@ -24,7 +24,14 @@ export const documentStyle = defineVerb({
     textSize: textSize.describe('small, medium or large'),
     lineSpacing: lineSpacing.describe('compact, comfortable or relaxed'),
     headingStyle: headingStyle.describe('plain or ruled'),
-    accent: z.string().optional().describe('A hex accent, or none for the theme’s'),
+    accent: z
+      .string()
+      .regex(
+        /^(none|#(?:[0-9a-f]{3}|[0-9a-f]{6}))$/i,
+        'a hex colour such as #2563eb, or none for the theme’s own',
+      )
+      .optional()
+      .describe('A hex accent, or none for the theme’s'),
   }),
   output: z.object({
     id: z.string(),

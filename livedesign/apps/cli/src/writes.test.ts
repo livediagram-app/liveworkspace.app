@@ -229,9 +229,9 @@ describe('creating from the CLI', () => {
     await cli(io, ['design', 'share', 'Auth flow', '--require-sign-in']);
     await cli(io, ['design', 'share', 'Auth flow']);
     expect(shared).toEqual([
-      { role: 'view', expiry: 'never', requireSignIn: false },
-      { role: 'view', expiry: 'never', requireSignIn: true },
-      { role: 'view', expiry: 'never' },
+      { role: 'participate', expiry: 'never', requireSignIn: false },
+      { role: 'participate', expiry: 'never', requireSignIn: true },
+      { role: 'participate', expiry: 'never' },
     ]);
   });
 

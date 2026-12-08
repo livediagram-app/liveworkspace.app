@@ -2,7 +2,7 @@ import { fakeIo } from '@liveworkspace/cli-kit/testing/fake-io';
 import { SUITE } from '@liveworkspace/cli-kit/suite';
 import { describe, expect, it } from 'vitest';
 import { APPS, type AppEntry, type AppSpec } from './apps';
-import { find } from './find';
+import { asText, find } from './find';
 
 const PRODUCT = { envPrefix: SUITE.envPrefix };
 const ID = (n: number) => `0000000${n}-0000-4000-8000-000000000000`;
@@ -16,6 +16,8 @@ function standIns(lists: Record<string, unknown>, codes: Record<string, number> 
       run: async (words, io) => {
         ran.push({ app: spec.id, words });
         const code = codes[spec.id] ?? 0;
+        if (code !== 0)
+          (io as { stderr: (t: string) => void }).stderr('{"error":"auth","message":"no token"}\n');
         if (code === 0)
           (io as { stdout: (t: string) => void }).stdout(
             JSON.stringify(lists[spec.id] ?? { files: [] }),
@@ -35,8 +37,9 @@ async function run(
 ) {
   const io = fakeIo(PRODUCT);
   const { apps, ran } = standIns(lists, codes);
-  const code = await find(words, { io, appIo: (entry) => entry.nodeIo(), apps });
-  return { code, out: io.out(), ran };
+  const appErr = fakeIo(PRODUCT);
+  const code = await find(words, { io, appIo: () => appErr, apps });
+  return { code, out: io.out(), err: appErr.err(), ran };
 }
 
 const LISTS = {
@@ -100,6 +103,10 @@ describe('liveworkspace find', () => {
     const some = await run(['auth'], LISTS, { design: 7 });
     expect(some.code).toBe(7);
     expect(some.out).toContain('Auth flow');
+    expect(some.err).toBe('livedesign: error: no token\n');
+    expect((await run(['auth', '--json'], LISTS, { design: 7 })).err).toBe(
+      '{"error":"auth","message":"no token"}\n',
+    );
     const all = await run(['auth'], LISTS, {
       diagram: 4,
       plan: 4,
@@ -108,5 +115,16 @@ describe('liveworkspace find', () => {
       knowledge: 4,
     });
     expect(all).toMatchObject({ code: 4, out: '' });
+  });
+});
+
+describe('asText', () => {
+  it('says an app’s JSON error as text, naming the app, and leaves anything else', () => {
+    expect(asText('{"error":"auth","message":"no token","hint":"sign in"}\n', 'liveplanner')).toBe(
+      'liveplanner: error: no token\nhint: sign in\n',
+    );
+    expect(asText('{"message":"no token"}', 'liveplanner')).toBe('liveplanner: error: no token\n');
+    expect(asText('{"count":1}', 'x')).toBe('{"count":1}');
+    expect(asText('a notice\n', 'x')).toBe('a notice\n');
   });
 });

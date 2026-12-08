@@ -326,7 +326,7 @@ describe('document share and restore', () => {
       contextOf(api),
       documentShare.input.parse({ doc: 'Auth flow', requireSignIn: false }),
     );
-    expect(bodies).toEqual([{ role: 'view', expiry: 'never', requireSignIn: false }]);
+    expect(bodies).toEqual([{ role: 'participate', expiry: 'never', requireSignIn: false }]);
   });
 
   it('points a restore that finds nothing at the Trash listing', async () => {

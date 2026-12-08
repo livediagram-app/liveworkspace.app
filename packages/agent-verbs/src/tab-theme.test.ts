@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { createApiClient } from '@liveworkspace/api-client';
+import { firstTabTheme } from './tab-theme';
+
+const api = (answer: (url: string) => Response, seen: string[] = []) =>
+  createApiClient({
+    baseUrl: 'https://host.test/api',
+    headers: () => ({}),
+    fetch: async (input) => {
+      const url = String(input instanceof Request ? input.url : input);
+      seen.push(url);
+      return answer(url);
+    },
+  });
+
+describe('firstTabTheme', () => {
+  it('reads the first tab the caller reaches, skipping one out of scope', async () => {
+    const seen: string[] = [];
+    const theme = await firstTabTheme(
+      api(() => Response.json({ tab: { theme: 'forest' } }), seen),
+      '/documents/d1',
+      [{ id: 'a', outOfScope: true }, { id: 'b' }],
+    );
+    expect(theme).toBe('forest');
+    expect(seen).toEqual(['https://host.test/api/documents/d1/tabs/b']);
+  });
+
+  it('is undefined with no tab it reaches, a tab without a theme, or a refusal', async () => {
+    const never = api(() => {
+      throw new Error('not read');
+    });
+    expect(await firstTabTheme(never, '/designs/d', [])).toBeUndefined();
+    expect(
+      await firstTabTheme(never, '/designs/d', [{ id: 'a', outOfScope: true }]),
+    ).toBeUndefined();
+    expect(
+      await firstTabTheme(
+        api(() => Response.json({ tab: { theme: null } })),
+        '/projects/p',
+        [{ id: 'a' }],
+      ),
+    ).toBeUndefined();
+    expect(
+      await firstTabTheme(
+        api(() => new Response('no', { status: 500 })),
+        '/projects/p',
+        [{ id: 'a' }],
+      ),
+    ).toBeUndefined();
+  });
+});

@@ -197,7 +197,7 @@ describe('project rename, share, rm and restore', () => {
       contextOf(api),
       projectShare.input.parse({ project: 'Auth flow', requireSignIn: false }),
     );
-    expect(seen[2]!.body).toEqual({ role: 'view', expiry: 'never', requireSignIn: false });
+    expect(seen[2]!.body).toEqual({ role: 'participate', expiry: 'never', requireSignIn: false });
   });
 
   it('moves a project to the Trash, naming how to restore it; a refusal throws', async () => {
