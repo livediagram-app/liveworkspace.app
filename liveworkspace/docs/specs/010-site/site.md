@@ -47,7 +47,8 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
 load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, where an open menu spans the
-screen under the bar so it never runs off the edge. The
+screen under the bar so it never runs off the edge. The Explorer's header carries the same two menus when it is
+liveworkspace's own, in no app ([The Explorer](#the-explorer-explorer), The header). The
 Appearance toggle is never in the header: it is on the rail. The sign-in pages served under an app's own
 address wear that app's logo in place of the wordmark, linking to the app's home, with that app highlighted in the
 switcher (`HeaderLogo`), so the person stays in the app they came from; the page's first render, before it knows its
@@ -625,7 +626,12 @@ built once here. It is shown here and, through each switched-on app's router, at
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
   logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search), the scope toggle
-  ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
+  ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
+  site header's **Product** and **Support** menus ([The header](#the-header)): the same buttons, rows and keys, their
+  open menu still its own chunk fetched as a pointer or focus reaches a button, so they add next to nothing to the
+  Explorer's first load. They are liveworkspace's own, so the Explorer opened for an app (its
+  scope toggle in that place) or on an app's own address shows neither. On a phone they sit as close together as the
+  site's header has them, and the search square and the account control keep their places beside them. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same

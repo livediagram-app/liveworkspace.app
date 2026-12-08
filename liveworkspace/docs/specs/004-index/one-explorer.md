@@ -92,7 +92,8 @@ menu, shows "this app's items" or "All Apps" (Work Tracker 1571). It is the one 
 toolbar or Library page draws a switch of its own. Switching re-scopes every view in place, and the choice holds from
 page to page of the Explorer (site.md "Which app"). Reached on liveworkspace.app from no app (its account menu's
 **Explorer**, say), it is in no app and shows every app's items, with no scope toggle at all (there is no app to narrow
-to, so no "liveplanner | All Apps" switch names one the person never chose), and a first run there greets the person to liveworkspace ("Welcome to
+to, so no "liveplanner | All Apps" switch names one the person never chose; the site header's Product and Support
+menus stand there instead, site.md "The Explorer", The header), and a first run there greets the person to liveworkspace ("Welcome to
 liveworkspace."), never to the app whose starts it shows. While the app's welcome is still loading it reads
 "Welcome.", never a gap where the name goes. Opening an item goes to its app. The page is described in [site.md](../010-site/site.md#the-explorer-explorer).
 
