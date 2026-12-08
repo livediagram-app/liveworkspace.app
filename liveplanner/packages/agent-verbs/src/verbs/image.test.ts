@@ -86,7 +86,11 @@ describe('uploadForPlan', () => {
     expect(full.message).toContain('with the Image Gallery in the Explorer, then upload again.');
     const readOnly = await refusal(403, { error: 'read_only_token' });
     expect(readOnly).toBeInstanceOf(ApiError);
-    expect(await refusal(400, { error: 'bad' })).toBeInstanceOf(ApiError);
+    // Any other 4xx names its code and status in words, never a bare ApiError (Work Tracker 1632).
+    const other = (await refusal(400, { error: 'bad' })) as VerbRefusal;
+    expect(other).toBeInstanceOf(VerbRefusal);
+    expect(other).toMatchObject({ code: 'bad' });
+    expect(other.message).toContain('400');
   });
 
   it('reads as a tool error in its own words (apiRefusalOf)', () => {
