@@ -2,7 +2,8 @@
 
 // The Explorer's header on liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "The Explorer"): the shared
 // `liveworkspace | app` header (AppPageHeader.tsx), with the search box in the middle (on Home the hero holds it
-// instead) and the scope toggle beside the account menu (Work Tracker 1571; none in no app). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx). Either way the account
+// instead) and the scope toggle beside the account menu (Work Tracker 1571; none in no app). In no app the site
+// header's Product and Support menus stand there instead (HeaderMenus, the same component, its open menu still lazy). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx). Either way the account
 // menu's Settings opens the Explorer's own Settings panel in place (`settings`).
 //
 // The logo's site switcher keeps the person on the Explorer: each site's row opens that site's Explorer at the same
@@ -13,6 +14,17 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { explorerSwitchHref, type AppName } from '@liveworkspace/sites';
 import type { SettingsControl } from '@/components/AccountControl';
 import { AppPageHeader } from '@/components/AppPageHeader';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { pageApp } from '@/lib/explorer/page-app';
+
+// The site header's Product and Support menus (HeaderMenus, the same component): in a chunk of their own here, as the
+// Explorer's first load has no room for them (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and
+// limits"). Fetched as this module loads on liveworkspace.app's own address, where they may show, so they are in by
+// the time the header draws; on an app's address they never show, and nothing is fetched. A failed fetch draws none.
+const HeaderMenus = lazyPanel<object>('explorer-header-menus', () =>
+  import('@/components/HeaderMenus').then((m) => m.HeaderMenus),
+);
+if (typeof window !== 'undefined' && !pageApp()) void HeaderMenus.preload();
 
 export function ExplorerHeader({
   app,
@@ -35,6 +47,10 @@ export function ExplorerHeader({
     <AppPageHeader
       app={app}
       center={search}
+      // liveworkspace's own Product and Support menus, as its other pages' header has them, only in no app: opened for
+      // an app (or on an app's address, which is always for that app) the scope toggle stands there and the page is
+      // the app's, so liveworkspace's menus would be out of place.
+      menus={app ? null : <HeaderMenus />}
       end={scope}
       hrefFor={hrefFor}
       settings={settings}
