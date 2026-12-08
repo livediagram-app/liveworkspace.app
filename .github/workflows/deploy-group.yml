@@ -1,4 +1,4 @@
-name: Deploy a group of Workers
+name: Deploy a Group of Workers
 
 # One group's deploy for deploy.yml (docs/ci.md "Deploys", "Jobs"): the services and apis, one
 # product's sites, or the routers. It checks out and installs once, then deploy-group.mjs deploys the

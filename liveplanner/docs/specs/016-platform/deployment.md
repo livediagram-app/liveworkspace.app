@@ -88,7 +88,7 @@ Until 2026-11-06 every commit on `main` ran to the end in a group of its own. On
 
 ## Deploy
 
-`deploy.yml` (**Deploy (reusable)**) deploys one environment. Two callers run it:
+`deploy.yml` (**Deploy (Reusable)**) deploys one environment. Two callers run it:
 
 - `deploy-staging.yml`, a `workflow_run` after CI passes for a push to `main`, deploys that commit to every
   Worker's `[env.staging]`.

@@ -58,7 +58,7 @@ deploy.
 
 ## Rotation
 
-The **Rotate service keys** action (`rotate-service-keys.yml`, by hand with the environment as its input; a monthly
+The **Rotate Service Keys** action (`rotate-service-keys.yml`, by hand with the environment as its input; a monthly
 schedule is written out in the workflow and off) rotates every rotatable key in three phases, each one secrets
 update per Worker, with no step needing the old value:
 

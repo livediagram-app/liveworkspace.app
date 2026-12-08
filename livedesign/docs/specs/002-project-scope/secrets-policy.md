@@ -73,7 +73,7 @@ NEXT_PUBLIC_API_BASE=
 ## If a secret leaks
 
 1. **Rotate immediately** in the relevant provider (the accounts Worker's client secret, Cloudflare, etc.).
-2. A leaked service key (one the Workers share): run the **Rotate service keys** action for its environment. A third-party secret: set the new value on the Worker that holds it (`wrangler secret put`, with `--env staging` for staging) and in `.self-host/secrets.<environment>.json`, so the next `corepack pnpm keys install` keeps it.
+2. A leaked service key (one the Workers share): run the **Rotate Service Keys** action for its environment. A third-party secret: set the new value on the Worker that holds it (`wrangler secret put`, with `--env staging` for staging) and in `.self-host/secrets.<environment>.json`, so the next `corepack pnpm keys install` keeps it.
 3. Force-push and `git filter-repo` are **not** sufficient: rotation comes first because Git history is forever public.
 4. Open a tracking note in specs (or wherever incidents live, TBD) to design what leaked, when, and what was rotated.
 

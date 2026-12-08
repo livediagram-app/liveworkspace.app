@@ -1,4 +1,4 @@
-name: Action lint
+name: Action Lint
 
 # Lints livediagram's GitHub Action (livediagram/apps/cli/github-action/), which users run in their own
 # repositories, so a shell or workflow syntax error would otherwise show only there. Path-filtered: it runs only

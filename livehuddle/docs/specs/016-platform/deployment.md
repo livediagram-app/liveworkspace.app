@@ -100,7 +100,7 @@ Some configuration is what **livehuddle.app** runs with, not what the software d
 
 The only credential the workflows hold is the repository secret **`CLOUDFLARE_API_TOKEN`**, a token for the liveworkspace account ([docs/ci.md](../../../../docs/ci.md) "Deploys"). Every `wrangler.toml` pins the account, so no account id is passed.
 
-A deploy writes code and plain vars only. Each Worker's secrets (`ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET` on the api; `TELEMETRY_KEY` on the api; `COMMUNITY_KEY`, `MEDIA_KEY` and `DRIVE_KEY` on the api) are set on it by `corepack pnpm keys install` (with `--env staging` for staging; service keys generated, the third-party ones asked for once, liveworkspace/docs/specs/001-platform-scope/service-keys.md), and survive every deploy. A service key rotates with the **Rotate service keys** action; a third-party one by putting the new value on the worker. [Secrets policy](../002-project-scope/secrets-policy.md) holds the full table.
+A deploy writes code and plain vars only. Each Worker's secrets (`ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET` on the api; `TELEMETRY_KEY` on the api; `COMMUNITY_KEY`, `MEDIA_KEY` and `DRIVE_KEY` on the api) are set on it by `corepack pnpm keys install` (with `--env staging` for staging; service keys generated, the third-party ones asked for once, liveworkspace/docs/specs/001-platform-scope/service-keys.md), and survive every deploy. A service key rotates with the **Rotate Service Keys** action; a third-party one by putting the new value on the worker. [Secrets policy](../002-project-scope/secrets-policy.md) holds the full table.
 
 ## Custom domain
 

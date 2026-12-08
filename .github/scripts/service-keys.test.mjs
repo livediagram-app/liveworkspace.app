@@ -160,7 +160,7 @@ describe('top-up', () => {
     const left = account.workers.get(configOf(second.worker))[second.name];
     const { status, out } = await runMain(account, ['top-up', '--env', 'staging']);
     assert.equal(status, 0);
-    assert.match(out, /::warning title=Service key::media-to-index .*Rotate service keys/);
+    assert.match(out, /::warning title=Service key::media-to-index .*Rotate Service Keys/);
     assert.equal(account.workers.get(configOf(first.worker))[first.name], undefined);
     assert.equal(account.workers.get(configOf(second.worker))[second.name], left);
   });

@@ -14,7 +14,7 @@ Paths are relative to the repository root.
 | `.github/scripts/service-keys.test.mjs`          | Install, top-up and check with a fake wrangler (in process, and a real child process for the leak test)                                |
 | `.github/scripts/service-keys-fake.mjs`          | The tests' fake wrangler: `secret list` and `secret bulk` over an in-memory account                                                    |
 | `.github/scripts/service-keys-rotate.test.mjs`   | Every phase, after every single Worker update: no sender's key refused; a stop names its pairs                                         |
-| `.github/workflows/rotate-service-keys.yml`      | The Rotate service keys action                                                                                                         |
+| `.github/workflows/rotate-service-keys.yml`      | The Rotate Service Keys action                                                                                                         |
 | `packages/api-kit/src/service-keys.ts`           | `serviceKeys`, `matchesServiceKey`, `timingSafeEqual`, `withServiceKeys`, `serviceKeysHandler`, `serviceKeysObject`                    |
 
 The root `package.json` runs the command as `corepack pnpm keys <command> --env <staging|production>`.
