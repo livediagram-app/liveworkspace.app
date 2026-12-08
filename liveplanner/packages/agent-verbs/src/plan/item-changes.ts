@@ -401,6 +401,9 @@ export async function applyItemChanges(
     };
   };
   const prepareAdd = async (c: Extract<ItemChange, { op: 'add' }>): Promise<PreparedAdd> => {
+    // A column it cannot find is said before any question of type, which naming the column may answer.
+    const column = c.status && !c.type ? resolveStatus(c.status, state.plan.statuses) : null;
+    if (column && !column.ok) throw new Stop(column.code, column.message);
     const type = typeOfAdd(c);
     if (typeof type === 'string') throw new Stop('type_unknown', type);
     writing = type;

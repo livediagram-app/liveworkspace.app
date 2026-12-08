@@ -73,7 +73,11 @@ async function changeOne(
       status: result.refusal.code === 'forbidden' ? 403 : 400,
       code: result.refusal.code,
       message: result.refusal.message,
-      hint: LS_HINT,
+      // An item it cannot find is listed by item ls; anything else is about the threads.
+      hint:
+        result.refusal.code === 'item_unknown'
+          ? `list the items with: liveplanner item ls ${JSON.stringify(projectRef)}`
+          : LS_HINT,
     });
   return { applied: result.applied };
 }

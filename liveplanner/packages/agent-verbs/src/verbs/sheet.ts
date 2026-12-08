@@ -289,7 +289,8 @@ export const sheetApply = defineVerb({
   description:
     'Applies sheet changes from a JSON file (or stdin, with -f -), in order, each seeing the sheet as the ones ' +
     'before it left it: set, design, clear, format, border, merge, unmerge, resize, rename, sort, freeze, filter, ' +
-    'validate, dropdown, checkbox, conditional_format, chart, rows and columns. A refused change stops the rest.',
+    'validate (a dropdown or checkbox too), conditional_format, chart, insert_rows, insert_cols, delete_rows and ' +
+    'delete_cols, with their clear_ ops. Each names its cells by A1 ("at" or "range"). A refused change stops the rest.',
   behaviour: 'destructive',
   input: z.object({
     project: projectArg,

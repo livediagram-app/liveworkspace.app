@@ -192,6 +192,19 @@ describe('the thread writes', () => {
     ]);
   });
 
+  it('points a card it cannot find at item ls, and a thread at thread ls', async () => {
+    const { ctx } = ctxWith();
+    await expect(
+      threadStart.run!(ctx, { project: DOC_A, item: '#99', text: 'Hi' }),
+    ).rejects.toMatchObject({
+      code: 'item_unknown',
+      hint: `list the items with: liveplanner item ls ${JSON.stringify(DOC_A)}`,
+    });
+    await expect(
+      threadReply.run!(ctx, { project: DOC_A, thread: 'nowhere', text: 'Hi' }),
+    ).rejects.toMatchObject({ hint: expect.stringContaining('liveplanner thread ls') });
+  });
+
   // inbox-reading.md "AI comments": only a comment that asks reaches people's Inbox.
   it('asks for an answer with --needs-response, and only then', async () => {
     const { ctx, bodies } = ctxWith();
