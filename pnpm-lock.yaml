@@ -2589,6 +2589,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261201.1
         version: 5.20261201.1
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:^
+        version: link:../../../packages/agent-verbs
+      '@liveworkspace/api-client':
+        specifier: workspace:^
+        version: link:../../../packages/api-client
       '@liveworkspace/community-service':
         specifier: workspace:^
         version: link:../../../liveworkspace/apps/community
