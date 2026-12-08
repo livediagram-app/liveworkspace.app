@@ -1,7 +1,7 @@
 // The media service's answer as an app's Worker reads it (liveworkspace/docs/specs/006-media/media.md "The API", "An
 // answer that is not the service's"): a JSON answer is the service's own, a success or a refusal the app may pass on.
 // One that does not read as JSON (an HTML error page from whatever answered the URL, an empty body) is not the
-// service's refusal of anything the caller sent: it becomes a 502 `media_unreadable`, naming the status it came with,
+// service's refusal of anything the caller sent: it becomes a 502 `media_unreadable` (a 5xx keeps its own status), naming the status it came with,
 // its type and its first characters, which every app logs and answers as the service failing (503
 // images_unavailable). It used to be `invalid_body` at the status it came with, which an app passed on as a refusal
 // of a valid picture (Work Tracker 1632).
@@ -29,9 +29,10 @@ export async function readMediaAnswer<T>(res: Response): Promise<MediaAnswer<T>>
   if (!res.ok && typeof error === 'string') {
     return { ok: false, status: res.status, body: body as { error: string } };
   }
+  // A 5xx keeps its status, already a service failure; anything else (a 4xx page, a success that isn't JSON) is a 502.
   return {
     ok: false,
-    status: 502,
+    status: res.status >= 500 ? res.status : 502,
     body: {
       error: MEDIA_UNREADABLE,
       status: res.status,

@@ -64,4 +64,13 @@ describe('readMediaAnswer', () => {
     const out = await readMediaAnswer(new Response(broken, { status: 400 }));
     expect(out).toMatchObject({ ok: false, status: 502, body: { status: 400, sample: '' } });
   });
+
+  it('keeps a 5xx page at its own status, still named media_unreadable', async () => {
+    const out = await readMediaAnswer(new Response('down', { status: 503 }));
+    expect(out).toMatchObject({
+      ok: false,
+      status: 503,
+      body: { error: 'media_unreadable', status: 503, sample: 'down' },
+    });
+  });
 });

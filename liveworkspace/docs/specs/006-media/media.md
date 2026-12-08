@@ -137,7 +137,7 @@ time; a key speaks only for its own app. Answers are JSON except the bytes; erro
 **An answer that is not the service's.** A JSON answer is the service's own. One the client cannot read as JSON (an
 HTML error page from whatever answered the URL, an empty body) is never passed on as a refusal of the caller's
 input: `createMediaClient` (and its walkthrough calls) make it `502 { error: "media_unreadable", status, contentType,
-sample }`, the status it came with, its `Content-Type` and its first 200 characters. Every app treats it as it treats a
+sample }` (a 5xx keeps its own status rather than 502), the status it came with, its `Content-Type` and its first 200 characters. Every app treats it as it treats a
 5xx: logged as `[images] media service answered` with that body, and answered `503 images_unavailable`, so an editor
 shows its fixed copy and an agent hears that the image store did not take the picture, not that the picture was wrong
 (Work Tracker 1632).

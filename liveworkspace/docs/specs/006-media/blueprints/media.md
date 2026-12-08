@@ -321,23 +321,23 @@ R2 (`MEDIA`, `liveworkspace-media`): image bytes at `<uuid>` (`customMetadata { 
 
 ## Errors and edge cases
 
-| Case                                    | Behaviour                                                                                     |
-| --------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `MEDIA_ENABLED` `false`/`0`/`off`       | every route `404`; the cron does nothing                                                      |
-| No bucket                               | media `503 media_unavailable`; previews `503`; sweep returns 0                                |
-| The same bytes twice (any app)          | the one image, `deduped: true`                                                                |
-| Two uploads race the caps               | the insert re-checks atomically; the loser's bytes deleted                                    |
-| A row insert throws                     | the bytes deleted, the error rethrown                                                         |
-| R2 delete fails after the row went      | logged; bytes stay unreferenced                                                               |
-| Two or more keyed apps not complete     | the sweep pauses                                                                              |
-| One keyed app not complete              | only that app's claimed, unplaced images can go                                               |
-| A copy's own report hasn't landed       | its source's unconfirmed reference keeps the picture (release `unconfirmed`, sweep counts it) |
-| A source's word after its copy reported | not recorded: the copy's own set stands                                                       |
-| A reference gap looks like mass unuse   | the tripwire: one page, oldest first, logged as an error                                      |
-| The app cannot draw (timeout, error)    | a stale private picture, else `503`                                                           |
-| No door configured for an app           | its items have no previews (`app_not_configured`)                                             |
-| Share password                          | the share doors answer `404` (an `<img>` can't send one)                                      |
-| An answer the client can't read as JSON | `createMediaClient`: `502 media_unreadable { status, contentType, sample }`; apps log, `503`  |
+| Case                                    | Behaviour                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `MEDIA_ENABLED` `false`/`0`/`off`       | every route `404`; the cron does nothing                                                                              |
+| No bucket                               | media `503 media_unavailable`; previews `503`; sweep returns 0                                                        |
+| The same bytes twice (any app)          | the one image, `deduped: true`                                                                                        |
+| Two uploads race the caps               | the insert re-checks atomically; the loser's bytes deleted                                                            |
+| A row insert throws                     | the bytes deleted, the error rethrown                                                                                 |
+| R2 delete fails after the row went      | logged; bytes stay unreferenced                                                                                       |
+| Two or more keyed apps not complete     | the sweep pauses                                                                                                      |
+| One keyed app not complete              | only that app's claimed, unplaced images can go                                                                       |
+| A copy's own report hasn't landed       | its source's unconfirmed reference keeps the picture (release `unconfirmed`, sweep counts it)                         |
+| A source's word after its copy reported | not recorded: the copy's own set stands                                                                               |
+| A reference gap looks like mass unuse   | the tripwire: one page, oldest first, logged as an error                                                              |
+| The app cannot draw (timeout, error)    | a stale private picture, else `503`                                                                                   |
+| No door configured for an app           | its items have no previews (`app_not_configured`)                                                                     |
+| Share password                          | the share doors answer `404` (an `<img>` can't send one)                                                              |
+| An answer the client can't read as JSON | `createMediaClient`: `502 media_unreadable { status, contentType, sample }` (a 5xx keeps its status); apps log, `503` |
 
 ## Security and trust
 
