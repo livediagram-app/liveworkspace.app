@@ -3,6 +3,7 @@
 // back as `{ ok: false, status, body }` rather than throwing, because most of them (a full gallery, an
 // unsupported file) are answers the app passes on to its editor as they are.
 
+import { readMediaAnswer, type MediaAnswer } from './answer';
 import type { MediaApp } from './apps';
 import { LIBRARY_PATH } from './library';
 import { libraryCalls } from './library-client';
@@ -30,9 +31,9 @@ import {
   type MediaUsageResponse,
 } from './wire';
 
-export type MediaResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; status: number; body: { error: string } & Record<string, unknown> };
+// An answer that does not read as JSON comes back as a 502 `media_unreadable` (./answer.ts), never as the caller's
+// input refused.
+export type MediaResult<T> = MediaAnswer<T>;
 
 export type MediaUpload = {
   owner: string;
@@ -72,10 +73,7 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     headers.set(MEDIA_APP_HEADER, app);
     return doFetch(`${base}/app${path}${query}`, { ...init, headers });
   };
-  const json = async <T>(res: Response): Promise<MediaResult<T>> => {
-    const body = (await res.json().catch(() => ({ error: 'invalid_body' }))) as never;
-    return res.ok ? { ok: true, value: body as T } : { ok: false, status: res.status, body };
-  };
+  const json = readMediaAnswer;
   const send = (method: string, value: unknown): RequestInit => ({
     method,
     headers: { 'Content-Type': 'application/json' },
