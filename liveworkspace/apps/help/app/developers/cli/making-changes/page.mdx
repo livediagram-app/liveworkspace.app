@@ -30,8 +30,6 @@ livediagram element insert "Auth flow" shape label="Verify" between API Cache
 livediagram element wrap "Auth flow" API Cache in frame label=Backend
 ```
 
-Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`, `insert` or `wrap`. `connect` needs no arrow between its two ends; a quoted one works too (`livediagram el connect "Auth flow" API "->" Cache`), but left unquoted the shell reads it as a redirect.
-
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -55,8 +53,6 @@ livedocuments element move "Launch deck" n3 below:n2
 livedocuments element insert "Launch deck" square label=Verify between n3 n4
 ```
 
-Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect` or `insert`.
-
 </AppNote>
 
 <AppNote app="livedesign">
@@ -70,9 +66,13 @@ livedesign element insert "Brand kit" square label=Verify between n3 n4
 livedesign element wrap "Brand kit" n3 n4 in frame label=Header
 ```
 
-Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`, `insert` or `wrap`, and `element detach` turns a component instance back into plain elements.
-
 </AppNote>
+
+<NotFor app="liveplanner">
+
+Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`<Per livediagram={<>, <code>insert</code> or <code>wrap</code></>} livedocuments={<> or <code>insert</code></>} livedesign={<>, <code>insert</code> or <code>wrap</code></>} all={<>, <code>insert</code> or <code>wrap</code></>} />.<ForApps app="livedesign"> `element detach` turns a component instance back into plain elements.</ForApps><ForApps app="livediagram"> `connect` needs no arrow between its two ends; a quoted one works too (`livediagram el connect "Auth flow" API "->" Cache`), but left unquoted the shell reads it as a redirect.</ForApps>
+
+</NotFor>
 
 ## Many Changes as One
 
@@ -85,8 +85,6 @@ livediagram edit "Auth flow" -f ops.txt
 cat ops.txt | livediagram edit "Auth flow" -f -
 ```
 
-The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists what you can write, and `livediagram guide edit` explains it in the terminal. To replace a whole tab, give `edit` a graph, Mermaid, PlantUML or elements file instead of operations: the CLI tells them apart by what is in them, and it is still one change you can undo. With a replacing file, `--layout auto` lays the elements out and `--layout preserve` keeps where they are, and `--tidy` untangles crossing arrows (operations refuse it): `livediagram edit "Auth flow" -f arch.json --tidy`.
-
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -95,8 +93,6 @@ The [Edit Operations Reference](/help/developers/working-with-documents/edit-ope
 liveplanner edit "Sprint 14" --tab Flow -f ops.txt
 cat ops.txt | liveplanner edit "Sprint 14" --tab Flow -f -
 ```
-
-The [Edit Operations Reference](/help/developers/working-with-projects/edit-operations/) lists what you can write, and `liveplanner guide edit` explains it in the terminal.
 
 </AppNote>
 
@@ -107,8 +103,6 @@ livedocuments edit "Launch deck" -f ops.txt
 cat ops.txt | livedocuments edit "Launch deck" -f -
 ```
 
-The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists what you can write, and `livedocuments guide edit` explains it in the terminal. To replace a whole tab, give `edit` an elements file instead of operations; it is still one change you can undo.
-
 </AppNote>
 
 <AppNote app="livedesign">
@@ -118,21 +112,15 @@ livedesign edit "Brand kit" -f ops.txt
 cat ops.txt | livedesign edit "Brand kit" -f -
 ```
 
-The [Edit Operations Reference](/help/developers/working-with-designs/edit-operations/) lists what you can write, and `livedesign guide edit` explains it in the terminal. To replace a whole tab, give `edit` an elements file instead of operations; it is still one change you can undo.
-
 </AppNote>
+
+The <Per livediagram={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} liveplanner={<a href="/help/developers/working-with-projects/edit-operations/">Edit Operations Reference</a>} livedocuments={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} livedesign={<a href="/help/developers/working-with-designs/edit-operations/">Edit Operations Reference</a>} all={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} /> lists what you can write, and <Per livediagram={<code>livediagram guide edit</code>} liveplanner={<code>liveplanner guide edit</code>} livedocuments={<code>livedocuments guide edit</code>} livedesign={<code>livedesign guide edit</code>} all={<>the app's <code>guide edit</code></>} /> explains it in the terminal.<NotFor app="liveplanner"> To replace a whole tab, give `edit` <Per livediagram="a graph, Mermaid, PlantUML or elements file" livedocuments="an elements file" livedesign="an elements file" all="an elements file (or, in livediagram, a graph, Mermaid or PlantUML file)" /> instead of operations<ForApps app="livediagram"> (the CLI tells them apart by what is in them)</ForApps>; it is still one change you can undo.</NotFor><ForApps app="livediagram"> With a replacing file, `--layout auto` lays the elements out and `--layout preserve` keeps where they are, and `--tidy` untangles crossing arrows (operations refuse it): `livediagram edit "Auth flow" -f arch.json --tidy`.</ForApps>
 
 `edit` is short for `changeset apply`. The whole file goes in as one change: all of it applies, or none of it does.
 
 ## What a Write Prints
 
-Each write prints what changed (one line per element), the new revision, the changeset's id and **the command that undoes it**.
-
-<AppNote app="livediagram,livedocuments,livedesign">
-
-It also prints a lint summary, so you know whether the tab is still sound.
-
-</AppNote>
+Each write prints what changed (one line per element), the new revision, the changeset's id and **the command that undoes it**.<NotFor app="liveplanner"> It also prints a lint summary, so you know whether the tab is still sound.</NotFor>
 
 `changeset ls` lists a tab's recent changesets, `changeset show` one of them, and `changeset revert` undoes one as a new changeset, leaving alone anything someone changed since and saying which. [Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/) shows each, with what they print.
 
@@ -225,39 +213,15 @@ livedesign folder create Brands                              # a folder in My Wo
 
 A create the server refuses (an unknown `--template`, for example) leaves nothing behind in your lists. `tab add` prints the `tab rm` that undoes it.
 
-<AppNote app="livediagram">
+<Per livediagram={<code>document share</code>} all={<code>share</code>} /> makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the <Noun />'s links (`--no-require-sign-in` lets them in again), and `--domains` lets in only accounts at the email domains you name (one rule for every link).
 
-`document share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the document's links (`--no-require-sign-in` lets them in again), and `--domains` lets in only accounts at the email domains you name (one rule for every link).
-
-</AppNote>
-
-<AppNote app="liveplanner,livedocuments,livedesign">
-
-`share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the <Noun />'s links (`--no-require-sign-in` lets them in again), and `--domains` lets in only accounts at the email domains you name (one rule for every link).
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments">
-
-`document rm` moves a <Noun /> to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `document restore` brings it back to its folder (or the top level, when that folder is gone). `document archive` puts a <Noun /> you own away in Archived, out of every list with its share links ended, and `document unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-`project rm` moves a plan to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `project restore` brings it back to its folder (or the top level, when that folder is gone). `project archive` puts a plan you own away in Archived, out of every list with its share links ended, and `project unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-`design rm` moves a design to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `design restore` brings it back to its folder (or the top level, when that folder is gone). `design archive` puts a design you own away in Archived, out of every list with its share links ended, and `design unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
-
-</AppNote>
+<Per livediagram={<code>document rm</code>} liveplanner={<code>project rm</code>} livedocuments={<code>document rm</code>} livedesign={<code>design rm</code>} all={<code>document rm</code>} /> moves a <Noun /> to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and <Per livediagram={<code>document restore</code>} liveplanner={<code>project restore</code>} livedocuments={<code>document restore</code>} livedesign={<code>design restore</code>} all={<code>document restore</code>} /> brings it back to its folder (or the top level, when that folder is gone). <Per livediagram={<code>document archive</code>} liveplanner={<code>project archive</code>} livedocuments={<code>document archive</code>} livedesign={<code>design archive</code>} all={<code>document archive</code>} /> puts a <Noun /> you own away in Archived, out of every list with its share links ended, and <Per livediagram={<code>document unarchive</code>} liveplanner={<code>project unarchive</code>} livedocuments={<code>document unarchive</code>} livedesign={<code>design unarchive</code>} all={<code>document unarchive</code>} /> moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
 
 ## Theme, Finish and Font
 
 A new <Noun /> or tab can start in a look of your choosing, and `tab style` changes the look of tabs you already have, as the editor's Tab Style does: colours still on the old theme move to the new one, and colours set by hand stay. Without `--tab`, `tab style` restyles every tab.
+
+<Per livediagram={<><code>document create</code> and <code>tab add</code></>} liveplanner={<><code>project create</code> and <code>tab add</code></>} livedocuments={<><code>document create</code> and <code>tab add</code></>} livedesign={<><code>design create</code> and <code>tab add</code></>} all={<><code>document create</code> and <code>tab add</code></>} /> take `--theme` and `--finish` (`flexible`, `professional`, `sketch` or `marker`), and `tab style` takes `--theme`, `--finish` and `--font`.<NotFor app="livediagram"> With no `--theme`, a new tab takes the <Noun />'s own theme<ForApps app="liveplanner">, so it matches the others</ForApps>.</NotFor>
 
 <AppNote app="livediagram">
 
@@ -269,7 +233,7 @@ livediagram tab style "Shop" --tab Payments --theme forest --font default
 livediagram tab style "Shop" --style auto                         # every tab
 ```
 
-`document create` and `tab add` take `--theme`, `--finish` (`flexible`, `professional`, `sketch` or `marker`), `--font`, `--style` (a look by kind of diagram, or `auto`), `--layout auto` or `preserve`, and `--tidy` to untangle crossing arrows. A replacing file's own theme and layout count, and the flags win over them. `--tabs <file>` makes several tabs at once from a JSON list, each with a `name` and a `graph`, `mermaid`, `elements` or `template`. `tab style` takes `--theme`, `--finish`, `--font` and `--style`, and skips a connected tab.
+`document create` and `tab add` also take `--font`, `--style` (a look by kind of diagram, or `auto`), `--layout auto` or `preserve`, and `--tidy` to untangle crossing arrows. A replacing file's own theme and layout count, and the flags win over them. `--tabs <file>` makes several tabs at once from a JSON list, each with a `name` and a `graph`, `mermaid`, `elements` or `template`. `tab style` also takes `--style`, and skips a connected tab.
 
 </AppNote>
 
@@ -282,7 +246,7 @@ liveplanner tab add "Launch" Metrics --dashboard dashboard.json   # a Dashboard 
 liveplanner tab style "Launch" --tab Roadmap --theme forest --font caveat
 ```
 
-`project create` takes `--theme` (for each tab that names none), `--finish` (`flexible`, `professional`, `sketch` or `marker`), and `--tabs <file>`: several tabs at once from a JSON list, each a template or elements. `--no-mark-used` keeps a new plan off Home's Most Used and Recent, which suits a batch. `tab add` takes `--theme` and `--finish` too, and `--dashboard <file>` for a Dashboard from JSON (its tabs, metrics, charts and notes). With no `--theme`, a new tab takes the plan's own theme, so it matches the others. `tab style` takes `--theme`, `--finish` and `--font`.
+`project create` applies `--theme` to each tab that names none, and takes `--tabs <file>`: several tabs at once from a JSON list, each a template or elements. `--no-mark-used` keeps a new plan off Home's Most Used and Recent, which suits a batch. `tab add` takes `--dashboard <file>` for a Dashboard from JSON (its tabs, metrics, charts and notes).
 
 </AppNote>
 
@@ -295,7 +259,7 @@ livedocuments tab add "Pitch" Appendix --template slide-deck --finish profession
 livedocuments tab style "Pitch" --style auto                       # every tab, a look that suits the words
 ```
 
-`document create` takes `-f` and `--template` together (the elements are added to the template), `--tabs <file>` for several tabs from a JSON list, and `--theme`, `--finish` (`flexible`, `professional`, `sketch` or `marker`), `--font`, `--layout auto` or `preserve`, `--style` (a recipe id, or `auto`) and `--design` (a page design id, `saved:<id>` or `auto`). `tab add` takes `-f` with `--template` too, and `--theme`, `--finish` and `--layout`; with no `--theme`, a new tab takes the document's own theme. `tab style` takes `--style`, `--theme`, `--font` and `--finish`, each over the recipe's.
+`document create` takes `-f` and `--template` together (the elements are added to the template), `--tabs <file>` for several tabs from a JSON list, and `--font`, `--layout auto` or `preserve`, `--style` (a recipe id, or `auto`) and `--design` (a page design id, `saved:<id>` or `auto`). `tab add` takes `-f` with `--template` too, and `--layout`. `tab style` also takes `--style`, and each flag wins over the recipe's.
 
 </AppNote>
 
@@ -308,7 +272,7 @@ livedesign tab add "Coffee app" Checkout -f checkout.json --layout preserve
 livedesign tab style "Coffee app" --theme forest --font lora       # every tab
 ```
 
-`design create` takes `-f` and `--template` together (the elements are added onto the template), `--theme` and `--finish` (`flexible`, `professional`, `sketch` or `marker`), winning over the file's, or `--tabs <file>` for up to 20 tabs from a JSON list. `tab add` takes `--theme`, `--finish` and `--layout auto` or `preserve`; with no `--theme`, a new tab takes the design's own theme. `tab style` takes `--theme`, `--finish` and `--font`.
+`design create` takes `-f` and `--template` together (the elements are added onto the template), or `--tabs <file>` for up to 20 tabs from a JSON list; its `--theme` and `--finish` win over the file's. `tab add` takes `--layout auto` or `preserve`.
 
 </AppNote>
 
@@ -318,17 +282,11 @@ The CLI has no permanent delete for a whole <Noun />, and `push` never deletes a
 
 `tab rm` deletes a whole tab, `rule rm` an Automations rule, and `comment delete` a comment an agent wrote.
 
-<AppNote app="livediagram">
+<NotFor app="liveplanner">
 
-`image rm` deletes a picture from your gallery.
+`image rm` deletes a picture from your gallery<ForApps app="livedocuments,livedesign">, and `page set --delete` a page with everything on it</ForApps>.
 
-</AppNote>
-
-<AppNote app="livedocuments,livedesign">
-
-`image rm` deletes a picture from your gallery, and `page set --delete` a page with everything on it.
-
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
 
@@ -368,17 +326,17 @@ livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless -
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
-
-`image add` prints the id an image element's `imageId` takes; uploading the same picture again gives back the one you already have. There is no Trash for pictures.
-
-</AppNote>
-
 <AppNote app="liveplanner">
 
 `image add <file or url>` uploads a picture for a plan's cards and prints its id.
 
 </AppNote>
+
+<NotFor app="liveplanner">
+
+`image add` prints the id an image element's `imageId` takes; uploading the same picture again gives back the one you already have. There is no Trash for pictures.
+
+</NotFor>
 
 ## Automations Rules
 
@@ -392,8 +350,6 @@ livediagram rule get "Auth flow" 2e63 > rule.txt   # edit rule.txt, then:
 livediagram rule set "Auth flow" 2e63 rule.txt
 ```
 
-`livediagram guide rules` is the how-to.
-
 </AppNote>
 
 <AppNote app="livedocuments">
@@ -403,8 +359,6 @@ livedocuments rule ls "Launch deck"
 livedocuments rule get "Launch deck" 2e63 > rule.txt   # edit rule.txt, then:
 livedocuments rule set "Launch deck" 2e63 rule.txt
 ```
-
-`livedocuments guide rules` is the how-to.
 
 </AppNote>
 
@@ -416,8 +370,6 @@ livedesign rule get "Brand kit" 2e63 > rule.txt   # edit rule.txt, then:
 livedesign rule set "Brand kit" 2e63 rule.txt
 ```
 
-`livedesign guide rules` is the how-to.
-
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -425,5 +377,11 @@ livedesign rule set "Brand kit" 2e63 rule.txt
 A plan's rules, with a worked example, are in [liveplanner CLI Commands](/help/developers/cli/liveplanner-commands/#automations).
 
 </AppNote>
+
+<NotFor app="liveplanner">
+
+<Per livediagram={<code>livediagram guide rules</code>} livedocuments={<code>livedocuments guide rules</code>} livedesign={<code>livedesign guide rules</code>} all={<>The app's <code>guide rules</code></>} /> is the how-to.
+
+</NotFor>
 
 </ArticleLayout>

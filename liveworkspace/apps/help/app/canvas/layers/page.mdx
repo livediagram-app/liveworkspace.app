@@ -21,15 +21,16 @@ Every tab starts with a single layer. Layers are stacking bands: everything on a
 </AppNote>
 
 <AppNote app="livedesign,livedocuments">
-  You don't manage layers yourself. A tab is laid out by its pages, so <AppName /> has no Layers
+  You don't manage layers yourself. A tab is laid out by its pages, so there is no Layers
   panel and no setting for one; for most pages one layer is all a tab ever has, and the stack builds
   itself as you bring things forward and send them back.
 </AppNote>
 
-<AppNote app="livedesign">
-  A [photo page](/help/pages/photo-pages/) has layers of its own, in the photo editor's **Layers**
-  tab.
-</AppNote>
+<ForApps app="livedesign">
+
+A [photo page](/help/pages/photo-pages/) has layers of its own, in the photo editor's **Layers** tab.
+
+</ForApps>
 
 ## How Layers Are Made
 
@@ -88,27 +89,13 @@ Exports match what you see: hidden layers are left out of PNG, SVG, PDF, and Mer
 
 </AppNote>
 
-<AppNote app="livedesign">
-  **Layers a tab already has.** A tab that came with layers (from a template, an import, or another
-  app) keeps them exactly as saved: their order, their opacity, and any layer that was hidden or
-  locked. A hidden layer stays off the page and out of every
-  [export](/help/account-and-data/exporting-designs/) and shared thumbnail, and a layer's opacity
-  carries through to exports. What sits on a locked layer can't be selected. New elements go on the
-  top layer that is neither hidden nor locked; while there is none, adding is paused and a notice
-  explains why.
-</AppNote>
+<NotFor app="livediagram">
 
-<AppNote app="livedocuments">
-  **Layers a tab already has.** A tab that came with layers (from a template, an import, or another
-  app) keeps them exactly as saved: their order, their opacity, and any layer that was hidden or
-  locked. A hidden layer stays off the page and out of every export; what sits on a locked layer
-  can't be selected. New elements go on the top layer that is neither hidden nor locked.
-</AppNote>
+**Layers a tab already has.** A tab that came with layers (from a template, an import, or another app) keeps them exactly as saved: their order, their opacity, and any layer that was hidden or locked. A hidden layer stays off the page and out of every <Per livedesign={<a href="/help/account-and-data/exporting-designs/">export</a>} livedocuments="export" all="export" /><ForApps app="livedesign"> and shared thumbnail, and a layer's opacity carries through to exports</ForApps>. What sits on a locked layer can't be selected. New elements go on the top layer that is neither hidden nor locked<ForApps app="livedesign">; while there is none, adding is paused and a notice explains why</ForApps>.
 
-<AppNote app="livedesign,livedocuments">
-  **Who can change layers.** Changing the stack is editing, so it needs edit access to the tab.
-  Viewers and Participants see the same stack but can't change it.
-</AppNote>
+**Who can change layers.** Changing the stack is editing, so it needs edit access to the tab. Viewers and Participants see the same stack but can't change it.
+
+</NotFor>
 
 <Note>
   You never have to think about layers to use <AppName />: a tab with one layer behaves exactly the

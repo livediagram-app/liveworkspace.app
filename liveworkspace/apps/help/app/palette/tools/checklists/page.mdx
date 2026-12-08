@@ -21,15 +21,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles('tools').filter((a) => a.slug !== 'checklists')}
 >
 
-A checklist is a card of checkable to-do rows, a visual home for the task lists that end up in plans. It is a real canvas element, so you can place, resize, recolour, lock and move it like anything else, and its colours follow the tab's [theme](/help/canvas/themes/) like any shape.
-
-<AppNote app="livediagram">
-  The task lists it holds are the kind that end up on agile boards, retros, and project plans.
-</AppNote>
-
-<AppNote app="livedesign,livedocuments">
-  The task lists it holds are the kind that end up in briefs, launch plans and project updates.
-</AppNote>
+A checklist is a card of checkable to-do rows, a visual home for the task lists that end up in plans. It is a real canvas element, so you can place, resize, recolour, lock and move it like anything else, and its colours follow the tab's [theme](/help/canvas/themes/) like any shape. The task lists it holds are the kind that end up <Per livediagram="on agile boards, retros, and project plans" all="in briefs, launch plans and project updates" />.
 
 <Figure caption="A checklist card with two rows ticked off: done rows strike through, and the footer counts progress.">
   <ChecklistCard />
@@ -48,25 +40,14 @@ A checklist is a card of checkable to-do rows, a visual home for the task lists 
 
 </AppNote>
 
-<AppNote app="livedesign">
+<NotFor app="livediagram">
 
 <Step n={1}>
-  Open the **Components** category on the palette strip (**Elements** on a wireframe page). On a
-  logo page, open the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/)
-  (`⌘K` or `Ctrl+K`), type "checklist" and pick it under **Add to canvas**.
+  Open the **Components** category on the palette strip<ForApps app="livedesign"> (**Elements** on a wireframe page)</ForApps>, or<ForApps app="livedesign"> on a logo page</ForApps> open the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`), type "checklist" and pick it under **Add to canvas**.
 </Step>
 
-</AppNote>
+</NotFor>
 
-<AppNote app="livedocuments">
-
-<Step n={1}>
-  Open the **Components** category on the palette strip, or open the [search
-  panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`), type
-  "checklist" and pick it under **Add to canvas**.
-</Step>
-
-</AppNote>
 <Step n={2}>
   Pick **Checklist**, then tap the canvas to drop one, or drag to draw it at a size. It starts with
   three unticked rows, "First task", "Second task" and "Third task", ready to overwrite.
@@ -77,9 +58,7 @@ A checklist is a card of checkable to-do rows, a visual home for the task lists 
 
 Clicking a checkbox on the canvas toggles that row, no edit mode needed. Done rows tick the box, **strike through** the text, and mute it, and a **done count** (for example "2/5") appears in the card's bottom-right corner once at least one row is done.
 
-Ticks **sync live**, so in a shared session everyone sees a box tick the moment it is clicked, and two people ticking different rows at once both land. A tick is the room's answer rather than an edit, so it is **not undoable**: click the box again to untick it. A tick changes the shared list, so only Editors can tick: for a Participant or a Viewer, or on a locked checklist or tab, the boxes don't respond.
-
-<AppNote app="livediagram">The boxes also don't respond on a locked layer.</AppNote>
+Ticks **sync live**, so in a shared session everyone sees a box tick the moment it is clicked, and two people ticking different rows at once both land. A tick is the room's answer rather than an edit, so it is **not undoable**: click the box again to untick it. A tick changes the shared list, so only Editors can tick: for a Participant or a Viewer, or on a locked checklist or tab, the boxes don't respond.<ForApps app="livediagram"> The boxes also don't respond on a locked layer.</ForApps>
 
 ## Editing the rows
 

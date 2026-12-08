@@ -73,18 +73,11 @@ Because the marquee starts on empty canvas, it never conflicts with dragging an 
   <HuddleMultiSelect />
 </Figure>
 
-<AppNote app="livediagram">
-  On a phone, and on a tablet worked by finger such as an iPad, the canvas starts on the [Hand
-  tool](/help/selection-modes/hand/), where a drag pans instead. Switch to
-  [Select](/help/selection-modes/select/) from the canvas tool menu (or press `V` on a keyboard) to
-  draw a marquee.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livedesign,livedocuments">
-  On a phone the canvas starts on the [Hand tool](/help/selection-modes/hand/), where a drag pans
-  instead. Switch to [Select](/help/selection-modes/select/) from the canvas tool menu (or press `V`
-  on a keyboard) to draw a marquee.
-</AppNote>
+On a phone<ForApps app="livediagram">, and on a tablet worked by finger such as an iPad,</ForApps> the canvas starts on the [Hand tool](/help/selection-modes/hand/), where a drag pans instead. Switch to [Select](/help/selection-modes/select/) from the canvas tool menu (or press `V` on a keyboard) to draw a marquee.
+
+</NotFor>
 
 <AppNote app="livehuddle">
   On a touch screen a one-finger drag on empty canvas pans the view instead of drawing a marquee.
@@ -99,19 +92,13 @@ Only Shift adds to a selection. A plain click, without Shift, always starts over
 
 To take everything on the tab at once, press `Cmd` / `Ctrl` + `A`.
 
-<Note>Shift + drag on an element drops a duplicate of it.</Note>
+<Note>
+  Shift + drag on an element drops a duplicate of it<Per livedesign=", rather than adding to the selection" livedocuments=", rather than adding to the selection" livehuddle=", rather than drawing a marquee" all="" />.
+</Note>
 
 <AppNote app="livediagram">
   In [Draw mode](/help/canvas/draw-mode/), holding Shift while you drag always draws a marquee that
   adds to the selection, even when the drag starts on top of an element.
-</AppNote>
-
-<AppNote app="livedesign,livedocuments">
-  Shift + drag on an element drops a duplicate of it, rather than adding to the selection.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Shift + drag that starts on an element drops a duplicate of it rather than drawing a marquee.
 </AppNote>
 
 ## Acting on a Selection
@@ -166,15 +153,7 @@ beside **Export** (see [Send to Plan](/help/collaboration/send-to-plan/)).
   <HuddleCanvasBasics.MultiSelectionBar />
 </Figure>
 
-You can also copy and paste the selection, delete it with Delete or Backspace, nudge it with the arrow keys (hold Shift for 10 pixels at a time), or open the right-click menu to restyle the lot at once.
-
-<AppNote app="livediagram,livedesign,livedocuments">
-  Locked members are kept when you delete.
-</AppNote>
-
-<AppNote app="livediagram,livedesign,livedocuments">
-  To give them all one element's look, use the [format painter](/help/selection-modes/format-painter/), which paints one element per click.
-</AppNote>
+You can also copy and paste the selection, delete it with Delete or Backspace, nudge it with the arrow keys (hold Shift for 10 pixels at a time), or open the right-click menu to restyle the lot at once.<NotFor app="livehuddle"> Locked members are kept when you delete. To give them all one element's look, use the [format painter](/help/selection-modes/format-painter/), which paints one element per click.</NotFor>
 
 <Tip>
   Clicking an empty patch of canvas clears the current selection (a right-click there does too, as

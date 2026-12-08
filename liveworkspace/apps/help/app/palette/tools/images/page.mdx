@@ -117,16 +117,11 @@ Other formats are turned away with a message listing the accepted ones. SVG is r
 
 ## Avatars
 
-The **Avatar** tile, places a circular photo of a person: an image element that starts square, keeps its proportions as you resize it, and is cropped to a circle. Tap or drag to place it, then double-click it to pick or upload the photo through the same picker. It suits org charts, team pages and personas.
+The **Avatar** tile places a circular photo of a person: an image element that starts square, keeps its proportions as you resize it, and is cropped to a circle. Tap or drag to place it, then double-click it to pick or upload the photo through the same picker. It suits org charts, team pages and personas.
 
-<AppNote app="livediagram">
-  The Avatar tile sits beside Image at the end of the **Layout** category.
-</AppNote>
-
-<AppNote app="livedesign">The Avatar tile is in the **Media** category's **People** group.</AppNote>
+The Avatar tile <Per livediagram={<>sits beside Image at the end of the <strong>Layout</strong> category</>} livedesign={<>is in the <strong>Media</strong> category's <strong>People</strong> group</>} livedocuments={<>is in the <strong>Media</strong> category after the embeds</>} all={<>is in the <strong>Layout</strong> or <strong>Media</strong> category</>} />.
 
 <AppNote app="livedocuments">
-  The Avatar tile is in the **Media** category after the embeds.
 
 **Cropping an image.**
 
@@ -177,22 +172,17 @@ Every image you upload is indexed in a personal gallery, shared across all your 
 - Deleting an image from the gallery removes the stored file. Any element still pointing at it shows a broken-image fallback, so delete only what you are sure is unused.
 - **Unused uploads are cleared automatically.** Once a day, <AppName /> removes images that are both more than 30 days old and used in no <Noun />, so abandoned uploads do not pile up. An image any <Noun /> still uses is kept no matter its age, and recent uploads are left alone until the 30-day window passes.
 
-<AppNote app="livedesign">
-  <Note>
-    Image uploads rely on storage on the server. When uploads are not available, the Image and
-    Avatar tiles are hidden, and an upload attempt explains that uploads are not available on that
-    server.
-  </Note>
-</AppNote>
+<ForApps app="livedesign,livedocuments">
 
-<AppNote app="livedocuments">
-  <Note>
-    When image uploads are not available, the Image, Avatar and Hero tiles are hidden, and an upload
-    attempt explains that uploads are not available on that server.
-  </Note>
-</AppNote>
+<Note>
+  <ForApps app="livedesign">Image uploads rely on storage on the server. </ForApps>When image uploads
+  are not available, the <Per livedesign="Image and Avatar tiles are" livedocuments="Image, Avatar and Hero tiles are" all="image tiles are" />
+  hidden, and an upload attempt explains that uploads are not available on that server.
+</Note>
 
-<AppNote app="livediagram,livedesign">Images also layer like everything else.</AppNote>
+</ForApps>
+
+<NotFor app="livedocuments">Images also layer like everything else.</NotFor>
 
 <Tip>
   Before deleting from the gallery, open the "Used in N <Noun plural />" badge to see exactly where

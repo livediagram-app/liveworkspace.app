@@ -19,11 +19,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("templates")}
 >
 
-A blank start is freeing, but sometimes you would rather start with structure already in place. Templates give you a ready-made <Noun /> as a starting point, so you can begin from something shaped roughly like what you need and adapt it, instead of building everything from nothing.
-
-<AppNote app="livediagram,livedesign,livedocuments">
-  Templates are filled with believable example content.
-</AppNote>
+A blank start is freeing, but sometimes you would rather start with structure already in place. Templates give you a ready-made <Noun /> as a starting point, so you can begin from something shaped roughly like what you need and adapt it, instead of building everything from nothing.<ForApps app="livediagram,livedesign,livedocuments"> Templates are filled with believable example content.</ForApps>
 
 <AppNote app="livehuddle">
   A meeting needs a place: rooms to walk into, a table to sit round, somewhere for everyone to
@@ -33,8 +29,10 @@ A blank start is freeing, but sometimes you would rather start with structure al
 
 ## Starting from a Template
 
+When you [create a new <Noun />](/new), it is made there and then, saved where new <Noun plural /> go (see [Default Folders](/help/explorer/folders/default-folders/)).
+
 <AppNote app="livediagram">
-  When you [create a new canvas](/new), it is made there and then, saved where new canvases go (see [Default Folders](/help/explorer/folders/default-folders/)), and asks nothing first. The empty tab opens on a start, where you choose what you are making (Diagram, Draw or Workshop): **Start Diagramming**, **Start Drawing** or **Start a Workshop**: its **Recommended** templates first, then every template of that mode in groups beside them, with a search. Click a template and the tab fills with it; from there it is an ordinary canvas, to move, edit, add to and delete from as on any canvas.
+  It asks nothing first. The empty tab opens on a start, where you choose what you are making (Diagram, Draw or Workshop): **Start Diagramming**, **Start Drawing** or **Start a Workshop**: its **Recommended** templates first, then every template of that mode in groups beside them, with a search. Click a template and the tab fills with it; from there it is an ordinary canvas, to move, edit, add to and delete from as on any canvas.
 
 Every new tab, and every tab you empty, offers the same start. Close it with its **×** to begin from a blank canvas; while the tab is still empty, **Show Templates** in the strip under the palette brings it back. Picked the wrong mode? The mode switch at the top of the start's list changes it while the tab is empty. In Draw the start is **Start Drawing**, with the pen already in hand, and since Draw has a dock rather than the palette, **Show Templates** sits in a pill at the top of the canvas.
 
@@ -46,13 +44,37 @@ The search at the top of a start looks in every mode, not just the tab's own. Ty
 </AppNote>
 
 <AppNote app="livedesign">
-  When you [create a new design](/new), it is made there and then, saved where new designs go (see [Default Folders](/help/explorer/folders/default-folders/)), and its empty tab opens on **Start Designing**: its **Recommended** templates first, then **Blank Pages**, then every template grouped by what it is for (**3D Printing**, **Branding**, **Shopping**, **Websites**, **Work** and the rest), with a search. Click a template and the tab fills with its pages; from there it is an ordinary design, to move, edit, add to and delete from as on any tab.
+  Its empty tab opens on **Start Designing**: its **Recommended** templates first, then **Blank Pages**, then every template grouped by what it is for (**3D Printing**, **Branding**, **Shopping**, **Websites**, **Work** and the rest), with a search. Click a template and the tab fills with its pages; from there it is an ordinary design, to move, edit, add to and delete from as on any tab.
 
 Every new tab, and every tab you empty, offers the same start. Close it with its **×** to begin from a blank page; while the tab is still empty, **Show Templates** in the strip under the palette brings it back.
 
-To see one kind of page only, use **All Pages** at the top of the categories and choose **Logo**, **Wireframe**, **Photo** or **3D Model**. Choose **Wireframe** and only the templates for app and website screens are left, in every category and in the search; a category with none of that kind steps out of the list. Community designs show only under **All Pages**. The start opens on **All Pages** every time.
+</AppNote>
 
-The search at the top of the start, **Find a template**, finds a template by its name, its description, its category, or the everyday words people use for it: try "logo", "brand", "dashboard", "travel" or "checkout". Every word you type has to match, and pressing the down arrow in the search box takes you to the first card it found.
+<AppNote app="livedocuments">
+  Its empty tab opens on **Start Making Pages**: **Blank Pages** first, one empty page of each kind, then every template in the same categories as below, grouped by what the document is for, with a search. Click a template and the tab fills with its pages; from there it is an ordinary document, to move, edit, add to and delete from as on any tab.
+
+Every new tab, and every tab you empty, offers the same start. It stays until you choose something: it has no **×**, and Escape or a click outside it does not close it. To begin from nothing, choose a blank from **Blank Pages**, the first group, and the tab gets one empty page of that kind. A document opened as a blank (**Start Blank**, or a blank's link) skips the start; while its tab is still empty, **Show Templates** in the strip under the palette brings it back.
+
+</AppNote>
+
+<AppNote app="livehuddle">
+  The empty tab then opens on **Start a Space**, on its **Recommended** templates, with the catalogue beside them and a search. Click a template and the tab fills with it; from there it is an ordinary canvas, to move, edit, add to and delete from as on any canvas.
+
+After each category's templates, Start a Space shows up to three Spaces people shared to the [Community](/help/collaboration/sharing/community/) under that category, the month's most liked (each with at least five likes in the past 30 days), marked **Community** with who made them. Choose one to make your own copy of it and open it; the tab you started from is left as it was. They show in a search too, by their titles. **Recommended** and the counts beside each category are templates only.
+
+Every new tab, and every tab you empty, offers the same start. Close it with its **×** to begin from a blank space: the tab gets an [Avatar Pad](/help/palette/avatar-pads/), a little below the middle, where people arrive, just as **Blank Space** gives it. If you take the pad away again and the tab is empty, **Show Templates** in the strip under the palette brings the start back.
+
+</AppNote>
+
+<ForApps app="livedesign,livedocuments">
+
+To see one kind of page only, use **All Pages** at the top of the categories and choose <Per livedesign={<><strong>Logo</strong>, <strong>Wireframe</strong>, <strong>Photo</strong> or <strong>3D Model</strong></>} livedocuments={<><strong>Slide Deck</strong>, <strong>Article</strong>, <strong>Infographic</strong> or <strong>Flashcards</strong></>} all={<><strong>Logo</strong>, <strong>Wireframe</strong>, <strong>Photo</strong> or <strong>3D Model</strong></>} />. Choose <Per livedesign={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} livedocuments={<><strong>Slide Deck</strong> and only the decks are</>} all={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} /> left, in every category and in the search; a category with none of that kind steps out of the list. Community <Noun plural /> show only under **All Pages**. The start opens on **All Pages** every time.
+
+The search at the top of the start, **Find a template**, finds a template by its name, its description, its category, or the everyday words people use for it: try <Per livedesign={<>"logo", "brand", "dashboard", "travel" or "checkout"</>} livedocuments={<>"powerpoint", "cv", "minutes", "flyer", "school" or "rfc"</>} all={<>"logo", "brand", "dashboard", "travel" or "checkout"</>} />. Every word you type has to match, and pressing the down arrow in the search box takes you to the first card it found.
+
+</ForApps>
+
+<AppNote app="livedesign">
 
 **From the Community.**
 
@@ -61,24 +83,8 @@ After a category's templates, **Start Designing** can show up to three designs p
 </AppNote>
 
 <AppNote app="livedocuments">
-  When you [create a new document](/new), it is made there and then, saved where new documents go (see [Default Folders](/help/explorer/folders/default-folders/)), and its empty tab opens on **Start Making Pages**: **Blank Pages** first, one empty page of each kind, then every template in the same categories as below, grouped by what the document is for, with a search. Click a template and the tab fills with its pages; from there it is an ordinary document, to move, edit, add to and delete from as on any tab.
-
-Every new tab, and every tab you empty, offers the same start. It stays until you choose something: it has no **×**, and Escape or a click outside it does not close it. To begin from nothing, choose a blank from **Blank Pages**, the first group, and the tab gets one empty page of that kind. A document opened as a blank (**Start Blank**, or a blank's link) skips the start; while its tab is still empty, **Show Templates** in the strip under the palette brings it back.
-
-To see one kind of page only, use **All Pages** at the top of the categories and choose **Slide Deck**, **Article**, **Infographic** or **Flashcards**. Choose **Slide Deck** and only the decks are left, in every category and in the search; a category with none of that kind steps out of the list. Community documents show only under **All Pages**. The start opens on **All Pages** every time.
-
-The search at the top of the start, **Find a template**, finds a template by its name, its description, its category, or the everyday words people use for it: try "powerpoint", "cv", "minutes", "flyer", "school" or "rfc". Every word you type has to match, and pressing the down arrow in the search box takes you to the first card it found.
 
 After each category's templates come up to three documents from the [Community](/help/collaboration/sharing/finding-community-documents/), marked **Community**: the ones people liked most in the past month (each with at least five likes in that time), with who made them. Choose one to make your own copy of it, which opens as a new document of yours. A search finds them by their title, after the templates. With no Community documents that popular yet, or with the Community turned off, the start shows its templates alone.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-  When you [create a new space](/new), the space is made there and then, saved where new spaces go (see [Default Folders](/help/explorer/folders/default-folders/)). The empty tab then opens on **Start a Space**, on its **Recommended** templates, with the catalogue beside them and a search. Click a template and the tab fills with it; from there it is an ordinary canvas, to move, edit, add to and delete from as on any canvas.
-
-After each category's templates, Start a Space shows up to three Spaces people shared to the [Community](/help/collaboration/sharing/community/) under that category, the month's most liked (each with at least five likes in the past 30 days), marked **Community** with who made them. Choose one to make your own copy of it and open it; the tab you started from is left as it was. They show in a search too, by their titles. **Recommended** and the counts beside each category are templates only.
-
-Every new tab, and every tab you empty, offers the same start. Close it with its **×** to begin from a blank space: the tab gets an [Avatar Pad](/help/palette/avatar-pads/), a little below the middle, where people arrive, just as **Blank Space** gives it. If you take the pad away again and the tab is empty, **Show Templates** in the strip under the palette brings the start back.
 
 </AppNote>
 
@@ -240,56 +246,29 @@ Each template arrives as real elements rather than a picture: a room's walls, a 
 
 ## Changing the Theme
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  A new <Noun /> starts on the Default theme, and a template picked on a start takes the tab's
-  current theme. Once you are on the canvas, open the **Tab Style** dialog and try a different
-  [theme](/help/canvas/themes/): it recolours the whole template at once.
-</AppNote>
+<ForApps app="livediagram,livedesign,livedocuments">
+
+A new <Noun /> starts on the Default theme, and a template picked on a start takes the tab's current theme. Once you are on the canvas, open the **Tab Style** dialog and try a different [theme](/help/canvas/themes/): it recolours the whole template at once. Click the <Per livediagram={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livedesign={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livedocuments={<><strong>Style</strong> button on a page's title bar</>} all={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} /> to open it.
+
+</ForApps>
 
 <AppNote app="livehuddle">
   A template's look is fixed: livehuddle has no theme or background to change, so a Space keeps the
   look its template gives it.
 </AppNote>
 
-<AppNote app="livediagram,livedesign">
-  Click the **Theme & Canvas** button in the bottom-right corner (named **Style** on a wide screen)
-  to open it.
-</AppNote>
+<ForApps app="livediagram,livedesign,livedocuments">
 
-<AppNote app="livedocuments">Click the **Style** button on a page's title bar to open it.</AppNote>
-
-<AppNote app="livediagram,livedesign,livedocuments">
-  **Clearing the example content.** Some templates arrive filled in with examples that show how they are used. While the tab still holds them, a bar under the palette says **Example content shows how this works.** with two buttons:
+**Clearing the example content.** Some templates arrive filled in with examples that show how they are used. While the tab still holds them, a bar under the palette says **Example content shows how this works.** with two buttons:
 
 - **Clear Example Content** empties the example notes, checklist rows and ticks, table cells and chart figures, and keeps the rest: every element stays where it is and looks as it did, with its headings and titles.
 - **Keep It** keeps the examples as your own.
 
 Either one is a single step, so **Undo** brings the examples back. Only an Editor sees the bar.
 
-</AppNote>
+The examples are things like <Per livediagram="the Eisenhower Matrix's notes in each quadrant, a retro's notes and its action checklist" livedesign="the figures in the Web App Wireframe's chart and a wireframe's sample sentences" livedocuments="a Live Card's notes, the figures in a Quarterly Review's chart and a slide's or a poster's sample sentences" all="a retro's notes, the figures in a chart and a slide's sample sentences" />.<ForApps app="livediagram"> Clearing also empties the sample lines a few templates write as free text (the Fishbone's causes, the Timeline's milestone lines, the Roadmap's outcomes, the Venn's tested ideas), and keeps each element's prompts and keys.</ForApps><ForApps app="livedesign,livedocuments"> Clearing also empties the body copy written in text boxes: plain sentences, not bold titles, headings, single words or figures.<ForApps app="livedesign"> A logo's words stay too.</ForApps> Anything you have already typed, ticked or changed stays as you left it.</ForApps>
 
-<AppNote app="livediagram">
-  The examples are things like the Eisenhower Matrix's notes in each quadrant, a retro's notes and
-  its action checklist. Clearing also empties the sample lines a few templates write as free text
-  (the Fishbone's causes, the Timeline's milestone lines, the Roadmap's outcomes, the Venn's tested
-  ideas), and keeps each element's prompts and keys.
-</AppNote>
-
-<AppNote app="livedesign,livedocuments">
-  Clearing also empties the body copy written in text boxes: plain sentences, not bold titles,
-  headings, single words or figures. Anything you have already typed, ticked or changed stays as you
-  left it.
-</AppNote>
-
-<AppNote app="livedesign">
-  The examples are things like the figures in the Web App Wireframe's chart and a wireframe's sample
-  sentences. A logo's words stay too.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The examples are things like a Live Card's notes, the figures in a Quarterly Review's chart and a
-  slide's or a poster's sample sentences.
-</AppNote>
+</ForApps>
 
 ## Making It Your Own
 
@@ -300,12 +279,14 @@ A template is just a head start, not a constraint. Everything in it is fully edi
   categories, and move the walls.
 </AppNote>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  <Tip>
-    Templates pair naturally with themes: pick a template that fits your content, then try a few
-    themes from the Tab Style dialog to find the look you want. Double-click a theme to apply it and
-    close the dialog in one go.
-  </Tip>
-</AppNote>
+<ForApps app="livediagram,livedesign,livedocuments">
+
+<Tip>
+  Templates pair naturally with themes: pick a template that fits your content, then try a few
+  themes from the Tab Style dialog to find the look you want. Double-click a theme to apply it and
+  close the dialog in one go.
+</Tip>
+
+</ForApps>
 
 </ArticleLayout>

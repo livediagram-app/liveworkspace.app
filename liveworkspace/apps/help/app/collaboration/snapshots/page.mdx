@@ -30,11 +30,11 @@ Snapshots live in **History**: open **Tools** in the footer and press **History*
 
 Each snapshot sits on History's timeline at the time it was taken, marked **Snapshot**, with its name, who took it, how long ago and its size. The latest **five** are kept: when five are there, the form says which one taking another will remove, and the oldest goes. With subscriptions on, the tier of whoever owns the <Noun /> sets what is kept: the latest five for 7 days each on Free, the latest 50 with no time limit on Pro and Pro for Teams.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  A snapshot an [automation rule](/help/tools/automations/#revert-to-snapshot) reverts to is kept
-  apart from the five: History marks it **Kept by a Rule** and offers no Delete while a rule names
-  it. A snapshot a rule takes shows the rule's name in place of who took it.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
+
+A snapshot an [automation rule](/help/tools/automations/#revert-to-snapshot) reverts to is kept apart from the five: History marks it **Kept by a Rule** and offers no Delete while a rule names it. A snapshot a rule takes shows the rule's name in place of who took it.
+
+</NotFor>
 
 <AppNote app="livediagram">
   Signed in on your own or your team's canvas, History shows the canvas's timeline with each
@@ -78,19 +78,11 @@ Reverting replaces everyone's work since that snapshot, so first it takes a snap
 
 Everyone who has the <Noun /> open sees it reload onto the reverted version straight away, so nobody keeps working on what was replaced.
 
-<AppNote app="livediagram">
-  It also restores the canvas's comment threads and the slide deck.
-</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign">
 
-<AppNote app="livedesign">
-  It also restores the component library, and the comment threads on the design's elements come back
-  as they were.
-</AppNote>
+It also restores <Per livediagram="the slide deck" livedocuments="the slide deck" livedesign="the component library" all="the slide deck or the component library" />, and the comment threads <ForApps app="livedocuments,livedesign">on the <Noun />'s elements </ForApps>come back as they were.
 
-<AppNote app="livedocuments">
-  It also restores the slide deck, and the comment threads on the document's elements come back as
-  they were.
-</AppNote>
+</ForApps>
 
 <AppNote app="liveknowledge">
   It also restores the Review Period and the Knowledgebase Style. Automations rules stay as they
@@ -109,9 +101,7 @@ Everyone who has the <Noun /> open sees it reload onto the reverted version stra
 
 ## Deleting a Snapshot
 
-Press the bin on a snapshot. It is deleted at once, with no question, and can't be brought back.
-
-<AppNote app="livedesign,livehuddle">The bin is labelled **Delete snapshot**.</AppNote>
+Press the bin on a snapshot. It is deleted at once, with no question, and can't be brought back.<ForApps app="livedesign,livehuddle"> The bin is labelled **Delete snapshot**.</ForApps>
 
 ## Who Can Use Snapshots
 

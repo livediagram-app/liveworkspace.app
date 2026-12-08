@@ -18,35 +18,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("cli")}
 >
 
-<AppNote app="livediagram">
-
-`livediagram` is a command line for the livediagram API. It is built first for **coding agents** (an agent working in your repository, or one changing a diagram while you talk to it) and second for **scripts**: finding canvases, reading a tab as text, changing it with edit operations, answering comments, and syncing canvases to files.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-`liveplanner` is a command line for the liveplanner API. It is built first for **coding agents** (an agent working in your repository, or one updating your board while you talk to it) and second for **scripts**: finding plans, reading a tab as text, adding and moving cards, filling in Sheets, answering comments, and syncing plans to files.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-`livedocuments` is a command line for the livedocuments API. It is built first for **coding agents** (an agent working in your repository, or one changing a document while you talk to it) and second for **scripts**: finding documents, reading a tab as text, changing it with edit operations, answering comments, and syncing documents to files.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-`livedesign` is a command line for the livedesign API. It is built first for **coding agents** (an agent working in your repository, or one changing a design while you talk to it) and second for **scripts**: finding designs, reading a tab as text, changing it with edit operations, answering comments, and syncing designs to files.
-
-</AppNote>
-
-<AppNote app="liveknowledge">
-
-`liveknowledge` is a command line for a Knowledgebase: reading, searching and writing its pages from a terminal, a script or a coding agent. Its own commands are on [The liveknowledge CLI](/help/developers/liveknowledge-cli/). This page and the ones under it cover what it shares with every other app's CLI: installing, signing in, scripting and troubleshooting.
-
-</AppNote>
+<Cli /> is a command line for <Per livediagram="the livediagram API" liveplanner="the liveplanner API" livedocuments="the livedocuments API" livedesign="the livedesign API" liveknowledge="a Knowledgebase" all="every liveworkspace app" />. It is built first for **coding agents** (an agent working in your repository, or one changing your work while you talk to it) and second for **scripts**: <Per livediagram="finding canvases, reading a tab as text, changing it with edit operations, answering comments, and syncing canvases to files" liveplanner="finding plans, reading a tab as text, adding and moving cards, filling in Sheets, answering comments, and syncing plans to files" livedocuments="finding documents, reading a tab as text, changing it with edit operations, answering comments, and syncing documents to files" livedesign="finding designs, reading a tab as text, changing it with edit operations, answering comments, and syncing designs to files" liveknowledge="reading, searching and writing its pages" all="finding your work, reading it as text, changing it, answering comments, and syncing it to files" />.<ForApps app="liveknowledge"> `liveknowledge`'s own commands are on [The liveknowledge CLI](/help/developers/liveknowledge-cli/); this page and the ones under it cover what it shares with every other app's CLI: installing, signing in, scripting and troubleshooting.</ForApps>
 
 It sits beside the [MCP server](/help/account-and-data/connect-ai-mcp/), not in place of it. Both call the same [API](/help/developers/api-overview/) with an [API token](/help/account-and-data/api-tokens/), and the API owns every change, so an older copy of the CLI never writes the old way.
 
@@ -65,43 +37,19 @@ npm install -g liveworkspace
 liveworkspace --version
 ```
 
-<AppNote app="livediagram">
+Each app's command is the same as `liveworkspace` and the app's word:
 
-`livediagram …` is the same as `liveworkspace diagram …`. The examples use the installed `livediagram`; with `npx`, put `npx liveworkspace diagram` in its place.
+| Command           | Is the same as                |
+| ----------------- | ----------------------------- |
+| `livediagram …`   | `liveworkspace diagram …`     |
+| `liveplanner …`   | `liveworkspace plan …`        |
+| `livedocuments …` | `liveworkspace doc …`         |
+| `livedesign …`    | `liveworkspace design …`      |
+| `liveknowledge …` | `liveworkspace knowledge …`   |
 
-If you installed the older `@livediagram/cli` package, remove it first with `npm uninstall -g @livediagram/cli`: both install a `livediagram` command. Its sign-in does not carry over, so sign in once more.
+The examples use the installed commands; with `npx`, put `npx liveworkspace` and the app's word in their place.
 
-</AppNote>
-
-<AppNote app="liveplanner">
-
-`liveplanner …` is the same as `liveworkspace plan …`. The examples use the installed `liveplanner`; with `npx`, put `npx liveworkspace plan` in its place.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-`livedocuments …` is the same as `liveworkspace doc …`. The examples use the installed `livedocuments`; with `npx`, put `npx liveworkspace doc` in its place.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-`livedesign …` is the same as `liveworkspace design …`. The examples use the installed `livedesign`; with `npx`, put `npx liveworkspace design` in its place.
-
-</AppNote>
-
-<AppNote app="liveknowledge">
-
-`liveknowledge …` is the same as `liveworkspace knowledge …`. The examples use the installed `liveknowledge`; with `npx`, put `npx liveworkspace knowledge` in its place.
-
-</AppNote>
-
-<AppNote app="liveplanner,livedocuments,livedesign,liveknowledge">
-
-If you have the older `@livediagram/cli` package installed, remove it first with `npm uninstall -g @livediagram/cli`: both install a `livediagram` command.
-
-</AppNote>
+If you installed the older `@livediagram/cli` package, remove it first with `npm uninstall -g @livediagram/cli`: both install a `livediagram` command.<ForApps app="livediagram"> Its sign-in does not carry over, so sign in once more.</ForApps>
 
 `liveworkspace` on its own does a few things for every app at once:
 
@@ -126,7 +74,7 @@ Every app's commands take a ref of their own kind wherever they take a file, so 
 
 ## Sign In
 
-You need a <AppName /> account: the CLI acts as you, through an API token, and never as a guest. You sign in **once, for every app**:
+You need a liveworkspace account: the CLI acts as you, through an API token, and never as a guest. You sign in **once, for every app**:
 
 ```bash
 liveworkspace auth login            # in your browser
@@ -208,11 +156,11 @@ liveknowledge suggest Handbook Deploying --reason "Moved in March" --old "on Tue
 
 </AppNote>
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="liveknowledge">
 
 Every write prints what changed, the new revision and the command that undoes it. Wherever a command takes a <Noun />, you can give its name, the start of its id, or a pasted link.
 
-</AppNote>
+</NotFor>
 
 Commands are a resource, then a verb (`tab view`, `auth login`), and a few stand alone (`edit`, `wait`, `pull`). When you are stuck, ask the CLI itself: help is kept short on purpose, and the longer how-tos are under `guide`.
 
@@ -268,6 +216,11 @@ liveknowledge guide knowledgebase   # how to read, suggest and write
 
 ## The Rest of This Guide
 
+- [Using the CLI with a Coding Agent](/help/developers/cli/coding-agents/): the agent skill, guides and tokens.
+- [Scripting the CLI: Output and Exit Codes](/help/developers/cli/scripting/): JSON, quiet mode, exit codes and retries.
+- [CLI Sign-In, Profiles and Privacy](/help/developers/cli/sign-in-profiles-and-privacy/): tokens, other hosts, updates and what is counted.
+- [CLI Troubleshooting](/help/developers/cli/troubleshooting/): what an error means and how to fix it.
+
 <AppNote app="livediagram,liveplanner,livedocuments,livedesign">
 
 - [Finding and Reading with the CLI](/help/developers/cli/finding-and-reading/): list your work, name it, and choose a view.
@@ -276,6 +229,8 @@ liveknowledge guide knowledgebase   # how to read, suggest and write
 - [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/): copies on disk, backups and pictures.
 
 </AppNote>
+
+Each app's own commands:
 
 <AppNote app="livediagram">
 
@@ -306,10 +261,5 @@ liveknowledge guide knowledgebase   # how to read, suggest and write
 - [The liveknowledge CLI](/help/developers/liveknowledge-cli/): reading, searching and writing a Knowledgebase, import and export.
 
 </AppNote>
-
-- [Using the CLI with a Coding Agent](/help/developers/cli/coding-agents/): the agent skill, guides and tokens.
-- [Scripting the CLI: Output and Exit Codes](/help/developers/cli/scripting/): JSON, quiet mode, exit codes and retries.
-- [CLI Sign-In, Profiles and Privacy](/help/developers/cli/sign-in-profiles-and-privacy/): tokens, other hosts, updates and what is counted.
-- [CLI Troubleshooting](/help/developers/cli/troubleshooting/): what an error means and how to fix it.
 
 </ArticleLayout>

@@ -48,15 +48,10 @@ Both pickers show each name in its own typeface, so you can see the voice before
 
 Right-click the element, open **Appearance**, then **Text**, and expand **Font**. Click a tile to set that typeface on the element alone; with a mouse, hovering a tile previews it on the canvas first. The **Text** section only appears once the element has a label, so type something first. Select several elements and the multi-selection menu's **Text** row sets the font on all of them at once.
 
-<AppNote app="livediagram">
+<AppNote app="livediagram,livedesign">
   You can press the **More** button on the element's toolbar instead, which is the way in on a touch
-  screen. In the multi-selection menu, Text is in the menu itself, not under Appearance.
-</AppNote>
-
-<AppNote app="livedesign">
-  You can press the **More** button on the element's toolbar instead, which is the way in on a touch
-  screen. In the multi-selection menu, the **Text** row sits beside Appearance rather than inside
-  it.
+  screen. In the multi-selection menu, the **Text** row sits in the menu itself, beside Appearance
+  rather than inside it.
 </AppNote>
 
 <AppNote app="livedocuments">On a touch screen, use a long press.</AppNote>
@@ -75,11 +70,7 @@ Right-click the element, open **Appearance**, then **Text**, and expand **Font**
   <DocumentsCanvasBasics.ElementFontMenu />
 </Figure>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  Arrows are the exception: an arrow's **Caption** section covers bold, italic, underline,
-  strikethrough, size and colour, but offers no font picker, so an arrow's caption follows the tab's
-  font.
-</AppNote>
+Arrows are the exception: an arrow's **Caption** section covers bold, italic, underline, strikethrough, size and colour, but offers no font picker, so an arrow's caption follows the tab's font.
 
 <AppNote app="livedesign">
   **Display faces on a logo page.** A wordmark wants a display face. On a [logo
@@ -91,21 +82,10 @@ Right-click the element, open **Appearance**, then **Text**, and expand **Font**
 
 ## Setting a Tab Default
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  To set the typeface for everything on a tab at once, open the **Tab Style** dialog, and press
-  **Text** under **Fine-tune** to open its panel. The **Tab Style** bar across the panel's top
-  returns you to the dialog's home.
-</AppNote>
+To set the typeface for everything on a tab at once, open the **Tab Style** dialog, and press **Text** under **Fine-tune** to open its panel. The **Tab Style** bar across the panel's top returns you to the dialog's home.
 
-
-
-<AppNote app="livediagram">
-  Open it with the **Theme & Canvas** button in the bottom-right corner of the editor (named
-  **Style** on a wide screen).
-</AppNote>
-
-<AppNote app="livedesign">
-  Open it with the **Theme & Canvas** button in the bottom-right corner of the editor.
+<AppNote app="livediagram,livedesign">
+  Open it with the **Theme & Canvas** button in the bottom-right corner of the editor<ForApps app="livediagram"> (named **Style** on a wide screen)</ForApps>.
 </AppNote>
 
 <AppNote app="livedocuments">
@@ -122,18 +102,11 @@ Right-click the element, open **Appearance**, then **Text**, and expand **Font**
   <DiagramCanvasBasics.LookAndFeelFont />
 </Figure>
 
-<AppNote app="livediagram,livedesign,livedocuments">
 - **Preview** at the top shows a small sample in the tab's font, size and finish.
 - **Typeface** is a carousel of cards, six to a page, each showing its name in its own face. Picking one letters the whole tab in it at once: it becomes the tab's font, and any element that had its own font follows the tab again. **Editor default** clears the tab font, back to <AppName />'s built-in face.
 - **Size of New Text** has the **Text Size** slider with the **Scale** icon beside it. The preview follows the slider as you drag. Setting a size sets every label already on the tab to it, and each element you add from then on takes it too. A new <Noun /> starts at Small, and a tab you add takes the font and size of the tab you added it from.
 
-Every pick is an ordinary edit, so undo takes it back.
-
-</AppNote>
-
-<AppNote app="livediagram,livedesign">The slider runs from 6 to 48 pixels.</AppNote>
-
-<AppNote app="livedocuments">The slider runs from 24 to 72 pixels.</AppNote>
+The slider runs from <Per livediagram="6 to 48" livedesign="6 to 48" livedocuments="24 to 72" /> pixels. Every pick is an ordinary edit, so undo takes it back.
 
 ## How the Levels Combine
 
@@ -144,11 +117,7 @@ Any piece of text resolves its font in order: an element's own font wins first, 
   are written in a marker face unless you give them a font of your own.
 </AppNote>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  Arrows follow the same rules: there is no font picker for them, so they normally use the tab
-  default, but a font applied another way (for example with the [format
-  painter](/help/selection-modes/format-painter/)) sticks to the arrow like any other override.
-</AppNote>
+Arrows follow the same rules: there is no font picker for them, so they normally use the tab default, but a font applied another way (for example with the [format painter](/help/selection-modes/format-painter/)) sticks to the arrow like any other override.
 
 Fonts travel with your work: exports to PNG, SVG and PDF carry the faces you used.
 

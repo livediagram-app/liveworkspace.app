@@ -13,17 +13,7 @@ export const metadata = helpMetadata({
 
 An action attaches a named piece of work to an element and hands it to a teammate. Where a comment starts a conversation, an action assigns an outcome: it has a name, an optional description, an assignee, and a done state. Use them to turn a review into a to-do list that lives right on the <Noun />.
 
-Anyone who can edit the <Noun /> can assign an action to **themselves**, signed in or not, so actions also work as personal to-dos on a <Noun />. Assigning to other people is built on teams. For a <Noun /> in a team's shared library, the picker offers that team's members: joined ones, and invited ones who haven't accepted yet. Those are marked with an **Invited** badge; they get access to the <Noun /> when they join, and the optional email goes to their invite address.
-
-<AppNote app="livediagram,livedocuments">
-  Read more about shared libraries in [Team Shared
-  Library](/help/collaboration/teams/team-shared-documents/).
-</AppNote>
-
-<AppNote app="livedesign">
-  Read more about shared libraries in [Team Shared
-  Designs](/help/collaboration/teams/team-shared-designs/).
-</AppNote>
+Anyone who can edit the <Noun /> can assign an action to **themselves**, signed in or not, so actions also work as personal to-dos on a <Noun />. Assigning to other people is built on teams. For a <Noun /> in a team's shared library, the picker offers that team's members: joined ones, and invited ones who haven't accepted yet. Those are marked with an **Invited** badge; they get access to the <Noun /> when they join, and the optional email goes to their invite address. Read more about shared libraries in <Per livedesign={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Designs</a>} all={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} />.
 
 A personal <Noun /> is self-assign only, but the dialog offers the fix inline: under "Move this <Noun /> into a team library to assign teammates", pick one of your teams and the <Noun /> moves into its shared library on the spot, so its members become assignable without leaving the editor. As a guest, the dialog suggests signing in and joining a team instead.
 
@@ -38,13 +28,8 @@ A personal <Noun /> is self-assign only, but the dialog offers the fix inline: u
 
 <Step n={2}>
   In **Assign an Action**, give it an **Action name** (up to 200 characters), add a **Description**
-  if the work needs more context, and pick **Myself** or a member of the <Noun />
-  's team.
+  (up to 2,000 characters) if the work needs more context, and pick **Myself** or a member of the <Noun />'s team.
 </Step>
-
-<AppNote app="livediagram,livedocuments,livedesign">
-  The **Description** takes up to 2,000 characters.
-</AppNote>
 
 <Step n={3}>
   When you pick a teammate, an **Email (their name) about this action** switch appears, already on.
@@ -88,14 +73,11 @@ Click an action's badge to open its popover:
 - The pencil reopens the dialog to change the name, description, status or assignee, then **Save action**. Handing the action to a new person offers the email switch again, for the new assignee.
 - The bin removes the action from the element entirely: press it, then **Confirm**.
 
-<AppNote app="livediagram">
-  The pencil opens **Edit Action**, where **Status** is **Open**, **Done** or **Won’t Do**. **Delete
-  Action** in the edit dialog removes the action too, with **Confirm Delete**.
-</AppNote>
+<ForApps app="livediagram,livedesign">
 
-<AppNote app="livedesign">
-  **Delete Action** in the edit dialog removes the action too, with **Confirm Delete**.
-</AppNote>
+<ForApps app="livediagram">The pencil opens **Edit Action**, where **Status** is **Open**, **Done** or **Won’t Do**. </ForApps>**Delete Action** in the edit dialog removes the action too, with **Confirm Delete**.
+
+</ForApps>
 
 Someone on a Participant or Viewer share link can read actions but not complete, edit or delete them.
 

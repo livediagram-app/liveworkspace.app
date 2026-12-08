@@ -17,33 +17,23 @@ export const metadata = helpMetadata({
   categorySlug="canvas"
 >
 
-A drop shadow lifts an element off the canvas: cards read as cards, hero shapes get depth, and a key element separates from a busy background. The **Shadow** controls live in the element's right-click menu: open **Appearance**, and **Shadow** sits right after Border. They work on anything that draws a visible body, such as sticky notes and images.
+A drop shadow lifts an element off the canvas: cards read as cards, hero shapes get depth, and a key element separates from a busy background. The **Shadow** controls live in the element's right-click menu: open **Appearance**, and **Shadow** sits right after Border. They work on anything that draws a visible body, such as sticky notes and images.<NotFor app="livedocuments"> You can also use the **⋯** button on the selection toolbar.</NotFor><ForApps app="livedocuments"> On a touch screen, use a long press.</ForApps>
+
+Shadows work on shapes (icons, stickers and data shapes included), <Per livediagram="videos and link cards" livedesign="link cards and videos" livedocuments="pictures, link cards and videos" all="link cards and videos" /> too. <Per livediagram="Text, arrows, freehand strokes, tables and annotations" livedesign="Text, arrows, freehand strokes, tables and annotations" livedocuments="Arrows, freehand strokes, margin notes and tables" all="Arrows, freehand strokes and tables" /> don't carry shadows (a rectangular shadow under a line<NotFor app="livedocuments"> or a run of text</NotFor> reads as a glitch, not a style).
 
 <AppNote app="livediagram">
-  You can also use the **⋯** button on the selection toolbar. Shadows work on shapes (icons,
-  stickers and data shapes included), videos and link cards too. An image has no colours or border,
-  so its Appearance holds the Shadow alone. Notes on an event storming board skip it: their look is
-  the notation. Text, arrows, freehand strokes, tables and annotations don't carry shadows (a
-  rectangular shadow under a line or a run of text reads as a glitch, not a style).
+  An image has no colours or border, so its Appearance holds the Shadow alone. Notes on an event
+  storming board skip it: their look is the notation.
 </AppNote>
 
 <AppNote app="livedesign">
-  You can also use the **⋯** button on the selection toolbar. Shadows work on shapes (icons,
-  stickers and data shapes included), link cards and videos too. On an image, icon or data shape the
-  shadow follows what is drawn rather than the box around it. Text, arrows, freehand strokes, tables
-  and annotations don't carry shadows (a rectangular shadow under a line or a run of text reads as a
-  glitch, not a style).
+  On an image, icon or data shape the shadow follows what is drawn rather than the box around it.
 </AppNote>
 
 <AppNote app="livedocuments">
-  On a touch screen, use a long press. Shadows work on shapes (icons, stickers and data shapes
-  included), pictures, link cards and videos too. On a **text** element the shadow sits behind the
-  letters themselves, a soft lift for a headline over a photo, rather than behind a box. Arrows,
-  freehand strokes, margin notes and tables don't carry shadows (a rectangular shadow under a line
-  reads as a glitch, not a style).
+  On a **text** element the shadow sits behind the letters themselves, a soft lift for a headline
+  over a photo, rather than behind a box.
 </AppNote>
-
-
 
 <Figure caption="The Shadow category: None and four presets over four sliders, with Drop lifting the card beside it.">
   <ShadowCategory />

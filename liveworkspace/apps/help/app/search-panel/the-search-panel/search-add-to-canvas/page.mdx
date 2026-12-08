@@ -29,28 +29,7 @@ Inside the editor, the [search panel](/help/search-panel/the-search-panel/) is n
 
 When a search matches a palette item, it appears in an **Add to canvas** group, each row marked with a plus-in-a-box. Picking one closes the panel and does what pressing the tile does.
 
-<AppNote app="livedesign,livedocuments">
-  Every palette tile is searchable: shapes, text, sticky notes, tables, charts, images, embeds,
-  concept graphics and components, plus every icon and sticker. Most arm the same tap-or-drag
-  placement the palette uses, so you then drop the element exactly where you want it. It is the
-  quickest route from "I need a rocket icon" to having it on the page.
-</AppNote>
-
-<AppNote app="livediagram">
-  Every palette tile is searchable: shapes, text, arrows, sticky notes, tables, images, embeds, web
-  components, and event-storming notes, the pens, plus every icon, sticker, and technology icon.
-  Most arm the same tap-or-drag placement the palette uses, so you then drop the element exactly
-  where you want it, and a pen arms drawing. It is the quickest route from "I need an AWS Lambda
-  icon" to having it on the board.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Every palette tile is searchable, and nothing else is: the Space pieces (portals, the Avatar
-  button, furniture, rooms and amenities), plus every sticker. There are no icons, text, sticky
-  notes or images to add. Each arms the same tap-or-drag placement the palette uses, so you then
-  drop the element exactly where you want it. It is the quickest route from "I need a coffee
-  machine" to having it on the board.
-</AppNote>
+Every palette tile is searchable<Per livediagram=": shapes, text, arrows, sticky notes, tables, images, embeds, web components, and event-storming notes, the pens, plus every icon, sticker, and technology icon" livedocuments=": shapes, text, sticky notes, tables, charts, images, embeds, concept graphics and components, plus every icon and sticker" livedesign=": shapes, text, sticky notes, tables, charts, images, embeds, concept graphics and components, plus every icon and sticker" livehuddle=", and nothing else is: the Space pieces (portals, the Avatar button, furniture, rooms and amenities), plus every sticker. There are no icons, text, sticky notes or images to add" all=", and so is every sticker" />. <Per livediagram="Most arm" livedocuments="Most arm" livedesign="Most arm" livehuddle="Each arms" all="Most arm" /> the same tap-or-drag placement the palette uses, so you then drop the element exactly where you want it<ForApps app="livediagram">, and a pen arms drawing</ForApps>. It is the quickest route from "<Per livediagram="I need an AWS Lambda icon" livedocuments="I need a rocket icon" livedesign="I need a rocket icon" livehuddle="I need a coffee machine" all="I need a rocket icon" />" to having it on the <Per livediagram="board" livedocuments="page" livedesign="page" livehuddle="board" all="page" />.
 
 <Figure
   app="livedesign"
@@ -83,22 +62,7 @@ Picking a result does exactly what clicking the same tile in the palette does, s
 
 Items match on their name and on everyday synonyms. The element you actually named comes first: an exact name match, then names that start with what you typed, then names that contain it, and finally items that only match on a synonym. Up to 10 items are listed; type a little more to narrow a long list.
 
-<AppNote app="livedesign,livedocuments">
-  So "database" finds the cylinder, and "table" lists the Table before anything whose description
-  merely mentions tables.
-</AppNote>
-
-<AppNote app="livediagram">
-  So "database" finds the cylinder and "swimlane" finds the lane, and "table" lists the Table before
-  anything whose description merely mentions tables. Where an emoji sticker shares its name with an
-  icon (Gift, Rocket), search lists the icon once; the sticker is still in Workshop mode's Icons
-  category.
-</AppNote>
-
-<AppNote app="livehuddle">
-  So "couch" finds the sofa, "board" the Notice Board, and "table" lists the tables by name before
-  anything whose description merely mentions tables.
-</AppNote>
+So <Per livediagram={<>"database" finds the cylinder and "swimlane" finds the lane, and "table" lists the Table</>} livedocuments={<>"database" finds the cylinder, and "table" lists the Table</>} livedesign={<>"database" finds the cylinder, and "table" lists the Table</>} livehuddle={<>"couch" finds the sofa, "board" the Notice Board, and "table" lists the tables by name</>} all={<>"database" finds the cylinder, and "table" lists the Table</>} /> before anything whose description merely mentions tables.<ForApps app="livediagram"> Where an emoji sticker shares its name with an icon (Gift, Rocket), search lists the icon once; the sticker is still in Workshop mode's Icons category.</ForApps>
 
 The group only appears once you have typed something (an empty box never dumps the whole palette), and it sits below the <Noun plural />, tabs, elements and actions that match, so `Enter` still goes to a real match first. Arrow down to the item you want, or click it.
 
@@ -108,21 +72,21 @@ The palette groups its contents into categories, which is great for browsing but
 
 <AppNote app="livedesign,livedocuments">
   The categories include Shapes, Components, Icons and Media. Type "cylinder", "table", "pie" or an
-  icon's name. For the palette and its categories, see [The Palette](/help/palette/).
+  icon's name.
 </AppNote>
 
 <AppNote app="livediagram">
   Diagram mode's categories include Shapes, Concepts, Layout, Icons and Tech; search also finds the
   Components and Devices tiles that its strip leaves out. Type "cylinder", "table", "arrow", or a
-  cloud service name. For the palette and its categories, see [The Palette](/help/palette/) and
-  [Technology Icons](/help/palette/technology/).
+  cloud service name.
 </AppNote>
 
 <AppNote app="livehuddle">
   The categories are Rooms, Office, Home, Gym, Bar, Garden, Venues, Fun, Meet and Travel; stickers have no category,
-  so search is the way to them. Type "sofa", "plant", "confetti", or a sticker's name. For the
-  palette and its categories, see [The Palette](/help/palette/).
+  so search is the way to them. Type "sofa", "plant", "confetti", or a sticker's name.
 </AppNote>
+
+For the palette and its categories, see [The Palette](/help/palette/)<ForApps app="livediagram"> and [Technology Icons](/help/palette/technology/)</ForApps>.
 
 ## When it is not offered
 
@@ -133,14 +97,15 @@ The palette groups its contents into categories, which is great for browsing but
   A Participant adds stickies and text from the palette's Participate category instead.
 </AppNote>
 
-<AppNote app="livedocuments">Neither can add to the canvas.</AppNote>
-
-<AppNote app="livehuddle">Neither adds anything to the space.</AppNote>
-
-<AppNote app="livedesign,livediagram,livedocuments">
-  **Images:** the image tiles (Image, Avatar, Hero) only appear where the editor can upload images,
-  as in the palette.
+<AppNote app="livedocuments,livehuddle">
+  Neither can add anything to the <Per livedocuments="canvas" livehuddle="space" />.
 </AppNote>
+
+<NotFor app="livehuddle">
+
+**Images:** the image tiles (Image, Avatar, Hero) only appear where the editor can upload images, as in the palette.
+
+</NotFor>
 
 <Tip>
   The icon catalogues load in the background when the editor opens. If you search in the first

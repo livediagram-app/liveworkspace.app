@@ -39,43 +39,19 @@ Each image appears as a card with its name, its size in pixels and on disk, and 
   counts as used for as long as the item is kept.
 </AppNote>
 
-<AppNote app="livediagram">
+<NotFor app="liveknowledge">
 
 <Figure caption="Each card shows the image, its size, a delete button and a badge saying where it is used.">
-  <GalleryCards noun="canvas" />
+  <Per livediagram={<GalleryCards noun="canvas" />} livedocuments={<GalleryCards noun="document" />} livedesign={<GalleryCards noun="design" />} livehuddle={<GalleryCards noun="space" />} all={<GalleryCards noun="canvas" />} />
 </Figure>
 
-</AppNote>
+</NotFor>
 
-<AppNote app="livedocuments">
+<NotFor app="livehuddle">
 
-<Figure caption="Each card shows the image, its size, a delete button and a badge saying where it is used.">
-  <GalleryCards noun="document" />
-</Figure>
+A picture an AI assistant added through its [MCP connection](/help/account-and-data/connect-ai-mcp/) carries a **Made by AI** chip on its card, the same chip an AI-made file shows in the Explorer.
 
-</AppNote>
-
-<AppNote app="livedesign">
-
-<Figure caption="Each card shows the image, its size, a delete button and a badge saying where it is used.">
-  <GalleryCards noun="design" />
-</Figure>
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-<Figure caption="Each card shows the image, its size, a delete button and a badge saying where it is used.">
-  <GalleryCards noun="space" />
-</Figure>
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign,liveknowledge">
-  A picture an AI assistant added through its [MCP
-  connection](/help/account-and-data/connect-ai-mcp/) carries a **Made by AI** chip on its card, the
-  same chip an AI-made file shows in the Explorer.
-</AppNote>
+</NotFor>
 
 To add an image, drop it, paste it, or click the **Drop, paste, or click to upload an image** area at the top. It uses the same checks as uploading from the <Noun />: one image can be up to 10 MB, and an image you already have is not stored twice. With subscriptions on, one image can be up to 25 MB on every plan.
 

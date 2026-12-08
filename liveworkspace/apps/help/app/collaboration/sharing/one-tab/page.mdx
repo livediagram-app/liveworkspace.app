@@ -26,31 +26,21 @@ A share link normally opens the whole <Noun />, every tab of it. Sometimes you o
   In liveknowledge, the tabs this article talks about are a Knowledgebase's pages. **Opens** lists them, and a link scoped to one opens that page alone: nothing of the other pages, not even their names, reaches the visitor.
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
-  For example, the roadmap to a client, but not the pricing tab next to it.
-</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
 
-<AppNote app="livehuddle">
-  For example, the Lobby to a visitor, but not the team's own floor next to it.
-</AppNote>
+For example, <Per livehuddle="the Lobby to a visitor, but not the team's own floor next to it" all="the roadmap to a client, but not the pricing tab next to it" />.
+
+</ForApps>
 
 ## Scoping a New Link
 
 When a <Noun /> has more than one tab, the **Share** dialog gains an **Opens** dropdown just above **Valid**. Leave it on **All tabs** for an ordinary link, or pick the tab you want to share, then **Create Pass**. The role still applies to a one-tab link.
 
-<AppNote app="livediagram,livedocuments,livedesign">
-  Tabs are listed in tab bar order, and a one-tab link can be an **Editor**, **Participant** or
-  **Viewer** pass.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livehuddle">
-  Tabs are listed in tab bar order, and a one-tab link can be an **Editor** or a **Participant**
-  pass.
-</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">Tabs are listed in tab bar order. </ForApps>A one-tab link can be <Per livediagram={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} liveplanner={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} livedocuments={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} livedesign={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} livehuddle={<>an <strong>Editor</strong> or a <strong>Participant</strong> pass</>} all={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass (in livehuddle, an <strong>Editor</strong> or a <strong>Participant</strong> pass)</>} />.
 
-<AppNote app="liveplanner">
-  A one-tab link can be a **Viewer**, **Participant** or **Editor** link.
-</AppNote>
+</NotFor>
 
 <AppNote app="livediagram">
   <Figure caption="On a canvas with several tabs, Opens picks which tab a new pass opens, or All tabs.">
@@ -82,29 +72,11 @@ You can make as many links as you like, each scoped differently: one tab to one 
 
 Someone opening a one-tab link lands straight on that tab. The other tabs stay in their tab bar as **Not shared** tabs, so they know the <Noun /> has more, but without names, and nothing happens when they press one (hovering says "This tab isn't shared with you").
 
-<AppNote app="livediagram">
-  The visitor lands on that tab whichever tab the canvas was last left on, and the other tabs have
-  no folders. An element link, search result or keyboard shortcut that points at another tab only
-  shows the message "That tab isn't shared with you".
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livedesign">
-  The visitor lands on that tab whichever tab the design was last left on, and the other tabs have
-  no folders. An element link, search result or keyboard shortcut that points at another tab only
-  shows the message "That tab isn't shared with you".
-</AppNote>
+The visitor lands on that tab whichever tab the <Noun /> was last left on<ForApps app="livehuddle">, the other tabs show as **Not shared** pills,</ForApps> and the other tabs have no folders. <Per livediagram="An element link" livedocuments="An element link" livedesign="An element link" livehuddle="A portal" all="A link to an element" />, search result or keyboard shortcut that points at another tab only shows the message "That tab isn't shared with you".
 
-<AppNote app="livedocuments">
-  The visitor lands on that tab whichever tab the document was last left on, and the other tabs have
-  no folders. An element link, search result or keyboard shortcut that points at another tab only
-  shows the message "That tab isn't shared with you".
-</AppNote>
-
-<AppNote app="livehuddle">
-  The visitor lands on that tab whichever tab the Space was last left on, the other tabs show as
-  **Not shared** pills, and they have no folders. A portal, search result or keyboard shortcut that
-  points at another tab only shows the message "That tab isn't shared with you".
-</AppNote>
+</NotFor>
 
 <Figure app="livediagram,all" caption="A visitor on a one-tab link: the shared Roadmap tab, with the rest shown as Not shared tabs.">
   <OneTabShare />
@@ -128,31 +100,19 @@ Someone opening a one-tab link lands straight on that tab. The other tabs stay i
 
 The other tabs are private, not just hidden. Their content never reaches the visitor's browser: not their names, not their live edits. With an **Editor** pass the visitor can change their tab, but not rename, add, reorder or delete tabs, or rename the <Noun />.
 
-<AppNote app="livediagram,livedocuments">
-  Their shapes and comments never reach the browser either. The visitor also can't lock tabs, use
-  tab folders, or open the slide deck (a deck spans tabs).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">
-  Their shapes and comments never reach the browser either. The visitor also can't lock tabs or use
-  tab folders.
-</AppNote>
+Their <Per livediagram="shapes and comments" livedocuments="shapes and comments" livedesign="shapes and comments" livehuddle="pieces, and the people walking there," liveplanner="boards, Sheets, forms and comments" all="contents and comments" /> never reach the browser either. The visitor also can't <Per livediagram="lock tabs, use tab folders, or open the slide deck (a deck spans tabs)" livedocuments="lock tabs, use tab folders, or open the slide deck (a deck spans tabs)" livedesign="lock tabs or use tab folders" livehuddle="use tab folders" liveplanner="lock tabs" all="lock tabs or use tab folders" />.
 
-<AppNote app="livehuddle">
-  Their pieces, and the people walking there, never reach the browser either. The visitor also can't
-  use tab folders.
-</AppNote>
-
-<AppNote app="liveplanner">
-  Their boards, Sheets, forms and comments never reach the browser either. The visitor also can't
-  lock tabs.
-</AppNote>
+</NotFor>
 
 The scope follows the link everywhere it goes: an [embed](/help/collaboration/sharing/embeds/) of the link shows its tab only, and a [live image](/help/collaboration/sharing/live-image/) of the link always shows its tab, so its menu has no **Tab** picker.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  The **Copy** button at the top right makes the visitor a copy of their tab only.
-</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+
+The **Copy** button at the top right makes the visitor a copy of their tab only.
+
+</ForApps>
 
 ## Changing a Link's Tabs
 

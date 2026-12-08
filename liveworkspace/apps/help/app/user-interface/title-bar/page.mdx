@@ -20,38 +20,39 @@ export const metadata = helpMetadata({
   categoryTitle="User Interface"
   categorySlug="user-interface"
 >
+<NotFor app="liveknowledge">
+
+The editor has **no title bar**: the <Per livediagram="canvas" livedocuments="canvas" livedesign="canvas" livehuddle="canvas" liveplanner="board, sheet, dashboard or form" all="work" /> gets the whole height of the window, and the few controls a title bar would hold float over it in the top corners, in line with the [palette strip](/help/palette/toolbar-layout/).
+
+</NotFor>
 
 <AppNote app="livedesign">
-  <AppName /> has no title bar: the canvas runs all the way to the top of the window. The <Noun />
-  's main actions float in a small card at the **top right** of the canvas, level with the palette
-  strip and the menu button at the top left. Reading from left to right, it holds **Call**, then
-  **Prototype** on a wireframe tab, then **Share** if the <Noun /> is yours or **Copy** if it is
-  someone else's, and your account at the end.
+  The design's main actions float in a small card at the **top right** of the canvas, level with
+  the palette strip and the menu button at the top left. Reading from left to right, it holds
+  **Call**, then **Prototype** on a wireframe tab, then **Share** if the design is yours or **Copy**
+  if it is someone else's, and your account at the end.
 </AppNote>
 
 <AppNote app="livediagram">
-  <AppName /> has no title bar. The canvas runs all the way to the top of the screen, and a few
-  small cards float on it in the top corners, either side of the [palette
-  strip](/help/palette/toolbar-layout/): the logo and the menu card at the left, and the actions
-  that matter most for this canvas at the right.
+  A few small cards float in the top corners, either side of the strip: the logo and the menu card
+  at the left, and the actions that matter most for this canvas at the right.
 </AppNote>
 
 <AppNote app="livedocuments">
-  <AppName /> has **no title bar** across the top of the editor. The canvas runs all the way up, and the few controls a title bar would hold float over it in two cards, in line with the [palette strip](/help/palette/toolbar-layout/):
+  The controls sit in two cards:
 
 - **Top left**, the menu card: the <AppName /> logo, then the menu button that opens the [Explorer](/help/explorer/explorer-panel/).
 - **Top right**, the actions card: **Call**, then **Copy**, **Present** and **Share** when they apply, then your account.
 </AppNote>
 
 <AppNote app="livehuddle">
-  <AppName /> has **no title bar**: the canvas runs right up to the top of the window, and the few
-  things that sat in a bar there now float in two cards. At the top left are the logo and the menu
-  button. At the top right is a card with the button that matters most for this space, **Share** if
-  you can share it or **Copy** if you can't, and your account.
+  At the top left are the logo and the menu button. At the top right is a card with the button that
+  matters most for this space, **Share** if you can share it or **Copy** if you can't, and your
+  account.
 </AppNote>
 
 <AppNote app="liveplanner">
-  <AppName /> has no bar across the top of the editor, so your board, sheet, dashboard or form gets the whole height of the window. What used to sit in a title bar sits at the top corners of the tab:
+  What used to sit in a title bar sits at the top corners of the tab:
 
 - **Top left**: the <AppName /> logo, then the menu button that opens the [Explorer](/help/explorer/explorer-panel/).
 - **Top right**: **Call**, then **Copy** if the plan is someone else's or **Share** if it is yours, and your account.
@@ -60,6 +61,10 @@ On a board that fills its tab, both sit in the board's own header row, around th
 
 Both take the tab's style, so they read as part of the tab rather than a frame around it, and **Panel Opacity** in [Settings](/help/user-interface/settings/) fades them like the other panels.
 
+</AppNote>
+
+<AppNote app="liveknowledge">
+  liveknowledge has no floating corner card. The logo heads the page tree at the top left and opens the Explorer on the place that holds the Knowledgebase; with the tree folded away, the top row leads with the menu button. **Call**, then **Share** (or **Copy** for a visitor) and your account stand at the right end of the top row on a computer; on a phone they open from Apps. On a window narrower than 1,280 pixels the **Page Info** button sits in the row too, left of **Share**.
 </AppNote>
 
 <Figure app="livedesign" caption="The top of the editor: the logo and menu at the head of the Pages rail, the palette strip, and the share and sign-in card.">
@@ -78,23 +83,39 @@ Both take the tab's style, so they read as part of the tab rather than a frame a
   <PlannerTitleBarParts />
 </Figure>
 
+<NotFor app="livedesign,liveknowledge">
+
+**The logo** opens the [Explorer](/help/explorer/explorer-page/) on the place that holds this <Noun /><ForApps app="liveplanner"> (its folder, its team's library, Offline or Shared With Me)</ForApps>, so you land beside it.<NotFor app="livehuddle"> On a smaller screen it shows without its wordmark.</NotFor><ForApps app="livediagram,liveplanner"> On a phone it takes the menu button's place (see [On a Phone](#on-a-phone)).</ForApps>
+
+</NotFor>
+
+<ForApps app="livediagram,livedocuments,liveplanner">
+
+**The menu button**<ForApps app="liveplanner"> (three lines)</ForApps> opens the [Explorer panel](/help/explorer/explorer-panel/) under it, with your <Noun plural /> and folders<ForApps app="livedocuments,liveplanner">, and links to <Per livedocuments="Home" liveplanner="the full Explorer" />, Help and more along its foot</ForApps>. Press it again to close it.<ForApps app="liveplanner"> When a board or a Sheet fills its tab, or the tab is a Dashboard, its name rides in the same card, right after the menu button.</ForApps>
+
+</ForApps>
+
+<AppNote app="livediagram">
+  **The editor mode switch** sits beside the menu button and shows the tab's [editor
+  mode](/help/canvas/editor-modes/) (Diagram, Draw or Workshop). Pick another mode from it. Only an
+  Editor gets it, and not on a locked tab or an [Event Storming
+  board](/help/canvas/event-storming-boards/). On a phone it moves into the Apps drawer (see [On a
+  Phone](#on-a-phone)).
+</AppNote>
+
+<ForApps app="livediagram,livedocuments,livedesign,liveplanner">
+
+On a computer each button in the card shows its name beside its icon. When <Per livedesign="the top row is too crowded for names" liveplanner="the card would crowd the tab's own toolbar" all="the palette strip needs the room" />, the card shows its icons alone. The corner cards hide in [Zen mode](/help/tools/zen-mode/), and an [embed](/help/collaboration/sharing/embeds/) never shows them.
+
+</ForApps>
+
 <AppNote app="livedesign">
-  On a computer each button shows its name beside its icon. When the top row is too crowded for names, the card shows its icons alone. The card hides in [Zen mode](/help/tools/zen-mode/) and inside an [embed](/help/collaboration/sharing/embeds/).
-
-**Prototype.** On a [wireframe tab](/help/pages/wireframe-pages/), **Prototype** comes after **Call** in the card, for every role, and plays the screens as a clickable prototype.
-
+  **Prototype.** On a [wireframe tab](/help/pages/wireframe-pages/), **Prototype** comes after
+  **Call** in the card, for every role, and plays the screens as a clickable prototype.
 </AppNote>
 
 <AppNote app="livediagram">
-  **Top left.**
-
-- **The logo** opens the [Explorer](/help/explorer/explorer-page/) on the place that holds this canvas. On a smaller screen it shows without its wordmark.
-- **The menu button** opens the [Explorer panel](/help/explorer/explorer-panel/) under it, with your canvases and folders, and closes it again.
-- **The editor mode switch** sits beside the menu button and shows the tab's [editor mode](/help/canvas/editor-modes/) (Diagram, Draw or Workshop). Pick another mode from it. Only an Editor gets it, and not on a locked tab or an [Event Storming board](/help/canvas/event-storming-boards/).
-
-On a phone the logo takes the menu button's place, and the mode switch moves into the Apps drawer (see [On a Phone](#on-a-phone)).
-
-**Top right.** The card at the top right holds, from left to right:
+  **Top right.** The card at the top right holds, from left to right:
 
 - **Call**, which asks where to meet and then starts a video call about this canvas, or **Join** while one is on. See [Start a Call Here](/help/collaboration/start-a-call/).
 - **Copy**, for anyone who cannot share this canvas (see below).
@@ -102,68 +123,30 @@ On a phone the logo takes the menu button's place, and the mode switch moves int
 - **Share**, for those who can share the canvas (see below).
 - **Your account** (see below).
 
-When the strip needs the room, the card drops its words and keeps its icons.
-
 </AppNote>
 
 <AppNote app="livedocuments">
-  **The logo.** The logo opens the Explorer on the place that holds this <Noun />, so you land beside it in its folder. On a narrow screen it shows without its wordmark. The other parts of <AppName /> (**Home**, **Help** and more) are links along the foot of the [Explorer panel](/help/explorer/explorer-panel/).
-
-Both cards hide in [Zen mode](/help/tools/zen-mode/), and an [embed](/help/collaboration/sharing/embeds/) shows neither.
-
-**Present.** While there are slides to present, a **Present** button joins the card on a computer, before **Share**. Hover it to see how many slides the deck has, and click it to start [presenting](/help/selection-modes/slide-deck/presenting/). It reads **Starting** while the deck gets ready.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-  **The top left.** The **logo** opens the Explorer on the place that holds this plan (its folder, its team's library, Offline or Shared With Me), so you land beside it. On a narrower screen it shows the mark without the wordmark, and on a phone the logo stands in for the menu button (see [On a Phone](#on-a-phone)).
-
-Beside it, the **menu button** (three lines) opens the [Explorer panel](/help/explorer/explorer-panel/) under it: your plans and folders, with links to the full Explorer, Help and more along its foot. Press it again to close it.
-
-When a board or a Sheet fills its tab, or the tab is a Dashboard, its name rides in the same card, right after the menu button.
-
-**Renaming the plan.** With no title bar, the plan's name is not shown above your work. To rename the plan, open the [Explorer](/help/explorer/explorer-panel/) from the menu button and choose **Rename** on the plan's ⋯ menu. Names are capped at 60 characters. Only people who can change the plan's structure can rename it: its owner, a member of its team, and anyone on an Editor link.
-
+  **Present.** While there are slides to present, a **Present** button joins the card on a
+  computer, before **Share**. Hover it to see how many slides the deck has, and click it to start
+  [presenting](/help/selection-modes/slide-deck/presenting/). It reads **Starting** while the deck
+  gets ready.
 </AppNote>
 
 ## Share or Copy
 
-<AppNote app="liveknowledge">
-  liveknowledge has no floating corner card. The logo heads the page tree at the top left and opens the Explorer on the place that holds the Knowledgebase; with the tree folded away, the top row leads with the menu button. **Call**, then **Share** (or **Copy** for a visitor) and your account stand at the right end of the top row on a computer; on a phone they open from Apps. On a window narrower than 1,280 pixels the **Page Info** button sits in the row too, left of **Share**.
-</AppNote>
+<ForApps app="livedesign,livedocuments,livehuddle,liveplanner">
 
-<AppNote app="livedesign,livedocuments,liveplanner">
-  The card holds one main action, and which one you get depends on whose <Noun /> it is.
-</AppNote>
+The card holds one main action, **Share** or **Copy**, and which one you get depends on whose <Noun /> it is.
 
-<AppNote app="livehuddle">Which button you get depends on whose space it is.</AppNote>
+</ForApps>
 
-<AppNote app="livedocuments">
-  On a computer each button shows its name beside its icon; when the strip needs the room, it shows
-  the icon alone.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">
-  **Share** is for the owner, and for a member of the team a [team
-  design](/help/collaboration/teams/team-shared-designs/) belongs to, opening it from the team
-  rather than through a share link.
-</AppNote>
+**Share** is for the owner, and for members of the team whose library holds the <Noun /><ForApps app="livedesign"> (a [team design](/help/collaboration/teams/team-shared-designs/)), opening it from the team rather than through a share link</ForApps>.
 
-<AppNote app="livediagram,livehuddle">
-  **Share** is for the owner, and for members of the team whose library holds the <Noun />.
-</AppNote>
+</NotFor>
 
-<AppNote app="livedocuments">
-  **Share** is for the owner (and the members of the team whose library holds it).
-</AppNote>
-
-<AppNote app="liveplanner">
-  **Share** is for the owner (and, on a team plan, the team's members).
-</AppNote>
-
-It opens the [Share dialog](/help/collaboration/sharing/), where you create and manage links. Its word wears the <Noun />'s colour for who can see it: grey for Offline, green for Private, blue for Shared, violet for Team and pink for Public, blended when more than one applies. On a computer, hover it for a key to those colours, with **Change Access** to open the Share dialog. On an [Offline](/help/privacy-and-security/offline-mode/) <Noun /> it asks you to save the <Noun /> to your account first, since there is nothing on a server to share yet.
-
-<AppNote app="livehuddle">In the Share dialog you also choose who can see the space.</AppNote>
+It opens the [Share dialog](/help/collaboration/sharing/), where you create and manage links. Its word wears the <Noun />'s colour for who can see it: grey for Offline, green for Private, blue for Shared, violet for Team and pink for Public, blended when more than one applies. On a computer, hover it for a key to those colours, with **Change Access** to open the Share dialog. On an [Offline](/help/privacy-and-security/offline-mode/) <Noun /> it asks you to save the <Noun /> to your account first, since there is nothing on a server to share yet.<ForApps app="livehuddle"> In the Share dialog you also choose who can see the space.</ForApps>
 
 <AppNote app="liveplanner">
   While a [Form](/help/plan/forms/) tab is open, **Preview** (**Edit Form** while you
@@ -187,32 +170,27 @@ Your copy starts **Private**: no share links come with it, and nothing you do to
 
 </NotFor>
 
-<AppNote app="livedesign,livedocuments,livehuddle,liveplanner">
-  You do not need an account to copy; as a guest the copy is saved under your [guest
-  identity](/help/account-and-data/guest-identity/).
-</AppNote>
+<ForApps app="livedesign,livedocuments,livehuddle,liveplanner">
 
-<AppNote app="livedesign">
-  On a design from the [Community](/help/collaboration/sharing/community/), Copy is in the Community
-  bar along the top instead.
-</AppNote>
+You do not need an account to copy; as a guest the copy is saved under your [guest identity](/help/account-and-data/guest-identity/).
 
-<AppNote app="livediagram">
-  Someone who opened a canvas from the
-  [Community](/help/collaboration/sharing/finding-community-documents/) does not get **Copy** here.
-  A slim Community bar offers **Make a Copy** instead, which works the same way.
-</AppNote>
+</ForApps>
+
+<ForApps app="livediagram,livehuddle">
+
+Someone who opened a <Noun /> from the [Community](/help/collaboration/sharing/finding-community-documents/) does not get **Copy** here. A slim Community bar<ForApps app="livehuddle"> under the top of the canvas</ForApps> offers **Make a Copy** instead, which works the same way.
+
+</ForApps>
+
+<ForApps app="livedesign">
+
+On a design from the [Community](/help/collaboration/sharing/community/), Copy is in the Community bar along the top instead.
+
+</ForApps>
 
 <AppNote app="livehuddle">
-  Someone who opened a space from the [Community](/help/collaboration/sharing/finding-community-documents/) does not get **Copy** in this card. A slim bar under the top of the canvas offers **Make a Copy** instead, which works the same way.
-
-Share and Copy wait while the welcome screen of a new space is open, and the whole card is hidden inside an [embed](/help/collaboration/sharing/embeds/).
-
-</AppNote>
-
-<AppNote app="liveplanner">
-  Whenever the card would crowd the tab's own toolbar, its buttons show their icons without their
-  names.
+  Share and Copy wait while the welcome screen of a new space is open, and the whole card is hidden
+  inside an [embed](/help/collaboration/sharing/embeds/).
 </AppNote>
 
 ## On a Phone
@@ -231,24 +209,11 @@ A red dot on **Apps** means your Inbox has unread items.
 
 ## Your account
 
-<AppNote app="livedesign">
-  At the end of the card is your account. Signed in, it shows your picture (or your initials) and
-  first name.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livehuddle">
-  Signed in, your account shows your picture or initials and your first name.
-</AppNote>
+<Per livedesign="At the end of the card" livedocuments="At the end of the card" liveplanner="At the far right" all="At the top right" /> is your account. Signed in, it shows your picture or initials and your first name.
 
-<AppNote app="livedocuments">
-  At the end of the card is your account. Signed in, it shows your picture or initials and your
-  first name.
-</AppNote>
-
-<AppNote app="liveplanner">
-  At the far right is your account. Signed in, it shows your picture or initials and your first
-  name.
-</AppNote>
+</NotFor>
 
 Click it for a menu with your name and email, **Account** (which opens [Settings](/help/user-interface/settings/) on your account details, without leaving the <Noun />) and **Sign Out**. Not signed in, it shows **Sign In** instead (see [Signing In](/help/account-and-data/signing-in/)).
 
@@ -260,10 +225,9 @@ Who can see a design (Private, Shared, Team, Public in the Community, or Offline
 </AppNote>
 
 <AppNote app="livediagram">
-  **Where the canvas name went.** The canvas's name is not shown above the canvas. The [tab bar](/help/user-interface/tab-bar/) names each tab, and the canvas's own name shows in the Explorer and in your browser's tab. Rename a canvas from the Explorer.
-
-All of these cards hide in [Zen mode](/help/tools/zen-mode/), and an [embed](/help/collaboration/sharing/embeds/) shows none of them.
-
+  **Where the canvas name went.** The canvas's name is not shown above the canvas. The [tab
+  bar](/help/user-interface/tab-bar/) names each tab, and the canvas's own name shows in the
+  Explorer and in your browser's tab. Rename a canvas from the Explorer.
 </AppNote>
 
 <AppNote app="livedocuments">
@@ -276,15 +240,13 @@ All of these cards hide in [Zen mode](/help/tools/zen-mode/), and an [embed](/he
 <AppNote app="livehuddle">
   **Where the title bar's parts went.**
 
-- **The logo** sits in its own card at the top left. Click it to open the Explorer on the folder that holds this space.
 - **The space's name** is no longer shown in the editor; the tab bar names the tabs. To rename the space, use **Rename** on its ⋯ menu in the [Explorer](/help/explorer/explorer-panel/).
 - **Who can see the space** is in the Share dialog, behind **Share**.
 - **Your role** is no longer shown: the link you opened the space with sets it.
 </AppNote>
 
 <AppNote app="liveplanner">
-  **When the corners are hidden.** [Zen mode](/help/tools/zen-mode/) hides both cards, and an
-  [embed](/help/collaboration/sharing/embeds/) never shows them.
+  **Renaming the plan.** With no title bar, the plan's name is not shown above your work. To rename the plan, open the [Explorer](/help/explorer/explorer-panel/) from the menu button and choose **Rename** on the plan's ⋯ menu. Names are capped at 60 characters. Only people who can change the plan's structure can rename it: its owner, a member of its team, and anyone on an Editor link.
 </AppNote>
 
 </ArticleLayout>

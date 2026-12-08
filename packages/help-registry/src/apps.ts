@@ -42,19 +42,33 @@ export interface AppWords {
   noun: string;
   /** The work, plural: `canvases`, `Spaces`. */
   nouns: string;
+  /** The app's command line: `livediagram`; `liveworkspace` (every app's at once) under All Apps. */
+  cli: string;
+  /** The app's name as shared copy reads it: the app's own; `liveworkspace` under All Apps. */
+  name: string;
 }
 
 // The words the Explorer uses for one item (@liveworkspace/sites APP_ITEMS), lower case as running text writes them,
 // except livehuddle's Space, a name the product spells with its capital. liveknowledge's is one word, knowledgebase
 // (never "knowledge base" or "wiki"). "file" is every app's at once.
 export const SCOPE_WORDS: Record<HelpScope, AppWords> = {
-  livediagram: { noun: 'canvas', nouns: 'canvases' },
-  liveplanner: { noun: 'plan', nouns: 'plans' },
-  livedocuments: { noun: 'document', nouns: 'documents' },
-  livedesign: { noun: 'design', nouns: 'designs' },
-  livehuddle: { noun: 'Space', nouns: 'Spaces' },
-  liveknowledge: { noun: 'knowledgebase', nouns: 'knowledgebases' },
-  all: { noun: 'file', nouns: 'files' },
+  livediagram: { noun: 'canvas', nouns: 'canvases', cli: 'livediagram', name: 'livediagram' },
+  liveplanner: { noun: 'plan', nouns: 'plans', cli: 'liveplanner', name: 'liveplanner' },
+  livedocuments: {
+    noun: 'document',
+    nouns: 'documents',
+    cli: 'livedocuments',
+    name: 'livedocuments',
+  },
+  livedesign: { noun: 'design', nouns: 'designs', cli: 'livedesign', name: 'livedesign' },
+  livehuddle: { noun: 'Space', nouns: 'Spaces', cli: 'livehuddle', name: 'livehuddle' },
+  liveknowledge: {
+    noun: 'knowledgebase',
+    nouns: 'knowledgebases',
+    cli: 'liveknowledge',
+    name: 'liveknowledge',
+  },
+  all: { noun: 'file', nouns: 'files', cli: 'liveworkspace', name: 'liveworkspace' },
 };
 
 /** An app's name as it is written, lower case like its logo; "every app" for All Apps. */

@@ -23,11 +23,7 @@ export const metadata = helpMetadata({
 
 Most themes paint every element one colour. A multicolour theme is different: it carries a palette of several colours and spreads them across the tab, so colour helps you tell one part from another.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  Each branch of your hierarchy gets a different colour, the way a rainbow mind map tints each main
-  branch a distinct hue. They suit mind maps, org charts and any picture where colour helps you tell
-  one limb from another.
-</AppNote>
+Each branch of your hierarchy gets a different colour, the way a rainbow mind map tints each main branch a distinct hue. They suit mind maps, org charts and any picture where colour helps you tell one limb from another.
 
 ## What They Are
 
@@ -37,24 +33,13 @@ A multicolour theme holds an ordered palette of colours plus a neutral trunk col
 dialog](/help/canvas/themes/changing-theme/): a saturated **Rainbow** spectrum, a soft **Pastel**
 version and a bright, summery **Tropical** palette.
 
-<AppNote app="livediagram,livedesign">
-  A tab saved on the retired Autumn or Jewel themes opens on Tropical or Rainbow, with any colours
-  you picked yourself kept.
-</AppNote>
-
-<AppNote app="livedocuments">
-  A tab saved on the retired Autumn or Jewel themes opens on Default, with its stored colours drawn
-  as they were.
-</AppNote>
+A tab saved on the retired Autumn or Jewel themes opens on <Per livedocuments="Default, with its stored colours drawn as they were" all="Tropical or Rainbow, with any colours you picked yourself kept" />.
 
 ## How the Colours Are Decided
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  The branches come from your arrows. An arrow whose ends are both pinned to elements defines a parent-to-child link. The roots of the hierarchy (the centre of a mind map, or the top of an org chart) take the trunk colour, and each of a root's direct children starts a fresh branch hue that flows down the whole subtree beneath it, so a top-level limb and all of its sub-topics share one colour.
+The branches come from your arrows. An arrow whose ends are both pinned to elements defines a parent-to-child link. The roots of the hierarchy (the centre of a mind map, or the top of an org chart) take the trunk colour, and each of a root's direct children starts a fresh branch hue that flows down the whole subtree beneath it, so a top-level limb and all of its sub-topics share one colour.
 
 Elements that no arrow touches each pick up the next colour in turn, so even a flat <Noun /> of scattered shapes gets a spread of hues. Shapes caught in a loop with no root (A to B to C and back to A) take the trunk colour, since a loop has no natural limb. Arrows take the colour of the branch they feed into, so each connector matches its limb.
-
-</AppNote>
 
 <Figure
   app="livediagram,livedesign"
@@ -74,14 +59,7 @@ Elements that no arrow touches each pick up the next colour in turn, so even a f
 
 A brand-new element you drop on a multicolour tab takes the neutral trunk colour. To give it a hue, paint a neighbour's look onto it with the [Format Painter](/help/tips-and-tricks/format-painter/). Re-picking the theme does not do it: by then the trunk colour counts as one you chose, so it is kept. This is deliberate: <AppName /> never silently re-colours the whole tab every time you add something, which would fight any hand-colouring you have done.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  A new element is not part of the hierarchy until an arrow connects it in; paint it once it is.
-</AppNote>
-
-<AppNote app="livediagram">
-  A mind-map node you add from the keyboard is the exception: it copies its sibling's look, so it
-  arrives in its branch colour.
-</AppNote>
+A new element is not part of the hierarchy until an arrow connects it in; paint it once it is.<ForApps app="livediagram"> A mind-map node you add from the keyboard is the exception: it copies its sibling's look, so it arrives in its branch colour.</ForApps>
 
 <Tip>
   Each theme card previews a small sample in that theme's colours. On a multicolour theme each node

@@ -46,20 +46,11 @@ As a guest you have the full editing experience. Your new <Noun plural /> start 
 - **Sharing and collaboration:** open share links as an Editor, Participant or Viewer, and mint your own share links so others can join (Share offers **Sync <Noun capital />** first for a <Noun /> in this browser).
 - **Real-time presence** on any shared session.
 
-<AppNote app="livediagram">
-  **The full canvas:** every shape, arrow, drawing tool, theme, and template.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedocuments,livedesign">
-  **The full editor:** every kind of page, every element, theme and template.
-</AppNote>
+**<Per livediagram="The full canvas" livehuddle="The full canvas" livedocuments="The full editor" livedesign="The full editor" liveplanner="Everything in the editor" all="The full editor" />:** <Per livediagram="every shape, arrow, drawing tool, theme, and template" livedocuments="every kind of page, every element, theme and template" livedesign="every kind of page, every element, theme and template" livehuddle="every piece and every template" liveplanner="boards, sheets, forms, visualisations and dashboards, every template and every theme (the account tools below aside)" all="every tool, theme and template" />.
 
-<AppNote app="livehuddle">**The full canvas:** every piece and every template.</AppNote>
-
-<AppNote app="liveplanner">
-  **Everything in the editor:** boards, sheets, forms, visualisations and dashboards, every template
-  and every theme (the account tools below aside).
-</AppNote>
+</NotFor>
 
 <AppNote app="livediagram,livedesign,livehuddle">
   **Your settings** are saved against the same per-browser id. See [Guest
@@ -84,27 +75,17 @@ Creating a free account (at `/get-started`, with your liveworkspace account, con
 - **Publishing to the [Community](/help/collaboration/sharing/community/)**, the public gallery of shared work.
 - **[API tokens](/help/account-and-data/api-tokens/)** for your own scripts.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  **Email notifications** arrive when someone joins or comments on your <Noun plural />, mentions
-  you, assigns you an action, or answers a team invite. **API tokens** also serve AI tools connected
-  over MCP.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livehuddle">
-  **Email notifications** arrive when someone joins your <Noun plural /> or answers a team invite.
-  **API tokens** are for your own scripts. **Teams** give you a shared Space with teammates.
-</AppNote>
+**Email notifications** arrive when someone <Per livediagram="joins or comments on your canvases, mentions you, assigns you an action, or answers a team invite" livedesign="joins or comments on your designs, mentions you, assigns you an action, or answers a team invite" livedocuments="joins or comments on your documents, mentions you, assigns you an action, or answers a team invite" livehuddle="joins your Spaces or answers a team invite" liveplanner="comments on your plans, mentions you, assigns you an action, joins your plan, answers a team invite or fills in one of your forms" all="joins or comments on your work, mentions you, assigns you an action, or answers a team invite" />. **API tokens** <Per livehuddle="are for your own scripts" all="also serve AI tools connected over MCP" />.<ForApps app="livehuddle"> **Teams** give you a shared Space with teammates.</ForApps><ForApps app="liveplanner"> Browsing and copying from the Community need no account.</ForApps>
 
-<AppNote app="liveplanner">
-  **Email notifications** arrive when someone comments on your plans, mentions you, assigns you an action, joins your plan, answers a team invite or fills in one of your forms.
-  **API tokens** also serve AI tools connected over MCP. Browsing and copying from the Community
-  need no account.
-</AppNote>
+</NotFor>
 
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle,liveknowledge">
-  **[Google Drive](/help/account-and-data/google-drive/)**, to keep a copy of your <Noun plural />{' '}
-  in your own Drive.
-</AppNote>
+<NotFor app="liveplanner">
+
+**[Google Drive](/help/account-and-data/google-drive/)**, to keep a copy of your <Noun plural /> in your own Drive.
+
+</NotFor>
 
 <AppNote app="liveplanner">
   **Ask AI** in Tools, and starting a [call](/help/collaboration/start-a-call/) from a plan.
@@ -126,9 +107,11 @@ While you work as a guest in the editor, a notification at the bottom of the scr
 
 **When it appears.** It waits until you have been in a <Noun /> for about five minutes, so it never greets you the moment you open one, and it stays out of embedded <Noun plural />. The [Explorer](/help/explorer/explorer-page/) never shows it; there, the **Sign In to Use Teams** card under Spaces is the way in.
 
-<AppNote app="livediagram,livedesign,livedocuments,liveplanner">
-  It also stays out of [Zen mode](/help/tools/zen-mode/).
-</AppNote>
+<NotFor app="livehuddle,liveknowledge">
+
+It also stays out of [Zen mode](/help/tools/zen-mode/).
+
+</NotFor>
 
 **Dismissing it** hides it in this browser, and it doesn't come back. It is only a reminder: nothing stops working if you ignore it.
 
@@ -145,28 +128,18 @@ Mode](/help/privacy-and-security/offline-mode/).
 
 The dialog lists them all ticked: untick any you want to keep in this browser before you press **Move**. **Not Now** is remembered until you make another, and **Sync <Noun capital />** on any of them moves it by hand.
 
-<AppNote app="livedesign">
-  Anything you already put on the server as a guest (a design you shared or synced) moves into your
-  account automatically, with your folders and images.
-</AppNote>
+<ForApps app="livedesign,livehuddle">
 
-<AppNote app="livehuddle">
-  Everything you built as a guest on livehuddle's servers migrates into your account automatically:
-  your synced Spaces and folders, shape libraries and images.
-</AppNote>
+Anything you already put on the server as a guest (a <Noun /> you shared or synced) moves into your account automatically, with your folders<ForApps app="livehuddle">, shape libraries</ForApps> and images.
+
+</ForApps>
 
 The two paths also coexist forever: a signed-in user can hand a share link to a guest, who edits the same <Noun /> with no account at all.
 
-<AppNote app="livediagram,livedocuments,livehuddle">
-  See [Sharing Your Work](/help/getting-started/sharing-your-document/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">
-  See [Sharing Your Design](/help/getting-started/sharing-your-design/).
-</AppNote>
+See <Per livediagram={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedocuments={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livehuddle={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedesign={<a href="/help/getting-started/sharing-your-design/">Sharing Your Design</a>} liveplanner={<a href="/help/getting-started/sharing-your-project/">Sharing Your Plan</a>} all={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} />.
 
-<AppNote app="liveplanner">
-  See [Sharing Your Plan](/help/getting-started/sharing-your-project/).
-</AppNote>
+</NotFor>
 
 </ArticleLayout>

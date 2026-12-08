@@ -20,18 +20,15 @@ export const metadata = helpMetadata({
 
 A share link (the Share dialog calls each one a **pass**) is a capability: anyone holding the URL has its role. That is what makes sharing frictionless, but it also means a link left lying around keeps working. <AppName /> gives you two controls to tighten that up, a password on the <Noun /> and an expiry on each link, plus revoking a link outright. All three live in the **Share** dialog, and none of them ever stops you, the owner.
 
-<AppNote app="livediagram,livedesign,livedocuments,liveknowledge">
-  The roles are **Editor**, **Participant** or **Viewer**.
-</AppNote>
+<NotFor app="livehuddle">
+
+The roles are **Editor**, **Participant** or **Viewer**.<ForApps app="liveplanner"> A link has a lifetime rather than an expiry (the two mean the same here).</ForApps>
+
+</NotFor>
 
 <AppNote app="livehuddle">
   The roles are **Editor** or **Participant** (a new pass starts as Participant). A pass made before
   livehuddle stopped offering Viewer links still works as a **Viewer (Legacy)** pass.
-</AppNote>
-
-<AppNote app="liveplanner">
-  A link's level is **Viewer**, **Participant** or **Editor**, and a link has a lifetime rather than
-  an expiry (the two mean the same here).
 </AppNote>
 
 ## Share Password
@@ -137,34 +134,15 @@ So if a Space's name or first tab is sensitive, set a share password before you 
   see its link.
 </Tip>
 
-<AppNote app="livediagram">
-  Prefer a **Viewer** pass when people only need to look, or a **Participant** pass when they need
-  to add stickies and vote without reshaping the board.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livedesign">
-  Prefer a **Viewer** pass when people only need to look, or a **Participant** pass when they need
-  to add stickies, text and pictures without reshaping the pages.
-</AppNote>
+Prefer a **Viewer** <Per liveplanner="link" all="pass" /> when people only need to <Per liveknowledge="read" all="look" />, or a **Participant** <Per liveplanner="link" all="pass" /> when they <Per livediagram="need to add stickies and vote without reshaping the board" livedesign="need to add stickies, text and pictures without reshaping the pages" livedocuments="only need to edit the text and comment" liveknowledge="should edit pages without changing the knowledgebase's settings" liveplanner="need to add and move cards, comment and vote without changing a board's columns or settings" all="need to add to the work without reshaping it" />.
 
-<AppNote app="livedocuments">
-  Prefer a **Viewer** pass when people only need to look, or a **Participant** pass when they only
-  need to edit the text and comment.
-</AppNote>
-
-<AppNote app="liveknowledge">
-  Prefer a **Viewer** pass when people only need to read, or a **Participant** pass when they should
-  edit pages without changing the knowledgebase's settings.
-</AppNote>
+</NotFor>
 
 <AppNote app="livehuddle">
   Keep to a **Participant** pass, the default, unless people need to build: Participants walk, talk
   and react without changing the Space.
-</AppNote>
-
-<AppNote app="liveplanner">
-  Prefer a **Viewer** link when people only need to look, or a **Participant** link when they need
-  to add and move cards, comment and vote without changing a board's columns or settings.
 </AppNote>
 
 </ArticleLayout>

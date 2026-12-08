@@ -26,16 +26,9 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles('working-with-pages')}
 >
 
-Every tab in <AppName /> is a row of **pages**, made for building finished work. Instead of an endless canvas you work on pages, sheets laid out in a row, each one a picture you build up and then export.
+Every tab in <Per livedesign="livedesign" livedocuments="livedocuments" /> is a row of **pages**, made for building finished work. Instead of an endless canvas you work on pages, sheets laid out in a row, each one a picture you build up and then export.
 
-<AppNote app="livedesign">
-  Pages build finished work such as a logo, a set of app screens, or an edited photo.
-</AppNote>
-
-<AppNote app="livedocuments">
-  Pages build finished work such as a poster, a one-pager, a set of social posts, an article or a
-  short deck. Each one is a picture you build up and then export or present.
-</AppNote>
+Pages build finished work such as <Per livedesign="a logo, a set of app screens, or an edited photo" livedocuments="a poster, a one-pager, a set of social posts, an article or a short deck" />.<ForApps app="livedocuments"> Each one is a picture you build up and then export or present.</ForApps>
 
 ## Kinds of Page
 
@@ -103,38 +96,24 @@ Open a tab whose content does not fit on its first page (an imported tab, say), 
   <DocumentsPagesScene />
 </Figure>
 
+- **Add a page** with the **+** after the last page. It adds another page like the last one, of the tab's kind, and a new page can **carry over the background** of the page before it (its colour, gradient or picture, and its pattern), so a series keeps its look. It is the new page's own from then on. A tab holds up to 100 pages.
+- **Each page's label** sits above its top-left corner: its name when it has one (in darker type, so a row of pages reads by name), then its size, then its kind. **Press the label** to fit that page to the screen.
+- **Reorder the pages** by dragging a row in [Contents](#contents), or with **Move page left** and **Move page right** in a page's cog panel. The page moves with everything on it. The label itself does not drag.
+
 <AppNote app="livedesign">
-  - **Add a page** with the **+** after the last page. It adds another page like the last one, of
-  the tab's kind (its tooltip says which, **Add Logo Page**, say). On a wireframe tab, the smaller
-  button under it, **Add a Screen of Another Device**, adds a screen in the device you choose. A new
-  logo or wireframe page **carries over the background** of the page before it (its colour, gradient
-  or picture, and its pattern; a logo page takes the fill without the pattern), so a series keeps
-  its look. It is the new page's own from then on. With no background to carry over, a new page
-  starts on plain paper. A photo page is never painted: it is its picture. A tab holds up to 100
-  pages. - **Each page's label** sits above its top-left corner: its name when it has one (in darker
-  type, so a row of pages reads by name), then its size ("1024 x 1024", the device such as "iPhone",
-  or a photo's pixel size), then its kind ("Logo", "Wireframe", "Photo"). A blank page reads "A4 ·
-  Portrait". **Press the label** to fit that page to the screen. - **Reorder the pages** by dragging
-  a row in [Contents](#contents), or with **Move page left** and **Move page right** in a page's cog
-  panel. The page moves with everything on it. The label itself does not drag.
+
+The **+** has a tooltip that says which kind it adds (**Add Logo Page**, say). On a wireframe tab, the smaller button under it, **Add a Screen of Another Device**, adds a screen in the device you choose. A new logo or wireframe page carries over the background of the page before it (a logo page takes the fill without the pattern). With no background to carry over, a new page starts on plain paper. A photo page is never painted: it is its picture.
+
+A page's label reads its size as "1024 x 1024", the device such as "iPhone", or a photo's pixel size, then its kind ("Logo", "Wireframe", "Photo"). A blank page reads "A4 · Portrait".
+
 </AppNote>
 
 <AppNote app="livedocuments">
-  - **Add a page** with the **+** after the last page. It adds another page like the last one, of
-  the tab's kind (a slide on a deck, a card on flashcards). A new infographic page takes the last
-  one's size and orientation, and every new page **carries over the background** of the page before
-  it (its colour, gradient or picture, and its pattern), so a series keeps its look. It is the new
-  page's own from then on. With no background to carry over, a new infographic page starts on a deep
-  gradient in your theme's colours (the Theme Dusk gradient), and the slide of a new slide deck on
-  the light grey Steel gradient; a new article page starts on plain paper. A tab holds up to 100
-  pages. - **Each page's label** sits above its top-left corner: its name when it has one (in darker
-  type, so a row of pages reads by name), then its size ("A4 · Portrait", "Square", "Story (9:16)"),
-  then "Article" or "Slide" on those kinds of page. An infographic page, the plain page, leaves its
-  kind off, so its title bar keeps the room for its buttons. **Press the label** to fit that page to
-  the screen. - **Reorder the pages** by dragging a row in [Contents](#contents), or with **Move
-  page left** and **Move page right** in a page's cog panel (the name follows the page: **Move slide
-  left**, **Move card left**, **Move article left**). The page moves with everything on it. The
-  label itself does not drag.
+
+The **+** adds a slide on a deck, a card on flashcards. A new infographic page takes the last one's size and orientation, and every new page carries over the background of the page before it. With no background to carry over, a new infographic page starts on a deep gradient in your theme's colours (the Theme Dusk gradient), and the slide of a new slide deck on the light grey Steel gradient; a new article page starts on plain paper.
+
+A page's label reads its size as "A4 · Portrait", "Square" or "Story (9:16)", then "Article" or "Slide" on those kinds of page. An infographic page, the plain page, leaves its kind off, so its title bar keeps the room for its buttons. The move buttons' names follow the page: **Move slide left**, **Move card left**, **Move article left**.
+
 </AppNote>
 
 - **Content belongs to its page.** Anything whose centre is on a page moves with it when the pages around it change, and whatever hangs off a page's edge is cut off at the edge, on screen and in exports, as if the pages were the only paper.
@@ -156,13 +135,9 @@ Open a tab whose content does not fit on its first page (an imported tab, say), 
 
 ## Contents
 
-**Contents** lists every page in the tab, each with a picture of the page as it is, its number and its name. The page you are looking at is highlighted.
+**Contents** lists every page in the tab, each with a picture of the page as it is, its number and its name. The page you are looking at is highlighted.<ForApps app="livedesign"> Photos and pictures show in those thumbnails too.</ForApps>
 
-<AppNote app="livedesign">Photos and pictures show in those thumbnails too.</AppNote>
-
-On a computer, Contents sits as a sidebar against the left edge of the canvas and keeps highlighting the page you are on as you move around. Press the cog at the right of its foot, then **Collapse Contents** to tuck it into a **Contents** button in the bottom-right corner, beside the theme button; press that button for the same list, and **Dock as Sidebar** at its top to bring the sidebar back. <AppName /> remembers which you chose, on every <Noun /> and every device you sign in on. You can also choose in **Settings › Editor**, under **Pages**. On a wide window the sidebar is wider, with larger pictures of your pages; drag its right edge to set the width yourself, and double-click the edge to go back. Your width is remembered in this browser. On a phone, Contents is always the button.
-
-<AppNote app="livedocuments">The sidebar works the way a slide editor shows its slides.</AppNote>
+On a computer, Contents sits as a sidebar against the left edge of the canvas and keeps highlighting the page you are on as you move around. Press the cog at the right of its foot, then **Collapse Contents** to tuck it into a **Contents** button in the bottom-right corner, beside the theme button; press that button for the same list, and **Dock as Sidebar** at its top to bring the sidebar back. <AppName /> remembers which you chose, on every <Noun /> and every device you sign in on. You can also choose in **Settings › Editor**, under **Pages**. On a wide window the sidebar is wider, with larger pictures of your pages; drag its right edge to set the width yourself, and double-click the edge to go back. Your width is remembered in this browser. On a phone, Contents is always the button.<ForApps app="livedocuments"> The sidebar works the way a slide editor shows its slides.</ForApps>
 
 - **Go to a page**: press its row, or move with the arrow keys and press Enter. The canvas glides there. On a computer the list stays open so you can hop around, and the page lands beside the sidebar rather than under it; on a phone it closes so you can see the page.
 - **Fit**: **Fit** in the bottom-right corner fits the page you are nearest, beside the sidebar.
@@ -196,30 +171,34 @@ To change it for a tab, press the cog at the foot of **Contents** and switch **S
 
 A page's title bar, above its top-right corner, holds the buttons you reach for most, so you rarely need its panel.
 
+On <Per livedesign="a wireframe page" livedocuments="an infographic or slide page" />, the buttons sit together on one small card, in groups with a thin line between them, so the bar reads at a glance: how the page looks first (<Per livedesign={<><strong>Frame</strong>, <strong>Layout</strong> and <strong>Background</strong>; a logo or photo page's own tools</>} livedocuments={<><strong>Style</strong>, <strong>Layout</strong> and <strong>Background</strong></>} all={<><strong>Layout</strong>, <strong>Background</strong> and the like</>} />), then <ForApps app="livedocuments">tools (**Notes** on a slide, **Tidy**), then </ForApps>the page itself, its **padlock** and its **cog**, last at the corner. The label beside the card shows the page's name, when it has one, in darker type than its size and kind.
+
 <AppNote app="livedesign">
-  On a wireframe page, The buttons sit together on one small card, in groups with a thin line between them, so the bar reads at a glance: how the page looks first (**Frame**, **Layout** and **Background**; a logo or photo page's own tools), then the page itself, its **padlock** and its **cog**, last at the corner. The label beside the card shows the page's name, when it has one, in darker type than its size and kind.
 
 - **Frame** opens the page's device, its orientation, the frame's look and its system bars in a popover (hover it to see the device, **Frame: iPhone**, say). See [Wireframe Pages](/help/pages/wireframe-pages/).
-- **Layout** opens the page's layouts in a popover: press a category, hover a layout to preview it on the page, press it to place it. It is there on every wireframe page, empty or not, and placing a layout replaces what is on the page at once (one **Undo** brings it back). See [Wireframe Pages](/help/pages/wireframe-pages/).
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+- **Style** opens the tab's **Tab Style** dialog, the look of the whole tab: its theme, finish, fonts and canvas ([Changing the Theme](/help/canvas/themes/changing-theme/)).
+- **Tidy** (the broom, among the tools, on infographic and slide pages only while a press would visibly move something) straightens the page in one press: it nudges anything poking past the margins back inside, lines up edges that nearly line up, and evens out gaps that are nearly even. It keeps your layout and your sizes, never moves anything far, never makes things overlap, and leaves locked and turned elements where they are. Hover it to see the tidied page first; a page that is already tidy says so and nothing changes.
+
+</AppNote>
+
+- **Layout** opens the page's layouts in a popover: press a category, hover a layout to preview it on the page, press it to place it. It is there on every <ForApps app="livedesign">wireframe </ForApps>page, empty or not, and placing a layout replaces what is on the page at once (one **Undo** brings it back). <Per livedesign={<>See <a href="/help/pages/wireframe-pages/">Wireframe Pages</a>.</>} livedocuments={<>A slide page offers the <a href="/help/pages/slide-pages/#slide-layouts">slide layouts</a>. See <a href="/help/pages/infographic-layouts/">Infographic Layouts</a>.</>} all="" />
 - **Background** opens the page's backgrounds and patterns in a popover, with the same hover previews as the panel (see [Backgrounds and Patterns](#backgrounds-and-patterns)). It stays open for another pick.
 - The **padlock** locks the page ([Locking a Page](#locking-a-page)), and the **cog** opens the page panel.
 
-While the page is wide enough on screen, each button shows its name beside its icon; zoom out and they drop to their icons (hover one for its name). On a phone the bar is simpler: a wireframe page's **Appearance** holds Frame, Layout and Background (pick one and it opens as a sheet from the bottom of the screen). A phone shows no Tidy and no padlock (lock or unlock a page from the cog's sheet), and no page label (the page's name is in Contents and in the cog's sheet). A locked page shows no Layout or Background button. Only Editors see these buttons: Participants and Viewers see the pages without them.
+While the page is wide enough on screen, each button shows its name beside its icon; zoom out and they drop to their icons (hover one for its name). On a phone the bar is simpler: <Per livedesign={<>a wireframe page's <strong>Appearance</strong> holds Frame, Layout and Background (pick one and it opens as a sheet from the bottom of the screen)</>} livedocuments={<><strong>Appearance</strong> holds Style, Layout, Background and an article's Text (pick one and it opens as a sheet from the bottom of the screen), then Notes on a slide, then the cog</>} all={<><strong>Appearance</strong> holds the page's look (pick one and it opens as a sheet from the bottom of the screen)</>} />. A phone shows no Tidy and no padlock (lock or unlock a page from the cog's sheet), and no page label (the page's name is in Contents and in the cog's sheet). A locked page shows no Layout<ForApps app="livedocuments">, Tidy</ForApps> or Background button. Only Editors see these buttons: Participants and Viewers see the pages without them.
+
+<AppNote app="livedesign">
 
 A logo page has its own buttons here instead (**Tidy** for a drawing, **Mirror** and **Guides**, and **Start From a Layout** while it is empty): see [Logo Pages](/help/pages/logo-pages/). A photo page has its **Image**, **Select** and **Filter** menus: see [Photo Pages](/help/pages/photo-pages/). A blank page has the padlock and the cog alone.
 
 </AppNote>
 
 <AppNote app="livedocuments">
-  On an infographic or slide page, The buttons sit together on one small card, in groups with a thin line between them, so the bar reads at a glance: how the page looks first (**Style**, **Layout** and **Background**), then tools (**Notes** on a slide, **Tidy**), then the page itself, its **padlock** and its **cog**, last at the corner. The label beside the card shows the page's name, when it has one, in darker type than its size and kind.
-
-- **Style** opens the tab's **Tab Style** dialog, the look of the whole tab: its theme, finish, fonts and canvas ([Changing the Theme](/help/canvas/themes/changing-theme/)).
-- **Layout** opens the page's layouts in a popover: press a category, hover a layout to preview it on the page, press it to place it. It is there on every page, empty or not, and placing a layout replaces what is on the page at once (one **Undo** brings it back). A slide page offers the [slide layouts](/help/pages/slide-pages/#slide-layouts). See [Infographic Layouts](/help/pages/infographic-layouts/).
-- **Tidy** (the broom, among the tools, on infographic and slide pages only while a press would visibly move something) straightens the page in one press: it nudges anything poking past the margins back inside, lines up edges that nearly line up, and evens out gaps that are nearly even. It keeps your layout and your sizes, never moves anything far, never makes things overlap, and leaves locked and turned elements where they are. Hover it to see the tidied page first; a page that is already tidy says so and nothing changes.
-- **Background** opens the page's backgrounds and patterns in a popover, with the same hover previews as the panel (see [Backgrounds and Patterns](#backgrounds-and-patterns)). It stays open for another pick.
-- The **padlock** locks the page ([Locking a Page](#locking-a-page)), and the **cog** opens the page panel.
-
-While the page is wide enough on screen, each button shows its name beside its icon; zoom out and they drop to their icons (hover one for its name). On a phone the bar is simpler: **Appearance** holds Style, Layout, Background and an article's Text (pick one and it opens as a sheet from the bottom of the screen), then Notes on a slide, then the cog. A phone shows no Tidy and no padlock (lock or unlock a page from the cog's sheet), and no page label (the page's name is in Contents and in the cog's sheet). A locked page shows no Layout, Tidy or Background button. Only Editors see these buttons: Participants and Viewers see the pages without them.
 
 An article page and a card have **Style** and **Text** in place of Layout, and the same **Background** button beside the cog. An article's **Style** leads with **Tab Style**, so a page never shows two Style buttons.
 
@@ -312,20 +291,17 @@ Below them, **Portrait** and **Landscape** turn the page (a square page, a slide
 - **Pattern**, over any of them: **None**, **Dots**, **Grid** or **Lines**, drawn faintly so they never fight the content.
 
 <AppNote app="livedocuments">
-  - **Animated**, on a slide or a flashcard only: moving backgrounds in your theme's colours (see
-  [Slide Pages](/help/pages/slide-pages/)). - **Apply to All**, at the foot, gives every other page
-  of the tab this background and pattern in one step (**Apply to All Slides**, **Apply to All
-  Cards** and so on). A locked page keeps its own. It shows only while there is another page to
-  reach.
+
+- **Animated**, on a slide or a flashcard only: moving backgrounds in your theme's colours (see [Slide Pages](/help/pages/slide-pages/)).
+- **Apply to All**, at the foot, gives every other page of the tab this background and pattern in one step (**Apply to All Slides**, **Apply to All Cards** and so on). A locked page keeps its own. It shows only while there is another page to reach.
+
 </AppNote>
 
 **Hover a swatch to preview it** on the page; press it to keep it. A dark background keeps the page readable: elements without colours of their own are drawn in light ink on it, and text, arrows and icons you coloured yourself are lightened if they would no longer stand out (or darkened again on a light page). On a bright or mid-tone colour, such as teal or yellow, icons, progress bars and outlines are lightened or darkened the same way, keeping their hue, and charts adjust their colours as they are drawn.
 
 ### Page Actions
 
-Along the bottom of the panel: **Split Into Pages** (on a Fit to Content page only, see above), **Duplicate page** (a copy right after it, with everything on it), **Move page left**, **Move page right** and **Delete page** (the page and everything on it; the pages after it close the gap, and the view glides to the page before it so you are never left looking at empty canvas). Each one is a single step that **Undo** reverses.
-
-<AppNote app="livedocuments">On an article page the same four act on the whole article.</AppNote>
+Along the bottom of the panel: **Split Into Pages** (on a Fit to Content page only, see above), **Duplicate page** (a copy right after it, with everything on it), **Move page left**, **Move page right** and **Delete page** (the page and everything on it; the pages after it close the gap, and the view glides to the page before it so you are never left looking at empty canvas). Each one is a single step that **Undo** reverses.<ForApps app="livedocuments"> On an article page the same four act on the whole article.</ForApps>
 
 ## Locking a Page
 

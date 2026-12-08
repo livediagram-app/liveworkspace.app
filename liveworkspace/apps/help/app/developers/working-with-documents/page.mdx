@@ -18,15 +18,38 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("working-with-documents")}
 >
 
-These examples use `curl` against the hosted service. Each request carries your [API token](/help/developers/authentication/); the examples assume you have put it in a shell variable:
-
-```bash
-export TOKEN=lwt_your_token_here
-```
+These examples use `curl` against the hosted service. Each request carries your [API token](/help/developers/authentication/), and goes to your app's API address; the examples assume you have put both in shell variables:
 
 <AppNote app="livediagram">
 
-Paths are relative to `https://www.livediagram.app/api`. For the exact request and response shapes of every field, see the [OpenAPI reference](/help/developers/api-overview/) at `/api/openapi.json`.
+```bash
+export TOKEN=lwt_your_token_here
+export API=https://www.livediagram.app/api
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+export TOKEN=lwt_your_token_here
+export API=https://www.livedocuments.app/api
+```
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+```bash
+export TOKEN=lwt_your_token_here
+export API=https://www.livehuddle.app/api
+```
+
+</AppNote>
+
+Paths are relative to `$API`. For the exact request and response shapes of every field, see the [OpenAPI reference](/help/developers/api-overview/) at `/api/openapi.json`.
+
+<ForApps app="livediagram">
 
 {/* legacy-names */}
 
@@ -34,54 +57,16 @@ Paths are relative to `https://www.livediagram.app/api`. For the exact request a
 
 {/* /legacy-names */}
 
-</AppNote>
-
-<AppNote app="livedocuments">
-
-Paths are relative to `https://www.livedocuments.app/api`. For the exact request and response shapes of every field, see the [OpenAPI reference](/help/developers/api-overview/) at `/api/openapi.json`.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-Paths are relative to `https://www.livehuddle.app/api`. For the exact request and response shapes of every field, see the [OpenAPI reference](/help/developers/api-overview/) at `/api/openapi.json`.
-
-</AppNote>
+</ForApps>
 
 ## List your <Noun plural />
 
-<AppNote app="livehuddle">
-
-A space **list** returns the spaces in your personal library, as metadata only, not the tab contents. Add `team=all` to include every team you have joined, `q=` to search names, and `limit=` for one page of that many, newest first:
+A <Noun /> **list** returns the <Noun plural /> in your personal library, as metadata only, not the tab contents. Add `team=all` to include every team you have joined, `q=` to search names, and `limit=` for one page of that many, newest first<NotFor app="livehuddle">, or `archived=1` to list your Archived <Noun plural /> instead</NotFor>:
 
 ```bash
-curl https://www.livehuddle.app/api/documents \
+curl $API/documents \
   -H "Authorization: Bearer $TOKEN"
 ```
-
-</AppNote>
-
-<AppNote app="livediagram">
-
-A canvas **list** returns the canvases in your personal library, as metadata only, not the tab contents. Add `team=all` to include every team you have joined, `q=` to search names, `limit=` for one page of that many, newest first, or `archived=1` to list your Archived canvases instead:
-
-```bash
-curl https://www.livediagram.app/api/documents \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-A document **list** returns the documents in your personal library, as metadata only, not the tab contents. Add `?team=all` to include every team you have joined, `q=` to search by name and `limit=` for one page of results, or `archived=1` to list your Archived documents instead:
-
-```bash
-curl https://www.livedocuments.app/api/documents \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
 
 ```json
 {
@@ -93,61 +78,17 @@ curl https://www.livedocuments.app/api/documents \
 
 Fetching one <Noun /> returns its metadata and a list of **tab summaries**, but still not the elements on each tab:
 
-<AppNote app="livediagram">
-
 ```bash
-curl https://www.livediagram.app/api/documents/abc123 \
+curl $API/documents/abc123 \
   -H "Authorization: Bearer $TOKEN"
 ```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl https://www.livedocuments.app/api/documents/abc123 \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-```bash
-curl https://www.livehuddle.app/api/documents/abc123 \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
 
 To get the actual contents of a tab, request it by id. This keeps listing a big <Noun /> cheap:
 
-<AppNote app="livediagram">
-
 ```bash
-curl https://www.livediagram.app/api/documents/abc123/tabs/tab-1 \
+curl $API/documents/abc123/tabs/tab-1 \
   -H "Authorization: Bearer $TOKEN"
 ```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl https://www.livedocuments.app/api/documents/abc123/tabs/tab-1 \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-```bash
-curl https://www.livehuddle.app/api/documents/abc123/tabs/tab-1 \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
 
 ```json
 {
@@ -162,50 +103,12 @@ curl https://www.livehuddle.app/api/documents/abc123/tabs/tab-1 \
 
 ## Read a tab as text
 
-<AppNote app="livediagram">
-
-The element JSON carries every coordinate and colour. When you want what a tab **means**, which is usually what a script or an AI model needs, ask for a **view** instead. The outline gives one line per element, nested by frame, with its arrows on the same line:
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-The element JSON carries every coordinate and colour. When you want what a tab **means**, which is usually what a script or an AI model needs, ask for a **view** instead. The outline gives one line per element, nested by stack, with its arrows on the same line:
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-The element JSON carries every coordinate and colour. When you want what a tab **means**, which is usually what a script or an AI model needs, ask for a **view** instead. The outline gives one line per element, in reading order:
-
-</AppNote>
-
-<AppNote app="livediagram">
+The element JSON carries every coordinate and colour. When you want what a tab **means**, which is usually what a script or an AI model needs, ask for a **view** instead. The outline gives one line per element, <Per livediagram="nested by frame, with its arrows on the same line" livedocuments="nested by stack, with its arrows on the same line" livehuddle="in reading order" all="nested by frame or stack, with its arrows on the same line (on a Space, in reading order)" />:
 
 ```bash
-curl "https://www.livediagram.app/api/documents/abc123/tabs/tab-1?view=outline" \
+curl "$API/documents/abc123/tabs/tab-1?view=outline" \
   -H "Authorization: Bearer $TOKEN"
 ```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl "https://www.livedocuments.app/api/documents/abc123/tabs/tab-1?view=outline" \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-```bash
-curl "https://www.livehuddle.app/api/documents/abc123/tabs/tab-1?view=outline" \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
 
 <AppNote app="livediagram,livedocuments">
 
@@ -231,123 +134,38 @@ Each element is named by a short **ref**: its id when that is short and readable
 
 Other views answer other questions:
 
-<AppNote app="livediagram">
-
-- `view=graph` lists what connects to what.
 - `view=layout` gives positions and sizes; add `coarse=1` for rows instead.
 - `view=comments` shows the open comment threads in full; add `all=1` for resolved ones too.
-- `view=show&ref=n1` prints one element with every field and its arrows both ways.
+- `view=show&ref=n1` prints one element with every field<NotFor app="livehuddle"> and its arrows both ways</NotFor>.
 - `view=find&q=api` lists the elements whose text contains `api`.
 
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livedocuments">
+`view=graph` lists what connects to what.<ForApps app="livedocuments"> `view=pages` lists the tab's pages and articles.</ForApps>
 
-- `view=graph` lists what connects to what.
-- `view=layout` gives positions and sizes; add `coarse=1` for rows instead.
-- `view=comments` shows the open comment threads in full; add `all=1` for resolved ones too.
-- `view=show&ref=n1` prints one element with every field and its arrows both ways.
-- `view=find&q=api` lists the elements whose text contains `api`.
-- `view=pages` lists the tab's pages and articles.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-- `view=layout` gives positions and sizes; add `coarse=1` for rows instead.
-- `view=comments` shows the open comment threads in full; add `all=1` for resolved ones too.
-- `view=show&ref=n1` prints one element with every field.
-- `view=find&q=api` lists the elements whose text contains `api`.
-
-</AppNote>
-
-<AppNote app="livediagram">
-
-`view=lint` checks how the tab is drawn: boxes that overlap, arrows that cross or run behind boxes, labels too long for their box, and text that prints over other text. One summary line, then one finding a line, each ending with a fix you can send as a changeset:
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-`view=lint` checks how the tab is drawn: boxes that overlap, arrows that cross or run behind boxes, labels too long for their box, and text that overflows its box or prints over other text. One summary line, then one finding a line, each ending with a fix you can send as a changeset:
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments">
+`view=lint` checks how the tab is drawn: boxes that overlap, arrows that cross or run behind boxes, labels too long for their box, and text that <ForApps app="livedocuments">overflows its box or </ForApps>prints over other text. One summary line, then one finding a line, each ending with a fix you can send as a changeset:
 
 ```text
 5 crossings · 2 behind · 0 overlaps · 1317×1196 → 3 warnings, 6 info
 W arrow-behind-box   orders→bus passes behind pay  fix: set orders->bus line=angled
 ```
 
-Every changeset's last line carries the same verdict, such as `lint clean` or `lint 1 warning`, beside the new revision and the revert command. A changeset that changes nothing answers `nothing changed`.
+</NotFor>
 
-</AppNote>
+Every changeset's last line carries<NotFor app="livehuddle"> the same verdict, such as `lint clean` or `lint 1 warning`, beside</NotFor> the new revision and the revert command. A changeset that changes nothing answers `nothing changed`.
 
-<AppNote app="livehuddle">
-
-Every changeset's last line carries the new revision and the revert command. A changeset that changes nothing answers `nothing changed`.
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments">
-
-Add `budget=2000` to fit any view except `lint` to about 2,000 tokens. The view then leaves out detail in a fixed order, and its last line says what it left out and how to see it. Add `json=1` for the same view as JSON. To see every tab of a <Noun /> at a glance, ask the <Noun /> itself: `GET /documents/abc123?view=overview`.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-Add `budget=2000` to fit any view to about 2,000 tokens. The view then leaves out detail in a fixed order, and its last line says what it left out and how to see it. Add `json=1` for the same view as JSON. To see every tab of a space at a glance, ask the space itself: `GET /documents/abc123?view=overview`.
-
-</AppNote>
+Add `budget=2000` to fit any view<NotFor app="livehuddle"> except `lint`</NotFor> to about 2,000 tokens. The view then leaves out detail in a fixed order, and its last line says what it left out and how to see it. Add `json=1` for the same view as JSON. To see every tab of a <Noun /> at a glance, ask the <Noun /> itself: `GET /documents/abc123?view=overview`.
 
 ## Create a <Noun />
 
+`POST /documents` creates a <Noun />. You supply the `id`, a `name`, and optionally the `tabs` to seed it with. <Per livediagram={<>Nodes are <strong>shape</strong> elements with a position and size; this creates one tab with two boxes</>} livedocuments={<>Nodes are <strong>shape</strong> elements with a position and size; this creates one tab with two boxes</>} livehuddle="Each element has a position and size; this creates one tab with two rooms" all={<>Nodes are <strong>shape</strong> elements with a position and size; this creates one tab with two boxes</>} />. Ids are shared across all of <AppName />, not just your account, so use a fresh UUID for the <Noun />, each tab and each folder; an id someone else already holds is refused or swapped for a new one:
+
 <AppNote app="livediagram,livedocuments">
 
-`POST /documents` creates a <Noun />. You supply the `id`, a `name`, and optionally the `tabs` to seed it with. Nodes are **shape** elements with a position and size; this creates one tab with two boxes. Ids are shared across all of <AppName />, not just your account, so use a fresh UUID for the <Noun />, each tab and each folder; an id someone else already holds is refused or swapped for a new one:
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-`POST /documents` creates a space. You supply the `id`, a `name`, and optionally the `tabs` to seed it with. Each element has a position and size; this creates one tab with two rooms. Ids are shared across all of livehuddle, not just your account, so use a fresh UUID for the space, each tab and each folder; an id someone else already holds is refused or swapped for a new one:
-
-</AppNote>
-
-<AppNote app="livediagram">
-
 ```bash
 DOC=$(uuidgen) TAB=$(uuidgen) FOLDER=$(uuidgen)
 
-curl -X POST https://www.livediagram.app/api/documents \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "id": "'"$DOC"'",
-    "name": "Service map",
-    "tabs": [
-      {
-        "id": "'"$TAB"'",
-        "name": "Overview",
-        "elements": [
-          { "id": "n1", "type": "shape", "shape": "square", "x": 0, "y": 0, "width": 160, "height": 80, "label": "Web" },
-          { "id": "n2", "type": "shape", "shape": "square", "x": 0, "y": 160, "width": 160, "height": 80, "label": "API" }
-        ]
-      }
-    ]
-  }'
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-DOC=$(uuidgen) TAB=$(uuidgen) FOLDER=$(uuidgen)
-
-curl -X POST https://www.livedocuments.app/api/documents \
+curl -X POST $API/documents \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -373,7 +191,7 @@ curl -X POST https://www.livedocuments.app/api/documents \
 ```bash
 DOC=$(uuidgen) TAB=$(uuidgen) FOLDER=$(uuidgen)
 
-curl -X POST https://www.livehuddle.app/api/documents \
+curl -X POST $API/documents \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -394,44 +212,16 @@ curl -X POST https://www.livehuddle.app/api/documents \
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments">
-
-Arrows, text, images, and the rest of the element types follow the same pattern with their own fields. The OpenAPI document's `Tab` and `Element` schemas describe every one.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-Images, the Space pieces and the rest of the element types follow the same pattern with their own fields. The OpenAPI document's `Tab` and `Element` schemas describe every one.
-
-</AppNote>
+<Per livediagram="Arrows, text, images," livedocuments="Arrows, text, images," livehuddle="Images, the Space pieces" all="Arrows, text, images," /> and the rest of the element types follow the same pattern with their own fields. The OpenAPI document's `Tab` and `Element` schemas describe every one.
 
 ## Update a tab
 
 Scripts and agents change a tab with a **changeset**: a short list of edit operations, applied together or not at all. Anyone with the <Noun /> open sees the change arrive straight away, it is credited to you, and it can be undone as one unit for 30 days. Changes people make in the editor at the same time are kept.
 
-<AppNote app="livediagram">
+<AppNote app="livediagram,livedocuments">
 
 ```bash
-curl -X POST https://www.livediagram.app/api/documents/$DOC/tabs/$TAB/changesets \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "summary": "rename the API box, add a database",
-    "operations": [
-      { "op": "set", "target": "n2", "fields": { "label": "Orders API" } },
-      { "op": "add", "element": { "id": "n3", "type": "shape", "shape": "cylinder", "x": 0, "y": 320, "width": 160, "height": 80, "label": "Orders DB" } },
-      { "op": "rm", "target": "n1" }
-    ]
-  }'
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl -X POST https://www.livedocuments.app/api/documents/$DOC/tabs/$TAB/changesets \
+curl -X POST $API/documents/$DOC/tabs/$TAB/changesets \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -449,7 +239,7 @@ curl -X POST https://www.livedocuments.app/api/documents/$DOC/tabs/$TAB/changese
 <AppNote app="livehuddle">
 
 ```bash
-curl -X POST https://www.livehuddle.app/api/documents/$DOC/tabs/$TAB/changesets \
+curl -X POST $API/documents/$DOC/tabs/$TAB/changesets \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -464,37 +254,14 @@ curl -X POST https://www.livehuddle.app/api/documents/$DOC/tabs/$TAB/changesets 
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments">
-
-`set` changes only the fields you name, `add` takes a whole element, and `rm` removes an element (here the `Web` box) along with any arrow pinned to it. The answer lists what changed, the changeset's id and the tab's new revision. Add `?dryRun=1` to see the answer without changing anything.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-`set` changes only the fields you name, `add` takes a whole element, and `rm` removes an element (here the `Lobby` room). The answer lists what changed, the changeset's id and the tab's new revision. Add `?dryRun=1` to see the answer without changing anything.
-
-</AppNote>
+`set` changes only the fields you name, `add` takes a whole element, and `rm` removes an element (here the <Per livediagram={<><code>Web</code> box</>} livedocuments={<><code>Web</code> box</>} livehuddle={<><code>Lobby</code> room</>} all={<><code>Web</code> box</>} />)<NotFor app="livehuddle"> along with any arrow pinned to it</NotFor>. The answer lists what changed, the changeset's id and the tab's new revision. Add `?dryRun=1` to see the answer without changing anything.
 
 The same operations read well as text, one a line, which is easier for a script or an agent to write. Send them as a string:
 
-<AppNote app="livediagram">
+<AppNote app="livediagram,livedocuments">
 
 ```bash
-curl -X POST https://www.livediagram.app/api/documents/$DOC/tabs/$TAB/changesets \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "operations": "set n2 label=\"Orders API\"\nadd cylinder id=db label=\"Orders DB\" below:n2\nconnect n2 -> db"
-  }'
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl -X POST https://www.livedocuments.app/api/documents/$DOC/tabs/$TAB/changesets \
+curl -X POST $API/documents/$DOC/tabs/$TAB/changesets \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -507,7 +274,7 @@ curl -X POST https://www.livedocuments.app/api/documents/$DOC/tabs/$TAB/changese
 <AppNote app="livehuddle">
 
 ```bash
-curl -X POST https://www.livehuddle.app/api/documents/$DOC/tabs/$TAB/changesets \
+curl -X POST $API/documents/$DOC/tabs/$TAB/changesets \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -517,28 +284,7 @@ curl -X POST https://www.livehuddle.app/api/documents/$DOC/tabs/$TAB/changesets 
 
 </AppNote>
 
-<AppNote app="livediagram">
-
-Elements are named by the refs a [text view](#read-a-tab-as-text) prints, or picked by what they are: `"Orders API"` by label, `type:sticky`, `in:f2` for what a frame holds, `n3->n4` for an arrow. [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists every operation, selector, placement and flag. Besides `add`, `set` and `rm` there are `move`, `connect`, `rewire`, `insert` (a step between two connected ones, making room for it), `wrap` and `unwrap` (frames and lanes), `order`, `layout`, and `test`, which refuses the changeset unless an element still holds the values you read. New boxes are sized for their label and placed beside what you name, and the answer has one line per element changed:
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-Elements are named by the refs a [text view](#read-a-tab-as-text) prints, or picked by what they are: `"Orders API"` by label, `type:sticky`, `in:s2` for what a stack holds, `n3->n4` for an arrow. [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists every operation, selector, placement and flag. Besides `add`, `set` and `rm` there are `move`, `connect`, `rewire`, `insert` (a step between two connected ones, making room for it), `unwrap` (stacks), `order`, `layout`, and `test`, which refuses the changeset unless an element still holds the values you read. New boxes are sized for their label and placed beside what you name, and the answer has one line per element changed:
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-Elements are named by the refs a [text view](#read-a-tab-as-text) prints, or picked by what they are: `"Workshop"` by label or `type:room`. [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists every operation, selector, placement and flag. Besides `add`, `set` and `rm` there are `move`, `order`, `layout` (tidy rows), and `test`, which refuses the changeset unless an element still holds the values you read. New boxes are sized for their label and placed beside what you name, and the answer has one line per element changed:
-
-```text
-~ n2  label "Studio"→"Workshop"
-+ library  room "Library" @440,340 400×300
-```
-
-</AppNote>
+Elements are named by the refs a [text view](#read-a-tab-as-text) prints, or picked by what they are: <Per livediagram={<><code>"Orders API"</code> by label, <code>type:sticky</code>, <code>in:f2</code> for what a frame holds, <code>{"n3->n4"}</code> for an arrow</>} livedocuments={<><code>"Orders API"</code> by label, <code>type:sticky</code>, <code>in:s2</code> for what a stack holds, <code>{"n3->n4"}</code> for an arrow</>} livehuddle={<><code>"Workshop"</code> by label or <code>type:room</code></>} all={<><code>"Orders API"</code> by label, <code>type:sticky</code>, <code>in:f2</code> for what a frame holds, <code>{"n3->n4"}</code> for an arrow</>} />. [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists every operation, selector, placement and flag. Besides `add`, `set` and `rm` there are <Per livediagram={<><code>move</code>, <code>connect</code>, <code>rewire</code>, <code>insert</code> (a step between two connected ones, making room for it), <code>wrap</code> and <code>unwrap</code> (frames and lanes), <code>order</code>, <code>layout</code></>} livedocuments={<><code>move</code>, <code>connect</code>, <code>rewire</code>, <code>insert</code> (a step between two connected ones, making room for it), <code>unwrap</code> (stacks), <code>order</code>, <code>layout</code></>} livehuddle={<><code>move</code>, <code>order</code>, <code>layout</code> (tidy rows)</>} all={<><code>move</code>, <code>connect</code>, <code>rewire</code>, <code>insert</code> (a step between two connected ones, making room for it), <code>wrap</code> and <code>unwrap</code> (frames and lanes), <code>order</code>, <code>layout</code></>} />, and `test`, which refuses the changeset unless an element still holds the values you read. New boxes are sized for their label and placed beside what you name, and the answer has one line per element changed:
 
 <AppNote app="livediagram,livedocuments">
 
@@ -550,17 +296,16 @@ Elements are named by the refs a [text view](#read-a-tab-as-text) prints, or pic
 
 </AppNote>
 
-<AppNote app="livediagram">
+<AppNote app="livehuddle">
 
-To rebuild a whole tab, send `"replace"` instead of `"operations"`, with `elements` (or a `graph`, `mermaid` text or a `template`). A replace on a tab id the canvas doesn't have yet creates that tab.
-
-</AppNote>
-
-<AppNote app="livedocuments,livehuddle">
-
-To rebuild a whole tab, send `"replace"` instead of `"operations"`, with `elements` (or a `template`). A replace on a tab id the <Noun /> doesn't have yet creates that tab.
+```text
+~ n2  label "Studio"→"Workshop"
++ library  room "Library" @440,340 400×300
+```
 
 </AppNote>
+
+To rebuild a whole tab, send `"replace"` instead of `"operations"`, with `elements` (or <ForApps app="livediagram">a `graph`, `mermaid` text or </ForApps>a `template`). A replace on a tab id the <Noun /> doesn't have yet creates that tab.
 
 <Note>
   Every tab read returns the tab's `rev`. Send it back as `"base": { "rev": 7 }` and the changeset is
@@ -573,30 +318,20 @@ To rename a tab, `PUT` its name: `PUT /documents/$DOC/tabs/$TAB/name` with `{ "n
 
 `GET /documents/$DOC/changesets` lists the recent changesets, and `POST /documents/$DOC/changesets/<id>/revert` undoes one, leaving any element somebody changed since.
 
-<AppNote app="livediagram,livehuddle">
-
-Images, tab pictures and copies have endpoints of their own: see [Images, Copies and Libraries](/help/developers/working-with-documents/images-and-copies/).
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-Images, pages and articles have endpoints of their own: see [Images, Pages and More](/help/developers/working-with-documents/images-and-pages/).
-
-</AppNote>
+<Per livediagram="Images, tab pictures and copies" livehuddle="Images, tab pictures and copies" livedocuments="Images, pages and articles" all="Images and more" /> have endpoints of their own: see <Per livediagram={<a href="/help/developers/working-with-documents/images-and-copies/">Images, Copies and Libraries</a>} livehuddle={<a href="/help/developers/working-with-documents/images-and-copies/">Images, Copies and Libraries</a>} livedocuments={<a href="/help/developers/working-with-documents/images-and-pages/">Images, Pages and More</a>} all={<><a href="/help/developers/working-with-documents/images-and-copies/">Images, Copies and Libraries</a> or <a href="/help/developers/working-with-documents/images-and-pages/">Images, Pages and More</a></>} />.
 
 ## Organise into folders
 
 Create a folder (add `"parentId"` to make it inside another, or `"teamId"` for a team's), then create a <Noun /> straight into it by naming its id as `folderId`. Renaming and moving folders, and moving a <Noun /> you already have, happens in the Explorer.
 
-<AppNote app="livediagram">
+<AppNote app="livediagram,livehuddle">
 
 ```bash
-curl -X POST https://www.livediagram.app/api/folders \
+curl -X POST $API/folders \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "id": "'"$FOLDER"'", "name": "Infrastructure" }'
 
-curl -X POST https://www.livediagram.app/api/documents \
+curl -X POST $API/documents \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "id": "'"$(uuidgen)"'", "name": "Network", "folderId": "'"$FOLDER"'" }'
 ```
@@ -606,27 +341,13 @@ curl -X POST https://www.livediagram.app/api/documents \
 <AppNote app="livedocuments">
 
 ```bash
-curl -X POST https://www.livedocuments.app/api/folders \
+curl -X POST $API/folders \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "id": "'"$FOLDER"'", "name": "Infrastructure" }'
 
-curl -X POST https://www.livedocuments.app/api/documents \
+curl -X POST $API/documents \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "id": "'"$(uuidgen)"'", "name": "Runbook", "folderId": "'"$FOLDER"'" }'
-```
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-```bash
-curl -X POST https://www.livehuddle.app/api/folders \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{ "id": "'"$FOLDER"'", "name": "Infrastructure" }'
-
-curl -X POST https://www.livehuddle.app/api/documents \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{ "id": "'"$(uuidgen)"'", "name": "Network", "folderId": "'"$FOLDER"'" }'
 ```
 
 </AppNote>
@@ -637,65 +358,19 @@ curl -X POST https://www.livehuddle.app/api/documents \
 
 `DELETE /documents/$DOC` moves the <Noun /> to the [Trash](/help/account-and-data/trash/), where it waits for 7 days on Free or 30 on Pro, and answers `204` with the purge date (epoch ms) in `X-Trash-Purge-At`. While it is there, reading or changing it answers `410 document_trashed`. Add `?permanent=true` to delete it for good straight away.
 
-<AppNote app="livediagram">
-
 ```bash
-curl -X DELETE https://www.livediagram.app/api/documents/$DOC \
+curl -X DELETE $API/documents/$DOC \
   -H "Authorization: Bearer $TOKEN"
 
 # What you can restore: your own Trash and every team's you belong to
-curl https://www.livediagram.app/api/trash \
+curl $API/trash \
   -H "Authorization: Bearer $TOKEN"
 
-curl -X POST https://www.livediagram.app/api/trash/$DOC/restore \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl -X DELETE https://www.livedocuments.app/api/documents/$DOC \
-  -H "Authorization: Bearer $TOKEN"
-
-# What you can restore: your own Trash and every team's you belong to
-curl https://www.livedocuments.app/api/trash \
-  -H "Authorization: Bearer $TOKEN"
-
-curl -X POST https://www.livedocuments.app/api/trash/$DOC/restore \
+curl -X POST $API/trash/$DOC/restore \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-</AppNote>
-
-<AppNote app="livehuddle">
-
-```bash
-curl -X DELETE https://www.livehuddle.app/api/documents/$DOC \
-  -H "Authorization: Bearer $TOKEN"
-
-# What you can restore: your own Trash and every team's you belong to
-curl https://www.livehuddle.app/api/trash \
-  -H "Authorization: Bearer $TOKEN"
-
-curl -X POST https://www.livehuddle.app/api/trash/$DOC/restore \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-</AppNote>
-
-<AppNote app="livediagram,livehuddle">
-
-`DELETE /trash/$DOC` deletes one trashed <Noun /> for good, and `DELETE /trash` empties your personal Trash (`?team=<id>` empties a team's). A read-only token can list the Trash but not restore or purge.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-`DELETE /trash/$DOC` deletes one trashed document for good; emptying the whole Trash happens in the Explorer. A read-only token can list the Trash but not restore or purge.
-
-</AppNote>
+`DELETE /trash/$DOC` deletes one trashed <Noun /> for good<Per livediagram={<>, and <code>DELETE /trash</code> empties your personal Trash (<code>?team=&lt;id&gt;</code> empties a team's)</>} livehuddle={<>, and <code>DELETE /trash</code> empties your personal Trash (<code>?team=&lt;id&gt;</code> empties a team's)</>} livedocuments="; emptying the whole Trash happens in the Explorer" all={<>, and <code>DELETE /trash</code> empties your personal Trash (<code>?team=&lt;id&gt;</code> empties a team's; in livedocuments, empty it in the Explorer)</>} />. A read-only token can list the Trash but not restore or purge.
 
 <AppNote app="livediagram">
 
@@ -705,32 +380,12 @@ To put a canvas you own away instead, `POST /documents/$DOC/archive` moves it to
 
 ## Share a <Noun />
 
+Create a share link with a role of <NotFor app="livehuddle">`view`, </NotFor>`participate` or `edit`<NotFor app="livehuddle">. Add `"tabId"` to share one tab, and `"expiry"` (`never`, the default, `week`, `month` or `sixMonths`) to make the link lapse</NotFor>:
+
 <AppNote app="livediagram,livedocuments">
 
-Create a share link with a role of `view`, `participate` or `edit`. Add `"tabId"` to share one tab, and `"expiry"` (`never`, the default, `week`, `month` or `sixMonths`) to make the link lapse:
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-Create a share link with a role of `participate` or `edit`:
-
-</AppNote>
-
-<AppNote app="livediagram">
-
 ```bash
-curl -X POST https://www.livediagram.app/api/documents/$DOC/share \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{ "role": "view" }'
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-curl -X POST https://www.livedocuments.app/api/documents/$DOC/share \
+curl -X POST $API/documents/$DOC/share \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "role": "view" }'
 ```
@@ -740,7 +395,7 @@ curl -X POST https://www.livedocuments.app/api/documents/$DOC/share \
 <AppNote app="livehuddle">
 
 ```bash
-curl -X POST https://www.livehuddle.app/api/documents/$DOC/share \
+curl -X POST $API/documents/$DOC/share \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "role": "participate" }'
 ```
@@ -749,27 +404,12 @@ curl -X POST https://www.livehuddle.app/api/documents/$DOC/share \
 
 The response includes the share code to build a link from. See [Sharing and Embeds](/help/collaboration/sharing/) for what the different roles allow.
 
-<AppNote app="livediagram,livedocuments">
-
 <Note>
-  **Send the `role` explicitly, spelled exactly.** Omitting it does not mean "view": a body with no
-  role mints an **edit** link, which is the app's own default, and so does a role the API does not
-  recognise, such as `viewer`: it is dropped as if you had sent none, not rejected. Check the `role`
-  in the answer.
+  **Send the `role` explicitly, spelled exactly.** <Per livediagram={<>Omitting it does not mean "view": a</>} livedocuments={<>Omitting it does not mean "view": a</>} livehuddle="A" all={<>Omitting it does not mean "view": a</>} />
+  body with no role mints <Per livediagram={<>an <strong>edit</strong></>} livedocuments={<>an <strong>edit</strong></>} livehuddle={<>a <strong>participate</strong></>} all={<>an <strong>edit</strong> (on livehuddle, <strong>participate</strong>)</>} /> link,
+  which is the app's own default, and so does a role the API does not recognise<NotFor app="livehuddle">, such as `viewer`</NotFor>:
+  it is dropped as if you had sent none, not rejected.<ForApps app="livehuddle"> `view` is recognised but not offered here, so asking for it is refused with a `400`.</ForApps> Check the `role` in the answer.
 </Note>
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-<Note>
-  **Send the `role` explicitly, spelled exactly.** A body with no role mints a **participate** link,
-  which is the app's own default, and so does a role the API does not recognise: it is dropped as if
-  you had sent none, not rejected. `view` is recognised but not offered here, so asking for it is
-  refused with a `400`. Check the `role` in the answer.
-</Note>
-
-</AppNote>
 
 <Tip>
   When a call fails, the status code and a small `{ "error": "..." }` body tell you why. See

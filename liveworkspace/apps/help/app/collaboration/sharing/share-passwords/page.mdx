@@ -56,53 +56,28 @@ Once saved, the row shows **Password Set** with **Replace** and **Remove**. Only
 - **Replace** brings back the field. Type the new password and choose **Save**.
 - **Remove**, or turning the switch off, takes the password away. Every link then opens without one again.
 
-People already in the <Noun /> through a link are asked for the new password after a change.
+People already in the <Noun /> through a link are asked for the new password after a change.<ForApps app="liveplanner"> They are asked within a few minutes of the change.</ForApps>
 
-<AppNote app="liveplanner">They are asked within a few minutes of the change.</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-Once saved, every pass gains a small **Password** tag.
-</AppNote>
+Once saved, every pass gains a small **Password** tag. <ForApps app="livediagram,livedocuments,livehuddle">**Save** stays off until the password is long enough<ForApps app="livedocuments">, and the field says it is too short</ForApps>. </ForApps>**Enter** also saves, and the field shows what you type, so you can check it.
 
-<AppNote app="livediagram,livehuddle">
-  **Save** stays off until the password is long enough, and **Enter** also saves. The field shows what you type, so you can check it.
-</AppNote>
-
-<AppNote app="livediagram">
-<Figure caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+<Figure app="livediagram,all" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
   <DiagramSharePasswordSwitch />
 </Figure>
-
-**Replace** brings back an empty field; **Cancel** (or **Esc**) keeps the old password. Switching **Password Protection** off also removes the password at once. Setting or replacing a password sends everyone currently in the canvas through a share link back to the prompt straight away, so they need the new password to carry on. Removing it disconnects nobody.
-</AppNote>
-
-<AppNote app="livedesign">
-  The field shows what you type, so you can check it, and **Enter** also saves.
-
-<Figure caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+<Figure app="livedesign" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
   <DesignSharePasswordSwitch />
 </Figure>
-
-**Replace** brings back an empty field; **Cancel** (or **Esc**) keeps the old password. Switching **Password Protection** off also removes the password at once. Setting or replacing a password sends everyone currently in the design through a share link back to the prompt straight away, so they need the new password to carry on. Removing it disconnects nobody.
-</AppNote>
-
-<AppNote app="livedocuments">
-  Until the password is long enough **Save** stays off and the field says it is too short. **Enter** also saves, and the field shows what you type, so you can check it.
-
-<Figure caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+<Figure app="livedocuments" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
   <DocumentsSharePasswordSwitch />
 </Figure>
-
-**Replace** brings back an empty field; **Cancel** (or **Esc**) keeps the old password. Switching **Password Protection** off also removes the password at once. Setting or replacing a password sends everyone currently in the document through a share link back to the prompt straight away, so they need the new password to carry on. Removing it disconnects nobody.
-</AppNote>
-
-<AppNote app="livehuddle">
-<Figure caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+<Figure app="livehuddle" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
   <HuddleSharePasswordSwitch />
 </Figure>
 
-**Replace** brings back an empty field; **Cancel** (or **Esc**) keeps the old password. Switching **Password Protection** off also removes the password at once. Setting or replacing a password sends everyone currently in the space through a share link back to the prompt straight away, so they need the new password to carry on. Removing it disconnects nobody.
-</AppNote>
+**Replace** brings back an empty field; **Cancel** (or **Esc**) keeps the old password. Switching **Password Protection** off also removes the password at once. Setting or replacing a password sends everyone currently in the <Noun /> through a share link back to the prompt straight away, so they need the new password to carry on. Removing it disconnects nobody.
+
+</ForApps>
 
 ## What Visitors See
 
@@ -112,52 +87,32 @@ The browser remembers a password that worked, for that link, so a visitor isn't 
 
 Embedded <Noun plural /> behave the same way: the password prompt appears inside the embed frame.
 
-<AppNote app="liveplanner">
-  <Figure caption="A visitor on a protected link sees the password card instead of the plan.">
-    <PlannerSharePasswordGate />
-  </Figure>
-</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+
+The card is full-screen, with an **Open <Noun capital />** button. Guesses are rate-limited per network, so a password can't be found by trying thousands of them. The browser asks again only if you replace the password (or remove it and later set a new one), or a visitor clears their browser's site data. In an embed, because browsers keep each site's storage separate, a visitor enters the password once per site where the <Noun /> is embedded.
+
+</ForApps>
+
+<Figure app="livediagram,all" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <DiagramSharePasswordGate />
+</Figure>
+<Figure app="livedesign" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <DesignSharePasswordGate />
+</Figure>
+<Figure app="livedocuments" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <DocumentsSharePasswordGate />
+</Figure>
+<Figure app="livehuddle" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <HuddleSharePasswordGate />
+</Figure>
+<Figure app="liveplanner" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <PlannerSharePasswordGate />
+</Figure>
 
 ## What a Password Turns Off
 
-- **Live images.** An image tag can't supply a password, so a [live image](/help/collaboration/sharing/live-image/) of a <Noun /> with a password shows nothing.
+- **Live images.** An image tag can't supply a password, so a [live image](/help/collaboration/sharing/live-image/) of a <Noun /> with a password shows nothing.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> The **Live image** menu disappears from every pass while a password is set.</ForApps>
 - **The Community.** A public <Noun /> can't ask its visitors for a password, so a <Noun /> can't be in the [Community](/help/collaboration/sharing/community/) and have a password at the same time. While it is listed, **Password Protection** is switched off and locked, with a note saying why; a <Noun /> with a password can't be shared there until you remove it.
-
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-The **Live image** menu disappears from every pass while a password is set.
-</AppNote>
-
-<AppNote app="livediagram">
-  The card is full-screen, with an **Open Canvas** button. Guesses are rate-limited per network, so a password can't be found by trying thousands of them. The browser asks again only if you replace the password (or remove it and later set a new one), or a visitor clears their browser's site data. In an embed, because browsers keep each site's storage separate, a visitor enters the password once per site where the canvas is embedded.
-
-<Figure caption="A visitor on a protected link sees the password card instead of the canvas.">
-  <DiagramSharePasswordGate />
-</Figure>
-</AppNote>
-
-<AppNote app="livedesign">
-  The card is full-screen, with an **Open Design** button. Guesses are rate-limited per network, so a password can't be found by trying thousands of them. The browser asks again only if you replace the password (or remove it and later set a new one), or a visitor clears their browser's site data. In an embed, because browsers keep each site's storage separate, a visitor enters the password once per site where the design is embedded.
-
-<Figure caption="A visitor on a protected link sees the password card instead of the design.">
-  <DesignSharePasswordGate />
-</Figure>
-</AppNote>
-
-<AppNote app="livedocuments">
-  The card is full-screen, with an **Open Document** button. Guesses are rate-limited per network, so a password can't be found by trying thousands of them. The browser asks again only if you replace the password (or remove it and later set a new one), or a visitor clears their browser's site data. In an embed, because browsers keep each site's storage separate, a visitor enters the password once per site where the document is embedded.
-
-<Figure caption="A visitor on a protected link sees the password card instead of the document.">
-  <DocumentsSharePasswordGate />
-</Figure>
-</AppNote>
-
-<AppNote app="livehuddle">
-  The card is full-screen, with an **Open Space** button. Guesses are rate-limited per network, so a password can't be found by trying thousands of them. The browser asks again only if you replace the password (or remove it and later set a new one), or a visitor clears their browser's site data. In an embed, because browsers keep each site's storage separate, a visitor enters the password once per site where the space is embedded.
-
-<Figure caption="A visitor on a protected link sees the password card instead of the space.">
-  <HuddleSharePasswordGate />
-</Figure>
-</AppNote>
 
 <Tip>
   Pair a password with a [share link expiry](/help/collaboration/sharing/share-link-expiry/) for a

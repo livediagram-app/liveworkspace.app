@@ -38,14 +38,8 @@ frames the address exactly as you type it. Be aware that plenty of sites refuse
 to be shown inside another page (news sites and banks especially): when one
 does, the embed comes up blank. A running website embed always carries an
 **open in a new tab** control for exactly that case, and a
-link is often the better tool from the start. See [Website embeds](/help/palette/embed-elements/website/) for the
+link is often the better tool from the start<Per livediagram={<> (a <a href="/help/canvas/links/link-cards/">link card</a>)</>} livedesign={<> (a <a href="/help/canvas/links/">link</a> on a shape or text)</>} livedocuments=" (a Link Card)" all="" />. See [Website embeds](/help/palette/embed-elements/website/) for the
 detail.
-
-<AppNote app="livediagram">Use a [link card](/help/canvas/links/link-cards/) for that.</AppNote>
-
-<AppNote app="livedesign">Use a [link](/help/canvas/links/) on a shape or text for that.</AppNote>
-
-<AppNote app="livedocuments">Use a Link Card for that.</AppNote>
 
 **Embed File** shows a file from our own apps instead, live: see [Embed File](#embed-file).
 
@@ -60,18 +54,11 @@ detail.
   for the service by name ("YouTube", "Figma", "website") and pick it.
 </AppNote>
 
-<AppNote app="livedesign">
-  Embeds live in the palette's **Media** category, under **Embeds**: open **Media** and pick a
-  service under **Embeds**. A logo page's Media holds only the Image, but embeds still work there:
-  search for "YouTube", "Figma" or "embed" in the editor's [search
-  panel](/help/search-panel/the-search-panel/search-add-to-canvas/) and add one from **Add to
-  canvas**.
-</AppNote>
+<NotFor app="livediagram">
 
-<AppNote app="livedocuments">
-  Embeds live in the palette's **Media** category, each as its own card in the **Embeds** group:
-  open **Media** and pick a service from the **Embeds** group.
-</AppNote>
+Embeds live in the palette's **Media** category, in the **Embeds** group: open **Media** and pick a service from **Embeds**.<ForApps app="livedesign"> A logo page's Media holds only the Image, but embeds still work there: search for "YouTube", "Figma" or "embed" in the editor's [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) and add one from **Add to canvas**.</ForApps>
+
+</NotFor>
 
 <Step n={1}>Pick the service you want.</Step>
 
@@ -82,16 +69,9 @@ detail.
 
 <Step n={3}>Press play, or **Load embed**, when you want it running.</Step>
 
-**The tile you picked is only a hint.** It names the empty card ("Add a Figma link") and the dialog, and the link is what actually decides: paste a Vimeo URL into a card you made from the Figma tile and you get Vimeo, because refusing a link that plainly works would be pedantry. There is no separate URL field to keep in step either: double-clicking the card is how you change its address. A link the card can't use leaves it reading "Can't embed that link", with the address beneath.
+**The tile you picked is only a hint.** It names the empty card ("Add a Figma link") and the dialog, and the link is what actually decides: paste a Vimeo URL into a card you made from the Figma tile and you get Vimeo, because refusing a link that plainly works would be pedantry. There is no separate URL field to keep in step either: double-clicking the card is how you change its address.<ForApps app="livediagram"> An embed stores its address in the same place a [link card](/help/canvas/links/link-cards/) stores its own.</ForApps> A link the card can't use leaves it reading "Can't embed that link", with the address beneath.
 
-<AppNote app="livediagram">
-  An embed stores its address in the same place a [link card](/help/canvas/links/link-cards/) stores
-  its own.
-</AppNote>
-
-The link dialog is deliberately narrow: it takes only a **web address**, never a tab, because a video pointed at a tab has nothing to play. It checks the address as you type and again when you save. To show another of your files instead, use [Embed File](#embed-file).
-
-<AppNote app="livediagram">It is narrower than a link card's dialog.</AppNote>
+The link dialog is deliberately narrow: it takes only a **web address**, never a tab, because a video pointed at a tab has nothing to play.<ForApps app="livediagram"> It is narrower than a link card's dialog.</ForApps> It checks the address as you type and again when you save. To show another of your files instead, use [Embed File](#embed-file).
 
 **Embed cards keep a 16:9 shape** as you resize them, for the same reason an icon is locked square: a letterboxed or stretched video frame is never what anyone wanted. And like images and stickies, an embed **keeps its own look across [themes](/help/canvas/themes/)**: somebody else's page is not yours to recolour.
 
@@ -131,21 +111,23 @@ When you want to use the player itself, hover it: two small buttons appear in it
 
 <AppNote app="livediagram">
 
-Add it from the palette's **Layout** category, where **Embed File** sits after Image and Avatar (or search for "embed file"). Placing it opens **Embed File** at once: this canvas's connected files, your recent files across the apps, a search box, and a field for a pasted share link. Double-click it later to choose another file. Only an editor chooses the file; anyone else sees what was chosen.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-Pick **Embed File** under **Embeds** in **Media**. Placing it opens **Embed File** at once: this design's connected files, your recent files across the apps, a search box, and a field to paste a share link. Double-click it later to choose another. Only an Editor chooses the file; anyone else sees what was chosen.
+Add it from the palette's **Layout** category, where **Embed File** sits after Image and Avatar (or search for "embed file").
 
 </AppNote>
 
 <AppNote app="livedocuments">
 
-Pick **Embed File**, last in the **Embeds** group of **Media**. Placing it opens **Embed File** at once: pick one of your **Connected** files or a **Recent** one (**Find a file** searches them), or paste a share link under **Paste a Share Link**. Double-click it later to choose another. Only an Editor of this document chooses one, and not while the card is locked.
+Pick **Embed File**, last in the **Embeds** group of **Media**.
 
 </AppNote>
+
+<AppNote app="livedesign">
+
+Pick **Embed File** under **Embeds** in **Media**.
+
+</AppNote>
+
+Placing it opens **Embed File** at once: <Per livediagram="this canvas's connected files, your recent files across the apps, a search box, and a field for a pasted share link" livedesign="this design's connected files, your recent files across the apps, a search box, and a field to paste a share link" livedocuments={<>pick one of your <strong>Connected</strong> files or a <strong>Recent</strong> one (<strong>Find a file</strong> searches them), or paste a share link under <strong>Paste a Share Link</strong></>} all="this file's connected files, your recent files across the apps, a search box, and a field to paste a share link" />. Double-click it later to choose another file. Only an Editor chooses the file<ForApps app="livedocuments">, and not while the card is locked</ForApps><NotFor app="livedocuments">; anyone else sees what was chosen</NotFor>.
 
 - **It asks a role, as Connect does.** For a file you may share that isn't connected here yet, Embed File also connects it as a tab at the end of the tab bar (it doesn't switch to it), and asks the role that tab gives: **Editor**, **Participant** or **Viewer**, Editor chosen first. Anyone who can open this <Noun /> can work on the file through that tab with that role. A file already connected is embedded as it is; a file you may not share embeds with no tab (its row says so).
 - **The embed itself is always read-only**, whatever the role. Readers who can edit the file get **Open in** its app, and edit it there.

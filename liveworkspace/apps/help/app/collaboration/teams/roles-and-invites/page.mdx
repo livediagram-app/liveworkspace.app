@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="collaboration/teams/roles-and-invites" title="Roles and Invites" description="Admin and Member roles, and inviting people to a team." categoryTitle="Collaboration" categorySlug="collaboration" parentArticle={{ title: "Teams", slug: "teams" }} subArticles={getSubArticles("teams").filter((a) => a.slug !== "roles-and-invites")}>
 
-Teams belong to your liveworkspace account, so a team is the same in every liveworkspace app, <AppName /> included. You make and run them in the Explorer of <AppName />: **New Team**, the **+** at the right of the sidebar's **Spaces** heading (the last row under Spaces on the editor's Explorer panel rail), makes one, and a team's page runs it: its **People** tab (or **Members** in the editor's Explorer panel). Everything here needs a signed-in account.
+Teams belong to your liveworkspace account, so a team is the same in every liveworkspace app. You make and run them in the Explorer: **New Team**, the **+** at the right of the sidebar's **Spaces** heading (the last row under Spaces on the editor's Explorer panel rail), makes one, and a team's page runs it: its **People** tab (or **Members** in the editor's Explorer panel). Everything here needs a signed-in account.
 
 ## Admin and Member
 
@@ -28,23 +28,11 @@ The person who creates a team is its first **Admin**. On the team's **People** t
 
 A team always keeps an Admin: the last Admin can't step down or leave while others remain. Alone in a team, leaving deletes it. **Leave Team** and **Delete Team** are on the team's ⋯ menu (**Leave Team** is also under the cards at the side of People); afterwards you land in My Work.
 
-<AppNote app="livediagram">
-  Deleting a team does not hand its canvases back to their owners: nobody can open them afterwards,
-  so move any you want to keep out first (see [Team Shared
-  Library](/help/collaboration/teams/team-shared-documents/#when-someone-leaves)).
-</AppNote>
+<ForApps app="livediagram,livedesign,livehuddle">
 
-<AppNote app="livehuddle">
-  Deleting a team does not hand its spaces back to their owners: nobody can open them afterwards, so
-  move any you want to keep out first (see [Team Shared
-  Library](/help/collaboration/teams/team-shared-documents/#when-someone-leaves)).
-</AppNote>
+Deleting a team does not hand its <Noun plural /> back to their owners: nobody can open them afterwards, so move any you want to keep out first (see <Per livedesign={<a href="/help/collaboration/teams/team-shared-designs/#when-a-team-is-deleted">Team Shared Designs</a>} all={<a href="/help/collaboration/teams/team-shared-documents/#when-someone-leaves">Team Shared Library</a>} />).
 
-<AppNote app="livedesign">
-  Deleting a team does not hand its designs back to their owners: nobody can open them afterwards,
-  so move any you want to keep out first (see [Team Shared
-  Designs](/help/collaboration/teams/team-shared-designs/#when-a-team-is-deleted)).
-</AppNote>
+</ForApps>
 
 The **Invite Link** card on People gives a join link that works for 7 days: anyone signed in who opens it joins as a Member. **Turn On Link**, then **Copy Link** in its field, **Make a New Link** (the old one stops working), or **Turn Off** the link. **Copy Link** at the top of the team's page copies it too.
 

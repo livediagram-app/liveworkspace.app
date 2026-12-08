@@ -19,14 +19,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tips-and-tricks/presenting-well" title="Walking People Through Your Work" description="Turn finished work into a clear story with a distraction-free view, a laser pointer, a spotlight, and follow along or a slide deck." categoryTitle="Tips and Tricks" categorySlug="tips-and-tricks">
 
-<AppNote app="livedesign,livedocuments">
-  A finished tab of pages shows everything at once, which is great for reference but harder to
-  narrate.
-</AppNote>
-
-<AppNote app="livediagram">
-  A finished canvas shows everything at once, which is great for reference but harder to narrate.
-</AppNote>
+A finished <Per livediagram="canvas" livedocuments="tab of pages" livedesign="tab of pages" all="canvas" /> shows everything at once, which is great for reference but harder to narrate.
 
 <AppName /> gives you a few ways to focus an audience as you walk through your work, whether you are
 on a call, a projector, or sharing your screen.
@@ -35,17 +28,7 @@ on a call, a projector, or sharing your screen.
 
 When you want the full canvas with nothing else competing for attention, [Zen mode](/help/tools/zen-mode/) hides every part of the interface, the header, tab bar, palette, and panels, leaving only the canvas and zoom controls (plus a Following banner if you are following someone). It is purely a view setting: it changes nothing on the canvas and is not shared with other people, so each viewer focuses independently (view-only visitors can use it too).
 
-<AppNote app="livedesign,livedocuments">
-  Turn it on with `Z` or **Zen** in the Palette's selection-mode dropdown (view-only visitors, who
-  have no palette, get a **Zen mode** button on the zoom controls), and leave with `Z`, `Escape`, or
-  the **Exit zen mode** button on the zoom controls.
-</AppNote>
-
-<AppNote app="livediagram">
-  Turn it on with `Z` or **Zen** in the Palette's selection-mode dropdown (Viewers and Participants
-  also get a **Zen mode** button on the zoom controls), and leave with `Z`, `Escape`, or the **Exit
-  zen mode** button on the zoom controls.
-</AppNote>
+Turn it on with `Z` or **Zen** in the Palette's selection-mode dropdown (<Per livediagram="Viewers and Participants also get" livedocuments="view-only visitors, who have no palette, get" livedesign="view-only visitors, who have no palette, get" all="view-only visitors get" /> a **Zen mode** button on the zoom controls), and leave with `Z`, `Escape`, or the **Exit zen mode** button on the zoom controls.
 
 <Figure app="liveplanner,livehuddle,all" caption="Zen mode clears every panel, leaving just the canvas, the zoom controls and the button that exits it.">
   <ZenMode />
@@ -124,28 +107,14 @@ To focus on one part of the canvas at a time, switch to the [Spotlight](/help/se
   spotlight.
 </AppNote>
 
-<AppNote app="livediagram,livedocuments">
-  Two things worth knowing before a talk. **Slides you are not going to use can be hidden rather
-  than deleted**, so last week's detail and the section you cut for time stay in the deck without
-  turning up in the run. And the presenter settings (in **Settings**, under **Presenting**) carry
-  the transition, an **Auto-Advance** interval and **Loop the Deck**: set those two and a deck runs
-  itself on a screen in the room with nobody driving. While a deck runs, the editor's own shortcuts
-  are off and the deck's take over; see [Keyboard
-  Shortcuts](/help/tips-and-tricks/keyboard-shortcuts/).
-</AppNote>
+<ForApps app="livediagram,livedocuments">
 
-<AppNote app="livedesign">
-  <Tip>
-    Reveal a busy design gradually by building it up page by page, then switch to Zen mode and use
-    the laser to walk the room through each step.
-  </Tip>
-</AppNote>
+Two things worth knowing before a talk. **Slides you are not going to use can be hidden rather than deleted**, so last week's detail and the section you cut for time stay in the deck without turning up in the run. And the presenter settings (in **Settings**, under **Presenting**) carry the transition, an **Auto-Advance** interval and **Loop the Deck**: set those two and a deck runs itself on a screen in the room with nobody driving. While a deck runs, the editor's own shortcuts are off and the deck's take over; see [Keyboard Shortcuts](/help/tips-and-tricks/keyboard-shortcuts/).
 
-<AppNote app="livediagram,livedocuments">
-  <Tip>
-    Reveal a busy canvas gradually by building it up tab by tab, then switch to Zen mode and use the
-    laser to walk the room through each step.
-  </Tip>
-</AppNote>
+</ForApps>
+
+<Tip>
+  Reveal a busy <Per livedesign="design" all="canvas" /> gradually by building it up <Per livedesign="page by page" all="tab by tab" />, then switch to Zen mode and use the laser to walk the room through each step.
+</Tip>
 
 </ArticleLayout>

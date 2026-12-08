@@ -18,14 +18,10 @@ export const metadata = helpMetadata({
 
 You can work without a mouse. This page covers the keyboard-navigation and screen-reader baseline: reaching your work, moving through it, and hearing what changes. For the everyday shortcuts, see [Keyboard Essentials](/help/getting-started/keyboard-essentials/).
 
-<AppNote app="livediagram,livedocuments,livedesign">
-  On the canvas, that means reaching it, moving through its elements, and hearing what's selected.
-  The everyday shortcuts cover tools, panning and zen mode.
-</AppNote>
+<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
 
-<AppNote app="livehuddle">
-  On the canvas, that means reaching it, moving through its elements, and hearing what's selected.
-  The everyday shortcuts cover tools and panning.
+On the canvas, that means reaching it, moving through its elements, and hearing what's selected. The everyday shortcuts cover tools<Per livehuddle=" and panning" all=", panning and zen mode" />.
+
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -49,58 +45,6 @@ You can work without a mouse. This page covers the keyboard-navigation and scree
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  **Reaching the canvas.** The canvas is a focus stop in the normal `Tab` order, labelled
-  **"Canvas"**. Tab to it from the page and you'll see a focus ring (only when navigating by
-  keyboard, so mouse users see nothing new). The [Palette](/help/tips-and-tricks/command-palette/)
-  strip and the [Explorer](/help/explorer/explorer-page/) behind the menu button stay reachable by
-  the keyboard too.
-</AppNote>
-
-<AppNote app="livediagram">
-  The panels such as the [Map](/help/user-interface/minimap/) are reachable by the keyboard as well.
-</AppNote>
-
-<AppNote app="livedocuments,livedesign">
-  The panels such as [Contents](/help/pages/working-with-pages/#contents) are reachable by the
-  keyboard as well.
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign">
-  Because `Tab` on the canvas walks its elements, **`F6`** jumps between the editor's regions
-  instead: the header, the palette strip, the canvas, the bottom-right controls and the tab bar, in
-  screen order, and round again. **`Shift`+`F6`** goes back the other way. A region that isn't on
-  screen is skipped, and while a dialog is open F6 stays inside it.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Because `Tab` on the canvas walks its elements, **`F6`** jumps between the editor's regions
-  instead: the header controls (Share and your account), the palette strip, the canvas, the
-  bottom-right controls and the tab bar, in screen order, and round again. **`Shift`+`F6`** goes
-  back the other way. A region that isn't on screen is skipped, and while a dialog is open F6 stays
-  inside it.
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  **Walking the elements.** Once focus is on the canvas:
-
-- **`Tab`** selects the **next** element, **`Shift`+`Tab`** the **previous**, in the order they're stacked on the canvas. The canvas scrolls each selected element into view as you go.
-- There's **no wrap and no trap**: pressing `Tab` past the last element (or `Shift`+`Tab` before the first) moves focus out of the canvas to the next thing on the page, so you can always keyboard your way onward.
-- The **selection ring is the focus indicator**: there's one highlighted element, not two competing outlines.
-- Elements **locked by someone else** are skipped, the same as when you click.
-
-This works even in read-only views, since it's just navigation. It is part of the editor's keyboard shortcuts, so it pauses while a dialog is open, and it is off if you have switched **Keyboard Shortcuts** off in Settings.
-
-</AppNote>
-
-<AppNote app="livediagram">
-  Elements on a hidden or locked [layer](/help/canvas/layers/) are skipped too (arrows are selected
-  without scrolling). On a [mind map](/help/palette/mind-maps/) node or a flowchart step you
-  selected yourself, `Tab` grows it instead (a child node, or the next step), and `Enter` adds a
-  sibling. One you reached by `Tab` is walked past, so `Tab` never traps you on it. Walking also
-  pauses while a slide deck is presenting.
-</AppNote>
-
 <AppNote app="liveplanner">
   **Getting round the editor.** Every button, tab and field is in the normal **Tab** order, with a focus ring when you navigate by keyboard (mouse users see nothing new). To skip a long run of controls, press **`F6`** to jump to the next part of the screen (the header, the work in the middle, the bottom-right controls and the tab bar) and **`Shift+F6`** to go back. Open dialogs keep focus inside them until you close them with **Escape**.
 
@@ -114,6 +58,31 @@ Screen readers hear every move, for example "#12 Fix login moved to In Progress,
 
 </AppNote>
 
+<NotFor app="liveplanner,liveknowledge">
+
+**Reaching the canvas.** The canvas is a focus stop in the normal `Tab` order, labelled **"Canvas"**. Tab to it from the page and you'll see a focus ring (only when navigating by keyboard, so mouse users see nothing new). The [Palette](/help/tips-and-tricks/command-palette/) strip and the [Explorer](/help/explorer/explorer-page/) behind the menu button stay reachable by the keyboard too.<ForApps app="livediagram,livedocuments,livedesign"> The panels such as <Per livediagram={<>the <a href="/help/user-interface/minimap/">Map</a></>} livedocuments={<a href="/help/pages/working-with-pages/#contents">Contents</a>} livedesign={<a href="/help/pages/working-with-pages/#contents">Contents</a>} all={<>the <a href="/help/user-interface/minimap/">Map</a> or <a href="/help/pages/working-with-pages/#contents">Contents</a></>} /> are reachable by the keyboard as well.</ForApps>
+
+Because `Tab` on the canvas walks its elements, **`F6`** jumps between the editor's regions instead: <Per livehuddle="the header controls (Share and your account)" all="the header" />, the palette strip, the canvas, the bottom-right controls and the tab bar, in screen order, and round again. **`Shift`+`F6`** goes back the other way. A region that isn't on screen is skipped, and while a dialog is open F6 stays inside it.
+
+**Walking the elements.** Once focus is on the canvas:
+
+- **`Tab`** selects the **next** element, **`Shift`+`Tab`** the **previous**, in the order they're stacked on the canvas. The canvas scrolls each selected element into view as you go.
+- There's **no wrap and no trap**: pressing `Tab` past the last element (or `Shift`+`Tab` before the first) moves focus out of the canvas to the next thing on the page, so you can always keyboard your way onward.
+- The **selection ring is the focus indicator**: there's one highlighted element, not two competing outlines.
+- Elements **locked by someone else** are skipped, the same as when you click.
+
+This works even in read-only views, since it's just navigation. It is part of the editor's keyboard shortcuts, so it pauses while a dialog is open, and it is off if you have switched **Keyboard Shortcuts** off in Settings.
+
+</NotFor>
+
+<AppNote app="livediagram">
+  Elements on a hidden or locked [layer](/help/canvas/layers/) are skipped too (arrows are selected
+  without scrolling). On a [mind map](/help/palette/mind-maps/) node or a flowchart step you
+  selected yourself, `Tab` grows it instead (a child node, or the next step), and `Enter` adds a
+  sibling. One you reached by `Tab` is walked past, so `Tab` never traps you on it. Walking also
+  pauses while a slide deck is presenting.
+</AppNote>
+
 ## Hearing What Changes
 
 <NotFor app="liveknowledge">
@@ -122,22 +91,19 @@ Screen readers hear every move, for example "#12 Fix login moved to In Progress,
   you'll hear them even if you've turned notifications off. **Undo** and **Redo** are announced too
   (`Undid the last change`, `Redid the last change`).
 </NotFor>
+
 <ForApps app="liveknowledge">
   Controls carry names, so a screen reader can describe them, and a page you save is confirmed in a
   notice that names it.
 </ForApps>
 
 <AppNote app="livediagram,livedocuments,livedesign">
-  Names read like `Square "Login"`, `Sticky note`, or `Arrow "yes"`.
-</AppNote>
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  - **Selection:** `Selected 'Login'` for a labelled element (or `Selected a Square` when it has no
-  label; tables and images are always named by their type). An arrow is named by its type, its label
-  and the labelled elements it joins, such as `Selected an Arrow 'yes' from 'Login' to 'Home'`.
-  Several selected give a short summary (`Selected 2 Squares & an Arrow`), and clearing the
-  selection says `Selection cleared`. - **Editing:** deleting an element (`Deleted 'Login'`) is
-  announced too.
+Names read like `Square "Login"`, `Sticky note`, or `Arrow "yes"`.
+
+- **Selection:** `Selected 'Login'` for a labelled element (or `Selected a Square` when it has no label; tables and images are always named by their type). An arrow is named by its type, its label and the labelled elements it joins, such as `Selected an Arrow 'yes' from 'Login' to 'Home'`. Several selected give a short summary (`Selected 2 Squares & an Arrow`), and clearing the selection says `Selection cleared`.
+- **Editing:** deleting an element (`Deleted 'Login'`) is announced too.
+
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -158,22 +124,14 @@ Screen readers hear every move, for example "#12 Fix login moved to In Progress,
   text](/help/palette/tools/images/#adding-an-image).
 </AppNote>
 
+<NotFor app="liveplanner,liveknowledge">
+
+**Editing from the keyboard.** With an element selected by keyboard, the usual keyboard verbs apply: arrow keys nudge it, `Delete` / `Backspace` removes it, `Space` edits its label, and `⌘`/`Ctrl`+`Z` undoes. The editing verbs are disabled in read-only views and while you're typing in a field<ForApps app="livehuddle">, and while you walk as your character</ForApps>. `⌘`/`Ctrl`+`K` opens [search](/help/search-panel/), which reaches <Noun plural />, tabs, elements and commands from the keyboard. See [Keyboard Essentials](/help/getting-started/keyboard-essentials/) and the full [keyboard shortcuts](/help/tips-and-tricks/keyboard-shortcuts/) reference.
+
+</NotFor>
+
 <AppNote app="liveplanner">
   **Undo** and **Redo** (**`Cmd+Z`** and **`Cmd+Shift+Z`**) work from anywhere in the editor.
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  **Editing from the keyboard.** With an element selected by keyboard, the usual keyboard verbs
-  apply: arrow keys nudge it, `Delete` / `Backspace` removes it, `Space` edits its label, and
-  `⌘`/`Ctrl`+`Z` undoes. The editing verbs are disabled in read-only views and while you're typing
-  in a field. `⌘`/`Ctrl`+`K` opens [search](/help/search-panel/), which reaches <Noun plural />,
-  tabs, elements and commands from the keyboard. See [Keyboard
-  Essentials](/help/getting-started/keyboard-essentials/) and the full [keyboard
-  shortcuts](/help/tips-and-tricks/keyboard-shortcuts/) reference.
-</AppNote>
-
-<AppNote app="livehuddle">
-  The editing verbs are also disabled while you walk as your character.
 </AppNote>
 
 ## Reducing Motion
@@ -187,6 +145,7 @@ If animation is uncomfortable, turn on **Reduce Motion** in [Settings](/help/use
   under **Appearance**, makes the panels, the toolbar and the corner buttons smaller or bigger (80%
   to 120%), with a separate scale for each underneath (the toolbar's goes up to 140%). Desktop only.
 </NotFor>
+
 <ForApps app="liveknowledge">
   If the panels and buttons are too small to read or hit comfortably, **UI Scale** in Settings,
   under **Appearance**, makes them smaller or bigger (80% to 120%). Desktop only.
@@ -194,16 +153,13 @@ If animation is uncomfortable, turn on **Reduce Motion** in [Settings](/help/use
 
 <AppNote app="liveplanner">
   On a Sheet tab, the zoom controls in the bottom-right corner make the cells themselves bigger, from 50% to 200%.
+</AppNote>
+
+<ForApps app="liveplanner,liveknowledge">
 
 **Turning shortcuts off.** If you dictate into your browser, or another tool needs the keys, switch off **Keyboard Shortcuts** in Settings, under **Keyboard**. It is saved on this device only.
 
-</AppNote>
-
-<AppNote app="liveknowledge">
-  **Turning shortcuts off.** If you dictate into your browser, or another tool needs the keys,
-  switch off **Keyboard Shortcuts** in Settings, under **Keyboard**. It is saved on this device
-  only.
-</AppNote>
+</ForApps>
 
 <Tip>
   This is a baseline, honest but not exhaustive. If something you rely on is hard to reach with the

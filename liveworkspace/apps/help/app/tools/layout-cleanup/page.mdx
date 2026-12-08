@@ -16,39 +16,23 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tools/layout-cleanup" title="Layout Cleanup" description="Tidiers for nudging things into alignment and for laying connected shapes out from scratch." categoryTitle="Tools" categorySlug="tools" subArticles={getSubArticles("layout-cleanup")}>
 
-<AppNote app="livediagram">
-  When a diagram gets messy, you usually want one of two things: either everything is nearly aligned
-  and you just want the drift gone, or the layout never really happened and you want it computed for
-  you. livediagram has a tool for each, both one press away on the **Tidy** button in Diagram mode,
-  and in the [command palette](/help/search-panel/the-search-panel/command-palette/)'s **Actions**.
-  They are complementary, not duplicates: one snaps the positions you already have, the other
-  recomputes positions from how the diagram is wired together.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livedesign,livedocuments">
-  When a tab gets messy, you usually want one of two things: either everything is nearly aligned and
-  you just want the drift gone, or the shapes and arrows never really got a layout and you want it
-  computed for you. <AppName /> has a tool for each, both in the [command
-  palette](/help/search-panel/the-search-panel/command-palette/)'s **Actions**. They are
-  complementary, not duplicates: one snaps the positions you already have, the other recomputes
-  positions from how your shapes are wired together.
-</AppNote>
+When a <Per livediagram="diagram" all="tab" /> gets messy, you usually want one of two things: either everything is nearly aligned and you just want the drift gone, or <Per livediagram="the layout never really happened" all="the shapes and arrows never really got a layout" /> and you want it computed for you. There is a tool for each, <Per livediagram={<>both one press away on the <strong>Tidy</strong> button in Diagram mode, and</>} all="both" /> in the [command palette](/help/search-panel/the-search-panel/command-palette/)'s **Actions**. They are complementary, not duplicates: one snaps the positions you already have, the other recomputes positions from how <Per livediagram="the diagram is" all="your shapes are" /> wired together.
+
+</NotFor>
+
+<ForApps app="livedesign,livedocuments">
+
+To <Per livedesign="tidy a drawing on a logo page" livedocuments="straighten a single infographic or slide page" /> instead, use the page's own **Tidy** button: see <Per livedesign={<a href="/help/pages/logo-pages/">Logo Pages</a>} livedocuments={<a href="/help/pages/working-with-pages/">Working with Pages</a>} all={<><a href="/help/pages/logo-pages/">Logo Pages</a> or <a href="/help/pages/working-with-pages/">Working with Pages</a></>} />.
+
+</ForApps>
 
 <AppNote app="livehuddle">
   A board fills up fast in a meeting: notes dropped in a hurry, rooms pulled to roughly the right
   size, pictures that almost share an edge. **Auto-align** puts that right in one step. It snaps
   what you already have onto the grid, so near-aligned notes become exactly aligned and nothing
   moves far.
-</AppNote>
-
-<AppNote app="livedesign">
-  To tidy a drawing on a logo page instead, use the page's own **Tidy** button: see [Logo
-  Pages](/help/pages/logo-pages/).
-</AppNote>
-
-<AppNote app="livedocuments">
-  To straighten a single infographic or slide page instead, use the page's own **Tidy** button: see
-  [Working with Pages](/help/pages/working-with-pages/).
 </AppNote>
 
 <Figure app="livediagram"
@@ -65,18 +49,13 @@ export const metadata = helpMetadata({
 
 - **Auto-align** is a grid snap. It rounds every element's size to a 10 px grid and lines shapes up by the edges and centres they nearly share, so near-aligned shapes become exactly aligned, small drift collapses, and nothing moves far. See [Auto-Align](/help/tools/layout-cleanup/auto-align/).
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  - **Auto Layout** ("tidy up" in the command palette) reads the arrow graph and computes brand-new
-  positions, laying out connected shapes into clean layers, or into a style you pick. It can
-  legitimately move an element a long way. See [Auto
-  Layout](/help/tools/layout-cleanup/auto-layout/).
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram,livedesign">
-  The styles are flowchart (down or right), tree, or mindmap.
-</AppNote>
+- **Auto Layout** ("tidy up" in the command palette) reads the arrow graph and computes brand-new positions, laying out connected shapes into clean layers, or into a style you pick. It can legitimately move an element a long way. See [Auto Layout](/help/tools/layout-cleanup/auto-layout/).
 
-<AppNote app="livedocuments">The styles are layered (down or right), tree, or radial.</AppNote>
+The styles are <Per livedocuments="layered (down or right), tree, or radial" all="flowchart (down or right), tree, or mindmap" />.
+
+</NotFor>
 
 <AppNote app="livehuddle">
   Auto-align snaps every boxed element (notes, pictures, rooms and the rest) onto a 10 px grid,
@@ -89,13 +68,15 @@ export const metadata = helpMetadata({
   </Feature>
 </FeatureGrid>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  <FeatureGrid>
-    <Feature slug="auto-layout" title="Auto Layout">
-      Recompute the layout of connected shapes from the arrows between them.
-    </Feature>
-  </FeatureGrid>
-</AppNote>
+<NotFor app="livehuddle">
+
+<FeatureGrid>
+  <Feature slug="auto-layout" title="Auto Layout">
+    Recompute the layout of connected shapes from the arrows between them.
+  </Feature>
+</FeatureGrid>
+
+</NotFor>
 
 ## How to Run Them
 
@@ -128,32 +109,23 @@ You can also open the [command palette](/help/search-panel/the-search-panel/comm
 
 Tidying is for editors: it isn't offered to a participant or in a view-only session.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  The tidiers also leave a [locked tab](/help/tabs/locking-tabs/) alone, so unlock the tab first.
-  Inside an unlocked tab, a [locked element](/help/canvas/locking/) stays exactly where it is.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram">
-  Anything on a [locked layer](/help/canvas/layers-visibility-and-locking/) stays where it is too.
-  Neither tool will trash your work. Each one is tried before it's offered, and one that would
-  change nothing, cover a shape, or pull shapes out of their lanes is greyed out with the reason.
-  Run one from the command palette and the same check applies: nothing moves, and a short notice
-  says why. See [When a style isn't
-  offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
-</AppNote>
+The tidiers also leave a [locked tab](/help/tabs/locking-tabs/) alone, so unlock the tab first. Inside an unlocked tab, a [locked element](/help/canvas/locking/) stays exactly where it is.
 
-<AppNote app="livedesign">
-  Neither tool will trash your work. Each one is tried before it runs, and one that would change
-  nothing or cover a shape leaves everything where it is, with a short notice saying why. See [When
-  a style isn't offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
-</AppNote>
+</NotFor>
 
-<AppNote app="livedocuments">
-  Neither tool will trash your work. Each one is tried before it runs, and one that would change
-  nothing, cover a shape, or pull shapes out of their lanes or frames leaves everything where it is,
-  with a short notice saying why. See [When a style isn't
-  offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
-</AppNote>
+<ForApps app="livediagram">
+
+Anything on a [locked layer](/help/canvas/layers-visibility-and-locking/) stays where it is too.
+
+</ForApps>
+
+<NotFor app="livehuddle">
+
+Neither tool will trash your work. Each one is tried before <Per livediagram="it's offered" all="it runs" />, and one that would change nothing<Per livediagram=", cover a shape, or pull shapes out of their lanes is greyed out with the reason. Run one from the command palette and the same check applies: nothing moves, and a short notice says why" livedesign=" or cover a shape leaves everything where it is, with a short notice saying why" livedocuments=", cover a shape, or pull shapes out of their lanes or frames leaves everything where it is, with a short notice saying why" all=" or cover a shape leaves everything where it is, with a short notice saying why" />. See [When a style isn't offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
+
+</NotFor>
 
 <Note>
   Both tools work entirely offline and deterministically. They never call out to anything, so they

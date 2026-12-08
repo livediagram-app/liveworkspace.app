@@ -50,11 +50,11 @@ Every error the CLI prints names what was wrong and suggests one command that fi
 
 **"Conflict" (exit 5).** Someone changed what you are changing since you read it, or is editing it right now. Read the tab again and redo your change; `--wait-held <seconds>` waits for someone who is mid-edit.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="liveknowledge">
 
 [Making Changes with the CLI](/help/developers/cli/making-changes/#how-changes-stay-safe) explains how a change is checked against what you read.
 
-</AppNote>
+</NotFor>
 
 **A value is refused (exit 1).** The error lists the values that field accepts, and `schema` shows every field of every element kind.
 
