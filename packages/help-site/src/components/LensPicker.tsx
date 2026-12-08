@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { appList, inAppOrder, type AppId } from '@liveworkspace/help-registry';
 import { AppMark } from './AppMarks';
 import { LENS_ATTR, LENS_KEY } from './Lens';
 
-// The lens's controls (liveworkspace/docs/specs/017-help/help-centre.md "One app at a time under All Apps"): the
-// picker in an article's header under All Apps, and the app buttons on a box of notes. Both set one thing, the
-// `data-lens` on <html>, and keep it for the next article; the page's styles do the rest.
+// The lens's control (liveworkspace/docs/specs/017-help/help-centre.md "One app at a time under All Apps"): the picker
+// in an article's header under All Apps. It sets one thing, the `data-lens` on <html>, and keeps it for the next
+// article; the page's styles do the rest.
 
 const EVENT = 'help-lens';
 
@@ -106,34 +106,5 @@ export function LensPicker({ apps }: { apps: readonly AppId[] }) {
         {shown ? `Showing ${shown}` : appList(ordered)}
       </p>
     </div>
-  );
-}
-
-/** An app button on a box of notes: choosing it chooses that app for the whole page, as the picker does. */
-export function LensButton({
-  apps,
-  first,
-  label,
-}: {
-  apps: readonly AppId[];
-  first: boolean;
-  label: string;
-}) {
-  const choose = useCallback(() => setLens(apps[0] ?? null), [apps]);
-  return (
-    <button
-      type="button"
-      onClick={choose}
-      aria-label={`Show the ${appList(apps)} version of the whole page`}
-      data-note-first={first ? '' : undefined}
-      className={`${PILL} ${first ? 'border-(--note-border) bg-white/70 text-(--note-label) dark:border-(--note-border-dark) dark:bg-slate-900/60 dark:text-(--note-label-dark)' : 'border-transparent text-(--note-label) opacity-75 hover:opacity-100 dark:text-(--note-label-dark)'}`}
-    >
-      <span aria-hidden className="inline-flex items-center gap-1">
-        {apps.map((a) => (
-          <AppMark key={a} app={a} size={16} />
-        ))}
-      </span>
-      <span>{label}</span>
-    </button>
   );
 }

@@ -30,7 +30,7 @@ export const lensList = (apps: readonly AppId[]) => apps.join(' ');
 export function lensCss(): string {
   const rules = [
     '[data-lens-only]{display:none}',
-    '[data-note-panel]:not([data-note-first]){display:none}',
+    '[data-note-panel]:not([data-note-shown]){display:none}',
   ];
   for (const app of APP_ORDER) {
     const lens = `html[${LENS_ATTR}="${app}"]`;

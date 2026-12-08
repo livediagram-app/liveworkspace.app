@@ -22,7 +22,7 @@ import {
 import { AppMark, AppMarkRow } from './AppMarks';
 import { ChevronDownIcon } from './chrome-icons';
 import { lensList, noteLabel } from './Lens';
-import { LensButton } from './LensPicker';
+import { NoteTabs } from './NoteTabs';
 
 // What is really different for one app, inside an article for several (liveworkspace/docs/specs/017-help/help-centre.md
 // "App notes"). In an app's help that app's notes are the article's own text, with no box (the reader is in that app),
@@ -218,46 +218,23 @@ export function SameIn({ apps }: { apps: readonly AppId[] }) {
 
 /**
  * Notes side by side, under All Apps, as one box (help-centre.md "One app at a time under All Apps"): a row of the
- * apps they name, each a button that turns the page to that app, and the first note under it. Through an app's lens
+ * apps they name as tabs, each showing its note in this box (NoteTabs), the first to begin with. Through an app's lens
  * the box and its row are gone and that app's note reads as the article's own text (the lens styles, Lens.tsx). Each
  * note keeps its "In <app>" label for a reader with no styles, and for Markdown for agents, which reads them all.
  */
 export function AppNoteGroup({ notes }: { notes: readonly FoundNote[] }) {
-  const first = notes[0];
-  if (!first) return null;
+  if (notes.length === 0) return null;
   const union = APP_ORDER.filter((a) => notes.some((n) => n.apps.includes(a)));
   return (
-    <section
-      data-note-group=""
-      data-lens-for={lensList(union)}
-      aria-label={noteLabel(union)}
-      className={`my-5 rounded-xl border p-4 ${NOTE_BOX_CLASS}`}
-      style={appNoteStyle(first.apps[0]!)}
-    >
-      <div data-lens-shared="" className="mb-2 flex flex-wrap items-center gap-1">
-        {notes.map((note, i) => (
-          <LensButton
-            key={`${note.apps.join(',')}-${i}`}
-            apps={note.apps}
-            first={i === 0}
-            label={appList(note.apps)}
-          />
-        ))}
-      </div>
-      {notes.map((note, i) => (
-        <div
-          key={`${note.apps.join(',')}-${i}`}
-          data-note-panel=""
-          data-note-first={i === 0 ? '' : undefined}
-          data-lens-for={lensList(note.apps)}
-          data-app-note={note.apps.join(',')}
-          className={`text-sm leading-relaxed ${NOTE_TEXT_CLASS} [&_li]:text-(--note-text) [&_p]:mb-2 [&_p]:text-sm [&_p]:text-(--note-text) [&_p:last-child]:mb-0 dark:[&_li]:text-(--note-text-dark) dark:[&_p]:text-(--note-text-dark)`}
-        >
-          <p className="sr-only">{noteLabel(note.apps)}</p>
-          {note.children}
-        </div>
-      ))}
-    </section>
+    <NoteTabs
+      label={noteLabel(union)}
+      lensFor={lensList(union)}
+      tabs={notes.map((note) => ({
+        apps: note.apps,
+        lensFor: lensList(note.apps),
+        content: note.children,
+      }))}
+    />
   );
 }
 

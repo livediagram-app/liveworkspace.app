@@ -103,9 +103,10 @@ text alone.
   file, the `all` text or the list). The choice is kept in the browser (`localStorage`, `help-lens`) and holds on
   every article that applies to that app; on one that does not, the page reads as All. It is set before the page
   paints, so the page never shows one version and then another.
-- **Notes side by side are one box.** Under All, notes with nothing but blank lines between them are one box: a row
-  of the apps they name, each mark and name a button, and the first app's note under it. Pressing an app chooses
-  that app for the page, as the picker does. A note on its own is a box of one, as before.
+- **Notes side by side are one box.** Under All, notes with nothing but blank lines between them are one box: a tab
+  row of the apps they name (each mark and name a tab, arrow keys move along it), and the first app's note under it.
+  A tab shows its note in that box only, so the apps can be compared in place; the header's picker is what turns the
+  page. A note on its own is a box of one, with its "In <app>" label and no tabs.
 - **The shared lines.** The "Works the same in…" line shows under All only.
 - Without script the page reads as All, every box showing its first app's note.
 

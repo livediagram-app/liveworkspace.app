@@ -70,7 +70,11 @@ describe('app notes', () => {
     const html = renderToStaticMarkup(<>{groupNotes(body)}</>);
     expect(html.match(/data-note-group=""/g)).toHaveLength(2);
     expect(html.match(/data-note-panel=""/g)).toHaveLength(3);
-    expect(html.match(/data-note-first=""/g)?.length).toBe(4); // two panels and two buttons
+    // One panel shown in each box; the two-note box has tabs, the box of one a label.
+    expect(html.match(/data-note-shown=""/g)?.length).toBe(2);
+    expect(html.match(/role="tab"/g)).toHaveLength(2);
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain('In livedesign');
     expect(html).toContain('data-lens-for="livediagram liveplanner"');
     expect(html.indexOf('Diagram.')).toBeLessThan(html.indexOf('Planner.'));
   });
