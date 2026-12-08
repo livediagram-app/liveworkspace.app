@@ -24,7 +24,7 @@ export async function firstTabTheme(
 // takes; null when there is none. The MCP's schemas drop such a key, which would make a blank tab without a word.
 export function strayTabKey(list: unknown, keys: readonly string[]): string | null {
   if (!Array.isArray(list)) return null;
-  for (const [i, tab] of list.entries()) {
+  for (const [i, tab] of (list as unknown[]).entries()) {
     if (typeof tab !== 'object' || tab === null) continue;
     const stray = Object.keys(tab).find((k) => !keys.includes(k));
     if (stray) return `tab ${i + 1}: unknown key "${stray}"; a tab takes ${keys.join(', ')}`;
