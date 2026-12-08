@@ -12,16 +12,16 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   create_project: 'project create',
   add_tab: 'tab add',
   update_project: 'changeset apply',
-  style_project: 'api POST /projects/<id>/tabs/<tab>/changesets',
+  style_project: 'tab style',
   share_project: 'project share',
   rename_project: 'project rename',
   delete_project: 'project rm',
-  list_trash: 'api GET /trash',
+  list_trash: 'project ls --trash',
   restore_project: 'project restore',
   archive_project: 'project archive',
   unarchive_project: 'project unarchive',
   list_items: 'item ls',
-  change_items: 'item set',
+  change_items: 'item apply',
   upload_image: 'image add',
   list_threads: 'thread ls',
   change_tabs: 'tab folder',
@@ -34,7 +34,7 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   change_card_types: 'type apply',
   list_sheets: 'sheet ls',
   read_sheet: 'sheet get',
-  change_sheet: 'sheet set',
+  change_sheet: 'sheet apply',
   add_sheet: 'sheet add',
   read_form: 'form get',
   add_form: 'form add',
@@ -45,7 +45,16 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
 
 const TOOL_WORD = new RegExp(`\\b(${Object.keys(COMMAND_OF_TOOL).join('|')})\\b`, 'g');
 
+// A tool named with its arguments, whose command takes them as words: written whole, before the tool names are.
+const TOOL_PHRASES: readonly (readonly [RegExp, string])[] = [
+  [/\bshare_form \(action "(\w+)"\)/g, 'form share <project> $1'],
+];
+
 /** `text` with each MCP tool it names written as the CLI command: "add_form" → "liveplanner form add". */
 export function inCliWords(text: string): string {
-  return text.replace(TOOL_WORD, (tool) => `liveplanner ${COMMAND_OF_TOOL[tool]}`);
+  const phrased = TOOL_PHRASES.reduce(
+    (out, [phrase, command]) => out.replace(phrase, `liveplanner ${command}`),
+    text,
+  );
+  return phrased.replace(TOOL_WORD, (tool) => `liveplanner ${COMMAND_OF_TOOL[tool]}`);
 }

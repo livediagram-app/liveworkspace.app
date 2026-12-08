@@ -4,6 +4,9 @@
 behaviour is specified in [CLI](../../docs/specs/015-api/cli.md) and its
 [blueprint](../../docs/specs/015-api/blueprints/cli.md); the verbs themselves live in `@livedesign/agent-verbs`.
 
+How to use it is in the help centre, the one place the CLI is documented: [CLI docs](https://www.livedesign.app/help/developers/cli/). Change those pages in
+the same pull request as a command.
+
 ## Develop
 
 This app is a library: `src/entry.ts` exports `run` and `nodeIo`, and the one npm package `liveworkspace`

@@ -27,8 +27,12 @@ The interface's words are kept: an agent writes an **article**, never a "documen
   and the `pages` view of `read_document`.
 - **CLI**: `page ls` (the `pages` view), `page set` (`change_pages`), `article get` (one article as Markdown) and
   `article set` (`write_article`) ([CLI](../015-api/cli.md)). `page set`'s flags make one change (an add takes its
-  name, size, orientation, layout and place with it); flags asking for two, or a flag beside `--changes`, are refused
-  (`invalid_value`) rather than one of them dropped.
+  name, size, orientation, background, layout and place with it; `--background <hex|paper>` and `--locked` /
+  `--no-locked` change a page); flags asking for two, or a flag beside `--changes`, are refused (`invalid_value`)
+  rather than one of them dropped. `--changes` takes `change_pages`' list, checked with its own schema before it is
+  sent (`change <n> <field>: <why>`). `page set` prints, under each page a change laid out, its texts (ref, slot,
+  words, `(sample)` while they are the layout's), and `article set` one line an article: its pages, words, the pages
+  it reaches laid out, how easily it reads and its look. `tab style` is `style_document`.
 - Both go through one api route, `POST /api/documents/:id/tabs/:tabId/pages`, over one pure engine shared with
   the editor, so an agent's page edit is exactly the edit the page panel makes.
 - `create_document` and `add_tab` with a Pages template (`article`, `slide-deck`, the poster

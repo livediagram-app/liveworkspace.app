@@ -7397,15 +7397,24 @@ importers:
         specifier: ^4.0.1
         version: 4.0.1
     devDependencies:
+      '@livedesign/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livedesign/packages/agent-verbs
       '@livedesign/help-registry':
         specifier: workspace:*
         version: link:../../../livedesign/packages/help-registry
       '@livedesign/tailwind-config':
         specifier: workspace:*
         version: link:../../../livedesign/packages/tailwind-config
+      '@livediagram/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livediagram/packages/agent-verbs
       '@livediagram/help-registry':
         specifier: workspace:*
         version: link:../../../livediagram/packages/help-registry
+      '@livedocuments/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livedocuments/packages/agent-verbs
       '@livedocuments/help-registry':
         specifier: workspace:*
         version: link:../../../livedocuments/packages/help-registry
@@ -7418,12 +7427,18 @@ importers:
       '@livehuddle/tailwind-config':
         specifier: workspace:*
         version: link:../../../livehuddle/packages/tailwind-config
+      '@liveknowledge/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../liveknowledge/packages/agent-verbs
       '@liveknowledge/help-registry':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/help-registry
       '@liveknowledge/tailwind-config':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/tailwind-config
+      '@liveplanner/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../liveplanner/packages/agent-verbs
       '@liveplanner/help-registry':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/help-registry

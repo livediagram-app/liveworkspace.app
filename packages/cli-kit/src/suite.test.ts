@@ -5,7 +5,7 @@ import { debugLog } from './debug';
 import { suiteCacheDir } from './paths';
 import { envSetting, suiteProduct } from './product';
 import { resolveProfile } from './profiles';
-import { SUITE } from './suite';
+import { appGuidePage, guidePage, SUITE } from './suite';
 import { fakeIo, TOKEN } from './testing/fake-io';
 import { skipReason } from './update-check';
 
@@ -108,6 +108,19 @@ describe('suiteCacheDir', () => {
     );
     expect(suiteCacheDir(fakeIo(DIAGRAM, { env: { XDG_CACHE_HOME: '/c' } }), product)).toBe(
       '/c/liveworkspace',
+    );
+  });
+});
+
+describe('the CLI docs links', () => {
+  it('names the overview, a page under it, and each app’s own page', () => {
+    expect(guidePage()).toBe('https://www.liveworkspace.app/help/developers/cli/');
+    expect(guidePage('troubleshooting')).toBe(
+      'https://www.liveworkspace.app/help/developers/cli/troubleshooting/',
+    );
+    expect(appGuidePage('liveplanner')).toBe('https://www.liveplanner.app/help/developers/cli/');
+    expect(appGuidePage('liveknowledge')).toBe(
+      'https://www.liveknowledge.app/help/developers/liveknowledge-cli/',
     );
   });
 });

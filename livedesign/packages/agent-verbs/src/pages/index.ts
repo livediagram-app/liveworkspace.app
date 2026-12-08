@@ -7,3 +7,10 @@ export {
   type PagesDone,
   type PagesRefused,
 } from './pages-calls';
+export {
+  styleTabs,
+  type StyleAsked,
+  type StyleDone,
+  type StyleRefused,
+  type Styled,
+} from './style-tabs';

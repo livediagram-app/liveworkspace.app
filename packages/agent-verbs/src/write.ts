@@ -204,7 +204,12 @@ export function createWrite<Tab>({
         await ctx.sleep(HELD_RETRY_INTERVAL_MS);
       }
     }
-    for (const line of warningLines(cli, response)) ctx.notice(line);
+    // A write the verb sends without a base on purpose (a restyle reads nothing it could overwrite) is not warned of it.
+    const warned =
+      flags.base === null
+        ? { ...response, warnings: response.warnings.filter((w) => w !== 'no_base') }
+        : response;
+    for (const line of warningLines(cli, warned)) ctx.notice(line);
     if (response.changeset && response.changeset.rebasedOver === 0)
       await recordCopy(ctx, target.fileId, target.tabId);
     return response;

@@ -1,12 +1,13 @@
 // The three help levels (docs/specs/015-api/cli.md "Help"): top, resource and verb, from the catalogue, each
 // within its token budget.
 
+import { appGuidePage } from '@liveworkspace/cli-kit/suite';
 import { COMMAND_ALIASES, RESOURCES, verbsOf, type Verb } from '@liveknowledge/agent-verbs';
 import { fieldsOf, flagOf, keyOf, restName } from '@liveworkspace/cli-kit/fields';
 
 // 540 since approval, comments and discuss joined the top level (docs/specs/030-knowledgebase/approval.md); 560 since
 // trash and restore did (the page Trash).
-export const HELP_TOP_MAX_TOKENS = 560;
+export const HELP_TOP_MAX_TOKENS = 590;
 export const HELP_RESOURCE_MAX_TOKENS = 250;
 export const HELP_VERB_MAX_TOKENS = 400;
 
@@ -87,6 +88,7 @@ export function topHelp(): string {
     '',
     'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: liveknowledge <resource> --help, liveknowledge guide <topic>',
+    `Guide: ${appGuidePage('liveknowledge')}`,
     '',
   ].join('\n');
 }

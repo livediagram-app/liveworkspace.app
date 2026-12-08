@@ -51,30 +51,36 @@ describe('document create', () => {
     await documentCreate.run!(ctx, { name: 'Retro', tab: 'Board', template: 'kanban' });
     await documentCreate.run!(ctx, { name: 'Blank' });
     await documentCreate.run!(ctx, { name: 'R', file: 'r.json' });
+    const intent = { mode: 'pages' };
     expect(seen.map((s) => s.body)).toEqual([
       {
         id: 'new-1',
         name: 'Shop',
         source: 'cli',
+        intent,
         tabs: [{ id: 'new-2', name: 'Shop', elements: [{ id: 'a', type: 'text' }] }],
       },
       {
         id: 'new-3',
         name: 'Retro',
         source: 'cli',
+        intent,
         tabs: [{ id: 'new-4', name: 'Board', template: 'kanban' }],
       },
       {
         id: 'new-5',
         name: 'Blank',
         source: 'cli',
+        intent,
         tabs: [{ id: 'new-6', name: 'Blank', elements: [] }],
       },
       {
         id: 'new-7',
         name: 'R',
         source: 'cli',
-        tabs: [{ id: 'new-8', name: 'R', elements: [] }],
+        intent,
+        // A file's theme is kept: the tab is built in it, as create_document builds one.
+        tabs: [expect.objectContaining({ id: 'new-8', name: 'R', elements: [], theme: 'ocean' })],
       },
     ]);
     expect(documentCreate.text!(out)).toEqual([
@@ -115,7 +121,7 @@ describe('document create', () => {
       await documentCreate.run!(ctx, { name: 'S', file: 'x.json', template: 'kanban' }).catch(
         (e: unknown) => e,
       ),
-    ).toMatchObject({ message: 'give -f or --template, not both' });
+    ).toMatchObject({ code: 'unknown_source' });
     const stdin = contextOf(fakeApi({}), [], [], { readInput: async () => 'rm n1' });
     expect(
       await documentCreate.run!(stdin, { name: 'S', file: '-' }).catch((e: unknown) => e),

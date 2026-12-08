@@ -381,8 +381,9 @@ const coverAnimated = z.object({
     .optional()
     .describe('How fast it moves: 1 (the default) its own pace.'),
 });
-const coverOut = z
-  .discriminatedUnion('kind', [coverPicture, coverGradient, coverAnimated])
+/** A cover as write_page sets it and the CLI's `write --cover-*` flags are checked by. */
+export const pageCover = z.discriminatedUnion('kind', [coverPicture, coverGradient, coverAnimated]);
+const coverOut = pageCover
   .optional()
   .describe(
     'The page’s cover across its top: a picture and where it sits, a theme gradient, or an animated background. Absent: none.',
@@ -427,23 +428,24 @@ const markdown = (what: string) =>
 // Send to Knowledge Base from an agent (liveworkspace/docs/specs/004-index/send-to-knowledge.md "Agents"): the item
 // in another app the writing came from. The write ends with a Sent From line linking back, and the send is kept so
 // both sides show it.
-const sentFrom = z
-  .object({
-    app: z
-      .enum(['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'])
-      .describe('The app the item is in.'),
-    itemId: z
-      .string()
-      .min(1)
-      .max(200)
-      .describe('The item’s id in that app (a diagram, a plan, a document).'),
-    tabId: z.string().min(1).max(200).optional().describe('The tab the writing is about.'),
-    elementIds: z
-      .array(z.string().min(1).max(200))
-      .max(80)
-      .optional()
-      .describe('The elements on that tab the writing describes; the link opens the first.'),
-  })
+/** The item a write came from, as `sentFrom` takes it and the CLI's `--sent-from` is checked by. */
+export const sentFromItem = z.object({
+  app: z
+    .enum(['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'])
+    .describe('The app the item is in.'),
+  itemId: z
+    .string()
+    .min(1)
+    .max(200)
+    .describe('The item’s id in that app (a diagram, a plan, a document).'),
+  tabId: z.string().min(1).max(200).optional().describe('The tab the writing is about.'),
+  elementIds: z
+    .array(z.string().min(1).max(200))
+    .max(80)
+    .optional()
+    .describe('The elements on that tab the writing describes; the link opens the first.'),
+});
+const sentFrom = sentFromItem
   .optional()
   .describe(
     'The item in another app this writing describes, when it does: the page ends with a "Sent from" line linking ' +
@@ -526,7 +528,7 @@ export const writePageShape = {
     .optional()
     .describe('The page’s new writing as Markdown. Leave it out to change only the cover.'),
   cover: z
-    .union([z.discriminatedUnion('kind', [coverPicture, coverGradient, coverAnimated]), z.null()])
+    .union([pageCover, z.null()])
     .optional()
     .describe(
       'Sets the page’s cover (a picture, a theme gradient or an animated background), or null removes it. Taken on any page, verified or not; ' +

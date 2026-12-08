@@ -21,7 +21,7 @@ describe('the CLI words for MCP tools', () => {
       'That tab is gone. Add one with livediagram tab add.',
     );
     expect(inCliWords('read_document lists its tabs; add_tabs stays')).toBe(
-      'livediagram document view lists its tabs; add_tabs stays',
+      'livediagram tab view lists its tabs; add_tabs stays',
     );
   });
 

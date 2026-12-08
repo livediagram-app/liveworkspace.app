@@ -1,0 +1,155 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { CliDeviceSignIn, CliConsent } from '@liveworkspace/help-site/art/illustrations/cli';
+
+export const metadata = helpMetadata({
+  title: 'CLI Sign-In, Profiles and Privacy',
+  description:
+    'Sign the CLI in by browser, device code or API token, see where it keeps the token, point it at another host, and turn off its update check and usage count.',
+  path: '/help/developers/cli/sign-in-profiles-and-privacy/',
+});
+
+<ArticleLayout
+  path="developers/cli/sign-in-profiles-and-privacy"
+  title="CLI Sign-In, Profiles and Privacy"
+  description="How the CLI signs in, where it keeps your token, other hosts and profiles, updates, and what it counts."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+You need a <AppName /> account: the CLI acts as you, through an API token, and never as a guest. You sign in **once, for every app**: the same sign-in works for `livediagram`, `liveplanner`, `livedocuments`, `livedesign` and `liveknowledge`. There are three ways to give it a token. Whichever you use, the CLI checks the token with the API before keeping it.
+
+## In the Browser
+
+```bash
+liveworkspace auth login
+```
+
+Each app's own `auth login`, such as `livediagram auth login`, does the same. The CLI opens a sign-in page in your browser (and prints its address, in case the browser does not open). Sign in if you are not already, and you reach an approval card, **Connect liveworkspace CLI**, which asks to act as you in your liveworkspace apps from your terminal. Leave **Read-only access** off to let the CLI change your work, or switch it on so it can find and view <Noun plural /> but not create, edit, delete or share them. The card also says where the access goes: your own computer, `127.0.0.1` and a port number. Choose **Connect**, and the page says **You're signed in**: return to your terminal.
+
+<Figure
+  caption="The approval card: an optional Read-only access switch, where the access goes, then Connect."
+  width="narrow"
+>
+  <CliConsent />
+</Figure>
+
+The terminal waits up to ten minutes for you. If the browser cannot reach it (on a remote machine, say), use a device code instead.
+
+## On a Machine Without a Browser
+
+```bash
+liveworkspace auth login --device
+```
+
+Use this on a server, over SSH or in a container. The terminal prints a page address, `https://www.liveworkspace.app/oauth/device`, and a code of eight letters such as `BCDF-GHJK`. Open the page on any device, such as your phone, sign in, type the code under **Code shown in your terminal** and choose **Continue**. You then see a **Connect liveworkspace CLI** card saying when, and roughly where, the sign-in started, with the same **Read-only access** switch. Only connect if you started it in your own terminal just now: choose **Connect**, and the page says **You're connected**. The terminal carries on by itself.
+
+<Figure caption="Device sign-in: the terminal shows the page and a code, which you enter under Connect a terminal on any device.">
+  <CliDeviceSignIn product="liveworkspace" />
+</Figure>
+
+A code lasts **ten minutes**. If the page says it couldn't find the code, check it and try again; if it has expired, run the command again for a new one. Choosing **Cancel** on the page stops the terminal waiting. Only enter a code that a terminal you are using is showing you.
+
+## With an API Token
+
+For CI, sandboxes and agents, [create a token](/help/account-and-data/api-tokens/) in **Settings**, **Developers**, **API Tokens** (in any liveworkspace app, or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)). One token works for every app, and each can be read-only. Either set it for the commands you run:
+
+```bash
+export LIVEWORKSPACE_TOKEN=lwt_your_token_here
+```
+
+or store it for this machine, reading it from stdin (never from a prompt):
+
+```bash
+printf %s "$TOKEN" | liveworkspace auth login --with-token
+```
+
+There is deliberately no `--token` flag, because a token on the command line ends up in shell history and transcripts.
+
+## Which Credentials Win
+
+The CLI uses the first of these it finds:
+
+1. `LIVEWORKSPACE_TOKEN`, for agents, CI and sandboxes. It reaches every app.
+2. An app's own variable (`LIVEDIAGRAM_TOKEN`, `LIVEPLANNER_TOKEN`, `LIVEDOCUMENTS_TOKEN`, `LIVEDESIGN_TOKEN` or `LIVEKNOWLEDGE_TOKEN`), read only when `LIVEWORKSPACE_TOKEN` is unset, so existing scripts and CI keep running.
+3. The stored sign-in from `auth login`, for the profile you are using. One sign-in covers every app.
+
+A variable that is empty, or only spaces, counts as unset, so the next one in this order is used. A token from a variable goes to whichever host is active, so set the host beside it. When a command needs a sign-in and finds none, it says so and names the fix for every app: `liveworkspace auth login`, or set `LIVEWORKSPACE_TOKEN`.
+
+## Check or Sign Out
+
+```bash
+liveworkspace auth status    # host, account, token name, role, expiry, and where it came from
+liveworkspace auth logout    # revoke the stored token and forget it
+```
+
+`auth status` never prints the token itself, and warns you when it has under 14 days left. `auth logout` revokes the token, so within a minute it stops working everywhere, for every app. While a token variable is set, `auth logout` refuses instead (exit 2) and names the variable, since the CLI did not create that token: unset the variable, or revoke that token in **Settings**, **Developers**, **API Tokens**.
+
+The browser and device sign-ins create an ordinary API token named **liveworkspace CLI**. It appears with your other tokens in **Settings**, **Developers**, **API Tokens** (marked read-only if you chose that), lasts six months, and counts towards your 20. Signing in again on the same machine replaces it and revokes the old one once the new one works. A long-running command such as `sync --watch` that loses access because you signed in again elsewhere picks up the new token and carries on.
+
+## Where Your Token Is Kept
+
+A stored token goes in your operating system's own secret store, under `liveworkspace`: the macOS Keychain, the Secret Service on Linux (through `secret-tool`), or on Windows the token sealed to your user account by Windows' own data protection. Where that store is unavailable, the token is kept in `~/.config/liveworkspace/credentials.json`, readable only by you, and the CLI tells you so when it stores it there. If it finds that file readable by others, it tightens it and warns you.
+
+Every app shares one settings folder, `~/.config/liveworkspace/`, which holds the sign-ins, `config.toml` and the update check's state. Each app keeps its own cache in `~/.cache/liveworkspace/<app>/` (the read copies of tabs that writes are checked against). If you set `XDG_CONFIG_HOME` or `XDG_CACHE_HOME`, they are used instead of `~/.config` and `~/.cache`.
+
+## Hosts and Profiles
+
+Each app talks to its own site unless you point it elsewhere, such as a self-hosted copy or a local development server:
+
+| Command         | Host variable        | Default host                    |
+| --------------- | -------------------- | ------------------------------- |
+| `livediagram`   | `LIVEDIAGRAM_HOST`   | `https://www.livediagram.app`   |
+| `liveplanner`   | `LIVEPLANNER_HOST`   | `https://www.liveplanner.app`   |
+| `livedocuments` | `LIVEDOCUMENTS_HOST` | `https://www.livedocuments.app` |
+| `livedesign`    | `LIVEDESIGN_HOST`    | `https://www.livedesign.app`    |
+| `liveknowledge` | `LIVEKNOWLEDGE_HOST` | `https://www.liveknowledge.app` |
+
+For one command, add `--host`, as in `livediagram --host https://diagrams.example.com document ls`; for a shell, set the app's host variable. There is no `LIVEWORKSPACE_HOST`: each app's host is set on its own, or in a profile.
+
+To keep several setups, name them as profiles in `~/.config/liveworkspace/config.toml`, one file for every app. A profile names each app's host by the app's name, or `host` for every app it does not name:
+
+```toml
+default_profile = "work"   # optional: the profile to use when none is chosen
+
+[profiles.work]
+host = "https://work.example.com"
+
+[profiles.local]
+livediagram = "http://localhost:3101"
+liveplanner = "http://localhost:3201"
+```
+
+The CLI picks the host in this order: `--host`, then `--profile`, then the app's host variable, then `LIVEWORKSPACE_PROFILE` or the app's own profile variable (such as `LIVEDIAGRAM_PROFILE`), then `default_profile`, then the app's own site. `--host` and `--profile` together is an error. With the `liveworkspace` command, these flags can come before the app word as well as after it: `liveworkspace --profile local diagram document ls`. A profile that names no host for the app you are using is an error that names the file.
+
+Each profile keeps its own sign-in, shared by every app, so sign in once for each profile you use, and a profile for another host never contacts the hosted service. A server without accounts has no tokens, so the CLI cannot act there and says so; one without the sign-in server offers no browser or device sign-in, so use `--with-token`. Before anything else the CLI asks the server what it supports, and if an instance needs a newer CLI for writes, the CLI refuses them and names the version to install (reads keep working).
+
+## Updates
+
+Once a day at most, the CLI asks npm in the background whether a newer version is out. When one is, the next command that succeeds says so in one line, for example `liveworkspace 0.5.0 is out (you have 0.4.0). Update: npm i -g liveworkspace`, at most once a day. One update brings every app's commands up to date. It never asks in CI or when its messages are not going to a terminal, and it never slows a command down. Turn it off with `LIVEWORKSPACE_NO_UPDATE_CHECK=1` (each app's own name, such as `LIVEDIAGRAM_NO_UPDATE_CHECK=1`, works too).
+
+## What the CLI Counts
+
+After a command succeeds, the CLI tells the host it talks to which command it was, by name only (for example `tab view`), as anonymous [telemetry](/help/privacy-and-security/what-we-collect/). When the server or the network fails a command (never when the command is refused), it reports that failure the same way. It never sends arguments, the names or ids of your <Noun plural />, the host or a device id. The first time it counts one, it says so on stderr, once for the whole package rather than once per app.
+
+Turn it off for every app with any of:
+
+```bash
+liveworkspace telemetry off
+export LIVEWORKSPACE_TELEMETRY=0
+export DO_NOT_TRACK=1
+```
+
+`telemetry off` tells the server it was turned off, then saves the setting in `config.toml`. Each app's own setting (such as `LIVEDIAGRAM_TELEMETRY=0`) works too.
+
+## Keep It Safe
+
+<Note>
+  A full-access token can change and share everything you can, in every app. Give an agent a
+  **Read-only access** token when it only needs to read, keep `LIVEWORKSPACE_TOKEN` (and any app's
+  own token variable) out of source control and logs, and revoke a token in **Settings**,
+  **Developers**, **API Tokens** (or with `liveworkspace auth logout`) the moment you no longer need
+  it or think it may have leaked.
+</Note>
+
+</ArticleLayout>

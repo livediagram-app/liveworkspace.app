@@ -46,8 +46,21 @@ describe('design ls', () => {
       'aaaa1  "Auth flow"     personal  2026-10-01',
     ]);
     expect(designLs.quiet!(all)).toEqual(['aaaa2', 'bbbb', 'aaaa1']);
-    const some = await designLs.run!(ctx, designLs.input.parse({ query: 'AUTH', limit: '1' }));
+    // The index finds by name or folder name, as find_designs does: Shop sits in a folder called Auth.
+    const search = contextOf(
+      fakeApi({
+        ...library,
+        '/designs?team=all&limit=200&q=AUTH': {
+          designs: [
+            { id: DOC_A, name: 'Auth flow', savedAt: Date.UTC(2026, 9, 1), teamId: null },
+            { id: DOC_C, name: 'Shop', savedAt: Date.UTC(2026, 9, 2), teamId: null },
+          ],
+        },
+      }),
+    );
+    const some = await designLs.run!(search, designLs.input.parse({ query: 'AUTH', limit: '1' }));
     expect(some).toMatchObject({ more: 1, query: 'AUTH' });
+    expect(some.designs.map((d) => [d.ref, d.name])).toEqual([['aaaa1', 'Auth flow']]);
     expect(designLs.text!(some).at(-1)).toBe('… 1 more; --limit 2, or narrow with a query');
     // Past the flag's maximum, the line suggests narrowing, never a --limit the flag would refuse.
     expect(designLs.text!({ designs: [], more: 250 }).at(-1)).toBe(

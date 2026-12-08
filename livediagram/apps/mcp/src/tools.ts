@@ -12,7 +12,11 @@ import {
   buildTab,
   contentOrigin,
   isValidTab,
+  lookIssue,
+  pickLook,
+  resolveTabLook,
   type Slide,
+  type TabLook,
   type Tab,
 } from '@livediagram/document';
 import {
@@ -49,17 +53,7 @@ import {
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
 import { carriedNote, carryGraphIcons, carryStyle } from './carry-style';
 import { createdElements } from './created-elements';
-import {
-  builtLint,
-  nextCallNotes,
-  tidiedLayout,
-  tidiedNote,
-  untangled,
-  untangledNote,
-  changesetNotes,
-  untangleStep,
-  type UntangleStep,
-} from './untangle-step';
+import { builtLint, nextCallNotes, changesetNotes } from './untangle-step';
 import { withoutFindings } from '@livediagram/diagram-lint';
 import { idsOf, resolveArrowEnds } from './arrow-ends';
 import { elementsIssue, tabElementsIssue } from './element-values';
@@ -92,8 +86,6 @@ import { registerViewTool, VIEW_TOOL_META } from './view-tab';
 import { registerExportTool } from './export-tool';
 import { registerHistoryTools } from './history-tools';
 import { registerImportTool } from './import-tool';
-import { pickLook } from './look-picker';
-import { lookIssue, resolveTabLook, type TabLook } from './tab-look';
 import {
   createDocumentTab,
   mcpAddTab,
@@ -106,6 +98,12 @@ import {
   mcpRestoreDocument,
   mcpSearchIcons,
   mcpUpdateDocument,
+  tidiedLayout,
+  tidiedNote,
+  untangled,
+  untangledNote,
+  untangleStep,
+  type UntangleStep,
 } from '@livediagram/agent-verbs/mcp';
 
 // A template builds its own boxes and arrows, so a graph or Mermaid beside it has no place to go.

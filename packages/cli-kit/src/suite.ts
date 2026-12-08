@@ -20,6 +20,16 @@ export const SUITE = {
       : SOURCE_VERSION,
   // The one MCP's built-in client for this CLI (liveworkspace/apps/mcp/src/oauth.ts).
   clientId: 'liveworkspace-cli',
+  // The CLI's documentation, in the help centre (liveworkspace/docs/specs/023-cli/cli.md "The CLI docs"): help and
+  // hints link to it.
+  guide: 'https://www.liveworkspace.app/help/developers/cli/',
 } as const;
+
+/** A page of the CLI docs under the overview, by its path: the overview itself without one. */
+export const guidePage = (slug?: string): string => (slug ? `${SUITE.guide}${slug}/` : SUITE.guide);
+
+/** An app's own CLI page, in that app's help centre, where its commands read in its own words. */
+export const appGuidePage = (app: string): string =>
+  `https://www.${app}.app/help/developers/${app === 'liveknowledge' ? 'liveknowledge-cli' : 'cli'}/`;
 
 export const SUITE_SOURCE_VERSION = SOURCE_VERSION;

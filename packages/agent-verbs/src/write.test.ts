@@ -145,7 +145,8 @@ describe('submitChangeset', () => {
       undefined,
       undefined,
     ]);
-    expect(ctx.notices).toHaveLength(3);
+    // Sent without a base on purpose, it is not warned of it.
+    expect(ctx.notices).toHaveLength(2);
     for (const notice of ctx.notices)
       expect(notice).toMatch(/^warning: written without a read of the tab, .*tab view\)/);
   });

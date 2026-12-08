@@ -61,10 +61,13 @@ export const documentLs = defineVerb({
   id: 'document.ls',
   summary: 'Documents in the personal library and joined teams, newest first',
   description:
-    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name contains it.',
+    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name, or whose folder’s name, holds each of its words.',
   behaviour: 'read',
   input: z.object({
-    query: z.string().optional().describe('Keep documents whose name contains this'),
+    query: z
+      .string()
+      .optional()
+      .describe('Keep documents whose name, or whose folder’s name, holds each word of this'),
     limit: z.coerce
       .number()
       .int()
@@ -105,13 +108,14 @@ export const documentLs = defineVerb({
         ...(query ? { query } : {}),
       };
     }
-    // Archived files are in no live library: the index lists them, one page.
-    const all = archived
-      ? await searchDocuments(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
-      : await listAllDocuments(ctx.api);
-    const refs = shortestUniquePrefixes(all.map((d) => d.id));
-    const q = query?.toLowerCase();
-    const kept = q ? all.filter((d) => d.name.toLowerCase().includes(q)) : all;
+    // Archived files are in no live library: the index lists them, one page. A query is find_documents' search at
+    // the index, each word in the name or the folder's name; with none, the sweep reads every library.
+    const kept = archived
+      ? await searchDocuments(ctx.api, query, ARCHIVED_READ_MAX, { archived: true })
+      : query?.trim()
+        ? await searchDocuments(ctx.api, query, LIST_MAX_LIMIT)
+        : await listAllDocuments(ctx.api);
+    const refs = shortestUniquePrefixes(kept.map((d) => d.id));
     return {
       documents: documentRows(kept.slice(0, limit), refs),
       more: Math.max(0, kept.length - limit),

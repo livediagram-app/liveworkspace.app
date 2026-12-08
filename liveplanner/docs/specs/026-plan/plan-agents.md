@@ -346,8 +346,11 @@ the room and fifty of the token's 300 writes a minute, 1.5 s measured locally wh
 - **A card that names one added before it** in the same call (a Parent, a blocker) cannot be read until that card
   exists: the cards waiting are written first, and it is read again. If it still cannot be read it is refused, and
   the answer says which cards landed.
-- **A card naming no column** takes its type's Default State, as the card route gives it (`withDefaultStatuses`,
-  applied to the run before it is sent, since the bulk route places a card only where it is told).
+- **A card naming no column** starts where the editor's New {Type} puts it (`newCardStatusOf`): its type's Default
+  State (its own, else its built-in one by name, Task's To Do), else the first status its type uses that a board
+  shows. So a card added to a plan whose board was added later, or whose board renamed its columns, still lands in a
+  column. Only when no board shows a status it can be in does it go without one, and the card route's
+  `withDefaultStatuses` then applies its own Default State as before.
 - **When the bulk route says no.** It is an Editor's, on the whole plan, and answers a refusal without saying which
   card it is about. So on any refusal from it (a Participant's token, a link scoped to a tab, a field the api
   refuses, a plan with room for only some of the cards) the run is written a card at a time, exactly as before: a

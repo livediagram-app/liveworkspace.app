@@ -210,7 +210,8 @@ ids (the views' refs), `text` the element's label now, cut at `PAGE_TEXT_SAMPLE_
 is gone (none in the stored tab) is skipped. Pages in row order while the running total of
 `JSON.stringify(texts).length` stays within `PAGE_TEXTS_BUDGET` (60,000); the first page past it and every later one
 get no `texts`, and `pagesTextsLeftOut(summaries, laid)` answers the line "Texts of pages 41-50 are left out to keep this
-answer short: read_document with view \"pages\" lists them." that the route appends to `lines`.
+answer short: the pages view (view \"pages\") lists them." that the route appends to `lines`: the same words read right on both
+doors, since the MCP's `read_document` and the CLI's `tab view` both take view `pages`.
 
 Answer `200`:
 

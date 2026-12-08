@@ -213,3 +213,25 @@ describe('creating from the CLI', () => {
     );
   });
 });
+
+describe('sharing from the CLI', () => {
+  it('sends requireSignIn false for --no-require-sign-in, and true for --require-sign-in', async () => {
+    const sent: unknown[] = [];
+    const { route } = host();
+    const share: Route = async (request, url) => {
+      if (url.pathname !== `/api/documents/${DOC}/share`) return route(request, url);
+      sent.push(JSON.parse(await request.text()));
+      return Response.json({ link: { code: 'c0de', role: 'view', expiresAt: null } });
+    };
+    const io = session(share);
+    expect(
+      (await cli(io, ['document', 'share', 'Auth flow', '--role', 'view', '--no-require-sign-in']))
+        .code,
+    ).toBe(0);
+    expect((await cli(io, ['document', 'share', 'Auth flow', '--require-sign-in'])).code).toBe(0);
+    expect(sent).toEqual([
+      { role: 'view', expiry: 'never', requireSignIn: false },
+      { role: 'participate', expiry: 'never', requireSignIn: true },
+    ]);
+  });
+});

@@ -1,19 +1,12 @@
 // The look a new tab is dressed in (docs/specs/011-theme/style-guide.md "The look an agent leaves out"): what the call
 // names wins, a named "style" fills the rest, and what is still left out the picker chooses from the diagram. Only the
 // parts that differ from the plain default are set, so the everyday look leaves a tab exactly as before.
-import {
-  DEFAULT_FINISH,
-  DEFAULT_SCHEME_ID,
-  DIAGRAM_LOOK_IDS,
-  diagramLookById,
-  FONTS,
-  isFinish,
-  tabFontOf,
-  tabStyleIssue,
-  type DiagramLook,
-  type Finish,
-} from '@livediagram/document';
+import { DEFAULT_FINISH, isFinish, type Finish } from '@liveworkspace/element-model/finish';
+import { DEFAULT_SCHEME_ID } from '@liveworkspace/element-model/themes';
+import { FONTS } from '@liveworkspace/model-core/fonts';
 import { lookLine, type PickedLook } from './look-picker';
+import { DIAGRAM_LOOK_IDS, diagramLookById, type DiagramLook } from './style-guide';
+import { tabFontOf, tabStyleIssue } from './tab-style-transforms';
 
 export type LookAsked = { style?: string; theme?: string; finish?: string; font?: string };
 
@@ -47,7 +40,11 @@ export function lookIssue(asked: LookAsked): string | null {
  * The look to dress new tabs in. `pick` runs only when the call leaves a part out and names no style; null for tabs
  * that keep their own design (a template's) unless the call names it. Assumes lookIssue passed.
  */
-export function resolveTabLook(asked: LookAsked, pick: (() => PickedLook) | null): TabLook {
+export function resolveTabLook(
+  asked: LookAsked,
+  pick: (() => PickedLook) | null,
+  how?: string,
+): TabLook {
   const named = asked.style && asked.style !== 'auto' ? diagramLookById(asked.style) : undefined;
   const complete =
     asked.theme !== undefined && asked.finish !== undefined && asked.font !== undefined;
@@ -78,6 +75,7 @@ export function resolveTabLook(asked: LookAsked, pick: (() => PickedLook) | null
               ...(asked.font !== undefined ? { font: asked.font } : {}),
             },
             fontLabel,
+            how,
           ),
         }
       : {}),

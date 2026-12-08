@@ -55,6 +55,12 @@ describe('the one CLI', () => {
     ]);
   });
 
+  it('searches every app for find', async () => {
+    const { code, ran } = await suite(['find', 'auth']);
+    expect(code).toBe(0);
+    expect(ran.map((r) => r.app)).toEqual(['diagram', 'plan', 'doc', 'design', 'knowledge']);
+  });
+
   it("answers an app's exit code", async () => {
     expect((await suite(['plan', 'item', 'ls', 'x'], { plan: 3 })).code).toBe(3);
   });
@@ -95,9 +101,14 @@ describe('the one CLI', () => {
     });
   });
 
+  it('ends with where the docs are', () => {
+    expect(topHelp().trimEnd().split('\n').at(-1)).toBe(`docs: ${SUITE.guide}`);
+  });
+
   it('lines up the start lines in one column', () => {
     const lines = topHelp().split('\n');
-    const start = lines.slice(lines.indexOf('start:') + 1).filter(Boolean);
+    const from = lines.indexOf('start:') + 1;
+    const start = lines.slice(from, lines.indexOf('', from));
     const columns = start.map(
       (line) => line.search(/\S {2,}\S/) + line.match(/\S {2,}/)![0].length,
     );

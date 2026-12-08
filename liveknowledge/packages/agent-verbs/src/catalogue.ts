@@ -14,6 +14,7 @@ import {
 } from './verbs/comment';
 import { presenceClear, presenceSet } from './verbs/presence';
 import { documentLs, documentView } from './verbs/document';
+import { documentStyle } from './verbs/document-style';
 import {
   apiCall,
   authLogin,
@@ -66,6 +67,7 @@ export const VERBS: readonly Verb[] = [
   documentCreate,
   documentRename,
   documentShare,
+  documentStyle,
   documentRm,
   documentRestore,
   documentArchive,

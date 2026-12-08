@@ -3,7 +3,7 @@
 // over the calls the MCP's change_pages and write_article share. Pages are named by id, place or name; articles
 // by id or title.
 import { z } from 'zod';
-import { PAGE_CHANGES_MAX, type PageChange } from '@livedocuments/api-schema';
+import { PAGE_CHANGES_MAX, readabilityWords, type PageChange } from '@livedocuments/api-schema';
 import { ARTICLE_LOOK_IDS, type ArticleLookId, type PageSizeId } from '@livedocuments/document';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import {
@@ -18,6 +18,8 @@ import { resolveTab } from '../addressing';
 import { HELD_RETRY_INTERVAL_MS, writeFlags } from '../write';
 import { columns, documentOf, tabPath } from './shared';
 import { savedDesigns } from '../pages/saved-designs';
+import { styleTabs } from '../pages/style-tabs';
+import { changePagesShape } from '../mcp/pages-schema';
 
 const docArg = z.string().describe('A name, id prefix or livedocuments URL');
 const tabFlag = z
@@ -56,21 +58,72 @@ const pageOutput = z.object({
   locked: z.boolean(),
   flow: z.string().nullable(),
   elements: z.number(),
+  design: z.string().optional(),
+  // A page this change laid out: its texts in the layout's order, each by ref and slot.
+  texts: z
+    .array(
+      z.object({
+        ref: z.string(),
+        part: z.string().optional(),
+        slot: z.string().nullable(),
+        text: z.string(),
+        sample: z.literal(true).optional(),
+      }),
+    )
+    .optional(),
+});
+const articleOutput = z.object({
+  flow: z.string(),
+  title: z.string(),
+  pages: z.array(z.number()),
+  blocks: z.number(),
+  words: z.number(),
+  estimatedPages: z.number(),
+  readability: z.object({
+    readingMinutes: z.number(),
+    sentences: z.number(),
+    wordsPerSentence: z.number(),
+    longSentences: z.number(),
+    ease: z.number().nullable(),
+    level: z.string().nullable(),
+  }),
+  look: z.string().nullable(),
 });
 const doneOutput = z.object({
   tabId: z.string(),
   lines: z.array(z.string()),
   pages: z.array(pageOutput),
+  articles: z.array(articleOutput),
   rev: z.number(),
 });
 const doneOf = (done: PagesDone): z.infer<typeof doneOutput> => ({
   tabId: done.tabId,
   lines: done.lines,
   pages: done.pages,
+  articles: done.articles,
   rev: done.tab.rev,
 });
-const pageLine = (p: z.infer<typeof pageOutput>) =>
-  `${p.place}  ${p.kind}  ${p.size}  ${p.rect.x},${p.rect.y} ${p.rect.width}x${p.rect.height}  ${p.name ?? ''}`.trimEnd();
+// A page's line, then under it each text a change laid out: its ref, its slot, its words (marked while they are
+// still the layout's sample, to replace by ref or slot).
+const pageLines = (p: z.infer<typeof pageOutput>) => [
+  `${p.place}  ${p.kind}  ${p.size}  ${p.rect.x},${p.rect.y} ${p.rect.width}x${p.rect.height}  ${p.name ?? ''}`.trimEnd(),
+  ...(p.texts ?? []).map(
+    (t) =>
+      `   ${t.ref}${t.part ? ` ${t.part}` : ''}  ${t.slot ?? '-'}  ${JSON.stringify(t.text)}${t.sample ? '  (sample)' : ''}`,
+  ),
+];
+// An article in a line: where it is, how long, how easily it reads and its look.
+const articleLine = (a: z.infer<typeof articleOutput>) =>
+  [
+    `article ${a.flow} ${JSON.stringify(a.title)}`,
+    `${a.pages.length === 1 ? 'page' : 'pages'} ${a.pages.join(',')}`,
+    `${a.words} ${a.words === 1 ? 'word' : 'words'}`,
+    `about ${a.estimatedPages} ${a.estimatedPages === 1 ? 'page' : 'pages'} laid out`,
+    readabilityWords(a.readability),
+    a.look ? `look ${a.look}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 export const pageLs = defineVerb({
   id: 'page.ls',
@@ -137,35 +190,34 @@ export const pageSet = defineVerb({
   id: 'page.set',
   summary: "Change a tab's pages",
   description:
-    'Adds, changes, moves, copies or deletes pages: --changes takes up to 50 as a JSON list (a file, or -); the flags make one.',
+    'Adds, changes, moves, copies or deletes pages: the flags one, --changes up to 50 ([{"op":"delete","page":3}]).',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
     tab: tabFlag,
-    changes: z.string().optional().describe('A JSON file of page changes, or - for stdin'),
+    changes: z.string().optional().describe('A JSON file of changes, or -'),
     add: z
       .enum(['infographic', 'slide', 'flashcard'])
       .optional()
       .describe('Add a page of this kind'),
-    page: z.string().optional().describe('The page: its id, place or name'),
-    name: z.string().optional().describe('Name the page'),
+    page: z.string().optional().describe('The page by id, place or name'),
+    name: z.string().optional().describe('Name it'),
     size: sizeArg,
     orientation: z.enum(['portrait', 'landscape']).optional().describe('Turn the page'),
+    background: z.string().optional().describe('A hex colour or paper'),
+    locked: z.boolean().optional().describe('Lock it; --no-locked unlocks'),
     layout: z.string().optional().describe('A layout id from page ls'),
     move: z.coerce
       .number()
       .int()
       .min(1)
       .optional()
-      .describe('Move it here (with --add, add it here)'),
-    duplicate: z.boolean().optional().describe('Copy the page'),
-    backgroundToAll: z.boolean().optional().describe('Its background on every page of its kind'),
-    delete: z.boolean().optional().describe('Delete it and what is on it'),
-    design: z.string().optional().describe('Its own design: an id, saved:<id>, none, or tab'),
-    tabDesign: z
-      .string()
-      .optional()
-      .describe('Every page’s design: an id, saved:<id>, auto or none'),
+      .describe('Its new place (with --add, its place)'),
+    duplicate: z.boolean().optional().describe('Copy it'),
+    backgroundToAll: z.boolean().optional().describe('Its background on all of its kind'),
+    delete: z.boolean().optional().describe('Delete it'),
+    design: z.string().optional().describe('Its design: id, saved:<id>, none or tab'),
+    tabDesign: z.string().optional().describe('All pages’ design: id, saved:<id>, auto or none'),
   }),
   output: doneOutput,
   run: async (ctx, input) => {
@@ -184,15 +236,15 @@ export const pageSet = defineVerb({
     if (!done.ok) throw refusal(done);
     return doneOf(done);
   },
-  text: ({ lines, pages }) => [...lines.map((l) => `~ ${l}`), ...pages.map(pageLine)],
+  text: ({ lines, pages }) => [...lines.map((l) => `~ ${l}`), ...pages.flatMap(pageLines)],
   quiet: ({ pages }) => pages.map((p) => p.id),
   cli: {
     positionals: ['doc'],
     examples: [
-      'livedocuments page set "Pitch deck" --add slide --layout slide-title',
+      'livedocuments page set 3f9c --page 2 --background "#0f172a"',
       'livedocuments page set 3f9c --changes changes.json',
     ],
-    prints: 'what changed, then each page: place, kind, size, rectangle',
+    prints: 'what changed, then each page and its laid-out texts',
   },
 });
 
@@ -216,7 +268,19 @@ async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange
       message: `--changes holds 1 to ${PAGE_CHANGES_MAX} page changes`,
       hint: CHANGES_HINT,
     });
-  // The api reads each one strictly and names the one it refuses.
+  // Checked as change_pages checks them, then sent as given: the api reads each one strictly and names what it
+  // refuses.
+  const checked = changePagesShape.changes.safeParse(list);
+  if (!checked.success) {
+    const [issue] = checked.error.issues;
+    const [at, ...path] = issue!.path;
+    throw new VerbRefusal({
+      status: 400,
+      code: 'invalid_value',
+      message: `change ${Number(at) + 1}${path.length ? ` ${path.join('.')}` : ''}: ${issue!.message}`,
+      hint: CHANGES_HINT,
+    });
+  }
   return list as PageChange[];
 }
 
@@ -226,6 +290,8 @@ type ChangeFlags = {
   name?: string;
   size?: string;
   orientation?: 'portrait' | 'landscape';
+  background?: string;
+  locked?: boolean;
   layout?: string;
   move?: number;
   duplicate?: boolean;
@@ -247,11 +313,16 @@ const FLAG_NAMES: [keyof ChangeFlags, string][] = [
   ['name', '--name'],
   ['size', '--size'],
   ['orientation', '--orientation'],
+  ['background', '--background'],
+  ['locked', '--locked'],
   ['design', '--design'],
   ['tabDesign', '--tab-design'],
 ];
+// --no-locked is a change too: it unlocks.
 const given = (flags: ChangeFlags, key: keyof ChangeFlags) =>
-  flags[key] !== undefined && flags[key] !== false && flags[key] !== '';
+  key === 'locked'
+    ? flags.locked !== undefined
+    : flags[key] !== undefined && flags[key] !== false && flags[key] !== '';
 const changeFlagsGiven = (flags: ChangeFlags) =>
   FLAG_NAMES.filter(([key]) => given(flags, key)).map(([, name]) => name);
 
@@ -269,6 +340,9 @@ const combined = (names: readonly string[]) =>
 const designOf = (v: string) =>
   (v === 'none' || v === 'tab' ? v : { id: v }) as Extract<PageChange, { op: 'set' }>['design'];
 
+// A background as --background names it: the plain paper, or a solid colour.
+const backgroundOf = (v: string) => (v === 'paper' ? { paper: true as const } : { color: v });
+
 function changeFrom(flags: ChangeFlags): PageChange {
   // The tab's design is a change of its own (docs/specs/011-theme/page-designs.md "Agents").
   if (given(flags, 'tabDesign')) {
@@ -285,11 +359,12 @@ function changeFrom(flags: ChangeFlags): PageChange {
     ...(flags.size ? { size: flags.size as PageSizeId } : {}),
     ...(flags.orientation ? { orientation: flags.orientation } : {}),
     ...(flags.design ? { design: designOf(flags.design) } : {}),
+    ...(flags.background ? { background: backgroundOf(flags.background) } : {}),
   };
   if (flags.add) {
     // An add is named, sized, turned, laid out and put at a place (--move) in one change; nothing else goes with it.
-    const other = (['page', 'delete', 'duplicate', 'backgroundToAll'] as const).filter((k) =>
-      given(flags, k),
+    const other = (['page', 'delete', 'duplicate', 'backgroundToAll', 'locked'] as const).filter(
+      (k) => given(flags, k),
     );
     if (other.length) throw combined(changeFlagsGiven(flags));
     return {
@@ -317,7 +392,16 @@ function changeFrom(flags: ChangeFlags): PageChange {
     ...(flags.backgroundToAll ? [{ op: 'apply_background_to_all', page } as const] : []),
     ...(flags.move !== undefined ? [{ op: 'move', page, to: flags.move } as const] : []),
     ...(flags.layout ? [{ op: 'layout', page, layout: flags.layout } as const] : []),
-    ...(Object.keys(fields).length ? [{ op: 'set', page, ...fields } as const] : []),
+    ...(Object.keys(fields).length || flags.locked !== undefined
+      ? [
+          {
+            op: 'set',
+            page,
+            ...fields,
+            ...(flags.locked !== undefined ? { locked: flags.locked } : {}),
+          } as const,
+        ]
+      : []),
   ];
   if (asked.length > 1) throw combined(changeFlagsGiven(flags).filter((n) => n !== '--page'));
   if (asked.length === 0) throw none();
@@ -424,7 +508,7 @@ export const articleSet = defineVerb({
     const article = done.article!;
     return { ...doneOf(done), flow: article.flow, title: article.title, created: article.created };
   },
-  text: ({ lines }) => lines.map((l) => `~ ${l}`),
+  text: ({ lines, articles }) => [...lines.map((l) => `~ ${l}`), ...articles.map(articleLine)],
   quiet: ({ flow }) => [flow],
   cli: {
     positionals: ['doc', 'file'],
@@ -433,6 +517,52 @@ export const articleSet = defineVerb({
       'cat notes.md | livedocuments article set 3f9c - --article Notes --append',
     ],
     prints: 'what was written',
+  },
+});
+
+const FINISHES = ['flexible', 'professional', 'sketch', 'marker'] as const;
+
+export const tabStyle = defineVerb({
+  id: 'tab.style',
+  summary: 'Restyle a tab, or every tab',
+  description:
+    'Gives a tab (every tab you can reach, without --tab) a new look, one edit each: a style recipe (auto picks one for the words), or a theme, font or finish, each over the recipe\u2019s.',
+  behaviour: 'write',
+  input: z.object({
+    doc: docArg,
+    tab: z.string().optional().describe('A tab name or id prefix; every tab when omitted'),
+    style: z.string().optional().describe('A recipe id, or auto'),
+    theme: z.string().optional().describe('A theme id'),
+    font: z.string().optional().describe('A font id'),
+    finish: z.enum(FINISHES).optional().describe('flexible, professional, sketch or marker'),
+  }),
+  output: z.object({
+    tabs: z.array(z.object({ tabId: z.string(), name: z.string(), rev: z.number() })),
+    lines: z.array(z.string()),
+  }),
+  run: async (ctx, { doc, tab, ...look }) => {
+    const at = await where(ctx, doc, tab);
+    const done = await styleTabs(ctx.api, at.documentId, at.tabId, look, 'cli');
+    if (!done.ok)
+      throw new VerbRefusal({
+        status: 400,
+        code: done.code,
+        message: done.message,
+        hint: Object.values(look).some(Boolean)
+          ? 'see the flags with: livedocuments tab style --help'
+          : 'give --style, --theme, --font or --finish',
+      });
+    return { tabs: done.tabs, lines: done.lines };
+  },
+  text: ({ lines }) => lines.map((l) => `~ ${l}`),
+  quiet: ({ tabs }) => tabs.map((t) => t.tabId),
+  cli: {
+    positionals: ['doc'],
+    examples: [
+      'livedocuments tab style "Pitch deck" --style auto',
+      'livedocuments tab style 3f9c --tab Slides --theme forest --font lora',
+    ],
+    prints: 'what changed on each tab',
   },
 });
 

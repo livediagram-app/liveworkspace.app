@@ -46,6 +46,16 @@ export type TabSummary = { id: string; name: string; orderIndex: number; folder?
 // resolves by name.
 const FULL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// The MCP's refs (`plan:<id>`, as find_items and create_item answer): each kind and the CLI whose files it names.
+const REF_KINDS: Readonly<Record<string, string>> = {
+  diagram: 'livediagram',
+  plan: 'liveplanner',
+  doc: 'livedocuments',
+  design: 'livedesign',
+  knowledgebase: 'liveknowledge',
+};
+const REF = /^([a-z]+):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
 export type AddressingBinding<N extends string> = {
   product: AgentProduct<N>;
   // The product's sweep of every file the caller reaches (./find `listAllFiles`).
@@ -145,7 +155,18 @@ export function createAddressing<N extends string>({
       );
       return { id: shared[noun].id, name: shared[noun].name, shareCode: url.shareCode };
     }
-    const id = url?.id ?? (FULL_ID.test(input) ? input : null);
+    const ref = REF.exec(input);
+    const refCli = ref ? REF_KINDS[ref[1]!.toLowerCase()] : undefined;
+    if (refCli && refCli !== cli)
+      throw refuse({
+        kind: 'usage',
+        what: noun,
+        input,
+        candidates: [],
+        message: `${input} is a ${ref![1]!.toLowerCase()}, not one of ${cli}'s ${words}`,
+        hint: `${refCli} --help`,
+      });
+    const id = url?.id ?? (refCli ? ref![2]! : FULL_ID.test(input) ? input : null);
     if (id) {
       log(`address ${noun} ${url ? 'url' : 'exact'} 1 matches`);
       const file = (

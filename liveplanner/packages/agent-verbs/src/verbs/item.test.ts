@@ -280,7 +280,7 @@ describe('item flags', () => {
       itemSet.input.parse({ project: DOC_A, item: '#1', clear: ['flagged'] }),
     );
     expect(seen.map((s) => s.body)).toEqual([
-      { type: 'task', fields: { flagged: true, title: 'New' } },
+      { type: 'task', fields: { flagged: true, title: 'New' }, place: { status: 'todo' } },
       { set: { flagged: true } },
       { clear: ['flagged'] },
       { clear: ['flagged'] },
@@ -305,7 +305,11 @@ describe('item output and refusals', () => {
   it('prints each write as a line, and its number when quiet', async () => {
     const { ctx, seen } = api();
     const added = await itemAdd.run!(ctx, itemAdd.input.parse({ project: DOC_A, title: 'New' }));
-    expect(seen[0]!.body).toEqual({ type: 'task', fields: { title: 'New' } });
+    expect(seen[0]!.body).toEqual({
+      type: 'task',
+      fields: { title: 'New' },
+      place: { status: 'todo' },
+    });
     expect(itemAdd.text!(added)).toEqual(['+ T-3 [task] New']);
     expect(itemAdd.quiet!(added)).toEqual(['T-3']);
     const set = await itemSet.run!(

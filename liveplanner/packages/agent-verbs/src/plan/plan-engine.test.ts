@@ -556,6 +556,7 @@ describe('planListing', () => {
         expect(seen.find((c) => c.path === 'add')?.body).toEqual({
           type: 'job',
           fields: { title: 'Later' },
+          place: { status: 'todo~x' },
         });
         expect(result.applied[0]).toContain('cleared Blocked By');
       }
@@ -767,8 +768,8 @@ describe('flagging a card', () => {
     );
     expect(result.refusal).toBeUndefined();
     expect(seen.map((s) => s.body)).toEqual([
-      { type: 'bug', fields: { flagged: true, title: 'New' } },
-      { type: 'task', fields: { title: 'New' } },
+      { type: 'bug', fields: { flagged: true, title: 'New' }, place: { status: 'todo~x' } },
+      { type: 'task', fields: { title: 'New' }, place: { status: 'todo~x' } },
       { set: { flagged: true } },
       { clear: ['flagged'] },
       { clear: ['flagged'] },
@@ -1864,11 +1865,7 @@ describe('a new card that names no type', () => {
   });
 
   it('is asked for, with the types there are, when nothing tells them apart', async () => {
-    for (const change of [
-      { title: 'x' },
-      { title: 'x', status: 'To Do' },
-      { title: 'x', status: 'Nowhere' },
-    ]) {
+    for (const change of [{ title: 'x' }, { title: 'x', status: 'To Do' }]) {
       const { refusal, type } = await typed([WORK, BUG], null, change);
       expect(type).toBeUndefined();
       expect(refusal).toEqual({
@@ -1877,5 +1874,14 @@ describe('a new card that names no type', () => {
           'Say which card type the new card is ("type"). Card types: Work Item (work), Bug (bug).',
       });
     }
+  });
+
+  it('says a column it cannot find before asking the type', async () => {
+    const { refusal, type } = await typed([WORK, BUG], null, { title: 'x', status: 'Nowhere' });
+    expect(type).toBeUndefined();
+    expect(refusal).toMatchObject({
+      code: 'status_unknown',
+      message: expect.stringContaining('"Nowhere"'),
+    });
   });
 });

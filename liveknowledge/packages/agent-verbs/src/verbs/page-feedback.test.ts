@@ -153,6 +153,18 @@ describe('discuss', () => {
       { op: 'resolve', thread: 'th-1' },
       { op: 'reopen', thread: 'th-1' },
     ]);
+    await run(discuss, ctx, {
+      doc: DOC_A,
+      page: 'Deploys',
+      thread: 'th-1',
+      edit: 'c-1',
+      text: ['Still', 'so?'],
+    });
+    await run(discuss, ctx, { doc: DOC_A, page: 'Deploys', thread: 'th-1', delete: 'c-1' });
+    expect(sent.slice(4).map((s) => s.body)).toEqual([
+      { op: 'edit', thread: 'th-1', comment: 'c-1', text: 'Still so?' },
+      { op: 'delete', thread: 'th-1', comment: 'c-1' },
+    ]);
     expect(discuss.text!(started)).toEqual(['+ started thread th-12345']);
     expect(reopened.applied).toEqual(['~ reopened thread th-12345']);
   });
@@ -164,8 +176,20 @@ describe('discuss', () => {
     await expect(
       run(discuss, ctx, { doc: DOC_A, page: 'Deploys', text: ['  '] }),
     ).rejects.toMatchObject({
-      message: 'discuss needs the words to post, or --resolve <thread> or --reopen <thread>',
+      message:
+        'discuss needs the words to post, or --resolve <thread>, --reopen <thread>, or --thread with --delete <comment>',
     });
+    // Editing a comment needs its words too; editing or deleting one needs its thread.
+    await expect(
+      run(discuss, ctx, { doc: DOC_A, page: 'Deploys', thread: 'th-1', edit: 'c-1' }),
+    ).rejects.toMatchObject({ code: 'usage' });
+    for (const own of [{ edit: 'c-1', text: ['New'] }, { delete: 'c-1' }])
+      await expect(
+        run(discuss, ctx, { doc: DOC_A, page: 'Deploys', ...own }),
+      ).rejects.toMatchObject({
+        message: '--edit and --delete name the comment’s thread too: --thread <thread>',
+        hint: 'liveknowledge discuss <kb> <page> --thread <thread> --delete c-1',
+      });
     expect(api.calls).toEqual([]);
     await expect(
       run(discuss, ctx, { doc: DOC_A, page: 'Deploys', text: ['Hi'] }),

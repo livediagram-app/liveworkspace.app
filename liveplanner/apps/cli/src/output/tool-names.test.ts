@@ -25,6 +25,19 @@ describe('the CLI words for MCP tools', () => {
     );
   });
 
+  it('writes a tool named with its arguments as the command and its words', () => {
+    expect(
+      inCliWords(
+        'Close it with share_form (action "close") first: its link stays, and publish opens it again.',
+      ),
+    ).toBe(
+      'Close it with liveplanner form share <project> close first: its link stays, and publish opens it again.',
+    );
+    expect(inCliWords('Its theme through style_project; cards with change_items.')).toBe(
+      'Its theme through liveplanner tab style; cards with liveplanner item apply.',
+    );
+  });
+
   it('prints an error in those words, text and JSON alike', () => {
     const failure = { exit: 3 as const, code: 'form_tab_none', message: 'Make one with add_form.' };
     expect(formatError(failure, false)).toBe('error: Make one with liveplanner form add.\n');

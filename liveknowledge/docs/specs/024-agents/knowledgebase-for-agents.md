@@ -115,7 +115,10 @@ on "When do deploys go out?"`.
 `liveknowledge` mirrors the tools: `pages`, `search`, `read`, `new`, `suggest`, `write`, `move`, `context`, `gap`,
 `approval` (request_approval), `comments` (list_page_comments), `discuss` (change_page_comments),
 and `import <folder|zip>` and `export <dir>` (a knowledgebase as a folder of Markdown, links relative), so a knowledgebase can be kept
-beside a repository.
+beside a repository. Each command takes what its tool takes: `pages --labels --limit --offset`, `read` printing a page's labels
+and cover, `write --append --after`, the cover flags (`--cover-image`, `--cover-gradient`, `--cover-animated`,
+`--no-cover`, with or without a file) and `--sent-from <app>:<itemId>[:<tabId>]` (on `new` too), and `discuss --edit`
+and `--delete` for the token's own comments.
 
 ## Share roles
 

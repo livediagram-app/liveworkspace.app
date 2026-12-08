@@ -27,7 +27,7 @@ type WriteTarget = { documentId: string; tabId: string; tabName: string; doc: st
 export function submitChangeset(
   ctx: VerbContext,
   target: WriteTarget,
-  body: Pick<ChangesetRequest, 'operations' | 'replace'>,
+  body: Pick<ChangesetRequest, 'operations' | 'replace' | 'style'>,
   flags: WriteFlags,
 ): Promise<ChangesetResponse> {
   const { documentId: fileId, tabId, tabName, doc: ref } = target;

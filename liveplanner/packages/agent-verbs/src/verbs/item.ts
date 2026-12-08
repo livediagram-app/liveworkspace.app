@@ -29,7 +29,8 @@ import {
 } from '../plan/plan-listing';
 import { readPlanState, type PlanState } from '../plan/plan-state';
 import { handedToOf } from '../plan/assistant-caller';
-import { columns, projectOf } from './shared';
+import { changeItemsShape, sentFromSchema } from '../mcp/plan-schema';
+import { columns, jsonFileOf, projectOf } from './shared';
 
 const projectArg = z.string().describe('A name, id prefix or liveplanner URL');
 const itemArg = z.string().describe('The item, by its number (#12) or an id prefix');
@@ -95,7 +96,20 @@ async function changeOne(
   return { item: result.touched[0]!, types: state.plan.types };
 }
 
-// `key=value` pairs into fields: numbers stay numbers, `labels` splits on commas, the rest is text.
+// A value written as a JSON list, object or null, as change_items takes it (checklist='[{"text":"a","done":false}]',
+// owners='["Sam","Ana"]', due=null); undefined for any other value, or one that only starts like JSON (a Markdown
+// link), which stays text.
+function jsonValue(raw: string): { value: unknown } | undefined {
+  if (raw !== 'null' && !/^[[{]/.test(raw)) return undefined;
+  try {
+    return { value: JSON.parse(raw) as unknown };
+  } catch {
+    return undefined;
+  }
+}
+
+// `key=value` pairs into fields: a JSON list, object or null as that, numbers stay numbers, `labels` splits on
+// commas, the rest is text.
 export function fieldsFromPairs(pairs: readonly string[]): ItemFields {
   const fields: ItemFields = {};
   for (const pair of pairs) {
@@ -109,8 +123,10 @@ export function fieldsFromPairs(pairs: readonly string[]): ItemFields {
       });
     const key = pair.slice(0, at);
     const raw = pair.slice(at + 1);
-    fields[key] =
-      key === 'labels'
+    const json = jsonValue(raw);
+    fields[key] = json
+      ? (json.value as ItemFields[string])
+      : key === 'labels'
         ? raw
             .split(',')
             .map((l) => l.trim())
@@ -286,6 +302,46 @@ export const itemLs = defineVerb({
   },
 });
 
+const SENT_FROM_HINT =
+  'for example: liveplanner item add <project> "Fix it" --sent-from livediagram:<item id>:<tab id>:<element id>';
+
+// `--sent-from app:item[:tab[:element]]` with `--sent-text` and `--connect-tabs` as change_items' sentFrom, checked
+// by its schema; none without --sent-from.
+export function sentFromOf(input: {
+  title?: string | undefined;
+  sentFrom?: string | undefined;
+  sentText?: string | undefined;
+  connectTabs?: boolean | undefined;
+}): Readonly<Record<string, unknown>> | undefined {
+  if (input.sentFrom === undefined) {
+    if (input.sentText === undefined && input.connectTabs === undefined) return undefined;
+    throw new VerbRefusal({
+      status: 400,
+      code: 'usage',
+      message: '--sent-text and --connect-tabs go with --sent-from',
+      hint: SENT_FROM_HINT,
+    });
+  }
+  const [app, itemId, tabId, ...element] = input.sentFrom.split(':');
+  const elementId = element.join(':');
+  const parsed = sentFromSchema.safeParse({
+    app,
+    itemId,
+    ...(tabId ? { tabId } : {}),
+    ...(elementId ? { elementId } : {}),
+    text: input.sentText ?? input.title ?? '',
+    ...(input.connectTabs !== undefined ? { connectTabs: input.connectTabs } : {}),
+  });
+  if (!parsed.success)
+    throw new VerbRefusal({
+      status: 400,
+      code: 'usage',
+      message: `--sent-from ${JSON.stringify(input.sentFrom)}: ${parsed.error.issues[0]!.path.join('.')} ${parsed.error.issues[0]!.message}`,
+      hint: SENT_FROM_HINT,
+    });
+  return parsed.data;
+}
+
 export const itemAdd = defineVerb({
   id: 'item.add',
   summary: 'Add an item',
@@ -309,9 +365,16 @@ export const itemAdd = defineVerb({
       .string()
       .optional()
       .describe('A card template of its type to start from, by name or id (type ls lists them)'),
+    sentFrom: z
+      .string()
+      .optional()
+      .describe('Where it came from: <app>:<item id>[:<tab id>[:<element id>]]'),
+    sentText: z.string().optional().describe('The words it came from (the title by default)'),
+    connectTabs: z.boolean().optional().describe('Also connect that file and this plan as tabs'),
   }),
   output: lineOut,
   run: async (ctx, input) => {
+    const sentFrom = sentFromOf(input);
     const { item, types } = await changeOne(ctx, input.project, {
       op: 'add',
       ...(input.title ? { title: input.title } : {}),
@@ -319,6 +382,7 @@ export const itemAdd = defineVerb({
       ...(input.status ? { status: input.status } : {}),
       fields: fieldsFromPairs(input.fields),
       ...(input.template ? { template: input.template } : {}),
+      ...(sentFrom ? { sentFrom } : {}),
     });
     return { item: outOf(item, types), text: `+ ${itemSummary(item, types)}` };
   },
@@ -328,7 +392,7 @@ export const itemAdd = defineVerb({
     positionals: ['project', 'title'],
     examples: [
       'liveplanner item add "Sprint 14" "Fix login" --type task --status todo --fields labels=bug',
-      'liveplanner item add 3f9c --type bug --template "Bug Report" --fields priority=high',
+      'liveplanner item add 3f9c "Fix header" --sent-from livediagram:9b2e:t1:e4',
     ],
     prints: '+ #<number> [<type>] <title>',
   },
@@ -357,6 +421,12 @@ export const itemSet = defineVerb({
         'Pictures to take off an Image field or attachments, as key=<id> (a comma list too)',
       ),
     type: z.string().optional().describe('A new type'),
+    moveFollowing: z
+      .boolean()
+      .optional()
+      .describe(
+        'With a start or due change, move the cards it blocks that now start too early to just after it',
+      ),
   }),
   output: lineOut,
   run: async (ctx, input) => {
@@ -366,6 +436,7 @@ export const itemSet = defineVerb({
       fields: withPictureRemovals(fieldsFromPairs(input.fields), input.remove),
       ...(input.clear.length ? { clear: input.clear } : {}),
       ...(input.type ? { type: input.type } : {}),
+      ...(input.moveFollowing ? { moveFollowing: true } : {}),
     });
     return { item: outOf(item, types), text: `~ ${itemSummary(item, types)}` };
   },
@@ -375,7 +446,7 @@ export const itemSet = defineVerb({
     positionals: ['project', 'item'],
     examples: [
       'liveplanner item set "Sprint 14" "#12" --fields priority=urgent flagged=true',
-      'liveplanner item set 3f9c 12 --clear due --type project',
+      'liveplanner item set 3f9c 12 --fields \'owners=["Sam","Ana"]\' due=2026-03-10 --move-following',
     ],
     prints: '~ #<number> [<type>] <title>',
   },
@@ -488,4 +559,55 @@ export const itemHandBack = defineVerb({
   },
 });
 
-export const itemVerbs = [itemLs, itemAdd, itemSet, itemMove, itemRm, itemHandBack];
+// Several of change_items' changes from a file, in order, as the MCP applies them.
+export const itemApply = defineVerb({
+  id: 'item.apply',
+  summary: 'Change items from a file',
+  description:
+    'Applies item changes from a JSON file (or stdin, with -f -), in order, each seeing the ones before it: ' +
+    'add, set, move, delete and hand_back, fields by name. A refused change stops the rest, saying which landed.',
+  behaviour: 'destructive',
+  input: z.object({
+    project: projectArg,
+    file: z.string().describe('The JSON file, or - for stdin'),
+  }),
+  output: z.object({ applied: z.array(z.string()), refs: z.array(z.string()) }),
+  run: async (ctx, input) => {
+    const changes = await jsonFileOf(
+      ctx,
+      input.file,
+      changeItemsShape.changes,
+      'the file is not a list of item changes',
+      'for example: [{"op":"add","title":"Fix login","status":"To Do"},{"op":"set","item":"#12","fields":{"priority":"high"}}]',
+    );
+    const { projectId, state } = await planOf(ctx, input.project);
+    const result = await applyItemChanges(ctx.api, projectId, changes, state);
+    if (result.refusal)
+      throw new VerbRefusal({
+        status: 400,
+        code: result.refusal.code,
+        message: result.refusal.message,
+        lines: result.applied.length
+          ? ['applied before it:', ...result.applied.map((l) => `  ${l}`)]
+          : [],
+        hint: 'list the columns, card types and fields with: liveplanner item ls <project>',
+      });
+    return {
+      applied: result.applied,
+      refs: result.touched.map((i) => cardRefOrKey(i, state.plan.types)),
+    };
+  },
+  text: ({ applied }) => applied,
+  quiet: ({ refs }) => refs,
+  cli: {
+    positionals: ['project'],
+    flags: { file: { short: 'f' } },
+    examples: [
+      'liveplanner item apply "Sprint 14" -f changes.json',
+      'echo \'[{"op":"move","item":"#12","status":"Done"}]\' | liveplanner item apply 3f9c -f -',
+    ],
+    prints: 'one line per change, in order',
+  },
+});
+
+export const itemVerbs = [itemLs, itemAdd, itemSet, itemMove, itemRm, itemHandBack, itemApply];

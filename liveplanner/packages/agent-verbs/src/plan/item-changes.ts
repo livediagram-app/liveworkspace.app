@@ -39,6 +39,7 @@ import {
   followingShifts,
   withTypeChangeFields,
   withDefaultStatuses,
+  newCardStatusOf,
   ITEM_BULK_MAX,
   builtInsNotOffered,
   notOfferedWords,
@@ -400,6 +401,9 @@ export async function applyItemChanges(
     };
   };
   const prepareAdd = async (c: Extract<ItemChange, { op: 'add' }>): Promise<PreparedAdd> => {
+    // A column it cannot find is said before any question of type, which naming the column may answer.
+    const column = c.status && !c.type ? resolveStatus(c.status, state.plan.statuses) : null;
+    if (column && !column.ok) throw new Stop(column.code, column.message);
     const type = typeOfAdd(c);
     if (typeof type === 'string') throw new Stop('type_unknown', type);
     writing = type;
@@ -417,7 +421,13 @@ export async function applyItemChanges(
     const title =
       c.title ??
       (typeof fields['title'] === 'string' && fields['title'] ? fields['title'] : type.newTitle);
-    const status = c.status ? must(resolveStatus(c.status, state.plan.statuses)).status : undefined;
+    // No column named: its type's Default State, else the first column the boards show of the statuses it uses, as
+    // the editor's New {Type} places it, so a card added after its board was made still shows on it (Work Tracker 1630).
+    const status = c.status
+      ? must(resolveStatus(c.status, state.plan.statuses)).status
+      : 'status' in fields
+        ? undefined
+        : newCardStatusOf(type, new Map(state.plan.statuses.map((s) => [s.status, s.name])));
     const missing = missingRequiredFields(type, fields as ItemFields);
     if (missing.length) throw requiredStop(type, missing);
     loopStop(items, types, {

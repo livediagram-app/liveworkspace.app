@@ -2,6 +2,7 @@
 // design is compiled by POST /api/designs and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
+import { firstTabTheme, strayTabKey } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -19,12 +20,22 @@ import { submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
 import { designOf } from './shared';
+import type { Finish } from '@livedesign/design';
+import { addTabShape, createDesignShape, createDesignTab } from '../mcp/schema';
+import { resolveTemplate, templateTabName } from '@livedesign/templates';
 
 const docArg = z.string().describe('A name, id prefix or livedesign URL');
 const sourceFlags = {
   file: z.string().optional().describe('An elements file to fill it from, or - for stdin'),
   template: z.string().optional().describe('A template kind to build it from'),
 };
+// How a new tab is drawn, checked by the MCP's own schemas (create_design's and add_tab's).
+const styleFlags = {
+  theme: createDesignShape.theme.describe('A theme id, such as ocean'),
+  finish: createDesignShape.finish.describe('How it is drawn'),
+};
+const MAX_TABS = 20;
+const createTabs = z.array(createDesignTab).min(1).max(MAX_TABS);
 
 // A design ref in what a lifecycle verb prints: eight characters of its id, unique in practice and short.
 const REF_LENGTH = 8;
@@ -39,6 +50,9 @@ async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<
 
 const docPath = (id: string) => `/designs/${encodeURIComponent(id)}`;
 
+const usage = (message: string, hint: string) =>
+  new VerbRefusal({ status: 400, code: 'usage', message, hint });
+
 // What a new tab is made from: a file's elements, a template, or nothing (an empty tab).
 async function replaceSourceOf(
   ctx: VerbContext,
@@ -46,16 +60,20 @@ async function replaceSourceOf(
   editHint: string,
 ): Promise<ChangesetReplaceBody> {
   if (input.file !== undefined && input.template !== undefined)
-    throw new VerbRefusal({
-      status: 400,
-      code: 'usage',
-      message: 'give -f or --template, not both',
-      hint: editHint,
-    });
+    throw usage('give -f or --template, not both', editHint);
   if (input.template !== undefined) return { template: input.template };
   if (input.file === undefined) return { elements: [] };
-  const named = input.file === '-' ? 'stdin' : input.file;
-  const source = classifySource(await ctx.readInput(input.file));
+  return fileSourceOf(ctx, input.file, editHint);
+}
+
+// What an elements file holds, as a replace body: its elements, and any layout, theme or finish it names.
+async function fileSourceOf(
+  ctx: VerbContext,
+  file: string,
+  editHint: string,
+): Promise<ChangesetReplaceBody> {
+  const named = file === '-' ? 'stdin' : file;
+  const source = classifySource(await ctx.readInput(file));
   ctx.log(`source ${source.kind}`);
   if (source.kind === 'operations')
     throw new VerbRefusal({
@@ -78,11 +96,81 @@ const lineOutput = z.object({ text: z.string(), id: z.string() });
 const lineText = ({ text }: { text: string }) => [text];
 const quietId = ({ id }: { id: string }) => [id];
 
+// The tab -f, --template and the flags make, compiled by the api in its theme, layout and finish; the file's elements
+// go onto the template when both are given, as create_design adds them.
+async function oneTabOf(
+  ctx: VerbContext,
+  input: { name: string; tab?: string; file?: string; template?: string } & StyleFlags,
+  hint: string,
+) {
+  const { name: _n, ...given } =
+    input.file === undefined ? {} : await fileSourceOf(ctx, input.file, hint);
+  const template = input.template ?? given.template;
+  return {
+    id: ctx.newId(),
+    name: input.tab ?? input.name,
+    ...given,
+    ...(template !== undefined ? { template } : {}),
+    ...(template === undefined && given.elements === undefined ? { elements: [] } : {}),
+    ...styleOf(input, given),
+    compile: true,
+  };
+}
+
+type StyleFlags = { theme?: string; finish?: Finish };
+// The flags win over what the file names.
+const styleOf = (flags: StyleFlags, given: StyleFlags) => {
+  const theme = flags.theme ?? given.theme;
+  const finish = flags.finish ?? given.finish;
+  return { ...(theme ? { theme } : {}), ...(finish ? { finish } : {}) };
+};
+
+// The tabs a --tabs file lists, each shaped as one of create_design's tabs and checked by its schema.
+async function tabsFileOf(ctx: VerbContext, file: string, flags: StyleFlags, hint: string) {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await ctx.readInput(file));
+  } catch {
+    throw new VerbRefusal({
+      status: 400,
+      code: 'invalid_value',
+      message: '--tabs is not JSON',
+      hint,
+    });
+  }
+  const list = Array.isArray(parsed) ? parsed : [parsed];
+  const stray = strayTabKey(list, Object.keys(createDesignTab.shape));
+  if (stray)
+    throw new VerbRefusal({ status: 400, code: 'invalid_value', message: `--tabs ${stray}`, hint });
+  const checked = createTabs.safeParse(list);
+  if (!checked.success)
+    throw new VerbRefusal({
+      status: 400,
+      code: 'invalid_value',
+      // In the words create_design's own check prints: where, then what.
+      message: checked.error.issues
+        .map((i) => `--tabs${i.path.length ? ` ${i.path.join('.')}` : ''}: ${i.message}`)
+        .join('; '),
+      hint,
+    });
+  return checked.data.map((t, i) => {
+    const kind = t.template ? resolveTemplate(t.template) : null;
+    const elements = t.elements ?? (t.template === undefined ? [] : undefined);
+    return {
+      id: ctx.newId(),
+      name: kind ? templateTabName(t.name, kind) : (t.name ?? `Tab ${i + 1}`),
+      ...(t.template !== undefined ? { template: t.template } : {}),
+      ...(elements !== undefined ? { elements } : {}),
+      ...styleOf({ theme: t.theme ?? flags.theme, finish: flags.finish }, {}),
+      compile: true,
+    };
+  });
+}
+
 export const designCreate = defineVerb({
   id: 'design.create',
   summary: 'Create a design, empty or from elements or a template',
-  description:
-    'Creates a design with one tab, compiled by the api from -f (elements) or --template; empty without either. Prints its ref, name and link.',
+  description: `Creates a design, compiled by the api: one tab from -f (elements), --template or both (the elements added onto it), empty without either, or up to ${MAX_TABS} tabs from --tabs (a JSON list of {name, elements, template, theme}). Prints its ref, name and link.`,
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new design\u2019s name'),
@@ -91,25 +179,30 @@ export const designCreate = defineVerb({
       .optional()
       .describe('The first tab\u2019s name; the design\u2019s name by default'),
     ...sourceFlags,
+    tabs: z.string().optional().describe('A JSON file of tabs, or - for stdin'),
+    ...styleFlags,
   }),
   output: lineOutput,
   run: async (ctx, input) => {
+    const hint = `livedesign design create ${JSON.stringify(input.name)}, then livedesign edit`;
+    if (
+      input.tabs !== undefined &&
+      [input.file, input.template, input.tab].some((v) => v !== undefined)
+    )
+      throw usage('give --tabs, or -f, --template and --tab, not both', hint);
     const id = ctx.newId();
-    const source = await replaceSourceOf(
-      ctx,
-      input,
-      `livedesign design create ${JSON.stringify(input.name)}, then livedesign edit`,
-    );
-    const { theme: _t, layout: _l, name: _n, ...tabSource } = source;
-    const tab = { id: ctx.newId(), name: input.tab ?? input.name, ...tabSource };
+    const tabs =
+      input.tabs !== undefined
+        ? await tabsFileOf(ctx, input.tabs, input, hint)
+        : [await oneTabOf(ctx, input, hint)];
     const { design } = await ctx.api.json<DesignResponse>('/designs', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab] }),
+      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs }),
     });
-    const tabs = design.tabs.length;
+    const count = design.tabs.length;
     return {
       id: design.id,
-      text: `+ design ${refOf(design.id)} ${JSON.stringify(design.name)} · ${tabs} tab${tabs === 1 ? '' : 's'} · ${ctx.host}/design/${design.id}`,
+      text: `+ design ${refOf(design.id)} ${JSON.stringify(design.name)} · ${count} tab${count === 1 ? '' : 's'} · ${ctx.host}/design/${design.id}`,
     };
   },
   text: lineText,
@@ -118,8 +211,8 @@ export const designCreate = defineVerb({
     positionals: ['name'],
     flags: { file: { short: 'f' } },
     examples: [
-      'livedesign design create "Shop" -f screens.json',
-      'livedesign design create "Crumb & Co" --template logo-design',
+      'livedesign design create "Shop" -f screens.json --theme ocean --finish sketch',
+      'livedesign design create "Launch" --tabs tabs.json',
     ],
     prints: '+ design <ref> "<name>" · <n> tabs · <link>',
   },
@@ -159,13 +252,13 @@ export const designShare = defineVerb({
   id: 'design.share',
   summary: 'Make a share link',
   description:
-    'Creates a share link to a design: view (default) lets people open and read it, participate also lets them comment, react and add stickies and text without reshaping it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
+    'Creates a share link to a design: participate (default) lets people comment, react and add stickies and text without reshaping it, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
     role: z
       .enum(['view', 'participate', 'edit'])
-      .default('view')
+      .default('participate')
       .describe('view, participate or edit'),
     expiry: z
       .enum(['never', 'week', 'month', 'sixMonths'])
@@ -265,7 +358,7 @@ export const designRestore = defineVerb({
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
         ),
-        hint: 'livedesign api GET /trash',
+        hint: 'livedesign design ls --trash',
       });
     const [doc] = matches;
     await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });
@@ -287,7 +380,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from elements or a template',
   description:
-    'Adds a tab to a design as one changeset on a new tab, filled from -f (elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    "Adds a tab as one changeset, from -f (elements) or --template, else empty; the flags win over the file's.",
   behaviour: 'write',
   input: z.object({
     doc: docArg,
@@ -300,6 +393,8 @@ export const tabAdd = defineVerb({
       .optional()
       .describe('A tab folder to put it in: an existing name joins it, a new name starts one'),
     ...sourceFlags,
+    ...styleFlags,
+    layout: addTabShape.layout.describe('preserve keeps x and y'),
     ...writeFlags,
   }),
   output: z.object({
@@ -320,11 +415,25 @@ export const tabAdd = defineVerb({
       tabName: input.name,
       doc: input.doc,
     };
+    // No theme named: the design's own, as add_tab takes it, so the tab matches the others.
+    const look = styleOf(input, source);
+    const theme =
+      look.theme ??
+      source.theme ??
+      (await firstTabTheme(ctx.api, `/designs/${encodeURIComponent(design.id)}`, design.tabs));
     // A new tab was read at revision 0 by definition: the base says so, and no copy is needed.
     const response = await submitChangeset(
       ctx,
       target,
-      { replace: { ...source, name: input.name } },
+      {
+        replace: {
+          ...source,
+          ...look,
+          ...(theme ? { theme } : {}),
+          ...(input.layout ? { layout: input.layout } : {}),
+          name: input.name,
+        },
+      },
       { ...(input as WriteFlags), base: 0 },
     );
     // Reverting the changeset takes the tab's elements back but leaves the tab, so the footer names what removes it.
@@ -351,10 +460,9 @@ export const tabAdd = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'livedesign tab add "Auth flow" Details -f detail.mmd',
-      'livedesign tab add 3f9c Logo --template blank-logo',
+      'livedesign tab add 3f9c Logo --template blank-logo --theme ocean --finish sketch',
     ],
-    prints:
-      '+ tab <id> "<name>", the result lines, then the revision, lint verdict and the tab rm that undoes it',
+    prints: '+ tab <id> "<name>", the result lines, then the footer with the tab rm that undoes it',
   },
 });
 

@@ -123,6 +123,136 @@ describe('document create', () => {
   });
 });
 
+describe('document create --pages', () => {
+  const answering = () =>
+    recorder((path, _, body) =>
+      path === '/documents'
+        ? Response.json(
+            { document: { id: (body as { id: string }).id, name: 'Handbook', tabs: [] } },
+            { status: 201 },
+          )
+        : Response.json({ page: { tab: 'x', title: 'x', rev: 1 } }, { status: 201 }),
+    );
+  // A title twice: links and parents name the first page of it.
+  const pagesJson = JSON.stringify([
+    { title: 'Start', markdown: 'See [[Deploys]].' },
+    { title: 'Deploys', parent: 'start' },
+    { title: 'start', parent: 'Start' },
+  ]);
+
+  it('makes the knowledgebase, then each page with its parent and every page’s id', async () => {
+    const { seen, route } = answering();
+    const api = fakeApi({ '/documents': route, '/documents/new-1/pages': route });
+    const ctx = contextOf(api, [], [], { readInput: async () => pagesJson });
+    const out = await documentCreate.run!(ctx, { name: 'Handbook', pages: '-', markUsed: false });
+    const pageIds = { Start: 'new-2', Deploys: 'new-3', start: 'new-2' };
+    expect(seen.map((s) => s.body)).toEqual([
+      {
+        id: 'new-1',
+        name: 'Handbook',
+        source: 'cli',
+        intent: { mode: expect.any(String) },
+        tabs: [],
+        markUsed: false,
+      },
+      { id: 'new-2', title: 'Start', markdown: 'See [[Deploys]].', pageIds },
+      { id: 'new-3', title: 'Deploys', parent: 'new-2', pageIds },
+      { id: 'new-4', title: 'start', parent: 'new-2', pageIds },
+    ]);
+    expect(out.text).toBe(
+      '+ document new-1 "Handbook" · 3 pages · https://liveknowledge.app/document/new-1',
+    );
+    // One page, said in the singular; without --no-mark-used no markUsed is sent.
+    const one = answering();
+    const single = await documentCreate.run!(
+      contextOf(fakeApi({ '/documents': one.route, '/documents/new-1/pages': one.route }), [], [], {
+        readInput: async () => '[{"title":"Only"}]',
+      }),
+      { name: 'Handbook', pages: 'p.json' },
+    );
+    expect(single.text).toContain(' · 1 page · ');
+    expect(one.seen[0]!.body).not.toHaveProperty('markUsed');
+  });
+
+  it('sends --no-mark-used with a one-tab create too', async () => {
+    const { seen, route } = answering();
+    await documentCreate.run!(contextOf(fakeApi({ '/documents': route })), {
+      name: 'B',
+      markUsed: false,
+    });
+    expect(seen[0]!.body).toMatchObject({ markUsed: false });
+  });
+
+  it('refuses a file it cannot use before writing anything', async () => {
+    const files: Record<string, string> = {
+      'bad.json': 'not json',
+      'empty.json': '[]',
+      'orphan.json': '[{"title":"A","parent":"B"}]',
+      'many.json': JSON.stringify(Array.from({ length: 21 }, (_, i) => ({ title: `P${i}` }))),
+      'ok.json': '[{"title":"A"}]',
+    };
+    const api = fakeApi({});
+    const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
+    const refused = (input: Parameters<NonNullable<typeof documentCreate.run>>[1]) =>
+      documentCreate.run!(ctx, input).catch((e: unknown) => e);
+    expect(await refused({ name: 'H', pages: 'bad.json' })).toMatchObject({
+      code: 'usage',
+      message: expect.stringContaining('bad.json is not JSON'),
+    });
+    expect(await refused({ name: 'H', pages: 'empty.json' })).toMatchObject({
+      message: expect.stringMatching(/^empty\.json: /),
+    });
+    expect(await refused({ name: 'H', pages: 'many.json' })).toMatchObject({
+      message: expect.stringMatching(/^many\.json: /),
+    });
+    expect(await refused({ name: 'H', pages: 'orphan.json' })).toMatchObject({
+      message: 'page "A": no earlier page is titled "B"; put a parent before the pages under it',
+    });
+    for (const extra of [{ file: 'a.json' }, { template: 'kanban' }, { tab: 'T' }])
+      expect(await refused({ name: 'H', pages: 'ok.json', ...extra })).toMatchObject({
+        message: '--pages makes every page: give it without -f, --template or --tab',
+      });
+    const stdin = contextOf(api, [], [], { readInput: async () => '[{}]' });
+    expect(
+      await documentCreate.run!(stdin, { name: 'H', pages: '-' }).catch((e: unknown) => e),
+    ).toMatchObject({ message: expect.stringMatching(/^stdin\[0\]\[title\]: /) });
+    expect(api.calls).toEqual([]);
+  });
+
+  it('takes the knowledgebase to the Trash when the api refuses a page', async () => {
+    for (const [answer, words] of [
+      [Response.json({ error: 'too_large', message: 'Too long.' }, { status: 400 }), 'Too long.'],
+      [new Response('nope', { status: 400 }), 'HTTP 400'],
+      [Response.json({ error: 'x', message: 5 }, { status: 422 }), 'x'],
+    ] as const) {
+      const made = answering();
+      const api = fakeApi({
+        '/documents': made.route,
+        '/documents/new-1/pages': () => answer.clone(),
+        '/documents/new-1': made.route,
+      });
+      const ctx = contextOf(api, [], [], { readInput: async () => '[{"title":"A"}]' });
+      expect(
+        await documentCreate.run!(ctx, { name: 'H', pages: 'p.json' }).catch((e: unknown) => e),
+      ).toMatchObject({
+        message: `page "A" was refused (${words}); the new knowledgebase went to the Trash`,
+      });
+      expect(made.seen.at(-1)).toMatchObject({ method: 'DELETE', path: '/documents/new-1' });
+    }
+    // Anything but the api's refusal is thrown as it is.
+    const api = fakeApi({
+      '/documents': answering().route,
+      '/documents/new-1/pages': () => {
+        throw new TypeError('offline');
+      },
+    });
+    const ctx = contextOf(api, [], [], { readInput: async () => '[{"title":"A"}]' });
+    await expect(documentCreate.run!(ctx, { name: 'H', pages: 'p.json' })).rejects.toThrow(
+      'offline',
+    );
+  });
+});
+
 describe('document rename, share, rm and restore', () => {
   const docRoutes = (answer: Parameters<typeof recorder>[0]) => {
     const r = recorder(answer);
@@ -148,6 +278,15 @@ describe('document rename, share, rm and restore', () => {
     ]);
     expect(documentRename.text!(out)).toEqual(['~ document aaaa1111 "Auth flow"→"Sign-in"']);
     expect(documentRename.quiet!(out)).toEqual([DOC_A]);
+  });
+
+  // share_document's default (docs/specs/015-api/mcp-server.md §4.8): Participant, never a silent edit.
+  it('shares as participate unless a role is named', async () => {
+    const { seen, api } = docRoutes(() =>
+      Response.json({ link: { code: 'abc', role: 'participate', expiresAt: null } }),
+    );
+    await documentShare.run!(contextOf(api), documentShare.input.parse({ doc: 'Auth flow' }));
+    expect(seen[0]).toMatchObject({ body: { role: 'participate', expiry: 'never' } });
   });
 
   it("makes a share link on the profile's host", async () => {
@@ -205,7 +344,11 @@ describe('document rename, share, rm and restore', () => {
     });
     expect(
       await documentRestore.run!(contextOf(api), { doc: 'nope' }).catch((e: unknown) => e),
-    ).toMatchObject({ code: 'not_found', message: 'nothing in the Trash matches "nope"' });
+    ).toMatchObject({
+      code: 'not_found',
+      message: 'nothing in the Trash matches "nope"',
+      hint: 'liveknowledge document ls --trash',
+    });
     expect(documentRestore.quiet!({ id: 'x', text: '' })).toEqual(['x']);
   });
 });

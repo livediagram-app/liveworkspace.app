@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDesigns } from './designs';
+import { compileSeededTabs } from './design-seed';
 
 // GET /api/designs/:id/tabs/:tabId/render.svg (docs/specs/015-api/api.md): one tab drawn by the shared renderer.
 
@@ -56,6 +57,28 @@ describe('the tab render route', () => {
     const res = await call('t2/render.svg');
     expect(res.status).toBe(200);
     expect((await res.text()).startsWith('<svg')).toBe(true);
+  });
+
+  it('draws one page of a Pages tab with ?page= (place, id or name), and 404s a page it does not hold', async () => {
+    const seed = compileSeededTabs([{ id: 't5', name: 'Logos', template: 'blank-logo' }], 'd1') as {
+      tabs: { pages: { id: string }[] }[];
+    };
+    const [tab] = seed.tabs;
+    sql.sql.exec(
+      `INSERT INTO tabs (id, name, data, updated_at) VALUES ('t5', 'Logos', '${JSON.stringify(tab).replace(/'/g, "''")}', 1)`,
+    );
+    sql.sql.exec(
+      `INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't5', 4, 1)`,
+    );
+    const whole = await (await call('t5/render.svg')).text();
+    const first = await call('t5/render.svg?page=1');
+    expect(first.status).toBe(200);
+    const page = await first.text();
+    expect(page.startsWith('<svg')).toBe(true);
+    expect(page).not.toBe(whole);
+    expect((await call(`t5/render.svg?page=${tab!.pages[0]!.id}`)).status).toBe(200);
+    expect((await call('t5/render.svg?page=9')).status).toBe(404);
+    expect((await call('t5/render.svg?page=Nope')).status).toBe(404);
   });
 
   it('answers 404 for a tab not in the design or one that does not parse, and refuses a stranger', async () => {

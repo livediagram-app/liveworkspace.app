@@ -11,6 +11,7 @@ import {
   sheetRmCols,
   sheetRmRows,
   sheetSet,
+  sheetApply,
 } from './sheet';
 
 // The sheet verbs (docs/specs/029-sheets/sheet-store.md "Agents"; docs/specs/015-api/cli.md "Commands").
@@ -212,5 +213,89 @@ describe('sheet rows and columns', () => {
         sheetInsertRows.input.parse({ project: DOC_A, sheet: 'Costs', where: 'two' }),
       ),
     ).rejects.toMatchObject({ code: 'range_invalid' });
+  });
+});
+
+// docs/specs/015-api/cli.md "Commands": any of change_sheet's changes from a file, checked by its schema.
+describe('sheet apply', () => {
+  it('applies the file’s changes in order, one line each', async () => {
+    const { ctx, server } = ctxWith(
+      JSON.stringify([
+        { op: 'format', range: 'A1:B1', format: { bold: true } },
+        { op: 'freeze', rows: 1 },
+        { op: 'set', at: 'C1', rows: [['Note']] },
+      ]),
+    );
+    const out = await sheetApply.run!(
+      ctx,
+      sheetApply.input.parse({ project: DOC_A, sheet: 'Costs', file: 'changes.json' }),
+    );
+    expect(out.applied).toHaveLength(3);
+    expect(sheetApply.text!(out)[2]).toBe('~ sheet "Costs": set C1');
+    expect(sheetApply.quiet!(out)).toEqual(['sheet_costs1']);
+    expect(server.writes.length).toBeGreaterThan(0);
+  });
+
+  it('says which changes landed before a refused one', async () => {
+    const { ctx } = ctxWith(
+      JSON.stringify([
+        { op: 'set', at: 'C1', rows: [['ok']] },
+        { op: 'set', at: 'A1', rows: [['=(']] },
+      ]),
+    );
+    await expect(
+      sheetApply.run!(ctx, sheetApply.input.parse({ project: DOC_A, sheet: 'Costs', file: '-' })),
+    ).rejects.toMatchObject({
+      code: 'formula_invalid',
+      lines: ['applied before it:', '  set C1'],
+    });
+  });
+
+  it('refuses a file that is not a list of changes, saying where, and an unknown sheet', async () => {
+    const run = async (text: string, sheet = 'Costs') =>
+      sheetApply.run!(
+        ctxWith(text).ctx,
+        sheetApply.input.parse({ project: DOC_A, sheet, file: 'x.json' }),
+      ).catch((e: unknown) => e);
+    expect(await run('nope')).toMatchObject({
+      code: 'usage',
+      message: expect.stringMatching(/^the file is not a list of sheet changes: \w/),
+    });
+    expect(await run('[{"op":"freeze","rows":"x"}]')).toMatchObject({
+      message: expect.stringContaining('0.rows: '),
+    });
+    expect(await run('[{"op":"freeze","rows":1}]', 'Budget')).toMatchObject({
+      status: 404,
+      lines: [],
+    });
+  });
+});
+
+describe('sheet add --design', () => {
+  it('lays the design out on a new sheet, and says what it laid out', async () => {
+    const design = {
+      heading: 'Budget',
+      blocks: [{ kind: 'table', head: ['Item', 'Cost'], rows: [['Rent', 1200]] }],
+    };
+    const { ctx } = ctxWith(JSON.stringify(design));
+    const out = await sheetAdd.run!(
+      ctx,
+      sheetAdd.input.parse({ project: DOC_A, title: 'Plan', design: 'design.json' }),
+    );
+    expect(out.laidOut).toBeDefined();
+    expect(sheetAdd.text!(out)).toEqual([`+ sheet "Plan": ${out.filled}`, out.laidOut]);
+  });
+
+  it('refuses a design with a CSV, and a file that is no design', async () => {
+    const { ctx } = ctxWith('{"blocks":[]}');
+    await expect(
+      sheetAdd.run!(ctx, sheetAdd.input.parse({ project: DOC_A, csv: 'a.csv', design: 'd.json' })),
+    ).rejects.toMatchObject({ message: 'give --csv or --design, not both' });
+    await expect(
+      sheetAdd.run!(ctx, sheetAdd.input.parse({ project: DOC_A, design: 'd.json' })),
+    ).rejects.toMatchObject({
+      code: 'usage',
+      message: expect.stringContaining('the file is not a sheet design: heading: '),
+    });
   });
 });

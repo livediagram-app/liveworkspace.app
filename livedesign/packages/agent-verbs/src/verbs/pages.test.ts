@@ -178,6 +178,18 @@ describe('page ls and page set', () => {
         { page: '2', size: 'a3', orientation: 'landscape' },
         { op: 'set', page: 2, size: 'a3', orientation: 'landscape' },
       ],
+      [
+        { page: '2', background: '#0f172a', locked: true },
+        { op: 'set', page: 2, background: { color: '#0f172a' }, locked: true },
+      ],
+      [
+        { page: '1', background: 'Paper', locked: false },
+        { op: 'set', page: 1, background: { paper: true }, locked: false },
+      ],
+      [
+        { add: 'logo', background: '#fff' },
+        { op: 'add', kind: 'logo', background: { color: '#fff' } },
+      ],
     ];
     for (const [flags, change] of cases) {
       const { ctx, sent } = setUp();
@@ -207,13 +219,20 @@ describe('page ls and page set', () => {
     });
     expect(await run({ page: '2', delete: true, name: 'Cover' })).toMatchObject({
       message:
-        'one change at a time: --delete and --name, --size or --orientation; give several with --changes <file>',
+        'one change at a time: --delete and --name, --size, --orientation, --background or --locked; give several with --changes <file>',
     });
     expect(await run({ page: '2', layout: 'quote', size: 'a3' })).toMatchObject({ code: 'usage' });
     expect(await run({ page: '2', move: 1, duplicate: true })).toMatchObject({ code: 'usage' });
     expect(await run({ add: 'logo', page: '2' })).toMatchObject({
       code: 'usage',
       message: expect.stringMatching(/^--add takes no --page/),
+    });
+    expect(await run({ add: 'logo', locked: true })).toMatchObject({
+      code: 'usage',
+      message: expect.stringMatching(/^--add takes no --locked/),
+    });
+    expect(await run({ changes: 'c.json', locked: false })).toMatchObject({
+      message: 'give --changes or the flags for one change, not both (--locked)',
     });
     expect(await run({ changes: 'c.json', page: '2', delete: true })).toMatchObject({
       code: 'usage',
@@ -289,6 +308,21 @@ describe('page ls and page set', () => {
     expect(await run({ page: '2' })).toBeInstanceOf(VerbRefusal);
     expect(await run({ changes: 'c' }, 'not json')).toBeInstanceOf(VerbRefusal);
     expect(await run({ changes: 'c' }, '[]')).toBeInstanceOf(VerbRefusal);
+    // change_pages' own schema names the change and the field.
+    expect(
+      await run(
+        { changes: 'c' },
+        '[{"op":"add","kind":"logo"},{"op":"set","page":1,"background":{"color":7}},{"op":"spin"},"x"]',
+      ),
+    ).toMatchObject({
+      code: 'invalid_value',
+      message: expect.stringMatching(
+        /^change 2 background\.color: .+; change 3 op: .+; change 4: /,
+      ),
+    });
+    expect(await run({ changes: 'c' }, '[{"op":"model","page":1,"parts":"x"}]')).toMatchObject({
+      message: expect.stringMatching(/^change 1 parts: /),
+    });
     const refused = await run({ page: '9', delete: true });
     expect(refused).toBeInstanceOf(VerbRefusal);
     expect((refused as Error).message).toContain('change 1: No page.');

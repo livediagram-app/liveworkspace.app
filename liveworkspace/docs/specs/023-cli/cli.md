@@ -23,12 +23,20 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 | `liveworkspace --version`                  | The package's version                                                                                    |
 | `liveworkspace auth login\|status\|logout` | Sign-in for every app at once (below)                                                                    |
 | `liveworkspace skill install [--to <dir>]` | Every app's agent skill into that skills directory                                                       |
+| `liveworkspace find <words…> [--kind <k>]` | Every app's files whose names match, one ref a row (below), as the MCP's `find_items`                    |
 
 `<app>` is `diagram`, `plan`, `doc`, `design` or `knowledge`, the one MCP's kinds (`knowledgebase` and `kb` are
 accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`). An unknown app is a usage error
 (exit 2) naming the five. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
 they are handed on to the app, `--host` and `--profile` with their values. Flags alone print the suite help, or the
 version with `--version`. In any app a leading `help` word is `--help` (`livediagram help tab view`).
+
+`find` runs each app's own list (`<noun> ls <words…> --json`) and prints each match as the MCP's ref,
+`<kind>:<id>` (`plan:9f2c…`), with its name and app; `--kind` keeps one kind, `-q` prints refs alone, `--json` prints
+`{ items: [{ ref, kind, name, app }] }`, and any other flag (`--trash`, `--archived`, `--limit`) goes to every list.
+An app that fails prints its error and the rest still print; the exit code is the first failure's. Every app's
+commands take a ref of their own kind wherever they take a file, so a ref from `find` or the MCP pastes straight in;
+a ref of another kind is a usage error naming its app.
 
 The package installs all six commands. The app-named ones are shortcuts, so every example in an app's help, guides
 and skill (`livediagram tab view …`) runs unchanged.
@@ -78,6 +86,19 @@ apply to every app; each app's own names (`LIVEDIAGRAM_DEBUG`, …) keep working
   longer wait on top.
 - **A closed pipe ends quietly.** Output piped into a reader that stops early (`| head`) ends the command with exit
   141, as a shell tool does, never a stack trace.
+
+## The CLI docs
+
+How to use the CLI is written in one place: the help centre, under `/help/developers/cli/` (on
+<https://www.liveworkspace.app/help/developers/cli/>, and in each app's help in that app's words). Its pages change in
+the same pull request as the commands they describe, so they ship with the release, and a help test fails when a
+command has no page that names it. The repository's READMEs say how to develop the CLI and link to the help centre
+for how to use it.
+
+- `liveworkspace --help` ends with `docs:` and the overview's address (`SUITE.guide` in `@liveworkspace/cli-kit/suite`).
+- Each app's top-level help ends with `Guide:` and its own page in its own help centre (`appGuidePage(app)`):
+  `/help/developers/cli/`, or `/help/developers/liveknowledge-cli/` for liveknowledge.
+- A network failure's hint links the Troubleshooting page (`guidePage('troubleshooting')`).
 
 ## Updates
 

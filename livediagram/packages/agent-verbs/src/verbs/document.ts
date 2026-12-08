@@ -61,10 +61,13 @@ export const documentLs = defineVerb({
   id: 'document.ls',
   summary: 'Documents in the personal library and joined teams, newest first',
   description:
-    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name contains it.',
+    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name, or whose folder\u2019s name, holds each of its words.',
   behaviour: 'read',
   input: z.object({
-    query: z.string().optional().describe('Keep documents whose name contains this'),
+    query: z
+      .string()
+      .optional()
+      .describe('Keep documents whose name or folder\u2019s name holds each word of this'),
     limit: z.coerce
       .number()
       .int()
@@ -105,13 +108,18 @@ export const documentLs = defineVerb({
         ...(query ? { query } : {}),
       };
     }
-    // Archived files are in no live library: the index lists them, one page.
-    const all = archived
-      ? await searchDocuments(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
-      : await listAllDocuments(ctx.api);
-    const refs = shortestUniquePrefixes(all.map((d) => d.id));
-    const q = query?.toLowerCase();
-    const kept = q ? all.filter((d) => d.name.toLowerCase().includes(q)) : all;
+    // A query matches as find_documents does: each word in the name or the folder's name, at the index. Archived
+    // files are in no live library: the index lists them, one page.
+    const q = query?.trim() || undefined;
+    const [all, found] = await Promise.all([
+      archived ? [] : listAllDocuments(ctx.api),
+      archived || q
+        ? searchDocuments(ctx.api, q, archived ? ARCHIVED_READ_MAX : LIST_MAX_LIMIT, { archived })
+        : null,
+    ]);
+    const kept = found ?? all;
+    // Refs stay unique among every document the caller reaches, so one names the same document anywhere.
+    const refs = shortestUniquePrefixes([...new Set([...all, ...kept].map((d) => d.id))]);
     return {
       documents: documentRows(kept.slice(0, limit), refs),
       more: Math.max(0, kept.length - limit),

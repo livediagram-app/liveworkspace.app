@@ -20,7 +20,7 @@ export type RuleRefusal = { code: string; message: string };
 const BODY_WORDS: Readonly<Record<string, string>> = {
   automation_invalid: 'fix that part and send the change again.',
   automation_value_unknown:
-    'a {{value}} the rule does not know there: the values, and the triggers each is read under, are in change_rules’ rule format.',
+    'a {{value}} the rule does not know there: the values, and the triggers each is read under, are in the rule format (change_rules).',
   automation_condition_unsupported:
     'nobody is behind that trigger (a time, an Incoming Webhook, a poll or a question): leave out who conditions and an email to "trigger".',
   automation_step_unsupported:

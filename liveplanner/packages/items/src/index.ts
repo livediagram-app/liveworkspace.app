@@ -52,6 +52,7 @@ export * from './brought-types';
 export * from './locale-currency';
 export * from './amount-text';
 export * from './type-statuses';
+export * from './new-card-status';
 export * from './card-search';
 export * from './card-display';
 export * from './card-prefix';

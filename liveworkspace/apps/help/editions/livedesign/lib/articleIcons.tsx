@@ -62,6 +62,78 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M12 15h5" />
     </Glyph>
   ),
+  // A magnifier over lines of text: finding your work and reading a tab as text.
+  'finding-and-reading': (
+    <Glyph>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="M15 15l5.5 5.5" />
+      <path d="M7.5 9h6M7.5 12h4" />
+    </Glyph>
+  ),
+  // A pencil over a line: one change, or many as one.
+  'making-changes': (
+    <Glyph>
+      <path d="M4 20h16" />
+      <path d="M14.5 4.5l3 3L9 16H6v-3z" />
+    </Glyph>
+  ),
+  // A speech bubble with a clock: comments, and waiting for a reply.
+  'comments-and-waiting': (
+    <Glyph>
+      <path d="M4 5h11a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5H9l-4 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 12V6.5A1.5 1.5 0 0 1 4 5z" />
+      <circle cx="17.5" cy="16.5" r="4" />
+      <path d="M17.5 14.5v2l1.5 1" />
+    </Glyph>
+  ),
+  // A file with an arrow down: a copy pulled to disk.
+  'local-files': (
+    <Glyph>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4" />
+      <path d="M12 10v7M9 14l3 3 3-3" />
+    </Glyph>
+  ),
+  // A terminal with a sparkle: the CLI in a coding agent's hands.
+  'coding-agents': (
+    <Glyph>
+      <rect x="2.5" y="5" width="15" height="14" rx="2" />
+      <path d="M6 10l2.5 2L6 14M10.5 15h3" />
+      <path d="M19.5 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+    </Glyph>
+  ),
+  // Braces around a zero: scripts read the output and the exit code.
+  scripting: (
+    <Glyph>
+      <path d="M8 4H6.5A1.5 1.5 0 0 0 5 5.5V10l-2 2 2 2v4.5A1.5 1.5 0 0 0 6.5 20H8" />
+      <path d="M16 4h1.5A1.5 1.5 0 0 1 19 5.5V10l2 2-2 2v4.5a1.5 1.5 0 0 1-1.5 1.5H16" />
+      <ellipse cx="12" cy="12" rx="2" ry="3" />
+    </Glyph>
+  ),
+  // A key beside a terminal: signing the CLI in and keeping the token safe.
+  'sign-in-profiles-and-privacy': (
+    <Glyph>
+      <rect x="2.5" y="4" width="13" height="11" rx="2" />
+      <path d="M5.5 8l2 1.5-2 1.5" />
+      <circle cx="16" cy="16" r="2.5" />
+      <path d="M18 17.5l3.5 3.5M20 19.5l1-1" />
+    </Glyph>
+  ),
+  // A terminal with a warning sign: what an error means and how to fix it.
+  troubleshooting: (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M12 8.5l4 7H8z" />
+      <path d="M12 11.5v1.5M12 14.5h.01" />
+    </Glyph>
+  ),
+  // A terminal over a component: livedesign's own commands.
+  'livedesign-commands': (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M12 7.5l3 3-3 3-3-3z" />
+      <path d="M12 13.5v3" />
+    </Glyph>
+  ),
   // A window with a smaller pane framed inside it: a diagram open inside another tool.
   workbenches: (
     <Glyph>

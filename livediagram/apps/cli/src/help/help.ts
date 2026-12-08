@@ -1,10 +1,11 @@
 // The three help levels (docs/specs/015-api/cli.md "Help"): top, resource and verb, from the catalogue, each
 // within its token budget.
 
+import { appGuidePage } from '@liveworkspace/cli-kit/suite';
 import { COMMAND_ALIASES, RESOURCES, verbsOf, type Verb } from '@livediagram/agent-verbs';
 import { fieldsOf, flagOf, keyOf, restName } from '@liveworkspace/cli-kit/fields';
 
-export const HELP_TOP_MAX_TOKENS = 520;
+export const HELP_TOP_MAX_TOKENS = 540;
 export const HELP_RESOURCE_MAX_TOKENS = 250;
 export const HELP_VERB_MAX_TOKENS = 400;
 
@@ -83,6 +84,7 @@ export function topHelp(): string {
     '',
     'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: livediagram <resource> --help, livediagram guide <topic>',
+    `Guide: ${appGuidePage('livediagram')}`,
     '',
   ].join('\n');
 }

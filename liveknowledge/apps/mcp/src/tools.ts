@@ -42,6 +42,8 @@ import {
   mcpRestoreDocument,
   mcpShareDocument,
   mcpStyleDocument,
+  knowledgeStyleWriteOf,
+  restyledLine,
 } from '@liveknowledge/agent-verbs/mcp';
 
 // The id of the page a rename or a delete names by id or title: one read of the page tree, no page's writing.
@@ -115,15 +117,9 @@ export function registerTools(server: McpServer, env: Env): void {
   // A knowledgebase's look at any time: the metadata write's knowledgeStyle, strict, relayed to every open editor.
   registerTool(server, env, mcpStyleDocument, async (args, extra) => {
     const token = requireToken(extra);
-    const { documentId, font, ...rest } = args;
-    const write: Record<string, string | null> = {};
-    for (const [k, v] of Object.entries(rest)) if (v !== undefined) write[k] = v;
-    // One font for both, unless a part is named beside it.
-    if (font !== undefined) {
-      write.headingFont ??= font;
-      write.bodyFont ??= font;
-    }
-    if (Object.keys(write).length === 0)
+    const { documentId, ...fields } = args;
+    const write = knowledgeStyleWriteOf(fields);
+    if (!write)
       return errorResult(
         'Give at least one of theme, font, headingFont, bodyFont, textSize, lineSpacing, headingStyle and accent.',
       );
@@ -134,13 +130,10 @@ export function registerTools(server: McpServer, env: Env): void {
         knowledgePath(documentId),
         { method: 'PUT', body: JSON.stringify({ knowledgeStyle: write }) },
       );
-      const said = Object.entries(write).map(
-        ([k, v]) => `${k} ${v === null ? 'the theme’s' : String(v)}`,
-      );
       return textResult({
         documentId,
         style: liveDoc.knowledgeStyle,
-        lines: [`Restyled the knowledgebase: ${said.join(', ')}.`],
+        lines: [restyledLine(write)],
       });
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) {

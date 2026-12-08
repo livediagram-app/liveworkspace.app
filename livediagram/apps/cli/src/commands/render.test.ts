@@ -61,6 +61,21 @@ describe('tab render', () => {
     expect(svg.io.fileMap.get('shop.svg')!.data).toBe(SVG);
   });
 
+  it('writes or prints the tab as Mermaid, alone', async () => {
+    const printed = await cli(['tab', 'render', DOC, '--mermaid', '-']);
+    expect([printed.code, printed.out]).toEqual([0, expect.stringMatching(/^flowchart /)]);
+    const written = await cli(['tab', 'render', DOC, '--mermaid', 'shop.mmd']);
+    expect(written.out).toBe('shop.mmd  1 KB\n');
+    expect(written.io.fileMap.get('shop.mmd')!.data).toMatch(/^flowchart /);
+    for (const flag of ['--png', '--svg']) {
+      const both = await cli(['tab', 'render', DOC, '--mermaid', '-', flag, 'a']);
+      expect([both.code, both.err]).toEqual([
+        2,
+        expect.stringContaining('give --png, --svg or --mermaid, one of them'),
+      ]);
+    }
+  });
+
   it('needs exactly one of --png and --svg', async () => {
     for (const argv of [
       ['tab', 'render', DOC],
