@@ -54,20 +54,23 @@ const PILL_ON =
 export function LensPicker({ apps }: { apps: readonly AppId[] }) {
   const ordered = inAppOrder(apps);
   const lens = useLens();
+  const key = ordered.join(',');
   useLayoutEffect(() => {
-    let kept: string | null = null;
+    const applies = key.split(',');
+    let kept: string | null;
     try {
       kept = localStorage.getItem(LENS_KEY);
     } catch {
+      // Storage refused (a private window): no kept choice.
       kept = null;
     }
     const html = document.documentElement;
-    if (kept && (ordered as readonly string[]).includes(kept)) html.setAttribute(LENS_ATTR, kept);
+    if (kept && applies.includes(kept)) html.setAttribute(LENS_ATTR, kept);
     else html.removeAttribute(LENS_ATTR);
     window.dispatchEvent(new Event(EVENT));
     // Leaving the article: the next page sets its own.
     return () => html.removeAttribute(LENS_ATTR);
-  }, [ordered.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]);
   const shown = lens && ordered.includes(lens) ? lens : null;
   return (
     <div data-lens-picker="" className="flex flex-col items-start gap-1.5 md:items-end">
@@ -92,7 +95,6 @@ export function LensPicker({ apps }: { apps: readonly AppId[] }) {
             type="button"
             aria-pressed={shown === app}
             aria-label={`Show the ${app} version`}
-            title={app}
             onClick={() => setLens(app)}
             className={`${PILL} px-1.5 ${shown === app ? PILL_ON : PILL_OFF}`}
           >

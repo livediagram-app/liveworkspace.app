@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { articlesFor } from '@liveworkspace/help-registry/catalogue';
-import { forScope, scopedArticleFiles, scopedLandingFiles } from './scoped-articles';
+import { forScope, scopedArticleFiles, scopedLandingFiles, scopeWords } from './scoped-articles';
 
 // The edition suites' view of the article tree (scoped-articles.ts).
 describe('scoped articles', () => {
@@ -43,5 +43,31 @@ describe('scoped articles', () => {
       expect(scopedLandingFiles(scope)).toContain('page.tsx');
       expect(scopedLandingFiles(scope)).toContain('contact/page.tsx');
     }
+  });
+});
+
+describe('scopeWords', () => {
+  it('reads a Per with JSX values whole, as the scope reads it', () => {
+    const src =
+      'See <Per livediagram={<a href="/help/x/">Exporting Diagrams</a>} liveplanner={<code>plan</code>} all="the export guide" />.';
+    expect(scopeWords(src, 'livediagram')).toBe('See [Exporting Diagrams](/help/x/).');
+    expect(scopeWords(src, 'liveplanner')).toBe('See `plan`.');
+    expect(scopeWords(src, 'livedesign')).toBe('See the export guide.');
+    expect(scopeWords(`<Per livediagram='a "b"' all="c" />`, 'livediagram')).toBe('a "b"');
+    expect(scopeWords('<Per livediagram="canvases" liveplanner="plans" join="and" />', 'all')).toBe(
+      'canvases and plans',
+    );
+  });
+
+  it("drops other apps' inline text", () => {
+    const src = 'A<ForApps app="livediagram"> B</ForApps><NotFor app="livediagram"> C</NotFor>.';
+    expect(scopeWords(src, 'livediagram')).toBe('A B.');
+    expect(scopeWords(src, 'liveplanner')).toBe('A C.');
+    expect(scopeWords(src, 'all')).toBe('A B C.');
+    const nested =
+      '<NotFor app="livehuddle">X<ForApps app="livediagram"> Y</ForApps><NotFor app="livediagram"> Z</NotFor></NotFor>';
+    expect(scopeWords(nested, 'livediagram')).toBe('X Y');
+    expect(scopeWords(nested, 'liveplanner')).toBe('X Z');
+    expect(scopeWords(nested, 'livehuddle')).toBe('');
   });
 });
