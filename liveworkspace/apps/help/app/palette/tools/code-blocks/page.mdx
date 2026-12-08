@@ -56,16 +56,7 @@ An empty block shows a muted `// double-click to add code` placeholder until you
 
 Double-clicking opens the **Code** dialog: a monospace editor where `Tab` inserts two spaces instead of moving focus, so indenting works the way it does in a real editor. Pick the snippet's language from the **Language** dropdown and **Save**; the block updates in one undoable step. A block holds up to 4,000 characters.
 
-<AppNote app="livediagram">`Shift+Tab` leaves the editor, and `⌘/Ctrl+Enter` saves.</AppNote>
-
-<AppNote app="livedesign">
-  `Shift+Tab` leaves the editor, and `⌘Enter` or `Ctrl+Enter` saves.
-</AppNote>
-
-<AppNote app="livedocuments">
-  `Shift+Tab` moves on to the next control, and `⌘Enter` or `Ctrl+Enter` also saves. **Cancel** or
-  Escape leaves the block as it was.
-</AppNote>
+`Shift+Tab` <Per livedocuments="moves on to the next control" all="leaves the editor" />, and `⌘Enter` or `Ctrl+Enter` saves.<ForApps app="livedocuments"> **Cancel** or Escape leaves the block as it was.</ForApps>
 
 <Figure caption="The Code dialog: the snippet in a monospace editor, the Language dropdown, and Save.">
   <CodeDialog />

@@ -26,31 +26,22 @@ export const metadata = helpMetadata({
 
 The Format Painter copies the look of one element (its colours, line, text styling and more) and applies it to others, so a set of shapes can share a consistent style without setting each one by hand.
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  It is a mode. Choose it from the tool picker at the start of the palette strip, where it appears
-  simply as **Format**. It has no keyboard shortcut.
-</AppNote>
-
-<AppNote app="livediagram">
-  Other letters belong to other tools: `F` adds a frame and `P` picks up the pencil.
-</AppNote>
+It is a mode. Choose it from the tool picker at the start of the palette strip, where it appears
+simply as **Format**. It has no keyboard shortcut.<ForApps app="livediagram"> Other letters belong to other tools: `F` adds a frame and `P` picks up the pencil.</ForApps>
 
 ## How to use it
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  <Step n={1}>
-    Pick **Format** from the palette's tool picker. A banner at the top of the screen reads "Select a
-    base element to copy its style".
-  </Step>
-  <Step n={2}>
-    Click the element whose look you want to copy. The banner changes to "Tap elements to paint this
-    style onto them".
-  </Step>
-  <Step n={3}>Click each element you want to apply that style to, one at a time.</Step>
+<Step n={1}>
+  Pick **Format** from the palette's tool picker. A banner at the top of the screen reads "Select a
+  base element to copy its style".
+</Step>
+<Step n={2}>
+  Click the element whose look you want to copy. The banner changes to "Tap elements to paint this
+  style onto them".
+</Step>
+<Step n={3}>Click each element you want to apply that style to, one at a time.</Step>
 
 Every element you click takes on the copied look. Because it copies the styling rather than the content, each target keeps its own text and position; only its look changes. Press **Done** on the banner or click empty canvas to return to the tool you had before, press `Esc` to go to Select, or pick another tool.
-
-</AppNote>
 
 <AppNote app="livedocuments">
   Pages join in too. The first banner reads "Select a base element or page to copy its style". Click
@@ -58,12 +49,10 @@ Every element you click takes on the copied look. Because it copies the styling 
   onto them"; each page you tap then takes that page's background.
 </AppNote>
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  Arrows join in too: click an arrow as the source to copy its line colour, thickness, pattern,
-  arrowheads, flow animation and label styling, then tap other arrows to give them the same look.
-  Styles copy between like kinds (shape to shape, arrow to arrow), so tapping a shape while an arrow
-  is the source simply does nothing.
-</AppNote>
+Arrows join in too: click an arrow as the source to copy its line colour, thickness, pattern,
+arrowheads, flow animation and label styling, then tap other arrows to give them the same look.
+Styles copy between like kinds (shape to shape, arrow to arrow), so tapping a shape while an arrow
+is the source simply does nothing.
 
 <Figure app="livediagram"
   caption="The palette's tool picker set to Format, copying the source shape's style onto another."
@@ -104,9 +93,7 @@ The collapsed row always names what is currently enabled ("Border, Text", or "Ev
 
 Labels are never copied whatever the toggles say: the painter copies the look, not the content.
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  Links and comments are never copied either.
-</AppNote>
+Links and comments are never copied either.
 
 ## Painting across many elements
 
@@ -116,10 +103,8 @@ The format painter is most useful when you have several elements to bring into l
 
 The format painter copies the exact look of one element onto another, which is perfect for matching a handful of shapes. When you want to restyle a whole tab at once, reach for a [theme](/help/canvas/themes/) instead, which recolours every element together.
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  For quick emphasis on a single shape, the [style presets](/help/palette/shapes/style-presets/) in
-  the right-click menu offer one-click colour and border variations derived from the active theme.
-</AppNote>
+For quick emphasis on a single shape, the [style presets](/help/palette/shapes/style-presets/) in
+the right-click menu offer one-click colour and border variations derived from the active theme.
 
 <Tip>
   Style one element carefully, then let the format painter do the repetitive work. It is far quicker
@@ -129,23 +114,9 @@ The format painter copies the exact look of one element onto another, which is p
 
 ## When it is unavailable
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  **On an empty canvas** Format is greyed out, as there is nothing to copy from.
-</AppNote>
+**On an empty canvas** Format is greyed out, as there is nothing to copy from.
 
-<AppNote app="livedesign">
-  **On a Viewer or Participant link** it is not offered, because painting changes the design.
-</AppNote>
-
-<AppNote app="livediagram">
-  **On a view-only link** it is not offered, because painting changes the canvas. **In [Draw
-  mode](/help/canvas/draw-mode/)** it is left out. An element on a hidden or locked layer cannot be
-  painted.
-</AppNote>
-
-<AppNote app="livedocuments">
-  **On a view-only link** it is not offered, because painting changes the document.
-</AppNote>
+**On a <Per livedesign="Viewer or Participant" all="view-only" /> link** it is not offered, because painting changes the <Noun />.<ForApps app="livediagram"> **In [Draw mode](/help/canvas/draw-mode/)** it is left out. An element on a hidden or locked layer cannot be painted.</ForApps>
 
 An element someone else has selected cannot be painted.
 

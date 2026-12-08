@@ -18,9 +18,7 @@ export const metadata = helpMetadata({
 
 A **finish** is how a tab's elements are drawn, apart from their colours. Every tab has one, and any shape, text or sticky note can carry its own. Switching a finish never changes an element's size, colour or text, so switching back puts everything exactly as it was.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  An arrow or a table can carry its own finish too.
-</AppNote>
+An arrow or a table can carry its own finish too.
 
 <AppNote app="livediagram,livedesign">
   Polygons and paths you draw yourself follow their tab's finish too.
@@ -40,32 +38,22 @@ A **finish** is how a tab's elements are drawn, apart from their colours. Every 
 
 Whatever you set on an element yourself wins in every finish. A corner, border width, shadow or font you picked is drawn as you picked it; a finish only changes what you left unset.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  **Professional** also turns the arrows you draw into right-angled connectors and squares a concept
-  graphic's bands. **Sketch** draws arrowheads as two loose strokes and gives charts the hand-drawn
-  wobble. **Marker** gives arrows chunky arrowheads and colours in chart slices. An arrow's
-  thickness you picked wins in every finish.
-</AppNote>
+**Professional** also turns the arrows you draw into right-angled connectors and squares a concept graphic's bands. **Sketch** draws arrowheads as two loose strokes and gives charts the hand-drawn wobble. **Marker** gives arrows chunky arrowheads and colours in chart slices. An arrow's thickness you picked wins in every finish.
 
 <AppNote app="livediagram">
-  **Professional** also squares a board's cards and columns, and **Sketch** looks drawn on a
-  whiteboard.
-</AppNote>
 
-<AppNote app="livediagram">
-  A mind map's curved connectors are drawn as neat right-angled brackets under **Professional** too
+**Professional** also squares a board's cards and columns, and **Sketch** looks drawn on a whiteboard.
+
+A mind map's curved connectors are drawn as neat right-angled brackets under **Professional** too
   (a Bubble map's spokes are straight in every finish), and switching back brings the curves back.
+
 </AppNote>
 
 ## Setting a Tab's Finish
 
 Open **Tab Style** and press **Finish** under **Fine-tune**. Click **Flexible**, **Professional**, **Sketch** or **Marker**, and the whole tab redraws in it straight away: any element that carried a finish of its own follows the tab again. The **Preview** under the options shows a small sample in the chosen finish, on your tab's background.
 
-<AppNote app="livediagram,livedesign">
-  **Tab Style** is the **Theme & Canvas** button in the bottom-right corner.
-</AppNote>
-
-<AppNote app="livedocuments">**Tab Style** is the **Style** button on a page's title bar.</AppNote>
+**Tab Style** is the <Per livediagram={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedesign={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedocuments={<><strong>Style</strong> button on a page's title bar</>} all={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (in livedocuments, the <strong>Style</strong> button on a page's title bar)</>} />.
 
 ## Setting One Element's Finish
 
@@ -79,26 +67,16 @@ Right-click an element (a long press on a touch screen), open **Appearance**, th
 - **Every box is shaded the same way.** In Sketch and Marker every filled box, gets pencil shading or marker colouring over its own colour, so labels stay readable on a light or a dark canvas. A pale border too faint to read once drawn by hand is drawn in a stronger shade of the same colour.
 - **The palette follows the tab.** Shape, text and sticky note tiles show the tab's finish, so you can see how a new element will look before you add it.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  Connecting ignores the wobble too: arrows attach to an element's true outline. In Sketch, charts,
-  concept graphics, checklists, progress bars and a table's grid are drawn by hand too, and circle
-  and diamond arrowheads keep their shapes because they carry meaning.
-</AppNote>
+Connecting ignores the wobble too: arrows attach to an element's true outline. In Sketch, charts, concept graphics, checklists, progress bars and a table's grid are drawn by hand too, and circle and diamond arrowheads keep their shapes because they carry meaning.
 
-<AppNote app="livediagram,livedesign">
-  Pen, pencil and highlighter strokes (already hand-drawn) stay as they are.
-</AppNote>
-
-<AppNote app="livedocuments">Freehand strokes (already hand-drawn) stay as they are.</AppNote>
+<Per livediagram="Pen, pencil and highlighter strokes" livedesign="Pen, pencil and highlighter strokes" livedocuments="Freehand strokes" all="Pen, pencil, highlighter and freehand strokes" /> (already hand-drawn) stay as they are.
 
 <AppNote app="livediagram">
   Boxes shaded this way run from a plain shape to a card, a lane or a panel, and under Sketch a box
   that other elements sit on, like a flowchart's key, keeps a plain fill.
 </AppNote>
 
-<AppNote app="livediagram,livedesign">Arrow and table tiles follow the tab too.</AppNote>
-
-<AppNote app="livedocuments">Table tiles follow the tab too.</AppNote>
+Table<ForApps app="livediagram,livedesign"> and arrow</ForApps> tiles follow the tab too.
 
 - **Exports match the canvas.** PNG, SVG and PDF exports draw the same finish you see.
 - **Only Editors change finishes.** Participants and Viewers see every element in its finish but can't change it.

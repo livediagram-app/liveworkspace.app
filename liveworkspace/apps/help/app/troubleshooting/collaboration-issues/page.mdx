@@ -52,44 +52,19 @@ Real-time collaboration in <AppName /> works through a per-<Noun /> room: everyo
 4. **If something stays locked,** the person holding it has probably left it selected and walked away (what someone has just let go of also stays locked until their change is saved, about 10 seconds at most when the save keeps failing). Ask them to click away.
 5. **Watch for a dropped link mid-session.** If a share link is revoked, or the password changes, visitors using it are disconnected (or sent back to the password prompt). If the <Noun /> is moved to the [Trash](/help/account-and-data/trash/), everyone in it is told it was deleted. An expired link lets people already inside carry on until their next load, save or reconnect. Ask the owner for a fresh link.
 
-<AppNote app="livediagram">
-  A Participant link can add stickies, text and pictures, write on elements, move and recolour
-  stickies, comment and vote, but cannot move or restyle anything else, or delete what someone else
-  added. To free a lock yourself, right-click the element and choose their Release row in the **In
-  use** menu: see [freeing an element someone left
-  selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected). The
-  facilitator can do this, or any Editor while nobody is facilitating.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">
-  A Participant link can comment, add stickies, text and pictures, write on any element and move
-  stickies and pictures, but cannot move or restyle anything else, or delete what someone else
-  added. A change it may not make is put back as soon as it is sent. To free a lock yourself,
-  right-click the element and choose their Release row in the **In use** menu ([freeing an element
-  someone left
-  selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). Any
-  Editor can do this.
-</AppNote>
+<ForApps app="livehuddle">A legacy Viewer link (livehuddle no longer makes new ones) only looks. </ForApps>A Participant link can <Per livediagram="add stickies, text and pictures, write on elements, move and recolour stickies, comment and vote" livedesign="comment, add stickies, text and pictures, write on any element and move stickies and pictures" livedocuments="edit text and comment" liveplanner="add and move cards, edit their fields, write in Sheet cells, comment and vote" livehuddle="walk, talk and react" all="take part" />, but cannot <Per livediagram="move or restyle anything else, or delete what someone else added" livedesign="move or restyle anything else, or delete what someone else added" livedocuments="add, move, restyle or delete anything" liveplanner="change a board's columns or settings, format a Sheet, or add or delete tabs" livehuddle="add, write or move anything" all="do everything an Editor link can" />.<ForApps app="livedesign"> A change it may not make is put back as soon as it is sent.</ForApps>
 
-<AppNote app="livedocuments">
-  A Participant link can edit text and comment, but cannot add, move, restyle or delete anything. To
-  free a lock yourself, right-click the element and choose their Release row in the **In use** menu
-  ([freeing an element someone left
-  selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). Any
-  Editor can do this.
-</AppNote>
+</NotFor>
 
-<AppNote app="livehuddle">
-  A legacy Viewer link (livehuddle no longer makes new ones) only looks. A Participant link walks,
-  talks and reacts, but adds, writes and moves nothing. To free a lock yourself, right-click the
-  element and choose their Release row in the **In use** menu ([freeing an element someone left
-  selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). The
-  facilitator can do this, or any Editor while nobody is facilitating.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
+
+To free a lock yourself, right-click the element and choose their Release row in the **In use** menu (see [freeing an element someone left selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). <Per livediagram="The facilitator can do this, or any Editor while nobody is facilitating" livehuddle="The facilitator can do this, or any Editor while nobody is facilitating" livedesign="Any Editor can do this" livedocuments="Any Editor can do this" all="Any Editor can do this, or, while someone is facilitating, the facilitator" />.
+
+</NotFor>
 
 <AppNote app="liveplanner">
-  A Participant link can add and move cards, edit their fields, write in Sheet cells, comment and
-  vote, but cannot change a board's columns or settings, format a Sheet, or add or delete tabs.
   Edits to different cards or cells, even on the same tab, merge cleanly. [Live
   Presence](/help/collaboration/live-presence/#seeing-what-others-are-working-on) explains the hold.
   A lock also frees itself when the person holding it switches tab or leaves.
@@ -99,19 +74,7 @@ Real-time collaboration in <AppName /> works through a per-<Noun /> room: everyo
 
 1. **Try a different browser or device** to separate a local issue from a <Noun /> one. See [browser compatibility](/help/troubleshooting/browser-compatibility/).
 2. **Disable extensions** that might interfere with live connections, then retry in an incognito window.
-3. **Confirm the <Noun /> loads at all.** If it will not even open, start with the "will not load" article for your app.
-
-<AppNote app="livediagram,livedocuments,livehuddle">
-  See [A File Will Not Load](/help/troubleshooting/document-not-loading/).
-</AppNote>
-
-<AppNote app="livedesign">
-  See [A Design Will Not Load](/help/troubleshooting/design-not-loading/).
-</AppNote>
-
-<AppNote app="liveplanner">
-  See [A Plan Will Not Load](/help/troubleshooting/project-not-loading/).
-</AppNote>
+3. **Confirm the <Noun /> loads at all.** If it will not even open, start with the "will not load" article for your app.<NotFor app="liveknowledge"> See <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
 
 Your changes are saved independently of the live room, so a presence hiccup does not lose work. If a save does fail, a message at the bottom of the screen says so; see [My Changes Are Missing](/help/troubleshooting/missing-changes/). If collaboration still will not come through, [contact us](/help/contact/) with the <Noun /> URL and what each person sees.
 

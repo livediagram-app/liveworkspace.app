@@ -20,15 +20,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("devices")}
 >
 
-The **Devices** are device frames for UI mockups. Each is a realistic outline of a screen you can build a design inside.
-
-<AppNote app="livediagram,livedesign">They are for wireframing too.</AppNote>
-
-<AppNote app="livedocuments">They suit screenshots as much as mockups.</AppNote>
-
-<AppNote app="livedesign,livedocuments">
-  The **Devices** row sits in the palette's **Components** category.
-</AppNote>
+The **Devices** are device frames for UI mockups. Each is a realistic outline of a screen you can build a design inside.<NotFor app="livedocuments"> They are for wireframing too.</NotFor><ForApps app="livedocuments"> They suit screenshots as much as mockups.</ForApps><NotFor app="livediagram"> The **Devices** row sits in the palette's **Components** category.</NotFor>
 
 ## Finding them
 
@@ -39,21 +31,19 @@ The **Devices** are device frames for UI mockups. Each is a realistic outline of
   panel](/help/search-panel/the-search-panel/search-add-to-canvas/) under **Add to canvas**.
 </AppNote>
 
-<AppNote app="livedesign">
-  Rest on **Components** on the palette strip, or click it, then rest on or click its **Devices** row: the frames open in a second panel beside it, the desktop frames, then the mobile ones. Tap a frame to add it, or drag it to where you want it. Search finds each frame by name too ("phone", "browser"), in the palette strip's [Search](/help/palette/toolbar-layout/#search) and the editor's [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/). A wireframe page leaves the row out (a wireframe is its device already) and a logo page has no Components, but the frames still work there: search for one by name and add it.
+<NotFor app="livediagram">
 
-<Figure caption="The Devices row opens its frames in a panel beside Components, each with a line on what it is for.">
+Rest on **Components** on the palette strip, or click it, then rest on or click the **Devices** row<ForApps app="livedocuments"> in its **Layout** group</ForApps>: the frames open in a second panel beside it, the desktop frames, then the mobile ones. Tap a frame to add it, or drag it to where you want it. Search finds each frame by name too ("phone", "browser"), in the palette strip's [Search](/help/palette/toolbar-layout/#search) and the editor's [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/).<ForApps app="livedesign"> A wireframe page leaves the row out (a wireframe is its device already) and a logo page has no Components, but the frames still work there: search for one by name and add it.</ForApps>
+
+</NotFor>
+
+<Figure app="livedesign" caption="The Devices row opens its frames in a panel beside Components, each with a line on what it is for.">
   <DesignDevicesCategory />
 </Figure>
-</AppNote>
 
-<AppNote app="livedocuments">
-  Rest on **Components** on the palette strip, or click it, then rest on or click the **Devices** row in its **Layout** group: the frames open in a second panel beside it, the desktop frames, then the mobile ones. Tap a frame to add it, or drag it to where you want it. Search finds each frame by name too ("phone", "browser"), in the palette strip's [Search](/help/palette/toolbar-layout/#search) and the editor's [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/).
-
-<Figure caption="The Devices row opens its frames in a panel beside Components, each with a line on what it is for.">
+<Figure app="livedocuments" caption="The Devices row opens its frames in a panel beside Components, each with a line on what it is for.">
   <DocumentsDevicesCategory />
 </Figure>
-</AppNote>
 
 ## The frames
 

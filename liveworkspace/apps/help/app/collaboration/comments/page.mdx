@@ -24,18 +24,13 @@ Comments let you have a conversation about the work without changing it. Leave a
 
 A comment is attached to the thing it is about, so the reader sees exactly what you are talking about.
 
-<AppNote app="livediagram,livedocuments,livedesign">
-Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without nudging anyone's shapes or arrows out of place.
-</AppNote>
+<ForApps app="livediagram,livedocuments,livedesign">
 
-<AppNote app="livediagram">
-  <Step n={1}>
-    Right-click the element (or long-press it on a touch screen) and open **Resources** at the foot of
-    its menu and press **Add Comment**. Every boxed element can carry a thread; arrows cannot. On a
-    Participant link, the right-click menu is a short list with **Add Comment** in it (it reads **View
-    Comments** once the element has a thread), or select the element and press **Add Comment** on its
-    toolbar.
-  </Step>
+Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without nudging anyone's shapes or arrows out of place.
+
+<Step n={1}>
+  Right-click the element (or long-press it on a touch screen), open **Resources** (<Per livediagram="at the foot of its menu" livedocuments="at the foot of its menu" livedesign="the last category of its menu" all="at the foot of its menu" />) and press **Add Comment**<ForApps app="livedesign"> (once the element has a thread, the row shows its comment count and opens it)</ForApps>. Every boxed element can carry a thread; arrows cannot. On a Participant link, the right-click menu is a short list with **Add Comment** in it<ForApps app="livediagram,livedocuments"> (it reads **View Comments** once the element has a thread)</ForApps><ForApps app="livediagram,livedesign">, or select the element and press **Add Comment** on its toolbar</ForApps>.
+</Step>
 
 <Step n={2}>
   Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
@@ -48,66 +43,24 @@ Because a thread lives on the element rather than inside its content, you can le
   Press that icon any time to reopen the thread and read or reply to what is there. **Esc** or the
   close button shuts the popover.
 </Step>
+
+<ForApps app="livediagram">
 
 To comment on a **place** rather than a shape, an empty patch of canvas or the gap between two clusters, use a [comment panel](/help/palette/collaborate/comment-panels/): the same thread as a card on the canvas, joined to whatever it is about by an ordinary arrow.
 
-  <Figure caption="An element's comment icon opens its Comments popover, with the thread, the reactions under a comment, Resolve and the reply box.">
-    <CommentThread />
-  </Figure>
-</AppNote>
+</ForApps>
 
-<AppNote app="livedesign">
-  <Step n={1}>
-    Right-click the element (or long-press it on a touch screen), open **Resources**, the last
-    category of its menu, and press **Add Comment** (once the element has a thread, the row shows its
-    comment count and opens it). Every boxed element can carry a thread; arrows cannot. On a
-    Participant link, the right-click menu is a short list with **Add Comment** in it, or select the
-    element and press **Add Comment** on its toolbar.
-  </Step>
-
-<Step n={2}>
-  Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
-  on a Mac). The element shows a small comment icon with the count near its top (or along its bottom
-  edge, if you chose **Footer** for **Element Indicators** in Settings › Editor; **Off** hides it).
-  See [Element Indicators](/help/canvas/element-indicators/).
-</Step>
-
-<Step n={3}>
-  Press that icon any time to reopen the thread and read or reply to what is there. **Esc** or the
-  close button shuts the popover.
-</Step>
-
-  <Figure caption="An element's comment icon opens its Comments popover, with the thread, the reactions under a comment, Resolve and the reply box.">
-    <CommentThread />
-  </Figure>
-</AppNote>
-
-<AppNote app="livedocuments">
-  <Step n={1}>
-    Right-click the element (or long-press it on a touch screen) and open **Resources** at the foot of
-    its menu and press **Add Comment**. Every boxed element can carry a thread; arrows cannot. On a
-    Participant link the right-click menu is a short one: press **Add Comment** there (or **View
-    Comments** when the element already has a thread).
-  </Step>
-
-<Step n={2}>
-  Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
-  on a Mac). The element shows a small comment icon with the count near its top (or along its bottom
-  edge, if you chose **Footer** for **Element Indicators** in Settings › Editor; **Off** hides it).
-  See [Element Indicators](/help/canvas/element-indicators/).
-</Step>
-
-<Step n={3}>
-  Press that icon any time to reopen the thread and read or reply to what is there. **Esc** or the
-  close button shuts the popover.
-</Step>
+<ForApps app="livedocuments">
 
 On an [article page](/help/pages/articles/), you can comment on words: select them and press **Comment** in the article's toolbar (**Ctrl+Alt+M**, **Cmd+Option+M** on a Mac). The words are tinted and a marker in the margin opens the thread.
 
-  <Figure caption="An element's comment icon opens its Comments popover, with the thread, the reactions under a comment, Resolve and the reply box.">
-    <CommentThread />
-  </Figure>
-</AppNote>
+</ForApps>
+
+<Figure caption="An element's comment icon opens its Comments popover, with the thread, the reactions under a comment, Resolve and the reply box.">
+  <CommentThread />
+</Figure>
+
+</ForApps>
 
 <AppNote app="liveknowledge">
   A page takes comments in two places. **Comments** at the foot of a page hold threads about the
@@ -174,16 +127,11 @@ Sometimes a reply is too much: you agree, you love it, or you just want to say y
 
 Reactions appear for everyone on the <Noun /> as they are left, and stay with the comment. A resolved thread keeps its reactions but takes no new ones until it is reopened. Editors and Participants can react: someone on a **Viewer** link sees the reactions and who left them, but can't add any.
 
-<AppNote app="livediagram">
-  The six open in a small tray, and the arrow keys move along it; **Esc** closes it. A [comment
-  panel](/help/palette/collaborate/comment-panels/) on the canvas shows each comment's reactions
-  under it too.
-</AppNote>
+<ForApps app="livediagram,livedesign">
 
-<AppNote app="livedesign">
-  The six open in a small tray under the comment, and the arrow keys move along it; **Esc** closes
-  it. Pick one and the tray closes.
-</AppNote>
+The six open in a small tray<ForApps app="livedesign"> under the comment</ForApps>, and the arrow keys move along it; **Esc** closes it.<ForApps app="livedesign"> Pick one and the tray closes.</ForApps><ForApps app="livediagram"> A [comment panel](/help/palette/collaborate/comment-panels/) on the canvas shows each comment's reactions under it too.</ForApps>
+
+</ForApps>
 
 <AppNote app="livedocuments">
   Where comment bubbles show on the canvas, each shows its reactions on a quiet line under it: open
@@ -211,21 +159,13 @@ You can mention the members of the team whose library holds the <Noun />, as lon
 
 Once a comment has been actioned, resolve its thread to clear it from the working view while keeping the record. A resolved thread has no reply box, and **Reopen** brings it back.
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<ForApps app="livediagram,livedocuments,livedesign">
+
 Every open thread on a tab is also listed in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel), the **Collaborate** button in the bottom-right corner with a count of what is still open. Its **Resolved** view holds the threads you have resolved.
-</AppNote>
 
-<AppNote app="livediagram">
-  Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the element's comment icon goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the canvas focused on what still needs attention rather than on questions that are already settled.
-</AppNote>
+Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the element's comment icon goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the <Noun /> focused on what still needs attention rather than on questions that are already settled.
 
-<AppNote app="livedesign">
-  Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the element's comment icon goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the design focused on what still needs attention rather than on questions that are already settled.
-</AppNote>
-
-<AppNote app="livedocuments">
-  Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the element's comment icon goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the document focused on what still needs attention rather than on questions that are already settled.
-</AppNote>
+</ForApps>
 
 <AppNote app="liveplanner">
   On a card, **Resolve** sits beside **Reply** at the foot of the thread; with a reply typed it

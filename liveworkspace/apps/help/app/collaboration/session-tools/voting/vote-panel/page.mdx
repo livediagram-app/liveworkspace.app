@@ -23,14 +23,7 @@ export const metadata = helpMetadata({
 
 While a [vote](/help/collaboration/session-tools/voting/) is running, press the **Vote** button to open the **Vote** panel above it. While casting is open the button counts the dots you have left; after that a dot on it means the vote is still on (amber during the results walkthrough). On a desktop the panel stays open while you vote: press the button again to put it away, and it closes by itself when the vote is cleared.
 
-<AppNote app="livediagram">
-  The **Vote** button is in the bottom-right cluster, and the panel stays open while you vote on the canvas.
-</AppNote>
-
-<AppNote app="liveplanner">
-  The **Vote** button is in the bottom-right cluster, and the panel stays open while you vote on the
-  cards.
-</AppNote>
+The **Vote** button is in the bottom-right cluster, and the panel stays open while you vote on <Per livediagram="the canvas" liveplanner="the cards" />.
 
 For anyone who can cast dots (an Editor or a Participant), the top of the panel shows your own dots while casting is open, like "2 of 3 dots left".
 
@@ -45,17 +38,9 @@ Under that, small chips list the rules the vote runs under: the dots each person
 
 It shows how far the room has got: how many people have finished ("2 of 5 finished"), dots cast against dots available with a progress bar, and a row per person who has started voting, with their spent dots as filled pips and the rest hollow, ending in how many they have left. Below them a line counts who hasn't started, like "1 person hasn't voted yet".
 
-<AppNote app="livediagram">
-  <Figure caption="Filled pips are dots spent; a part-filled row is somebody still deciding.">
-    <DiagramVotePanelProgress />
-  </Figure>
-</AppNote>
-
-<AppNote app="liveplanner">
-  <Figure caption="Filled pips are dots spent; a part-filled row is somebody still deciding.">
-    <PlannerVotePanelProgress />
-  </Figure>
-</AppNote>
+<Figure caption="Filled pips are dots spent; a part-filled row is somebody still deciding.">
+  <Per livediagram={<DiagramVotePanelProgress />} liveplanner={<PlannerVotePanelProgress />} all={<DiagramVotePanelProgress />} />
+</Figure>
 
 The tallies on the <Noun /> tell you what is winning; this tells you whether anyone is still deciding, which is the thing that decides when to press **End vote**.
 

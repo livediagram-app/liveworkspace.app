@@ -13,22 +13,13 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tabs/add-to-document" title="Add a Tab to Another File" description="Reuse a tab elsewhere: add the active tab to another of your works, and edits made in either place appear in both." categoryTitle="Tabs" categorySlug="tabs">
 
-Sometimes a tab you built in one <Noun /> belongs in another too: a glossary, a shared timeline, an architecture board two projects both rely on. The tab menu adds the active tab to another <Noun /> you own, without leaving the editor.
+Sometimes a tab you built in one <Noun /> belongs in another too: a glossary, a shared timeline, <Per livedocuments="a set of slides" all="an architecture board" /> two projects both rely on. The tab menu adds the active tab to another <Noun /> you own, without leaving the editor.
 
 ## Adding a Tab Elsewhere
 
 <Step n={1}>Open the tab's menu (the **⋯** button on the active tab, or right-click the tab).</Step>
 
-<AppNote app="livediagram,livehuddle">
-  <Step n={2}>
-    Choose **Add to Another <Noun capital />
-    **.
-  </Step>
-</AppNote>
-
-<AppNote app="livedocuments">
-  <Step n={2}>Choose **Add to Document**.</Step>
-</AppNote>
+<Step n={2}>Choose **<Per livediagram="Add to Another Canvas" livedocuments="Add to Document" livehuddle="Add to Another Space" />**.</Step>
 
 <Step n={3}>
   In the dialog that opens, pick the destination. Each <Noun /> shows as a tile with a preview of
@@ -38,23 +29,17 @@ Sometimes a tab you built in one <Noun /> belongs in another too: a glossary, a 
 
 The option is greyed out when there is nowhere to add the tab to: if this is your only <Noun />, until you create another, and in a [<Noun /> kept Offline](/help/privacy-and-security/offline-mode/). It is greyed out too on a <Noun /> you don't own, such as one someone shared with you as an Editor, since a shared tab has to live in <Noun plural /> of your own. It isn't offered to Viewers or Participants, or on a link shared for [one tab](/help/collaboration/sharing/one-tab/). If the tab is already in 20 <Noun plural />, adding it to another fails with a message that it could not be added.
 
-<AppNote app="livediagram">
-  <Figure caption="Add to Another Canvas opens a dialog of your other canvases, each with a preview, and a filter box to narrow the list.">
-    <LivediagramAddToMenu />
-  </Figure>
-</AppNote>
+<Figure app="livediagram,all" caption="Add to Another Canvas opens a dialog of your other canvases, each with a preview, and a filter box to narrow the list.">
+  <LivediagramAddToMenu />
+</Figure>
 
-<AppNote app="livedocuments">
-  <Figure caption="Add to Document opens a dialog of your other documents, each with a preview, and a filter box to narrow the list.">
-    <LivedocumentsAddToMenu />
-  </Figure>
-</AppNote>
+<Figure app="livedocuments" caption="Add to Document opens a dialog of your other documents, each with a preview, and a filter box to narrow the list.">
+  <LivedocumentsAddToMenu />
+</Figure>
 
-<AppNote app="livehuddle">
-  <Figure caption="Add to Another Space opens a dialog of your other spaces, each with a preview, and a filter box to narrow the list.">
-    <LivehuddleAddToMenu />
-  </Figure>
-</AppNote>
+<Figure app="livehuddle" caption="Add to Another Space opens a dialog of your other spaces, each with a preview, and a filter box to narrow the list.">
+  <LivehuddleAddToMenu />
+</Figure>
 
 ## One Tab, Shared
 
@@ -68,25 +53,5 @@ Removing the tab from one <Noun /> doesn't touch the others; the tab and its con
   Prefer an independent copy you can tailor per project? Use **Duplicate** in the same menu first,
   then add the duplicate to the other <Noun />.
 </Tip>
-
-<AppNote app="livedocuments">
-  In livedocuments the tab menu row and the dialog read **Add to Document**, and its example is a
-  set of slides two projects both rely on.
-</AppNote>
-
-<AppNote app="livedocuments,livehuddle">
-  A tab can be in up to 20 <Noun plural /> at once.
-</AppNote>
-
-<AppNote app="livediagram">
-  It is greyed out too on a canvas you don't own, such as one someone shared with you as an Editor,
-  since a shared tab has to live in canvases of your own. If the tab is already in 20 canvases,
-  adding it to another fails with a message that it could not be added.
-</AppNote>
-
-<AppNote app="livedocuments">
-  It is greyed out on a document someone else owns, even as its Editor, since a tab can only be
-  added from a document of your own.
-</AppNote>
 
 </ArticleLayout>

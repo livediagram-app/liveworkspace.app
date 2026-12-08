@@ -25,10 +25,12 @@ export const metadata = helpMetadata({
 
 Some of what an element carries is invisible on the <Noun />: an [action](/help/collaboration/assigned-actions/) waiting on someone, a [comment](/help/collaboration/comments/) thread. **Element indicators** are the small icons that give these away. They read like metadata printed on a card: quiet until you look for them, and one click opens whatever they point to.
 
-<AppNote app="livediagram,livedesign">
-  An element can also carry a [link](/help/canvas/links/) it jumps to and a
-  [note](/help/canvas/notes/) behind it, and these get indicators too.
-</AppNote>
+<NotFor app="livedocuments">
+
+An element can also carry a [link](/help/canvas/links/) it jumps to and a
+[note](/help/canvas/notes/) behind it, and these get indicators too.
+
+</NotFor>
 
 ## What They Show
 
@@ -37,11 +39,13 @@ An element shows an indicator for each of these it has, always in this order, st
 - **Action**: the element has an open assigned action. Hovering it reads **Assigned to** and the person's name. A completed action stops showing.
 - **Comments**: the element has unresolved comments, with the count beside the icon. Resolving the last thread clears it.
 
-<AppNote app="livediagram,livedesign">
-  The first two, **Link** and **Note**, come before Action. **Link**: the element links to another
-  tab, another <Noun /> or a web address. Hovering it shows a card naming the destination. **Note**:
-  the element has a note.
-</AppNote>
+<NotFor app="livedocuments">
+
+The first two, **Link** and **Note**, come before Action. **Link**: the element links to another
+tab, another <Noun /> or a web address. Hovering it shows a card naming the destination. **Note**:
+the element has a note.
+
+</NotFor>
 
 <AppNote app="livedesign">
   On a wireframe, a link to another screen (or Back) shows a screen icon instead, with the word
@@ -51,19 +55,11 @@ An element shows an indicator for each of these it has, always in this order, st
 
 Comments come last because they are the most frequent and the most urgent, and the far end is the first place your eye lands.
 
-<AppNote app="livediagram">
-  A few elements show these things on their own face instead, so they carry no indicator for them:
-  an [annotation](/help/canvas/annotations/)'s marker is its note, a link card is its link, a
-  comment panel shows its own comments, and an action panel its own action. A **mind map root** can
-  also carry two commands, **Edit Outline** and **Tidy Map**. They work a little differently; see
-  [Mind Map Commands](#while-an-element-is-selected) below.
-</AppNote>
+<NotFor app="livedocuments">
 
-<AppNote app="livedesign">
-  A few elements show these things on their own face instead, so they carry no indicator for them:
-  an [annotation](/help/canvas/annotations/)'s marker is its note, and a link card's link is its
-  face.
-</AppNote>
+A few elements show these things on their own face instead, so they carry no indicator for them: an [annotation](/help/canvas/annotations/)'s marker is its note, <Per livediagram="a link card is its link, a comment panel shows its own comments, and an action panel its own action" livedesign="and a link card's link is its face" all="and a link card is its link" />.<ForApps app="livediagram"> A **mind map root** can also carry two commands, **Edit Outline** and **Tidy Map**. They work a little differently; see [Mind Map Commands](#while-an-element-is-selected) below.</ForApps>
+
+</NotFor>
 
 <AppNote app="livedocuments">
   A margin note on an article page shows its comments or its action on its own face, so it carries
@@ -78,9 +74,11 @@ Open [Settings](/help/user-interface/settings/), go to **Editor** and pick an op
 - **Footer** puts a row along the inside of the element's bottom edge, the way a task card shows its details, with the assignee's initials on a small coloured disc beside **Action**, then the comment count. When the words don't fit, the row drops them and keeps the icons, disc and count.
 - **Off** draws no indicators at all. Everything they open is still in the element's menu (see [With Indicators Off](#with-indicators-off)).
 
-<AppNote app="livediagram,livedesign">
-  In Footer, **Link** and **Note** each get a word beside their icon too.
-</AppNote>
+<NotFor app="livedocuments">
+
+In Footer, **Link** and **Note** each get a word beside their icon too.
+
+</NotFor>
 
 <Figure
   app="livediagram"
@@ -107,11 +105,9 @@ Open [Settings](/help/user-interface/settings/), go to **Editor** and pick an op
 
 Indicators always sit **inside** the element's outline, never across it:
 
-- On a box-like element (a rectangle, rounded rectangle, pill, card or panel), Top sits at the **top-right**.
+- On a box-like element (a rectangle, rounded rectangle, pill, card or panel), Top sits at the **top-right**.<ForApps app="livediagram"> A mind node counts as a box-like element too.</ForApps>
 - On a round or pointed shape (a circle, diamond, hexagon, cloud, triangle, trapezoid, star or actor), Top is **centred** along the top, since there is no corner for it.
 - Footer starts at the bottom-left of a box, and is centred on the same round or pointed shapes.
-
-<AppNote app="livediagram">A mind node counts as a box-like element too.</AppNote>
 
 They look for a spot clear of the element's label and icon first. When there isn't one, the label shifts just far enough to make room (down under Top, up over Footer), and a label set to scale to fit shrinks a little instead.
 
@@ -145,10 +141,12 @@ Each indicator is a button. Click it to:
 - **Action**: open the action, showing who it is assigned to.
 - **Comments**: open the comment thread.
 
-<AppNote app="livediagram,livedesign">
-  **Link** follows the link, to the other tab, the other <Noun />, or the web page in a new tab.
-  **Note** opens the note.
-</AppNote>
+<NotFor app="livedocuments">
+
+**Link** follows the link, to the other tab, the other <Noun />, or the web page in a new tab.
+**Note** opens the note.
+
+</NotFor>
 
 Hovering the element brings its indicators up a little, and the one under the pointer to full strength. From the keyboard, each indicator is reachable with **Tab** and shows a focus ring.
 
@@ -156,10 +154,12 @@ Hovering the element brings its indicators up a little, and the one under the po
 
 Selecting an element brings its own handles and **+** buttons onto the same edges, so its indicators **shrink and fade away** while it is selected and come back when you deselect it. Nothing else moves: the label stays exactly where it was. To reach the action or comments on a selected element, deselect it or use its menu.
 
-<AppNote app="livediagram,livedesign">
-  Its toolbar comes onto the same edges too, so a link or note is reachable only by deselecting or
-  from the menu.
-</AppNote>
+<NotFor app="livedocuments">
+
+Its toolbar comes onto the same edges too, so a link or note is reachable only by deselecting or
+from the menu.
+
+</NotFor>
 
 <AppNote app="livediagram">
   **Mind Map Commands.** A mind map root with at least one child carries **Edit Outline** (edit the
@@ -188,10 +188,12 @@ Turning indicators **Off** hides them on every element. Nothing becomes unreacha
 
 A row the element already has is tinted and shows what it holds, such as the action's name or the number of comments.
 
-<AppNote app="livediagram,livedesign">
-  Links and notes are under **Resources** too, tinted in the same way, with the link's destination
-  or the first line of the note beside them.
-</AppNote>
+<NotFor app="livedocuments">
+
+Links and notes are under **Resources** too, tinted in the same way, with the link's destination
+or the first line of the note beside them.
+
+</NotFor>
 
 <AppNote app="livediagram">
   A mind map root's commands no longer appear on hover; **Edit Outline** and **Tidy Map** are in the
@@ -211,10 +213,11 @@ A row the element already has is tinted and shows what it holds, such as the act
   comments panel for them to open. The other indicators still show.
 </AppNote>
 
-<AppNote app="livediagram,livedesign">
-  Viewers and Participants also still see links and notes, and can open each one to read it. Viewers
-  and Participants get no mind map commands.
-</AppNote>
+<NotFor app="livedocuments">
+
+Viewers and Participants also still see links and notes, and can open each one to read it.<ForApps app="livediagram"> Viewers and Participants get no mind map commands.</ForApps>
+
+</NotFor>
 
 <Tip>
   [Zen mode](/help/tools/zen-mode/) hides the editor's panels and bars, but indicators are part of

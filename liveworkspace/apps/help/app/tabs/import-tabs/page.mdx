@@ -38,7 +38,7 @@ export const metadata = helpMetadata({
 
 ## Import formats
 
-Open the tab's menu (the **⋯** button on the active tab, or right-click the tab) and choose **Import**. You can also run **Import…** from the [command palette](/help/search-panel/the-search-panel/command-palette/). The **Import to Tab** dialog opens with a card per format, **JSON** first: it reads the app's own tab export (a `.<AppName />-tab.json` file) and restores it exactly, the highest-fidelity round trip. The other formats depend on the app.
+Open the tab's menu (the **⋯** button on the active tab, or right-click the tab) and choose **Import**. You can also run **Import…** from the [command palette](/help/search-panel/the-search-panel/command-palette/). The **Import to Tab** dialog opens with a card per format, **JSON** first: it reads the app's own tab export (a <Per livediagram={<code>.livediagram-tab.json</code>} liveplanner={<code>.liveplanner-tab.json</code>} livedocuments={<code>.livedocuments-tab.json</code>} livedesign={<code>.livedesign-tab.json</code>} livehuddle={<code>.livehuddle-tab.json</code>} all={<code>-tab.json</code>} /> file) and restores it exactly, the highest-fidelity round trip. The other formats depend on the app.
 
 <AppNote app="livediagram">
   <Figure caption="The tab menu holds Import, beside Export and Clear.">
@@ -84,8 +84,6 @@ Pick a format, then **paste or write** the content into the box and press **Impo
   - **Infrastructure** draws an architecture diagram from Cloudflare `wrangler.toml`, Docker Compose (`docker-compose.yml`, `compose.yaml`), Terraform (`.tf`) and Kubernetes manifest files, several at once, and updates it from new versions later. See Drawing your infrastructure below.
 
 Each format takes a file up to a size: 50 MB for JSON, draw.io and Visio, 64 MB for Excalidraw, 5 MB for Markdown, Mermaid, PlantUML and BPMN, and 1 MB for an infrastructure file. A larger file is turned away before it is read, with a message giving the limit.
-
-Each format card opens the same panel: **paste or write** the content into the box and press **Import**, or press **Import File** to pick one from disk. Either way the tab updates once it parses. **All Formats** at the top of the panel takes you back to the cards.
 
 </AppNote>
 
@@ -390,10 +388,11 @@ Importing **replaces the active tab's contents** with what comes in, it does not
 
 The tab menu, and **Import** with it, isn't offered on a view-only share link.
 
-<AppNote app="livediagram,livedocuments,livedesign,liveplanner">
-  **Import** is greyed out while a tab is [locked](/help/tabs/locking-tabs/), since a locked tab is
-  protected from edits.
-</AppNote>
+<NotFor app="livehuddle">
+
+**Import** is greyed out while a tab is [locked](/help/tabs/locking-tabs/), since a locked tab is protected from edits.
+
+</NotFor>
 
 <AppNote app="livehuddle">
   livehuddle has no tab lock. **Import** is for Editors: it isn't offered on a Viewer's or a

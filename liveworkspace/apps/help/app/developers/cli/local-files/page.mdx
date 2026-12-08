@@ -67,17 +67,17 @@ A pull file holds the <Noun />, its tabs and each tab's revision, in the format 
 - Only elements travel: each changed tab's elements are replaced by the file's, so an element you removed from the file is removed from the tab, and a tab the <Noun /> lacks is created. A changed tab name, theme or background, or a tab you removed from the file, is listed as not pushed (a tab a push creates goes up with its name). A push never deletes a tab or a <Noun />.
 - `push --dry-run` shows what it would send and writes nothing; `--summary` and `--wait-held` work as they do on [every edit](/help/developers/cli/making-changes/#options-on-every-edit).
 
-<AppNote app="liveplanner">
+<ForApps app="liveplanner">
 
 Cards travel with the plan's item store, not with a tab, so a push never changes them.
 
-</AppNote>
+</ForApps>
 
-<AppNote app="livediagram">
+<ForApps app="livediagram">
 
 To keep a repository's diagrams in step with livediagram, link it instead: see [Diagrams in Your Repository](/help/developers/repositories/).
 
-</AppNote>
+</ForApps>
 
 ## Back Up Everything
 
@@ -177,16 +177,16 @@ livedesign tab render "Brand kit" --page 2 --png logo.png   # one page on its ow
 
 </AppNote>
 
-<AppNote app="livediagram">
+<ForApps app="livediagram">
 
 `--mermaid <file>` writes the tab's boxes and arrows as a Mermaid flowchart instead, or prints it with `-`: see [livediagram CLI Commands](/help/developers/cli/livediagram-commands/#back-to-mermaid).
 
-</AppNote>
+</ForApps>
 
-<AppNote app="liveplanner">
+<ForApps app="liveplanner">
 
 A Sheet saves as CSV instead: `sheet get <plan> <sheet> [range] --csv > costs.csv` writes a range with its values as the sheet shows them. See [liveplanner CLI Commands](/help/developers/cli/liveplanner-commands/#sheets).
 
-</AppNote>
+</ForApps>
 
 </ArticleLayout>

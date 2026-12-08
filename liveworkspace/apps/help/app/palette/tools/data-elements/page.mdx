@@ -24,29 +24,17 @@ Shapes and text go a long way, but sometimes you want to show a value: how far a
 
 The charts and meters live in the palette's **Data** category. The **Timeline** is a [concept graphic](/help/palette/concept-graphics/timeline-rail/): it sits in **Concepts**.
 
-<AppNote app="livediagram">
-  **Data** is on the palette strip in [Workshop](/help/canvas/workshop-mode/). Diagram mode has no Data category: open the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`), type the element's name, such as "pie" or "rating", and pick it under **Add to canvas**. The Timeline sits in **Concepts** in Diagram mode, and in **Layout** in Workshop mode.
+**Data** is on the palette strip<Per livediagram={<> in <a href="/help/canvas/workshop-mode/">Workshop</a></>} livedesign={<>, followed by the <a href="/help/palette/tools/tables/">Table</a></>} livedocuments={<>, followed by the <a href="/help/palette/tools/maps/">Map</a> and the <a href="/help/palette/tools/tables/">Table</a></>} all="" />.<NotFor app="livedocuments"> <Per livediagram="Diagram mode" livedesign="A logo page" all="A logo page or Diagram mode" /> has no Data category: open the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`), type the element's name, such as "pie" or "rating", and pick it under **Add to canvas**.</NotFor><ForApps app="livediagram"> The Timeline sits in **Concepts** in Diagram mode, and in **Layout** in Workshop mode.</ForApps>
 
-<Figure caption="The Data category in Workshop: each chart and meter as a row, with a line on what it is for.">
+<Figure app="livediagram" caption="The Data category in Workshop: each chart and meter as a row, with a line on what it is for.">
   <PaletteRows category="Data" />
 </Figure>
-</AppNote>
-
-<AppNote app="livedesign">
-  **Data** is on the palette strip, followed by the [Table](/help/palette/tools/tables/). A logo page has no Data category: open the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`), type the element's name, such as "pie" or "rating", and pick it under **Add to canvas**.
-
-<Figure caption="The Data category: each chart and meter as a row, with a line on what it is for.">
+<Figure app="livedesign,all" caption="The Data category: each chart and meter as a row, with a line on what it is for.">
   <PaletteRows category="Data" />
 </Figure>
-</AppNote>
-
-<AppNote app="livedocuments">
-  **Data** is on the palette strip, followed by the [Map](/help/palette/tools/maps/) and the [Table](/help/palette/tools/tables/).
-
-<Figure caption="The Data category: each chart and meter as a row, with a line on what it is for.">
+<Figure app="livedocuments" caption="The Data category: each chart and meter as a row, with a line on what it is for.">
   <DocumentsPaletteRows category="Data" />
 </Figure>
-</AppNote>
 
 ## What you can add
 
@@ -56,16 +44,7 @@ The charts and meters live in the palette's **Data** category. The **Timeline** 
 - **Progress** and **Donut** show a single 0 to 100 percentage as a filling bar or a ring, with optional fill, pulse, or stripe animations. See [Progress Bars and Rings](/help/palette/tools/data-elements/progress-elements/).
 - **Rating** shows a one to five score as a row of stars, in an amber accent, with star-specific animations. See [Rating](/help/palette/tools/data-elements/rating/).
 
-<AppNote app="livediagram">
-  **Live data:** any pie, column, bar or line chart, and any table, can take its numbers from a
-  liveplanner plan (a Sheet range, a board's cards counted, or a Dashboard metric) and keep in step
-  with it. See [Live Data From a Plan](/help/palette/tools/data-elements/live-data/).
-</AppNote>
-
-<AppNote app="livedesign">
-  Any chart or table can also take its numbers from a liveplanner plan and keep in step with it.
-  See [Live Data From a Plan](/help/palette/tools/data-elements/live-data/).
-</AppNote>
+**Live data from a plan:** any <Per livediagram="pie, column, bar or line chart, and any table," all="chart or table" /> can take its numbers from <Per livedocuments="one of your liveplanner plans" all="a liveplanner plan" /> and keep in step with it<ForApps app="livedocuments">, so a weekly report or a deck never goes stale</ForApps><NotFor app="livedesign">: <Per livedocuments="a range of a Sheet, a board's cards counted by column, label, assignee or priority, or a Dashboard metric" all="a Sheet range, a board's cards counted, or a Dashboard metric" /></NotFor>.<ForApps app="livedocuments"> Right-click it and choose **From a Plan…** in its **Data** section.</ForApps> See [Live Data From a Plan](/help/palette/tools/data-elements/live-data/).
 
 ## Take the tour
 
@@ -75,65 +54,21 @@ Select a chart and start its tour for a short walkthrough on your own chart: rea
   Press the **Play** button beside the chart's toolbar. Press its **X** to dismiss it.
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livedocuments">
   Press **Get Started** in the bar at the bottom of the editor, just left of **Tools**, then **Chart
-  Tour**.
-</AppNote>
-
-<AppNote app="livedocuments">
-  Press **Get Started** in the bar at the bottom of the editor, just left of **Tools**, then **Chart
-  Tour**. Once you've taken it, the button makes room for other tours.
+  Tour**.<ForApps app="livedocuments"> Once you've taken it, the button makes room for other tours.</ForApps>
 </AppNote>
 
 ## How they work
 
 Pick a tile, then tap the canvas to drop the element with sensible sample values, or drag to draw it at a size, so you always start from something that looks finished. From there you tune it in the element's context menu: right-click (or long-press on a touch screen).
 
-<AppNote app="livediagram">
-  A chart's **Tools** holds its **Chart Type**, **Data** and **Chart** sections; a progress bar or
-  ring, a rating and a legend show their one section (a percentage slider, a star picker or the
-  key's rows) straight in the menu.
-</AppNote>
-
-<AppNote app="livedesign">
-  You'll find a section for that element's data, whether that's a percentage slider (**Progress**),
-  a star picker (**Rating**), the rows of a **Legend**, or a chart's **Chart Type**, **Data** and
-  **Chart** sections, which sit together under **Tools**.
-</AppNote>
-
-<AppNote app="livedocuments">
-  Open its own section, **Progress**, **Rating** or **Legend**; a chart gathers its **Chart Type**,
-  **Data** and **Chart** sections under **Tools**. There you'll find a percentage slider, a star
-  picker or editable value rows.
-</AppNote>
+A progress bar or ring, a rating and a legend each have a section of their own, **Progress**, **Rating** or **Legend**<ForApps app="livediagram">, straight in the menu</ForApps>, holding a percentage slider, a star picker or the key's rows. A chart gathers its **Chart Type**, **Data** and **Chart** sections under **Tools**.
 
 Because they are ordinary canvas elements underneath, everything you already know carries over. Charts and meters take their colours from the active theme (a rating keeps its amber stars), so they read as part of the <Noun /> out of the box, and animations respect your system's reduce-motion setting and freeze when you export, so a still image looks right.
 
-<AppNote app="livedocuments">
-
-**Live data from a plan.**
-
-A chart or a table can take its numbers from one of your liveplanner plans and keep in step with it, so a weekly report or a deck never goes stale: a range of a Sheet, a board's cards counted by column, label, assignee or priority, or a Dashboard metric. Right-click it and choose **From a Plan…** in its **Data** section. See [Live Data From a Plan](/help/palette/tools/data-elements/live-data/).
-
 <Tip>
-  Mix data elements with regular shapes and text to build an infographic: drop a progress ring next
-  to a service to show its rollout, or a rating beside an option you're comparing.
+  Mix data elements with regular shapes and <Per livediagram="arrows" all="text" /> to <Per livediagram="annotate a system map" livedocuments="build an infographic" livedesign="fill a screen" />: <Per livedesign="drop a chart into a dashboard wireframe, a progress ring beside an upload, or a rating beside a product" all="drop a progress ring next to a service to show its rollout, or a rating beside an option you're comparing" />.
 </Tip>
-
-</AppNote>
-
-<AppNote app="livediagram">
-  <Tip>
-    Mix data elements with regular shapes and arrows to annotate a system map: drop a progress ring
-    next to a service to show its rollout, or a rating beside an option you're comparing.
-  </Tip>
-</AppNote>
-
-<AppNote app="livedesign">
-  <Tip>
-    Mix data elements with regular shapes and text to fill a screen: drop a chart into a dashboard
-    wireframe, a progress ring beside an upload, or a rating beside a product.
-  </Tip>
-</AppNote>
 
 </ArticleLayout>

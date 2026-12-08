@@ -45,11 +45,11 @@ While you drag, the element snaps to nearby elements':
 
 A guide line only appears once a match is actually in effect, so the canvas stays clean until alignment is doing something.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  The same guides show when you drag a free **arrow endpoint** into line with a box's edge or
-  centre, or with the arrow's other end. When the endpoint pins to a shape, its connection dots show
-  instead of guides.
-</AppNote>
+<NotFor app="livehuddle">
+
+The same guides show when you drag a free **arrow endpoint** into line with a box's edge or centre, or with the arrow's other end. When the endpoint pins to a shape, its connection dots show instead of guides.
+
+</NotFor>
 
 <AppNote app="livehuddle">
   **Rooms, doors and windows.** A few pieces snap in ways of their own, so a floor goes together
@@ -71,11 +71,7 @@ A few things never snap: a multi-selection being resized, and a rotated element 
 
 ## Dragging Freely: Hold Cmd or Ctrl
 
-Sometimes you want a deliberately off-grid position and snapping gets in the way. **Hold Cmd (⌘) on a Mac, or Ctrl on Windows and Linux, while you drag or resize** to switch snapping off for that gesture: no snap, no size matching, no guide lines, and the element follows your pointer exactly. You can press or release the key mid-drag and it takes effect on the next move. Let go and the next drag snaps as usual, so it's a per-drag override, not a mode you have to remember to turn back on.
-
-<AppNote app="livehuddle">
-  The key also leaves a Door or a Window where you drop it rather than on a wall.
-</AppNote>
+Sometimes you want a deliberately off-grid position and snapping gets in the way. **Hold Cmd (⌘) on a Mac, or Ctrl on Windows and Linux, while you drag or resize** to switch snapping off for that gesture: no snap, no size matching, no guide lines, and the element follows your pointer exactly. You can press or release the key mid-drag and it takes effect on the next move. Let go and the next drag snaps as usual, so it's a per-drag override, not a mode you have to remember to turn back on.<ForApps app="livehuddle"> The key also leaves a Door or a Window where you drop it rather than on a wall.</ForApps>
 
 <Note>
   The modifier works the same for a single element, a multi-selection and a resize handle: anything
@@ -83,10 +79,11 @@ Sometimes you want a deliberately off-grid position and snapping gets in the way
   type the numbers in [Size](/help/canvas/size/).
 </Note>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  On an arrow's endpoint the key turns off only the alignment guides; the endpoint still pins to a
-  shape and still locks to 45°.
-</AppNote>
+<NotFor app="livehuddle">
+
+On an arrow's endpoint the key turns off only the alignment guides; the endpoint still pins to a shape and still locks to 45°.
+
+</NotFor>
 
 <AppNote app="livediagram">
   On an [event storming board](/help/canvas/event-storming-boards/#timeline-lanes), holding the key

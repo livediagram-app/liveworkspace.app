@@ -21,27 +21,11 @@ export const metadata = helpMetadata({
 compact, touch-friendly layout on a phone-sized screen (narrower than 640 pixels, or a touch screen
 shorter than 500 pixels, so a phone held sideways counts too).
 
-<AppNote app="livediagram">
-  You can [add it to your Home Screen](/help/account-and-data/phone-notifications/) to open it like
-  an app and get phone notifications. The canvas stays the star and everything is reachable with a
-  thumb. It is great for viewing a diagram, making quick edits, and joining a live session on the
-  go.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign,livedocuments">
-  The canvas stays the star and everything is reachable with a thumb. It is great for viewing a{' '}
-  <Noun />, making quick edits, and joining a live session on the go.
-</AppNote>
+<ForApps app="livediagram">You can [add it to your Home Screen](/help/account-and-data/phone-notifications/) to open it like an app and get phone notifications. </ForApps><ForApps app="livediagram,livedocuments,livedesign,livehuddle">The canvas stays the star and everything is reachable with a thumb. </ForApps>It is great for <Per livediagram="viewing a diagram, making quick edits, and joining a live session on the go" liveplanner="checking where the work stands, moving a card or two, filling in a form, and following along live" livedocuments="viewing a document, making quick edits, and joining a live session on the go" livedesign="viewing a design, making quick edits, and joining a live session on the go" livehuddle="viewing a board, making quick edits, and joining a live session on the go" all="viewing your work, making quick edits, and following along live" />.
 
-<AppNote app="livehuddle">
-  The canvas stays the star and everything is reachable with a thumb. It is great for viewing a
-  board, making quick edits, and joining a live session on the go.
-</AppNote>
-
-<AppNote app="liveplanner">
-  It is great for checking where the work stands, moving a card or two, filling in a form, and
-  following along live.
-</AppNote>
+</NotFor>
 
 ## A Layout Built for Touch
 
@@ -53,39 +37,9 @@ shorter than 500 pixels, so a phone held sideways counts too).
   On a phone the editor keeps the same [layout](/help/palette/toolbar-layout/) as on a computer, fitted to the width. Along the top, a small card holds the <AppName /> logo (it opens the Explorer) and **Apps**, and beside it the palette's strip: the categories as icons (swipe them sideways for the rest), and **Search** at the end. Tap a category to open its elements across the width of the screen. The tabs and quick controls run along the bottom. **Apps** opens a drawer with Share, Call, Copy Link, your Inbox (not in livehuddle) and your account (see [The Top Corners](/help/user-interface/title-bar/#on-a-phone)).
 </AppNote>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  A few panels are simplified to fit: they stay where they are rather than being dragged around (they start collapsed; tap a panel's header to expand or collapse it), and the zoom controls' − and + buttons give way to a single **Fit** button, since you pinch to zoom.
-</AppNote>
-
-<AppNote app="livehuddle">
-  The zoom controls' − and + buttons give way to a single **Fit** button, since you pinch to zoom.
-</AppNote>
-
-<AppNote app="livediagram">
-  The strip starts with the selection mode. An Editor switches the tab's mode from **Editor mode**
-  at the top of the Apps drawer, see [Editor Modes](/help/canvas/editor-modes/#on-a-phone).
-  **Layers**, **Tidy Up**, **Timer**, **Vote**, **Poll** and **Collaborate** (once the tab has a
-  comment or an action) open as drawers from the bottom of the screen. The
-  [Map](/help/user-interface/minimap/) is hidden.
-</AppNote>
-
-<AppNote app="livedesign">
-  **Collaborate**, once the tab has a comment or an action, opens as a drawer from the bottom of the
-  screen. The [Map](/help/user-interface/minimap/) is hidden.
-</AppNote>
-
-<AppNote app="livedocuments">
-  **Collaborate**, once the tab has a comment or an action, opens as a drawer from the bottom of the
-  screen. [Contents](/help/pages/working-with-pages/#contents) is always a button
-  rather than a sidebar.
-</AppNote>
-
-<AppNote app="livehuddle">
-  The strip starts with the Edit | Walk toggle (its icons alone).
-</AppNote>
-
 <AppNote app="liveplanner">
-  The editor keeps the same parts as on a computer, fitted to the width: the logo and **Apps** at the top left (Apps holds Share, Call, Copy Link, your Inbox and your account), the work in the middle, the bottom-right controls, and the tabs along the bottom with **Search** and **Settings** as icons at the end.
+
+The editor keeps the same parts as on a computer, fitted to the width: the logo and **Apps** at the top left (Apps holds Share, Call, Copy Link, your Inbox and your account), the work in the middle, the bottom-right controls, and the tabs along the bottom with **Search** and **Settings** as icons at the end.
 
 - **Boards** show one column a screen, centred, with a sliver of its neighbours on either side: swipe sideways and the board settles on the next column, one at a time. A short or slow nudge springs back, so swipe over a quarter of the way across, or flick. Scrolling down a column keeps you in that column, even when your thumb drifts sideways, and stays where you leave it. Tap a column's empty space (not a card or a button) and it glides to the centre. Cards are drawn at their smallest size so a column shows more of them, and the board's widgets show without their **+** and **Edit Widgets**, since arranging them is a wider screen's job. A card opens in a panel that rises from the bottom of the screen.
 - **Dashboards** stack their slots one under another, in reading order, and you scroll down through them. To reorder slots, use **Move Up** and **Move Down** in a slot's settings.
@@ -96,19 +50,34 @@ Menus open as a sheet from the bottom of the screen; drag it down to close it.
 
 </AppNote>
 
+<ForApps app="livediagram,livedesign,livedocuments,livehuddle">
+
+<ForApps app="livediagram,livedesign,livedocuments">A few panels are simplified to fit: they stay where they are rather than being dragged around (they start collapsed; tap a panel's header to expand or collapse it). </ForApps>The zoom controls' − and + buttons give way to a single **Fit** button, since you pinch to zoom.
+
+</ForApps>
+
+<ForApps app="livedesign,livedocuments">**Collaborate**, once the tab has a comment or an action, opens as a drawer from the bottom of the screen. </ForApps><ForApps app="livediagram,livedesign">The [Map](/help/user-interface/minimap/) is hidden. </ForApps><ForApps app="livedocuments">[Contents](/help/pages/working-with-pages/#contents) is always a button rather than a sidebar.</ForApps>
+
+<AppNote app="livediagram">
+  The strip starts with the selection mode. An Editor switches the tab's mode from **Editor mode**
+  at the top of the Apps drawer, see [Editor Modes](/help/canvas/editor-modes/#on-a-phone).
+  **Layers**, **Tidy Up**, **Timer**, **Vote**, **Poll** and **Collaborate** (once the tab has a
+  comment or an action) open as drawers from the bottom of the screen.
+</AppNote>
+
+<AppNote app="livehuddle">
+  The strip starts with the Edit | Walk toggle (its icons alone).
+</AppNote>
+
 ## Held Sideways
 
 Turn your phone sideways and the screen gets short, so the header along the top and the <NotFor app="liveknowledge">tabs</NotFor><ForApps app="liveknowledge">views</ForApps> along the bottom fold away and the work fills the screen. To reach your <NotFor app="liveknowledge">tabs</NotFor><ForApps app="liveknowledge">views</ForApps>, tap the small arrow button in the top-right corner, **Show Header and <NotFor app="liveknowledge">Tabs</NotFor><ForApps app="liveknowledge">Bottom Bar</ForApps>**: both bars come back, and the same button (**Hide Header and <NotFor app="liveknowledge">Tabs</NotFor><ForApps app="liveknowledge">Bottom Bar</ForApps>**) folds them away again. Turn the phone upright and they are back as usual, with **Apps** (and Share in it) at the top left.
 
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  The palette strip, Undo and Redo, and Fit stay where they are. The logo, **Apps** and the
-  [Explorer](/help/explorer/explorer-panel/) go away completely, as there is no room for them; turn
-  the phone upright to use them. Held upright, an empty tab opens zoomed out a little (to 60%) and a
-  tab with content opens fitted to it, so you land on a useful overview of the canvas, and when you
-  add a new element it slides into view automatically.
-</AppNote>
+<ForApps app="livediagram,livedesign,livedocuments,livehuddle">
 
-<AppNote app="livediagram">Layers stays where it is too.</AppNote>
+The palette strip, Undo and Redo, and Fit stay where they are.<ForApps app="livediagram"> Layers stays where it is too.</ForApps> The logo, **Apps** and the [Explorer](/help/explorer/explorer-panel/) go away completely, as there is no room for them; turn the phone upright to use them. Held upright, an empty tab opens zoomed out a little (to 60%) and a tab with content opens fitted to it, so you land on a useful overview of the canvas, and when you add a new element it slides into view automatically.
+
+</ForApps>
 
 <AppNote app="liveplanner">
   The [Explorer](/help/explorer/explorer-panel/) needs the phone upright.
@@ -139,17 +108,24 @@ Turn your phone sideways and the screen gets short, so the header along the top 
 
 Your fingers do the work a mouse would on a computer:
 
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  - **Pinch** with two fingers to zoom in and out. - **Double-tap** empty canvas to zoom in on that
-  spot. It moves to the middle of the screen at twice the zoom (at least 100%), so a small view
-  becomes readable in one go. **Double-tap again** to zoom back out to the whole tab, then
-  double-tap wherever you want to go next. - **Double-tap** an element to edit it. If it is too
-  small on your screen to work on, the first double-tap zooms in on it so you can see it properly;
-  double-tap it again to edit. - **Tap** to select, and **drag** an element to move it. - **Press
-  and hold** an element for half a second (a long press) to open its menu, the touch version of a
-  right-click. On a phone menus open as a sheet from the bottom of the screen; drag it down to close
-  it.
+<AppNote app="liveplanner">
+
+- **Tap** a card to open it, or a button to press it.
+- **Drag** a card to move it to another column or up and down its column: hold it still for a moment, then move. A finger that moves straight away scrolls the board, whether it starts on a card or on empty space.
+- **Press and hold** a card for half a second to open its menu (when you can edit), the touch version of a right-click.
+- **On a sheet**, tap a cell to select it and drag to scroll. Hold a finger still on a cell until it grabs, then drag to select a range; hold and let go without moving to open the cell's menu.
+
 </AppNote>
+
+<ForApps app="livediagram,livedesign,livedocuments,livehuddle">
+
+- **Pinch** with two fingers to zoom in and out.
+- **Double-tap** empty canvas to zoom in on that spot. It moves to the middle of the screen at twice the zoom (at least 100%), so a small view becomes readable in one go. **Double-tap again** to zoom back out to the whole tab, then double-tap wherever you want to go next.
+- **Double-tap** an element to edit it. If it is too small on your screen to work on, the first double-tap zooms in on it so you can see it properly; double-tap it again to edit.
+- **Tap** to select, and **drag** an element to move it.
+- **Press and hold** an element for half a second (a long press) to open its menu, the touch version of a right-click. On a phone menus open as a sheet from the bottom of the screen; drag it down to close it.
+
+</ForApps>
 
 <AppNote app="livediagram,livedesign,livedocuments">
   **Drag** empty canvas to move around: a phone starts on the **Hand** tool. To select several
@@ -163,22 +139,7 @@ Your fingers do the work a mouse would on a computer:
   to building. See [Edit and Walk](/help/selection-modes/select/).
 </AppNote>
 
-<AppNote app="liveplanner">
-  - **Tap** a card to open it, or a button to press it. - **Drag** a card to move it to another
-  column or up and down its column: hold it still for a moment, then move. A finger that moves
-  straight away scrolls the board, whether it starts on a card or on empty space. - **Press and
-  hold** a card for half a second to open its menu (when you can edit), the touch version of a
-  right-click. - **On a sheet**, tap a cell to select it and drag to scroll. Hold a finger still on
-  a cell until it grabs, then drag to select a range; hold and let go without moving to open the
-  cell's menu.
-</AppNote>
-
-**Press and hold** a button that shows only an icon to see its name. Letting go does not press it.
-
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  Drag handles (an arrow's ends, for instance) have a little extra invisible padding on touch, so
-  they are easier to hit accurately with a fingertip.
-</AppNote>
+**Press and hold** a button that shows only an icon to see its name. Letting go does not press it.<ForApps app="livediagram,livedesign,livedocuments,livehuddle"> Drag handles (an arrow's ends, for instance) have a little extra invisible padding on touch, so they are easier to hit accurately with a fingertip.</ForApps>
 
 <Figure
   app="livediagram,livedesign,livehuddle"
@@ -198,28 +159,29 @@ Your fingers do the work a mouse would on a computer:
 
 A phone has a small screen, no mouse pointer and usually no keyboard, so a few things are not available or work differently:
 
+<ForApps app="livediagram,livedesign,livedocuments">
+
+<Per livediagram={<><strong>Spotlight</strong> and the <strong>Slide Deck</strong> (the presenting tools) are</>} livedocuments={<><strong>Spotlight</strong> and presenting a <strong>Slide Deck</strong> are</>} livedesign={<><strong>Spotlight</strong> is</>} all={<><strong>Spotlight</strong> and presenting a <strong>Slide Deck</strong> are</>} /> reserved for larger screens, and **UI Scale** is desktop only<ForApps app="livediagram,livedesign">, as is **the Map**</ForApps>.
+
+</ForApps>
+
 <AppNote app="livediagram">
-  - **Spotlight** and the **Slide Deck** (the presenting tools) are reserved for larger screens. -
-  **The Map** and **UI Scale** are desktop only. - **Quick Style** (the small style panel beside a
-  selection) does not show on a phone; every style is still in the element's menu.
+
+- **Quick Style** (the small style panel beside a selection) does not show on a phone; every style is still in the element's menu.
+
 </AppNote>
 
 <AppNote app="livedesign">
-  - **Spotlight** is reserved for larger screens. - **The Map** and **UI Scale** are desktop only. -
-  **Quick Style** (the small style bar beside a page's title bar) is not a bar on a phone: its
-  choices are under **Selected Element** in the page's **Appearance**, and every style is still in
-  the element's menu.
-</AppNote>
 
-<AppNote app="livedocuments">
-  - **Spotlight** and presenting a **Slide Deck** are reserved for larger screens. - **UI Scale** is
-  desktop only.
+- **Quick Style** (the small style bar beside a page's title bar) is not a bar on a phone: its choices are under **Selected Element** in the page's **Appearance**, and every style is still in the element's menu.
+
 </AppNote>
 
 <AppNote app="liveplanner">
-  - **UI Scale** and the **Trash** button in the bottom-right corner are left out on a phone. (While
-  the session tools are showing, the card tools fold into a **More card tools** menu, and Trash is
-  in it.) - A quick filter set from a board widget on a wider screen stands down on a phone.
+
+- **UI Scale** and the **Trash** button in the bottom-right corner are left out on a phone. (While the session tools are showing, the card tools fold into a **More card tools** menu, and Trash is in it.)
+- A quick filter set from a board widget on a wider screen stands down on a phone.
+
 </AppNote>
 
 - **Keyboard shortcuts** need a keyboard: without one, the on-screen controls do everything the shortcuts do. Pair a keyboard and they work as on a computer.

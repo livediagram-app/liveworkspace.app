@@ -15,15 +15,7 @@ export const metadata = helpMetadata({
 
 Dot-voting is a quick way for a group to prioritise. Each participant gets a budget of dots to spend on the things they care about most, the dots tally up live, and you reveal the winners at the end.
 
-<AppNote app="livediagram">
-  You spend dots on elements. It is ideal for narrowing a wall of retro stickies or brainstorm ideas
-  down to the few worth acting on.
-</AppNote>
-
-<AppNote app="liveplanner">
-  You spend dots on cards. It is ideal for narrowing a column of retro notes or ideas down to the
-  few worth acting on.
-</AppNote>
+You spend dots on <Per livediagram="elements" liveplanner="cards" />. It is ideal for narrowing a <Per livediagram="wall of retro stickies or brainstorm ideas" liveplanner="column of retro notes or ideas" all="wall of ideas" /> down to the few worth acting on.
 
 ## Running a Vote
 
@@ -74,7 +66,7 @@ Dot-voting is a quick way for a group to prioritise. Each participant gets a bud
   puts the tab back. All of these are on the Vote panel, so you never have to leave it mid-session.
 </Step>
 
-<AppNote app="liveplanner">When the vote ends, each card keeps its dots.</AppNote>
+<ForApps app="liveplanner">When the vote ends, each card keeps its dots.</ForApps>
 
 <AppNote app="livediagram">
   <Figure caption="The vote is set up before it starts: the dots each person gets, and the rules it runs under.">

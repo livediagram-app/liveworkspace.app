@@ -11,15 +11,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/trash" title="Trash" description="Deleted the wrong one? It waits in the Trash for 7 days on Free or 30 on Pro, and you can put it back exactly where it was." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-When you delete a <Noun />, it is not gone straight away. It moves to the **Trash**, where it waits for **7 days on Free** or **30 days on Pro**. After that it is removed for good. Until then you can bring it back with everything it had: its <TabWord plural /> and its share links.
-
-<AppNote app="livediagram">That includes its slide deck and its comments.</AppNote>
-
-<AppNote app="liveplanner">That includes its cards and its comments.</AppNote>
-
-<AppNote app="livedocuments">That includes its comments.</AppNote>
-
-<AppNote app="livedesign">That includes its comments and history, and its stars.</AppNote>
+When you delete a <Noun />, it is not gone straight away. It moves to the **Trash**, where it waits for **7 days on Free** or **30 days on Pro**. After that it is removed for good. Until then you can bring it back with everything it had: its <TabWord plural /> and its share links.<ForApps app="livediagram,liveplanner,livedocuments,livedesign"> That includes its <Per livediagram="slide deck and its comments" liveplanner="cards and its comments" livedocuments="comments" livedesign="comments and history, and its stars" all="comments" />.</ForApps>
 
 How long is the plan of whoever owns the space: yours in My Work, the team's in a team. Upgrading to Pro gives everything already in the Trash its full 30 days, and moving back to Free never removes anything sooner than the date it already shows. A guest's Trash keeps 7 days, and on a deployment without Pro every Trash keeps 30 days.
 
@@ -33,19 +25,19 @@ The top of the Trash says how many items it holds and, in amber, how many are le
 
 You can also delete a <Noun /> by dragging it onto the **Trash** tab of its space's page: the tab reads **Drop to Trash** while you drag one of that space's <Noun plural />, the <Noun /> moves there when you let go, and dragging one of your folders onto My Work's Trash asks you first.
 
-<AppNote app="livedesign">
-  The Trash works for guests too, and on deployments without accounts. My Work's Trash holds the designs you deleted from your own space, and each team's Trash its team's designs (any member can restore them or delete them for good). Each design shows when it was deleted and how many days it has left. One that is past its days but not yet removed reads "Removed at the next clean-up": removal runs once a day, so a design usually stays for up to a day longer.
+<ForApps app="livedesign">
 
-  <Figure caption="A space's Trash. Each row has Restore and Delete Forever, and the space has Empty Trash.">
-    <TrashView noun="design" />
-  </Figure>
-</AppNote>
+The Trash works on deployments without accounts too.
+
+</ForApps>
+
+<Figure app="livedesign" caption="A space's Trash. Each row has Restore and Delete Forever, and the space has Empty Trash.">
+  <TrashView noun="design" />
+</Figure>
 
 ## Restoring
 
 Choose **Restore** on a <Noun />'s row in the Trash (it is in the row's **⋯** menu too); it needs no confirmation, because it destroys nothing. The <Noun /> goes back to the folder it was in, its share links work again, and anyone you shared it with can open it as before.
-
-<AppNote app="livedocuments,liveplanner,livehuddle">Restore is in the row's **⋯** menu.</AppNote>
 
 <AppNote app="livedesign">
   If that folder has been deleted since, the <Noun /> goes to the folder that held it (the root of
@@ -54,10 +46,11 @@ Choose **Restore** on a <Noun />'s row in the Trash (it is in the row's **⋯** 
   has left.
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livehuddle,livedesign">
-  Deleted the wrong one a moment ago? The note that says it was deleted has an **Undo** that puts it
-  straight back.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
+
+Deleted the wrong one a moment ago? The note that says it was deleted has an **Undo** that puts it straight back.
+
+</NotFor>
 
 ## Deleting for good
 
@@ -72,15 +65,11 @@ Choose **Delete Forever** on a <Noun />'s row (or in its menu) to remove it now,
 
 ## While Something Is in the Trash
 
-A deleted <Noun /> disappears from your lists, Recent, search, Home and the Inbox. Its share links stop opening it, and anyone who still had it open loses access within a few minutes.
+A deleted <Noun /> disappears from your lists, Recent, search<Per livehuddle=" and Home" all=", Home and the Inbox" />. Its share links stop opening it, and anyone who still had it open loses access within a few minutes.
 
 <AppNote app="livedesign">
   Anyone opening one of its share links sees that it was deleted, and anyone who still had it open
   is told so, and can no longer save changes to it.
-</AppNote>
-
-<AppNote app="livehuddle">
-  A deleted space disappears from your lists, Recent, search and Home (no Inbox).
 </AppNote>
 
 ## Empty Work Goes to the Trash
@@ -89,9 +78,11 @@ A <Noun /> with nothing on any of its <TabWord plural />, left unchanged for **3
 
 <AppNote app="liveplanner">A plan counts as empty when it has no cards or sheets either.</AppNote>
 
-<AppNote app="livedocuments,liveplanner,livedesign">
-  Team <Noun plural /> go to the team's Trash, where any member can restore them.
-</AppNote>
+<ForApps app="livedocuments,liveplanner,livedesign">
+
+Team <Noun plural /> go to the team's Trash, where any member can restore them.
+
+</ForApps>
 
 ## Offline Work
 
@@ -108,21 +99,20 @@ A <Noun /> with nothing on any of its <TabWord plural />, left unchanged for **3
 
 Deleting a <Noun /> through the [API](/help/account-and-data/api-tokens/) also moves it to the Trash. A script using the API can delete one for good, when it asks for a permanent delete.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-  An [AI tool](/help/account-and-data/connect-ai-mcp/) that deletes a <Noun /> moves it to the Trash
-  too. It can list your Trash and restore a <Noun /> from it, but it can never delete one for good.
-</AppNote>
+<ForApps app="livediagram,liveplanner,livedocuments,livedesign">
 
-<AppNote app="livedocuments,livediagram,livehuddle">
+An [AI tool](/help/account-and-data/connect-ai-mcp/) that deletes a <Noun /> moves it to the Trash too. It can list your Trash and restore a <Noun /> from it, but it can never delete one for good.
+
+</ForApps>
+
+<NotFor app="livedocuments,liveknowledge">
+
+See <Per livediagram={<a href="/help/developers/working-with-documents/#delete-and-restore">Working with Canvases</a>} livehuddle={<a href="/help/developers/working-with-documents/#delete-and-restore">Working with Spaces</a>} liveplanner={<a href="/help/developers/working-with-projects/#delete-and-restore">Working with Plans</a>} livedesign={<a href="/help/developers/working-with-designs/#delete-and-restore">Working with Designs</a>} all={<><a href="/help/developers/working-with-documents/#delete-and-restore">Working with Files</a>, <a href="/help/developers/working-with-projects/#delete-and-restore">Working with Plans</a> or <a href="/help/developers/working-with-designs/#delete-and-restore">Working with Designs</a></>} />.
+
+</NotFor>
+
+<AppNote app="livedocuments">
   See [Working with Documents](/help/developers/working-with-documents/#delete-and-restore).
-</AppNote>
-
-<AppNote app="liveplanner">
-  See [Working with Projects](/help/developers/working-with-projects/#delete-and-restore).
-</AppNote>
-
-<AppNote app="livedesign">
-  See [Working with Designs](/help/developers/working-with-designs/#delete-and-restore).
 </AppNote>
 
 <AppNote app="livehuddle">

@@ -19,68 +19,33 @@ or shared beyond a dashboard anyone can read.
 
 ## What an Event Looks Like
 
-When telemetry is enabled, the editor records small product events made of just three fields: a category, an action, and an optional preset type. For example, "a <Noun /> was created". That is the entire shape of an event.
-
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  Another example is "a square element was added".
-</AppNote>
-
-<AppNote app="liveplanner">Another example is "a dashboard tab was added".</AppNote>
-
-<AppNote app="liveknowledge">Another example is "a link to another page was added".</AppNote>
+When telemetry is enabled, the editor records small product events made of just three fields: a category, an action, and an optional preset type. For example, "a <Noun /> was created". Another example is "<Per liveplanner="a dashboard tab was added" liveknowledge="a link to another page was added" all="a square element was added" />". That is the entire shape of an event.
 
 - **No identity.** Events carry no user id, no account, and no IP address.
 - **No content.** They never include a <Noun /> name, <TabWord /> name, participant name, element text, share code, or <Noun /> id.
-- **Only a fixed vocabulary.** The type is always a preset value from a closed list, such as a shape kind or a share role, never anything you typed.
-
-<AppNote app="liveplanner">
-  In liveplanner the closed list includes a template kind rather than a shape kind.
-</AppNote>
+- **Only a fixed vocabulary.** The type is always a preset value from a closed list, such as a <Per liveplanner="template kind" all="shape kind" /> or a share role, never anything you typed.
 
 The server checks this as well. It throws away any event whose category or action is not on its list, and it will only store a type that is a short token (at most 40 characters of letters, digits, spaces, dots, hyphens and underscores), so anything the length of a note, or carrying ordinary punctuation, is refused before it is stored. (A page view's address is checked against an even narrower rule instead: lower-case page names separated by `/`, nothing else.)
 
 That second check is a backstop rather than the main protection. The protection is that the editor only ever sends a value from a fixed list in the first place: where a value could come from something you named, it is mapped to a fixed token before it is sent. A theme you built and named yourself is reported as simply "Custom", and your name for it never leaves your browser.
 
-The same rules apply to error tracking. When something breaks, the event records only a short preset code naming the kind of failure and where in the app it happened, like "Http500.SaveTab" for a failed save or an "Uncaught" code for a browser-side exception. Never an error message, stack trace, URL, or anything about what you were working on. These show up on the dashboard's Exceptions view, like everything else.
-
-<AppNote app="livedesign">The exception code reads "Uncaught.Design.TypeError".</AppNote>
-
-<AppNote app="livediagram,livedocuments,livehuddle,liveknowledge">
-  The exception code reads "Uncaught.Document.TypeError".
-</AppNote>
-
-<AppNote app="liveplanner">The exception code reads "Uncaught.Project.TypeError".</AppNote>
+The same rules apply to error tracking. When something breaks, the event records only a short preset code naming the kind of failure and where in the app it happened, like "Http500.SaveTab" for a failed save or an "Uncaught" code for a browser-side exception ("<Per livedesign="Uncaught.Design.TypeError" liveplanner="Uncaught.Project.TypeError" all="Uncaught.Document.TypeError" />"). Never an error message, stack trace, URL, or anything about what you were working on. These show up on the dashboard's Exceptions view, like everything else.
 
 ## Page Views
 
-Every page on <AppName />'s site (the landing pages, the help centre, the Explorer and the editor) also counts a view when you open it. The event is the same three fields, with the page's address as the type, reduced in your browser before it is sent to just _which page_ it was:
-
-<AppNote app="livediagram,livehuddle">The Community is counted as a page too.</AppNote>
+Every page on <AppName />'s site (the landing pages, the help centre, <ForApps app="livediagram,livehuddle">the Community, </ForApps>the Explorer and the editor) also counts a view when you open it. The event is the same three fields, with the page's address as the type, reduced in your browser before it is sent to just _which page_ it was:
 
 - **No query string or link fragment.** Anything after a `?` or `#`, which is where invite and share codes live, is dropped.
-- **No ids.** Every <Noun /> is counted as the same page. Any other part of the address that looks like an id is cut off the same way.
+- **No ids.** Every <Noun /> is counted as the same page, <Per livediagram="/document" livedocuments="/document" livehuddle="/document" liveknowledge="/document" livedesign="/design" liveplanner="/project" all="/document, /design or /project, by app" />. Any other part of the address that looks like an id is cut off the same way.
 - **Deny by default.** An address that doesn't reduce cleanly to a plain page name is not sent at all.
-
-<AppNote app="livediagram,livedocuments,livehuddle,liveknowledge">The page is `/document`.</AppNote>
-
-<AppNote app="livedesign">The page is `/design`.</AppNote>
-
-<AppNote app="liveplanner">The page is `/project`.</AppNote>
 
 There is no referrer, no record of which pages one person visited in what order, and no cookie. The same Settings switch below turns page views off along with everything else.
 
 ## How Long Things Take
 
-To learn whether <AppName /> feels fast, a few key moments are timed in your browser: a <Noun /> opening, switching to a <TabWord />, a save, joining a <Noun />'s live session, and how quickly each page loads and responds (its Core Web Vitals). Only the _range_ a timing fell in is sent, like "under one second", never the exact time, as the same three fields: for example `Timing`, `Measured`, `DocumentLoad.Under1000ms`.
+To learn whether <AppName /> feels fast, a few key moments are timed in your browser: a <Noun /> opening, switching to a <TabWord />, a save, joining a <Noun />'s live session, and how quickly each page loads and responds (its Core Web Vitals). Only the _range_ a timing fell in is sent, like "under one second", never the exact time, as the same three fields: for example `Timing`, `Measured`, <Per livedesign={<code>DesignLoad.Under1000ms</code>} liveplanner={<code>ProjectLoad.Under1000ms</code>} all={<code>DocumentLoad.Under1000ms</code>} />.
 
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle,liveknowledge,liveplanner">
-  The opening timing also covers, for one this browser opened before, how soon its last seen copy
-  shows, and getting back into a live session after a drop is timed too.
-</AppNote>
-
-<AppNote app="livedesign">The page-load example reads `DesignLoad.Under1000ms`.</AppNote>
-
-<AppNote app="liveplanner">The page-load example reads `ProjectLoad.Under1000ms`.</AppNote>
+The opening timing also covers, for one this browser opened before, how soon its last seen copy shows, and getting back into a live session after a drop is timed too.
 
 A timing is thrown away if the page was in the background at any point while it was measured (a background tab is slowed down, so the number would be wrong), saves are timed at most once a minute, and the Settings switch below turns timings off along with everything else. The dashboard's Timings view shows the results.
 
@@ -88,30 +53,7 @@ A timing is thrown away if the page was in the background at any point while it 
 
 The buttons on our public pages that open the editor each carry a short label in their link naming _which button_ it is, like `Home.Gallery`. When the New <Noun capital /> page opens from one, it counts that arrival, removes the label from the address bar straight away, and counts once more if you go on to create a <Noun />. That is how we learn which buttons actually help people get started.
 
-<AppNote app="livediagram">
-  The buttons include Start Blank in the home page's search bar, a template card in the landing
-  page's gallery, and a feature page's Start drawing.
-</AppNote>
-
-<AppNote app="livedesign,livedocuments">
-  The buttons include Start Blank in the home page's search bar, a template card in the landing page's gallery,
-  and a feature page's Start creating.
-</AppNote>
-
-<AppNote app="livehuddle">
-  The buttons include the hero's Open a Space, a template card in the landing page's gallery, and a
-  feature page's Open a Space.
-</AppNote>
-
-<AppNote app="liveknowledge">
-  The buttons include the hero's Start a Knowledgebase, a structure card in the landing page's
-  gallery, and a feature page's Start a Knowledgebase.
-</AppNote>
-
-<AppNote app="liveplanner">
-  The buttons include the header's button, a template card on the landing page, and a feature page's
-  Start planning.
-</AppNote>
+The buttons include <Per livediagram="Start Blank in the home page's search bar, a template card in the landing page's gallery, and a feature page's Start drawing" livedocuments="Start Blank in the home page's search bar, a template card in the landing page's gallery, and a feature page's Start creating" livedesign="Start Blank in the home page's search bar, a template card in the landing page's gallery, and a feature page's Start creating" livehuddle="the hero's Open a Space, a template card in the landing page's gallery, and a feature page's Open a Space" liveknowledge="the hero's Start a Knowledgebase, a structure card in the landing page's gallery, and a feature page's Start a Knowledgebase" liveplanner="the header's button, a template card on the landing page, and a feature page's Start planning" all="the home page's main button, a card in the landing page's gallery, and a feature page's start button" />.
 
 The label comes from a fixed list of our own buttons and says nothing about you or where you were before our page. The two counts aren't linked to each other or to anything else, and the Settings switch below turns them off too.
 

@@ -25,39 +25,11 @@ A tablet is a great middle ground: a big enough screen for real work, with touch
 
 So rotating a tablet usually keeps the same layout; sideways just gives you more room.
 
-<AppNote app="livediagram">
-  The full layout includes the [Map](/help/user-interface/minimap/), and the
-  [Spotlight](/help/selection-modes/spotlight/) and [Slide Deck](/help/selection-modes/slide-deck/)
-  tools. On a smaller tablet held upright (768 pixels wide or less), an empty tab also opens zoomed
-  out to 60% so you start with an overview (a tab with content opens fitted to it). The compact
-  layout is touch-first, where the menu button gets a card of its own and the [palette
-  strip](/help/palette/toolbar-layout/)'s tiles swipe sideways. In [Draw
-  mode](/help/canvas/draw-mode/), **Dock Position** in Settings can move the drawing dock to the
-  bottom, closer to hand.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livedesign">
-  The full layout includes the [Contents](/help/pages/working-with-pages/#contents) sidebar and the
-  [Spotlight](/help/selection-modes/spotlight/) tool. On a smaller tablet held upright (768 pixels
-  wide or less), an empty tab also opens zoomed out to 60% so you start with an overview (a tab with
-  content opens fitted to it). The compact layout is touch-first, where the menu button gets a card
-  of its own and the [palette strip](/help/palette/toolbar-layout/)'s tiles swipe sideways.
-</AppNote>
+<ForApps app="livediagram,livedesign,livedocuments">The full layout includes <Per livediagram={<>the <a href="/help/user-interface/minimap/">Map</a>, and the <a href="/help/selection-modes/spotlight/">Spotlight</a> and <a href="/help/selection-modes/slide-deck/">Slide Deck</a> tools</>} all={<>the <a href="/help/pages/working-with-pages/#contents">Contents</a> sidebar and the <a href="/help/selection-modes/spotlight/">Spotlight</a> tool</>} />. </ForApps>On a smaller tablet held upright (768 pixels wide or less), an empty tab opens zoomed out to 60% so you start with an overview (a tab with content opens fitted to it). The compact layout is touch-first, where the menu button gets a card of its own and the [palette strip](/help/palette/toolbar-layout/)'s tiles swipe sideways.<ForApps app="livediagram"> In [Draw mode](/help/canvas/draw-mode/), **Dock Position** in Settings can move the drawing dock to the bottom, closer to hand.</ForApps>
 
-<AppNote app="livedocuments">
-  The full layout includes the [Contents](/help/pages/working-with-pages/#contents) sidebar, and the
-  [Spotlight](/help/selection-modes/spotlight/) tool. On a smaller tablet held upright (768 pixels
-  wide or less), an empty tab also opens zoomed out to 60% so you start with an overview (a tab with
-  content opens fitted to it). The compact layout is touch-first, where the menu button gets a card
-  of its own and the [palette strip](/help/palette/toolbar-layout/)'s tiles swipe sideways.
-</AppNote>
-
-<AppNote app="livehuddle">
-  On a smaller tablet held upright (768 pixels wide or less), an empty tab opens zoomed out to 60% so
-  you start with an overview (a tab with content opens fitted to it). The compact layout is
-  touch-first, where the menu button gets a card of its own and the [palette
-  strip](/help/palette/toolbar-layout/)'s tiles swipe sideways.
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
   The full layout has boards with their columns side by side and their header widgets, dashboards in
@@ -90,33 +62,17 @@ So rotating a tablet usually keeps the same layout; sideways just gives you more
   However the tablet is held, tap a page in the tree to open it, press and hold its row for its menu, and tap **Edit** to write. Rows in the tree are tall enough for a finger.
 </AppNote>
 
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  However the tablet is held, pinch to zoom, tap to select, drag an element to move it, and press
-  and hold for its menu. Drag handles get extra padding on touch so they are easy to hit.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livediagram">
-  With a trackpad or mouse attached, the editor starts on the **Select** tool, as on a computer, so
-  dragging empty canvas draws a selection box. Used by touch alone, it starts on **Hand**, so a drag
-  moves around; switch to **Select** in the Palette's selection-mode dropdown to draw a selection box.
-  You can also move around by tapping or dragging on the [Map](/help/user-interface/minimap/).
-</AppNote>
+However the tablet is held, pinch to zoom, tap to select, drag an element to move it, and press and hold for its menu. Drag handles get extra padding on touch so they are easy to hit.
 
-<AppNote app="livedesign">
-  With a trackpad or mouse attached, the editor starts on the **Select** tool, as on a computer, so
-  dragging empty canvas draws a selection box. Used by touch alone, it starts on **Hand**, so a drag
-  moves around; switch to **Select** in the Palette's selection-mode dropdown to draw a selection box.
-  You can also move around by tapping a page in
-  [Contents](/help/pages/working-with-pages/#contents).
-</AppNote>
+</NotFor>
 
-<AppNote app="livedocuments">
-  With a trackpad or mouse attached, the editor starts on the **Select** tool, as on a computer, so
-  dragging empty canvas draws a selection box. Used by touch alone, it starts on **Hand**, so a drag
-  moves around; switch to **Select** in the Palette's selection-mode dropdown to draw a selection box.
-  You can also move around by tapping a page in
-  [Contents](/help/pages/working-with-pages/#contents) to glide there.
-</AppNote>
+<ForApps app="livediagram,livedesign,livedocuments">
+
+With a trackpad or mouse attached, the editor starts on the **Select** tool, as on a computer, so dragging empty canvas draws a selection box. Used by touch alone, it starts on **Hand**, so a drag moves around; switch to **Select** in the Palette's selection-mode dropdown to draw a selection box. You can also move around by <Per livediagram={<>tapping or dragging on the <a href="/help/user-interface/minimap/">Map</a></>} livedesign={<>tapping a page in <a href="/help/pages/working-with-pages/#contents">Contents</a></>} livedocuments={<>tapping a page in <a href="/help/pages/working-with-pages/#contents">Contents</a> to glide there</>} all={<>tapping a page in <a href="/help/pages/working-with-pages/#contents">Contents</a></>} />.
+
+</ForApps>
 
 <AppNote app="livehuddle">
   To move around, drag one finger across empty canvas. The [Edit | Walk toggle](/help/selection-modes/select/) at
@@ -124,26 +80,25 @@ So rotating a tablet usually keeps the same layout; sideways just gives you more
 </AppNote>
 
 <AppNote app="liveplanner">
-  - **On a board**, a finger on a card picks it up so you can drag it to another column; a finger on
-  the board's empty space moves you round. Press and hold a card for its menu (when you can edit),
-  the touch version of a right-click. - **On a sheet**, tap a cell to select it and drag to scroll.
-  To select a range, hold a finger still on a cell until it grabs, then drag. Hold and let go
-  without moving to open the cell's menu. - **On a dashboard**, the handles for moving slots and
-  resizing rows are always shown, since a finger can't hover, and are sized for a fingertip. - **On
-  a form**, you build the questions in place, just as on a computer.
+
+- **On a board**, a finger on a card picks it up so you can drag it to another column; a finger on the board's empty space moves you round. Press and hold a card for its menu (when you can edit), the touch version of a right-click.
+- **On a sheet**, tap a cell to select it and drag to scroll. To select a range, hold a finger still on a cell until it grabs, then drag. Hold and let go without moving to open the cell's menu.
+- **On a dashboard**, the handles for moving slots and resizing rows are always shown, since a finger can't hover, and are sized for a fingertip.
+- **On a form**, you build the questions in place, just as on a computer.
+
 </AppNote>
 
 Touch has no hover, so hover previews don't appear: a tap applies the change, and undo takes it back, and you press and hold a button that shows only an icon to see its name.
 
 ## Add a Keyboard for More
 
-Pair a keyboard with your tablet and the <NotFor app="liveknowledge">[keyboard shortcuts](/help/getting-started/keyboard-essentials/)</NotFor><ForApps app="liveknowledge">keyboard shortcuts (listed under **Keyboard** in Settings)</ForApps> come back. Without a keyboard you can still do all of this with the on-screen controls; a keyboard just adds the faster way.
+Pair a keyboard with your tablet and the <Per liveknowledge={<>keyboard shortcuts (listed under <strong>Keyboard</strong> in Settings)</>} all={<a href="/help/getting-started/keyboard-essentials/">keyboard shortcuts</a>} /> come back. Without a keyboard you can still do all of this with the on-screen controls; a keyboard just adds the faster way.
 
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  A few things are built for a physical keyboard: **keyboard shortcuts** for tools and actions like
-  undo, copy, and duplicate, and **held-key shortcuts**, like Shift to keep an element's proportions
-  while resizing, or to add to a selection.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
+
+A few things are built for a physical keyboard: **keyboard shortcuts** for tools and actions like undo, copy, and duplicate, and **held-key shortcuts**, like Shift to keep an element's proportions while resizing, or to add to a selection.
+
+</NotFor>
 
 <AppNote app="liveplanner">
   The shortcuts that come back are undo and redo, search, moving cards with the arrow keys, and the

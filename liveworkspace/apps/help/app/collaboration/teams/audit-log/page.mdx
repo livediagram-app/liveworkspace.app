@@ -17,9 +17,7 @@ A team's **Audit Log** answers the questions an admin gets asked: who shared thi
 
 Open your team in the Explorer: it's a space under **Spaces** in the sidebar. The log is the team page's **Audit Log** tab, the last one, after **People**, and it keeps a year of events. Nothing is read until you open the tab. Members don't see the tab at all, and if you stop being an Admin it tells you the log is for Admins only.
 
-The **Audit Log** is for Admins and holds only team-level events, never what happens inside a <Noun />: no edits or content, just names and ids.
-
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">That includes comments: it holds no comments.</AppNote>
+The **Audit Log** is for Admins and holds only team-level events, never what happens inside a <Noun />: no edits or content, just names and ids.<NotFor app="livehuddle,liveknowledge"> That includes comments: it holds no comments.</NotFor>
 
 ## What It Records
 
@@ -27,16 +25,11 @@ The **Audit Log** is for Admins and holds only team-level events, never what hap
 - **Work:** a share link made (and its level, or a public link for a Community post) or removed, a <Noun /> moved into or out of the team, sent to the Trash, restored, or deleted for good (including an owner's Take Offline).
 - **Connections:** a connection added to or removed from one of the team's <Noun plural /> (the addresses its automation rules post to), with the address it sends to and its kind (Slack, Microsoft Teams or Signed JSON).
 
-<AppNote app="livediagram">
-  Work events include its [approvals](/help/collaboration/sharing/request-approval/): an approval
-  requested, approved, sent back with changes requested, or cancelled.
-</AppNote>
+<ForApps app="livediagram,livedocuments">
 
-<AppNote app="livedocuments">
-  Work events include each step of a [request for
-  approval](/help/collaboration/sharing/request-approval/): requested, approved, changes requested
-  or cancelled.
-</AppNote>
+Work events include each step of a [request for approval](/help/collaboration/sharing/request-approval/): an approval requested, approved, sent back with changes requested, or cancelled.
+
+</ForApps>
 
 Each row shows who did it and says what they did, with a tag for what it touched (Members, Sharing, Files, Approvals, Connections or AI Key), the <Noun /> or person it was about, which app it came from and when. Rows are grouped by day, newest first; hover a time to see it in UTC. Someone whose account has closed shows as **Deleted account**. API tokens and connected apps belong to a person, not a team, so they never show here.
 
@@ -58,18 +51,6 @@ Above the list are four filters, and you can combine them:
 
 Each event is kept for a year from when it happened, then deleted. When someone closes their liveworkspace account, their name is taken out of the log and their rows show as Deleted account.
 
-See [Roles and Invites](/help/collaboration/teams/roles-and-invites/) for what Admins can do, and the team library article for where the team's work lives.
-
-<AppNote app="livediagram,livedocuments,livehuddle">
-  See [Team Shared Library](/help/collaboration/teams/team-shared-documents/) for the team library.
-</AppNote>
-
-<AppNote app="livedesign">
-  See [Team Shared Designs](/help/collaboration/teams/team-shared-designs/) for the team library.
-</AppNote>
-
-<AppNote app="liveplanner">
-  See [Team Shared Projects](/help/collaboration/teams/team-shared-projects/) for the team library.
-</AppNote>
+See [Roles and Invites](/help/collaboration/teams/roles-and-invites/) for what Admins can do, and <Per livediagram={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} livedocuments={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} livehuddle={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} livedesign={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Designs</a>} liveplanner={<a href="/help/collaboration/teams/team-shared-projects/">Team Shared Projects</a>} all="the team library article" /> for where the team's work lives.
 
 </ArticleLayout>

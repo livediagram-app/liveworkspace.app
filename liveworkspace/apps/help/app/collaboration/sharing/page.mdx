@@ -19,69 +19,25 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="collaboration/sharing" title="Sharing and Embeds" description="Share links for live collaboration, optional passwords and expiry, and embeds." categoryTitle="Collaboration" categorySlug="collaboration" subArticles={getSubArticles("sharing")}>
 
-Sharing turns a <Noun /> into something other people can open. A share link lets anyone with the URL join your <Noun /> in real time, with everyone's presence and edits flowing between them. You can protect a link with a password, give it an expiry date, or embed the <Noun /> in another page. None of this needs the other person to sign in unless you ask for it: a share link can be handed to a guest who edits without an account, and you can create links as a guest too. When you want to know who is in, [Require Sign In](#require-sign-in-and-email-domains) asks everyone to sign in first, or only lets in people at your company's email domain.
-
-<AppNote app="liveknowledge">
-  In liveknowledge, a Knowledgebase's pages are what the Share dialog calls tabs: a link opens every
-  page unless you [scope it to one](/help/collaboration/sharing/one-tab/).
-</AppNote>
-
-<AppNote app="livehuddle">
-  Everyone who joins is walking, talking and seeing each other live.
-</AppNote>
+Sharing turns a <Noun /> into something other people can open. A share link lets anyone with the URL join your <Noun /> in real time, with everyone's presence and edits flowing between them. You can protect a link with a password, give it an expiry date, or embed the <Noun /> in another page. None of this needs the other person to sign in unless you ask for it: a share link can be handed to a guest who edits without an account, and you can create links as a guest too. When you want to know who is in, [Require Sign In](#require-sign-in-and-email-domains) asks everyone to sign in first, or only lets in people at your company's email domain.<ForApps app="livehuddle"> In livehuddle, everyone who joins is walking, talking and seeing each other live.</ForApps><ForApps app="liveknowledge"> In liveknowledge, a Knowledgebase's pages are what the Share dialog calls tabs: a link opens every page unless you [scope it to one](/help/collaboration/sharing/one-tab/).</ForApps>
 
 ## Opening the Share Dialog
 
-Press **Share** at the top right of the editor. You can also reach it from the [command palette](/help/tips-and-tricks/command-palette/) or from a <Noun />'s menu in the Explorer.
+Press **Share** at the top right of the editor. You can also reach it from the [command palette](/help/tips-and-tricks/command-palette/) or from a <Noun />'s menu in the Explorer.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livehuddle="Space" />".</ForApps>
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  New to passes? **Show Me**, at the dialog's top right beside **Help**, walks you through issuing
-  one: choosing what it lets people do, how long it lasts, creating it, managing your passes and
-  adding a password. Every control stays live while it runs, so you can make a real pass as you go.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
+
+New to passes? **Show Me**, at the dialog's top right beside **Help**, walks you through issuing one: choosing what it lets people do, how long it lasts, creating it, managing your passes and adding a password. Every control stays live while it runs, so you can make a real pass as you go.
+
+</NotFor>
 
 The word **Share** wears the <Noun />'s colour for who can open it: green while it is Private, blue once it is Shared, violet for a Team, pink for Public and grey for Offline, blended when more than one applies. On a computer, hover it for a key to those colours, with **Change Access** to open the dialog.
 
-<AppNote app="livediagram">In the command palette, search "Share Canvas".</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">In the command palette, search "Share Design".</AppNote>
+The <Noun />'s owner, and every member of the [team](/help/collaboration/teams/) whose library holds it, manage its links.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> Someone who opened your <Noun /> through a link doesn't see **Share**; they get a **Copy** button instead, which makes their own copy (see [<Per livedesign="Share, Copy and Your Account" livehuddle="Share, Copy and Your Account" all="The Top Corners" />](/help/user-interface/title-bar/#share-or-copy)).</ForApps><ForApps app="liveplanner"> In liveplanner, someone who opened your plan through a link can't manage its links.</ForApps>
 
-<AppNote app="livedocuments">In the command palette, search "Share Document".</AppNote>
-
-<AppNote app="livehuddle">In the command palette, search "Share Space".</AppNote>
-
-<AppNote app="livediagram">
-  The canvas's owner, and every member of the [team](/help/collaboration/teams/) whose library holds
-  it, manage its links. Someone who opened your canvas through a link doesn't see **Share**; they
-  get a **Copy** button instead, which makes their own copy (see [The Top
-  Corners](/help/user-interface/title-bar/#share-or-copy)).
-</AppNote>
-
-<AppNote app="livedesign">
-  The design's owner, and every member of the [team](/help/collaboration/teams/) whose library holds
-  it, manage its links. Someone who opened your design through a link doesn't see **Share**; they
-  get a **Copy** button instead, which makes their own copy (see [Share, Copy and Your
-  Account](/help/user-interface/title-bar/#share-or-copy)).
-</AppNote>
-
-<AppNote app="livedocuments">
-  The document's owner, and every member of the [team](/help/collaboration/teams/) whose library
-  holds it, manage its links. Someone who opened your document through a link doesn't see **Share**;
-  they get a **Copy** button instead, which makes their own copy (see [The Top
-  Corners](/help/user-interface/title-bar/#share-or-copy)).
-</AppNote>
-
-<AppNote app="livehuddle">
-  The space's owner, and every member of the [team](/help/collaboration/teams/) whose library holds
-  it, manage its links. Someone who opened your space through a link doesn't see **Share**; they get
-  a **Copy** button instead, which makes their own copy (see [Share, Copy and Your
-  Account](/help/user-interface/title-bar/#share-or-copy)).
-</AppNote>
-
-<AppNote app="liveplanner">
-  The plan's owner, and every member of the [team](/help/collaboration/teams/) whose library holds
-  it, can manage its links. Someone who opened your plan through a link can't.
-</AppNote>
+</NotFor>
 
 ## Sharing Inside a Team
 
@@ -95,42 +51,25 @@ The dialog draws every link as a **pass**, a ticket that lets whoever holds it i
 - A **Participant** pass lets them take part without reshaping the <Noun />.
 - A **Viewer** pass lets them watch along.
 
-<AppNote app="livediagram,livedocuments,livedesign">
-  Under **Issue a pass**, press the role card and pick what the pass lets people do from the three
-  roles it unfolds, then press **Create Pass**. The link is created and copied in one go, ready to
-  paste. The role is printed on the coloured band across the pass's top.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livedocuments,livedesign">
-  A **Viewer** pass lets them watch, pan and zoom, follow along and point with the laser, and
-  nothing else: no [comments](/help/collaboration/comments/) or changes. Hand out a Participant pass
-  to anyone who should chime in.
-</AppNote>
+Under **Issue a pass**, <Per livehuddle={<>the role card starts on <strong>Participant</strong>, the pass most meetings want. Press it to pick the other role it unfolds</>} all="press the role card and pick what the pass lets people do from the three roles it unfolds" />, then press **Create Pass**. The link is created and copied in one go, ready to paste. The role is printed on the coloured band across the pass's top.
 
-<AppNote app="livedocuments,livehuddle">
-  The line under the dialog's title always tells you who can get in right now: **Private** while
-  only you can open it, **Team** while it sits in a team's library, **Shared** once any pass is
-  live, and **Public** while it is listed in the
-  [Community](/help/collaboration/sharing/community/).
-</AppNote>
+The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once <Per livediagram="a pass is live on a canvas outside a team" all="any pass is live" />, **Team** while it sits in a team's library<ForApps app="livediagram,livedesign"> (with a count of any live passes)</ForApps>, and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/).
+
+</NotFor>
 
 <AppNote app="livediagram">
-  The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once a pass is live on a canvas outside a team, **Team** while it sits in a team's library (with a count of any live passes), and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/).
 
 A **Participant** pass lets them take part without reshaping the board. They add stickies, text and images, grow mind maps with **Tab**, **Enter** or **Add Child** and **Add Sibling**, add steps and connectors to an existing flowchart, undo and redo their own changes, write on anything (a table's cells included) except a behaviour element such as a poll, move and resize stickies and images, recolour stickies, swap an image's picture, cast dots, answer [session tools](/help/collaboration/session-tools/), [comment](/help/collaboration/comments/) and send reactions. They can delete what they added and any mind-map node, nothing else of other people's, and they cannot change the tab's mode, add or remove tabs, move or restyle other people's shapes and frames (mind-map nodes aside), spin a picker, press Bring Focus or hold the [facilitator](/help/collaboration/facilitator/) baton. Their palette has one category, **Participate**, holding just what they can add, and the selection modes they need: Select, Hand, Laser, Spotlight, Isometric and Zen, plus Avatar while they walk (entered from an Avatar button on the board). It is the pass to hand a team for a retrospective or a workshop.
-
-A **Viewer** pass lets them watch, pan and zoom, follow along and point with the laser, and nothing else: no [comments](/help/collaboration/comments/), votes, [polls](/help/collaboration/session-tools/polls/) or changes. Hand out a Participant pass to anyone who should chime in.
 
 <Figure caption="The Share dialog: choose Editor, Participant or Viewer, set how long the pass is valid, then Create Pass. Live passes are listed below.">
   <DiagramSharePassesDialog />
 </Figure>
 
-A canvas can have several links at once, so you can hand out an edit link to a co-facilitator, a Participant link to your team and a view link to everyone else. Newest passes sit at the top. Whoever opens a link joins the same realtime room, so cursors and changes appear as they happen, and the canvas lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
-
 </AppNote>
 
 <AppNote app="livedesign">
-  The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once any pass is live, **Team** for a design in a team's library (with its live passes counted), and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/).
 
 A **Participant** pass lets them take part without reshaping the design. They add stickies, text and images, undo and redo their own changes, write on anything (a table's cells included), move and resize stickies and images, recolour stickies, swap an image's picture, [comment](/help/collaboration/comments/) and send reactions. They can delete what they added, nothing else of other people's, and they cannot add or remove tabs, or move or restyle other people's shapes. Their palette has one category, **Participate**, holding just what they can add, and the selection modes they need: Select, Hand, Laser, Spotlight and Zen. It is the pass to hand a team for a review or a retrospective.
 
@@ -138,23 +77,19 @@ A **Participant** pass lets them take part without reshaping the design. They ad
   <DesignSharePassesDialog />
 </Figure>
 
-A design can have several links at once, so you can hand out an edit link to a co-author, a Participant link to your team and a view link to everyone else. Newest passes sit at the top. Whoever opens a link joins the same realtime room, so cursors and changes appear as they happen, and the design lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
-
 </AppNote>
 
 <AppNote app="livedocuments">
+
 A **Participant** pass lets them edit text and nothing else. They change the words already on the pages (labels, text boxes, sticky notes, a table's cells, an image's description), write in an [article](/help/pages/articles/), undo and redo their own changes, [comment](/help/collaboration/comments/) and send reactions. They cannot add, move, resize, restyle, lock or delete anything, and they cannot change tabs, pages or themes, so they get no palette. It is the pass to hand someone who should correct or fill in the words, such as a reviewer or a co-writer.
 
 <Figure caption="The Share dialog: choose Editor, Participant or Viewer, set how long the pass is valid, then Create Pass. Live passes are listed below.">
   <DocumentsSharePassesDialog />
 </Figure>
 
-A document can have several links at once, so you can hand out an edit link to a co-author, a Participant link to your team and a view link to everyone else. Newest passes sit at the top. Whoever opens a link joins the same realtime room, so cursors and changes appear as they happen, and the document lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
-
 </AppNote>
 
 <AppNote app="livehuddle">
-Under **Issue a pass**, the role card starts on **Participant**, the pass most meetings want. Press it to pick the other role it unfolds, then press **Create Pass**. The link is created and copied in one go, ready to paste. The role is printed on the coloured band across the pass's top.
 
 A **Participant** pass lets them take part without changing the space. They are always walking as their avatar, on every tab, and have no palette: they talk, turn on a camera, send reactions, knock, walk through doors, play the Jukebox and pin their own notes on a Notice Board. They add, write on, move and delete nothing, and they cannot add or remove tabs or hold the [facilitator](/help/collaboration/facilitator/) baton. Panning and zooming work as they always do. It is the pass to hand a team for a stand-up or an all-hands.
 
@@ -163,8 +98,6 @@ livehuddle has no new **Viewer** pass: a space is shared to bring people into a 
 <Figure caption="The Share dialog: choose Participant or Editor, set how long the pass is valid, then Create Pass. Live passes are listed below.">
   <HuddleSharePassesDialog />
 </Figure>
-
-A space can have several links at once, so you can hand out an edit link to a co-facilitator and a Participant link to your team and everyone else. Newest passes sit at the top. Whoever opens a link joins the same realtime room, so people and changes appear as they happen, and the space lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
 
 </AppNote>
 
@@ -177,7 +110,31 @@ A space can have several links at once, so you can hand out an edit link to a co
 
 Below the levels, **Opens** chooses whether the link opens **All tabs** or only one ([Sharing One Tab](/help/collaboration/sharing/one-tab/)); it shows when the plan has more than one tab. **Valid** chooses how long the link works: **Forever**, **1 week**, **1 month** or **6 months** ([Share Link Expiry](/help/collaboration/sharing/share-link-expiry/)). Press **Create Pass**. The link is made and copied in one go, ready to paste. A pass's level is set when you create it. To hand someone a different level, create another pass.
 
-A plan can have several links at once, so you can hand an Editor link to a co-facilitator, a Participant link to your team and a Viewer link to everyone else. Whoever opens a link joins the same realtime room, and the plan lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
+</AppNote>
+
+<NotFor app="liveplanner,livehuddle,liveknowledge">
+
+A **Viewer** pass lets them watch, pan and zoom, follow along and point with the laser, and nothing else: no [comments](/help/collaboration/comments/)<ForApps app="livediagram">, votes, [polls](/help/collaboration/session-tools/polls/)</ForApps> or changes. Hand out a Participant pass to anyone who should chime in.
+
+</NotFor>
+
+<NotFor app="liveknowledge">
+
+A <Noun /> can have several links at once, so you can hand out <Per livediagram="an edit link to a co-facilitator, a Participant link to your team and a view link to everyone else" liveplanner="an Editor link to a co-facilitator, a Participant link to your team and a Viewer link to everyone else" livehuddle="an edit link to a co-facilitator and a Participant link to your team and everyone else" all="an edit link to a co-author, a Participant link to your team and a view link to everyone else" />.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> Newest passes sit at the top.</ForApps> Whoever opens a link joins the same realtime room, <Per liveplanner="and" livehuddle="so people and changes appear as they happen, and" all="so cursors and changes appear as they happen, and" /> the <Noun /> lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
+
+</NotFor>
+
+Each pass shows its link with a copy button inside it. A link opens every tab unless you [scope it to one tab](/help/collaboration/sharing/one-tab/). The person you send a one-tab link to sees that tab, and the rest of the <Noun /> never reaches their browser.
+
+<NotFor app="liveplanner,liveknowledge">
+
+Beneath the link, one row shows which tabs it **Opens** (on a <Noun /> with more than one tab) and how long it is **Valid**, with its **Embed** and **Live image** menus and the bin to revoke it at the right. On a phone the menus drop to a line of their own.
+
+**Your Name When Sharing.** As a guest, the **Sharing as** field at the bottom of the dialog is the name other people see on your cursor and your <Per livehuddle="character" all="comments" />. Type a new one, or press the shuffle button for another random name. It is saved when you create a pass or close the dialog. Signed in, your account name is used and the field is hidden. See [Guest Identity](/help/account-and-data/guest-identity/).
+
+</NotFor>
+
+<AppNote app="liveplanner">
 
 **Your Links.** Under **Passes**, each pass shows its level, its address, which tabs it opens and how long it has left. On each one you can:
 
@@ -190,48 +147,6 @@ A pass with a lifetime moves to **Expired** when it runs out. There, **Extend** 
 
 </AppNote>
 
-Each pass shows its link with a copy button inside it. A link opens every tab unless you [scope it to one tab](/help/collaboration/sharing/one-tab/). The person you send a one-tab link to sees that tab, and the rest of the <Noun /> never reaches their browser.
-
-<AppNote app="livediagram">
-  Beneath the link, one row shows which tabs it **Opens** (on a canvas with more than one tab) and
-  how long it is **Valid**, with its **Embed** and **Live image** menus and the bin to revoke it at
-  the right. On a phone the menus drop to a line of their own.
-</AppNote>
-
-<AppNote app="livedesign">
-  Beneath the link, one row shows which tabs it **Opens** (on a design with more than one tab) and
-  how long it is **Valid**, with its **Embed** and **Live image** menus and the bin to revoke it at
-  the right. On a phone the menus drop to a line of their own.
-</AppNote>
-
-<AppNote app="livedocuments">
-  Beneath the link, one row shows which tabs it **Opens** (on a document with more than one tab) and
-  how long it is **Valid**, with its **Embed** and **Live image** menus and the bin to revoke it at
-  the right. On a phone the menus drop to a line of their own.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Beneath the link, one row shows which tabs it **Opens** (on a space with more than one tab) and
-  how long it is **Valid**, with its **Embed** and **Live image** menus and the bin to revoke it at
-  the right. On a phone the menus drop to a line of their own.
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign">
-  **Your Name When Sharing.** As a guest, the **Sharing as** field at the bottom of the dialog is
-  the name other people see on your cursor and your comments. Type a new one, or press the shuffle
-  button for another random name. It is saved when you create a pass or close the dialog. Signed in,
-  your account name is used and the field is hidden. See [Guest
-  Identity](/help/account-and-data/guest-identity/).
-</AppNote>
-
-<AppNote app="livehuddle">
-  **Your Name When Sharing.** As a guest, the **Sharing as** field at the bottom of the dialog is
-  the name other people see on your cursor and your character. Type a new one, or press the shuffle
-  button for another random name. It is saved when you create a pass or close the dialog. Signed in,
-  your account name is used and the field is hidden. See [Guest
-  Identity](/help/account-and-data/guest-identity/).
-</AppNote>
-
 ## Controlling Access
 
 Self-serve controls let you bound who gets in and for how long:
@@ -241,21 +156,11 @@ Self-serve controls let you bound who gets in and for how long:
 - **Anybody With Email Address Domain** lets only accounts with a verified email at the domains you name open a link, such as everyone at `@acme.com`.
 - A [share link expiry](/help/collaboration/sharing/share-link-expiry/) gives a link a lifetime (a week, a month, or six months). When it runs out the link stops working, but stays in your dialog so you can extend or delete it.
 
-<AppNote app="livediagram">
-  The canvas's owner, and the members of its team, never need the password.
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livedocuments">
-  The document's owner, and the members of its team, never need the password.
-</AppNote>
+The <Noun />'s owner, and the members of its team, never need the password.
 
-<AppNote app="livehuddle">
-  The space's owner, and the members of its team, never need the password.
-</AppNote>
-
-<AppNote app="livedesign">
-  The design's owner, and the members of its team, never need the password.
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
   At the foot of the dialog, **Password Protection** puts one password on every link to the plan.
@@ -277,31 +182,21 @@ A <Noun /> listed in the [Community](/help/collaboration/sharing/community/) is 
 
 An [embed](/help/collaboration/sharing/embeds/) puts a live copy of a <Noun /> inside another page, like a wiki, a doc, or Notion. Where an `<iframe>` isn't allowed, like a GitHub README, use a [live image](/help/collaboration/sharing/live-image/) from the pass's **Live image** menu instead. Both are copied from a pass's **Embed** and **Live image** menus.
 
-<AppNote app="livediagram">
-  The embed honours the link's role: an Editor pass embeds an editable canvas, while a Participant or Viewer pass embeds a read-only one with pan and zoom. Either way it hides the editor chrome and updates as the canvas is edited. Each pass's **Embed** menu offers **Copy embed URL** for the bare URL and **Copy iframe** for a ready-made snippet to paste.
+<NotFor app="liveplanner,liveknowledge">
 
-  <Figure caption="A canvas embedded in another page, alongside the iframe snippet that places it.">
+The embed honours the link's role: an Editor pass embeds an editable <Per livehuddle="Space" all="canvas" />, while a <Per livehuddle="Participant pass (or a legacy Viewer pass)" all="Participant or Viewer pass" /> embeds a read-only one with pan and zoom. Either way it hides the editor chrome and updates as the <Noun /> is edited. Each pass's **Embed** menu offers **Copy embed URL** for the bare URL and **Copy iframe** for a ready-made snippet to paste.
+
+</NotFor>
+
+<AppNote app="livediagram">
+
+<Figure caption="A canvas embedded in another page, alongside the iframe snippet that places it.">
     <EmbeddedWork product="livediagram" />
   </Figure>
-</AppNote>
 
-<AppNote app="livedesign">
-  The embed honours the link's role: an Editor pass embeds an editable canvas, while a Participant or Viewer pass embeds a read-only one with pan and zoom. Either way it hides the editor chrome and updates as the design is edited. Each pass's **Embed** menu offers **Copy embed URL** for the bare URL and **Copy iframe** for a ready-made snippet to paste.
-
-<Figure
-  app="livediagram,livedocuments,liveplanner,livehuddle,all"
-  caption="A design embedded in another page, alongside the iframe snippet that places it."
->
-  <EmbeddedWork product="livedesign" />
-</Figure>
-
-  <Figure app="livedesign" caption="A design embedded in another page, alongside the iframe snippet that places it.">
-    <DesignEmbeddedWork />
-  </Figure>
 </AppNote>
 
 <AppNote app="livedocuments">
-  The embed honours the link's role: an Editor pass embeds an editable canvas, while a Participant or Viewer pass embeds a read-only one with pan and zoom. Either way it hides the editor chrome and updates as the document is edited. Each pass's **Embed** menu offers **Copy embed URL** for the bare URL and **Copy iframe** for a ready-made snippet to paste.
 
 <Figure
   app="livediagram,livedesign,liveplanner,livehuddle,all"
@@ -313,10 +208,25 @@ An [embed](/help/collaboration/sharing/embeds/) puts a live copy of a <Noun /> i
   <Figure app="livedocuments" caption="Paste the embed snippet into another page to show the document there.">
     <EmbeddedDocument />
   </Figure>
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+<Figure
+  app="livediagram,livedocuments,liveplanner,livehuddle,all"
+  caption="A design embedded in another page, alongside the iframe snippet that places it."
+>
+  <EmbeddedWork product="livedesign" />
+</Figure>
+
+  <Figure app="livedesign" caption="A design embedded in another page, alongside the iframe snippet that places it.">
+    <DesignEmbeddedWork />
+  </Figure>
+
 </AppNote>
 
 <AppNote app="livehuddle">
-  The embed honours the link's role: an Editor pass embeds an editable space, while a Participant pass (or a legacy Viewer pass) embeds a read-only one with pan and zoom. Either way it hides the editor chrome and updates as the space is edited. Each pass's **Embed** menu offers **Copy embed URL** for the bare URL and **Copy iframe** for a ready-made snippet to paste.
 
 <Figure
   app="livediagram,livedesign,livedocuments,liveplanner,all"
@@ -328,15 +238,12 @@ An [embed](/help/collaboration/sharing/embeds/) puts a live copy of a <Noun /> i
   <Figure app="livehuddle" caption="A Space embedded in another page, beside the iframe snippet that places it.">
     <EmbeddedSpace />
   </Figure>
+
 </AppNote>
 
 ## Sharing with Everyone
 
-Proud of a <Noun />? [Share it to the Community](/help/collaboration/sharing/community/), the public gallery where anyone can find it, view it read-only and make their own copy. Looking for a starting point instead? [Find <Noun plural /> in the Community](/help/collaboration/sharing/finding-community-documents/) by searching their words and tags. The Share dialog's **Community** tab, beside **Passes**, publishes it, edits its listing and takes it down again. It is there for your own <Noun />, not a team <Noun />; a guest sees a note and **Sign In to Share** there instead.
-
-<AppNote app="liveplanner">
-  While a plan is listed, **Share** turns pink and the Explorer shows it as **Public**.
-</AppNote>
+Proud of a <Noun />? [Share it to the Community](/help/collaboration/sharing/community/), the public gallery where anyone can find it, view it read-only and make their own copy. Looking for a starting point instead? [Find <Noun plural /> in the Community](/help/collaboration/sharing/finding-community-documents/) by searching their words and tags. The Share dialog's **Community** tab, beside **Passes**, publishes it, edits its listing and takes it down again. It is there for your own <Noun />, not a team <Noun />; a guest sees a note and **Sign In to Share** there instead.<ForApps app="liveplanner"> While a plan is listed, **Share** turns pink and the Explorer shows it as **Public**.</ForApps>
 
 <AppNote app="livedocuments">
   **Asking for Sign-Off.** The Share dialog's **Approval** tab asks named people to approve the
@@ -351,16 +258,8 @@ To stop a link working, press the bin (**Revoke link**) on its pass and confirm 
 <Note>
   A [<Noun /> kept Offline](/help/privacy-and-security/offline-mode/) lives only in your browser, so
   there is nothing on the server to share yet. Opening **Share** on one shows a gate instead of the
-  link controls, with a button that uploads it to your account first.
+  link controls, with a button that uploads it to your account first.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> The button reads **Sync <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livehuddle="Space" />**.</ForApps>
 </Note>
-
-<AppNote app="livediagram">The button reads **Sync Canvas**.</AppNote>
-
-<AppNote app="livedesign">The button reads **Sync Design**.</AppNote>
-
-<AppNote app="livedocuments">The button reads **Sync Document**.</AppNote>
-
-<AppNote app="livehuddle">The button reads **Sync Space**.</AppNote>
 
 <FeatureGrid>
   <Feature slug="embeds" title="Embeds">

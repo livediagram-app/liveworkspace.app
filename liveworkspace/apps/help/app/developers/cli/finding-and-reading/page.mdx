@@ -107,17 +107,11 @@ A plan's tabs take `outline`, `comments`, `show` and `find`.
 
 </AppNote>
 
-<AppNote app="livedocuments">
+<ForApps app="livedocuments,livedesign">
 
-`pages` adds a Pages tab's pages and articles.
+`pages` adds a Pages tab's pages<ForApps app="livedocuments"> and articles</ForApps>.
 
-</AppNote>
-
-<AppNote app="livedesign">
-
-`pages` adds a Pages tab's pages.
-
-</AppNote>
+</ForApps>
 
 <AppNote app="livediagram">
 
@@ -158,11 +152,11 @@ livedesign tab view "Brand kit" --tab Logos --view pages
 
 Add `--budget <n>` to fit a big tab to about that many tokens, `--only <ref>` for one element and what nests under it (outline and layout), `--json` for data you can process, or `--raw` for the tab as it is stored instead of a view.
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<NotFor app="liveplanner">
 
 `tab lint` says what is wrong with how a tab is drawn. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
 
-</AppNote>
+</NotFor>
 
 `tab diff --since <rev>` shows what changed in a tab since a revision this CLI read, whoever changed it ([Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/) has more). To draw a tab as a picture, see [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures).
 

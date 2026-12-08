@@ -27,18 +27,11 @@ Work in <AppName /> is saved automatically as you go, so missing changes are usu
 3. **Check the right identity.** Guest work is tied to the browser that made it. If you switched browsers or devices, you are looking at a different guest identity's <Noun plural />. If you just signed in, your guest <Noun plural /> move into your account; if they have not appeared, reload, and if they still do not show, [contact us](/help/contact/) with the report from **Copy Diagnostics**. See [working as a guest](/help/getting-started/guest-vs-account/).
 4. **Reload the page.** A refresh reloads your saved <Noun /> and clears any temporary display issue.
 
-<AppNote app="livediagram">
-  **Check whether the tab held boards or sheets.** Boards, cards, sheets, dashboards and forms
-  belong to [liveplanner](https://www.liveplanner.app), livediagram's sister app for planning work.
-  livediagram opens such a tab in Diagram with its ordinary elements and does not show those parts.
-  See [Editor Modes](/help/canvas/editor-modes/).
-</AppNote>
+<ForApps app="livediagram,livehuddle">
 
-<AppNote app="livehuddle">
-  **Check whether the tab held boards or sheets.** Boards, cards, sheets, dashboards and forms
-  belong to [liveplanner](https://www.liveplanner.app), livehuddle's sister app for planning work.
-  livehuddle opens such a tab with its ordinary elements and does not show those parts.
-</AppNote>
+**Check whether the tab held boards or sheets.** Boards, cards, sheets, dashboards and forms belong to [liveplanner](https://www.liveplanner.app), <Per livediagram="livediagram's" livehuddle="livehuddle's" all="the" /> sister app for planning work. <Per livediagram="livediagram opens" livehuddle="livehuddle opens" all="livediagram and livehuddle open" /> such a tab<ForApps app="livediagram"> in Diagram</ForApps> with its ordinary elements and <Per livediagram="does" livehuddle="does" all="do" /> not show those parts.<ForApps app="livediagram"> See [Editor Modes](/help/canvas/editor-modes/).</ForApps>
+
+</ForApps>
 
 <AppNote app="liveplanner">
   **Check the tabs beside a Plan tab.** If a Plan tab's boards and sheets seem to have gone, or it
@@ -47,14 +40,11 @@ Work in <AppName /> is saved automatically as you go, so missing changes are usu
   are untouched. See [Plan Mode: Good to Know](/help/plan/planning-basics/#together).
 </AppNote>
 
-<AppNote app="livehuddle">
-  **Look for a dashed card.** An element livehuddle no longer has shows as a dashed card with its
-  name and **No longer supported in livehuddle**. Nothing it held is lost: the card keeps it and
-  saves it unchanged. An Editor can move it, copy it or press its **Delete** button (it shows when
-  you point at the card or select it) to clear it away. On a card too small for the button, such as
-  on a phone, select the card and press **Delete** in the toolbar above it. Some, saved by an older
-  version, can't be moved or edited; an Editor can only delete them.
-</AppNote>
+<ForApps app="livehuddle">
+
+**Look for a dashed card.** An element livehuddle no longer has shows as a dashed card with its name and **No longer supported in livehuddle**. Nothing it held is lost: the card keeps it and saves it unchanged. An Editor can move it, copy it or press its **Delete** button (it shows when you point at the card or select it) to clear it away. On a card too small for the button, such as on a phone, select the card and press **Delete** in the toolbar above it. Some, saved by an older version, can't be moved or edited; an Editor can only delete them.
+
+</ForApps>
 
 ## How Saving Works
 
@@ -69,9 +59,11 @@ There is no "saved" indicator to watch, because saving is the normal state. What
 
 - **This tab is too big to save**: the connection is fine, but the tab holds more than one tab can store. Move some of it to another tab and it saves again.
 
-<AppNote app="livedesign,livedocuments,liveplanner">
-  The message names the <Noun /> it couldn't save, in place of "your changes".
-</AppNote>
+<ForApps app="livedesign,livedocuments,liveplanner">
+
+The message names the <Noun /> it couldn't save, in place of "your changes".
+
+</ForApps>
 
 While autosave keeps trying, a banner at the top of the screen says so.
 
@@ -113,15 +105,7 @@ To clear the lock, **reload the page** (or press **Reload** on the "A new versio
 
 ## Recover a Recent Step
 
-If you have just undone, moved or deleted something by mistake, Redo and Undo are your recovery tools.
-
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  See [Redo](/help/canvas/redo/) and [Undo](/help/canvas/undo/).
-</AppNote>
-
-<AppNote app="liveplanner">
-  See [Redo](/help/user-interface/redo/) and [Undo](/help/user-interface/undo/).
-</AppNote>
+If you have just undone, moved or deleted something by mistake, Redo and Undo are your recovery tools. See <Per liveplanner={<><a href="/help/user-interface/redo/">Redo</a> and <a href="/help/user-interface/undo/">Undo</a></>} all={<><a href="/help/canvas/redo/">Redo</a> and <a href="/help/canvas/undo/">Undo</a></>} />.
 
 <Figure app="all" caption="Undo steps back your most recent change; redo puts it back.">
   <UndoStep />
@@ -153,7 +137,7 @@ If you have just undone, moved or deleted something by mistake, Redo and Undo ar
 
 A deleted <Noun /> is not gone either: it waits in the [Trash](/help/account-and-data/trash/) for 7 days on Free or 30 on Pro until you restore it. A <Noun /> left empty for 30 days moves there on its own, so look there too.
 
-If an AI tool or a script changed the <Noun />, the note that appears with its change has an **Undo** that puts it back, separately from your own undo history.
+If an AI tool or a script changed the <Noun />, the note that appears with its change has an **Undo** that puts it back, separately from your own undo history.<ForApps app="livehuddle"> A script using the [API](/help/developers/api-overview/) can change the <Noun /> too, with its own undo note.</ForApps>
 
 <AppNote app="livedesign">
   For a bigger change that went wrong, such as a clean-up, an import or a teammate's reorganisation,
@@ -161,11 +145,6 @@ If an AI tool or a script changed the <Noun />, the note that appears with its c
   account). It shows who changed what and when and, for an Editor of the whole design, its
   [snapshots](/help/collaboration/snapshots/): **Revert** to one to put the design back as it was
   then. Take a snapshot before a big change so there is one to go back to.
-</AppNote>
-
-<AppNote app="livehuddle">
-  A script using the [API](/help/developers/api-overview/) can change the <Noun /> too, with its own
-  undo note.
 </AppNote>
 
 ## What Collaboration Does and Doesn't Protect

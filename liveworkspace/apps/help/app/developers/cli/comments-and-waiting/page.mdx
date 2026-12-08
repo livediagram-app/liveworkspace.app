@@ -20,11 +20,11 @@ These commands let an agent work beside the people who have a <Noun /> open: tal
 
 ## Comments
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<NotFor app="liveplanner">
 
 Threads are attached to elements, so you name the element by its ref (from any view) or its label:
 
-</AppNote>
+</NotFor>
 
 <AppNote app="livediagram">
 
@@ -59,12 +59,6 @@ livedesign comment resolve "Brand kit" n3           # and comment reopen
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
-
-`comment edit` and `comment delete` work only on a comment an agent wrote, by its id from `comment ls`; a person's comment is refused. A deleted comment cannot be brought back, and deleting a thread's last comment deletes the thread.
-
-</AppNote>
-
 <AppNote app="liveplanner">
 
 liveplanner splits comments in two. `thread` works the comment threads on cards (`ls`, `start`, `reply`, `resolve`, `reopen`, `edit`, `delete`), and `comment` the threads on Sheet cells and other elements on a tab:
@@ -85,6 +79,12 @@ liveplanner comment resolve "Budget" 1e17 --cell B4     # and comment reopen
 `thread edit` and `thread delete` work only on a comment an agent wrote; a deleted comment cannot be brought back. See [Comments and Presence for Agents](/help/developers/agent-comments-presence/#list-the-threads) for how threads are named.
 
 </AppNote>
+
+<NotFor app="liveplanner">
+
+`comment edit` and `comment delete` work only on a comment an agent wrote, by its id from `comment ls`; a person's comment is refused. A deleted comment cannot be brought back, and deleting a thread's last comment deletes the thread.
+
+</NotFor>
 
 Comments the CLI adds are yours, since the token is, and are marked as written by AI. They stay out of people's Inbox, so an agent's progress notes do not ping anyone. When a comment asks people to answer or decide, add `--needs-response`: only then does it reach the Inbox of the people in the thread.
 
@@ -112,17 +112,7 @@ livedesign comment add "Brand kit" n3 "Darker or lighter?" --needs-response
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
-
-`comment add` and `comment reply` take `--needs-response`.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-`thread start` and `thread reply` take `--needs-response`, and so do `comment add` and `comment reply`.
-
-</AppNote>
+<Per liveplanner={<><code>thread start</code> and <code>thread reply</code> take <code>--needs-response</code>, and so do <code>comment add</code> and <code>comment reply</code></>} all={<><code>comment add</code> and <code>comment reply</code> take <code>--needs-response</code></>} />.
 
 Agents cannot be @mentioned: they read new comments as they arrive, or on their next read.
 
