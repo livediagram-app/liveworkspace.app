@@ -123,6 +123,9 @@ first tab is read.
     deployment and state) and activity diagrams, laid out by `buildGraphTab` as Mermaid is. The lines it does not draw
     are skipped and counted in `notes` (the first five quoted), never an error; a `title` names the document. Other
     `@start…` kinds (`@startmindmap`, `@startgantt`, …) are refused naming the kinds read.
+- **One conversion.** The text-to-tabs step (`sniffImportFormat`, `importedTabs`) lives in
+  `@livediagram/agent-verbs/import`, which the MCP and the CLI's `document import` ([CLI](../015-api/cli.md#commands))
+  both run; each names its own next step in the picture note (`upload_image` here, `image add` there).
 - **Answer:** `{ id, documentId, tabId, tabCount, name, format, elementCount, folder, url, notes? }`, then the inline
   PNG of the first tab, as `create_document` answers. `tabId` is the first tab's, `elementCount` counts every tab's.
 - `name` is the document's name (60-character cap, shortened as every name is); without it, a Mermaid front-matter

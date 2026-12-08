@@ -33,6 +33,7 @@ Resource, then verb. `doc` and `el` are accepted for `document` and `element`.
 | `folder ls [--json]` / `folder create <name> [--in <f>]`                                           | The person's folders as paths with their ids; a new folder, at the top of My Work or inside another                                                                                                                                                                                                                                                                     |
 | `document view <doc>`                                                                              | The overview view                                                                                                                                                                                                                                                                                                                                                       |
 | `document create <name> [--tab <name>] [-f <file>\|--template <kind>\|--tabs <file>]` + look flags | A new document from a graph, Mermaid, elements or template, or several tabs from `--tabs` (a JSON list checked by `create_document`'s tab schema); the look flags `--theme`, `--finish`, `--font`, `--style <look\|auto>`, `--layout auto\|preserve` and `--tidy` as `create_document` takes them; a `{ replace }` file's own theme and layout count, the flags winning |
+| `document import <file\|-> [--format <f>] [--name <n>] [--folder <f>]`                             | The MCP's `import_document`: a new document from a Mermaid, PlantUML, Excalidraw or draw.io file, read on the machine by the same conversion; prints the document line, then a `Note:` line for each thing it could not carry over (see **Import** below)                                                                                                               |
 | `document rename\|share\|rm\|restore <doc>`                                                        | As the MCP's verbs; `rm` moves to the Trash, there is no permanent delete                                                                                                                                                                                                                                                                                               |
 | `tab ls <doc>`                                                                                     | The document's tabs, each with its tab folder                                                                                                                                                                                                                                                                                                                           |
 | `tab view <doc> [--tab <t>] [--view <name>] [--budget <n>]`                                        | A view; the outline by default; `show` takes `--ref`, `find` `--text`                                                                                                                                                                                                                                                                                                   |
@@ -74,6 +75,15 @@ element whose thread they act on.
 
 **Files.** `-f <file>` holds edit operations, a graph, Mermaid, or elements, told apart by their content; a file
 that is none of them is refused.
+
+**Import.** `document import` runs the one conversion `import_document` runs (`@livediagram/agent-verbs/import`,
+[Export, history and import](../024-agents/mcp-export-history-import.md#import_document)): the editor's own importers,
+the same 2,000,000-character limit, and the same refusals in the importer's words, nothing written. `--format` is
+`mermaid`, `excalidraw`, `drawio` or `plantuml`, read from the text when left out. The name is `--name`, else the
+file's own title, else "Imported diagram"; `--folder` takes a folder as `folder ls` lists it, else the api files it
+as `create_document` files one. An Excalidraw drawing keeps its colours and opens in Draw; each draw.io page becomes
+a tab. A picture in the file lands as an empty frame, its note naming `image add` and `element set`. The importers
+load only when the command runs, so they never slow the CLI's start.
 
 **Changeset writes** (`element`, `changeset apply`, `tab add`, `push`) accept `--dry-run` (the plan, nothing
 written), `--summary <text>`, `--base <rev>`, `--strict` and `--wait-held <seconds>`. The base defaults to the agent's

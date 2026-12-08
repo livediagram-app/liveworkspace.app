@@ -85,9 +85,9 @@ export const articles: Article[] = [
     slug: 'livediagram-commands',
     title: 'livediagram CLI Commands',
     description:
-      "What only livediagram's CLI does: draw from Mermaid or PlantUML, check a file first, and draw your infrastructure.",
+      "What only livediagram's CLI does: draw from Mermaid or PlantUML, import Excalidraw and draw.io files, check a file first, and draw your infrastructure.",
     keywords:
-      'cli mermaid plantuml graph lint render from code tidy layout untangle wrangler docker compose terraform kubernetes infrastructure link status sync repository images icons export formats',
+      'cli mermaid plantuml excalidraw drawio draw.io import graph lint render from code tidy layout untangle wrangler docker compose terraform kubernetes infrastructure link status sync repository images icons export formats',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

@@ -1,6 +1,7 @@
 // Excalidraw text to a board scene (docs/specs/020-import-export/excalidraw-import-export.md): the envelope, then the
 // scene, or the rejection's message. Never throws. The editor's paste, drop and Import dialog come through here
-// (apps/editor/lib/excalidraw-read.ts), and so does the MCP's import_document.
+// (apps/editor/lib/excalidraw-read.ts); the MCP's import_document and the CLI's `document import` take the same two
+// steps without the paste trace (@livediagram/agent-verbs/import).
 
 import type { BoardScene } from '../scene';
 import { readExcalidrawEnvelope } from './envelope';

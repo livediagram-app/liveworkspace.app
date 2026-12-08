@@ -6,6 +6,11 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'DocumentLs', command: 'document ls', what: 'listing documents' },
   { type: 'DocumentView', command: 'document view', what: 'reading a document’s overview' },
   { type: 'DocumentCreate', command: 'document create', what: 'creating a document' },
+  {
+    type: 'DocumentImport',
+    command: 'document import',
+    what: 'importing a diagram drawn in another tool',
+  },
   { type: 'DocumentRename', command: 'document rename', what: 'renaming a document' },
   { type: 'DocumentShare', command: 'document share', what: 'making a share link' },
   { type: 'DocumentRm', command: 'document rm', what: 'moving a document to the Trash' },

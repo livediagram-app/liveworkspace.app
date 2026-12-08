@@ -4,14 +4,14 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'livediagram CLI Commands',
   description:
-    'Draw a canvas from Mermaid or PlantUML with the livediagram CLI, check a graph file before sending it, tidy a tab, and draw your infrastructure from code.',
+    'Use the livediagram CLI to draw from Mermaid or PlantUML, import Excalidraw and draw.io files, check a graph file, tidy a tab and draw your infrastructure.',
   path: '/help/developers/cli/livediagram-commands/',
 });
 
 <ArticleLayout
   path="developers/cli/livediagram-commands"
   title="livediagram CLI Commands"
-  description="Draw from Mermaid or PlantUML, check a file first, tidy a tab, and draw your infrastructure."
+  description="Draw from Mermaid or PlantUML, import Excalidraw and draw.io, check a file first, tidy a tab, and draw your infrastructure."
   categoryTitle="Developers"
   categorySlug="developers"
 >
@@ -31,6 +31,19 @@ livediagram changeset apply "Checkout" -f arch.json --tidy --layout auto   # the
 `-f` on `document create`, `tab add` and `edit` takes a graph, Mermaid, PlantUML or elements file, or `-` for stdin, and the CLI tells them apart by what is in them. PlantUML sequence, class, component and activity diagrams are read on your machine, and the lines livediagram does not draw yet are listed on stderr rather than failing the command. A PlantUML kind it does not read (a mind map or a Gantt chart, say) is refused.
 
 When a file replaces a tab (`edit`, which is short for `changeset apply`), `--layout auto` lays its elements out and `--layout preserve` keeps the places it gives them, and `--tidy` untangles crossing arrows. Edit operations refuse `--tidy`: tidy part of a tab with the `layout` operation instead.
+
+## Import From Another Tool
+
+```bash
+livediagram document import board.excalidraw               # an Excalidraw drawing
+livediagram document import network.drawio --folder Infra  # a draw.io file, each page a tab
+livediagram document import flow.mmd --name "Checkout"     # Mermaid or PlantUML too
+cat diagram.xml | livediagram document import - --format drawio
+```
+
+`document import` makes a new document from a file drawn in another tool, read on your machine by the same importers as the editor's Import. An Excalidraw drawing keeps its colours and opens in Draw mode, and each page of a draw.io file (`.drawio`, `.xml`, or the text of a `.drawio.svg`) becomes a tab. The format is read from the file; `--format` names it (`mermaid`, `excalidraw`, `drawio` or `plantuml`). The new document takes the file's own title unless `--name` gives one, and lands in your default folder unless `--folder` names one from `folder ls`.
+
+It prints the new document's line, then a `Note:` line for each thing it could not carry over: a picture in the file lands as an empty picture frame (add it with `image add`, then set the frame's `imageId=` with `element set`), and what the importer left out or changed is counted. A file it cannot read is refused in the importer's words, and nothing is made. A `.drawio.png` or a Visio file is binary: import those in the editor.
 
 ## Back to Mermaid
 

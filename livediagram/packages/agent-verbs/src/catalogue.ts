@@ -47,6 +47,7 @@ import {
   tabRm,
 } from './verbs/lifecycle';
 import { documentArchive, documentUnarchive } from './verbs/archive';
+import { documentImport } from './verbs/import';
 import { tabLint, tabLs, tabView } from './verbs/tab';
 import { tabFolder } from './verbs/tab-folder';
 import { tabStyle } from './verbs/tab-style';
@@ -59,6 +60,7 @@ export const VERBS: readonly Verb[] = [
   documentLs,
   documentView,
   documentCreate,
+  documentImport,
   documentRename,
   documentShare,
   documentRm,

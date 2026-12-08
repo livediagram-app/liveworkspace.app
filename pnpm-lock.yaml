@@ -1885,6 +1885,9 @@ importers:
       '@livediagram/api-schema':
         specifier: workspace:*
         version: link:../api-schema
+      '@livediagram/board-scene':
+        specifier: workspace:*
+        version: link:../board-scene
       '@livediagram/diagram-lint':
         specifier: workspace:*
         version: link:../diagram-lint
@@ -1894,6 +1897,9 @@ importers:
       '@livediagram/document-views':
         specifier: workspace:*
         version: link:../document-views
+      '@livediagram/drawio-import':
+        specifier: workspace:*
+        version: link:../drawio-import
       '@livediagram/edit-operations':
         specifier: workspace:*
         version: link:../edit-operations
@@ -1916,6 +1922,9 @@ importers:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
