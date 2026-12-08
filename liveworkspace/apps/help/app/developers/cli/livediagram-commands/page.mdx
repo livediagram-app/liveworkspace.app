@@ -25,9 +25,21 @@ livediagram document create "Checkout" -f checkout.mmd     # Mermaid
 livediagram document create "Login" -f login.puml          # PlantUML
 livediagram tab add "Checkout" Refunds -f refunds.mmd      # a new tab from a file
 livediagram edit "Checkout" --tab Refunds -f refunds.mmd   # redraw a tab from a file, as one change
+livediagram changeset apply "Checkout" -f arch.json --tidy --layout auto   # the same, laid out and untangled
 ```
 
 `-f` on `document create`, `tab add` and `edit` takes a graph, Mermaid, PlantUML or elements file, or `-` for stdin, and the CLI tells them apart by what is in them. PlantUML sequence, class, component and activity diagrams are read on your machine, and the lines livediagram does not draw yet are listed on stderr rather than failing the command. A PlantUML kind it does not read (a mind map or a Gantt chart, say) is refused.
+
+When a file replaces a tab (`edit`, which is short for `changeset apply`), `--layout auto` lays its elements out and `--layout preserve` keeps the places it gives them, and `--tidy` untangles crossing arrows. Edit operations refuse `--tidy`: tidy part of a tab with the `layout` operation instead.
+
+## Back to Mermaid
+
+```bash
+livediagram tab render "Checkout" --mermaid checkout.mmd   # a tab's boxes and arrows as a Mermaid flowchart
+livediagram tab render "Checkout" --mermaid -              # printed instead of written
+```
+
+`tab render --mermaid` writes the tab's boxes and arrows as a Mermaid flowchart, for a README or a pull request, and prints the path and its size; `-` prints the Mermaid itself. `--png` and `--svg` draw a picture instead ([Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures)).
 
 ## Check a File Before You Send It
 
@@ -48,6 +60,7 @@ The [Edit Operations Reference](/help/developers/working-with-documents/edit-ope
 ## Your Infrastructure and Your Repository
 
 - `link from-code` draws Cloudflare `wrangler.toml`, Docker Compose, Terraform and Kubernetes files as one laid-out tab, and redraws it when they change: see [Drawing Your Infrastructure](/help/developers/repositories/#drawing-your-infrastructure).
-- `link` and `sync` keep a repository's diagrams in step with livediagram, and `link review` puts pictures of changed diagrams in a pull request: see [Diagrams in Your Repository](/help/developers/repositories/).
+- `link init` writes `livediagram.toml`, which links a repository to a folder or document; `link status` shows each linked document and whether it is in step, and `link ls` lists them (`--all` on either acts on every link below the current directory).
+- `sync` mirrors the linked documents into the repository (`--dry-run` shows what it would do, `--watch` keeps doing it), and `link review` puts pictures of changed diagrams in a pull request: see [Diagrams in Your Repository](/help/developers/repositories/).
 
 </ArticleLayout>

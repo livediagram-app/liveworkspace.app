@@ -30,21 +30,33 @@ cat notes.md | livedocuments article set "Launch post" - --article Notes --appen
 
 Write in your own editor and send it back. The file comes after the document's name, or `-` for stdin. `--article` names one article by id or title when a tab has more than one; `--append` adds after its last block, and `--new` starts another article, which also takes `--size`, `--orientation`, `--look` and `--accent`. The editor flows the writing onto as many pages as it needs.
 
-When someone is typing in a paragraph the write would change, it is refused rather than overwriting them; `--wait-held 30` keeps trying for up to that many seconds.
+`article set` prints what it wrote: the article, and whether it replaced, appended or started one. When someone is typing in a paragraph the write would change, it is refused rather than overwriting them; `--wait-held 30` keeps trying for up to that many seconds.
 
 ## Slides and Pages
 
 ```bash
 livedocuments page ls "Pitch deck"                                    # each page, its refs, articles and layouts
 livedocuments page set "Pitch deck" --add slide --layout slide-title  # add, lay out, move, copy or delete pages
+livedocuments page set "Pitch deck" --page 2 --background "#0F172A"  # a page's background: a hex colour or paper
+livedocuments page set "Pitch deck" --page 2 --locked                 # lock it; --no-locked unlocks it
+livedocuments page set "Pitch deck" --changes pages.json              # up to 50 changes from a JSON list
 livedocuments page set "Pitch deck" --page 3 --delete                 # a page and everything on it, for good
 livedocuments page designs                                            # the Page Designs saved to your Library
 ```
 
 - `page ls` lists a tab's pages, with the articles on them as Markdown; `tab view --view pages` shows the same.
-- `page set` adds, changes, lays out, moves, duplicates or deletes pages, one change at a time from its flags or up to 50 at once from a JSON list with `--changes`. Here `--add` takes `slide`, `infographic` or `flashcard`. A page you delete goes with what is on it, and the CLI cannot bring it back.
+- `page set` adds, changes, lays out, moves, duplicates or deletes pages, one change at a time from its flags or up to 50 at once from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"delete","page":3}]`, checked before anything is sent. Here `--add` takes `slide`, `infographic` or `flashcard`; `--page` names a page by id, place or name; `--name`, `--size`, `--orientation`, `--background` (a hex colour or `paper`), `--locked` and `--no-locked`, `--layout`, `--move`, `--duplicate`, `--background-to-all`, `--design` and `--tab-design` change it. It prints what changed, then each page and its laid-out text. A page you delete goes with what is on it, and the CLI cannot bring it back.
 - `page designs` lists the Page Designs you have saved, for `page set --design` or `--tab-design`.
 
 Elements on a page use the same `element` commands and [edit operations](/help/developers/working-with-documents/edit-operations/) as everywhere else. To draw one page or slide as a picture, give `tab render` a `--page`: see [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures).
+
+## Earlier Versions
+
+```bash
+livedocuments version ls "Launch deck" --tab Slides        # revision, kind, name, author, saved time, id
+livedocuments version restore "Launch deck" 7c2e --tab Slides
+```
+
+A tab keeps a version after a pause in editing, before an agent changes it, before a restore, and when someone names one. `version ls` lists them. `version restore` puts a tab back as it was, by a version's id or the start of it (four characters or more), as one change everyone with the tab open sees, and prints the `version restore` that takes it back. See [Version History](/help/tabs/version-history/).
 
 </ArticleLayout>

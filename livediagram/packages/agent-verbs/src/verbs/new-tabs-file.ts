@@ -2,6 +2,7 @@
 // the MCP's create_document takes it ({ name, graph | mermaid | elements | template, theme }), checked by the same
 // schema before anything is sent.
 
+import { strayTabKey } from '@liveworkspace/agent-verbs/tab-theme';
 import type { ChangesetReplaceBody } from '@livediagram/api-schema';
 import { isRecord } from '@livediagram/document';
 import { resolveTemplate, templateTabName } from '@livediagram/templates';
@@ -30,7 +31,10 @@ export async function tabsOfFile(
     refuse(`${named} is not JSON`);
   }
   const list = isRecord(raw) ? raw.tabs : raw;
-  const parsed = createDocumentShape.tabs.unwrap().safeParse(list);
+  const tabsSchema = createDocumentShape.tabs.unwrap();
+  const stray = strayTabKey(list, Object.keys(tabsSchema.element.shape));
+  if (stray) refuse(`${named}: ${stray}`);
+  const parsed = tabsSchema.safeParse(list);
   if (!parsed.success)
     refuse(
       `${named} holds no tabs create can make`,

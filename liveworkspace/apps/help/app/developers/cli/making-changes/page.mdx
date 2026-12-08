@@ -25,6 +25,9 @@ livediagram element add "Auth flow" shape label="Cache" below:"API"
 livediagram element set "Auth flow" Cache fill=green
 livediagram element connect "Auth flow" API Cache
 livediagram element rm "Auth flow" "Old service"
+livediagram element move "Auth flow" Cache below:API
+livediagram element insert "Auth flow" shape label="Verify" between API Cache
+livediagram element wrap "Auth flow" API Cache in frame label=Backend
 ```
 
 Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`, `insert` or `wrap`. `connect` needs no arrow between its two ends; a quoted one works too (`livediagram el connect "Auth flow" API "->" Cache`), but left unquoted the shell reads it as a redirect.
@@ -48,6 +51,8 @@ A plan's `element` (`el` for short) has `set` and `rm`, each one edit operation.
 livedocuments element add "Launch deck" square id=pilot label="Pilot" below:n3
 livedocuments element set "Launch deck" n3 label="Beta" shape=stadium
 livedocuments element rm "Launch deck" n7
+livedocuments element move "Launch deck" n3 below:n2
+livedocuments element insert "Launch deck" square label=Verify between n3 n4
 ```
 
 Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect` or `insert`.
@@ -60,6 +65,9 @@ Each `element` command (`el` for short) sends one edit operation: `add`, `set`, 
 livedesign element add "Brand kit" square id=verify label="Verify email" below:n3
 livedesign element set "Brand kit" n3 label="Sign in" shape=stadium
 livedesign element rm "Brand kit" n7
+livedesign element move "Brand kit" n3 below:n2
+livedesign element insert "Brand kit" square label=Verify between n3 n4
+livedesign element wrap "Brand kit" n3 n4 in frame label=Header
 ```
 
 Each `element` command (`el` for short) sends one edit operation: `add`, `set`, `rm`, `move`, `connect`, `insert` or `wrap`, and `element detach` turns a component instance back into plain elements.
@@ -77,7 +85,7 @@ livediagram edit "Auth flow" -f ops.txt
 cat ops.txt | livediagram edit "Auth flow" -f -
 ```
 
-The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists what you can write, and `livediagram guide edit` explains it in the terminal. To replace a whole tab, give `edit` a graph, Mermaid, PlantUML or elements file instead of operations: the CLI tells them apart by what is in them, and it is still one change you can undo.
+The [Edit Operations Reference](/help/developers/working-with-documents/edit-operations/) lists what you can write, and `livediagram guide edit` explains it in the terminal. To replace a whole tab, give `edit` a graph, Mermaid, PlantUML or elements file instead of operations: the CLI tells them apart by what is in them, and it is still one change you can undo. With a replacing file, `--layout auto` lays the elements out and `--layout preserve` keeps where they are, and `--tidy` untangles crossing arrows (operations refuse it): `livediagram edit "Auth flow" -f arch.json --tidy`.
 
 </AppNote>
 
@@ -219,13 +227,13 @@ A create the server refuses (an unknown `--template`, for example) leaves nothin
 
 <AppNote app="livediagram">
 
-`document share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the document's links, and `--domains` lets in only accounts at the email domains you name (one rule for every link).
+`document share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the document's links (`--no-require-sign-in` lets them in again), and `--domains` lets in only accounts at the email domains you name (one rule for every link).
 
 </AppNote>
 
 <AppNote app="liveplanner,livedocuments,livedesign">
 
-`share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the <Noun />'s links, and `--domains` lets in only accounts at the email domains you name (one rule for every link).
+`share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the <Noun />'s links (`--no-require-sign-in` lets them in again), and `--domains` lets in only accounts at the email domains you name (one rule for every link).
 
 </AppNote>
 
@@ -244,6 +252,63 @@ A create the server refuses (an unknown `--template`, for example) leaves nothin
 <AppNote app="livedesign">
 
 `design rm` moves a design to the [Trash](/help/account-and-data/trash/) (7 days on Free or 30 on Pro, and its line says which), and `design restore` brings it back to its folder (or the top level, when that folder is gone). `design archive` puts a design you own away in Archived, out of every list with its share links ended, and `design unarchive` moves it back, to the top of My Work or the folder (`--folder`) or team (`--team`) you name.
+
+</AppNote>
+
+## Theme, Finish and Font
+
+A new <Noun /> or tab can start in a look of your choosing, and `tab style` changes the look of tabs you already have, as the editor's Tab Style does: colours still on the old theme move to the new one, and colours set by hand stay. Without `--tab`, `tab style` restyles every tab.
+
+<AppNote app="livediagram">
+
+```bash
+livediagram document create "Shop" -f arch.mmd --theme forest --finish sketch --layout auto --tidy
+livediagram document create "Platform" --tabs tabs.json           # several tabs from one JSON list
+livediagram tab add "Shop" Payments -f payments.mmd --style auto  # a look that suits what is drawn
+livediagram tab style "Shop" --tab Payments --theme forest --font default
+livediagram tab style "Shop" --style auto                         # every tab
+```
+
+`document create` and `tab add` take `--theme`, `--finish` (`flexible`, `professional`, `sketch` or `marker`), `--font`, `--style` (a look by kind of diagram, or `auto`), `--layout auto` or `preserve`, and `--tidy` to untangle crossing arrows. A replacing file's own theme and layout count, and the flags win over them. `--tabs <file>` makes several tabs at once from a JSON list, each with a `name` and a `graph`, `mermaid`, `elements` or `template`. `tab style` takes `--theme`, `--finish`, `--font` and `--style`, and skips a connected tab.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner project create "Launch" --template kanban --theme forest --finish professional
+liveplanner project create "Q3" --tabs tabs.json --no-mark-used   # several tabs, kept off Most Used and Recent
+liveplanner tab add "Launch" Metrics --dashboard dashboard.json   # a Dashboard tab
+liveplanner tab style "Launch" --tab Roadmap --theme forest --font caveat
+```
+
+`project create` takes `--theme` (for each tab that names none), `--finish` (`flexible`, `professional`, `sketch` or `marker`), and `--tabs <file>`: several tabs at once from a JSON list, each a template or elements. `--no-mark-used` keeps a new plan off Home's Most Used and Recent, which suits a batch. `tab add` takes `--theme` and `--finish` too, and `--dashboard <file>` for a Dashboard from JSON (its tabs, metrics, charts and notes). With no `--theme`, a new tab takes the plan's own theme, so it matches the others. `tab style` takes `--theme`, `--finish` and `--font`.
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments document create "Pitch" --template slide-deck -f extra.json --theme forest --style auto
+livedocuments document create "Report" --tabs tabs.json --design auto
+livedocuments tab add "Pitch" Appendix --template slide-deck --finish professional --layout preserve
+livedocuments tab style "Pitch" --style auto                       # every tab, a look that suits the words
+```
+
+`document create` takes `-f` and `--template` together (the elements are added to the template), `--tabs <file>` for several tabs from a JSON list, and `--theme`, `--finish` (`flexible`, `professional`, `sketch` or `marker`), `--font`, `--layout auto` or `preserve`, `--style` (a recipe id, or `auto`) and `--design` (a page design id, `saved:<id>` or `auto`). `tab add` takes `-f` with `--template` too, and `--theme`, `--finish` and `--layout`; with no `--theme`, a new tab takes the document's own theme. `tab style` takes `--style`, `--theme`, `--font` and `--finish`, each over the recipe's.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign design create "Coffee app" --template wireframe-mobile-app -f extra.json --theme forest --finish sketch
+livedesign design create "Brand" --tabs tabs.json                  # up to 20 tabs from one JSON list
+livedesign tab add "Coffee app" Checkout -f checkout.json --layout preserve
+livedesign tab style "Coffee app" --theme forest --font lora       # every tab
+```
+
+`design create` takes `-f` and `--template` together (the elements are added onto the template), `--theme` and `--finish` (`flexible`, `professional`, `sketch` or `marker`), winning over the file's, or `--tabs <file>` for up to 20 tabs from a JSON list. `tab add` takes `--theme`, `--finish` and `--layout auto` or `preserve`; with no `--theme`, a new tab takes the design's own theme. `tab style` takes `--theme`, `--finish` and `--font`.
 
 </AppNote>
 

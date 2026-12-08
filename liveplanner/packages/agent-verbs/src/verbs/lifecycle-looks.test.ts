@@ -66,6 +66,7 @@ describe('project create with several tabs and a look', () => {
       'dash.json': '[{"name":"D","dashboard":{"tabs":"every"}}]',
       'both.json': '[{"name":"B","template":"kanban","elements":[{"id":"x"}]}]',
       'theme.json': '[{"name":"B","template":"kanban","theme":"nope"}]',
+      'typo.json': '[{"name":"B","tempalte":"kanban"}]',
     });
     expect(await refusalOf(projectCreate.run!(ctx, { name: 'X', theme: 'nope' }))).toMatchObject({
       code: 'usage',
@@ -79,6 +80,7 @@ describe('project create with several tabs and a look', () => {
       ['dash.json', 'tab 1: a dashboard is added once the plan exists'],
       ['both.json', 'tab 1: give a template or elements'],
       ['theme.json', 'the --tabs file is not a list of tabs: 0.theme: '],
+      ['typo.json', 'the --tabs file is not a list of tabs: tab 1: unknown key "tempalte"'],
     ] as const)
       expect(await refusalOf(projectCreate.run!(ctx, { name: 'X', tabs: file }))).toMatchObject({
         code: 'usage',

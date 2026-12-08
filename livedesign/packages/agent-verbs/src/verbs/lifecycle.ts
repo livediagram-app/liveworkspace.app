@@ -2,7 +2,7 @@
 // design is compiled by POST /api/designs and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
-import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
+import { firstTabTheme, strayTabKey } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -138,7 +138,11 @@ async function tabsFileOf(ctx: VerbContext, file: string, flags: StyleFlags, hin
       hint,
     });
   }
-  const checked = createTabs.safeParse(Array.isArray(parsed) ? parsed : [parsed]);
+  const list = Array.isArray(parsed) ? parsed : [parsed];
+  const stray = strayTabKey(list, Object.keys(createDesignTab.shape));
+  if (stray)
+    throw new VerbRefusal({ status: 400, code: 'invalid_value', message: `--tabs ${stray}`, hint });
+  const checked = createTabs.safeParse(list);
   if (!checked.success)
     throw new VerbRefusal({
       status: 400,

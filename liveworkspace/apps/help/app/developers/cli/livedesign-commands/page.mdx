@@ -23,10 +23,15 @@ export const metadata = helpMetadata({
 ```bash
 livedesign page ls "Brand kit"                                       # each page, its refs and layouts
 livedesign page set "Brand kit" --add logo --layout logo-icon-above  # add, lay out, move, copy or delete pages
+livedesign page set "Brand kit" --page 2 --background paper --locked  # its background, and lock it (--no-locked unlocks)
+livedesign page set "Brand kit" --changes pages.json                 # up to 50 changes from a JSON list
 livedesign page set "Brand kit" --page 3 --delete                    # a page and everything on it, for good
+livedesign tab render "Brand kit" --page 2 --png logo.png            # one page on its own, at its own size
 ```
 
-`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes`. Here `--add` takes `logo`, `wireframe`, `photo` or `model`, and every page of a tab is one kind. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
+`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"set","page":1,"locked":true}]`, checked before anything is sent; a 3D page's `model` change (its parts, plate and surface) goes in this list too. Here `--add` takes `logo`, `wireframe`, `photo` or `model`, and every page of a tab is one kind. `--page` names a page by id, place or name, and `--name`, `--size`, `--orientation`, `--layout`, `--move`, `--duplicate`, `--background` (a hex colour or `paper`), `--locked` or `--no-locked`, `--background-to-all` and `--delete` change it. Flags that would make two changes at once, or flags with `--changes`, are refused rather than one of them dropped. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
+
+`tab render --page` draws one page of a Pages tab on its own, at its own size, named by its place, id or name. Without it, `tab render` draws the whole tab.
 
 ## Components
 

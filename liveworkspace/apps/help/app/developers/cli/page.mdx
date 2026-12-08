@@ -110,6 +110,19 @@ If you have the older `@livediagram/cli` package installed, remove it first with
 - `liveworkspace auth …` signs in, checks or signs out for every app.
 - `liveworkspace skill install --to <dir>` writes every app's [agent skill](/help/developers/cli/coding-agents/).
 - `liveworkspace telemetry on` or `off` sets the [usage count](/help/developers/cli/sign-in-profiles-and-privacy/#what-the-cli-counts) for every app.
+- `liveworkspace find <words…>` searches every app at once: see [Find Across Every App](#find-across-every-app).
+
+## Find Across Every App
+
+```bash
+liveworkspace find launch                  # every app's files whose names hold "launch"
+liveworkspace find launch --kind plan      # only plans
+liveworkspace find launch -q               # the refs alone, one a line
+```
+
+`find` runs each app's own list and prints one line a match: its **ref**, its name and the app it is in. A ref is the file's kind and id, such as `plan:9f2c41d0-…`, the same form the [MCP server](/help/account-and-data/connect-ai-mcp/) uses. `--kind` keeps one kind (`diagram`, `plan`, `doc`, `design` or `knowledgebase`), `-q` prints the refs alone, and `--json` prints `{ "items": [{ "ref", "kind", "name", "app" }] }`. Any other flag, such as `--trash`, `--archived` or `--limit`, goes to every app's list. When one app fails (you are not signed in there, say), it prints that app's error and still lists the rest; the exit code is the first failure's.
+
+Every app's commands take a ref of their own kind wherever they take a file, so a ref from `find` or from an AI assistant pastes straight in: `liveplanner item ls plan:9f2c41d0-…`. A ref of another kind is refused with exit `2`, naming the app whose command takes it.
 
 ## Sign In
 

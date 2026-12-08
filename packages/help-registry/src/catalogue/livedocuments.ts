@@ -240,7 +240,7 @@ export const articles: Article[] = [
     description:
       "What only livedocuments' CLI does: articles as Markdown, and slides, infographics and flashcards as pages.",
     keywords:
-      'cli article markdown page slide slides infographic flashcard page designs layout render one slide export formats',
+      'cli article markdown page slide slides infographic flashcard page designs layout background locked changes render one slide version history restore export formats',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

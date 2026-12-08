@@ -34,7 +34,7 @@ Every error the CLI prints names what was wrong and suggests one command that fi
 
 ## Network and Host Errors
 
-**"could not reach …" (exit 7).** The CLI could not connect to the host it names. Check your connection, then check the host is the one you meant: `liveworkspace auth status` shows it. A `--host`, a host variable (such as `LIVEDIAGRAM_HOST`) or a profile may be pointing at a local server that is not running. Exit 7 is also a server failure; retry in a little while.
+**"could not reach …" (exit 7).** The CLI could not connect to the host it names, and its hint links this page. Check your connection, then check the host is the one you meant: `liveworkspace auth status` shows it. A `--host`, a host variable (such as `LIVEDIAGRAM_HOST`) or a profile may be pointing at a local server that is not running. Exit 7 is also a server failure; retry in a little while.
 
 **"No profile …" or "--host and --profile" (exit 2).** The profile is not in `~/.config/liveworkspace/config.toml`, or you gave both options: give one. An empty `LIVEWORKSPACE_PROFILE=` counts as unset.
 

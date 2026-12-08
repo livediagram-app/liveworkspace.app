@@ -22,7 +22,7 @@ export const metadata = helpMetadata({
 
 ```bash
 livediagram document ls                  # newest first; doc is short for document
-livediagram document ls billing          # names containing "billing"
+livediagram document ls billing          # names, or folder names, containing "billing"
 livediagram document ls --archived       # what you put away in Archived
 livediagram document ls --trash          # what you deleted, with how long each has left
 livediagram folder ls                    # your folders, as paths with their ids
@@ -64,7 +64,7 @@ livedocuments document view "Launch deck"   # one line per tab: its counts and r
 
 ```bash
 livedesign design ls                     # newest first; doc is short for design
-livedesign design ls logo                # names containing "logo"
+livedesign design ls logo                # names, or folder names, containing "logo"
 livedesign design ls --archived          # what you put away in Archived
 livedesign design ls --trash             # what you deleted, with how long each has left
 livedesign folder ls                     # your folders, as paths with their ids
@@ -83,6 +83,7 @@ Wherever a command takes a <Noun />, you can give:
 - its **name**, such as `"Auth flow"`;
 - the **start of its id**, such as `3f9c`;
 - a **link pasted from your browser**, including a share link, in which case the CLI acts through that link's access;
+- its **ref**, such as `plan:9f2c41d0-…`, as [`liveworkspace find`](/help/developers/cli/#find-across-every-app) and the MCP server print them (a ref of another app's kind is refused, naming that app);
 - a **file you pulled**, to read it offline: the overview (`view`), `tab ls` and `tab view` read a [pull file](/help/developers/cli/local-files/) with no sign-in, and any other command given one exits `2`.
 
 A name that matches more than one <Noun /> changes nothing: the CLI lists the matches so you can pick one. `--tab` works the same way, by a tab's name or the start of its id, and the first tab is used when you leave it out.
@@ -167,7 +168,7 @@ Add `--budget <n>` to fit a big tab to about that many tokens, `--only <ref>` fo
 
 ## Templates, Icons and Element Kinds
 
-A few commands read <AppName />'s catalogues rather than your <Noun plural />, which helps before writing anything:
+A few commands read <AppName />'s catalogues rather than your <Noun plural />, which helps before writing anything. `schema` is short for `schema view`:
 
 <AppNote app="livediagram">
 

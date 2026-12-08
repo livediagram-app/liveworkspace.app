@@ -257,7 +257,7 @@ export const articles: Article[] = [
     description:
       "What only livedesign's CLI does: pages, components and their instances, the image gallery and design lint.",
     keywords:
-      'cli page logo wireframe photo model component main instance detach image gallery upload lint export formats',
+      'cli page logo wireframe photo model component main instance detach background locked changes render one page image gallery upload lint export formats',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

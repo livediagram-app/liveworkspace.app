@@ -169,6 +169,7 @@ describe('document create, as create_document makes one', () => {
       'bad.json': 'nope',
       'none.json': '[]',
       'shape.json': '[{"elements":"x"}]',
+      'typo.json': '[{"name":"A","tempalte":"slide-deck"}]',
       'nums.json': '[1,2]',
     };
     const { ctx, seen } = setUp(files);
@@ -186,6 +187,10 @@ describe('document create, as create_document makes one', () => {
     );
     expect(await refused({ tabs: 'bad.json' })).toMatchObject({ message: '--tabs is not JSON' });
     expect(await refused({ tabs: 'none.json' })).toMatchObject({ code: 'usage' });
+    expect(await refused({ tabs: 'typo.json' })).toMatchObject({
+      code: 'usage',
+      message: expect.stringMatching(/^--tabs tab 1: unknown key "tempalte"; a tab takes /),
+    });
     expect(await refused({ tabs: 'shape.json' })).toMatchObject({
       message: expect.stringMatching(/^--tabs tab 1 elements: /),
     });

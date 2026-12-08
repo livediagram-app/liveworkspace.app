@@ -221,7 +221,7 @@ export const articles: Article[] = [
     description:
       "What only liveplanner's CLI does: cards, boards and card types, Sheets, forms, Automations and card threads.",
     keywords:
-      'cli item card items board column card type sheet cells csv form automations rule thread hand back flagged import trello asana jira linear',
+      'cli item card items apply board column rename swimlanes card size card type sheet cells csv apply design form automations rule thread needs response hand back flagged sent from import trello asana jira linear',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

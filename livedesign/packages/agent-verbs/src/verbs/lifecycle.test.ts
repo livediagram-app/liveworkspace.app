@@ -135,6 +135,7 @@ describe('design create: style, both sources, several tabs', () => {
     ]),
     'one.json': '{"name":"Solo","elements":[]}',
     'bad.json': '[{"theme":"nope"}]',
+    'typo.json': '[{"name":"A","tempalte":"logo-design"}]',
     'none.json': '[]',
     'junk.json': '{',
   };
@@ -209,6 +210,9 @@ describe('design create: style, both sources, several tabs', () => {
     expect(await refused({ name: 'S', tabs: 'bad.json' })).toMatchObject({
       code: 'invalid_value',
       message: expect.stringMatching(/^--tabs 0\.theme: /),
+    });
+    expect(await refused({ name: 'S', tabs: 'typo.json' })).toMatchObject({
+      message: expect.stringMatching(/^--tabs tab 1: unknown key "tempalte"; a tab takes name, /),
     });
     expect(await refused({ name: 'S', tabs: 'none.json' })).toMatchObject({
       message: expect.stringMatching(/^--tabs: /),

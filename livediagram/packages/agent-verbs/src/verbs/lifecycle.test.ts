@@ -222,6 +222,7 @@ describe('document create with a look, a layout and several tabs', () => {
     const { ctx } = creating({
       'bad.txt': 'flowchart LR',
       'none.json': '{"tabs":[]}',
+      'typo.json': '[{"name":"A","tempalte":"swot"}]',
       'two.json': JSON.stringify([
         { graph: { nodes: [{ id: 'a', label: 'A' }], edges: [] }, template: 'swot' },
       ]),
@@ -242,6 +243,9 @@ describe('document create with a look, a layout and several tabs', () => {
       code: 'invalid_value',
       message: 'none.json holds no tabs create can make',
       lines: [expect.stringMatching(/^tabs: /)],
+    });
+    expect(await refusal({ tabs: 'typo.json' })).toMatchObject({
+      message: expect.stringMatching(/^typo\.json: tab 1: unknown key "tempalte"; a tab takes /),
     });
     expect(await refusal({ tabs: 'two.json' })).toMatchObject({
       message: 'tab 1: give one of graph, mermaid, elements or template',

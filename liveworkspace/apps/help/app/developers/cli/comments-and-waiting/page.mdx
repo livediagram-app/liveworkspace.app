@@ -71,16 +71,60 @@ liveplanner splits comments in two. `thread` works the comment threads on cards 
 
 ```bash
 liveplanner thread ls "Sprint 14" --item "#12"
+liveplanner thread start "Sprint 14" "#12" "Is this still blocked?" --needs-response
 liveplanner thread reply "Sprint 14" th-3k9 "Fixed in #131."
+liveplanner thread resolve "Sprint 14" th-3k9           # and thread reopen
 liveplanner comment ls "Sprint 14"
 liveplanner comment add "Budget" 1e17 --cell B4 "Is hosting monthly or yearly?"
+liveplanner comment reply "Budget" 1e17 --cell B4 "Yearly, from April"
+liveplanner comment resolve "Budget" 1e17 --cell B4     # and comment reopen
 ```
+
+`thread start` begins a thread on a card in its built-in Comments field, or the one you name with `--field`.
 
 `thread edit` and `thread delete` work only on a comment an agent wrote; a deleted comment cannot be brought back. See [Comments and Presence for Agents](/help/developers/agent-comments-presence/#list-the-threads) for how threads are named.
 
 </AppNote>
 
-Comments the CLI adds are yours, since the token is, and are marked as written by AI. Agents cannot be @mentioned: they read new comments as they arrive, or on their next read.
+Comments the CLI adds are yours, since the token is, and are marked as written by AI. They stay out of people's Inbox, so an agent's progress notes do not ping anyone. When a comment asks people to answer or decide, add `--needs-response`: only then does it reach the Inbox of the people in the thread.
+
+<AppNote app="livediagram">
+
+```bash
+livediagram comment add "Auth flow" api "Keep three retries or drop to one?" --needs-response
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments comment add "Launch deck" n3 "Is the 14th confirmed?" --needs-response
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign comment add "Brand kit" n3 "Darker or lighter?" --needs-response
+```
+
+</AppNote>
+
+<AppNote app="livediagram,livedocuments,livedesign">
+
+`comment add` and `comment reply` take `--needs-response`.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+`thread start` and `thread reply` take `--needs-response`, and so do `comment add` and `comment reply`.
+
+</AppNote>
+
+Agents cannot be @mentioned: they read new comments as they arrive, or on their next read.
 
 ## Presence: Show What You Are Doing
 

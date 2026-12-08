@@ -158,6 +158,7 @@ livedocuments tab render "Launch deck" --page 3 --png slide-3.png   # one page o
 ```bash
 livedesign tab render "Brand kit" --png brand.png
 livedesign tab render "Brand kit" --svg brand.svg
+livedesign tab render "Brand kit" --page 2 --png logo.png   # one page on its own
 ```
 
 </AppNote>
@@ -167,6 +168,18 @@ livedesign tab render "Brand kit" --svg brand.svg
 <AppNote app="livedocuments">
 
 `--page` draws one page or slide on its own, counted from 1, at its own size (a 16:9 slide comes out 1920 by 1080). A page the tab does not have exits `3` and names `livedocuments page ls` to list them. Without `--page`, `tab render` draws every page side by side.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+`--page` draws one page of a Pages tab on its own, at its own size, named by its place, id or name. Without `--page`, `tab render` draws the whole tab.
+
+</AppNote>
+
+<AppNote app="livediagram">
+
+`--mermaid <file>` writes the tab's boxes and arrows as a Mermaid flowchart instead, or prints it with `-`: see [livediagram CLI Commands](/help/developers/cli/livediagram-commands/#back-to-mermaid).
 
 </AppNote>
 

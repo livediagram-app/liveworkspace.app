@@ -2,7 +2,7 @@
 // document is compiled by POST /api/documents and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
-import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
+import { firstTabTheme, strayTabKey } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -151,6 +151,12 @@ async function newTabsOf(
       'a list: [{"name":"Deck","template":"slide-deck"},{"name":"Notes","elements":[...]}]',
     );
   }
+  const stray = strayTabKey(parsed, Object.keys(createTabs.element.shape));
+  if (stray)
+    throw usage(
+      `--tabs ${stray}`,
+      'a list of 1 to 20: [{"name","template" or "elements","theme"}]',
+    );
   const tabs = createTabs.safeParse(parsed);
   if (!tabs.success)
     throw usage(

@@ -283,7 +283,7 @@ export const articles: Article[] = [
     description:
       'Read, build, edit and discuss your work from a terminal: install it, sign in, and your first five minutes.',
     keywords:
-      'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token getting started first five minutes overview',
+      'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token getting started first five minutes overview find ref refs every app',
     category: 'Developers',
     categorySlug: 'developers',
     apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
@@ -311,7 +311,7 @@ export const articles: Article[] = [
     description:
       'Change a tab one edit or many at once, preview it, undo it, and create, share and remove whole files.',
     keywords:
-      'cli edit element set add rm connect changeset apply revert undo dry run summary strict base wait held conflict create rename share archive trash restore delete tab add folder rules automations',
+      'cli edit element set add rm connect changeset apply revert undo dry run summary strict base wait held conflict create rename share archive trash restore delete tab add folder tab style theme finish font look rules automations',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
@@ -323,7 +323,7 @@ export const articles: Article[] = [
     description:
       'Answer comment threads, show people what your agent is doing, and wait for their reply.',
     keywords:
-      'cli comment reply resolve reopen thread presence status focus ttl wait watch stream change ctrl c agent ai collaborate',
+      'cli comment reply resolve reopen thread needs response inbox presence status focus ttl wait watch stream change ctrl c agent ai collaborate',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

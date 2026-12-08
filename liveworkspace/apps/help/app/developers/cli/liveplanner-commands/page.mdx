@@ -29,6 +29,7 @@ liveplanner item add "Sprint 14" --type bug --template "Bug Report"           # 
 liveplanner item move "Sprint 14" "#12" "In Progress"
 liveplanner item set "Sprint 14" "#12" --fields assignee=Sam --clear due
 liveplanner item rm "Sprint 14" "#12"
+liveplanner item apply "Sprint 14" -f changes.json   # several changes in order, each seeing the ones before it
 ```
 
 Cards are called items and go by their number (`#12`) or the start of their id; columns, card types and fields can be named in plain words. A plan with no board yet cannot take cards: the error says so and names `board add`. `item rm` deletes the card, with no command to bring it back, and its number is not used again.
@@ -36,6 +37,18 @@ Cards are called items and go by their number (`#12`) or the start of their id; 
 `item ls` lists every card unless you narrow it. `--type` and `--status` take a card type or a column, and repeat for several. `--query` keeps the cards whose title or description holds the text, and `--updated-since` the ones changed since a date or time (`2026-11-01`, `2026-11-01T09:00:00Z`). With either of those two, closed cards (in a done column such as Done, trashed or archived) are left out, as they are for an AI assistant, and the last line says how many: add `--include-closed` to list them too, or name their column with `--status`.
 
 To empty a field, name it in `--clear` (`--clear due`). A field that holds several values, such as Blocked By, also clears with `key=` and nothing after it (`--fields "Blocked By="`). `--fields` takes several `key=value` words at once (`--fields priority=High estimate=3`), or repeats. To flag a card for attention, set `--fields flagged=true` on `item add` or `item set`; `--clear flagged` (or `flagged=false`) takes the flag off, and `item ls` ends a flagged card's line with `flagged`.
+
+A value in `--fields` can be JSON: a list, an object or `null` is sent as that value, so a checklist, several owners or an empty date go in one word (`--fields 'checklist=[{"text":"Draft","done":false}]' 'owners=["Sam","Ana"]' due=null`). Any other value is read as before.
+
+```bash
+liveplanner item set "Sprint 14" "#12" --fields due=2026-03-10 --move-following
+liveplanner item add "Sprint 14" "Fix header" --sent-from livediagram:9b2e41d0:t1:e4
+```
+
+- `item set --move-following` moves the cards this one blocks, when a new start or due date leaves them starting too early, to just after it.
+- `item add --sent-from <app>:<item id>[:<tab id>[:<element id>]]` records where in another app a card came from, such as a box on a diagram. `--sent-text` gives the words it came from (the title by default), and `--connect-tabs` also connects that file and this plan as tabs.
+- A card added with no `--status` starts in the column the editor's **New** button for its type puts it in.
+- `item apply -f <file>` (or `-` for stdin) makes several card changes from a JSON list, in order: `add`, `set`, `move`, `delete` and `hand_back`, fields by name, such as `[{"op":"move","item":"#12","status":"Done"}]`. A refused change stops the rest, and the CLI says which landed.
 
 A card [handed to an AI assistant](/help/plan/cards/#hand-a-card-to-an-ai-assistant) is handed to a token:
 
@@ -53,13 +66,15 @@ liveplanner board add "Sprint 14" --preset sprint
 liveplanner board set "Sprint 14" Kanban --columns "To Do,Doing,Review,Done"
 liveplanner board set "Sprint 14" Kanban --add-widgets "Budget Sum,due"    # show widgets in the board's header
 liveplanner board set "Sprint 14" Kanban --remove-widgets people           # hide one again
+liveplanner board set "Sprint 14" Kanban --rename-columns Doing="In Progress" # rename a column, keeping its cards
+liveplanner board set "Sprint 14" Kanban --card-size minimal --swimlanes assignee
 liveplanner board import trello-board.json --project "Sprint 14" --preview # see what it would make
 liveplanner type ls "Sprint 14"                      # card types, their fields and card templates
 liveplanner type apply "Sprint 14" -f types.json     # add, change or delete card types
 ```
 
 - `board add` puts a board on a tab, from a preset (`kanban` by default, or `sprint`, `bug-triage`, `roadmap` and others) or columns by name.
-- `board set` changes a board's title, columns, card types, sorting (`--sort`), done columns (`--done`) or header widgets. `--add-widgets` and `--remove-widgets` take widget names or ids, separated by commas.
+- `board set` changes a board's title, columns, card types, sorting (`--sort`), done columns (`--done`) or header widgets. `--add-widgets` and `--remove-widgets` take widget names or ids, separated by commas. `--rename-columns old=new` renames a column in place, keeping its cards and WIP limit (repeat it for several). `--card-size` is `minimal` (one line) or `detailed` (every field), `--card-fields` names the built-in fields its cards show (or `none`), and `--swimlanes` groups the board by `assignee`, `type`, `priority`, `status` or a field (or `none`).
 - `board import <file>` makes a board from a **Trello** board's JSON, or an **Asana**, **Jira** or **Linear** CSV export: its columns, its cards with their fields and comments, and a card type for them. It goes on a new plan, or on one you have with `--project`; `--preview` prints the result and writes nothing.
 
 ## Sheets
@@ -73,9 +88,16 @@ liveplanner sheet get "Budget 2027" Costs A1:D20               # a sheet's cells
 liveplanner sheet get "Budget 2027" Costs --csv > costs.csv    # the range as CSV, values as shown
 liveplanner sheet set "Budget 2027" Costs B2 1200 =B2*12
 cat costs.csv | liveplanner sheet set "Budget 2027" Costs A1 --csv -
+liveplanner sheet add "Budget 2027" --title Summary --design summary.json   # a sheet laid out from a design
+liveplanner sheet apply "Budget 2027" Costs -f changes.json                 # formats, borders, charts and more
+liveplanner sheet insert-rows "Budget 2027" Costs 4 --count 2               # two rows before row 4; --after for after
+liveplanner sheet insert-cols "Budget 2027" Costs C                         # a column before C
+liveplanner sheet rm-cols "Budget 2027" Costs C:E                           # and rm-rows 3:5, for good
 ```
 
-`sheet set` writes values across a row from a cell, or the rows of a CSV file (`-` for stdin) from it; a value starting with `=` is a formula. `sheet get --csv` writes the range as the sheet shows it, so a formula comes out as its value, and a field a spreadsheet would run as a formula is made inert. `insert-rows`, `insert-cols`, `rm-rows` and `rm-cols` add or delete rows and columns; deleted ones cannot be brought back.
+`sheet set` writes values across a row from a cell, or the rows of a CSV file (`-` for stdin) from it; a value starting with `=` is a formula. `sheet get --csv` writes the range as the sheet shows it, so a formula comes out as its value, and a field a spreadsheet would run as a formula is made inert. `sheet insert-rows`, `sheet insert-cols`, `sheet rm-rows` and `sheet rm-cols` add or delete rows and columns, and formulas keep reading the cells they read; deleted ones cannot be brought back, and a formula that read them shows `#REF!`.
+
+`sheet add --design <file>` lays out a new sheet from a JSON design (a heading and blocks), as a template is laid out. `sheet apply -f <file>` (or `-` for stdin) makes any changes an AI assistant can make to a sheet, from a JSON list, in order, each seeing the sheet the ones before it left: set, design, clear, format, border, merge and unmerge, resize, rename, sort, freeze, filter, validation (dropdowns and checkboxes), conditional formats and charts. For example, `[{"op":"freeze","rows":1}]` freezes the top row. It prints a line for each change.
 
 ## Forms
 

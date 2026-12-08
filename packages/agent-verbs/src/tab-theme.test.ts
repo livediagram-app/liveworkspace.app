@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from '@liveworkspace/api-client';
-import { firstTabTheme } from './tab-theme';
+import { firstTabTheme, strayTabKey } from './tab-theme';
 
 const api = (answer: (url: string) => Response, seen: string[] = []) =>
   createApiClient({
@@ -47,5 +47,15 @@ describe('firstTabTheme', () => {
         [{ id: 'a' }],
       ),
     ).toBeUndefined();
+  });
+});
+
+describe('strayTabKey', () => {
+  it('names the first key a tab does not take, and passes anything else to the schema', () => {
+    expect(
+      strayTabKey([{ name: 'A' }, 3, null, { name: 'B', tempalte: 'x' }], ['name', 'template']),
+    ).toBe('tab 4: unknown key "tempalte"; a tab takes name, template');
+    expect(strayTabKey([{ name: 'A' }], ['name'])).toBeNull();
+    expect(strayTabKey({ name: 'A' }, ['name'])).toBeNull();
   });
 });

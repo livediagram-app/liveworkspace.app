@@ -2,7 +2,7 @@
 // project is compiled by POST /api/projects and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
-import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
+import { firstTabTheme, strayTabKey } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -109,7 +109,13 @@ async function seededTabsOf(ctx: VerbContext, path: string): Promise<Record<stri
   const tabs = await jsonFileOf(
     ctx,
     path,
-    z.array(createProjectTab).min(1).max(20),
+    z
+      .unknown()
+      .superRefine((list, c) => {
+        const stray = strayTabKey(list, Object.keys(createProjectTab.shape));
+        if (stray) c.addIssue({ code: 'custom', message: stray });
+      })
+      .pipe(z.array(createProjectTab).min(1).max(20)),
     'the --tabs file is not a list of tabs',
     TABS_HINT,
   );
