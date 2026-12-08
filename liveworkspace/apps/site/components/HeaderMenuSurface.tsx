@@ -119,7 +119,7 @@ export type HeaderMenuSurfaceProps = {
 
 /**
  * Drawn only while its menu is open. From `sm` it hangs from its button's right edge: both buttons stand at the bar's
- * right, and Support's menu, hung from its left edge, ran 54px off a 1024 or 1280px window. On a phone it spans the
+ * right, and Support's menu, hung from its left edge, ran 63px off a 1024 or 1280px window. On a phone it spans the
  * screen under the bar.
  */
 export function HeaderMenuSurface({
