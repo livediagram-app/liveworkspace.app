@@ -47,9 +47,11 @@ const htmlExpressions = (source: string) => [...source.matchAll(/\{\.\.\.htmlPro
 
 // Markup fed in unsanitised through the escape hatch (trustedConstant, builtMarkup) outside a layout: the random
 // UUID boot script, the editors' face-finish ink (built from geometry and stored colours that dropUnsafeColours
-// checked), and the Tab Style look cards' sample previews (the product's exporter, drawing its own sample). The Explorer's silent sign-in script comes from its layout, and the JSON-LD block is jsonScript's
+// checked), the Tab Style look cards' sample previews (the product's exporter, drawing its own sample), and the help
+// centre's lens boot script (fixed text reading only the page's attributes and the reader's own stored choice). The Explorer's silent sign-in script comes from its layout, and the JSON-LD block is jsonScript's
 // (JSON with < escaped). Everything else goes through sanitizedHtml.
 const BUILDER_MARKUP = [
+  'packages/help-site/src/components/Lens.tsx',
   'packages/ui/src/random-uuid-boot.ts',
   'packages/workbench/src/components/canvas/StickerView.tsx',
   'packages/workbench/src/components/canvas/face-finish-ink.ts',
