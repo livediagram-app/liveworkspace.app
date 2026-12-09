@@ -11,6 +11,7 @@ import type { QuickConnectDirection, QuickConnectKind } from '@/lib/canvas';
 import { QuickConnectRing } from '@/components/canvas/QuickConnectRing';
 import { useMindGrow } from '@/components/canvas/MindGrowContext';
 import { WEB_ROW_ACTION } from '@/lib/web-row-actions';
+import { takesNextStep } from '@/lib/next-step';
 
 // The four quick-connect "+" buttons around a single selected element (docs/specs/008-canvas/canvas-and-palette.md),
 // one per side, each opening its ring. Drawn in the canvas grips layer, above every element.
@@ -29,6 +30,7 @@ export function QuickConnectPluses({
   onAppendWebRow,
   onAddEntityField,
   onAddRelatedEntity,
+  onAddNextStep,
 }: {
   selectedElement: Element | undefined;
   bounds: Rect;
@@ -46,6 +48,8 @@ export function QuickConnectPluses({
   // Entities (docs/specs/009-elements/entity.md "Growing a model"): Add Field and Add Related Entity.
   onAddEntityField?: () => void;
   onAddRelatedEntity?: (side: QuickConnectDirection) => void;
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): absent in read-only.
+  onAddNextStep?: (elementId: string, side: QuickConnectDirection) => void;
 }) {
   const growMind = useMindGrow();
   const selectedIsTable = selectedElement?.type === 'table';
@@ -61,6 +65,8 @@ export function QuickConnectPluses({
           onAdd: () => onAppendWebRow(selectedElement.id),
         }
       : undefined;
+  // A shape or sticky note that takes a Next Step leads its ring with it.
+  const nextStepFrom = takesNextStep(selectedElement) && onAddNextStep ? selectedElement.id : null;
   // A concept graphic grows by its rows only: one "+" beneath it, offering just its add.
   const rowOnly = selectedElement?.type === 'shape' && isConceptShape(selectedElement.shape);
   const allSides = [
@@ -117,6 +123,9 @@ export function QuickConnectPluses({
                   onAddField: placement === 'below' ? onAddEntityField : undefined,
                 }
               : undefined
+          }
+          onNextStep={
+            nextStepFrom !== null ? () => onAddNextStep?.(nextStepFrom, placement) : undefined
           }
         />
       ))}

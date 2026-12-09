@@ -107,6 +107,11 @@ export type PlanContextValue = {
     before?: string | null;
     // The new item's id, when the caller opens it next.
     id?: string;
+    // The card template it starts from, counted as used once the card is made.
+    template?: string;
+    // Opened next to be named (a chip drag, a palette drop, a Gantt Add Card): removed if its panel closes with the
+    // card untouched (docs/specs/026-plan/plan-board.md "A card just made opens at once"). Needs `id`.
+    draft?: boolean;
     // Whether the card was made (false: refused, and the store put back).
   }) => Promise<boolean>;
   // Many new cards as one write and one undo step (a board's Import CSV); whether they were made. Absent outside

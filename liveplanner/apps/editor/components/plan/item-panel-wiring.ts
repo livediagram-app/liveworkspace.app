@@ -106,7 +106,7 @@ export function itemPanelProps(
     onOpenItem: (id, via) => ctx.openItem(id, via),
     trail: reads.trail,
     linkedGroups: reads.linkedGroups,
-    onAddLinked: (group, typeId, start) => {
+    onAddLinked: (group, typeId, start, template) => {
       // A new card of that type, already linked here, in its type's Default State, else the first status its type
       // uses; opened next. A template's values (`start`) under the link.
       const type = typeIn(ctx.types, typeId);
@@ -122,6 +122,7 @@ export function itemPanelProps(
         status,
         after: null,
         id,
+        ...(template ? { template } : {}),
       });
       ctx.openNewItem(id, 'ChildCard');
       track('Plan', 'Added', 'LinkedCard');

@@ -120,7 +120,7 @@ Every track shows its missions in one small panel, the **mission strip**, the sa
   column's settings, a card's panel), so it never sits over the window being worked in. It is measured again as the
   page changes (a panel opening, the window or the visible viewport resizing). (Owner, 2026-11-09: "Review the new
   tours on mobile, they break the UI, for example on planner it says to hit the Card Types, but it covers it".)
-- **Names the control.** Each mission rings the control it names (**Types**, **Add Card**, a column's cog) while it
+- **Names the control.** Each mission rings the control it names (**Card Types**, **Add Card**, a column's cog) while it
   is being done, the most specific one drawn on screen first, and names it in bold in its line. A control another
   window covers (the Add a Field picker over Add Field) is never ringed: the ring would float over that window.
 - **What it shows.** The track's name (**Practice Sprint**, **Card Types**, **Board Setup**, **Five Small Wins**,
@@ -185,8 +185,8 @@ The Practice Sprint's cards live **on this screen alone**:
 2. **Missions**, in order:
    - **Add a Card** (`add-card`): add a card from the first column's **Add Card**. While the sprint runs, a card
      added on its board (in one of its columns) is a practice card too: dashed, never sent, gone at the end unless
-     kept. Done when a practice card that was not dealt appears. Lesson: a new card lands where you add it, ready for
-     its title. Hints: where Add Card sits, then a ring round it.
+     kept. Done when a practice card that was not dealt appears. Lesson: a new card lands where you add it, and the title
+     box stays open for the next ([Add a card](plan-board.md#card-entry)). Hints: where Add Card sits, then a ring round it.
    - **Move one on** (`move-card`): drag a practice card into the next column. Done when any practice card leaves
      the first column. Lesson: work moves left to right; on a real card everyone in the plan sees it move. Hints:
      "Press and drag a dashed card to the right", then a ring round the next column. On a phone the instruction says
@@ -283,13 +283,13 @@ person's own, one undo step, and stays when the tour ends.
 Run on the board on screen, through the plan's own **Types** panel and type editor. The type made is real (the plan
 stores it, with an undo step as ever); the card added is a practice card.
 
-1. **Make a Card Type** (`make-type`): add a type from Types › Add Card Type and save it. Done when the plan has a
+1. **Make a Card Type** (`make-type`): add a type from Card Types › Add Card Type and save it. Done when the plan has a
    type it did not have at the start. Lesson: a type is a kind of card, with its own colour, glyph and fields.
-   Hints: a ring round **Types**, then round the editor's name field.
+   Hints: a ring round **Card Types**, then round the editor's name field.
 2. **Give It a Field** (`edit-type`): open the new type again and add a field. Done when its fields differ from how
-   it was first saved. Hints: a ring round Types, then round **Add Field**.
+   it was first saved. Hints: a ring round Card Types, then round **Add Field**.
 3. **Add One to the Board** (`use-type`): add a card of the new type from the first column's Add Card. A board that
-   names its types takes the new one as it is made, so Add Card offers it. The card is a practice card. Done when a
+   names its types takes the new one as it is made, so Add Card's type chip offers it. The card is a practice card. Done when a
    practice card of the new type appears.
 4. **The finish** (`outro`): "<Type> is ready." with **Keep the Type** and **Put It Back** (the type is deleted and the
    board's types are as they were). The practice card goes either way.

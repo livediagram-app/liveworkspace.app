@@ -2,6 +2,11 @@
 
 import type { ReactNode } from 'react';
 import {
+  clipExemptionPath,
+  useClipExemptions,
+  type ClipExemption,
+} from '@liveworkspace/workbench/lib/clip-exemptions';
+import {
   chartPageGrounds,
   elementPageSurfaces,
   isContinuousPage,
@@ -23,7 +28,11 @@ import {
 // on (docs/specs/007-editor/pages-mode.md "A dark page has light ink").
 
 /** The pages as one CSS clip path, in canvas coordinates (the world's origin): each page's sheet. */
-export function pagesClipPath(pages: readonly LaidOutPage[]): string {
+export function pagesClipPath(
+  pages: readonly LaidOutPage[],
+  // Boxes shown whatever the pages: the label editor's toolbar by a page's edge (lib/clip-exemptions.ts).
+  exempt: readonly ClipExemption[] = [],
+): string {
   // No page to show through: a clip that hides everything (an empty path would clip nothing).
   if (pages.length === 0) return 'polygon(0 0, 0 0, 0 0)';
   // A knowledgebase page has no paper to be cut off at (docs/specs/030-knowledgebase/page-surface.md): its writing
@@ -33,7 +42,7 @@ export function pagesClipPath(pages: readonly LaidOutPage[]): string {
     (page) =>
       `M${page.rect.x} ${page.rect.y}H${page.rect.x + page.rect.width}V${page.rect.y + page.rect.height}H${page.rect.x}Z`,
   );
-  return `path('${rects.join('')}')`;
+  return `path('${rects.join('')}${clipExemptionPath(exempt)}')`;
 }
 
 export function PageClip({
@@ -49,6 +58,8 @@ export function PageClip({
   layers?: Layer[];
   children: ReactNode;
 }) {
+  // The label editor's toolbar shows past a page's edge (useLabelToolbarPlacement).
+  const exempt = useClipExemptions();
   if (!pages) return <>{children}</>;
   const shown = pages;
   return (
@@ -57,7 +68,7 @@ export function PageClip({
         <div
           data-page-clip=""
           className="absolute inset-0 transition-[clip-path] duration-200 ease-out motion-reduce:transition-none"
-          style={{ clipPath: pagesClipPath(pages) }}
+          style={{ clipPath: pagesClipPath(pages, exempt) }}
         >
           {children}
         </div>

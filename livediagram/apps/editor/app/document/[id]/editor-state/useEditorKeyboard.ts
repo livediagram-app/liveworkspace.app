@@ -93,6 +93,7 @@ export function useEditorKeyboard({
     canGrowMindNode,
     cancelDrawShape,
     commitDraw,
+    nextStep,
     deleteMultiSelected,
     deleteSelected,
     duplicateMultiSelected,
@@ -105,7 +106,8 @@ export function useEditorKeyboard({
     whiteboardDock,
   } = fromCreation;
   const { bringSelectedToFront, sendSelectedToBack, toggleLockSelected } = fromStyle;
-  const { beginEdit, copySelection, nudgeSelection, typeIntoSelected } = fromInteraction;
+  const { beginEdit, copySelection, nudgeSelection, typeIntoSelected, takesTyping, landing } =
+    fromInteraction;
 
   // Zen / focus mode (docs/specs/007-editor/zen-mode.md). Flips the chrome-hidden flag and emits
   // the toggle telemetry BEFORE the state change (matches the dark-mode /
@@ -149,6 +151,11 @@ export function useEditorKeyboard({
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
     onTypeIntoSelected: typeIntoSelected,
+    holdsTyping: takesTyping,
+    landing,
+    // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): Tab along the flow, Cmd/Ctrl+Arrow on a side.
+    canAddNextStep: nextStep.can,
+    onAddNextStep: nextStep.add,
     // Dot voting from the keyboard (docs/specs/012-collaboration/blueprints/vote-keys.md).
     onVoteKey: voteKeyHandler(
       {

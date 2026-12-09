@@ -141,6 +141,8 @@ export function useEditorPlanData(
     // Which of this session's card writes may wait for the connection (offline-changes.md "Roles").
     level: participant.can.level,
     pushUndo: itemUndo.push,
+    // A new card closed untouched leaves no step (docs/specs/026-plan/plan-board.md "A card just made opens at once").
+    dropUndo: itemUndo.drop,
     onError: (message) => toast.error(message),
     // An undo of a card's delete puts it back on its threads (docs/specs/026-plan/items.md "Cards coming and going").
     threadsOf: (itemId) => cardThreadsRef.current?.threadsOf(itemId) ?? [],

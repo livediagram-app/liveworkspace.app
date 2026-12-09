@@ -12,6 +12,8 @@ import { COLUMN_ATTR } from './column-move-flip';
 import { columnBackgroundMenu } from './column-settings-request';
 import { CellAddRow } from './CellAddRow';
 import { AddCardButton } from './AddCardButton';
+import { CardEntryBox } from './CardEntryBox';
+import { entryDefaultType } from './card-entry';
 import { columnPartStyle } from './column-part';
 import { planBoardColumnHeads } from './PlanBoardColumnHeads';
 import { FilterEmptyHint } from './FilterEmptyHint';
@@ -114,6 +116,7 @@ function planBoardLaneCell(
     busy,
     mayAdd,
     addInHead,
+    startAdding,
     closeAdding,
     addInto,
     filterHidesAll,
@@ -158,6 +161,12 @@ function planBoardLaneCell(
   // Every type the board takes may be added in any cell: a type's left-out statuses only
   // stop a card moving there (docs/specs/026-plan/item-types.md "An item type").
   const cellTypes = addTypes;
+  // The cell's title box, open (plan-board.md "Add a card"): the chip's type, else the column's.
+  const entryType =
+    mayAdd && isAdding
+      ? (cellTypes.find((t) => t.id === adding.start?.type) ??
+        entryDefaultType(cellTypes, col.column.status))
+      : undefined;
   // A phone's covering board: the bottom controls' clearance inside its last cells, so the columns run to the foot and
   // their last cards still scroll up clear of the controls (phone-board.ts endClearance).
   const clearance =
@@ -215,16 +224,25 @@ function planBoardLaneCell(
           onShowAll={canFilter ? showAll : undefined}
         />
       ) : null}
-      {mayAdd && !addInHead ? (
+      {entryType ? (
+        <CardEntryBox
+          // A chip's press on an open box starts it afresh with its own type.
+          key={adding?.start ? `${adding.start.type}:${adding.start.template ?? ''}` : 'column'}
+          palette={palette}
+          types={cellTypes}
+          type={entryType}
+          {...(adding?.start ? { start: adding.start } : {})}
+          columnName={col.column.name}
+          onAdd={addInto(col.column.status, lane, cell)}
+          onClose={closeAdding}
+        />
+      ) : mayAdd && !addInHead ? (
         // It folds away while a drop gap shows here (plan-board.md "Add Card steps aside").
         <CellAddRow folded={!!slotHere} gap={simplified ? 6 : 8}>
           <AddCardButton
             palette={palette}
-            types={cellTypes}
             label={firstEmpty ? 'Add Your First Card' : 'Add Card'}
-            open={isAdding}
-            onClosed={closeAdding}
-            onAdd={addInto(col.column.status, lane, cell)}
+            onStart={() => startAdding({ status: col.column.status, laneKey: lane.key })}
           />
         </CellAddRow>
       ) : null}

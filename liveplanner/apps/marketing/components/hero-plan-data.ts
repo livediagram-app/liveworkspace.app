@@ -119,7 +119,7 @@ export const QUICK: CardDef = {
 export const QUICK_COLUMN = 1;
 
 // The board as it rests, once both cards have moved and the quick add has landed: what its bar
-// (PlanBoardBar in hero-editor-chrome.tsx, "33% done · 4/12") and the counts agree with.
+// (PlanBoardBar in hero-editor-chrome.tsx, "4 of 12 done") and the counts agree with.
 export function settledColumns(): CardDef[][] {
   const cols = COLUMNS.map((c) => [...c.cards]);
   for (const m of MOVES) cols[m.to]!.push(cols[m.from]!.pop()!);

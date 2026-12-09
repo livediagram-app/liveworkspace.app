@@ -122,6 +122,7 @@ export function useEditorInteraction({
   const {
     addImageFromGallery,
     canGrowMindNode,
+    nextStep,
     connectArrowTo,
     connectSourceId,
     dropIconElementOnShape,
@@ -158,6 +159,8 @@ export function useEditorInteraction({
     commitHeaderSize,
     cancelEdit,
     typeIntoSelected,
+    takesTyping,
+    landing,
     selectElement,
     toggleInMultiSelect,
   } = useSelectionEditing({
@@ -202,7 +205,8 @@ export function useEditorInteraction({
     lockedByOther,
     layerInertIds,
     scrollIntoView,
-    ownsTabKey: canGrowMindNode,
+    // A mind node, a flowchart step and a shape that takes a Next Step all grow on Tab.
+    ownsTabKey: (id) => canGrowMindNode(id) || nextStep.can(id),
   });
 
   // Vote-results review (docs/specs/012-collaboration/session-tools.md): the local walkthrough of revealed top
@@ -372,6 +376,8 @@ export function useEditorInteraction({
     copySelection,
     nudgeSelection,
     typeIntoSelected,
+    takesTyping,
+    landing,
     view: {
       // Clipboard copy, also exposed to the event-storming note menu (docs/specs/021-event-storming/event-storming.md),
       // plus paste + its enabled flag for the canvas menu's Paste row.

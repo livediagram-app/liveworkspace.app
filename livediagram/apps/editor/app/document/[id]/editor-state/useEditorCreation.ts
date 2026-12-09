@@ -39,6 +39,7 @@ import type { EditorPresenceSlice } from './useEditorPresence';
 import type { EditorEditingSlice } from './useEditorEditing';
 import type { EditorLayersSlice } from './useEditorLayers';
 import { restingTool } from '@/hooks/editor/useModeDefaultTool';
+import { useNextStep } from '@/hooks/canvas/useNextStep';
 import type { EditorTabsSlice } from './useEditorTabs';
 import type { EditorRoomSlice } from './useEditorRoom';
 
@@ -83,6 +84,7 @@ export function useEditorCreation({
     activeId,
     editingId,
     readSelection,
+    setEditCursorAtEnd,
     setEditingId,
     setFormatSourceId,
     setMultiSelectedIds,
@@ -227,6 +229,18 @@ export function useEditorCreation({
     useMindGrowth(growthOpts),
     flowchartGrowth,
   );
+
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): the ring's first option on a shape or a
+  // sticky note, Tab and Cmd/Ctrl+Arrow. An Editor's: it adds structure.
+  const nextStep = useNextStep({
+    activeTab,
+    commit,
+    styleNewElement: styleMemory.styleNewElement,
+    setSelectedId,
+    setEditingId,
+    setEditCursorAtEnd,
+    editsBlocked: structureCreateBlocked || isReadOnly,
+  });
 
   // Edit Outline (docs/specs/009-elements/mind-node.md "Edit Outline"). See useMindOutline.
   const mindOutline = useMindOutline({
@@ -429,6 +443,7 @@ export function useEditorCreation({
     canGrowMindNode,
     cancelDrawShape,
     commitDraw,
+    nextStep,
     connectArrowTo,
     connectSourceId,
     deleteMultiSelected,
@@ -446,6 +461,7 @@ export function useEditorCreation({
     whiteboardDock,
     view: {
       whiteboardDock,
+      nextStep,
       addArrow,
       addIcon,
       addSticker,

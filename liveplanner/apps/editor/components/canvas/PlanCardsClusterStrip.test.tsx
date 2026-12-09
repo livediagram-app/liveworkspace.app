@@ -32,7 +32,10 @@ describe('the Plan strip’s names', () => {
   it('names every button beside its icon on a wide desktop, in order', () => {
     dock.names = true;
     strip();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Trash1', 'Types']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Trash1',
+      'Card Types',
+    ]);
     // The accessible names stay the fuller labels.
     expect(screen.getByRole('button', { name: 'Open Card Types' })).toBeTruthy();
     const trash = screen.getByRole('button', { name: 'Open the Trash, 1 card' });

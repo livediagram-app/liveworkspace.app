@@ -92,10 +92,10 @@ export function sprintMissions(shape: SprintShape): Mission<SprintCtx>[] {
   const add: Mission<SprintCtx> = {
     id: 'add-card',
     title: 'Add a Card',
-    why: `Press **Add Card** in ${shape.firstName} and pick a type.`,
+    why: `Press **Add Card** in ${shape.firstName}, type a title and press Enter.`,
     points: [`${cellOf(shape.boardId, shape.firstStatus)} [data-add-card-trigger]`],
     lesson:
-      'A new card lands where you add it, and opens so you can name it. This one is practice too: name it, then close it.',
+      'A new card lands where you add it, and the box stays open for the next. This one is practice too. Press Escape when you are done.',
     onPage: true,
     hints: [
       { text: `Add Card sits at the foot of ${shape.firstName}, under the dashed cards.` },

@@ -114,18 +114,18 @@ export function planBoardViewHeader(v: PlanBoardViewValues) {
         }) ? (
           canEditCards ? (
             <BoardCardTypeChips
-              setup={setup}
               projection={projection}
               types={addTypes}
               palette={palette}
+              onStart={v.startAdding}
             />
           ) : (
             <span inert aria-hidden className="contents" data-held-chips="">
               <BoardCardTypeChips
-                setup={setup}
                 projection={projection}
                 types={addTypes}
                 palette={palette}
+                onStart={v.startAdding}
               />
             </span>
           )

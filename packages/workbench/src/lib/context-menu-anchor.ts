@@ -15,24 +15,41 @@ const CONTEXT_MENU_WIDTH = 224;
 // selection ring isn't tucked under the menu's edge.
 const GAP = 8;
 
+// The least room under an element, in screen px, for the menu to open there when neither side has room (a wide
+// element, a slide's title across the window): a few of its rows show before it scrolls. With less, ContextMenu's
+// own clamp would push the menu back up over the element (docs/specs/008-canvas/canvas-and-palette.md "The element
+// menu sits beside its element").
+export const MENU_BELOW_MIN_ROOM = 200;
+
 // Given an element's on-screen rect (DOMRect-like), return the screen-space
 // (x, y) the context menu's top-left should sit at: the element's top-right
 // corner + a gap, or its top-left minus the menu width + gap when there isn't
-// room on the right. Vertical clamping is left to ContextMenu itself.
-export function elementMenuAnchor(rect: { left: number; right: number; top: number }): {
+// room on the right. When neither side has room, under the element (its rect's
+// `bottom` given) if the window leaves MENU_BELOW_MIN_ROOM there, so the menu
+// never covers the selection; only an element with no room beside or below it
+// gets the menu over it. Vertical clamping is left to ContextMenu itself.
+export function elementMenuAnchor(rect: {
+  left: number;
+  right: number;
+  top: number;
+  bottom?: number;
+}): {
   x: number;
   y: number;
 } {
-  const fitsRight =
-    typeof window !== 'undefined' && window.innerWidth - rect.right >= CONTEXT_MENU_WIDTH + GAP;
-  let x = fitsRight ? rect.right + GAP : rect.left - CONTEXT_MENU_WIDTH - GAP;
-  // When neither side fully fits (a wide element in a narrow window) the
-  // left-side fallback lands off-screen; clamp into the viewport so the menu
-  // stays reachable even if it must then overlap the element.
-  if (typeof window !== 'undefined') {
-    x = Math.min(Math.max(x, GAP), window.innerWidth - CONTEXT_MENU_WIDTH - GAP);
+  const leftX = rect.left - CONTEXT_MENU_WIDTH - GAP;
+  if (typeof window === 'undefined') return { x: leftX, y: rect.top };
+  const vw = window.innerWidth;
+  const clampX = (x: number) => Math.min(Math.max(x, GAP), vw - CONTEXT_MENU_WIDTH - GAP);
+  if (vw - rect.right >= CONTEXT_MENU_WIDTH + GAP) return { x: rect.right + GAP, y: rect.top };
+  if (leftX >= GAP) return { x: leftX, y: rect.top };
+  // Neither side has room (a wide element in a narrow window): under it, at its left edge, when there is room.
+  if (rect.bottom !== undefined && window.innerHeight - rect.bottom - GAP >= MENU_BELOW_MIN_ROOM) {
+    return { x: clampX(rect.left), y: rect.bottom + GAP };
   }
-  return { x, y: rect.top };
+  // Nowhere clear of it: the left-side fallback would land off-screen, so clamp
+  // into the viewport and the menu stays reachable, though it must overlap.
+  return { x: clampX(leftX), y: rect.top };
 }
 
 // The menu that opens beside a label being edited (useEditModeContextMenu): beside the element AND its floating text

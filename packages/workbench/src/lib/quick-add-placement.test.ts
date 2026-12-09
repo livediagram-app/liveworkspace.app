@@ -91,3 +91,31 @@ describe('quickAddPlacement — non-boxed elements', () => {
     expect(place(els, 'right')).toEqual({ dx: 140, dy: 0 });
   });
 });
+
+describe('quickAddPlacement — a floor on the gap', () => {
+  const right = (elements: ShapeElement[]) =>
+    quickAddPlacement({
+      elements,
+      ids: new Set(['src']),
+      baseBounds: base,
+      direction: 'right',
+      minGap: 80,
+    });
+
+  it('widens a lone default gap and a tight neighbour gap to the floor', () => {
+    expect(right([square({ id: 'src' })])).toEqual({ dx: 180, dy: 0 });
+    // 12px to the left.
+    expect(right([square({ id: 'src' }), square({ id: 'n', x: -112 })])).toEqual({
+      dx: 180,
+      dy: 0,
+    });
+  });
+
+  it('keeps a wider neighbour gap, so a chain holds its rhythm', () => {
+    // 120px to the left.
+    expect(right([square({ id: 'src' }), square({ id: 'n', x: -220 })])).toEqual({
+      dx: 220,
+      dy: 0,
+    });
+  });
+});

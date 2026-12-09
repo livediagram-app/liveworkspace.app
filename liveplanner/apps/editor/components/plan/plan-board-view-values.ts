@@ -19,10 +19,14 @@ import type { ColumnTone } from './column-tones';
 import type { boardLook } from './phone-board';
 import type { useColumnReorder } from './useColumnReorder';
 import type { CellCardsBase } from './PlanBoardCellCards';
-import type { NewCard } from './AddCardPopover';
+import type { NewCard } from './card-template-start';
+import type { EntryAdd } from './CardEntryBox';
 import type { usePlanTextScale } from './PlanTextScaleContext';
 import type { useBoardSelection } from '@/hooks/plan/useBoardSelection';
 import type { pickableStatuses } from './column-status-picks';
+
+// A cell's open title box: its column's status, its lane, and the card a chip started it with (its type, a template).
+export type EntryCell = { status: string; laneKey: string; start?: NewCard };
 
 export interface PlanBoardViewValues {
   element: ShapeElement;
@@ -68,13 +72,11 @@ export interface PlanBoardViewValues {
   frameColumn: ((header: HTMLElement) => void) | null;
   addInHead: boolean;
   mayAdd: boolean;
-  adding: { status: string; laneKey: string } | null;
-  closeAdding: () => void;
-  addInto: (
-    status: string,
-    lane: LaneHead | undefined,
-    cell: readonly Item[],
-  ) => (card: NewCard) => void;
+  // The cell whose title box is open (docs/specs/026-plan/plan-board.md "Add a card").
+  adding: EntryCell | null;
+  startAdding: (cell: EntryCell) => void;
+  closeAdding: (how: 'cancel' | 'done') => void;
+  addInto: (status: string, lane: LaneHead | undefined, cell: readonly Item[]) => EntryAdd;
   toneOf: (id: string) => ColumnTone | { palette: PlanPalette; bar: undefined };
   toggleColumn: (columnId: string) => void;
   reorder: ReturnType<typeof useColumnReorder>;

@@ -270,26 +270,28 @@ function HeaderBox({
   );
 }
 
-/** The completion widget: a ring, the percent and "done · n/m". completionW(...) wide. */
-function completionW(pct: number, of: string): number {
-  return 17 + textW(`${pct}%`, 12) + 3 + textW(`done · ${of}`) + 6;
+/** The completion widget: a ring, then "n of m done" in words (the editor's, Work Tracker 1644). completionW(...)
+ *  wide. */
+function completionW(done: number, total: number): number {
+  return 17 + textW(`${done}`, 12) + 3 + textW(`of ${total} done`) + 6;
 }
 
 export function CompletionWidget({
   x,
   y,
-  pct,
-  of,
+  done,
+  total,
 }: {
   x: number;
   y: number;
-  pct: number;
-  of: string;
+  done: number;
+  total: number;
 }) {
   const r = 4;
   const c = 2 * Math.PI * r;
+  const pct = total ? (done / total) * 100 : 0;
   return (
-    <HeaderBox x={x} y={y} w={completionW(pct, of)}>
+    <HeaderBox x={x} y={y} w={completionW(done, total)}>
       <circle
         cx={x + 9}
         cy={y + 7.5}
@@ -309,10 +311,10 @@ export function CompletionWidget({
         transform={`rotate(-90 ${x + 9} ${y + 7.5})`}
       />
       <Label x={x + 16} y={y + 8} size={9} weight={700} tone="strong">
-        {`${pct}%`}
+        {`${done}`}
       </Label>
-      <Label x={x + 17 + textW(`${pct}%`, 12) + 3} y={y + 8} size={9} tone="body">
-        {`done · ${of}`}
+      <Label x={x + 17 + textW(`${done}`, 12) + 3} y={y + 8} size={9} tone="body">
+        {`of ${total} done`}
       </Label>
     </HeaderBox>
   );

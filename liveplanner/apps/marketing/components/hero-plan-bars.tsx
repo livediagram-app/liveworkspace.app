@@ -74,13 +74,13 @@ function PlanBoardBar() {
           />
         </Glyph>
         <span className="text-optical-line font-semibold text-slate-800 dark:text-slate-100">
-          33%
+          4
         </span>
-        <span className="text-optical-line">done · 4/12</span>
+        <span className="text-optical-line">of 12 done</span>
       </span>
       <span className={`${chip} text-emerald-700 dark:text-emerald-300`}>
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        <span className="text-optical-line">Within WIP</span>
+        <span className="text-optical-line">Within work limits</span>
       </span>
       <span className={`${chip} hidden w-24 text-slate-400 @[600px]:flex`}>
         <SearchIcon size={8} />

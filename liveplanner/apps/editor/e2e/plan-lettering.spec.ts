@@ -65,10 +65,10 @@ test('a card’s title draws in the tab’s face and its pills in the UI face', 
     .getByRole('button', { name: /add card/i })
     .nth(1)
     .click();
-  await page.getByRole('menuitem', { name: /^Task$/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  // Add Card's title box (docs/specs/026-plan/plan-board.md "Add a card"): a title and Enter, then Escape to stop.
+  await page.getByRole('textbox', { name: /^Card title in / }).fill('New task');
+  await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   const card = board.locator('[data-plan-card]').filter({ hasText: 'New task' }).first();
   await expect(card).toBeVisible();

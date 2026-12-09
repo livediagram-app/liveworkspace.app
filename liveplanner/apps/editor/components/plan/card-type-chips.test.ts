@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ITEM_TYPES,
-  presetSetup,
-  projectBoard,
-  type Item,
-  type PlanBoardSetup,
-} from '@liveplanner/items';
+import { ITEM_TYPES, presetSetup, projectBoard, type PlanBoardSetup } from '@liveplanner/items';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
-import { chipClickCell, chipsShown } from './card-type-chips';
+import { chipEntryCell, chipsShown } from './card-type-chips';
 
 // docs/specs/026-plan/plan-board.md "Card type chips".
 const kanban = presetSetup('kanban');
@@ -45,19 +39,13 @@ describe('who sees the card type chips', () => {
   });
 });
 
-describe('where a chip’s click adds its card', () => {
-  const card = (id: string, status: string, rank: string): Item =>
-    ({ id, key: 1, type: 'task', rank, fields: { title: id, status } }) as unknown as Item;
-
-  it('adds to the column of the type’s starting status, after its last card', () => {
-    const items = new Map([
-      ['a', card('a', 'todo', 'a0')],
-      ['b', card('b', 'todo', 'a1')],
-    ]);
-    const projection = projectBoard(kanban, items, undefined, ITEM_TYPES, statusNames);
-    const at = chipClickCell(kanban, projection, ITEM_TYPES, 'task', statusNames);
-    expect(at).toMatchObject({ type: 'task', status: 'todo', after: 'b', columnName: 'To Do' });
-    expect(at?.fields.title).toBe('New task');
+describe('where a chip’s click opens its title box (Work Tracker 1642)', () => {
+  it('opens in the column of the type’s starting status, in the first row', () => {
+    const projection = projectBoard(kanban, new Map(), undefined, ITEM_TYPES, statusNames);
+    expect(chipEntryCell(projection, ITEM_TYPES, 'task', statusNames)).toEqual({
+      status: 'todo',
+      laneKey: projection.lanes[0]!.key,
+    });
   });
 
   it('falls back to the board’s first column when it has no column for the starting status', () => {
@@ -67,24 +55,23 @@ describe('where a chip’s click adds its card', () => {
     };
     const names = new Map(setup.columns.map((c) => [c.status, c.name]));
     const projection = projectBoard(setup, new Map(), undefined, ITEM_TYPES, names);
-    const at = chipClickCell(setup, projection, ITEM_TYPES, 'task', names);
-    expect(at).toMatchObject({ status: setup.columns[0]!.status, after: null });
+    expect(chipEntryCell(projection, ITEM_TYPES, 'task', names)?.status).toBe(
+      setup.columns[0]!.status,
+    );
   });
 
-  it('takes the first row’s field on a board with swimlanes', () => {
+  it('opens in the first row on a board with swimlanes', () => {
     const setup: PlanBoardSetup = { ...kanban, swimlaneBy: 'priority' };
     const projection = projectBoard(setup, new Map(), undefined, ITEM_TYPES, statusNames);
     expect(projection.swimlanes).toBe(true);
-    const at = chipClickCell(setup, projection, ITEM_TYPES, 'task', statusNames);
-    const lane = projection.lanes[0]!;
-    expect(at?.fields).toMatchObject({ title: 'New task' });
-    if (lane.value !== null && lane.value !== undefined)
-      expect(at?.fields.priority).toBe(lane.value);
+    expect(chipEntryCell(projection, ITEM_TYPES, 'task', statusNames)?.laneKey).toBe(
+      projection.lanes[0]!.key,
+    );
   });
 
-  it('adds nothing on a board with no columns', () => {
+  it('opens nothing on a board with no columns', () => {
     const setup: PlanBoardSetup = { ...kanban, columns: [] };
     const projection = projectBoard(setup, new Map(), undefined, ITEM_TYPES, statusNames);
-    expect(chipClickCell(setup, projection, ITEM_TYPES, 'task', statusNames)).toBeNull();
+    expect(chipEntryCell(projection, ITEM_TYPES, 'task', statusNames)).toBeNull();
   });
 });

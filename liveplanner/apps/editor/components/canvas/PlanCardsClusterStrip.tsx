@@ -91,7 +91,7 @@ export function PlanCardsClusterStrip({
             hoverTitle="Card Types"
             hoverDescription="The kinds of card this plan's boards hold, and the fields each one has."
             icon={<PlanCardsIcon size={18} />}
-            name="Types"
+            name="Card Types"
             dataTourId="card-types"
             popoverOpen={types.open}
             onTogglePopover={types.onToggle}

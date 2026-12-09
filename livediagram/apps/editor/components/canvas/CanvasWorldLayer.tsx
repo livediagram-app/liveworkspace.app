@@ -82,10 +82,11 @@ export function CanvasWorldLayer({
   const { canvasTool, pendingDraw, elements } = props;
   const elementsInert = elementsInertTool(canvasTool);
   // Mind map (docs/specs/009-elements/mind-node.md): the growers the label editor and the "+" reach.
-  const { onGrowMindNode, onAbandonMindNode } = props;
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): Tab in a shape's label editor adds the next one.
+  const { onGrowMindNode, onAbandonMindNode, nextStep } = props;
   const mindGrow = useMemo(
-    () => ({ grow: onGrowMindNode, abandon: onAbandonMindNode }),
-    [onGrowMindNode, onAbandonMindNode],
+    () => ({ grow: onGrowMindNode, abandon: onAbandonMindNode, nextStep }),
+    [onGrowMindNode, onAbandonMindNode, nextStep],
   );
   // The Edit Outline badge on each map root (MindOutlineContext).
   const mindOutlineBadges = useMindOutlineBadges(

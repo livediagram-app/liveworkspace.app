@@ -3,9 +3,35 @@
 // with its "Selected Text" caption, when centring would run it off an edge (a label near the left edge of a phone,
 // Work Tracker 1313).
 
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { measuredBox } from '../../hooks/canvas/useEdgeAwarePlacement';
 import { clampToViewport } from '../../lib/clamp-to-viewport';
+import { setClipExemption, toClipLayerBox } from '../../lib/clip-exemptions';
+
+// What the toolbar shows of itself: the bar with its caption, and a menu it holds open (the block type, alignment).
+const TOOLBAR_POPUPS = '[role="menu"], [role="listbox"], [role="dialog"]';
+// Room kept round the toolbar's box past a page clip, so its shadow is not cut square.
+const EXEMPTION_PAD = 8;
+
+/** The toolbar's whole box on screen: the bar, its caption and any menu it holds open. */
+export function toolbarScreenBox(toolbar: Element): {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+} {
+  const b = measuredBox(toolbar);
+  let { left, top, right, bottom } = b;
+  for (const el of toolbar.querySelectorAll(TOOLBAR_POPUPS)) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    left = Math.min(left, r.left);
+    top = Math.min(top, r.top);
+    right = Math.max(right, r.right);
+    bottom = Math.max(bottom, r.bottom);
+  }
+  return { left, top, right, bottom };
+}
 
 // The editor's top, in screen px, under which the toolbar has no room above it: the toolbar and its gap.
 export const FLIP_BELOW_TOP = 52;
@@ -22,6 +48,32 @@ export function useLabelToolbarPlacement(
 ): { placeBelow: boolean; shift: ToolbarShift } {
   const [placeBelow, setPlaceBelow] = useState(false);
   const [shift, setShift] = useState(NO_SHIFT);
+  const exemptionId = useId();
+  const exemptRef = useRef<(() => void) | null>(null);
+
+  // Inside a page clip (Pages mode), the toolbar shows past the page's edge: its box goes on the clip's exemptions
+  // (lib/clip-exemptions.ts), re-measured as a menu of its own opens or closes, and taken off as the edit ends.
+  useEffect(() => {
+    const toolbar = toolbarRef.current;
+    const exempt = () => {
+      const layer = toolbarRef.current?.closest<HTMLElement>('[data-page-clip]');
+      if (!layer || !toolbarRef.current) return setClipExemption(exemptionId, null);
+      setClipExemption(
+        exemptionId,
+        toClipLayerBox(layer, toolbarScreenBox(toolbarRef.current), EXEMPTION_PAD),
+      );
+    };
+    exemptRef.current = exempt;
+    const observer =
+      toolbar && typeof MutationObserver !== 'undefined' ? new MutationObserver(exempt) : null;
+    if (toolbar) observer?.observe(toolbar, { childList: true, subtree: true });
+    exempt();
+    return () => {
+      observer?.disconnect();
+      exemptRef.current = null;
+      setClipExemption(exemptionId, null);
+    };
+  }, [exemptionId, toolbarRef]);
 
   // Flip on the EDITOR (a fixed reference), not the toolbar: the toolbar moves when it flips, which would otherwise
   // ping-pong. The slide is worked out from where the toolbar would sit with none (the live rect less the slide in
@@ -42,6 +94,7 @@ export function useLabelToolbarPlacement(
       // Whole px, kept unless it moves by more than one: a slid box's rect comes back a few hundred-thousandths of a
       // px off its slide, so an exact answer changed on every measure and re-rendered without end (seen at 450 px).
       if (Math.abs(x - shift.x) > 1 || Math.abs(y - shift.y) > 1) setShift({ x, y });
+      exemptRef.current?.();
     };
     measure();
     window.addEventListener('scroll', measure, true);

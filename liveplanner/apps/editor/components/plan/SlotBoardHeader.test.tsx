@@ -68,14 +68,14 @@ describe('a slot column head', () => {
 
   it('counts against a WIP limit, warning-coloured over it', () => {
     render(<SlotColumnHeader col={column({ wipLimit: 2 }, 3, true)} palette={palette} />);
-    const badge = screen.getByLabelText('3 of a WIP limit of 2, over the limit');
+    const badge = screen.getByLabelText('3 of 2 max, over the limit');
     expect(badge.textContent).toBe('3 / 2');
     expect(badge.style.color).toBeTruthy();
     cleanup();
     render(
       <SlotColumnHeader col={column({ wipLimit: 3, color: '#16a34a' }, 2)} palette={palette} />,
     );
-    expect(screen.getByLabelText('2 of a WIP limit of 3').textContent).toBe('2 / 3');
+    expect(screen.getByLabelText('2 of 3 max').textContent).toBe('2 / 3');
   });
 
   it('frames its column on a tap of the head, never of its +', () => {

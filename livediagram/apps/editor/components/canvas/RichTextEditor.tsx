@@ -20,7 +20,8 @@ function LabelToolbar({ onPatch, ...props }: LabelToolbarProps<BoxedElement>) {
 }
 
 // On a mind node (or a flowchart step), Tab and Enter commit the label and grow the next node, and Escape keeps
-// what was typed; a no-op for every other element, and outside the editor canvas (share view, embed, exports)
+// what was typed; on a shape or sticky note that takes a Next Step, Tab keeps the label and adds the next step
+// (docs/specs/008-canvas/canvas-and-palette.md "Next Step"); a no-op for every other element, and outside the editor canvas (share view, embed, exports)
 // where there is no grower.
 function useMindKeys(session: LabelKeySession<BoxedElement>): (e: KeyboardEvent) => boolean {
   return useMindLabelKeys(session).onMindKeyDown;

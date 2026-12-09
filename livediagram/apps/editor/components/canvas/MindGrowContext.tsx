@@ -21,6 +21,9 @@ type MindGrow = {
   // the Tab pressed one time too many. Removes it (and its connector) and
   // selects its parent. False when the node isn't one to remove.
   abandon: (id: string) => boolean;
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): Tab in the label editor of a shape or sticky
+  // note that takes one commits the label and adds the next step along the flow. Absent where none may be added.
+  nextStep?: import('@/hooks/canvas/useNextStep').NextStepActions;
 };
 
 const MindGrowContext = createContext<MindGrow | undefined>(undefined);
