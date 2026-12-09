@@ -33,6 +33,8 @@ Scope, by file:
 | `apps/api/src/ai-draw/reader.ts`                                                                                 | `readAiDrawReply`: the one JSON object, strictly read                                                   |
 | `apps/api/src/ai-draw/place.ts`                                                                                  | `placeGraph`: a create laid out, moved to its area, ids made free, as `add` operations                  |
 | `apps/api/src/ai-draw/gate.ts`                                                                                   | `gateFindings`: what a draft brings in that the tab did not have; `overlapPairs`                        |
+| `apps/api/src/ai-draw/measure.ts`                                                                                | `measureLayout`: crossings, border runs, lines through frames and shapes, merges; `measureAdded`        |
+| `apps/api/src/ai-draw/reroute.ts`                                                                                | `rerouteLines`, `rerouteOperations`: flagged elbows sent round by the detour router                     |
 | `apps/api/src/ai-draw/lines.ts`                                                                                  | `changeLines`: the Changes box's words                                                                  |
 | `apps/api/src/ai-draw/plan.ts`                                                                                   | `planAiDraw`: ask, read, compile, place, gate, repair, at most three asks                               |
 | `apps/api/src/ai-draw/replay.ts`                                                                                 | Local replay of the eval's recorded answers                                                             |
@@ -69,8 +71,13 @@ changeset. A create is never special at the write: `placeGraph` turns it into `a
 5. A graph is laid out with `buildGraphTab` in the tab's theme and line style; when `untangleGraph` finds a clearly
    better layout it is used before the gate (AD2). `placeGraph` moves it to the area and renames clashing ids
    (`-2`, `-3`…), rewriting arrows' ends and groups, never words (`WORD_FIELDS`).
+   Each node's `icon` is read through `iconOf`: kept when `isIconId`, else the first non-emoji `iconsLike` hit, else
+   dropped.
 6. Ops are parsed (`parseEditOperations`) and dry-applied (`applyEditOperations` with the selection as `selected`).
    An edit removing `AI_DRAW_REDRAW_SHARE` or more of a tab of `AI_DRAW_REDRAW_MIN_ELEMENTS` or more is a redraw.
+   Then, for a create's `add`s and an edit's ops alike, `rerouteOperations(before, result, touched)` (below) appends a
+   `set` of `from`, `to`, `arrowStyle`, `curvePoints`, `exactStart`, `exactEnd` per rerouted line, and the whole is
+   dry-applied again; when that refuses, the first result stands.
 7. The gate (below). Passing, the draft is answered: `large` when a create or `added + changed + removed >=
 AI_DRAW_PREVIEW_MIN_CHANGES`.
 8. Out of asks, the turn fails with the last problem's code: `ai_draw_unreadable`, `ai_draw_redraw` or
@@ -83,6 +90,37 @@ the draft added or changed, or is the tab-wide `edge-crossings` warning. Blockin
 `label-overflow`, `text-overflow`, `label-collision`, `arrow-behind-box`, `edge-overlap`, `edge-crossings`
 (`AI_DRAW_BLOCKING_WARNINGS`). On top of the lint, `overlapPairs` finds any touched box overlapping another box by more
 than 4 px on both axes, connected or not, except a box wholly inside the other and frames, lanes and boundaries (AD3).
+And `measureAdded(measureLayout(before), measureLayout(after))` (an empty measure for an empty tab) adds a finding for
+each new key, refs as the outline prints them: a crossing pair (or a pair crossing more often) as `edge-crossings`, a
+merge or a border run as `edge-overlap`, a line through a frame or shape as `arrow-behind-box`.
+
+### The measure (`measureLayout`)
+
+Over every line that is not a rule (free ends) and not drawn over on purpose (`routeBehind: false`), on its drawn path
+(`arrowRoutePoints`):
+
+- `crossings`: per pair of lines (ids sorted), the proper intersections of their segments, less those within 3 px of
+  any of the four ends;
+- `borderRuns`: a line and a frame, lane or boundary it does not end on, when its axis-aligned segments lie within
+  `MEASURE_CLEARANCE_PX` (12) of the container's border for `MEASURE_RUN_MIN_PX` (12) or more in all;
+- `throughFrames`: a line and a container neither of whose ends' centres it holds, when a segment passes its box
+  shrunk by 12 px;
+- `throughShapes`: a line and a box (not a container, not text) it does not end on and that holds neither end's
+  centre, when a segment passes the box grown by `MEASURE_SHAPE_CLEARANCE_PX` (12);
+- `merges`: a pair of lines not out of one box whose axis-aligned segments share 12 px or more of one line.
+
+`measureTotal` sums them. Pure; a 50-element tab measures in a few ms.
+
+### Routing round (`rerouteLines(elements, movable)`)
+
+Up to three passes while the total is above zero: the lines the measure names, most-named first (at most 24 a pass),
+that `movable` allows, pinned at both ends to two different boxes, and drawn as elbows (or straight on a tab whose
+most common line style is angled), are each searched by `bestRoute` (the graph look's detour router) with every
+non-container box solid, every container holding neither end, and its heading, a wall, and every other line's runs
+plus every container's four borders as runs to share or cross at a price. A route is kept, its anchors and bends
+written with `through`, only when the whole drawing then measures lower; one shared `ROUTER_BUDGET` bounds the work.
+`rerouteOperations` allows a create's every line, an edit's added or changed lines, and the lines `measureAdded`
+names (a line the person drew that the edit set something down on).
 
 ### The route
 
@@ -121,7 +159,9 @@ only when replay is on.
   while the newest turn's preview waits discards it and sends `<earlier>\n<new>` (cut to the prompt cap) with the new
   prompt shown. `accept` applies; `discard` drops it and its lines; `tryAgain` discards and re-sends the same prompt;
   `undo` (newest turn, written, not undone) posts the changeset revert; `stop` aborts the plan; `clear` empties the
-  tab's thread when nothing runs.
+  tab's thread when nothing runs. After a write, `revealInView(tabId, touched)` (the room's `revealChangesetRef`, the
+  toast's Show) frames the result, once one touched id is on the tab or after `REVEAL_WAIT_MS` (2 s).
+- The row's icon, and the start's entry's, is `AiDrawIcon` (Lucide `wand-sparkles`), never Ask AI's `SparkleIcon`.
 - Outcomes (`preview`, `applying`, `applied`, `discarded`, with the changeset id) live beside the shared thread
   store, keyed by tab and turn, never saved.
 
@@ -195,10 +235,11 @@ Telemetry as the spec's list; the site catalogue charts each (Dialogs & Panels).
 ### The eval
 
 `cases.json`: 48 cases over eight families, each create and edit, edits starting from an earlier case's result (one
-of 53 elements). `runCase` plans with `recordedAsker(answers)` and re-applies the draft as apply would, then scores:
+of 52 elements). `runCase` plans with `recordedAsker(answers)` and re-applies the draft as apply would, then scores:
 passed, asks, elements, added, changed, removed, lint errors and warnings, overlaps, crossings, arrows behind boxes,
-kept ids, lost ids, disturbed (kept elements that moved or restyled). `regressions(now, baseline)` fails a case that
-stops passing, loses ids, or gains errors, overlaps, crossings, arrows behind boxes or disturbed elements, or keeps
+the measure's `lineCrossings`, `borderRuns`, `throughFrames`, `throughShapes` and `merges`, kept ids, lost ids,
+disturbed (kept elements that moved or restyled). `regressions(now, baseline)` fails a case that stops passing, loses
+ids, or gains errors, overlaps, crossings, arrows behind boxes, disturbed elements or any measure count, or keeps
 fewer ids. `AI_DRAW_EVAL_UPDATE=1` rewrites the baseline. `ai-draw:record` re-records answers against a real model
 (`ANTHROPIC_API_KEY`, `AI_DRAW_RECORD_MODEL` optional), skipped otherwise.
 

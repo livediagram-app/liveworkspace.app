@@ -33,7 +33,7 @@ answers questions about a canvas and changes nothing; Draw with AI changes it.
 
 ## The tool
 
-- **Where.** A row in the footer's Tools, **Draw with AI**, in the **Automate** group (beside Automations: the AI does the work), the sparkle-and-pen glyph, its
+- **Where.** A row in the footer's Tools, **Draw with AI**, in the **Automate** group (beside Automations: the AI does the work), a wand drawing sparks (its own glyph, not Ask AI's sparkle), its
   hover card "Describe a diagram, or say what to change on this tab." It opens inside Tools (480 px, kept open beside
   the canvas, as Ask AI does), so the canvas stays in view while the AI works.
 - **Two more ways in**, each opening Tools at the tool:
@@ -96,6 +96,9 @@ lays them out:
   with its events, tasks and gateways; a C4 level's cards and boundaries; a cycle as a ring.
 - **The tab's look**: the graph is built in the tab's own theme, so its tones are the tab's colours; it takes the tab's
   line style when the tab already has arrows.
+- **Icons from the catalogue**: a node's icon is the line-art or Technology icon its id names, else the closest one its
+  words name (`postgresql` draws as postgres), else none; an id the catalogue does not hold never draws as the
+  missing-icon mark.
 - **Where it lands**: on an empty tab, at the tab's origin; into a selected empty frame or lane, inside it below its
   heading, the frame growing to hold it; otherwise right of what the tab holds, a gap of `AI_DRAW_PLACE_GAP_PX` clear
   of it, top-aligned. The editor that asked brings it into view as it lands. Ids the tab already uses are renamed, so a
@@ -109,7 +112,8 @@ An edit is answered with **edit operations** in the line form, on the refs the t
 an edit targeted ([Edit operations](edit-operations.md#layout-on-edit)):
 
 - an element the operations do not name keeps its id, place, size and style (a `move` it makes room for is a shift
-  along the flow, reported);
+  along the flow, reported, of only what stands in the way: a step in another column of a flow down the page stays
+  where it is);
 - a new box matches its siblings' size and text size, a new arrow the tab's line style, a new element's colour a theme
   slot, so new elements look like the ones beside them;
 - selectors are refs the outline printed; a selection is the AI's `selected`.
@@ -128,10 +132,22 @@ change. A draft **fails** when it brings in, on an element it added or changed:
   nothing as decoration (a box wholly inside another, and a frame or lane holding boxes, are not overlaps);
 - an unreadable label (`label-overflow`, `text-overflow`, `label-collision`);
 - an arrow through a box or on top of another (`arrow-behind-box`, `edge-overlap`);
-- or, tab-wide, the `edge-crossings` warning the tab did not have.
+- or, tab-wide, the `edge-crossings` warning the tab did not have;
+- or, tab-wide, anything the **layout measure** finds that the tab did not have. The lint counts a crossing pair once
+  and lets one near any line's end go, and does not look at frames; the measure reads every line's drawn path and
+  finds each pair of lines that cross (and how often), a line that runs along a frame's or lane's border
+  (within 12 px of it for 12 px or more), a line through a frame neither of its ends is in, a line through
+  or grazing a shape it does not join (within 12 px), and a line that merges into another's path on the way into the
+  same box (lines out of one box may share a trunk). Each is said to the AI as a finding with its fix.
 
 What the tab already had is not the draft's: a gate that held an edit to findings the person drew would refuse every
 edit of an untidy tab.
+
+**Routing round** comes before the gate: every elbow the measure flags is searched again by the graph look's detour
+router, every shape solid, every frame holding neither end a wall, every frame border and every other line a run it
+pays to share or cross, and the new way is kept only when the whole drawing measures better. On a create every line
+may move; on an edit only the lines it added or changed, and a line the person drew only where the edit set something
+down on its path. A straight line on a tab of elbows may become an elbow to go round; a curve stays a curve.
 
 **Repair**, in order, until the draft passes:
 
@@ -164,7 +180,8 @@ revision the draft was planned on and the fingerprint of every element it target
   history lists it as "livediagram AI for Ana" and the toast everyone else sees reads "Ana changed 9 elements: Login
   flow with error handling · Show · Undo". Its token is the person's AI (`ai:<account>`), never an API token.
 - **Live for everyone**: relayed to the room as every changeset is, each touched element outlined in the person's
-  colour; the editor that asked brings them into view.
+  colour; the editor that asked brings them into view, framed as the changeset toast's Show frames them (the tab,
+  then every touched element, no closer than 100%), once the room has relayed them.
 - **Revertable**: its Undo is the changeset revert; the history keeps it `CHANGESET_RETENTION_DAYS`.
 
 ## Presence
@@ -263,10 +280,12 @@ same plan, repair and gate the api runs, with the recorded answers in place of a
 
 - the gate passed (a draft was produced);
 - lint findings by severity, overlaps, crossings, arrows behind boxes;
+- the layout measure: crossings (every time two lines cross), lines along a frame's border, lines through a frame or
+  a shape they do not join, and merging lines;
 - kept ids: every element an edit did not name is still there with its id, place, size and style.
 
 The scores are checked against the committed baseline (`apps/api/src/ai-draw/eval/baseline.json`): any case that stops passing the gate,
-gains an error, loses a kept id or crosses more lines fails CI. No model is called in CI (it would need a paid key as a
+gains an error, loses a kept id, crosses more lines or gains any layout-measure finding fails CI. No model is called in CI (it would need a paid key as a
 CI secret). `pnpm --filter @livediagram/api ai-draw:record` re-records the answers against a real model with the
 person's own `ANTHROPIC_API_KEY`, for a person to run and review before committing; the recorded answers in the repo
 say which model wrote them.
