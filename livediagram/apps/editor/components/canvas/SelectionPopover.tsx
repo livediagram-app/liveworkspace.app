@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { SparkleIcon } from '@liveworkspace/ui';
 import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import { KnowledgeLogo } from '@liveworkspace/workbench/components/send-to-knowledge/SendToKnowledgeButton';
 import { useEdgeAwarePlacement } from '@liveworkspace/workbench/hooks/canvas/useEdgeAwarePlacement';
@@ -40,6 +41,9 @@ type SelectionPopoverProps = {
   // live only in the right-click context menu). Omitted in read-only /
   // view-role mode.
   onDuplicate?: () => void;
+  // Edit with AI (docs/specs/024-agents/ai-drawing.md "The tool"): opens Draw with AI scoped to the selection. An
+  // Editor's only.
+  onEditWithAi?: () => void;
   // Intra-LAYER z-order (docs/specs/006-document/layers.md gained no z-nudge until now): stack this
   // element in front of / behind its band-mates WITHOUT moving it between
   // layers, which is what the element menu's Bring to Front does.
@@ -93,6 +97,7 @@ export function SelectionPopover({
   hasText = true,
   onEditPoints,
   onDuplicate,
+  onEditWithAi,
   onBringToFront,
   onSendToBack,
   onOpenComments,
@@ -220,6 +225,19 @@ export function SelectionPopover({
                 onClick={onDuplicate}
               >
                 <DuplicateIcon />
+              </PopoverButton>
+              <Divider />
+            </>
+          ) : null}
+
+          {onEditWithAi ? (
+            <>
+              <PopoverButton
+                label="Edit with AI"
+                description="Say what to change on the selection, and AI changes it."
+                onClick={onEditWithAi}
+              >
+                <SparkleIcon size={16} />
               </PopoverButton>
               <Divider />
             </>

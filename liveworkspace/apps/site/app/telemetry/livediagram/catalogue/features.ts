@@ -699,6 +699,64 @@ export const ASK_AI_SWITCHED = chart(
   { types: ['AskAiBuiltIn', 'AskAiKey'] },
 );
 
+// Draw with AI in the footer's Tools (livediagram docs/specs/024-agents/ai-drawing.md "Telemetry"): the tool opened,
+// prompts sent (a create or an edit), drafts written (accepted from a preview, or a small edit at once), previews
+// discarded, turns undone; from the api each model ask and each draft the quality gate refused. Never a prompt, a
+// reply, a label or which AI.
+export const AI_DRAW_OPENED = opened(
+  'Draw with AI Opened',
+  'Draw with AI opened in Tools, from its row, the empty tab’s start or Edit with AI on a selection.',
+  (t) => t === 'AiDraw',
+);
+
+export const AI_DRAW_PROMPTS = chart(
+  'UI',
+  'Used',
+  'Draw with AI Prompts',
+  'A prompt sent in Draw with AI: on an empty tab (a create) or on a tab with something on it (an edit).',
+  { types: ['AiDrawCreate', 'AiDrawEdit'] },
+);
+
+export const AI_DRAW_WRITTEN = chart(
+  'UI',
+  'Applied',
+  'Draw with AI Changes Written',
+  'A Draw with AI change written to the canvas: a preview accepted, or a small edit written at once.',
+  { types: ['AiDrawAccept', 'AiDrawDirect'] },
+);
+
+export const AI_DRAW_DISCARDED = chart(
+  'UI',
+  'Declined',
+  'Draw with AI Previews Discarded',
+  'A Draw with AI preview discarded, nothing written.',
+  { types: ['AiDraw'] },
+);
+
+export const AI_DRAW_UNDONE = chart(
+  'UI',
+  'Undone',
+  'Draw with AI Turns Undone',
+  'A Draw with AI turn taken back with its Undo.',
+  { types: ['AiDraw'] },
+);
+
+export const AI_DRAW_ASKS = chart(
+  'UI',
+  'Ran',
+  'Draw with AI Model Asks',
+  'One ask of the model for Draw with AI, counted by the api: a turn makes one, and up to two more to repair.',
+  { types: ['AiDraw'] },
+);
+
+export const AI_DRAW_REFUSED = chart(
+  'UI',
+  'Refused',
+  'Draw with AI Results Refused',
+  'A Draw with AI result the quality gate refused after repair, so nothing was shown.',
+  { types: ['AiDrawUnclean'] },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -862,6 +920,13 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SOURCES_OPENED,
     ASK_AI_ANSWERS_COPIED,
     ASK_AI_SWITCHED,
+    AI_DRAW_OPENED,
+    AI_DRAW_PROMPTS,
+    AI_DRAW_WRITTEN,
+    AI_DRAW_DISCARDED,
+    AI_DRAW_UNDONE,
+    AI_DRAW_ASKS,
+    AI_DRAW_REFUSED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

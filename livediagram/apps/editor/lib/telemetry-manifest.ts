@@ -189,6 +189,9 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Trash·Deleted',
   'Trash·Restored',
   'UI·Added',
+  // Draw with AI's result written (Accept or a small change at once), its preview discarded, and its turn undone
+  // (docs/specs/024-agents/ai-drawing.md "Telemetry").
+  'UI·Applied',
   'UI·Changed',
   // A browser repair from the load-error screen (docs/specs/007-editor/load-recovery.md).
   'UI·Cleared',
@@ -196,6 +199,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'UI·Copied',
   // Send to Plan's card made (liveworkspace/docs/specs/004-index/send-to-plan.md "Telemetry").
   'UI·Created',
+  'UI·Declined',
   'UI·Ended',
   'UI·Moved',
   'UI·Opened',
@@ -206,6 +210,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'UI·Selected',
   'UI·Started',
   'UI·Toggled',
+  'UI·Undone',
   'UI·Used',
   'Walkthrough·Abandoned',
   'Walkthrough·Created',

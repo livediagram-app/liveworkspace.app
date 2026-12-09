@@ -546,3 +546,6 @@ export {
   type LabelsOffLinesOptions,
 } from './labels-off-lines';
 export { loopSelfEdges } from './graph-self-loops';
+// The graph look's detour search, for a pass that reroutes lines after the layout (the api's Draw with AI).
+export { anchorsInUse, bestRoute, isBackdrop, through } from './graph-look-routes';
+export { ROUTER_BUDGET, runsOf, type RouterBudget, type Run } from './orthogonal-router';

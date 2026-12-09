@@ -33,6 +33,10 @@ export const AI_CREDIT_COSTS = {
    *  an ask at most, two asks at most), paid as Ask's are and spent only once the page's words are in hand
    *  (livedocuments/docs/specs/007-editor/describe-a-page.md). */
   pageDraft: 1,
+  /** livediagram: Draw with AI on built-in AI, one prompt drawn or changed (2,000 tokens written an ask at most, three
+   *  asks at most: the first and up to two repairs), paid as Ask's are and spent only once the draft has passed the
+   *  quality gate (livediagram/docs/specs/024-agents/ai-drawing.md "AI credits"). */
+  diagramDraw: 2,
 } as const;
 
 /** livediagram: notes read from a photo for one credit. A photo's notes are read six to a request, so 24 is four

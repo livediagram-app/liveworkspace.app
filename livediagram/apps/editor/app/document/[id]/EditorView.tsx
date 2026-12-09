@@ -1,4 +1,5 @@
 'use client';
+import { useAiDrawTool } from '@/components/ai-draw/useAiDrawTool';
 import { PlanCardsHost } from '@/components/plan-cards/PlanCardsHost';
 import { SendToPlanHost } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanHost';
 import { canCall, ItemCallHost } from '@liveworkspace/workbench/components/item-call/ItemCallHost';
@@ -251,6 +252,18 @@ export function EditorView() {
   // Automations (docs/specs/013-workspace/automations.md): the footer's Tools row and the screen, for an Editor of the
   // whole canvas; the gate for one who must sign in or sync first.
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
+  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): its Tools row for an Editor of the whole canvas,
+  // and for someone not signed in (who is asked to); never in an embed, the Community or a one-tab link.
+  useAiDrawTool({
+    offered:
+      !!documentId &&
+      appChrome &&
+      sessionCommunity === null &&
+      !ctx.sessionTabScope &&
+      (!accountUserId || (ctx.can.level === 'edit' && !isReadOnly)),
+    signedIn: !!accountUserId,
+    sync: isOffline ? ctx.syncToCloud : null,
+  });
   // Contextual command palette for the SearchPanel "Actions" group (docs/specs/008-canvas/canvas-and-palette.md):
   // selection-aware command list + dispatcher, built off the same editor
   // actions the menus use. Empty (undefined items) for view-only sessions.

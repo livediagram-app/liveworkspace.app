@@ -1,4 +1,5 @@
 import type { Element } from '@livediagram/document';
+import { SparkleIcon } from '@liveworkspace/ui';
 import { SelectionSendToPlanButton } from '@/components/plan-cards/SelectionSendToPlanButton';
 import { SendToKnowledgeButton } from '@liveworkspace/workbench/components/send-to-knowledge/SendToKnowledgeButton';
 import { canSendKnowledgeHere } from '@liveworkspace/workbench/components/send-to-knowledge/send-to-knowledge-entry';
@@ -32,6 +33,8 @@ type MultiSelectionToolbarProps = {
   // per-kind buckets.
   selectedElements: Element[];
   onDuplicate: () => void;
+  // Edit with AI (docs/specs/024-agents/ai-drawing.md "The tool"): Draw with AI scoped to the selection. An Editor's.
+  onEditWithAi?: () => void;
   // Save to Library (liveworkspace/docs/specs/006-media/libraries.md): the selection as one item. Omitted read-only.
   onSaveToLibrary?: () => LibrarySaveDraft | null;
   onDelete: () => void;
@@ -58,6 +61,7 @@ export function MultiSelectionToolbar({
   allLocked,
   selectedElements,
   onDuplicate,
+  onEditWithAi,
   onSaveToLibrary,
   onDelete,
   onToggleLock,
@@ -134,6 +138,21 @@ export function MultiSelectionToolbar({
           decide whether these elements can still be touched, and locking is
           what makes the Delete beside it refuse. A divider between them read
           as Lock belonging with Export, which it does not. */}
+      {onEditWithAi ? (
+        <HoverCard
+          title="Edit with AI"
+          description="Say what to change on the selection, and AI changes it."
+        >
+          <button
+            type="button"
+            onClick={onEditWithAi}
+            aria-label="Edit with AI"
+            className={TOOLBAR_BTN}
+          >
+            <SparkleIcon size={14} />
+          </button>
+        </HoverCard>
+      ) : null}
       <SelectionSendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
       <SendToKnowledgeButton
         capture={() => captureSelected(selectedElements.map((el) => el.id))}
