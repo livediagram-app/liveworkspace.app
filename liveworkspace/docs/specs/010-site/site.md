@@ -146,7 +146,11 @@ moves between them, and the one account that joins them.
    one short line ("Six real-time apps that work as one."), then the second paragraph, the calls to action stacked
    at the full width and the promises, so the way in sits on the first screen; under them, a grid of the apps, two
    across, each a tile washed in its accent with its prism, its name and what it is for ("Sketch the idea"), linking
-   its site. **Height:** from `sm`
+   its site. **The tour** ([tours](../006-media/tours.md)): the platform's intro video is a card in the hub's top-right
+   corner, in the app cards' look (`components/landing/TourCard.tsx`, the shared `TourTrigger` and `TourPoster`): the
+   poster from `public/tour-poster.webp`, a play disc and its length over "Watch the tour"; on a phone, where the
+   picture is left out, the same card runs the full width above the app grid. Pressing it plays the tour in the
+   shared player. **Height:** from `sm`
    it fills the first screen under the 64px header, capped at 72rem and never shorter than its content, the words
    and the prism centred in it (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`,
    the header's height handed over as `--hero-tall-header`); a phone keeps its content's height. **Paint:** the
