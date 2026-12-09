@@ -17,7 +17,6 @@ import { use, useCallback, useEffect, useEffectEvent, useRef, useState } from 'r
 import { browser } from 'react-dom';
 import { isBoxed, type Tab } from '@livediagram/document';
 import {
-  computeFitToScreen,
   computeViewportCanvasRect,
   computeViewportCenter,
 } from '@liveworkspace/workbench/lib/viewport';
@@ -25,7 +24,8 @@ import { viewIsCentredOn } from '@/lib/focus-audience';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { KEYBOARD_MARGIN_PX } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
 import { glideViewport, type ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
-import { onMapShown } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
+import { onMapShown, type ScreenBox } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
+import { revealFrame } from '@/lib/reveal-frame';
 import { tabFitView } from '@/lib/tab-fit-view';
 import { tabOpeningView } from '@/lib/tab-opening-view';
 import {
@@ -82,7 +82,7 @@ type EditorViewportApi = {
   // rather than the whole tab's.
   fitToBounds: (
     bbox: { x: number; y: number; w: number; h: number },
-    opts?: { maxZoom?: number; padding?: number },
+    opts?: { maxZoom?: number; padding?: number; clearOf?: ScreenBox | null },
   ) => void;
   // Pan (and zoom out if needed) until the given canvas-coord bounds
   // are fully on screen. Used by the mobile add-element reveal and the
@@ -367,7 +367,9 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
   const fitToBounds = useCallback(
     (
       bbox: { x: number; y: number; w: number; h: number },
-      opts?: { maxZoom?: number; padding?: number },
+      // `clearOf`: a panel over the canvas (screen px from its top-left) the frame keeps clear of, beside or
+      // above it (lib/reveal-frame.ts).
+      opts?: { maxZoom?: number; padding?: number; clearOf?: ScreenBox | null },
     ) => {
       const node = canvasMainRef.current;
       if (!node || bbox.w <= 0 || bbox.h <= 0) return;
@@ -378,11 +380,11 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
       // difference once the animation finished. The layout size is what the
       // slide will actually occupy.
       const rect = { width: node.offsetWidth, height: node.offsetHeight };
-      const { zoom, offset } = computeFitToScreen(
+      const { zoom, offset } = revealFrame(
         rect,
         { x: bbox.x, y: bbox.y, width: bbox.w, height: bbox.h },
-        opts?.maxZoom,
-        opts?.padding,
+        opts?.clearOf ?? null,
+        opts,
       );
       setViewportZoom(zoom);
       setViewportOffset(offset);

@@ -160,7 +160,10 @@ only when replay is on.
   prompt shown. `accept` applies; `discard` drops it and its lines; `tryAgain` discards and re-sends the same prompt;
   `undo` (newest turn, written, not undone) posts the changeset revert; `stop` aborts the plan; `clear` empties the
   tab's thread when nothing runs. After a write, `revealInView(tabId, touched)` (the room's `revealChangesetRef`, the
-  toast's Show) frames the result, once one touched id is on the tab or after `REVEAL_WAIT_MS` (2 s).
+  toast's Show) frames the result, once one touched id is on the tab or after `REVEAL_WAIT_MS` (2 s). The reveal
+  passes `clearOf: aiDrawPanelBox(canvas)` to `fitToBounds` (lib/reveal-frame.ts: Tools' popover or the phone's drawer
+  that holds `[data-ai-draw-tool]`, null while closed), and `revealFrame` fits through `fitClearOfPanel`, the Map's
+  inset, so the result lands left of the panel or above the sheet.
 - The row's icon, and the start's entry's, is `AiDrawIcon` (Lucide `wand-sparkles`), never Ask AI's `SparkleIcon`.
 - Outcomes (`preview`, `applying`, `applied`, `discarded`, with the changeset id) live beside the shared thread
   store, keyed by tab and turn, never saved.

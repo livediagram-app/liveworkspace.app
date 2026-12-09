@@ -181,7 +181,9 @@ revision the draft was planned on and the fingerprint of every element it target
   flow with error handling · Show · Undo". Its token is the person's AI (`ai:<account>`), never an API token.
 - **Live for everyone**: relayed to the room as every changeset is, each touched element outlined in the person's
   colour; the editor that asked brings them into view, framed as the changeset toast's Show frames them (the tab,
-  then every touched element, no closer than 100%), once the room has relayed them.
+  then every touched element, no closer than 100%), once the room has relayed them. With the Draw with AI panel
+  still open, the frame lands in the canvas it leaves free: beside it on a wide screen, above the sheet on a phone
+  (the Map's fit clear of a panel, whichever side keeps the drawing larger).
 - **Revertable**: its Undo is the changeset revert; the history keeps it `CHANGESET_RETENTION_DAYS`.
 
 ## Presence
