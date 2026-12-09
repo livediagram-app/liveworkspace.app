@@ -56,7 +56,7 @@ graph = {"title"?: string, "style"?: "flow"|"tree"|"mindmap"|"lanes"|"cycle"|"se
 - shapes: ${NODE_SHAPES}.
 - Pick the style for the job: a process or flowchart is "flow" running down; an architecture is "flow" with groups per tier or boundary, data stores as cylinders, people as actor; a hand-off between teams is "lanes" with one group per team, every node in one lane; an org chart is "tree" with a "role" on each person; a mind map is "mindmap", the first node its centre; a sequence diagram is "sequence", the nodes the participants and the edges the messages in order (a dashed edge a reply); a C4 diagram is "c4" with c4Kind, tech and description; a lifecycle is "cycle".
 - BPMN: "bpmn" marks a node as a BPMN symbol (${BPMN_SYMBOLS.join(', ')}); events are circles, tasks squares, gateways diamonds. Use style "lanes" for pools and lanes.
-- icon: only for a well-known technology or idea ("database", "server", "user", "lock", "mail", "cloud", "aws-lambda", "postgresql", "react", "stripe"); leave it out when unsure.
+- icon: only for a well-known technology or idea ("database", "server", "user", "lock", "mail", "cloud", "credit-card", "aws-lambda", "postgres", "redis", "react"); a brand with no icon of its own (a payment provider, a carrier) takes none; leave it out when unsure.
 - At most ${GRAPH_LAYOUT_MAX_NODES} nodes; a clear picture beats every detail: 5 to 25 nodes is the usual right size.
 
 USE "ops" TO CHANGE WHAT IS THERE: targeted edit operations, one a line, on the refs the outline prints. Never rebuild the tab: change only what the request asks for, and leave every other element exactly as it is.

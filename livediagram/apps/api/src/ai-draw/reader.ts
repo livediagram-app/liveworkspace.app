@@ -9,6 +9,7 @@ import {
   parseEditOperations,
   type EditOperation,
 } from '@livediagram/edit-operations';
+import { iconsLike, isIconId } from '@liveworkspace/icons/search';
 
 export type AiDrawAnswer = {
   reply: string;
@@ -88,7 +89,7 @@ function readGraph(
       ...(optional(n.note) !== undefined ? { note: optional(n.note)! } : {}),
       ...(optional(n.group, 64) !== undefined ? { group: optional(n.group, 64)! } : {}),
       ...(optional(n.role, 80) !== undefined ? { role: optional(n.role, 80)! } : {}),
-      ...(optional(n.icon, 64) !== undefined ? { icon: optional(n.icon, 64)! } : {}),
+      ...iconOf(optional(n.icon, 64)),
       ...(pick(n.tone, TONES) ? { tone: pick(n.tone, TONES) as 'strong' } : {}),
       ...(pick(n.c4Kind, C4_KINDS) ? { c4Kind: pick(n.c4Kind, C4_KINDS)! } : {}),
       ...(optional(n.tech, 60) !== undefined ? { tech: optional(n.tech, 60)! } : {}),
@@ -174,4 +175,13 @@ export function readAiDrawReply(text: string, empty: boolean): AiDrawRead {
   const ops = readOps(raw.ops);
   if ('problem' in ops) return { ok: false, problem: ops.problem };
   return { ok: true, answer: { reply, summary, ops: ops.value } };
+}
+
+/** A node's icon as the catalogue knows it: its own id, else the closest line-art or Technology icon its words name
+ *  (`postgresql` → postgres), else none, so an unknown id never draws as the missing-icon mark. */
+export function iconOf(id: string | undefined): { icon?: string } {
+  if (id === undefined) return {};
+  if (isIconId(id)) return { icon: id };
+  const like = iconsLike(id, 6).find((hit) => !hit.id.startsWith('emoji-'));
+  return like ? { icon: like.id } : {};
 }

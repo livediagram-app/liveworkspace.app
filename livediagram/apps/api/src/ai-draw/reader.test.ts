@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { AI_DRAW_REPLY_MAX, CHANGESET_SUMMARY_MAX } from '@livediagram/api-schema';
-import { readAiDrawReply, replyObject } from './reader';
+import { iconOf, readAiDrawReply, replyObject } from './reader';
 
 // The reader (blueprint ai-drawing.md "The reader"): untrusted model text read strictly, every problem said back.
 
@@ -113,5 +113,15 @@ describe('readAiDrawReply', () => {
     const read = readAiDrawReply(text, empty);
     expect(read.ok).toBe(false);
     if (!read.ok) expect(read.problem).toContain(problem);
+  });
+});
+
+describe('iconOf', () => {
+  it('keeps an icon the catalogue holds, maps one it names by its words, and drops one it does not know', () => {
+    expect(iconOf('mail')).toEqual({ icon: 'mail' });
+    expect(iconOf('postgresql')).toEqual({ icon: 'postgres' });
+    // A brand with no icon of its own never draws as the missing-icon mark.
+    expect(iconOf('stripe')).toEqual({});
+    expect(iconOf(undefined)).toEqual({});
   });
 });

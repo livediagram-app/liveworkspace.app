@@ -1,11 +1,14 @@
 // Draw with AI's quality gate (docs/specs/024-agents/ai-drawing.md "The quality gate"; blueprint ai-drawing.md "The
 // gate"): the result tab's lint against the tab's lint before the change. A draft fails on what it brings in on an
-// element it added or changed (an error, an unreadable label, an arrow through a box or on another) and on crossings
-// the tab did not have; what the tab already had is not the draft's. Pure.
+// element it added or changed (an error, an unreadable label, an arrow through a box or on another) and on what the
+// layout measure (measure.ts) finds that the tab did not have: a line crossing another, running along a frame's
+// border, through a frame or shape it does not join, or merging into another line. What the tab already had is not
+// the draft's. Pure.
 import type { LintCode, LintFinding, LintReport } from '@livediagram/api-schema';
 import { lintTab } from '@livediagram/diagram-lint';
 import { isBoxed, resolveRef, type Element, type Tab } from '@livediagram/document';
 import { buildViewModel } from '@livediagram/document-views';
+import { EMPTY_MEASURE, measureAdded, measureLayout } from './measure';
 
 /** The warnings that fail a draft when it brings them in on an element it touched. */
 export const AI_DRAW_BLOCKING_WARNINGS: ReadonlySet<LintCode> = new Set([
@@ -77,7 +80,56 @@ export function gateFindings(
         fix: `move ${ra} clear of ${rb} with a placement (right-of, below) instead of coordinates`,
       };
     });
-  return [...fromLint, ...extra];
+  return [...fromLint, ...extra, ...measureFindings(before?.tab ?? null, after.tab, afterRefs)];
+}
+
+/** The layout measure's findings the draft brings in, said as the lint says its own. */
+function measureFindings(before: Tab | null, after: Tab, refs: Refs): LintFinding[] {
+  const added = measureAdded(before ? measureLayout(before) : EMPTY_MEASURE, measureLayout(after));
+  const ref = (id: string) => refs.refOf(id) ?? id;
+  const pair = (key: string) => key.split('|').map(ref) as [string, string];
+  const out: LintFinding[] = [];
+  for (const key of added.crossings.keys()) {
+    const [a, b] = pair(key);
+    out.push({
+      code: 'edge-crossings',
+      severity: 'warning',
+      refs: [a, b],
+      message: `${a} crosses ${b}`,
+      fix: `route ${a} round ${b}, or move one end so the lines no longer cross`,
+    });
+  }
+  for (const key of added.merges) {
+    const [a, b] = pair(key);
+    out.push({
+      code: 'edge-overlap',
+      severity: 'warning',
+      refs: [a, b],
+      message: `${a} runs along ${b} and reads as one line with it`,
+      fix: `bring ${a} into a different side of its box than ${b}`,
+    });
+  }
+  for (const key of added.borderRuns) {
+    const [a, f] = pair(key);
+    out.push({
+      code: 'edge-overlap',
+      severity: 'warning',
+      refs: [a, f],
+      message: `${a} runs along the border of ${f}`,
+      fix: `route ${a} clear of ${f}'s border, or move one of its ends`,
+    });
+  }
+  for (const key of [...added.throughFrames, ...added.throughShapes]) {
+    const [a, b] = pair(key);
+    out.push({
+      code: 'arrow-behind-box',
+      severity: 'warning',
+      refs: [a, b],
+      message: `${a} passes through ${b}, which it does not join`,
+      fix: `route ${a} round ${b}, or move ${b} out of its way`,
+    });
+  }
+  return out;
 }
 
 // How far two boxes must cut into each other to count, as the lint's own tolerance.

@@ -26,6 +26,7 @@ import { aiDrawRequest, type AiDrawAsk, type AiDrawPrevious } from './ask';
 import { findingsText, gateFindings, lintOf } from './gate';
 import { changeLines } from './lines';
 import { emptyFrameOf, placeGraph } from './place';
+import { rerouteOperations } from './reroute';
 import { readAiDrawReply } from './reader';
 
 /** One ask of the model: its text, or null when the provider failed (refused, timed out, errored). */
@@ -189,8 +190,25 @@ function attempt(
   const build = (graph: GraphInput) =>
     placeGraph(tab, graph, { bpmn: (answer as { bpmn: Map<string, string> }).bpmn, frameId })
       .operations;
-  let ops = 'graph' in answer ? build(answer.graph) : answer.ops;
-  let applied = compile(tab, ops, selection);
+  // The result, then the lines it added or changed that route badly sent round (reroute.ts), as more operations.
+  const routed = (
+    operations: EditOperation[],
+  ): { ops: EditOperation[]; applied: ApplySuccess | { problem: string } } => {
+    const first = compile(tab, operations, selection);
+    if ('problem' in first) return { ops: operations, applied: first };
+    const reroute = rerouteOperations(
+      tab.elements.length ? tab : null,
+      first.tab,
+      touchedOf(first),
+    );
+    if (reroute.length === 0) return { ops: operations, applied: first };
+    const more = [...operations, ...reroute];
+    const second = compile(tab, more, selection);
+    return 'problem' in second
+      ? { ops: operations, applied: first }
+      : { ops: more, applied: second };
+  };
+  let { ops, applied } = routed('graph' in answer ? build(answer.graph) : answer.ops);
   if ('problem' in applied) return { problem: applied.problem, failure: 'ai_draw_unreadable' };
   if ('ops' in answer && isRedraw(tab, applied))
     return { problem: REDRAW_PROBLEM, failure: 'ai_draw_redraw' };
@@ -201,8 +219,7 @@ function attempt(
   if (failing.length > 0 && 'graph' in answer) {
     const untangled = untangleGraph(answer.graph, { log: quiet });
     if (untangled) {
-      const nextOps = build(untangled.input);
-      const next = compile(tab, nextOps, selection);
+      const { ops: nextOps, applied: next } = routed(build(untangled.input));
       if (!('problem' in next)) {
         const nextTouched = touchedOf(next);
         const nextLint = lintOf(next.tab);
