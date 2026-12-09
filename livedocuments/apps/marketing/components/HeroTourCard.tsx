@@ -15,7 +15,11 @@ export function HeroTourCard() {
         <span className="max-sm:hidden">Watch the tour</span>
       </span>
       <span className="block h-20 overflow-hidden rounded-lg sm:h-32 sm:rounded-xl">
-        <TourPoster site="livedocuments" fill discClassName="size-8 sm:size-12" />
+        <TourPoster
+          site="livedocuments"
+          fill
+          discClassName="size-8 text-[14px] sm:size-12 sm:text-[20px]"
+        />
       </span>
     </TourTrigger>
   );

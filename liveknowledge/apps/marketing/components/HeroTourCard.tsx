@@ -13,7 +13,11 @@ export function HeroTourCard({ placement }: { placement: 'drawing' | 'phone' }) 
       className={`${placement === 'drawing' ? 'absolute right-[2%] bottom-[2%] w-[46%] max-sm:hidden' : 'mx-auto -mt-4 w-full max-w-xs sm:hidden'} flex items-center gap-[4%] rounded-[0.875rem] border-[2.5px] border-slate-900 bg-white p-[2%] text-slate-900 shadow-[7px_7px_0_var(--color-brand-400)] transition-transform duration-micro ease-out hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 motion-reduce:transition-none dark:border-slate-100 dark:bg-slate-800 dark:text-slate-50`}
     >
       <span className="block w-[46%] shrink-0 overflow-hidden rounded-lg">
-        <TourPoster site="liveknowledge" showLength={false} discClassName="size-7 sm:size-8" />
+        <TourPoster
+          site="liveknowledge"
+          showLength={false}
+          discClassName="size-7 text-[12px] sm:size-8 sm:text-[14px]"
+        />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[0.6875rem] font-bold tracking-[0.05em] text-slate-500 uppercase dark:text-slate-400">

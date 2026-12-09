@@ -8,8 +8,8 @@ import { GlyphDisc } from '@liveworkspace/ui';
 // after the hero: the poster large, and the chapters beside it, each opening the tour at its start.
 
 const PLAY = (
-  <svg viewBox="0 0 12 12" aria-hidden className="size-3 translate-x-[8%]">
-    <path d="M2.5 1.2v9.6l8-4.8-8-4.8Z" fill="currentColor" />
+  <svg viewBox="0 0 12 12" aria-hidden className="size-3">
+    <path d="M2 1.2v9.6l8-4.8-8-4.8Z" fill="currentColor" />
   </svg>
 );
 
@@ -42,7 +42,7 @@ export function TourBand() {
           site="liveworkspace"
           className="block overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10 transition-shadow duration-micro ease-out hover:ring-white/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          <TourPoster site="liveworkspace" discClassName="size-16" />
+          <TourPoster site="liveworkspace" discClassName="size-16 text-[26px]" />
         </TourTrigger>
         <div>
           <h2

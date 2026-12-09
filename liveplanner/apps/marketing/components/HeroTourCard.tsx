@@ -17,7 +17,11 @@ export function HeroTourCard() {
         <span className="max-sm:hidden">Watch the tour</span>
       </span>
       <span className="block h-20 overflow-hidden rounded-lg sm:h-32 sm:rounded-xl">
-        <TourPoster site="liveplanner" fill discClassName="size-8 sm:size-12" />
+        <TourPoster
+          site="liveplanner"
+          fill
+          discClassName="size-8 text-[14px] sm:size-12 sm:text-[20px]"
+        />
       </span>
     </TourTrigger>
   );
@@ -29,10 +33,10 @@ export function HeroTourBoardCard() {
     <TourTrigger
       site="liveplanner"
       className={`${WALL_CARD} ${WALL_CARD_POSE}`}
-      style={{ '--tilt': '-1deg' } as CSSProperties}
+      style={{ '--tilt': '0deg' } as CSSProperties}
     >
       <span className="block aspect-[8/5] overflow-hidden rounded-[0.5625rem]">
-        <TourPoster site="liveplanner" fill discClassName="size-10" />
+        <TourPoster site="liveplanner" fill discClassName="size-10 text-[16px]" />
       </span>
       <span className="truncate px-1 pb-0.5 text-[0.8125rem] font-semibold">Watch the tour</span>
     </TourTrigger>

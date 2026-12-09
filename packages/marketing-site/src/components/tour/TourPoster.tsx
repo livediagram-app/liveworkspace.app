@@ -5,10 +5,11 @@ import { TOURS, tourLength, type TourSite } from '../../lib/tours';
 // (`/tour-poster.webp`, in each site's public folder), a round play disc in the middle and the length in a chip at its
 // corner. Its 16:9 box is reserved, so nothing moves as it paints. Decorative: the button round it carries the name.
 
-/** The play triangle, nudged right by a twelfth of its box so it reads as centred in the disc (its weight sits left). */
+/** The play triangle, its box centred in the disc and sized by the disc's font size (`discClassName` sets both, a
+ *  whole pixel each, with an even margin either side), so the optical audit finds its ink on the disc's centre. */
 const PLAY = (
-  <svg viewBox="0 0 12 12" aria-hidden className="size-[42%] translate-x-[8%]">
-    <path d="M2.5 1.2v9.6l8-4.8-8-4.8Z" fill="currentColor" />
+  <svg viewBox="0 0 12 12" aria-hidden className="size-[1em]">
+    <path d="M2 1.2v9.6l8-4.8-8-4.8Z" fill="currentColor" />
   </svg>
 );
 
@@ -16,14 +17,14 @@ export function TourPoster({
   site,
   className = '',
   fill = false,
-  discClassName = 'size-12',
+  discClassName = 'size-12 text-[20px]',
   showLength = true,
 }: {
   site: TourSite;
   className?: string;
   /** Fill the box the card gives it (its preview's) instead of keeping 16:9; the still is cropped to fit. */
   fill?: boolean;
-  /** The play disc's size classes, so a card can size it by breakpoint. */
+  /** The play disc's size and its glyph's (a font size, `size-12 text-[20px]`), so a card can size both by breakpoint. */
   discClassName?: string;
   /** The length chip; a thumbnail too small for it leaves it to the card's own words. */
   showLength?: boolean;

@@ -13,7 +13,7 @@ export function HeroTourScreen() {
       className="inline-flex h-12 items-center gap-3 rounded-xl border-2 border-emerald-500 bg-(--hero-chip-bg) py-1 pr-4 pl-1 text-base font-semibold text-(--hero-chip-text) transition-colors hover:border-emerald-600 focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus) focus-visible:outline-none dark:border-emerald-400"
     >
       <span className="block h-9 w-16 overflow-hidden rounded-lg">
-        <TourPoster site="livehuddle" fill showLength={false} discClassName="size-5" />
+        <TourPoster site="livehuddle" fill showLength={false} discClassName="size-5 text-[8px]" />
       </span>
       <span className="text-optical-centre">Watch the tour</span>
       <span className="text-sm font-medium text-(--hero-muted) tabular-nums">
