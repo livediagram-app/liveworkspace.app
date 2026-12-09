@@ -19,7 +19,7 @@ import { createRemoteOpJournal } from './save-baseline';
 import type { ToastActionSpec } from '@/hooks/ui/useToast';
 
 // What an editor does with a relayed changeset (docs/specs/024-agents/blueprints/agent-changesets.md
-// "The editor"): apply, refetch, outline, toast, Show and Undo.
+// "The editor"): apply, refetch, reveal, toast, Show and Undo.
 
 const op = (over: Partial<ChangesetRoomOp> = {}): ChangesetRoomOp => ({
   kind: 'changeset',
@@ -56,6 +56,7 @@ function setup(seen = new Map([['t1', 1]]), canUndo = true) {
     noteSeen: vi.fn((tabId: string, rev: number) => seen.set(tabId, rev)),
     refetchTabs: vi.fn(async () => {}),
     revealInView: vi.fn(),
+    readBox: vi.fn(() => null),
     countAppliedOp: vi.fn(),
     markTabLoaded: vi.fn(),
   };
@@ -97,13 +98,18 @@ beforeEach(() => {
 });
 
 describe('useChangesetFeed', () => {
-  it('applies the next changeset, raises the seen revision, outlines it and toasts the burst', () => {
+  it("applies the next changeset, raises the seen revision, reveals it as a person's edit and toasts the burst", async () => {
     const { result, deps, lastToast, tabs } = setup();
     act(() => result.current.receiveChangeset(op()));
     expect(tabs()[0]!.elements.map((e) => e.id)).toEqual(['n']);
     expect(deps.noteSeen).toHaveBeenCalledWith('t1', 2);
     expect(deps.countAppliedOp).toHaveBeenCalledTimes(1);
-    expect(result.current.reveals.getSnapshot()).toMatchObject([{ ids: ['n'], color: '#0ea5e9' }]);
+    // Revealed as a person's add is, in the author's name and colour (peer-activity.md "Whose changes").
+    await vi.waitFor(() =>
+      expect(result.current.reveals.getSnapshot()).toMatchObject([
+        { source: 'peer', name: 'Webber', color: '#0ea5e9', items: [{ id: 'n', kind: 'added' }] },
+      ]),
+    );
     expect(lastToast()).toMatchObject({
       key: 'abcabcabcabc',
       message: 'Webber changed 1 element: add payment service',

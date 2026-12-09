@@ -3,6 +3,7 @@ import { useTabRevisions } from '@liveworkspace/workbench/hooks/editor/useTabRev
 import { useLastSeenFollow } from '@liveworkspace/workbench/hooks/persistence/useLastSeenFollow';
 import { lastSeenCopies } from '@/lib/last-seen';
 import { useRef, useLayoutEffect, useEffect } from 'react';
+import { elementBounds } from '@liveplanner/project';
 import { apiSaveSelf } from '@/lib/api-client';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
@@ -290,6 +291,12 @@ export function useEditorPersistence(
     refetchTabs: resyncFromServer,
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => late.revealChangesetRef().current?.(tabId, ids),
+    // The ghost of an element the changeset removes, read before it goes.
+    readBox: (tabId, id) => {
+      const tab = tabsRef.current.find((t) => t.id === tabId);
+      const el = tab?.elements.find((e) => e.id === id);
+      return tab && el ? elementBounds(el, tab.elements) : null;
+    },
     toast,
     canUndo: canEdit,
   });

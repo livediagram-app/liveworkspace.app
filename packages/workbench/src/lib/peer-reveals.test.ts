@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { articleBlockRevealId, peerRevealItemsOf } from './peer-reveals';
+import {
+  articleBlockRevealId,
+  changesetRevealItemsOf,
+  peerRevealItemsOf,
+  systemWriterOf,
+} from './peer-reveals';
 
 // liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands": which elements a
 // person's room op names, and how.
@@ -84,5 +89,69 @@ describe('peerRevealItemsOf, an article', () => {
       }),
     ).toBeNull();
     expect(peerRevealItemsOf({ kind: 'article', tabId: 't', flow: 'f', removed: true })).toBeNull();
+  });
+});
+
+// agent-changesets.md "In the editor": an agent's changeset shows as a person's edit, each element by its kind.
+describe('changesetRevealItemsOf', () => {
+  const el = (id: string) => ({ id, type: 'shape' });
+
+  it('reads each element op by its kind and skips a reorder', () => {
+    expect(
+      changesetRevealItemsOf({
+        elementOps: [
+          { kind: 'add', element: el('a'), at: 0 },
+          { kind: 'update', element: el('b') },
+          { kind: 'remove', id: 'c' },
+          { kind: 'reorder', ids: ['a', 'b'] },
+        ],
+      }),
+    ).toEqual([
+      { id: 'a', kind: 'added' },
+      { id: 'b', kind: 'changed' },
+      { id: 'c', kind: 'removed' },
+    ]);
+  });
+
+  it('keeps the stronger kind for an element named twice', () => {
+    expect(
+      changesetRevealItemsOf({
+        elementOps: [
+          { kind: 'add', element: el('a'), at: 0 },
+          { kind: 'update', element: el('a') },
+          { kind: 'update', element: el('b') },
+          { kind: 'remove', id: 'b' },
+        ],
+      }),
+    ).toEqual([
+      { id: 'a', kind: 'added' },
+      { id: 'b', kind: 'removed' },
+    ]);
+  });
+
+  it('marks each touched element as changed when the relay carried no ops', () => {
+    expect(changesetRevealItemsOf({ touched: ['a', '', 'b'] })).toEqual([
+      { id: 'a', kind: 'changed' },
+      { id: 'b', kind: 'changed' },
+    ]);
+  });
+
+  it('names nothing for a malformed changeset', () => {
+    expect(changesetRevealItemsOf(null)).toEqual([]);
+    expect(
+      changesetRevealItemsOf({ elementOps: [null, { kind: 'add' }, { kind: 'remove' }] }),
+    ).toEqual([]);
+  });
+});
+
+describe('systemWriterOf', () => {
+  it('reads the name and colour a relayed write names, and nothing else', () => {
+    expect(systemWriterOf({ by: { name: 'Webber', color: '#000' } })).toEqual({
+      name: 'Webber',
+      color: '#000',
+    });
+    expect(systemWriterOf({ by: { name: '', color: '#000' } })).toBeNull();
+    expect(systemWriterOf({ by: 'Webber' })).toBeNull();
+    expect(systemWriterOf({})).toBeNull();
   });
 });

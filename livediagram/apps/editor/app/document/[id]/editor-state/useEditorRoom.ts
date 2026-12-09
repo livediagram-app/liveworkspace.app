@@ -161,8 +161,15 @@ export function useEditorRoom({
     lastSavedNameRef,
     receiveStoredDeck: (presentation) => receiveStoredDeckRef.current?.(presentation),
   });
+  // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
+  // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+  const readRevealBox = (tabId: string, id: string) => {
+    const tab = tabsRef.current.find((t) => t.id === tabId);
+    const el = tab?.elements.find((e) => e.id === id);
+    return tab && el ? elementBounds(el, tab.elements) : null;
+  };
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
-  // editor"): applied, outlined, toasted. See useChangesetFeed.
+  // editor"): applied, revealed as a person's edit is, toasted. See useChangesetFeed.
   const changesetFeed = useChangesetFeed({
     documentId,
     selfId: selfParticipant.id,
@@ -177,6 +184,7 @@ export function useEditorRoom({
     refetchTabs: resyncFromServer,
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
+    readBox: readRevealBox,
     toast,
     canUndo: canEdit,
   });
@@ -246,11 +254,7 @@ export function useEditorRoom({
   // the changeset outlines use.
   const peerEdits = usePeerEditReveals({
     store: changesetFeed.reveals,
-    readBox: (tabId, id) => {
-      const tab = tabsRef.current.find((t) => t.id === tabId);
-      const el = tab?.elements.find((e) => e.id === id);
-      return tab && el ? elementBounds(el, tab.elements) : null;
-    },
+    readBox: readRevealBox,
     isDragging: isPeerDragging,
   });
   useRoomConnection({

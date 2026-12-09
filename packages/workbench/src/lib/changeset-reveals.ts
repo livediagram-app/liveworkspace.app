@@ -2,10 +2,10 @@ import { elementBounds } from '@liveworkspace/element-model/geometry';
 import { type Element } from '@liveworkspace/element-model/element';
 import { createListeners } from './listeners';
 
-// The marks a change draws where it landed, in its author's colour: an agent's relayed changeset
-// (docs/specs/024-agents/agent-changesets.md "In the editor"), held for CHANGESET_REVEAL_MS, and a person's edit
-// over the room (liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands"), one
-// cycle of PEER_REVEAL_MS per element. A small external store: the changeset feed and the peer feed add to it, the
+// The marks a change draws where it landed, in its author's colour: a person's edit over the room, or an agent's
+// relayed changeset, which shows the same way (liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit
+// shows where it lands"), one cycle of PEER_REVEAL_MS per element (`addPeer`); and the workbench's `reveal` message
+// (each product's workbench-embeds.md), an outline held for CHANGESET_REVEAL_MS (`add`). A small external store: the changeset feed and the peer feed add to it, the
 // canvas overlay subscribes to it, and nothing between them re-renders for a reveal.
 
 export type RevealKind = 'added' | 'changed' | 'removed';
@@ -24,12 +24,12 @@ export type RevealItem = {
 };
 
 export type Reveal = {
-  // A changeset's id, or `peer:{presenceId}:{tabId}` for a person's burst.
+  // An outline's id, or `peer:{presenceId}:{tabId}` for a person's or an agent's burst.
   id: string;
   source: 'agent' | 'peer';
   tabId: string;
   color: string;
-  // The author's name, for the name tag and the off-screen chip; a changeset's toast names its author instead.
+  // The author's name, for the name tag and the off-screen chip.
   name?: string;
   // Every element marked, in order (the same as `items`' ids).
   ids: string[];
@@ -38,7 +38,7 @@ export type Reveal = {
   until: number;
 };
 
-/** An agent changeset's outline, as the changeset feed hands it over. */
+/** An outline held for a while: the workbench's `reveal` message (no longer an agent's changeset, which is a peer's). */
 export type ChangesetReveal = {
   changesetId: string;
   tabId: string;
