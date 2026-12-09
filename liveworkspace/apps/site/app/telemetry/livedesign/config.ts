@@ -16,6 +16,7 @@ import {
   type TelemetryCategory,
 } from '@livedesign/api-schema';
 import { noun, type TelemetryAppConfig } from '../_shared/app';
+import { SIGN_UPS_BY_SOURCE } from '../_shared/signup-sources';
 import { communityGroups } from '../_shared/community-groups';
 import { createCtaFunnel } from '../_shared/cta-funnel';
 import { SEND_TO_PLAN } from '../_shared/send-to-plan-metrics';
@@ -344,6 +345,8 @@ export const LIVEDESIGN: TelemetryAppConfig = {
     groups: [{ title: 'Connections', metrics: [API_TOKEN_ACTIVITY, AGENT_CHANGESETS] }],
   },
   pages: [
+    // Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md): the channel each came through.
+    { title: 'Sign-ups by source', metrics: [SIGN_UPS_BY_SOURCE] },
     { title: 'Calls to action', metrics: [CALLS_TO_ACTION] },
     { title: 'Intro video', metrics: [INTRO_VIDEO] },
   ],

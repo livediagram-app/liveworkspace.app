@@ -2093,6 +2093,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedIn': 'A visitor just signed in to their account.',
   'Session|SignedOut': 'A visitor just signed out.',
   'Session|SignedUp': 'A visitor just created an account.',
+  'Session|Attributed':
+    'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this document as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",

@@ -8,6 +8,7 @@ import { openExplorerBootScript } from '@liveworkspace/sites/open-explorer';
 import { TURNSTILE_ORIGIN } from '@/lib/turnstile';
 import { siteAppearanceBootScript } from '@/lib/appearance/appearance-keys';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
+import { firstTouchBootScript } from '@liveworkspace/attribution';
 
 // liveworkspace.app (liveworkspace/docs/specs/010-site/site.md). Trusted Types before anything else: the default
 // policy and the violation log, and this site's own scripts, under its asset prefix (next.config.ts),
@@ -18,6 +19,14 @@ const TRUSTED_TYPES_BOOT = trustedTypesBootScript(SITE_ASSET_PREFIX, [TURNSTILE_
 // static site with no router in front of its homepage, so the homepage's first script opens the Explorer instead,
 // before anything paints, when the person's switch is on. Any other page returns at its first test.
 const OPEN_EXPLORER_BOOT = trustedConstant(openExplorerBootScript());
+// Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): a
+// browser's first landing kept in its first-touch cookie, and carried to an app in a link to it, under the browser's
+// Global Privacy Control or Do Not Track as the Explorer's telemetry is. Before the Explorer's redirect.
+const FIRST_TOUCH = firstTouchBootScript({
+  enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
+  preferencesKey: null,
+});
+const FIRST_TOUCH_BOOT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
 // Appearance before first paint (liveworkspace/docs/specs/010-site/site.md "Behaviour"): the setting of the app whose
 // address the page is on, under that app's own key, or liveworkspace.app's own.
 const APPEARANCE_BOOT = trustedConstant(siteAppearanceBootScript());
@@ -56,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <script {...htmlProps(TRUSTED_TYPES_BOOT)} />
+        {FIRST_TOUCH_BOOT ? <script {...htmlProps(FIRST_TOUCH_BOOT)} /> : null}
         <script {...htmlProps(OPEN_EXPLORER_BOOT)} />
       </head>
       <body className="bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">

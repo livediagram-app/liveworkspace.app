@@ -395,6 +395,18 @@ const SECTIONS: LegalSection[] = [
           totals are counted by our servers and can&rsquo;t be turned off: sign-ups and sign-ins,
           first visits to a share link, multiplayer sessions, emails sent and server errors.
         </p>
+        <p>
+          To learn which channels bring new people (a launch post, a comparison page, a shared link,
+          a search), the first time your browser lands on an app or on liveworkspace.app the page
+          keeps where it came from in a first-party cookie for 90 days: the campaign labels in the
+          link (<code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code> and{' '}
+          <code>ref</code>), the name of the site that sent you, and the kind of page you landed on.
+          A link from one of our sites to another carries it along. If you then create an account,
+          the app&rsquo;s server counts the sign-up under one fixed channel label, such as
+          &ldquo;Search&rdquo; or &ldquo;Share&rdquo;, and nothing else from the cookie is stored or
+          sent anywhere. It is kept only where the events above may be: not when you have turned
+          them off, and not when your browser sends Global Privacy Control or Do Not Track.
+        </p>
       </>
     ),
   },
@@ -418,8 +430,9 @@ const SECTIONS: LegalSection[] = [
         have one) for its header. If you use an app without an account, liveworkspace.app sets a
         cookie holding your guest id. The apps keep your guest id, your preferences (also saved to
         our database so they follow you) and your Community key in local storage, and
-        liveworkspace.app keeps your light or dark choice there. We do not use advertising or
-        tracking cookies.
+        liveworkspace.app keeps your light or dark choice there. Each app and liveworkspace.app may
+        also keep the first-touch cookie described under anonymous product analytics, which holds no
+        id and is never shared. We do not use advertising or tracking cookies.
       </p>
     ),
   },
