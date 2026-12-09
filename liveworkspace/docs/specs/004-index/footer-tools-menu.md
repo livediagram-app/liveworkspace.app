@@ -41,7 +41,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   in Tools (owner, 2026-11-17): the palette's example tray offers it.
 - **Marks on an icon.** A tool's count (Automations' rules on, amber with a paused rule; Walkthroughs' recorded ones)
   sits on its icon's top right corner, as a phone's badge does, ringed in white. What a tool needs first (Sign In,
-  Sync <Item>: "Always there", below) sits on its bottom right corner, the same round icon badges as before.
+  Sync <Item>: "Always there", below) is not drawn on its icon (Thomas, 2026-12-09: the badges cluttered the icons):
+  opening the tool says what is missing.
 - **Keys.** Opening Tools focuses the first icon. The arrow keys move through the icons as a grid (left and right one
   icon, up and down a row, down from the last row into the dock), Home and End go to the first and last, Tab moves
   through them.
@@ -54,7 +55,7 @@ Which tools each app offers:
 | ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | **History**      | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History | the History below, with Snapshots in it                      |
 | **Search**       | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                               | the Search dialog (closes Tools)                             |
-| **Ask AI**       | every app but liveknowledge                         | an item is open (signed out, badged Sign In)                                                                                                                             | [Ask AI](../020-ask/ask.md), kept open beside the canvas     |
+| **Ask AI**       | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                              | [Ask AI](../020-ask/ask.md), kept open beside the canvas     |
 | **Automations**  | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                        | the Automations screen, widened                              |
 | **Walkthroughs** | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")     | the list to play, and Record Walkthrough                     |
 | **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                             | the item's calls, live first, with their summaries and plans |
@@ -89,7 +90,7 @@ what used to be three tools:
   a share link), the History row opens Version History straight away and closes Tools, as its own row did.
 
 Its line reads "Snapshots, and who changed what." where snapshots are in it, "Who changed what, and when." otherwise.
-Signed out or Offline with no snapshots to take, History keeps its badges and its gate (Always there, below).
+Signed out or Offline with no snapshots to take, History keeps its gate (Always there, below).
 
 - Escape or a press outside closes Tools and focus goes back to its button.
 
@@ -188,19 +189,19 @@ a webhook is a connection, managed on the **Connections** tab inside Automations
 ### Always there
 
 A tool that would work for this person but for an account or for where the item lives **always shows** in Tools
-(owner, 2026-11-16), so everyone can find it, with small round icon badges beside its name saying everything it needs, in order (icons, not words, which widened
-the row; each badge's words are its tooltip and its name for a screen reader):
-**Sign In**, a door with an arrow in (it needs an account), then **Sync Plan**, a cloud with an arrow up (the app's own noun: Sync Canvas, Sync Document, Sync Design,
-Sync Space; it needs the item saved to the server). Signed out on an item kept Offline, it wears both. A press opens
+(owner, 2026-11-16), so everyone can find it, its icon looking as any other's (Thomas, 2026-12-09: no badges on the
+icon). What it needs, in order: **Sign In** (it needs an account), then **Sync Plan** (the app's own noun: Sync Canvas,
+Sync Document, Sync Design, Sync Space; it needs the item saved to the server). Signed out on an item kept Offline, it
+needs both. A press opens
 that tool's gate in its place, in Automations' shape, on the first thing it needs: Sign In leaves for the sign-in page
 and comes back with the tool open; Sync syncs in place and goes on to the tool. Where neither would help (a share-link holder for a tool only an
 owner has, a Viewer for an Editor's tool, an embed) the row stays out. In liveplanner: Automations, Subscribe to Calendar and Email to Board; everywhere: History (Sign In,
-then Sync), and in the four canvas apps Walkthroughs (owner, 2026-11-17), when it has none to play: it wears the item rows'
-badges and opens their gate through the Tools door (`usePublishToolGate` / `useToolGate`, blueprint FM10), and once
+then Sync), and in the four canvas apps Walkthroughs (owner, 2026-11-17), when it has none to play: it needs what the
+item rows need and opens their gate through the Tools door (`usePublishToolGate` / `useToolGate`, blueprint FM10), and once
 synced Tools opens at its own row.
 
 Signed out, or on an item kept Offline, **History** still shows in Tools (owner, 2026-11-16), so
-everyone can find it, badged **Sign In** and **Sync <Item>** as it needs. A press
+everyone can find it, needing **Sign In** and **Sync <Item>** as it does. A press
 opens a small dialog in that tool's hero header (its art, name and line), a sentence on what signing in gives, and
 **Sign In** (to the app's sign-in page, coming back here) beside **Not Now**. Signed in, it behaves as above: History for
 an item not shared by link.
