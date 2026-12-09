@@ -139,6 +139,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone clicked a form's row in the Explorer's Inbox (its new responses), jumping to the board they land on.",
   'Activity|Selected|Thread':
     "Someone clicked a Sheet cell's comment-thread row in the Explorer's Inbox, jumping to the cell.",
+  'Canvas|Used|BringFocus':
+    "An Editor pressed Bring Everyone Here on a card's menu, inviting everyone in the room to look at that card.",
+  'Canvas|Used|FollowMe':
+    "Someone started following a teammate, so their tab and scroll track that person's until they scroll themselves.",
   'Canvas|Used|WaterCooler':
     'Someone walked their Avatar-mode character up to a water cooler and took a cup of water.',
   'Canvas|Used|CoffeeMachine':
@@ -151,8 +155,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone went into Avatar mode on a board with an Avatar Pad, so their character beamed in on the pad.',
   'Canvas|Used|AvatarMode':
     'Someone switched to Avatar mode, steering a small walking character around the canvas instead of the usual pointer.',
-  'Canvas|Used|FollowMe':
-    "Someone pinned their canvas to a peer's viewport, following their pan, zoom, and tab until they take it back.",
   'Canvas|Used|FormatPainter':
     "Someone picked up the Format tool, ready to copy one element's style onto others by tapping them.",
   'Canvas|Used|Highlighter':
@@ -1924,6 +1926,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone turned off Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors show on their screen again.",
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
+  'UI|Toggled|HighlightPeerChangesOff':
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's edits land without the outline and name tag on their screen.",
+  'UI|Toggled|HighlightPeerChangesOn':
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
