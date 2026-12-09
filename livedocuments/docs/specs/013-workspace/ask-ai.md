@@ -33,7 +33,7 @@ cloud; an embed, Offline and a Community copy show neither.
 ## Share roles
 
 An **Editor**, a **Participant** and a **Viewer** may each ask once signed in: asking reads the document and changes
-nothing. A guest, and a link visitor who is not signed in, see the row badged Sign In. What is sent is what that
+nothing. A guest, and a link visitor who is not signed in, see the icon badged Sign In. What is sent is what that
 person's editor holds, so a link to one tab asks about that tab alone.
 
 With Pro on, a built-in question spends **1 AI credit** ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md)

@@ -73,10 +73,12 @@ async function canvas(page: Page): Promise<string> {
 
 async function openAskAi(page: Page) {
   await page.locator('[data-tools-button]').click();
-  const row = page.locator('[data-tools-item="ask-ai"]');
-  await expect(row).toContainText('Ask AI');
-  await expect(row).toContainText('Ask a question, get an answer from this canvas.');
-  return row;
+  // Ask AI is an icon in the home screen's dock: no name under it, so its name and line are its accessible ones
+  // (footer-tools-menu.md "The dock").
+  const icon = page.locator('[data-tools-dock] [data-tools-item="ask-ai"]');
+  await expect(icon).toHaveAccessibleName('Ask AI');
+  await expect(icon).toHaveAccessibleDescription('Ask a question, get an answer from this canvas.');
+  return icon;
 }
 
 // A picture of the state, kept with the run's results.
@@ -112,9 +114,9 @@ test('Ask AI answers in Tools, shows its sources beside it, and goes to one on t
     });
   });
   await canvas(page);
-  const row = await openAskAi(page);
-  await shot(page, info, 'tools-list');
-  await row.click();
+  const icon = await openAskAi(page);
+  await shot(page, info, 'tools-home');
+  await icon.click();
 
   const tool = page.locator('[data-ask-tool]');
   await expect(tool.getByText('Ask About This Canvas')).toBeVisible();
