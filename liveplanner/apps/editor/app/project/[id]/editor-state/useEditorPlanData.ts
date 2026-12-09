@@ -122,9 +122,11 @@ export function useEditorPlanData(
     setLivePresence,
     setProjectItemTypes,
     setProjectName,
+    setFollowerIds,
     setRemoteCursors,
     setRemoteSelections,
     setRemoteTabFocus,
+    setRemoteViewports,
     toast,
   } = collaborationSlice;
   const { changesetFeed, resyncFromServer, selfParticipantRef, tabsRef } = persistenceSlice;
@@ -312,6 +314,8 @@ export function useEditorPlanData(
     setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
+    setRemoteViewports,
+    setFollowerIds,
     setProjectName,
     setSelfParticipant,
     receiveProjectTrashed: () => projectTrashed.setProjectTrashed(true),

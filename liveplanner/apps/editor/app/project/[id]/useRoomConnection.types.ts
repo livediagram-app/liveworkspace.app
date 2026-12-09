@@ -16,6 +16,7 @@ import type { Participant } from '@/lib/identity';
 import type { connectRoom } from '@/lib/api-client';
 import type { CursorPos } from '@liveworkspace/workbench/lib/presence-coalescer';
 import type { RemoteSelection } from '@/lib/presence-rows';
+import type { RemoteViewport } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import type { SaveBaselineRefs } from './save-baseline';
 import type { OwnElementWrites } from './own-element-writes';
 
@@ -77,6 +78,10 @@ export type RoomConnectionOptions = {
   setRemoteSelections: Dispatch<SetStateAction<Map<string, RemoteSelection>>>;
   setRemoteCursors: Dispatch<SetStateAction<Map<string, CursorPos>>>;
   setRemoteTabFocus: Dispatch<SetStateAction<Map<string, string>>>;
+  // Each peer's last view (docs/specs/012-collaboration/follow-me-viewport.md), in a store only a follow reads.
+  setRemoteViewports?: Dispatch<SetStateAction<Map<string, RemoteViewport>>>;
+  // Who follows us, as the room tells this socket alone.
+  setFollowerIds?: Dispatch<SetStateAction<readonly string[]>>;
   setProjectName: Dispatch<SetStateAction<string>>;
   setSelfParticipant: Dispatch<SetStateAction<Participant>>;
   // The project went to the Trash (docs/specs/013-workspace/trash.md): the

@@ -11,6 +11,7 @@ import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
 import { remoteSelectionOf } from '@/lib/presence-rows';
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
 
 type RoomOpFrom = Parameters<NonNullable<RoomHandlers['onOp']>>[0];
 type RoomOp = Parameters<NonNullable<RoomHandlers['onOp']>>[1];
@@ -130,6 +131,17 @@ export function receiveRoomOp(
       from,
       op.x !== null && op.y !== null ? { tabId: op.tabId, x: op.x, y: op.y } : null,
     );
+  } else if (op.kind === 'viewport') {
+    // Where a peer is looking (docs/specs/012-collaboration/follow-me-viewport.md), latest wins, in a store only a
+    // follow reads. Checked here too: a malformed view never sends a follower to a blank page.
+    const seen = parseViewport(op);
+    if (seen) {
+      opts.setRemoteViewports?.((prev) => {
+        const next = new Map(prev);
+        next.set(from, { tabId: seen.tabId, pan: seen.pan, zoom: seen.zoom, size: seen.size });
+        return next;
+      });
+    }
   } else if (op.kind === 'drag-preview') {
     // A collaborator mid-drag (docs/specs/008-canvas/drag-preview.md): drawn, never written.
     receivePeerDragPreview(from, op, (id) => roleByPresenceRef.current.get(id));

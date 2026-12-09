@@ -45,6 +45,10 @@ export const PRESENCE_OP_KINDS = [
   'sheet-presence',
   // Who the sender follows (docs/specs/012-collaboration/follow-me-viewport.md): kept by the room, never relayed.
   'follow',
+  // Where the sender is looking (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): a canvas's pan and zoom,
+  // or a covered tab's scroll. Published on change at about 10 Hz by everyone; a mutation's fall-through would log,
+  // order and replay every frame of it, and drop a Viewer's, who must be followable too.
+  'viewport',
 ] as const;
 
 // Room op kinds that DO change the project: they get a monotonic `seq` within
@@ -387,6 +391,18 @@ export type RoomOp =
   // Who the sender follows (a presence id), or null when they stop (follow-me-viewport.md): to the room, never
   // relayed.
   | { kind: 'follow'; target: string | null }
+  // Where the sender is looking (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), checked by
+  // parseViewport (@liveworkspace/api-schema/viewport) where the room relays it and where a follower applies it. On a
+  // canvas, its pan and zoom; on a tab its board, sheet, Dashboard or form covers, `pan` is minus that page's scroll
+  // and `zoom` the sheet's zoom (1 elsewhere). `size` is the sender's view, so a follower on another screen keeps its
+  // centre.
+  | {
+      kind: 'viewport';
+      tabId: string;
+      pan: { x: number; y: number };
+      zoom: number;
+      size?: { width: number; height: number };
+    }
   // A dragger's live preview (docs/specs/008-canvas/drag-preview.md): one geometry patch per changed
   // element; `end` says the preview is over, `landed` that it was written (the real change follows as
   // element ops, after the autosave's wait), so receivers keep drawing it until then.
@@ -449,6 +465,8 @@ export type RoomOutgoing =
 export type RoomIncoming =
   | { kind: 'presence'; participants: ParticipantPresence[]; agents?: AgentPresence[] }
   | { kind: 'op'; from: string; op: RoomOp; seq?: number; epoch?: string }
+  // Who follows this session (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), to its socket alone.
+  | { kind: 'followers'; ids: string[] }
   | {
       kind: 'catchup';
       epoch: string;

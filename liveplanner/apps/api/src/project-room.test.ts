@@ -870,6 +870,8 @@ describe('PlanRoom op-role enforcement', () => {
   // `drag-preview` is presence an editor alone may send: a viewer's would make others' elements appear
   // to move (docs/specs/008-canvas/drag-preview.md). Its own test below pins both halves.
   const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview'];
+  // The presence kinds whose shape the room checks before relaying.
+  const PRESENCE_BODIES: Record<string, object> = { viewport: { pan: { x: 0, y: 0 }, zoom: 1 } };
   // `follow` is presence the room keeps and never relays (its own tests below).
   for (const kind of [...PRESENCE_OP_KINDS].filter(
     (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k) && k !== 'follow',
@@ -880,7 +882,9 @@ describe('PlanRoom op-role enforcement', () => {
       const viewer = connect(room, 'viewer', 'view');
       editor.ws.sent.length = 0;
 
-      sendFrame(room, viewer.ws, { kind: 'op', op: { kind, tabId: 't', x: 1, y: 2 } });
+      // Each kind's own shape where the room checks it (a view: parseViewport), else a cursor's.
+      const body = PRESENCE_BODIES[kind] ?? { x: 1, y: 2 };
+      sendFrame(room, viewer.ws, { kind: 'op', op: { kind, tabId: 't', ...body } });
 
       expect(opsReceived(editor.ws)).toHaveLength(1);
     });

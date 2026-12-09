@@ -7,6 +7,7 @@ import {
   parseStoredLevel,
 } from '@liveplanner/api-schema';
 import { namesAnotherPerson } from '@liveworkspace/api-kit/collab-key';
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { answersAsSelf } from './project-room-rules';
 import { scopedSenderMayRelay } from './room-scope';
 
@@ -74,6 +75,9 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   if (!scopedSenderMayRelay(op, sender.tabScope, sender.tabShowsAll ?? false)) return DROP;
   if (!keepsToItsTab(op)) return DROP;
   const presence = isPresenceOpKind(opKind);
+  // A view (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): presence from any level, which a follower
+  // applies to its own screen, so a malformed one reaches nobody.
+  if (opKind === 'viewport' && !parseViewport(op)) return DROP;
   // The level ladder (docs/specs/013-workspace/share-roles.md): presence from anyone; a Participant's dots,
   // and responses relay like an Editor's; its `el` op goes through the participant content rule and
   // never relays as sent; everything else needs an Editor.

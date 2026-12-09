@@ -13,6 +13,7 @@ import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
 import { PlanCornerActions } from '@/components/chrome/EditorHeader';
 // The tab bar with Connect a File beside its + (connected-tabs.md "From the tab bar").
 import { TabBarWithConnect } from '@/components/chrome/TabBar';
+import { PresenceFollowContext } from '@/components/chrome/TabPresenceStack';
 import { LandscapeBarFold } from '@/components/chrome/LandscapeBars';
 import { WorkbenchBackButton, WorkbenchOpenLink } from '@/components/chrome/WorkbenchChrome';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
@@ -134,88 +135,105 @@ export function renderEditorTabBar(
     closeContextMenu,
     pasteFromClipboard,
     hasClipboard,
+    followMe,
   } = ctx;
   // A workspace frame's hooks: its Back, in the tab bar.
   const workbenchFrame = workbench?.frame ?? null;
   return zenMode || embedMode ? null : (
     <LandscapeBarFold shown={barsShown}>
       <AreaErrorBoundary area="TabBar" fallback="panel">
-        <TabBarWithConnect
-          workbenchBack={
-            workbenchFrame
-              ? (labelled) => (
-                  <WorkbenchBackButton
-                    onBack={workbenchFrame.back}
-                    backTitle={workbenchFrame.backTitle}
-                    labelled={labelled}
-                  />
-                )
-              : undefined
-          }
-          workbenchLink={
-            workbench && projectId
-              ? (labelled) => (
-                  <WorkbenchOpenLink
-                    href={workbenchProjectHref(projectId, workbench.shareCode)}
-                    labelled={labelled}
-                  />
-                )
-              : undefined
-          }
-          tabs={tabs}
-          activeId={activeId}
-          // Clicking an avatar in a presence stack opens the Collaborators
-          // modal (docs/specs/012-collaboration/collaborator-enhancements.md).
-          onOpenCollaborators={openCollaborators}
-          onMoveTabToFolder={moveTabToFolder}
-          onRemoveTabFromFolder={removeTabFromFolder}
-          onSetFolderColour={setFolderColour}
-          onRenameFolder={renameTabFolder}
-          activeTabHasContent={activeTab.elements.length > 0}
-          onSelect={selectTab}
-          onAdd={() => addTab()}
-          onRename={renameTab}
-          onDuplicate={duplicateTab}
-          onDelete={deleteTab}
-          onConnectAgain={(id) => void ctx.connectedTabs.connectAgainTab(id)}
-          onClearContent={() => void clearTabContent()}
-          onImportTab={() => setImportOpen(true)}
-          canImportFromTool={trackerImport.canImport}
-          onExportTab={() => {
-            setExportScope('tab');
-            setExportOpen(true);
-          }}
-          onToggleLockTab={toggleActiveTabLock}
-          onReorder={reorderTabs}
-          // A tab-scoped visitor edits their tab's content at most, never the
-          // tabs around it (docs/specs/013-workspace/tab-scoped-share-links.md).
-          readOnly={isStructureReadOnly}
-          isOutOfScope={isOutOfScope}
-          renameActiveNonce={renameTabNonce}
-          participantsByTab={participantsByTab}
-          selfId={selfParticipant.id}
-          selfRole={sessionRole}
-          onOpenSettings={() => {
-            // Preferences are user-scoped, not project-scoped, so
-            // view-role visitors can still flip them for their own
-            // browser (e.g. opt out of telemetry).
-            setSettingsOpen(true);
-            track('UI', 'Opened', 'Settings');
-          }}
-          onOpenSearch={() => openSearchWithPrefetch(setSearchOpen, loadAllTabs)}
-          // Canvas right-click (desktop) + long-press (touch) open the active
-          // tab's menu with the canvas sections folded in, rendered by the
-          // TabBar so it reuses every tab handler. Element / multi context
-          // menus stay on EditorContextMenu below.
-          canvasMenu={contextMenu?.mode === 'canvas' ? contextMenu : null}
-          onCloseCanvasMenu={closeContextMenu}
-          canvasActions={{
-            // Paste straight from the empty-canvas right-click (docs/specs/008-canvas/canvas-and-palette.md).
-            onPaste: () => pasteFromClipboard(),
-            canPaste: hasClipboard,
-          }}
-        />
+        <PresenceFollowContext.Provider value={followValue(followMe)}>
+          <TabBarWithConnect
+            workbenchBack={
+              workbenchFrame
+                ? (labelled) => (
+                    <WorkbenchBackButton
+                      onBack={workbenchFrame.back}
+                      backTitle={workbenchFrame.backTitle}
+                      labelled={labelled}
+                    />
+                  )
+                : undefined
+            }
+            workbenchLink={
+              workbench && projectId
+                ? (labelled) => (
+                    <WorkbenchOpenLink
+                      href={workbenchProjectHref(projectId, workbench.shareCode)}
+                      labelled={labelled}
+                    />
+                  )
+                : undefined
+            }
+            tabs={tabs}
+            activeId={activeId}
+            // Clicking an avatar in a presence stack opens the Collaborators
+            // modal (docs/specs/012-collaboration/collaborator-enhancements.md).
+            onOpenCollaborators={openCollaborators}
+            onMoveTabToFolder={moveTabToFolder}
+            onRemoveTabFromFolder={removeTabFromFolder}
+            onSetFolderColour={setFolderColour}
+            onRenameFolder={renameTabFolder}
+            activeTabHasContent={activeTab.elements.length > 0}
+            onSelect={selectTab}
+            onAdd={() => addTab()}
+            onRename={renameTab}
+            onDuplicate={duplicateTab}
+            onDelete={deleteTab}
+            onConnectAgain={(id) => void ctx.connectedTabs.connectAgainTab(id)}
+            onClearContent={() => void clearTabContent()}
+            onImportTab={() => setImportOpen(true)}
+            canImportFromTool={trackerImport.canImport}
+            onExportTab={() => {
+              setExportScope('tab');
+              setExportOpen(true);
+            }}
+            onToggleLockTab={toggleActiveTabLock}
+            onReorder={reorderTabs}
+            // A tab-scoped visitor edits their tab's content at most, never the
+            // tabs around it (docs/specs/013-workspace/tab-scoped-share-links.md).
+            readOnly={isStructureReadOnly}
+            isOutOfScope={isOutOfScope}
+            renameActiveNonce={renameTabNonce}
+            participantsByTab={participantsByTab}
+            selfId={selfParticipant.id}
+            selfRole={sessionRole}
+            onOpenSettings={() => {
+              // Preferences are user-scoped, not project-scoped, so
+              // view-role visitors can still flip them for their own
+              // browser (e.g. opt out of telemetry).
+              setSettingsOpen(true);
+              track('UI', 'Opened', 'Settings');
+            }}
+            onOpenSearch={() => openSearchWithPrefetch(setSearchOpen, loadAllTabs)}
+            // Canvas right-click (desktop) + long-press (touch) open the active
+            // tab's menu with the canvas sections folded in, rendered by the
+            // TabBar so it reuses every tab handler. Element / multi context
+            // menus stay on EditorContextMenu below.
+            canvasMenu={contextMenu?.mode === 'canvas' ? contextMenu : null}
+            onCloseCanvasMenu={closeContextMenu}
+            canvasActions={{
+              // Paste straight from the empty-canvas right-click (docs/specs/008-canvas/canvas-and-palette.md).
+              onPaste: () => pasteFromClipboard(),
+              canPaste: hasClipboard,
+            }}
+          />
+        </PresenceFollowContext.Provider>
       </AreaErrorBoundary>
     </LandscapeBarFold>
   );
+}
+
+// One value while neither changes (this is a plain function, not a component, so it holds no memo of its own): the
+// stacks under it render for who we follow, or our count, only when one of them does.
+type FollowValue = { followingId: string | null; followerCount: number };
+let lastFollowValue: FollowValue = { followingId: null, followerCount: 0 };
+function followValue({ followingId, followerCount }: FollowValue): FollowValue {
+  if (
+    lastFollowValue.followingId !== followingId ||
+    lastFollowValue.followerCount !== followerCount
+  ) {
+    lastFollowValue = { followingId, followerCount };
+  }
+  return lastFollowValue;
 }

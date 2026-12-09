@@ -265,6 +265,8 @@ export function buildEditorView(slices: {
     // Bring an element into view (the Collaborate panel's jump to a card).
     scrollIntoView: viewportSlice.scrollIntoView,
     livePresence: collaborationSlice.livePresence,
+    // Follow (docs/specs/012-collaboration/follow-me-viewport.md): who we follow, how many follow us.
+    followMe: viewportSlice.followMe,
     loadAllTabs: planDataSlice.loadAllTabs,
     loadedTabIds: projectSlice.loadedTabIds,
     // The warm-painted tab, and the bodies of the tabs a Dashboard first tab shows as the copy kept them (offline-mode.md

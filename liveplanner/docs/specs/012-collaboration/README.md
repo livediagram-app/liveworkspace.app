@@ -51,7 +51,7 @@ product binds its own participant avatar to the shared presence stack and roster
 The owner's direction (2026-12-09): liveplanner gets what livediagram's people already have.
 
 - ./follow-me-viewport.md - Follow: pin your view to another person's tab, board scroll or canvas until you move.
-  Specified; the room's half built.
+  Built.
 - ./bring-focus.md - Bring Focus and Spotlight: invite the room to look where you are. Specified, not built.
 - Live cursors on board and sheet tabs, not only canvas and Dashboard tabs: the cursor rides in the board's or sheet's
   own coordinates (its content box, scroll included), so it lands on the same card or cell on every screen.

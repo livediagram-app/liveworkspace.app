@@ -106,6 +106,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     setSelfParticipant((prev) => (prev.key === key ? prev : { ...prev, key })),
   );
   const roomJoined = useEffectEvent(() => onRoomJoined());
+  // Who follows us (docs/specs/012-collaboration/follow-me-viewport.md "Who follows whom"), as the room tells us.
+  const roomFollowers = useEffectEvent((ids: string[]) => opts.setFollowerIds?.(ids));
   // The room's handlers, as effect events: the socket opens once per project (the effect below), and each
   // message still runs against the current props, which is what a handler must see.
   const roomPresence = useEffectEvent(
@@ -212,6 +214,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
 
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
+      onFollowers: (ids) => roomFollowers(ids),
       onSourceChanged: (msg) => emitSourceChanged(msg),
       onPresence: (participants, agents) => {
         // Buffered packets from anyone who has left go before the roster prunes their state, so
