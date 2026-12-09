@@ -32,6 +32,11 @@ describe('SiteFooter', () => {
     expect(footerNav).toContain('href="/licences"');
   });
 
+  it('links the template hub under Product, just before Comparison (marketing-site.md "Template pages")', () => {
+    expect(footerNav).toContain('href="/templates"');
+    expect(labels[labels.indexOf('Templates') + 1]).toBe('Comparison');
+  });
+
   it('draws every link as plain text, with no icon', () => {
     expect(footerNav).not.toContain('<svg');
   });
