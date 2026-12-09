@@ -26,7 +26,7 @@ import {
   pageSummaries,
 } from '@liveknowledge/edit-operations';
 import { lastChangesetRev } from '../db';
-import { readRoomHolds, relayPages } from '../room-client';
+import { readRoomHolds, relayPages, withArticleWriter } from '../room-client';
 import { relayDocumentTree } from '../room-tree';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { heldArticleTargets, heldMessage } from './held-paragraphs';
@@ -183,7 +183,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     }
     // Awaited, bounded per op by ROOM_RELAY_TIMEOUT_MS; a room that misses one is logged and never
     // fails the write.
-    await relayPages(env, document.id, ops);
+    await relayPages(env, document.id, args.tokenId ? withArticleWriter(ops, args.author) : ops);
     // A write that retitled the page renamed it (withServerRules): the tree follows in every open editor.
     if (next.name !== stored.tab.name) await relayDocumentTree(env, document.id, '[pages-agent]');
     console.info('[pages-agent] applied', {

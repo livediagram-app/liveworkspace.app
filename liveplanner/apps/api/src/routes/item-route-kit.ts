@@ -321,6 +321,7 @@ export function relay(
         removed,
         rev,
         ...(by ? { by } : {}),
+        ...(by && ctx.token ? { agent: true as const } : {}),
       });
     })(),
   );

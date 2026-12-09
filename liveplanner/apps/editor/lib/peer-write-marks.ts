@@ -1,6 +1,7 @@
 // liveplanner's off-canvas marks (liveworkspace/docs/specs/011-workbench/peer-activity.md "Off the canvas"): a card or
-// a sheet cell a person changed, from the api's relayed write that names them (`by`). Our own writes, echoed back
-// under our own id, mark nothing; nor does a write that names nobody (an import, a form, an agent).
+// a sheet cell a person or their agent changed, from the api's relayed write that names them (`by`). Our own writes,
+// echoed back under our own id, mark nothing, unless an agent made them through our token (`agent`); nor does a
+// write that names nobody (an import, a form).
 import type { ItemsRoomOp, SheetsRoomOp } from '@liveplanner/api-schema';
 import type { RevealKind } from '@liveworkspace/workbench/lib/changeset-reveals';
 
@@ -14,7 +15,7 @@ export const cellMarkPrefix = (sheetId: string): string => `cell:${sheetId}:`;
 export const cellMarkId = (rowId: string, colId: string): string => `${rowId}|${colId}`;
 
 export function cardWriteMarks(op: ItemsRoomOp, selfId: string | undefined): Marks | null {
-  if (!op.by || op.by.id === selfId || op.upserts.length === 0) return null;
+  if (!op.by || (op.by.id === selfId && !op.agent) || op.upserts.length === 0) return null;
   return {
     by: op.by,
     tabId: CARD_MARKS_TAB,
@@ -23,7 +24,7 @@ export function cardWriteMarks(op: ItemsRoomOp, selfId: string | undefined): Mar
 }
 
 export function cellWriteMarks(op: SheetsRoomOp, selfId: string | undefined): Marks | null {
-  if (!op.by || op.by.id === selfId || !op.applied) return null;
+  if (!op.by || (op.by.id === selfId && !op.agent) || !op.applied) return null;
   const cells =
     op.applied.kind === 'cells'
       ? op.applied.cells
