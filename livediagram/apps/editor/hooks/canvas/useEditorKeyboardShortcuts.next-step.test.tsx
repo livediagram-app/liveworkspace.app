@@ -110,6 +110,42 @@ describe('type-to-edit on a just-drawn shape (Work Tracker 1639)', () => {
     off();
   });
 
+  it('types into a pasted copy whose render has not landed yet, rather than opening the Search', () => {
+    vi.useFakeTimers();
+    const { opened, off } = stripSearch();
+    // The paste selected its copy (the store answers at once) but the render with the copy has not run: the
+    // element is unknown, so type-to-edit alone would decline and S would reach the Search.
+    let rendered = false;
+    const onTypeIntoSelected = vi.fn(() => rendered);
+    const { bag } = deps({
+      selectedId: 'copy',
+      onTypeIntoSelected,
+      holdsTyping: () => rendered,
+      landing: () => !rendered,
+    });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('S', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(opened).not.toHaveBeenCalled();
+    rendered = true;
+    vi.runAllTimers();
+    expect(onTypeIntoSelected).toHaveBeenLastCalledWith('copy', 'S');
+    expect(opened).not.toHaveBeenCalled();
+    off();
+    vi.useRealTimers();
+  });
+
+  it('drops the waiting key when the selection moved on before the render', () => {
+    vi.useFakeTimers();
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag, target } = deps({ selectedId: 'copy', onTypeIntoSelected, landing: () => true });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('s');
+    target.selectedId = 'other';
+    vi.runAllTimers();
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   it("leaves a Viewer's S to the Search, as a Viewer never types", () => {
     const { opened, off } = stripSearch();
     const { bag } = deps({ isReadOnly: true, holdsTyping: () => true });

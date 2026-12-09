@@ -375,6 +375,10 @@ export function useSelectionEditing(opts: {
     return el;
   };
   const takesTyping = (elementId: string): boolean => typedLabelOf(elementId) !== null;
+  // The selection store answers at once while the elements follow on the next render, so an element selected in the
+  // handler that added it (a paste, a duplicate) is missing here until then (useEditorKeyboardShortcuts "landing").
+  const landing = (elementId: string): boolean =>
+    !activeTab.elements.some((e) => e.id === elementId);
 
   const typeIntoSelected = (elementId: string, char: string): boolean => {
     if (opts.tabLocked || !writable(elementId)) return false;
@@ -462,6 +466,7 @@ export function useSelectionEditing(opts: {
     cancelEdit,
     typeIntoSelected,
     takesTyping,
+    landing,
     selectElement,
     toggleInMultiSelect,
   };

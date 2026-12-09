@@ -160,6 +160,7 @@ export function useEditorInteraction({
     cancelEdit,
     typeIntoSelected,
     takesTyping,
+    landing,
     selectElement,
     toggleInMultiSelect,
   } = useSelectionEditing({
@@ -376,6 +377,7 @@ export function useEditorInteraction({
     nudgeSelection,
     typeIntoSelected,
     takesTyping,
+    landing,
     view: {
       // Clipboard copy, also exposed to the event-storming note menu (docs/specs/021-event-storming/event-storming.md),
       // plus paste + its enabled flag for the canvas menu's Paste row.

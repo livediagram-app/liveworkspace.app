@@ -145,6 +145,9 @@ export type EditorKeyboardShortcutsDeps = {
   // opening this moment. While it holds, a printable key on it is never a tool, add or Search shortcut
   // (docs/specs/008-canvas/canvas-and-palette.md "Type-to-edit", Work Tracker 1639).
   holdsTyping?: (elementId: string) => boolean;
+  // Whether the selection names an element the last render did not hold yet (selected in the handler that added it,
+  // before its render). A printable key then waits a turn for it rather than running a shortcut (Work Tracker 1639).
+  landing?: (elementId: string) => boolean;
   // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): whether the element takes one, and adding it
   // on a side, or along the flow with no side (Tab). Absent where there is no such action.
   canAddNextStep?: (elementId: string) => boolean;

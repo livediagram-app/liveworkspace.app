@@ -404,6 +404,20 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         key.length === 1 &&
         key !== ' '
       ) {
+        // A selection that names an element this render has not drawn yet: a paste, a duplicate or an add selects
+        // its copy in the same handler that commits it, and the selection store answers at once while the elements
+        // arrive with the next render. The key waits for that render and types into the copy then, rather than
+        // finding no element and falling through to S's Search (Work Tracker 1639).
+        if (live.landing?.(selectedId)) {
+          e.preventDefault();
+          const landingId = selectedId;
+          setTimeout(() => {
+            const now = liveRef.current;
+            if (now.editingId !== null || now.readSelection().selectedId !== landingId) return;
+            now.onTypeIntoSelected(landingId, key);
+          }, 0);
+          return;
+        }
         if (live.onTypeIntoSelected(selectedId, key)) {
           e.preventDefault();
           return;

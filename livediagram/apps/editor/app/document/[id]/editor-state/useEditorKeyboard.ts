@@ -106,7 +106,7 @@ export function useEditorKeyboard({
     whiteboardDock,
   } = fromCreation;
   const { bringSelectedToFront, sendSelectedToBack, toggleLockSelected } = fromStyle;
-  const { beginEdit, copySelection, nudgeSelection, typeIntoSelected, takesTyping } =
+  const { beginEdit, copySelection, nudgeSelection, typeIntoSelected, takesTyping, landing } =
     fromInteraction;
 
   // Zen / focus mode (docs/specs/007-editor/zen-mode.md). Flips the chrome-hidden flag and emits
@@ -152,6 +152,7 @@ export function useEditorKeyboard({
     onNudgeSelection: nudgeSelection,
     onTypeIntoSelected: typeIntoSelected,
     holdsTyping: takesTyping,
+    landing,
     // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): Tab along the flow, Cmd/Ctrl+Arrow on a side.
     canAddNextStep: nextStep.can,
     onAddNextStep: nextStep.add,
