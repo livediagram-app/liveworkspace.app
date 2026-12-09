@@ -278,9 +278,8 @@ function AppChips({
         const name = siteOf(app).name;
         const n = counts.get(app)!;
         return (
-          <Tooltip label={compact ? name : ''}>
+          <Tooltip key={app} label={compact ? name : ''}>
             <button
-              key={app}
               type="button"
               aria-pressed={value === app}
               aria-label={`${name}, ${n}`}
