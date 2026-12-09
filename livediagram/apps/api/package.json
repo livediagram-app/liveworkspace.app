@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage && vitest-budgets",
     "gen:openapi": "node scripts/gen-openapi-schemas.mjs",
+    "ai-draw:record": "AI_DRAW_RECORD=1 vitest run src/ai-draw/eval/record.test.ts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist .wrangler node_modules .turbo coverage"
   },
