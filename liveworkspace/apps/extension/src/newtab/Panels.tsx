@@ -1,0 +1,355 @@
+// The new tab's dashboard panels (extension.md "New tab"), drawn as the Explorer's Home draws them: Continue and
+// Pinned in the fixed top row, then Recent and Live Now among the widgets the person arranges.
+import type { ReactNode } from 'react';
+import { appNoun } from '../shared/apps';
+import type { Appearance, ItemView } from '../shared/types';
+import { AppIcon } from '../ui/AppIcon';
+import { Avatar } from '../ui/Avatar';
+import { Button, IconButton } from '../ui/Button';
+import { liveLine } from '../ui/ItemCard';
+import { CloseIcon, StarIcon } from '../ui/icons';
+import { Preview } from '../ui/Preview';
+import { rpc } from '../ui/rpc';
+import { ago } from '../ui/time';
+import { PINS_MAX, type LiveRow } from './sections';
+
+export const PANEL =
+  'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_#e2e8f0,0_1px_2px_rgba(15,23,42,0.04)] dark:bg-slate-900 dark:shadow-[0_0_0_1px_#1e293b]';
+
+export function PanelHead({
+  id,
+  title,
+  extra,
+  action,
+}: {
+  id: string;
+  title: string;
+  extra?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-3 flex min-h-6 items-center gap-2">
+      <h2 id={id} className="text-[15px] font-bold">
+        {title}
+      </h2>
+      {extra && <span className="text-xs text-slate-500 dark:text-slate-400">{extra}</span>}
+      <span className="flex-1" />
+      {action}
+    </div>
+  );
+}
+
+type Open = (item: ItemView) => void;
+type Menu = (item: ItemView) => (e: React.MouseEvent) => void;
+
+/** Who is in it now, or who edited it last, or when it was opened. */
+function whoLine(item: ItemView): string {
+  if (item.call) {
+    const [a, b] = item.call.names;
+    if (a && b) return `${a} and ${b} are here`;
+    if (a) return `${a} is here`;
+    return `${item.call.people} in the call`;
+  }
+  if (item.editor) return `Edited by ${item.editor} lately`;
+  return `Opened ${ago(item.updatedAt)}`;
+}
+
+/** Continue: the one thing the person was last on, large, with the next few under it on a wide page. */
+export function ContinuePanel({
+  item,
+  runners,
+  appearance,
+  onOpen,
+  onMenu,
+}: {
+  item: ItemView;
+  runners: ItemView[];
+  appearance: Appearance;
+  onOpen: Open;
+  onMenu: Menu;
+}) {
+  return (
+    <section aria-labelledby="newtab-continue" className={`${PANEL} flex flex-col`}>
+      <PanelHead id="newtab-continue" title="Continue" />
+      <div className="flex flex-1 flex-col gap-4 sm:flex-row" onContextMenu={onMenu(item)}>
+        <button
+          type="button"
+          onClick={() => onOpen(item)}
+          aria-label={`Open ${item.title}`}
+          className="group relative overflow-hidden rounded-xl shadow-[0_0_0_1px_#e2e8f0] sm:w-[56%] dark:shadow-[0_0_0_1px_#334155]"
+        >
+          <Preview item={item} appearance={appearance} className="h-full min-h-[168px]" />
+          {item.call && (
+            <span className="absolute top-2 right-2 flex -space-x-1.5">
+              {item.call.names.slice(0, 3).map((n) => (
+                <Avatar key={n} name={n} size={22} />
+              ))}
+            </span>
+          )}
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+            <AppIcon app={item.app} size={16} />
+            {appNoun(item.app)} · {item.app}
+          </p>
+          <h3 className="mt-1.5 line-clamp-2 text-xl leading-snug font-bold">{item.title}</h3>
+          <p
+            className={`mt-1 text-[13px] ${item.call || item.editor ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}
+          >
+            {whoLine(item)}
+          </p>
+          {item.summary && (
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{item.summary}</p>
+          )}
+          <div className="mt-auto pt-4">
+            <Button tone="primary" onClick={() => onOpen(item)}>
+              Continue
+            </Button>
+          </div>
+        </div>
+      </div>
+      {runners.length > 0 && (
+        <ul
+          aria-label="Before that"
+          className="mt-4 hidden border-t border-slate-100 pt-2 min-[72rem]:block dark:border-slate-800"
+        >
+          {runners.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(r)}
+                onContextMenu={onMenu(r)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <AppIcon app={r.app} size={18} />
+                <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{r.title}</span>
+                <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
+                  {ago(r.updatedAt)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Pinned: up to six tiles, the empty places dashed, each tile unpinned from its corner. */
+export function PinnedPanel({
+  pins,
+  loading,
+  appearance,
+  onOpen,
+  onMenu,
+  onUnpinned,
+}: {
+  pins: ItemView[];
+  loading: boolean;
+  appearance: Appearance;
+  onOpen: Open;
+  onMenu: Menu;
+  onUnpinned: () => void;
+}) {
+  const empty = Math.max(0, PINS_MAX - pins.length);
+  return (
+    <section aria-labelledby="newtab-pinned" className={PANEL}>
+      <PanelHead
+        id="newtab-pinned"
+        title="Pinned"
+        extra={loading ? null : `${pins.length} of ${PINS_MAX}`}
+      />
+      <ul className="grid grid-cols-3 gap-2.5">
+        {pins.map((pin) => (
+          <li key={pin.id} className="group relative min-w-0" onContextMenu={onMenu(pin)}>
+            <button
+              type="button"
+              onClick={() => onOpen(pin)}
+              aria-label={pin.title}
+              className="block w-full overflow-hidden rounded-xl text-left shadow-[0_0_0_1px_#e2e8f0] hover:shadow-[0_0_0_1px_#94a3b8] dark:shadow-[0_0_0_1px_#334155]"
+            >
+              <span className="relative block">
+                <Preview item={pin} appearance={appearance} className="h-[76px]" />
+                {(pin.call || pin.editor) && (
+                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-red-600 px-1.5 py-px text-[10px] font-bold text-white">
+                    {pin.call ? `${pin.call.people} in the call` : 'Live'}
+                  </span>
+                )}
+              </span>
+              <span className="flex items-center gap-1.5 px-2 py-1.5">
+                <AppIcon app={pin.app} size={14} />
+                <span className="truncate text-xs font-semibold">{pin.title}</span>
+              </span>
+            </button>
+            <span className="absolute top-1 right-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+              <IconButton
+                label={`Unpin ${pin.title}`}
+                className="size-6! rounded-md bg-white/95 text-slate-700 shadow-sm dark:bg-slate-900/95 dark:text-slate-200"
+                onClick={() => void rpc.pin({ id: pin.id, on: false }).then(onUnpinned)}
+              >
+                <CloseIcon size={12} />
+              </IconButton>
+            </span>
+          </li>
+        ))}
+        {Array.from({ length: empty }, (_, i) =>
+          loading ? (
+            <li
+              key={`l${i}`}
+              className="h-[106px] animate-shimmer rounded-xl bg-slate-100 dark:bg-slate-800"
+            />
+          ) : (
+            <li
+              key={`e${i}`}
+              className="flex h-[106px] items-center justify-center rounded-xl border border-dashed border-slate-300 px-2 text-center text-[11px] leading-snug text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            >
+              {i === 0 && pins.length === 0 ? (
+                <span className="flex flex-col items-center gap-1">
+                  <StarIcon />
+                  Pin from any item’s menu
+                </span>
+              ) : (
+                'Pin from any item’s menu'
+              )}
+            </li>
+          ),
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/** Recent: preview cards in the main column, rows in the side one. */
+export function RecentPanel({
+  items,
+  wide,
+  appearance,
+  onOpen,
+  onMenu,
+}: {
+  items: ItemView[];
+  wide: boolean;
+  appearance: Appearance;
+  onOpen: Open;
+  onMenu: Menu;
+}) {
+  return (
+    <section aria-labelledby="newtab-recent" className={PANEL}>
+      <PanelHead id="newtab-recent" title="Recent" />
+      {wide ? (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
+          {items.map((item) => (
+            <li key={item.id} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => onOpen(item)}
+                onContextMenu={onMenu(item)}
+                className="group block w-full overflow-hidden rounded-xl text-left shadow-[0_0_0_1px_#e2e8f0] transition-shadow hover:shadow-[0_0_0_1px_#cbd5e1,0_8px_22px_-10px_rgba(15,23,42,0.35)] dark:shadow-[0_0_0_1px_#334155]"
+              >
+                <Preview item={item} appearance={appearance} className="h-[124px]" />
+                <ItemWords item={item} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul>
+          {items.slice(0, 6).map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(item)}
+                onContextMenu={onMenu(item)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <Preview
+                  item={item}
+                  appearance={appearance}
+                  className="h-9 w-12 shrink-0 rounded-md"
+                />
+                <ItemWords item={item} bare />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ItemWords({ item, bare = false }: { item: ItemView; bare?: boolean }) {
+  const line = liveLine(item);
+  return (
+    <span className={`flex min-w-0 flex-1 items-center gap-2 ${bare ? '' : 'px-2.5 py-2'}`}>
+      {!bare && <AppIcon app={item.app} size={18} />}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-semibold group-hover:underline">
+          {item.title}
+        </span>
+        <span
+          className={`block truncate text-[11px] ${line.live ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
+        >
+          {line.text}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** Live Now: calls on now with Join, then what someone else edited in the past hour. Two columns when wide. */
+export function LivePanel({
+  rows,
+  wide,
+  onOpen,
+}: {
+  rows: LiveRow[];
+  wide: boolean;
+  onOpen: Open;
+}) {
+  return (
+    <section aria-labelledby="newtab-live" className={PANEL}>
+      <PanelHead id="newtab-live" title="Live Now" extra="Past hour" />
+      <ul className={`grid gap-x-4 gap-y-1 ${wide ? 'sm:grid-cols-2' : ''}`}>
+        {rows.map((row) =>
+          row.kind === 'call' ? (
+            <li key={row.call.itemId} className="flex items-center gap-2.5 py-1">
+              <AppIcon app={row.call.app} size={28} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-bold">{row.call.title}</div>
+                <div className="truncate text-xs text-slate-600 dark:text-slate-400">
+                  {row.call.names.length
+                    ? `${row.call.names.slice(0, 2).join(', ')} in the call`
+                    : `${row.call.people} ${row.call.people === 1 ? 'person' : 'people'} in the call`}
+                </div>
+              </div>
+              <Button
+                tone="live"
+                size="sm"
+                onClick={() => void rpc.joinCall({ link: row.call.link })}
+              >
+                Join
+              </Button>
+            </li>
+          ) : (
+            <li key={row.item.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(row.item)}
+                className="flex w-full items-center gap-2.5 rounded-lg py-1 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <AppIcon app={row.item.app} size={28} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{row.item.title}</span>
+                  <span className="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-400">
+                    <Avatar name={row.item.editor ?? '?'} size={16} />
+                    {row.item.editor} edited {ago(row.item.updatedAt)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ),
+        )}
+      </ul>
+    </section>
+  );
+}

@@ -1,10 +1,15 @@
 /* The extension's look (extension.md "Accessibility and look"): the apps' slate ink and system type, light or dark
    with the browser. Shared by every page; a content script's overlay loads it into its shadow root. */
 @import 'tailwindcss';
+/* The new tab's What you can make pictures, each in its own app's colours. */
+@import '@liveworkspace/explorer/work-art.css';
 @source '../';
 @source '../../../../../packages/brand/src';
 @source '../../../../../packages/ui/src/icons';
 @source '../../../../../packages/ui/src/Switch.tsx';
+/* The new tab's hero (extension.md "New tab"): the Explorer's backdrops and its What you can make pictures. */
+@source '../../../../../packages/explorer/src/hero';
+@source '../../../../../packages/ui/src/work-art*.tsx';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -12,6 +17,19 @@
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --color-live: #059669;
+  /* The brand ramp the new tab's hero draws in, livediagram's sky (the platform's own, as tailwind-config's) until
+     the hero sets the picked backdrop's app's ramp on itself (newtab/Hero rampVars). */
+  --color-brand-50: #f0f9ff;
+  --color-brand-100: #e0f2fe;
+  --color-brand-200: #bae6fd;
+  --color-brand-300: #7dd3fc;
+  --color-brand-400: #38bdf8;
+  --color-brand-500: #0ea5e9;
+  --color-brand-600: #0284c7;
+  --color-brand-700: #0369a1;
+  --color-brand-800: #075985;
+  --color-brand-900: #0c4a6e;
+  --color-brand-950: #082f49;
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
   @keyframes shimmer {
     0%,

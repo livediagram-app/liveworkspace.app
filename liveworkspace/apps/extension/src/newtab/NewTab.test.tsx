@@ -1,6 +1,6 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, type Mock } from 'vitest';
-import { writeSettings } from '../shared/settings';
+import { readSettings, writeSettings } from '../shared/settings';
 import type { ItemView } from '../shared/types';
 import { resetChrome } from '../test/setup';
 import { choicesFor } from './AskBox';
@@ -209,10 +209,59 @@ describe('the new tab', () => {
     expect(await screen.findByRole('button', { name: 'Sign In' })).toBeTruthy();
   });
 
-  it('turns itself off from the page', async () => {
+  it('lays out Continue, Pinned and the widgets, each item once', async () => {
+    await writeSettings({ newTab: true });
+    const second = { ...item, id: 'def456', title: 'Roadmap' };
+    const pinned = { ...item, id: 'pin1', title: 'Team Wiki', app: 'liveknowledge' as const };
+    answer({
+      session: { signedIn: true, sub: 'me', email: null, teams: [] },
+      home: { recent: [pinned, item, second], pins: [pinned], live: [], editing: 0 },
+      dueCards: [],
+      inbox: { count: 0, rows: [] },
+      preview: null,
+    });
+    render(<NewTab />);
+    const cont = await screen.findByRole('region', { name: 'Continue' });
+    // Continue skips the pinned item; Recent leaves out what Continue shows.
+    expect(within(cont).getByRole('heading', { name: 'Checkout Flow' })).toBeTruthy();
+    const pins = screen.getByRole('region', { name: 'Pinned' });
+    expect(within(pins).getByRole('button', { name: 'Team Wiki' })).toBeTruthy();
+    expect(within(pins).getByText('1 of 6')).toBeTruthy();
+    expect(within(pins).getAllByText('Pin from any item’s menu')).toHaveLength(5);
+    // The pictures of What you can make open each app's start on its kind.
+    const make = screen.getByRole('region', { name: 'What you can make' });
+    const plan = within(make).getByRole('link', { name: /in liveplanner$/ });
+    expect(plan.getAttribute('href')).toMatch(/\/new\?category=boards$/);
+  });
+
+  it('is arranged in Customise, which saves as it goes', async () => {
     await writeSettings({ newTab: true });
     answer({ session: { signedIn: false } });
     render(<NewTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Customise' }));
+    const panel = screen.getByRole('dialog', { name: 'Customise' });
+    await act(async () => fireEvent.click(within(panel).getByRole('radio', { name: /Blueprint/ })));
+    await act(async () =>
+      fireEvent.click(within(panel).getByRole('button', { name: 'Move Recent to Side' })),
+    );
+    expect(within(panel).getByText('Empty: the other column takes the width.')).toBeTruthy();
+    expect(within(panel).getByRole('status').textContent).toBe(
+      'Recent moved to place 4 of the side column',
+    );
+    const saved = (await readSettings()).newTabLayout;
+    expect(saved.backdrop).toBe('blueprint');
+    expect(saved.widgets.find((w) => w.id === 'recent')?.side).toBe(true);
+    await act(async () => fireEvent.click(within(panel).getByRole('switch', { name: 'Greeting' })));
+    expect((await readSettings()).newTabLayout.greeting).toBe(false);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Customise' })).toBeNull();
+  });
+
+  it('turns itself off from Customise', async () => {
+    await writeSettings({ newTab: true });
+    answer({ session: { signedIn: false } });
+    render(<NewTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Customise' }));
     const off = await screen.findByRole('button', { name: 'Turn Off New Tab Page' });
     await act(async () => fireEvent.click(off));
     expect(await screen.findByRole('textbox', { name: 'Search the web' })).toBeTruthy();

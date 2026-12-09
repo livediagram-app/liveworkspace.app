@@ -179,14 +179,36 @@ When on (Settings, off until the person turns it on):
 
 Off until turned on in Settings, as Chrome asks of an extension that changes the new tab.
 
-- On: a top bar with the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu, Turn Off New Tab
-  Page and Settings; then the person's day across every app: a greeting by the account's first name, one box that searches the workspace or, with Tab, asks AI, or
-  takes a web address; Jump Back In with live previews; the next or current call with Join; cards due today or overdue
-  from the person's plans (their Inbox's assigned cards), each opening its card; and the Inbox. A block with nothing in
-  it steps aside, and Jump Back In takes the width.
+On, it is the Explorer's Home brought to the new tab ([Home's layout](../004-index/one-explorer.md#homes-layout)),
+laid out the same way and arranged by the person:
+
+- **Top bar:** the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu, **Customise** and
+  Settings.
+- **Hero:** a rounded band over a backdrop the person picks: the Explorer's All Apps dots, or any app's own
+  (Blueprint, Board lanes, Typesetter, Shape kit, Huddle, Tree; `HeroBackdrop` in `@liveworkspace/explorer`), each
+  in that app's colours. On it: the day (with the space when one is chosen), a greeting by the account's first name,
+  and one box that searches the workspace, asks AI with Tab, or takes a web address. Beside it from 64rem (under it
+  below), **What you can make**: one tile per app, the Explorer's All Apps set (`workTiles` in
+  `@liveworkspace/explorer/work-kinds`), each opening that app's start on its kind's category (`/new?category=`) in
+  the chosen space, before anything is made.
+- **The top row is fixed:** **Continue** (the item last opened, its preview large, its app and kind, when, who is in
+  it, and Continue; up to three runner-ups under it from a 72rem page) and **Pinned** (up to six pins as preview
+  tiles, empty places as dashed tiles, "4 of 6", Unpin on each tile's corner). Nothing to continue: Pinned takes the
+  row. Neither moves.
+- **Widgets, in two columns** (a wide main and a narrow side, one column under 60rem): **Recent** (preview cards wide,
+  rows narrow), **Live Now** (calls on now with Join, and items someone else edited in the past hour), **Due Today**
+  (cards due today or overdue from the person's plans, each opening its card) and the **Inbox**. At first main holds
+  Recent and side the rest. Each item shows once: Continue, then Pinned, then Live Now, then Recent. A widget with
+  nothing in it steps aside; a column left empty gives the other its width.
+- **Customise** opens a panel at the page's right edge: **Backdrop** (each drawn as a small swatch), **Show**
+  (the greeting, What you can make), **Widgets** (each with a switch to show it, Move Up, Move Down, and Move to Main
+  or Move to Side), **Reset**, and **Turn Off New Tab Page**. Every change shows at once and saves to the browser's
+  synced settings, so it follows the person to their other browsers; Escape or Done closes it. Each move is
+  announced.
 - The browser adds its own line at the foot of an extension's new tab, naming the extension; the extension cannot
   change it.
-- Off: a plain page with one search box that searches with the browser's default search engine.
+
+Off: a plain page with one search box that searches with the browser's default search engine.
 
 ## Settings
 

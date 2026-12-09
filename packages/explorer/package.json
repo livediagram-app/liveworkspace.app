@@ -29,7 +29,10 @@
     "./new-team": "./src/teams/new-team-entry.ts",
     "./return-to-tab": "./src/data/useReturnToTab.ts",
     "./return-to-tab-testing": "./src/data/return-to-tab-testing.ts",
-    "./explorer.css": "./explorer.css"
+    "./explorer.css": "./explorer.css",
+    "./work-art.css": "./work-art.css",
+    "./work-kinds": "./src/hero/work-kinds.tsx",
+    "./hero-backdrop": "./src/hero/HeroBackdrop.tsx"
   },
   "scripts": {
     "lint": "oxlint",

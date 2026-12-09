@@ -34,6 +34,11 @@ import {
   lucideEyeOff,
   lucideArrowLeft,
   lucideTrash2,
+  lucideArrowUp,
+  lucideArrowDown,
+  lucideArrowRight,
+  lucideSlidersHorizontal,
+  lucideRotateCcw,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 
@@ -71,3 +76,8 @@ export const LayersIcon = lucideGlyph(lucideLayers, 14);
 export const EyeOffIcon = lucideGlyph(lucideEyeOff, 16);
 export const ArrowLeftIcon = lucideGlyph(lucideArrowLeft, 16);
 export const TrashIcon = lucideGlyph(lucideTrash2, 16);
+export const ArrowUpIcon = lucideGlyph(lucideArrowUp, 14);
+export const ArrowDownIcon = lucideGlyph(lucideArrowDown, 14);
+export const ArrowRightIcon = lucideGlyph(lucideArrowRight, 14);
+export const CustomiseIcon = lucideGlyph(lucideSlidersHorizontal, 16);
+export const ResetIcon = lucideGlyph(lucideRotateCcw, 14);
