@@ -128,6 +128,20 @@ describe('adding many cards in one change_items', () => {
     expect((second.seen[0]!.body as Body).place).toBeUndefined();
   });
 
+  it('puts a card in the first column of a board added later that lacks its Default State (WI-1630)', async () => {
+    const { api: a, seen } = api();
+    const state = await readPlanState(a, D);
+    state.plan = {
+      ...state.plan,
+      statuses: [
+        { status: 'open~x', name: 'Open' },
+        { status: 'closed~x', name: 'Closed' },
+      ],
+    };
+    await applyItemChanges(a, D, [add('Loose')], state);
+    expect((seen[0]!.body as Body).place).toEqual({ status: 'open~x' });
+  });
+
   it('writes one new card by the card route, as ever', async () => {
     const { api: a, seen } = api();
     const result = await applyItemChanges(a, D, [add('Only')], await readPlanState(a, D));

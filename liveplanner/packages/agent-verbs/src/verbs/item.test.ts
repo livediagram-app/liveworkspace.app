@@ -301,6 +301,38 @@ describe('item flags', () => {
   });
 });
 
+describe('item add on a plan whose board was added later (Work Tracker 1630)', () => {
+  // The plan was made empty and given a board afterwards: its statuses are the board's own ids, and a type's
+  // Default State may not be among them.
+  const late = (names: [string, string][]) => ({
+    ...PLAN,
+    boards: [{ ...PLAN.boards[0]!, columns: names.map(([status, name]) => ({ status, name })) }],
+    statuses: names.map(([status, name]) => ({ status, name })),
+  });
+
+  it('puts a card with no column in the Default State the board names', async () => {
+    const { ctx, seen } = api({
+      [`/projects/${DOC_A}/plan`]: late([
+        ['s-backlog', 'Backlog'],
+        ['s-todo', 'To Do'],
+      ]),
+    });
+    await itemAdd.run!(ctx, itemAdd.input.parse({ project: DOC_A, title: 'A card' }));
+    expect((seen[0]!.body as { place: unknown }).place).toEqual({ status: 's-todo' });
+  });
+
+  it('puts it in the board’s first column when the board lacks the Default State', async () => {
+    const { ctx, seen } = api({
+      [`/projects/${DOC_A}/plan`]: late([
+        ['s-open', 'Open'],
+        ['s-closed', 'Closed'],
+      ]),
+    });
+    await itemAdd.run!(ctx, itemAdd.input.parse({ project: DOC_A, title: 'A card' }));
+    expect((seen[0]!.body as { place: unknown }).place).toEqual({ status: 's-open' });
+  });
+});
+
 describe('item output and refusals', () => {
   it('prints each write as a line, and its number when quiet', async () => {
     const { ctx, seen } = api();
