@@ -4,6 +4,7 @@
 // native scroll container over a spacer the size of the whole sheet, with a sticky viewport inside that draws only
 // what is in view: the cells, the headers, the selection, the editor. One tab stop; its keys are the grid's while it
 // has focus, and Escape hands them back to the canvas.
+import { PlanContentCursors } from '@/components/plan/PlanContentCursors';
 import { usePeerMarks } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
 import { ChangesetRevealContext } from '@liveworkspace/workbench/components/canvas/ChangesetRevealOverlay';
 import { cellMarkPrefix } from '@/lib/peer-write-marks';
@@ -413,6 +414,8 @@ export function SheetGrid({ elementId, actions, input, pointRef, peers, zoom = 1
               </SheetCellSlot>
             ) : null}
           </div>
+          {/* Peers' cursors on a Sheet tab, in its content's terms (docs/specs/012-collaboration/README.md). */}
+          <PlanContentCursors scale={zoom} />
         </div>
       </div>
     </div>

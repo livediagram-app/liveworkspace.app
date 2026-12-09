@@ -105,7 +105,7 @@ person who just wants to read or work without the movement had no way to turn th
 - **Only where cursors are drawn.** The switch shows, in Settings and in the Collaborators modal, only while
   the tab you are on draws other people's cursors. Where none are drawn it is absent from both, and from search
   (the Settings dialog's and the editor's), since there it could change nothing. The stored value is untouched:
-  back on a tab that draws cursors, the switch is there again as you left it. In liveplanner only a Dashboard tab draws them ([Plan mode](../026-plan/plan-mode.md) "Collaboration", `planHidesCursors`): on a Board, Sheet or Form tab, or a tab with no Plan kind, the switch is absent.
+  back on a tab that draws cursors, the switch is there again as you left it. In liveplanner a Dashboard, Board or Sheet tab draws them ([Plan mode](../026-plan/plan-mode.md) "Collaboration", `planCursorSpace`): on a Form tab, or a tab with no Plan kind, the switch is absent.
 
 ### Implementation notes
 

@@ -1,4 +1,4 @@
-import { planHidesCursors } from '@/lib/plan-cursors';
+import { planCursorSpace } from '@/lib/plan-cursors';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
 import { cardWriteMarks, cellWriteMarks } from '@/lib/peer-write-marks';
 import { elementBounds } from '@liveplanner/project';
@@ -488,8 +488,10 @@ export function useEditorPlanData(
     projectShareable,
     projectTeamId,
     activeId,
-    // A vote hides them, and so does a Plan tab other than a Dashboard (plan-cursors.ts).
-    cursorsHidden: voteCursorsHidden || planHidesCursors(activeTab),
+    // A vote hides them, and so does a tab that shows none (a Form, a Session); a Board's or Sheet's ride in its
+    // page (plan-cursors.ts).
+    cursorsHidden: voteCursorsHidden || planCursorSpace(activeTab) === 'none',
+    cursorSpace: planCursorSpace(activeTab),
   });
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({

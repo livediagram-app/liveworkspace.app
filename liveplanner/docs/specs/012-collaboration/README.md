@@ -54,11 +54,40 @@ The owner's direction (2026-12-09): liveplanner gets what livediagram's people a
   Built.
 - ./bring-focus.md - Bring Focus: invite the room to look at a card. Built, on a board card's menu; Spotlight not
   built (why, in the spec).
-- Live cursors on board and sheet tabs, not only canvas and Dashboard tabs: the cursor rides in the board's or sheet's
-  own coordinates (its content box, scroll included), so it lands on the same card or cell on every screen.
-  Specified here, not built.
+- Live cursors on board and sheet tabs, not only Dashboard tabs: the cursor rides in the board's or sheet's own
+  terms, so it lands on the same card or cell on every screen. Built; see
+  [Cursors on board and sheet tabs](#cursors-on-board-and-sheet-tabs).
 - The card lock: a card someone has open to edit, or is dragging, is locked to everyone else, as an element someone
   has selected is in the other editors. Built; see [The card lock](#the-card-lock).
+
+## Cursors on board and sheet tabs
+
+Built (branch `feat/collab-smoother`): `lib/content-cursor.ts`, `lib/plan-cursors.ts`,
+`components/plan/PlanContentCursors.tsx`.
+
+- **Where a tab's cursors live** (`planCursorSpace`): a Dashboard's on the canvas, as before; a Board's or a Sheet's on
+  its page; any other tab (a Form, a Session, a general tab) shows none, as before.
+- **What is sent.** A Board or Sheet page is a DOM scroller, not a canvas, and two screens lay it out differently. So
+  the `cursor` op carries the point in the page's content, in its layout px at a zoom of 1 (scroll included, so the
+  same point however far either person has scrolled; a Sheet's zoom, a CSS scale, read back out), and, over a board,
+  an `anchor`: the card (`card:<id>`) or column (`column:<id>`) under the pointer and the point within it as
+  fractions of its box. Leaving the page sends a null cursor. Same throttle and gates as the canvas's: none while a
+  Hide Cursors vote runs, none outside a live room, and the canvas under a page never sends for it.
+- **Where it is drawn.** On this screen's copy of the anchor's card or column (wherever it stands: a narrower window,
+  a collapsed column), else at the point. A layer laid over the board's grid or the sheet's content draws them with
+  the workbench's `RemoteCursors`, so they glide, rest and fade near your own pointer like the other editors', obey
+  Hide Cursors, and keep their own size at any Sheet zoom. A Sheet has no anchors: its columns and rows are the same
+  size for everyone, so the point lands on the same cell.
+- **Who.** Everyone in a live room, every role, as on the canvas. Reduced motion: the shared cursor's own rule (it
+  jumps rather than glides).
+
+### Testing
+
+- `lib/content-cursor.test.ts`: the point in content px with scroll, a Sheet's zoom and a CSS scale; the card under
+  the pointer; a peer's cursor placed on this screen's copy of its card, else at its point; a peer's anchor checked.
+- `lib/plan-cursors.test.ts`: each tab kind's space. `hooks/collab/useEditorBroadcast.test.tsx`: a page's cursor goes
+  out with its anchor and the canvas's under it does not. `components/plan/PlanContentCursors.test.tsx`: the page
+  sends and draws, and draws nothing where the canvas carries cursors.
 
 ## The card lock
 

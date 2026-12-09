@@ -395,7 +395,16 @@ export type RoomOp =
   // left the canvas surface so peers can hide their indicator. The
   // active tab id is included so we only render cursors of
   // participants who are looking at the same tab as us.
-  | { kind: 'cursor'; tabId: string; x: number | null; y: number | null }
+  // On a Board or Sheet tab `x`/`y` are the page's content px at a zoom of 1, and `anchor` the card or column under
+  // the pointer with the point within it as fractions (docs/specs/012-collaboration/README.md "Cursors on board and
+  // sheet tabs").
+  | {
+      kind: 'cursor';
+      tabId: string;
+      x: number | null;
+      y: number | null;
+      anchor?: { id: string; fx: number; fy: number };
+    }
   // Who the sender follows (a presence id), or null when they stop (follow-me-viewport.md): to the room, never
   // relayed.
   | { kind: 'follow'; target: string | null }

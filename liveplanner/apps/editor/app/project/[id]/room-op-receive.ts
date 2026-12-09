@@ -13,6 +13,7 @@ import type { RoomConnectionOptions } from './useRoomConnection.types';
 import { remoteSelectionOf } from '@/lib/presence-rows';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { parseFocusHere } from '@liveplanner/api-schema';
+import { anchorOf } from '@/lib/content-cursor';
 
 type RoomOpFrom = Parameters<NonNullable<RoomHandlers['onOp']>>[0];
 type RoomOp = Parameters<NonNullable<RoomHandlers['onOp']>>[1];
@@ -128,9 +129,13 @@ export function receiveRoomOp(
     // (see createPresenceCoalescer). Cursor
     // packets arrive at up to 30 Hz PER PEER, and a setState per
     // packet re-rendered the whole editor tree per message.
+    // A Board or Sheet tab's cursor carries the card or column under it (lib/content-cursor.ts), checked here.
+    const anchor = anchorOf(op.anchor);
     presence.cursor(
       from,
-      op.x !== null && op.y !== null ? { tabId: op.tabId, x: op.x, y: op.y } : null,
+      op.x !== null && op.y !== null
+        ? { tabId: op.tabId, x: op.x, y: op.y, ...(anchor ? { anchor } : {}) }
+        : null,
     );
   } else if (op.kind === 'viewport') {
     // Where a peer is looking (docs/specs/012-collaboration/follow-me-viewport.md), latest wins, in a store only a
