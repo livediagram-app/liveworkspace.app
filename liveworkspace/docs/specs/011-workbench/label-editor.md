@@ -74,6 +74,13 @@ label. A bar wider than the screen keeps its start in view, where it is read fro
 label moves away from the edge, so a pan or a zoom never leaves it stranded. It is the same clamp every popover and menu
 in the editors uses (`clampToViewport`).
 
+**Past a page's edge.** In Pages mode a page clip cuts element views off at the page edges, and the toolbar renders in
+its element's view, so by a page's edge (a text near an infographic page's side, a wide slide title on a phone) it was
+cut off with the element, its first buttons gone. The toolbar shows whole there: it publishes its box (the bar, its
+caption and any menu it holds open, 8 px round) to `lib/clip-exemptions.ts` in the clip layer's own px, re-measured
+with every slide and as its own menus open, and each product's `PageClip` adds those boxes to its clip path
+(`clipExemptionPath`). The box goes as the edit ends. Outside Pages mode there is no clip and nothing is published.
+
 ## Performance
 
 - A keystroke does work for the change, not the length of the text, in every case, the mixed-direction one now
