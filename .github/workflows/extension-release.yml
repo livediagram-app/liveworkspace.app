@@ -7,8 +7,9 @@ name: Extension Release
 # The version is worked out from the store: package.json's when it is ahead (a minor or major step made in a pull
 # request), else the store's next patch. It is set in this checkout only, never committed.
 #
-# Needs the repository variables CHROME_WEB_STORE_PUBLISHER_ID and CHROME_WEB_STORE_ITEM_ID, and the secret
-# CHROME_WEB_STORE_KEY (the JSON key of the service account added to the publisher in the Developer Dashboard).
+# Needs no secret: the job signs in to Google through Workload Identity Federation (GitHub's OIDC token, accepted only
+# from this repository by the liveworkspace project's `github` pool) as the extension-release service account, which
+# the Developer Dashboard lists under Account, Service account. The IDs below are not secret.
 
 on:
   workflow_dispatch:
@@ -25,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # for Workload Identity Federation
 
 # One release at a time: the store holds one submission.
 concurrency:
@@ -37,15 +39,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CHROME_WEB_STORE_KEY: ${{ secrets.CHROME_WEB_STORE_KEY }}
-      CHROME_WEB_STORE_PUBLISHER_ID: ${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}
-      CHROME_WEB_STORE_ITEM_ID: ${{ vars.CHROME_WEB_STORE_ITEM_ID }}
+      CHROME_WEB_STORE_PUBLISHER_ID: c2626c87-3b00-4614-bdeb-6c3006d7d2be
+      CHROME_WEB_STORE_ITEM_ID: jhnhcjjhkmbhmhohchecjanabjnkaagm
     steps:
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
 
-      # Reads the store even on a dry run, so a dry run also proves the key and the IDs work.
+      # A one-hour access token in the store's scope; nothing long-lived is kept anywhere.
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/75973480147/locations/global/workloadIdentityPools/github/providers/liveworkspace-repo
+          service_account: extension-release@liveworkspace.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+
+      - name: Hand the token on
+        run: echo "CHROME_WEB_STORE_TOKEN=${{ steps.google.outputs.access_token }}" >> "$GITHUB_ENV"
+
+      # Reads the store even on a dry run, so a dry run also proves the sign-in and the IDs work.
       - name: Work out the version
         id: version
         run: node .github/scripts/extension-release.mjs version

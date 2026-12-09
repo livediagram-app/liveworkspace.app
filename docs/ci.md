@@ -231,8 +231,9 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
 
 - **Extension Release** (`extension-release.yml`): only by hand (`workflow_dispatch`), never on a push. It packs the
   browser extension and submits it to the Chrome Web Store (liveworkspace/docs/specs/024-extension/extension.md
-  "Releases"), as the store's next patch unless `package.json` is ahead. It reads the store with a service account's
-  key (`CHROME_WEB_STORE_KEY`) and the variables `CHROME_WEB_STORE_PUBLISHER_ID` and `CHROME_WEB_STORE_ITEM_ID`.
+  "Releases"), as the store's next patch unless `package.json` is ahead. It signs in to Google through Workload
+  Identity Federation (the `liveworkspace` project's `github` pool, this repository only) as the `extension-release`
+  service account; no secret.
 
 - **The CLI** (`liveworkspace` on npm, the workspace `@liveworkspace/cli`, liveworkspace/docs/specs/023-cli/cli.md): every app's commands ship in one npm
   package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and

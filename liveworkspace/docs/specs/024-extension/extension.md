@@ -149,11 +149,12 @@ of a version being approved; nobody reinstalls, and settings in the browser's sy
   committed: the store is the record of what shipped.
 - **One submission at a time.** The store holds one version in review; while one waits, the job stops and says so
   rather than replacing it (cancel it in the Developer Dashboard to send a newer one).
-- **What it needs** (repository settings): the variables `CHROME_WEB_STORE_PUBLISHER_ID` and
-  `CHROME_WEB_STORE_ITEM_ID` (the extension's 32-letter ID), and the secret `CHROME_WEB_STORE_KEY`, a JSON key for the
-  Google Cloud service account added to the publisher in the Developer Dashboard (Account, Service account). The store
-  allows one service account per publisher. The item, its listing and its privacy answers are made in the Dashboard
-  once, by hand; the API cannot create them.
+- **No key is stored.** The job signs in to Google through Workload Identity Federation: the `liveworkspace` Google
+  Cloud project's `github` pool takes GitHub's token from this repository only, and lets it act as the
+  `extension-release` service account for an hour. That account is added to the publisher in the Developer Dashboard
+  (Account, Service account; the store allows one per publisher). The publisher and item IDs sit in the workflow, since
+  neither is secret. The item, its listing and its privacy answers are made in the Dashboard once, by hand; the API
+  cannot create them.
 - The job's summary names the version, what the store said (`PENDING_REVIEW`, `STAGED`, `PUBLISHED`) and any warning,
   and keeps the zip as an artifact for 30 days.
 

@@ -5,11 +5,10 @@
 //   node .github/scripts/extension-release.mjs upload <zip>     uploads the zip and waits for the store to take it
 //   node .github/scripts/extension-release.mjs publish [--staged]   submits the upload for review
 //
-// It reads CHROME_WEB_STORE_KEY (a service account's JSON key), CHROME_WEB_STORE_PUBLISHER_ID and
-// CHROME_WEB_STORE_ITEM_ID, and calls the store's v2 API with an access token it signs for itself (RS256 with Node's
-// crypto), so it needs no dependency.
+// It reads CHROME_WEB_STORE_TOKEN (a short-lived Google access token in the store's scope, which the workflow gets
+// through Workload Identity Federation, so no key is stored anywhere), CHROME_WEB_STORE_PUBLISHER_ID and
+// CHROME_WEB_STORE_ITEM_ID, and calls the store's v2 API with plain fetch, so it needs no dependency.
 
-import { createSign } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +16,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const PACKAGE_JSON = join(ROOT, 'liveworkspace/apps/extension/package.json');
 const API = 'https://chromewebstore.googleapis.com';
-export const SCOPE = 'https://www.googleapis.com/auth/chromewebstore';
 const UPLOAD_WAIT_MS = 5 * 60_000;
 const UPLOAD_POLL_MS = 5_000;
 
@@ -72,25 +70,6 @@ export function decide({ source, store }) {
   return { version: nextPatch(seen), why: `the next patch after ${seen}` };
 }
 
-const base64url = (data) => Buffer.from(data).toString('base64url');
-
-// A signed JWT asking Google's token endpoint for an access token in the store's scope (RFC 7523).
-export function assertion(key, now = Math.floor(Date.now() / 1000)) {
-  const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: key.private_key_id }));
-  const claims = base64url(
-    JSON.stringify({
-      iss: key.client_email,
-      scope: SCOPE,
-      aud: key.token_uri ?? 'https://oauth2.googleapis.com/token',
-      iat: now,
-      exp: now + 3600,
-    }),
-  );
-  const signer = createSign('RSA-SHA256');
-  signer.update(`${header}.${claims}`);
-  return `${header}.${claims}.${signer.sign(key.private_key, 'base64url')}`;
-}
-
 function env(name) {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is not set: see extension.md "Releases"`);
@@ -101,19 +80,6 @@ async function answer(res, what) {
   const text = await res.text();
   if (!res.ok) throw new Error(`${what} failed: ${res.status} ${text.slice(0, 500)}`);
   return text ? JSON.parse(text) : {};
-}
-
-async function accessToken() {
-  const key = JSON.parse(env('CHROME_WEB_STORE_KEY'));
-  const res = await fetch(key.token_uri ?? 'https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: assertion(key),
-    }),
-  });
-  return (await answer(res, 'Signing in to Google')).access_token;
 }
 
 function store(token) {
@@ -150,7 +116,7 @@ function report(line) {
 
 async function version() {
   const source = JSON.parse(readFileSync(PACKAGE_JSON, 'utf8')).version;
-  const state = storeState(await store(await accessToken()).status());
+  const state = storeState(await store(env('CHROME_WEB_STORE_TOKEN')).status());
   const { version: next, why } = decide({ source, store: state });
   report(`Version **${next}**: ${why} (live: ${state.live ?? 'none'}).`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${next}\n`);
@@ -158,7 +124,7 @@ async function version() {
 
 async function upload(path) {
   if (!path) throw new Error('upload needs the zip');
-  const api = store(await accessToken());
+  const api = store(env('CHROME_WEB_STORE_TOKEN'));
   let state = (await api.upload(readFileSync(path))).uploadState;
   const until = Date.now() + UPLOAD_WAIT_MS;
   while (state === 'IN_PROGRESS' && Date.now() < until) {
@@ -170,7 +136,7 @@ async function upload(path) {
 }
 
 async function publish(staged) {
-  const res = await store(await accessToken()).publish(staged);
+  const res = await store(env('CHROME_WEB_STORE_TOKEN')).publish(staged);
   report(`Submitted${staged ? ' to be staged' : ''}: the store says **${res.state}**.`);
   for (const w of res.warningInfo?.warnings ?? [])
     report(`- Warning (${w.reason}): ${w.description}`);

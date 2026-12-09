@@ -1,11 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
   PACKAGE_JSON,
-  SCOPE,
-  assertion,
   compareVersions,
   decide,
   nextPatch,
@@ -63,32 +60,6 @@ test('stops while a version waits in review, or when the item is taken down', ()
     /taken the extension down/,
   );
   assert.throws(() => decide({ source: 'next', store: store() }), /not x\.y\.z/);
-});
-
-test("signs a JWT for the store's scope that the key's public half verifies", () => {
-  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const key = {
-    client_email: 'release@project.iam.gserviceaccount.com',
-    private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
-    private_key_id: 'k1',
-    token_uri: 'https://oauth2.googleapis.com/token',
-  };
-  const [header, claims, signature] = assertion(key, 1_000).split('.');
-  assert.deepEqual(JSON.parse(Buffer.from(header, 'base64url')), {
-    alg: 'RS256',
-    typ: 'JWT',
-    kid: 'k1',
-  });
-  assert.deepEqual(JSON.parse(Buffer.from(claims, 'base64url')), {
-    iss: key.client_email,
-    scope: SCOPE,
-    aud: key.token_uri,
-    iat: 1_000,
-    exp: 4_600,
-  });
-  const verify = createVerify('RSA-SHA256');
-  verify.update(`${header}.${claims}`);
-  assert.ok(verify.verify(publicKey, signature, 'base64url'));
 });
 
 test("the extension's package.json holds an x.y.z version", () => {

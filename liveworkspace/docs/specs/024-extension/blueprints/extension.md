@@ -47,8 +47,9 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 - Vite 8 with `oxc` JSX; Tailwind 4 through PostCSS. Content scripts are IIFE libraries, since a content script cannot be
   a module. `pnpm build` makes production, `pnpm build:dev` the local build, `pnpm package` the zip.
 - Releases (extension.md "Releases"): `.github/scripts/extension-release.mjs` (`version`, `upload <zip>`,
-  `publish [--staged]`), run by `extension-release.yml`. It signs a JWT with the service account's key (RS256, Node's
-  `crypto`, no dependency) for an access token with the `chromewebstore` scope, then calls the v2 API under
+  `publish [--staged]`), run by `extension-release.yml`. The workflow gets an access token with the `chromewebstore` scope
+  from `google-github-actions/auth` (Workload Identity Federation, no key) and hands it over as
+  `CHROME_WEB_STORE_TOKEN`; the script, with no dependency, calls the v2 API under
   `https://chromewebstore.googleapis.com`: `GET …/publishers/{publisher}/items/{item}:fetchStatus`, `POST
 /upload/v2/…:upload` (the zip as the body; polled through `fetchStatus` while `IN_PROGRESS`), `POST …:publish`
   (`publishType` `DEFAULT_PUBLISH` or `STAGED_PUBLISH`).
