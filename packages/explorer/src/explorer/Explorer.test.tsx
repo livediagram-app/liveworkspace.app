@@ -158,6 +158,10 @@ describe('<Explorer>', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
     expect(screen.queryByRole('menuitem', { name: /New Canvas/ })).toBeNull();
+    // The host's Create ends with New Project too, to liveworkspace's Start a Project.
+    expect(screen.getByRole('menuitem', { name: /^New Project/ }).getAttribute('href')).toMatch(
+      /\/kits$/,
+    );
     fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null });
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
@@ -169,6 +173,7 @@ describe('<Explorer>', () => {
       'New Documentlivedocuments',
       'New Designlivedesign',
       'New Subfolder',
+      'New ProjectA file in every app, connected',
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: /New Design/ }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null }, 'livedesign');

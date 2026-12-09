@@ -2,7 +2,8 @@
 
 // New's choice of app where the list mixes every app (the All filter on liveworkspace.app): a tile per app, its logo
 // over "New <Kind>" and the app's name under, so the person sees what they are making and where it will live.
-// Rendered inside a PortalMenu; New Folder, where it applies, follows as one more tile.
+// Rendered inside a PortalMenu; New Folder, where it applies, follows as one more tile, and New Project closes every
+// New menu as a card of its own (NewProjectItem).
 
 import type { App } from '@liveworkspace/index-client';
 import { useState, type ReactNode } from 'react';
@@ -10,6 +11,7 @@ import { CaretDownIcon, FolderOutlineIcon, ItemIcon } from '../ui/icons';
 import { PortalMenu } from '../ui/Menu';
 import { kindWords, siteOf } from '../words';
 import { useExplorer } from './context';
+import { NewProjectItem } from './NewProjectItem';
 
 // Two columns of equal tiles. A lone last tile (New Folder after six apps) takes the whole row, centred, rather than
 // sitting under one column.
@@ -26,18 +28,21 @@ export function NewChoices({
 }) {
   const { renderAppLogo } = useExplorer();
   return (
-    <div className={TILE_GRID} data-new-choices="">
-      {apps.map((app) => (
-        <ChoiceTile
-          key={app}
-          label={`New ${kindWords(app).one}`}
-          caption={siteOf(app).name}
-          icon={renderAppLogo ? renderAppLogo(app) : <ItemIcon size={20} />}
-          onClick={() => onPick(app)}
-        />
-      ))}
-      {after}
-    </div>
+    <>
+      <div className={TILE_GRID} data-new-choices="">
+        {apps.map((app) => (
+          <ChoiceTile
+            key={app}
+            label={`New ${kindWords(app).one}`}
+            caption={siteOf(app).name}
+            icon={renderAppLogo ? renderAppLogo(app) : <ItemIcon size={20} />}
+            onClick={() => onPick(app)}
+          />
+        ))}
+        {after}
+      </div>
+      <NewProjectItem />
+    </>
   );
 }
 
@@ -151,6 +156,7 @@ export function NewItemButton({
               {folderTile}
             </div>
           )}
+          {createChoices ? null : <NewProjectItem />}
         </PortalMenu>
       ) : null}
     </>

@@ -200,13 +200,16 @@ describe('WorkKinds', () => {
 });
 
 describe('Start a Project', () => {
-  it('shows under All Apps alone, to liveworkspace’s /kits', () => {
-    const { unmount } = render(<WorkKinds app="liveplanner" all />);
-    const link = screen.getByRole('link', { name: 'Start a Project' });
+  it('shows under All Apps alone, as a bar under the tiles, to liveworkspace’s /kits', () => {
+    const { container, unmount } = render(<WorkKinds app="liveplanner" all />);
+    const link = screen.getByRole('link', { name: /^Start a Project/ });
     expect(link.getAttribute('href')).toMatch(/\/kits$/);
+    expect(link.textContent).toContain('A file in every app, connected');
+    // After the tiles, not beside the heading.
+    expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
     unmount();
     render(<WorkKinds app="liveplanner" all={false} />);
-    expect(screen.queryByRole('link', { name: 'Start a Project' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Start a Project/ })).toBeNull();
   });
 
   it('goes to staging’s from a staging address', () => {

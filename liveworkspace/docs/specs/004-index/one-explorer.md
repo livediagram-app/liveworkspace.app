@@ -140,6 +140,17 @@ registers it in the index in one step, then opens it.
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
 app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone.
 
+#### New Project in every New menu
+
+Every New and Create menu the Explorer opens, in every app's Explorer and on liveworkspace.app (the hero's New, the
+pane header's Create, an empty folder's New), ends with **New Project**: a whole project, a file in each app, made and
+connected at once by liveworkspace's Start a Project (`/kits`, [../010-site/site.md](../010-site/site.md) "Start a
+Project"). It is not a tile like the rest but one card the menu's full width under them (`NewProjectItem`): ringed in a
+kit's apps' colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, those apps' logos
+stacked as its icon, **New Project** over "A file in every app, connected", and an arrow in a dark disc. Pointed at or
+focused, the wash deepens, the logos part a little and the arrow steps on (still under reduced motion, but for the
+wash). It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu, offers none.
+
 #### The way back
 
 A page below another (a folder, Recent) leads its title with **Back**, the back bar's
@@ -227,6 +238,12 @@ search field, four across, a phone included (smaller there, so the hero stays sh
 All's five keep the same tile: below `lg` one row of five (so the hero is no taller than an app's, and no tile wraps to
 a row of its own), a tighter 4 px gap and 11 px names below `sm` so the longest, Document, holds one line on a 390 px
 phone; from `lg` three over two in the right column, the two centred under the three, each tile the same size. The same set shows on a first run, in the welcome's hero.
+
+Under All Apps a bar sits under the tiles, the grid's full width and 44 px tall, far shorter than a tile:
+**Start a Project**, to liveworkspace's `/kits` ([../010-site/site.md](../010-site/site.md) "Start a Project"). Its
+icon is a kit's apps' marks stacked (liveplanner, livediagram, livedocuments, livehuddle), then its name over the line
+"A file in every app, connected", as in the New menus (`NewProjectItem`), and a chevron. It
+wears the tiles' border and surface, the host's accent on hover. Filtered to one app there is no bar.
 
 Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
 link to the app's own New route with the start's category (`/new?category=<id>`, after `mode=<mode>` where the kind's
