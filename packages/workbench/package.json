@@ -561,6 +561,7 @@
     "./lib/canvas-selectors": "./src/lib/canvas-selectors.ts",
     "./lib/chart-data-dialog-handle": "./src/lib/chart-data-dialog-handle.ts",
     "./lib/clamp-to-viewport": "./src/lib/clamp-to-viewport.ts",
+    "./lib/clip-exemptions": "./src/lib/clip-exemptions.ts",
     "./lib/clear-styles-store": "./src/lib/clear-styles-store.ts",
     "./lib/composed-key": "./src/lib/composed-key.ts",
     "./lib/concept-tour-preview": "./src/lib/concept-tour-preview.ts",

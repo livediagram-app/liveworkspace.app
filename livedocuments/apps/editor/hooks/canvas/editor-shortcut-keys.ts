@@ -117,6 +117,10 @@ export type EditorKeyboardShortcutsDeps = {
   // for a non-labelable selection (image / freehand) so the tool
   // shortcuts still fire there.
   onTypeIntoSelected: (elementId: string, char: string) => boolean;
+  // Letters always write (docs/specs/007-editor/article-pages.md, Work Tracker 1651): a printable key with nothing
+  // selected on an article tab is typed into its writing. True when the writing took it (so no tool key runs), false
+  // on any other tab or for someone who may not write there.
+  onTypeIntoWriting?: (char: string) => boolean;
   // Zoom controls. Allowed for view-role visitors (zooming doesn't
   // change the document). Ctrl/Cmd + = / + zooms in, - zooms out,
   // 0 resets to 100%. Mirrors the ZoomControls buttons.

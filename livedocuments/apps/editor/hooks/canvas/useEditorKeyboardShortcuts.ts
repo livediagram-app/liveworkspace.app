@@ -285,6 +285,22 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         }
       }
 
+      // --- Letters always write (docs/specs/007-editor/article-pages.md, Work Tracker 1651) ---
+      // On an article tab with nothing selected, a printable key is the writing's: typing "Launch plan" into a new
+      // article writes it rather than switching to the hand tool on "h" and opening Search Elements on "s". Space
+      // stays the pan key. The writing refuses (false) on other tabs and for someone who may not write, who keeps
+      // the view keys below.
+      if (
+        selectedId === null &&
+        multiSelectedIds.size === 0 &&
+        key.length === 1 &&
+        key !== ' ' &&
+        live.onTypeIntoWriting?.(key)
+      ) {
+        e.preventDefault();
+        return;
+      }
+
       // Non-mutating view tools (Select / Hand / Laser /
       // Zen): before the read-only gate so view-role visitors get them.
       const viewAction = VIEW_TOOL_KEYS[lower];

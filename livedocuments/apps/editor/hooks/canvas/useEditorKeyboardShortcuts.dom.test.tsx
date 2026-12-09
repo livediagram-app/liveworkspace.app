@@ -324,3 +324,54 @@ describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Nav
     expect(onTypeIntoSelected).toHaveBeenCalledWith('a', '£');
   });
 });
+
+// docs/specs/007-editor/article-pages.md "Letters always write" (Work Tracker 1651): typing "Launch plan" on a new
+// article switched to the hand tool on "h" and opened Search Elements on "s".
+describe('Letters always write on an article tab', () => {
+  it('hands every printable key to the writing with nothing selected, so no tool key runs', () => {
+    const typed: string[] = [];
+    const onTypeIntoWriting = vi.fn((c: string) => {
+      typed.push(c);
+      return true;
+    });
+    const onToggleZen = vi.fn();
+    const addShape = vi.fn();
+    const { bag, spies } = deps({ selectedId: null, onTypeIntoWriting, onToggleZen, addShape });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    for (const c of 'Launch plan') {
+      // Space stays the pan key; the writing has the caret by then, so the browser types it.
+      expect(press(c).defaultPrevented).toBe(c !== ' ');
+    }
+    expect(typed.join('')).toBe('Launchplan');
+    for (const c of 'shvkzrod19') press(c);
+    expect(spies.setCanvasTool).not.toHaveBeenCalled();
+    expect(onToggleZen).not.toHaveBeenCalled();
+    expect(addShape).not.toHaveBeenCalled();
+  });
+
+  it('leaves the keys to the canvas where the writing refuses them (another kind of tab, a Viewer)', () => {
+    const onTypeIntoWriting = vi.fn(() => false);
+    const { bag, spies } = deps({ selectedId: null, onTypeIntoWriting });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('h').defaultPrevented).toBe(true);
+    expect(onTypeIntoWriting).toHaveBeenCalledWith('h');
+    expect(spies.setCanvasTool).toHaveBeenCalledWith('pan');
+  });
+
+  it('never asks with an element selected (type-to-edit), for a chord or for a named key', () => {
+    const onTypeIntoWriting = vi.fn(() => true);
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ onTypeIntoWriting, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('x');
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', 'x');
+    cleanup();
+    const none = deps({ selectedId: null, onTypeIntoWriting });
+    renderHook(() => useEditorKeyboardShortcuts(none.bag));
+    press('z', { metaKey: true });
+    press('Enter');
+    press('Tab');
+    press('ArrowDown');
+    expect(onTypeIntoWriting).not.toHaveBeenCalled();
+  });
+});
