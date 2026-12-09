@@ -4,7 +4,7 @@ import { PlanBoard } from './hero-plan-board';
 import { settledColumns } from './hero-plan-data';
 
 // docs/specs/019-marketing/marketing-site.md "Hero" (6) Plan: the board as it rests agrees with the
-// board bar the window draws over it (PlanBoardBar in hero-editor-chrome.tsx, "33% done · 4/12").
+// board bar the window draws over it (PlanBoardBar in hero-editor-chrome.tsx, "4 of 12 done").
 describe('PlanBoard', () => {
   it('rests with 4 of its 12 cards in Done, as its bar says', () => {
     const cols = settledColumns();
