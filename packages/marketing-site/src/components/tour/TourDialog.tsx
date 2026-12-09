@@ -16,7 +16,15 @@ const SPINNER_AFTER_MS = 400;
 // How often a loading tour's video is looked at for a failure no event reported.
 const LOAD_CHECK_MS = 500;
 
-export default function TourDialog({ site, onClose }: { site: TourSite; onClose: () => void }) {
+export default function TourDialog({
+  site,
+  startAt,
+  onClose,
+}: {
+  site: TourSite;
+  startAt?: number;
+  onClose: () => void;
+}) {
   const tour = TOURS[site];
   const video = useRef<HTMLVideoElement | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +91,7 @@ export default function TourDialog({ site, onClose }: { site: TourSite; onClose:
       videoProps={{
         preload: 'metadata',
         onLoadedMetadata: (e) => {
-          const at = resumeAt.get(site);
+          const at = startAt ?? resumeAt.get(site);
           if (at) e.currentTarget.currentTime = at;
         },
         onLoadedData: () => {

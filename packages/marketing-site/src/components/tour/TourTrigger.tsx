@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { tourLabel, type TourSite } from '../../lib/tours';
+import { tourLabel, tourLength, type TourSite } from '../../lib/tours';
 import { TourButton } from './TourButton';
 
 // What opens a tour (liveworkspace/docs/specs/006-media/tours.md "The tour card"): a real button, whatever card the
@@ -7,18 +7,27 @@ import { TourButton } from './TourButton';
 // is, the name is worked out there, so a server-drawn hero sends the client only the button.
 export function TourTrigger({
   site,
+  at,
   className,
   style,
   children,
 }: {
   site: TourSite;
+  /** Where to start, in seconds (a chapter's start); unset, where the visitor left off or the beginning. */
+  at?: number;
   className?: string;
   /** Where a hero places the card (an absolutely placed one's left, top and width). */
   style?: CSSProperties;
   children: ReactNode;
 }) {
   return (
-    <TourButton site={site} label={tourLabel(site)} className={className} style={style}>
+    <TourButton
+      site={site}
+      at={at}
+      label={at === undefined ? tourLabel(site) : `${tourLabel(site)}, from ${tourLength(at)}`}
+      className={className}
+      style={style}
+    >
       {children}
     </TourButton>
   );

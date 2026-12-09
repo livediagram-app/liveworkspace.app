@@ -72,6 +72,22 @@ describe('TourTrigger', () => {
     expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
   });
 
+  it('opens at a chapter when the card names one', async () => {
+    render(
+      <TourTrigger site="livediagram" at={44}>
+        Share
+      </TourTrigger>,
+    );
+    const button = screen.getByRole('button', {
+      name: 'Watch the livediagram tour, 2:35, from 0:44',
+    });
+    await act(async () => fireEvent.click(button));
+    await screen.findByRole('dialog');
+    const video = document.querySelector('video')!;
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(44);
+  });
+
   it('notices a video that failed without an error event, while it loads', async () => {
     await openTour();
     const video = document.querySelector('video')!;

@@ -10,12 +10,14 @@ const TourDialog = lazy(() => import('./TourDialog'));
 
 export function TourButton({
   site,
+  at,
   label,
   className = '',
   style,
   children,
 }: {
   site: TourSite;
+  at?: number;
   label: string;
   className?: string;
   /** Where a hero places the card (an absolutely placed one's left, top and width). */
@@ -42,6 +44,7 @@ export function TourButton({
         <Suspense fallback={null}>
           <TourDialog
             site={site}
+            startAt={at}
             onClose={() => {
               setOpen(false);
               button.current?.focus();

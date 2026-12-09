@@ -33,6 +33,8 @@ nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`
 
 - `TourTrigger` keeps `open` in state and renders `TourDialog` through `React.lazy` inside `Suspense` (no fallback:
   the dialog draws its own spinner), so the landing page's first-load JS gains only the button.
+- `TourTrigger`'s `at` (a chapter's start) passes through `TourButton` to `TourDialog`'s `startAt`, which wins over the resume
+  point; the button's name gains ", from <time>".
 - `TourDialog` keeps the resume point in a module-level `Map<TourSite, number>`, written on close: one visit only,
   nothing stored.
 - Loading: a `loading` flag set on open, cleared on `loadeddata`; the spinner shows when it is still set 400 ms on.
