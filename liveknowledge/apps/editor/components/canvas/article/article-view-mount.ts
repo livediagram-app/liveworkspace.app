@@ -278,8 +278,6 @@ export function mountArticleView({
         ...(continuous
           ? { boxSizing: 'border-box', paddingBottom: `${continuousFootPadding(frame)}px` }
           : {}),
-        // The page's side margin, for what the writing hangs in it (a held paragraph's name chip).
-        '--article-margin': `${frame.margin}px`,
       } as CSSProperties;
       const css = Object.entries(style)
         .map(
