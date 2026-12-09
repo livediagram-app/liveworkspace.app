@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { tourLabel, type TourSite } from '../../lib/tours';
 
 // What opens a tour (liveworkspace/docs/specs/006-media/tours.md "The tour card"): a real button, whatever card the
@@ -11,10 +11,13 @@ const TourDialog = lazy(() => import('./TourDialog'));
 export function TourTrigger({
   site,
   className = '',
+  style,
   children,
 }: {
   site: TourSite;
   className?: string;
+  /** Where a hero places the card (an absolutely placed one's left, top and width). */
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +31,7 @@ export function TourTrigger({
         aria-label={tourLabel(site)}
         data-tour={site}
         onClick={() => setOpen(true)}
+        style={style}
         className={`group cursor-pointer text-left ${className}`}
       >
         {children}

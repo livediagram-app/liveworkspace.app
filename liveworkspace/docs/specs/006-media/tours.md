@@ -83,7 +83,7 @@ screen at every width. Each product's `019-marketing/marketing-site.md` "Hero" h
 | livediagram.app   | The fan's middle card, standing a little proud of the row; the deal never swaps it               | The same, the middle of the phone's three     |
 | livedocuments.app | The fan's middle card, a page among the pages; the deal never swaps it                           | The same                                      |
 | liveplanner.app   | From `xl`, a card in the wall's To Do lane, where the template card at its foot was              | The fan's middle card                         |
-| livedesign.app    | From `xl`, a clipping on the moodboard, where the gradient tile above the card's right was       | The fan's middle card                         |
+| livedesign.app    | From `xl`, the moodboard's top-right card, where a template card was                             | The fan's middle card                         |
 | livehuddle.app    | From `xl`, a shared screen in the room, right of the calls to action, in the editor's share look | Under the calls to action, above the floor    |
 | liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's left     | The same, as the drawing stacks under the CTA |
 | liveworkspace.app | A card in the hub's top-right corner, in the app cards' look                                     | Above the app grid on a phone                 |

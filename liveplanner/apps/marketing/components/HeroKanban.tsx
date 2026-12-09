@@ -6,12 +6,13 @@ import { templateCreateHref, type TemplateKind } from '@liveplanner/templates';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { boardHand, HERO_BOARD_OPENING, heroTemplate } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
+import { HeroTourBoardCard } from './HeroTourCard';
 
 // The landing hero's kanban wall (docs/specs/019-marketing/marketing-site.md "Hero"): five lanes down the
-// band at every width, fading behind the copy, headed from `md`; from `xl` six template cards in them, one
+// band at every width, fading behind the copy, headed from `md`; from `xl` five template cards and the tour's in them, one
 // being dragged from In Progress to Review. The lanes are one flex row (a size container), so the drag moves by
 // exactly one lane at any width (`--pitch`, in container units) and is a transform only. The static HTML is a
-// fixed opening hand, hidden once script runs (<html data-hero-deal>) until this visit's shuffled six replace
+// fixed opening hand, hidden once script runs (<html data-hero-deal>) until this visit's shuffled five replace
 // it; after that it holds still. It sits behind the copy.
 
 const LANES = [
@@ -28,14 +29,15 @@ const LANES = [
 // at its top. The copy takes half the extra, so a share over a half opens the gap under the search.
 const down = (rem: number, share: number) => `calc(${rem}rem + (100% - 51rem) * ${share})`;
 
-// Which lane each of the six cards sits in, how far down and how it leans; the last is the one being dragged.
+// Which lane each of the five template cards sits in, how far down and how it leans; the last is the one being dragged.
 const SLOTS: readonly { lane: number; top: string; tilt: string }[] = [
   { lane: 0, top: down(4.75, 0.1), tilt: '-2deg' },
   { lane: 0, top: down(20.625, 0.45), tilt: '2deg' },
   { lane: 4, top: down(4.75, 0.1), tilt: '2deg' },
   { lane: 4, top: down(20.625, 0.45), tilt: '-2deg' },
-  { lane: 1, top: down(38.25, 0.75), tilt: '-1deg' },
 ];
+// The tour's card (liveworkspace/docs/specs/006-media/tours.md), at the foot of To Do: something to do first.
+const TOUR = { lane: 1, top: down(38.25, 0.75), tilt: '-1deg' };
 const DRAGGED = { lane: 2, top: down(37.875, 0.75) };
 
 const CARD =
@@ -65,7 +67,7 @@ export function HeroKanban() {
   const [dealt, setDealt] = useState(false);
   const dealtHand = useRef<TemplateKind[]>(hand);
 
-  // This visit's six, read in an effect: the static HTML has to be one hand for everyone, so the
+  // This visit's five, read in an effect: the static HTML has to be one hand for everyone, so the
   // shuffle cannot happen in render.
   useEffect(() => {
     dealtHand.current = boardHand(Math.random);
@@ -118,6 +120,13 @@ export function HeroKanban() {
                 </div>
               );
             })}
+            {i === TOUR.lane ? (
+              <div className="absolute left-1/2 -translate-x-1/2" style={{ top: TOUR.top }}>
+                <HeroTourBoardCard
+                  className={`${CARD} [transform:rotate(${TOUR.tilt})] hover:shadow-[0_30px_50px_-24px_var(--hero-card-shadow)] hover:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:[transform:translateY(-0.375rem)_rotate(0deg)]`}
+                />
+              </div>
+            ) : null}
             {i === DRAGGED.lane + 1 ? (
               <div
                 aria-hidden

@@ -63,6 +63,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The fan's middle slot is the tour's (liveworkspace/docs/specs/006-media/tours.md), so the templates fill the rest.
+const TOUR_SLOT = 2;
+const withoutTour = <T,>(xs: readonly T[]) => xs.filter((_, i) => i !== TOUR_SLOT);
+
 const fanTitles = () =>
   screen
     .getAllByRole('link')
@@ -70,6 +74,18 @@ const fanTitles = () =>
     .map((a) => a.textContent?.replace(/^Create an? /, ''));
 
 describe('the hero', () => {
+  it('holds the tour in the middle of the fan, a button that opens its player', () => {
+    render(<Hero />);
+    const tours = screen.getAllByRole('button', { name: /^Watch the livedesign tour, \d:\d\d$/ });
+    const tour = tours.find((b) => b.closest('.hero-fan'))!;
+    expect(tour.getAttribute('aria-haspopup')).toBe('dialog');
+    const slots = [...tour.closest('.hero-fan')!.children];
+    expect(slots.indexOf(tour.parentElement!)).toBe(TOUR_SLOT);
+    // From `xl` the wall holds it too, in place of a template card.
+    expect(tours).toHaveLength(2);
+    expect(tours.some((b) => b.closest('.hero-board'))).toBe(true);
+  });
+
   it('asks the question under its two promise badges', () => {
     render(<Hero />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
@@ -183,7 +199,7 @@ describe('the hero', () => {
       });
     localStorage.setItem(RECENT_DESIGNS_KEY, note(6));
     render(<Hero />);
-    expect(fanTitles()).toHaveLength(HERO_FAN_SLOTS);
+    expect(fanTitles()).toHaveLength(HERO_FAN_SLOTS - 1);
     expect(screen.queryByRole('link', { name: /Explorer Home/ })).toBeNull();
   });
 });
@@ -199,9 +215,9 @@ describe('the fan', () => {
 
   it("serves a fixed opening hand, then deals this visit's shuffled one over it", () => {
     const html = renderToStaticMarkup(<Hero />);
-    for (const t of titles(HERO_FAN_OPENING)) expect(html).toContain(t);
+    for (const t of titles(withoutTour(HERO_FAN_OPENING))) expect(html).toContain(t);
     render(<Hero />);
-    expect(fanTitles()).toEqual(titles(deck().slice(0, HERO_FAN_SLOTS)));
+    expect(fanTitles()).toEqual(titles(withoutTour(deck().slice(0, HERO_FAN_SLOTS))));
   });
 
   it('deals the next of the shuffled pool into one slot every few seconds', () => {
@@ -249,14 +265,14 @@ describe('the fan', () => {
       const words = a.parentElement!.className.split(' ');
       return words.includes('max-sm:hidden') ? 'phone' : 'always';
     });
-    expect(hides).toEqual(['phone', 'always', 'always', 'always', 'phone']);
+    expect(hides).toEqual(['phone', 'always', 'always', 'phone']);
     const first = fanTitles();
     act(() => {
       vi.advanceTimersByTime(HERO_FAN_SWAP_MS * 12);
     });
     const after = fanTitles();
-    expect([after[0], after[4]]).toEqual([first[0], first[4]]);
-    expect(after.slice(1, 4)).not.toEqual(first.slice(1, 4));
+    expect([after[0], after[3]]).toEqual([first[0], first[3]]);
+    expect(after.slice(1, 3)).not.toEqual(first.slice(1, 3));
   });
 
   it('never swaps under reduced motion', () => {
@@ -289,7 +305,7 @@ describe('the moodboard', () => {
     for (const kind of HERO_BOARD_OPENING) expect(HERO_FAN_POOL).toContain(kind);
   });
 
-  it("serves the opening hand, then this visit's shuffled six, after the fan's own deal", () => {
+  it("serves the opening hand, then this visit's shuffled five, after the fan's own deal", () => {
     const host = document.createElement('div');
     host.innerHTML = renderToStaticMarkup(<Hero />);
     expect(boardLinks(host).map(titleOf)).toEqual(titles(HERO_BOARD_OPENING));
@@ -298,7 +314,9 @@ describe('the moodboard', () => {
     const random = seededRandom(7);
     shuffleFan(random);
     expect(boardLinks().map(titleOf)).toEqual(titles(boardHand(random)));
-    expect(fanTitles()).toEqual(titles(shuffleFan(seededRandom(7)).slice(0, HERO_FAN_SLOTS)));
+    expect(fanTitles()).toEqual(
+      titles(withoutTour(shuffleFan(seededRandom(7)).slice(0, HERO_FAN_SLOTS))),
+    );
   });
 
   it('holds still once dealt, and keeps its decoration from assistive technology', () => {

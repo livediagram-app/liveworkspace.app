@@ -13,6 +13,7 @@ import {
   shuffleFan,
 } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
+import { HeroTourCard } from './HeroTourCard';
 
 // The fan of template cards along the hero's foot (docs/specs/019-marketing/marketing-site.md "Hero"):
 // each the editor picker's preview on a card, tilted out from the middle, its lower part running off
@@ -44,8 +45,14 @@ const POSE = [
 const FLICK = ['-16deg', '-12deg', '12deg', '12deg', '16deg'];
 // The order the slots swap in, by how many show: the middle first, then out to the sides, never two
 // neighbours running. A slot out of sight is never swapped, so nothing changes where nobody looks.
-const ORDER_WIDE = [2, 0, 3, 1, 4];
-const ORDER_PHONE = [2, 1, 3];
+// The middle slot is the tour's (TOUR_SLOT, liveworkspace/docs/specs/006-media/tours.md): no order swaps it.
+const TOUR_SLOT = 2;
+// The tour's card stands a little proud of the row, so more of its poster shows over the band's foot; hovering or
+// focusing it lifts it the same half rem more as a template card lifts.
+const TOUR_POSE =
+  'transition-transform duration-micro ease-out motion-reduce:transition-none [transform:translateY(-0.5rem)] sm:[transform:translateY(-2rem)] hover:[transform:translateY(-1rem)] sm:hover:[transform:translateY(-2.5rem)] has-[:focus-visible]:[transform:translateY(-1rem)] sm:has-[:focus-visible]:[transform:translateY(-2.5rem)]';
+const ORDER_WIDE = [0, 3, 1, 4];
+const ORDER_PHONE = [1, 3];
 
 export function HeroFan() {
   const [slots, setSlots] = useState<TemplateKind[]>(() => [...HERO_FAN_OPENING]);
@@ -173,6 +180,13 @@ export function HeroFan() {
       className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 overflow-x-clip px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
     >
       {slots.map((kind, i) => {
+        // The tour's card holds still through swaps and shuffles; it springs in only with the first hand.
+        if (i === TOUR_SLOT)
+          return (
+            <div key="tour" className={`shrink-0 ${TOUR_POSE}`}>
+              <HeroTourCard motion={firstDeal ? 'hero-fan-in' : ''} />
+            </div>
+          );
         const t = heroTemplate(kind);
         const motion =
           shuffling === 'out' || leaving === i

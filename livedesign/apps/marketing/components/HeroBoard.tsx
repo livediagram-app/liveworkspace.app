@@ -6,14 +6,15 @@ import { templateCreateHref, type TemplateKind } from '@livedesign/templates';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { boardHand, HERO_BOARD_OPENING, heroTemplate } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
+import { HeroTourBoardCard } from './HeroTourCard';
 
-// The moodboard round the hero's card from `xl` (docs/specs/019-marketing/marketing-site.md "Hero"): six
-// template cards, three a side along the band's outer edges, each the picker's preview over its title on a
+// The moodboard round the hero's card from `xl` (docs/specs/019-marketing/marketing-site.md "Hero"): five
+// template cards and the tour's, three a side along the band's outer edges, each the picker's preview over its title on a
 // tilted white card and a link creating its template, with four decorative pieces peeking out above and
 // below the card. Every place is measured from the band's middle (the card is 42.5rem wide, 7.5rem down),
 // so the collage hugs the card on any wide screen; from `2xl` the card widens by 7.5rem and the collage moves
 // out with it (`--spread`, half that growth: the pieces by it, the cards by half as much again). The static HTML is a fixed opening hand, hidden once
-// script runs (<html data-hero-deal>) until this visit's shuffled six replace it; after that it holds
+// script runs (<html data-hero-deal>) until this visit's shuffled five replace it; after that it holds
 // still. It sits behind the copy.
 
 const at = (rem: number, spread = 1) =>
@@ -32,10 +33,15 @@ const SLOTS: readonly { left: string; top: string; width: string; tilt: string }
   { left: at(-38.125, 1.5), top: down(2.5, 0.1), width: '12.5rem', tilt: '-3deg' },
   { left: at(-37.5, 1.5), top: down(18.75, 0.5), width: '13.75rem', tilt: '2deg' },
   { left: at(-36.25, 1.5), top: down(35, 0.9), width: '11.875rem', tilt: '-2deg' },
-  { left: at(25, 1.5), top: down(2.5, 0.1), width: '12.5rem', tilt: '3deg' },
   { left: at(24.375, 1.5), top: down(18.75, 0.5), width: '13.75rem', tilt: '-2deg' },
   { left: at(26.25, 1.5), top: down(35, 0.9), width: '11.875rem', tilt: '2deg' },
 ];
+
+// The tour's card (liveworkspace/docs/specs/006-media/tours.md), pinned top right where a template card was.
+const TOUR = { left: at(25, 1.5), top: down(2.5, 0.1), width: '12.5rem', tilt: '3deg' };
+
+const BOARD_CARD =
+  'pointer-events-auto absolute flex cursor-pointer flex-col gap-1.5 rounded-[0.875rem] border border-rose-100 bg-white p-1.5 text-slate-900 shadow-[0_22px_40px_-22px_var(--hero-card-shadow)] outline-none transition-[transform,box-shadow] duration-micro ease-out [transform:rotate(var(--tilt))] hover:shadow-[0_30px_50px_-24px_var(--hero-card-shadow)] hover:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-transparent';
 
 const SWATCHES = ['bg-rose-300', 'bg-rose-500', 'bg-rose-700', 'bg-rose-900'];
 
@@ -53,7 +59,7 @@ export function HeroBoard() {
   const [dealt, setDealt] = useState(false);
   const dealtHand = useRef<TemplateKind[]>(hand);
 
-  // This visit's six, read in an effect: the static HTML has to be one hand for everyone, so the
+  // This visit's five, read in an effect: the static HTML has to be one hand for everyone, so the
   // shuffle cannot happen in render.
   useEffect(() => {
     dealtHand.current = boardHand(Math.random);
@@ -90,6 +96,17 @@ export function HeroBoard() {
           Aa
         </div>
       </div>
+      <HeroTourBoardCard
+        className={BOARD_CARD}
+        style={
+          {
+            left: TOUR.left,
+            top: TOUR.top,
+            width: TOUR.width,
+            '--tilt': TOUR.tilt,
+          } as CSSProperties
+        }
+      />
       {hand.map((kind, i) => {
         const slot = SLOTS[i];
         if (!slot) return null;
@@ -106,7 +123,7 @@ export function HeroBoard() {
                 '--tilt': slot.tilt,
               } as CSSProperties
             }
-            className="pointer-events-auto absolute flex cursor-pointer flex-col gap-1.5 rounded-[0.875rem] border border-rose-100 bg-white p-1.5 text-slate-900 shadow-[0_22px_40px_-22px_var(--hero-card-shadow)] outline-none transition-[transform,box-shadow] duration-micro ease-out [transform:rotate(var(--tilt))] hover:shadow-[0_30px_50px_-24px_var(--hero-card-shadow)] hover:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-transparent"
+            className={BOARD_CARD}
           >
             <span className="flex aspect-[8/5] items-center justify-center rounded-[0.5625rem] bg-slate-50 [&>svg]:h-[80%] [&>svg]:w-auto">
               <TemplatePreview kind={kind} />
