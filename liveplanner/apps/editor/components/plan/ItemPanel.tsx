@@ -397,7 +397,8 @@ function ItemPanelContent({
     ) : null;
 
   const header = (
-    <div className="flex min-h-12 min-w-0 items-center gap-2 px-4 py-2 sm:px-6">
+    // Its right end keeps clear of whatever the page lays over it (`--item-head-end`: a Session page's corner card).
+    <div className="flex min-h-12 min-w-0 items-center gap-2 py-2 pl-4 pr-4 sm:pl-6 sm:pr-[var(--item-head-end,1.5rem)]">
       {/* The current card: its type picker and number, the trail's end (not a link). */}
       <ItemTypePill
         type={type}
