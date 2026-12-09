@@ -110,6 +110,9 @@ export function planNextStep(
     ...rest,
     ...freshCopyFields(source),
     id: ids.step,
+    // An empty label, not none: the editor that opens on it commits `label: ''`, and a step with no label field
+    // would make that a change of its own, so the first undo after Escape took nothing visible back.
+    label: '',
     x: source.x + dx,
     y: source.y + dy,
   } as NextStepSource;

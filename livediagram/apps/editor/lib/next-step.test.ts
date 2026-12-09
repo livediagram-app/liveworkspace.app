@@ -101,7 +101,7 @@ describe('planNextStep', () => {
       y: 0,
     });
     expect(step).toMatchObject({ width: 100, height: 50, fill: '#fee', layerId: 'L1' });
-    expect('label' in step).toBe(false);
+    expect(step.label).toBe('');
     expect('locked' in step).toBe(false);
     expect(arrow).toEqual({
       id: 'arr',

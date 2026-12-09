@@ -57,7 +57,7 @@ describe('useNextStep', () => {
     const added = after().slice(1);
     expect(added.map((e) => e.type)).toEqual(['shape', 'arrow']);
     const [step, arrow] = added as [ShapeElement, Extract<Element, { type: 'arrow' }>];
-    expect(step.label).toBeUndefined();
+    expect(step.label).toBe('');
     expect(arrow.from).toEqual({ kind: 'pinned', elementId: 'a', anchor: 's' });
     expect(arrow.to).toEqual({ kind: 'pinned', elementId: step.id, anchor: 'n' });
     expect(set.setSelectedId).toHaveBeenCalledWith(step.id);
