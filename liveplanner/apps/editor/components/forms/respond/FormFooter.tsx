@@ -5,7 +5,7 @@
 // the browser named by a random id kept in local storage (never the editor's identity).
 import { useId, useState } from 'react';
 import { Button } from '@liveplanner/ui';
-import { MadeWithLiveplanner } from './MadeWithLiveplanner';
+import { MadeWith } from '@liveplanner/ui';
 import {
   FORM_REPORT_NOTE_MAX,
   FORM_REPORT_REASONS,
@@ -26,7 +26,7 @@ export function FormFooter({ code }: { code: string }) {
       {/* Each part stays whole and the line breaks between them: on a 320px phone it broke inside both ("Made /
           with", "Report This / Form"). There the two take a line each, with no separator left dangling. */}
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap">
-        <MadeWithLiveplanner />
+        <MadeWith app="liveplanner" newTab />
         <span aria-hidden className="max-[359px]:hidden">
           ·
         </span>

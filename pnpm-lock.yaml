@@ -5460,6 +5460,9 @@ importers:
       '@liveworkspace/index-client':
         specifier: workspace:^
         version: link:../../../packages/index-client
+      '@liveworkspace/sites':
+        specifier: workspace:^
+        version: link:../../../packages/sites
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

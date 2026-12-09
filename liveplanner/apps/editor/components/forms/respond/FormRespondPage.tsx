@@ -16,7 +16,7 @@ import { formLookProps } from '../form-look';
 import { FORM_ACCENT, FormFill } from './FormFill';
 import type { SubmitOutcome } from './useFormFill';
 import { FormFooter } from './FormFooter';
-import { MadeWithLiveplanner } from './MadeWithLiveplanner';
+import { MadeWith } from '@liveplanner/ui';
 
 // The tab's canvas style behind the form, fetched only for a form that has one (most keep a plain backdrop).
 const FormCanvasLayer = dynamic(() => import('./FormCanvasLayer').then((m) => m.FormCanvasLayer), {
@@ -224,7 +224,7 @@ function Notice({
         </button>
       ) : null}
       <p className="mt-8">
-        <MadeWithLiveplanner />
+        <MadeWith app="liveplanner" newTab />
       </p>
     </div>
   );

@@ -12,7 +12,7 @@ import type { PublicRoadmap, RoadmapMyIdea } from '@liveplanner/api-schema';
 import { useMediaQuery } from '@liveworkspace/ui';
 import { useBrowserTabTitle } from '@liveworkspace/workbench/hooks/editor/useBrowserTabTitle';
 import { formLookProps } from '@/components/forms/form-look';
-import { MadeWithLiveplanner } from '@/components/forms/respond/MadeWithLiveplanner';
+import { MadeWith } from '@liveplanner/ui';
 import {
   loadMyIdeas,
   loadPublicRoadmap,
@@ -367,7 +367,7 @@ export function RoadmapPage() {
               )}
             </div>
             <footer className="mt-12 flex justify-center">
-              <MadeWithLiveplanner />
+              <MadeWith app="liveplanner" newTab />
             </footer>
             {open ? (
               <IdeaDialog
@@ -482,7 +482,7 @@ function Notice({
           </button>
         ) : null}
         <p className="mt-8">
-          <MadeWithLiveplanner />
+          <MadeWith app="liveplanner" newTab />
         </p>
       </div>
     </div>

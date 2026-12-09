@@ -2,6 +2,7 @@
 // P22, P39 to P41): a published page under the masthead, in one centred column with its ways around in the margins and
 // at its foot; the front page as the knowledgebase's home; the search page; the not found page.
 // Everything is built from the published snapshot's own fields and escaped here; no script is ever written.
+import { madeWithHref } from '@liveworkspace/sites/made-with';
 import { escapeHtml } from './publish-writing';
 import { siteCss, type SiteLook } from './publish-site-css';
 import {
@@ -151,8 +152,12 @@ function drawer(view: SiteView, current: string | null): string {
   return `<nav class="side" aria-label="Contents"><div class="side-head"><span>Contents</span><label for="pages-toggle" class="side-close" aria-hidden="true">${CLOSE_SVG}</label></div>${rows}</nav><label for="pages-toggle" class="scrim" aria-hidden="true"></label>`;
 }
 
+// The badge's link (liveworkspace/docs/specs/022-interface-design/made-with.md): the marketing site, tagged as the
+// badge's visit. The live address always: a published page is served from production's edge.
+const MADE_WITH_HREF = escapeHtml(madeWithHref('https://www.liveknowledge.app', 'liveknowledge'));
+
 const footer = (nav: SiteNav) =>
-  `<footer class="foot">${footerIndexHtml(nav)}<div class="foot-badge"><a class="badge" href="https://www.liveknowledge.app" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></div></footer>`;
+  `<footer class="foot">${footerIndexHtml(nav)}<div class="foot-badge"><a class="badge" href="${MADE_WITH_HREF}" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></div></footer>`;
 
 // Previous and Next (P16): the direction with its arrow, then the page's title.
 function pagerHtml(

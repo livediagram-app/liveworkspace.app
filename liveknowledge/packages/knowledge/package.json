@@ -22,7 +22,8 @@
     "@liveworkspace/ask": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
-    "@liveworkspace/index-client": "workspace:^"
+    "@liveworkspace/index-client": "workspace:^",
+    "@liveworkspace/sites": "workspace:^"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",

@@ -5,6 +5,7 @@
 // unknown says Walkthrough Not Found.
 
 import { REGISTERED_APP_SITES } from '@liveworkspace/sites';
+import { madeWithHref } from '@liveworkspace/sites/made-with';
 import { Spinner } from '@liveworkspace/ui';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Footer } from '../Footer';
@@ -95,7 +96,8 @@ export function SharedWalkthroughPage() {
               </div>
               {site ? (
                 <a
-                  href={site.url}
+                  // Tagged as the badge's visit (liveworkspace/docs/specs/022-interface-design/made-with.md).
+                  href={madeWithHref(site.url, site.name)}
                   className="shrink-0 text-[14px] font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-slate-50"
                 >
                   Made with {site.name}

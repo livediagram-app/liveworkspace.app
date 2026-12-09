@@ -139,7 +139,7 @@ describe('the head, the cards and the badge', () => {
   it('closes with the badge and the liveknowledge mark', () => {
     const html = renderSitePage(view(), page());
     expect(html).toContain(
-      `<div class="foot-badge"><a class="badge" href="https://www.liveknowledge.app" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></div></footer>`,
+      `<div class="foot-badge"><a class="badge" href="https://www.liveknowledge.app/?utm_source=made-with&amp;utm_medium=badge&amp;utm_campaign=liveknowledge" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></div></footer>`,
     );
     expect(liveknowledgeMarkSvg()).toMatch(
       /^<svg class="badge-mark" width="18" height="18" aria-hidden="true"/,
