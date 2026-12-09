@@ -10,6 +10,7 @@ import { Apps } from '@/components/landing/Apps';
 import { HeroActions } from '@/components/landing/HeroActions';
 import { HeroAppGrid } from '@/components/landing/HeroAppGrid';
 import { HubArt } from '@/components/landing/HubArt';
+import { PhoneTourCard } from '@/components/landing/TourCard';
 import { Promises } from '@/components/landing/Promises';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
 import { listedApps } from '@/lib/apps';
@@ -109,6 +110,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              <PhoneTourCard />
               <HeroAppGrid apps={apps} steps={STEPS} />
             </div>
             <div className="lw-rise hidden [animation-delay:150ms] sm:block">

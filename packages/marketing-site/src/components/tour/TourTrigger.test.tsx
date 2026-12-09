@@ -72,6 +72,14 @@ describe('TourTrigger', () => {
     expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
   });
 
+  it('notices a video that failed without an error event, while it loads', async () => {
+    await openTour();
+    const video = document.querySelector('video')!;
+    Object.defineProperty(video, 'error', { value: { code: 4 }, configurable: true });
+    const alert = await screen.findByRole('alert', undefined, { timeout: 1500 });
+    expect(alert.textContent).toContain('This tour won’t play right now');
+  });
+
   it('closes, pausing the video, and gives focus back to the card', async () => {
     const button = await openTour();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));

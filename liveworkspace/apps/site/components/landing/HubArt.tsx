@@ -6,6 +6,7 @@ import { AppLogo } from './AppLogo';
 import { HeldBy } from './AppWindow';
 import { Character } from './Character';
 import { Cursor } from './Cursor';
+import { HubTourCard } from './TourCard';
 
 // The hero's picture of how liveworkspace fits together (liveworkspace/docs/specs/010-site/site.md "The front
 // door"): the platform's prism at the centre and the apps round it at the points of a pentagon, each joined to it by
@@ -172,6 +173,9 @@ export function HubArt() {
           </span>
         </a>
       ))}
+
+      {/* The platform's tour (docs/specs/006-media/tours.md), in the corner the apps leave free. */}
+      <HubTourCard />
 
       {/* People at work in each app. */}
       {apps.map(({ app, place }, i) => {

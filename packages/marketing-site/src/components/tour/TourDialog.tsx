@@ -12,6 +12,8 @@ const resumeAt = new Map<TourSite, number>();
 
 // How long the first frame may take before the spinner shows, so a quick start never flashes one.
 const SPINNER_AFTER_MS = 400;
+// How often a loading tour's video is looked at for a failure no event reported.
+const LOAD_CHECK_MS = 500;
 
 export default function TourDialog({ site, onClose }: { site: TourSite; onClose: () => void }) {
   const tour = TOURS[site];
@@ -25,8 +27,22 @@ export default function TourDialog({ site, onClose }: { site: TourSite; onClose:
   useEffect(() => {
     if (!loading) return;
     const t = window.setTimeout(() => setSlow(true), SPINNER_AFTER_MS);
-    return () => window.clearTimeout(t);
+    // A source that cannot play (an error page where the video should be) can leave the video with an error and no
+    // `error` event, in Chrome: so while it loads, look at the video's own state too, until it plays or fails.
+    const check = window.setInterval(() => {
+      const v = video.current;
+      if (v && (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) fail();
+    }, LOAD_CHECK_MS);
+    return () => {
+      window.clearTimeout(t);
+      window.clearInterval(check);
+    };
   }, [loading]);
+
+  function fail() {
+    setFailed(true);
+    setLoading(false);
+  }
 
   const close = () => {
     const v = video.current;
@@ -73,10 +89,7 @@ export default function TourDialog({ site, onClose }: { site: TourSite; onClose:
           setLoading(false);
           setSlow(false);
         },
-        onError: () => {
-          setFailed(true);
-          setLoading(false);
-        },
+        onError: fail,
         onTimeUpdate: (e) => setPlaying(chapterAt(tour.chapters, e.currentTarget.currentTime)),
       }}
       over={
