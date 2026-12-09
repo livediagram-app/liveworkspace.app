@@ -4,7 +4,7 @@
 // button, right of Get Started in every editor's ChromeControls, opening a popover of the tools that work on the whole item
 // (Automations, Suggest, Snapshots, History) where each used to be a button of its own. It wears the dialog hero
 // header (the tools hung on a pegboard), then a home screen, as a phone's: an icon per tool, four a row, its name
-// under it and its count on its corner, with Find's tools (Search, Ask AI) in a dock at the foot. Drawn only while it holds a tool; its rows are worked out from state
+// under it and its count on its corner, Find's tools (Search, Ask AI) first. Drawn only while it holds a tool; its rows are worked out from state
 // each tool already holds, so opening it fetches nothing. A row opens its tool inside the popover (ToolsView, "Opening a
 // tool inside Tools"; blueprint FM6), the band naming it, its back button leading back to the list; Search and Version History close it.
 
@@ -319,31 +319,22 @@ export function ChromeToolsMenu({
   ].join(', ');
   // Amber outranks the brand: a paused rule is a fault, suggestions waiting are only news.
   const dot = attention.some((i) => i.attention === 'amber') ? 'amber' : 'brand';
-  // The icons as a grid: left and right one icon, up and down a row (down from the last row into the dock, up from the
-  // dock onto the grid's last icon), Home and End to the ends.
+  // The icons as a grid: left and right one icon, up and down a row, Home and End to the ends.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const root = grid.current;
-    const cards = [...(root?.querySelectorAll<HTMLButtonElement>('[data-tools-item]') ?? [])];
+    const cards = [
+      ...(grid.current?.querySelectorAll<HTMLButtonElement>('[data-tools-item]') ?? []),
+    ];
     const at = cards.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
-    const inGrid = root?.querySelectorAll('[data-tools-grid] [data-tools-item]').length ?? 0;
-    const lastRow = Math.floor((inGrid - 1) / TOOLS_COLUMNS);
-    const down = () => {
-      if (at >= inGrid) return -1;
-      if (at + TOOLS_COLUMNS < inGrid) return at + TOOLS_COLUMNS;
-      return Math.floor(at / TOOLS_COLUMNS) < lastRow ? inGrid - 1 : inGrid;
-    };
     const to =
       e.key === 'ArrowLeft'
         ? at - 1
         : e.key === 'ArrowRight'
           ? at + 1
           : e.key === 'ArrowUp'
-            ? at < inGrid
-              ? at - TOOLS_COLUMNS
-              : inGrid - 1
+            ? at - TOOLS_COLUMNS
             : e.key === 'ArrowDown'
-              ? down()
+              ? at + TOOLS_COLUMNS
               : e.key === 'Home'
                 ? 0
                 : e.key === 'End'
@@ -361,22 +352,15 @@ export function ChromeToolsMenu({
     setOpen(false);
     item.onSelect(anchor);
   };
-  // One icon, named by the tool's full name (and what it needs first), its hover card adding its line. The dock's
-  // icons show no name under them.
-  const icon = (item: ChromeToolsItem, named: boolean) => (
-    <HoverCard
-      key={item.id}
-      title={item.label}
-      description={item.description}
-      block={named}
-      pressWithText
-    >
+  // One icon, its short name under it, its hover card adding its full name and line.
+  const icon = (item: ChromeToolsItem) => (
+    <HoverCard key={item.id} title={item.label} description={item.description} block pressWithText>
       <button
         type="button"
         data-tools-item={item.id}
         data-tools-group={item.group}
         aria-label={item.label}
-        className={named ? TILE : `${TILE} !w-auto px-1.5`}
+        className={TILE}
         onClick={() => press(item)}
       >
         <span className={ICON}>
@@ -392,15 +376,12 @@ export function ChromeToolsMenu({
             </span>
           ) : null}
         </span>
-        {named ? <span className={NAME}>{toolShortLabel(item)}</span> : null}
+        <span className={NAME}>{toolShortLabel(item)}</span>
       </button>
     </HoverCard>
   );
-  const docked = shown.filter((i) => i.group === 'find');
-  // Every other tool, in the groups' order, so each group stays together without a heading.
-  const gridded = TOOL_GROUPS.flatMap((g) =>
-    g.id === 'find' ? [] : shown.filter((i) => i.group === g.id),
-  );
+  // Every tool, in the groups' order (Find first), so each group stays together without a heading.
+  const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));
   // One width for the list and every tool inside it, so stepping in and out never moves the popover's sides.
   const width = TOOLS_WIDTH_PX;
   // Escape steps back a level (the tool's dialog asked first), then closes from the list.
@@ -521,28 +502,14 @@ export function ChromeToolsMenu({
                     // A drawer scrolls the home screen past its room.
                     className={`flex flex-col ${sheet ? 'min-h-0 overflow-y-auto overscroll-contain' : ''}`}
                   >
-                    {gridded.length ? (
-                      <div
-                        role="group"
-                        aria-label={TOOLS_TITLE}
-                        data-tools-grid=""
-                        className="grid grid-cols-4 gap-x-1 gap-y-4 px-3 pb-4 pt-5"
-                      >
-                        {gridded.map((item) => icon(item, true))}
-                      </div>
-                    ) : null}
-                    {docked.length ? (
-                      <div
-                        role="group"
-                        aria-label="Find"
-                        data-tools-dock=""
-                        className={`mx-3 mb-3 flex justify-center gap-6 rounded-[22px] bg-[var(--hero-soft)] p-2.5 shadow-[inset_0_0_0_1px_var(--hero-line)] ${
-                          gridded.length ? '' : 'mt-4'
-                        }`}
-                      >
-                        {docked.map((item) => icon(item, false))}
-                      </div>
-                    ) : null}
+                    <div
+                      role="group"
+                      aria-label={TOOLS_TITLE}
+                      data-tools-grid=""
+                      className="grid grid-cols-4 gap-x-1 gap-y-4 px-3 pb-4 pt-5"
+                    >
+                      {gridded.map((item) => icon(item))}
+                    </div>
                   </div>
                 )}
               </AnimatedHeightBox>
