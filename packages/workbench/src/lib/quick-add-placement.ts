@@ -12,6 +12,7 @@ export function quickAddPlacement({
   ids,
   baseBounds,
   direction,
+  minGap = 0,
 }: {
   elements: Element[];
   // The source selection (the whole group when the source is grouped) —
@@ -19,6 +20,9 @@ export function quickAddPlacement({
   ids: Set<string>;
   baseBounds: Rect;
   direction: QuickConnectDirection;
+  // The least gap to leave (canvas px), whatever the neighbours keep: a connected next step needs room for a
+  // readable arrow between the two, where a duplicate may sit close (livediagram canvas-and-palette.md "Next Step").
+  minGap?: number;
 }): { dx: number; dy: number } {
   // Match the gap to the nearest in-line neighbour so a duplicated chain
   // keeps the same spacing as existing siblings, instead of always using a
@@ -54,7 +58,7 @@ export function quickAddPlacement({
       if (g >= 0 && (nearestGap === null || g < nearestGap)) nearestGap = g;
     }
   }
-  const gap = nearestGap ?? DEFAULT_GAP;
+  const gap = Math.max(nearestGap ?? DEFAULT_GAP, minGap);
   const w = baseBounds.width + gap;
   const h = baseBounds.height + gap;
   const step = {
