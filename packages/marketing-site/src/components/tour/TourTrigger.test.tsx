@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { TourPoster } from './TourPoster';
 import { TourTrigger } from './TourTrigger';
+import { TourTelemetryProvider, type TourTelemetry } from './tour-telemetry';
 
 // liveworkspace/docs/specs/006-media/tours.md "The player" and "The tour card".
 beforeAll(() => {
@@ -102,5 +103,66 @@ describe('TourTrigger', () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(button);
+  });
+});
+
+describe('its telemetry', () => {
+  it('reports the press, the start, a chapter, the end, once each, and nothing for a close after the end', async () => {
+    const t: TourTelemetry = {
+      opened: vi.fn(),
+      played: vi.fn(),
+      chapter: vi.fn(),
+      ended: vi.fn(),
+      closed: vi.fn(),
+      refused: vi.fn(),
+    };
+    render(
+      <TourTelemetryProvider value={t}>
+        <TourTrigger site="livediagram">Watch</TourTrigger>
+      </TourTelemetryProvider>,
+    );
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: /Watch the livediagram tour/ })),
+    );
+    await screen.findByRole('dialog');
+    expect(t.opened).toHaveBeenCalledWith('card');
+    const video = document.querySelector('video')!;
+    fireEvent.playing(video);
+    fireEvent.playing(video);
+    expect(t.played).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /Shapes/ }));
+    expect(t.chapter).toHaveBeenCalledTimes(1);
+    fireEvent.ended(video);
+    expect(t.ended).toHaveBeenCalledTimes(1);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+    expect(t.closed).not.toHaveBeenCalled();
+  });
+
+  it('reports a close before the end, and a tour that cannot play, once', async () => {
+    const t: TourTelemetry = {
+      opened: vi.fn(),
+      played: vi.fn(),
+      chapter: vi.fn(),
+      ended: vi.fn(),
+      closed: vi.fn(),
+      refused: vi.fn(),
+    };
+    render(
+      <TourTelemetryProvider value={t}>
+        <TourTrigger site="livediagram" at={44}>
+          Share
+        </TourTrigger>
+      </TourTelemetryProvider>,
+    );
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /from 0:44/ })));
+    await screen.findByRole('dialog');
+    expect(t.opened).toHaveBeenCalledWith('chapter');
+    const video = document.querySelector('video')!;
+    fireEvent.playing(video);
+    fireEvent.error(video);
+    fireEvent.error(video);
+    expect(t.refused).toHaveBeenCalledTimes(1);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+    expect(t.closed).toHaveBeenCalledTimes(1);
   });
 });

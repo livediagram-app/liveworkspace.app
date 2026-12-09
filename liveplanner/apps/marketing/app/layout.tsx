@@ -21,6 +21,7 @@ import { viewTransitionGuardScript } from '@liveworkspace/marketing-site/lib/vie
 import { HERO_FAN_BOOT_SCRIPT } from '@liveworkspace/marketing-site/lib/hero-fan-boot';
 import { marketingSilentSignInScript } from '@liveworkspace/marketing-site/lib/silent-sign-in';
 import { MARKETING_DESCRIPTION, MARKETING_TITLE } from '@/lib/site-copy';
+import { IntroTelemetry } from '@/components/IntroTelemetry';
 
 // Skips a view transition into this product's other apps (viewTransitionGuardScript).
 const VIEW_TRANSITION_GUARD_SCRIPT = trustedConstant(
@@ -170,7 +171,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd data={JSON_LD} />
         <PageViewBoot />
         <WebVitalsBoot />
-        {children}
+        <IntroTelemetry>{children}</IntroTelemetry>
       </body>
     </html>
   );

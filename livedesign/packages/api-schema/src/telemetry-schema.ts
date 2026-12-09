@@ -35,6 +35,11 @@ export {
 } from '@liveworkspace/telemetry';
 
 export const TELEMETRY_CATEGORIES = [
+  // The landing page's tour, the app's intro video (liveworkspace/docs/specs/006-media/tours.md "Telemetry"): 'Opened'
+  // when somebody presses to watch, `type` where from ('Card' | 'Chapter'); 'Played' once it starts; 'Selected'·'Chapter'
+  // for a chapter jumped to in the player; 'Ended' watched to the end; 'Closed' shut before the end; 'Refused' when it
+  // could not play. Never a time watched, a person or an id.
+  'Intro',
   'Document',
   'Element',
   'Tab',

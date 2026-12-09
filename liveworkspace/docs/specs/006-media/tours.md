@@ -88,3 +88,26 @@ screen at every width (on liveworkspace.app its link is, and the band follows th
 | livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look                                                                             | The same, wrapping under the buttons      |
 | liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's lower right                                                                     | Just under the drawing, the same card     |
 | liveworkspace.app | A "See it in two minutes" link under the promises, down to a dark tour band right after the hero: the poster large, the chapters beside it, each opening the tour there | The same, the band stacked                |
+
+## Telemetry
+
+Each site reports its tour in its own name, as the `Intro` category: each product in its own vocabulary
+(`telemetry-schema.ts`), liveworkspace.app among its own events (`PLATFORM_OWN_TELEMETRY_EVENTS`). The shared player
+says when (`TourTelemetry` in `@liveworkspace/marketing-site/components/tour/tour-telemetry`); each site binds the
+events with them written out (a product's `@<app>/ui` `INTRO_TELEMETRY`, the site's `lib/explorer/telemetry.ts`), and
+each marketing app's layout hands them to the player (`components/IntroTelemetry.tsx`). Unbound, nothing is sent; a
+person's opt-out and the build gate hold as for every event.
+
+| Event                    | When                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `Intro·Opened·Card`      | A tour card (or the front door band's poster) pressed: somebody chose to watch     |
+| `Intro·Opened·Chapter`   | One of the front door band's chapters pressed                                      |
+| `Intro·Played`           | The video started, once an opening                                                 |
+| `Intro·Selected·Chapter` | A chapter jumped to in the player                                                  |
+| `Intro·Ended`            | Watched to the last frame, once an opening                                         |
+| `Intro·Closed`           | The player shut after the video started and before it ended                        |
+| `Intro·Refused`          | It could not play (an error, or a source the video could not use), once an opening |
+
+Never a time watched, a person or an id. Each product's dashboard shows them on its Pages tab as the **Intro Video**
+stack (opened, started, chapters, watched to the end, closed early, failed), and the All Apps view has a **Front Door
+Tour** tab for liveworkspace.app's own.

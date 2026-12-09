@@ -4,6 +4,7 @@ import { VideoDialog } from '@liveworkspace/ui';
 import { tourHeroArt } from '@liveworkspace/ui/dialog-hero-art/tour';
 import { useEffect, useRef, useState } from 'react';
 import { tourVideoUrl } from '../../lib/tour-url';
+import { useTourTelemetry } from './tour-telemetry';
 import { chapterAt, TOURS, tourLength, type TourSite } from '../../lib/tours';
 
 // The tour player (liveworkspace/docs/specs/006-media/tours.md "The player"): the shared video dialog under the Tour
@@ -27,6 +28,9 @@ export default function TourDialog({
 }) {
   const tour = TOURS[site];
   const video = useRef<HTMLVideoElement | null>(null);
+  const telemetry = useTourTelemetry();
+  // What this opening has reported, so each counts once: it started, it reached the end, it could not play.
+  const reported = useRef({ played: false, ended: false, refused: false });
   const [loading, setLoading] = useState(true);
   const [slow, setSlow] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -40,7 +44,10 @@ export default function TourDialog({
     // `error` event, in Chrome: so while it loads, look at the video's own state too, until it plays or fails.
     const check = window.setInterval(() => {
       const v = video.current;
-      if (v && (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) fail();
+      if (v && (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) {
+        setFailed(true);
+        setLoading(false);
+      }
     }, LOAD_CHECK_MS);
     return () => {
       window.clearTimeout(t);
@@ -53,7 +60,16 @@ export default function TourDialog({
     setLoading(false);
   }
 
+  // A tour that could not play, reported once for this opening however it failed (an event, or the check above).
+  useEffect(() => {
+    if (!failed || reported.current.refused) return;
+    reported.current.refused = true;
+    telemetry.refused();
+  }, [failed, telemetry]);
+
   const close = () => {
+    // Shut before the end, after it had started: the drop-off the dashboard reads beside Ended.
+    if (reported.current.played && !reported.current.ended) telemetry.closed();
     const v = video.current;
     if (v) {
       resumeAt.set(site, v.currentTime);
@@ -65,6 +81,7 @@ export default function TourDialog({
   const jump = (at: number) => {
     const v = video.current;
     if (!v) return;
+    telemetry.chapter();
     v.currentTime = at;
     void v.play().catch(() => undefined);
   };
@@ -99,6 +116,16 @@ export default function TourDialog({
           setSlow(false);
         },
         onError: fail,
+        onPlaying: () => {
+          if (reported.current.played) return;
+          reported.current.played = true;
+          telemetry.played();
+        },
+        onEnded: () => {
+          if (reported.current.ended) return;
+          reported.current.ended = true;
+          telemetry.ended();
+        },
         onTimeUpdate: (e) => setPlaying(chapterAt(tour.chapters, e.currentTarget.currentTime)),
       }}
       over={

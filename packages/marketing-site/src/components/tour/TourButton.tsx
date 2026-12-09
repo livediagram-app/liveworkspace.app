@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TourSite } from '../../lib/tours';
+import { useTourTelemetry } from './tour-telemetry';
 
 // The button inside TourTrigger (liveworkspace/docs/specs/006-media/tours.md "The tour card"): it holds the dialog,
 // whose code loads on the first press, so the landing page pays only for this; nothing of the video loads before it.
@@ -24,6 +25,7 @@ export function TourButton({
   style?: CSSProperties;
   children: ReactNode;
 }) {
+  const telemetry = useTourTelemetry();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   return (
@@ -34,7 +36,10 @@ export function TourButton({
         aria-haspopup="dialog"
         aria-label={label}
         data-tour={site}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          telemetry.opened(at === undefined ? 'card' : 'chapter');
+          setOpen(true);
+        }}
         style={style}
         className={`group cursor-pointer text-left ${className}`}
       >

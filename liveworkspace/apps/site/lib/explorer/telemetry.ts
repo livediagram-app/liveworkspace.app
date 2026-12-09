@@ -301,6 +301,30 @@ export function trackMcpTokenCreated(type: 'MCP' | 'Cli' = 'MCP') {
   send(PLATFORM_TELEMETRY_APP, 'Token', 'Created', type);
 }
 
+/** The front door's tour (liveworkspace/docs/specs/006-media/tours.md "Telemetry"), in liveworkspace.app's own name; on
+ *  an app's own address nothing is sent, as for kits. The shared player says when, this says what. */
+export const INTRO_TELEMETRY = {
+  opened: (from: 'card' | 'chapter') => {
+    if (!pageApp())
+      send(PLATFORM_TELEMETRY_APP, 'Intro', 'Opened', from === 'chapter' ? 'Chapter' : 'Card');
+  },
+  played: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Played');
+  },
+  chapter: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Selected', 'Chapter');
+  },
+  ended: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Ended');
+  },
+  closed: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Closed');
+  },
+  refused: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Refused');
+  },
+};
+
 export function trackKit(action: KitTelemetryAction, type: KitTelemetryType) {
   if (pageApp()) return;
   send(PLATFORM_TELEMETRY_APP, 'Kit', action, type);

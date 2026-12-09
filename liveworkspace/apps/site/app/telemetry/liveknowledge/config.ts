@@ -123,6 +123,7 @@ import {
 } from './metric-catalogue';
 import { isNonThemePick, PALETTE_TYPE_ALIASES } from './palette-types';
 import { isRetiredEvent } from './retired-events';
+import { INTRO_VIDEO } from '../_shared/intro-video';
 
 const NOUN = noun('document');
 
@@ -153,6 +154,8 @@ const CATEGORY_COLORS: Record<Exclude<TelemetryCategory, RetiredCategory>, strin
   // Deep green, the funnel's colour: apart from Element's emerald and the
   // lime of Comment and Action.
   Cta: '#15803d',
+  // Fuchsia, a play button: the landing page's intro video, apart from Cta's green.
+  Intro: '#c026d3',
   // Indigo-violet: the landing view, apart from Activity's amber.
   Home: '#4f46e5',
   // Amber, so the inbox reads apart from Home's indigo beside it.
@@ -362,7 +365,10 @@ export const LIVEKNOWLEDGE: TelemetryAppConfig = {
       { title: 'Automations', metrics: [DOCUMENT_AUTOMATIONS] },
     ],
   },
-  pages: [{ title: 'Calls to action', metrics: [CALLS_TO_ACTION] }],
+  pages: [
+    { title: 'Calls to action', metrics: [CALLS_TO_ACTION] },
+    { title: 'Intro video', metrics: [INTRO_VIDEO] },
+  ],
   help: {
     groups: [
       {

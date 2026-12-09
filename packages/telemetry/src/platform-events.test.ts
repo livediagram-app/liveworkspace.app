@@ -29,7 +29,23 @@ describe("liveworkspace.app's own events", () => {
     expect(Object.keys(PLATFORM_OWN_TELEMETRY_EVENTS)).toEqual([
       ...KIT_TELEMETRY_ACTIONS.map((a) => `Kit·${a}`),
       'Token·Created',
+      'Intro·Opened',
+      'Intro·Played',
+      'Intro·Selected',
+      'Intro·Ended',
+      'Intro·Closed',
+      'Intro·Refused',
     ]);
+    // The front door's tour (tours.md "Telemetry"): where it was opened from, and nothing else typed but chapters.
+    expect(
+      isPlatformOwnTelemetryEvent({ category: 'Intro', action: 'Opened', type: 'Chapter' }),
+    ).toBe(true);
+    expect(isPlatformOwnTelemetryEvent({ category: 'Intro', action: 'Played', type: null })).toBe(
+      true,
+    );
+    expect(isPlatformOwnTelemetryEvent({ category: 'Intro', action: 'Played', type: 'Card' })).toBe(
+      false,
+    );
     expect(isPlatformOwnTelemetryEvent({ category: 'Token', action: 'Created', type: 'MCP' })).toBe(
       true,
     );

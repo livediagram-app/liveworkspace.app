@@ -166,7 +166,8 @@ the app's to report, so each change is counted once.
   others' `Document`).
 - **Its own events.** Besides the Explorer's, liveworkspace.app sends a few of its own, never in an app's name:
   the project kits' and a token minted on its OAuth pages: an AI tool connected through the one MCP's consent page
-  (`Token·Created·MCP`) or an app's CLI signed in there or on `/oauth/device` (`Token·Created·Cli`); both in `PLATFORM_OWN_TELEMETRY_EVENTS` in `packages/telemetry/src/platform-events.ts`), and the All
+  (`Token·Created·MCP`) or an app's CLI signed in there or on `/oauth/device` (`Token·Created·Cli`), and the front
+  door's tour (`Intro·*`, [tours.md](../006-media/tours.md#telemetry)); all in `PLATFORM_OWN_TELEMETRY_EVENTS` in `packages/telemetry/src/platform-events.ts`), and the All
   Apps help's at www.liveworkspace.app/help (`isPlatformHelpTelemetryEvent` there: `Help·View`, `Help·Helpful` and
   `Help·Unhelpful` by article id, `Help·Searched` by outcome, `Help·Changed·Scope.<scope>` for the app switch,
   [017-help](../017-help/help-centre.md) "Telemetry"), which the ingest takes only for `liveworkspace.app` and only
@@ -207,7 +208,9 @@ its tabs, catalogues and explanations. Picking an app on the page updates the li
   visitors and sign-ups, its 30-day line in its accent, and **Open Dashboard**, which picks the app. Its Detail tabs
   are **Events by App** and **Visitors & Accounts** (Apps Compared, its own section below), **Project Kits**
   (liveworkspace.app's own kit events, [../004-index/kits.md](../004-index/kits.md) "Telemetry": Started, Retried,
-  Completed and Removed a day, every kit together, with each window's totals), **Connections** (liveworkspace.app's
+  Completed and Removed a day, every kit together, with each window's totals), **Front Door Tour** (liveworkspace.app's
+  own `Intro` events, [../006-media/tours.md](../006-media/tours.md#telemetry): opened, started, watched to the end and
+  failed, with each window's totals, and opened against started and ended against closed early a day), **Connections** (liveworkspace.app's
   own token events, [021-mcp](../021-mcp/mcp.md) "The app MCPs fold in": AI Tools Connected, `Token·Created·MCP` from
   the one MCP's consent page, and CLI Sign-ins, `Token·Created·Cli` from there or `/oauth/device`, each window's totals
   and both a day; the rows the apps sent in their own names before the fold add in, so the lines carry on, while each

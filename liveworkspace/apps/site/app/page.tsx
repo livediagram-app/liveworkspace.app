@@ -10,6 +10,7 @@ import { Apps } from '@/components/landing/Apps';
 import { HeroActions } from '@/components/landing/HeroActions';
 import { HeroAppGrid } from '@/components/landing/HeroAppGrid';
 import { HubArt } from '@/components/landing/HubArt';
+import { IntroTelemetry } from '@/components/landing/IntroTelemetry';
 import { TourBand, TourLink } from '@/components/landing/TourBand';
 import { Promises } from '@/components/landing/Promises';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
@@ -118,7 +119,9 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <TourBand />
+        <IntroTelemetry>
+          <TourBand />
+        </IntroTelemetry>
 
         <Apps />
         <Together />
