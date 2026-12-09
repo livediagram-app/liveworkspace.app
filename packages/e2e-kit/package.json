@@ -11,6 +11,7 @@
     "./optical-snap": "./src/optical-snap.ts",
     "./rounded-size": "./src/rounded-size.ts",
     "./settled": "./src/settled.ts",
+    "./page-visibility": "./src/page-visibility.ts",
     "./perf/budget": "./src/perf/budget.ts",
     "./perf/calibrate": "./src/perf/calibrate.ts",
     "./perf/canvas-probe": "./src/perf/canvas-probe.ts",

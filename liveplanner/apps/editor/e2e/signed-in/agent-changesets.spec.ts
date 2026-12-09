@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures';
+import { setPageHidden } from '@liveworkspace/e2e-kit/page-visibility';
 import { ADD_PAYMENTS_VIEW, ARRANGED_VIEW, RENAME_API_VIEW } from './agent-changeset-bodies';
 import {
   agentSubmits,
@@ -36,9 +37,12 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
   await open(page, s);
 
   // The agent writes; the person sees it arrive, outlined, with a toast naming them.
+  // Nobody saw it land (the page in the background), so it raises the toast; seen, it would get the highlight alone.
+  await setPageHidden(page, true);
   expect((await agentSubmits(page, s, ADD_PAYMENTS_VIEW)).status()).toBe(200);
   await expect(page.locator(PAYMENTS)).toBeVisible();
   await expect(page.locator('[data-reveal-id="payments"]')).toBeVisible();
+  await setPageHidden(page, false);
   const toast = page
     .getByRole('status')
     .filter({ hasText: 'Webber Takken changed 1 element: add payment service' });
