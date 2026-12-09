@@ -1,7 +1,6 @@
 import { TourPoster } from '@liveworkspace/marketing-site/components/tour/TourPoster';
 import { TourTrigger } from '@liveworkspace/marketing-site/components/tour/TourTrigger';
 import { TOURS, tourLength } from '@liveworkspace/marketing-site/lib/tours';
-import type { CSSProperties } from 'react';
 
 // The platform's tour in the front door's hero (liveworkspace/docs/specs/010-site/site.md "The front door",
 // docs/specs/006-media/tours.md): a card in the hub's top-right corner in the app cards' look, the poster over "Watch
@@ -24,13 +23,11 @@ export function HubTourCard() {
   return (
     <TourTrigger
       site="liveworkspace"
-      style={
-        {
-          left: `${(528 / 600) * 100}%`,
-          top: `${(52 / 500) * 100}%`,
-          animationDelay: '-4.5s',
-        } as CSSProperties
-      }
+      style={{
+        left: `${(528 / 600) * 100}%`,
+        top: `${(52 / 500) * 100}%`,
+        animationDelay: '-4.5s',
+      }}
       className="lw-float absolute w-[23%] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/70 bg-white/95 p-1.5 shadow-xl shadow-slate-900/10 transition-[scale,box-shadow] duration-micro ease-out hover:scale-[1.04] hover:shadow-2xl hover:ring-2 hover:ring-slate-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-500 motion-reduce:hover:scale-100 dark:border-slate-700/80 dark:bg-slate-900/95 dark:shadow-black/40"
     >
       <TourPoster site="liveworkspace" className="rounded-xl" discClassName="size-8" />
