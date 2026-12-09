@@ -43,6 +43,8 @@ export const PRESENCE_OP_KINDS = [
   // Someone's selection on a sheet (docs/specs/029-sheets/sheet.md "Collaboration"): outlined in their colour.
   // Ephemeral, never logged, from any session (a viewer selects too).
   'sheet-presence',
+  // Who the sender follows (docs/specs/012-collaboration/follow-me-viewport.md): kept by the room, never relayed.
+  'follow',
 ] as const;
 
 // Room op kinds that DO change the project: they get a monotonic `seq` within
@@ -160,6 +162,9 @@ export function isSystemOpKind(kind: unknown): kind is (typeof SYSTEM_OP_KINDS)[
 export type ServerMessage =
   // `agents`: agent presence, apart from `participants` so no session reader counts one (agent-presence PR14).
   | { kind: 'presence'; participants: ParticipantPresence[]; agents: AgentPresence[] }
+  // Who follows this session (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): their presence ids, sorted,
+  // sent to this socket alone each time the list changes.
+  | { kind: 'followers'; ids: string[] }
   // `seq`/`epoch` ride mutation ops only (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1): the room
   // assigns each mutation a monotonic sequence within an `epoch` (a random
   // id minted per DO instantiation) so a reconnecting client can ask what
@@ -379,6 +384,9 @@ export type RoomOp =
   // active tab id is included so we only render cursors of
   // participants who are looking at the same tab as us.
   | { kind: 'cursor'; tabId: string; x: number | null; y: number | null }
+  // Who the sender follows (a presence id), or null when they stop (follow-me-viewport.md): to the room, never
+  // relayed.
+  | { kind: 'follow'; target: string | null }
   // A dragger's live preview (docs/specs/008-canvas/drag-preview.md): one geometry patch per changed
   // element; `end` says the preview is over, `landed` that it was written (the real change follows as
   // element ops, after the autosave's wait), so receivers keep drawing it until then.

@@ -18,6 +18,7 @@ import { jsonBytes } from './items-op-split';
 import type { PlanRoom } from './plan-room';
 import { scopeOf, sequenceMutation, sendTo } from './plan-room-sockets';
 import { noteMultiplayer } from './plan-room-presence';
+import { noteFollow } from './plan-room-follows';
 
 // Max ops a single session may broadcast per 1s window. Far above any
 // legit client (cursor broadcasts are throttled to a few dozen
@@ -119,6 +120,11 @@ export function webSocketMessage(
   if (msg.kind === 'op') {
     const sender = session.presence;
     if (!sender) return;
+    // A follow is the room's to keep, never relayed (follow-me-viewport.md "Wire"): from any role and any scope.
+    if ((msg.op as { kind?: unknown } | null)?.kind === 'follow') {
+      noteFollow(room, ws, session, sender, msg.op);
+      return;
+    }
     // The role gate (room-op-gate.ts): what this session may relay, by its server-verified role.
     const gate = gateClientOp(msg.op, {
       role: sender.role,

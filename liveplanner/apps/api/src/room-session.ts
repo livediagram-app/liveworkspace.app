@@ -57,6 +57,9 @@ export type SessionAttachment = {
   //     it then, so its ops may carry one (room-scope.ts); otherwise they may not add one.
   tabShowsAll?: boolean;
   shareCode?: string | null;
+  //   - `following`: the presence id this session follows (docs/specs/012-collaboration/follow-me-viewport.md), kept
+  //     here so the person followed can be told who follows them. Absent when it follows nobody.
+  following?: string;
   //   - `personTag`: the verified account's per-project person tag, from X-Verified-Person
   //     (docs/specs/024-agents/agent-changesets.md "Held elements", CS39): how the room tells an
   //     agent's owner's own sessions apart without holding an owner id. 64 hex characters.

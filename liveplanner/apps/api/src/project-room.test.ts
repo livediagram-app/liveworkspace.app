@@ -870,8 +870,9 @@ describe('PlanRoom op-role enforcement', () => {
   // `drag-preview` is presence an editor alone may send: a viewer's would make others' elements appear
   // to move (docs/specs/008-canvas/drag-preview.md). Its own test below pins both halves.
   const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview'];
+  // `follow` is presence the room keeps and never relays (its own tests below).
   for (const kind of [...PRESENCE_OP_KINDS].filter(
-    (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k),
+    (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k) && k !== 'follow',
   )) {
     it(`relays a '${kind}' presence op from a view-role session`, () => {
       const { room } = newRoom();
@@ -2439,5 +2440,45 @@ describe('the collab key (docs/specs/013-workspace/share-roles.md "The collab ke
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('PlanRoom follows (docs/specs/012-collaboration/follow-me-viewport.md "Wire")', () => {
+  function join(room: PlanRoom, name: string, role: 'edit' | 'view' = 'edit') {
+    const ws = makeSocket();
+    room.acceptSession(asWs(ws), role);
+    sendFrame(room, ws, { kind: 'hello', participant: { id: `p-${name}`, name, color: '#abc' } });
+    return ws;
+  }
+
+  it('keeps a follow, never relays it, and tells only the person followed', () => {
+    const { room } = newRoom();
+    const a = join(room, 'A');
+    const b = join(room, 'B', 'view');
+    const c = join(room, 'C');
+    const aId = storedPresence(a)!.id;
+    sendFrame(room, b, { kind: 'op', op: { kind: 'follow', target: aId } });
+    expect(receivedOf(a, 'followers').at(-1)).toEqual({
+      kind: 'followers',
+      ids: [storedPresence(b)!.id],
+    });
+    expect(receivedOf(c, 'followers')).toEqual([]);
+    expect(
+      [...received(a), ...received(c)].some(
+        (m) => m.kind === 'op' && (m.op as { kind?: string }).kind === 'follow',
+      ),
+    ).toBe(false);
+    sendFrame(room, b, { kind: 'op', op: { kind: 'follow', target: null } });
+    expect(receivedOf(a, 'followers').at(-1)).toEqual({ kind: 'followers', ids: [] });
+  });
+
+  it('tells the person followed when a follower leaves', () => {
+    const { room } = newRoom();
+    const a = join(room, 'A');
+    const b = join(room, 'B');
+    sendFrame(room, b, { kind: 'op', op: { kind: 'follow', target: storedPresence(a)!.id } });
+    // The fake never prunes the closing socket: the room leaves it out itself.
+    room.webSocketClose(asWs(b));
+    expect(receivedOf(a, 'followers').at(-1)).toEqual({ kind: 'followers', ids: [] });
   });
 });
