@@ -63,7 +63,7 @@ export type PlanViewDeps = {
   };
   /** Wait a frame (requestAnimationFrame), for a page still being drawn. */
   nextFrame?: (run: () => void) => void;
-  /** Listen to scrolls anywhere below the document (a scroll does not bubble: a capture listener hears it). */
+  /** Listen to scrolls anywhere below the project (a scroll does not bubble: a capture listener hears it). */
   listenScroll?: (listener: (target: EventTarget | null) => void) => () => void;
 };
 

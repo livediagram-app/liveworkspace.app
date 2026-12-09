@@ -43,7 +43,7 @@ liveplanner keeps no per-tab activity log: nothing records each undoable commit 
 
 What a person sees of the others while they work (a peer's edit revealed where it lands, cursors that glide and rest,
 an avatar's pulse on arriving and its fade on leaving, and the Highlight Others' Changes setting) is the platform's,
-the same in every editor: [peer-activity.md](../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
+the same in every editor: [peer-activity.md](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
 product binds its own participant avatar to the shared presence stack and roster.
 
 ## Level with the other editors
