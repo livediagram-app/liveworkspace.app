@@ -8,6 +8,7 @@ Follow the references below only as needed; never upfront.
 - ./find-and-replace.md - when implementing or changing find and replace: gathering a tab's text, the linear matcher, the current match and stepping, replacing through runs, the highlight store and its painters, the bar
 - ./pages-mode.md - when implementing or changing pages: the page model and its parsing, page kinds and adding a page, sizes, backgrounds, the page panel, layouts, page edits, the page navigator, snapping, re-fit, pagination, page export and page slides
 - ./describe-a-page.md - when implementing or changing Describe a Page: the api route and its two asks, the catalogue it reads, the editor's call, the page edit through the agents' engine, the button and the dialog
+- ./describe-a-document.md - when implementing or changing Describe a Document: the api's three steps, the outline and page asks, the shared build and fit in the engine and the lint, the Before an AI edit version door, the dialog's steps, the start tiles, the guest gate and the eval set with its recorded replies
 - ./flashcards.md - when implementing or changing flashcards: the card kind and size, text only, the overflow marker and split, the stack and the flip, the footer
 - ./load-recovery.md - when implementing or changing the load watchdog, the self-healing reload, the offline-store and session-token limits, the diagnostics report, the browser repair or its kept list
 - ./ui-scale.md - when implementing or changing the UI scale preference, its resolver, or how a scaled surface converts screen px
