@@ -8,6 +8,7 @@
 // Reading is every role's; Verify and the fields are an Editor's and a Participant's, never an agent's
 // (verification.md "Share roles"). When a page's
 // review comes due is the knowledgebase's Review Period (knowledge-settings-routes.ts), never the page's.
+import { noteActivity } from '../knowledge/page-activity';
 import { getParticipants } from '../person/profiles';
 import { readPageAuthors } from '../knowledge/page-authors';
 import { guestOwnersOf, guestStampNamer } from '../knowledge/page-writer';
@@ -238,9 +239,29 @@ export async function handleVerify(
   const person = account ?? guestVerifier(typeof sent === 'string' ? sent : undefined);
   // Now; the e2e stack alone may say earlier (verifyMoment).
   const at = verifyMoment(ctx.env, ctx.request, Date.now());
-  return saveFields(ctx, document, tab, async (page) => verified(page.fields, person, at), {
-    verified: true,
-  });
+  const response = await saveFields(
+    ctx,
+    document,
+    tab,
+    async (page) => verified(page.fields, person, at),
+    {
+      verified: true,
+    },
+  );
+  // Recent's log (sidebar-views.md "The activity log"): an agent's verify by its own name.
+  if (response.ok) {
+    const reader = readerOf(ctx);
+    await noteActivity(ctx.env, {
+      tabs: [tab],
+      kind: 'verified',
+      who: {
+        id: account ?? ctx.resolveOwner() ?? person,
+        ...(reader.kind === 'agent' ? { agent: reader.name } : {}),
+        ...(account ? {} : { name: person }),
+      },
+    });
+  }
+  return response;
 }
 
 // Whether a person may own a page: they can open the knowledgebase. The caller and the knowledgebase's own owner

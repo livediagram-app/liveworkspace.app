@@ -26,6 +26,7 @@
 //                                                           knowledge-suggestion-routes.ts
 //   GET    pages, GET pages/<tab>, GET context, POST pages, POST pages/<tab>/move
 //                                                           knowledge-agent-routes.ts
+//   GET    activity, GET for-you                            knowledge-sidebar-routes.ts
 // The gate is the caller's grant (routes/context.ts): reading is every role's, a share link's visitor included; a
 // write is an Editor's. A link confined to one page reaches that page's own routes and search, nothing else.
 import { handlePublishingRoutes } from '../publishing/publishing-routes';
@@ -69,6 +70,7 @@ import { handleSetupSuggest } from './knowledge-setup-route';
 import { handleDescribeStructure } from './knowledge-structure-route';
 import { handleDescribeDiagram } from './knowledge-diagram-route';
 import { handleSuggest, handleSuggestionRoutes } from './knowledge-suggestion-routes';
+import { handleSidebarRoutes } from './knowledge-sidebar-routes';
 
 /** The summary is never kept by the browser (knowledgebase-home.md): Yours to Review and Waiting for Your Approval are
  *  the caller's own, under an address the same for everyone, so a kept copy would show the next account signed in on
@@ -206,7 +208,9 @@ function isKnowledgePath(segments: readonly string[]): boolean {
       segments[3] === 'questions' ||
       segments[3] === 'pages' ||
       segments[3] === 'context' ||
-      segments[3] === 'suggestions'
+      segments[3] === 'suggestions' ||
+      segments[3] === 'activity' ||
+      segments[3] === 'for-you'
     );
   if (segments.length === 5)
     return (
@@ -281,6 +285,7 @@ export async function handleKnowledgeRoutes(ctx: DocumentRouteContext): Promise<
   if (segments[3] === 'setup')
     return request.method === 'POST' ? handleSetupSuggest(route) : methodNotAllowed();
   return (
+    (await handleSidebarRoutes(route)) ??
     (await handlePublishingRoutes(route)) ??
     (await handleSettingsRoutes(route)) ??
     (await handleLabelRoutes(route)) ??
