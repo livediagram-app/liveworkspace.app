@@ -127,36 +127,32 @@ length.
 The glue between the apps: what liveworkspace is, each app in its own colours, how a piece of work
 moves between them, and the one account that joins them.
 
-1. **Hero**: "Everything your team makes, live in one workspace", then two short paragraphs, never one block:
-   the first names each app in its accent and what it is for (sketch, plan, write it up, make it look right, talk
-   it through, keep what you learn), the second says one account opens them all and every link opens straight into the work. Under the
-   calls to action, three ticked promises: Open source, No sign-up needed (Free to start, signed in), No
-   trackers or ads. Two calls to action: **Create your free account** (`/sign-up`, back here after) and **Explore
-   the apps**. Signed in, they are hidden. Beside it, the platform's prism
-   with the apps' logos round it at the points of a hexagon, each joined to it by a line in its accent, read
-   clockwise in the
-   order work moves through them, and someone at work in each, drawn as that app shows them: a cursor in
-   livediagram, livedocuments and livedesign, a ring and name on the card they hold in liveplanner (whose boards and
-   sheets draw no cursors), a character in livehuddle (a small capture of a real character in the 3D Space, Ana
-   cheering, head and shoulders in a square tile ringed in her presence colour, her name in a tag like the cursors', light or dark with the appearance, `components/landing/Character.tsx`) and a cursor
-   in liveknowledge. The six sit round the hub as a
-   hexagon, clockwise from the top in the shared order. Each app there is a link to its
-   site that lifts and rings in its accent on hover, and holds still while pointed at. On phones (below
-   `sm`) the picture is left out and the hero is its own phone layout, centred: the first paragraph gives way to
-   one short line ("Six real-time apps that work as one."), then the second paragraph, the calls to action stacked
-   at the full width and the promises, so the way in sits on the first screen; under them, a grid of the apps, two
-   across, each a tile washed in its accent with its prism, its name and what it is for ("Sketch the idea"), linking
-   its site. **The tour** ([tours](../006-media/tours.md)): under the promises, a quiet link with a play disc, "See it in two
-   minutes", leads down to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the
-   shared `TourTrigger` and `TourPoster`): dark in both themes, as a screen frames a video, the poster from
+1. **Hero** (Thomas picked Option 1, "Quiet Orbit", of the hero's redesign review): "Everything your team makes,
+   live in one workspace", then one sentence, never a paragraph naming the apps: "Six real-time apps on one free
+   account. Every link opens straight into the work, with everyone already in it." (the count in words from the
+   listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
+   here after) and **Explore the apps**; signed in, they are hidden. Under them, one row: three ticked promises
+   (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
+   tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in two minutes", that leads down
+   to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
+   `TourTrigger` and `TourPoster`): dark in both themes, as a screen frames a video, the poster from
    `public/tour-poster.webp` large on the left, and beside it "See liveworkspace in two minutes", a line and the
-   chapters in two columns, each opening the tour at its start. The hub and the phone's app grid carry no tour. **Height:** from `sm`
+   chapters in two columns, each opening the tour at its start. Beside the words (under them below `lg`), **the
+   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and the six apps' prisms
+   on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
+   each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
+   its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
+   or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
+   ring as cursors (Ada by livediagram, Jo by liveknowledge); no cards, no characters, nothing held. **Phones**
+   (below `sm`): the hero is centred, the calls to action stacked at the full width, and the orbit stays, smaller,
+   under the promises, its names smaller, with no cursors and no hover labels; it is the phone's list of the apps.
+   The orbit carries no tour. **Height:** from `sm`
    it fills the first screen under the 64px header, capped at 72rem and never shorter than its content, the words
    and the prism centred in it (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`,
    the header's height handed over as `--hero-tall-header`); a phone keeps its content's height. **Paint:** the
    soft glow of each app's colour behind the prism is a radial gradient that fades out on its own, never a CSS
-   `filter` blur, and nothing over the art (the app cards, the badge and the calls to action) uses `backdrop-filter`;
-   the cards are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
+   `filter` blur, and nothing over the art (the app tiles and the calls to action) uses `backdrop-filter`;
+   the tiles are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
    when iPad Safari repaints under a touch (a long press, a press-and-drag scroll, a link's lift), and the colours
    broke there. A gradient paints the same in every layer. The legal pages' title glows follow the same rule, and
    `hero-paint-guard.test.ts` holds both.
