@@ -358,19 +358,29 @@ export function useSelectionEditing(opts: {
     );
   };
 
-  const typeIntoSelected = (elementId: string, char: string): boolean => {
-    if (opts.tabLocked || !writable(elementId)) return false;
-    if (lockedByOther(elementId)) return false;
+  // Whether the element is one typing goes into (docs/specs/008-canvas/canvas-and-palette.md "Type-to-edit"): it has
+  // a label the inline editor opens on, here. Whether the editor can open this moment (a lock, a read-only session)
+  // is typeIntoSelected's to say; while this holds, a printable key is the label's and never a shortcut's.
+  const typedLabelOf = (elementId: string): Element | null => {
     const el = activeTab.elements.find((e) => e.id === elementId);
-    if (!el) return false;
+    if (!el) return null;
     // A path takes no typed label (docs/specs/023-draw-mode/blueprints/path-tool.md P1): its edit
     // mode is its points, never a caret.
     const labelable = (isBoxed(el) && el.type !== 'path') || el.type === 'arrow';
-    if (!labelable) return false;
+    if (!labelable) return null;
     // Self-drawing data components have no editable label (see beginEdit).
-    if (el.type === 'shape' && !opensInlineLabelEditor(el.shape)) return false;
+    if (el.type === 'shape' && !opensInlineLabelEditor(el.shape)) return null;
     // Draw mode leaves the key to its dock unless a note or text box is selected.
-    if (opts.drawMode && !whiteboardTakesTyping(el)) return false;
+    if (opts.drawMode && !whiteboardTakesTyping(el)) return null;
+    return el;
+  };
+  const takesTyping = (elementId: string): boolean => typedLabelOf(elementId) !== null;
+
+  const typeIntoSelected = (elementId: string, char: string): boolean => {
+    if (opts.tabLocked || !writable(elementId)) return false;
+    if (lockedByOther(elementId)) return false;
+    const el = typedLabelOf(elementId);
+    if (!el) return false;
     // Type-to-edit REPLACES the whole label with the typed char, so any
     // per-range `richText` from a prior edit must be dropped — otherwise the
     // editor would re-open against the stale runs instead of the seed char.
@@ -451,6 +461,7 @@ export function useSelectionEditing(opts: {
     commitHeaderSize,
     cancelEdit,
     typeIntoSelected,
+    takesTyping,
     selectElement,
     toggleInMultiSelect,
   };

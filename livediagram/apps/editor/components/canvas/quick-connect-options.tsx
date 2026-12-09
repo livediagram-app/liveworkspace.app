@@ -33,7 +33,8 @@ export type Option = {
     | 'flowchart-next'
     | 'flowchart-parallel'
     | 'entity-related'
-    | 'entity-field';
+    | 'entity-field'
+    | 'next-step';
   label: string;
   description: string;
   icon: ReactNode;
@@ -116,12 +117,22 @@ export const ADD_ENTITY_FIELD_OPTION: Option = {
   icon: <AddRowIcon />,
 };
 
+// Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): first on a shape's or sticky note's ring, a copy
+// on this side joined by an arrow. Its hover card names the keys that do the same.
+export const NEXT_STEP_OPTION: Option = {
+  kind: 'next-step',
+  label: 'Next Step',
+  description:
+    'Add a connected copy on this side, ready to name. Shortcut: Tab adds one along the flow, Cmd or Ctrl with an arrow key on that side.',
+  icon: <NextStepIcon />,
+};
+
 // Listed order matches the spec; they fan across the arc in this order.
 export const OPTIONS: Option[] = [
   {
     kind: 'duplicate',
     label: 'Duplicate',
-    description: 'Copy this element to the side.',
+    description: 'Copy this element to the side, with no arrow.',
     icon: <DuplicateIcon />,
   },
   {
@@ -145,6 +156,17 @@ export const OPTIONS: Option[] = [
 ];
 
 // --- Option glyphs (stroked like the floating controls) ---
+
+// This shape (solid) with an arrow running to the next one (outlined).
+function NextStepIcon() {
+  return (
+    <Glyph size={OPTION_ICON_SIZE} units={16}>
+      <rect x="0.75" y="5" width="5" height="6" rx="1" fill="currentColor" />
+      <path d="M5.75 8h3.5M7.75 6.5 9.25 8l-1.5 1.5" />
+      <rect x="10.25" y="5" width="5" height="6" rx="1" />
+    </Glyph>
+  );
+}
 
 function DuplicateIcon() {
   return <SharedDuplicateIcon size={OPTION_ICON_SIZE} />;

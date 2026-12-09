@@ -403,6 +403,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
               onAppendWebRow,
               onAddEntityField: h.onAddEntityField,
               onAddRelatedEntity: h.onAddRelatedEntity,
+              onAddNextStep: props.nextStep?.add,
             }}
             onBeginDrag={onBeginDrag}
           />

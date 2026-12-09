@@ -201,6 +201,29 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         return;
       }
 
+      // --- Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step") ---
+      // Tab on a single selected shape or sticky note that takes one adds the next step along the flow. After the
+      // mind map's, which keeps its own Tab (a mind node, an org chart person, a flowchart step never take a Next
+      // Step). The canvas's Tab walk runs first and keeps an element it just walked to (useCanvasA11y), and a
+      // keyboard-focused control keeps Tab to move focus on.
+      if (
+        key === 'Tab' &&
+        !inText &&
+        !isPressableControl(e.target) &&
+        !mod &&
+        !e.shiftKey &&
+        !e.altKey &&
+        !live.isReadOnly &&
+        live.editingId === null &&
+        selectedId !== null &&
+        multiSelectedIds.size === 0 &&
+        live.canAddNextStep?.(selectedId)
+      ) {
+        e.preventDefault();
+        live.onAddNextStep?.(selectedId);
+        return;
+      }
+
       // --- Zen mode exit (docs/specs/007-editor/zen-mode.md) ---
       // Escape leaves zen mode. Only when actually in zen, not mid-
       // edit / typing (there Escape cancels the label edit instead),
@@ -382,6 +405,13 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         key !== ' '
       ) {
         if (live.onTypeIntoSelected(selectedId, key)) {
+          e.preventDefault();
+          return;
+        }
+        // A label that cannot take the key this moment (another person holds the element, the tab is locked) still
+        // owns it: the key does nothing rather than run a shortcut, so S never opens the Toolbar strip's Search over a
+        // selected shape and the rest of a word never lands in its field (Work Tracker 1639).
+        if (live.holdsTyping?.(selectedId)) {
           e.preventDefault();
           return;
         }

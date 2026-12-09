@@ -10,6 +10,7 @@ import type { CanvasTool } from '@/components/palette/palette.types';
 import type { WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import type { WhiteboardShapeId } from '@/lib/whiteboard-tool';
 import { requestToolbarSearch } from '@liveworkspace/workbench/lib/toolbar-search-request';
+import type { QuickConnectDirection } from '@/lib/canvas';
 
 // Shape kinds that have a single-key palette shortcut: the common
 // flowchart set. The rest of the ShapeKind union (stadium, document,
@@ -140,6 +141,14 @@ export type EditorKeyboardShortcutsDeps = {
   // for a non-labelable selection (image / freehand) so the tool
   // shortcuts still fire there.
   onTypeIntoSelected: (elementId: string, char: string) => boolean;
+  // Whether the element is one typing goes into (it has a label the inline editor opens on), whatever stops the editor
+  // opening this moment. While it holds, a printable key on it is never a tool, add or Search shortcut
+  // (docs/specs/008-canvas/canvas-and-palette.md "Type-to-edit", Work Tracker 1639).
+  holdsTyping?: (elementId: string) => boolean;
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): whether the element takes one, and adding it
+  // on a side, or along the flow with no side (Tab). Absent where there is no such action.
+  canAddNextStep?: (elementId: string) => boolean;
+  onAddNextStep?: (elementId: string, side?: QuickConnectDirection) => void;
   // Dot voting from the keyboard (docs/specs/012-collaboration/session-tools.md "Casting from the keyboard"): `+`
   // or `-` on the one selected element. True when the vote took the key; false leaves it to type-to-edit. Absent
   // for a session that cannot cast (a Viewer).
@@ -271,6 +280,13 @@ function hasPageTextSelection(): boolean {
   return !!sel && !sel.isCollapsed && sel.toString().trim() !== '';
 }
 
+const NEXT_STEP_SIDES: Readonly<Record<string, QuickConnectDirection>> = {
+  ArrowRight: 'right',
+  ArrowDown: 'below',
+  ArrowLeft: 'left',
+  ArrowUp: 'above',
+};
+
 export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDeps): boolean {
   const key = e.key;
   const lower = key.toLowerCase();
@@ -318,6 +334,22 @@ export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDe
   }
   // Every chord below is an Editor's.
   if (live.isReadOnly) return false;
+  // Cmd/Ctrl+Arrow: a Next Step on that side (docs/specs/008-canvas/canvas-and-palette.md "Next Step"), as Excalidraw's
+  // does. Nothing selected that takes one: the chord is left alone.
+  const side = NEXT_STEP_SIDES[key];
+  if (side && !e.shiftKey && !e.altKey) {
+    const { selectedId, multiSelectedIds } = live.readSelection();
+    if (
+      selectedId === null ||
+      multiSelectedIds.size > 0 ||
+      live.editingId !== null ||
+      !live.canAddNextStep?.(selectedId)
+    )
+      return false;
+    e.preventDefault();
+    live.onAddNextStep?.(selectedId, side);
+    return true;
+  }
   if (lower === 'c') {
     // Text selected on the page (a comment, a share link, a panel) is the browser's to copy: the
     // canvas copy would copy nothing, or the selected elements instead of what was highlighted.
