@@ -323,7 +323,7 @@ roadmap_ideas_busy`). A hidden field the page never fills, as a vote's: an idea 
   answer's `Retry-After` when it can read it, else 60 seconds, the limiter's window, held to 5 to 300) and reads
   again on its own, once a window while it stays busy, so it never adds to the limit; Try Again reads at once. Never "Check your connection", which is not the reason.
 - **An empty column**: "Nothing here yet."
-- Footer: Made with liveplanner. The page is kept out of search engines, as every editor page is.
+- Footer: Made with liveplanner, the shared badge opening the marketing site in a new tab ([Made with](../../../../liveworkspace/docs/specs/022-interface-design/made-with.md)). The page is kept out of search engines, as every editor page is.
 
 ## How it answers
 

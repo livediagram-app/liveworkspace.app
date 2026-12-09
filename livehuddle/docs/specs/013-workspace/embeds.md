@@ -60,8 +60,23 @@ and each person in the room sees it live with their own access ([A file on the
 Screen](../009-elements/screen-and-room-sign.md#a-file-on-the-screen)). A Space is never shown in another app's live
 embed: livehuddle serves no workbench frame.
 
+## Made with livehuddle
+
+A link's visitor sees **Made with livehuddle**, the one badge every app draws
+([Made with](../../../../liveworkspace/docs/specs/022-interface-design/made-with.md)), linking to livehuddle's marketing site
+tagged `utm_source=made-with&utm_medium=badge&utm_campaign=livehuddle`:
+
+- **In an embed** it ends the bottom-left row, after Open in livehuddle and the tab switcher, as the same frosted pill, and
+  opens a new tab. Under 480px wide only its prism shows. A live embed's frame (no share code) has none.
+- **In the share view** (`/document/shared?s=<code>`, and a Community post's link) it sits in the bottom bar before Tools,
+  in the bar's quiet text; on a phone only its prism shows. It never covers the canvas.
+- **Who:** a visitor who is signed out, at any level, or signed in as a Viewer or Participant outside the item's team.
+  Never the owner, anyone in by their own access, a signed-in Editor, a workbench, or the editor before the session
+  is known (`showsMadeWith`). It is a link out, so every role may follow it and it changes nothing.
+- Every tier shows it, Pro included (the platform spec's "Paid plans").
+
 ## Out of scope
 
 - Embedding a single element or region rather than a tab.
-- Hiding the "Open in livehuddle" badge (it is deliberately not configurable).
+- Hiding the "Open in livehuddle" badge or the Made with livehuddle badge (neither is configurable).
 - A signed-in editor inside a developer tool (a workbench embed): livehuddle has none ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md#the-mcp-server-the-cli-and-workbenches)).

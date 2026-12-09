@@ -248,7 +248,9 @@ never shows a file live: it shows the embed as a card, drawn when the page is dr
   subpage under it, as a book's contents; the masthead's Contents goes here) and **Recently updated** (the three
   pages saved last, with where they sit).
 - **The footer** is an index of the sections, each with its first six pages, then the "Published with
-  liveknowledge" badge, carrying the liveknowledge mark.
+  liveknowledge" badge, carrying the liveknowledge mark and linking to the marketing site tagged as the badge's visit
+  (`utm_source=made-with&utm_medium=badge&utm_campaign=liveknowledge`,
+  [Made with](../../../../liveworkspace/docs/specs/022-interface-design/made-with.md)), on every tier.
 - **The page tree** (the phone's Contents drawer) looks the same as the editor's: rows of the same height, indent
   and spacing, each page's icon (its emoji, or its catalogue icon drawn as line art in the text's colour, as the
   editor draws it), the current page in the accent's tint, a page with subpages folding under a chevron that sits

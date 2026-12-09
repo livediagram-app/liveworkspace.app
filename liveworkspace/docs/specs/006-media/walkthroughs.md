@@ -201,7 +201,7 @@ Each row in the Walkthroughs list ends in a **⋯** (shown on hover and on a pho
 - **Delete**: asks first, as before.
 
 The public page lives on liveworkspace.app (platform first): `/walkthrough?c=<code>` shows the video full width on the
-site's plain page, its title and "by <author>", with "Made with <app>" linking to the app. It is `noindex` and sends no Referer. A code
+site's plain page, its title and "by <author>", with "Made with <app>" linking to the app, tagged as the badge's visit ([Made with](../022-interface-design/made-with.md)). It is `noindex` and sends no Referer. A code
 that is off or unknown says **Walkthrough Not Found**.
 
 ## Limits

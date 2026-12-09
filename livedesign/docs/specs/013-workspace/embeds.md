@@ -55,10 +55,25 @@ thumbnail, the same code in every app ([Previews: Pasting a share link](../../..
 - **Sizes and caching.** 800 x 500, scaled down to fit the host's `maxwidth` and `maxheight`; `cache_age` 300
   seconds, so a revoked link's unfurl lingers five minutes at most and its frame shows the not found card at once.
 
+## Made with livedesign
+
+A link's visitor sees **Made with livedesign**, the one badge every app draws
+([Made with](../../../../liveworkspace/docs/specs/022-interface-design/made-with.md)), linking to livedesign's marketing site
+tagged `utm_source=made-with&utm_medium=badge&utm_campaign=livedesign`:
+
+- **In an embed** it ends the bottom-left row, after Open in livedesign and the tab switcher, as the same frosted pill, and
+  opens a new tab. Under 480px wide only its prism shows. A live embed's frame (no share code) has none.
+- **In the share view** (`/design/shared?s=<code>`, and a Community post's link) it sits in the bottom bar before Tools,
+  in the bar's quiet text; on a phone only its prism shows. It never covers the canvas.
+- **Who:** a visitor who is signed out, at any level, or signed in as a Viewer or Participant outside the item's team.
+  Never the owner, anyone in by their own access, a signed-in Editor, a workbench, or the editor before the session
+  is known (`showsMadeWith`). It is a link out, so every role may follow it and it changes nothing.
+- Every tier shows it, Pro included (the platform spec's "Paid plans").
+
 ## Out of scope
 
 - Embedding a single element or region rather than a tab.
-- Hiding the "Open in livedesign" badge (it is deliberately not configurable).
+- Hiding the "Open in livedesign" badge or the Made with livedesign badge (neither is configurable).
 - A signed-in editor inside a developer tool: that is a [workbench embed](workbench-embeds.md), served under `/embed`
   so it may be framed, and admitted by a workbench ticket rather than a share code.
 

@@ -857,7 +857,7 @@ The form link opens a page of its own, outside the editor: no Explorer, no proje
 no editor code loaded (its own small bundle).
 
 - **Look**: the form in its tab's [look](#look) (colour, font, finish and backdrop, each following the respondent's
-  system). The Report This Form panel keeps liveplanner's own look. A footer: "Made with liveplanner" linking to the marketing site, and
+  system). The Report This Form panel keeps liveplanner's own look. A footer: "Made with liveplanner" linking to the marketing site in a new tab, so answers are never lost and a framed form never navigates its frame (the shared badge, [Made with](../../../../liveworkspace/docs/specs/022-interface-design/made-with.md)), and
   **Report This Form** (below).
 - **Sections**: one section at a time, a progress bar across the top ("Section 2 of 3"), **Back** and **Next**; Next
   checks only that section's questions. The last section's button is **Submit**. Sections that do not show for the

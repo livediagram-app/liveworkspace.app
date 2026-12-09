@@ -9,6 +9,8 @@ Follow the references below only as needed; never upfront.
   drawer wears, on a phone and a desktop, and what keeps its own (popovers, search fields, bars)
 - ./error-words.md - when writing what an error says: the voice (what happened, then what to do), the classes
   (offline, signed out, no access, not found, conflict, rate limited, server) and their words, and when Try Again shows
+- ./made-with.md - when adding or changing a surface a non-member sees (a form, a public roadmap or site, a share
+  view, an embed): the one "Made with <app>" link, where it sits, who sees it, its tagged address and its look
 - ./undo-not-confirm.md - when adding or changing a destructive action in any app: restorable actions act at once
   with an Undo toast, permanent ones keep a confirm, and every confirm sorted into one or the other
 - ./voice-input.md - when adding or changing a field where a person writes to an AI: the microphone every AI prompt
