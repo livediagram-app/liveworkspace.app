@@ -3,7 +3,14 @@
 // 1651): an empty article's caret starts in its first empty block, the title, and a key typed with no caret lands
 // there too. Loaded with the writing (ArticleEditor's chunk); article-key-route.ts picks the article, without
 // ProseMirror, for the editor's keyboard shortcuts.
-import { Selection, TextSelection } from 'prosemirror-state';
+import {
+  TextSelection,
+  type EditorState,
+  type Selection,
+  type Transaction,
+} from 'prosemirror-state';
+import { nextArticleBlockId } from '@livedocuments/document';
+import { articleSchema } from './article-schema';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
 
@@ -34,26 +41,33 @@ export function emptyArticleCaret(doc: PMNode): Selection | null {
 }
 
 /**
- * Where a key typed with no caret in the writing lands. In the article being worked on (`resume`), back at its caret,
- * collapsed so the key never replaces text still selected or a zone; elsewhere its first empty block, else the end
- * of its writing.
+ * Where a key typed with no caret in the writing lands, as the step that puts the caret there. In the article being
+ * worked on (`resume`), back at its caret, collapsed so the key never replaces text still selected or a zone; elsewhere
+ * its first empty block, else a new paragraph after its last block (a fresh key never runs on into the last
+ * paragraph's text, "...Ana will chair.Zebra note").
  */
-export function typeInSelection(doc: PMNode, current: Selection, resume: boolean): Selection {
-  if (resume && current instanceof TextSelection && current.$head.parent.isTextblock) {
-    return TextSelection.create(doc, current.head);
+export function typeInPlace(state: EditorState, resume: boolean): Transaction {
+  const { doc, selection } = state;
+  const tr = state.tr;
+  if (resume && selection instanceof TextSelection && selection.$head.parent.isTextblock) {
+    return tr.setSelection(TextSelection.create(doc, selection.head));
   }
   const at = firstEmptyBlockPos(doc);
-  return at === null ? Selection.atEnd(doc) : TextSelection.create(doc, at);
+  if (at !== null) return tr.setSelection(TextSelection.create(doc, at));
+  const ids = new Set<string>();
+  doc.forEach((n) => ids.add(n.attrs.id as string));
+  const end = doc.content.size;
+  tr.insert(end, articleSchema.nodes.paragraph.create({ id: nextArticleBlockId(ids) }));
+  return tr.setSelection(TextSelection.create(tr.doc, end + 1));
 }
 
 /**
- * Puts the caret in the writing (typeInSelection) and types `text` there, through the writing's own input handling
+ * Puts the caret in the writing (typeInPlace) and types `text` there, through the writing's own input handling
  * so Markdown as you type and the slash menu behave as for any key. False for writing this person may not change.
  */
 export function typeIntoWriting(view: EditorView, text: string, resume: boolean): boolean {
   if (!view.editable) return false;
-  const sel = typeInSelection(view.state.doc, view.state.selection, resume);
-  view.dispatch(view.state.tr.setSelection(sel).scrollIntoView());
+  view.dispatch(typeInPlace(view.state, resume).scrollIntoView());
   view.focus();
   const { from, to } = view.state.selection;
   const insert = () => view.state.tr.insertText(text, from, to);

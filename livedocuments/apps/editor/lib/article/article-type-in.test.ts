@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
+import { EditorState, NodeSelection, TextSelection, type Selection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { ArticleBlock } from '@livedocuments/document';
 import { blocksToDoc, docToBlocks } from './article-convert';
 import {
   emptyArticleCaret,
   firstEmptyBlockPos,
-  typeInSelection,
+  typeInPlace,
   typeIntoWriting,
   writingIsEmpty,
 } from './article-type-in';
@@ -69,19 +69,42 @@ describe('an empty article', () => {
 });
 
 describe('where a key typed with no caret lands', () => {
+  const stateOf = (
+    blocks: ArticleBlock[],
+    at?: (doc: ReturnType<typeof blocksToDoc>) => Selection,
+  ) => {
+    const doc = blocksToDoc(blocks);
+    return EditorState.create({ doc, ...(at ? { selection: at(doc) } : {}) });
+  };
+
   it('back at the caret of the article being worked on, collapsed', () => {
-    const doc = blocksToDoc(written);
-    const range = TextSelection.create(doc, 2, 4);
-    const sel = typeInSelection(doc, range, true);
-    expect([sel.from, sel.to]).toEqual([4, 4]);
+    const tr = typeInPlace(
+      stateOf(written, (d) => TextSelection.create(d, 2, 4)),
+      true,
+    );
+    expect([tr.selection.from, tr.selection.to]).toEqual([4, 4]);
+    expect(tr.docChanged).toBe(false);
   });
 
-  it('elsewhere, or over a selected block, in the first empty block, else at the end', () => {
-    const doc = blocksToDoc(written);
-    expect(typeInSelection(doc, TextSelection.create(doc, 2), false).from).toBe(7);
-    const fullDoc = blocksToDoc(full);
-    const zone = NodeSelection.create(fullDoc, 6);
-    expect(typeInSelection(fullDoc, zone, true).from).toBe(fullDoc.content.size - 1);
+  it('elsewhere in the first empty block', () => {
+    const tr = typeInPlace(
+      stateOf(written, (d) => TextSelection.create(d, 2)),
+      false,
+    );
+    expect(tr.selection.from).toBe(7);
+    expect(tr.docChanged).toBe(false);
+  });
+
+  it('with no empty block, in a new paragraph after the last, never run on into its text', () => {
+    const state = stateOf(full, (d) => NodeSelection.create(d, 6));
+    // Over a selected block, resuming starts fresh too.
+    const tr = typeInPlace(state, true);
+    const blocks = docToBlocks(tr.doc);
+    expect(blocks).toHaveLength(full.length + 1);
+    const added = blocks[blocks.length - 1]!;
+    expect(added).toMatchObject({ type: 'paragraph', runs: [] });
+    expect(new Set(blocks.map((b) => b.id)).size).toBe(blocks.length);
+    expect(tr.selection.$head.parent.attrs.id).toBe(added.id);
   });
 });
 
@@ -92,6 +115,13 @@ describe('typeIntoWriting', () => {
     expect(typeIntoWriting(view, 'L', false)).toBe(true);
     for (const c of 'aunch plan') typeIntoWriting(view, c, true);
     expect(textOf(view)).toEqual(['Launch plan', '']);
+  });
+
+  it('types a note into an article with no empty block as a paragraph of its own', () => {
+    const view = viewOf(full);
+    typeIntoWriting(view, 'Z', false);
+    for (const c of 'ebra note') typeIntoWriting(view, c, true);
+    expect(textOf(view)).toEqual(['Plan', 'divider', 'Body', 'Zebra note']);
   });
 
   it('refuses writing this person may not change', () => {

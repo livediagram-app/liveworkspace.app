@@ -164,7 +164,8 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   selected, no label being edited and nothing else holding the keyboard (a field, a menu, a dialog), a printable
   key (a letter, a digit or a mark; not Space, which stays the pan key) is the writing's: the caret goes into the
   article being worked on (else the one on the page in view, else the tab's first), back where it was in the
-  article being worked on, else at its first empty block, else at the end of its writing, and the character lands
+  article being worked on, else at its first empty block, else in a new paragraph after its last block (a fresh key never runs on into
+  the last paragraph's text), and the character lands
   there, Markdown as you type and the slash menu included. So on an article tab with nothing selected the canvas's
   single-key shortcuts (V, H, K, Z, S for Search Elements, the shape keys) never fire: typing "Launch plan" into a
   new article writes "Launch plan". Their tools stay in the Toolbar strip, and with an element selected the keys

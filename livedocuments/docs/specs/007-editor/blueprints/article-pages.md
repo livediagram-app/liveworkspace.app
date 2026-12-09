@@ -238,8 +238,8 @@ tickTabs, undo, redo, clearSelection, openNote })` returns `ArticlesView`, or nu
 currentPageIdNow(), getActiveArticle()?.handle.flow)` (the article being worked on when it is this tab's, else the
   current page's flow, else the first; null off an article tab), and its handle's `typeIn(key, flow === workedOn)`.
   `typeIn` is `typeIntoWriting(view, text, resume)` (`lib/article/article-type-in.ts`): false when `!view.editable`;
-  else the selection becomes `typeInSelection(doc, selection, resume)` (resume: the current text caret, collapsed
-  at its head; otherwise `firstEmptyBlockPos`, else `Selection.atEnd`), the view is focused, and the text goes
+  else the selection becomes `typeInPlace(state, resume)` (resume: the current text caret, collapsed
+  at its head; otherwise `firstEmptyBlockPos`, else a new empty paragraph inserted after the last block, its id from `nextArticleBlockId`), the view is focused, and the text goes
   through `handleTextInput` (so input rules and the slash menu see it) or `insertText`.
 - A press on the blank paper (`ArticleFlows`' `data-article-paper` layer, then `handle.focusAt`): the selection is
   `emptyArticleCaret(doc)` (an empty article's first empty block) when the writing is empty, else
