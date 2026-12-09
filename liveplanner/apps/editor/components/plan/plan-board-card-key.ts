@@ -15,6 +15,7 @@ import { focusPlanCard } from '@/hooks/plan/useCardRunReveal';
 import { planBoardKey } from './plan-board-keys';
 import { groupColumnMoves } from './board-selection';
 import type { PlanContextValue } from './PlanContext';
+import type { EntryCell } from './plan-board-view-values';
 
 // What a card's key reads of its board, this render's.
 interface BoardCardKeyContext {
@@ -30,7 +31,7 @@ interface BoardCardKeyContext {
   columnName: (s: string) => string;
   focusNextRef: RefObject<string | null>;
   boardRef: RefObject<HTMLDivElement | null>;
-  setAdding: Dispatch<SetStateAction<{ status: string; laneKey: string } | null>>;
+  setAdding: Dispatch<SetStateAction<EntryCell | null>>;
 }
 
 export function boardCardKey(

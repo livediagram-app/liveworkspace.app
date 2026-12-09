@@ -2,7 +2,8 @@
 
 // A board's card type chips (docs/specs/026-plan/plan-board.md "Card type chips"): in its header, after the title, a
 // chip per card type the board takes, each a small card in its type's colour with its glyph, then its name. A click
-// (or Enter or Space) adds a card of the type and opens it to be named, as Add Card does; a drag carries one onto the
+// (or Enter or Space) opens the title box of the type in its column, as that cell's Add Card does ("Add a card");
+// a drag carries one onto the
 // board, into the column and row it is let go over (useCardTypeDrag). PlanBoardView decides whether they show
 // (chipsShown); in a header band they lead the header, straight after the menu box that holds the board's name. A
 // type with card templates opens the Add a Card menu with that type alone instead (docs/specs/026-plan/item-types.md
@@ -11,17 +12,12 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HoverCard, withArticle } from '@liveplanner/ui';
-import {
-  newItemId,
-  type BoardProjection,
-  type ItemFields,
-  type ItemTypeDef,
-  type PlanBoardSetup,
-} from '@liveplanner/items';
+import { type BoardProjection, type ItemTypeDef } from '@liveplanner/items';
 import { useCardTypeDrag } from '@/hooks/plan/useCardTypeDrag';
-import { CHIP_NAMES_MAX, chipClickCell } from './card-type-chips';
+import { CHIP_NAMES_MAX, chipEntryCell } from './card-type-chips';
 import { AddCardPopover } from './AddCardPopover';
-import { hasTemplates } from './card-template-start';
+import { hasTemplates, newCardOf, type NewCard } from './card-template-start';
+import type { EntryCell } from './plan-board-view-values';
 import { usePlan } from './PlanContext';
 import { CardTypeTile } from './CardTypeTile';
 import { HEADER_ARRIVAL_CLASS, headerArrivalIndex, headerArrivalRow } from './header-arrival';
@@ -32,37 +28,28 @@ import { ACCENT_BG, ACCENT_TEXT, accentVars, type PlanPalette } from './plan-pal
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
 export function BoardCardTypeChips({
-  setup,
   projection,
   types,
   palette,
+  onStart,
 }: {
-  setup: PlanBoardSetup;
   projection: BoardProjection;
   // The types the board takes (boardAddTypes), in the project's order.
   types: readonly ItemTypeDef[];
   palette: PlanPalette;
+  // Opens a cell's title box (PlanBoardView startAdding).
+  onStart: (cell: EntryCell) => void;
 }) {
   const plan = usePlan();
   const ghostRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   // The type whose Add a Card menu is open, hung from its chip (a type with card templates).
   const [picking, setPicking] = useState<{ type: ItemTypeDef; anchor: HTMLElement } | null>(null);
-  const add = (typeId: string, start?: ItemFields) => {
+  // The type's title box in its column, started with the type (or the template picked).
+  const add = (start: NewCard) => {
     if (!plan) return;
-    const card = chipClickCell(setup, projection, plan.types, typeId, plan.statusNames, start);
-    if (!card) return;
-    const id = newItemId();
-    void plan.addItem({
-      id,
-      type: card.type,
-      fields: card.fields,
-      status: card.status,
-      after: card.after,
-    });
-    plan.openNewItem(id);
-    const label = types.find((t) => t.id === typeId)?.label ?? 'Card';
-    plan.announce(`${label} added to ${card.columnName}`);
+    const cell = chipEntryCell(projection, plan.types, start.type, plan.statusNames);
+    if (cell) onStart({ ...cell, start });
   };
   // A press (a click that never travelled, or Enter or Space): a type with templates offers them first.
   const press = (typeId: string) => {
@@ -71,7 +58,7 @@ export function BoardCardTypeChips({
       `[data-card-type-chip="${CSS.escape(typeId)}"]`,
     );
     if (type && anchor && hasTemplates(type)) setPicking({ type, anchor });
-    else add(typeId);
+    else if (type) add(newCardOf(type));
   };
   const { carrying, onPointerDown } = useCardTypeDrag({
     onClick: press,
@@ -162,7 +149,7 @@ export function BoardCardTypeChips({
           types={[picking.type]}
           palette={palette}
           onClose={() => setPicking(null)}
-          onAdd={(card) => add(card.type, card.fields)}
+          onAdd={add}
         />
       ) : null}
       {carried
