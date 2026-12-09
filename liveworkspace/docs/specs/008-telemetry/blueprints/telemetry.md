@@ -28,6 +28,9 @@ Scope, by file:
 | `packages/telemetry/src/emitter.ts`                             | `createTelemetryEngine`: the browser's buffer, timer, one retry, per-app batches, page-hide beacon                                              |
 | `packages/telemetry/src/server.ts`                              | `postServerEvents`: an app Worker's keyed send                                                                                                  |
 | `packages/telemetry/src/explorer-events.ts`                     | `EXPLORER_TELEMETRY_EVENTS`, `isExplorerTelemetryEvent`, `TEAM_ITEM_TYPES`                                                                      |
+| `packages/attribution/src/first-touch.ts`                       | `FIRST_TOUCH_COOKIE`, `FIRST_TOUCH_CARRY_PARAM`, `FIRST_TOUCH_MAX_AGE_SECONDS`, `FirstTouch`, `parseFirstTouch`, `firstTouchFromCookies`        |
+| `packages/attribution/src/channels.ts`                          | `SIGNUP_CHANNELS`, `SignupChannel`, `signupChannelOf`, `signupChannelFromCookies`: the closed channel list and its rules                        |
+| `packages/attribution/src/boot-script.ts`                       | `firstTouchBootScript({ preferencesKey, enabled })`: the inline capture and the cross-site carry                                                |
 | `packages/telemetry/src/error-tokens.ts`                        | `pascalToken`, `errorTypeToken`, `errorNameToken`, `errorPageToken`, `createApiRouteLabel`: error events' `type` tokens                         |
 | `packages/telemetry-client/src/*`                               | The browser side every app binds: opt-out, errors, timings, daily return, page hide                                                             |
 | `packages/api-schema/src/timing-telemetry.ts`                   | The timing vocabulary (scales, Web Vitals, buckets, `timingType`, `isTimingType`) for the apps whose load metric is `DocumentLoad`              |
@@ -47,6 +50,8 @@ Scope, by file:
 | Metric key      | `metricKey(category, action, type)` = `category\|action\|type`                                      | One event's series key; `type` null is `''`                                                                                                                 |
 | Audience key    | `TelemetryAudienceKey`: `newVisitors`, `returningGuests`, `returningSignedIn`, `signUps`, `signIns` | `Participant·Created`, `Participant·Returned·Anonymous` / `Authenticated`, `Session·SignedUp`, `Session·SignedIn` (`audienceKeyOf`; any other type is none) |
 | Server-only     | `isServerEmittedEvent` (each app's `api-schema`)                                                    | Events only the app's Workers may count (a sign-up, an email sent)                                                                                          |
+| First touch     | `FirstTouch` `{ source, medium, campaign, ref, referrer, landing }` in the `lw_first_touch` cookie  | A browser's first landing on an app (or liveworkspace.app), kept once, never overwritten                                                                    |
+| Sign-up channel | `SignupChannel`, one of `SIGNUP_CHANNELS`; sent as `Session·Attributed·<Channel>`                   | The token a first touch reduces to (`signupChannelOf`); `Unknown` when there is none                                                                        |
 
 ## Behaviour and state
 
@@ -158,6 +163,53 @@ ON CONFLICT (app, day, category, action, type) DO UPDATE SET count = count + exc
   re-renders only the chart; `Swatch.tsx` is the legends' and rows' swatch. `TrendChart`, `StackTrendChart` (and
   through it `SeriesChart` and `MetricStackCard`) and `TimingCard`'s histogram and p75 line use it; `MiniSparkline`
   does not.
+
+### First touch (`@liveworkspace/attribution`)
+
+**The boot script** (`firstTouchBootScript`), inlined in the head of every marketing layout, every editor layout
+and the site's layout, before the silent sign-in script. One `try` around everything; it never throws.
+
+1. Returns at once, keeping nothing, when `enabled` is false (the build's `NEXT_PUBLIC_TELEMETRY_ENABLED` is not
+   `'true'`), `window.top !== window.self`, `navigator.webdriver`, the user agent matches the silent sign-in's bot
+   pattern, `navigator.globalPrivacyControl === true`, `navigator.doNotTrack === '1'`, or the JSON under
+   `preferencesKey` in `localStorage` has `telemetryEnabled === false` (an unreadable blob reads as on, as
+   `telemetryOptInFromRaw` does).
+2. A `lw_ft` in the address: when no `lw_first_touch` cookie exists, its value (already encoded) is checked
+   (at most 600 characters, parses to at least one known field) and written as the cookie; either way `lw_ft` is
+   taken out of the address with `history.replaceState(history.state, '', <address without it>)`.
+3. Else, when no cookie exists, the first touch is read from `location` and `document.referrer` (the referrer's
+   host only when it differs from `location.host`), each value cleaned (`clean`: lower case, `[^a-z0-9._-]` to `-`,
+   at most 64 characters), the landing from the path (`landingOf`), and written as the cookie: the fields as
+   `s`, `m`, `c`, `r`, `h`, `k` in a query string, empty ones left out, the whole `encodeURIComponent`d;
+   a landing with nothing to say as `d=1`; `path=/; max-age=7776000; samesite=lax`, `; secure` on https, `; domain=<host without www.>` when the host
+   has a dot and is not an IP address.
+4. A capture-phase `click` listener on `document`: the nearest `a[href]` of the target, when the cookie exists,
+   whose URL is `http(s)`, on a different host, and that host is one of `@liveworkspace/sites`' ids or a
+   subdomain of one (`localhost` / `127.0.0.1` to `localhost` / `127.0.0.1` in development), and has no `lw_ft`,
+   `utm_source` or `ref` yet, gets `lw_ft=<the cookie's value>` set on its `href` before the browser follows it.
+
+`landingOf(pathname, search)`: `share` when the query has `s=` or the second segment is `shared`; else by the
+first segment: `embed` to `embed`, `alternatives` and `compare` to `comparison`, `join` to `invite`, `templates`
+to `template`; else empty.
+
+**The count.** Each app's `reportSignIn(env, userId, request?)` (`apps/api/src/auth/session-telemetry.ts`), on
+`SignedUp`, sends `[{ Session, SignedUp }, { Session, Attributed, signupChannelFromCookies(request's Cookie) }]`
+in one `reportServerEvents` call. `@liveworkspace/auth-client/app-auth` hands it the callback's `request` on
+both paths (the clicked callback and the silent one). `Session·Attributed` is in each app's
+`TELEMETRY_ACTIONS` (as `Attributed`) and its `SERVER_EMITTED_EVENT_PAIRS`.
+
+**The channel** (`signupChannelOf`), in order: a source (`utm_source`, else `ref`) through the source rules
+(`made-with*` to `MadeWith`; Product Hunt names; directory names or `medium=directory`; `email` / `newsletter`
+in medium or source; paid mediums; social, AI and search names), any other source to `Campaign`; then the
+landing (`share`, `embed`, `comparison`, `invite`, `template`); then the referrer host (one of the sites:
+`CrossApp`; `producthunt.com`; AI hosts before search hosts, since `gemini.google.com` is Google's; social;
+search; else `Referral`); else `Direct`. No first touch, or a cookie that parses to nothing, is `Unknown`.
+
+**The dashboard.** `apps/site/app/telemetry/_all/signups-by-source.ts` (`signupsBySource(summary, window)`)
+reads `Session·Attributed·*` from `windows[window].rows` and `previousWindows[window].rows` (app `all`), one row
+a channel with a count in either span, by count then channel order, and the Total; `VisitorsAndAccounts.tsx`
+draws it as a table under the comparison. `apps/site/app/telemetry/_shared/signup-sources.ts` has `SIGN_UPS_BY_SOURCE`, a
+`MetricStack` of one `Metric` a channel (`Session·Attributed·<Channel>`), the first group of every app's `pages` tab.
 
 ### Retention (`scheduled`)
 

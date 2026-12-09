@@ -1319,7 +1319,9 @@ pressable again, and so does coming Back to a page the browser kept.
 ## Behaviour
 
 - No analytics. The one cookie is the accounts session, set by the accounts API when someone
-  signs in. Served under an app's address, the sign-in pages leave only short-lived `lw_flow.`
+  signs in, beside the first touch (`lw_first_touch`), which the page keeps on a first landing only as telemetry's
+  consent allows and carries to an app on a click to it, so the app can count where its sign-ups came from
+  ([telemetry.md](../008-telemetry/telemetry.md#where-sign-ups-come-from)). Served under an app's address, the sign-in pages leave only short-lived `lw_flow.`
   cookies there, on `/api/workspace/auth`, which the hand-off clears. Every page asks the
   accounts API whether someone is signed in; the dashboard, the Explorer and the
   Settings panel also call their APIs. All of it is on this origin, but for Status, which also checks each
