@@ -65,7 +65,7 @@ nothing to light. It waits for its own spec: a Spotlight over a page, and where 
 - The room: an Editor's invitation relays, a Participant's, a Viewer's and a malformed one do not
   (`room-op-gate.test.ts`).
 - The invitation's rules (one at a time, expiry, taking it) are `useFocusInvite`'s tests; "already there" and the
-  presser's outcome are `lib/focus-audience.test.ts` (workbench).
+  presser's outcome are `packages/workbench/src/lib/focus-audience.test.ts`.
 - The plan's places (`lib/plan-focus.test.ts`): a card's middle in the board's content, a zoomed Sheet read back in
   its layout px, the pan that centres a point (which then counts as already there), a card found on this screen, and
   the presser's three messages.
