@@ -16,7 +16,8 @@ They share the sidebar's head (the knowledgebase's name and its menu, Search) an
   (WAI-ARIA tabs, automatic activation): one Tab stop, Left and Right move between the tabs and show each, Home and
   End the first and the last. Each view is a `tabpanel` named by its tab.
 - **For You carries a count** of the things waiting on the person (below, "The count"): a brand pill, white figures,
-  optically centred, its room kept from 0 to 99+ so the tab's label never moves. None waiting, no pill.
+  optically centred, the same width from 1 to 99 (then 99+) so a new item never shifts the label. Seen, not read: the
+  tab's name says the count ("For You, 3 waiting"). None waiting, no pill.
 - **Which view opens:** the one last chosen, kept in this browser per knowledgebase. A knowledgebase never opened here
   opens on Pages, so a new reader sees its structure first. The view never changes by itself: something new arriving
   raises the count, never switches the view.
@@ -48,7 +49,7 @@ The things waiting on the person, most pressing first, each a row with what it i
    and the row leaves with a toast ("Verified “On-call Runbook”."). None under a Review Period of Never.
 3. **Required Reading:** the pages the person is asked to read and has not confirmed
    ([Required Reading](required-reading.md)), oldest request first, with the group's progress ("3 of 5 read", a bar).
-   "6 min read". Action **Read**: opens the page.
+   "Asked 3 days ago". Action **Read**: opens the page.
 4. **Watching:** the pages the person watches that others changed in the last 14 days ([Watching](watching.md)),
    newest first, one row a page: "Mo and 2 others edited it", "Moved", "Approved". Folded by default; its header
    shows how many are new since the person last opened the group. Action **Open**. It never adds to the count.
@@ -105,7 +106,7 @@ the two together keep only what both keep. The choice is this browser's and is n
 What changed in the knowledgebase, newest first, from its activity log (below), 30 days of it.
 
 - Grouped under **Today**, **Yesterday**, **This Week** and **Earlier**.
-- A row: who (a person's disc in their colour, an agent's rounded square in violet with its initial), the page's
+- A row: who (a person's disc in their colour with their two initials, as their avatar shows them, an agent's rounded square in violet with its initial), the page's
   title, and what happened in words ("Edited", "Edited 4 times", "Verified", "Moved", "Moved to the Trash",
   "Approved", "Rejected", "Suggested 2 edits"), then the time ("10m", "3h", "Mon", "4 Nov").
   The person's own rows name them "You".
@@ -162,8 +163,10 @@ Recent reads the knowledgebase's own log, kept in its Durable Object (`page_acti
 
 ## Telemetry
 
-`UI Changed SidebarView` with the view; `UI Used ForYouAction` with the kind and action (review, verify, read, write,
-open, snooze, undo); `UI Used RecentFilter` and `UI Used PagesFilter` with the filter.
+Closed-vocabulary tokens: `UI Changed SidebarViewForYou`, `SidebarViewPages`, `SidebarViewRecent`; `UI Used
+ForYou<Kind><Action>` (ForYouDueVerify, ForYouApprovalReview, ForYouQuestionWrite, ForYouReadingSnooze,
+ForYouWatchingUndo, ForYou<Kind>Row for a row pressed); `UI Used RecentFilter<Everyone|People|Agents|Me>`,
+`RecentOpen`, `RecentShowMore`; `UI Used PagesFilter<All|Mine|Due|Waiting>`; `Tab Created FromForYou`.
 
 ## Offline
 

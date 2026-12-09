@@ -180,6 +180,8 @@ function useForYouActions(onOpened?: () => void) {
             onSelect: () => {
               track('UI', 'Used', forYouToken(item.kind, 'undo'));
               sidebarViewStore.unsnooze(documentId, item.key);
+              // Answered, it goes at once: the row it speaks of is back.
+              toast.dismissAction(`for-you-snooze-${item.key}`);
             },
           },
         ],

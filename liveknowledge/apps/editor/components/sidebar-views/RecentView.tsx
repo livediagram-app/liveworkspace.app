@@ -102,14 +102,14 @@ function useActivityFeed() {
 }
 
 function Who({ entry, touch }: { entry: ActivityEntry; touch: boolean }) {
-  const size = touch ? 'h-7 w-7 text-xs' : 'h-6 w-6 text-[11px]';
+  const size = touch ? 'h-7 w-7 text-[11px]' : 'h-6 w-6 text-[10px]';
   if (entry.actor.agent)
     return (
       <span
         aria-hidden
         className={`flex shrink-0 items-center justify-center rounded-md bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200 ${size}`}
       >
-        {initialOf(entry.actor.name)}
+        {initialOf(entry.actor.name, true)}
       </span>
     );
   return (

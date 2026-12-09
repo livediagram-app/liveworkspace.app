@@ -74,3 +74,12 @@ describe('Recent', () => {
     ]);
   });
 });
+
+describe('initialOf', () => {
+  it('gives a person two initials and an agent one', async () => {
+    const { initialOf } = await import('./recent-activity');
+    expect(initialOf('Olu Adeyemi')).toBe('OA');
+    expect(initialOf('priya')).toBe('P');
+    expect(initialOf('Coding Agent', true)).toBe('C');
+  });
+});

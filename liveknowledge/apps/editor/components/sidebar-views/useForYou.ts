@@ -32,7 +32,8 @@ export function useForYouAvailable(): boolean {
   const offline = useIsOfflineDocument(documentId);
   const embedded = useEditorChrome((s) => !!s.embedMode);
   const signedIn = useEditorChrome((s) => !!s.accountUserId);
-  const outOfScope = useEditorChrome((s) => s.isOutOfScope);
+  // A link confined to one page (its tab scope) sees that page alone.
+  const outOfScope = useEditorChrome((s) => !!s.sessionTabScope);
   return !!documentId && !offline && !embedded && signedIn && !outOfScope;
 }
 

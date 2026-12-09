@@ -294,6 +294,24 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   the row menu. A row takes its mark as a plain string, so a change renders the rows whose mark changed. The
   Search field (`SearchField`) stands under the knowledgebase's name, on the rail and in the phone sheet.
 
+## The views (built)
+
+[sidebar-views.md](../sidebar-views.md): For You, Pages and Recent share the sidebar's head and foot.
+
+- **Where it lives:** `components/sidebar-views/` (the switch, `ForYouView`, `RecentView`, `PagesQuickFilters`,
+  `useForYou`, `useSidebarViews`); the pure rules in `lib/knowledge/for-you.ts`, `recent-activity.ts`,
+  `pages-quick-filter.ts`; this browser's memory (view, folds, snoozes, Watching seen) in `sidebar-view-store.ts`, one
+  localStorage key a knowledgebase. `usePageTreeChrome` calls `useSidebarViews` once per host (sidebar or sheet), so
+  one For You read feeds the tabs, the rail's bell and the peek.
+- **Data:** approvals and due pages from the tab list and `pageKnowledgeStore` (live); reading, watching, suggestions
+  and questions from `GET for-you` (read on mount, focus, a minute, and 0.8 s after the person's own reading, watching
+  or suggestion counts change); Recent from `GET activity`, its rows kept in the DO's `page_activity` (schema V51,
+  `knowledge/page-activity.ts`), written through `noteWatched` and by verify and suggest, one batch a note.
+- **Pages filters:** `usePageTreeModel` intersects the quick filter's set with the label filter's (`bothKeep`); the
+  tree keeps ancestors as before. A filter whose pages are gone reads as All.
+- **Suggested edits' Review:** `suggestionsView.ask(firstSuggestionOf(tab))`; `PageSuggestionsHost` opens that page's
+  first waiting suggestion once its health arrives.
+
 ## Tab actions in tree terms (built)
 
 `hooks/persistence/useTabActions.ts`, over the pure list edits in `hooks/persistence/page-tree-edits.ts`:

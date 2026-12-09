@@ -30,7 +30,8 @@ const TOKEN: Record<SidebarView, string> = {
 export function useSidebarViews(): SidebarViews {
   const documentId = useEditorChrome((s) => s.documentId);
   const offline = useIsOfflineDocument(documentId);
-  const outOfScope = useEditorChrome((s) => s.isOutOfScope);
+  // A link confined to one page (its tab scope) sees that page alone.
+  const outOfScope = useEditorChrome((s) => !!s.sessionTabScope);
   const embedded = useEditorChrome((s) => !!s.embedMode);
   const forYouAvailable = useForYouAvailable();
   const forYou = useForYou(forYouAvailable);

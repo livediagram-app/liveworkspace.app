@@ -104,8 +104,13 @@ export function recentEmptyLine(filter: RecentFilter): string {
   }
 }
 
-/** The initial an agent's square or a person's disc shows. */
-export const initialOf = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
+/** A person's two initials, as their avatar shows them ("Olu Adeyemi" is OA); an agent's first letter. */
+export function initialOf(name: string, agent = false): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0]?.[0] ?? '?';
+  const last = !agent && words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
+  return `${first}${last}`.toUpperCase();
+}
 
 /** The rows of a newer read and the rows already held, one each, newest first: a refresh adds to the top. */
 export function mergeActivity(
