@@ -1,4 +1,5 @@
 import { parseStoredLevel, type AccessLevel } from '@liveworkspace/api-schema/access-levels';
+import { relativeSince } from '@liveworkspace/ui/relative-time';
 
 // The Collaborators modal's roster (docs/specs/012-collaboration/collaborator-enhancements.md): everyone in the item,
 // grouped by the tab they are on. Built from the same `participantsByTab` map the tab bar's presence stacks render,
@@ -126,4 +127,30 @@ export function rosterSummary(
   const { peopleCount, peopleTabCount: tabs } = roster;
   if (peopleCount <= 1) return 'Just you so far';
   return `${peopleCount} people across ${tabs} ${tabs === 1 ? 'tab' : 'tabs'}`;
+}
+
+const STATUS_LABEL: Record<RosterParticipant['status'], string> = {
+  online: 'Online',
+  away: 'Away',
+  offline: 'Offline',
+};
+
+// What an agent's row says while it has no status line of its own; liveknowledge names a page.
+export const AGENT_AT_WORK_ON_TAB = 'Working on this tab';
+
+// A Collaborators row's second line: an agent row says what it is doing (or that it is at work), a person's row
+// says their status and, for anyone but you, how long ago they were active
+// (docs/specs/024-agents/blueprints/agent-presence.md "Presentation and UX").
+export function collaboratorRowDetail(
+  p: Pick<RosterParticipant, 'agent' | 'status'> & { statusLine?: string; lastActiveAt?: number },
+  isSelf: boolean,
+  now: number,
+  atWork: string = AGENT_AT_WORK_ON_TAB,
+): string {
+  if (p.agent) return p.statusLine ?? atWork;
+  const active =
+    p.lastActiveAt !== undefined && !isSelf
+      ? ` · Active ${relativeSince(p.lastActiveAt, now)}`
+      : '';
+  return `${STATUS_LABEL[p.status]}${active}`;
 }
