@@ -6,6 +6,8 @@ import {
   KIT_TELEMETRY,
   createLabels,
   fallbackLines,
+  filesLine,
+  makesLine,
   refusalWords,
   roleLine,
   runOutcome,
@@ -20,6 +22,14 @@ const run = (made: (string | null)[], connections = { made: 0, failed: 0 }): Kit
   parts: software.parts.map((p, i) => ({ slot: p.slot, app: p.app, itemId: made[i] ?? null })),
   connections,
   complete: made.every(Boolean) && connections.failed === 0,
+});
+
+describe('the cards’ and the docked bar’s words', () => {
+  it('counts a kit’s files, and its connections both ways between every pair', () => {
+    expect(filesLine(software)).toBe('4 files');
+    expect(makesLine(software)).toBe('4 files, 12 connections');
+    expect(makesLine(website)).toBe('3 files, 6 connections');
+  });
 });
 
 describe('the setup’s words', () => {
