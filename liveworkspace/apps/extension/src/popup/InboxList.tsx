@@ -19,14 +19,16 @@ type Props = {
   limit?: number;
   /** Under a tab named Inbox already: no heading, only Mark All Read. */
   bare?: boolean;
+  /** Mark All Read is the host's (the new tab puts it in its panel's header). */
+  hostMarksRead?: boolean;
 };
 
-export function InboxList({ inbox, limit = 4, bare = false }: Props) {
+export function InboxList({ inbox, limit = 4, bare = false, hostMarksRead = false }: Props) {
   const [replying, setReplying] = useState<string | null>(null);
   const rows = inbox.data?.rows ?? [];
   const count = inbox.data?.count ?? 0;
   const markAll =
-    count > 0 ? (
+    count > 0 && !hostMarksRead ? (
       <button
         type="button"
         className="text-[11px] font-semibold tracking-normal text-slate-600 normal-case hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"

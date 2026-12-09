@@ -44,7 +44,7 @@ export function Preview({ item, appearance, className = '', fit = 'cover' }: Pro
         <img
           src={src}
           alt={`Preview of ${item.title}`}
-          className={`absolute inset-0 size-full ${fit === 'cover' ? 'object-cover object-left-top' : 'object-contain'}`}
+          className={`absolute inset-0 size-full ${fit === 'cover' ? 'object-cover object-top' : 'object-contain'}`}
           draggable={false}
           onError={() => setSrc(null)}
         />
