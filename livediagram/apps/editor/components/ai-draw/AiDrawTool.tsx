@@ -218,6 +218,13 @@ function AiDrawSession({ documentId }: { documentId: string }) {
                 marker="ai-draw"
                 turn={turn}
                 working="Drawing…"
+                changes={
+                  outcome
+                    ? outcome.draft.counts.added +
+                      outcome.draft.counts.changed +
+                      outcome.draft.counts.removed
+                    : undefined
+                }
                 answered={
                   turn.provider === 'replay'
                     ? 'Recorded answers'

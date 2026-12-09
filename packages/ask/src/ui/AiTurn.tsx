@@ -64,6 +64,7 @@ export const AiTurn = memo(function AiTurn({
   onAskAgain,
   working = 'Working on it…',
   extra,
+  changes,
 }: {
   marker: string;
   turn: AiTurnView;
@@ -75,8 +76,10 @@ export const AiTurn = memo(function AiTurn({
   working?: string;
   /** What the app shows under the Changes box (livediagram's preview with Accept, Try Again and Discard). */
   extra?: ReactNode;
+  /** How many changes the turn made, when its lines are cut short ("and 5 more changes"); else its ticked lines. */
+  changes?: number;
 }) {
-  const made = turn.lines.filter((l) => l.ok).length;
+  const made = changes ?? turn.lines.filter((l) => l.ok).length;
   return (
     <div
       {...aiHook(marker, 'turn', turn.id)}
