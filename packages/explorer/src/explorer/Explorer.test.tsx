@@ -198,7 +198,9 @@ describe('<Explorer>', () => {
     // The app's mark is its logo, the prism, in the app's accent: no letter.
     const mark = document.querySelector<HTMLElement>('[data-app-mark="livediagram"]')!;
     expect(mark.querySelector('svg')).toBeTruthy();
-    expect(mark.style.color).toBe('rgb(14, 165, 233)');
+    // The accent dresses the glyph only: the screen-reader words keep the text colour (the dark contrast audit).
+    expect(mark.querySelector('svg')!.parentElement!.style.color).toBe('rgb(14, 165, 233)');
+    expect(mark.style.color).toBe('');
     expect(mark.querySelector('[aria-hidden]')?.textContent).toBe('');
     expect(document.querySelector('[data-app-mark="liveplanner"]')).toBeTruthy();
   });
