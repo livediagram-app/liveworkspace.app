@@ -20,7 +20,7 @@
   }
 }
 .changeset-reveal {
-  animation: changeset-reveal 2000ms ease-out both;
+  animation: changeset-reveal 1500ms ease-out both;
 }
 
 /* A peer's edit: one ring pulse in their colour, at most 0.45 opaque, over PEER_REVEAL_MS. */

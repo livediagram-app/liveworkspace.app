@@ -715,7 +715,7 @@ type `frontDoorOf(request)`: `Mcp`, `Cli`, `Api` or, for the toast's Undo, `Edit
 | Revertable while the record exists                                                                            | `db/changesets.test.ts` sweep with cascade; `changesets.test.ts` "404 after the sweep"                                                         |
 | Anyone with edit may revert                                                                                   | `changesets.test.ts` "team member reverts", "viewer refused"                                                                                   |
 | Applies as a peer's and folds into the baseline                                                               | `room-op-apply.test.ts` case `changeset`; `save-baseline.test.ts`                                                                              |
-| Outline for 2000 ms; reduced motion                                                                           | `ChangesetRevealOverlay.test.tsx` (fake timers, both motion modes)                                                                             |
+| Outline for 1500 ms; reduced motion                                                                           | `ChangesetRevealOverlay.test.tsx` (fake timers, both motion modes)                                                                             |
 | Toast copy, Show, Undo newest first, coalescing per token, no timeout                                         | `changeset-toast.test.ts`; `useChangesetFeed.test.tsx`; `useToast.test.tsx` "action toast stays"                                               |
 | Toast silenced by "Show notifications"                                                                        | `useToast.test.tsx` "action toast respects the preference"                                                                                     |
 | MCP tools submit changesets; ops with a base and `rev`; rename route                                          | `livediagram/apps/mcp/src/tools.test.ts`; `livediagram/apps/mcp/src/changeset-client.test.ts`                                                  |
@@ -743,7 +743,7 @@ In `packages/api-schema/src/changesets.ts` (CS35):
 | `CHANGESET_RELAY_MAX_BYTES`      | 196,608               | Spec (192 KiB, under the 256 KiB frame)              | 64 KiB to 224 KiB |
 | `CHANGESET_MERGE_WINDOW_MS`      | 600,000               | Spec (10 minutes)                                    | 5 to 60 minutes   |
 | `CHANGESET_RETENTION_DAYS`       | 30                    | Spec (matches `TRASH_RETENTION_DAYS`)                | 7 to 90           |
-| `CHANGESET_REVEAL_MS`            | 2,000                 | Spec                                                 | 1,000 to 5,000    |
+| `CHANGESET_REVEAL_MS`            | 1,500                 | Spec                                                 | 1,000 to 5,000    |
 | `CHANGESET_TOAST_COALESCE_MS`    | 10,000                | Spec                                                 | 2,000 to 60,000   |
 | `CHANGESET_SUMMARY_MAX`          | 80                    | Spec                                                 | 40 to 200         |
 | `CHANGESET_PART_MAX_BYTES`       | 1,991,808             | `MAX_TAB_BYTES`: one row per part (CS43)             | fixed by SQLite   |

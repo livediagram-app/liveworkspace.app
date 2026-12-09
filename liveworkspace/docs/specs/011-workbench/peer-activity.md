@@ -18,14 +18,16 @@ When another person's change reaches this screen, what it changed says so for a 
 
 - **Whose changes**: a person's, sent over the room (an element added, changed or removed on a tab). An agent's
   changeset already has its outline ([agent-changesets.md](../024-agents/agent-changesets.md) "In the editor"); both
-  are drawn by the one overlay, so they look alike, the agent's held a little longer. Our own changes, echoed back by
+  are drawn by the one overlay, so they look alike, and both last 1.5 s (`CHANGESET_REVEAL_MS`, 2 s until December
+  2026). Our own changes, echoed back by
   the room, show nothing. A vote, a poll answer, a tab's name or background, and a whole tab replaced in one go show
   nothing either: they have their own signs, or no single place to point at.
 - **Added**: the element fades in (opacity only, never a scale), with a 1.5 px ring in the author's colour at no more
   than half opacity and a small name tag at its top-left corner.
 - **Changed**: one pulse of the same ring, no name tag.
 - **Removed**: a faint ghost of where it was (a dashed outline of its old bounds) fades out.
-- **Timing**: one cycle of about 1.5 s, easing out. Nothing repeats.
+- **Timing**: one cycle of at most 1.5 s, easing out. Nothing repeats. This is the cap for every accent on this page:
+  one ease-out cycle of 1.5 s or less, a ring of 1 to 2 px under half opacity, never a scale.
 - **A burst is one reveal**: a person typing or nudging sends many changes a second. Their changes on one tab extend
   the reveal they already have rather than starting a new one; an element already pulsing is not pulsed again until
   its cycle has run, so steady typing gives at most one pulse each 1.5 s.

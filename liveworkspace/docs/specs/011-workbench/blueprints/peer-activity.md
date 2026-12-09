@@ -86,7 +86,7 @@ resetPeerDragPreviewsForTests }`.
 - Name tag: 10 px semibold white on the author's colour, 2 px by 6 px padding, at the ring's top-left, counter-scaled
   so it keeps its screen size.
 - Ghost: 1.5 px dashed border at opacity 0.35.
-- Keyframes (`peer-reveal.css`): `peer-reveal-ring` 0 to 0.45 to 0 over 1500 ms ease-out; `peer-reveal-in` 0 to 1 over
+- Keyframes (`peer-activity.css`), each at most 1500 ms (the cap): `changeset-reveal` 1500 ms; `peer-reveal-ring` 0 to 0.45 to 0 over 1500 ms ease-out; `peer-reveal-in` 0 to 1 over
   the first third; `presence-join` a box-shadow ring 2 px at 0.45 opacity out to 0 over 1200 ms; `presence-leave`
   opacity to 0 and 4 px down over `MOTION_MS.short`.
 - Edge chip: a 20 px disc with the author's initials, white 2 px border, a shadow; a focus ring when focused.
