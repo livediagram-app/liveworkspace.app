@@ -76,6 +76,20 @@ describe('the kits and the setup', () => {
     expect(kits[3]!.getAttribute('aria-checked')).toBe('true');
   });
 
+  it('reads out each card’s files, and docks what the chosen kit makes over the setup', () => {
+    draw();
+    const group = screen.getByRole('radiogroup', { name: 'Kit' });
+    const first = within(group).getAllByRole('radio')[0]!;
+    expect(first.textContent).toContain(
+      'Plan in liveplanner, Architecture in livediagram, Design Doc in livedocuments, Team Space in livehuddle',
+    );
+    expect(first.textContent).toContain('4 files');
+    const setup = screen.getByRole('form', { name: 'Set up your project' });
+    expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
+    fireEvent.click(within(group).getAllByRole('radio')[3]!);
+    expect(within(setup).getByText('3 files, 6 connections')).toBeTruthy();
+  });
+
   it('starts on Editor, saying what the role shares and what livehuddle gives instead', () => {
     draw();
     const role = screen.getByRole('radiogroup', { name: 'Role the connections give' });

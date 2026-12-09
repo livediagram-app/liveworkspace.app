@@ -53,12 +53,12 @@ export function KitsPage({
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950">
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
           Start a Project
         </h1>
         <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-          One click makes every file your project needs, in every app, in a new folder, each one
+          Pick a kit. Every file it needs is made in its own app, in a new folder, each one
           connected to the others.
         </p>
         <div className="mt-10">

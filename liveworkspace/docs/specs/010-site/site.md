@@ -827,13 +827,20 @@ its apps, in a new folder, every one connected to every other both ways. The pag
 Explorer does.
 
 - **The header and frame** are the site's (the header, the footer), the page's words under the header: "Start a
-  Project", then "One click makes every file your project needs, in every app, in a new folder, each one connected
-  to the others."
-- **The kits.** One card per kit of the catalogue, in its order: its title, its line, and its parts as rows, each the
-  part's app logo (its Living Prism) and the part's name over the app's name. The cards are one radio group
-  ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent; arrow keys
-  move between them. The first kit is chosen as the page opens. Two columns from `md`, one on a phone.
-- **The setup**, under the cards, in place (no dialog): **Project Name** (the chosen kit's title as its placeholder,
+  Project", then "Pick a kit. Every file it needs is made in its own app, in a new folder, each one connected to the
+  others."
+- **The kits** are poster cards, one per kit of the catalogue, in its order. Each card opens with a picture of its
+  files (`KitFileArt`): a small first look at each part (a board for liveplanner, boxes and arrows for livediagram, a
+  page for livedocuments, a wireframe for livedesign, a room for livehuddle) in its app's colours, fanned out over a
+  wash of those colours. Under it: the kit's title with a tick, its line, and a foot of the parts' app logos (their
+  Living Prisms) and how many files ("4 files"); the parts' names are read out with the card. The cards are one
+  radio group ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent;
+  arrow keys move between them. The first kit is chosen as the page opens. Four across from `lg`, two by two from
+  `sm`, and on a phone a row that swipes, each card snapping to the centre, with dots under it marking the chosen
+  kit.
+- **The setup** is one bar docked under the cards, in place (no dialog). From `lg` it is one row: what the chosen kit
+  makes (its parts' logos, its title, "4 files, 12 connections"), then the name, the role and Create, the fields'
+  labels read out rather than shown; narrower, the fields stack with their labels. **Project Name** (the chosen kit's title as its placeholder,
   used when left empty, at most `KIT_NAME_MAX`), **Role** as the three-way switch Connect File draws (Editor,
   Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page because
   it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part in,
@@ -842,7 +849,8 @@ Explorer does.
   files ("Create 4 Files" on a phone).
 - **Signed out (or a guest).** The kits and the setup show as they are, and Create Project is **Sign In to Create**,
   which signs in and comes back here (`signInHref`). Until the session is known, the button waits, disabled.
-- **The run.** Create replaces the setup with the run's card, in place: one row per part, its logo, its name and its
+- **The run.** Create turns the docked bar into the run's card, in place: one tile per part (a column on a phone, two
+  across from `sm`, four from `lg`), its logo, its name and its
   state (a spinner while making; a tick once made, with **Open**; a cross when it could not be made, saying so),
   then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.

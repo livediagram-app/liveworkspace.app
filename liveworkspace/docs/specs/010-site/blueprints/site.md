@@ -585,7 +585,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `account`     | 4     |
 | `drive`       | 5     |
 | `explorer`    | 6     |
-| `kits`        | 5     |
+| `kits`        | 6     |
 | `landing`     | 10    |
 | `settings`    | 7     |
 | `status`      | 5     |

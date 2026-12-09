@@ -1,11 +1,12 @@
 'use client';
 
-// A kit's run, in place of the setup (liveworkspace/docs/specs/010-site/site.md "Start a Project"): a row per part
+// A kit's run, the docked bar's card in place of the setup (liveworkspace/docs/specs/010-site/site.md "Start a
+// Project"): a tile per part
 // (spinning while the index works, then made with Open, or not made), a row for the connections, and what to do next:
 // Open Folder and Start Another once ready; Retry and Remove Files when partly made, Remove asking once in
 // place; Try Again alone when nothing was made. The outcome is read out politely.
 import { Callout } from '@liveworkspace/ui/callout';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Kit, KitRun, Level } from '@liveworkspace/index-client';
 import { BrandMark } from '@liveworkspace/brand';
 import { explorerPath } from '@liveworkspace/explorer';
@@ -13,6 +14,7 @@ import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
 import { lucideGlyph, Spinner } from '@liveworkspace/ui';
 import { lucideCheck, lucideLink, lucideX } from '@liveworkspace/icons/lucide';
 import { appItemHref } from '@/lib/explorer/host';
+import { DOCK } from './KitSetup';
 import { appName, connectionsLine, OUTCOME_TITLES, runOutcome } from './kit-words';
 import type { KitPhase } from './useKitRun';
 
@@ -46,7 +48,9 @@ function Row({
   detail,
   state,
   action,
+  wide = false,
 }: {
+  wide?: boolean;
   icon: ReactNode;
   title: string;
   detail: string;
@@ -54,7 +58,9 @@ function Row({
   action?: ReactNode;
 }) {
   return (
-    <li className="flex min-h-14 items-center gap-3 py-2">
+    <li
+      className={`flex min-h-14 items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800 ${wide ? 'sm:col-span-full' : ''}`}
+    >
       <span
         aria-hidden
         className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -112,7 +118,7 @@ export function KitRunCard({
     <section
       aria-labelledby="kit-run-title"
       aria-busy={running || phase.kind === 'removing'}
-      className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+      className={`${DOCK} p-4 sm:p-5`}
     >
       <div aria-live="polite">
         <h2
@@ -122,7 +128,10 @@ export function KitRunCard({
           {outcome ? OUTCOME_TITLES[outcome] : `Creating ${project}…`}
         </h2>
       </div>
-      <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+      <ul
+        style={{ '--kit-cols': kit.parts.length } as CSSProperties}
+        className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[repeat(var(--kit-cols),minmax(0,1fr))]"
+      >
         {kit.parts.map((part) => {
           const id = itemOf(part.slot);
           const state: RowState = id ? 'made' : running ? 'busy' : 'failed';
@@ -150,6 +159,7 @@ export function KitRunCard({
           );
         })}
         <Row
+          wide
           icon={<LinkGlyph />}
           title="Connections"
           detail={connections.text}

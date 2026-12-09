@@ -1,13 +1,26 @@
 'use client';
 
-// The setup under the kits (liveworkspace/docs/specs/010-site/site.md "Start a Project"), in place: the project's
-// name, the role its connections give (the shared role switch, Editor first) with its line, and Create. Signed out,
-// Create is Sign In to Create; until the session is known it waits.
+// The setup, one bar docked under the kits (liveworkspace/docs/specs/010-site/site.md "Start a Project"), in place:
+// from lg one row of what the kit makes, the project's name, the role its connections give (the shared role switch,
+// Editor first) and Create, the role's line under it, the labels read out; narrower, the fields stack with their
+// labels. Signed out, Create is Sign In to Create; until the session is known it waits.
 import { useId } from 'react';
 import { KIT_NAME_MAX, type Kit, type Level } from '@liveworkspace/index-client';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
+import { BrandMark } from '@liveworkspace/brand';
 import { PANEL_INK, RoleSwitch } from '@liveworkspace/ui';
-import { createLabels, fallbackLines, LEVEL_TITLES, LEVELS, roleLine } from './kit-words';
+import {
+  createLabels,
+  fallbackLines,
+  LEVEL_TITLES,
+  LEVELS,
+  makesLine,
+  roleLine,
+} from './kit-words';
+
+// The docked bar's surface, shared with the run's card that takes its place.
+export const DOCK =
+  'mt-6 rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(2,6,23,0.45)] dark:border-slate-800 dark:bg-slate-900';
 
 const ROLE_OPTIONS = LEVELS.map((value) => ({ value, label: LEVEL_TITLES[value] }));
 
@@ -40,14 +53,29 @@ export function KitSetup({
   const fallbacks = fallbackLines(kit, level);
   return (
     <form
-      className={`mt-8 grid gap-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-start dark:border-slate-800 dark:bg-slate-900 ${PANEL_INK}`}
+      aria-label="Set up your project"
+      className={`${DOCK} grid gap-5 p-4 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:items-center lg:gap-x-5 lg:gap-y-2 ${PANEL_INK}`}
       onSubmit={(e) => {
         e.preventDefault();
         if (signedIn === 'in') onCreate();
       }}
     >
+      <div aria-hidden className="hidden items-center gap-3 lg:flex">
+        <span className="flex gap-1.5">
+          {kit.parts.map((part) => (
+            <BrandMark key={part.slot} app={part.app} className="size-5" />
+          ))}
+        </span>
+        <span className="flex flex-col text-sm leading-snug">
+          <span className="font-semibold text-slate-900 dark:text-white">{kit.title}</span>
+          <span className="text-slate-600 dark:text-slate-400">{makesLine(kit)}</span>
+        </span>
+      </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor={nameId} className="text-sm font-medium text-slate-900 dark:text-white">
+        <label
+          htmlFor={nameId}
+          className="text-sm font-medium text-slate-900 lg:sr-only dark:text-white"
+        >
           Project Name
         </label>
         <input
@@ -61,7 +89,7 @@ export function KitSetup({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <span id={roleId} className="text-sm font-medium text-slate-900 dark:text-white">
+        <span id={roleId} className="text-sm font-medium text-slate-900 lg:sr-only dark:text-white">
           Role
         </span>
         <RoleSwitch
@@ -72,16 +100,19 @@ export function KitSetup({
           describedBy={lineId}
           size="large"
         />
-        <div id={lineId} className="text-xs text-slate-600 dark:text-slate-400">
-          <p>{roleLine(level)}</p>
-          {fallbacks.map((line) => (
-            <p key={line} className="mt-1">
-              {line}
-            </p>
-          ))}
-        </div>
       </div>
-      <div className="flex flex-col gap-2 md:pt-7">
+      <div
+        id={lineId}
+        className="-mt-3 text-xs text-slate-600 lg:col-span-3 lg:col-start-2 lg:mt-0 lg:row-start-2 dark:text-slate-400"
+      >
+        <p>{roleLine(level)}</p>
+        {fallbacks.map((line) => (
+          <p key={line} className="mt-1">
+            {line}
+          </p>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1">
         {signedIn === 'out' ? (
           <a
             href={signInHref}
@@ -104,7 +135,7 @@ export function KitSetup({
           <p
             id={errorId}
             role="alert"
-            className="text-xs text-red-700 md:max-w-56 dark:text-red-400"
+            className="text-xs text-red-700 lg:max-w-56 dark:text-red-400"
           >
             {error}
           </p>
