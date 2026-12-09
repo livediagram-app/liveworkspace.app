@@ -9021,6 +9021,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "TelemetryCategory": {
     "enum": [
+      "Intro",
       "Document",
       "Element",
       "Tab",
