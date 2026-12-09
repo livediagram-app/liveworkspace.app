@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { workbench } from '../../bindings';
-import type { RevealBox, RevealKind, RevealStore } from '../../lib/changeset-reveals';
+import {
+  PEER_REVEAL_MAX_ITEMS,
+  type RevealBox,
+  type RevealKind,
+  type RevealStore,
+} from '../../lib/changeset-reveals';
 import { changesetRevealItemsOf, peerRevealItemsOf, systemWriterOf } from '../../lib/peer-reveals';
 import { useLatest } from '../ui/useLatest';
 
@@ -108,11 +113,15 @@ export function revealAgentChangeset(
   enabled: () => boolean = highlightPeerChangesOn,
 ): void {
   if (!enabled()) return;
-  const items = changesetRevealItemsOf(op).map((item) => {
-    if (item.kind !== 'removed') return item;
-    const box = readBox(op.tabId, item.id);
-    return box ? { ...item, box } : item;
-  });
+  // The store keeps PEER_REVEAL_MAX_ITEMS a reveal, so only those are looked up: a 500-op removal reads at most that
+  // many boxes, not a walk of the tab per op.
+  const items = changesetRevealItemsOf(op)
+    .slice(0, PEER_REVEAL_MAX_ITEMS)
+    .map((item) => {
+      if (item.kind !== 'removed') return item;
+      const box = readBox(op.tabId, item.id);
+      return box ? { ...item, box } : item;
+    });
   if (items.length === 0) return;
   store.addPeer({
     presenceId: `agent:${op.agentKey ?? op.author.name}`,
