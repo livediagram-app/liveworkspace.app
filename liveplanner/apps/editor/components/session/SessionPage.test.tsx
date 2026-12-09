@@ -15,7 +15,9 @@ const phone = vi.hoisted(() => ({ on: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => phone.on,
 }));
-vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({ useCanvasLayerInsets: () => ({}) }));
+vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({
+  useCanvasLayerInsets: () => ({ insets: { top: 0, bottom: 0, left: 0, right: 0 }, band: null }),
+}));
 vi.mock('@/components/plan/CanvasCover', () => ({
   CanvasCover: ({ children }: { children: React.ReactNode }) => (
     <div data-session-page="">{children}</div>
