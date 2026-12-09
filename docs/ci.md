@@ -229,6 +229,12 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   MCP Registry, signed in with the repository's GitHub OIDC token, which proves the `io.github.livediagram-app`
   namespace; no secret.
 
+- **Extension Release** (`extension-release.yml`): only by hand (`workflow_dispatch`), never on a push. It packs the
+  browser extension and submits it to the Chrome Web Store (liveworkspace/docs/specs/024-extension/extension.md
+  "Releases"), as the store's next patch unless `package.json` is ahead. It signs in to Google through Workload
+  Identity Federation (the `liveworkspace` project's `github` pool, this repository only) as the `extension-release`
+  service account; no secret.
+
 - **The CLI** (`liveworkspace` on npm, the workspace `@liveworkspace/cli`, liveworkspace/docs/specs/023-cli/cli.md): every app's commands ship in one npm
   package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and
   a change to any app's `apps/cli` reaches it through turbo's graph. Deploy Production publishes it: see
