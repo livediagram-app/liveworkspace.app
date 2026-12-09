@@ -1,15 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  articlesOf,
-  articleTitleOf,
-  elementsOnPage,
-  layOutPages,
-  pagesOf,
-  type Tab,
-} from '@livedocuments/document';
+import { elementsOnPage, layOutPages, pagesOf, type Tab } from '@livedocuments/document';
 import * as engine from '@livedocuments/edit-operations/pages';
 import type { PageDraft } from '@livedocuments/api-schema';
-import { withDraftedPage } from './page-draft-edit';
+import { withDraftedDocumentFitted, withDraftedPage } from './page-draft-edit';
 import { pageEdits } from './page-edits';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -50,72 +43,48 @@ const labels = (tab: Tab, pageId: string) =>
   );
 
 describe('withDraftedPage', () => {
-  it('adds a slide right after the page asked, laid out on the layout with its words', () => {
+  it('makes the page through the engine handed in (drafted-page.ts), after the page asked', () => {
     const made = withDraftedPage(deck(), slide, engine, { after: 'page-1' })!;
-    const ids = pagesOf(made.tab).map((p) => p.id);
-    expect(ids).toHaveLength(3);
-    expect(ids[0]).toBe('page-1');
-    expect(ids[1]).toBe(made.pageId);
-    expect(made.flow).toBeNull();
+    expect(pagesOf(made.tab).map((p) => p.id)[1]).toBe(made.pageId);
     expect(labels(made.tab, made.pageId)).toContain('Team Offsite');
-  });
-
-  it('names the page by its heading, and takes off the slots the words leave empty', () => {
-    const made = withDraftedPage(
-      deck(),
-      {
-        kind: 'layout',
-        layout: 'key-stats',
-        label: 'Key Stats',
-        name: 'Our Year in Numbers',
-        text: { title: 'Our Year', figures: ['1.2M', '', '', '', '', ''] },
-      },
-      engine,
-      {},
-    )!;
-    expect(pagesOf(made.tab).find((p) => p.id === made.pageId)!.name).toBe('Our Year in Numbers');
-    expect(labels(made.tab, made.pageId).join(' ')).not.toContain('⁣');
-    const unnamed = withDraftedPage(deck(), slide, engine, {})!;
-    expect(pagesOf(unnamed.tab).find((p) => p.id === unnamed.pageId)!.name).toBeUndefined();
-  });
-
-  it('after the last page by default, dressed by the editor’s new-page look', () => {
-    const themed = vi.fn((t: Tab) => t);
-    const made = withDraftedPage(deck(), slide, engine, { themed })!;
-    expect(pagesOf(made.tab).at(-1)!.id).toBe(made.pageId);
-    expect(themed).toHaveBeenCalledWith(expect.anything(), made.pageId);
-  });
-
-  it('writes an article as write_article does, as a new article after the page here', () => {
-    const made = withDraftedPage(
-      articleTab(),
-      { kind: 'writing', markdown: '---\ntitle: Remote Work\n---\n\nWhy it works.' },
-      engine,
-      {},
-    )!;
-    expect(made.flow).not.toBeNull();
-    expect(articleTitleOf(articlesOf(made.tab)[made.flow!]!)).toBe('Remote Work');
-    expect(Object.keys(articlesOf(made.tab))).toHaveLength(2);
-  });
-
-  it('makes nothing for a kind the tab no longer holds, a full tab, no page, or a refusal', () => {
     expect(withDraftedPage(articleTab(), slide, engine, {})).toBeNull();
-    expect(withDraftedPage(deck(), { kind: 'writing', markdown: 'x' }, engine, {})).toBeNull();
-    expect(withDraftedPage(deck(100), slide, engine, {})).toBeNull();
-    expect(withDraftedPage({ ...deck(), pages: [] }, slide, engine, {})).not.toBeNull();
+  });
+});
+
+describe('withDraftedDocumentFitted', () => {
+  const outline = {
+    title: 'Offsite',
+    summary: '',
+    style: 'workshop',
+    rows: [{ title: 'Offsite', points: [] }],
+  };
+
+  it('builds every page, then fits only the texts it added', () => {
+    const fit = vi.fn((tab: Tab) => ({ tab, findings: [] }));
+    const tab = deck(1);
+    const made = withDraftedDocumentFitted(
+      tab,
+      { kind: 'slide', outline, pages: [{ draft: slide, notes: 'Hello.' }] },
+      { ...engine, fitDraftedTexts: fit },
+      {},
+    )!;
+    expect(made.pageIds).toHaveLength(1);
+    expect(made.notes).toEqual([{ pageId: made.pageIds[0], notes: 'Hello.' }]);
+    const added = fit.mock.calls[0]![1] as string[];
+    expect(added.length).toBe(made.tab.elements.length);
+  });
+
+  it('makes nothing when the engine cannot build it', () => {
+    const fit = vi.fn();
     expect(
-      withDraftedPage(deck(), { ...slide, layout: 'no-such-layout-at-all' }, engine, {}),
+      withDraftedDocumentFitted(
+        articleTab(),
+        { kind: 'slide', outline, pages: [{ draft: slide }] },
+        { ...engine, fitDraftedTexts: fit as never },
+        {},
+      ),
     ).toBeNull();
-    expect(
-      withDraftedPage(deck(), slide, engine, { sourceId: 'gone', after: 'page-9' }),
-    ).not.toBeNull();
-    const refused = {
-      ...engine,
-      applyArticleWrite: () => ({ refusal: { code: 'x', message: 'x' } }),
-    };
-    expect(
-      withDraftedPage(articleTab(), { kind: 'writing', markdown: 'x' }, refused as never, {}),
-    ).toBeNull();
+    expect(fit).not.toHaveBeenCalled();
   });
 });
 

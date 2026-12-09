@@ -1,0 +1,23 @@
+{
+  "id": "info-values",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "Our company values as a poster, plus the ideas board from our values workshop.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"What We Stand For\", \"summary\": \"Our values, and how we chose them\", \"style\": \"celebration\", \"rows\": [{\"title\": \"Our values\", \"points\": [\"Six values\"]}, {\"title\": \"Ideas from the workshop\", \"points\": [\"Top ideas and votes\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"values\"}",
+        "{\"title\": \"What we stand for\", \"subtitle\": \"Six promises we make to each other.\", \"body\": [\"Be kind\", \"We assume good intent, every time.\", \"Be clear\", \"Plain words in code and in conversation.\", \"Be curious\", \"Ask why before we decide how.\", \"Be brave\", \"Say the hard thing, gently.\", \"Be quick\", \"Small steps, shipped often.\", \"Be together\", \"We win and learn as one team.\"]}"
+      ],
+      [
+        "{\"layout\": \"idea-board\"}",
+        "{\"title\": \"How might we live our values?\", \"subtitle\": \"Values workshop, 6 November: 52 votes.\", \"body\": [\"Shout-outs in every team meeting\", \"A kindness budget for each team\", \"Plain-words review on docs\", \"Monthly ask-me-anything\", \"Pair new starters for a month\", \"Celebrate one failure a quarter\", \"Try the top two in December, then vote again.\"], \"figures\": [\"14\", \"11\", \"9\", \"8\", \"6\", \"4\"]}"
+      ]
+    ]
+  }
+}

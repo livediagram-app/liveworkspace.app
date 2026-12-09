@@ -5,6 +5,7 @@
 //   PUT  /api/documents/<id>/tabs/<tabId>/versions/<versionId>/name        name, rename or unname one
 //   POST /api/documents/<id>/tabs/<tabId>/versions/<versionId>/restore     restore it, as one changeset
 //   POST /api/documents/<id>/tabs/<tabId>/versions/<versionId>/copy        Make a Copy, as a new tab
+//   POST /api/documents/<id>/tabs/<tabId>/versions/before-ai               Before an AI edit: Describe a Document's
 // Looking is every level's (gateRead: a tab link its own tab, never a Community pass); the rest is an Editor's.
 
 import { truncateName } from '@livedocuments/document';
@@ -12,7 +13,14 @@ import { VERSION_NAMED_MAX, type VersionSummary } from '@livedocuments/api-schem
 import { redactCommentAuthorIds } from '../comments';
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { VERSION_NAMED_EVENT } from '@livedocuments/document/automations';
-import { getDocument, getVersion, listVersions, nameVersion, namedVersionCount } from '../db';
+import {
+  agentVersionStatement,
+  getDocument,
+  getVersion,
+  listVersions,
+  nameVersion,
+  namedVersionCount,
+} from '../db';
 import {
   hearsVersion,
   personWho,
@@ -39,7 +47,11 @@ import {
 
 import { applyVersionRetention, documentOwnerScope } from '../versions/version-retention';
 
-type Door = 'list' | 'read' | 'name-current' | 'rename' | 'restore' | 'copy';
+type Door = 'list' | 'read' | 'name-current' | 'before-ai' | 'rename' | 'restore' | 'copy';
+
+// The token id a Describe a Document build's version is kept under (describe-a-document.md "One edit, live, and the
+// AI's"): no token holds it, so the burst rule is the author's alone.
+export const DESCRIBE_DOCUMENT_TOKEN = 'describe-a-document';
 
 // Which door the path is, or null when it is not a version route.
 function doorOf(segments: readonly string[], method: string): Door | null {
@@ -47,7 +59,10 @@ function doorOf(segments: readonly string[], method: string): Door | null {
     return null;
   if (segments.length === 6)
     return method === 'GET' ? 'list' : method === 'POST' ? 'name-current' : null;
-  if (segments.length === 7) return method === 'GET' ? 'read' : null;
+  if (segments.length === 7) {
+    if (method === 'GET') return 'read';
+    return method === 'POST' && segments[6] === 'before-ai' ? 'before-ai' : null;
+  }
   if (segments.length !== 8) return null;
   if (segments[7] === 'name' && method === 'PUT') return 'rename';
   if (segments[7] === 'restore' && method === 'POST') return 'restore';
@@ -80,6 +95,7 @@ export async function handleVersionRoutes(ctx: DocumentRouteContext): Promise<Re
     return json({ versions, ...(retention ? { retention } : {}) });
   }
   if (door === 'name-current') return nameCurrent(ctx, document, tabId, owner);
+  if (door === 'before-ai') return beforeAiEdit(ctx, document, tabId, owner);
   const version = await getVersion(ctx.env, tabId, segments[6]!);
   if (!version) return notFound();
   if (door === 'read') {
@@ -192,6 +208,28 @@ async function nameCurrent(
   if (outcome.ok) return json({ version: outcome.version }, { status: 201 });
   if (outcome.reason === 'too_many_names') return tooManyNames();
   return outcome.reason === 'tab_busy' ? tabBusy() : notFound();
+}
+
+// Before an AI edit (docs/specs/006-document/version-history.md "API"): the tab as stored kept as an `agent` version
+// naming the person, just before a Describe a Document build lands, on the burst rule an agent's run keeps. Signed in
+// only: the build is.
+async function beforeAiEdit(
+  ctx: DocumentRouteContext,
+  document: DocumentDTO,
+  tabId: string,
+  owner: string,
+): Promise<Response> {
+  if (!ctx.verifiedUserId) return forbidden();
+  const author = await authorOf(ctx, owner);
+  const result = await agentVersionStatement(ctx.env, {
+    tabId,
+    tokenId: DESCRIBE_DOCUMENT_TOKEN,
+    author,
+    now: Date.now(),
+  }).run();
+  const kept = (result.meta?.changes ?? 0) > 0;
+  console.info('[versions] before ai edit', { documentId: document.id, tabId, kept });
+  return json({ kept });
 }
 
 // The token that asks, for an agent's name on the rules' events; null for a person.

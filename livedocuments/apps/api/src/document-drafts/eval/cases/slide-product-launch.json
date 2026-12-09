@@ -1,0 +1,39 @@
+{
+  "id": "slide-product-launch",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "Launch deck for our new note-taking app, Jot: the problem, what it does, early numbers and how to get it.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Meet Jot\", \"summary\": \"Notes that organise themselves\", \"style\": \"product-pitch\", \"rows\": [{\"title\": \"Meet Jot\", \"points\": [\"Notes that organise themselves\"]}, {\"title\": \"How many notes did you lose last week?\", \"points\": [\"Opening question\"]}, {\"title\": \"Four ideas behind Jot\", \"points\": [\"Capture fast\", \"Auto tags\", \"Search everything\", \"Share a page\"]}, {\"title\": \"Early numbers\", \"points\": [\"12k beta users\", \"4.8 rating\", \"3 notes a day\"]}, {\"title\": \"How it works\", \"points\": [\"Capture\", \"Tag\", \"Find\", \"Share\"]}, {\"title\": \"Get Jot today\", \"points\": [\"Free for everyone\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-keynote\"}",
+        "{\"title\": \"Meet Jot\", \"subtitle\": \"Notes that organise themselves\", \"body[0]\": \"LAUNCH\", \"body[1]\": \"Product launch · November 2026\", \"notes\": \"Thanks for coming. Today we are launching Jot, a notes app that does the filing for you.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-question\"}",
+        "{\"title\": \"How many notes did you lose last week?\", \"subtitle\": \"Most people say at least one.\", \"body[0]\": \"A QUICK QUESTION\", \"notes\": \"Think about the last note you could not find. Keep it in mind; Jot was built for that moment.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-four-ideas\"}",
+        "{\"title\": \"Four ideas behind Jot\", \"body\": [\"Capture fast\", \"Open and type in under a second.\", \"Auto tags\", \"Jot files each note as you write.\", \"Search everything\", \"Find words, photos and links.\", \"Share a page\", \"Send one note, not the notebook.\"], \"notes\": \"Four ideas run through everything in Jot. Each one came from watching people take notes.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-three-stats\"}",
+        "{\"title\": \"Eight weeks of beta\", \"cards\": [{\"figure\": \"12k\", \"caption\": \"beta users\", \"detail\": \"from 40 countries\"}, {\"figure\": \"4.8\", \"caption\": \"average rating\", \"detail\": \"from 900 reviews\"}, {\"figure\": \"3.2\", \"caption\": \"notes a day\", \"detail\": \"for each active user\"}], \"body[6]\": \"Source: Jot beta, September to October 2026.\", \"notes\": \"The beta ran for eight weeks. These numbers are why we are confident to launch today.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-process-flow\"}",
+        "{\"title\": \"How it works\", \"subtitle\": \"From a thought to a shared page in four steps.\", \"body\": [\"Capture\", \"Type, speak or snap a photo.\", \"Tag\", \"Jot tags it as you write.\", \"Find\", \"Search by word or by date.\", \"Share\", \"Send a link to one note.\"], \"notes\": \"Here is a note from start to finish. Nothing in this flow needs a folder.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-cta\"}",
+        "{\"title\": \"Take your next meeting notes in Jot.\", \"body[0]\": \"ONE THING TO DO TODAY\", \"body[1]\": \"Download Jot\", \"body[2]\": \"jot.example.com\", \"notes\": \"Jot is free today on every platform. Try it on your next meeting and tell us what you think.\"}"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "slide-seed-pitch",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "A seed investor pitch for a bike-sharing startup in mid-size cities: the problem, traction, how we grow, the ask.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Wheelhouse\", \"summary\": \"Bike sharing for mid-size cities\", \"style\": \"product-pitch\", \"rows\": [{\"title\": \"Wheelhouse\", \"points\": [\"Bike sharing for mid-size cities\"]}, {\"title\": \"The market\", \"points\": [\"64% of trips are under 5 km\"]}, {\"title\": \"Cars against bikes\", \"points\": [\"Cost\", \"Time\", \"Parking\"]}, {\"title\": \"How we got here\", \"points\": [\"2023 founded\", \"2024 first city\", \"2025 three cities\", \"2026 profitable\"]}, {\"title\": \"From rider to member\", \"points\": [\"Downloads\", \"First ride\", \"Weekly rider\", \"Member\"]}, {\"title\": \"Traction\", \"points\": [\"180k rides\", \"3 cities\", \"92% uptime\"]}, {\"title\": \"The ask\", \"points\": [\"Raising £2M\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-title\"}",
+        "{\"title\": \"Wheelhouse\", \"subtitle\": \"Bike sharing for mid-size cities\", \"body[0]\": \"Seed round · 2026\", \"notes\": \"Thank you for your time. Wheelhouse brings bike sharing to the cities the big operators skip.\"}"
+      ],
+      [
+        "{\"layout\": \"big-number\"}",
+        "{\"title\": \"of trips in mid-size cities are under 5 km\", \"figures\": [\"64%\"], \"body\": [\"Short trips are where bikes beat cars on cost and time.\", \"Source: national travel survey, 2025.\"], \"notes\": \"Most journeys in these cities are short. That is the gap a bike fills better than a car.\"}"
+      ],
+      [
+        "{\"layout\": \"comparison\"}",
+        "{\"title\": \"A 4 km trip\", \"subtitle\": \"By car, and by Wheelhouse.\", \"body\": [\"Car\", \"£6 with parking\", \"18 minutes door to door\", \"Ten minutes to park\", \"Wheelhouse\", \"£1.20 a ride\", \"14 minutes door to door\", \"Dock at the door\", \"Cheaper, quicker and no parking.\"], \"notes\": \"For a short trip the bike wins on all three things people care about.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-milestones\"}",
+        "{\"title\": \"How we got here\", \"cards\": [{\"figure\": \"2023\", \"caption\": \"Founded in Leeds\"}, {\"figure\": \"2024\", \"caption\": \"First city live\"}, {\"figure\": \"2025\", \"caption\": \"Three cities\"}, {\"figure\": \"2026\", \"caption\": \"First profit\"}], \"notes\": \"Four years, three cities, and this year we turned a profit in our first one.\"}"
+      ],
+      [
+        "{\"layout\": \"funnel\"}",
+        "{\"title\": \"From download to member\", \"subtitle\": \"Last quarter, our first city.\", \"body\": [\"Downloaded\", \"First ride\", \"50% go on\", \"Weekly rider\", \"35% go on\", \"Member\", \"40% go on\", \"Source: Wheelhouse data, July to September 2026.\"], \"figures\": [\"40,000\", \"20,000\", \"7,000\", \"2,800\"], \"notes\": \"This is last quarter in our first city. A third of first riders become weekly riders.\"}"
+      ],
+      [
+        "{\"layout\": \"key-stats\"}",
+        "{\"title\": \"Traction\", \"subtitle\": \"Three cities, two years.\", \"cards\": [{\"figure\": \"180k\", \"caption\": \"Rides\"}, {\"figure\": \"3\", \"caption\": \"Cities\"}, {\"figure\": \"92%\", \"caption\": \"Uptime\"}, {\"figure\": \"2,800\", \"caption\": \"Members\"}, {\"figure\": \"£1.20\", \"caption\": \"Per ride\"}, {\"figure\": \"11 min\", \"caption\": \"Average ride\"}], \"body[6]\": \"Every city has grown each month since launch.\", \"notes\": \"Traction so far, across all three cities.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-cta\"}",
+        "{\"title\": \"Raising £2M to reach ten cities by 2028.\", \"body[0]\": \"THE ASK\", \"body[1]\": \"Talk to us\", \"body[2]\": \"invest@example.com\", \"notes\": \"We are raising two million pounds to reach ten cities. We would love you to join us.\"}"
+      ]
+    ]
+  }
+}

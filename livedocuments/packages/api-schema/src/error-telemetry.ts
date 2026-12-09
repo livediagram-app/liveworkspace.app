@@ -46,6 +46,8 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'ask',
   // Describe a Page (docs/specs/007-editor/describe-a-page.md "Which AI makes it").
   'page-drafts',
+  // Describe a Document (docs/specs/007-editor/describe-a-document.md "Which AI makes it, and what it costs").
+  'document-drafts',
   'preferences',
   'participants',
   // The item's recorded walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md "Each app's door").

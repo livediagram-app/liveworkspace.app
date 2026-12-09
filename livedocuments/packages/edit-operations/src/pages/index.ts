@@ -7,6 +7,14 @@ export { applyArticleWrite } from './article-write';
 export { layoutTextOf, textPxOf } from './layout-text';
 export { DROPPED_SLOT, markDropped, withoutDroppedSlots } from './dropped-slots';
 export { enterPages, type PagesIds } from './enter';
+export { withDraftedPage, type DraftedPage, type DraftedPageOptions } from './drafted-page';
+export {
+  blankPageOf,
+  documentMarkdown,
+  withDraftedDocument,
+  type DocumentBuild,
+  type DraftedDocument,
+} from './drafted-document';
 export {
   articleSummaries,
   describeBackground,

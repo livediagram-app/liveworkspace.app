@@ -1,0 +1,33 @@
+{
+  "id": "article-four-day-week",
+  "kind": "article",
+  "source": "described",
+  "input": {
+    "prompt": "An article for our staff newsletter on the four-day week trial: why we are trying it, how it works, what we will measure, common worries and what happens next.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Our Four-Day Week Trial\", \"summary\": \"Why we are trying it, how it works and how we will know\", \"style\": \"editorial\", \"rows\": [{\"title\": \"Why we are trying it\", \"points\": [\"Focus over hours\", \"What other companies found\", \"Wellbeing and retention\"]}, {\"title\": \"How the trial works\", \"points\": [\"Six months from January\", \"Fridays off for most\", \"Cover rota for support\"]}, {\"title\": \"What we will measure\", \"points\": [\"Output, not hours\", \"Customer satisfaction\", \"Wellbeing survey\"]}, {\"title\": \"Your questions answered\", \"points\": [\"Pay stays the same\", \"Holidays\", \"Part-time staff\"]}, {\"title\": \"What happens next\", \"points\": [\"Team briefings\", \"Check-in at three months\", \"Decision in July\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"Most of us know the feeling: the week is full, but the work that matters most gets the least of our attention. Meetings spread to fill the time they are given, and focused work is pushed into evenings. We want to find out whether a shorter week, planned well, lets us do our best work in less time.\\n\\nOther companies have run the same experiment. In the largest published trials, most firms kept the shorter week afterwards, reporting steady output and fewer people leaving. Those results do not prove it will work for us, which is exactly why we are running our own trial rather than simply announcing a change.\\n\\nThere is also a plain human reason. Rest is not a reward for finishing the work; it is part of doing the work well. A third day off each week gives time for family, health and the things that make Monday easier to face.\\n\\n### What we hope to learn\\n\\n- Whether we can keep our output steady in four days\\n- Whether customers notice any difference at all\\n- Whether people feel better, and stay longer\"}"
+      ],
+      [
+        "{\"markdown\": \"The trial runs for six months, from the first week of January to the end of June. For most teams, Friday becomes a day off, with the same pay and the same holiday allowance as today.\\n\\nNot every team can close on the same day. Support and operations will run a rota so that customers are answered five days a week, with each person still working four. Team leads will publish their rota in December so that everyone knows their pattern before the trial begins.\\n\\nWe are not asking anyone to squeeze five days of work into four longer ones. Core hours stay as they are. Instead, every team will spend December cutting meetings, merging recurring calls and agreeing which work can stop. If a week truly needs a fifth day, for a launch or an emergency, the team can take a different day off that fortnight.\\n\\n### The short version\\n\\n- Six months, January to June\\n- Fridays off for most teams\\n- A rota where customers need cover\\n- Same pay, same holidays\"}"
+      ],
+      [
+        "{\"markdown\": \"We will judge the trial on results, not on hours. Each team has agreed two or three measures it already tracks, such as releases shipped, tickets resolved or deals closed, and we will compare them with the same months last year.\\n\\nCustomers come first. We will watch response times, satisfaction scores and renewals every month. If any of them slip for two months in a row, the team affected will change its pattern before we go any further.\\n\\nWe will also ask how you are. A short wellbeing survey runs before the trial, at three months and at the end. It asks about stress, sleep, focus and whether you would recommend us as a place to work. Answers are anonymous, and the results will be shared with everyone.\\n\\n### Measures at a glance\\n\\n- Team output against last year\\n- Customer response time and satisfaction\\n- Wellbeing survey, three times\"}"
+      ],
+      [
+        "{\"markdown\": \"**Will my pay change?** No. Pay, pension and benefits stay exactly as they are for the whole trial.\\n\\n**What about my holiday?** Your allowance is unchanged. A week of holiday is now four working days, so it uses four days of your allowance rather than five.\\n\\n**I already work part time. What happens to me?** Your hours reduce in proportion. Someone on three days now works a little under two and a half, and your manager will agree the exact pattern with you.\\n\\n**What if I would rather keep five days?** You can. Talk to your manager; the trial is about finding what works, not forcing one shape on everyone.\\n\\n**Will the trial definitely become permanent?** No. We will decide in July, using the measures above, and we will explain the decision either way.\"}"
+      ],
+      [
+        "{\"markdown\": \"In December every team holds a briefing to plan its rota and its meeting cuts. Managers will receive a short guide, and the people team will run two open sessions for questions.\\n\\nAt three months we will share the first results with everyone: the measures, the survey and what teams have learned. If something is not working, we will change it then rather than wait until the end.\\n\\nIn July the leadership team will decide whether to keep the four-day week, adjust it or return to five days. Whatever we decide, you will see the evidence behind it.\\n\\nUntil then, the most useful thing you can do is be honest with us. Tell your manager what is working and what is not, and use the survey. A trial is only as good as what we learn from it.\"}"
+      ]
+    ],
+    "rows": [
+      "{\"title\": \"Why we are trying it\", \"points\": [\"Too many meetings, too little focus\", \"Evidence from other trials\", \"Rest as part of good work\"]}"
+    ]
+  }
+}

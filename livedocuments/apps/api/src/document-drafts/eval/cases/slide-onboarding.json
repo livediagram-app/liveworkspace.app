@@ -1,0 +1,35 @@
+{
+  "id": "slide-onboarding",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "Welcome deck for new starters in the support team: what we do, how a ticket flows, where to find help.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Welcome to Support\", \"summary\": \"Your first week on the team\", \"style\": \"teaching\", \"rows\": [{\"title\": \"Welcome to Support\", \"points\": [\"For new starters\"]}, {\"title\": \"What we do\", \"points\": [\"Answer\", \"Fix\", \"Learn\"]}, {\"title\": \"How a ticket flows\", \"points\": [\"Triage\", \"Reply\", \"Resolve\", \"Review\"]}, {\"title\": \"Where to find help\", \"points\": [\"Handbook\", \"Buddy\", \"Team channel\", \"Weekly clinic\"]}, {\"title\": \"Questions?\", \"points\": [\"Ask anytime\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-title\"}",
+        "{\"title\": \"Welcome to Support\", \"subtitle\": \"Your first week on the team\", \"body[0]\": \"Support team · New starters\", \"notes\": \"Welcome to the team. This deck covers your first week; keep it open as you settle in.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-three-points\"}",
+        "{\"title\": \"What we do\", \"body\": [\"Answer\", \"Reply to every customer within four hours.\", \"Fix\", \"Solve the problem, not only the ticket.\", \"Learn\", \"Turn each answer into a help article.\"], \"notes\": \"Everything we do falls into three parts. You will spend time on all three in your first month.\"}"
+      ],
+      [
+        "{\"layout\": \"process\"}",
+        "{\"title\": \"How a ticket flows\", \"subtitle\": \"Four steps from question to answer.\", \"body\": [\"Triage\", \"Reply\", \"Resolve\", \"Review\", \"Tag it and set its priority.\", \"Answer in plain words.\", \"Confirm it is fixed.\", \"Note what we learned.\", \"Most tickets finish in a day.\"], \"notes\": \"Every ticket follows these four steps. Your buddy will walk through a few with you on day one.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-resources\"}",
+        "{\"title\": \"Where to find help\", \"body\": [\"The support handbook\", \"example.com/handbook\", \"Your buddy\", \"Named in your welcome email\", \"The team channel\", \"#support-team\", \"Weekly clinic\", \"Thursdays at 2pm\"], \"notes\": \"Bookmark these four. The handbook answers most first-week questions.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-questions\"}",
+        "{\"title\": \"Questions?\", \"subtitle\": \"Or ask in #support-team any time.\", \"notes\": \"That is the overview. Ask us anything now, or any time this week.\"}"
+      ]
+    ]
+  }
+}

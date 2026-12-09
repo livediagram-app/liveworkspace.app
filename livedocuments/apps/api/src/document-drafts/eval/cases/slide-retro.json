@@ -1,0 +1,35 @@
+{
+  "id": "slide-retro",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "Sprint retrospective slides for a small engineering team: what went well, what did not, our improvement loop and actions.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Sprint 42 Retro\", \"summary\": \"What we learned and what we change\", \"style\": \"workshop\", \"rows\": [{\"title\": \"Sprint 42 Retro\", \"points\": [\"Engineering team\"]}, {\"title\": \"Went well and did not\", \"points\": [\"Shipped search\", \"Flaky tests\", \"Late reviews\"]}, {\"title\": \"Our improvement loop\", \"points\": [\"Notice\", \"Plan\", \"Act\", \"Check\"]}, {\"title\": \"Actions\", \"points\": [\"Owners and dates\"]}, {\"title\": \"Thanks, team\", \"points\": [\"See you at planning\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-title\"}",
+        "{\"title\": \"Sprint 42 Retro\", \"subtitle\": \"What we learned and what we change\", \"body[0]\": \"Engineering · 14 November\", \"notes\": \"Thanks for joining. Forty minutes, no blame, and we leave with actions.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-two-columns\"}",
+        "{\"title\": \"How the sprint went\", \"body\": [\"Went well\", \"Could be better\"], \"bullets\": [\"Shipped search on time\", \"Pairing on hard bugs\", \"Clear sprint goal\", \"Flaky end-to-end tests\", \"Reviews waited two days\", \"Too many meetings\"], \"notes\": \"Here is what you wrote on the board, grouped. Let us spend most of our time on the right side.\"}"
+      ],
+      [
+        "{\"layout\": \"cycle\"}",
+        "{\"title\": \"Our improvement loop\", \"body\": [\"Notice\", \"Spot what slowed us down.\", \"Plan\", \"Pick one change to try.\", \"Act\", \"Make it, this sprint.\", \"Check\", \"See if it helped next retro.\"], \"notes\": \"We use the same loop every sprint. Today is the Notice and Plan part.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-next-steps\"}",
+        "{\"title\": \"Actions\", \"subtitle\": \"Quarantine the flaky tests\", \"body\": [\"Dana\", \"18 Nov\", \"Review within one day\", \"Everyone\", \"20 Nov\", \"Cut one meeting a week\", \"Lee\", \"21 Nov\", \"Check these at the next retro\", \"Team\", \"28 Nov\"], \"notes\": \"Three actions, each with one owner. We check them at the next retro.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-closing\"}",
+        "{\"title\": \"Thanks, team\", \"body[0]\": \"See you at planning\", \"body[1]\": \"Notes in #eng-retro\", \"notes\": \"Thank you. See you at planning on Monday.\"}"
+      ]
+    ]
+  }
+}

@@ -95,6 +95,22 @@ export const textOverflow: Check = (ctx) => {
 };
 
 type Text = BoxedElement & { label: string };
+
+// How many lines a text's box holds at `px`: a quarter line of slack for the glyphs' own leading.
+const textHolds = (t: BoxedElement, px: number) =>
+  Math.max(1, Math.floor((labelRoom(t).height + px * 0.25) / (px * LABEL_LINE_HEIGHT)));
+
+/** Whether a text's words fit its box as the check measures them: none breaks across lines and its lines are no more
+ *  than the box holds (the fit's measure too, fit-texts.ts). A text set to scale always fits. */
+export function textFits(t: BoxedElement & { label: string }): boolean {
+  if (t.textSize === 'scale') return true;
+  const { lines, px, measure } = inkOf(t);
+  const room = labelRoom(t);
+  const widest = t.label
+    .split(/\s+/)
+    .reduce((w, word) => (measure(word) > measure(w) ? word : w), '');
+  return measure(widest) <= room.width + 1 && lines <= textHolds(t, px);
+}
 type Inks = ReadonlyMap<string, ReturnType<typeof inkOf>>;
 
 function linesOver(ctx: Parameters<Check>[0], texts: readonly Text[], inks: Inks): RawFinding[] {
@@ -119,7 +135,7 @@ function linesOver(ctx: Parameters<Check>[0], texts: readonly Text[], inks: Inks
       });
       continue;
     }
-    const holds = Math.max(1, Math.floor((room.height + px * 0.25) / (px * LABEL_LINE_HEIGHT)));
+    const holds = textHolds(t, px);
     if (lines <= holds) continue;
     const ref = refOf(ctx, t.id);
     out.push({

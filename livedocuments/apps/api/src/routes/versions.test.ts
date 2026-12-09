@@ -617,3 +617,30 @@ describe('an agent changeset', () => {
     expect(versionRows(db).filter((v) => v.kind === 'agent')).toHaveLength(1);
   });
 });
+
+// docs/specs/006-document/version-history.md "API": Describe a Document keeps the tab as stored as an agent version
+// just before its pages land, once a burst, signed in only.
+describe('before an AI edit', () => {
+  it('keeps the tab as an agent version, once a burst', async () => {
+    quiet();
+    const { db } = await setUp();
+    const first = await call(db, 'POST', `${base}/before-ai`);
+    expect(await first.json()).toEqual({ kept: true });
+    const again = await call(db, 'POST', `${base}/before-ai`);
+    expect(await again.json()).toEqual({ kept: false });
+    expect(versionRows(db).filter((v) => v.kind === 'agent')).toHaveLength(1);
+  });
+
+  it('has no other method, and refuses a caller not signed in', async () => {
+    quiet();
+    const { db } = await setUp();
+    expect((await call(db, 'PUT', `${base}/before-ai`)).status).toBe(404);
+    const ctx = makeTestRouteContext('POST', `${base}/before-ai`, {
+      env: db.env,
+      owner: OWNER,
+      accountUserId: OWNER,
+      verifiedUserId: null,
+    });
+    expect((await handleDocuments(ctx)).status).toBe(403);
+  });
+});

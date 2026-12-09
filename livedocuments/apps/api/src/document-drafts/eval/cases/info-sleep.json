@@ -1,0 +1,24 @@
+{
+  "id": "info-sleep",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "An infographic about sleep for a wellbeing week: common myths, and tips for better nights.",
+    "pages": null,
+    "tone": "friendly"
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Sleep Well\", \"summary\": \"Myths, facts and tips\", \"style\": \"nature\", \"rows\": [{\"title\": \"Sleep myths and facts\", \"points\": [\"Four myths\"]}, {\"title\": \"Five tips for better sleep\", \"points\": [\"Tips\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"explain-myths-facts\"}",
+        "{\"title\": \"Sleep: myths and facts\", \"subtitle\": \"What the research says.\", \"body\": [\"Myth\", \"Fact\", \"Five hours is enough.\", \"Most adults need seven to nine.\", \"A nap ruins the night.\", \"A short nap before 3pm is fine.\", \"Screens help you unwind.\", \"Their light keeps you awake longer.\", \"You can get used to less.\", \"Tiredness builds up even if you feel fine.\", \"Source: national sleep foundation guidance.\"]}"
+      ],
+      [
+        "{\"layout\": \"top-tips\"}",
+        "{\"title\": \"Tips for better sleep\", \"subtitle\": \"Start with one tonight.\", \"body\": [\"Go to bed and wake at the same time.\", \"Keep the bedroom cool and dark.\", \"Stop caffeine after lunch.\", \"Put screens away an hour before bed.\"]}"
+      ]
+    ]
+  }
+}

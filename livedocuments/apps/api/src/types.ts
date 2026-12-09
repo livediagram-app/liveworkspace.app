@@ -158,6 +158,10 @@ export type Env = {
   // nothing else changes. AI_GATEWAY (unset by default) routes the calls through an AI Gateway of that id.
   AI?: AutomationsAi;
   AI_GATEWAY?: string;
+  // "1" on `wrangler dev` only (never in wrangler.toml): Describe a Page and Describe a Document answer from the eval's
+  // recorded replies instead of a model, so the features can be tried locally with no AI
+  // (docs/specs/007-editor/describe-a-document.md "Quality: the eval set").
+  DRAFTS_RECORDED?: string;
 };
 
 // The env a document's own code runs with, inside its Durable Object (src/document-room/document-room.ts): the

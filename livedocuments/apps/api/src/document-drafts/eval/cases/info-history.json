@@ -1,0 +1,28 @@
+{
+  "id": "info-history",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "An infographic on the history of the printing press for a school display.",
+    "pages": null,
+    "audience": "Secondary school pupils"
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"The Printing Press\", \"summary\": \"How print changed the world\", \"style\": \"editorial\", \"rows\": [{\"title\": \"Part one: the press\", \"points\": [\"Section divider\"]}, {\"title\": \"A short history\", \"points\": [\"1040 to today\"]}, {\"title\": \"Did you know?\", \"points\": [\"A fact about Gutenberg\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"section-divider\"}",
+        "{\"figures\": [\"01\"], \"title\": \"The printing press\", \"subtitle\": \"How print changed the way we share ideas.\"}"
+      ],
+      [
+        "{\"layout\": \"timeline\"}",
+        "{\"title\": \"A short history\", \"subtitle\": \"From clay letters to laser printers.\", \"figures\": [\"1040\", \"1440\", \"1605\", \"1814\", \"1938\"], \"body\": [\"Clay type\", \"Bi Sheng makes movable clay letters.\", \"Gutenberg\", \"Metal type and a press in Mainz.\", \"Newspapers\", \"The first weekly paper appears.\", \"Steam power\", \"Presses print a thousand pages an hour.\", \"Photocopier\", \"Copies without any type at all.\"]}"
+      ],
+      [
+        "{\"layout\": \"did-you-know\"}",
+        "{\"title\": \"Did you know?\", \"subtitle\": \"Gutenberg’s Bible took about three years to print, around 180 copies.\", \"body[0]\": \"Source: museum of printing history.\"}"
+      ]
+    ]
+  }
+}

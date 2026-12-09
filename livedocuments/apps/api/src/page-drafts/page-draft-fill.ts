@@ -5,6 +5,7 @@
 // link the person's words lacked. Pure: no model is called here.
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
 import { readLayoutText, type LayoutText } from '@liveworkspace/edit-operations/layout-slots';
+import { DOCUMENT_DRAFT_NOTES_MAX } from '@livedocuments/api-schema';
 import {
   FILL_MAX_TOKENS,
   HEADING_MAX,
@@ -64,6 +65,7 @@ export function fillLayoutRequest(
   kind: LaidKind,
   layout: CatalogueEntry,
   prompt: string,
+  opts: { notes?: boolean } = {},
 ): ModelRequest {
   const loose = looseSamples(layout);
   const carded = layout.groups.length > 0;
@@ -72,6 +74,7 @@ export function fillLayoutRequest(
       s.slot === 'table' ? '"table": [["header", "..."], ["...", "..."]]' : `"${s.slot}": "..."`,
     ),
     ...(carded ? ['"cards": [{...}, ...]'] : []),
+    ...(opts.notes ? ['"notes": "..."'] : []),
   ].join(', ');
   const cards = carded
     ? [
@@ -92,7 +95,7 @@ export function fillLayoutRequest(
             ? `<slots>\n${loose.map(sampleLine(layout)).join('\n')}\n</slots>`
             : null,
           cards,
-          `Reply with one JSON object only, no prose and no code fence: {${shape}}. "" for a slot the page drops; a table its rows, the header row first${carded ? '; "cards" a list of the cards the content needs, each an object with its sample’s keys' : ''}.`,
+          `Reply with one JSON object only, no prose and no code fence: {${shape}}. "" for a slot the page drops; a table its rows, the header row first${carded ? '; "cards" a list of the cards the content needs, each an object with its sample’s keys' : ''}${opts.notes ? '; "notes" the speaker notes: what the presenter says over this slide, two to four plain sentences that add to what the slide shows, never repeating it word for word' : ''}.`,
         ]
           .filter((part): part is string => part !== null)
           .join('\n\n'),
@@ -187,4 +190,14 @@ export function readLayoutFill(
   const heading = layout.heading ? (bySlot.get(layout.heading) ?? '') : '';
   const title = groupedSlots(layout.groups).has('title') ? '' : (out.title ?? '');
   return { text: out, name: heading || title || null, placeholders, duplicates: cards.duplicates };
+}
+
+/** A slide's speaker notes from the fill's reply (describe-a-document.md "Speaker notes"): one plain paragraph, cut
+ *  to DOCUMENT_DRAFT_NOTES_MAX; none when absent or a placeholder. */
+export function readNotes(text: string, prompt: string): string | null {
+  const reply = replyObject(text);
+  const raw = reply?.['notes'];
+  if (typeof raw !== 'string') return null;
+  const line = slotText(raw, prompt, DOCUMENT_DRAFT_NOTES_MAX);
+  return line && !isPlaceholder(line) ? line : null;
 }
