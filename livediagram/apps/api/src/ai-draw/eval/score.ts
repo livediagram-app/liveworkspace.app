@@ -6,6 +6,7 @@ import { AI_DRAW_MAX_TOKENS, AI_DRAW_VIEW_BUDGET, type AiDrawTurn } from '@lived
 import { elementFingerprint, type Element, type Tab } from '@livediagram/document';
 import { applyEditOperations, type EditOperation } from '@livediagram/edit-operations';
 import { lintOf } from '../gate';
+import { measureLayout } from '../measure';
 import { planAiDraw, type AiDrawAsker } from '../plan';
 
 export const EVAL_FAMILIES = [
@@ -56,6 +57,13 @@ export type EvalScore = {
   overlaps: number;
   crossings: number;
   behind: number;
+  /** The layout measure (measure.ts): every time two lines cross, lines along a frame's border, through a frame or a
+   *  shape they do not join, and lines merging into another's path. */
+  lineCrossings: number;
+  borderRuns: number;
+  throughFrames: number;
+  throughShapes: number;
+  merges: number;
   /** Elements of the starting tab still there under their own id. */
   keptIds: number;
   /** Elements of the starting tab gone without the draft saying it removed them. */
@@ -127,20 +135,28 @@ export async function runCase(
     disturbed: 0,
   };
   const lint = lintOf(start);
-  const measured = (report: ReturnType<typeof lintOf>) => ({
-    errors: report.counts.error,
-    warnings: report.counts.warning,
-    overlaps: report.measures.overlaps,
-    crossings: report.measures.crossings ?? 0,
-    behind: report.measures.behind,
-  });
+  const measured = (report: ReturnType<typeof lintOf>, tab: Tab) => {
+    const m = measureLayout(tab);
+    return {
+      errors: report.counts.error,
+      warnings: report.counts.warning,
+      overlaps: report.measures.overlaps,
+      crossings: report.measures.crossings ?? 0,
+      behind: report.measures.behind,
+      lineCrossings: [...m.crossings.values()].reduce((sum, n) => sum + n, 0),
+      borderRuns: m.borderRuns.size,
+      throughFrames: m.throughFrames.size,
+      throughShapes: m.throughShapes.size,
+      merges: m.merges.size,
+    };
+  };
   if (!planned.ok || !('draft' in planned))
     return {
       score: {
         passed: planned.ok,
         failure: planned.ok ? null : planned.error,
         ...base,
-        ...measured(lint),
+        ...measured(lint, start),
       },
       tab: start,
     };
@@ -150,7 +166,7 @@ export async function runCase(
   });
   if ('errors' in written)
     return {
-      score: { passed: false, failure: 'apply_refused', ...base, ...measured(lint) },
+      score: { passed: false, failure: 'apply_refused', ...base, ...measured(lint, start) },
       tab: start,
     };
   const after = new Map(written.tab.elements.map((el) => [el.id, el]));
@@ -177,7 +193,7 @@ export async function runCase(
       keptIds: kept,
       lostIds: start.elements.length - kept - removed,
       disturbed,
-      ...measured(lintOf(written.tab)),
+      ...measured(lintOf(written.tab), written.tab),
     },
   };
 }
@@ -209,6 +225,11 @@ export function regressions(id: string, now: EvalScore, was: EvalScore | undefin
   worse('crossings', 'crossings');
   worse('behind', 'arrows behind boxes');
   worse('disturbed', 'elements disturbed');
+  worse('lineCrossings', 'line crossings');
+  worse('borderRuns', 'lines along a frame border');
+  worse('throughFrames', 'lines through a frame');
+  worse('throughShapes', 'lines through a shape');
+  worse('merges', 'merging lines');
   if (now.keptIds < was.keptIds) out.push(`${id}: kept ids ${was.keptIds} → ${now.keptIds}`);
   return out;
 }

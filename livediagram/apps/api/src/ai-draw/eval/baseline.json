@@ -14,7 +14,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-checkout": {
     "passed": true,
@@ -31,7 +36,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-onboarding": {
     "passed": true,
@@ -48,7 +58,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-login-lockout": {
     "passed": true,
@@ -65,7 +80,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-login-rename": {
     "passed": true,
@@ -82,7 +102,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-checkout-colour": {
     "passed": true,
@@ -99,7 +124,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-onboarding-follow": {
     "passed": true,
@@ -116,7 +146,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-checkout-nothing": {
     "passed": true,
@@ -133,31 +168,41 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "fc-repair": {
     "passed": true,
     "failure": null,
-    "asks": 3,
+    "asks": 2,
     "elements": 16,
     "added": 2,
     "changed": 4,
     "removed": 0,
     "keptIds": 14,
     "lostIds": 0,
-    "disturbed": 2,
+    "disturbed": 1,
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 2,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-shop": {
     "passed": true,
     "failure": null,
     "asks": 1,
-    "elements": 51,
-    "added": 51,
+    "elements": 52,
+    "added": 52,
     "changed": 0,
     "removed": 0,
     "keptIds": 0,
@@ -166,76 +211,101 @@
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 3,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-shop-cache": {
     "passed": true,
     "failure": null,
-    "asks": 2,
-    "elements": 53,
+    "asks": 1,
+    "elements": 54,
     "added": 2,
-    "changed": 4,
+    "changed": 18,
     "removed": 0,
-    "keptIds": 51,
+    "keptIds": 52,
     "lostIds": 0,
-    "disturbed": 2,
+    "disturbed": 14,
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 5,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-shop-stores": {
     "passed": true,
     "failure": null,
     "asks": 1,
-    "elements": 51,
+    "elements": 52,
     "added": 0,
     "changed": 4,
     "removed": 0,
-    "keptIds": 51,
+    "keptIds": 52,
     "lostIds": 0,
     "disturbed": 0,
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 3,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-shop-legacy": {
     "passed": true,
     "failure": null,
     "asks": 1,
-    "elements": 49,
+    "elements": 50,
     "added": 0,
     "changed": 0,
     "removed": 2,
-    "keptIds": 49,
+    "keptIds": 50,
     "lostIds": 0,
     "disturbed": 0,
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 3,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-shop-label": {
     "passed": true,
     "failure": null,
     "asks": 1,
-    "elements": 51,
+    "elements": 52,
     "added": 0,
     "changed": 3,
     "removed": 0,
-    "keptIds": 51,
+    "keptIds": 52,
     "lostIds": 0,
     "disturbed": 0,
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 3,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-serverless": {
     "passed": true,
@@ -252,7 +322,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-serverless-dlq": {
     "passed": true,
@@ -269,7 +344,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "seq-login": {
     "passed": true,
@@ -286,7 +366,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "seq-payment": {
     "passed": true,
@@ -303,7 +388,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "seq-cache": {
     "passed": true,
@@ -320,7 +410,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "seq-login-rename": {
     "passed": true,
@@ -337,7 +432,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "seq-payment-rename": {
     "passed": true,
@@ -354,7 +454,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "bpmn-claim": {
     "passed": true,
@@ -371,7 +476,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "bpmn-order": {
     "passed": true,
@@ -387,8 +497,13 @@
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 1,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "bpmn-leave": {
     "passed": true,
@@ -405,7 +520,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "bpmn-order-timer": {
     "passed": true,
@@ -421,8 +541,13 @@
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 1,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "bpmn-claim-rename": {
     "passed": true,
@@ -439,7 +564,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "mm-launch": {
     "passed": true,
@@ -456,7 +586,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "mm-study": {
     "passed": true,
@@ -473,7 +608,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "mm-holiday": {
     "passed": true,
@@ -490,7 +630,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "mm-launch-rename": {
     "passed": true,
@@ -507,7 +652,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "mm-study-colour": {
     "passed": true,
@@ -524,7 +674,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "org-startup": {
     "passed": true,
@@ -541,7 +696,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "org-agency": {
     "passed": true,
@@ -558,7 +718,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "org-startup-promote": {
     "passed": true,
@@ -575,7 +740,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "org-agency-leaver": {
     "passed": true,
@@ -592,7 +762,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "org-startup-rename": {
     "passed": true,
@@ -609,7 +784,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "lanes-hiring": {
     "passed": true,
@@ -626,7 +806,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "lanes-support": {
     "passed": true,
@@ -643,7 +828,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "lanes-expense": {
     "passed": true,
@@ -660,7 +850,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "lanes-hiring-check": {
     "passed": true,
@@ -677,7 +872,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "lanes-support-rename": {
     "passed": true,
@@ -694,7 +894,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "c4-banking": {
     "passed": true,
@@ -711,7 +916,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "c4-shop": {
     "passed": true,
@@ -728,12 +938,17 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "c4-banking-mobile": {
     "passed": true,
     "failure": null,
-    "asks": 1,
+    "asks": 2,
     "elements": 17,
     "added": 3,
     "changed": 0,
@@ -744,8 +959,13 @@
     "errors": 0,
     "warnings": 0,
     "overlaps": 0,
-    "crossings": 1,
-    "behind": 0
+    "crossings": 0,
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "c4-shop-rename": {
     "passed": true,
@@ -762,7 +982,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "frame-fill": {
     "passed": true,
@@ -779,7 +1004,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "cycle-dev": {
     "passed": true,
@@ -796,7 +1026,12 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   },
   "arch-beside": {
     "passed": true,
@@ -813,6 +1048,11 @@
     "warnings": 0,
     "overlaps": 0,
     "crossings": 0,
-    "behind": 0
+    "behind": 0,
+    "lineCrossings": 0,
+    "borderRuns": 0,
+    "throughFrames": 0,
+    "throughShapes": 0,
+    "merges": 0
   }
 }

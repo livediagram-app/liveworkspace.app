@@ -49,6 +49,15 @@ describe('the eval scores', () => {
     expect(failing).toEqual([]);
     expect([...scores].filter(([, s]) => s.errors > 0).map(([id]) => id)).toEqual([]);
     expect([...scores].filter(([, s]) => s.lostIds > 0).map(([id]) => id)).toEqual([]);
+    // And every result reads clean to the layout measure: no two lines cross, none runs along a frame's border,
+    // through a frame or shape it does not join, or into another's path.
+    const untidy = [...scores]
+      .filter(
+        ([, s]) =>
+          s.lineCrossings + s.borderRuns + s.throughFrames + s.throughShapes + s.merges > 0,
+      )
+      .map(([id]) => id);
+    expect(untidy).toEqual([]);
     // The 50-element diagram is edited.
     const big = file.cases.find(
       (c) => c.kind === 'create' && (scores.get(c.id)?.elements ?? 0) >= 50,
