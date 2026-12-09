@@ -2,7 +2,8 @@
 
 // The only chrome the read-only embed view renders (docs/specs/013-workspace/embeds.md "What renders" in every
 // product): the bottom-left "Open in <app>" badge that links out to the full share view, plus a tab switcher next to
-// it (only when the item has more than one tab). Bottom-left specifically because the ZoomControls dock keeps
+// it (only when the item has more than one tab), then "Made with <app>" for a visitor (liveworkspace/docs/specs/
+// 022-interface-design/made-with.md), in a new tab, its words dropped on a frame under 480px so the row stays short. Bottom-left specifically because the ZoomControls dock keeps
 // bottom-right in embeds. Pointer events stop here so clicks don't fall through to the canvas underneath. Every app
 // draws this one; each binds its name and its share view's address (its components/chrome/EmbedChrome.tsx).
 //
@@ -13,7 +14,15 @@
 // the current tab (Work Tracker 1600).
 
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Glyph, MenuIcon, useClickOutside, useMenu, useMenuButton } from '@liveworkspace/ui';
+import type { BrandApp } from '@liveworkspace/brand';
+import {
+  Glyph,
+  MadeWith,
+  MenuIcon,
+  useClickOutside,
+  useMenu,
+  useMenuButton,
+} from '@liveworkspace/ui';
 import { useLiveEmbedTabsFixed } from '../live-embed/useLiveEmbedTabsFixed';
 import { centredScrollTop, embedMenuFit } from './embed-tab-menu-fit';
 
@@ -50,6 +59,8 @@ export type EmbedChromeProps = {
   openUrl: string | null;
   /** The menu's name for assistive tech: "Tabs", or "Pages" where the app calls its tabs pages. */
   menuLabel?: string;
+  /** The app whose "Made with" badge the row ends on, for a visitor (`showsMadeWith`); null or absent draws none. */
+  madeWith?: BrandApp | null;
 };
 
 const PILL =
@@ -62,6 +73,7 @@ export function EmbedChrome({
   appName,
   openUrl,
   menuLabel = 'Tabs',
+  madeWith = null,
 }: EmbedChromeProps) {
   // A live embed's Fixed tab (live-embeds.md "A fixed tab"): no switcher, so its readers stay on the host's tab.
   const tabsFixed = useLiveEmbedTabsFixed();
@@ -139,6 +151,16 @@ export function EmbedChrome({
             </EmbedTabMenu>
           ) : null}
         </div>
+      ) : null}
+      {madeWith ? (
+        <MadeWith
+          app={madeWith}
+          newTab
+          variant="pill"
+          size="xs"
+          wordsClassName="max-[480px]:hidden"
+          className="pointer-events-auto"
+        />
       ) : null}
     </div>
   );

@@ -172,3 +172,23 @@ describe('EmbedChrome', () => {
     expect(menu.scrollTop).toBe(PAD + ROW - PAD);
   });
 });
+
+// liveworkspace/docs/specs/022-interface-design/made-with.md: the row ends on "Made with <app>" for a visitor, opening
+// the marketing site in a new tab so the frame stays on its host's page.
+describe('EmbedChrome Made with', () => {
+  afterEach(cleanup);
+
+  it('draws no badge unless asked', () => {
+    render(chrome({ openUrl: '/document/shared?s=CODE' }));
+    expect(screen.queryByRole('link', { name: /Made with/ })).toBeNull();
+  });
+
+  it('ends the row on the badge, in a new tab', () => {
+    render(chrome({ openUrl: '/document/shared?s=CODE', madeWith: 'livediagram' }));
+    const link = screen.getByRole('link', { name: 'Made with livediagram' });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(new URL(link.getAttribute('href')!).searchParams.get('utm_campaign')).toBe(
+      'livediagram',
+    );
+  });
+});
