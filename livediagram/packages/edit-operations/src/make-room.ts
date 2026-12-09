@@ -1,7 +1,8 @@
 // Make room (docs/specs/024-agents/blueprints/edit-operations.md "Make room", EO47): what an insert
 // shifts so its new node fits. Within b's container, the container's direct members; without one, the
 // top-level units of b's connected group along pinned arrows. Whatever lies past the midline on the
-// flow axis shifts by the room needed, a container with what it carries. The container grows on its
+// flow axis shifts by the room needed, a container with what it carries; at the top level only what is in the way
+// (across from the new node, or from something else that shifts), so what stands off to the side stays. The container grows on its
 // far side, and room is made beyond it in its own scope in turn, so a grown container never takes in
 // what sat past it. Locked elements stay put, a locked container with everything it holds. Membership is read once, before anything moves.
 
@@ -67,6 +68,34 @@ const farEdgeOf = (box: Box, { horizontal, sign }: Axis) =>
   horizontal ? (sign > 0 ? box.x + box.width : box.x) : sign > 0 ? box.y + box.height : box.y;
 const alongOf = (box: Box, { horizontal }: Axis) =>
   horizontal ? box.x + box.width / 2 : box.y + box.height / 2;
+// A box's span across the axis: a column's x range on a vertical flow, a row's y range on a horizontal one.
+const acrossOf = (box: Box, { horizontal }: Axis): [number, number] =>
+  horizontal ? [box.y, box.y + box.height] : [box.x, box.x + box.width];
+const spansMeet = (a: [number, number], b: [number, number]) => a[0] < b[1] && b[0] < a[1];
+
+// The units beyond that stand in the shift's way: those across the axis from the seed (the new node, or the
+// container that grew), then those across from any of them, and so on. A unit off to the side (another column of
+// a flow down the page) has nothing coming at it and stays where it is.
+function inTheWay(
+  state: EditState,
+  units: readonly ElementId[],
+  seed: Box,
+  axis: Axis,
+): ElementId[] {
+  const spans = new Map(units.map((id) => [id, acrossOf(boxOf(state.byId.get(id)!)!, axis)]));
+  const reached: [number, number][] = [acrossOf(seed, axis)];
+  const out = new Set<ElementId>();
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const id of units) {
+      if (out.has(id) || !reached.some((r) => spansMeet(r, spans.get(id)!))) continue;
+      out.add(id);
+      reached.push(spans.get(id)!);
+      grew = true;
+    }
+  }
+  return units.filter((id) => out.has(id));
+}
 
 // One scope: shift its units past `midline`, then grow it and make room beyond it, outward.
 function shiftScope(
@@ -74,16 +103,19 @@ function shiftScope(
   scope: ElementId | null,
   midline: number,
   exclude: ReadonlySet<ElementId>,
+  seed: Box,
 ): void {
   const { state, before, holders, group, axis, shift, operation, moved } = pass;
   const units = scope
     ? [...holders].filter(([, holder]) => holder === scope).map(([id]) => id)
     : [...new Set([...group()].map((id) => topOf(holders, id)))];
-  const beyond = units.filter((id) => {
+  const past = units.filter((id) => {
     if (exclude.has(id)) return false;
     const along = alongOf(boxOf(state.byId.get(id)!)!, axis);
     return axis.sign > 0 ? along > midline : along < midline;
   });
+  // A container's members are its rows or columns and move as one; loose units move only when in the way.
+  const beyond = scope ? past : inTheWay(state, past, seed, axis);
   const [dx, dy] = axis.horizontal ? [shift * axis.sign, 0] : [0, shift * axis.sign];
   // A locked unit stays together (EO47): a locked container, beyond or carried, keeps what it holds where it is.
   const carried = containerContents(
@@ -108,7 +140,13 @@ function shiftScope(
   // A mind node holds its children but has no room to grow; a locked container stays as it is.
   if (holder.type !== 'arrow' && isContainer(holder) && !state.locked.has(scope))
     grow(pass, holder);
-  shiftScope(pass, holders.get(scope) ?? null, farEdge, new Set([...exclude, scope]));
+  shiftScope(
+    pass,
+    holders.get(scope) ?? null,
+    farEdge,
+    new Set([...exclude, scope]),
+    boxOf(state.byId.get(scope)!)!,
+  );
 }
 
 // A container grown on its far side by the shift, reported as widened or taller.
@@ -158,7 +196,7 @@ export function makeRoom(
     grown: new Set(),
   };
   const near = farEdgeOf(node, { horizontal: axis.horizontal, sign: axis.sign > 0 ? -1 : 1 });
-  shiftScope(pass, pass.holders.get(b) ?? null, near - (axis.sign * gap) / 2, new Set());
+  shiftScope(pass, pass.holders.get(b) ?? null, near - (axis.sign * gap) / 2, new Set(), node);
   state.log('[edit-ops] make-room', {
     operation,
     shifted: pass.moved.size,

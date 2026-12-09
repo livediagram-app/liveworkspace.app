@@ -116,6 +116,10 @@ export function useEditorRoom({
   // Filled in useEditorFollowing, once the viewport they navigate through exists: the changeset feed and the
   // room read them at call time.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
+  const revealChangesetInView = useCallback(
+    (tabId: string, ids: readonly string[]) => revealChangesetRef.current?.(tabId, ids),
+    [],
+  );
   const receiveFocusRef = useRef<
     ((from: string, tabId: string, at: { x: number; y: number }) => void) | null
   >(null);
@@ -415,6 +419,9 @@ export function useEditorRoom({
       changesetReveals: changesetFeed.reveals,
       // Brings a reveal's elements into view, for the overlay's off-screen chip.
       showReveal: changesetFeed.showReveal,
+      // The toast's Show framing (useEditorFollowing), for a change written here that the editor brings into view
+      // (Draw with AI's Accept, docs/specs/024-agents/ai-drawing.md "Writing it").
+      revealInView: revealChangesetInView,
       // The room's live service states, for the canvas's badges (ServiceStatusContext).
       serviceStatuses,
       // The facilitator baton (docs/specs/012-collaboration/facilitator.md): who is running this session.

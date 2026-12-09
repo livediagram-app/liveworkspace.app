@@ -55,6 +55,7 @@ import { StartModeSwitch } from '@/components/start/StartModeSwitch';
 import { useStartPalette } from '@/components/start/useStartPalette';
 import { useConnectStart } from '@/components/connect/useConnectStart';
 import { useStartImport } from './useStartImport';
+import { AiDrawIcon, openAiDraw } from '@/components/ai-draw/useAiDrawTool';
 
 // A Community post's live card image: this app's api's, since the document is this app's.
 const communityImage = (shareCode: string) => `${API_BASE}${communityImagePath(shareCode)}`;
@@ -238,6 +239,21 @@ export function StartFromTemplates({
         footLead={
           imports.openImport
             ? [
+                // Draw with AI leads the foot (docs/specs/024-agents/ai-drawing.md "The tool"), on a diagram's start
+                // for whoever may import: it closes the start and opens the tool.
+                ...(mode === 'diagram'
+                  ? [
+                      {
+                        id: 'ai-draw',
+                        name: 'Draw with AI',
+                        icon: <AiDrawIcon size={16} />,
+                        onPick: () => {
+                          close();
+                          openAiDraw();
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   id: 'import',
                   name: 'Import',

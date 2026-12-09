@@ -269,7 +269,7 @@ Page and liveknowledge's Ask, Describe to Set Up and Describe the Structure.
   AI pill in its field: which AI the next question runs on, and Answer With to switch between built-in AI and the key.
 - **livedocuments**: Describe a Page, on Ask's rules and day
   ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)).
-- **livediagram**: the photo reader ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#on-your-own-key)), and Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)).
+- **livediagram**: the photo reader ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#on-your-own-key)), Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)), and Draw with AI, on Ask's rules and day ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
   Its way in is [Build with AI](../../../../livediagram/docs/specs/019-marketing/build-with-ai.md#your-own-ai-key).
 
 ## What it costs

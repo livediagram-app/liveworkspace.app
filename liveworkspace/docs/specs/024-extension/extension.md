@@ -130,6 +130,34 @@ that, the page says to reload liveworkspace from the browser's Extensions page. 
 asleep is sent once more before it fails. No failure ever shows an internal call name: a page says what went wrong
 in plain words and what to do (sign in, check the connection, try again).
 
+## Releases
+
+The extension reaches people through the Chrome Web Store, which updates every installed copy by itself within hours
+of a version being approved; nobody reinstalls, and settings in the browser's synced storage carry over. Merging to
+`main` ships nothing to browsers: a release is started by hand.
+
+- **Extension Release** (`.github/workflows/extension-release.yml`, run from the Actions tab) packs the production
+  build and sends it to the store through the Chrome Web Store API (v2). Its one choice, **Release**:
+  - **Submit for review** (the default): uploaded and submitted; it goes live as soon as the store approves it.
+  - **Stage for review**: uploaded and submitted, held once approved, and published later from the Developer
+    Dashboard.
+  - **Dry run**: packs and says which version it would send, sending nothing.
+- **The version is worked out, never typed.** The job asks the store for the version it holds (live, or waiting in
+  review) and compares it with `liveworkspace/apps/extension/package.json`. A higher version in `package.json` (a
+  minor or major step made in a pull request) goes as written; otherwise it goes as the store's next patch. The
+  store refuses a version it has seen, so the step is always up. The step is made in the job's own checkout and is not
+  committed: the store is the record of what shipped.
+- **One submission at a time.** The store holds one version in review; while one waits, the job stops and says so
+  rather than replacing it (cancel it in the Developer Dashboard to send a newer one).
+- **No key is stored.** The job signs in to Google through Workload Identity Federation: the `liveworkspace` Google
+  Cloud project's `github` pool takes GitHub's token from this repository only, and lets it act as the
+  `extension-release` service account for an hour. That account is added to the publisher in the Developer Dashboard
+  (Account, Service account; the store allows one per publisher). The publisher and item IDs sit in the workflow, since
+  neither is secret. The item, its listing and its privacy answers are made in the Dashboard once, by hand; the API
+  cannot create them.
+- The job's summary names the version, what the store said (`PENDING_REVIEW`, `STAGED`, `PUBLISHED`) and any warning,
+  and keeps the zip as an artifact for 30 days.
+
 ## Speed
 
 Each page paints at once from what it showed last: the popup's, new tab's and side panel's lists are kept in the

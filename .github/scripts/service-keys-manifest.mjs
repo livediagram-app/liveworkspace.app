@@ -55,6 +55,7 @@ export const NEXT_SUFFIX = '_NEXT';
 export const PLAIN = new Set([
   'AI_BASE_URL',
   'AI_DAILY_CAP',
+  'AI_DRAW_REPLAY',
   'AI_GATEWAY',
   'AI_REQUIRE_SIGN_IN',
   'AI_VISION_MODEL',
