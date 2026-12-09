@@ -40,6 +40,8 @@ import { useCommunityState } from '@/lib/community-state-store';
 import { useCommunityEnabled } from '@livediagram/ui';
 import { API_BASE } from '@/lib/api-client';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
+import { showsMadeWith } from '@liveworkspace/workbench/lib/made-with';
+import { useTokenTeams } from '@/lib/explorer-host';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 import { editorViewFooter, editorViewHeader } from './editor-view-bars';
 import {
@@ -212,6 +214,24 @@ export function EditorView() {
     userPreferences,
     sessionCommunity,
   } = ctx;
+  // "Made with livediagram" for a link's visitor, in the tab bar and the embed's row (liveworkspace/docs/specs/
+  // 022-interface-design/made-with.md "Who sees it"); never before the session is known, nor in a workbench.
+  // Teams are read only for a link's visitor: the owner and members never pay for the token read.
+  const tokenTeams = useTokenTeams(
+    !!accountUserId && (sessionShareCode !== null || sessionCommunity !== null),
+  );
+  const madeWith =
+    hydrated &&
+    !workbench &&
+    showsMadeWith({
+      isOwner: ctx.isOwner,
+      shareCode: sessionShareCode,
+      community: sessionCommunity !== null,
+      signedIn: !!accountUserId,
+      canEdit: ctx.can.level === 'edit',
+      teamId: ctx.documentTeamId ?? null,
+      teamIds: tokenTeams.map((t) => t.id),
+    });
   // The header badge follows the document's Community post (docs/specs/025-community/community.md).
   const communityState = useCommunityState(documentId);
   // The badge goes too while the Community is switched off (docs/specs/025-community/community.md).
@@ -366,6 +386,7 @@ export function EditorView() {
   const footer = editorViewFooter(ctx, {
     isOffline,
     selectTab,
+    madeWith,
     landscapeShown: landscapeBars.shown,
   });
 
@@ -565,6 +586,7 @@ export function EditorView() {
                                     tabs={tabs}
                                     activeId={activeId}
                                     shareCode={sessionShareCode}
+                                    madeWith={madeWith}
                                     onSelectTab={selectTab}
                                   />
                                 ) : null}

@@ -92,9 +92,12 @@ export function renderEditorTabBar(
   {
     selectTab,
     barsShown,
+    madeWith = false,
   }: {
     selectTab: (id: string) => void;
     barsShown: boolean;
+    // "Made with liveplanner" at the bar's right, for a link's visitor (showsMadeWith).
+    madeWith?: boolean;
   },
 ): ReactNode {
   const {
@@ -141,6 +144,7 @@ export function renderEditorTabBar(
     <LandscapeBarFold shown={barsShown}>
       <AreaErrorBoundary area="TabBar" fallback="panel">
         <TabBarWithConnect
+          madeWith={madeWith}
           workbenchBack={
             workbenchFrame
               ? (labelled) => (

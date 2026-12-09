@@ -105,6 +105,8 @@ export function editorViewFooter(
     isOffline: boolean;
     selectTab: ReturnType<typeof useSelectTab>;
     landscapeShown: boolean;
+    // "Made with livedesign" at the bar's right, for a link's visitor (showsMadeWith).
+    madeWith: boolean;
   },
 ): ReactNode {
   const {
@@ -153,6 +155,7 @@ export function editorViewFooter(
     <LandscapeBarFold shown={view.landscapeShown}>
       <AreaErrorBoundary area="TabBar" fallback="panel">
         <TabBarWithConnect
+          madeWith={view.madeWith}
           workbenchLink={
             workbench && designId
               ? (labelled) => (

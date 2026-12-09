@@ -17,13 +17,16 @@ type EmbedChromeProps = {
   // The session's share code; the badge links to the full share view for the same code. Without one (a live
   // embed's frame) no badge is drawn, never a dead link.
   shareCode: string | null;
+  // "Made with livehuddle" for a visitor (showsMadeWith, liveworkspace/docs/specs/022-interface-design/made-with.md).
+  madeWith?: boolean;
 };
 
-export function EmbedChrome({ shareCode, ...props }: EmbedChromeProps) {
+export function EmbedChrome({ shareCode, madeWith = false, ...props }: EmbedChromeProps) {
   return (
     <SharedEmbedChrome
       {...props}
       appName="livehuddle"
+      madeWith={madeWith && shareCode ? 'livehuddle' : null}
       openUrl={shareCode ? `/document/shared?s=${encodeURIComponent(shareCode)}` : null}
     />
   );

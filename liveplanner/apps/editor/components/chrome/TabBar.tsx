@@ -19,7 +19,7 @@ import {
 } from '@liveplanner/project';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import type { Participant } from '@/lib/identity';
-import { safeInlinePadding, safeInset } from '@liveplanner/ui';
+import { MadeWith, safeInlinePadding, safeInset } from '@liveplanner/ui';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';
 import { useTabReorderDrag } from '@liveworkspace/workbench/components/chrome/useTabReorderDrag';
@@ -75,6 +75,9 @@ type TabBarProps = {
   workbenchLink?: (labelled: boolean) => ReactNode;
   // A workspace frame's Back (WB59), first in the bar.
   workbenchBack?: (labelled: boolean) => ReactNode;
+  // "Made with liveplanner" before the right-hand cluster, for a share view's visitor (showsMadeWith,
+  // liveworkspace/docs/specs/022-interface-design/made-with.md): the mark alone on a phone.
+  madeWith?: boolean;
   tabs: Tab[];
   activeId: string;
   // Folder membership actions (docs/specs/006-project/tab-folders.md), menu-only. Move the active tab
@@ -187,6 +190,7 @@ export function TabBar({
   canvasActions,
   workbenchLink,
   workbenchBack,
+  madeWith = false,
 }: TabBarProps) {
   // Settings > Appearance > Button Labels: the footer's names beside its icons (a phone never shows them).
   const labelled = useButtonLabelsSetting();
@@ -373,6 +377,9 @@ export function TabBar({
         {/* Shared right-hand cluster (search / settings / dark-mode),
             reused by the Explorer's bottom bar (docs/specs/007-editor/editor-app.md). Labelled here on
             desktop; icon-only on a phone. */}
+        {madeWith ? (
+          <MadeWith app="liveplanner" size="xs" wordsClassName="phone:hidden" className="mx-2" />
+        ) : null}
         <ChromeControls
           onOpenSearch={onOpenSearch}
           onOpenSettings={onOpenSettings}

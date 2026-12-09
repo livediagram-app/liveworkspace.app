@@ -15,7 +15,7 @@ import {
 } from '@livehuddle/document';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import type { Participant } from '@/lib/identity';
-import { safeInlinePadding, safeInset } from '@livehuddle/ui';
+import { MadeWith, safeInlinePadding, safeInset } from '@livehuddle/ui';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';
 import { useTabReorderDrag } from '@liveworkspace/workbench/components/chrome/useTabReorderDrag';
@@ -62,6 +62,9 @@ type TabBarProps = {
   canvasMenu?: CanvasMenuTarget | null;
   onCloseCanvasMenu?: () => void;
   canvasActions?: CanvasMenuActions;
+  // "Made with livehuddle" before the right-hand cluster, for a share view's visitor (showsMadeWith,
+  // liveworkspace/docs/specs/022-interface-design/made-with.md): the mark alone on a phone.
+  madeWith?: boolean;
   tabs: Tab[];
   activeId: string;
   // Folder membership actions (docs/specs/006-document/tab-folders.md), menu-only. Move the active tab
@@ -185,6 +188,7 @@ export function TabBar({
   canvasMenu,
   onCloseCanvasMenu,
   canvasActions,
+  madeWith = false,
 }: TabBarProps) {
   // Settings > Appearance > Button Labels: the footer's names beside its icons (a phone never shows them).
   const labelled = useButtonLabelsSetting();
@@ -373,6 +377,9 @@ export function TabBar({
             lives in the Explorer panel's ⋯ menu here),
             reused by the Explorer's bottom bar (docs/specs/007-editor/editor-app.md). Labelled here on
             desktop; icon-only on a phone. */}
+        {madeWith ? (
+          <MadeWith app="livehuddle" size="xs" wordsClassName="phone:hidden" className="mx-2" />
+        ) : null}
         <ChromeControls
           onOpenSearch={onOpenSearch}
           onOpenSettings={onOpenSettings}

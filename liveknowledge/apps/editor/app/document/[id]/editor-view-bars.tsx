@@ -102,6 +102,8 @@ function EditorViewFooterBar(view: {
   isOffline: boolean;
   landscapeShown: boolean;
   phone: boolean;
+  // "Made with liveknowledge" at the bar's right, for a link's visitor (showsMadeWith).
+  madeWith?: boolean;
 }) {
   const chrome = useEditorChromeStore();
   const hidden = useEditorChrome((s) => s.zenMode || s.embedMode);
@@ -143,6 +145,7 @@ function EditorViewFooterBar(view: {
       <AreaErrorBoundary area="TabBar" fallback="panel">
         <BottomBar
           phone={view.phone}
+          madeWith={view.madeWith ?? false}
           workbenchLink={
             inWorkbench && documentId
               ? (labelled) => (

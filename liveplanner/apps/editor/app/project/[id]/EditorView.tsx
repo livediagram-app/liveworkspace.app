@@ -37,6 +37,8 @@ import { FormBoardContext } from '@/components/forms/form-board-context';
 import { useFormBoardValue } from '@/hooks/forms/useFormBoardValue';
 import { SheetsProviders } from '@/hooks/sheets/sheet-comments-context';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
+import { showsMadeWith } from '@liveworkspace/workbench/lib/made-with';
+import { useTokenTeams } from '@/lib/explorer-host';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 
 import { LandscapeBarsHandle } from '@/components/chrome/LandscapeBars';
@@ -169,6 +171,24 @@ export function EditorView() {
     userPreferences,
     sessionCommunity,
   } = ctx;
+  // "Made with liveplanner" for a link's visitor, in the bottom bar and the embed's row (liveworkspace/docs/specs/
+  // 022-interface-design/made-with.md "Who sees it"); never before the session is known, nor in a workbench.
+  // Teams are read only for a link's visitor: the owner and members never pay for the token read.
+  const tokenTeams = useTokenTeams(
+    !!accountUserId && (sessionShareCode !== null || sessionCommunity !== null),
+  );
+  const madeWith =
+    hydrated &&
+    !workbench &&
+    showsMadeWith({
+      isOwner: ctx.isOwner,
+      shareCode: sessionShareCode,
+      community: sessionCommunity !== null,
+      signedIn: !!accountUserId,
+      canEdit: ctx.can.level === 'edit',
+      teamId: ctx.projectTeamId ?? null,
+      teamIds: tokenTeams.map((t) => t.id),
+    });
   // A Community link's `?copy=1` (editor-view-hooks), and whether the plan is public, for the Share button's colour.
   const headerCommunity = useHeaderCommunity(ctx);
   // UI scale (docs/specs/007-editor/ui-scale.md): desktop only, and a dragged Settings slider's patch wins.
@@ -268,7 +288,11 @@ export function EditorView() {
     onTakeOffline,
     visibilityActions,
   });
-  const footer = renderEditorTabBar(ctx, { selectTab, barsShown: landscapeBars.shown });
+  const footer = renderEditorTabBar(ctx, {
+    selectTab,
+    barsShown: landscapeBars.shown,
+    madeWith,
+  });
   // The bars handle, at the canvas's top-right corner: only on a phone held sideways (CSS), and only
   // where there are bars to fold (not in zen, an embed or the workbench frame).
   const landscapeBarsHandle =
@@ -529,6 +553,7 @@ export function EditorView() {
                                                     tabs={tabs}
                                                     activeId={activeId}
                                                     shareCode={sessionShareCode}
+                                                    madeWith={madeWith}
                                                     onSelectTab={selectTab}
                                                   />
                                                 ) : null}

@@ -115,6 +115,8 @@ export function editorViewFooter(
     isOffline: boolean;
     selectTab: ReturnType<typeof useSelectTab>;
     landscapeShown: boolean;
+    // "Made with livediagram" at the bar's right, for a link's visitor (showsMadeWith).
+    madeWith: boolean;
   },
 ): ReactNode {
   const {
@@ -173,6 +175,7 @@ export function editorViewFooter(
                 )
               : undefined
           }
+          madeWith={view.madeWith}
           tabs={tabs}
           activeId={activeId}
           // Clicking an avatar in a presence stack opens the Collaborators

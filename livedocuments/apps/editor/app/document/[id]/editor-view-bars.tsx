@@ -122,6 +122,8 @@ function EditorViewFooterBar(view: {
   isOffline: boolean;
   landscapeShown: boolean;
   onSelectTab: (tabId: string) => void;
+  // "Made with livedocuments" at the bar's right, for a link's visitor (showsMadeWith).
+  madeWith?: boolean;
 }) {
   const chrome = useEditorChromeStore();
   const hidden = useEditorChrome((s) => s.zenMode || s.embedMode);
@@ -167,6 +169,7 @@ function EditorViewFooterBar(view: {
     <LandscapeBarFold shown={view.landscapeShown}>
       <AreaErrorBoundary area="TabBar" fallback="panel">
         <TabBarWithConnect
+          madeWith={view.madeWith ?? false}
           workbenchLink={
             inWorkbench && documentId
               ? (labelled) => (

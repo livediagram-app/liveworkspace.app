@@ -35,6 +35,8 @@ import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoC
 import { useCommunityState } from '@/lib/community-state-store';
 import { designIsPublic } from '@/lib/community-public';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
+import { showsMadeWith } from '@liveworkspace/workbench/lib/made-with';
+import { useTokenTeams } from '@/lib/explorer-host';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 
 import { LandscapeBarsHandle } from '@/components/chrome/LandscapeBars';
@@ -203,6 +205,24 @@ export function EditorView() {
     userPreferences,
     sessionCommunity,
   } = ctx;
+  // "Made with livedesign" for a link's visitor, in the bottom bar and the embed's row (liveworkspace/docs/specs/
+  // 022-interface-design/made-with.md "Who sees it"); never before the session is known, nor in a workbench.
+  // Teams are read only for a link's visitor: the owner and members never pay for the token read.
+  const tokenTeams = useTokenTeams(
+    !!accountUserId && (sessionShareCode !== null || sessionCommunity !== null),
+  );
+  const madeWith =
+    hydrated &&
+    !workbench &&
+    showsMadeWith({
+      isOwner: ctx.isOwner,
+      shareCode: sessionShareCode,
+      community: sessionCommunity !== null,
+      signedIn: !!accountUserId,
+      canEdit: ctx.can.level === 'edit',
+      teamId: ctx.designTeamId ?? null,
+      teamIds: tokenTeams.map((t) => t.id),
+    });
   // `?copy=1` from the Community's Make a Copy (docs/specs/025-community/community.md "Viewing a post's design").
   useAutoCopyParam({
     hydrated,
@@ -344,6 +364,7 @@ export function EditorView() {
     isOffline,
     selectTab,
     landscapeShown: landscapeBars.shown,
+    madeWith,
   });
 
   // The bars handle, at the canvas's top-right corner: only on a phone held sideways (CSS), and only
@@ -517,6 +538,7 @@ export function EditorView() {
                                       tabs={tabs}
                                       activeId={activeId}
                                       shareCode={sessionShareCode}
+                                      madeWith={madeWith}
                                       onSelectTab={selectTab}
                                     />
                                   ) : null}

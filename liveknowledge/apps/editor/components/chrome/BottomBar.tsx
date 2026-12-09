@@ -2,7 +2,7 @@ import { useButtonLabelsSetting } from '@liveworkspace/workbench/hooks/ui/useDoc
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import { TAB_BAR_CLASS } from '@liveworkspace/workbench/components/chrome/tab-shape';
-import { safeInlinePadding, safeInset } from '@liveknowledge/ui';
+import { MadeWith, safeInlinePadding, safeInset } from '@liveknowledge/ui';
 import { MenuErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { ChromeControls } from '@/components/chrome/ChromeControls';
 import { FooterMore } from '@/components/chrome/FooterMore';
@@ -65,6 +65,9 @@ type BottomBarProps = {
   workbenchLink?: ((labelled: boolean) => ReactNode) | undefined;
   // A phone: the three tabs are the row, and the bar's other items stand behind one More button.
   phone?: boolean;
+  // "Made with liveknowledge" before the right-hand cluster, for a share view's visitor (showsMadeWith,
+  // liveworkspace/docs/specs/022-interface-design/made-with.md). Not on a phone, whose row is the three views and More.
+  madeWith?: boolean;
 };
 
 // The editor's bottom bar (docs/specs/030-knowledgebase/page-surface.md "The footer"): the knowledgebase's three
@@ -82,6 +85,7 @@ export function BottomBar({
   pageMenu,
   workbenchLink,
   phone = false,
+  madeWith = false,
 }: BottomBarProps) {
   // Settings > Appearance > Button Labels: the footer's names beside its icons (a phone never shows them).
   const labelled = useButtonLabelsSetting();
@@ -110,6 +114,7 @@ export function BottomBar({
         {/* Shared right-hand cluster (Get Started, Tools, Settings, the notification list, the appearance), reused by
             the Explorer's bottom bar (docs/specs/007-editor/editor-app.md). Labelled here on desktop. On a phone the
             cluster stands behind More, without the list and the appearance (CHROME_PHONE_HIDDEN_PAIR). */}
+        {madeWith && !phone ? <MadeWith app="liveknowledge" size="xs" className="mx-2" /> : null}
         {phone ? (
           <>
             <FooterMore>
