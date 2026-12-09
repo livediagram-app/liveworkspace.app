@@ -40,7 +40,8 @@ import { useRegisterShownCards } from '@/hooks/plan/board-shown-store';
 import { RunRevealContext } from '@/hooks/plan/useCardRunReveal';
 import { usePlan } from './PlanContext';
 import { slotCardSize, slotColumnTemplate, slotColumnUnit, slotSetup } from './slot-board';
-import type { NewCard } from './AddCardPopover';
+import type { EntryAdd } from './CardEntryBox';
+import type { EntryCell } from './plan-board-view-values';
 import { useBoardSelection } from '@/hooks/plan/useBoardSelection';
 import { planBandTint, planPalette } from './plan-palette';
 import { columnTones } from './column-tones';
@@ -160,8 +161,8 @@ export function PlanBoardView({
   // so narrowing a 2,000-card board is not one long task (board-widgets.md "The board's filter"; blueprint
   // "Performance and limits"). The filter bar shows the new filter at once; the cards may show the old one a frame.
   const shownFilter = useDeferredValue(applied);
-  const [adding, setAdding] = useState<{ status: string; laneKey: string } | null>(null);
-  const closeAdding = useCallback(() => setAdding(null), []);
+  // The cell whose title box is open (docs/specs/026-plan/plan-board.md "Add a card"), and the card a chip started it with.
+  const [adding, setAdding] = useState<EntryCell | null>(null);
   // What this person has collapsed here, columns and swimlanes, remembered on this browser (docs/specs/026-plan/
   // plan-board.md "Collapse Column").
   const collapse = useBoardCollapsed(element.id);
@@ -414,26 +415,51 @@ export function PlanBoardView({
   const addInHead = simplified && !withLanes;
   // Add Card is offered: someone who may add, once loaded, on a board that takes new cards and some type to add.
   const mayAdd = canEditCards && !loading && !setup.archive && addTypes.length > 0;
-  // A new card at the foot of a cell, opened at once to be named (plan-board.md "Open an item").
+  // A titled card from a cell's title box, at the foot of the cell (after the one the box made last), opened in full
+  // only when asked (plan-board.md "Add a card").
   const addInto =
-    (status: string, lane: LaneHead | undefined, cell: readonly Item[]) =>
-    ({ type, fields }: NewCard) => {
+    (status: string, lane: LaneHead | undefined, cell: readonly Item[]): EntryAdd =>
+    ({ type, fields, template }, { open, after }) => {
       const id = newItemId();
       void plan?.addItem({
         id,
         type,
         fields: { ...fields, ...(withLanes ? laneMove(lane).set : {}) },
         status: cellStatus(setup, status, lane),
-        after: cell[cell.length - 1]?.id ?? null,
+        after: after ?? cell[cell.length - 1]?.id ?? null,
+        // Every card the box makes from a template counts it as used (item-types.md "Telemetry").
+        ...(template ? { template } : {}),
       });
-      plan?.openNewItem(id);
+      const label = types.find((t) => t.id === type)?.label ?? 'Card';
+      plan?.announce(`${label} added to ${columnName(status)}`);
+      if (open) plan?.openItem(id);
+      return id;
     };
+  // The box closed: on Escape, focus goes back to its cell's Add Card.
+  const closeAdding = (how: 'cancel' | 'done') => {
+    const was = adding;
+    setAdding(null);
+    if (how !== 'cancel' || !was) return;
+    requestAnimationFrame(() =>
+      boardRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-plan-status="${CSS.escape(was.status)}"][data-plan-lane="${CSS.escape(was.laneKey)}"] [data-add-card-trigger]`,
+        )
+        ?.focus(),
+    );
+  };
 
   // Collapse or expand a column, gliding (column-move-flip.ts), focus following to the other chevron.
   const toggleColumn = (columnId: string) => {
     columnMove.beforeResize(columnId);
     focusToggleRef.current = columnId;
     collapse.toggleColumn(columnId, new Set(setup.columns.map((c) => c.id)));
+  };
+  // Opens a cell's title box (Add Card, the N key, a chip): a collapsed column opens first, so the box can show.
+  const startAdding = (cell: EntryCell) => {
+    const column = setup.columns.find((c) => c.status === cell.status);
+    if (column && shutColumns.has(column.id)) toggleColumn(column.id);
+    setAdding(cell);
   };
   // The gap a card would land in: one dragged on this board, or one held over it from another board.
   const held =
@@ -490,6 +516,7 @@ export function PlanBoardView({
     addInHead,
     mayAdd,
     adding,
+    startAdding,
     closeAdding,
     addInto,
     toneOf,

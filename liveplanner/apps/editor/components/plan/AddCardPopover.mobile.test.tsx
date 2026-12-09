@@ -23,8 +23,8 @@ function sheet() {
 describe('Add a card on a phone', () => {
   it('starts on its first choice and closes on Escape, focus back on its button', () => {
     const { onClose, anchor } = sheet();
-    expect(screen.getByRole('dialog', { name: 'Add a card' })).toBeTruthy();
-    const first = screen.getByRole('dialog', { name: 'Add a card' }).querySelector('[data-option]');
+    expect(screen.getByRole('dialog', { name: 'Add a Card' })).toBeTruthy();
+    const first = screen.getByRole('dialog', { name: 'Add a Card' }).querySelector('[data-option]');
     expect(document.activeElement).toBe(first);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);

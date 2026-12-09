@@ -17,13 +17,19 @@ const plan = {
 };
 vi.mock('./PlanContext', () => ({ usePlan: () => plan }));
 
+const onStart = vi.fn();
 afterEach(() => vi.clearAllMocks());
 
 const palette = planPalette('light');
 const projection = projectBoard(setup, new Map(), undefined, ITEM_TYPES, statusNames);
 const chips = (types = ITEM_TYPES.slice(0, 2)) =>
   render(
-    <BoardCardTypeChips setup={setup} projection={projection} types={types} palette={palette} />,
+    <BoardCardTypeChips
+      projection={projection}
+      types={types}
+      palette={palette}
+      onStart={onStart}
+    />,
   );
 
 describe('the card type chips', () => {
@@ -49,7 +55,7 @@ describe('the card type chips', () => {
     expect(buttons[3]!.getAttribute('aria-label')).toBe('Add an Idea');
   });
 
-  it('adds a card and opens it on a click, announcing where it went', () => {
+  it('opens the type’s title box in its column on a click, making no card yet (Work Tracker 1642)', () => {
     const task = ITEM_TYPES.find((t) => t.id === 'task')!;
     chips([task]);
     const button = screen.getByRole('button', { name: 'Add a Task' });
@@ -57,21 +63,22 @@ describe('the card type chips', () => {
       fireEvent.pointerDown(button, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
       fireEvent.pointerUp(window, { pointerId: 1, clientX: 0, clientY: 0 });
     });
-    expect(plan.addItem).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'task', status: 'todo', after: null }),
-    );
-    const id = (plan.addItem.mock.calls[0]![0] as { id: string }).id;
-    expect(plan.openNewItem).toHaveBeenCalledWith(id);
-    expect(plan.announce).toHaveBeenCalledWith('Task added to To Do');
-    // The pointer's own click event is the drag hook's: it adds no second card.
+    expect(onStart).toHaveBeenCalledWith({
+      status: 'todo',
+      laneKey: projection.lanes[0]!.key,
+      start: { type: 'task', fields: { title: 'New task' } },
+    });
+    expect(plan.addItem).not.toHaveBeenCalled();
+    expect(plan.openNewItem).not.toHaveBeenCalled();
+    // The pointer's own click event is the drag hook's: it opens nothing twice.
     fireEvent.click(button, { detail: 1 });
-    expect(plan.addItem).toHaveBeenCalledTimes(1);
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  it('adds one from the keyboard', () => {
+  it('opens it from the keyboard', () => {
     chips([ITEM_TYPES.find((t) => t.id === 'task')!]);
     fireEvent.click(screen.getByRole('button', { name: 'Add a Task' }), { detail: 0 });
-    expect(plan.addItem).toHaveBeenCalledTimes(1);
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a double-click from renaming the board', () => {
@@ -79,10 +86,10 @@ describe('the card type chips', () => {
     render(
       <div onDoubleClick={onDoubleClick}>
         <BoardCardTypeChips
-          setup={setup}
           projection={projection}
           types={ITEM_TYPES.slice(0, 1)}
           palette={palette}
+          onStart={onStart}
         />
       </div>,
     );

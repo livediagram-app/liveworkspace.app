@@ -141,6 +141,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Plan·Opened',
   // Automations (docs/specs/026-plan/automations.md "Telemetry"): Run Rule on a card ('Ran', type AutomationManual).
   'Plan·Ran',
+  // A saved filter removed, and a new card taken away again because it closed untouched ('Removed', type
+  // UntouchedCard, docs/specs/026-plan/plan-board.md "Closed untouched, it was never added").
   'Plan·Removed',
   // Saved filters renamed, cards selected, a saved filter applied (docs/specs/026-plan/board-widgets.md "Saved filters",
   // plan-board.md "Several cards at once").

@@ -1,13 +1,11 @@
 // A board's card type chips (docs/specs/026-plan/plan-board.md "Card type chips"): who sees them and where, and the
-// cell a chip's click adds its card to. Pure, so the role and place rules are tested without a board.
+// cell a chip's click opens its title box in. Pure, so the role and place rules are tested without a board.
 import {
   typeIn,
   type BoardProjection,
-  type ItemFields,
   type ItemTypeDef,
   type PlanBoardSetup,
 } from '@liveplanner/items';
-import { cellStatus, laneMove } from './plan-board-moves';
 import { newCardStatus } from './new-card-status';
 
 // Above this many types the chips drop their names and keep their little cards (the tooltip names each).
@@ -39,41 +37,17 @@ export function chipsShown(input: {
   );
 }
 
-type ChipCard = {
-  type: string;
-  fields: ItemFields;
-  status: string;
-  after: string | null;
-  // The column it lands in, for the announcement.
-  columnName: string;
-};
-
-// A chip's click: a card of the type at the end of the column of its starting status when the board has one, else
-// the board's first column, in the first row (taking the row's field). `start` is a card template's values (the Add
-// a Card menu's pick, card-template-start.ts), under the row's field. Null on a board with no columns.
-export function chipClickCell(
-  setup: PlanBoardSetup,
+// The cell a chip's click opens its title box in (plan-board.md "Card type chips", "Add a card"): the column of the
+// type's starting status when the board has one, else the board's first column, in the first row. Null on a board with
+// no columns.
+export function chipEntryCell(
   projection: BoardProjection,
   types: readonly ItemTypeDef[],
   typeId: string,
   statusNames: ReadonlyMap<string, string>,
-  start?: ItemFields,
-): ChipCard | null {
-  const def = typeIn(types, typeId);
-  const starting = newCardStatus(def, statusNames);
+): { status: string; laneKey: string } | null {
+  const starting = newCardStatus(typeIn(types, typeId), statusNames);
   const col = projection.columns.find((c) => c.column.status === starting) ?? projection.columns[0];
   if (!col) return null;
-  const lane = projection.lanes[0];
-  const cell = col.lanes.find((l) => l.laneKey === lane?.key)?.items ?? [];
-  return {
-    type: def.id,
-    fields: {
-      title: def.newTitle,
-      ...start,
-      ...(projection.swimlanes ? (laneMove(lane).set ?? {}) : {}),
-    },
-    status: cellStatus(setup, col.column.status, lane),
-    after: cell[cell.length - 1]?.id ?? null,
-    columnName: col.column.name,
-  };
+  return { status: col.column.status, laneKey: projection.lanes[0]?.key ?? '' };
 }

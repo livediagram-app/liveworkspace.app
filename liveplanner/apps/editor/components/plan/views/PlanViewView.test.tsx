@@ -218,7 +218,7 @@ describe('plan views', () => {
     const cards = [item({ title: 'a', status: 'done' }), item({ title: 'b', status: 'todo' })];
     draw('metric:progress', planWith(cards));
     expect(screen.getByRole('group', { name: 'Completion, every card' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: '50% done, 1 of 2' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '1 of 2 cards done, 50%' })).toBeTruthy();
     cleanup();
     draw('metric:progress', planWith(cards, { statusPhases: new Map() }));
     expect(screen.getByText('No done column')).toBeTruthy();

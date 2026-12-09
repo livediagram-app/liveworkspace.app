@@ -26,11 +26,9 @@ export function planBoardColumnHeads(v: PlanBoardViewValues) {
     frameColumn,
     addInHead,
     mayAdd,
-    addTypes,
     adding,
     lanes,
-    closeAdding,
-    addInto,
+    startAdding,
     shutColumns,
     toneOf,
     toggleColumn,
@@ -55,15 +53,12 @@ export function planBoardColumnHeads(v: PlanBoardViewValues) {
             <AddCardButton
               compact
               palette={palette}
-              types={addTypes}
               label={`Add a card to ${col.column.name}`}
               open={adding?.status === col.column.status && adding.laneKey === lanes[0]?.key}
-              onClosed={closeAdding}
-              onAdd={addInto(
-                col.column.status,
-                lanes[0],
-                col.lanes.find((l) => l.laneKey === lanes[0]?.key)?.items ?? [],
-              )}
+              // The title box opens at the foot of the column's cell (PlanBoardGrid).
+              onStart={() =>
+                startAdding({ status: col.column.status, laneKey: lanes[0]?.key ?? '' })
+              }
             />
           ) : null
         }

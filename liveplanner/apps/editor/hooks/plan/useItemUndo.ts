@@ -6,6 +6,7 @@ import {
   EMPTY_JOURNAL,
   journalAfterRedo,
   journalAfterUndo,
+  journalDrop,
   journalLiveRedo,
   journalPush,
   journalRedoTarget,
@@ -47,6 +48,17 @@ export function useItemUndo(history: {
       setJournal((j) => journalPush(j, step, { ...now, branch: now.branch + 1, futureLength: 0 }));
     },
     [clearRedo, atRef],
+  );
+
+  // Takes a step out as if it was never made (a new card closed untouched, journalDrop).
+  const drop = useCallback(
+    (step: ItemUndoStep) => {
+      const next = journalDrop(journalRef.current, step);
+      if (next === journalRef.current) return;
+      journalRef.current = next;
+      setJournal(next);
+    },
+    [journalRef],
   );
 
   const live = journalLiveRedo(journal, at);
@@ -97,6 +109,7 @@ export function useItemUndo(history: {
 
   return {
     push,
+    drop,
     mark,
     undo,
     redo,

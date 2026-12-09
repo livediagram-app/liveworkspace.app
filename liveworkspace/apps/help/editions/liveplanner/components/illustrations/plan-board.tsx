@@ -37,7 +37,7 @@ export function PlanBoardScene() {
     <Scene w={480} h={300}>
       <ChromeCard x={bx} y={6} w={bw} h={258} r={8} />
       <BoardHeader x={bx} y={6} w={bw} title="Kanban" types={types} account={false}>
-        <CompletionWidget x={wx} y={6 + 5.5} pct={40} of="2/5" />
+        <CompletionWidget x={wx} y={6 + 5.5} done={2} total={5} />
       </BoardHeader>
       <AccountCard
         right={bx + bw - 4}

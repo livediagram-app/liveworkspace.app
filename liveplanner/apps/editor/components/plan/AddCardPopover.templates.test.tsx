@@ -70,7 +70,7 @@ describe('Add a Card with card templates', () => {
     expect(screen.getByRole('menu').className).toContain('w-80');
   });
 
-  it('adds a card filled in from the template, and counts it', () => {
+  it('hands over a card filled in from the template, counting nothing until a card is made', () => {
     const { onAdd, onClose } = menu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Task from Bug Report' }));
     expect(onClose).toHaveBeenCalled();
@@ -79,7 +79,8 @@ describe('Add a Card with card templates', () => {
       fields: { title: 'Bug: ', description: 'Steps to reproduce', labels: ['bug'] },
       template: 'tp-bug-report',
     });
-    expect(track).toHaveBeenCalledWith('Plan', 'Used', 'CardTemplate');
+    // The pick may only start a title box: addItem counts the template when the card is made.
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('keeps the type’s own row a blank card, uncounted as a template', () => {
@@ -99,25 +100,36 @@ describe('Add a Card with card templates', () => {
     expect(document.activeElement).toBe(rows[2]);
   });
 
-  it('shows a plan without templates exactly as before', () => {
+  it('shows a plan without templates as its types alone, each saying what it is for', () => {
     menu([task, note]);
-    expect(screen.getAllByRole('menuitem').map((r) => r.getAttribute('aria-label'))).toEqual([
-      'Task',
-      'Note',
-    ]);
-    expect(screen.getByRole('menu').className).toContain('w-56');
+    const rows = screen.getAllByRole('menuitem');
+    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual(['Task', 'Note']);
+    // What the type is for, never how many fields it holds (Work Tracker 1644).
+    expect(rows[0]!.textContent).toContain('A piece of work with an owner and a due date');
+    expect(rows[0]!.getAttribute('aria-description')).toBe(
+      'A piece of work with an owner and a due date',
+    );
+    expect(rows[0]!.textContent).not.toMatch(/\d+ fields?/);
+    // The wider menu, so a purpose reads whole.
+    expect(screen.getByRole('menu').className).toContain('w-80');
   });
 });
 
 describe('a card type chip of a type with templates', () => {
   const palette = planPalette('light');
+  const onStart = vi.fn();
   const projection = projectBoard(setup, new Map(), undefined, plan.types, statusNames);
   const chips = (types: readonly ItemTypeDef[]) =>
     render(
-      <BoardCardTypeChips setup={setup} projection={projection} types={types} palette={palette} />,
+      <BoardCardTypeChips
+        projection={projection}
+        types={types}
+        palette={palette}
+        onStart={onStart}
+      />,
     );
 
-  it('opens Add a Card with that type alone, blank first, and adds the pick where a chip adds', () => {
+  it('opens Add a Card with that type alone, blank first, and opens the title box with the pick', () => {
     chips([templated]);
     const chip = screen.getByRole('button', { name: 'Add a Task' });
     expect(chip.getAttribute('aria-haspopup')).toBe('menu');
@@ -129,19 +141,21 @@ describe('a card type chip of a type with templates', () => {
       'Task from Bug Report',
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Task from Bug Report' }));
-    expect(plan.addItem).toHaveBeenCalledWith(
-      expect.objectContaining({
+    expect(onStart).toHaveBeenCalledWith({
+      status: 'todo',
+      laneKey: projection.lanes[0]!.key,
+      start: expect.objectContaining({
         type: 'task',
-        status: 'todo',
+        template: 'tp-bug-report',
         fields: expect.objectContaining({ title: 'Bug: ', labels: ['bug'] }),
       }),
-    );
-    expect(plan.openNewItem).toHaveBeenCalled();
-    expect(plan.announce).toHaveBeenCalledWith('Task added to To Do');
+    });
+    expect(plan.addItem).not.toHaveBeenCalled();
+    expect(plan.openNewItem).not.toHaveBeenCalled();
     expect(screen.queryByRole('menuitem')).toBeNull();
   });
 
-  it('opens it from a pointer press too, and still adds at once for a type without templates', () => {
+  it('opens it from a pointer press too, and goes straight to the title box for a type without templates', () => {
     chips([templated, note]);
     const chip = screen.getByRole('button', { name: 'Add a Task' });
     act(() => {
@@ -152,7 +166,9 @@ describe('a card type chip of a type with templates', () => {
     expect(plan.addItem).not.toHaveBeenCalled();
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Add a Note' }), { detail: 0 });
-    expect(plan.addItem).toHaveBeenCalledWith(expect.objectContaining({ type: 'note' }));
+    expect(onStart).toHaveBeenCalledWith(
+      expect.objectContaining({ start: { type: 'note', fields: { title: 'New note' } } }),
+    );
   });
 
   it('is never offered to a Viewer: no chips without the right to add cards', () => {
@@ -186,11 +202,11 @@ describe('New {Type} of a type with templates', () => {
     fireEvent.click(button);
     expect(onAdd).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Task from Bug Report' }));
-    expect(onAdd).toHaveBeenCalledWith('task', {
-      title: 'Bug: ',
-      description: 'Steps to reproduce',
-      labels: ['bug'],
-    });
+    expect(onAdd).toHaveBeenCalledWith(
+      'task',
+      { title: 'Bug: ', description: 'Steps to reproduce', labels: ['bug'] },
+      'tp-bug-report',
+    );
   });
 
   it('makes a card at once for a type without templates', () => {

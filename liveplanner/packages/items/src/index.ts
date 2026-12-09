@@ -4,6 +4,7 @@
 export * from './item';
 export * from './card-text';
 export * from './item-types';
+export * from './type-purposes';
 export * from './blocked-by';
 export * from './glyphs';
 export * from './tab-glyphs';

@@ -5,8 +5,7 @@
 // for someone who may add cards. No cog: the column is set up on the board's own tab.
 import type { ReactNode } from 'react';
 import type { ProjectedColumn } from '@liveplanner/items';
-import { CountBadge } from '@liveplanner/ui';
-import { plural } from '@liveplanner/project';
+import { ColumnCountBadge } from './ColumnCountBadge';
 import type { PlanPalette } from './plan-palette';
 import { COLUMN_ATTR } from './column-move-flip';
 import { PLAN_HEADING_STYLE } from '@/lib/plan-font';
@@ -51,17 +50,7 @@ export function SlotColumnHeader({
       >
         {column.name}
       </span>
-      <CountBadge
-        background={col.overLimit ? palette.warningBg : palette.surface}
-        color={col.overLimit ? palette.warning : palette.muted}
-        label={
-          column.wipLimit
-            ? `${col.count} of a WIP limit of ${column.wipLimit}${col.overLimit ? ', over the limit' : ''}`
-            : plural(col.count, 'item')
-        }
-      >
-        {column.wipLimit ? `${col.count} / ${column.wipLimit}` : col.count}
-      </CountBadge>
+      <ColumnCountBadge col={col} palette={palette} />
       {add ? <span className="ml-auto flex shrink-0">{add}</span> : null}
     </div>
   );

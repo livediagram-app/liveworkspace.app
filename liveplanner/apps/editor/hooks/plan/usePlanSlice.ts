@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { Element, Tab } from '@liveplanner/project';
 import type {
@@ -187,7 +187,20 @@ export function usePlanSlice(opts: {
     restoreItem,
     emptyTrash,
     requiredGate,
+    discardUntouched,
   } = usePlanItemWrites(planItems, itemTypes, setOpenItemId);
+  // The card just made and open now, read as its panel closes or another card opens: a chip drag's, a palette's or a
+  // Gantt Add Card's still untouched then is removed (docs/specs/026-plan/plan-board.md "A card just made opens at
+  // once"). Others made to be named (New {Type}) are not drafts, and stay.
+  const freshRef = useRef<string | null>(null);
+  const leaveFresh = useCallback(
+    (next: string | null) => {
+      const was = freshRef.current;
+      freshRef.current = null;
+      if (was && was !== next) void discardUntouched(was);
+    },
+    [discardUntouched],
+  );
   // The tabs read when called, and a field's filters taken off them as one canvas commit (docs/specs/026-plan/
   // item-types.md "Edit Field": Filters on the field). Answers whether any came off: only then is a step made.
   const planTabs = useCallback(() => readTabsRef.current?.() ?? NO_TABS, [readTabsRef]);
@@ -218,12 +231,16 @@ export function usePlanSlice(opts: {
     select,
   });
 
-  const openItem = useCallback((itemId: string, via?: ItemOpenVia) => {
-    setOpenItemId(itemId);
-    setFreshItemId(null);
-    setItemTrail((trail) => (via ? stepTrail(trail, itemId) : [itemId]));
-    track('Plan', 'Opened', via ?? 'Item');
-  }, []);
+  const openItem = useCallback(
+    (itemId: string, via?: ItemOpenVia) => {
+      leaveFresh(itemId);
+      setOpenItemId(itemId);
+      setFreshItemId(null);
+      setItemTrail((trail) => (via ? stepTrail(trail, itemId) : [itemId]));
+      track('Plan', 'Opened', via ?? 'Item');
+    },
+    [leaveFresh],
+  );
 
   // A card this person just made (Add Card, a palette card placed in a column, New {Type} on a card): opened at
   // once, its title selected to be named (docs/specs/026-plan/plan-board.md "Open an item"). Never for a card
@@ -232,6 +249,7 @@ export function usePlanSlice(opts: {
     (itemId: string, via?: ItemOpenVia) => {
       openItem(itemId, via);
       setFreshItemId(itemId);
+      freshRef.current = itemId;
       // Keys typed before its title takes focus are held for it (fresh-title-keys.ts).
       armFreshTitleKeys();
     },
@@ -420,6 +438,7 @@ export function usePlanSlice(opts: {
     freshItemId,
     itemTrail,
     closeItem: () => {
+      leaveFresh(null);
       setOpenItemId(null);
       setFreshItemId(null);
     },

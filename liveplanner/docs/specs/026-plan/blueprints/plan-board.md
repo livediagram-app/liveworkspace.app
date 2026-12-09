@@ -255,7 +255,27 @@ PlanBoardHeader.tsx      title, count, progress, unplaced chip and its tray, vot
 BoardTitle.tsx           the title, or while renaming an input (`BOARD_TITLE_MAX` 80, selected on open);
                          Enter or blur saves the trimmed non-empty name through onSetup(..., 'Title'),
                          Escape cancels, a `closed` ref keeps the trailing blur from saving a cancel
-AddCardButton.tsx        a cell's + Add Card; opens AddCardPopover (or when the N key asks)
+AddCardButton.tsx        a cell's + Add Card (or a slot column's compact +): a plain trigger calling `onStart`; the
+                         board's `adding` state opens the cell's CardEntryBox in its place (spec "Add a card")
+CardEntryBox.tsx         the title box (spec "Add a card", Work Tracker 1642): a card-shaped `<textarea rows=1>`
+                         ("Card title", `maxLength` ITEM_TITLE_MAX, `enterKeyHint="enter"`) focused on mount
+                         (`focus()`, so a scrolling body brings it into view), a stripe of the type's colour; under it
+                         the type chip (a button opening AddCardPopover `heading="Card Type"` hung from it, a plain
+                         label when `entryChoosable(types)` is false), each in a HoverCard titled by its label
+                         (`ENTRY_CHIP_HINT` / `ENTRY_LABEL_HINT`, the chip's off while its menu is open); the box is
+                         `@container/entry` and the chip's name span (`data-card-entry-type-name`) takes
+                         `ENTRY_NARROW_NAME` (`@max-[13rem]/entry:sr-only`), so a box under 13rem (a slot column,
+                         ~160 px) shows only the small card; Open (`aria-disabled` while empty) and Add.
+                         Keys through `entryKey(e)`: 'add' saves and clears (the box stays, focus kept), 'open' saves
+                         through `onAdd(card, { open: true })` then closes, 'cancel' closes (focus back to the Add
+                         Card trigger by the board). `useClickOutside(box, …, true, '[data-add-card-menu],
+                         [data-card-entry-menu]')` saves a typed title, then closes. `onKeyDown`, `onPointerDown`
+                         stop propagation (the board's and canvas's shortcuts never see the typing).
+card-entry.ts            pure: `entryDefaultType(types, status)` (the first whose `defaultStatusOf` is the status,
+                         else the first `typeAllowsStatus`, else the first), `entryTitle(raw)` (line breaks to spaces,
+                         trimmed, '' when blank), `entryKey(e)` ('add' Enter, 'open' Shift+Enter, 'cancel' Escape,
+                         null otherwise or while composing), `entryChoosable(types)` (more than one type, or any
+                         `hasTemplates`), `entryChipLabel(start, types)` ("Bug" or "Bug · Crash")
 header-arrival.ts        the header's fan-in (spec "The header arrives laid out, then fans in"): a chip, widget or
                          zone button takes `HEADER_ARRIVAL_CLASS` (`[[data-header-arriving]_&]:animate-header-in
                          stagger-enter`) and `headerArrivalIndex(i)` (`--stagger-i`); `headerArrivalRow` sets
@@ -349,7 +369,9 @@ SlotColumnHeader.tsx     a slot column's sticky head: a colour dot (the column's
 plan-board-columns.ts    layout 'slot' (inSlot, not a phone, not covering): `minmax(SLOT_COLUMN_MIN_PX * w px, w fr)`,
                          SLOT_COLUMN_MIN_PX 160, the grid's gap 8 px (SLOT_COLUMN_GAP_PX) and the body `scroll-edge-fade`
 AddCardPopover.tsx       Add a Card: the board's types, each followed by its card templates (item-types.md blueprint
-                         "The add-card picker"), as OptionRows in the shared PortalMenu (BottomSheet on a phone)
+                         "The add-card picker"), as OptionRows in the shared PortalMenu (BottomSheet on a phone);
+                         a type row's detail is `typePurpose(type)` (item-types.md blueprint "Type purposes"), its
+                         accessible name the type's name; `heading` (default "Add a Card") names the menu
 PlanCardMenu.tsx         a card's right-click menu on the shared ContextMenu (Open, Duplicate, Move to, Delete) and PlanCardMenuHost
 PlanCardFace.tsx         a card face (custom fields as chips where Display places them; its gathered votes read-only)
 card-face-custom-bit.tsx a custom field's bit on the face (`customFieldBit`, a plain function the face's `pill` calls)
@@ -797,9 +819,15 @@ PLAN_HANDWRITING_EX`). A heading opts in with `PLAN_HEADING_STYLE` (`font-family
 - Cursors (`components/plan/board-cursors.ts`): `planCardCursor(interactive, canEditCards)` is `grab` for an
   Editor or a Participant, `pointer` for a Viewer, nothing out of Plan mode; `planBoardBodyCursor(interactive)`
   sets `default` on the board body, which otherwise inherits the canvas's `cursor-grab`.
-- WIP over: count chip uses `--warning` tokens, column head text "Over WIP limit".
+- WIP over: count chip uses `--warning` tokens, column head text "Over work limit".
+- Column head count against a limit (Work Tracker 1644): `CountBadge` "3 / 4" inside a `HoverCard` (`pressWithText`)
+  titled `limitWords(count, limit)` ("3 of 4 max", "5 of 4 max, over the limit") over `LIMIT_HINT` ("This column's
+  work limit (WIP limit): the most cards it should hold at once, so work is finished before more starts."); the
+  badge's `label` is the same words. Both live in `components/plan/widgets/widget-hints.ts` (pure). A collapsed
+  column's strip keeps its spoken "3 of a WIP limit of 4".
 - Empty board: first column shows the open add field with "Add your first item".
-- Copy: "Add Card", "Add Your First Card", "Add a Card", "Or type a title and press Enter", "Open",
+- Copy: "Add Card", "Add Your First Card", "Add a Card", "Card Type", "Card title", "Add", "Open in Full", "Add it and
+  open the whole card. Shift+Enter.", "{Type} added to {Column}", "Open",
   "Duplicate", "Delete", "Card duplicated", "Card deleted", "Not on this board", "Move to", "Hidden until reveal", "Reveal", "Votes left: 3",
   "Item not found", "Remove card", "Only mine", "Column", "WIP Limit", "Counts as Done",
   "Move Left", "Move Right", "+ Add Column After", "Remove Column", "Remove", "Column actions", "Columns",
@@ -1121,13 +1149,34 @@ Setup Board's Suggested States sends `ColumnAddedSuggested` once a press.
 | `RUN_REVEAL_TRANSITION`    | 8                  | `useCardRunReveal.ts`: near runs of a commit drawn as a transition past it  |
 | `BIG_ITEMS_CHANGE`         | 200                | `usePlanItems.ts`: items a store change touches before it is a transition   |
 
+- Card entry (spec "Add a card"): PlanBoardView's `adding` is `{ status, laneKey, start?: NewCard } | null`;
+  `startAdding(status, laneKey, start?)` sets it (expanding the column first when it is collapsed). The cell whose
+  column status and lane match draws `CardEntryBox` in place of its AddCardButton (a slot board's cell draws it at
+  its foot though its + lives in the head). `addInto(status, lane, cell)` returns `(card, { open?, after? })`: it mints
+  the id, `addItem`s `{ ...card.fields, ...laneSet }` in `cellStatus(...)` after `after ?? cell's last id` (the box
+  passes the id it made last, so five quick Enters keep their order before the store re-renders), announces
+  "{Type} added to {Column}", and only with `open` calls `openItem(id)`. `closeAdding()` clears it and, on a cancel,
+  focuses the cell's `[data-add-card-trigger]`. BoardCardTypeChips' click calls `startAdding` with
+  `chipEntryCell(projection, types, typeId, statusNames)`'s cell and `newCardOf(type, template?)` instead of adding.
 - New cards open: `PlanContextValue.openNewItem(id, via?)` (usePlanSlice) opens the card and records it as
   `freshItemId`; `openItem` and `closeItem` clear it. Callers mint the id (`newItemId()`) and pass it to
-  `addItem`: Add Card (PlanBoardView), a chip's click (BoardCardTypeChips), a chip's drop through the target's
+  `addItem`: a chip's drop through the target's
   `addCard` (usePlanBoardDrop), New {Type}
   (PlanSheetsHost `onAddLinked`). PlanSheetsHost passes `fresh={freshItemId === item.id}` to ItemPanel, whose
   `useTitleFocus` (desktop and `canEdit` only, a frame after the Dialog's `initialFocus="container"` trap)
   focuses the title input with the caret at its end, or selects it when `fresh`.
+- Untouched new cards go (plan-board.md "Closed untouched, it was never added"): `addItem({ draft: true })` (the
+  target's `addCard` for a chip drag or palette drop, GanttAddCard for a blank card) writes with
+  `WriteOptions.onStep`, so usePlanItemWrites keeps the card's undo step by id. usePlanSlice holds the fresh id in a
+  ref; `closeItem`, and `openItem` of another card, call `discardUntouched(id)`, which waits for the create to land,
+  then, when the card is still at `rev` 1 (no write by anyone since it was made), takes its step out of the timeline
+  (`PlanItems.dropUndo`, useItemUndo `drop`, `journalDrop` in item-undo-journal.ts: from the undo or redo side,
+  wherever it sits) and deletes it with `writeQuiet`, tracking `Plan` · `Removed` · `UntouchedCard`. A card whose
+  required fields were asked for, a practice card and any card not made as a draft are never removed. Tests:
+  usePlanSlice.untouched.test.ts, item-undo-journal.test.ts.
+- The card template counter: `addItem({ template })` tracks `Plan` · `Used` · `CardTemplate` once the card is made
+  (after the required fields gate), never the Add a Card menu's pick; the title box (PlanBoardView `addInto`, per
+  card saved), GanttAddCard and New {Type} (`onAddLinked`) pass it.
 - Typing ahead of a new card's panel (`fresh-title-keys.ts`): `openNewItem` calls `armFreshTitleKeys()`, which
   listens to `keydown` on `window` in the capture phase, ahead of every board and canvas shortcut. Until it is
   taken, each key of one printable character (no Ctrl, Cmd or Alt) is appended to a buffer and its default and

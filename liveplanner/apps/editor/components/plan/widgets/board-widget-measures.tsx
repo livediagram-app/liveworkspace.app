@@ -44,6 +44,8 @@ import {
   type WidgetPill,
 } from './board-widget-parts';
 import { keptStat } from './kept-stat';
+import { HoverCard } from '@liveplanner/ui';
+import { WIP_HINT, WIP_TITLE, wipSpoken } from './widget-hints';
 
 // What a count that reads the board's done columns keys on, beside the cards (kept-stat.ts).
 const doneKey = (setup: WidgetContext['setup']) => finishedStatuses(setup).join('\u0000');
@@ -52,57 +54,56 @@ export function wipWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.Eleme
   const { palette, projection } = ctx;
   const over = overWipColumns(projection);
   const most = Math.max(1, ...projection.columns.map((c) => c.count));
+  // In words, with a hover card saying what a work limit is (board-widgets.md "Widgets speak plainly").
   return (
-    <span
-      className={WIDGET_PILL}
-      style={
-        over > 0
-          ? {
-              borderColor: palette.warning,
-              color: palette.warning,
-              backgroundColor: palette.warningBg,
-            }
-          : pill
-      }
-      role="img"
-      aria-label={
-        over > 0
-          ? `${plural(over, 'column')} over ${over === 1 ? 'its' : 'their'} WIP limit`
-          : 'Every column within its WIP limit'
-      }
-    >
-      {/* A bar per column: its cards against its limit (or the busiest column), warning when over. */}
-      <span aria-hidden className="flex h-4 items-end gap-[2px]">
-        {projection.columns.map((c) => {
-          const limit = c.column.wipLimit;
-          const share = Math.min(1, c.count / (limit ?? most));
-          return (
-            <span
-              key={c.column.id}
-              className="w-[3px] rounded-full"
-              style={{
-                height: `${Math.max(2, Math.round(share * 16))}px`,
-                backgroundColor: c.overLimit
-                  ? palette.warning
-                  : limit
-                    ? palette.focus
-                    : palette.border,
-              }}
-            />
-          );
-        })}
+    <HoverCard title={WIP_TITLE} description={WIP_HINT} pressWithText>
+      <span
+        className={WIDGET_PILL}
+        style={
+          over > 0
+            ? {
+                borderColor: palette.warning,
+                color: palette.warning,
+                backgroundColor: palette.warningBg,
+              }
+            : pill
+        }
+        role="img"
+        aria-label={wipSpoken(over)}
+      >
+        {/* A bar per column: its cards against its limit (or the busiest column), warning when over. */}
+        <span aria-hidden className="flex h-4 items-end gap-[2px]">
+          {projection.columns.map((c) => {
+            const limit = c.column.wipLimit;
+            const share = Math.min(1, c.count / (limit ?? most));
+            return (
+              <span
+                key={c.column.id}
+                className="w-[3px] rounded-full"
+                style={{
+                  height: `${Math.max(2, Math.round(share * 16))}px`,
+                  backgroundColor: c.overLimit
+                    ? palette.warning
+                    : limit
+                      ? palette.focus
+                      : palette.border,
+                }}
+              />
+            );
+          })}
+        </span>
+        {over > 0 ? (
+          <>
+            <CountBadge size="md" background={palette.surface} color={palette.warning}>
+              {over}
+            </CountBadge>
+            over limit
+          </>
+        ) : (
+          'Within work limits'
+        )}
       </span>
-      {over > 0 ? (
-        <>
-          <CountBadge size="md" background={palette.surface} color={palette.warning}>
-            {over}
-          </CountBadge>
-          over WIP
-        </>
-      ) : (
-        'Within WIP'
-      )}
-    </span>
+    </HoverCard>
   );
 }
 

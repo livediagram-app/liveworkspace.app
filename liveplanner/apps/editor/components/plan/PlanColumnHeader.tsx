@@ -9,7 +9,8 @@
 // on hover, a press that moves picks the column up (useColumnDrag), and focused, Alt+Shift+Left/Right move it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlanBoardSetup, ProjectedColumn } from '@liveplanner/items';
-import { CountBadge, SettingsIcon } from '@liveplanner/ui';
+import { SettingsIcon } from '@liveplanner/ui';
+import { ColumnCountBadge } from './ColumnCountBadge';
 import { PlanColumnPopover } from './PlanColumnPopover';
 import {
   subscribeColumnSettingsRequest,
@@ -19,7 +20,6 @@ import type { PlanPalette } from './plan-palette';
 import { columnHeadStyle } from './column-part';
 import { COLUMN_ATTR } from './column-move-flip';
 import { COLUMN_HEAD_ATTR, columnMoveKey, type ColumnReorder } from './column-drag';
-import { plural } from '@liveplanner/project';
 import { CollapseColumnButton } from './CollapsedColumn';
 import { PLAN_HEADING_STYLE } from '@/lib/plan-font';
 
@@ -125,20 +125,7 @@ export function PlanColumnHeader({
       />
       <div className="flex items-center gap-2">
         {/* The count first, then the name (plan-board.md "Column heads"). */}
-        <span className="flex shrink-0">
-          <CountBadge
-            size="md"
-            background={col.overLimit ? palette.warningBg : palette.surface}
-            color={col.overLimit ? palette.warning : palette.muted}
-            label={
-              column.wipLimit
-                ? `${col.count} of a WIP limit of ${column.wipLimit}${col.overLimit ? ', over the limit' : ''}`
-                : plural(col.count, 'item')
-            }
-          >
-            {column.wipLimit ? `${col.count} / ${column.wipLimit}` : col.count}
-          </CountBadge>
-        </span>
+        <ColumnCountBadge col={col} palette={palette} size="md" />
         <span
           className="mr-auto truncate text-[length:calc(13px*var(--plan-text-scale,1))] font-semibold"
           style={PLAN_HEADING_STYLE}
@@ -177,7 +164,7 @@ export function PlanColumnHeader({
           className="text-[length:calc(10px*var(--plan-text-scale,1))] font-medium"
           style={{ color: palette.warning }}
         >
-          Over WIP limit
+          Over work limit
         </div>
       ) : null}
       {open ? (

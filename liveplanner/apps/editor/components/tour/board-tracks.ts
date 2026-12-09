@@ -34,8 +34,8 @@ export function typesMissions(boardId: string, firstName: string): Mission<Types
     {
       id: 'make-type',
       title: 'Make a Card Type',
-      why: 'Open **Types** and add one: a Risk, a Bug, a Request.',
-      // Types, then its Add Card Type, then the editor's name, then Save once it has one.
+      why: 'Open **Card Types** and add one: a Risk, a Bug, a Request.',
+      // Card Types, then its Add Card Type, then the editor's name, then Save once it has one.
       points: [
         '[data-tour-id="card-type-save"]:not(:disabled)',
         '[data-tour-id="card-type-general"] input',
@@ -44,7 +44,7 @@ export function typesMissions(boardId: string, firstName: string): Mission<Types
       ],
       lesson: 'A type is a kind of card, with its own colour, glyph and fields.',
       hints: [
-        { text: 'Press Types, bottom right, then Add Card Type.', ring: () => TYPES_BUTTON },
+        { text: 'Press Card Types, bottom right, then Add Card Type.', ring: () => TYPES_BUTTON },
         {
           text: 'Name it here, pick a colour, then Save.',
           ring: () => '[data-tour-id="card-type-general"] input',
@@ -55,11 +55,11 @@ export function typesMissions(boardId: string, firstName: string): Mission<Types
     {
       id: 'edit-type',
       title: 'Give It a Field',
-      why: 'Open your new type from **Types** and press **Add Field**, then save.',
+      why: 'Open your new type from **Card Types** and press **Add Field**, then save.',
       points: ['[data-tour-id="card-type-fields"] [data-add-field]', TYPES_BUTTON],
       lesson: 'Every card of the type gets the field, ready to fill in.',
       hints: [
-        { text: 'In Types, press your new type to edit it.', ring: () => TYPES_BUTTON },
+        { text: 'In Card Types, press your new type to edit it.', ring: () => TYPES_BUTTON },
         {
           text: 'Add Field is here. Save when you are done.',
           ring: () => '[data-tour-id="card-type-fields"] [data-add-field]',
@@ -74,12 +74,12 @@ export function typesMissions(boardId: string, firstName: string): Mission<Types
       id: 'use-type',
       onPage: true,
       title: 'Add One to the Board',
-      why: `Press **Add Card** in ${firstName} and pick your new type.`,
+      why: `Press **Add Card** in ${firstName}, switch its type to your new one, then type a title and press Enter.`,
       points: [`${boardRoot(boardId)} [data-add-card-trigger]`],
       lesson:
         'The board takes it like any other. This card is practice, so it goes when you finish.',
       hints: [
-        { text: `Add Card sits at the foot of ${firstName}.` },
+        { text: `Add Card sits at the foot of ${firstName}. The type is under the title.` },
         {
           text: 'This one.',
           ring: () => `${boardRoot(boardId)} [data-add-card-trigger]`,

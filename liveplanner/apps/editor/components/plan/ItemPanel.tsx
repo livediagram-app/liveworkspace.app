@@ -134,8 +134,8 @@ export type ItemPanelProps = {
   // The cards linking here through a Card field, a group per field (docs/specs/026-plan/item-types.md "Card fields").
   linkedGroups?: readonly LinkedGroup[];
   // Make a new card of `typeId` already linked here through the group's field.
-  // `start`: a card template's values, when New {Type} started the card from one.
-  onAddLinked?: (group: LinkedGroup, typeId: string, start?: ItemFields) => void;
+  // `start`: a card template's values, when New {Type} started the card from one, and `template` its id.
+  onAddLinked?: (group: LinkedGroup, typeId: string, start?: ItemFields, template?: string) => void;
   // Link an existing card here through the group's field (docs/specs/026-plan/item-types.md "Link Existing"):
   // sets that card's field to this one; false: refused. `moved`: it linked to another card before.
   onLinkExisting?: (group: LinkedGroup, cardId: string, moved: boolean) => Promise<boolean>;
