@@ -32,6 +32,7 @@ import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { PlanCardsClusterStrip } from '@/components/canvas/PlanCardsClusterStrip';
 import { PlanAiButton } from '@/components/plan-ai/PlanAiButton';
+import { useSessionFootHeight } from '@/components/session/session-foot';
 import { useTabShowsCards } from '@/hooks/sheets/card-table-sheets';
 import {
   SessionClusterStrip,
@@ -235,11 +236,16 @@ export function CanvasChrome(props: CanvasChromeProps) {
     tabPlanKind !== 'dashboard' &&
     tabPlanKind !== 'form' &&
     tabPlanKind !== 'session';
-  const clusterInset = elementCovers
-    ? COVERED_CLUSTER_INSET
-    : canvasCovered && tabPlanKind === 'form' && !isMobile
-      ? FORM_CLUSTER_INSET
-      : NO_CLUSTER_INSET;
+  // Over a Session tab's foot off a phone, the cluster sits just above it, never on the action bar ("The action bar").
+  const sessionFoot = useSessionFootHeight();
+  const clusterInset =
+    onSessionTab && sessionFoot > 0 && !isMobile
+      ? { x: 0, y: sessionFoot - 4 }
+      : elementCovers
+        ? COVERED_CLUSTER_INSET
+        : canvasCovered && tabPlanKind === 'form' && !isMobile
+          ? FORM_CLUSTER_INSET
+          : NO_CLUSTER_INSET;
   // Plan's Timer and Vote, only for a board made for voting (or a session running), never on a Dashboard.
   const planVoting = usePlanVoting(elements, !!props.tabVote || !!props.sessionTools?.timer);
   const stripTools = sessionStripTools(planVoting);

@@ -28,6 +28,7 @@ import { SessionFrame } from './SessionFrame';
 import { SessionHeader } from './SessionHeader';
 import { SessionProgress } from './SessionProgress';
 import { SessionSetupDialog } from './SessionSetupDialog';
+import { SessionFoot } from './session-foot';
 import { SessionSidebar } from './SessionSidebar';
 import { setupWords } from './session-setup';
 import { useSessionFacilitator } from './useSessionFacilitator';
@@ -213,61 +214,63 @@ function QueueSessionPage({
       <div className="flex min-h-0 flex-1 flex-col" data-session-card={shown.id}>
         <SessionCard plan={plan} item={shown} />
       </div>
-      {review?.feedback}
-      {tally ? (
-        <EstimateStrip
-          item={shown}
-          type={typeIn(plan.types, shown.type)}
-          canEdit={plan.canEditCards}
-          preview={
-            decided?.[shown.id] || room.peeking
-              ? null
-              : commitMakes(tally.points, estimateOf(shown) ?? 0, capacity)
-          }
-          onSet={(points) =>
-            void plan.patchItem(
-              shown.id,
-              points === null ? { clear: ['estimate'] } : { set: { estimate: points } },
-            )
-          }
-        />
-      ) : null}
-      {room.peeking ? null : (
-        <SessionActionBar
-          sessionKind={session.sessionKind}
-          item={shown}
-          decision={shownDecision}
-          note={
-            shownDecision
-              ? [decisionNote(shownDecision, plan.items, plan.types), review?.note(shown.id)]
-                  .filter(Boolean)
-                  .join(' · ') || null
-              : null
-          }
-          extra={review?.extra}
-          last={
-            undoLast && last
-              ? {
-                  label: undoLabel(last.itemId, last.decision, plan.items, plan.types),
-                  onUndo: undoLast,
-                }
-              : null
-          }
-          onCloseOpen={kind.closes ? () => setClosingId(shown.id) : undefined}
-          runs={runs}
-          holderName={holderName}
-          targetName={(() => {
-            const to = room.target(shown);
-            return to ? statusName(to) : null;
-          })()}
-          // A card the room is on is queued, so in one of the picked stages; a peeked one hides the bar.
-          statusName={statusName(itemStatus(shown)!)}
-          timebox={timebox}
-          completeRef={completeRef}
-          onDecide={room.decide}
-          onUndo={() => room.undo(shown.id)}
-        />
-      )}
+      <SessionFoot>
+        {review?.feedback}
+        {tally ? (
+          <EstimateStrip
+            item={shown}
+            type={typeIn(plan.types, shown.type)}
+            canEdit={plan.canEditCards}
+            preview={
+              decided?.[shown.id] || room.peeking
+                ? null
+                : commitMakes(tally.points, estimateOf(shown) ?? 0, capacity)
+            }
+            onSet={(points) =>
+              void plan.patchItem(
+                shown.id,
+                points === null ? { clear: ['estimate'] } : { set: { estimate: points } },
+              )
+            }
+          />
+        ) : null}
+        {room.peeking ? null : (
+          <SessionActionBar
+            sessionKind={session.sessionKind}
+            item={shown}
+            decision={shownDecision}
+            note={
+              shownDecision
+                ? [decisionNote(shownDecision, plan.items, plan.types), review?.note(shown.id)]
+                    .filter(Boolean)
+                    .join(' · ') || null
+                : null
+            }
+            extra={review?.extra}
+            last={
+              undoLast && last
+                ? {
+                    label: undoLabel(last.itemId, last.decision, plan.items, plan.types),
+                    onUndo: undoLast,
+                  }
+                : null
+            }
+            onCloseOpen={kind.closes ? () => setClosingId(shown.id) : undefined}
+            runs={runs}
+            holderName={holderName}
+            targetName={(() => {
+              const to = room.target(shown);
+              return to ? statusName(to) : null;
+            })()}
+            // A card the room is on is queued, so in one of the picked stages; a peeked one hides the bar.
+            statusName={statusName(itemStatus(shown)!)}
+            timebox={timebox}
+            completeRef={completeRef}
+            onDecide={room.decide}
+            onUndo={() => room.undo(shown.id)}
+          />
+        )}
+      </SessionFoot>
       {review?.dialog}
       {closing ? (
         <CloseDialog
