@@ -14,6 +14,8 @@ import {
   type EntityField,
   type ShapeElement,
 } from '@livediagram/document';
+import { useSettledZoomSelector } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
+import { ADORNMENT_MIN_ZOOM } from '@/components/canvas/element-badges';
 import { EntityKeyGlyph } from './EntityKeyGlyph';
 import dynamic from 'next/dynamic';
 import type { EntityCanvasActions } from './entity-actions';
@@ -38,6 +40,11 @@ const EntityFieldControls = dynamic(
 // exports like every other label; only the band under it and the rows are bespoke. The geometry is
 // entity-geometry.ts's and the look svg-render-entity.ts's, so the export matches what is drawn here.
 
+// Below this zoom a row's 11px text is under 4.5px on screen, so each row draws bars in place of its words: the
+// zoom at which badges hide (docs/specs/008-canvas/canvas-performance.md "Text no one can read is not drawn").
+export const ENTITY_TEXT_MIN_ZOOM = ADORNMENT_MIN_ZOOM;
+const zoomedOut = (zoom: number): boolean => zoom < ENTITY_TEXT_MIN_ZOOM;
+
 export function EntityView({
   element,
   textColor,
@@ -59,6 +66,9 @@ export function EntityView({
   const gutter = entityKeyGutterPx(fields);
   const pitch = ENTITY_ROW_TEXT_PX + ENTITY_ROW_GAP_PX;
   const band = element.headerFill ?? stroke ?? rule;
+  // Asked only once the zoom stands still, so no zoom step renders an entity. One taking in-place edits keeps its words.
+  const asBars = useSettledZoomSelector(zoomedOut) && !actions;
+  const RowView = asBars ? BarRow : Row;
   return (
     <>
       {/* Inert as a whole: the canvas owns press-drag on an element. The controls layer below takes only
@@ -108,7 +118,7 @@ export function EntityView({
               No fields yet
             </span>
           ) : (
-            fields.map((f, i) => <Row key={i} field={f} gutter={gutter} color={textColor} />)
+            fields.map((f, i) => <RowView key={i} field={f} gutter={gutter} color={textColor} />)
           )}
         </div>
       </div>
@@ -140,6 +150,37 @@ function Row({ field, gutter, color }: { field: EntityField; gutter: number; col
         >
           {field.type}
         </span>
+      ) : null}
+    </div>
+  );
+}
+
+// A row zoomed out (docs/specs/009-elements/entity.md "How it looks"): the name and the type as bars as long as their
+// words would be, sized in em at the text's own size so they cap the same way the words do. No glyph: at this zoom
+// it is a couple of pixels.
+function BarRow({ field, gutter, color }: { field: EntityField; gutter: number; color: string }) {
+  const primary = field.key === 'pk' || field.key === 'pk-fk';
+  return (
+    <div
+      data-entity-bar-row=""
+      aria-hidden
+      className="flex min-w-0 shrink-0 items-center gap-1 text-[11px]"
+      style={{ height: ENTITY_ROW_TEXT_PX }}
+    >
+      {gutter > 0 ? <span className="shrink-0" style={{ width: gutter - 4 }} /> : null}
+      <span
+        className="block h-[5px] min-w-0 rounded-full"
+        style={{
+          width: `${field.name.length * 0.55}em`,
+          background: color,
+          opacity: primary ? 0.7 : 0.45,
+        }}
+      />
+      {field.type ? (
+        <span
+          className="ml-auto block h-[5px] min-w-0 max-w-[50%] rounded-full text-[10px]"
+          style={{ width: `${field.type.length * 0.6}em`, background: color, opacity: 0.3 }}
+        />
       ) : null}
     </div>
   );

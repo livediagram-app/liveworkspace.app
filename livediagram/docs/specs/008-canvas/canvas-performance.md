@@ -84,6 +84,13 @@ large move rides as one layer").
   were asked on every step and a fold flipped 2,000 overlays mid-pinch (a 320 ms frame); asked only when the zoom
   stops it costs 18.5 ms, about a millisecond over the board without a vote (Work Tracker 885, the numbers in the
   [blueprint](blueprints/canvas-performance.md#a-vote-on-a-large-board-measured)).
+- **Text no one can read is not drawn.** A part of an element that is mostly small text, repeated many times, swaps
+  its text for plain bars once the zoom settles below the zoom at which badges hide (40%), where 11px text is under
+  4.5 pixels on screen. The browser draws every glyph again at each zoom step, and on a large schema that was about
+  half the cost of zooming: on the production Database Schema (806 runs of text) at 10 to 25%, 38 of 100 zoom frames
+  ran over 20 ms with the text and 21 of 100 with it hidden, and the slowest 5% of frames went from about 65 ms to
+  about 38 ms; panning was smooth either way. The switch uses `useSettledZoomSelector`, so it costs nothing while the
+  zoom moves. Entity rows are the first such part ([The entity](../009-elements/entity.md) "How it looks").
 - **A pan or zoom repaints no filter.** A look every element of a kind wears by default (a soft
   shadow) is drawn as a picture made once, never as a live CSS or SVG filter: Safari runs every
   filter on screen again on every frame of a pan, a zoom or a page glide, and fifty sticky notes'
