@@ -1016,6 +1016,11 @@ A free-floating text element. The text **is** the element; there is no border or
 
 - Added from one of Write's **text style** tiles (below), by **T** (a Paragraph), by double-clicking empty canvas (a
   Paragraph, opened for typing) and by a node's quick add Text (a Paragraph).
+- **Kept on its page**: a text put on a page (a tap or drag with T or a style tile, a tile dropped, a double-click)
+  that would hang off the page's edge is moved the least that brings it inside the page's margins, or inside the page
+  itself when it is wider than the margins leave (`keptOnPage`, `lib/draw-commit.ts`). The page clip hides whatever
+  hangs off a page, so a text dropped near an infographic page's side was cut off before it was typed into. Off a
+  page nothing moves. Its label toolbar shows whole by a page's edge too ([Label editor](../../../../liveworkspace/docs/specs/011-workbench/label-editor.md) "Past a page's edge").
 - **Left aligned, always, by default**: every text element the editor makes starts `textAlignX: 'left'`,
   `textAlignY: 'top'`, a document's reading edge, whatever made it (a style tile, T, a double-click, quick add, an
   AI or MCP `add text` that names no alignment). The context menu's Alignment changes it as before. Elements made
