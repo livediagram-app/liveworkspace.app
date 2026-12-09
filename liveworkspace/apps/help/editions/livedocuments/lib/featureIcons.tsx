@@ -239,6 +239,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
     </Glyph>
   ),
+  // A fan of pages with a sparkle over them: a whole document AI makes from your words.
+  'describe-a-document': (
+    <Glyph>
+      <rect x="2.5" y="8.5" width="11" height="13" rx="1.5" />
+      <path d="M6.5 8.5V6a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 6v10.5A1.5 1.5 0 0 1 16 18h-2.5" />
+      <path d="M5.5 12.5h5M5.5 15.5h3.5" />
+      <path d="M20 1.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />
+    </Glyph>
+  ),
   // A page split into ready-made blocks: a layout to start from.
   'infographic-layouts': (
     <Glyph>

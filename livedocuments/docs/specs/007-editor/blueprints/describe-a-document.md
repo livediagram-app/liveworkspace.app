@@ -70,33 +70,48 @@ flow, notes: PageSlideDetail[] }`.
 
 ## The fit (`packages/diagram-lint/src/fit-texts.ts`)
 
-`fitDraftedTexts(tab, elementIds)`: lints the tab (`lintTab`, silent), and for each `text-overflow` on an element
-of the new pages sets it one `textSize` smaller (down to `sm`), up to three rounds; a text still over then has its
-words cut at a word with "…" to the lines it holds. Answers the tab and `findings`, the `error`s and
-`text-overflow`s left on the new pages (none expected). `draftedPageFaults(tab, elementIds)` (the eval's score and
-the editor's last check) counts overflows, empty texts and a layout's sample words left.
+`fitDraftedTexts(tab, elementIds)`: for each text of the new pages that `textFits` finds over its box (the
+`text-overflow` check's own measure, `labelLinesOf`), steps its drawn size down in exact pixels (`textScale`, 90% a
+step) while it stays at or over `FIT_MIN_PX` (16 px drawn, the smallest body size), then cuts its words at a word
+with "…" to the lines it holds (a binary search over the words). Answers the tab and `findings`
+(`draftedFindings`: the lint's `error`s and `text-overflow`s left on the new pages, none expected). The eval scores
+the same faults itself (`apps/api/src/document-drafts/eval/score.ts`: overflows, empty texts and placeholders,
+repeated layouts, lists over a third, missing notes, cut and shrunk texts).
 
 ## The editor
 
-- **Calls** (`apps/editor/lib/api/document-drafts.ts`): `outlineDocument`, `regenerateRow`, `draftDocumentPage` and
-  `keepBeforeAiVersion`, refusals read as `PageDraftRefusal`.
-- **The edit** (`hooks/editor/page-edits.ts` `addDraftedDocument(build, engine)`): `withDraftedDocument` then
-  `fitDraftedTexts` on the newest tab inside `commitTab` (one undo), the view to the first new page, and the notes to
-  the deck (`PageDeckControls.adoptNotes`, `adoptImportedSlides`), as an import's are.
+- **Calls**: `draftDocumentStep(accountId, request, signal)` (`apps/editor/lib/api/document-drafts.ts`), one step a
+  request, refusals read as `PageDraftRefusal` (`refusalOf`, shared with `page-drafts.ts`); `apiBeforeAiEdit(who,
+documentId, tabId)` (`lib/api/versions.ts`).
+- **The edit** (`hooks/editor/page-draft-edits.ts` `addDraftedDocument(build, engine, after?)`, on the view's page
+  edits): `withDraftedDocumentFitted` (`page-draft-edit.ts`: `withDraftedDocument`, then `fitDraftedTexts` on the
+  elements it added) inside one `commitTab` (one undo), built again on a newer tab when a peer changed it meanwhile
+  (its ids the ones that landed), the view to the first new page; the notes go to the deck
+  (`PageDeckControls.adoptNotes`, `adoptImportedSlides`), as an import's do. `blankPageOf` is
+  `@livedocuments/document`'s (`article-pages.ts`), read by the build and the dialog alike.
 - **UI** (`components/canvas/describe-page/`):
-  - `DescribeHost` holds the scope (page or document) and draws `DescribePageHost` or `DescribeDocumentHost`, the
-    switch (`DescribeScopeSwitch`, a radio group) handed to both dialogs' headers.
-  - `DescribeDocumentDialog`: the three steps (`DescribeDocumentForm`, `DescribeOutline`, `DescribeBuildList`) in
-    one fixed-height body; `useDocumentBuild` runs the pages two at a time with an `AbortController`, keeps the made
-    ones by row (a changed row drops its page), and stops on the first refusal.
-  - `DescribePageButton` draws for a guest Editor too, with `SignInBadge`; a guest's press opens
-    `DescribeSignInGate` (`SyncGateDialog` with `SyncDocumentPrompt`, `describeSignInHref`).
+  - `describe-scope.ts`: `openingScope` (the whole document on a tab holding only its blank page), apart from the
+    dialogs so the button and the request host read it unloaded.
+  - `DescribeHost` holds the scope and draws `DescribePageHost` or `DescribeDocumentHost` (each its own chunk), the
+    switch (`DescribeScopeSwitch`, the shared `SegmentedToggle`, filling) over both dialogs' bodies, which keep one
+    height with it (`DESCRIBE_BODY_SWITCHED`).
+  - `DescribeDocumentHost` asks each step as the editor is when it is sent, and lands the pages (Before an AI edit,
+    `addDraftedDocument`, the notes, the toast). `DescribeDocumentDialog` draws the three steps in one fixed-height
+    body: the Describe step (`DescribePrompt` with Length, Audience and Tone), `DescribeOutline`,
+    `DescribeBuildList`; `useDocumentBuild` runs the pages two at a time with an `AbortController`, keeps the made
+    ones by their row's words (a changed row asks again), asks a page again once when it took a layout made beside
+    it, and stops on the first refusal.
+  - `DescribePageButton` draws for a guest Editor too (once sign-in has answered), with `SignInBadge`
+    (`@liveworkspace/ui`); a guest's press opens `DescribeSignInGate` (`SyncGateDialog` with `SyncDocumentPrompt`,
+    `describeSignInHref`).
   - `describe-request.ts`: the one ask to open the dialog from outside Contents (a start tile, the sign-in's return
     `?describe=page|document&describePage=<id>`), taken once; `DescribeRequestHost` (always mounted with the canvas
-    chrome in Pages) draws `DescribeHost` for it.
-- **The start** (`components/start/start-template-items.ts`, `StartFromTemplates.tsx`): a `describe-it` group after
-  Blank Pages with `describe:slide`, `describe:article` and `describe:infographic` cards (`describe-card.tsx`), badged
-  Sign In for a guest; choosing one lands the kind's blank (`chooseTemplate`) and asks for the dialog.
+    chrome in Pages) waits for sign-in to answer and for a page of the ask's kind, then draws `DescribeHost`, or the
+    gate for a guest.
+- **The start** (`components/start/describe-card.tsx`, `StartFromTemplates.tsx`): a `describe-it` group after Blank
+  Pages with `describe:slide`, `describe:article` and `describe:infographic` cards, badged Sign In for a guest, shown
+  where the start is handed `onDescribe` (the editor's, not the start before a document is made); choosing one lands
+  the kind's blank (`chooseTemplate`) and asks for the dialog.
 
 ## Tests
 

@@ -47,8 +47,8 @@ The Describe with AI family's dialog, the size of Describe a Page's, in three st
 ### Describe
 
 - **The box**, up to 20,000 characters: a description ("A 10-slide pitch for our budgeting app to small-business
-  owners") or pasted notes, an outline, Markdown or a Word document's text. Its count shows once past 500. Try an
-  Example above it offers three of the kind's.
+  owners") or pasted notes, an outline, Markdown or a Word document's text, its count under it as in every Describe
+  dialog. Try an Example above it offers three of the kind's.
 - **Length**: Auto, or a number of pages (slides, sections) from 2 to 20. Auto lets AI choose from the words: about
   one page a heading or main point of pasted text, else 6 slides, 3 infographic pages or 5 sections.
 - **Audience**, a line of up to 120 characters ("Investors", "New starters"), and **Tone**: Auto, Formal, Neutral,
@@ -61,12 +61,12 @@ The Describe with AI family's dialog, the size of Describe a Page's, in three st
 - **A title** for the document, then one row a page, numbered, each its **title** (up to 120 characters) and its
   **key points** (up to 6, one a line, up to 200 characters each), all editable in place. The title is what AI makes
   the deck's opening slide or the article's title from.
-- **Each row** has **Regenerate** (the sparkle with a turning arrow: AI writes that row again from the rest, the
-  person's words kept elsewhere), Move Up, Move Down and Remove. **Add Page** after the last row adds an empty one. At
-  least one row, at most 20.
+- **Each row** has **Regenerate** (the sparkle: AI writes that row again from the rest, the person's words kept
+  elsewhere), Move Up, Move Down and Remove. **Add Slide** (Add Page, Add Section) after the last row adds an empty
+  one, and a row left without a title is not built. At least one row, at most 20.
 - **Look** (decks and infographics made from the start only: a tab with pages keeps its own look): the style AI
-  chose for the words, a recipe of the style guide ("Product Pitch: bright, confident"), changeable from a menu of
-  every recipe.
+  chose for the words, a recipe of the style guide by its name ("Product Pitch"), changeable from a menu of every
+  recipe.
 - **What it costs**, said above the buttons in the source line's words: on built-in AI "Uses 10 of your 30 built-in
   AI questions a day" (one a page), with Pro on "Uses 10 AI credits"; nothing on a key.
 - **Back** returns to Describe with the words kept; **Build 10 Slides** (Pages, Sections) starts the build.

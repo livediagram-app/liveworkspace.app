@@ -270,6 +270,18 @@ export const articles: Article[] = [
     apps: ['livedocuments'],
   },
   {
+    slug: 'describe-a-document',
+    title: 'Describe a Document',
+    description:
+      'Say what a whole deck, article or infographic is about, or paste your notes, and AI makes every page.',
+    keywords:
+      'describe a document describe a deck describe an article describe an infographic ai deck ai presentation generate deck generate slides generate presentation make a deck from notes paste notes outline whole deck every slide speaker notes gamma ai document built-in ai key credits',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Basics',
+    apps: ['livedocuments'],
+  },
+  {
     slug: 'infographic-layouts',
     title: 'Infographic Layouts',
     description:
