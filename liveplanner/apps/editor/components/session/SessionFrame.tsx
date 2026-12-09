@@ -53,9 +53,10 @@ export function SessionFrame({
               <div
                 role="region"
                 aria-label={`${tab.name} session`}
-                // The bottom padding clears the canvas's bottom toolbars (about 64 px with their margin), as a Dashboard's does,
-                // so the action bar sits above them; on a phone also the home indicator's safe area.
-                className="flex h-full min-h-0 bg-white pb-[4.5rem] max-sm:flex-col max-sm:pb-[calc(4.5rem+env(safe-area-inset-bottom))] dark:bg-slate-950"
+                // The page runs to the window's foot with the action bar there (the cluster lifts above it, SessionFoot);
+                // on a phone, where the cluster is a full-width row, the bottom padding clears it and the home
+                // indicator's safe area.
+                className="flex h-full min-h-0 bg-white max-sm:flex-col max-sm:pb-[calc(4.5rem+env(safe-area-inset-bottom))] dark:bg-slate-950"
                 data-session-kind={sessionKind}
               >
                 {phone ? (

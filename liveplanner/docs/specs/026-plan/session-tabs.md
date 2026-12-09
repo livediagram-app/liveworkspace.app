@@ -132,8 +132,9 @@ A Session tab fills the tab, as a Board tab's board does, in two parts side by s
 
 ### The action bar
 
-The page stops above the bottom-right cluster at every width, so the action bar runs the full width of the page, its
-last button at the right edge.
+The action bar sits at the page's foot, at the bottom of the window, running its full width with its last button at
+the right edge. The bottom-right cluster (the Session strip, Collaborate, Zoom) floats just above the bar and the
+strips over it, never on them, and the card's Details column ends above the cluster while it shows anything. On a phone, where the cluster is a full-width row, the page stops above it instead.
 
 Under the card, for the facilitator:
 

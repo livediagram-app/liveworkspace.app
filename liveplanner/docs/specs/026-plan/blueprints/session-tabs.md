@@ -182,8 +182,11 @@ composes them for `SessionPage` (the demo and feedback strips, Follow-up and its
 `PersonDisc` aside, a decided card's follow-up count and the Session Complete summary).
 `SessionActionBar` takes `extra` (Sprint Review's Follow-up button) and a kind that stays reads "Stays in".
 On a Session tab `CanvasChrome` leaves out `PlanAiButton`, `LayersThemeStrip`'s Style and `UndoRedoClusterStrip`.
-`SessionFrame`'s bottom padding (`pb-[4.5rem]`, at every width) stops the page above the cluster, so the bar and the
-strips above it run the full width. `UndoLastChip`'s spans use `text-optical-line` (padding, not a trim, so `truncate`
+`SessionFoot` (`session-foot.tsx`) wraps the strips and the action bar at the card's foot and publishes its height
+(a module store, `useSessionFootHeight`); off a phone `CanvasChrome` lifts the cluster by it, so the bar runs the full
+width at the window's foot, 8px clear of it. `CanvasChrome` publishes the cluster's height back
+(`usePublishSessionCluster`, read by `useSessionClusterHeight`), and `SessionCard` gives `ItemPanelEmbedded` a
+`detailsInset` of that plus 16px, so the Details column ends above the cluster. On a phone `SessionFrame`'s bottom padding stops the page above the cluster. `UndoLastChip`'s spans use `text-optical-line` (padding, not a trim, so `truncate`
 keeps the label's ascenders and descenders).
 Stand-up's live in `standup/`: `StandupPage` (drawn by `SessionPage` for a Stand-up, in the shared `SessionFrame` and
 `SessionHeader`), `useStandupRun.ts` (the grouped queue, the room's person, Done, Blocked, Stage and Undo Last),

@@ -32,6 +32,7 @@ import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { PlanCardsClusterStrip } from '@/components/canvas/PlanCardsClusterStrip';
 import { PlanAiButton } from '@/components/plan-ai/PlanAiButton';
+import { usePublishSessionCluster, useSessionFootHeight } from '@/components/session/session-foot';
 import { useTabShowsCards } from '@/hooks/sheets/card-table-sheets';
 import {
   SessionClusterStrip,
@@ -235,11 +236,20 @@ export function CanvasChrome(props: CanvasChromeProps) {
     tabPlanKind !== 'dashboard' &&
     tabPlanKind !== 'form' &&
     tabPlanKind !== 'session';
-  const clusterInset = elementCovers
-    ? COVERED_CLUSTER_INSET
-    : canvasCovered && tabPlanKind === 'form' && !isMobile
-      ? FORM_CLUSTER_INSET
-      : NO_CLUSTER_INSET;
+  // Over a Session tab's foot off a phone, the cluster sits just above it, never on the action bar ("The action bar"):
+  // the foot ends 12px above the cluster's 16px corner offset (the canvas frame), so its height plus 4 leaves an 8px gap.
+  // Its own height goes back to the card, whose Details column then ends above it.
+  const sessionFoot = useSessionFootHeight();
+  const overSessionFoot = onSessionTab && sessionFoot > 0 && !isMobile;
+  const clusterRef = useRef<HTMLDivElement>(null);
+  usePublishSessionCluster(clusterRef, overSessionFoot);
+  const clusterInset = overSessionFoot
+    ? { x: 0, y: sessionFoot + 4 }
+    : elementCovers
+      ? COVERED_CLUSTER_INSET
+      : canvasCovered && tabPlanKind === 'form' && !isMobile
+        ? FORM_CLUSTER_INSET
+        : NO_CLUSTER_INSET;
   // Plan's Timer and Vote, only for a board made for voting (or a session running), never on a Dashboard.
   const planVoting = usePlanVoting(elements, !!props.tabVote || !!props.sessionTools?.timer);
   const stripTools = sessionStripTools(planVoting);
@@ -390,6 +400,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
         above them (docs/specs/007-editor/editor-app.md). */}
       <div
+        ref={clusterRef}
         // Zen keeps the zoom controls as its one way back out.
         data-zoom-cluster=""
         data-region="controls"
