@@ -370,3 +370,77 @@ describe('a tool inside Tools', () => {
     }
   });
 });
+
+// footer-tools-menu.md "What it holds": the home screen, Find's tools in the dock and the rest in a grid of icons.
+describe('the home screen', () => {
+  const tool = (id: string, group: ChromeToolsItem['group'], label: string, extra = {}) =>
+    ({
+      id,
+      group,
+      label,
+      description: `${label} line.`,
+      icon: glyph,
+      onSelect: vi.fn(),
+      ...extra,
+    }) as ChromeToolsItem;
+  const items = [
+    tool('search', 'find', 'Search…'),
+    tool('ask', 'find', 'Ask AI'),
+    tool('history', 'versions', 'History'),
+    tool('auto', 'automate', 'Automations…'),
+    tool('cal', 'collaborate', 'Subscribe to Calendar', { shortLabel: 'Calendar' }),
+    tool('meet', 'collaborate', 'Meetings'),
+    tool('walk', 'collaborate', 'Walkthroughs'),
+    tool('road', 'collaborate', 'Publish Roadmap…', { badges: ['Sign In'] }),
+  ];
+  const ids = (sel: string) =>
+    [...document.querySelectorAll(`${sel} [data-tools-item]`)].map((n) =>
+      n.getAttribute('data-tools-item'),
+    );
+
+  it('docks Find and lays the rest out in the groups’ order, named short and in full', () => {
+    render(<ChromeToolsMenu items={items} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    expect(ids('[data-tools-dock]')).toEqual(['search', 'ask']);
+    expect(ids('[data-tools-grid]')).toEqual(['auto', 'cal', 'meet', 'walk', 'road', 'history']);
+    const cal = document.querySelector('[data-tools-item="cal"]')!;
+    expect(cal.textContent).toBe('Calendar');
+    expect(cal.getAttribute('aria-label')).toBe('Subscribe to Calendar');
+    expect(document.querySelector('[data-tools-item="auto"]')!.textContent).toBe('Automations');
+    expect(document.querySelector('[data-tools-item="road"]')!.getAttribute('aria-label')).toBe(
+      'Publish Roadmap…, Sign In',
+    );
+    // The dock's icons carry no name under them.
+    expect(document.querySelector('[data-tools-item="search"]')!.textContent).toBe('');
+  });
+
+  it('walks the icons as a grid, into the dock and back', () => {
+    render(<ChromeToolsMenu items={items} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    const at = (id: string) => document.querySelector<HTMLElement>(`[data-tools-item="${id}"]`)!;
+    const key = (k: string) => fireEvent.keyDown(document.activeElement!, { key: k });
+    const focused = () => document.activeElement?.getAttribute('data-tools-item');
+    at('auto').focus();
+    key('ArrowRight');
+    expect(focused()).toBe('cal');
+    key('ArrowDown');
+    expect(focused()).toBe('history');
+    key('ArrowDown');
+    expect(focused()).toBe('search');
+    key('ArrowUp');
+    expect(focused()).toBe('history');
+    key('ArrowUp');
+    expect(focused()).toBe('cal');
+    key('End');
+    expect(focused()).toBe('ask');
+    key('Home');
+    expect(focused()).toBe('auto');
+  });
+
+  it('is only a dock when Find is all there is', () => {
+    render(<ChromeToolsMenu items={[tool('search', 'find', 'Search…')]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    expect(document.querySelector('[data-tools-grid]')).toBeNull();
+    expect(ids('[data-tools-dock]')).toEqual(['search']);
+  });
+});

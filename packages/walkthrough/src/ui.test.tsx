@@ -179,6 +179,13 @@ async function openWalkthroughs() {
   return screen.getByRole('dialog', { name: 'Tools, Walkthroughs' });
 }
 
+// The line a Tools icon's hover card gives it, read from the hidden copy the icon is described by.
+const described = (el: Element | null) =>
+  (el?.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => (id ? (document.getElementById(id)?.textContent ?? '') : ''))
+    .join(' ');
+
 describe('the Walkthroughs row in Tools', () => {
   it('is not there for someone with nothing to play and nothing to record, nor is an empty Tools', async () => {
     render(<Harness server={{ list: [], canRecord: false, requests: [] }} />);
@@ -194,11 +201,11 @@ describe('the Walkthroughs row in Tools', () => {
     expect(document.querySelector('[data-walkthroughs-button]')).toBeNull();
     fireEvent.click(tools);
     const row = document.querySelector<HTMLElement>(
-      '[data-tools-group="collaborate"] [data-tools-item="walkthroughs"]',
+      '[data-tools-group="collaborate"][data-tools-item="walkthroughs"]',
     );
     expect(row?.textContent).toContain('Walkthroughs');
-    expect(row?.textContent).toContain('Play a recorded talk-through.');
-    expect(row?.textContent).toContain('1');
+    expect(described(row)).toContain('Play a recorded talk-through.');
+    expect(row?.querySelector('[data-tools-aside]')?.textContent).toContain('1');
   });
 
   it('counts the walkthroughs and lists them, with who and when', async () => {
@@ -213,7 +220,7 @@ describe('the Walkthroughs row in Tools', () => {
   it('shows an Editor the empty state and Record Walkthrough, whose set-up opens in Tools', async () => {
     render(<Harness server={{ list: [], canRecord: true, requests: [] }} />);
     fireEvent.click(await screen.findByRole('button', { name: /^Tools/ }));
-    expect(document.querySelector('[data-tools-item="walkthroughs"]')?.textContent).toContain(
+    expect(described(document.querySelector('[data-tools-item="walkthroughs"]'))).toContain(
       'Record yourself talking through it.',
     );
     fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="walkthroughs"]')!);

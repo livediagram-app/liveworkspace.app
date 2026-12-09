@@ -17,6 +17,7 @@ export function useCalendarFeedToolsItem(): ChromeToolsItem | null {
     id: 'calendar-feed',
     group: 'collaborate',
     label: 'Subscribe to Calendar',
+    shortLabel: 'Calendar',
     description: 'The plan’s dates in your own calendar.',
     icon: <CalendarFeedIcon />,
     // Its dialog opens inside Tools (footer-tools-menu.md "Opening a tool inside Tools").
