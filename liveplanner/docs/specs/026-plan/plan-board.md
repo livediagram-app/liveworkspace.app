@@ -648,6 +648,16 @@ In Plan mode:
     undo or redo, duplicated, or made by a template or an agent is not opened, nor is one added from the
     [title box](#card-entry) with Enter (Shift+Enter opens it with the title typed). The card stays where it was
     placed.
+  - **Closed untouched, it was never added** (Work Tracker 1642): a blank card made by a chip drag, a palette drop
+    or a Gantt chart's **Add Card** whose panel closes (or another card opens) while it is still untouched is
+    removed, and its making is taken out of the undo history, so neither undo nor redo brings it back: as if it
+    had never been added. Untouched means nobody has written to it since it was made: no title typed, no field
+    changed, by this person, a collaborator, an agent or a rule. A card with a title typed, or one anyone else
+    changed while it was open, stays. A card from a card template keeps what the template gave it and stays, as
+    does one made with **New {Type}** (it is already linked where it was asked for). Card Created has already
+    happened by then: its rules ran and it was counted (`Plan` · `Added` · the type), so the removal is counted
+    too, `Plan` · `Removed` · `UntouchedCard`, the matching discard. The removal is a quiet delete, not a step of
+    its own.
   - **Look**: a thin band of the card type's colour across the panel's top edge (lifted on the dark chrome as
     the type stripes are), then a slim header with no rule under it, then the title, large (22 px, semibold),
     a click away from editing. A long title wraps, up to **three lines**, then scrolls within them; a short one takes one

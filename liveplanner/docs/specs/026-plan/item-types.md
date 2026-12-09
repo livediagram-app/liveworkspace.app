@@ -1204,8 +1204,9 @@ card and cleaning it up.
     Escape closes and focus goes back to the button, as in every menu; on a phone the list is the bottom sheet's.
   - **Who sees it**: whoever may add cards, an Editor or a Participant, sees and uses the templates; a Viewer is
     offered no Add a Card menu, chip or New {Type}, so no template.
-  - Telemetry: `Plan` · `Used` · `CardTemplate` when a card is started from a template (never its name), beside the
-    new card's own `Plan` · `Added` · the type.
+  - Telemetry: `Plan` · `Used` · `CardTemplate` when a card is made from a template (never its name), beside the
+    new card's own `Plan` · `Added` · the type. Picking a template that only starts the [title box](plan-board.md#card-entry)
+    counts nothing; each card the box then makes from it counts once.
 - **Editing them**: the type editor's **Templates** tab ([Editing a type](#editing-a-type)) lists the type's templates
   and edits one at a time, in place, with the very field controls the card's panel uses. They are part of the type's
   draft: Save stores them with the rest of the type, one undo step, and Cancel drops every template edit.
@@ -2082,5 +2083,5 @@ copied across or tidied up.
 - `Plan` · `Added` · `LinkedCard` when New {Type} makes a card already linked, and `Plan` · `Linked` · `LinkedCard`
   when Link Existing links one (`LinkedCardMoved` when it moved from another card).
 - `Plan` · `Added` · `CardTemplate` and `Plan` · `Deleted` · `CardTemplate` when the type editor's Templates tab adds or
-  removes a template, and `Plan` · `Used` · `CardTemplate` when a card is started from one
+  removes a template, and `Plan` · `Used` · `CardTemplate` when a card is made from one
   ([Where a card is added](#the-add-card-picker)).

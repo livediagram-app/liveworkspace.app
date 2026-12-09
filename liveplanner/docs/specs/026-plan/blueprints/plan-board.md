@@ -1161,6 +1161,18 @@ Setup Board's Suggested States sends `ColumnAddedSuggested` once a press.
   (PlanSheetsHost `onAddLinked`). PlanSheetsHost passes `fresh={freshItemId === item.id}` to ItemPanel, whose
   `useTitleFocus` (desktop and `canEdit` only, a frame after the Dialog's `initialFocus="container"` trap)
   focuses the title input with the caret at its end, or selects it when `fresh`.
+- Untouched new cards go (plan-board.md "Closed untouched, it was never added"): `addItem({ draft: true })` (the
+  target's `addCard` for a chip drag or palette drop, GanttAddCard for a blank card) writes with
+  `WriteOptions.onStep`, so usePlanItemWrites keeps the card's undo step by id. usePlanSlice holds the fresh id in a
+  ref; `closeItem`, and `openItem` of another card, call `discardUntouched(id)`, which waits for the create to land,
+  then, when the card is still at `rev` 1 (no write by anyone since it was made), takes its step out of the timeline
+  (`PlanItems.dropUndo`, useItemUndo `drop`, `journalDrop` in item-undo-journal.ts: from the undo or redo side,
+  wherever it sits) and deletes it with `writeQuiet`, tracking `Plan` · `Removed` · `UntouchedCard`. A card whose
+  required fields were asked for, a practice card and any card not made as a draft are never removed. Tests:
+  usePlanSlice.untouched.test.ts, item-undo-journal.test.ts.
+- The card template counter: `addItem({ template })` tracks `Plan` · `Used` · `CardTemplate` once the card is made
+  (after the required fields gate), never the Add a Card menu's pick; the title box (PlanBoardView `addInto`, per
+  card saved), GanttAddCard and New {Type} (`onAddLinked`) pass it.
 - Typing ahead of a new card's panel (`fresh-title-keys.ts`): `openNewItem` calls `armFreshTitleKeys()`, which
   listens to `keydown` on `window` in the capture phase, ahead of every board and canvas shortcut. Until it is
   taken, each key of one printable character (no Ctrl, Cmd or Alt) is appended to a buffer and its default and
