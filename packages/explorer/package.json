@@ -32,7 +32,8 @@
     "./explorer.css": "./explorer.css",
     "./work-art.css": "./work-art.css",
     "./work-kinds": "./src/hero/work-kinds.tsx",
-    "./hero-backdrop": "./src/hero/HeroBackdrop.tsx"
+    "./hero-backdrop": "./src/hero/HeroBackdrop.tsx",
+    "./inbox-apps": "./src/inbox-apps.ts"
   },
   "scripts": {
     "lint": "oxlint",

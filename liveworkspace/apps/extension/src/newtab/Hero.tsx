@@ -8,7 +8,13 @@ import type { CSSProperties } from 'react';
 import { newItemUrl, type AppName } from '../shared/apps';
 import { teamForNew, type Scope } from '../shared/scope';
 import { AskBox } from './AskBox';
-import { backdropApp, type NewTabLayout } from './layout';
+import { backdropApp, type Backdrop, type NewTabLayout } from './layout';
+import { WorkspaceBackdrop } from './WorkspaceBackdrop';
+
+/** The backdrop drawn: the new tab's own, or the Explorer's. */
+export function BackdropOf({ kind }: { kind: Backdrop }) {
+  return kind === 'workspace' ? <WorkspaceBackdrop /> : <HeroBackdrop kind={kind} />;
+}
 
 const STEPS: readonly BrandStep[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
@@ -36,7 +42,7 @@ export function Hero({ layout, day, greeting, team }: Props) {
     >
       {/* Clipped on its own layer, so the box's results can hang below the band. */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl">
-        <HeroBackdrop kind={layout.backdrop} />
+        <BackdropOf kind={layout.backdrop} />
       </div>
       <div
         className={`relative grid gap-6 px-6 pt-7 pb-10 sm:px-9 sm:pt-9 sm:pb-12 ${layout.make ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-center lg:gap-12' : ''}`}
@@ -45,7 +51,7 @@ export function Hero({ layout, day, greeting, team }: Props) {
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{day}</p>
           {layout.greeting && (
             <h1
-              className={`mt-1 text-[34px] leading-[1.08] text-slate-900 sm:text-[44px] dark:text-white ${heroHeadingFace(layout.backdrop)}`}
+              className={`mt-1 text-[34px] leading-[1.08] text-slate-900 sm:text-[44px] dark:text-white ${heroHeadingFace(layout.backdrop === 'workspace' ? 'dots' : layout.backdrop)}`}
             >
               {greeting}
             </h1>

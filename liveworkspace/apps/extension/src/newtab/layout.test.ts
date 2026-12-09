@@ -32,7 +32,7 @@ describe('the new tab’s layout', () => {
       greeting: false,
       widgets: [{ id: 'inbox', side: false, on: false }, { id: 'inbox' }, { id: 'odd' }],
     });
-    expect(read.backdrop).toBe('dots');
+    expect(read.backdrop).toBe('workspace');
     expect(read.greeting).toBe(false);
     expect(read.make).toBe(true);
     expect(read.widgets.map((w) => w.id)).toEqual(['inbox', 'recent', 'live', 'due']);

@@ -55,7 +55,7 @@ browser and read before the first paint. The grid of cards fills whatever width 
   across as fit, up to twelve, scrolling): each card shows the item's real preview (the index's preview, light or dark with the
   browser), its app icon, title and when it changed, and who is editing it now when someone is. Pinned is the
   Explorer's pins. The Inbox tab carries the unread count and lists the newest rows: Reply answers a comment thread in
-  place, a row opens where it was written, Mark All Read clears the count.
+  place, a row opens the Explorer's Inbox with it chosen (as the new tab's do, below), Mark All Read clears the count.
 - **Live now:** beside the grid only while a call is on: the space or item, its
   people, and Join.
 - **Footer:** Capture and Open Side Panel on the left; New File on the right opens a menu of the six apps (mark, what
@@ -184,11 +184,15 @@ laid out the same way and arranged by the person:
 
 - **Top bar:** the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu, **Customise** and
   Settings.
-- **Hero:** a rounded band over a backdrop the person picks: the Explorer's All Apps dots, or any app's own
-  (Blueprint, Board lanes, Typesetter, Shape kit, Huddle, Tree; `HeroBackdrop` in `@liveworkspace/explorer`), each
-  in that app's colours. On it: the day (with the space when one is chosen), a greeting by the account's first name,
-  and one box that searches the workspace, asks AI with Tab, or takes a web address. Beside it from 64rem (under it
-  below), **What you can make**: one tile per app, the Explorer's All Apps set (`workTiles` in
+- **Hero:** a rounded band over a backdrop the person picks. At first it is the new tab's own, **Workspace**
+  (`newtab/WorkspaceBackdrop`): six threads, one per app in its own colour, rise out of the calm left where the words
+  sit, each carrying a small piece of its app's work (a flowchart, a board, a page, shapes, a table of people, a page
+  tree) along the open strip under the box, then sweep up and away behind What you can make. The pieces show only
+  once the band is 64rem wide, so they never sit under the box or the tiles. The others are the Explorer's (the All
+  Apps dots, Blueprint, Board lanes, Typesetter, Shape kit, Huddle, Tree; `HeroBackdrop` in `@liveworkspace/explorer`),
+  each in its app's colours. On it: the day (with the space when one is chosen), a greeting by the account's first
+  name, and one box that searches the workspace, asks AI with Tab, or takes a web address. Beside it from 64rem (under
+  it below), **What you can make**: one tile per app, the Explorer's All Apps set (`workTiles` in
   `@liveworkspace/explorer/work-kinds`), each opening that app's start on its kind's category (`/new?category=`) in
   the chosen space, before anything is made.
 - **The top row is fixed:** **Continue** (the item last opened, its preview large, its app and kind, when, who is in
@@ -200,6 +204,13 @@ laid out the same way and arranged by the person:
   (cards due today or overdue from the person's plans, each opening its card) and the **Inbox**. At first main holds
   Recent and side the rest. Each item shows once: Continue, then Pinned, then Live Now, then Recent. A widget with
   nothing in it steps aside; a column left empty gives the other its width.
+- **Each panel's header** is one row of the same height over a rule the panel's width: its mark (a glyph on a tile
+  of the panel's own colour), its name in bold, a count or note as a pill ("4 of 6", "2 new", "2 · 1 overdue", "Past
+  hour"), and its action at the right (Recent's **See All**, the Inbox's Mark All Read and **Open**).
+- **An Inbox row opens the Explorer's Inbox** with that message chosen (`/explorer/inbox?at=<row key>`, the `?at=`
+  arrival of [inbox notices](../004-index/inbox-notices.md)), on the row's app's address, or liveworkspace.app's for an
+  app with no Inbox (livehuddle), never the item itself. The same holds for the popup's Inbox and a notification's
+  click.
 - **Customise** opens a panel at the page's right edge: **Backdrop** (each drawn as a small swatch), **Show**
   (the greeting, What you can make), **Widgets** (each with a switch to show it, Move Up, Move Down, and Move to Main
   or Move to Side), **Reset**, and **Turn Off New Tab Page**. Every change shows at once and saves to the browser's

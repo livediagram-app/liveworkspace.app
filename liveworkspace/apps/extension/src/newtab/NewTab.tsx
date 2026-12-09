@@ -11,7 +11,7 @@ import { scopeName, type Scope } from '../shared/scope';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, IconButton } from '../ui/Button';
 import { useLoad, useSession } from '../ui/hooks';
-import { CustomiseIcon, SearchIcon, SettingsIcon } from '../ui/icons';
+import { BellIcon, CheckIcon, CustomiseIcon, SearchIcon, SettingsIcon } from '../ui/icons';
 import { useItemMenu } from '../ui/ItemMenu';
 import { rpc } from '../ui/rpc';
 import { SignedOut } from '../ui/SignedOut';
@@ -21,7 +21,15 @@ import { TeamSwitch } from '../popup/TeamSwitch';
 import { Customise } from './Customise';
 import { Hero } from './Hero';
 import { columns, DEFAULT_LAYOUT, type NewTabLayout, type WidgetId } from './layout';
-import { ContinuePanel, LivePanel, PANEL, PinnedPanel, RecentPanel } from './Panels';
+import {
+  ContinuePanel,
+  HeadLink,
+  LivePanel,
+  PANEL,
+  PanelHead,
+  PinnedPanel,
+  RecentPanel,
+} from './Panels';
 import { sections } from './sections';
 import { DueToday } from './Today';
 import { dayLine, greetName, greeting, hintedOn, rememberOn } from './words';
@@ -251,14 +259,36 @@ function Day({
       return session ? <DueToday key={id} viewer={session.sub} className={PANEL} /> : null;
     // The Inbox steps aside when it is clear.
     if (inbox.data && !inbox.data.rows.length) return null;
+    const unread = inbox.data?.count ?? 0;
     return (
-      <div key={id} className={PANEL}>
+      <section key={id} aria-labelledby="newtab-inbox" className={PANEL}>
+        <PanelHead
+          id="newtab-inbox"
+          title="Inbox"
+          icon={<BellIcon />}
+          tone="rose"
+          extra={unread ? `${unread} new` : null}
+          action={
+            <span className="flex items-center gap-0.5">
+              {unread > 0 && (
+                <IconButton
+                  label="Mark All Read"
+                  side="bottom"
+                  onClick={() => void rpc.markAllRead().then(inbox.reload)}
+                >
+                  <CheckIcon size={16} />
+                </IconButton>
+              )}
+              <HeadLink href={`${EXPLORER}/inbox`}>Open</HeadLink>
+            </span>
+          }
+        />
         {session ? (
-          <InboxList inbox={inbox} limit={wide ? 8 : 5} />
+          <InboxList inbox={inbox} limit={wide ? 8 : 5} bare hostMarksRead />
         ) : (
           <div className="h-32 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
         )}
-      </div>
+      </section>
     );
   };
   const cols = columns(layout);

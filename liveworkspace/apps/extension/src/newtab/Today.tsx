@@ -2,7 +2,9 @@
 // Cards open in their plan; ticking one off in place waits for a card write the extension can make (not yet).
 import type { DueCard } from '../background/due';
 import { useLoad } from '../ui/hooks';
+import { CalendarIcon } from '../ui/icons';
 import { rpc } from '../ui/rpc';
+import { PanelHead } from './Panels';
 
 export function DueToday({ viewer, className = '' }: { viewer: string; className?: string }) {
   const due = useLoad<DueCard[]>(() => rpc.dueCards({ viewer }), [viewer]);
@@ -10,16 +12,21 @@ export function DueToday({ viewer, className = '' }: { viewer: string; className
   // Nothing due, or the read failed: the block steps aside rather than say so every morning.
   if (!due.loading && !cards.length) return null;
   const plans = [...new Set(cards.map((c) => c.itemTitle))];
+  const overdue = cards.filter((c) => c.overdue).length;
   return (
     <section aria-labelledby="due-today" className={className}>
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <h2 id="due-today" className="text-sm font-bold">
-          Due Today
-        </h2>
-        {plans.length === 1 && (
-          <span className="truncate text-xs text-slate-600 dark:text-slate-400">{plans[0]}</span>
-        )}
-      </div>
+      <PanelHead
+        id="due-today"
+        title="Due Today"
+        icon={<CalendarIcon />}
+        tone="violet"
+        extra={cards.length ? `${cards.length}${overdue ? ` · ${overdue} overdue` : ''}` : null}
+        action={
+          plans.length === 1 ? (
+            <span className="truncate text-xs text-slate-600 dark:text-slate-400">{plans[0]}</span>
+          ) : null
+        }
+      />
       {due.loading && !cards.length && (
         <div className="h-24 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
       )}

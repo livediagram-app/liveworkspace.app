@@ -7,35 +7,76 @@ import { AppIcon } from '../ui/AppIcon';
 import { Avatar } from '../ui/Avatar';
 import { Button, IconButton } from '../ui/Button';
 import { liveLine } from '../ui/ItemCard';
-import { CloseIcon, StarIcon } from '../ui/icons';
+import { explorerUrl } from '../shared/env';
+import { ArrowIcon, CloseIcon, HistoryIcon, PlayIcon, RadioIcon, StarIcon } from '../ui/icons';
 import { Preview } from '../ui/Preview';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 import { PINS_MAX, type LiveRow } from './sections';
 
 export const PANEL =
-  'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_#e2e8f0,0_1px_2px_rgba(15,23,42,0.04)] dark:bg-slate-900 dark:shadow-[0_0_0_1px_#1e293b]';
+  'rounded-2xl bg-white p-5 shadow-[0_0_0_1px_#e2e8f0,0_1px_2px_rgba(15,23,42,0.04)] dark:bg-slate-900 dark:shadow-[0_0_0_1px_#1e293b]';
 
+// Each panel's mark: its glyph on a tile of its own colour, so the panels tell apart at a glance. Text on each tint
+// is its 700 (300 in dark), well over 4.5:1.
+const TONES = {
+  sky: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+  indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+  emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+  violet: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+  rose: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+} as const;
+
+/** A panel's header: its mark, its name, a count or note as a pill, and its action at the right, over a rule that
+ *  runs the panel's full width. Every panel's is the same height, so headers beside each other line up. */
 export function PanelHead({
   id,
   title,
+  icon,
+  tone,
   extra,
   action,
 }: {
   id: string;
   title: string;
+  icon: ReactNode;
+  tone: keyof typeof TONES;
   extra?: ReactNode;
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-3 flex min-h-6 items-center gap-2">
-      <h2 id={id} className="text-[15px] font-bold">
+    <div className="-mx-5 -mt-5 mb-4 flex h-[60px] items-center gap-3 border-b border-slate-100 px-5 dark:border-slate-800">
+      <span
+        aria-hidden="true"
+        className={`flex size-8 shrink-0 items-center justify-center rounded-[10px] ${TONES[tone]}`}
+      >
+        {icon}
+      </span>
+      <h2 id={id} className="shrink-0 text-base font-extrabold tracking-[-0.01em]">
         {title}
       </h2>
-      {extra && <span className="text-xs text-slate-500 dark:text-slate-400">{extra}</span>}
-      <span className="flex-1" />
+      {extra && (
+        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          {extra}
+        </span>
+      )}
+      <span className="min-w-0 flex-1" />
       {action}
     </div>
+  );
+}
+
+/** A header's action: a link in ink with an arrow, as the Explorer's See All. */
+export function HeadLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[13px] font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+    >
+      {children}
+      <ArrowIcon size={14} />
+    </a>
   );
 }
 
@@ -70,7 +111,7 @@ export function ContinuePanel({
 }) {
   return (
     <section aria-labelledby="newtab-continue" className={`${PANEL} flex flex-col`}>
-      <PanelHead id="newtab-continue" title="Continue" />
+      <PanelHead id="newtab-continue" title="Continue" icon={<PlayIcon />} tone="sky" />
       <div className="flex flex-1 flex-col gap-4 sm:flex-row" onContextMenu={onMenu(item)}>
         <button
           type="button"
@@ -157,6 +198,8 @@ export function PinnedPanel({
       <PanelHead
         id="newtab-pinned"
         title="Pinned"
+        icon={<StarIcon size={16} />}
+        tone="amber"
         extra={loading ? null : `${pins.length} of ${PINS_MAX}`}
       />
       <ul className="grid grid-cols-3 gap-2.5">
@@ -235,7 +278,13 @@ export function RecentPanel({
 }) {
   return (
     <section aria-labelledby="newtab-recent" className={PANEL}>
-      <PanelHead id="newtab-recent" title="Recent" />
+      <PanelHead
+        id="newtab-recent"
+        title="Recent"
+        icon={<HistoryIcon />}
+        tone="indigo"
+        action={<HeadLink href={`${explorerUrl()}/recent`}>See All</HeadLink>}
+      />
       {wide ? (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
           {items.map((item) => (
@@ -308,7 +357,13 @@ export function LivePanel({
 }) {
   return (
     <section aria-labelledby="newtab-live" className={PANEL}>
-      <PanelHead id="newtab-live" title="Live Now" extra="Past hour" />
+      <PanelHead
+        id="newtab-live"
+        title="Live Now"
+        icon={<RadioIcon />}
+        tone="emerald"
+        extra="Past hour"
+      />
       <ul className={`grid gap-x-4 gap-y-1 ${wide ? 'sm:grid-cols-2' : ''}`}>
         {rows.map((row) =>
           row.kind === 'call' ? (

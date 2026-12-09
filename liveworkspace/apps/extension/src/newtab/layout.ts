@@ -4,12 +4,15 @@
 import type { HeroBackdropKind } from '@liveworkspace/explorer/hero-theme';
 import type { AppName } from '../shared/apps';
 
+/** The hero's backdrop: the new tab's own (liveworkspace as one place), or one of the Explorer's. */
+export type Backdrop = 'workspace' | HeroBackdropKind;
+
 export type WidgetId = 'recent' | 'live' | 'due' | 'inbox';
 
 export type WidgetPlace = { id: WidgetId; side: boolean; on: boolean };
 
 export type NewTabLayout = {
-  backdrop: HeroBackdropKind;
+  backdrop: Backdrop;
   /** The greeting over the box. */
   greeting: boolean;
   /** What you can make, beside the box. */
@@ -28,7 +31,7 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
 const WIDGET_IDS = Object.keys(WIDGET_NAMES) as WidgetId[];
 
 export const DEFAULT_LAYOUT: NewTabLayout = {
-  backdrop: 'dots',
+  backdrop: 'workspace',
   greeting: true,
   make: true,
   widgets: [
@@ -39,9 +42,11 @@ export const DEFAULT_LAYOUT: NewTabLayout = {
   ],
 };
 
-/** The backdrops Customise offers, in the order it shows them, each with the app whose colours it draws in. The dots
- *  are the Explorer's All Apps band, in the platform's own colours (livediagram's sky, as tailwind-config's). */
-export const BACKDROPS: readonly { kind: HeroBackdropKind; name: string; app: AppName }[] = [
+/** The backdrops Customise offers, in the order it shows them, each with the app whose colours it draws in. Workspace
+ *  is the new tab's own, every app's colours at once; the dots are the Explorer's All Apps band, in the platform's own
+ *  colours (livediagram's sky, as tailwind-config's). */
+export const BACKDROPS: readonly { kind: Backdrop; name: string; app: AppName }[] = [
+  { kind: 'workspace', name: 'Workspace', app: 'livediagram' },
   { kind: 'dots', name: 'Dots', app: 'livediagram' },
   { kind: 'blueprint', name: 'Blueprint', app: 'livediagram' },
   { kind: 'lanes', name: 'Board Lanes', app: 'liveplanner' },
@@ -51,7 +56,7 @@ export const BACKDROPS: readonly { kind: HeroBackdropKind; name: string; app: Ap
   { kind: 'tree', name: 'Tree', app: 'liveknowledge' },
 ];
 
-export const backdropApp = (kind: HeroBackdropKind): AppName =>
+export const backdropApp = (kind: Backdrop): AppName =>
   BACKDROPS.find((b) => b.kind === kind)?.app ?? 'livediagram';
 
 /** A stored layout read back safely: unknown backdrops and widgets dropped, a missing widget added in its default
@@ -68,7 +73,7 @@ export function normaliseLayout(raw: unknown): NewTabLayout {
   for (const w of DEFAULT_LAYOUT.widgets) if (!seen.has(w.id)) widgets.push({ ...w });
   return {
     backdrop: BACKDROPS.some((b) => b.kind === r.backdrop)
-      ? (r.backdrop as HeroBackdropKind)
+      ? (r.backdrop as Backdrop)
       : DEFAULT_LAYOUT.backdrop,
     greeting: r.greeting !== false,
     make: r.make !== false,

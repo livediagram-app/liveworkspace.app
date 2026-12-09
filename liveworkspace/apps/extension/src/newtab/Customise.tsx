@@ -1,7 +1,6 @@
 // Customise (extension.md "New tab"): a panel at the page's right edge that arranges the new tab while the person
 // watches it change. The backdrop, what the hero shows, and each widget's place and whether it shows. Every change
 // saves as it is made; Escape or Done closes it, and focus goes back to Customise.
-import { HeroBackdrop } from '@liveworkspace/explorer/hero-backdrop';
 import { useEffect, useRef, useState } from 'react';
 import { Switch } from '../options/Switch';
 import { Button, IconButton } from '../ui/Button';
@@ -15,7 +14,7 @@ import {
   EyeOffIcon,
   ResetIcon,
 } from '../ui/icons';
-import { rampVars } from './Hero';
+import { BackdropOf, rampVars } from './Hero';
 import {
   BACKDROPS,
   canMove,
@@ -87,7 +86,7 @@ export function Customise({ layout, onChange, onTurnOff, onClose }: Props) {
                 >
                   {/* The hero's own drawing at a quarter of its size, so the swatch is the real thing. */}
                   <span className="@container absolute top-0 left-0 block h-[232px] w-[400px] origin-top-left scale-[0.25]">
-                    <HeroBackdrop kind={b.kind} />
+                    <BackdropOf kind={b.kind} />
                   </span>
                   {on && (
                     <span className="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900">

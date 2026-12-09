@@ -39,6 +39,10 @@ import {
   lucideArrowRight,
   lucideSlidersHorizontal,
   lucideRotateCcw,
+  lucidePlay,
+  lucideHistory,
+  lucideRadio,
+  lucideCalendarClock,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 
@@ -81,3 +85,7 @@ export const ArrowDownIcon = lucideGlyph(lucideArrowDown, 14);
 export const ArrowRightIcon = lucideGlyph(lucideArrowRight, 14);
 export const CustomiseIcon = lucideGlyph(lucideSlidersHorizontal, 16);
 export const ResetIcon = lucideGlyph(lucideRotateCcw, 14);
+export const PlayIcon = lucideGlyph(lucidePlay, 16);
+export const HistoryIcon = lucideGlyph(lucideHistory, 16);
+export const RadioIcon = lucideGlyph(lucideRadio, 16);
+export const CalendarIcon = lucideGlyph(lucideCalendarClock, 16);
