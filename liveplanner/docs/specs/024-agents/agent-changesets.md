@@ -190,7 +190,7 @@ Every tab is in Plan, so a changeset may add a Plan board or a Sheet to any tab
   reaches the screen without a reload. What it brings is not revealed (it is already in place), but nobody saw it
   land, so it raises its author's toast, with Undo alone (what it touched is not known, so there is nothing to Show).
 - What the changeset did shows where it landed exactly as a person's edit does
-  ([peer activity](../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
+  ([peer activity](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
   lands"), in the author's colour, one cycle of at most 1.5 s, never a scale: an element it added fades in with a
   ring and the author's name tag, one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
   The kinds come from its element ops (a relay too large to carry them marks each touched element as changed). A
