@@ -14,19 +14,43 @@
 // liveplanner sign-up. The sighting is recorded whether or not telemetry is on, so
 // the accounts Worker knows every app an account has used.
 
+import { signupChannelFromCookies } from '@liveworkspace/attribution';
 import type { Env } from '../types';
 import { recordOwnerSighting } from '../person/account-app';
-import { reportServerEvent, telemetryEnabled } from '../server-telemetry';
+import { reportServerEvent, reportServerEvents, telemetryEnabled } from '../server-telemetry';
 
 type AuthSighting = 'SignedUp' | 'SignedIn' | null;
 
 // Records the sighting and reports the event it amounts to. Returns what was
 // counted, for tests. Never throws.
-export async function reportSignIn(env: Env, userId: string): Promise<AuthSighting> {
+export async function reportSignIn(
+  env: Env,
+  userId: string,
+  request?: Request,
+): Promise<AuthSighting> {
   const first = await recordOwnerSighting(env, userId);
   if (first === null || !telemetryEnabled(env)) return null;
   // Never throws: a telemetry service that can't be reached counts nothing.
   const action = first ? 'SignedUp' : 'SignedIn';
-  await reportServerEvent(env, 'Session', action);
+  await reportSession(env, action, request);
   return action;
+}
+
+// A sign-up goes with the channel of this browser's first touch on the app, in the same batch, so the channels add
+// up to the sign-ups (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"). Only the
+// channel token leaves: never the cookie's source, campaign or referrer.
+async function reportSession(
+  env: Env,
+  action: 'SignedUp' | 'SignedIn',
+  request: Request | undefined,
+): Promise<void> {
+  if (action === 'SignedIn') return reportServerEvent(env, 'Session', 'SignedIn');
+  return reportServerEvents(env, [
+    { category: 'Session', action: 'SignedUp', type: null },
+    {
+      category: 'Session',
+      action: 'Attributed',
+      type: signupChannelFromCookies(request?.headers.get('Cookie')),
+    },
+  ]);
 }
