@@ -2033,9 +2033,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
   'UI|Toggled|HighlightPeerChangesOff':
-    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's edits land without the outline and name tag on their screen.",
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits land without the outline and name tag on their screen.",
   'UI|Toggled|HighlightPeerChangesOn':
-    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's edits show an outline and name tag where they land.",
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
