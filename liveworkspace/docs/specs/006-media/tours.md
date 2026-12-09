@@ -11,15 +11,15 @@ One tour per site, its chapters taken from the steps of the composition that ren
 tenth of a second; the intro before the first step and the "Even more" burst and end cards after the last are not
 chapters). The list is `TOURS` in `@liveworkspace/marketing-site/lib/tours`.
 
-| Site              | File                                                                                        | Length                               | Chapters                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| livediagram.app   | `livediagram-intro-5.mp4`                                                                   | 2:35                                 | Templates, Shapes, Shape Pen, Share, Any device, Theming, Import and export, Build with AI, Automations, Teams |
-| liveplanner.app   | `liveplanner-intro-1.mp4`                                                                   | 2:16                                 | Templates, Cards, Custom fields, Automations, Inbox, Forms, Sheets, Dashboards, Any device                     |
-| livedocuments.app | `livedocuments-intro-2.mp4`                                                                 | 2:10                                 | Templates, Editing, Built-in AI, Tab Style, Live together, Infographics, Present, Export, Any device           |
-| livedesign.app    | `livedesign-intro-1.mp4`                                                                    | 1:31                                 | Templates, 3D printing, Photos, Wireframes, Export, Any device                                                 |
-| livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look | The same, wrapping under the buttons |
-| liveknowledge.app | `liveknowledge-intro-1.mp4`                                                                 | 1:46                                 | Templates, Writing, Page health, Ask, Describe to set up, Insights, Any device                                 |
-| liveworkspace.app | `liveworkspace-intro-1.mp4`                                                                 | 1:57                                 | Six apps, Start a Project, Already signed in, Settings, Help, Community, Build with AI, Build with CLI         |
+| Site              | File                                                                                                | Length                                | Chapters                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| livediagram.app   | `livediagram-intro-5.mp4`                                                                           | 2:35                                  | Templates, Shapes, Shape Pen, Share, Any device, Theming, Import and export, Build with AI, Automations, Teams |
+| liveplanner.app   | `liveplanner-intro-1.mp4`                                                                           | 2:16                                  | Templates, Cards, Custom fields, Automations, Inbox, Forms, Sheets, Dashboards, Any device                     |
+| livedocuments.app | `livedocuments-intro-2.mp4`                                                                         | 2:10                                  | Templates, Editing, Built-in AI, Tab Style, Live together, Infographics, Present, Export, Any device           |
+| livedesign.app    | `livedesign-intro-1.mp4`                                                                            | 1:31                                  | Templates, 3D printing, Photos, Wireframes, Export, Any device                                                 |
+| livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look         | The same, wrapping under the buttons  |
+| liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's lower right | Just under the drawing, the same card |
+| liveworkspace.app | `liveworkspace-intro-1.mp4`                                                                         | 1:57                                  | Six apps, Start a Project, Already signed in, Settings, Help, Community, Build with AI, Build with CLI         |
 
 A file's name carries its version (`-intro-<n>`), so a new cut is a new file and a new row, never a changed file
 under an old name: that is what lets the route cache them for a year.
@@ -78,12 +78,12 @@ corner. Hovering or focusing it lifts it as the hero's other cards lift; reduced
 The tour joins each hero as one more of the things it already shows, in that hero's own look, and is in the first
 screen at every width. Each product's `019-marketing/marketing-site.md` "Hero" holds the detail.
 
-| Site              | Wide screens                                                                                 | Below that                                    |
-| ----------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| livediagram.app   | The fan's middle card, standing a little proud of the row; the deal never swaps it           | The same, the middle of the phone's three     |
-| livedocuments.app | The fan's middle card, a page among the pages; the deal never swaps it                       | The same                                      |
-| liveplanner.app   | From `xl`, a card in the wall's To Do lane, where the template card at its foot was          | The fan's middle card                         |
-| livedesign.app    | From `xl`, the moodboard's top-right card, where a template card was                         | The fan's middle card                         |
-| livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look  | The same, wrapping under the buttons          |
-| liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's left | The same, as the drawing stacks under the CTA |
-| liveworkspace.app | A card in the hub's top-right corner, in the app cards' look                                 | Above the app grid on a phone                 |
+| Site              | Wide screens                                                                                        | Below that                                |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| livediagram.app   | The fan's middle card, standing a little proud of the row; the deal never swaps it                  | The same, the middle of the phone's three |
+| livedocuments.app | The fan's middle card, a page among the pages; the deal never swaps it                              | The same                                  |
+| liveplanner.app   | From `xl`, a card in the wall's To Do lane, where the template card at its foot was                 | The fan's middle card                     |
+| livedesign.app    | From `xl`, the moodboard's top-right card, where a template card was                                | The fan's middle card                     |
+| livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look         | The same, wrapping under the buttons      |
+| liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's lower right | Just under the drawing, the same card     |
+| liveworkspace.app | A card in the hub's top-right corner, in the app cards' look                                        | Above the app grid on a phone             |

@@ -17,6 +17,17 @@ describe('the hero', () => {
     expect(html).toContain(HERO_LEAD);
   });
 
+  it('offers the tour as a card in the drawing from sm, and under it on a phone', () => {
+    // liveworkspace/docs/specs/006-media/tours.md "In each hero".
+    const tours = [
+      ...html.matchAll(/<button[^>]*aria-label="Watch the liveknowledge tour, 1:46"[^>]*>/g),
+    ];
+    expect(tours).toHaveLength(2);
+    expect(tours.map((m) => m[0]).join(' ')).toMatch(/absolute[^"]*max-sm:hidden/);
+    expect(tours.map((m) => m[0]).join(' ')).toMatch(/sm:hidden/);
+    expect(html).toContain('New here?');
+  });
+
   it('offers the two ways in: start (the funnel’s Home.Hero slot) and import, by logo alone', () => {
     expect(html).toContain('href="/new?via=Home.Hero"');
     expect(html).toContain('Start a Knowledgebase');
