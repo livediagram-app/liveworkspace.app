@@ -226,7 +226,11 @@ export function ItemPanel(props: ItemPanelProps) {
 // "The card"): the same content, with no close and no maximise, and the title never taking focus as the card changes
 // under someone's keys. The page around it sizes it.
 export function ItemPanelEmbedded(
-  props: Omit<ItemPanelProps, 'onClose' | 'maximised' | 'onMaximise'> & { onClose?: () => void },
+  props: Omit<ItemPanelProps, 'onClose' | 'maximised' | 'onMaximise'> & {
+    onClose?: () => void;
+    // Room in px kept under the Details column, for what floats over the page's corner (a Session tab's cluster).
+    detailsInset?: number;
+  },
 ) {
   const { item } = props;
   useEffect(() => markResponseOpened(item), [item]);
@@ -271,7 +275,8 @@ function ItemPanelContent({
   onMaximise,
   statusTypes = NO_STATUS_TYPES,
   embedded = false,
-}: ItemPanelProps & { embedded?: boolean }) {
+  detailsInset = 0,
+}: ItemPanelProps & { embedded?: boolean; detailsInset?: number }) {
   const linkedPlace = linkedActions?.placeOf(item) ?? null;
   // A practice card of the Boards tour (plan-tour.md "Practice cards"): saved nowhere, so no menu and no comments.
   const practice = item.key === PRACTICE_KEY;
@@ -589,6 +594,7 @@ function ItemPanelContent({
         {mobile ? null : (
           <aside
             aria-label={detailsLabelOf(type)}
+            style={detailsInset ? { marginBottom: detailsInset } : undefined}
             className={`m-3 ml-0 flex shrink-0 flex-col ${maximised ? 'w-96 px-5 2xl:w-[28rem]' : 'w-80 px-4'} overflow-y-auto rounded-xl bg-slate-50 py-4 ring-1 ring-slate-200/70 dark:bg-slate-800/40 dark:ring-slate-700/60`}
           >
             <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
