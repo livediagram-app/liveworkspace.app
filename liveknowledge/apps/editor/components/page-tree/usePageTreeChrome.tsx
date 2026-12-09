@@ -21,6 +21,7 @@ import { KnowledgebaseMenu } from '@/components/knowledge-menu/KnowledgebaseMenu
 import { usePageTrashSync } from '@/components/page-trash/usePageTrash';
 import { PageTrashHost } from '@/components/page-trash/PageTrashDialog';
 import { useLabelFilterReveal } from '@/components/page-labels/useLabelFilter';
+import { useSidebarViews } from '@/components/sidebar-views/useSidebarViews';
 
 const noSubscribe = () => () => {};
 
@@ -33,11 +34,14 @@ function PageTreeSidebarHost(props: {
   const { connectDialog, ...model } = usePageTreeModel();
   // The knowledgebase's page Trash (knowledgebases-and-pages.md "The page Trash"): its row in the tree, its dialog.
   const trash = usePageTrashSync();
+  // For You, Pages and Recent (sidebar-views.md): one read of For You for the sidebar, its rail and its peek.
+  const views = useSidebarViews();
   return (
     <>
       <PageTreeSidebar
         {...model}
         {...props}
+        views={views}
         trash={trash.see}
         menu={(head) => <KnowledgebaseMenu name={head.name} onRename={head.onRename} />}
       />
@@ -50,10 +54,12 @@ function PageTreeSidebarHost(props: {
 function PageTreeSheetHost() {
   const { connectDialog, ...model } = usePageTreeModel();
   const trash = usePageTrashSync();
+  const views = useSidebarViews();
   return (
     <>
       <PageTreeSheet
         {...model}
+        views={views}
         trash={trash.see}
         menu={(head) => (
           <KnowledgebaseMenu

@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom';
 import { Tooltip, useEscape } from '@liveknowledge/ui';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { pageKnowledgeStore } from '@/lib/knowledge/page-knowledge-store';
-import { suggestionsView } from '@/lib/knowledge/page-suggestions-view';
+import { firstSuggestionPage, suggestionsView } from '@/lib/knowledge/page-suggestions-view';
 import { useRelativeNow } from '@/lib/relative-time';
 import { track } from '@/lib/telemetry';
 import { SuggestionCard } from './SuggestionCard';
@@ -78,11 +78,16 @@ export function PageSuggestionsHost({ sheet }: { sheet: boolean }) {
   }, []);
   useEffect(() => {
     if (!view.asked) return;
-    const asked = suggestions.find((s) => s.id === view.asked);
+    // A page's first waiting suggestion, For You's Review (sidebar-views.md "Waiting on You"), once that page's arrive.
+    const firstOf = firstSuggestionPage(view.asked);
+    const asked =
+      firstOf !== null
+        ? suggestions.find((s) => s.tab === firstOf)
+        : suggestions.find((s) => s.id === view.asked);
     if (!asked) return;
     suggestionsView.ask(null);
     dropAsked();
-    track('UI', 'Opened', 'SuggestionFromLink');
+    track('UI', 'Opened', firstOf !== null ? 'SuggestionFromForYou' : 'SuggestionFromLink');
     suggestionsView.open(asked.id, null);
   }, [view.asked, suggestions]);
 

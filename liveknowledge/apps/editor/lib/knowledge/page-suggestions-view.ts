@@ -62,6 +62,12 @@ const sameMarks = (a: readonly SuggestionMark[], b: readonly SuggestionMark[]) =
       m.kind === b[i]!.kind,
   );
 
+/** What `ask` takes to open this page's first waiting suggestion once its suggestions arrive, whichever it is. */
+export const firstSuggestionOf = (tab: string) => `first:${tab}`;
+/** The page an ask made by `firstSuggestionOf` names, or null for an ask of one suggestion by its id. */
+export const firstSuggestionPage = (asked: string): string | null =>
+  asked.startsWith('first:') ? asked.slice('first:'.length) : null;
+
 export const suggestionsView = {
   get: (): SuggestionsViewState => state,
   subscribe: (listener: () => void): (() => void) => {
