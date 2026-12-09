@@ -4,7 +4,7 @@ import { TourBand, TourLink } from './TourBand';
 
 // liveworkspace/docs/specs/010-site/site.md "The front door" and docs/specs/006-media/tours.md "In each hero".
 describe('the tour on the front door', () => {
-  it('links from under the promises down to the band', () => {
+  it('links from the promises row down to the band', () => {
     expect(renderToStaticMarkup(<TourLink />)).toMatch(
       /href="#tour"[^>]*>.*See it in two minutes/s,
     );
