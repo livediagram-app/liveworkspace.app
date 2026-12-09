@@ -4,7 +4,7 @@ import { TOURS, tourLength } from '@liveworkspace/marketing-site/lib/tours';
 import { GlyphDisc } from '@liveworkspace/ui';
 
 // The platform's tour on the front door (liveworkspace/docs/specs/010-site/site.md "The front door",
-// docs/specs/006-media/tours.md): a quiet link under the hero's promises, and the band it leads to, the first thing
+// docs/specs/006-media/tours.md): a quiet link on the hero's promises row, and the band it leads to, the first thing
 // after the hero: the poster large, and the chapters beside it, each opening the tour at its start.
 
 const PLAY = (
@@ -13,12 +13,12 @@ const PLAY = (
   </svg>
 );
 
-/** Under the promises: down to the band. */
+/** On the promises' row: down to the band. */
 export function TourLink() {
   return (
     <a
       href="#tour"
-      className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full pr-2 text-sm font-semibold text-slate-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:text-slate-200 dark:focus-visible:outline-white"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full pr-2 text-sm font-semibold text-slate-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:text-slate-200 dark:focus-visible:outline-white"
     >
       <GlyphDisc size={28} className="bg-slate-900 text-white dark:bg-white dark:text-slate-900">
         {PLAY}
