@@ -268,7 +268,9 @@ export function PlanBoardView({
     }
     const group = selection.ids.has(id) && selection.ids.size > 1 ? selection.ordered : undefined;
     if (!group && selection.ids.size) selection.clear();
-    if (canEditCards) drag.onCardPointerDown(id, e, look.holdToDrag, group);
+    // A card somebody else is editing or dragging stays where they have it (the card lock): a press opens it to read.
+    if (canEditCards && !plan?.cardLocks?.has(id))
+      drag.onCardPointerDown(id, e, look.holdToDrag, group);
     else {
       stop(e);
       openTapped(id);

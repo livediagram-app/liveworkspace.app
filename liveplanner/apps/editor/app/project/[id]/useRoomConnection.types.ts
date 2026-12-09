@@ -82,6 +82,8 @@ export type RoomConnectionOptions = {
   setRemoteViewports?: Dispatch<SetStateAction<Map<string, RemoteViewport>>>;
   // Who follows us, as the room tells this socket alone.
   setFollowerIds?: Dispatch<SetStateAction<readonly string[]>>;
+  // The card lock (docs/specs/012-collaboration/README.md "The card lock"): an Editor freed our hold on a card.
+  receiveCardReleased?: (msg: { itemId: string; by: string }) => void;
   // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation to look somewhere.
   receiveFocusHere?: (
     from: string,
@@ -125,7 +127,7 @@ export type RoomConnectionOptions = {
   // A peer's hands on a Plan card (docs/specs/026-plan/plan-board.md). Presence.
   receivePlanPresence: (
     from: string,
-    op: { tabId: string; itemId: string | null; state?: 'drag' | 'view' },
+    op: { tabId: string; itemId: string | null; state?: 'drag' | 'view' | 'edit' },
   ) => void;
   // Sheet writes the api made (docs/specs/029-sheets/sheet-store.md "Live for everyone"). System-only.
   receiveSheets: (op: SheetsRoomOp) => void;

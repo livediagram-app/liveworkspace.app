@@ -57,6 +57,37 @@ The owner's direction (2026-12-09): liveplanner gets what livediagram's people a
 - Live cursors on board and sheet tabs, not only canvas and Dashboard tabs: the cursor rides in the board's or sheet's
   own coordinates (its content box, scroll included), so it lands on the same card or cell on every screen.
   Specified here, not built.
-- An element lock on a card being edited: while one person has a card open to edit, others see it held, with
-  `LockedElementMenu` (workbench) offering to ask for it, as livediagram's selection lock does. Specified here, not
-  built.
+- The card lock: a card someone has open to edit, or is dragging, is locked to everyone else, as an element someone
+  has selected is in the other editors. Built; see [The card lock](#the-card-lock).
+
+## The card lock
+
+Built (branch `feat/collab-smoother`): `lib/card-lock.ts`, `hooks/plan/useCardHold.ts`, `hooks/plan/usePlanPresence.ts`,
+and the room's `plan-room/plan-room-card-locks.ts`.
+
+- **What locks.** The `plan-presence` op says `drag`, `edit` or `view`. `edit` is sent for the card you have open when
+  you may change cards (an Editor or a Participant) and nobody else held it first; a Viewer, or anyone who opens a
+  card somebody else holds, sends `view`. A `drag` or an `edit` locks the card to everyone else; a `view` never does.
+  A state a build does not know reads as `view`.
+- **What a lock does.** The card wears its holder's ring and a padlock on their name tag. It cannot be picked up, and
+  a press or a double-click opens it to read: its panel offers nothing to change until the holder lets go, then
+  becomes editable where it stands. Whoever held it first keeps it: a later hold never takes it from them. Two people
+  opening one card at the same instant both keep it, last writer wins, as before the lock.
+- **Held until the change lands.** After you close a card you edited, it stays held while a write to it is on its way
+  to the api, up to the workbench's `WRITE_HOLD_MAX_MS` (10 seconds), as `selection-write-hold` keeps an element
+  held in the other editors: a peer who opens it next reads what you wrote.
+- **Release.** Right-clicking a locked card gives an Editor `LockedElementMenu` (workbench), "Release {name}'s Hold",
+  as on the other editors' canvases; anyone else gets the card menu with Open alone. Release sends a `card-release`
+  op, `{ itemId, holder }`, which the room keeps and never relays: from an Editor, not a tab-scoped link and not for
+  oneself, it tells the holder's sockets alone `{ kind: 'card-released', itemId, by }`. The holder's panel closes, its
+  hold ends, and they are told "{name} freed a card you were editing". No D1 migration, no new infrastructure.
+
+### Testing
+
+- `lib/card-lock.test.ts`: what locks, who holds each card on the tab, what we say we hold (a drag, the open card,
+  a card still writing), and the write hold's cap.
+- `hooks/plan/useCardHold.test.ts`: first holder keeps it, a held card opens to read and becomes editable when let go,
+  the hold after closing until the write lands or the cap.
+- `hooks/plan/usePlanPresence.test.ts`: locks from peers' holds, an unknown state, the release op.
+- `components/plan/PlanCardMenu.test.tsx`: Release for an Editor, Open alone for anyone else.
+- api: `plan-room-card-locks.test.ts` (who may release) and `project-room.test.ts` (the holder alone hears it).

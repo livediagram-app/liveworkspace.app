@@ -274,6 +274,11 @@ export function useEditorPlanData(
       ) => void)
     | null
   >(null);
+  // The card lock (docs/specs/012-collaboration/README.md "The card lock"): an Editor freed our hold on a card, handed
+  // to the plan slice, composed after the room (useEditorPlan assigns it).
+  const receiveCardReleasedRef = useRef<((msg: { itemId: string; by: string }) => void) | null>(
+    null,
+  );
   // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
   // the changeset outlines use.
   const peerEdits = usePeerEditReveals({
@@ -355,6 +360,7 @@ export function useEditorPlanData(
     receivePullRequests: pullRequests.receive,
     receiveItemTypes: itemTypes.receive,
     receivePlanPresence: planPresence.receive,
+    receiveCardReleased: (msg) => receiveCardReleasedRef.current?.(msg),
     receiveFocusHere: (from, tabId, at, target) =>
       receiveFocusRef.current?.(from, tabId, at, target),
     receiveSheets: (op) => {
@@ -527,6 +533,7 @@ export function useEditorPlanData(
     planPresence,
     pullRequests: pullRequests.statuses,
     receiveFocusRef,
+    receiveCardReleasedRef,
     setTagColour,
     sheets,
     sheetsCommitRef,

@@ -221,6 +221,10 @@ export function useEditorPlan(
     teamPeople,
     presence: planPresence.presence,
     publishPresence: planPresence.publish,
+    // The card lock (docs/specs/012-collaboration/README.md "The card lock"): freeing a card is an Editor's, in a
+    // live room.
+    cardLocks: planPresence.locks,
+    releaseCardLock: planPresence.release,
     commit,
     commitTabs,
     // Read when called (Edit Field's filter count), never on a render.
@@ -247,6 +251,13 @@ export function useEditorPlan(
         itemId,
       }),
   });
+  // An Editor freed a card this person held (the card lock): named from the room's presence.
+  useAssignRef(planDataSlice.receiveCardReleasedRef, ({ itemId, by }) =>
+    plan.receiveCardReleased(
+      itemId,
+      collaborationSlice.livePresence.find((p) => p.id === by)?.name ?? 'An Editor',
+    ),
+  );
   // The open card in the address, and Back and Forward over it (docs/specs/026-plan/plan-board.md "Its address").
   useCardAddress({
     hydrated,

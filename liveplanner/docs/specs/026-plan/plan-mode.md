@@ -278,7 +278,8 @@ board, so it opens on **Start Planning**.
 
 - Everyone in the room sees item changes as they happen, in order (items' [Live for everyone](items.md#live-for-everyone)).
 - Presence shows on cards: a card someone is dragging or has open carries their colour ring and first name, sent
-  as an ephemeral `plan-presence` room op that is never stored.
+  as an ephemeral `plan-presence` room op that is never stored. One being edited or dragged is locked to everyone
+  else, with a padlock on the tag, until its change lands ([The card lock](../012-collaboration/README.md#the-card-lock)).
 - **A late joiner sees cards already held.** The room keeps no holds, so each person holding a card says it again
   when a new person appears in the room's presence list, and when their own connection rejoins (the room gives a
   rejoined connection a new presence id, which carries no hold until it is said). Nobody else sends anything: a

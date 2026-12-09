@@ -872,9 +872,9 @@ describe('PlanRoom op-role enforcement', () => {
   const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview', 'focus-here'];
   // The presence kinds whose shape the room checks before relaying.
   const PRESENCE_BODIES: Record<string, object> = { viewport: { pan: { x: 0, y: 0 }, zoom: 1 } };
-  // `follow` is presence the room keeps and never relays (its own tests below).
+  // `follow` and `card-release` are presence the room keeps and never relays (their own tests below).
   for (const kind of [...PRESENCE_OP_KINDS].filter(
-    (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k) && k !== 'follow',
+    (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k) && k !== 'follow' && k !== 'card-release',
   )) {
     it(`relays a '${kind}' presence op from a view-role session`, () => {
       const { room } = newRoom();
@@ -2484,5 +2484,34 @@ describe('PlanRoom follows (docs/specs/012-collaboration/follow-me-viewport.md "
     // The fake never prunes the closing socket: the room leaves it out itself.
     room.webSocketClose(asWs(b));
     expect(receivedOf(a, 'followers').at(-1)).toEqual({ kind: 'followers', ids: [] });
+  });
+});
+
+describe('PlanRoom card lock release (docs/specs/012-collaboration/README.md "The card lock")', () => {
+  function join(room: PlanRoom, name: string, role: 'edit' | 'view' = 'edit') {
+    const ws = makeSocket();
+    room.acceptSession(asWs(ws), role);
+    sendFrame(room, ws, { kind: 'hello', participant: { id: `p-${name}`, name, color: '#abc' } });
+    return ws;
+  }
+
+  it("tells the holder alone of an Editor's release, and drops a Viewer's", () => {
+    const { room } = newRoom();
+    const a = join(room, 'A');
+    const b = join(room, 'B');
+    const v = join(room, 'V', 'view');
+    const holder = storedPresence(b)!.id;
+    sendFrame(room, v, { kind: 'op', op: { kind: 'card-release', itemId: 'c1', holder } });
+    expect(receivedOf(b, 'card-released')).toEqual([]);
+    sendFrame(room, a, { kind: 'op', op: { kind: 'card-release', itemId: 'c1', holder } });
+    expect(receivedOf(b, 'card-released')).toEqual([
+      { kind: 'card-released', itemId: 'c1', by: storedPresence(a)!.id },
+    ]);
+    expect(receivedOf(v, 'card-released')).toEqual([]);
+    expect(
+      received(v).some(
+        (m) => m.kind === 'op' && (m.op as { kind?: string }).kind === 'card-release',
+      ),
+    ).toBe(false);
   });
 });

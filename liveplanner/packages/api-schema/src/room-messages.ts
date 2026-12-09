@@ -52,6 +52,9 @@ export const PRESENCE_OP_KINDS = [
   // "Come and look at this" (docs/specs/012-collaboration/bring-focus.md): about a moment, so never logged or
   // replayed. The room relays an Editor's alone.
   'focus-here',
+  // An Editor frees another person's hold on a card (docs/specs/012-collaboration/README.md "The card lock"): kept by
+  // the room, never relayed; the holder alone hears a `card-released`.
+  'card-release',
 ] as const;
 
 // Room op kinds that DO change the project: they get a monotonic `seq` within
@@ -172,6 +175,8 @@ export type ServerMessage =
   // Who follows this session (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): their presence ids, sorted,
   // sent to this socket alone each time the list changes.
   | { kind: 'followers'; ids: string[] }
+  // An Editor freed this session's hold on a card (the card lock): to the holder's socket alone.
+  | { kind: 'card-released'; itemId: string; by: string }
   // `seq`/`epoch` ride mutation ops only (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1): the room
   // assigns each mutation a monotonic sequence within an `epoch` (a random
   // id minted per DO instantiation) so a reconnecting client can ask what
@@ -394,6 +399,8 @@ export type RoomOp =
   // Who the sender follows (a presence id), or null when they stop (follow-me-viewport.md): to the room, never
   // relayed.
   | { kind: 'follow'; target: string | null }
+  // Free `holder`'s hold on a card (the card lock): to the room, an Editor's alone, never relayed.
+  | { kind: 'card-release'; itemId: string; holder: string }
   // Where the sender is looking (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), checked by
   // parseViewport (@liveworkspace/api-schema/viewport) where the room relays it and where a follower applies it. On a
   // canvas, its pan and zoom; on a tab its board, sheet, Dashboard or form covers, `pan` is minus that page's scroll
@@ -423,7 +430,13 @@ export type RoomOp =
   | { kind: 'drag-preview'; tabId: string; patches?: DragPreviewPatch[]; end?: true; landed?: true }
   // The card the sender is dragging or reading on a Plan board (docs/specs/026-plan/plan-board.md), or
   // none (itemId null). Presence: relayed as is, never stored.
-  | { kind: 'plan-presence'; tabId: string; itemId: string | null; state?: 'drag' | 'view' }
+  // `edit`: the card is open to edit, or its edit has not landed yet, and peers see it locked (the card lock).
+  | {
+      kind: 'plan-presence';
+      tabId: string;
+      itemId: string | null;
+      state?: 'drag' | 'view' | 'edit';
+    }
   // The sender's selection on a sheet (docs/specs/029-sheets/sheet.md "Collaboration"), by ids, or none.
   | {
       kind: 'sheet-presence';
@@ -481,6 +494,8 @@ export type RoomIncoming =
   | { kind: 'op'; from: string; op: RoomOp; seq?: number; epoch?: string }
   // Who follows this session (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), to its socket alone.
   | { kind: 'followers'; ids: string[] }
+  // An Editor freed this session's hold on a card (the card lock), to its socket alone.
+  | { kind: 'card-released'; itemId: string; by: string }
   | {
       kind: 'catchup';
       epoch: string;

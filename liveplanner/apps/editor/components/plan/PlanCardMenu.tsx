@@ -14,6 +14,7 @@ import {
   MenuHeader,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
+import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { isArchived, isFlagged, itemTitle, type PlanBoardSetup } from '@liveplanner/items';
 import { PlanBoardTileArt } from './plan-tile-art';
 import { duplicateItem } from './duplicate-item';
@@ -195,13 +196,31 @@ export function PlanCardMenuHost({
 }) {
   const item = plan.items.get(menu.itemId);
   if (!item) return null;
+  // A card somebody else is editing or dragging (docs/specs/012-collaboration/README.md "The card lock"): an Editor
+  // gets the one thing to do to it, free it, as on the other editors' canvases; anyone else reads it alone.
+  const holders = plan.cardLocks?.get(item.id);
+  const release = plan.releaseCardLock;
+  if (holders?.length && release) {
+    return (
+      <LockedElementMenu
+        at={menu.at}
+        holders={holders}
+        onRelease={(holderId) => {
+          release(holderId, item.id);
+          onClose();
+        }}
+        onClose={onClose}
+      />
+    );
+  }
+  const locked = !!holders?.length;
   const status = typeof item.fields['status'] === 'string' ? item.fields['status'] : '';
   return (
     <PlanCardMenu
       at={menu.at}
       title={itemTitle(item) || 'Card'}
-      canEdit={canEdit}
-      canRetire={canRetire}
+      canEdit={canEdit && !locked}
+      canRetire={canRetire && !locked}
       // The other columns, but none whose status the card's type leaves out (docs/specs/026-plan/item-types.md).
       columns={setup.columns
         .filter(
