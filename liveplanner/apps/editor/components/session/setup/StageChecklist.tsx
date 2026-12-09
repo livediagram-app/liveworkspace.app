@@ -62,7 +62,7 @@ export function StageChecklist({
             ) : null}
             <span
               className={`ml-auto pl-2 text-[12px] tabular-nums ${
-                count ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-500'
+                count ? 'text-slate-600 dark:text-slate-300' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               {count}

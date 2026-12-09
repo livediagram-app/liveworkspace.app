@@ -49,7 +49,7 @@ export function SetupGroup({
           id={id}
           className="inline-flex items-center gap-2 text-[14px] font-bold text-slate-900 dark:text-slate-50"
         >
-          <Glyph aria-hidden className="shrink-0 text-brand-600 dark:text-brand-300" />
+          <Glyph aria-hidden className="shrink-0 text-brand-700 dark:text-brand-300" />
           {title}
         </h3>
         {hint ? <span className={SETUP_HINT}>{hint}</span> : null}
