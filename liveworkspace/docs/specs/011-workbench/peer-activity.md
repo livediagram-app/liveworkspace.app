@@ -21,8 +21,9 @@ When another person's change reaches this screen, what it changed says so for a 
   (an MCP server or any API token), relayed as a changeset ([agent-changesets.md](../024-agents/agent-changesets.md)
   "In the editor"). An agent's edit looks exactly like a person's: each element by its kind, as below, with the
   changeset author's name on the tag and their colour, read from the changeset's element ops (or, when the relay was
-  too large to carry them, each element it touched, as changed). Its toast with Show and Undo stays as well; there is
-  no second outline. Our own changes, echoed back by the room, show nothing; an agent's change made through our own
+  too large to carry them, each element it touched, as changed). A change seen landing (on the tab in view, the page visible) gets the
+  highlight alone; one nobody saw land (another tab, the page hidden, a catch-up) also raises the agent's toast with
+  Show and Undo (agent-changesets.md "In the editor"). There is no second outline. Our own changes, echoed back by the room, show nothing; an agent's change made through our own
   token does show, since we did not make it on this screen. A vote, a poll answer, a tab's name or background, and a whole tab replaced in one go show
   nothing either: they have their own signs, or no single place to point at.
 - **Added**: the element fades in (opacity only, never a scale), with a 1.5 px ring in the author's colour at no more
@@ -54,7 +55,7 @@ When another person's change reaches this screen, what it changed says so for a 
 - **Reduced motion** (the device's setting or the editor's Reduce Motion): no fade. A static ring (or bar, or ghost)
   shows for the cycle and goes.
 - **The setting**: Settings > Collaborate > **Highlight Others' Changes**, on by default. Off, none of the above is
-  drawn, an agent's edits included (their toast still shows, under "Show notifications"). One shared key
+  drawn, an agent's edits included (an unseen change's toast still shows, under "Show notifications"). One shared key
   (`highlightPeerChanges`), the same in every app, so liveworkspace.app shows it under Common. Flipping it reports
   `UI` `Toggled` `HighlightPeerChangesOn` or `HighlightPeerChangesOff`.
 - **Cost**: the reveals live in a small store outside React; only the overlay subscribes to it. Many changes in one

@@ -249,7 +249,8 @@ State, per project, in `useChangesetSeen` (held by `useEditorRealtime`) and `use
 `checkSinceLoad` reads `apiListChangesets` (the newest `CHANGESET_LIST_DEFAULT`) and re-reads, through the resync
 with `tabIds`, every loaded tab whose newest changeset revision is above `seenRef`. A first join replays no room log,
 so a changeset relayed between the tab load and the join, or one whose relay failed, reaches the screen this way,
-without an outline or a toast. A failed read logs `[changeset] join-check-failed` and changes nothing.
+without a reveal; the changesets it found past `seenRef` raise one toast per author (`catchUpToasts`, Undo
+alone, since what they touched is not known). A failed read logs `[changeset] join-check-failed` and changes nothing.
 
 `admitChangesetOp(seen, op)` decides, in order:
 
@@ -587,13 +588,17 @@ rows wait with their project and go with its purge (cascade). A tab unlinked fro
   the author's name and colour, one reveal per agent and tab. `ChangesetRevealOverlay` draws them as it draws a
   person's: fade-in, ring and name tag, one pulse, or a dashed ghost, and the off-screen chip. Off by Highlight
   Others' Changes.
+- Toast or not (`@liveworkspace/workbench/lib/changeset-unseen`): `changesetLandedInView` decides once per changeset,
+  as `receiveChangeset` takes it. Seen (its tab is the active tab, `document.visibilityState` is not `hidden`, and
+  it did not come in the room's `catchup` replay, which runs inside `duringRoomCatchUp`) gets the reveal alone;
+  anything else also raises the toast.
 - Toast copy: `{name} changed {n} element` / `{n} elements`, followed by `: {summary}` when the latest changeset in
   it has one. Buttons **Show** and **Undo**; Undo only while the session's `canEdit` holds (`canUndo`, read
   when the toast is drawn), Show alone otherwise. After Undo: "Undid {name}'s change", or "Undid {name}'s change, {k} kept because they changed since";
   on failure an error toast "Could not undo {name}'s change".
 - Name and colour are the author's: "Webber changed 3 elements" reads the same for Webber and for his agent.
 - No toast on a skipped op; a refetched op toasts as soon as the refetch lands. With "Show notifications" off there
-  is no toast; the outline still shows.
+  is no toast; the reveal still shows.
 - The summary shows in the toast, the list route and `changeset ls`; the editor has no changeset history surface.
 - Loading: Undo disables both buttons until the revert answers. Empty: no state; a toast exists only for a change.
 
