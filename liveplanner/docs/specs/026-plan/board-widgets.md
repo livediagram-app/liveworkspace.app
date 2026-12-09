@@ -93,6 +93,19 @@ header; they are not in the palette.
   One narrowing of each kind at a time, pressed while it is on. While anything narrows the board, Item Count reads
   `3 of 14 · Show all`, and pressing it clears every narrowing (the Filter text and Only Mine too).
 - **Pressing a value** in a field widget does the same with a field chip (see "Pressing a value" under Field widgets).
+- <a id="plain-words"></a>**Widgets speak plainly** (Work Tracker 1644): a newcomer reads every widget without knowing
+  the jargon, and a power user keeps the density: words where the pill has room, a hover card (a long press on touch)
+  on each that explains it.
+  - **Completion** reads its ring, then "4 of 12 done" (never "33% done · 4/12"). Its hover card reads "33% done"
+    over "Cards in a done column count as done: Done." (the board's done columns, by name, joined in words), and its
+    accessible name is "4 of 12 cards done, 33%".
+  - **WIP Alerts** reads its bar per column, then "Within work limits", or over a limit the count badge and "over
+    limit" ("2 over limit"). Its hover card reads "Work limits" over "A column's work limit (its WIP limit) is the
+    most cards it should hold at once. A column over it turns amber." and its accessible name is "Every column within
+    its work limit" or "2 columns over their work limit".
+  - A ratio never stands bare: a column head's "3 / 4" has its own hover card ([Plan board](plan-board.md#what-the-board-shows)).
+  - The longer words never crowd the Filter on a narrow screen: the widgets go into More as any widget does when the
+    row runs out of room, the Filter staying pinned at the zone's start.
 - **Completion without a done column** offers **Set Done Column** to someone who may edit: it makes the board's
   last column count as done ([Done columns](plan-board.md#done-columns)).
 - **Completion's percent** (and Points', and the dashboard tiles') is the share done, rounded, but reads 100% only when

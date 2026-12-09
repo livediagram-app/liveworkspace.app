@@ -1168,6 +1168,21 @@ card and cleaning it up.
   without a template, and its required fields still apply. The values are only a start: the card is an ordinary card
   from then on, editing it never changes the template, and editing or removing the template never changes a card made
   from it.
+- <a id="type-purpose"></a>**A type says what it is for** (Work Tracker 1644). Where a person picks a card type to add
+  (the [Add a Card menu](plan-board.md#card-entry): the title box's type chip, a chip with templates, a Gantt chart's
+  Add Card), each type's second line is its purpose in plain words, never a field count ("11 fields, 1 custom" told a
+  newcomer nothing): Task reads "A piece of work with an owner and a due date", Action "A follow-up someone owns,
+  with a checklist". It is the row's accessible description; the row is named by the type's name.
+  - **Written for every type liveplanner makes**: the five default types, the thirteen ready-made types and every
+    template's own types each carry a short purpose line (one sentence, no full stop, at most 60 characters), kept
+    in one catalogue by type id (`TYPE_PURPOSES`, pure data in `@liveplanner/items`). A type reads its line while it
+    keeps the name it was made with; renamed, it may be something else, so it reads a line made from its fields.
+  - **Made from the fields** for any other type (one made in the plan, a renamed one, an agent's): "A card with" and
+    the first three of: an owner (Assignee), a due date, a start date, a checklist, a priority, an estimate, votes,
+    labels, in that order, joined in words ("A card with an owner, a due date and a checklist"); none of them,
+    "A card with a title and notes".
+  - **Not stored**: nothing is saved on the type, so the stored catalogue, the API, agents and older editors are
+    unchanged. The Card Types panel, where an Editor works on fields, keeps "N fields" (and "N custom") under each name.
 - <a id="the-add-card-picker"></a>**Where a card is added, its templates are offered.** Every place a person picks a
   card type to add (a cell's **+ Add Card** and the board's **N** key, a slot column's +, a Gantt chart's **Add
   Card**) opens the **Add a Card** menu ([Plan board](plan-board.md#working-on-a-board)), which lists each type's
@@ -1309,8 +1324,9 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
 
 ## The Card Types panel
 
-- In Plan mode, the bottom-right cluster has a **Card Types** button (the Cards glyph) where Diagram has Layers,
-  the second of one strip with **Find a Card**.
+- In Plan mode, the bottom-right cluster has a **Card Types** button (the Cards glyph, its words "Card Types", never
+  a bare "Types"; Work Tracker 1644) where Diagram has Layers, the second of one strip with **Find a Card**. Its
+  hover card reads "Card Types" over "The kinds of card this plan's boards hold, and the fields each one has.".
   It opens the panel as a popover hanging above the button, as Layers does from its button; it closes on a
   press outside, a second press of the button, or leaving Plan mode.
 - The button is the panel's only door: Plan mode has [no palette](plan-mode.md#no-palette), so no Toolbar strip

@@ -1197,6 +1197,22 @@ template)` (a stand-in `Item` holding the template's values; never stored), `onS
   its own.
 - Telemetry `Plan · Added · CardTemplate`, `Plan · Deleted · CardTemplate`.
 
+## Type purposes
+
+Spec "A type says what it is for" (Work Tracker 1644).
+
+- `packages/items/src/type-purposes.ts`, pure data and one function, exported from the barrel: `TYPE_PURPOSES`, a
+  `Record<string, { label: string; purpose: string }>` keyed by type id for the default types, the ready-made types
+  (`brought-types.ts`) and every template type (`template-card-types/`); a guard test keeps one entry per id in
+  `ITEM_TYPES`, `READY_MADE_CARD_TYPES` and `TEMPLATE_CARD_TYPES`, its label equal to the type's, each purpose at most
+  `TYPE_PURPOSE_MAX` (60) characters with no full stop.
+- `typePurpose(type: Pick<ItemTypeDef, 'id' | 'label' | 'fields'>)`: the entry's purpose when `TYPE_PURPOSES[type.id]`
+  exists and its label equals `type.label` ignoring case; else "A card with " + the first three of `PURPOSE_FIELDS`
+  (`assignee` "an owner", `due` "a due date", `start` "a start date", `checklist` "a checklist", `priority` "a
+  priority", `estimate` "an estimate", `votes` "votes", `labels` "labels") the type's fields hold, joined "a, b and
+  c"; none, "A card with a title and notes".
+- `AddCardPopover` shows it as a type row's `detail`; the Card Types panel keeps `typeSummary` ("N fields").
+
 ## The add-card picker
 
 Spec "Card templates" (Where a card is added, its templates are offered) and plan-board.md "Add a card".
