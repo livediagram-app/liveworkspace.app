@@ -1,10 +1,9 @@
 // The new tab's hero (extension.md "New tab"): the Explorer Home's band, over the backdrop the person picked, with the
 // day, the greeting, the one box, and What you can make beside it. Static SVG and CSS; nothing is fetched to draw it.
 import { BRAND_APPS, type BrandStep } from '@liveworkspace/brand';
-import { HeroBackdrop } from '@liveworkspace/explorer/hero-backdrop';
 import { heroHeadingFace } from '@liveworkspace/explorer/hero-theme';
 import { workKindQuery, workTiles, type WorkTile } from '@liveworkspace/explorer/work-kinds';
-import type { CSSProperties } from 'react';
+import { lazy, Suspense, type CSSProperties } from 'react';
 import { newItemUrl, type AppName } from '../shared/apps';
 import { teamForNew, type Scope } from '../shared/scope';
 import { AskBox } from './AskBox';
@@ -12,8 +11,18 @@ import { backdropApp, type Backdrop, type NewTabLayout } from './layout';
 import { WorkspaceBackdrop } from './WorkspaceBackdrop';
 
 /** The backdrop drawn: the new tab's own, or the Explorer's. */
+// The Explorer's backdrops load only for someone who picked one (or opens Customise): most never leave Workspace.
+const HeroBackdrop = lazy(() =>
+  import('@liveworkspace/explorer/hero-backdrop').then((m) => ({ default: m.HeroBackdrop })),
+);
+
 export function BackdropOf({ kind }: { kind: Backdrop }) {
-  return kind === 'workspace' ? <WorkspaceBackdrop /> : <HeroBackdrop kind={kind} />;
+  if (kind === 'workspace') return <WorkspaceBackdrop />;
+  return (
+    <Suspense fallback={null}>
+      <HeroBackdrop kind={kind} />
+    </Suspense>
+  );
 }
 
 const STEPS: readonly BrandStep[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];

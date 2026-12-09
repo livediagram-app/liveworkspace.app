@@ -8,7 +8,17 @@ import { Avatar } from '../ui/Avatar';
 import { Button, IconButton } from '../ui/Button';
 import { liveLine } from '../ui/ItemCard';
 import { explorerUrl } from '../shared/env';
-import { ArrowIcon, CloseIcon, HistoryIcon, PlayIcon, RadioIcon, StarIcon } from '../ui/icons';
+import {
+  ArrowIcon,
+  ArrowRightIcon,
+  ClockIcon,
+  CloseIcon,
+  HistoryIcon,
+  LayersIcon,
+  PlayIcon,
+  RadioIcon,
+  StarIcon,
+} from '../ui/icons';
 import { Preview } from '../ui/Preview';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
@@ -83,19 +93,22 @@ export function HeadLink({ href, children }: { href: string; children: ReactNode
 type Open = (item: ItemView) => void;
 type Menu = (item: ItemView) => (e: React.MouseEvent) => void;
 
-/** Who is in it now, or who edited it last, or when it was opened. */
-function whoLine(item: ItemView): string {
+/** Who is in it now, or who edited it last; null when nobody else is about. */
+function presence(item: ItemView): { names: string[]; text: string } | null {
   if (item.call) {
-    const [a, b] = item.call.names;
-    if (a && b) return `${a} and ${b} are here`;
-    if (a) return `${a} is here`;
-    return `${item.call.people} in the call`;
+    const names = item.call.names;
+    const [a, b] = names;
+    const text =
+      a && b ? `${a} and ${b} are here` : a ? `${a} is here` : `${item.call.people} in the call`;
+    return { names, text };
   }
-  if (item.editor) return `Edited by ${item.editor} lately`;
-  return `Opened ${ago(item.updatedAt)}`;
+  if (item.editor) return { names: [item.editor], text: `${item.editor} edited it lately` };
+  return null;
 }
 
-/** Continue: the one thing the person was last on, large, with the next few under it on a wide page. */
+/** Continue: the one thing the person was last on. Its preview whole, at its own shape, on the left; on the right its
+ *  app, name, when, what it holds and who is in it, set as one column, with Continue at the foot level with the
+ *  preview's. The next few sit under them as small cards on a wide page. */
 export function ContinuePanel({
   item,
   runners,
@@ -109,68 +122,98 @@ export function ContinuePanel({
   onOpen: Open;
   onMenu: Menu;
 }) {
+  const here = presence(item);
   return (
     <section aria-labelledby="newtab-continue" className={`${PANEL} flex flex-col`}>
       <PanelHead id="newtab-continue" title="Continue" icon={<PlayIcon />} tone="sky" />
-      <div className="flex flex-1 flex-col gap-4 sm:flex-row" onContextMenu={onMenu(item)}>
+      <div
+        className="grid gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:items-stretch"
+        onContextMenu={onMenu(item)}
+      >
         <button
           type="button"
           onClick={() => onOpen(item)}
           aria-label={`Open ${item.title}`}
-          className="group relative overflow-hidden rounded-xl shadow-[0_0_0_1px_#e2e8f0] sm:w-[56%] dark:shadow-[0_0_0_1px_#334155]"
+          className="group relative block aspect-[16/10] self-start overflow-hidden rounded-xl bg-slate-50 shadow-[0_0_0_1px_#e2e8f0] transition-shadow hover:shadow-[0_0_0_1px_#94a3b8,0_12px_28px_-14px_rgba(15,23,42,0.4)] dark:bg-slate-800/60 dark:shadow-[0_0_0_1px_#334155]"
         >
-          <Preview item={item} appearance={appearance} className="h-full min-h-[168px]" />
-          {item.call && (
-            <span className="absolute top-2 right-2 flex -space-x-1.5">
-              {item.call.names.slice(0, 3).map((n) => (
-                <Avatar key={n} name={n} size={22} />
-              ))}
-            </span>
-          )}
+          {/* The whole picture, never cropped: the item as it last looked. Its own height (self-start), never the row's:
+              stretched to a taller details column, the 16:10 box would grow wider than its column. */}
+          <Preview
+            item={item}
+            appearance={appearance}
+            fit="contain"
+            className="absolute! inset-0 bg-transparent!"
+          />
         </button>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <div className="flex min-w-0 flex-col">
+          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-slate-100 py-1 pr-2.5 pl-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             <AppIcon app={item.app} size={16} />
-            {appNoun(item.app)} · {item.app}
-          </p>
-          <h3 className="mt-1.5 line-clamp-2 text-xl leading-snug font-bold">{item.title}</h3>
-          <p
-            className={`mt-1 text-[13px] ${item.call || item.editor ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}
-          >
-            {whoLine(item)}
-          </p>
-          {item.summary && (
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{item.summary}</p>
-          )}
-          <div className="mt-auto pt-4">
-            <Button tone="primary" onClick={() => onOpen(item)}>
+            {appNoun(item.app)}
+            <span className="font-normal text-slate-500 dark:text-slate-400">· {item.app}</span>
+          </span>
+          <h3 className="mt-3 line-clamp-2 text-2xl leading-tight font-extrabold tracking-[-0.02em]">
+            {item.title}
+          </h3>
+          <ul className="mt-3 flex flex-col gap-1.5 text-[13px] text-slate-600 dark:text-slate-400">
+            <li className="flex items-center gap-2">
+              <ClockIcon />
+              Opened {ago(item.updatedAt)}
+            </li>
+            {item.summary && (
+              <li className="flex items-center gap-2">
+                <LayersIcon />
+                {item.summary}
+              </li>
+            )}
+            {here && (
+              <li className="flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-400">
+                <span className="flex -space-x-1.5">
+                  {here.names.slice(0, 3).map((n) => (
+                    <Avatar key={n} name={n} size={18} ring="var(--lw-panel, #fff)" />
+                  ))}
+                </span>
+                {here.text}
+              </li>
+            )}
+          </ul>
+          <div className="mt-auto pt-5">
+            <Button tone="primary" size="lg" onClick={() => onOpen(item)}>
               Continue
+              <ArrowRightIcon size={16} />
             </Button>
           </div>
         </div>
       </div>
       {runners.length > 0 && (
-        <ul
-          aria-label="Before that"
-          className="mt-4 hidden border-t border-slate-100 pt-2 min-[72rem]:block dark:border-slate-800"
-        >
-          {runners.map((r) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                onClick={() => onOpen(r)}
-                onContextMenu={onMenu(r)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                <AppIcon app={r.app} size={18} />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{r.title}</span>
-                <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
-                  {ago(r.updatedAt)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-5 hidden border-t border-slate-100 pt-4 min-[72rem]:block dark:border-slate-800">
+          <h4 className="mb-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Before that
+          </h4>
+          <ul className="grid grid-cols-3 gap-3">
+            {runners.map((r) => (
+              <li key={r.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => onOpen(r)}
+                  onContextMenu={onMenu(r)}
+                  className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  <Preview
+                    item={r}
+                    appearance={appearance}
+                    className="h-10 w-14 shrink-0 rounded-md shadow-[0_0_0_1px_#e2e8f0] dark:shadow-[0_0_0_1px_#334155]"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold">{r.title}</span>
+                    <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">
+                      {appNoun(r.app)} · {ago(r.updatedAt)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

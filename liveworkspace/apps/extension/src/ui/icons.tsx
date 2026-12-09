@@ -40,6 +40,7 @@ import {
   lucideSlidersHorizontal,
   lucideRotateCcw,
   lucidePlay,
+  lucideClock,
   lucideHistory,
   lucideRadio,
   lucideCalendarClock,
@@ -89,3 +90,4 @@ export const PlayIcon = lucideGlyph(lucidePlay, 16);
 export const HistoryIcon = lucideGlyph(lucideHistory, 16);
 export const RadioIcon = lucideGlyph(lucideRadio, 16);
 export const CalendarIcon = lucideGlyph(lucideCalendarClock, 16);
+export const ClockIcon = lucideGlyph(lucideClock, 14);

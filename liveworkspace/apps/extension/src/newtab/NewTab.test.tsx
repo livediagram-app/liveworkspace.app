@@ -195,10 +195,16 @@ describe('the new tab', () => {
     expect(screen.getByText(/Search the web for/)).toBeTruthy();
     fireEvent.keyDown(box, { key: 'Tab' });
     expect(screen.getByRole('combobox', { name: 'Ask AI' })).toBeTruthy();
+    // The chip switches back and forth too, and Tab switches with nothing typed.
+    fireEvent.click(screen.getByRole('button', { name: /Search instead/ }));
+    expect(screen.getByRole('combobox', { name: 'Search or ask' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Ask AI/ }));
+    expect(screen.getByRole('combobox', { name: 'Ask AI' })).toBeTruthy();
     fireEvent.keyDown(box, { key: 'Enter' });
-    expect(mock(chrome.runtime.sendMessage)).toHaveBeenCalledWith({
-      rpc: 'openAsk',
-      arg: { question: 'checkout' },
+    // The panel opens in the key press itself (Chrome refuses it later), with the question held for it.
+    expect(mock(chrome.sidePanel.open)).toHaveBeenCalledWith({ windowId: 5 });
+    expect(mock(chrome.storage.session.set)).toHaveBeenCalledWith({
+      pendingAsk: expect.objectContaining({ question: 'checkout' }),
     });
   });
 
@@ -239,7 +245,7 @@ describe('the new tab', () => {
     answer({ session: { signedIn: false } });
     render(<NewTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Customise' }));
-    const panel = screen.getByRole('dialog', { name: 'Customise' });
+    const panel = await screen.findByRole('dialog', { name: 'Customise' });
     await act(async () => fireEvent.click(within(panel).getByRole('radio', { name: /Blueprint/ })));
     await act(async () =>
       fireEvent.click(within(panel).getByRole('button', { name: 'Move Recent to Side' })),

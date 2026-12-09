@@ -182,8 +182,8 @@ Off until turned on in Settings, as Chrome asks of an extension that changes the
 On, it is the Explorer's Home brought to the new tab ([Home's layout](../004-index/one-explorer.md#homes-layout)),
 laid out the same way and arranged by the person:
 
-- **Top bar:** the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu, **Customise** and
-  Settings.
+- **Top bar:** the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu (its list opens over
+  the hero), **Customise** and Settings (the options page, in this tab).
 - **Hero:** a rounded band over a backdrop the person picks. At first it is the new tab's own, **Workspace**
   (`newtab/WorkspaceBackdrop`): six threads, one per app in its own colour, rise out of the calm left where the words
   sit, each carrying a small piece of its app's work (a flowchart, a board, a page, shapes, a table of people, a page
@@ -191,12 +191,16 @@ laid out the same way and arranged by the person:
   once the band is 64rem wide, so they never sit under the box or the tiles. The others are the Explorer's (the All
   Apps dots, Blueprint, Board lanes, Typesetter, Shape kit, Huddle, Tree; `HeroBackdrop` in `@liveworkspace/explorer`),
   each in its app's colours. On it: the day (with the space when one is chosen), a greeting by the account's first
-  name, and one box that searches the workspace, asks AI with Tab, or takes a web address. Beside it from 64rem (under
+  name, and one box that searches the workspace, asks AI, or takes a web address. Tab switches the box between Search
+  and Ask AI, typed or not (Shift+Tab leaves it), and so does the chip at its right (**Ask AI**, or **Search
+  instead** while asking). Asking opens the side panel in that key press or click, with the question waiting in it. Beside it from 64rem (under
   it below), **What you can make**: one tile per app, the Explorer's All Apps set (`workTiles` in
   `@liveworkspace/explorer/work-kinds`), each opening that app's start on its kind's category (`/new?category=`) in
   the chosen space, before anything is made.
-- **The top row is fixed:** **Continue** (the item last opened, its preview large, its app and kind, when, who is in
-  it, and Continue; up to three runner-ups under it from a 72rem page) and **Pinned** (up to six pins as preview
+- **The top row is fixed:** **Continue** (the item last opened: its preview whole at 16:10, never cropped; beside it
+  its app and kind as a chip, its name large, when it was opened, what it holds and who is in it as rows with a glyph
+  each, and Continue at the foot, level with the preview's; under them from a 72rem page, **Before that**: up to three
+  runner-ups as small preview cards in a row) and **Pinned** (up to six pins as preview
   tiles, empty places as dashed tiles, "4 of 6", Unpin on each tile's corner). Nothing to continue: Pinned takes the
   row. Neither moves.
 - **Widgets, in two columns** (a wide main and a narrow side, one column under 60rem): **Recent** (preview cards wide,

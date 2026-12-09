@@ -3,7 +3,7 @@
 // that searches the workspace, asks AI with Tab or takes a web address, and What you can make), Continue and Pinned in
 // a fixed top row, then Recent, Live Now, Due Today and the Inbox in the columns the person arranged in Customise.
 // The shell paints at once; each block fills in as its read answers.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '../background/auth';
 import { onSettings, readSettings, writeSettings } from '../shared/settings';
 import { explorerUrl } from '../shared/env';
@@ -18,7 +18,6 @@ import { SignedOut } from '../ui/SignedOut';
 import { useAppearance } from '../ui/theme';
 import { InboxList, useInbox } from '../popup/InboxList';
 import { TeamSwitch } from '../popup/TeamSwitch';
-import { Customise } from './Customise';
 import { Hero } from './Hero';
 import { columns, DEFAULT_LAYOUT, type NewTabLayout, type WidgetId } from './layout';
 import {
@@ -33,6 +32,9 @@ import {
 import { sections } from './sections';
 import { DueToday } from './Today';
 import { dayLine, greetName, greeting, hintedOn, rememberOn } from './words';
+
+// Customise is opened now and then: it loads at the press, not with the page.
+const Customise = lazy(() => import('./Customise').then((m) => ({ default: m.Customise })));
 
 export function NewTab() {
   const [on, setOn] = useState(hintedOn);
@@ -117,7 +119,8 @@ function Dashboard() {
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <nav
         aria-label="liveworkspace"
-        className="mx-auto flex max-w-[1440px] items-center gap-3 px-5 pt-4 sm:px-8"
+        // Over the hero's layer, so the space menu opens on top of it.
+        className="relative z-20 mx-auto flex max-w-[1440px] items-center gap-3 px-5 pt-4 sm:px-8"
       >
         <a
           href={EXPLORER}
@@ -152,7 +155,8 @@ function Dashboard() {
         <IconButton
           label="Settings"
           side="bottom-end"
-          onClick={() => void chrome.runtime.openOptionsPage()}
+          // In this tab: the new tab is a blank start, and a second tab for Settings was easy to miss.
+          onClick={() => location.assign(chrome.runtime.getURL('options/index.html'))}
         >
           <SettingsIcon />
         </IconButton>
@@ -176,12 +180,14 @@ function Dashboard() {
         )}
       </main>
       {customising && (
-        <Customise
-          layout={layout}
-          onChange={setLayout}
-          onTurnOff={() => void writeSettings({ newTab: false })}
-          onClose={closeCustomise}
-        />
+        <Suspense fallback={null}>
+          <Customise
+            layout={layout}
+            onChange={setLayout}
+            onTurnOff={() => void writeSettings({ newTab: false })}
+            onClose={closeCustomise}
+          />
+        </Suspense>
       )}
     </div>
   );
