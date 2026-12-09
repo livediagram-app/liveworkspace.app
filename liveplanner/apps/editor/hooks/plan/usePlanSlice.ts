@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import type { CardHoldState } from '@/lib/card-lock';
