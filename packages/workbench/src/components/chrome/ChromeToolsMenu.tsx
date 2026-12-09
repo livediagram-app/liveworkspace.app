@@ -21,14 +21,11 @@ import {
 import {
   DialogCloseButton,
   HoverCard,
-  Tooltip,
-  lucideGlyph,
   closeDialogSlot,
   openDialogSlot,
   setDialogSlotNode,
   useDialogSlot,
 } from '@liveworkspace/ui';
-import { lucideCloudUpload, lucideLogIn } from '@liveworkspace/icons/lucide';
 import { HERO_TOKEN_STYLE } from '@liveworkspace/ui/dialog-hero';
 import { CHROME_BTN, CHROME_BTN_LABELLED, ChromeLabel } from './chrome-button';
 import { PopoverOrSheet } from '../primitives/PopoverOrSheet';
@@ -76,8 +73,9 @@ export type ChromeToolsItem = {
   stepAside?: boolean;
   /** The tool's own view, drawn inside Tools (pressing the row calls this, not `onSelect`). */
   view?: (ctx: ToolViewContext) => ReactNode;
-  /** What it needs before it works, as badges beside its name in order: "Sign In" for a tool that needs an account,
-   *  "Sync Plan" (the app's own noun) for one that needs the item saved to the server. A press opens that tool's gate. */
+  /** What it needs before it works, in order: "Sign In" for a tool that needs an account, "Sync Plan" (the app's own
+   *  noun) for one that needs the item saved to the server. Not drawn on its icon (Thomas, 2026-12-09): a press opens
+   *  the tool, whose gate or view says what is missing. */
   badges?: readonly string[];
   /** A mark at the row's end (Automations' on-count, Suggest's waiting count). */
   aside?: ReactNode;
@@ -140,41 +138,6 @@ const NAME = 'line-clamp-2 w-full text-xs leading-4 text-slate-700 dark:text-sla
 /** The name under a tool's icon: its short name, else its name less the ellipsis that says it opens outside Tools. */
 export const toolShortLabel = (item: Pick<ChromeToolsItem, 'label' | 'shortLabel'>) =>
   item.shortLabel ?? item.label.replace(/…$/, '');
-
-// What a tool needs first (Sign In, Sync Plan): a quiet pill beside its name, in the row's own ink.
-// A badge is an icon, not its words (owner, 2026-11-23): the words widened every row they sat on. The words stay as
-// the badge's name, for a screen reader and the tooltip.
-const BADGE =
-  'flex size-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700';
-
-const SignInBadgeIcon = lucideGlyph(lucideLogIn, 12);
-const SyncBadgeIcon = lucideGlyph(lucideCloudUpload, 12);
-
-// "Sign In" is a door; "Sync <Item>" (the app's own noun) is a cloud to send it to. A badge with other words keeps them.
-function ToolBadge({ badge }: { badge: string }) {
-  const icon =
-    badge === 'Sign In' ? (
-      <SignInBadgeIcon />
-    ) : badge.startsWith('Sync ') ? (
-      <SyncBadgeIcon />
-    ) : null;
-  if (!icon)
-    return (
-      <span
-        data-tools-badge=""
-        className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-semibold leading-4 text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
-      >
-        <span className="text-optical-line">{badge}</span>
-      </span>
-    );
-  return (
-    <Tooltip label={badge}>
-      <span data-tools-badge="" role="img" aria-label={badge} className={BADGE}>
-        {icon}
-      </span>
-    </Tooltip>
-  );
-}
 
 export function ChromeToolsMenu({
   items,
@@ -412,7 +375,7 @@ export function ChromeToolsMenu({
         type="button"
         data-tools-item={item.id}
         data-tools-group={item.group}
-        aria-label={[item.label, ...(item.badges ?? [])].join(', ')}
+        aria-label={item.label}
         className={named ? TILE : `${TILE} !w-auto px-1.5`}
         onClick={() => press(item)}
       >
@@ -426,19 +389,6 @@ export function ChromeToolsMenu({
               className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
             >
               {item.aside}
-            </span>
-          ) : null}
-          {item.badges?.length ? (
-            // What it needs first, overlapping like a phone's stacked badges, each ringed off the icon.
-            <span className="absolute -bottom-2 -right-2 flex -space-x-1.5">
-              {item.badges.map((badge) => (
-                <span
-                  key={badge}
-                  className="flex rounded-full ring-2 ring-white dark:ring-slate-900"
-                >
-                  <ToolBadge badge={badge} />
-                </span>
-              ))}
             </span>
           ) : null}
         </span>
