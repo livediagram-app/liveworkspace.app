@@ -3,9 +3,18 @@
 // A video in a dialog centred over the page (owner, 2026-11-17: modals open in the middle), under the illustrated hero
 // header: the art, the title and a line under it, the page's own actions (a walkthrough's Share) beside Full Screen,
 // and Close. Then the video with the browser's own controls. A walkthrough plays in it from the editor's Tools and from
-// the Explorer's library alike.
+// the Explorer's library alike, and an app's tour from its landing hero (liveworkspace/docs/specs/006-media/tours.md
+// "The player"), which adds its poster, its own events, a layer over the video (loading, an error) and its chapters
+// under it.
 
-import { useId, useRef, type ReactNode } from 'react';
+import {
+  useId,
+  useImperativeHandle,
+  useRef,
+  type ReactNode,
+  type Ref,
+  type VideoHTMLAttributes,
+} from 'react';
 import { Dialog } from './dialog/Dialog';
 import { HeroDialogHeader } from './dialog/hero/HeroDialogHeader';
 import type { HeroArt } from './dialog/hero/hero-art';
@@ -22,6 +31,11 @@ export function VideoDialog({
   src,
   actions,
   onClose,
+  poster,
+  videoRef,
+  videoProps,
+  over,
+  below,
 }: {
   art: HeroArt;
   title: string;
@@ -29,9 +43,24 @@ export function VideoDialog({
   src: string;
   actions?: ReactNode;
   onClose: () => void;
+  /** Shown until the first frame. */
+  poster?: string;
+  /** The video element, for a caller that seeks or plays it. */
+  videoRef?: Ref<HTMLVideoElement | null>;
+  /** The video's own events (`onError`, `onTimeUpdate` and the like). */
+  videoProps?: Omit<VideoHTMLAttributes<HTMLVideoElement>, 'src' | 'poster' | 'ref'>;
+  /** Drawn over the video, in its box: a spinner while it loads, a message when it cannot play. */
+  over?: ReactNode;
+  /** Under the video, inside the dialog: a tour's chapters. */
+  below?: ReactNode;
 }) {
   const titleId = useId();
   const video = useRef<HTMLVideoElement & { webkitEnterFullscreen?: () => void }>(null);
+  useImperativeHandle<HTMLVideoElement | null, HTMLVideoElement | null>(
+    videoRef,
+    () => video.current,
+    [],
+  );
   const fullScreen = () => {
     const v = video.current;
     if (!v) return;
@@ -68,14 +97,20 @@ export function VideoDialog({
             </>
           }
         />
-        <video
-          ref={video}
-          src={src}
-          controls
-          autoPlay
-          playsInline
-          className="block max-h-[calc(100dvh-12rem)] min-h-0 w-full bg-black sm:rounded-b-2xl"
-        />
+        <div className="relative min-h-0">
+          <video
+            ref={video}
+            src={src}
+            poster={poster}
+            controls
+            autoPlay
+            playsInline
+            {...videoProps}
+            className={`block max-h-[calc(100dvh-12rem)] min-h-0 w-full bg-black ${below ? '' : 'sm:rounded-b-2xl'}`}
+          />
+          {over}
+        </div>
+        {below}
       </div>
     </Dialog>
   );

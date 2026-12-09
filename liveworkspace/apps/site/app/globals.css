@@ -38,6 +38,8 @@
 @source '../../../../packages/marketing-site/src/components/BrowserWindow.tsx';
 /* The pricing page's illustrated hero. */
 @source '../../../../packages/marketing-site/src/components/PageHero.tsx';
+/* The tour card and its player (liveworkspace/docs/specs/006-media/tours.md). */
+@source '../../../../packages/marketing-site/src/components/tour';
 @source '../../../../packages/marketing-site/src/components/together';
 @source '../../../../packages/marketing-site/src/components/faq/FaqItem.tsx';
 /* The Build with AI page (app/ai), every product's page bound to the one MCP. */

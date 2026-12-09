@@ -24,6 +24,8 @@ packages/marketing-site/src
 │  ├─ ai/                       the Build with AI page (BuildWithAi) and its client picker, code
 │  │                            blocks, copy buttons, address card, prompts, capability grid
 │  │                            (AiCapabilityGrid), control and help; liveworkspace.app's /ai too
+│  ├─ tour/                     each landing hero's tour: TourTrigger (the button holding the player),
+│  │                            TourDialog (VideoDialog, chapters, loading, error), TourPoster (poster, play, length)
 │  ├─ together/                 the "Better together" band: each handoff drawn (TogetherArt) with its
 │  │                            apps as named chips, the suite features in one band under them
 │  ├─ faq/                      the FAQ browser (search, category index) and the question card
@@ -31,6 +33,7 @@ packages/marketing-site/src
 ├─ lib/
 │  ├─ ai-clients.ts             the AI clients as data, bound to a product by aiClients()
 │  ├─ faq.ts                    the FAQ's shape, its plain-text answers and its search
+│  ├─ tours.ts                  every site's tour: its file, length and chapters (006-media/tours.md)
 │  ├─ together.ts               the cross-app cards, their links, togetherFor, handoffSpans, routeFor
 │  ├─ template-pages.ts         the template pages' data: pages from a product's templates and copy,
 │  │                            related, groups, metadata words, sitemap entries, the preview as a file

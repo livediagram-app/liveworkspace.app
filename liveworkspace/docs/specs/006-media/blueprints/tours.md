@@ -35,7 +35,7 @@ nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`
   nothing stored.
 - Loading: a `loading` flag set on open, cleared on `loadeddata`; the spinner shows when it is still set 400 ms on.
 - Error: the video's `error` event sets `failed`; Try Again clears it and calls `load()` then `play()`.
-- Chapters: buttons in an `overflow-x-auto` row (`.scrollbar-thin`), `aria-current="true"` on the playing one
+- Chapters: buttons in an `overflow-x-auto` row (`.scrollbar-slim`), `aria-current="true"` on the playing one
   (`chapterAt(chapters, currentTime)`), updated on `timeupdate`.
 
 ## Tests
