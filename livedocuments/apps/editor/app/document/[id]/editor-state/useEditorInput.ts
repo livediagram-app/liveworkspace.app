@@ -4,6 +4,8 @@ import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search
 import { useRef } from 'react';
 import { selectAllIds } from '@/lib/select-all-ids';
 import { currentPageIdNow } from '@/lib/current-page-kind';
+import { pagesOf } from '@livedocuments/document';
+import { typeKeyIntoArticle } from '@/lib/article/article-key-route';
 import { useClipboard } from '@/hooks/canvas/useClipboard';
 import { useCanvasA11y } from '@/hooks/canvas/useCanvasA11y';
 import { useNudgeSelection } from '@/hooks/canvas/useNudgeSelection';
@@ -347,6 +349,7 @@ export function useEditorInput({
       return !!to;
     },
     onTypeIntoSelected: typeIntoSelected,
+    onTypeIntoWriting: (char) => typeKeyIntoArticle(pagesOf(activeTab), char),
     pendingDraw,
     onCancelDraw: cancelDrawShape,
     onToggleLock: () => {

@@ -21,6 +21,7 @@ import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@/lib/article/article-pdf-tags';
 import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
+import { emptyArticleCaret, typeIntoWriting } from '@/lib/article/article-type-in';
 
 // What the writing is laid out over, as ArticleEditor's props hold it.
 type WritingLayout = {
@@ -407,11 +408,14 @@ export function createArticleHandle({
       const x = Math.max(colLeft + 1, Math.min(clientX, colLeft + frame.columnWidth * z - 1));
       const y = Math.max(root.top + 1, Math.min(clientY, root.bottom - 1));
       const hit = view.posAtCoords({ left: x, top: y });
-      // Below the writing (nothing laid out there): the end of the writing.
+      // Below the writing (nothing laid out there): the end of the writing. An empty article's caret starts in its
+      // first empty block, the title, wherever its blank page is pressed.
       const pos = hit?.pos ?? view.state.doc.content.size;
-      view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(pos))));
+      const sel = emptyArticleCaret(view.state.doc) ?? Selection.near(view.state.doc.resolve(pos));
+      view.dispatch(view.state.tr.setSelection(sel));
       view.focus();
     },
+    typeIn: (text: string, resume: boolean) => typeIntoWriting(view, text, resume),
     state: () => view.state,
     headingPages: () => {
       const out = new Map<string, number>();

@@ -2,6 +2,7 @@ import { actionNoteOpens } from '@/lib/action-note-open';
 import { useMemo, useRef } from 'react';
 import { isBoxed, elementActions } from '@livedocuments/document';
 import { useArticles } from '@/hooks/editor/useArticles';
+import { useEmptyArticleCaret } from '@/hooks/editor/useEmptyArticleCaret';
 import { articleTitleName } from '@/lib/article/article-document-name';
 import { controlThatAsked } from '@/lib/article/article-late-focus';
 import { pageDeckControls } from '@/lib/page-deck-controls';
@@ -96,6 +97,8 @@ export function useEditorArticles({
   useAssignRef(articleFocusRef, (flow: string) =>
     articles?.requestFocus(flow, 'start', controlThatAsked()),
   );
+  // An empty article opens with the caret in its title (a new Blank Article, its tab opened or switched to).
+  useEmptyArticleCaret(activeTab, articles);
   // Set once element creation exists (below): an Insert at the caret places through it.
   const placeIntentAtRef = useRef<ReturnType<typeof useElementCreation>['placeIntentAt'] | null>(
     null,
