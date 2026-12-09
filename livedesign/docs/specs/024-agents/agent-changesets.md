@@ -166,7 +166,7 @@ The room's answer is the source; when the room cannot be reached, nothing counts
 - What the changeset did shows where it landed exactly as a person's edit does
   ([peer activity](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
   lands"), in the author's colour, one cycle of at most 1.5 s, never a scale: an element it added fades in with a
-  ring and the author's name tag, one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
+  ring and a name tag naming the agent ("Webber's Agent", as its presence row does, in the owner's colour), one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
   The kinds come from its element ops (a relay too large to carry them marks each touched element as changed). A
   change out of view puts the author's chip on the canvas edge, which pans there. Off the canvas the same marks
   apply: liveplanner's cards and sheet cells, and the article paragraphs of livedocuments and liveknowledge. A burst
@@ -178,11 +178,10 @@ The room's answer is the source; when the room cannot be reached, nothing counts
   no one-click Undo. It raises the toast when it
   landed on another tab, when the page was hidden or in the background, or when it came in a catch-up: the room's
   replay after a reconnect, or the join check's re-read of changes made since the page loaded.
-- A toast names the person and the change: "Webber changed 3 elements: add payment service · Show · Undo" (the
+- A toast names the agent and the change: "Webber's Agent changed 3 elements: add payment service · Show · Undo" (the
   summary of the latest changeset in it, when it has one; adds and removals count as changed). **Show** brings the
   touched elements into view; **Undo** reverts. Changesets from one token within `CHANGESET_TOAST_COALESCE_MS`
-  share a toast, and Undo on it reverts each, newest first. After Undo it reads "Undid Webber's change", or
-  "Undid Webber's change, 2 kept because they changed since" (it names whose, so it reads on its own in the
+  share a toast, and Undo on it reverts each, newest first. After Undo it reads "Undid Webber's Agent's change", or "Undid Webber's Agent's change, 2 kept because they changed since" (it names whose, so it reads on its own in the
   notification list). Undo is offered only to a session that may edit (the revert's own rule, above): a Viewer
   or a Participant sees Show alone, since the api would refuse the revert.
 - The toast stays up for the answer time ([Toasts](../004-interface-design/toasts.md#timing), 10 seconds, paused
