@@ -585,9 +585,13 @@ document's object from its alarm once a day (`MAINTENANCE_EVERY_MS`); parts foll
 
 ## Presentation and UX
 
-- Outline: each touched element still on the active tab gets a rounded rectangle 4 px outside `elementBounds`,
-  2 px stroke in the author's colour, drawn in canvas space by `ChangesetRevealOverlay` above the elements and below
-  the selection chrome, for `CHANGESET_REVEAL_MS` from arrival. Elements removed by the changeset show no outline.
+- Reveal: the changeset is shown as a person's edit (liveworkspace/docs/specs/011-workbench/peer-activity.md):
+  `revealAgentChangeset` (`@liveworkspace/workbench/hooks/collab/usePeerEditReveals`) reads its element ops before
+  they apply (`changesetRevealItemsOf`: add is added, update is changed, remove is removed with its old bounds as a
+  ghost, reorder nothing; `touched` as changed when the relay carried no ops) and adds them to the reveal store under
+  the author's name and colour, one reveal per agent and tab. `ChangesetRevealOverlay` draws them as it draws a
+  person's: fade-in, ring and name tag, one pulse, or a dashed ghost, and the off-screen chip. Off by Highlight
+  Others' Changes.
 - Toast copy: `{name} changed {n} element` / `{n} elements`, followed by `: {summary}` when the latest changeset in
   it has one. Buttons **Show** and **Undo**; Undo only while the session's `canEdit` holds (`canUndo`, read
   when the toast is drawn), Show alone otherwise. After Undo: "Undid {name}'s change", or

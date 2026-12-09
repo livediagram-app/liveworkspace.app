@@ -17,11 +17,13 @@ element or loops.
 
 When another person's change reaches this screen, what it changed says so for a moment, in that person's colour.
 
-- **Whose changes**: a person's, sent over the room (an element added, changed or removed on a tab). An agent's
-  changeset already has its outline ([agent-changesets.md](../024-agents/agent-changesets.md) "In the editor"); both
-  are drawn by the one overlay, so they look alike, and both last 1.5 s (`CHANGESET_REVEAL_MS`, 2 s until December
-  2026). Our own changes, echoed back by
-  the room, show nothing. A vote, a poll answer, a tab's name or background, and a whole tab replaced in one go show
+- **Whose changes**: a person's, sent over the room (an element added, changed or removed on a tab), and an agent's
+  (an MCP server or any API token), relayed as a changeset ([agent-changesets.md](../024-agents/agent-changesets.md)
+  "In the editor"). An agent's edit looks exactly like a person's: each element by its kind, as below, with the
+  changeset author's name on the tag and their colour, read from the changeset's element ops (or, when the relay was
+  too large to carry them, each element it touched, as changed). Its toast with Show and Undo stays as well; there is
+  no second outline. Our own changes, echoed back by the room, show nothing; an agent's change made through our own
+  token does show, since we did not make it on this screen. A vote, a poll answer, a tab's name or background, and a whole tab replaced in one go show
   nothing either: they have their own signs, or no single place to point at.
 - **Added**: the element fades in (opacity only, never a scale), with a 1.5 px ring in the author's colour at no more
   than half opacity and a small name tag at its top-left corner.
@@ -40,17 +42,19 @@ When another person's change reaches this screen, what it changed says so for a 
 - **Off the canvas**: the same one pulse, from the same store and the same setting.
   - liveplanner's **board cards** take the ring round their edge, on every board that shows the card. A card is
     written through the api, which relays the write naming its writer (`by` on the `items` op: their name and
-    colour). A write that names nobody (an import, a form, an agent) and our own write, echoed back under our own
-    name, mark nothing. A card removed has nothing left to mark.
+    colour). An agent's write names the person whose token it used, and says it was an agent's (`agent`), so it marks
+    even on that person's own screen. A write that names nobody (an import, a form) and our own write, echoed back
+    under our own name, mark nothing. A card removed has nothing left to mark.
   - liveplanner's **sheet cells** take a wash of the author's colour with a 1.5 px inner edge, on each cell the write
     touched that is in view, from the `sheets` op's `by` the same way.
   - livedocuments' and liveknowledge's **article paragraphs** take a 2 px bar in the author's colour in the margin
-    beside the paragraph, from the `article` op's block puts (a table cell's change marks its table). A paragraph
-    removed has none.
+    beside the paragraph, from the `article` op's block puts (a table cell's change marks its table). An agent's
+    article write, relayed by the api, names its author on each `article` op (`by`), so its paragraphs take the
+    same bar. A paragraph removed has none.
 - **Reduced motion** (the device's setting or the editor's Reduce Motion): no fade. A static ring (or bar, or ghost)
   shows for the cycle and goes.
 - **The setting**: Settings > Collaborate > **Highlight Others' Changes**, on by default. Off, none of the above is
-  drawn; an agent's changeset outline still is (it belongs to the agent's toast). One shared key
+  drawn, an agent's edits included (their toast still shows, under "Show notifications"). One shared key
   (`highlightPeerChanges`), the same in every app, so liveworkspace.app shows it under Common. Flipping it reports
   `UI` `Toggled` `HighlightPeerChangesOn` or `HighlightPeerChangesOff`.
 - **Cost**: the reveals live in a small store outside React; only the overlay subscribes to it. Many changes in one

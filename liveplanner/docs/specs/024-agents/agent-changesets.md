@@ -187,9 +187,17 @@ Every tab is in Plan, so a changeset may add a Plan board or a Sheet to any tab
   revision a save sends as `X-Changeset-Seen` is the one its own snapshot holds, never one that arrived after it.
 - An editor joining its room reads the project's newest changesets and re-reads, in place, any open tab it is
   behind on: a changeset relayed before it joined (a first join replays no log), or one whose relay never arrived,
-  reaches the screen without a reload. What it brings is not outlined or toasted.
-- Each element the changeset touched shows an outline in the owner's colour for `CHANGESET_REVEAL_MS`; with reduced
-  motion it appears and disappears without animation.
+  reaches the screen without a reload. What it brings is not revealed or toasted.
+- What the changeset did shows where it landed exactly as a person's edit does
+  ([peer activity](../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
+  lands"), in the author's colour, one cycle of at most 1.5 s, never a scale: an element it added fades in with a
+  ring and the author's name tag, one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
+  The kinds come from its element ops (a relay too large to carry them marks each touched element as changed). A
+  change out of view puts the author's chip on the canvas edge, which pans there. Off the canvas the same marks
+  apply: liveplanner's cards and sheet cells, and the article paragraphs of livedocuments and liveknowledge. A burst
+  of changesets from one agent on a tab is one reveal. With reduced motion the ring or ghost shows still and goes.
+  Settings > Collaborate > Highlight Others' Changes governs it, as it does a person's; nothing else outlines a
+  changeset, so each change is drawn once.
 - A toast names the person and the change: "Webber changed 3 elements: add payment service · Show · Undo" (the
   summary of the latest changeset in it, when it has one; adds and removals count as changed). **Show** brings the
   touched elements into view; **Undo** reverts. Changesets from one token within `CHANGESET_TOAST_COALESCE_MS`
@@ -198,7 +206,7 @@ Every tab is in Plan, so a changeset may add a Plan board or a Sheet to any tab
   or a Participant sees Show alone, since the api would refuse the revert.
 - The toast stays up for the answer time ([Toasts](../004-interface-design/toasts.md#timing), 10 seconds, paused
   while hovered or focused), or until dismissed; a newer burst from the same token replaces it. It is an information toast, so
-  the "Show notifications" preference silences it; the outline still shows.
+  the "Show notifications" preference silences it; the reveal still shows.
 
 ## The MCP server
 
