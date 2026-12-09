@@ -318,8 +318,9 @@ Taken up only when the rules above leave the budget unmet; each is a change to t
   element views as the view moves, and mounting is what makes long tasks. Culling to snapped canvas
   cells raised a 100% zoom's longest task from about 60-90 ms to 170-195 ms (research notes). Taken
   up again only with a way to show an element that costs no React mount (a raster stand-in).
-- **Level of detail at low zoom**: text and icons below a few screen pixels drawn as simpler
-  marks.
+- **Level of detail at low zoom** for the rest of the board: labels and icons below a few screen pixels drawn as
+  simpler marks. Entity rows already are ("Text no one can read is not drawn"); a general version was measured and
+  set aside on the reference board, where hiding label text alone was within the noise (research notes).
 - **Containment** (`contain` on element wrappers) so a change inside one element does not
   invalidate the layout of others. Measured and set aside: `contain: layout` on every element left
   a diagram stroke's release unchanged (layout was about 8 ms of it; the rest was a restyle of the
