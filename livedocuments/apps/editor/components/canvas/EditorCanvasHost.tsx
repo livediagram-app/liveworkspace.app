@@ -19,7 +19,7 @@ import { presentedPages } from '@/lib/presented-pages';
 import { shownRemoteSelections } from '@/lib/presence-rows';
 import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { useQuickConnectStart } from '@/hooks/canvas/useQuickConnectStart';
-import { useEditModeContextMenu } from '@/hooks/canvas/useEditModeContextMenu';
+import { useEditHidesElementMenu } from '@/hooks/canvas/useEditHidesElementMenu';
 import { track } from '@/lib/telemetry';
 import { getTheme, themeChartPalette, themeViewMap, type ThemeId } from '@/lib/themes';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
@@ -244,14 +244,9 @@ export function EditorCanvasHost() {
   // Quick add + connect Arrow starter (docs/specs/008-canvas/canvas-and-palette.md) — see useQuickConnectStart.
   const { handleStartArrow } = useQuickConnectStart({ readSelection, beginAnchorDrag });
 
-  // While a label is being edited, ride the element context menu alongside
-  // the editor (docs/specs/008-canvas/canvas-and-palette.md) — see useEditModeContextMenu.
-  useEditModeContextMenu({
-    editingId,
-    elements: activeTab.elements,
-    isReadOnly,
-    setContextMenu,
-  });
+  // While a label is being edited its text toolbar is the only panel on it: the element menu hides
+  // (docs/specs/008-canvas/canvas-and-palette.md "Editing shows one bar").
+  useEditHidesElementMenu({ editingId, setContextMenu });
 
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
