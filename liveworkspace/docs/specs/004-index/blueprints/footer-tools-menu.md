@@ -16,24 +16,29 @@ precision. Paths are relative to the repository root.
 | `packages/ui/src/dialog/dialog-slot.ts`                                     | the slot a tool's dialog renders into, in place of a modal                                     |
 | `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
 
-FM1. `ChromeToolsItem = { id, group, label, description, icon, onSelect(anchor), inPlace?, view?, aside?, attention?,
-attentionLabel? }`. `inPlace: true`: `onSelect` opens a dialog, which renders inside Tools (FM6). `view(ctx)`: the
+FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, aside?,
+attention?, attentionLabel? }`. `shortLabel`: the name under its icon where `label` will not fit there (else `label`
+less a closing `…`). `inPlace: true`: `onSelect` opens a dialog, which renders inside Tools (FM6). `view(ctx)`: the
 tool's own view, drawn inside Tools (`ctx = { back, close, sheet }`). Neither: a press closes Tools, then calls
 `onSelect` (Search; History where it holds only Version History, FM9).
 `ChromeToolsMenu` takes `items` (nulls dropped) and `labelled`, and renders nothing with no items.
 
-`group` is one of `TOOL_GROUPS` (`find`, `automate`, `collaborate`, `versions`, `content`, in that order), each rendered as a
-`role="group"` under its heading (`data-tools-group`), empty groups left out.
+`group` is one of `TOOL_GROUPS` (`find`, `automate`, `collaborate`, `versions`, in that order). `find` is the dock
+(`data-tools-dock`), the rest the grid (`data-tools-grid`, `role="group"` named "Tools"), in group order, no
+headings; each icon carries its `data-tools-group`.
 
 FM2. The trigger: `CHROME_BTN` (+ `CHROME_BTN_LABELLED`), `ToolsGlyph`, label "Tools", `aria-label` "Tools" (with
 ", <attentionLabel>" for each item in attention), `aria-haspopup="dialog"`, `aria-expanded`, `data-tools-button`, no
 HoverCard. An item in attention adds a dot (`data-tools-attention="amber" | "brand"`), amber when any item's is.
 
 FM3. The popover: `AnchoredPopover` (`pointer`, `align="end"`, name "Tools", 480px), holding `HeroDialogHeader`
-(`toolsHeroArt` from `@liveworkspace/ui/dialog-hero-art/tools`, its close) and the rows under `HERO_TOKEN_STYLE`, so
-the plates paint in the band's tokens. Rows are buttons (`data-tools-item={id}`); a press on an `inPlace` or `view` row opens
-its view (FM6), any other closes the popover, then calls `onSelect(toolsButton)`. Up and down move a row, Home and End
-to the ends.
+(`toolsHeroArt` from `@liveworkspace/ui/dialog-hero-art/tools`, its close) and the home screen under
+`HERO_TOKEN_STYLE`. Each icon is a button (`data-tools-item={id}`, `aria-label` its `label`) in a `HoverCard` (title
+`label`, description `description`): a 52 px `bg-brand-700 dark:bg-brand-600` square, the item's `icon` white at 24 px, its `aside` on
+the top right corner, its `badges` on the bottom right, its short name under it. A press on an `inPlace` or `view`
+icon opens its view (FM6), any other closes the popover, then calls `onSelect(toolsButton)`. Keys: left and right one
+icon, up and down `TOOLS_COLUMNS` (4), Home and End to the ends, across the grid then the dock. The list sets no
+height of its own; a tool's view takes `TOOLS_HEIGHT_PX` (FM6).
 
 FM4. The Automations card's aside is the on-count badge (`data-automations-count`), amber with a paused rule; a
 paused rule sets `attention: 'amber'` with `attentionLabel` "a rule is paused".

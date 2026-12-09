@@ -19,6 +19,7 @@ export function useRoadmapToolsItem(): ChromeToolsItem | null {
     group: 'collaborate',
     // The ellipsis: it opens its own wide dialog, outside Tools (owner, 2026-12-07, Work Tracker 1623).
     label: 'Publish Roadmap…',
+    shortLabel: 'Roadmap',
     description: 'A public page of a board’s cards.',
     icon: <RoadmapIcon />,
     onSelect: () => door.open(),
