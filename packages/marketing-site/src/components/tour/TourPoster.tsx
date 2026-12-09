@@ -17,6 +17,7 @@ export function TourPoster({
   className = '',
   fill = false,
   discClassName = 'size-12',
+  showLength = true,
 }: {
   site: TourSite;
   className?: string;
@@ -24,6 +25,8 @@ export function TourPoster({
   fill?: boolean;
   /** The play disc's size classes, so a card can size it by breakpoint. */
   discClassName?: string;
+  /** The length chip; a thumbnail too small for it leaves it to the card's own words. */
+  showLength?: boolean;
 }) {
   return (
     <span
@@ -44,12 +47,14 @@ export function TourPoster({
       >
         {PLAY}
       </GlyphDisc>
-      <Chip
-        radius="sm"
-        className="absolute right-1.5 bottom-1.5 bg-slate-950/80 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white tabular-nums"
-      >
-        {tourLength(TOURS[site].seconds)}
-      </Chip>
+      {showLength ? (
+        <Chip
+          radius="sm"
+          className="absolute right-1.5 bottom-1.5 bg-slate-950/80 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white tabular-nums"
+        >
+          {tourLength(TOURS[site].seconds)}
+        </Chip>
+      ) : null}
     </span>
   );
 }
