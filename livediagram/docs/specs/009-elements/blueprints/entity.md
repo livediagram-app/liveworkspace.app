@@ -218,6 +218,8 @@ per field per render. The controls layer (one per selected entity) re-renders on
 field under the pointer changes. `snapToEntityField` is O(elements) per drag frame, one rect test each,
 the same order as `snapToAnchor`, and returns at the topmost entity under the cursor.
 `joinsEntities` is two finds, run only for a selected arrow's toolbar.
+Zoomed out, a row is two empty spans in place of two text runs and a glyph: no text to raster on a zoom step.
+Measured on the production Database Schema: hiding the rows' text cut zoom frames over 20 ms from 38 to 21 in 100.
 
 ## Presentation and UX
 
@@ -225,6 +227,10 @@ the same order as `snapToAnchor`, and returns at the topmost entity under the cu
 - Canvas: band `headerFill` at 1, else the drawn stroke at 0.12 (`D214`); 1px rule in
   `strokeColor ?? '#cbd5e1'`; odd-row stripes (`D215`); gutter and glyphs (`D216`); names 11px, PK
   semibold; types 10px monospace at 0.6 (`D25`).
+- Zoomed out (settled zoom under `ENTITY_TEXT_MIN_ZOOM`, and the entity not taking in-place edits): each row is a
+  name bar `0.55em` per character and a type bar `0.6em` per character at the type's size, both 5px tall, round
+  ended, in the text colour (name 0.45, a PK name 0.7, type 0.3), capped like the text (the type at half the row);
+  no glyphs, the gutter kept. Read with `useSettledZoomSelector`, so a zoom step renders no entity.
 - Selected (Editor): the hovered field lit `brand-500/10`, ports (`D218`), the in-place editor (`D219`).
 - Ring: Add Related Entity first, Add Field (bottom only), Arrow, Duplicate.
 - Toolbar: Cardinality between the growth group and Duplicate, presets drawn as their two ends.
@@ -267,6 +273,7 @@ None in code today [GA1]; telemetry: `Element·Changed·Entity`, `Added·EntityF
 | Validation of key and field                        | validation                                        | `packages/document/src/entity-fields.test.ts`                       |
 | Export band, stripe, glyphs (I3)                   | export                                            | `packages/document/src/entity-fields.test.ts`                       |
 | In-place edit, ports (B6, B7)                      | EntityFieldControls                               | `apps/editor/components/canvas/entity/EntityFieldControls.test.tsx` |
+| Rows are bars below the zoom, words above          | EntityView zoomed out                             | `apps/editor/components/canvas/entity/EntityView.test.tsx`          |
 | Menu key button and remove remap                   | EntityFieldsEditor                                | `apps/editor/components/palette/EntityFieldsEditor.test.tsx`        |
 | Mermaid keys                                       | parseMermaid: ER diagrams                         | `packages/document/src/mermaid-er.test.ts`                          |
 | Schema template keys and ER ends                   | database schema (er-diagram)                      | `apps/editor/lib/template-technical.test.ts`                        |
@@ -274,25 +281,26 @@ None in code today [GA1]; telemetry: `Element·Changed·Entity`, `Added·EntityF
 
 ## Constants and configuration
 
-| Name                        | Value       | Provenance / safe range                          |
-| --------------------------- | ----------- | ------------------------------------------------ |
-| `ENTITY_MAX_FIELDS`         | 40          | Readable in one box; 20 to 80                    |
-| `ENTITY_MAX_TEXT`           | 80          | A signature fits; 40 to 200                      |
-| Band floor                  | 30          | The band at the 16px size; fixed                 |
-| Band line height            | 1.25        | Tailwind `leading-tight`                         |
-| Band padding                | 10          | The label's vertical padding                     |
-| Rule colour                 | `'#cbd5e1'` | Tailwind slate-300 (`MUTED_RULE` in export)      |
-| `ENTITY_ROW_TEXT_PX`        | 13.75       | An 11px name at `leading-tight`                  |
-| `ENTITY_ROW_GAP_PX`         | 3           | Between rows                                     |
-| `ENTITY_BODY_PAD_PX`        | 6           | Above and below the list                         |
-| `ENTITY_SIDE_PAD_PX`        | 8           | `px-2`                                           |
-| `ENTITY_KEY_GUTTER_PX`      | 15          | One glyph and a gap; 12 to 20                    |
-| `ENTITY_KEY_PAIR_GUTTER_PX` | 25          | Two glyphs and a gap; 22 to 30                   |
-| `ENTITY_KEY_GLYPH_INSET_PX` | 8           | The side padding                                 |
-| `ENTITY_KEY_GLYPH_PX`       | 10          | Under the 11px text; 8 to 12                     |
-| `ENTITY_PRIMARY_KEY_INK`    | `#f59e0b`   | Tailwind amber-500, the database-tool convention |
-| `ENTITY_BAND_TINT`          | 0.12        | Reads as a header on light and dark; 0.08 to 0.2 |
-| `ENTITY_STRIPE_TINT`        | 0.045       | Visible, never loud; 0.03 to 0.08                |
-| `ENTITY_TYPE_OPACITY`       | 0.6         | Muted, legible; 0.5 to 0.75                      |
-| `RELATED_ENTITY_GAP_PX`     | 120         | Room for two crow's feet and a label; 80 to 200  |
-| Port size                   | 9 px        | A dot on the edge; 7 to 12                       |
+| Name                        | Value       | Provenance / safe range                            |
+| --------------------------- | ----------- | -------------------------------------------------- |
+| `ENTITY_MAX_FIELDS`         | 40          | Readable in one box; 20 to 80                      |
+| `ENTITY_MAX_TEXT`           | 80          | A signature fits; 40 to 200                        |
+| Band floor                  | 30          | The band at the 16px size; fixed                   |
+| Band line height            | 1.25        | Tailwind `leading-tight`                           |
+| Band padding                | 10          | The label's vertical padding                       |
+| Rule colour                 | `'#cbd5e1'` | Tailwind slate-300 (`MUTED_RULE` in export)        |
+| `ENTITY_ROW_TEXT_PX`        | 13.75       | An 11px name at `leading-tight`                    |
+| `ENTITY_ROW_GAP_PX`         | 3           | Between rows                                       |
+| `ENTITY_BODY_PAD_PX`        | 6           | Above and below the list                           |
+| `ENTITY_SIDE_PAD_PX`        | 8           | `px-2`                                             |
+| `ENTITY_KEY_GUTTER_PX`      | 15          | One glyph and a gap; 12 to 20                      |
+| `ENTITY_KEY_PAIR_GUTTER_PX` | 25          | Two glyphs and a gap; 22 to 30                     |
+| `ENTITY_KEY_GLYPH_INSET_PX` | 8           | The side padding                                   |
+| `ENTITY_KEY_GLYPH_PX`       | 10          | Under the 11px text; 8 to 12                       |
+| `ENTITY_PRIMARY_KEY_INK`    | `#f59e0b`   | Tailwind amber-500, the database-tool convention   |
+| `ENTITY_BAND_TINT`          | 0.12        | Reads as a header on light and dark; 0.08 to 0.2   |
+| `ENTITY_STRIPE_TINT`        | 0.045       | Visible, never loud; 0.03 to 0.08                  |
+| `ENTITY_TYPE_OPACITY`       | 0.6         | Muted, legible; 0.5 to 0.75                        |
+| `ENTITY_TEXT_MIN_ZOOM`      | 0.4         | `ADORNMENT_MIN_ZOOM`; 11px under 4.5px; 0.3 to 0.5 |
+| `RELATED_ENTITY_GAP_PX`     | 120         | Room for two crow's feet and a label; 80 to 200    |
+| Port size                   | 9 px        | A dot on the edge; 7 to 12                         |
