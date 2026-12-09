@@ -817,10 +817,10 @@ PLAN_HANDWRITING_EX`). A heading opts in with `PLAN_HEADING_STYLE` (`font-family
   sets `default` on the board body, which otherwise inherits the canvas's `cursor-grab`.
 - WIP over: count chip uses `--warning` tokens, column head text "Over WIP limit".
 - Column head count against a limit (Work Tracker 1644): `CountBadge` "3 / 4" inside a `HoverCard` (`pressWithText`)
-  titled `limitHint(count, limit).title` ("3 of 4 max", "5 of 4 max, over the limit") over `LIMIT_HINT`
-  ("This column's work limit (WIP limit): the most cards it should hold at once, so work is finished before more
-  starts."); the badge's `label` is the title. `limitHint` lives in `column-limit-hint.ts` (pure), shared with
-  CollapsedColumn's spoken count.
+  titled `limitWords(count, limit)` ("3 of 4 max", "5 of 4 max, over the limit") over `LIMIT_HINT` ("This column's
+  work limit (WIP limit): the most cards it should hold at once, so work is finished before more starts."); the
+  badge's `label` is the same words. Both live in `components/plan/widgets/widget-hints.ts` (pure). A collapsed
+  column's strip keeps its spoken "3 of a WIP limit of 4".
 - Empty board: first column shows the open add field with "Add your first item".
 - Copy: "Add Card", "Add Your First Card", "Add a Card", "Card Type", "Card title", "Add", "Open in Full", "Add it and
   open the whole card. Shift+Enter.", "{Type} added to {Column}", "Open",

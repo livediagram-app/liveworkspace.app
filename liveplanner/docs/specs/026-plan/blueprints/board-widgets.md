@@ -157,12 +157,12 @@ apps/editor/components/plan/FilterEmptyHint.tsx              the hint when the f
 
 - Pill: `h-7 rounded-md border px-2 text-[12px] font-medium`, border `palette.border`, text `palette.muted`,
   figures `palette.text`; WIP over: `palette.warning` on `palette.warningBg`.
-- Plain words (spec "Widgets speak plainly", Work Tracker 1644): Completion's pill is the ring, the done count
-  (`Figure`) and "of {total} done", `role="img"`, aria-label "{done} of {total} cards done, {pct}%" (one card: "card"),
-  wrapped in `HoverCard` (`pressWithText`) titled "{pct}% done" over `doneHint(setup)` ("Cards in a done column count
-  as done: Done and Won't Do."). WIP Alerts reads "Within work limits" or the badge and "over limit", aria-label
-  "Every column within its work limit" / "{n} column(s) over its/their work limit", in a `HoverCard` titled "Work
-  limits" over `WIP_HINT`. Both texts live in `widget-hints.ts` (pure).
+- Plain words (spec "Widgets speak plainly", Work Tracker 1644), from `widget-hints.ts` (pure): Completion's pill is
+  the ring, the done count (bold) and "of {total} done", `role="img"`, aria-label `completionWords(...).spoken` ("4 of
+  12 cards done, 33%"), wrapped in `HoverCard` (`pressWithText`) titled "{pct}% done" over "Cards in a done column
+  count as done: {the done columns' names, joined 'a, b and c'}.". WIP Alerts reads "Within work limits", or the badge
+  and "over limit", aria-label `wipSpoken(over)` ("Every column within its work limit", "1 column over its work
+  limit", "2 columns over their work limit"), in a `HoverCard` titled `WIP_TITLE` ("Work limits") over `WIP_HINT`.
 - Reorder bar: 2 × 24 px, `palette.focus`.
 - A too-full zone (`useZoneFit`, `fitWidgets`; Work Tracker 880): the zone (`data-widget-zone`, never scrolls, one
   row) holds, while anything overflows, the pinned Filter (`data-widget-pin`, `role="group"` "Filter widget",
