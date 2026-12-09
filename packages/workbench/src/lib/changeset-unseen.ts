@@ -39,11 +39,27 @@ export type ChangesetListed = {
   tabId: string;
   rev: number;
   author: { name: string };
+  // Written through a token: an agent's (CS49).
+  agent?: boolean;
   summary: string | null;
   counts: { added: number; changed: number; removed: number };
   revertOf: string | null;
   createdAt: number;
 };
+
+/**
+ * Who a changeset is from, as its reveal and its toast name it: one written through a token (an agent's, `agentKey` on
+ * the relay, `agent` on the list) by the agent's own name, `nameAgent(owner)` (each product's agentRowName, "Webber's
+ * Agent", agent-presence.md "Presence"); one made in an editor (an Undo) by the person.
+ */
+export function changesetAuthorName(
+  changeset: { author: { name: string }; agentKey?: string; agent?: boolean },
+  nameAgent: (ownerName: string) => string,
+): string {
+  return changeset.agentKey || changeset.agent
+    ? nameAgent(changeset.author.name)
+    : changeset.author.name;
+}
 
 /** One toast of the catch-up, shaped as a live burst's toast; `touched` is unknown, so Show is not offered. */
 export type CatchUpToast = {
@@ -66,13 +82,15 @@ export function catchUpToasts(
   listed: readonly ChangesetListed[],
   behind: (tabId: string, rev: number) => boolean,
   undoing: ReadonlySet<string> = new Set(),
+  nameAgent: (ownerName: string) => string = (owner) => owner,
 ): CatchUpToast[] {
   const byAuthor = new Map<string, CatchUpToast>();
   const missed = listed
     .filter((c) => behind(c.tabId, c.rev) && !(c.revertOf && undoing.has(c.revertOf)))
     .sort((a, b) => a.createdAt - b.createdAt || a.rev - b.rev);
   for (const c of missed) {
-    const key = `catch-up:${c.author.name}`;
+    const name = changesetAuthorName(c, nameAgent);
+    const key = `catch-up:${name}`;
     const count = c.counts.added + c.counts.changed + c.counts.removed;
     const open = byAuthor.get(key);
     byAuthor.set(
@@ -90,7 +108,7 @@ export function catchUpToasts(
             key,
             changesetIds: [c.id],
             count,
-            name: c.author.name,
+            name,
             summary: c.summary,
             lastAt: c.createdAt,
             tabId: c.tabId,
