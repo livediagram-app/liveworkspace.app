@@ -51,7 +51,8 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
   the view's edge, inset 12 px.
 - `TabPresenceStack` reconciles slots during render as before; an arrival after the first render carries `joined`, a
   leaver `leaving`. Both are class names; the leaver is held `MOTION_MS.short` then dropped.
-- `RemoteCursor` keeps the drawn position in a ref and runs one `requestAnimationFrame` loop while a cursor is short
+- `RemoteCursor` (with `live`, as `RemoteCursors` draws it; a replay's cursor is placed as given) keeps the drawn
+  position in a ref and runs one `requestAnimationFrame` loop while a cursor is short
   of its target, writing `transform` directly (no React render per frame), and stops when it arrives. The rest timer
   is reset on each new position.
 
@@ -61,7 +62,11 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
 - `RevealStore.addPeer(input: PeerRevealInput): void`, `PeerRevealInput = { presenceId, tabId, color, name,
 items: { id, kind, box? }[] }`.
 - `peerRevealItemsOf(op: unknown): { tabId: string; items: { id: string; kind: RevealKind }[] } | null`.
-- `ChangesetRevealOverlay({ elements, tabId, boundsOf, onShow? })`, `ChangesetRevealContext`.
+- `ChangesetRevealOverlay({ elements, tabId, boundsOf, dark? })`, `ChangesetRevealContext` (the store) and
+  `RevealShowContext` (the editor's `showReveal(tabId, ids)`, its changeset feed's `revealInView`, for the chip). Each
+  editor's `components/canvas/ChangesetRevealOverlay.tsx` binds its `elementBounds` and canvas surface.
+- `RoomConnectionOptions.receivePeerEdit?(from, op)` and `receivePeers?(participants, selfId)`, wired from
+  `usePeerEditReveals` in each editor's room state.
 - `createTabPresenceStack<P>({ Avatar, badges, tourId? })` returns the editor's `TabPresenceStack`.
 - `createPeerDragPreviews({ parsePatches, parseRide?, setPeerPreview, clearPeerPreview, peerPreviewIds,
 canDrag? })` returns `{ receivePeerDragPreview, endPeerDragPreview, prunePeerDragPreviews, isDragging,

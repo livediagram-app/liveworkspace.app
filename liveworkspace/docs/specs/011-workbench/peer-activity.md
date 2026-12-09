@@ -1,7 +1,8 @@
 # Peer activity
 
 Status: being built (branch `feat/collab-smoother`, owner's direction 2026-12-09). Platform behaviour for every editor:
-livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livedesign.
+livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livedesign. Built on the canvas in every editor; the
+marks off the canvas (liveplanner's cards and cells, the article paragraphs' margin bar) are not built yet.
 
 What a person sees of the others in an item while they work: what a peer just changed, where their cursor is going,
 and who has just arrived or left. Each product's `docs/specs/012-collaboration/README.md` points here; the presence
@@ -40,7 +41,8 @@ When another person's change reaches this screen, what it changed says so for a 
   shows for the cycle and goes.
 - **The setting**: Settings > Collaborate > **Highlight Others' Changes**, on by default. Off, none of the above is
   drawn; an agent's changeset outline still is (it belongs to the agent's toast). One shared key
-  (`highlightPeerChanges`), the same in every app, so liveworkspace.app shows it under Common.
+  (`highlightPeerChanges`), the same in every app, so liveworkspace.app shows it under Common. Flipping it reports
+  `UI` `Toggled` `HighlightPeerChangesOn` or `HighlightPeerChangesOff`.
 - **Cost**: the reveals live in a small store outside React; only the overlay subscribes to it. Many changes in one
   frame make one update. Nothing else on the page renders for a reveal.
 - **Assistive technology**: the rings are decoration (hidden from it); the change itself is already announced where
