@@ -10,10 +10,7 @@ import { lucideFlag } from '@liveworkspace/icons/lucide';
 import { Select } from '@liveworkspace/ui';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { FLAG_COLOUR } from '@liveplanner/project';
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { FillActionButton } from '../FillActionButton';
-import { SessionBarTools } from '../SessionBarTools';
-import { useClaimSessionBarTools } from '../session-bar-tools';
 import {
   BAR_SHELL,
   PHONE_HIDDEN,
@@ -72,17 +69,12 @@ export function StandupActionBar({
   onDone: () => void;
   onUndoDone: () => void;
 }) {
-  // AI and Style leave the cluster for the bar while it is on screen (session-tabs.md "The action bar"); a phone puts
-  // them on the person line.
-  useClaimSessionBarTools();
-  const phone = useIsMobileViewport();
   if (!runs) {
     return (
       <div className={BAR_SHELL}>
         <span role="status" className="min-w-0 text-[13px] text-slate-600 dark:text-slate-300">
           {holderName ? `${holderName} is running this session` : 'Nobody is running this session'}
         </span>
-        <SessionBarTools />
       </div>
     );
   }
@@ -127,7 +119,6 @@ export function StandupActionBar({
         >
           {doneBy ? `${name} done by ${doneBy}` : line}
         </span>
-        {phone ? <SessionBarTools placement="line" /> : null}
       </div>
       <span aria-hidden className="flex-1" />
       {timebox ? (
@@ -152,7 +143,6 @@ export function StandupActionBar({
           onConfirm={onDone}
         />
       )}
-      {phone ? null : <SessionBarTools />}
     </div>
   );
 }
