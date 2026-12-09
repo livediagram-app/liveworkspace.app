@@ -14,7 +14,7 @@ import type {
 } from '@liveplanner/api-schema';
 import type { Participant } from '@/lib/identity';
 import type { connectRoom } from '@/lib/api-client';
-import type { CursorPos } from './presence-coalescer';
+import type { CursorPos } from '@liveworkspace/workbench/lib/presence-coalescer';
 import type { RemoteSelection } from '@/lib/presence-rows';
 import type { SaveBaselineRefs } from './save-baseline';
 import type { OwnElementWrites } from './own-element-writes';

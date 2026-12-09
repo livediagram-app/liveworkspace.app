@@ -12,7 +12,10 @@ import {
   type RoomHandlers,
 } from '@/lib/api-client';
 import { keepPlanGrantFresh, planGrant } from '@/lib/api/plan-grants';
-import { createPresenceCoalescer, type PresenceCoalescer } from './presence-coalescer';
+import {
+  createPresenceCoalescer,
+  type PresenceCoalescer,
+} from '@liveworkspace/workbench/lib/presence-coalescer';
 import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
@@ -208,7 +211,12 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
       onSourceChanged: (msg) => emitSourceChanged(msg),
-      onPresence: (participants, agents) => roomPresence(participants, agents),
+      onPresence: (participants, agents) => {
+        // Buffered packets from anyone who has left go before the roster prunes their state, so
+        // the next frame's flush cannot bring a departed peer's cursor back.
+        presence.prune(new Set(participants.map((p) => p.id)));
+        roomPresence(participants, agents);
+      },
       // Elements in a former stored shape from a peer loaded before a deploy are migrated
       // before anything applies them (docs/specs/006-project/stroke-points.md); an op that is not the
       // shape its kind promises is dropped first (room-op-shape.ts).

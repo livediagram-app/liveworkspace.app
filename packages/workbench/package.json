@@ -1079,7 +1079,11 @@
     "./hooks/ui/useSidebarWidth": "./src/hooks/ui/useSidebarWidth.ts",
     "./hooks/ui/useContentsSidebarWidth": "./src/hooks/ui/useContentsSidebarWidth.ts",
     "./lib/sidebar-width": "./src/lib/sidebar-width.ts",
-    "./lib/label-plates": "./src/lib/label-plates.ts"
+    "./lib/label-plates": "./src/lib/label-plates.ts",
+    "./lib/collaborator-roster": "./src/lib/collaborator-roster.ts",
+    "./hooks/collab/peer-drag-previews": "./src/hooks/collab/peer-drag-previews.ts",
+    "./components/chrome/TabPresenceStack": "./src/components/chrome/TabPresenceStack.tsx",
+    "./styles/peer-activity.css": "./src/styles/peer-activity.css"
   },
   "scripts": {
     "lint": "oxlint",

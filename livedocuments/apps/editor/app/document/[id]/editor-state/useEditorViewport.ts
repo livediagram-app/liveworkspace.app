@@ -3,7 +3,7 @@ import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 import { buildOf, presentedBuild, resolveSlide, slideFrame } from '@livedocuments/document';
-import { useFollowMe } from '@/hooks/collab/useFollowMe';
+import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { commitUserPreferences } from '@/lib/user-preferences';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
