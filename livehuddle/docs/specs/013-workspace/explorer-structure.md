@@ -25,7 +25,7 @@ Settings on Notifications (every notification email carries it as its unsubscrib
 Inbox, `/explorer/unsorted` and `/explorer/dynamic` My Work and `/explorer/generated` the Made by AI filter.
 
 On livehuddle's address the page reads as livehuddle: New makes a Canvas, items of livehuddle open on the same
-origin and other apps' items on their own sites, and the filter shows "this app's items" or "All Apps".
+origin and other apps' items on their own sites, and every list holds every app's items.
 
 ## What livehuddle lends it
 

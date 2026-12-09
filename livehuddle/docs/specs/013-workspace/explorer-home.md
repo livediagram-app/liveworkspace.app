@@ -16,7 +16,7 @@ answers the question a returning person brings, in one screen: "what was I worki
   first three, `?category=events` for the All-Hands Hall; [New document route](../007-editor/new-document-route.md)
   "Start first", Work Tracker 1617), laid out as every
   app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on
-  Home's hero"). Blank Space, the catalogue's fifth template, is the hero's New Space. Under All Apps livehuddle's
+  Home's hero"). Blank Space, the catalogue's fifth template, is the hero's New Space. In no app livehuddle's
   tile is the Virtual Office, named **Space**. `apps/editor/lib/explorer-work-kinds.test.ts` holds every kind to a
   category Start a Space shows that holds its Space ([Templates by mode](../007-editor/templates-by-mode.md)).
 - **The first run.** When Home finds nothing yet, the shared Explorer shows its welcome in place of empty lists, from
