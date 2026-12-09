@@ -69,6 +69,35 @@ describe('signupChannelOf', () => {
   ] as const)('reads the referrer %s as %s', (referrer, channel) => {
     expect(signupChannelOf(touch({ referrer }))).toBe(channel);
   });
+
+  it.each([
+    ['google.com', 'Search'],
+    ['google.de', 'Search'],
+    ['images.google.com', 'Search'],
+    ['www.google.com.au', 'Search'],
+    ['google..', 'Search'],
+    ['google.8.google.com', 'Search'],
+    ['google', 'Referral'],
+    ['google.', 'Referral'],
+    ['www.google', 'Referral'],
+    ['google.com8', 'Referral'],
+    ['google.co-uk', 'Referral'],
+    ['google.8.com', 'Referral'],
+    ['google-search.com', 'Referral'],
+    ['xgoogle.com', 'Referral'],
+    ['google.com.example-1.net', 'Referral'],
+  ] as const)('reads the Google host %s as %s', (referrer, channel) => {
+    expect(signupChannelOf(touch({ referrer }))).toBe(channel);
+  });
+
+  it('reads a long run of google labels in linear time', () => {
+    const run = 'google.'.repeat(50_000);
+    const started = performance.now();
+    expect(signupChannelOf(touch({ referrer: `${run}1` }))).toBe('Referral');
+    expect(signupChannelOf(touch({ referrer: `${run}com` }))).toBe('Search');
+    expect(signupChannelOf(touch({ referrer: `x${run}` }))).toBe('Search');
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe('signupChannelFromCookies', () => {

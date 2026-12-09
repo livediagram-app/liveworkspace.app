@@ -154,11 +154,28 @@ function hostIs(host: string, domains: readonly string[]): boolean {
   return domains.some((d) => host === d || host.endsWith(`.${d}`));
 }
 
-// Google's search lives on many country domains (google.co.uk, google.de): any `google.` host but the
-// assistant's, which AI_HOSTS takes first.
+// Google's search lives on many country domains (google.co.uk, google.de): any host with a `google` label
+// followed only by letters and dots, but the assistant's, which AI_HOSTS takes first. Read in one pass over
+// the labels rather than with a regex, which backtracks on a long `google.google.google…` referrer.
+function isGoogleHost(host: string): boolean {
+  // Where the run of letters and dots that ends the host starts.
+  let tail = host.length;
+  while (tail > 0 && isLetterOrDot(host.charCodeAt(tail - 1))) tail -= 1;
+  let start = 0;
+  for (const label of host.split('.')) {
+    const after = start + label.length + 1;
+    if (label === 'google' && after >= tail && after < host.length) return true;
+    start = after;
+  }
+  return false;
+}
+
+function isLetterOrDot(code: number): boolean {
+  return code === 46 || (code >= 97 && code <= 122);
+}
+
 function isSearchHost(host: string): boolean {
-  if (hostIs(host, SEARCH_HOSTS)) return true;
-  return /(^|\.)google\.[a-z.]+$/.test(host);
+  return hostIs(host, SEARCH_HOSTS) || isGoogleHost(host);
 }
 
 function isMastodonHost(host: string): boolean {
