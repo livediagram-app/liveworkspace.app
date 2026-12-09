@@ -581,6 +581,30 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 401, 403, 404, 409, 410, 413],
   },
   {
+    method: 'POST',
+    path: '/documents/{id}/tabs/{tabId}/ai-draw',
+    segment: 'documents',
+    tag: 'Changesets',
+    summary:
+      'Draw with AI, plan: a prompt (up to 1,000 characters), the selection (element ids) and the last few turns, answered with a draft the quality gate passed (its operations, base, preview tab, touched ids and Changes lines) or the AI’s words when there was nothing to change. Writes nothing. Runs on the caller’s own AI key, or their team’s, else on built-in AI, as Ask AI does; with Pro on and built-in AI a draft spends 2 AI credits. An Editor signed in only; an API token is refused.',
+    auth: 'clerk',
+    requestSchema: { type: 'object' },
+    responseSchema: { type: 'object' },
+    statuses: [200, 400, 401, 403, 404, 410, 413, 422, 429, 502, 503],
+  },
+  {
+    method: 'POST',
+    path: '/documents/{id}/tabs/{tabId}/ai-draw/apply',
+    segment: 'documents',
+    tag: 'Changesets',
+    summary:
+      'Draw with AI, write: a draft’s operations, base and summary, written as one changeset credited to livediagram AI for the caller, revertable like any changeset. Refused with 409 when the canvas changed since the plan or someone holds a targeted element. An Editor signed in only; an API token is refused.',
+    auth: 'clerk',
+    requestSchema: { type: 'object' },
+    responseSchema: 'ChangesetResponse',
+    statuses: [200, 400, 401, 403, 404, 409, 410, 413, 422],
+  },
+  {
     method: 'PUT',
     path: '/documents/{id}/tabs/{tabId}/name',
     segment: 'documents',
