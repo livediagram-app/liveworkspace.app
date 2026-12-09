@@ -176,6 +176,7 @@ function AiDrawSession({ documentId }: { documentId: string }) {
     builtIn: view.using === 'built-in' && !!view.key,
     elementIds: () => new Set(latest.current.tab.elements.map((el) => el.id)),
     selection: () => latest.current.selection,
+    revealInView: ctx.revealInView,
   });
   const asking = newest?.status === 'asking';
 

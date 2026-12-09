@@ -40,7 +40,6 @@ import { communityImagePath } from '@livediagram/api-schema';
 import { API_BASE } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
 import { useEditorModeState } from '@/components/chrome/editor-mode/editor-mode-context';
-import { SparkleIcon } from '@liveworkspace/ui';
 import { dismissEmptyCard } from '@liveworkspace/workbench/components/canvas/empty-card-dismissed';
 import { useEmptyCardDismissed } from '@liveworkspace/workbench/components/canvas/useEmptyCardDismissed';
 import type { HelpArticleKey } from '@/lib/help-articles';
@@ -56,7 +55,7 @@ import { StartModeSwitch } from '@/components/start/StartModeSwitch';
 import { useStartPalette } from '@/components/start/useStartPalette';
 import { useConnectStart } from '@/components/connect/useConnectStart';
 import { useStartImport } from './useStartImport';
-import { openAiDraw } from '@/components/ai-draw/useAiDrawTool';
+import { AiDrawIcon, openAiDraw } from '@/components/ai-draw/useAiDrawTool';
 
 // A Community post's live card image: this app's api's, since the document is this app's.
 const communityImage = (shareCode: string) => `${API_BASE}${communityImagePath(shareCode)}`;
@@ -247,7 +246,7 @@ export function StartFromTemplates({
                       {
                         id: 'ai-draw',
                         name: 'Draw with AI',
-                        icon: <SparkleIcon size={16} />,
+                        icon: <AiDrawIcon size={16} />,
                         onPick: () => {
                           close();
                           openAiDraw();

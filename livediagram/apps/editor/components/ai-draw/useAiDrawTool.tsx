@@ -5,13 +5,17 @@
 // Participant, a Viewer, an embed, the Community or a one-tab link's frame. Its view is loaded when first opened. The
 // other ways in (the empty tab's start, the selection's bars) open Tools at it with `openAiDraw`.
 import { lazy, Suspense, useEffect, useMemo, useSyncExternalStore } from 'react';
-import { SparkleIcon } from '@liveworkspace/ui';
+import { lucideWandSparkles } from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import {
   requestToolsView,
   usePublishToolsItems,
 } from '@liveworkspace/workbench/components/chrome/tools-door';
+
+/** Draw with AI's own mark, a wand drawing sparks: not Ask AI's sparkle, so the two Tools rows read apart. */
+export const AiDrawIcon = /* @__PURE__ */ lucideGlyph(lucideWandSparkles, 16);
 
 export const AI_DRAW_TOOL_ID = 'ai-draw';
 
@@ -64,7 +68,7 @@ export function useAiDrawTool({ offered, signedIn, sync }: AiDrawToolInput): voi
               group: 'automate',
               label: 'Draw with AI',
               description: 'Describe a diagram, or say what to change on this tab.',
-              icon: <SparkleIcon size={16} />,
+              icon: <AiDrawIcon size={16} />,
               onSelect: () => {},
               // The canvas stays in reach while the AI works: closed by hand.
               keepOpen: true,

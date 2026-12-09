@@ -38,7 +38,14 @@ export type AiDrawRunOptions = {
   /** The tab's element ids now, and the selection on it (ids). */
   elementIds: () => ReadonlySet<string>;
   selection: () => readonly string[];
+  /** The changeset toast's Show framing: the tab, then the ids, framed no closer than 100%. */
+  revealInView?: (tabId: string, ids: readonly string[]) => void;
 };
+
+// How long a written result is waited for on the canvas before it is brought into view anyway: the write answers
+// before the room has relayed what it added.
+const REVEAL_WAIT_MS = 2000;
+const REVEAL_STEP_MS = 100;
 
 export type AiDrawRun = {
   ask: (prompt: string) => boolean;
@@ -106,6 +113,18 @@ export function useAiDrawRun(opts: AiDrawRunOptions): AiDrawRun {
         });
         updateAiDrawTurn(tabId, turnId, { steps: written.changeset ? 1 : 0 });
         track('UI', 'Applied', how === 'Accept' ? 'AiDrawAccept' : 'AiDrawDirect');
+        // The editor that asked brings the result into view (docs/specs/024-agents/ai-drawing.md "Writing it"),
+        // once the room has relayed it.
+        const ids = draft.touched;
+        if (ids.length) {
+          const reveal = (left: number) => {
+            const here = live.current;
+            const arrived = here.tabId !== tabId || ids.some((id) => here.elementIds().has(id));
+            if (arrived || left <= 0) here.revealInView?.(tabId, ids);
+            else setTimeout(() => reveal(left - REVEAL_STEP_MS), REVEAL_STEP_MS);
+          };
+          reveal(REVEAL_WAIT_MS);
+        }
       } catch (e) {
         setAiDrawOutcome(tabId, turnId, null);
         updateAiDrawTurn(tabId, turnId, { ...failureOf(e), lines: [] });
