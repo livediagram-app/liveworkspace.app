@@ -73,6 +73,13 @@ function memoryBucket() {
         customMetadata: options?.customMetadata,
       });
     },
+    // The object's size and ETag without its body, as R2's head answers.
+    head: async (key: string) => {
+      const found = objects.get(key);
+      return found
+        ? { size: found.bytes.byteLength, httpEtag: `"${found.bytes.byteLength}"` }
+        : null;
+    },
     get: async (key: string, options?: { range?: { offset: number; length?: number } }) => {
       const found = objects.get(key);
       if (!found) return null;
