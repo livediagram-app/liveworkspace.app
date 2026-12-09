@@ -5,6 +5,7 @@ import {
   ITEM_UNDO_LIMIT,
   journalAfterRedo,
   journalAfterUndo,
+  journalDrop,
   journalLiveRedo,
   journalPush,
   journalRedoTarget,
@@ -113,5 +114,28 @@ describe('combinedStep', () => {
     both.undo();
     both.redo();
     expect(order).toEqual(['undo cards', 'undo type', 'redo type', 'redo cards']);
+  });
+});
+
+// docs/specs/026-plan/plan-board.md "A card just made opens at once": a card closed untouched leaves no step.
+describe('a step dropped from the journal', () => {
+  it('goes from wherever it sits, the steps around it keeping their places', () => {
+    const at: HistoryPosition = { depth: 0, branch: 1, futureLength: 0 };
+    const A = step('A');
+    const made = step('made');
+    const B = step('B');
+    const j = journalPush(journalPush(journalPush(EMPTY_JOURNAL, A, at), made, at), B, at);
+    const dropped = journalDrop(j, made);
+    expect(dropped.undo.map((u) => u.step)).toEqual([A, B]);
+    expect(journalUndoTarget(dropped, at)).toBe(B);
+  });
+
+  it('goes from the redo side too, and leaves a journal without it as it was', () => {
+    const at: HistoryPosition = { depth: 0, branch: 1, futureLength: 0 };
+    const made = step('made');
+    const j = journalAfterUndo(journalPush(EMPTY_JOURNAL, made, at), at);
+    expect(j.redo).toHaveLength(1);
+    expect(journalDrop(j, made).redo).toEqual([]);
+    expect(journalDrop(j, step('other'))).toBe(j);
   });
 });

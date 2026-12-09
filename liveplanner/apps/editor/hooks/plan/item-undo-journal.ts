@@ -89,3 +89,12 @@ export function journalAfterRedo(j: ItemUndoJournal, at: HistoryPosition): ItemU
   const depth = at.depth + (top.step.canvas ? 1 : 0);
   return { undo: [...j.undo, { step: top.step, depth }], redo: j.redo.slice(0, -1) };
 }
+
+// A step taken out of the timeline wherever it sits: a card made and closed untouched (docs/specs/026-plan/
+// plan-board.md "A card just made opens at once") was never added, so neither undo nor redo brings it back. The
+// steps around it keep their places.
+export function journalDrop(j: ItemUndoJournal, step: ItemUndoStep): ItemUndoJournal {
+  const undo = j.undo.filter((u) => u.step !== step);
+  const redo = j.redo.filter((r) => r.step !== step);
+  return undo.length === j.undo.length && redo.length === j.redo.length ? j : { undo, redo };
+}

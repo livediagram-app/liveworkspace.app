@@ -3,7 +3,7 @@
 // The Plan slice's card writes (usePlanSlice.ts): add, move, change, time, delete, Trash and restore, each one write
 // and one undo step through `planItems`, and the New {Type} gate for a type's required fields. Split from the slice,
 // which composes them into PlanContext; an open card that goes is closed through `setOpenItemId`.
-import { useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 import {
   TRASHED_FROM_FIELD,
   TRASH_STATUS,
@@ -28,6 +28,9 @@ import { useRequiredFieldsGate } from './useRequiredFieldsGate';
 // Deletes in flight at once while the Trash empties (the store holds at most ITEMS_MAX).
 const EMPTY_TRASH_BATCH = 8;
 
+// No write since it was made, by anyone: every write raises a card's rev, and a new one starts at 1.
+const untouchedCard = (item: Item) => item.rev === 1;
+
 export function usePlanItemWrites(
   planItems: PlanItems,
   itemTypes: ItemTypesSlice,
@@ -41,6 +44,8 @@ export function usePlanItemWrites(
   // "Required fields"); any other is written at once, as before.
   const requiredGate = useRequiredFieldsGate(itemTypes.types);
   const fillRequired = requiredGate.fill;
+  // The cards made to be named at once (`draft`), by id: their making's undo step once it lands (false: refused).
+  const drafts = useRef(new Map<string, { done: Promise<ItemUndoStep | false | null> }>());
   const addItem = useCallback(
     (input: {
       type: string;
@@ -49,8 +54,13 @@ export function usePlanItemWrites(
       after: string | null;
       before?: string | null;
       id?: string;
+      // The card template it starts from: counted as used once the card is made.
+      template?: string;
+      // Opened at once by a chip drag, a palette drop or a Gantt Add Card: removed again if it closes untouched
+      // (discardUntouched).
+      draft?: boolean;
     }): Promise<boolean> => {
-      const made = (fields: Item['fields']) => {
+      const made = (fields: Item['fields'], asked: boolean) => {
         const create: ItemCreate = {
           ...(input.id ? { id: input.id } : {}),
           type: input.type,
@@ -62,17 +72,50 @@ export function usePlanItemWrites(
           },
         };
         const practiceAdd = capturesPractice(create);
-        const done = write({ kind: 'create', creates: [create] });
+        // A card whose required fields were asked for is filled in already: never a draft.
+        const draft = input.draft && input.id && !practiceAdd && !asked ? input.id : null;
+        let step: ItemUndoStep | null = null;
+        const done = write(
+          { kind: 'create', creates: [create] },
+          draft ? { onStep: (s) => (step = s) } : undefined,
+        );
+        if (draft) drafts.current.set(draft, { done: done.then((ok) => ok && step) });
         // A practice card is the tour's, not the person's work (docs/specs/026-plan/plan-tour.md "Telemetry").
-        if (!practiceAdd) track('Plan', 'Added', titleCaseType(input.type));
+        if (!practiceAdd) {
+          track('Plan', 'Added', titleCaseType(input.type));
+          if (input.template) track('Plan', 'Used', 'CardTemplate');
+        }
         return done;
       };
       const fields = fillRequired(input.type, input.fields);
       return fields instanceof Promise
-        ? fields.then((filled) => (filled ? made(filled) : false))
-        : made(fields);
+        ? fields.then((filled) => (filled ? made(filled, true) : false))
+        : made(fields, false);
     },
     [write, fillRequired, capturesPractice],
+  );
+
+  // A card made by a chip drag, a palette drop or a Gantt Add Card and closed untouched (docs/specs/026-plan/
+  // plan-board.md "A card just made opens at once"): removed, its making taken out of the undo timeline, as if it was
+  // never added. Untouched: no write since it was made, by anyone (its rev still 1). Answers whether it went.
+  const itemsRef = useLatest(planItems.items);
+  const writeQuiet = planItems.writeQuiet;
+  const dropUndo = planItems.dropUndo;
+  const discardUntouched = useCallback(
+    async (itemId: string): Promise<boolean> => {
+      const draft = drafts.current.get(itemId);
+      if (!draft) return false;
+      drafts.current.delete(itemId);
+      const step = await draft.done;
+      if (step === false) return false;
+      const item = itemsRef.current.get(itemId);
+      if (!item || !untouchedCard(item)) return false;
+      if (step) dropUndo?.(step);
+      void writeQuiet({ kind: 'delete', id: itemId });
+      track('Plan', 'Removed', 'UntouchedCard');
+      return true;
+    },
+    [itemsRef, writeQuiet, dropUndo],
   );
 
   // Many new cards as one write and one undo step (a board's Import CSV, docs/specs/026-plan/plan-board.md "CSV").
@@ -229,7 +272,6 @@ export function usePlanItemWrites(
   // Every trashed item deleted for good: a few requests at a time (never hundreds at once), one event.
   // Quiet: emptying the Trash cannot be undone (docs/specs/026-plan/items.md), and one undo step per card
   // would crowd the shared history.
-  const writeQuiet = planItems.writeQuiet;
   const emptyTrash = useCallback(() => {
     const ids = [...planItems.items.values()].filter(isTrashed).map((it) => it.id);
     if (ids.length === 0) return;
@@ -258,5 +300,6 @@ export function usePlanItemWrites(
     restoreItem,
     emptyTrash,
     requiredGate,
+    discardUntouched,
   };
 }

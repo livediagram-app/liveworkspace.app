@@ -70,7 +70,7 @@ describe('Add a Card with card templates', () => {
     expect(screen.getByRole('menu').className).toContain('w-80');
   });
 
-  it('adds a card filled in from the template, and counts it', () => {
+  it('hands over a card filled in from the template, counting nothing until a card is made', () => {
     const { onAdd, onClose } = menu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Task from Bug Report' }));
     expect(onClose).toHaveBeenCalled();
@@ -79,7 +79,8 @@ describe('Add a Card with card templates', () => {
       fields: { title: 'Bug: ', description: 'Steps to reproduce', labels: ['bug'] },
       template: 'tp-bug-report',
     });
-    expect(track).toHaveBeenCalledWith('Plan', 'Used', 'CardTemplate');
+    // The pick may only start a title box: addItem counts the template when the card is made.
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('keeps the type’s own row a blank card, uncounted as a template', () => {
@@ -201,11 +202,11 @@ describe('New {Type} of a type with templates', () => {
     fireEvent.click(button);
     expect(onAdd).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Task from Bug Report' }));
-    expect(onAdd).toHaveBeenCalledWith('task', {
-      title: 'Bug: ',
-      description: 'Steps to reproduce',
-      labels: ['bug'],
-    });
+    expect(onAdd).toHaveBeenCalledWith(
+      'task',
+      { title: 'Bug: ', description: 'Steps to reproduce', labels: ['bug'] },
+      'tp-bug-report',
+    );
   });
 
   it('makes a card at once for a type without templates', () => {

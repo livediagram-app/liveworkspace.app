@@ -65,6 +65,8 @@ describe('Add Card on a Gantt chart', () => {
     const input = vi.mocked(p.addItem).mock.calls[0]![0];
     expect(input.type).toBe('project');
     expect(input.fields).toMatchObject(ganttNewCardDates(new Date()));
+    // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
+    expect(input.draft).toBe(true);
     expect(p.openNewItem).toHaveBeenCalledWith(input.id);
   });
 

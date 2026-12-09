@@ -419,7 +419,7 @@ export function PlanBoardView({
   // only when asked (plan-board.md "Add a card").
   const addInto =
     (status: string, lane: LaneHead | undefined, cell: readonly Item[]): EntryAdd =>
-    ({ type, fields }, { open, after }) => {
+    ({ type, fields, template }, { open, after }) => {
       const id = newItemId();
       void plan?.addItem({
         id,
@@ -427,6 +427,8 @@ export function PlanBoardView({
         fields: { ...fields, ...(withLanes ? laneMove(lane).set : {}) },
         status: cellStatus(setup, status, lane),
         after: after ?? cell[cell.length - 1]?.id ?? null,
+        // Every card the box makes from a template counts it as used (item-types.md "Telemetry").
+        ...(template ? { template } : {}),
       });
       const label = types.find((t) => t.id === type)?.label ?? 'Card';
       plan?.announce(`${label} added to ${columnName(status)}`);

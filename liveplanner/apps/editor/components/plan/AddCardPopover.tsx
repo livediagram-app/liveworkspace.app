@@ -10,12 +10,12 @@
 // it, focus going back to the button. It wears the board's colours (the tab's theme), as the cells it opens from do;
 // a new card type is made from the Card Types panel or Board, Supported Cards, not from here. A type's card templates
 // are rows of their own under it (docs/specs/026-plan/item-types.md "Where a card is added, its templates are
-// offered"): choosing one adds the card filled in from it.
+// offered"): choosing one adds the card filled in from it. Picking one counts nothing: the template is counted as used
+// where a card is made from it (addItem's `template`), so a pick that makes no card is not counted.
 import { useCallback, useEffect, useRef, type SyntheticEvent } from 'react';
 import { typePurpose, type ItemTypeDef } from '@liveplanner/items';
 import { lucideGlyph, useClickOutside, useEscape } from '@liveplanner/ui';
 import { lucideClipboardType } from '@liveworkspace/icons/lucide';
-import { track } from '@/lib/telemetry';
 import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
 import { PortalMenu } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { OptionRows } from './OptionRows';
@@ -198,7 +198,6 @@ function AddCardChoices({
       onPick={(id) => {
         const choice = choices.find((c) => c.id === id);
         if (!choice) return;
-        if (choice.template) track('Plan', 'Used', 'CardTemplate');
         onAdd(newCardOf(choice.type, choice.template));
       }}
     />

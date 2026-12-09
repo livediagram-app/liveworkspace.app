@@ -197,6 +197,8 @@ export function usePlanBoardDrop(opts: {
         status: cellStatus(setup, slot.status, lane),
         after: null,
         before: slot.beforeId,
+        // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
+        draft: true,
       });
       plan.openNewItem(id);
       const column = setup.columns.find((c) => c.status === slot.status);
