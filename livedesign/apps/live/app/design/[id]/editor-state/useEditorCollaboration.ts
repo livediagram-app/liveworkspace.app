@@ -184,6 +184,7 @@ export function useEditorCollaboration({
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
     readBox: readRevealBox,
+    activeTabId: activeId,
     toast,
     canUndo: canEdit,
   });

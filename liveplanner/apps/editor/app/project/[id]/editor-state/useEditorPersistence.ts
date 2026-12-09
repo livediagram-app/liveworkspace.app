@@ -297,6 +297,7 @@ export function useEditorPersistence(
       const el = tab?.elements.find((e) => e.id === id);
       return tab && el ? elementBounds(el, tab.elements) : null;
     },
+    activeTabId: activeId,
     toast,
     canUndo: canEdit,
   });

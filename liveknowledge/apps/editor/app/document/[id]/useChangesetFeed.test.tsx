@@ -41,7 +41,8 @@ const op = (over: Partial<ChangesetRoomOp> = {}): ChangesetRoomOp => ({
   ...over,
 });
 
-function setup(seen = new Map([['t1', 1]]), canUndo = true) {
+// `activeTabId` null: the person is on another tab, so every changeset raises its toast.
+function setup(seen = new Map([['t1', 1]]), canUndo = true, activeTabId: string | null = null) {
   let tabs: Tab[] = [{ id: 't1', name: 'T', elements: [] }];
   const toast = {
     error: vi.fn(),
@@ -77,6 +78,7 @@ function setup(seen = new Map([['t1', 1]]), canUndo = true) {
       },
       toast,
       canUndo,
+      activeTabId,
       ...deps,
     }),
   );
@@ -118,6 +120,17 @@ describe('useChangesetFeed', () => {
         { label: 'Undo', ariaLabel: "Undo Webber's changes" },
       ],
     });
+  });
+
+  it('gives a changeset seen landing on the tab in view the highlight alone, no toast', async () => {
+    const { result, toast } = setup(new Map([['t1', 1]]), true, 't1');
+    act(() => result.current.receiveChangeset(op()));
+    await vi.waitFor(() =>
+      expect(result.current.reveals.getSnapshot()).toMatchObject([
+        { items: [{ id: 'n', kind: 'added' }] },
+      ]),
+    );
+    expect(toast.action).not.toHaveBeenCalled();
   });
 
   // The api refuses a revert to a session that can't edit, so a Viewer's or Participant's Undo could only fail.
@@ -217,12 +230,29 @@ describe('useChangesetFeed', () => {
 // on joining, it reads the newest changesets and re-reads every loaded tab it is behind on.
 describe('useChangesetFeed on joining the room', () => {
   it('re-reads a loaded tab with a changeset newer than its load, and leaves the rest', async () => {
+    const listed = (id: string, tabId: string, rev: number) =>
+      ({
+        id,
+        tabId,
+        rev,
+        author: { name: 'Webber', color: '#0ea5e9' },
+        summary: 'add payment service',
+        counts: { added: 1, changed: 0, removed: 0 },
+        revertOf: null,
+        createdAt: rev,
+      }) as ChangesetSummary;
     apiListChangesets.mockResolvedValue([
-      { id: 'cs_0000000003', tabId: 't1', rev: 3 },
-      { id: 'cs_0000000002', tabId: 'unloaded', rev: 9 },
-    ] as ChangesetSummary[]);
-    const { result, deps } = setup(new Map([['t1', 1]]));
+      listed('cs_0000000003', 't1', 3),
+      listed('cs_0000000002', 'unloaded', 9),
+    ]);
+    const { result, deps, lastToast } = setup(new Map([['t1', 1]]), true, 't1');
     await act(async () => result.current.checkSinceLoad());
+    // Nobody saw it land: its toast, with Undo alone (what it touched is not known).
+    expect(lastToast()).toMatchObject({
+      key: 'catch-up:Webber',
+      message: 'Webber changed 1 element: add payment service',
+    });
+    expect(lastToast().actions.map((a) => a.label)).toEqual(['Undo']);
     expect(apiListChangesets).toHaveBeenCalledWith('me', 'd1', null);
     expect(deps.refetchTabs).toHaveBeenCalledWith({ tabIds: ['t1'] });
   });

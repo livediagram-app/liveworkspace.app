@@ -5,6 +5,7 @@
 // (eventually) any other client share one definition. `RoomHandlers`
 // (room-contract.ts, re-exported here) is the client-side callback shape
 // only, not on the wire.
+import { duringRoomCatchUp } from '@liveworkspace/workbench/lib/changeset-unseen';
 import {
   ACCESS_CHANGED_CLOSE,
   DOCUMENT_TRASHED_CLOSE,
@@ -312,7 +313,10 @@ export function connectRoom(
             lastSeq = msg.seq;
             handlers.onResync?.();
           } else {
-            for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
+            // Late, not live: a changeset in it raises its toast (agent-changesets.md "In the editor").
+            duringRoomCatchUp(() => {
+              for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
+            });
             lastEpoch = msg.epoch;
             if (msg.seq > lastSeq) lastSeq = msg.seq;
           }

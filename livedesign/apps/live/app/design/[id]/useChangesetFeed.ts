@@ -11,6 +11,12 @@ import {
   type RevealStore,
 } from '@liveworkspace/workbench/lib/changeset-reveals';
 import { revealAgentChangeset } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import {
+  catchUpToasts,
+  changesetLandedInView,
+  inRoomCatchUp,
+  pageHidden,
+} from '@liveworkspace/workbench/lib/changeset-unseen';
 import { admitChangesetOp, type ChangesetSeen } from '@liveworkspace/workbench/lib/changeset-seen';
 import {
   changesetToastCopy,
@@ -44,6 +50,8 @@ export function useChangesetFeed(opts: {
   refetchTabs: (scope: { tabIds: string[] }) => Promise<void>;
   // Brings the named elements of a tab into view (switching to the tab first when needed).
   revealInView: (tabId: string, ids: readonly string[]) => void;
+  // The tab in view: a changeset that lands on it while the page is visible gets no toast.
+  activeTabId: string | null;
   // A live element's bounds on a tab, for the ghost of one the changeset removes; null when it is not there.
   readBox: (tabId: string, elementId: string) => RevealBox | null;
   toast: ReturnType<typeof useToast>;
@@ -63,6 +71,7 @@ export function useChangesetFeed(opts: {
     countAppliedOp,
     refetchTabs,
     revealInView,
+    activeTabId,
     readBox,
     toast,
     canUndo,
@@ -72,10 +81,10 @@ export function useChangesetFeed(opts: {
   // Changesets this editor is undoing: the reverts they relay back raise no toast of their own.
   const undoingRef = useRef(new Set<string>());
   // The latest props, for the toast's buttons, which outlive the render that made them.
-  const latest = useRef({ designId, selfId, toast, revealInView, canUndo });
+  const latest = useRef({ designId, selfId, toast, revealInView, canUndo, activeTabId });
   useEffect(() => {
-    latest.current = { designId, selfId, toast, revealInView, canUndo };
-  }, [designId, selfId, toast, revealInView, canUndo]);
+    latest.current = { designId, selfId, toast, revealInView, canUndo, activeTabId };
+  }, [designId, selfId, toast, revealInView, canUndo, activeTabId]);
 
   // Another design starts clean.
   useEffect(() => {
@@ -112,6 +121,17 @@ export function useChangesetFeed(opts: {
         void refetchTabs({ tabIds: [op.tabId] });
       }
       if (op.revertOf && undoingRef.current.has(op.revertOf)) return;
+      // Seen as it landed (the tab in view, the page visible, live): the highlight alone, no toast
+      // (agent-changesets.md "In the editor"). Decided once, here, per changeset.
+      if (
+        changesetLandedInView({
+          tabId: op.tabId,
+          activeTabId: latest.current.activeTabId,
+          hidden: pageHidden(),
+          catchUp: inRoomCatchUp(),
+        })
+      )
+        return;
       const entry = coalesceChangesetToast(toastsRef.current, op, Date.now());
       toastsRef.current.set(entry.key, entry);
       toastActionsRef.current ??= changesetToastActions({
@@ -140,14 +160,32 @@ export function useChangesetFeed(opts: {
   // On joining the room: a changeset that landed between the tab load and the join was relayed
   // before this editor was there to hear it (a first join replays no log). The newest changesets
   // name any loaded tab this editor is behind on; those are re-read in place. Also covers a relay
-  // that never reached the room. Content only: what it brings is revealed and toasted by nothing.
+  // that never reached the room. What it brings is not revealed (it is already there), but it raises
+  // its author's toast, since nobody saw it land.
   const checkSinceLoad = useCallback(async () => {
     const { designId: id, selfId: self } = latest.current;
     if (!id) return;
     try {
+      const listed = await apiListChangesets(self, id, sessionShareCodeRef.current);
       const newest = new Map<string, number>();
-      for (const c of await apiListChangesets(self, id, sessionShareCodeRef.current)) {
-        newest.set(c.tabId, Math.max(newest.get(c.tabId) ?? 0, c.rev));
+      for (const c of listed) newest.set(c.tabId, Math.max(newest.get(c.tabId) ?? 0, c.rev));
+      // Made since this page loaded and never seen landing: each author's toast, with Undo
+      // (agent-changesets.md "In the editor"), read before the re-read moves the seen revisions.
+      const missed = catchUpToasts(
+        listed,
+        (tabId, rev) =>
+          loadedTabIdsRef.current.has(tabId) && rev > (seenRef.current.get(tabId) ?? 0),
+        undoingRef.current,
+      );
+      for (const entry of missed) {
+        toastsRef.current.set(entry.key, entry);
+        toastActionsRef.current ??= changesetToastActions({
+          latest,
+          toastsRef,
+          undoingRef,
+          sessionShareCodeRef,
+        });
+        toastActionsRef.current.show(entry);
       }
       const behind = [...newest]
         .filter(
@@ -179,6 +217,7 @@ type ToastRefs = {
     toast: ReturnType<typeof useToast>;
     revealInView: (tabId: string, ids: readonly string[]) => void;
     canUndo: boolean;
+    activeTabId: string | null;
   }>;
   toastsRef: MutableRefObject<Map<string, ChangesetToast>>;
   undoingRef: MutableRefObject<Set<string>>;
@@ -194,15 +233,20 @@ function changesetToastActions(refs: ToastRefs) {
       key: entry.key,
       message: changesetToastCopy(entry),
       actions: [
-        {
-          label: 'Show',
-          ariaLabel: `Show ${entry.name}'s changes`,
-          disabled: busy,
-          onSelect: () => {
-            track('Agent', 'Opened', 'Toast');
-            refs.latest.current.revealInView(entry.tabId, entry.touched);
-          },
-        },
+        // A catch-up toast does not know what it touched: nothing to bring into view.
+        ...(entry.touched.length === 0
+          ? []
+          : [
+              {
+                label: 'Show',
+                ariaLabel: `Show ${entry.name}'s changes`,
+                disabled: busy,
+                onSelect: () => {
+                  track('Agent', 'Opened', 'Toast');
+                  refs.latest.current.revealInView(entry.tabId, entry.touched);
+                },
+              },
+            ]),
         // The api refuses a revert to a session that can't edit: no button that can only fail.
         ...(refs.latest.current.canUndo
           ? [
