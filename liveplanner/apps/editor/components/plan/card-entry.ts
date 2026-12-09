@@ -50,3 +50,10 @@ export function entryChipLabel(type: ItemTypeDef, start: NewCard | undefined): s
     : undefined;
   return template ? `${type.label} · ${template.name}` : type.label;
 }
+
+// The title box's type chip in a narrow box: below 13rem (208 px) of box width its name gives way to the type's small
+// card. A slot board's column draws the box about 160 px wide, where the name would be cut to "T…"; a board column
+// (about 250 px) and a phone's keep it. The name stays for assistive technology and names the chip's hover card.
+export const ENTRY_NARROW_NAME = '@max-[13rem]/entry:sr-only';
+export const ENTRY_CHIP_HINT = 'Switch the type, or start from a card template, before adding.';
+export const ENTRY_LABEL_HINT = 'The type this board adds.';

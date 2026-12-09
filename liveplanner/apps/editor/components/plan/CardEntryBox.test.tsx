@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, type ItemTypeDef } from '@liveplanner/items';
 import { AddCardButton } from './AddCardButton';
 import { CardEntryBox, type EntryAdd } from './CardEntryBox';
+import { ENTRY_CHIP_HINT, ENTRY_LABEL_HINT, ENTRY_NARROW_NAME } from './card-entry';
 import { planPalette } from './plan-palette';
 
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
@@ -215,6 +216,31 @@ describe('Add Card’s title box', () => {
     openBox();
     expect(screen.queryByRole('button', { name: /Card type/ })).toBeNull();
     expect(screen.getByText('Task')).toBeTruthy();
+  });
+
+  it('drops the chip’s name to its small card in a narrow box, keeping it as the name and the hover card', () => {
+    render(<Cell types={[bug]} onAdd={made()} />);
+    openBox();
+    // The box is its own size container, and the name goes visually (never from the accessibility tree) below 13rem.
+    expect(document.querySelector('[data-card-entry]')!.className).toContain('@container/entry');
+    expect(ENTRY_NARROW_NAME).toBe('@max-[13rem]/entry:sr-only');
+    const chip = screen.getByRole('button', { name: 'Card type: Bug' });
+    const name = chip.querySelector('[data-card-entry-type-name]')!;
+    expect(name.className.split(' ')).toContain(ENTRY_NARROW_NAME);
+    expect(name.textContent).toBe('Bug');
+    // Its hover card is named by the type and says what the chip does, for anyone who sees only the small card.
+    const describedBy = chip.getAttribute('aria-describedby');
+    expect(document.getElementById(describedBy!)?.textContent).toBe(ENTRY_CHIP_HINT);
+  });
+
+  it('keeps the plain label’s name the same way, with its own hover card', () => {
+    render(<Cell types={[task]} onAdd={made()} />);
+    openBox();
+    const name = document.querySelector('[data-card-entry-type-name]')!;
+    expect(name.className.split(' ')).toContain(ENTRY_NARROW_NAME);
+    expect(name.textContent).toBe('Task');
+    const describedBy = name.closest('[aria-describedby]')?.getAttribute('aria-describedby');
+    expect(document.getElementById(describedBy!)?.textContent).toBe(ENTRY_LABEL_HINT);
   });
 
   it('keeps the typing from the board’s shortcuts and a line break out of the title', () => {

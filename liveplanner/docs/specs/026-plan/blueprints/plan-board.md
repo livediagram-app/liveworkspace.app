@@ -261,7 +261,11 @@ CardEntryBox.tsx         the title box (spec "Add a card", Work Tracker 1642): a
                          ("Card title", `maxLength` ITEM_TITLE_MAX, `enterKeyHint="enter"`) focused on mount
                          (`focus()`, so a scrolling body brings it into view), a stripe of the type's colour; under it
                          the type chip (a button opening AddCardPopover `heading="Card Type"` hung from it, a plain
-                         label when `entryChoosable(types)` is false), Open (`aria-disabled` while empty) and Add.
+                         label when `entryChoosable(types)` is false), each in a HoverCard titled by its label
+                         (`ENTRY_CHIP_HINT` / `ENTRY_LABEL_HINT`, the chip's off while its menu is open); the box is
+                         `@container/entry` and the chip's name span (`data-card-entry-type-name`) takes
+                         `ENTRY_NARROW_NAME` (`@max-[13rem]/entry:sr-only`), so a box under 13rem (a slot column,
+                         ~160 px) shows only the small card; Open (`aria-disabled` while empty) and Add.
                          Keys through `entryKey(e)`: 'add' saves and clears (the box stays, focus kept), 'open' saves
                          through `onAdd(card, { open: true })` then closes, 'cancel' closes (focus back to the Add
                          Card trigger by the board). `useClickOutside(box, …, true, '[data-add-card-menu],

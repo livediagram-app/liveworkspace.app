@@ -12,7 +12,15 @@ import { lucideMaximize2 } from '@liveworkspace/icons/lucide';
 import { AddCardPopover } from './AddCardPopover';
 import { CardTypeTile } from './CardTypeTile';
 import { newCardOf, type NewCard } from './card-template-start';
-import { entryChipLabel, entryChoosable, entryKey, entryTitle } from './card-entry';
+import {
+  ENTRY_CHIP_HINT,
+  ENTRY_LABEL_HINT,
+  ENTRY_NARROW_NAME,
+  entryChipLabel,
+  entryChoosable,
+  entryKey,
+  entryTitle,
+} from './card-entry';
 import { ACCENT_BG, accentVars, type PlanPalette } from './plan-palette';
 
 const OpenGlyph = lucideGlyph(lucideMaximize2, 14);
@@ -81,14 +89,18 @@ export function CardEntryBox({
   const chipFace = (
     <>
       <CardTypeTile color={type.color} glyph={type.glyph} size={18} />
-      <span className="truncate">{chipLabel}</span>
+      {/* In a narrow box (a slot board's column) the name would be cut to "T…": only the small card shows, the name
+          kept for assistive technology and in the chip's hover card. */}
+      <span data-card-entry-type-name="" className={`truncate ${ENTRY_NARROW_NAME}`}>
+        {chipLabel}
+      </span>
     </>
   );
   return (
     <div
       ref={box}
       data-card-entry=""
-      className="relative overflow-hidden rounded-[var(--plan-card-r,12px)] border shadow-sm"
+      className="@container/entry relative overflow-hidden rounded-[var(--plan-card-r,12px)] border shadow-sm"
       style={{
         backgroundColor: palette.card,
         borderColor: palette.cardBorder,
@@ -137,28 +149,37 @@ export function CardEntryBox({
       />
       <div className="flex items-center gap-1 pb-1.5 pl-2.5 pr-1.5">
         {choosable ? (
-          <button
-            ref={setChip}
-            type="button"
-            data-card-entry-type=""
-            aria-haspopup="menu"
-            aria-expanded={menu}
-            aria-label={`Card type: ${chipLabel}`}
-            className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md py-0.5 pl-1 pr-1.5 text-[12px] font-medium transition hover:bg-black/5 focus-visible:outline-2 pointer-coarse:min-h-11 dark:hover:bg-white/10"
-            style={{ color: palette.muted, outlineColor: palette.focus }}
-            onClick={() => setMenu((m) => !m)}
+          <HoverCard
+            title={chipLabel}
+            description={ENTRY_CHIP_HINT}
+            className="min-w-0"
+            disabled={menu}
           >
-            {chipFace}
-            <ChevronDownIcon size={12} />
-          </button>
+            <button
+              ref={setChip}
+              type="button"
+              data-card-entry-type=""
+              aria-haspopup="menu"
+              aria-expanded={menu}
+              aria-label={`Card type: ${chipLabel}`}
+              className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md py-0.5 pl-1 pr-1.5 text-[12px] font-medium transition hover:bg-black/5 focus-visible:outline-2 pointer-coarse:min-h-11 dark:hover:bg-white/10"
+              style={{ color: palette.muted, outlineColor: palette.focus }}
+              onClick={() => setMenu((m) => !m)}
+            >
+              {chipFace}
+              <ChevronDownIcon size={12} />
+            </button>
+          </HoverCard>
         ) : (
-          <span
-            data-card-entry-type=""
-            className="flex min-w-0 items-center gap-1.5 py-0.5 pl-1 text-[12px] font-medium"
-            style={{ color: palette.muted }}
-          >
-            {chipFace}
-          </span>
+          <HoverCard title={chipLabel} description={ENTRY_LABEL_HINT} className="min-w-0">
+            <span
+              data-card-entry-type=""
+              className="flex min-w-0 items-center gap-1.5 py-0.5 pl-1 text-[12px] font-medium"
+              style={{ color: palette.muted }}
+            >
+              {chipFace}
+            </span>
+          </HoverCard>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-1">
           <HoverCard

@@ -548,7 +548,10 @@ In Plan mode:
   Linear's do: type, Enter, type the next, Escape to stop.
   - **Look**: the box is a card's shape in the board's colours (its card colour, border and corners), a stripe of the
     chosen type's colour down its left edge and "Card title" as its placeholder. Under the title, at the left, a
-    small **type chip** (the type's small card and its name, as the header's chips draw it); at the right an
+    small **type chip** (the type's small card and its name, as the header's chips draw it; in a box narrower than
+    13rem, as a slot board's column draws it, only the small card, the name kept as its accessible name and as the title
+    of its hover card, "Switch the type, or start from a card template, before adding.", or for the plain label "The
+    type this board adds."); at the right an
     **Open** button (an expand glyph, its hover card "Open in Full" over "Add it and open the whole card.
     Shift+Enter.") and an **Add** button in the board's ink.
   - **The default type** is the column's: the first type the board takes (in the project's order) whose Default
