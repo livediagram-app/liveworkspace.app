@@ -22,6 +22,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'text-and-fonts': '#0891b2',
   themes: '#d946ef',
   templates: '#14b8a6',
+  'draw-with-ai': '#7c3aed',
   'event-storming-boards': '#d97706',
   'editor-modes': '#4338ca',
   'draw-mode': '#78716c',

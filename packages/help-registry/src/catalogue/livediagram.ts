@@ -283,6 +283,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'draw-with-ai',
+    title: 'Draw with AI',
+    description:
+      'Describe a diagram and AI draws it, or say what to change on the tab and AI changes only that, with a preview and Undo.',
+    keywords:
+      'draw with ai edit with ai ai artificial intelligence generate generator describe prompt text to diagram diagram from text make me a diagram flowchart architecture sequence bpmn mind map mindmap org chart swimlanes lanes c4 change edit restyle regroup reconnect rename add step error paths retry loop tidy layout preview accept try again discard undo revert history follow up refine make it vertical copilot assistant chatgpt claude built-in ai key credits',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'editor-modes',
     title: 'Editor Modes',
     description:

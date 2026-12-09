@@ -4,7 +4,7 @@
 // the list of what its changes did (a tick for each made, a warning for the one that couldn't be), who answered, the
 // turn's Undo, and a failure in the Callout every Ask failure uses. `marker` names its `data-*` hooks (`plan-ai`
 // gives `data-plan-ai-turn`, `data-plan-ai-changes`, `data-plan-ai-undo`).
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { SparkleIcon } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import type { AiTurnView } from './ai-thread-store';
@@ -62,6 +62,8 @@ export const AiTurn = memo(function AiTurn({
   canUndo,
   onUndo,
   onAskAgain,
+  working = 'Working on it…',
+  extra,
 }: {
   marker: string;
   turn: AiTurnView;
@@ -69,6 +71,10 @@ export const AiTurn = memo(function AiTurn({
   canUndo: boolean;
   onUndo: () => void;
   onAskAgain: () => void;
+  /** The words while it works (livediagram's Draw with AI: "Drawing…"). */
+  working?: string;
+  /** What the app shows under the Changes box (livediagram's preview with Accept, Try Again and Discard). */
+  extra?: ReactNode;
 }) {
   const made = turn.lines.filter((l) => l.ok).length;
   return (
@@ -99,7 +105,7 @@ export const AiTurn = memo(function AiTurn({
                 role="status"
                 className="text-slate-600 motion-safe:animate-pulse dark:text-slate-400"
               >
-                Working on it…
+                {working}
               </span>
             ) : turn.status === 'stopped' ? (
               <p className="text-[12.5px] leading-5 text-slate-600 dark:text-slate-400">
@@ -133,6 +139,7 @@ export const AiTurn = memo(function AiTurn({
                 </ul>
               </div>
             ) : null}
+            {extra}
             {turn.status === 'done' ? (
               <div className="mt-2 flex items-center gap-1.5">
                 <span className="min-w-0 flex-1 truncate text-[12px] text-slate-600 dark:text-slate-400">
