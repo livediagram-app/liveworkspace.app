@@ -87,6 +87,36 @@ describe('QuickConnectRing menu', () => {
       .filter((l) => l !== 'Quick add and connect');
     expect(labels).toEqual(['Add Child', 'Add Sibling', 'Duplicate']);
   });
+
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step", Work Tracker 1640).
+  const optionLabels = (c: HTMLElement) =>
+    [...c.querySelectorAll('button[aria-label]')]
+      .map((b) => b.getAttribute('aria-label'))
+      .filter((l) => l !== 'Quick add and connect');
+
+  it('leads a shape that takes one with Next Step, Duplicate still offered after it', () => {
+    const onNextStep = vi.fn();
+    const onSpawn = vi.fn();
+    const onClose = vi.fn();
+    const { container } = render(ring(true, { onNextStep, onSpawn, onClose }));
+    expect(optionLabels(container)).toEqual(['Next Step', 'Duplicate', 'Arrow', 'Pencil', 'Text']);
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Next Step"]')!.click());
+    expect(onNextStep).toHaveBeenCalledTimes(1);
+    expect(onSpawn).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Duplicate"]')!.click());
+    expect(onSpawn).toHaveBeenCalledWith('duplicate');
+  });
+
+  it('keeps Duplicate first on any other element, and the table its own ring', () => {
+    const plain = render(ring(true));
+    expect(optionLabels(plain.container)).toEqual(['Duplicate', 'Arrow', 'Pencil', 'Text']);
+    plain.unmount();
+    const table = render(
+      ring(true, { variant: 'table', onAddTableRow: vi.fn(), onNextStep: vi.fn() }),
+    );
+    expect(optionLabels(table.container)).toEqual(['Add Row', 'Arrow']);
+  });
 });
 
 // A ring beside an element that reaches the edge of a phone fanned its menu past the edge, out of reach

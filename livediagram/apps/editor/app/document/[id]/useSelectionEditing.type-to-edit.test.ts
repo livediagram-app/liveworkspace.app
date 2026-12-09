@@ -175,3 +175,15 @@ describe('type-to-edit, then Escape', () => {
     expect(s.label()).toBe('Keep me');
   });
 });
+
+// Work Tracker 1639: a paste selects its copy before the render that holds it, and the keyboard asks `landing`
+// whether to wait a turn for it.
+describe('landing', () => {
+  it('names an element the rendered tab does not hold yet, and not one it does', () => {
+    const s = setup('Plan');
+    expect(s.hook.result.current.landing(s.id)).toBe(false);
+    expect(s.hook.result.current.takesTyping(s.id)).toBe(true);
+    expect(s.hook.result.current.landing('pasted-copy')).toBe(true);
+    expect(s.hook.result.current.takesTyping('pasted-copy')).toBe(false);
+  });
+});

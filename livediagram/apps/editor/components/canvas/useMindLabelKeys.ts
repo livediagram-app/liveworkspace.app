@@ -70,7 +70,25 @@ export function useMindLabelKeys(opts: {
   useLayoutEffect(() => claim(), []);
 
   const onMindKeyDown = (e: KeyboardEvent): boolean => {
-    if (!active) return false;
+    if (!active) {
+      // A shape or sticky note that takes a Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): Tab
+      // keeps the label and adds the next step, so a flow is built with Tab and typing alone. Shift+Tab is left alone.
+      const next = mind?.nextStep;
+      if (
+        e.key !== 'Tab' ||
+        e.shiftKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        !next ||
+        !next.can(element.id)
+      )
+        return false;
+      e.preventDefault();
+      commitNow();
+      next.add(element.id);
+      return true;
+    }
     // Shift+Enter is not ours: the editor inserts a newline, so a label can run
     // over several lines while plain Enter keeps growing the map.
     if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) {
