@@ -30,8 +30,9 @@ under an old name: that is what lets the route cache them for a year.
 under `tours/<file>`: the 1080p cut with music, which starts playing before it has all arrived (its index is at
 the front), and is fetched a range at a time as it plays. They are not in the repository: seven videos would add
 over 400 MB to its history for good, and the largest is over the 25 MiB a static asset may be. They are put there
-once per new cut, by hand, with `liveworkspace/apps/media/scripts/upload-tours.sh <folder> [--staging]`, which puts
-every file the list names and skips none.
+once per new cut, by hand, with `liveworkspace/apps/media/scripts/upload-tours.sh <folder> [--staging]` from a folder
+that holds only the final cut of each tour, flat (`<name>.mp4`, never older versions); it puts every file the list
+names and skips none.
 
 **The posters** are in each site's own `public/tour-poster.webp`: a 960 x 540 still from the tour's best step (never
 its end card, which every tour shares), about 20 to 35 KB, so the hero's card paints with the page and never waits on
