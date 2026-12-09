@@ -386,7 +386,8 @@ Home's hero pictures the kinds of work the filtered app makes (`WorkKinds`, `src
 `.lw-work-art` in `explorer.css`, which also turns the pictures' paper and ink for dark), so the colours are right on
 any host and under All. The layout is the same for every app: two by two in the hero's right column from `lg`, four
 across under the search field below that, a phone included. All's five tiles (one per app) keep the tile and spacing:
-one row of five below `lg`, three over two (the two centred) from `lg`. The rules are in
+one row of five below `lg`, three over two (the two centred) from `lg`. Under All a **Start a Project** bar
+runs the tiles' full width beneath them (`KitsBar`), to liveworkspace's `/kits`. The rules are in
 [one-explorer.md](../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero".
 
 ## The sidebar

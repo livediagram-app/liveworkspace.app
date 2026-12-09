@@ -685,8 +685,8 @@ built once here. It is shown here and, through each switched-on app's router, at
   its app's start on its category, before anything is made: the page hands the Explorer `startHref`
   (`lib/explorer/host.ts`), the app's own `/new?category=` ([one-explorer.md](../004-index/one-explorer.md) "What you
   can make, on Home's hero").
-  Under All Apps the heading carries **Start a Project** on its right, to this site's `/kits` (below): one press
-  makes a whole project across the apps.
+  Under All Apps a short bar runs the tiles' full width under them, **Start a Project**, to this site's `/kits`
+  (below): one press makes a whole project across the apps.
 - **Previews.** Every app's items have one, from liveworkspace's previews on the page's own origin
   (`/api/previews/items/<id>?v=<updatedAt>`, [previews.md](../006-media/previews.md)), asked with the person's workspace token
   and the item's share code. They are asked for only as a card nears the screen or a row is pointed at, at most
