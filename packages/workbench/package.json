@@ -787,6 +787,7 @@
     "./lib/viewport": "./src/lib/viewport.ts",
     "./lib/viewport-glide": "./src/lib/viewport-glide.ts",
     "./lib/viewport-store": "./src/lib/viewport-store.ts",
+    "./lib/focus-audience": "./src/lib/focus-audience.ts",
     "./lib/zip-writer": "./src/lib/zip-writer.ts",
     "./lib/zoom-range": "./src/lib/zoom-range.ts",
     "./lib/useArchivedAddress": "./src/lib/useArchivedAddress.ts",

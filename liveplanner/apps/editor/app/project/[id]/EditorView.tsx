@@ -48,6 +48,7 @@ import { SplitViewFrame } from '@/components/split/SplitViewFrame';
 import { EditorModals } from '@/components/dialogs/EditorModals';
 import { EditorTabDialogs } from '@/components/dialogs/EditorTabDialogs';
 import { CollaboratorsHost } from '@/components/dialogs/CollaboratorsHost';
+import { FocusInviteHost } from '@/components/dialogs/FocusInviteHost';
 import { EditorElementDialogs } from '@/components/dialogs/EditorElementDialogs';
 import { EditorContextMenuHost } from '@/components/palette/EditorContextMenuHost';
 import { EditorTours } from '@/components/tour/EditorTours';
@@ -476,6 +477,8 @@ export function EditorView() {
                                                 </AreaErrorBoundary>
                                                 <AreaErrorBoundary area="Collaborators">
                                                   <CollaboratorsHost />
+                                                  {/* Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation. */}
+                                                  <FocusInviteHost />
                                                 </AreaErrorBoundary>
                                                 {/* At the canvas's top edge, under the header and any Community bar. */}
                                                 {landscapeBarsHandle}

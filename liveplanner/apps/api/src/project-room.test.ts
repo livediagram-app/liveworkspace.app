@@ -869,7 +869,7 @@ describe('PlanRoom op-role enforcement', () => {
   // instead of shipping untested.
   // `drag-preview` is presence an editor alone may send: a viewer's would make others' elements appear
   // to move (docs/specs/008-canvas/drag-preview.md). Its own test below pins both halves.
-  const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview'];
+  const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview', 'focus-here'];
   // The presence kinds whose shape the room checks before relaying.
   const PRESENCE_BODIES: Record<string, object> = { viewport: { pan: { x: 0, y: 0 }, zoom: 1 } };
   // `follow` is presence the room keeps and never relays (its own tests below).

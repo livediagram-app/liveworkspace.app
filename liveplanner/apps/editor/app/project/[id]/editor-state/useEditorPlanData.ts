@@ -263,6 +263,17 @@ export function useEditorPlanData(
   });
 
   const roomFullNotice = useRoomFullNotice(toast.warning);
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation, handed to the viewport slice,
+  // composed after the room (useEditorViewport assigns it).
+  const receiveFocusRef = useRef<
+    | ((
+        from: string,
+        tabId: string,
+        at: { x: number; y: number },
+        target: string | undefined,
+      ) => void)
+    | null
+  >(null);
   // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
   // the changeset outlines use.
   const peerEdits = usePeerEditReveals({
@@ -344,6 +355,8 @@ export function useEditorPlanData(
     receivePullRequests: pullRequests.receive,
     receiveItemTypes: itemTypes.receive,
     receivePlanPresence: planPresence.receive,
+    receiveFocusHere: (from, tabId, at, target) =>
+      receiveFocusRef.current?.(from, tabId, at, target),
     receiveSheets: (op) => {
       // A person's cell write, washed over the cells it touched.
       const marks = cellWriteMarks(op, planItems.self?.id);
@@ -513,6 +526,7 @@ export function useEditorPlanData(
     planItems,
     planPresence,
     pullRequests: pullRequests.statuses,
+    receiveFocusRef,
     setTagColour,
     sheets,
     sheetsCommitRef,

@@ -82,6 +82,13 @@ export type RoomConnectionOptions = {
   setRemoteViewports?: Dispatch<SetStateAction<Map<string, RemoteViewport>>>;
   // Who follows us, as the room tells this socket alone.
   setFollowerIds?: Dispatch<SetStateAction<readonly string[]>>;
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation to look somewhere.
+  receiveFocusHere?: (
+    from: string,
+    tabId: string,
+    at: { x: number; y: number },
+    target: string | undefined,
+  ) => void;
   setProjectName: Dispatch<SetStateAction<string>>;
   setSelfParticipant: Dispatch<SetStateAction<Participant>>;
   // The project went to the Trash (docs/specs/013-workspace/trash.md): the

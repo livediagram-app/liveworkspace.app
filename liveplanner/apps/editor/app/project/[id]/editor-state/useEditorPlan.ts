@@ -81,7 +81,7 @@ export function useEditorPlan(
     sheets,
     teams,
   } = planDataSlice;
-  const { arrivingCardRef } = viewportSlice;
+  const { arrivingCardRef, bringFocusToCard } = viewportSlice;
   const { arriveAtLink, commit } = editingSlice;
   // Plan boards and cards (docs/specs/026-plan/): the item panel, board set-up and every action a board
   // takes, handed to the canvas through PlanContext. See usePlanSlice.
@@ -235,6 +235,8 @@ export function useEditorPlan(
     // A form is an Editor's to make (docs/specs/030-forms/forms.md "Who may do what").
     newFormFor: participant.can.level === 'edit' ? forms.newFormFor : undefined,
     linkedActions: linkedPlan,
+    // Bring Everyone Here (docs/specs/012-collaboration/bring-focus.md): an Editor's, in a live room.
+    bringFocus: bringFocusToCard,
     // Copy Card Link in the item panel's ⋯ menu (docs/specs/026-plan/plan-board.md "Its address").
     cardLink: (itemId) =>
       cardLink({

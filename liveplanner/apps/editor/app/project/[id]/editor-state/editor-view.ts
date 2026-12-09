@@ -267,6 +267,8 @@ export function buildEditorView(slices: {
     livePresence: collaborationSlice.livePresence,
     // Follow (docs/specs/012-collaboration/follow-me-viewport.md): who we follow, how many follow us.
     followMe: viewportSlice.followMe,
+    // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation on this screen.
+    focusInvite: viewportSlice.focusInvite,
     loadAllTabs: planDataSlice.loadAllTabs,
     loadedTabIds: projectSlice.loadedTabIds,
     // The warm-painted tab, and the bodies of the tabs a Dashboard first tab shows as the copy kept them (offline-mode.md

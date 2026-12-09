@@ -1,6 +1,7 @@
 // Which client ops a session may relay (docs/specs/013-workspace/share-roles.md "The level ladder"): the room's
 // role gate as one pure decision, so every rule is testable without a socket. The room acts on the answer.
 import {
+  parseFocusHere,
   isParticipationOp,
   isPresenceOpKind,
   isSystemOpKind,
@@ -78,6 +79,9 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // A view (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): presence from any level, which a follower
   // applies to its own screen, so a malformed one reaches nobody.
   if (opKind === 'viewport' && !parseViewport(op)) return DROP;
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md "Rules"): moving everyone's view runs the session, an
+  // Editor's alone, and only a well-formed invitation reaches anyone.
+  if (opKind === 'focus-here' && (sender.role !== 'edit' || !parseFocusHere(op))) return DROP;
   // The level ladder (docs/specs/013-workspace/share-roles.md): presence from anyone; a Participant's dots,
   // and responses relay like an Editor's; its `el` op goes through the participant content rule and
   // never relays as sent; everything else needs an Editor.

@@ -12,6 +12,7 @@ import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-
 import type { RoomConnectionOptions } from './useRoomConnection.types';
 import { remoteSelectionOf } from '@/lib/presence-rows';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
+import { parseFocusHere } from '@liveplanner/api-schema';
 
 type RoomOpFrom = Parameters<NonNullable<RoomHandlers['onOp']>>[0];
 type RoomOp = Parameters<NonNullable<RoomHandlers['onOp']>>[1];
@@ -142,6 +143,11 @@ export function receiveRoomOp(
         return next;
       });
     }
+  } else if (op.kind === 'focus-here') {
+    // Bring Focus (docs/specs/012-collaboration/bring-focus.md): no tab check, as the invitation names its own tab and
+    // taking it is what switches you. Checked here too: a malformed one offers nothing.
+    const focus = parseFocusHere(op);
+    if (focus) opts.receiveFocusHere?.(from, focus.tabId, focus.at, focus.target);
   } else if (op.kind === 'drag-preview') {
     // A collaborator mid-drag (docs/specs/008-canvas/drag-preview.md): drawn, never written.
     receivePeerDragPreview(from, op, (id) => roleByPresenceRef.current.get(id));

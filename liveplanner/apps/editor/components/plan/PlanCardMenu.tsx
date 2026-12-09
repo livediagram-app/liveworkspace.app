@@ -1,13 +1,13 @@
 'use client';
 
-// A board card's right-click menu (docs/specs/026-plan/plan-board.md "Working on a board"): Open,
-// Duplicate, Move to another column, Flag (or Remove Flag),
+// A board card's right-click menu (docs/specs/026-plan/plan-board.md "Working on a board"): Open, Bring Everyone
+// Here (an Editor's, in a live room: docs/specs/012-collaboration/bring-focus.md), Duplicate, Move to another column, Flag (or Remove Flag),
 // Archive (or Restore), and Trash. Someone who
 // may only view gets Open alone; a Participant gets Open, Duplicate, Move to and Flag, as the item panel's menu gives it. Built on the shared ContextMenu, so it opens at the click, re-clamps to
 // the window as it grows, is a bottom sheet on a phone and keeps the long-press grace, like the element menu.
 import type { SyntheticEvent } from 'react';
 import { DuplicateIcon, PencilIcon, TrashIcon, PlanCardsIcon, lucideGlyph } from '@liveplanner/ui';
-import { lucideSquareCheck } from '@liveworkspace/icons/lucide';
+import { lucideLocateFixed, lucideSquareCheck } from '@liveworkspace/icons/lucide';
 import {
   MenuActionRow,
   MenuGroupSeparator,
@@ -25,6 +25,8 @@ import type { PlanContextValue } from './PlanContext';
 
 // Select: starts picking several cards (docs/specs/026-plan/plan-board.md "Several cards at once").
 const SelectIcon = lucideGlyph(lucideSquareCheck, 16);
+// Bring Everyone Here: a target, as livediagram's Bring Focus element wears.
+const BringFocusIcon = lucideGlyph(lucideLocateFixed, 16);
 
 // A portal's events still bubble up the React tree to the board and canvas.
 const stop = (e: SyntheticEvent) => e.stopPropagation();
@@ -45,6 +47,7 @@ export function PlanCardMenu({
   flagged = false,
   onFlag,
   onSelect,
+  onBringFocus,
   onClose,
 }: {
   // Viewport coordinates of the right-click.
@@ -72,6 +75,8 @@ export function PlanCardMenu({
   onFlag: () => void;
   // Select: starts select mode with this card picked. Absent where a board takes no selection (a Dashboard slot).
   onSelect?: () => void;
+  // Bring Everyone Here (docs/specs/012-collaboration/bring-focus.md): an Editor's, in a live room. Absent: no row.
+  onBringFocus?: () => void;
   onClose: () => void;
 }) {
   const act = (fn: () => void) => () => {
@@ -93,6 +98,14 @@ export function PlanCardMenu({
       <ContextMenu position={at} label="Card menu" onClose={onClose}>
         <MenuHeader title={title} />
         <MenuActionRow plain label="Open" icon={<PencilIcon />} onClick={act(onOpen)} />
+        {onBringFocus ? (
+          <MenuActionRow
+            plain
+            label="Bring Everyone Here"
+            icon={<BringFocusIcon />}
+            onClick={act(onBringFocus)}
+          />
+        ) : null}
         {canEdit ? (
           <>
             <MenuActionRow
@@ -211,6 +224,7 @@ export function PlanCardMenuHost({
       flagged={isFlagged(item)}
       onFlag={() => toggleFlag(plan, item)}
       {...(onSelect ? { onSelect: () => onSelect(item.id) } : {})}
+      {...(plan.bringFocus ? { onBringFocus: () => plan.bringFocus?.(item.id) } : {})}
       archived={isArchived(item)}
       onArchive={() => {
         const was = isArchived(item);

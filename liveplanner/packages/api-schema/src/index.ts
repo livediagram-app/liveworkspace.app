@@ -329,6 +329,7 @@ export * from '@liveworkspace/api-schema/access-levels';
 export * from './cta-sources';
 export * from './page-views';
 export * from './room-messages';
+export * from './focus-here';
 export * from './changesets';
 export * from './items';
 export * from './flow';

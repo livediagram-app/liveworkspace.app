@@ -78,6 +78,8 @@ export function usePlanSlice(opts: {
   newFormFor?: (boardElementId: string) => void;
   // The Actions board's links (useLinkedActionCards); stable callbacks, placeOf changes with the tabs.
   linkedActions?: PlanContextValue['linkedActions'];
+  // Bring Everyone Here on a card's menu (usePlanBringFocus); stable, absent for all but an Editor in a live room.
+  bringFocus?: (itemId: string) => void;
   // A card's address for Copy Card Link; read when pressed, so it may change every render.
   cardLink?: (itemId: string) => string;
   // During a warm paint, the room the board keeps for the kept role's strips (PlanContextValue.warmRights).
@@ -322,6 +324,7 @@ export function usePlanSlice(opts: {
       createTypeForBoard,
       ...(opts.newFormFor && canEdit ? { newFormFor: opts.newFormFor } : {}),
       ...(opts.linkedActions ? { linkedActions: opts.linkedActions } : {}),
+      ...(opts.bringFocus ? { bringFocus: opts.bringFocus } : {}),
       ...(opts.warmRights ? { warmRights: opts.warmRights } : {}),
       status: planItems.status,
       self: planItems.self,
@@ -429,6 +432,7 @@ export function usePlanSlice(opts: {
       opts.statusBoards,
       opts.newFormFor,
       opts.linkedActions,
+      opts.bringFocus,
     ],
   );
 

@@ -49,6 +49,9 @@ export const PRESENCE_OP_KINDS = [
   // or a covered tab's scroll. Published on change at about 10 Hz by everyone; a mutation's fall-through would log,
   // order and replay every frame of it, and drop a Viewer's, who must be followable too.
   'viewport',
+  // "Come and look at this" (docs/specs/012-collaboration/bring-focus.md): about a moment, so never logged or
+  // replayed. The room relays an Editor's alone.
+  'focus-here',
 ] as const;
 
 // Room op kinds that DO change the project: they get a monotonic `seq` within
@@ -402,6 +405,17 @@ export type RoomOp =
       pan: { x: number; y: number };
       zoom: number;
       size?: { width: number; height: number };
+    }
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): offer everyone else a jump to `at` on `tabId`, in the
+  // same space a `viewport`'s pan is in. `target` names the card (`card:<id>`) or cell (`cell:<sheetId>:<A1>`) the
+  // presser chose on a board or sheet, which a receiver centres where it is on its own screen. `zoom` rides for the
+  // wire's sake; a receiver keeps its own.
+  | {
+      kind: 'focus-here';
+      tabId: string;
+      at: { x: number; y: number };
+      zoom: number;
+      target?: string;
     }
   // A dragger's live preview (docs/specs/008-canvas/drag-preview.md): one geometry patch per changed
   // element; `end` says the preview is over, `landed` that it was written (the real change follows as

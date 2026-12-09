@@ -75,6 +75,9 @@ export type PlanContextValue = {
     placeOf: (item: Item) => { tabName: string } | null;
     showOnCanvas: (item: Item) => void;
   };
+  // Bring Everyone Here on a card's menu (docs/specs/012-collaboration/bring-focus.md "The element"): asks everyone
+  // else to come and look at the card. Absent for all but an Editor in a live room.
+  bringFocus?: (itemId: string) => void;
   status: PlanItemsStatus;
   self: ItemPerson | null;
   // People who could be assigned (the room, and the people already on items).

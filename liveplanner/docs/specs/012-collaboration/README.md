@@ -52,7 +52,8 @@ The owner's direction (2026-12-09): liveplanner gets what livediagram's people a
 
 - ./follow-me-viewport.md - Follow: pin your view to another person's tab, board scroll or canvas until you move.
   Built.
-- ./bring-focus.md - Bring Focus and Spotlight: invite the room to look where you are. Specified, not built.
+- ./bring-focus.md - Bring Focus: invite the room to look at a card. Built, on a board card's menu; Spotlight not
+  built (why, in the spec).
 - Live cursors on board and sheet tabs, not only canvas and Dashboard tabs: the cursor rides in the board's or sheet's
   own coordinates (its content box, scroll included), so it lands on the same card or cell on every screen.
   Specified here, not built.
