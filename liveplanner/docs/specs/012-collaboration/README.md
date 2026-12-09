@@ -45,3 +45,17 @@ What a person sees of the others while they work (a peer's edit revealed where i
 an avatar's pulse on arriving and its fade on leaving, and the Highlight Others' Changes setting) is the platform's,
 the same in every editor: [peer-activity.md](../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
 product binds its own participant avatar to the shared presence stack and roster.
+
+## Level with the other editors
+
+The owner's direction (2026-12-09): liveplanner gets what livediagram's people already have.
+
+- ./follow-me-viewport.md - Follow: pin your view to another person's tab, board scroll or canvas until you move.
+  Specified; the room's half built.
+- ./bring-focus.md - Bring Focus and Spotlight: invite the room to look where you are. Specified, not built.
+- Live cursors on board and sheet tabs, not only canvas and Dashboard tabs: the cursor rides in the board's or sheet's
+  own coordinates (its content box, scroll included), so it lands on the same card or cell on every screen.
+  Specified here, not built.
+- An element lock on a card being edited: while one person has a card open to edit, others see it held, with
+  `LockedElementMenu` (workbench) offering to ask for it, as livediagram's selection lock does. Specified here, not
+  built.
