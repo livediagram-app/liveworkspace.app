@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CHROME_WEB_STORE_PUBLISHER_ID: c2626c87-3b00-4614-bdeb-6c3006d7d2be
+      CHROME_WEB_STORE_PUBLISHER_ID: ${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}
       CHROME_WEB_STORE_ITEM_ID: jhnhcjjhkmbhmhohchecjanabjnkaagm
     steps:
       - uses: actions/checkout@v7
