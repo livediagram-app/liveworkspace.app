@@ -3,9 +3,9 @@
 Derived from [AI drawing](../ai-drawing.md), with the changeset pipeline of [Agent changesets](../agent-changesets.md),
 the operations of [Edit operations](../edit-operations.md), the outline of [Document views](../document-views.md), the
 findings of [Diagram lint](../diagram-lint.md), the presence of [Agent presence](../agent-presence.md), and the
-platform's AI rules: [Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md) (which AI answers, the day's count),
-[AI keys](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md) and
-[Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) (AI credits). The spec decides;
+platform's AI rules: [Ask AI](../../../../../liveworkspace/docs/specs/020-ask/ask.md) (which AI answers, the day's count),
+[AI keys](../../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md) and
+[Subscription](../../../../../liveworkspace/docs/specs/019-subscription/subscription.md) (AI credits). The spec decides;
 this file only adds engineering precision. Defaults applied where the spec is silent are ledgered in
 [DEFAULTS.md](DEFAULTS.md) and cited as `ADn`.
 
