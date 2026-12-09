@@ -634,11 +634,29 @@ export const HOME: MetricStack = {
   headline: HOME_STARTS,
 };
 
+export const VIEWS_FOLLOWED: Metric = {
+  category: 'Canvas',
+  action: 'Used',
+  type: 'FollowMe',
+  title: 'Views Followed',
+  blurb:
+    "Someone pinned their view to a teammate's, following their tab and scroll: a sign the project is being walked through rather than just co-edited.",
+};
+
+export const EVERYONE_BROUGHT_HERE: Metric = {
+  category: 'Canvas',
+  action: 'Used',
+  type: 'BringFocus',
+  title: 'Everyone Brought Here',
+  blurb:
+    'An Editor pressed Bring Everyone Here on a card, inviting everyone in the room to look at it.',
+};
+
 export const LIVE_TOGETHER: MetricStack = {
   stack: true,
   title: 'Live Together',
   blurb: 'Two or more people on one canvas at the same moment.',
-  members: [MULTIPLAYER_SESSIONS],
+  members: [MULTIPLAYER_SESSIONS, VIEWS_FOLLOWED, EVERYONE_BROUGHT_HERE],
   headline: MULTIPLAYER_SESSIONS,
 };
 
