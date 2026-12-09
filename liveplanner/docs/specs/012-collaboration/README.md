@@ -38,3 +38,10 @@ liveplanner keeps no per-tab activity log: nothing records each undoable commit 
 - Help has no Activity Panel category.
 - ./canvas-suggestions.md - retired: why liveplanner has no canvas suggestions, and what was removed
 - ./walkthroughs.md - when working on Walkthroughs: a narrated recording of the canvas you choose to make (voice, a round camera bubble, the camera path, tab steps and the pointer), played back over the live canvas with pause, pan and resume; Hide From Recording; edited since recording; built once in @liveworkspace/walkthrough
+
+## From the platform
+
+What a person sees of the others while they work (a peer's edit revealed where it lands, cursors that glide and rest,
+an avatar's pulse on arriving and its fade on leaving, and the Highlight Others' Changes setting) is the platform's,
+the same in every editor: [peer-activity.md](../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
+product binds its own participant avatar to the shared presence stack and roster.

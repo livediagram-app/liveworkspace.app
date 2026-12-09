@@ -15,3 +15,10 @@ Follow the references below only as needed; never upfront.
 - ./collaborator-enhancements.md - when working on Collaborator enhancements: Clicking any avatar in a tab's presence stack opens a Collaborators modal: everyone in the document grouped by the tab they are on, with Go to Tab per group and Follow per person (Follow moved here from the avatar click, [Follow-me viewport](follow-me-viewport.md)). Replaces the "+N" overflow popover. Built from the same per-tab presence map as the tab bar so the two cannot disagree
 - ./collab-race-hardening.md - when working on Collaboration race hardening: Presses several people make on one element (checklist ticks, comments) must not be lost, duplicated or retracted when many people act at once: collaborative presses leave undo alone and survive it, the save baseline follows remote ops, per-element deltas, a ledger the api merges into a save, and the remaining transport gaps
 - ./walkthroughs.md - when working on Walkthroughs: a narrated recording of the canvas you choose to make (voice, a round camera bubble, the camera path, slide steps and the pointer), played back over the live canvas with pause, pan and resume; Hide From Recording; edited since recording; built once in @liveworkspace/walkthrough
+
+## From the platform
+
+What a person sees of the others while they work (a peer's edit revealed where it lands, cursors that glide and rest,
+an avatar's pulse on arriving and its fade on leaving, and the Highlight Others' Changes setting) is the platform's,
+the same in every editor: [peer-activity.md](../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
+product binds its own participant avatar to the shared presence stack and roster.

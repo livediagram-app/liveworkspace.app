@@ -19,4 +19,6 @@ Follow the references below only as needed; never upfront.
   that steps up on wide windows, the drag handle, the kept width and cut-off names
 - ./page-layout-preview.md - when working on what hovering a page layout shows in livedocuments or livedesign: one
   placing path for the hover and the press, drawn by the canvas, the settle on a sweep
+- ./peer-activity.md - when working on what a person sees of the others in any editor: a peer's edit revealed
+  where it lands, cursors that glide and rest, the presence stack's join pulse and leave, the one presence code
 - ./blueprints/README.md - when implementing a workbench spec: the blueprints hold the engineering detail derived from it
