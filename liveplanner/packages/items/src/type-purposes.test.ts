@@ -24,7 +24,7 @@ describe('TYPE_PURPOSES', () => {
       expect(purpose.length, id).toBeLessThanOrEqual(TYPE_PURPOSE_MAX);
       expect(purpose, id).not.toMatch(/\.$/);
       expect(purpose, id).not.toMatch(/\d+ fields?/);
-      expect(purpose, id).not.toMatch(/—/);
+      expect(purpose, id).not.toMatch(/\u2014/);
     }
   });
 });
