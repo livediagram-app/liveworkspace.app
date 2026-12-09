@@ -25,6 +25,7 @@ import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
 import { goBack } from './go-back';
 import { ChoiceTile, NewChoices } from './NewChoices';
+import { NewProjectItem } from './NewProjectItem';
 import { useExtras, type ViewModeTelemetry } from './extras';
 import { useIsPhone } from './useViewMode';
 import { HoverCard } from '@liveworkspace/ui';
@@ -175,6 +176,7 @@ export function PaneHeader({
               />
             </div>
           )}
+          {choices ? null : <NewProjectItem />}
         </PortalMenu>
       ) : null}
     </>

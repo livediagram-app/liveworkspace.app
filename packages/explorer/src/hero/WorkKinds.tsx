@@ -4,23 +4,28 @@
 // start on its kind's category, through the app's New route, before anything is made. Static SVG; nothing is fetched.
 
 import { BRAND_APPS, type BrandStep } from '@liveworkspace/brand';
+import { lucideChevronRight } from '@liveworkspace/icons/lucide';
 import type { App } from '@liveworkspace/index-client';
-import { APP_ITEMS, workspaceOriginFor } from '@liveworkspace/sites';
+import { APP_ITEMS } from '@liveworkspace/sites';
+import { KitMarks, kitsUrl } from '../kits';
 import type { CSSProperties } from 'react';
 import { siteOf } from '../words';
 import { workKindQuery, workTiles, type WorkTile } from './work-kinds';
-import { Tooltip } from '@liveworkspace/ui';
+import { lucideGlyph, Tooltip } from '@liveworkspace/ui';
 
 /** Where a tile opens: the app's New route with its start query (`category=boards`, workKindQuery), or null for no
  *  link. */
 export type StartHref = (app: App, query: string) => string | null;
 
-const WORK_KINDS_COPY = { heading: 'What you can make', kits: 'Start a Project' } as const;
+const WORK_KINDS_COPY = {
+  heading: 'What you can make',
+  kits: 'Start a Project',
+  kitsLine: 'A file in every app, connected',
+} as const;
 
-/** liveworkspace's Start a Project (010-site/site.md "Start a Project"), from whichever address the Explorer is on. */
-export const kitsUrl = (
-  host: string = typeof window === 'undefined' ? '' : window.location.host,
-): string => `${workspaceOriginFor(host)}/kits`;
+const ChevronGlyph = lucideGlyph(lucideChevronRight, 16);
+
+export { kitsUrl };
 
 const HEADING_ID = 'explorer-home-work-kinds';
 
@@ -112,6 +117,34 @@ const GRID = {
 const LABEL_ALL =
   'px-0 text-[11px] tracking-[-0.01em] sm:text-[13px] sm:tracking-normal @4xl:px-0 @4xl:text-[11px] @4xl:tracking-[-0.02em]';
 
+/** Under All Apps, a short bar under the tiles, their full width: a whole project across the apps in one press, to
+ *  liveworkspace's Start a Project. The kit's apps' marks stacked as its icon, its name and line, and a chevron. */
+function KitsBar() {
+  return (
+    <a
+      href={kitsUrl()}
+      data-work-kits=""
+      className="group mt-1 flex min-h-11 items-center gap-2.5 rounded-xl border border-slate-200 bg-white/90 py-1.5 pr-2 pl-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition duration-micro hover:border-brand-400 hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-brand-300)_30%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none sm:mt-3 sm:rounded-2xl dark:border-slate-700 dark:bg-slate-800/80 dark:hover:border-brand-400"
+    >
+      <KitMarks ring="bg-white ring-white dark:bg-slate-800 dark:ring-slate-800" />
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
+          {WORK_KINDS_COPY.kits}
+        </span>
+        <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+          {WORK_KINDS_COPY.kitsLine}
+        </span>
+      </span>
+      <span
+        aria-hidden
+        className="shrink-0 text-slate-400 transition-transform duration-micro group-hover:text-brand-600 motion-safe:group-hover:translate-x-0.5 dark:text-slate-500 dark:group-hover:text-brand-300"
+      >
+        <ChevronGlyph />
+      </span>
+    </a>
+  );
+}
+
 /** The hero's set: the app's kinds, or one per app under All (GRID). */
 export function WorkKinds({
   app,
@@ -126,23 +159,13 @@ export function WorkKinds({
   const tiles = workTiles(app, all);
   return (
     <section aria-labelledby={HEADING_ID} data-work-kinds={all ? 'all' : app}>
-      <div className="mb-2.5 flex items-baseline justify-between gap-3">
+      <div className="mb-2.5">
         <h2
           id={HEADING_ID}
           className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400"
         >
           {WORK_KINDS_COPY.heading}
         </h2>
-        {/* Under All Apps, a whole project across the apps in one press. */}
-        {all ? (
-          <a
-            href={kitsUrl()}
-            data-work-kits=""
-            className="relative touch-target-y cursor-pointer text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline dark:text-brand-300 dark:hover:text-brand-200"
-          >
-            {WORK_KINDS_COPY.kits}
-          </a>
-        ) : null}
       </div>
       <ul className={`grid ${all ? GRID.all : GRID.app} sm:gap-3`}>
         {tiles.map((tile) => (
@@ -151,6 +174,7 @@ export function WorkKinds({
           </li>
         ))}
       </ul>
+      {all ? <KitsBar /> : null}
     </section>
   );
 }
