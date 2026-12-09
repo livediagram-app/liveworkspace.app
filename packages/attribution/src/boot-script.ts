@@ -61,7 +61,7 @@ export function firstTouchBootScript(options: FirstTouchBootOptions): string {
     // address either way, so a copied link doesn't pass it on.
     `if(car!==null){` +
     `if(!cur&&car.length<=${FIRST_TOUCH_ENCODED_MAX}&&/(^|&)[${Object.values(k).join('')}d]=/.test(car)){set(car);cur=get()}` +
-    `q.delete(P);var qs=q.toString();try{history.replaceState(history.state,'',l.pathname+(qs?'?'+qs:'')+l.hash)}catch(e){}}` +
+    `q.delete(P);var qs=q.toString();try{history.replaceState(null,'',l.pathname+(qs?'?'+qs:'')+l.hash)}catch(e){}}` +
     `if(!cur){var t=new URLSearchParams(),f={${k.source}:'utm_source',${k.medium}:'utm_medium',${k.campaign}:'utm_campaign',${k.ref}:'ref'};` +
     `for(var x in f){var v=clean(q.get(f[x]));if(v)t.set(x,v)}` +
     `var rh='';try{if(d.referrer){rh=new URL(d.referrer).hostname;if(rh===l.hostname)rh=''}}catch(e){}` +

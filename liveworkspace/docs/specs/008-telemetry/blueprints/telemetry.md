@@ -176,7 +176,7 @@ and the site's layout, before the silent sign-in script. One `try` around everyt
    `telemetryOptInFromRaw` does).
 2. A `lw_ft` in the address: when no `lw_first_touch` cookie exists, its value (already encoded) is checked
    (at most 600 characters, parses to at least one known field) and written as the cookie; either way `lw_ft` is
-   taken out of the address with `history.replaceState(history.state, '', <address without it>)`.
+   taken out of the address with `history.replaceState(null, '', <address without it>)` (null, so Next copies its own state across).
 3. Else, when no cookie exists, the first touch is read from `location` and `document.referrer` (the referrer's
    host only when it differs from `location.host`), each value cleaned (`clean`: lower case, `[^a-z0-9._-]` to `-`,
    at most 64 characters), the landing from the path (`landingOf`), and written as the cookie: the fields as
