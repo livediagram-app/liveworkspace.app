@@ -1,0 +1,501 @@
+{
+  "recordedBy": "Hand-written stand-in answers (Claude Opus 5.5, while building Draw with AI; Work Tracker 1635). Re-record against a real model with `pnpm --filter @livediagram/api ai-draw:record`.",
+  "recordedAt": "2026-12-09",
+  "cases": [
+    {
+      "id": "fc-login",
+      "family": "flowchart",
+      "kind": "create",
+      "prompt": "A login flow with error handling",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew a sign-in flow that checks the credentials and the lock, with an error path back to the form.\", \"summary\": \"Draw sign-in flow\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"open\", \"label\": \"Open sign-in page\", \"shape\": \"stadium\"}, {\"id\": \"enter\", \"label\": \"Enter email and password\", \"shape\": \"parallelogram\"}, {\"id\": \"check\", \"label\": \"Credentials valid?\", \"shape\": \"diamond\"}, {\"id\": \"locked\", \"label\": \"Account locked?\", \"shape\": \"diamond\"}, {\"id\": \"session\", \"label\": \"Create session\"}, {\"id\": \"home\", \"label\": \"Show dashboard\", \"shape\": \"stadium\"}, {\"id\": \"error\", \"label\": \"Show error message\"}, {\"id\": \"help\", \"label\": \"Show unlock help\"}], \"edges\": [{\"from\": \"open\", \"to\": \"enter\"}, {\"from\": \"enter\", \"to\": \"check\"}, {\"from\": \"check\", \"to\": \"locked\", \"label\": \"yes\"}, {\"from\": \"check\", \"to\": \"error\", \"label\": \"no\"}, {\"from\": \"error\", \"to\": \"enter\", \"label\": \"try again\"}, {\"from\": \"locked\", \"to\": \"help\", \"label\": \"yes\"}, {\"from\": \"locked\", \"to\": \"session\", \"label\": \"no\"}, {\"from\": \"session\", \"to\": \"home\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "fc-checkout",
+      "family": "flowchart",
+      "kind": "create",
+      "prompt": "Checkout flow for an online shop, with a retry when the card is declined",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the checkout from cart to confirmation, looping back to payment when a card is declined.\", \"summary\": \"Draw checkout flow\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"cart\", \"label\": \"Review cart\", \"shape\": \"stadium\"}, {\"id\": \"address\", \"label\": \"Enter delivery address\", \"shape\": \"parallelogram\"}, {\"id\": \"pay\", \"label\": \"Take payment\"}, {\"id\": \"ok\", \"label\": \"Payment approved?\", \"shape\": \"diamond\"}, {\"id\": \"retry\", \"label\": \"Ask for another card\"}, {\"id\": \"confirm\", \"label\": \"Send confirmation email\", \"shape\": \"document\"}, {\"id\": \"done\", \"label\": \"Order placed\", \"shape\": \"stadium\"}], \"edges\": [{\"from\": \"cart\", \"to\": \"address\"}, {\"from\": \"address\", \"to\": \"pay\"}, {\"from\": \"pay\", \"to\": \"ok\"}, {\"from\": \"ok\", \"to\": \"confirm\", \"label\": \"yes\"}, {\"from\": \"ok\", \"to\": \"retry\", \"label\": \"no\"}, {\"from\": \"retry\", \"to\": \"pay\"}, {\"from\": \"confirm\", \"to\": \"done\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "fc-onboarding",
+      "family": "flowchart",
+      "kind": "create",
+      "prompt": "User onboarding steps, left to right",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the onboarding as six steps reading left to right.\", \"summary\": \"Draw onboarding steps\", \"graph\": {\"style\": \"flow\", \"direction\": \"right\", \"nodes\": [{\"id\": \"signup\", \"label\": \"Sign up\", \"shape\": \"stadium\"}, {\"id\": \"verify\", \"label\": \"Verify email\"}, {\"id\": \"profile\", \"label\": \"Fill in profile\"}, {\"id\": \"team\", \"label\": \"Invite team\"}, {\"id\": \"tour\", \"label\": \"Take product tour\"}, {\"id\": \"ready\", \"label\": \"Ready to work\", \"shape\": \"stadium\"}], \"edges\": [{\"from\": \"signup\", \"to\": \"verify\"}, {\"from\": \"verify\", \"to\": \"profile\"}, {\"from\": \"profile\", \"to\": \"team\"}, {\"from\": \"team\", \"to\": \"tour\"}, {\"from\": \"tour\", \"to\": \"ready\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "fc-login-lockout",
+      "family": "flowchart",
+      "kind": "edit",
+      "prompt": "Lock the account after three failed attempts",
+      "from": "fc-login",
+      "answers": [
+        "{\"reply\": \"I added a check on failed attempts between the error and the form, locking the account after three.\", \"summary\": \"Lock account after three failures\", \"graph\": null, \"ops\": \"insert diamond id=attempts label=\\\"Three failures?\\\" between error enter\\nadd square id=lock label=\\\"Lock account\\\" below:attempts\\nconnect attempts -> lock label=\\\"yes\\\"\"}",
+        "{\"reply\": \"I count each failed attempt on the way back to the form, and lock the account after the third.\", \"summary\": \"Lock account after three failures\", \"graph\": null, \"ops\": \"insert square id=count label=\\\"Count failed attempt\\\" between error enter\"}",
+        "{\"reply\": \"I added a lock step after the error.\", \"summary\": \"Lock account after three failures\", \"graph\": null, \"ops\": \"add square id=lock label=\\\"Lock after 3 failures\\\" right-of:error\\nconnect error -> lock label=\\\"3rd failure\\\"\"}"
+      ]
+    },
+    {
+      "id": "fc-login-rename",
+      "family": "flowchart",
+      "kind": "edit",
+      "prompt": "Call these Sign In and Sign Out style names: rename the first and last steps",
+      "from": "fc-login",
+      "answers": [
+        "{\"reply\": \"I renamed the first step to Sign In and the last to Open Dashboard.\", \"summary\": \"Rename first and last steps\", \"graph\": null, \"ops\": \"set open label=\\\"Sign In\\\"\\nset home label=\\\"Open Dashboard\\\"\"}"
+      ],
+      "selection": ["open", "home"]
+    },
+    {
+      "id": "fc-checkout-colour",
+      "family": "flowchart",
+      "kind": "edit",
+      "prompt": "Make the decision red and the end green",
+      "from": "fc-checkout",
+      "answers": [
+        "{\"reply\": \"I made the payment decision red and the end green.\", \"summary\": \"Colour decision and end\", \"graph\": null, \"ops\": \"set ok fill=red\\nset done fill=green\"}"
+      ]
+    },
+    {
+      "id": "fc-onboarding-follow",
+      "family": "flowchart",
+      "kind": "edit",
+      "prompt": "make it vertical",
+      "from": "fc-onboarding",
+      "answers": [
+        "{\"reply\": \"I turned the onboarding to read top to bottom.\", \"summary\": \"Make onboarding vertical\", \"graph\": null, \"ops\": \"layout signup verify profile team tour ready style=flow direction=down\"}"
+      ],
+      "turns": [
+        {
+          "prompt": "User onboarding steps, left to right",
+          "summary": "Draw onboarding steps",
+          "refs": ["signup", "verify", "profile", "team", "tour", "ready"]
+        }
+      ]
+    },
+    {
+      "id": "fc-checkout-nothing",
+      "family": "flowchart",
+      "kind": "edit",
+      "prompt": "Make sure the cart is the first step",
+      "from": "fc-checkout",
+      "answers": [
+        "{\"reply\": \"The cart review is already the first step, so nothing needed changing.\", \"summary\": \"\", \"graph\": null, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "fc-repair",
+      "family": "flowchart",
+      "kind": "edit",
+      "prompt": "Add a step to save the card for next time after payment",
+      "from": "fc-checkout",
+      "answers": [
+        "{\"reply\": \"I added a step to save the card.\", \"summary\": \"Save card step\", \"graph\": null, \"ops\": \"add square id=save label=\\\"Save card\\\" at:40,20\"}",
+        "{\"reply\": \"I added a step to save the card after an approved payment.\", \"summary\": \"Save card step\", \"graph\": null, \"ops\": \"insert square id=save label=\\\"Save card for next time\\\" between ok confirm\"}",
+        "{\"reply\": \"I added a step to save the card after the confirmation.\", \"summary\": \"Save card step\", \"graph\": null, \"ops\": \"insert square id=save label=\\\"Save card\\\" between confirm done\"}"
+      ]
+    },
+    {
+      "id": "arch-shop",
+      "family": "architecture",
+      "kind": "create",
+      "prompt": "Microservices for an online shop",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the shop's services behind an API gateway, each with its own store, and the workers that take orders off a queue to the third parties they call.\", \"summary\": \"Draw online shop architecture\", \"graph\": {\"style\": \"flow\", \"direction\": \"right\", \"nodes\": [{\"id\": \"shopper\", \"label\": \"Shopper\", \"shape\": \"actor\", \"group\": \"edge\"}, {\"id\": \"cdn\", \"label\": \"CDN\", \"icon\": \"cloud\", \"group\": \"edge\"}, {\"id\": \"web\", \"label\": \"Web app\", \"icon\": \"react\", \"group\": \"edge\"}, {\"id\": \"gateway\", \"label\": \"API gateway\", \"shape\": \"hexagon\", \"group\": \"edge\"}, {\"id\": \"auth\", \"label\": \"Auth service\", \"group\": \"services\"}, {\"id\": \"catalog\", \"label\": \"Catalog service\", \"group\": \"services\"}, {\"id\": \"search\", \"label\": \"Search service\", \"group\": \"services\"}, {\"id\": \"cart\", \"label\": \"Cart service\", \"group\": \"services\"}, {\"id\": \"orders\", \"label\": \"Order service\", \"group\": \"services\"}, {\"id\": \"recs\", \"label\": \"Recommendations\", \"group\": \"services\"}, {\"id\": \"legacy\", \"label\": \"Legacy stock sync\", \"group\": \"services\"}, {\"id\": \"users-db\", \"label\": \"Users DB\", \"shape\": \"cylinder\", \"group\": \"data\"}, {\"id\": \"catalog-db\", \"label\": \"Catalog DB\", \"shape\": \"cylinder\", \"group\": \"data\"}, {\"id\": \"index\", \"label\": \"Search index\", \"shape\": \"cylinder\", \"group\": \"data\"}, {\"id\": \"orders-db\", \"label\": \"Orders DB\", \"shape\": \"cylinder\", \"group\": \"data\"}, {\"id\": \"queue\", \"label\": \"Event queue\", \"group\": \"data\"}, {\"id\": \"payments\", \"label\": \"Payment service\", \"group\": \"workers\"}, {\"id\": \"shipping\", \"label\": \"Shipping service\", \"group\": \"workers\"}, {\"id\": \"notify\", \"label\": \"Notification service\", \"group\": \"workers\"}, {\"id\": \"analytics\", \"label\": \"Analytics\", \"group\": \"workers\"}, {\"id\": \"stripe\", \"label\": \"Stripe\", \"icon\": \"stripe\", \"group\": \"external\"}, {\"id\": \"carrier\", \"label\": \"Carrier API\", \"shape\": \"cloud\", \"group\": \"external\"}, {\"id\": \"email\", \"label\": \"Email provider\", \"icon\": \"mail\", \"group\": \"external\"}], \"edges\": [{\"from\": \"shopper\", \"to\": \"cdn\"}, {\"from\": \"cdn\", \"to\": \"web\"}, {\"from\": \"web\", \"to\": \"gateway\"}, {\"from\": \"gateway\", \"to\": \"auth\"}, {\"from\": \"gateway\", \"to\": \"catalog\"}, {\"from\": \"gateway\", \"to\": \"search\"}, {\"from\": \"gateway\", \"to\": \"cart\"}, {\"from\": \"gateway\", \"to\": \"orders\"}, {\"from\": \"gateway\", \"to\": \"recs\"}, {\"from\": \"auth\", \"to\": \"users-db\"}, {\"from\": \"catalog\", \"to\": \"catalog-db\"}, {\"from\": \"search\", \"to\": \"index\"}, {\"from\": \"catalog\", \"to\": \"index\", \"label\": \"reindex\"}, {\"from\": \"orders\", \"to\": \"orders-db\"}, {\"from\": \"orders\", \"to\": \"queue\"}, {\"from\": \"legacy\", \"to\": \"catalog-db\"}, {\"from\": \"queue\", \"to\": \"payments\"}, {\"from\": \"queue\", \"to\": \"shipping\"}, {\"from\": \"queue\", \"to\": \"notify\"}, {\"from\": \"queue\", \"to\": \"analytics\"}, {\"from\": \"payments\", \"to\": \"stripe\"}, {\"from\": \"shipping\", \"to\": \"carrier\"}, {\"from\": \"notify\", \"to\": \"email\"}, {\"from\": \"recs\", \"to\": \"catalog-db\"}], \"groups\": [{\"id\": \"edge\", \"label\": \"Edge\"}, {\"id\": \"services\", \"label\": \"Services\"}, {\"id\": \"data\", \"label\": \"Data\"}, {\"id\": \"workers\", \"label\": \"Workers\"}, {\"id\": \"external\", \"label\": \"Third parties\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "arch-shop-cache",
+      "family": "architecture",
+      "kind": "edit",
+      "prompt": "Put a Redis cache in front of the catalog database",
+      "from": "arch-shop",
+      "answers": [
+        "{\"reply\": \"I put a Redis cache between the catalog service and its database.\", \"summary\": \"Add catalog cache\", \"graph\": null, \"ops\": \"insert cylinder id=catalog-cache label=\\\"Redis cache\\\" between catalog catalog-db\"}"
+      ]
+    },
+    {
+      "id": "arch-shop-stores",
+      "family": "architecture",
+      "kind": "edit",
+      "prompt": "Make every database violet",
+      "from": "arch-shop",
+      "answers": [
+        "{\"reply\": \"I made the four databases violet.\", \"summary\": \"Colour databases violet\", \"graph\": null, \"ops\": \"set shape:cylinder all fill=violet\"}"
+      ]
+    },
+    {
+      "id": "arch-shop-legacy",
+      "family": "architecture",
+      "kind": "edit",
+      "prompt": "Remove the legacy stock sync",
+      "from": "arch-shop",
+      "answers": [
+        "{\"reply\": \"I removed the legacy stock sync and its arrow.\", \"summary\": \"Remove legacy stock sync\", \"graph\": null, \"ops\": \"rm legacy\"}"
+      ]
+    },
+    {
+      "id": "arch-shop-label",
+      "family": "architecture",
+      "kind": "edit",
+      "prompt": "Label the gateway's arrows with what they carry",
+      "from": "arch-shop",
+      "answers": [
+        "{\"reply\": \"I labelled the gateway's arrows to the auth, catalog and order services.\", \"summary\": \"Label gateway arrows\", \"graph\": null, \"ops\": \"set from:gateway to:auth label=\\\"sign in\\\"\\nset from:gateway to:catalog label=\\\"browse\\\"\\nset from:gateway to:orders label=\\\"checkout\\\"\"}"
+      ]
+    },
+    {
+      "id": "arch-serverless",
+      "family": "architecture",
+      "kind": "create",
+      "prompt": "A serverless photo upload backend on AWS",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the upload path through API Gateway and Lambda into S3, with a resize step and a feed reading the metadata.\", \"summary\": \"Draw serverless photo backend\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"client\", \"label\": \"Mobile app\", \"shape\": \"actor\"}, {\"id\": \"api\", \"label\": \"API Gateway\", \"shape\": \"hexagon\"}, {\"id\": \"upload\", \"label\": \"Upload function\", \"icon\": \"aws-lambda\"}, {\"id\": \"bucket\", \"label\": \"Photo bucket\", \"shape\": \"cylinder\"}, {\"id\": \"resize\", \"label\": \"Resize function\", \"icon\": \"aws-lambda\"}, {\"id\": \"meta\", \"label\": \"Metadata table\", \"shape\": \"cylinder\"}, {\"id\": \"feed\", \"label\": \"Feed function\", \"icon\": \"aws-lambda\"}], \"edges\": [{\"from\": \"client\", \"to\": \"api\"}, {\"from\": \"api\", \"to\": \"upload\"}, {\"from\": \"upload\", \"to\": \"bucket\"}, {\"from\": \"bucket\", \"to\": \"resize\", \"label\": \"on upload\"}, {\"from\": \"resize\", \"to\": \"meta\"}, {\"from\": \"api\", \"to\": \"feed\"}, {\"from\": \"feed\", \"to\": \"meta\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "arch-serverless-dlq",
+      "family": "architecture",
+      "kind": "edit",
+      "prompt": "Add a dead letter queue for failed resizes",
+      "from": "arch-serverless",
+      "answers": [
+        "{\"reply\": \"I added a dead letter queue that takes the resizes that fail.\", \"summary\": \"Add dead letter queue\", \"graph\": null, \"ops\": \"add square id=dlq label=\\\"Dead letter queue\\\" right-of:resize\\nconnect resize -> dlq label=\\\"on failure\\\" border=dashed\"}",
+        "{\"reply\": \"I added a dead letter queue under the resize step for the resizes that fail.\", \"summary\": \"Add dead letter queue\", \"graph\": null, \"ops\": \"add square id=dlq label=\\\"Dead letter queue\\\" below:resize\\nconnect resize -> dlq label=\\\"failed\\\" border=dashed\"}",
+        "{\"reply\": \"I added a dead letter queue left of the resize step.\", \"summary\": \"Add dead letter queue\", \"graph\": null, \"ops\": \"add square id=dlq label=\\\"Dead letter queue\\\" left-of:resize\\nconnect resize -> dlq border=dashed\"}"
+      ]
+    },
+    {
+      "id": "seq-login",
+      "family": "sequence",
+      "kind": "create",
+      "prompt": "Sequence diagram of a user logging in",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the login as messages between the user, the browser, the auth server and the user store.\", \"summary\": \"Draw login sequence\", \"graph\": {\"style\": \"sequence\", \"nodes\": [{\"id\": \"user\", \"label\": \"User\"}, {\"id\": \"browser\", \"label\": \"Browser\"}, {\"id\": \"server\", \"label\": \"Auth server\"}, {\"id\": \"db\", \"label\": \"User store\"}], \"edges\": [{\"from\": \"user\", \"to\": \"browser\", \"label\": \"enter details\"}, {\"from\": \"browser\", \"to\": \"server\", \"label\": \"POST /login\"}, {\"from\": \"server\", \"to\": \"db\", \"label\": \"find user\"}, {\"from\": \"db\", \"to\": \"server\", \"label\": \"user record\", \"line\": \"dashed\"}, {\"from\": \"server\", \"to\": \"browser\", \"label\": \"session cookie\", \"line\": \"dashed\"}, {\"from\": \"browser\", \"to\": \"user\", \"label\": \"dashboard\", \"line\": \"dashed\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "seq-payment",
+      "family": "sequence",
+      "kind": "create",
+      "prompt": "Card payment sequence between shop, payment provider and bank",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the card payment as authorise then capture between the shop, the provider and the issuer.\", \"summary\": \"Draw card payment sequence\", \"graph\": {\"style\": \"sequence\", \"nodes\": [{\"id\": \"shop\", \"label\": \"Shop\"}, {\"id\": \"psp\", \"label\": \"Payment provider\"}, {\"id\": \"bank\", \"label\": \"Card issuer\"}], \"edges\": [{\"from\": \"shop\", \"to\": \"psp\", \"label\": \"create payment\"}, {\"from\": \"psp\", \"to\": \"bank\", \"label\": \"authorise\"}, {\"from\": \"bank\", \"to\": \"psp\", \"label\": \"approved\", \"line\": \"dashed\"}, {\"from\": \"psp\", \"to\": \"shop\", \"label\": \"payment succeeded\", \"line\": \"dashed\"}, {\"from\": \"shop\", \"to\": \"psp\", \"label\": \"capture\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "seq-cache",
+      "family": "sequence",
+      "kind": "create",
+      "prompt": "Cache-aside read as a sequence diagram",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew a cache-aside read: a miss, the database query, then the cache filled.\", \"summary\": \"Draw cache-aside sequence\", \"graph\": {\"style\": \"sequence\", \"nodes\": [{\"id\": \"app\", \"label\": \"App\"}, {\"id\": \"cache\", \"label\": \"Cache\"}, {\"id\": \"store\", \"label\": \"Database\"}], \"edges\": [{\"from\": \"app\", \"to\": \"cache\", \"label\": \"get key\"}, {\"from\": \"cache\", \"to\": \"app\", \"label\": \"miss\", \"line\": \"dashed\"}, {\"from\": \"app\", \"to\": \"store\", \"label\": \"query\"}, {\"from\": \"store\", \"to\": \"app\", \"label\": \"rows\", \"line\": \"dashed\"}, {\"from\": \"app\", \"to\": \"cache\", \"label\": \"set key\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "seq-login-rename",
+      "family": "sequence",
+      "kind": "edit",
+      "prompt": "Call the browser Web app",
+      "from": "seq-login",
+      "answers": [
+        "{\"reply\": \"I renamed the browser to Web app.\", \"summary\": \"Rename browser\", \"graph\": null, \"ops\": \"set browser label=\\\"Web app\\\"\"}"
+      ]
+    },
+    {
+      "id": "seq-payment-rename",
+      "family": "sequence",
+      "kind": "edit",
+      "prompt": "The provider is Stripe",
+      "from": "seq-payment",
+      "answers": [
+        "{\"reply\": \"I named the payment provider Stripe.\", \"summary\": \"Name provider Stripe\", \"graph\": null, \"ops\": \"set psp label=\\\"Stripe\\\"\"}"
+      ]
+    },
+    {
+      "id": "bpmn-claim",
+      "family": "bpmn",
+      "kind": "create",
+      "prompt": "BPMN process for an insurance claim, with lanes for the customer, insurer and finance",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the claim as a BPMN process across three lanes, with a gateway on whether it is covered.\", \"summary\": \"Draw insurance claim process\", \"graph\": {\"style\": \"lanes\", \"nodes\": [{\"id\": \"start\", \"label\": \"Claim received\", \"bpmn\": \"start-message\", \"group\": \"customer\"}, {\"id\": \"submit\", \"label\": \"Submit claim form\", \"bpmn\": \"task-user\", \"group\": \"customer\"}, {\"id\": \"check\", \"label\": \"Check policy\", \"bpmn\": \"task-service\", \"group\": \"insurer\"}, {\"id\": \"covered\", \"label\": \"Covered?\", \"bpmn\": \"gateway-exclusive\", \"group\": \"insurer\"}, {\"id\": \"assess\", \"label\": \"Assess damage\", \"bpmn\": \"task-user\", \"group\": \"insurer\"}, {\"id\": \"pay\", \"label\": \"Pay claim\", \"bpmn\": \"task-service\", \"group\": \"finance\"}, {\"id\": \"reject\", \"label\": \"Send rejection\", \"bpmn\": \"task-send\", \"group\": \"insurer\"}, {\"id\": \"end\", \"label\": \"Claim closed\", \"bpmn\": \"end\", \"group\": \"finance\"}], \"edges\": [{\"from\": \"start\", \"to\": \"submit\"}, {\"from\": \"submit\", \"to\": \"check\"}, {\"from\": \"check\", \"to\": \"covered\"}, {\"from\": \"covered\", \"to\": \"assess\", \"label\": \"yes\"}, {\"from\": \"covered\", \"to\": \"reject\", \"label\": \"no\"}, {\"from\": \"assess\", \"to\": \"pay\"}, {\"from\": \"pay\", \"to\": \"end\"}], \"groups\": [{\"id\": \"customer\", \"label\": \"Customer\"}, {\"id\": \"insurer\", \"label\": \"Insurer\"}, {\"id\": \"finance\", \"label\": \"Finance\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "bpmn-order",
+      "family": "bpmn",
+      "kind": "create",
+      "prompt": "BPMN order fulfilment process",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew order fulfilment as BPMN, with a back-order path when stock is out.\", \"summary\": \"Draw order fulfilment process\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"o-start\", \"label\": \"Order received\", \"bpmn\": \"start\"}, {\"id\": \"o-check\", \"label\": \"Check stock\", \"bpmn\": \"task-service\"}, {\"id\": \"o-gw\", \"label\": \"In stock?\", \"bpmn\": \"gateway-exclusive\"}, {\"id\": \"o-pick\", \"label\": \"Pick and pack\", \"bpmn\": \"task-manual\"}, {\"id\": \"o-back\", \"label\": \"Back-order\", \"bpmn\": \"task\"}, {\"id\": \"o-ship\", \"label\": \"Ship\", \"bpmn\": \"task-send\"}, {\"id\": \"o-end\", \"label\": \"Order fulfilled\", \"bpmn\": \"end\"}], \"edges\": [{\"from\": \"o-start\", \"to\": \"o-check\"}, {\"from\": \"o-check\", \"to\": \"o-gw\"}, {\"from\": \"o-gw\", \"to\": \"o-pick\", \"label\": \"yes\"}, {\"from\": \"o-gw\", \"to\": \"o-back\", \"label\": \"no\"}, {\"from\": \"o-back\", \"to\": \"o-pick\"}, {\"from\": \"o-pick\", \"to\": \"o-ship\"}, {\"from\": \"o-ship\", \"to\": \"o-end\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "bpmn-leave",
+      "family": "bpmn",
+      "kind": "create",
+      "prompt": "Annual leave approval in BPMN",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew leave approval as a BPMN process with the manager's decision as a gateway.\", \"summary\": \"Draw leave approval\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"l-start\", \"label\": \"Leave requested\", \"bpmn\": \"start\"}, {\"id\": \"l-review\", \"label\": \"Manager reviews\", \"bpmn\": \"task-user\"}, {\"id\": \"l-gw\", \"label\": \"Approved?\", \"bpmn\": \"gateway-exclusive\"}, {\"id\": \"l-book\", \"label\": \"Book leave\", \"bpmn\": \"task-service\"}, {\"id\": \"l-tell\", \"label\": \"Tell employee\", \"bpmn\": \"task-send\"}, {\"id\": \"l-end\", \"label\": \"Done\", \"bpmn\": \"end\"}], \"edges\": [{\"from\": \"l-start\", \"to\": \"l-review\"}, {\"from\": \"l-review\", \"to\": \"l-gw\"}, {\"from\": \"l-gw\", \"to\": \"l-book\", \"label\": \"yes\"}, {\"from\": \"l-gw\", \"to\": \"l-tell\", \"label\": \"no\"}, {\"from\": \"l-book\", \"to\": \"l-tell\"}, {\"from\": \"l-tell\", \"to\": \"l-end\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "bpmn-order-timer",
+      "family": "bpmn",
+      "kind": "edit",
+      "prompt": "Start the process every morning instead of on each order",
+      "from": "bpmn-order",
+      "answers": [
+        "{\"reply\": \"I made the start a timer event that runs each morning.\", \"summary\": \"Make start a timer\", \"graph\": null, \"ops\": \"set o-start bpmn=start-timer label=\\\"Every morning\\\"\"}"
+      ]
+    },
+    {
+      "id": "bpmn-claim-rename",
+      "family": "bpmn",
+      "kind": "edit",
+      "prompt": "Rename assess damage to Send an assessor",
+      "from": "bpmn-claim",
+      "answers": [
+        "{\"reply\": \"I renamed the assessment task.\", \"summary\": \"Rename assessment task\", \"graph\": null, \"ops\": \"set assess label=\\\"Send an assessor\\\"\"}"
+      ]
+    },
+    {
+      "id": "mm-launch",
+      "family": "mindmap",
+      "kind": "create",
+      "prompt": "Mind map for planning a product launch",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the launch as a mind map round its audience, message, channels and timeline.\", \"summary\": \"Draw launch mind map\", \"graph\": {\"style\": \"mindmap\", \"nodes\": [{\"id\": \"launch\", \"label\": \"Product launch\"}, {\"id\": \"audience\", \"label\": \"Audience\"}, {\"id\": \"message\", \"label\": \"Message\"}, {\"id\": \"channels\", \"label\": \"Channels\"}, {\"id\": \"timeline\", \"label\": \"Timeline\"}, {\"id\": \"press\", \"label\": \"Press\"}, {\"id\": \"social\", \"label\": \"Social\"}, {\"id\": \"emailc\", \"label\": \"Email\"}, {\"id\": \"beta\", \"label\": \"Beta users\"}, {\"id\": \"teams\", \"label\": \"Small teams\"}], \"edges\": [{\"from\": \"launch\", \"to\": \"audience\"}, {\"from\": \"launch\", \"to\": \"message\"}, {\"from\": \"launch\", \"to\": \"channels\"}, {\"from\": \"launch\", \"to\": \"timeline\"}, {\"from\": \"channels\", \"to\": \"press\"}, {\"from\": \"channels\", \"to\": \"social\"}, {\"from\": \"channels\", \"to\": \"emailc\"}, {\"from\": \"audience\", \"to\": \"beta\"}, {\"from\": \"audience\", \"to\": \"teams\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "mm-study",
+      "family": "mindmap",
+      "kind": "create",
+      "prompt": "Revision mind map for a biology exam",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the exam's topics round it, each with one thing to revise.\", \"summary\": \"Draw revision mind map\", \"graph\": {\"style\": \"mindmap\", \"nodes\": [{\"id\": \"exam\", \"label\": \"Biology exam\"}, {\"id\": \"cells\", \"label\": \"Cells\"}, {\"id\": \"genetics\", \"label\": \"Genetics\"}, {\"id\": \"ecology\", \"label\": \"Ecology\"}, {\"id\": \"mitosis\", \"label\": \"Mitosis\"}, {\"id\": \"dna\", \"label\": \"DNA\"}, {\"id\": \"food\", \"label\": \"Food webs\"}], \"edges\": [{\"from\": \"exam\", \"to\": \"cells\"}, {\"from\": \"exam\", \"to\": \"genetics\"}, {\"from\": \"exam\", \"to\": \"ecology\"}, {\"from\": \"cells\", \"to\": \"mitosis\"}, {\"from\": \"genetics\", \"to\": \"dna\"}, {\"from\": \"ecology\", \"to\": \"food\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "mm-holiday",
+      "family": "mindmap",
+      "kind": "create",
+      "prompt": "Mind map for planning a summer trip",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the trip with four branches to plan.\", \"summary\": \"Draw trip mind map\", \"graph\": {\"style\": \"mindmap\", \"nodes\": [{\"id\": \"trip\", \"label\": \"Summer trip\"}, {\"id\": \"where\", \"label\": \"Where\"}, {\"id\": \"budget\", \"label\": \"Budget\"}, {\"id\": \"packing\", \"label\": \"Packing\"}, {\"id\": \"who\", \"label\": \"Who comes\"}], \"edges\": [{\"from\": \"trip\", \"to\": \"where\"}, {\"from\": \"trip\", \"to\": \"budget\"}, {\"from\": \"trip\", \"to\": \"packing\"}, {\"from\": \"trip\", \"to\": \"who\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "mm-launch-rename",
+      "family": "mindmap",
+      "kind": "edit",
+      "prompt": "Call the centre Spring launch",
+      "from": "mm-launch",
+      "answers": [
+        "{\"reply\": \"I renamed the centre to Spring launch.\", \"summary\": \"Rename centre\", \"graph\": null, \"ops\": \"set launch label=\\\"Spring launch\\\"\"}"
+      ]
+    },
+    {
+      "id": "mm-study-colour",
+      "family": "mindmap",
+      "kind": "edit",
+      "prompt": "Colour the genetics branch green",
+      "from": "mm-study",
+      "answers": [
+        "{\"reply\": \"I coloured genetics and DNA green.\", \"summary\": \"Colour genetics branch\", \"graph\": null, \"ops\": \"set genetics fill=green\\nset dna fill=green\"}"
+      ]
+    },
+    {
+      "id": "org-startup",
+      "family": "orgchart",
+      "kind": "create",
+      "prompt": "An org chart for a 12-person startup",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the startup's twelve people under the CEO, by who they report to.\", \"summary\": \"Draw startup org chart\", \"graph\": {\"style\": \"tree\", \"nodes\": [{\"id\": \"ceo\", \"label\": \"Ada Park\", \"role\": \"CEO\"}, {\"id\": \"cto\", \"label\": \"Ben Ruiz\", \"role\": \"CTO\"}, {\"id\": \"coo\", \"label\": \"Cara Ng\", \"role\": \"COO\"}, {\"id\": \"cmo\", \"label\": \"Dev Shah\", \"role\": \"Head of Marketing\"}, {\"id\": \"eng1\", \"label\": \"Eli Moss\", \"role\": \"Engineer\"}, {\"id\": \"eng2\", \"label\": \"Fay Lim\", \"role\": \"Engineer\"}, {\"id\": \"eng3\", \"label\": \"Gus Hill\", \"role\": \"Engineer\"}, {\"id\": \"design\", \"label\": \"Hana Ito\", \"role\": \"Designer\"}, {\"id\": \"ops\", \"label\": \"Ian Cole\", \"role\": \"Operations\"}, {\"id\": \"sales\", \"label\": \"Jo Reed\", \"role\": \"Sales\"}, {\"id\": \"content\", \"label\": \"Kai Lund\", \"role\": \"Content\"}, {\"id\": \"growth\", \"label\": \"Lea Voss\", \"role\": \"Growth\"}], \"edges\": [{\"from\": \"ceo\", \"to\": \"cto\"}, {\"from\": \"ceo\", \"to\": \"coo\"}, {\"from\": \"ceo\", \"to\": \"cmo\"}, {\"from\": \"cto\", \"to\": \"eng1\"}, {\"from\": \"cto\", \"to\": \"eng2\"}, {\"from\": \"cto\", \"to\": \"eng3\"}, {\"from\": \"cto\", \"to\": \"design\"}, {\"from\": \"coo\", \"to\": \"ops\"}, {\"from\": \"coo\", \"to\": \"sales\"}, {\"from\": \"cmo\", \"to\": \"content\"}, {\"from\": \"cmo\", \"to\": \"growth\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "org-agency",
+      "family": "orgchart",
+      "kind": "create",
+      "prompt": "Org chart for a small design agency",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the agency under its managing director, creative and accounts.\", \"summary\": \"Draw agency org chart\", \"graph\": {\"style\": \"tree\", \"nodes\": [{\"id\": \"md\", \"label\": \"Mo Diaz\", \"role\": \"Managing Director\"}, {\"id\": \"cd\", \"label\": \"Nia Bell\", \"role\": \"Creative Director\"}, {\"id\": \"ad\", \"label\": \"Oli Hart\", \"role\": \"Account Director\"}, {\"id\": \"des1\", \"label\": \"Pia Lowe\", \"role\": \"Designer\"}, {\"id\": \"copy\", \"label\": \"Raj Iyer\", \"role\": \"Copywriter\"}, {\"id\": \"am\", \"label\": \"Sam Fox\", \"role\": \"Account Manager\"}], \"edges\": [{\"from\": \"md\", \"to\": \"cd\"}, {\"from\": \"md\", \"to\": \"ad\"}, {\"from\": \"cd\", \"to\": \"des1\"}, {\"from\": \"cd\", \"to\": \"copy\"}, {\"from\": \"ad\", \"to\": \"am\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "org-startup-promote",
+      "family": "orgchart",
+      "kind": "edit",
+      "prompt": "Fay is now Lead Engineer",
+      "from": "org-startup",
+      "answers": [
+        "{\"reply\": \"I changed Fay's role to Lead Engineer.\", \"summary\": \"Promote Fay\", \"graph\": null, \"ops\": \"set eng2 label=\\\"Fay Lim\\\\nLead Engineer\\\"\"}"
+      ]
+    },
+    {
+      "id": "org-agency-leaver",
+      "family": "orgchart",
+      "kind": "edit",
+      "prompt": "Sam has left",
+      "from": "org-agency",
+      "answers": [
+        "{\"reply\": \"I removed Sam Fox.\", \"summary\": \"Remove Sam Fox\", \"graph\": null, \"ops\": \"rm am\"}"
+      ]
+    },
+    {
+      "id": "org-startup-rename",
+      "family": "orgchart",
+      "kind": "edit",
+      "prompt": "Ben's name is spelled Benn",
+      "from": "org-startup",
+      "answers": [
+        "{\"reply\": \"I corrected Benn's name.\", \"summary\": \"Correct Benn's name\", \"graph\": null, \"ops\": \"set cto label=\\\"Benn Ruiz\\\"\"}"
+      ]
+    },
+    {
+      "id": "lanes-hiring",
+      "family": "lanes",
+      "kind": "create",
+      "prompt": "Hiring process in swimlanes for the manager, recruiting and HR",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew hiring across three lanes, from raising the role to the contract.\", \"summary\": \"Draw hiring swimlanes\", \"graph\": {\"style\": \"lanes\", \"nodes\": [{\"id\": \"need\", \"label\": \"Raise a role\", \"group\": \"manager\"}, {\"id\": \"advert\", \"label\": \"Post the advert\", \"group\": \"recruiting\"}, {\"id\": \"screen\", \"label\": \"Screen CVs\", \"group\": \"recruiting\"}, {\"id\": \"interview\", \"label\": \"Interview\", \"group\": \"manager\"}, {\"id\": \"offer\", \"label\": \"Make the offer\", \"group\": \"recruiting\"}, {\"id\": \"contract\", \"label\": \"Send the contract\", \"group\": \"hr\"}], \"edges\": [{\"from\": \"need\", \"to\": \"advert\"}, {\"from\": \"advert\", \"to\": \"screen\"}, {\"from\": \"screen\", \"to\": \"interview\"}, {\"from\": \"interview\", \"to\": \"offer\"}, {\"from\": \"offer\", \"to\": \"contract\"}], \"groups\": [{\"id\": \"manager\", \"label\": \"Hiring manager\"}, {\"id\": \"recruiting\", \"label\": \"Recruiting\"}, {\"id\": \"hr\", \"label\": \"HR\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "lanes-support",
+      "family": "lanes",
+      "kind": "create",
+      "prompt": "Support ticket handling in lanes",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew ticket handling across the customer, support and engineering lanes.\", \"summary\": \"Draw support swimlanes\", \"graph\": {\"style\": \"lanes\", \"nodes\": [{\"id\": \"ticket\", \"label\": \"Customer opens ticket\", \"group\": \"customer\"}, {\"id\": \"triage\", \"label\": \"Triage\", \"group\": \"l1\"}, {\"id\": \"solved\", \"label\": \"Solved?\", \"shape\": \"diamond\", \"group\": \"l1\"}, {\"id\": \"escalate\", \"label\": \"Investigate\", \"group\": \"l2\"}, {\"id\": \"reply\", \"label\": \"Reply to customer\", \"group\": \"l1\"}], \"edges\": [{\"from\": \"ticket\", \"to\": \"triage\"}, {\"from\": \"triage\", \"to\": \"solved\"}, {\"from\": \"solved\", \"to\": \"reply\", \"label\": \"yes\"}, {\"from\": \"solved\", \"to\": \"escalate\", \"label\": \"no\"}, {\"from\": \"escalate\", \"to\": \"reply\"}], \"groups\": [{\"id\": \"customer\", \"label\": \"Customer\"}, {\"id\": \"l1\", \"label\": \"Support\"}, {\"id\": \"l2\", \"label\": \"Engineering\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "lanes-expense",
+      "family": "lanes",
+      "kind": "create",
+      "prompt": "Expense claims in swimlanes",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew an expense claim across the employee, manager and finance lanes.\", \"summary\": \"Draw expense swimlanes\", \"graph\": {\"style\": \"lanes\", \"nodes\": [{\"id\": \"claim\", \"label\": \"Submit expense\", \"group\": \"emp\"}, {\"id\": \"approve\", \"label\": \"Approve\", \"group\": \"mgr\"}, {\"id\": \"pay\", \"label\": \"Reimburse\", \"group\": \"fin\"}], \"edges\": [{\"from\": \"claim\", \"to\": \"approve\"}, {\"from\": \"approve\", \"to\": \"pay\"}], \"groups\": [{\"id\": \"emp\", \"label\": \"Employee\"}, {\"id\": \"mgr\", \"label\": \"Manager\"}, {\"id\": \"fin\", \"label\": \"Finance\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "lanes-hiring-check",
+      "family": "lanes",
+      "kind": "edit",
+      "prompt": "Add a reference check before the offer",
+      "from": "lanes-hiring",
+      "answers": [
+        "{\"reply\": \"I put a reference check between the interview and the offer.\", \"summary\": \"Add reference check\", \"graph\": null, \"ops\": \"insert square id=refs label=\\\"Check references\\\" between interview offer\"}"
+      ]
+    },
+    {
+      "id": "lanes-support-rename",
+      "family": "lanes",
+      "kind": "edit",
+      "prompt": "Rename the Engineering lane to Product engineering",
+      "from": "lanes-support",
+      "answers": [
+        "{\"reply\": \"I renamed the engineering lane.\", \"summary\": \"Rename engineering lane\", \"graph\": null, \"ops\": \"set l2 label=\\\"Product engineering\\\"\"}"
+      ]
+    },
+    {
+      "id": "c4-banking",
+      "family": "c4",
+      "kind": "create",
+      "prompt": "C4 system context for internet banking",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the system context: the customer, internet banking and the two systems it uses.\", \"summary\": \"Draw banking context\", \"graph\": {\"style\": \"c4\", \"nodes\": [{\"id\": \"customer\", \"label\": \"Personal customer\", \"c4Kind\": \"person\", \"description\": \"Banks online\"}, {\"id\": \"ib\", \"label\": \"Internet banking\", \"c4Kind\": \"system\", \"description\": \"Lets customers see and pay\"}, {\"id\": \"core\", \"label\": \"Core banking\", \"c4Kind\": \"external\", \"description\": \"Accounts and transactions\"}, {\"id\": \"mail\", \"label\": \"Email system\", \"c4Kind\": \"external\", \"description\": \"Sends notices\"}], \"edges\": [{\"from\": \"customer\", \"to\": \"ib\", \"label\": \"views accounts\"}, {\"from\": \"ib\", \"to\": \"core\", \"label\": \"reads and writes\"}, {\"from\": \"ib\", \"to\": \"mail\", \"label\": \"sends email\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "c4-shop",
+      "family": "c4",
+      "kind": "create",
+      "prompt": "C4 container diagram for a web shop",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the shop's containers: the storefront, its API and the database.\", \"summary\": \"Draw shop containers\", \"graph\": {\"style\": \"c4\", \"nodes\": [{\"id\": \"buyer\", \"label\": \"Buyer\", \"c4Kind\": \"person\", \"description\": \"Buys online\"}, {\"id\": \"spa\", \"label\": \"Storefront\", \"c4Kind\": \"container\", \"tech\": \"React\", \"description\": \"The shop in a browser\"}, {\"id\": \"apic4\", \"label\": \"Shop API\", \"c4Kind\": \"container\", \"tech\": \"Node.js\", \"description\": \"Orders and catalogue\"}, {\"id\": \"dbc4\", \"label\": \"Shop database\", \"c4Kind\": \"database\", \"tech\": \"PostgreSQL\", \"description\": \"Products and orders\"}], \"edges\": [{\"from\": \"buyer\", \"to\": \"spa\", \"label\": \"uses\"}, {\"from\": \"spa\", \"to\": \"apic4\", \"label\": \"JSON over HTTPS\"}, {\"from\": \"apic4\", \"to\": \"dbc4\", \"label\": \"SQL\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "c4-banking-mobile",
+      "family": "c4",
+      "kind": "edit",
+      "prompt": "Add a mobile app the customer also uses",
+      "from": "c4-banking",
+      "answers": [
+        "{\"reply\": \"I added the mobile app beside internet banking, used by the customer.\", \"summary\": \"Add mobile app\", \"graph\": null, \"ops\": \"add square id=mobile label=\\\"Mobile app\\\" right-of:ib\\nconnect customer -> mobile label=\\\"uses\\\"\\nconnect mobile -> core label=\\\"reads and writes\\\"\"}",
+        "{\"reply\": \"I added the mobile app on the other side of internet banking, clear of the email system.\", \"summary\": \"Add mobile app\", \"graph\": null, \"ops\": \"add square id=mobile label=\\\"Mobile app\\\" left-of:ib\\nconnect customer -> mobile label=\\\"uses\\\"\\nconnect mobile -> core label=\\\"reads and writes\\\"\"}"
+      ]
+    },
+    {
+      "id": "c4-shop-rename",
+      "family": "c4",
+      "kind": "edit",
+      "prompt": "Call the API the Orders API",
+      "from": "c4-shop",
+      "answers": [
+        "{\"reply\": \"I renamed the API to Orders API.\", \"summary\": \"Rename API\", \"graph\": null, \"ops\": \"set apic4 label=\\\"Orders API\\\"\"}"
+      ]
+    },
+    {
+      "id": "frame-fill",
+      "family": "flowchart",
+      "kind": "create",
+      "prompt": "Draw the checkout steps in here",
+      "from": "frame",
+      "answers": [
+        "{\"reply\": \"I drew three checkout steps inside the frame.\", \"summary\": \"Draw checkout in frame\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"f-cart\", \"label\": \"Cart\"}, {\"id\": \"f-pay\", \"label\": \"Pay\"}, {\"id\": \"f-done\", \"label\": \"Done\", \"shape\": \"stadium\"}], \"edges\": [{\"from\": \"f-cart\", \"to\": \"f-pay\"}, {\"from\": \"f-pay\", \"to\": \"f-done\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "cycle-dev",
+      "family": "flowchart",
+      "kind": "create",
+      "prompt": "The product development cycle",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the development cycle as a ring of five stages.\", \"summary\": \"Draw development cycle\", \"graph\": {\"style\": \"cycle\", \"nodes\": [{\"id\": \"plan\", \"label\": \"Plan\"}, {\"id\": \"build\", \"label\": \"Build\"}, {\"id\": \"test\", \"label\": \"Test\"}, {\"id\": \"ship\", \"label\": \"Ship\"}, {\"id\": \"learn\", \"label\": \"Learn\"}], \"edges\": [{\"from\": \"plan\", \"to\": \"build\"}, {\"from\": \"build\", \"to\": \"test\"}, {\"from\": \"test\", \"to\": \"ship\"}, {\"from\": \"ship\", \"to\": \"learn\"}, {\"from\": \"learn\", \"to\": \"plan\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "arch-beside",
+      "family": "architecture",
+      "kind": "create",
+      "prompt": "Also draw the admin back office as a separate diagram",
+      "from": "arch-serverless",
+      "answers": [
+        "{\"reply\": \"I drew the back office as its own diagram beside the backend.\", \"summary\": \"Draw admin back office\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"admin\", \"label\": \"Admin\", \"shape\": \"actor\"}, {\"id\": \"panel\", \"label\": \"Admin panel\"}, {\"id\": \"reports\", \"label\": \"Reports DB\", \"shape\": \"cylinder\"}], \"edges\": [{\"from\": \"admin\", \"to\": \"panel\"}, {\"from\": \"panel\", \"to\": \"reports\"}]}, \"ops\": null}"
+      ]
+    }
+  ]
+}
