@@ -129,7 +129,7 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
 
 ## The API
 
-Every route is under `/api/media/app` and is for an app's own Worker, never a browser. Each request names
+Every route is under `/api/media/app` and is for an app's own Worker, never a browser. Two public reads sit beside them, with no key: a shared walkthrough's ([walkthroughs.md](walkthroughs.md)) and a tour's video ([tours.md](tours.md#the-route)). Each request names
 the app in `X-Media-App` and carries that app's key as `Authorization: Bearer <key>`, checked in constant
 time; a key speaks only for its own app. Answers are JSON except the bytes; errors are `{ "error" }`.
 `@liveworkspace/media`'s `createMediaClient` wraps each route.

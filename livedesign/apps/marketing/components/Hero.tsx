@@ -3,6 +3,7 @@ import { RAIL_CLEAR_PADDING } from '@livedesign/ui';
 import { HeroBoard } from './HeroBoard';
 import { HeroConnectors } from './HeroConnectors';
 import { HeroFan } from './HeroFan';
+import { HeroTourBoardCard, HeroTourCard } from './HeroTourCard';
 import { HeroSearch } from './HeroSearch';
 
 // The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"), intent-led: it asks
@@ -59,10 +60,10 @@ export function Hero() {
       </div>
       {/* The fan below `xl`; hidden, it never swaps (it holds off screen). */}
       <div className="xl:hidden">
-        <HeroFan />
+        <HeroFan tour={<HeroTourCard />} />
       </div>
       {/* Last in the tree, so its shuffle runs after the fan's; it sits behind the copy (z-10). */}
-      <HeroBoard />
+      <HeroBoard tour={<HeroTourBoardCard />} />
     </section>
   );
 }

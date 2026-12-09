@@ -1754,6 +1754,13 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Timing|Measured':
     'A key moment was timed: a document opening, a tab switch, a save, the live room connecting, or a page loading. Only the range it fell in is recorded, never the exact time.',
   'Element|Created': 'Someone made an element in a way other than placing it from the palette.',
+  'Intro|Opened':
+    'Someone pressed to watch the intro video, from its card in the landing hero (Card) or a chapter (Chapter).',
+  'Intro|Played': 'The intro video began playing after someone opened it.',
+  'Intro|Selected': 'Someone jumped to a chapter of the intro video in its player.',
+  'Intro|Ended': 'Someone watched the intro video through to its last frame.',
+  'Intro|Closed': 'Someone shut the intro video after it started and before it ended.',
+  'Intro|Refused': 'The intro video could not play (offline, or its file missing).',
   'Cta|Opened':
     'Someone followed a call to action on a public page (the landing page, a feature or comparison page, the help centre) and reached the New Document page.',
   'Cta|Created':

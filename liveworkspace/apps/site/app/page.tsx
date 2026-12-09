@@ -10,6 +10,8 @@ import { Apps } from '@/components/landing/Apps';
 import { HeroActions } from '@/components/landing/HeroActions';
 import { HeroAppGrid } from '@/components/landing/HeroAppGrid';
 import { HubArt } from '@/components/landing/HubArt';
+import { IntroTelemetry } from '@/components/landing/IntroTelemetry';
+import { TourBand, TourLink } from '@/components/landing/TourBand';
 import { Promises } from '@/components/landing/Promises';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
 import { listedApps } from '@/lib/apps';
@@ -109,6 +111,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              <TourLink />
               <HeroAppGrid apps={apps} steps={STEPS} />
             </div>
             <div className="lw-rise hidden [animation-delay:150ms] sm:block">
@@ -116,6 +119,9 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <IntroTelemetry>
+          <TourBand />
+        </IntroTelemetry>
 
         <Apps />
         <Together />

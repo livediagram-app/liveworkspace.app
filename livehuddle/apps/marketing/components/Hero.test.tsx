@@ -28,6 +28,14 @@ describe('the hero', () => {
     expect(html).toMatch(/href="\/#templates"[^>]*>Browse Templates/);
   });
 
+  it('shares the tour on a screen beside the calls to action', () => {
+    // liveworkspace/docs/specs/006-media/tours.md "In each hero".
+    expect(html).toMatch(
+      /Browse Templates<\/a><button[^>]*aria-haspopup="dialog"[^>]*aria-label="Watch the livehuddle tour, 2:13"/,
+    );
+    expect(html).toContain('Watch the tour');
+  });
+
   it('is a Space itself: no editor window, no script', () => {
     expect(html).not.toContain('Team Pod');
     expect(html).not.toContain('team-pod-light.svg');
@@ -78,8 +86,12 @@ describe('the hero', () => {
 
   // Work Tracker #438: only what is shown is fetched. Every piece and character is a background from one of two
   // Real 3D atlases, which a browser fetches only for an element it draws, so a hidden stage costs nothing.
-  it('draws everything from the two Real 3D atlases, and fetches nothing else', () => {
-    expect(html).not.toMatch(/<img /);
+  it('draws everything from the two Real 3D atlases and the tour’s poster, and fetches nothing else', () => {
+    // The one picture is the tour's poster, lazy, on its screen beside the calls to action.
+    const imgs = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]).toContain('src="/tour-poster.webp"');
+    expect(imgs[0]).toContain('loading="lazy"');
     expect(html).toContain(`url(${HERO_FURNITURE_HREF})`);
     expect(html).toContain(`url(${HERO_CAST_HREF})`);
     // A rug's own patterns aside (url(#...), inside its inline drawing).

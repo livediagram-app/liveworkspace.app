@@ -101,3 +101,6 @@ export {
 export * from '@liveworkspace/ui';
 // The loaders' shared motion clock, for this product's loading screens' own loops.
 export { firstPaintAt, useLoopPhase } from '@liveworkspace/ui/build-animation-kit';
+
+// The landing page tour's events (liveworkspace/docs/specs/006-media/tours.md "Telemetry").
+export { INTRO_TELEMETRY } from './intro-telemetry';

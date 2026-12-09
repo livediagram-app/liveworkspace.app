@@ -29,6 +29,15 @@ export const PLATFORM_OWN_TELEMETRY_EVENTS = {
   // A token minted on liveworkspace.app's OAuth pages (liveworkspace/docs/specs/021-mcp/mcp.md): an AI tool connected
   // through the one MCP's consent page (`MCP`), or an app's CLI signed in there or on the device page (`Cli`).
   'Token·Created': ['MCP', 'Cli'],
+  // The front door's tour, the platform's intro video (liveworkspace/docs/specs/006-media/tours.md "Telemetry"): pressed
+  // to watch from the band's poster (`Card`) or a chapter, started, a chapter jumped to in the player, watched to the
+  // end, shut early, or unable to play. The products' landing pages send the same under their own `Intro`.
+  'Intro·Opened': ['Card', 'Chapter'],
+  'Intro·Played': [null],
+  'Intro·Selected': ['Chapter'],
+  'Intro·Ended': [null],
+  'Intro·Closed': [null],
+  'Intro·Refused': [null],
 } as const satisfies Record<string, readonly (string | null)[]>;
 
 const TYPES = PLATFORM_OWN_TELEMETRY_EVENTS as Record<string, readonly (string | null)[]>;

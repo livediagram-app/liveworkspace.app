@@ -21,6 +21,7 @@ import {
 import { NON_MARKETING_SEGMENTS, SIGNED_IN_HINT_COOKIE } from '@livehuddle/api-schema';
 import { viewTransitionGuardScript } from '@liveworkspace/marketing-site/lib/view-transition-guard';
 import { marketingSilentSignInScript } from '@liveworkspace/marketing-site/lib/silent-sign-in';
+import { IntroTelemetry } from '@/components/IntroTelemetry';
 
 // Skips a view transition into this product's other apps (viewTransitionGuardScript).
 const VIEW_TRANSITION_GUARD_SCRIPT = trustedConstant(
@@ -173,7 +174,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd data={JSON_LD} />
         <PageViewBoot />
         <WebVitalsBoot />
-        {children}
+        <IntroTelemetry>{children}</IntroTelemetry>
       </body>
     </html>
   );
