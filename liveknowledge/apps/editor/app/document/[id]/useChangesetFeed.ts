@@ -18,7 +18,9 @@ import {
   pageHidden,
 } from '@liveworkspace/workbench/lib/changeset-unseen';
 import { admitChangesetOp, type ChangesetSeen } from '@liveworkspace/workbench/lib/changeset-seen';
+import { agentRowName } from '@/lib/agent-presence-rows';
 import {
+  authorNameOf,
   changesetToastCopy,
   coalesceChangesetToast,
   undoneCopy,
@@ -108,7 +110,11 @@ export function useChangesetFeed(opts: {
       // so a save never claims it before its content is on screen (useChangesetSeen).
       // Shown as a person's edit is (liveworkspace/docs/specs/011-workbench/peer-activity.md "Whose changes"), read
       // before it is applied so a removed element's ghost keeps its old bounds.
-      revealAgentChangeset(reveals, op, readBox);
+      revealAgentChangeset(
+        reveals,
+        { ...op, author: { ...op.author, name: authorNameOf(op) } },
+        readBox,
+      );
       applyRemoteOp(remoteRoomOp(op));
       foldRemoteOpIntoBaseline(saveBaseline, op);
       countAppliedOp();
@@ -179,6 +185,7 @@ export function useChangesetFeed(opts: {
         (tabId, rev) =>
           loadedTabIdsRef.current.has(tabId) && rev > (seenRef.current.get(tabId) ?? 0),
         undoingRef.current,
+        agentRowName,
       );
       for (const entry of missed) {
         toastsRef.current.set(entry.key, entry);

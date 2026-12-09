@@ -45,7 +45,7 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
   await setPageHidden(page, false);
   const toast = page
     .getByRole('status')
-    .filter({ hasText: 'Webber Takken changed 1 element: add payment service' });
+    .filter({ hasText: "Webber Takken's Agent changed 1 element: add payment service" });
   await expect(toast).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('agent-changeset-toast.png') });
 
