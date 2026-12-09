@@ -21,7 +21,10 @@ import { CanvasPatternContext } from '@/components/canvas/canvas-pattern-context
 import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
-import { ChangesetRevealContext } from '@/components/canvas/ChangesetRevealOverlay';
+import {
+  ChangesetRevealContext,
+  RevealShowContext,
+} from '@/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusContext } from '@/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
@@ -485,32 +488,36 @@ export function EditorView() {
                                                   <ChangesetRevealContext.Provider
                                                     value={ctx.changesetReveals}
                                                   >
-                                                    {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                                                    <AgentFocusContext.Provider
-                                                      value={ctx.agentFocusByElement}
+                                                    <RevealShowContext.Provider
+                                                      value={ctx.showReveal}
                                                     >
-                                                      {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md),
-                                                nor for a Community visitor (docs/specs/025-community/community.md). */}
-                                                      <CommentBadgesContext.Provider
-                                                        value={
-                                                          !(embedMode && isReadOnly) &&
-                                                          !sessionCommunity
-                                                        }
+                                                      {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                                      <AgentFocusContext.Provider
+                                                        value={ctx.agentFocusByElement}
                                                       >
-                                                        {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
-                                                        {/* A connected tab's page stands in the board's place (connected-tabs.md). */}
-                                                        {ctx.activeTabConnected &&
-                                                        !ctx.identityOnlyScreenOpen ? (
-                                                          <ConnectedTabHost />
-                                                        ) : (
-                                                          <SuppressElementIndicators
-                                                            when={embedMode}
-                                                          >
-                                                            <EditorCanvasHost />
-                                                          </SuppressElementIndicators>
-                                                        )}
-                                                      </CommentBadgesContext.Provider>
-                                                    </AgentFocusContext.Provider>
+                                                        {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md),
+                                                nor for a Community visitor (docs/specs/025-community/community.md). */}
+                                                        <CommentBadgesContext.Provider
+                                                          value={
+                                                            !(embedMode && isReadOnly) &&
+                                                            !sessionCommunity
+                                                          }
+                                                        >
+                                                          {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
+                                                          {/* A connected tab's page stands in the board's place (connected-tabs.md). */}
+                                                          {ctx.activeTabConnected &&
+                                                          !ctx.identityOnlyScreenOpen ? (
+                                                            <ConnectedTabHost />
+                                                          ) : (
+                                                            <SuppressElementIndicators
+                                                              when={embedMode}
+                                                            >
+                                                              <EditorCanvasHost />
+                                                            </SuppressElementIndicators>
+                                                          )}
+                                                        </CommentBadgesContext.Provider>
+                                                      </AgentFocusContext.Provider>
+                                                    </RevealShowContext.Provider>
                                                   </ChangesetRevealContext.Provider>
                                                   {ctx.plan.openItemId ||
                                                   ctx.plan.editingType ||

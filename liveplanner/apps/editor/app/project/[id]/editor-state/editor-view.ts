@@ -70,6 +70,8 @@ export function buildEditorView(slices: {
     workbench: env.workbench,
     // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
     changesetReveals: persistenceSlice.changesetFeed.reveals,
+    // Brings a reveal's elements into view, for the overlay's off-screen chip.
+    showReveal: persistenceSlice.changesetFeed.showReveal,
     // What the agents present name in focus on the active tab, for the focus rings.
     agentFocusByElement: commentsSlice.agentFocusByElement,
     plan: planSlice.plan,

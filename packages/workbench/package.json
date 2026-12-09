@@ -1083,7 +1083,11 @@
     "./lib/collaborator-roster": "./src/lib/collaborator-roster.ts",
     "./hooks/collab/peer-drag-previews": "./src/hooks/collab/peer-drag-previews.ts",
     "./components/chrome/TabPresenceStack": "./src/components/chrome/TabPresenceStack.tsx",
-    "./styles/peer-activity.css": "./src/styles/peer-activity.css"
+    "./styles/peer-activity.css": "./src/styles/peer-activity.css",
+    "./lib/peer-reveals": "./src/lib/peer-reveals.ts",
+    "./lib/cursor-glide": "./src/lib/cursor-glide.ts",
+    "./hooks/collab/usePeerEditReveals": "./src/hooks/collab/usePeerEditReveals.ts",
+    "./components/canvas/ChangesetRevealOverlay": "./src/components/canvas/ChangesetRevealOverlay.tsx"
   },
   "scripts": {
     "lint": "oxlint",

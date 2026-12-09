@@ -86,6 +86,9 @@ export function receiveRoomOp(
     if (op.kind === 'el' && !loadedTabIdsRef.current.has(op.tabId)) return;
     if (op.kind === 'tab') markTabLoaded(op.tabId);
     // A dragger's real change has arrived: their live preview has done its job.
+    // A person's edit is revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), read
+    // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
+    opts.receivePeerEdit?.(from, op);
     endPeerDragPreview(from);
     // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
     // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element

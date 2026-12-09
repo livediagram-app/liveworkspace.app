@@ -25,6 +25,9 @@ import { USER_PREFERENCES_STORAGE_KEY } from '@livehuddle/telemetry-client';
 import { preferencesStore } from './preferences-sync';
 
 export type UserPreferences = {
+  // Highlight Others' Changes (liveworkspace/docs/specs/011-workbench/peer-activity.md): absent or true marks a
+  // person's edit where it lands; false leaves it unmarked. A common setting, the same in every app.
+  highlightPeerChanges?: boolean;
   // (`autoRebindArrows`, the Auto-Attach Arrows switch, left livehuddle in Work Tracker #423 part 4: arrows
   // always reattach after a move, and a stored value stays in old browsers' storage, unread.)
   // When `false`, `track()` in lib/telemetry is a no-op (the user

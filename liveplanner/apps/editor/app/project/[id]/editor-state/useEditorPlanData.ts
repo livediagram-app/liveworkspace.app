@@ -1,4 +1,7 @@
 import { planHidesCursors } from '@/lib/plan-cursors';
+import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { elementBounds } from '@liveplanner/project';
+import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { noteStatusWrite } from '@/lib/write-up-trigger';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
 import { usePlanPresence } from '@/hooks/plan/usePlanPresence';
@@ -257,6 +260,17 @@ export function useEditorPlanData(
   });
 
   const roomFullNotice = useRoomFullNotice(toast.warning);
+  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
+  // the changeset outlines use.
+  const peerEdits = usePeerEditReveals({
+    store: changesetFeed.reveals,
+    readBox: (tabId, id) => {
+      const tab = tabsRef.current.find((t) => t.id === tabId);
+      const el = tab?.elements.find((e) => e.id === id);
+      return tab && el ? elementBounds(el, tab.elements) : null;
+    },
+    isDragging: isPeerDragging,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -307,6 +321,8 @@ export function useEditorPlanData(
       await resyncFromServer();
     },
     receiveChangeset: changesetFeed.receiveChangeset,
+    receivePeerEdit: peerEdits.receivePeerEdit,
+    receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-project/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
     receiveTabSaved: (tab, rev, digest) => {
