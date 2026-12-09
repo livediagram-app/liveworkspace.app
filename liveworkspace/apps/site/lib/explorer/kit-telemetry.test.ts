@@ -37,7 +37,7 @@ afterEach(() => {
 describe('a project kit’s steps', () => {
   it('count for liveworkspace.app itself, even while the page speaks for an app', () => {
     telemetry.setExplorerConsent(true);
-    telemetry.setExplorerSender('liveplanner', 'app');
+    telemetry.setExplorerSender('liveplanner');
     telemetry.trackKit('Started', 'SoftwareProject');
     telemetry.trackKit('Retried', 'SoftwareProject');
     telemetry.trackKit('Completed', 'SoftwareProject');

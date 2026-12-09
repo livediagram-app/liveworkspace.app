@@ -1,7 +1,7 @@
 'use client';
 
 // Recent on Home's dashboard (one-explorer.md "The movable widgets"): what the person opened or made lately and no
-// section above shows, newest first. Wide, app filter chips (each app's prism and logotype, with how many) over a grid
+// section above shows, newest first. Wide, app chips (each app's prism and logotype, with how many) over a grid
 // of preview cards; narrow, rows. Recent is the dashboard's elastic widget: beside a taller column it shows the whole
 // rows of cards that fit the height it is given (never a cut card), at least two (four rows narrow); alone, three rows
 // of cards (eight rows narrow). The chosen chip is kept in this browser.
@@ -94,7 +94,6 @@ export function RecentWidget({
   recent,
   look,
   elastic,
-  showApp,
   editBar,
   loading = false,
   liveOf,
@@ -106,7 +105,6 @@ export function RecentWidget({
   look: Look;
   /** Beside a taller column: fill the height given, in whole rows. */
   elastic: boolean;
-  showApp: boolean;
   editBar?: ReactNode;
   loading?: boolean;
   /** Its live call, or someone else's edit just now: the red Live mark on the card. */
@@ -130,7 +128,7 @@ export function RecentWidget({
     return out;
   }, [recent, hostApp]);
   // A chip whose app has nothing here any more falls back to All.
-  const filter = showApp && chosen !== 'all' && counts.has(chosen) ? chosen : 'all';
+  const filter = chosen !== 'all' && counts.has(chosen) ? chosen : 'all';
   const shown = useMemo(
     () =>
       filter === 'all' ? recent : recent.filter((a) => appOfCandidate(a.item, hostApp) === filter),
@@ -162,7 +160,7 @@ export function RecentWidget({
     Math.ceil(fits.length / cols) * (wide ? CARD_H + GAP : ROW_H + 4) + (wide ? 16 : 0);
   const tail = elastic && !stretch && measured && box.height - usedHeight >= TAIL_MIN;
   const chips =
-    showApp && counts.size > 1 ? (
+    counts.size > 1 ? (
       <AppChips
         counts={counts}
         total={recent.length}
@@ -223,7 +221,6 @@ export function RecentWidget({
                     item={a.item}
                     activity={a}
                     wide={wide}
-                    showApp={showApp}
                     live={liveOf?.(a.item.id) ?? null}
                   />
                 ) : (
@@ -245,7 +242,7 @@ export function RecentWidget({
   );
 }
 
-/** The app filter: All, then a chip per app with items here (its prism and logotype, and how many). */
+/** The app chips: All, then a chip per app with items here (its prism and logotype, and how many). */
 function AppChips({
   counts,
   total,
@@ -341,13 +338,11 @@ const RecentCard = memo(function RecentCard({
   item,
   activity,
   wide,
-  showApp,
   live,
 }: {
   item: ShownItem;
   activity: Activity<Candidate>;
   wide: boolean;
-  showApp: boolean;
   live: LiveInfo | null;
 }) {
   const handle = useHomeItem(item);
@@ -372,7 +367,7 @@ const RecentCard = memo(function RecentCard({
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex min-w-0 items-center gap-1.5">
-              <NameLead item={item} showApp={showApp} />
+              <NameLead item={item} />
               <HomeItemName
                 handle={handle}
                 item={item}
@@ -412,7 +407,7 @@ const RecentCard = memo(function RecentCard({
         </span>
         <span className="flex min-w-0 flex-col gap-0.5 px-3 py-2.5">
           <span className="flex min-w-0 items-center gap-1.5">
-            <NameLead item={item} showApp={showApp} />
+            <NameLead item={item} />
             <HomeItemName
               handle={handle}
               item={item}

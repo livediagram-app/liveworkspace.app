@@ -2,8 +2,7 @@
 
 // The pane header (livediagram's PaneHeader): Back (the back bar's chevron, where there is a level above) and the title on the left; on the right the
 // section's own actions, the List / Card / Details toggle, Help (where the host has an article for the view), and
-// Create (New <kind> and New Folder as two tiles in one menu where both apply, else the one button). Which apps' items
-// show is the page header's scope toggle (HeaderScope.tsx, Work Tracker 1571), never the pane's. A phone's one-row
+// Create (New <kind> and New Folder as two tiles in one menu where both apply, else the one button). A phone's one-row
 // toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the section's actions at the left, New at the right, Help
 // left to the page (the team's ⋯ menu), `leading` on its own row under it. A list's lens chips (`chips`) lead the
 // controls' row, a title moving to its own line above it (Work Tracker 1607).

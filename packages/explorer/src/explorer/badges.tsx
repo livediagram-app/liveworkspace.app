@@ -1,8 +1,7 @@
 'use client';
 
 // The marks an item carries in rows, cards and its menu header (liveplanner's project-badges.tsx): the
-// visibility badge (Public, Shared, Team, Private), Made by AI, the folder chip, and, in the All filter,
-// which app it belongs to; and a Plan card's status chip on its Inbox rows.
+// visibility badge (Public, Shared, Team, Private), Made by AI, the folder chip, which app it belongs to; and a Plan card's status chip on its Inbox rows.
 
 import { memo, type MouseEvent } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';

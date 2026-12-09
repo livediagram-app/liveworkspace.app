@@ -115,7 +115,7 @@ export function ExtrasProvider({
 }: ExtrasProps & { children: ReactNode }) {
   const core = useOptionalExplorer();
   const people = usePeopleStore(accounts);
-  const sharedCount = useSharedCount(core!.client, core!.app, core!.filter, core!.epoch);
+  const sharedCount = useSharedCount(core!.client, core!.epoch);
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(NO_LEAVING);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const slideOut = useCallback((id: string, run: () => void) => {

@@ -150,9 +150,9 @@ export const HomePreview = memo(function HomePreview({
   );
 });
 
-/** The name row's lead: the app's mark (under All Apps), and Made by AI after the name. */
-export function NameLead({ item, showApp }: { item: ShownItem; showApp: boolean }) {
-  return showApp ? <AppMark app={item.app} size={14} /> : null;
+/** The name row's lead: the app's mark. */
+export function NameLead({ item }: { item: ShownItem }) {
+  return <AppMark app={item.app} size={14} />;
 }
 
 export function AiMark({ item }: { item: ShownItem }) {

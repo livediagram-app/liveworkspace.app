@@ -14,7 +14,6 @@ import {
 import type { Item } from '@liveworkspace/index-client';
 import Link from 'next/link';
 import { BrandMark, ProductNavLinks, useCommunityEnabled } from '@livehuddle/ui';
-import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { leaveArchivedItem } from '@liveworkspace/workbench/lib/archived';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { MovablePanel } from '@/components/primitives/MovablePanel';
@@ -39,9 +38,8 @@ import { trashOpenDocument } from '@/lib/document-delete-undo';
 import { cloudSyncHost } from '@/components/dialogs/settings/settings-panel-host';
 import type { ExplorerProps } from './Explorer.types';
 
-// The filter's logos: this app's own, and liveworkspace's for All.
-const renderAppLogo: RenderAppLogo = (app) =>
-  app === 'all' ? <BrandMark accentColor={PLATFORM_SITE.accent} /> : <BrandMark />;
+// An app's logo (New's choices, Search's results): this app's own mark.
+const renderAppLogo: RenderAppLogo = () => <BrandMark />;
 
 // The popover hangs from its button and is never dragged.
 const NO_MOVE = () => {};

@@ -30,13 +30,13 @@ afterEach(() => {
 });
 
 describe("the Explorer's telemetry on liveworkspace.app", () => {
-  it('counts for the app the page shows, or liveworkspace.app for All Apps, in one batch each', () => {
+  it('counts for the app the person came from, or liveworkspace.app in no app, in one batch each', () => {
     t.setExplorerConsent(true);
-    t.setExplorerSender('liveplanner', 'app');
+    t.setExplorerSender('liveplanner');
     t.trackViewToggled('ExplorerViewCard');
     t.trackHome('Loaded', 'Retry');
     t.trackLens('OpensIn');
-    t.setExplorerSender('liveplanner', 'all');
+    t.setExplorerSender(null);
     t.trackWelcomeOpened();
     expect(fetchMock).not.toHaveBeenCalled();
     vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
@@ -60,7 +60,7 @@ describe("the Explorer's telemetry on liveworkspace.app", () => {
 
   it('counts a Share dialog’s events for the item’s own app, a revoke under its noun', () => {
     t.setExplorerConsent(true);
-    t.setExplorerSender('liveplanner', 'all');
+    t.setExplorerSender(null);
     t.trackShare('Removed', 'ShareLink', item('liveplanner'));
     t.trackShare('Removed', 'ShareLink', item('livedesign'));
     t.trackShare('Copied', 'EmbedCode', item('livedesign'));
@@ -78,7 +78,7 @@ describe("the Explorer's telemetry on liveworkspace.app", () => {
   });
 
   it('sends the Inbox’s visit as Activity·Opened, even when it opens before the setting is read', () => {
-    t.setExplorerSender('liveplanner', 'app');
+    t.setExplorerSender('liveplanner');
     // Landing on /explorer/inbox: the Inbox reports its visit before the person's setting comes back.
     t.trackInbox('Opened');
     t.setExplorerConsent(true);
@@ -102,7 +102,7 @@ describe("the Explorer's telemetry on liveworkspace.app", () => {
 
   it("sends Home's picks as Home·Selected: Most Used, Recent and See More", () => {
     t.setExplorerConsent(true);
-    t.setExplorerSender('livediagram', 'app');
+    t.setExplorerSender('livediagram');
     t.trackHome('Selected', 'MostUsed');
     t.trackHome('Selected', 'Recent');
     t.trackHome('Selected', 'SeeMore');

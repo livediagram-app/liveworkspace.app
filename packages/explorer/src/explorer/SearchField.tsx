@@ -10,7 +10,6 @@
 
 import { useMemo, useRef, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { LensContext } from '../lens';
-import { APP_KINDS } from '@liveworkspace/index-client';
 import { isComposingKey } from '@liveworkspace/ui';
 import { SearchIcon } from '../ui/icons';
 import { lensViewOf } from '../views';
@@ -47,10 +46,8 @@ type SearchFieldSize = keyof typeof SIZES;
 
 /** The lens's parsing context for the view on screen. */
 export function useLensContext(): LensContext {
-  const { view, teams, lensTemplates, lensModes, app, filter } = useExplorer();
+  const { view, teams, lensTemplates, lensModes } = useExplorer();
   const kind = lensViewOf(view.kind) ?? 'aggregate';
-  // Held to the host's own app, a list offers no Opens in chip.
-  const oneApp = filter === 'app' ? APP_KINDS[app] : null;
   // Offline's list keeps no template, maker or mode, so it offers no chip for them.
   const local = view.kind === 'offline';
   return useMemo(
@@ -59,10 +56,9 @@ export function useLensContext(): LensContext {
       teams: teams.map((t) => ({ id: t.id, name: t.name })),
       templates: lensTemplates,
       modes: lensModes,
-      oneApp,
       local,
     }),
-    [kind, teams, lensTemplates, lensModes, oneApp, local],
+    [kind, teams, lensTemplates, lensModes, local],
   );
 }
 

@@ -123,7 +123,7 @@ describe('the Image Gallery', () => {
     });
     page(
       { kind: 'gallery' },
-      { gallery: host, filter: 'all', newApps: ['livediagram', 'livedocuments'] },
+      { gallery: host, inApp: false, newApps: ['livediagram', 'livedocuments'] },
     );
     await screen.findByText('photo-1.png');
     expect(await screen.findAllByRole('button', { name: 'Used in 1 file' })).toHaveLength(2);

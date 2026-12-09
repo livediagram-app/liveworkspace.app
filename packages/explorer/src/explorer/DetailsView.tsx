@@ -12,10 +12,13 @@
 // table how many there are (aria-rowcount, -1 while more are still to load).
 
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { FOLDER_PREVIEW_IDS_MAX, type Folder } from '@liveworkspace/index-client';
+import {
+  FOLDER_PREVIEW_IDS_MAX,
+  type Folder,
+  type FolderPreview,
+} from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
-import { useFolderPreviews, type ShownFolderPreview } from '../data/useFolderPreviews';
-import { elsewhereLabel } from './FolderMosaic';
+import { useFolderPreviews } from '../data/useFolderPreviews';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
@@ -101,7 +104,6 @@ const FIRST_BODY_ROW = 2;
 export function DetailsView({
   folders,
   items,
-  options,
   hasMore,
   loadingMore,
   onLoadMore,
@@ -109,14 +111,15 @@ export function DetailsView({
 }: {
   folders: Folder[];
   items: ShownItem[];
-  options: RowOptions;
+  // The layouts' shared options: the Details columns say all of it, so none is read here.
+  options?: RowOptions;
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
   // The list's identity: a new one cascades in.
   resetKey?: string;
 }) {
-  const { renamingId, client, app, filter, epoch, placedEpoch, words } = useExplorer();
+  const { renamingId, client, epoch, placedEpoch, words } = useExplorer();
   const [sort, sortBy] = useDetailsSort();
   const cascade = useCascade(resetKey);
   // What each folder holds, for its Size cell and a sort by size (one batched request for this level's folders).
@@ -127,7 +130,6 @@ export function DetailsView({
   const previews = useFolderPreviews({
     client,
     folderIds,
-    app: filter === 'all' ? null : app,
     epoch,
     placedEpoch,
   });
@@ -181,7 +183,6 @@ export function DetailsView({
           folder={f}
           renaming={renamingId === f.id}
           itemCount={previews.get(f.id)?.itemCount}
-          elsewhere={previews.get(f.id)?.elsewhere?.itemCount}
           preview={previews.get(f.id)}
           one={words.lowerOne}
           many={words.lowerMany}
@@ -195,7 +196,6 @@ export function DetailsView({
           rowIndex={i + FIRST_BODY_ROW}
           item={item}
           renaming={renamingId === item.id}
-          options={options}
         />,
       );
     }
@@ -264,7 +264,6 @@ const DetailsFolderRow = memo(function DetailsFolderRow({
   folder: f,
   renaming,
   itemCount,
-  elsewhere,
   preview,
   one,
   many,
@@ -273,10 +272,8 @@ const DetailsFolderRow = memo(function DetailsFolderRow({
   folder: Folder;
   renaming: boolean;
   itemCount: number | undefined;
-  // With none of this app's, how many other apps' items it holds.
-  elsewhere?: number;
   // What is inside, for its glyph and app badges (one-explorer.md "What a folder holds, at a glance").
-  preview?: ShownFolderPreview;
+  preview?: FolderPreview;
   one: string;
   many: string;
 }) {
@@ -333,8 +330,6 @@ const DetailsFolderRow = memo(function DetailsFolderRow({
       >
         {itemCount === undefined ? (
           <NoValue label={NOT_COUNTED} />
-        ) : itemCount === 0 && elsewhere ? (
-          <span data-folder-elsewhere={elsewhere}>{elsewhereLabel(elsewhere)}</span>
         ) : (
           <span data-folder-held="">{formatHeld(itemCount, one, many)}</span>
         )}
@@ -361,12 +356,10 @@ const DetailsRow = memo(function DetailsRow({
   rowIndex,
   item,
   renaming,
-  options,
 }: {
   rowIndex: number;
   item: ShownItem;
   renaming: boolean;
-  options: RowOptions;
 }) {
   const { Link, renderThumbnail, renderItemMark } = useExplorer();
   const { leaving, prefetchThumbnail } = useExtras();
@@ -414,7 +407,7 @@ const DetailsRow = memo(function DetailsRow({
         >
           <ItemIcon />
         </span>
-        {options.showApp ? <AppMark app={item.app} /> : null}
+        <AppMark app={item.app} />
         {renderItemMark?.(item, 'title')}
         {renaming ? (
           <InlineRenameInput

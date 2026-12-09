@@ -1,6 +1,5 @@
-// The words the Explorer says about what it lists. liveplanner's Explorer says "plan" everywhere; here each
-// app's own kind (Canvas, Plan, Document, Design) takes its place, and the All filter, which mixes every app,
-// says "file". New always makes the host app's kind, whatever the filter shows.
+// The words the Explorer says about what it lists. Its lists mix every app's items, so they say "file"; each
+// app's own kind (Canvas, Plan, Document, Design) names what New makes in that app.
 
 import {
   APP_KINDS,
@@ -9,9 +8,6 @@ import {
   type Kind,
 } from '@liveworkspace/index-client';
 import { REGISTERED_APP_SITES, type Site } from '@liveworkspace/sites';
-
-// What the Explorer lists: this app's items, or every app's.
-export type AppFilter = 'app' | 'all';
 
 export type Words = {
   // "Plan", "Plans": a title or a button ("New Plan").
@@ -57,16 +53,12 @@ export function scopeWords(app?: App): ScopeWords {
   return app && APP_KINDS[app] === 'knowledgebase' ? PAGE_SCOPE : TAB_SCOPE;
 }
 
-/** The words for a list that mixes every app's items. */
+/** The words for the Explorer's lists, which mix every app's items ("12 files" sums them all). */
 export const FILE_WORDS = words('File', 'Files');
 
-/** The words a list uses: the app's kind, or "file" while it shows every app ("12 files" sums them all). */
-export function listWords(app: App, filter: AppFilter): Words {
-  return filter === 'all' ? FILE_WORDS : kindWords(app);
-}
-
 // Home's hero: the question after the greeting ("Good morning, what are you planning today?") and the lead
-// under it. Each app's kind has its own; a host can pass its own through <Explorer heroWords>.
+// under it. It follows the app the Explorer is in, as the tiles and backdrop do: each app's kind has its own, and in no
+// app it asks about every app's work. A host can pass its own through <Explorer heroWords>.
 export type HeroWords = { question: string; lead: string };
 
 const LEAD = 'Jump back into what you use most, or start something new.';
@@ -80,12 +72,12 @@ const HERO_WORDS: Record<Kind, HeroWords> = {
   knowledgebase: { question: 'what are you writing down today?', lead: LEAD },
 };
 
-// The hero while the list mixes every app: no one kind's verb.
+// The hero in no app: no one kind's verb.
 const ALL_HERO_WORDS: HeroWords = { question: 'what are you working on today?', lead: LEAD };
 
-/** The hero's words for one app's kind, or every app's while the All filter shows them all. */
-export function heroWords(app: App, filter: AppFilter = 'app'): HeroWords {
-  return filter === 'all' ? ALL_HERO_WORDS : HERO_WORDS[APP_KINDS[app]];
+/** The hero's words: the app's kind in an app, every app's in no app. */
+export function heroWords(app: App, inApp = true): HeroWords {
+  return inApp ? HERO_WORDS[APP_KINDS[app]] : ALL_HERO_WORDS;
 }
 
 /** The greeting by the reader's hour: morning from 5 to 11, afternoon from 12 to 17, evening the rest. */
@@ -95,7 +87,7 @@ export function heroGreeting(hour: number): string {
   return 'Good evening,';
 }
 
-/** The site an app lives on, for its mark (name and accent) on a row in the All filter. */
+/** The site an app lives on, for its mark (name and accent) on a row. */
 export function siteOf(app: App): Site {
   const site = REGISTERED_APP_SITES.find((s) => s.id === `${app}.app`);
   // Every app has a site (a test pins it); the fallback keeps a new app from crashing a row.

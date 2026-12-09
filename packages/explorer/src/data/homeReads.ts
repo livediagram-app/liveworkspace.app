@@ -16,12 +16,10 @@
 import {
   LIST_LIMIT_MAX,
   NEWEST_MAX,
-  type App,
   type HomeDash,
   type IndexClient,
   type Item,
 } from '@liveworkspace/index-client';
-import type { AppFilter } from '../words';
 
 /** Recent's first page and its Most Used. */
 type RecentAsk = { limit: number; used: number };
@@ -57,27 +55,25 @@ type Batch<A, R> = { waiters: Waiter<A, R>[] };
 const abortError = () => new DOMException('The read was cancelled.', 'AbortError');
 
 /**
- * One request for the asks made under the same key in the same tick. `run` gets every live ask and a signal that
+ * One request for the asks made of the same client in the same tick (every read asks across every app). `run` gets every live ask and a signal that
  * aborts only when every asker has aborted; each asker gets the shared answer back.
  */
 function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal) => Promise<R>) {
-  const open = new WeakMap<IndexClient, Map<string, Batch<A, R>>>();
-  return (client: IndexClient, key: string, ask: A, signal?: AbortSignal): Promise<R> =>
+  const open = new WeakMap<IndexClient, Batch<A, R>>();
+  return (client: IndexClient, ask: A, signal?: AbortSignal): Promise<R> =>
     new Promise<R>((resolve, reject) => {
       if (signal?.aborted) return reject(abortError());
       const waiter: Waiter<A, R> = { ask, resolve, reject, signal };
       signal?.addEventListener('abort', () => reject(abortError()), { once: true });
-      let byKey = open.get(client);
-      if (!byKey) open.set(client, (byKey = new Map<string, Batch<A, R>>()));
-      const batch = byKey.get(key);
+      const batch = open.get(client);
       if (batch) {
         batch.waiters.push(waiter);
         return;
       }
       const fresh: Batch<A, R> = { waiters: [waiter] };
-      byKey.set(key, fresh);
+      open.set(client, fresh);
       queueMicrotask(() => {
-        byKey.delete(key);
+        open.delete(client);
         const live = fresh.waiters.filter((w) => !w.signal?.aborted);
         if (live.length === 0) return;
         const controller = new AbortController();
@@ -108,78 +104,63 @@ function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal
     });
 }
 
-const scopeKey = (app: App, filter: AppFilter) => (filter === 'app' ? app : '*');
-const appOf = (app: App, filter: AppFilter) => (filter === 'app' ? { app } : {});
+const homeBatch = batcher<HomeAsk, HomeAnswer>(async (client, asks, signal) => {
+  const recents = asks.flatMap((a) => (a.recent ? [a.recent] : []));
+  const mines = asks.flatMap((a) => (a.mine ? [a.mine] : []));
+  const recent =
+    recents.length > 0
+      ? {
+          limit: Math.max(...recents.map((r) => r.limit)),
+          used: Math.max(...recents.map((r) => r.used)),
+        }
+      : null;
+  const mine = mines.length > 0 ? Math.min(Math.max(...mines), LIST_LIMIT_MAX) : undefined;
+  const any = asks.some((a) => a.any);
+  const newests = asks.flatMap((a) => (a.newest ? [a.newest] : []));
+  const newest = newests.length > 0 ? Math.min(Math.max(...newests), NEWEST_MAX) : undefined;
+  // The dashboard rides along when any asker of the tick wants it.
+  const dash = asks.some((a) => a.dash) ? true : undefined;
+  // Recent's page carries the others; without it, the smallest page of everything that opens carries them, and
+  // itself says whether anything does.
+  const res = await client.listItems(
+    recent
+      ? {
+          view: 'recent',
+          limit: recent.limit,
+          used: recent.used,
+          mine,
+          any: any || undefined,
+          newest,
+          dash,
+        }
+      : { view: 'search', limit: 1, mine, newest, dash },
+    { signal },
+  );
+  const answer: HomeAnswer = {};
+  if (recent)
+    answer.recent = {
+      items: res.items,
+      nextCursor: res.nextCursor,
+      mostUsed: res.mostUsed ?? [],
+    };
+  if (mine !== undefined && res.mine) answer.mine = res.mine;
+  if (any) answer.any = recent ? res.any : res.items.length > 0;
+  if (newest !== undefined) answer.newest = res.newest ?? [];
+  if (dash !== undefined) answer.dash = res.dash ?? NO_DASH;
+  return answer;
+});
 
-const homeBatch = batcher<HomeAsk & { scope: { app: App; filter: AppFilter } }, HomeAnswer>(
-  async (client, asks, signal) => {
-    const { app, filter } = asks[0]!.scope;
-    const recents = asks.flatMap((a) => (a.recent ? [a.recent] : []));
-    const mines = asks.flatMap((a) => (a.mine ? [a.mine] : []));
-    const recent =
-      recents.length > 0
-        ? {
-            limit: Math.max(...recents.map((r) => r.limit)),
-            used: Math.max(...recents.map((r) => r.used)),
-          }
-        : null;
-    const mine = mines.length > 0 ? Math.min(Math.max(...mines), LIST_LIMIT_MAX) : undefined;
-    const any = asks.some((a) => a.any);
-    const newests = asks.flatMap((a) => (a.newest ? [a.newest] : []));
-    const newest = newests.length > 0 ? Math.min(Math.max(...newests), NEWEST_MAX) : undefined;
-    // The dashboard rides along when any asker of the tick wants it.
-    const dash = asks.some((a) => a.dash) ? true : undefined;
-    // Recent's page carries the others; without it, the smallest page of everything that opens carries them, and
-    // itself says whether anything does.
-    const res = await client.listItems(
-      recent
-        ? {
-            view: 'recent',
-            limit: recent.limit,
-            used: recent.used,
-            mine,
-            any: any || undefined,
-            newest,
-            dash,
-            ...appOf(app, filter),
-          }
-        : { view: 'search', limit: 1, mine, newest, dash, ...appOf(app, filter) },
-      { signal },
-    );
-    const answer: HomeAnswer = {};
-    if (recent)
-      answer.recent = {
-        items: res.items,
-        nextCursor: res.nextCursor,
-        mostUsed: res.mostUsed ?? [],
-      };
-    if (mine !== undefined && res.mine) answer.mine = res.mine;
-    if (any) answer.any = recent ? res.any : res.items.length > 0;
-    if (newest !== undefined) answer.newest = res.newest ?? [];
-    if (dash !== undefined) answer.dash = res.dash ?? NO_DASH;
-    return answer;
-  },
-);
-
-function askHome(
-  c: IndexClient,
-  app: App,
-  filter: AppFilter,
-  ask: HomeAsk,
-  signal?: AbortSignal,
-): Promise<HomeAnswer> {
-  return homeBatch(c, scopeKey(app, filter), { ...ask, scope: { app, filter } }, signal);
+function askHome(c: IndexClient, ask: HomeAsk, signal?: AbortSignal): Promise<HomeAnswer> {
+  return homeBatch(c, ask, signal);
 }
 
 /** Most Used and Recent's read: Recent's first page with Most Used, folded with Home's other reads asked with it. */
 export async function readRecentForHome(
   c: IndexClient,
-  app: App,
-  filter: AppFilter,
   recent: RecentAsk,
   signal?: AbortSignal,
 ): Promise<RecentAnswer> {
-  const answer = await askHome(c, app, filter, { recent }, signal);
+  const answer = await askHome(c, { recent }, signal);
   return answer.recent!;
 }
 
@@ -190,12 +171,10 @@ export async function readRecentForHome(
  */
 export async function readNewestForHome(
   c: IndexClient,
-  app: App,
-  filter: AppFilter,
   limit: number,
   signal?: AbortSignal,
 ): Promise<Item[]> {
-  const answer = await askHome(c, app, filter, { newest: limit }, signal);
+  const answer = await askHome(c, { newest: limit }, signal);
   return answer.newest!.slice(0, limit);
 }
 
@@ -206,51 +185,36 @@ export const NO_DASH: HomeDash = { pins: [], live: [], calls: {}, layout: null }
  * Home's dashboard (pins, Live Now over the past hour, the saved layout and the live calls), folded with Home's other
  * reads asked with it, so the dashboard costs no request of its own.
  */
-export async function readDashForHome(
-  c: IndexClient,
-  app: App,
-  filter: AppFilter,
-  signal?: AbortSignal,
-): Promise<HomeDash> {
-  const answer = await askHome(c, app, filter, { dash: true }, signal);
+export async function readDashForHome(c: IndexClient, signal?: AbortSignal): Promise<HomeDash> {
+  const answer = await askHome(c, { dash: true }, signal);
   return answer.dash!;
 }
 
 /** The count of every space the person is in (My Work and each team) up to `cap`, for the hero's pill. */
 export async function readMineCount(
   c: IndexClient,
-  app: App,
-  filter: AppFilter,
   cap: number,
   signal?: AbortSignal,
 ): Promise<MineAnswer> {
-  const answer = await askHome(c, app, filter, { mine: cap }, signal);
+  const answer = await askHome(c, { mine: cap }, signal);
   if (answer.mine) return answer.mine;
   // An index that doesn't count beside a page: one page of every space (no team named), counted.
-  const res = await c.listItems({ view: 'all', limit: cap, ...appOf(app, filter) }, { signal });
+  const res = await c.listItems({ view: 'all', limit: cap }, { signal });
   return { count: res.items.length, more: res.nextCursor !== null };
 }
 
 /** Whether the person can open anything at all, for the first run. */
-export async function readAnyItem(
-  c: IndexClient,
-  app: App,
-  filter: AppFilter,
-  signal?: AbortSignal,
-): Promise<boolean> {
-  const answer = await askHome(c, app, filter, { any: true }, signal);
+export async function readAnyItem(c: IndexClient, signal?: AbortSignal): Promise<boolean> {
+  const answer = await askHome(c, { any: true }, signal);
   if (answer.any !== undefined) return answer.any;
-  const res = await c.listItems({ view: 'search', limit: 1, ...appOf(app, filter) }, { signal });
+  const res = await c.listItems({ view: 'search', limit: 1 }, { signal });
   return res.items.length > 0;
 }
 
-const sharedBatch = batcher<{ app: App; filter: AppFilter; limit: number }, SharedPage>(
-  (client, asks, signal) => {
-    const { app, filter } = asks[0]!;
-    const limit = Math.min(Math.max(...asks.map((a) => a.limit)), LIST_LIMIT_MAX);
-    return client.listShared({ limit, ...appOf(app, filter) }, { signal });
-  },
-);
+const sharedBatch = batcher<{ limit: number }, SharedPage>((client, asks, signal) => {
+  const limit = Math.min(Math.max(...asks.map((a) => a.limit)), LIST_LIMIT_MAX);
+  return client.listShared({ limit }, { signal });
+});
 
 /**
  * Shared With Me's first page of `limit`, folded with any other first page of it asked in the same tick: the larger
@@ -258,12 +222,10 @@ const sharedBatch = batcher<{ app: App; filter: AppFilter; limit: number }, Shar
  */
 export async function readSharedFirstPage(
   c: IndexClient,
-  app: App,
-  filter: AppFilter,
   limit: number,
   signal?: AbortSignal,
 ): Promise<{ shared: SharedPage['shared']; more: boolean }> {
-  const res = await sharedBatch(c, scopeKey(app, filter), { app, filter, limit }, signal);
+  const res = await sharedBatch(c, { limit }, signal);
   return {
     shared: res.shared.slice(0, limit),
     more: res.shared.length > limit || res.nextCursor !== null,

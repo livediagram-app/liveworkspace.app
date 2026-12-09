@@ -2,9 +2,9 @@
 
 // The Explorer's header on liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "The Explorer"): the shared
 // `liveworkspace | app` header (AppPageHeader.tsx), with the search box in the middle (on Home the hero holds it
-// instead) and the scope toggle beside the account menu (Work Tracker 1571; none in no app). In no app the site
-// header's Product and Support menus stand there instead (HeaderMenus, the same component, its open menu still lazy). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx). Either way the account
-// menu's Settings opens the Explorer's own Settings panel in place (`settings`).
+// instead). In no app the site header's Product and Support menus stand on its right too (HeaderMenus, the same
+// component, its open menu still lazy). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx).
+// Either way the account menu's Settings opens the Explorer's own Settings panel in place (`settings`).
 //
 // The logo's site switcher keeps the person on the Explorer: each site's row opens that site's Explorer at the same
 // view (liveworkspace/docs/specs/010-site/site-switcher.md "On an Explorer page"), worked out from this page's address.
@@ -29,13 +29,10 @@ if (typeof window !== 'undefined' && !pageApp()) void HeaderMenus.preload();
 export function ExplorerHeader({
   app,
   search,
-  scope = null,
   settings = null,
 }: {
   app: AppName | null;
   search: ReactNode;
-  // This app's items or every app's (@liveworkspace/explorer's HeaderScope), beside the account control.
-  scope?: ReactNode;
   // The Explorer's Settings panel, for whoever has settings here (null: a guest on liveworkspace.app has none).
   settings?: SettingsControl | null;
 }) {
@@ -48,10 +45,9 @@ export function ExplorerHeader({
       app={app}
       center={search}
       // liveworkspace's own Product and Support menus, as its other pages' header has them, only in no app: opened for
-      // an app (or on an app's address, which is always for that app) the scope toggle stands there and the page is
-      // the app's, so liveworkspace's menus would be out of place.
+      // an app (or on an app's address, which is always for that app) the page is the app's, so liveworkspace's menus
+      // would be out of place.
       menus={app ? null : <HeaderMenus />}
-      end={scope}
       hrefFor={hrefFor}
       settings={settings}
       // ExplorerShell has SiteSubscription around the whole page.

@@ -38,7 +38,6 @@ export function PinnedPanel({
   failed,
   onRetry,
   liveOf,
-  showApp,
   small,
   draggable = true,
   suggest = null,
@@ -49,7 +48,6 @@ export function PinnedPanel({
   failed: boolean;
   onRetry: () => void;
   liveOf: (id: string) => LiveInfo | null;
-  showApp: boolean;
   /** A phone's small tiles. */
   small: boolean;
   /** Whether Reorder offers a drag grip; one column (a phone, a narrow pane) moves pins by Move Earlier and Later. */
@@ -188,7 +186,6 @@ export function PinnedPanel({
                   key={item.id}
                   item={item}
                   live={liveOf(item.id)}
-                  showApp={showApp}
                   small={small}
                   reordering={reordering}
                   draggable={draggable}
@@ -221,7 +218,6 @@ export function PinnedPanel({
 function PinTile({
   item,
   live,
-  showApp,
   small,
   reordering,
   draggable,
@@ -232,7 +228,6 @@ function PinTile({
 }: {
   item: ShownItem;
   live: LiveInfo | null;
-  showApp: boolean;
   small: boolean;
   reordering: boolean;
   draggable: boolean;
@@ -281,7 +276,7 @@ function PinTile({
         <div
           className={`flex min-w-0 flex-1 items-center gap-1.5 ${small ? 'px-2 py-1.5' : 'px-2.5 py-2'}`}
         >
-          <NameLead item={item} showApp={showApp} />
+          <NameLead item={item} />
           <HomeItemName
             handle={handle}
             item={item}

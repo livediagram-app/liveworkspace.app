@@ -87,8 +87,6 @@ describe('the arrived item in a card grid that measures late', () => {
           app="liveplanner"
           client={createFakeIndex().client}
           view={{ kind: 'all' }}
-          filter="all"
-          setFilter={vi.fn()}
           onNavigate={vi.fn()}
           itemHref={(i) => `/open/${i.id}`}
           onCreate={vi.fn()}
@@ -98,7 +96,7 @@ describe('the arrived item in a card grid that measures late', () => {
               <CardView
                 folders={[]}
                 items={items}
-                options={{ showApp: false, showFolder: false }}
+                options={{ showFolder: false }}
                 hasMore={false}
                 loadingMore={false}
                 onLoadMore={vi.fn()}

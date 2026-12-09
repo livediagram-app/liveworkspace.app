@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
@@ -71,10 +71,10 @@ describe('folder cards on the Explorer page', () => {
       />,
     );
     await waitFor(() => expect(document.querySelectorAll('[data-folder-mosaic]')).toHaveLength(2));
-    // One for the app's items; f3, with none, holds nothing of any app's either (its `apps`), so it is not asked again.
+    // One across every app; f3, with none, is not asked again.
     await waitFor(() => expect(index.count('folderPreviews')).toBe(1));
     const asked = index.calls.filter((c) => c.method === 'folderPreviews');
-    expect(asked[0]!.args[1]).toEqual({ app: 'liveplanner' });
+    expect(asked[0]!.args[1]).toEqual({});
     const f1 = document.querySelector('[data-folder-card="f1"]')!;
     // Five items and a subfolder: three tiles and +3.
     expect(f1.querySelectorAll('[data-thumb]')).toHaveLength(3);
@@ -104,11 +104,11 @@ describe('rows and cards', () => {
     await waitFor(() =>
       expect(
         document.querySelector('[data-folder-row="f1"] [data-folder-count]')?.textContent,
-      ).toBe('61 folder · 5 plans'),
+      ).toBe('61 folder · 5 files'),
     );
     expect(
       await hintOf(document.querySelector('[data-folder-row="f1"] [data-folder-count]')!),
-    ).toBe('1 folder · 5 plans');
+    ).toBe('1 folder · 5 files');
     // An empty folder shows no pill and its muted glyph; holding nothing of any app's, it is never asked again.
     expect(document.querySelector('[data-folder-row="f2"] [data-folder-count]')).toBeNull();
     expect(
@@ -128,7 +128,6 @@ describe('rows and cards', () => {
         app="liveplanner"
         client={index.client}
         view={{ kind: 'all' }}
-        filter="all"
         onNavigate={vi.fn()}
         itemHref={(i) => `/p/${i.id}`}
         onCreate={vi.fn()}
@@ -146,7 +145,8 @@ describe('rows and cards', () => {
 describe("a folder with only other apps' items", () => {
   beforeEach(() => localStorage.removeItem('liveworkspace:explorer-view-mode'));
 
-  it('shows them on its card, faded, under "N in other apps"', async () => {
+  // Owner, 2026-12-09: no app filter. In an app, a folder of other apps' items shows them as its own.
+  it('shows them on its card and lists them inside, in an app', async () => {
     const folders = [folder('f1')];
     const items = [1, 2, 3].map((i) =>
       makeItem(i, { folderId: 'f1', app: 'liveplanner', kind: 'plan' }),
@@ -163,76 +163,10 @@ describe("a folder with only other apps' items", () => {
       />,
     );
     await waitFor(() =>
-      expect(
-        document.querySelector('[data-folder-card="f1"] [data-folder-elsewhere="3"]'),
-      ).toBeTruthy(),
-    );
-    expect(document.querySelector('[data-folder-card="f1"]')!.textContent).toContain(
-      '3 in other apps',
-    );
-  });
-
-  it('still shows them when the across-every-app answer arrives after the first one has rendered', async () => {
-    const folders = [folder('f1')];
-    const items = [1, 2].map((i) =>
-      makeItem(i, { folderId: 'f1', app: 'liveplanner', kind: 'plan' }),
-    );
-    const index = createFakeIndex({ items, folders });
-    index.hold.add('folderPreviews');
-    render(
-      <Explorer
-        app="livediagram"
-        client={index.client}
-        view={{ kind: 'all' }}
-        onNavigate={vi.fn()}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-      />,
-    );
-    await waitFor(() => expect(index.count('folderPreviews')).toBe(1));
-    // Answer the app's own request, then hold the follow-up across every app until the page has re-rendered:
-    // storing the first answer on its own once re-ran the effect and aborted the follow-up mid-flight.
-    index.release();
-    index.hold.add('folderPreviews');
-    await waitFor(() => expect(index.count('folderPreviews')).toBe(2));
-    await new Promise((r) => setTimeout(r, 20));
-    index.release();
-    await waitFor(() =>
-      expect(
-        document.querySelector('[data-folder-card="f1"] [data-folder-elsewhere="2"]'),
-      ).toBeTruthy(),
+      expect(document.querySelector('[data-folder-card="f1"] [data-folder-mosaic]')).toBeTruthy(),
     );
     expect(document.querySelector('[data-folder-card="f1"] [data-folder-empty]')).toBeNull();
-  });
-
-  it('opens on what other apps keep there, not "This folder is empty", and Show All Apps shows them', async () => {
-    const folders = [folder('f1')];
-    const items = [
-      makeItem(1, { folderId: 'f1', app: 'liveplanner', kind: 'plan' }),
-      makeItem(2, { folderId: 'f1', app: 'liveplanner', kind: 'plan' }),
-      makeItem(3, { folderId: 'f1', app: 'livedocuments', kind: 'document' }),
-    ];
-    const index = createFakeIndex({ items, folders });
-    render(
-      <Explorer
-        app="livediagram"
-        client={index.client}
-        view={{ kind: 'folder', id: 'f1' }}
-        onNavigate={vi.fn()}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-      />,
-    );
-    const here = await waitFor(() => {
-      const el = document.querySelector('[data-other-apps]');
-      expect(el).toBeTruthy();
-      return el!;
-    });
-    expect(here.textContent).toContain('This folder isn’t empty');
-    expect(here.textContent).toContain('2 plans and 1 document');
-    expect(document.body.textContent).not.toContain('This folder is empty');
-    fireEvent.click(screen.getByRole('button', { name: /Show All Apps/ }));
-    await waitFor(() => expect(document.querySelector('[data-other-apps]')).toBeNull());
-    await waitFor(() => expect(screen.getAllByText('Item 3').length).toBeGreaterThan(0));
+    // One previews request, across every app.
+    expect(index.count('folderPreviews')).toBe(1);
   });
 });

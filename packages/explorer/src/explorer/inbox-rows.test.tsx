@@ -59,11 +59,7 @@ const thread: InboxThread = {
 
 function renderPane(
   index: ReturnType<typeof createFakeIndex>,
-  {
-    compact = false,
-    filter = 'all' as const,
-    filterSlot,
-  }: { compact?: boolean; filter?: 'all'; filterSlot?: HTMLElement | null } = {},
+  { compact = false, filterSlot }: { compact?: boolean; filterSlot?: HTMLElement | null } = {},
 ) {
   return render(
     <ToastProvider>
@@ -71,8 +67,6 @@ function renderPane(
         app="livediagram"
         client={index.client}
         view={{ kind: 'inbox' }}
-        filter={filter}
-        setFilter={vi.fn()}
         onNavigate={vi.fn()}
         itemHref={(i) => `/open/${i.id}`}
         onCreate={vi.fn()}
@@ -106,7 +100,7 @@ describe('an Inbox row', () => {
     expect(row.querySelector('time')!.textContent).toBe('8m');
     expect(row.querySelector('[data-inbox-title]')!.textContent).toBe('Split the ledger out');
     expect(row.querySelector('[data-inbox-reason="assigned"]')!.textContent).toBe('To do');
-    // Where: the app's mark (the All filter) and the item; the whole path on hover and in the name.
+    // Where: the app's mark and the item; the whole path on hover and in the name.
     expect(row.querySelector('[data-app-mark="livediagram"]')).toBeTruthy();
     expect(await hintOf(row.querySelector('[data-inbox-app]')!.parentElement!)).toBe(
       'livediagram › Payments architecture › Overview › Billing service',
@@ -133,16 +127,6 @@ describe('an Inbox row', () => {
     vi.restoreAllMocks();
   });
 
-  // Work Tracker 1404: every row shows the logo of the app it opens, whatever the app filter.
-  it('shows the app mark when the filter is this app too', async () => {
-    const index = createFakeIndex();
-    index.inbox.actions.push(action);
-    renderPane(index, { filter: 'app' as 'all' });
-    await settle();
-    const row = screen.getByRole('option', { name: /Split the ledger out/ });
-    expect(row.querySelector('[data-app-mark]')!.getAttribute('data-app-mark')).toBe(action.app);
-  });
-
   it('names an offline row as such, and says why a thread on your item is there', async () => {
     const index = createFakeIndex();
     const localRows = vi.fn().mockResolvedValue({
@@ -155,8 +139,6 @@ describe('an Inbox row', () => {
           app="livediagram"
           client={index.client}
           view={{ kind: 'inbox' }}
-          filter="app"
-          setFilter={vi.fn()}
           onNavigate={vi.fn()}
           itemHref={(i) => `/open/${i.id}`}
           onCreate={vi.fn()}

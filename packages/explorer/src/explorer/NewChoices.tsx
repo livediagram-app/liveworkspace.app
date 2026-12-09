@@ -1,6 +1,6 @@
 'use client';
 
-// New's choice of app where the list mixes every app (the All filter on liveworkspace.app): a tile per app, its logo
+// New's choice of app where the Explorer is in no app (liveworkspace.app reached from no app): a tile per app, its logo
 // over "New <Kind>" and the app's name under, so the person sees what they are making and where it will live.
 // Rendered inside a PortalMenu; New Folder, where it applies, follows as one more tile, and New Project closes every
 // New menu as a card of its own (NewProjectItem).

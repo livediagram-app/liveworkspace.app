@@ -171,7 +171,7 @@ export function OpenDialog() {
       return (
         <ConfirmDialog
           open
-          // The item's own kind: on All Apps an archived canvas isn't a plan.
+          // The item's own kind: the lists hold every app's, and an archived canvas isn't a plan.
           {...archivedCopy(
             item.title,
             dialog.kind === 'archived' ? kindWords(dialog.item.app).lowerOne : ctx.kind.lowerOne,
@@ -412,32 +412,24 @@ export function OpenDialog() {
         <ConfirmDialog
           open
           title="Empty the Trash?"
-          message={emptyTrashMessage(dialog, ctx.filter === 'app' ? ctx.words.lowerOne : null)}
+          message={emptyTrashMessage(dialog)}
           confirmLabel="Empty Trash"
           onCancel={close}
           onConfirm={() => {
             close();
-            void actions.emptyTrash({
-              teamId: dialog.teamId,
-              app: ctx.filter === 'app' ? ctx.app : null,
-            });
+            void actions.emptyTrash({ teamId: dialog.teamId });
           }}
         />
       );
   }
 }
 
-/** What emptying this Trash deletes: whose, and of which kind when the Explorer shows one app's. */
-function emptyTrashMessage(
-  target: { teamId: string | null; title: string },
-  // The one app's kind ("plan") while the Explorer shows one app's items; null for every app's.
-  kind: string | null,
-): string {
-  const what = kind ? `Every ${kind} in` : 'Everything in';
+/** What emptying this Trash deletes: whose, every app's items in it. */
+function emptyTrashMessage(target: { teamId: string | null; title: string }): string {
   if (target.teamId) {
-    return `${what} ${target.title}’s Trash is deleted for good, for the whole team. This can’t be undone.`;
+    return `Everything in ${target.title}’s Trash is deleted for good, for the whole team. This can’t be undone.`;
   }
-  return `${what} your Trash is deleted for good. This can’t be undone.`;
+  return 'Everything in your Trash is deleted for good. This can’t be undone.';
 }
 
 /**

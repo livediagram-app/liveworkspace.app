@@ -35,7 +35,7 @@ function Harness({ layout, raw }: { layout: 'list' | 'card' | 'details'; raw: It
   const props = {
     folders: [],
     items: state.items,
-    options: { showApp: true, showFolder: true },
+    options: { showFolder: true },
     hasMore: false,
     loadingMore: false,
     onLoadMore: () => {},
@@ -64,8 +64,6 @@ async function mount(layout: 'list' | 'card' | 'details') {
           app="liveplanner"
           client={index.client}
           view={{ kind: 'all' }}
-          filter="all"
-          setFilter={vi.fn()}
           onNavigate={vi.fn()}
           itemHref={(i) => `/open/${i.id}`}
           onCreate={vi.fn()}

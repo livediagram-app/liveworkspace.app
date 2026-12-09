@@ -214,8 +214,7 @@ describe('in the Explorer', () => {
     const index = createFakeIndex({ folders: [folder('Boards')] });
     page(index, {
       newApps: ['livediagram', 'liveplanner'],
-      filter: 'all',
-      onFilterChange: vi.fn(),
+      inApp: false,
     });
     fireEvent.click(
       (await screen.findAllByRole('button', { name: 'Menu for Boards' })).find(

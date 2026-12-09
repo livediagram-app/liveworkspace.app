@@ -2,7 +2,7 @@
 
 // Whether Home is a first run (livediagram's useFirstRun, read from the index): one request for a single item the
 // person can open (the index's `search` view, which spans their own, their teams' and what is shared with them),
-// in this app or, under All, any, and only while Home shows and the host has a welcome. A failed read says nothing,
+// in any app, and only while Home shows and the host has a welcome. A failed read says nothing,
 // so it is never taken for an empty account.
 //
 // The answer takes a moment and the hero's words depend on it, so until it lands the hero draws what this browser
@@ -62,8 +62,9 @@ export function WelcomeProvider({
   active: boolean;
   children: ReactNode;
 }) {
-  const { client, app, filter, epoch, viewerId } = useExplorer();
-  const scope = `${filter === 'all' ? 'all' : app}`;
+  const { client, epoch, viewerId } = useExplorer();
+  // Every app's items: the one scope the question is asked in.
+  const scope = 'all';
   const key = `${viewerId ?? ''}:${scope}:${epoch}`;
   const [answer, setAnswer] = useState<{ key: string; empty: boolean } | null>(null);
   const enabled = Boolean(welcome) && active;
@@ -72,7 +73,7 @@ export function WelcomeProvider({
     if (!enabled) return;
     const controller = new AbortController();
     // Answered by the index beside Most Used and Recent's read when Home asks both at once (homeReads.ts).
-    readAnyItem(client, app, filter, controller.signal)
+    readAnyItem(client, controller.signal)
       .then((found) => {
         const empty = !found;
         remember(viewerId, scope, !empty);
@@ -83,7 +84,7 @@ export function WelcomeProvider({
         if (!isAbort(e)) setAnswer({ key, empty: false });
       });
     return () => controller.abort();
-  }, [enabled, client, app, filter, viewerId, scope, key]);
+  }, [enabled, client, viewerId, key]);
 
   // Something kept only in this browser (the host's Offline) is not a first run either.
   const { live: local } = useThisBrowserItems();
