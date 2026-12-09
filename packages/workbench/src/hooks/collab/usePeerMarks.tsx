@@ -39,6 +39,27 @@ const keyOf = (marks: readonly PeerMark[]): string =>
     .sort()
     .join(ROW);
 
+// One id's mark without a scan: a board of hundreds of cards each asks for its own, on every reveal change, so the
+// live marks are indexed once per snapshot (the store hands out a new array on every change) by tab and id.
+const indexes = new WeakMap<readonly Reveal[], Map<string, PeerMark>>();
+const indexKey = (tabId: string, id: string) => `${tabId}${SEP}${id}`;
+function indexOf(reveals: readonly Reveal[]): Map<string, PeerMark> {
+  let index = indexes.get(reveals);
+  if (index) return index;
+  index = new Map();
+  for (const r of reveals) {
+    if (r.source !== 'peer') continue;
+    for (const item of r.items) {
+      const key = indexKey(r.tabId, item.id);
+      const was = index.get(key);
+      if (was && was.at >= item.at) continue;
+      index.set(key, { id: '', color: r.color, name: r.name ?? '', kind: item.kind, at: item.at });
+    }
+  }
+  indexes.set(reveals, index);
+  return index;
+}
+
 const NOOP_SUBSCRIBE = () => () => {};
 
 /** The marks under `prefix` on `tabId` (null: any tab), re-rendering only when they change. */
@@ -68,8 +89,25 @@ export function usePeerMark(
   prefix: string,
   id: string,
 ): PeerMark | null {
-  const marks = usePeerMarks(store, tabId, `${prefix}${id}`);
-  return marks.find((m) => m.id === '') ?? null;
+  const key = useSyncExternalStore(
+    store ? store.subscribe : NOOP_SUBSCRIBE,
+    () => {
+      if (!store) return '';
+      const reveals = store.getSnapshot();
+      if (reveals.length === 0) return '';
+      const mark =
+        tabId === null
+          ? peerMarksOf(reveals, null, `${prefix}${id}`).find((m) => m.id === '')
+          : indexOf(reveals).get(indexKey(tabId, `${prefix}${id}`));
+      return mark ? keyOf([mark]) : '';
+    },
+    () => '',
+  );
+  return useMemo(() => {
+    if (!key) return null;
+    const [mid, color, name, kind, at] = key.split(SEP);
+    return { id: mid!, color: color!, name: name!, kind: kind as RevealKind, at: Number(at) };
+  }, [key]);
 }
 
 /**
