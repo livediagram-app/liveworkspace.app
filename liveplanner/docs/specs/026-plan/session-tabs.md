@@ -99,6 +99,13 @@ never read `Tab.session`.
 
 A Session tab fills the tab, as a Board tab's board does, in two parts side by side.
 
+- **It starts at the top** (Thomas, 2026-12-09: no strip of canvas above the card). On a desktop the page runs up to
+  the canvas's top rather than starting below the menu's cards and the top-right corner card (Share, Sign In): the
+  menu's cards float over the sidebar's head, the sidebar's ground running up behind them, and the corner card sits
+  at the right end of the card's header row, level with its type and number, the ⋯ menu stopping 12 px before it.
+  It falls back to starting below them while a banner shows at the top (Offline, Needs Review), when the menu's cards
+  reach past the sidebar (a long session name), and on a phone.
+
 ### The sidebar
 
 - On the left, **320 px** wide: a header with the session kind ("Refinement"), how far through it is ("4 of 9"), and
