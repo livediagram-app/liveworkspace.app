@@ -14,6 +14,7 @@ import {
   shuffleFan,
 } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
+import { HeroTourCard } from './HeroTourCard';
 
 // The fan of template cards along the hero's foot (docs/specs/019-marketing/marketing-site.md "Hero"):
 // snapshots taped to the hero's whiteboard, a level row of cards each at its own loose tilt with tape
@@ -52,9 +53,15 @@ const TAPE = ['3deg', '-4deg', '2deg', '-3deg', '4deg', '-2deg', '3deg'];
 const FLICK = ['-18deg', '-16deg', '-12deg', '12deg', '12deg', '16deg', '18deg'];
 // The order the slots swap in, by how many show: the middle first, then out to the sides, never two
 // neighbours running. A slot out of sight is never swapped, so nothing changes where nobody looks.
-const ORDER_FULL = [3, 1, 5, 0, 4, 2, 6];
-const ORDER_WIDE = [3, 1, 4, 2, 5];
-const ORDER_PHONE = [3, 2, 4];
+// The middle slot is the tour's (TOUR_SLOT, liveworkspace/docs/specs/006-media/tours.md): no order swaps it.
+const TOUR_SLOT = 3;
+// The tour's card stands level and a little proud of the row, so more of its poster shows over the band's foot;
+// hovering or focusing it lifts it the same half rem more as a template card lifts.
+const TOUR_POSE =
+  'transition-transform duration-micro ease-out motion-reduce:transition-none [transform:translateY(-0.5rem)] sm:[transform:translateY(-2rem)] hover:[transform:translateY(-1rem)] sm:hover:[transform:translateY(-2.5rem)] has-[:focus-visible]:[transform:translateY(-1rem)] sm:has-[:focus-visible]:[transform:translateY(-2.5rem)]';
+const ORDER_FULL = [1, 5, 0, 4, 2, 6];
+const ORDER_WIDE = [1, 4, 2, 5];
+const ORDER_PHONE = [2, 4];
 
 export function HeroFan() {
   const [slots, setSlots] = useState<TemplateKind[]>(() => [...HERO_FAN_OPENING]);
@@ -183,6 +190,17 @@ export function HeroFan() {
       className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 overflow-x-clip px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
     >
       {slots.map((kind, i) => {
+        // The tour's card holds still through swaps and shuffles; it springs in only with the first hand.
+        if (i === TOUR_SLOT)
+          return (
+            <div
+              key="tour"
+              className={`shrink-0 ${TOUR_POSE}`}
+              style={{ '--hero-flick': FLICK[i] } as CSSProperties}
+            >
+              <HeroTourCard tape={TAPE[i]!} motion={firstDeal ? 'hero-fan-in' : ''} />
+            </div>
+          );
         const t = heroTemplate(kind);
         const motion =
           shuffling === 'out' || leaving === i

@@ -60,6 +60,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The fan's middle slot is the tour's (liveworkspace/docs/specs/006-media/tours.md), so the templates fill the rest.
+const TOUR_SLOT = 3;
+const withoutTour = <T,>(xs: readonly T[]) => xs.filter((_, i) => i !== TOUR_SLOT);
+
 const fanTitles = () =>
   screen
     .getAllByRole('link')
@@ -109,8 +113,9 @@ describe('the hero', () => {
     const cards = screen
       .getAllByRole('link')
       .filter((a) => a.getAttribute('href')?.includes('via=Home.HeroFan'));
-    expect(cards.length).toBe(HERO_FAN_SLOTS);
-    for (const card of cards) {
+    expect(cards.length).toBe(HERO_FAN_SLOTS - 1);
+    const tour = screen.getByRole('button', { name: 'Watch the livediagram tour, 2:35' });
+    for (const card of [...cards, tour]) {
       const tape = card.querySelector('.hero-wb-tape');
       expect(tape?.getAttribute('aria-hidden')).toBe('true');
     }
@@ -202,8 +207,18 @@ describe('the hero', () => {
 
   it('deals the template fan for everyone, never a card to Explorer Home', () => {
     render(<Hero />);
-    expect(fanTitles()).toHaveLength(HERO_FAN_SLOTS);
+    expect(fanTitles()).toHaveLength(HERO_FAN_SLOTS - 1);
     expect(screen.queryByRole('link', { name: /Explorer Home/ })).toBeNull();
+  });
+
+  it('holds the tour in the middle of the fan, a button that opens its player', () => {
+    render(<Hero />);
+    const tour = screen.getByRole('button', { name: 'Watch the livediagram tour, 2:35' });
+    expect(tour.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(tour.textContent).toContain('Watch the tour');
+    expect(tour.textContent).toContain('The tour');
+    const slots = [...tour.closest('.hero-fan')!.children];
+    expect(slots.indexOf(tour.parentElement!)).toBe(TOUR_SLOT);
   });
 });
 
@@ -218,9 +233,9 @@ describe('the fan', () => {
 
   it("serves a fixed opening hand, then deals this visit's shuffled one over it", () => {
     const html = renderToStaticMarkup(<Hero />);
-    for (const t of titles(HERO_FAN_OPENING)) expect(html).toContain(t);
+    for (const t of titles(withoutTour(HERO_FAN_OPENING))) expect(html).toContain(t);
     render(<Hero />);
-    expect(fanTitles()).toEqual(titles(deck().slice(0, HERO_FAN_SLOTS)));
+    expect(fanTitles()).toEqual(titles(withoutTour(deck().slice(0, HERO_FAN_SLOTS))));
   });
 
   it('deals the next of the shuffled pool into one slot every few seconds', () => {
@@ -269,14 +284,14 @@ describe('the fan', () => {
       const words = a.parentElement!.className.split(' ');
       return words.includes(full) ? 'full' : words.includes('max-sm:hidden') ? 'phone' : 'always';
     });
-    expect(hides).toEqual(['full', 'phone', 'always', 'always', 'always', 'phone', 'full']);
+    expect(hides).toEqual(['full', 'phone', 'always', 'always', 'phone', 'full']);
     const first = fanTitles();
     act(() => {
       vi.advanceTimersByTime(HERO_FAN_SWAP_MS * 12);
     });
     const after = fanTitles();
-    expect([after[0], after[6]]).toEqual([first[0], first[6]]);
-    expect(after.slice(1, 6)).not.toEqual(first.slice(1, 6));
+    expect([after[0], after[5]]).toEqual([first[0], first[5]]);
+    expect(after.slice(1, 5)).not.toEqual(first.slice(1, 5));
   });
 
   it('never swaps under reduced motion', () => {

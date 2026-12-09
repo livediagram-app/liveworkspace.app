@@ -15,17 +15,20 @@ const PLAY = (
 export function TourPoster({
   site,
   className = '',
-  disc = 48,
+  fill = false,
+  discClassName = 'size-12',
 }: {
   site: TourSite;
   className?: string;
-  /** The play disc's diameter in px. */
-  disc?: number;
+  /** Fill the box the card gives it (its preview's) instead of keeping 16:9; the still is cropped to fit. */
+  fill?: boolean;
+  /** The play disc's size classes, so a card can size it by breakpoint. */
+  discClassName?: string;
 }) {
   return (
     <span
       aria-hidden
-      className={`relative block aspect-video overflow-hidden bg-slate-900 ${className}`}
+      className={`relative block overflow-hidden bg-slate-900 ${fill ? 'h-full w-full' : 'aspect-video'} ${className}`}
     >
       <img
         src="/tour-poster.webp"
@@ -37,8 +40,7 @@ export function TourPoster({
         className="absolute inset-0 h-full w-full object-cover"
       />
       <GlyphDisc
-        size={disc}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/95 text-slate-900 shadow-[0_8px_22px_rgb(0_0_0/0.35)] transition-transform duration-micro ease-out group-hover:scale-105 motion-reduce:transition-none"
+        className={`${discClassName} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/95 text-slate-900 shadow-[0_8px_22px_rgb(0_0_0/0.35)] transition-colors duration-micro ease-out group-hover:bg-white motion-reduce:transition-none`}
       >
         {PLAY}
       </GlyphDisc>

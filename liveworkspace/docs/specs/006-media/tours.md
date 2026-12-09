@@ -53,8 +53,7 @@ staging's sites play staging's copies.
 
 A tour plays in the shared `VideoDialog` (`@liveworkspace/ui`), centred over the page under its illustrated header,
 the **Tour** art (`@liveworkspace/ui/dialog-hero-art/tour`): the title "<app> tour", the line under it its length and
-"Sound on", Full Screen and Close. Under the video, its **chapters** as one row of buttons (a phone scrolls the row
-sideways), each its start and name; pressing one jumps there and plays, and the one playing carries the accent edge
+"Sound on", Full Screen and Close. Under the video, its **chapters** as a row of buttons that wraps (never a scrollbar; 44px tall on a phone), each its start and name; pressing one jumps there and plays, and the one playing carries the accent edge
 as the video moves. The video starts as the dialog opens, with sound, since the visitor pressed play; it shows the
 poster until its first frame. Nothing about the video loads before that press: the page holds only the poster.
 
@@ -81,7 +80,7 @@ screen at every width. Each product's `019-marketing/marketing-site.md` "Hero" h
 
 | Site              | Wide screens                                                                                     | Below that                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| livediagram.app   | The fan's middle card, taped up level; the deal never swaps it                                   | The same, the middle of the phone's three     |
+| livediagram.app   | The fan's middle card, standing a little proud of the row; the deal never swaps it               | The same, the middle of the phone's three     |
 | livedocuments.app | The fan's middle card, a page among the pages; the deal never swaps it                           | The same                                      |
 | liveplanner.app   | From `xl`, a card in the wall's To Do lane, where the template card at its foot was              | The fan's middle card                         |
 | livedesign.app    | From `xl`, a clipping on the moodboard, where the gradient tile above the card's right was       | The fan's middle card                         |

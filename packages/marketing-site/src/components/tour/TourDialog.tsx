@@ -108,7 +108,7 @@ export default function TourDialog({ site, onClose }: { site: TourSite; onClose:
       below={
         <nav
           aria-label="Chapters"
-          className="scrollbar-slim flex shrink-0 gap-1.5 overflow-x-auto border-t border-slate-200 px-3 py-2.5 sm:rounded-b-2xl dark:border-slate-800"
+          className="flex shrink-0 flex-wrap gap-1 border-t border-slate-200 px-3 py-2.5 sm:rounded-b-2xl dark:border-slate-800"
         >
           {tour.chapters.map((c, i) => (
             <button
@@ -116,7 +116,7 @@ export default function TourDialog({ site, onClose }: { site: TourSite; onClose:
               type="button"
               aria-current={i === playing ? 'true' : undefined}
               onClick={() => jump(c.at)}
-              className={`flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-slate-200 dark:hover:bg-slate-800 ${i === playing ? 'bg-brand-50 shadow-[inset_0_-2px_0_var(--color-brand-500)] dark:bg-brand-500/15' : ''}`}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2.5 sm:min-h-9 text-sm font-medium whitespace-nowrap text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-slate-200 dark:hover:bg-slate-800 ${i === playing ? 'bg-brand-50 shadow-[inset_0_-2px_0_var(--color-brand-500)] dark:bg-brand-500/15' : ''}`}
             >
               <span className="text-slate-500 tabular-nums dark:text-slate-400">
                 {tourLength(c.at)}
