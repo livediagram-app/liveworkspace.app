@@ -132,6 +132,9 @@ A Session tab fills the tab, as a Board tab's board does, in two parts side by s
 
 ### The action bar
 
+The page stops above the bottom-right cluster at every width, so the action bar runs the full width of the page, its
+last button at the right edge.
+
 Under the card, for the facilitator:
 
 - **Skip** (a skip arrow) and **Flag** (a flag, only when the card is not flagged already) on the left, then a line
@@ -157,15 +160,8 @@ Under the card, for the facilitator:
   the top or bottom (a long label ends in an ellipsis, its descenders kept). On a phone the bar is one row: Undo Last,
   Skip, Flag (and Bug Triage's Close) as square icon buttons named for a screen reader, then the fill button taking
   the rest of the row, with the "Moves to" line above it.
-- **The tab's tools in the bar**: while a Session tab shows an action bar (every kind, for the facilitator and
-  everyone else, a decided card's bar included), the **AI** button and the **Style** button (Theme & Canvas) sit in
-  the bar itself, after a hairline at its right end, past the fill button, in line with it and the same height as
-  its other buttons: the sparkle and "AI", the brush and "Style", each with its hover card as in the cluster, AI
-  showing pressed while its panel is open, which opens above it as from the cluster; Style opens the tab's style
-  popover. They show for whoever the cluster would show them to (AI for everyone who can open the plan, Style for an
-  Editor), never in Zen. On a phone they are icon buttons at the right of the "Moves to" line (Stand-up's person
-  line), so the controls row keeps its room for the fill button. With no bar on screen (Session Complete, a peek)
-  they stay in the bottom-right cluster.
+- **No AI or Style on a Session tab**: a Session tab offers neither the **AI** button nor the **Style** button
+  (Theme & Canvas), in its action bar or in the bottom-right cluster, so the bar keeps to the session's own controls.
 - **No Undo and Redo in the cluster**: on a Session tab the bottom-right cluster drops its Undo and Redo, since Undo
   Last in the bar takes decisions back; the cluster keeps the Session strip (Timer, Vote), Collaborate and Zoom. Off a
   Session tab the cluster is unchanged. Ctrl or Cmd+Z still undoes as anywhere in the editor.

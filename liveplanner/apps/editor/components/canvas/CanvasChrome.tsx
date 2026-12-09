@@ -41,7 +41,6 @@ import {
 import { usePublishCardTypesTaken } from '@/hooks/plan/card-types-taken';
 import { usePlanVoting } from '@/hooks/plan/usePlanVoting';
 import { useCanvasCovered, usePlanTabKind } from '@/hooks/plan/plan-cover-store';
-import { useSessionBarToolsWiring } from '@/components/session/useSessionBarToolsWiring';
 
 // How far the bottom-right cluster moves in and up over a covering board or Sheet: the cover's padding (12 px) and a
 // little more in, and past the element's bottom scrollbar up.
@@ -217,15 +216,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // cluster moves inside its frame.
   const canvasCovered = useCanvasCovered();
   const tabPlanKind = usePlanTabKind();
-  // A Session tab's action bar takes AI and Style while it is on screen, and Undo Last there stands for Undo and
-  // Redo (docs/specs/026-plan/session-tabs.md "The action bar").
+  // A Session tab offers neither AI nor Style, and Undo Last in its bar stands for Undo and Redo
+  // (docs/specs/026-plan/session-tabs.md "The action bar").
   const onSessionTab = tabPlanKind === 'session';
-  const toolsInBar = useSessionBarToolsWiring({
-    on: onSessionTab && !zenMode,
-    aiOpen: activeDockPanel === 'plan-ai',
-    onAi: (button) => handleDockButtonClick('plan-ai', button, true),
-    onStyle: onOpenCanvasTheme,
-  });
   // A Board tab's board, for the cluster's Configure (plan-board.md "Configure").
   const configurableBoard = useConfigurableBoard();
   // Configure's screen (docs/specs/026-plan/plan-board.md "Configure"), over the board it sets up.
@@ -256,7 +249,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const tabShowsCards = useTabShowsCards(elements);
   // Beside the Session strip on a phone the AI button joins the folded Plan strip's menu, so a voting board's cluster
   // stays one row (docs/specs/026-plan/plan-ai.md "The button"). Only an editor has that menu (Card Types).
-  const aiFolds = planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !toolsInBar;
+  const aiFolds = planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !onSessionTab;
   // The card types the tab's boards take, so the palette greys out a card tile none would take (plan-mode.md).
   usePublishCardTypesTaken(elements);
   // Panel elements + their wiring live in useCanvasChromePanels.
@@ -469,7 +462,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
             ) : null}
             {/* The AI button (docs/specs/026-plan/plan-ai.md "The button"): left of the Plan strip, on a Board,
               Sheet, Form or Dashboard tab. */}
-            {!zenMode && tabPlanKind && !aiFolds && !toolsInBar ? (
+            {!zenMode && tabPlanKind && !aiFolds && !onSessionTab ? (
               <PlanAiButton
                 open={activeDockPanel === 'plan-ai'}
                 onToggle={(button) => handleDockButtonClick('plan-ai', button, true)}
@@ -527,7 +520,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
               pass no handler), one strip in every mode: see LayersThemeStrip. */}
             {!zenMode ? (
               <LayersThemeStrip
-                onOpenTheme={toolsInBar ? undefined : onOpenCanvasTheme}
+                onOpenTheme={onSessionTab ? undefined : onOpenCanvasTheme}
                 onConfigure={
                   configurableBoard
                     ? () => {
