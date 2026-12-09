@@ -55,7 +55,7 @@ const TOUR_SLOT = 3;
 // The tour's card stands a little proud of the row, so more of its poster shows over the band's foot; hovering or
 // focusing it lifts it the same half rem more as a template card lifts.
 const TOUR_POSE =
-  'transition-transform duration-micro ease-out motion-reduce:transition-none [transform:translateY(-0.5rem)] sm:[transform:translateY(-2rem)] hover:[transform:translateY(-1rem)] sm:hover:[transform:translateY(-2.5rem)] has-[:focus-visible]:[transform:translateY(-1rem)] sm:has-[:focus-visible]:[transform:translateY(-2.5rem)]';
+  'transition-transform duration-micro ease-out motion-reduce:transition-none [transform:translateY(-0.5rem)] sm:[transform:translateY(-3.5rem)] hover:[transform:translateY(-1rem)] sm:hover:[transform:translateY(-4rem)] has-[:focus-visible]:[transform:translateY(-1rem)] sm:has-[:focus-visible]:[transform:translateY(-4rem)]';
 const ORDER_FULL = [1, 5, 0, 4, 2, 6];
 const ORDER_WIDE = [1, 4, 2, 5];
 const ORDER_PHONE = [2, 4];
