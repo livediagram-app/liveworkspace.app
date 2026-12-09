@@ -71,7 +71,11 @@ describe('BoardWidgetView', () => {
 
   it('fills the completion ring and names it', () => {
     draw('progress');
-    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/% done/);
+    // In words, never "0% done · 0/1" (Work Tracker 1644).
+    const ring = screen.getByRole('img');
+    expect(ring.getAttribute('aria-label')).toBe('0 of 1 card done, 0%');
+    expect(ring.textContent).toBe('0of 1 done');
+    expect(ring.getAttribute('aria-describedby')).toBeTruthy();
   });
 
   it('counts people, types and due cards', () => {
