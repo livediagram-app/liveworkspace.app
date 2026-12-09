@@ -1004,6 +1004,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A facilitator made a follow-up card from feedback in a Sprint Review session, linked to the card it came from.',
   'Plan|Used|SessionUndone':
     'A facilitator undid a decision in a Session tab, taking the card back to where it was.',
+  'Plan|Used|SessionStartAnyway':
+    'A facilitator pressed Start Anyway on a Set Up dialog with no card in its queue yet; cards join as they arrive.',
+  'Plan|Used|SessionStageAdded':
+    "A facilitator added a stage to a session's set-up from the empty queue, such as Add Backlog.",
   'Plan|Changed|SessionSetup': "Someone changed a Session tab's set-up from Session Settings.",
   'Plan|Created|SuggestedDashboard':
     'Someone started a dashboard Start Planning suggested for their cards, under For You.',

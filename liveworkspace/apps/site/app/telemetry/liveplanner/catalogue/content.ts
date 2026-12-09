@@ -1405,6 +1405,16 @@ export const PLAN_SESSION_OUTCOMES = chart(
   },
 );
 
+// A session's set-up (docs/specs/026-plan/session-tabs.md "Making one", in the liveplanner folder): a session started
+// with no card matching yet, and a stage added from the queue's empty state.
+export const PLAN_SESSION_SETUP = chart(
+  'Plan',
+  'Used',
+  'Session Set-up',
+  'Start Anyway pressed on a Set Up dialog whose queue is empty, starting a session that fills as cards arrive; and a stage added from the empty queue (Add Backlog and the like).',
+  { types: ['SessionStartAnyway', 'SessionStageAdded'] },
+);
+
 export const PLAN_REVEALED = chart(
   'Plan',
   'Revealed',
@@ -1835,6 +1845,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_CARD_TYPES_DETACHED,
   PLAN_REVEALED,
   PLAN_SESSION_OUTCOMES,
+  PLAN_SESSION_SETUP,
   PLAN_CSV_IMPORTED,
   PLAN_CSV_EXPORTED,
 ];

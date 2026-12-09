@@ -14,11 +14,16 @@ import { defaultSessionSetup } from './session-setup';
 export function SessionStartHost({
   sessionKind,
   plan,
+  renames = false,
+  tabId = '',
   onStart,
   onClose,
 }: {
   sessionKind: SessionKindId;
   plan: PlanContextValue;
+  // The tab keeps its default name (Start Session names it for the kind), and its id.
+  renames?: boolean;
+  tabId?: string;
   onStart: (setup: SessionSetup) => void;
   onClose: () => void;
 }) {
@@ -40,6 +45,8 @@ export function SessionStartHost({
       initial={initial}
       plan={plan}
       settings={false}
+      renames={renames}
+      tabId={tabId}
       onDone={onStart}
       onClose={onClose}
     />

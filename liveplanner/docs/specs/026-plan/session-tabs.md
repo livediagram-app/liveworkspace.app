@@ -59,27 +59,65 @@ never read `Tab.session`.
 
 - **Start Planning** has a **Sessions** category ([Plan mode](plan-mode.md#starting-a-board)) holding a **Refinement**
   card ("Work through cards one at a time, refining each"). An Editor's alone, like every Start Planning choice.
-- Choosing it opens **Set Up Refinement**, a centred dialog with an illustrated header, in four parts:
-  1. **Card Types**: every card type of the plan as a chip, the types whose cards sit in a refinement-like stage
-     (Backlog, New, To Do, Ideas, Needs Detail) picked first; at least one.
-  2. **Stages**: the statuses the picked types use, in the plan's column order, as chips; the picked types' first
-     stage picked first; at least one. Each chip shows how many cards it holds now.
-  3. **Order**: **Sort By** and **Then By**, the same choices and directions a board's Sort Cards offers
-     ([Plan board](plan-board.md#the-board-set-up): `boardSortFieldsOf` over the picked types). None keeps the cards
-     in their hand order (rank).
-  4. **When Refined**: one row per picked type, "Moves to" a stage picker. Each starts on **Next Stage**, and may name
-     one stage of the type's for every card of it instead. **Next Stage** is the first **open** stage after the card's
-     own in its type's order ([Item types](item-types.md#the-statuses-a-type-uses)), stepping past a Backlog-like one
-     (Backlog, Icebox, Inbox, Ideas, Someday) and never into a Done-like one (Done, Closed, Complete, Shipped,
-     Released, Cancelled, or any stage in the Done phase): with none before Done, the card stays. A type that lists its
-     waiting stages after Done (the Sprint Board's To Do, Doing, Done, Backlog, Ready) wraps round: a card in such a
-     stage with no open stage after it goes to the type's first open stage (Ready to **To Do**). Refinement and Sprint
-     Planning share the rule.
-  5. **Timebox**: off by default; on, a length per card from 1 to 30 minutes (2, 3, 5, 10 offered as chips).
-- The dialog previews the queue as it fills ("12 cards, highest priority first") and **Start Session** makes the tab
+- Choosing it opens **Set Up Refinement**, a wide centred dialog with an illustrated header in two panes: the set-up on
+  the left in four groups, and on the right the **queue** itself, the real cards the set-up picks, redrawn as each
+  choice changes, so "which cards, in what order" is answered by looking. The kind's defaults are picked as it opens,
+  so Start Session is one press. Each group is headed by its own icon and name (sentence-size, not small capitals),
+  with a short hint beside it where it helps:
+  1. **Cards**:
+     - **Card Types**: every card type of the plan as a chip, the types whose cards sit in a refinement-like stage
+       (Backlog, New, To Do, Ideas, Needs Detail) picked first; at least one.
+     - **Stages**: a checklist of the statuses the picked types use, in the plan's column order, in two columns (one on
+       a phone), each row its tick box, its name and how many cards it holds now; the picked types' first stage ticked
+       first; at least one.
+  2. **Order**: **Sort By** and **Then By**, the same choices and directions a board's Sort Cards offers
+     ([Plan board](plan-board.md#the-board-set-up): `boardSortFieldsOf` over the picked types), each row its label, a
+     field picker and a direction picker in a column of their own, so the two rows line up at every width. Then By
+     shows once Sort By names a field. **None (Board Order)** keeps the cards in their hand order (rank).
+  3. **Outcomes**: **When Refined** ("each type moves to"): one row per picked type, its colour and name, then a stage
+     picker. Each starts on **Next Stage**, and may name one stage of the type's for every card of it instead. When
+     every ticked stage of the type leads to the same stage, the picker names it ("Next Stage (To Do)"). **Next Stage**
+     is the first **open** stage after the card's own in its type's order
+     ([Item types](item-types.md#the-statuses-a-type-uses)), stepping past a Backlog-like one (Backlog, Icebox, Inbox,
+     Ideas, Someday) and never into a Done-like one (Done, Closed, Complete, Shipped, Released, Cancelled, or any stage
+     in the Done phase): with none before Done, the card stays. A type that lists its waiting stages after Done (the
+     Sprint Board's To Do, Doing, Done, Backlog, Ready) wraps round: a card in such a stage with no open stage after it
+     goes to the type's first open stage (Ready to **To Do**). Refinement and Sprint Planning share the rule.
+  4. **Limits**: **Timebox** ("Timebox is per card"): off by default; on, a length per card from 1 to 30 minutes (2,
+     3, 5, 10 offered as chips, and an **Other** field wide enough to show its word).
+- **The queue pane** is headed **Queue** ("Live as you pick"): the count in large type ("14 cards"), the order in words
+  ("Priority, Highest First, then Created"), then the cards in order as the session's sidebar draws them (place,
+  number, title, the type's colour as an edge, the kind's pill), the first 50, then "and 6 more" and a line saying
+  cards moved into a ticked stage later join at the end. A queue past 500 says it shows the first 500.
+- **No cards match** (a type and a stage picked, no card in them): the queue pane says so ("No cards in Ready yet",
+  "Start anyway and cards moved into Ready join as they arrive"), offers the unticked stage holding the most cards
+  ("Add Backlog", with its count, ticking it), and the main button reads **Start Anyway**, so nobody starts an empty
+  session without being told.
+- **Nothing picked** (no card type or no stage): the checklist (or the types) is outlined in the error colour with
+  "Pick at least one stage to fill the queue." ("Pick at least one card type to fill the queue."), the footer says
+  "No cards queued", and Start Session is unavailable.
+- **No card types** (a plan with no boards yet): Cards holds one dashed panel, "This plan has no cards to walk through"
+  and "A session runs on a board's cards. Add a board first, then come back to Sessions.", with **Add a Board**, which
+  closes the dialog back to Start Planning's Boards; the footer says "Nothing to queue yet" and Start Session is
+  unavailable.
+- The **footer** holds a line on the left and **Cancel** and **Start Session** on the right: "Names the tab Refinement
+  and starts on WI-12." while the tab keeps its default name, else "Starts on WI-12.". **Start Session** makes the tab
   a Session tab in one change and one undo step, named **Refinement** when it still has its default name.
+- **Narrower windows**: below 1024 px wide the set-up is one column and the queue folds into a bar at the foot of the
+  set-up ("Queue", the count, the order, the first three card numbers) that opens the list in place. On a phone the
+  dialog is a bottom sheet with **Set-up** and **Queue** tabs under the header (Queue naming its count), the footer's
+  line over a full-width Start Session; the sheet's height holds steady between the tabs. Its subtitle is a shorter
+  line that shows whole ("What to plan, in what order, against what capacity."), and each Sort By and Then By label
+  sits over its two pickers so neither is cut.
 - **Session Settings** in the tab's header reopens the same dialog for an Editor, changing the set-up in place; a
-  decided card keeps its outcome.
+  decided card keeps its outcome. It differs from Set Up only where editing differs from making:
+  - the title is **Session Settings**, and the subtitle names the kind and its progress ("Bug Triage · 5 of 11
+    decided. Decided cards keep their outcome.");
+  - each group changed since the dialog opened wears a **Changed** tag, and a stage whose tick changed a dot;
+  - the queue leads with the decided cards, each with its outcome's glyph, under a "5 decided" pill, then the cards
+    still to go; the narrow window's bar reads "5 decided · 8 to go, 2 of them new";
+  - the button reads **Save Changes** and stays unavailable until something changes, and the footer says what saving
+    does ("1 change. Saving sorts the 8 cards still to go afresh.", or "No changes yet.").
 
 ## The queue
 
@@ -220,10 +258,14 @@ is below.
   2. **Order** as Refinement's; None keeps the backlog's hand order, the top first.
   3. **When Committed**: one row per picked type, "Moves to" a stage picker, starting on **Next Stage** (the same rule
      as When Refined's: on the Sprint Board, Ready commits to To Do) and overridable with any stage of the type's, as When Refined is.
-  4. **Capacity**: optional, a number of estimate points from 1 to 9 999, empty by default ("No capacity").
+  4. **Capacity**: optional, a number of estimate points from 1 to 9 999, empty by default ("No capacity"), in
+     **Limits** beside the Timebox.
   5. **Timebox** as Refinement's.
 - A picked type with no **Estimate** field says so under Card Types ("Bug has no Estimate field: its cards count as
   no estimate"), so nobody is surprised by the tally.
+- The queue pane's rows show each card's estimate pill (a dashed **?** for none), and its count adds the points the
+  queue holds against the capacity ("41 of 30 points", or "41 points" with none) and how many cards have no
+  estimate.
 - Start Session names the tab **Sprint Planning** while it keeps its default name.
 
 ### Running it
@@ -276,6 +318,8 @@ brings is below.
      Dropped, Abandoned, in that preference); with none, the card stays where it is. Any stage of the type's may be
      named instead.
   6. **Timebox** as Refinement's.
+- **Outcomes** holds When Accepted and When Closed, each row naming its outcome, then the type and its picker; the
+  queue pane's rows show each bug's priority pill.
 - Start Session names the tab **Bug Triage** while it keeps its default name.
 
 ### Running it
@@ -337,6 +381,7 @@ bar, timebox, facilitator and fill button as Refinement; what it brings is below
   5. **Presenter**: **Assignee** (each card's presenter is its assignee, changeable per card in the session) or
      **None** (no presenter shown).
   6. **Timebox** as Refinement's.
+- **Cards** holds the Done Range under the Done Stages, and **Outcomes** holds the Presenter.
 - There is no When Reviewed: Reviewed never moves a card.
 - Start Session names the tab **Sprint Review** while it keeps its default name.
 
@@ -408,8 +453,13 @@ asked that the card does not need.
      stages in the plan's column order, then each column's hand order), **Alphabetical** (by name) or **Shuffled
      Daily** (a fresh order each day, the same on every screen that day: seeded by the day, in UTC, and the tab).
      **Unassigned** always comes last. A person's own cards read in board order.
-  4. **Timebox** as Refinement's, but **per person** ("min per person"); off by default.
-- There is no Order and no When part: Stand-up never moves a card on its own.
+  4. **Timebox** as Refinement's, but **per person** ("Timebox is per person"); off by default.
+- There is no Order and no When part: Stand-up never moves a card on its own. **People Order** takes Order's place,
+  a bordered list of its three choices, one per row with a radio, the picked one's line beneath it; there is no
+  Outcomes group.
+- The queue pane groups the cards by person, in the people order, and counts people ("5 people"); the footer says
+  "5 people, 9 cards, about 10 min. Unassigned speaks last." (the minutes with a timebox on, the last words when
+  someone's cards have no assignee).
 - Start Session names the tab **Stand-up** while it keeps its default name.
 
 ### The queue
@@ -582,6 +632,9 @@ SessionFlagged | SessionCommitted | SessionAccepted | SessionClosed | SessionRev
 (`SessionDiscussed` once per person a Stand-up marks Done, `SessionFlagged` for a Blocked), `Plan · Used ·
 SessionUndone` on an undo and `Plan · Used · SessionFollowUp` on a follow-up made (the one chart of session outcomes,
 every kind's included). Feedback and a Stand-up's comment count as the comment they are (`Comment · Created · Thread`, `Comment · Added · Item`).
+The set-up dialog's empty queue adds `Plan · Used · SessionStartAnyway` when Start Anyway starts a session no card
+matches yet and `Plan · Used · SessionStageAdded` when its Add (stage) button ticks the suggested stage (their own
+chart, Session Set-up: is anyone starting empty sessions, and does the suggestion help?).
 
 ## Limits
 

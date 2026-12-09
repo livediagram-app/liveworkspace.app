@@ -103,6 +103,8 @@ type SessionKindLook = {
   // The set-up dialog's title and subtitle.
   setupTitle: string;
   setupLine: string;
+  // The subtitle on a phone, short enough to show whole in the sheet's header.
+  setupShort: string;
   // The set-up's heading over the stages it takes cards from.
   stagesHeading: string;
   // The set-up's heading over where the completing outcome moves each type's cards, and, for a kind with a closing
@@ -147,6 +149,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     line: 'Work through cards one at a time, refining each, with everyone on the same card.',
     setupTitle: 'Set Up Refinement',
     setupLine: 'Pick the cards to refine, their order, and where each goes once refined.',
+    setupShort: 'What to refine, in what order.',
     stagesHeading: 'Stages',
     targetHeading: 'When Refined',
     startStages: ['backlog', 'new', 'to do', 'todo', 'ideas', 'idea', 'needs detail', 'inbox'],
@@ -159,6 +162,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     setupTitle: 'Set Up Sprint Planning',
     setupLine:
       'Pick the cards to plan from, their order, where committed cards go and the team’s capacity.',
+    setupShort: 'What to plan, in what order, against what capacity.',
     stagesHeading: 'Stages',
     targetHeading: 'When Committed',
     startStages: READY_STAGES,
@@ -180,6 +184,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     line: 'Walk every new bug one at a time and decide: accept it, close it with a reason, skip or flag it.',
     setupTitle: 'Set Up Bug Triage',
     setupLine: 'Pick the bugs to triage, their order, and where accepted and closed bugs go.',
+    setupShort: 'Which bugs, in what order, and where they go.',
     stagesHeading: 'Intake Stages',
     targetHeading: 'When Accepted',
     closeHeading: 'When Closed',
@@ -206,6 +211,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     line: 'Walk the work finished since the last review, demo each card and keep the room’s feedback on it.',
     setupTitle: 'Set Up Sprint Review',
     setupLine: 'Pick the finished work to demo, from when, in what order, and who presents it.',
+    setupShort: 'What to demo, and who presents it.',
     stagesHeading: 'Done Stages',
     targetHeading: '',
     startStages: REVIEW_DONE_STAGES,
@@ -219,6 +225,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     line: 'Walk the team person by person through their in-flight cards: flag what’s blocked, move what moved.',
     setupTitle: 'Set Up Stand-up',
     setupLine: 'Pick the in-flight cards to walk through and the order people speak in.',
+    setupShort: 'Who speaks, in what order, about what.',
     stagesHeading: 'In-flight Stages',
     targetHeading: '',
     startStages: STANDUP_INFLIGHT_STAGES,

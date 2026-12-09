@@ -245,6 +245,8 @@ export function StandupPage({
             initial={session.setup}
             plan={plan}
             settings
+            decided={session.decided}
+            tabId={tab.id}
             onDone={(setup) => {
               actions.changeSetup(setup);
               setSettingsOpen(false);
