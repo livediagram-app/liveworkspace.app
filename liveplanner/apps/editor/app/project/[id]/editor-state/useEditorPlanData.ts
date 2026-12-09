@@ -1,5 +1,6 @@
 import { planHidesCursors } from '@/lib/plan-cursors';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { cardWriteMarks, cellWriteMarks } from '@/lib/peer-write-marks';
 import { elementBounds } from '@liveplanner/project';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { noteStatusWrite } from '@/lib/write-up-trigger';
@@ -329,12 +330,22 @@ export function useEditorPlanData(
       if (!projectId || !canEdit || participant.participating) return;
       void apiAdoptPeerSave(projectId, tab, rev, digest);
     },
-    receiveItems: planItems.receive,
+    receiveItems: (op) => {
+      // A person's card write, ringed on the board (peer-activity.md "Off the canvas").
+      const marks = cardWriteMarks(op, planItems.self?.id);
+      if (marks) peerEdits.receiveWrite(marks.by, marks.tabId, marks.items);
+      planItems.receive(op);
+    },
     receiveThreads: cardThreads.receive,
     receivePullRequests: pullRequests.receive,
     receiveItemTypes: itemTypes.receive,
     receivePlanPresence: planPresence.receive,
-    receiveSheets: sheets.receiveSheets,
+    receiveSheets: (op) => {
+      // A person's cell write, washed over the cells it touched.
+      const marks = cellWriteMarks(op, planItems.self?.id);
+      if (marks) peerEdits.receiveWrite(marks.by, marks.tabId, marks.items);
+      sheets.receiveSheets(op);
+    },
     receiveSheetPresence: sheets.receiveSheetPresence,
     onRoomJoined: () => {
       roomFullNotice.joined();

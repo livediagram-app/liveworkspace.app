@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { peerRevealItemsOf } from './peer-reveals';
+import { articleBlockRevealId, peerRevealItemsOf } from './peer-reveals';
 
 // liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands": which elements a
 // person's room op names, and how.
@@ -49,5 +49,40 @@ describe('peerRevealItemsOf', () => {
     ]) {
       expect(peerRevealItemsOf(op)).toBeNull();
     }
+  });
+});
+
+describe('peerRevealItemsOf, an article', () => {
+  it("marks each block put and each table cell's table as changed, once", () => {
+    expect(
+      peerRevealItemsOf({
+        kind: 'article',
+        tabId: 't1',
+        flow: 'f',
+        ops: [
+          { kind: 'put', block: { id: 'b1' } },
+          { kind: 'put', block: { id: 'b1' }, after: null },
+          { kind: 'cell', block: 'tbl', row: 'r', col: 'c', runs: [] },
+        ],
+      }),
+    ).toEqual({
+      tabId: 't1',
+      items: [
+        { id: articleBlockRevealId('f', 'b1'), kind: 'changed' },
+        { id: articleBlockRevealId('f', 'tbl'), kind: 'changed' },
+      ],
+    });
+  });
+
+  it('gives nothing for a removal, a style or a whole article gone', () => {
+    expect(
+      peerRevealItemsOf({
+        kind: 'article',
+        tabId: 't',
+        flow: 'f',
+        ops: [{ kind: 'remove', id: 'b' }],
+      }),
+    ).toBeNull();
+    expect(peerRevealItemsOf({ kind: 'article', tabId: 't', flow: 'f', removed: true })).toBeNull();
   });
 });

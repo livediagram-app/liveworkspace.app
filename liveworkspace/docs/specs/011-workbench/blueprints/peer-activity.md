@@ -71,6 +71,15 @@ items: { id, kind, box? }[] }`.
 - `createPeerDragPreviews({ parsePatches, parseRide?, setPeerPreview, clearPeerPreview, peerPreviewIds,
 canDrag? })` returns `{ receivePeerDragPreview, endPeerDragPreview, prunePeerDragPreviews, isDragging,
 resetPeerDragPreviewsForTests }`.
+- Off the canvas: `usePeerMarks(store, tabId | null, prefix)` and `usePeerMark(store, tabId, prefix, id)`
+  (`hooks/collab/usePeerMarks.tsx`) read only the marks under a prefix, as a string key, so a reveal elsewhere
+  re-renders nothing; `PeerMarkSpan({ mark, variant: 'ring' | 'flash' })` draws one, keyed by its start. Prefixes:
+  `card:` (tab key `cards`), `cell:<sheetId>:` (ids `row|col`), `article:<flow>:` (`articleBlockRevealId`).
+  `PeerEditFeed.receiveWrite(by, tabId, items)` marks a relayed write that names its writer; liveplanner's
+  `lib/peer-write-marks.ts` reads the `items` and `sheets` ops' `by` and leaves out its own (`planItems.self.id`).
+  `ItemsRoomOp.by?: ItemPerson` is new: the api's `relay` looks the writer up after the answer, in `waitUntil`.
+  The article bar is `@liveworkspace/article/article-peer-changes` (`articlePeerChangesPlugin`,
+  `setArticlePeerChanges`, `onlyPeerChanges`), node decorations with `data-peer-changed` and `--peer-changed`.
 - Preference: `highlightPeerChanges?: boolean` in each editor's `UserPreferences` and in `COMMON_SETTING_KEYS`; read
   as `!== false`.
 
@@ -89,6 +98,9 @@ resetPeerDragPreviewsForTests }`.
 - Keyframes (`peer-activity.css`), each at most 1500 ms (the cap): `changeset-reveal` 1500 ms; `peer-reveal-ring` 0 to 0.45 to 0 over 1500 ms ease-out; `peer-reveal-in` 0 to 1 over
   the first third; `presence-join` a box-shadow ring 2 px at 0.45 opacity out to 0 over 1200 ms; `presence-leave`
   opacity to 0 and 4 px down over `MOTION_MS.short`.
+- Card ring (`.peer-mark-ring`): 1.5 px box-shadow round the card's edge, radius inherited. Cell wash
+  (`.peer-mark-flash`): the author's colour at 40% under a 1.5 px inner edge, the whole at 0.45 opacity at its peak.
+  Article bar (`[data-peer-changed]::before`): 2 px wide, 8 px left of the paragraph. All three run `peer-reveal-ring`.
 - Edge chip: a 20 px disc with the author's initials, white 2 px border, a shadow; a focus ring when focused.
 
 ## Accessibility
@@ -104,6 +116,11 @@ resetPeerDragPreviewsForTests }`.
 - `peer-reveals.test.ts`: each op kind's mapping.
 - `cursor-glide.test.ts`: the step converges, snaps when close, and snaps under reduced motion.
 - `TabPresenceStack.test.tsx`: an arrival after mount is marked `joined`, a leaver `leaving`, then dropped.
+- `usePeerMarks.test.tsx`: marks under a prefix, newest per id; a card re-renders only for its own mark, which goes
+  with the reveal. `usePeerEditReveals.test.ts`: `receiveWrite` marks, and not with the setting off.
+- `article-peer-changes.test.ts` (packages/article): a bar per named block, kept through an edit, no text changed.
+- liveplanner `lib/peer-write-marks.test.ts`: a card or cell write marks under its writer; our own, a nameless one,
+  a title and a refetch mark nothing.
 
 ## Defaults ledger
 

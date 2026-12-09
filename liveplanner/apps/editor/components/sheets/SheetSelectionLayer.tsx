@@ -4,6 +4,7 @@
 // "Collaboration"): the selection's tint and border with its fill handle, the active cell, the copied range's dashed
 // marquee, each peer's selection in their colour with their name, the references a formula being written names
 // (in their colours), and the filter's buttons on its header row.
+import { PeerMarkSpan, type PeerMark } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
 import { useEffect, useState } from 'react';
 import { IDENTITY_FILL, identityVars } from '@liveplanner/ui';
 import type { GridRange, Selection } from '@liveplanner/sheets';
@@ -25,6 +26,8 @@ export type Outline = {
   thick?: boolean;
   dashed?: boolean;
   highlight?: boolean;
+  // A person's write: no border, a wash in their colour for one pulse.
+  mark?: PeerMark;
 };
 
 export const PEER_TAG_MS = 3_000;
@@ -173,6 +176,16 @@ export function SheetSelectionLayer({
         : null}
       {outlines.map((o, i) => {
         const r = rectOf(g, o.range, scroll);
+        if (o.mark)
+          return (
+            <div
+              key={`m${o.mark.id}`}
+              className="pointer-events-none absolute"
+              style={{ left: r.x, top: r.y, width: r.w, height: r.h, zIndex: 4 }}
+            >
+              <PeerMarkSpan mark={o.mark} variant="flash" />
+            </div>
+          );
         return (
           <div
             key={`o${i}`}

@@ -40,6 +40,43 @@
   animation: peer-reveal-ring 1500ms ease-out both;
 }
 
+/* Off the canvas (peer-activity.md "Off the canvas"), the same pulse: a ring round a board card, a wash over a sheet
+   cell, a bar in the margin beside an article's paragraph. Each is a span the surface draws while the reveal lasts,
+   keyed by its start so a new edit runs it again. Under reduced motion the mark holds still and goes with the reveal. */
+.peer-mark {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.45;
+  animation: peer-reveal-ring 1500ms ease-out both;
+}
+.peer-mark-ring {
+  inset: -1.5px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1.5px var(--peer-colour);
+}
+.peer-mark-flash {
+  inset: 0;
+  background: color-mix(in srgb, var(--peer-colour) 40%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--peer-colour);
+}
+/* The article's bar is a node decoration (data-peer-changed) on the paragraph, drawn as its ::before. */
+[data-peer-changed] {
+  position: relative;
+}
+[data-peer-changed]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -8px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--peer-changed);
+  pointer-events: none;
+  opacity: 0.45;
+  animation: peer-reveal-ring 1500ms ease-out both;
+}
+
 /* The name tag on an added element, and the off-screen chip: readable, then gone with the ring. */
 @keyframes peer-reveal-tag {
   0% {
@@ -129,6 +166,8 @@
   .peer-reveal-ring,
   .peer-reveal-tag,
   .peer-reveal-ghost,
+  .peer-mark,
+  [data-peer-changed]::before,
   .presence-arrive,
   .presence-join,
   .presence-leave {
@@ -139,6 +178,8 @@
 :root.reduce-motion .peer-reveal-ring,
 :root.reduce-motion .peer-reveal-tag,
 :root.reduce-motion .peer-reveal-ghost,
+:root.reduce-motion .peer-mark,
+:root.reduce-motion [data-peer-changed]::before,
 :root.reduce-motion .presence-arrive,
 :root.reduce-motion .presence-join,
 :root.reduce-motion .presence-leave {

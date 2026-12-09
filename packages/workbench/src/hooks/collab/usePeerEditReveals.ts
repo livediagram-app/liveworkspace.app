@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { workbench } from '../../bindings';
-import type { RevealBox, RevealStore } from '../../lib/changeset-reveals';
+import type { RevealBox, RevealKind, RevealStore } from '../../lib/changeset-reveals';
 import { peerRevealItemsOf } from '../../lib/peer-reveals';
 import { useLatest } from '../ui/useLatest';
 
@@ -26,6 +26,13 @@ export type PeerEditFeedConfig = {
 export type PeerEditFeed = {
   receivePeerEdit: (from: string, op: unknown) => void;
   setPeers: (participants: readonly PeerRow[], selfId: string) => void;
+  // A write the api relayed (a `system` op) that names its writer, as liveplanner's cards and sheet cells do: marked
+  // under the writer's own name and colour. The caller has already left out this person's own writes.
+  receiveWrite: (
+    by: PeerRow,
+    tabId: string,
+    items: readonly { id: string; kind: RevealKind }[],
+  ) => void;
 };
 
 /** The setting's stored key, shared by every editor (packages/settings COMMON_SETTING_KEYS). */
@@ -42,6 +49,16 @@ export function createPeerEditFeed(config: PeerEditFeedConfig): PeerEditFeed {
   return {
     setPeers(participants, selfId) {
       peers = new Map(participants.filter((p) => p.id !== selfId).map((p) => [p.id, p] as const));
+    },
+    receiveWrite(by, tabId, items) {
+      if (items.length === 0 || !enabled()) return;
+      config.store().addPeer({
+        presenceId: `write:${by.id}`,
+        tabId,
+        color: by.color,
+        name: by.name,
+        items: [...items],
+      });
     },
     receivePeerEdit(from, op) {
       if (from === 'system') return;

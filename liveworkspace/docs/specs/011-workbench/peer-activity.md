@@ -1,8 +1,9 @@
 # Peer activity
 
 Status: being built (branch `feat/collab-smoother`, owner's direction 2026-12-09). Platform behaviour for every editor:
-livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livedesign. Built on the canvas in every editor; the
-marks off the canvas (liveplanner's cards and cells, the article paragraphs' margin bar) are not built yet.
+livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livedesign. Built on the canvas in every editor,
+and off it on liveplanner's board cards and sheet cells and on the article paragraphs of livedocuments and
+liveknowledge.
 
 What a person sees of the others in an item while they work: what a peer just changed, where their cursor is going,
 and who has just arrived or left. Each product's `docs/specs/012-collaboration/README.md` points here; the presence
@@ -36,9 +37,16 @@ When another person's change reaches this screen, what it changed says so for a 
 - **Off screen**: a change outside the view puts a small chip with the author's initials on the edge of the canvas,
   on the side towards the change, fading with the reveal. Pressing it pans there. It is a button named "Show
   {name}'s change".
-- **Off the canvas**: liveplanner's board cards and sheet cells take the same ring (a card) or a flash of the cell's
-  edge (a cell). livedocuments' and liveknowledge's article paragraphs take a thin bar in the author's colour in the
-  margin beside the paragraph, fading the same way.
+- **Off the canvas**: the same one pulse, from the same store and the same setting.
+  - liveplanner's **board cards** take the ring round their edge, on every board that shows the card. A card is
+    written through the api, which relays the write naming its writer (`by` on the `items` op: their name and
+    colour). A write that names nobody (an import, a form, an agent) and our own write, echoed back under our own
+    name, mark nothing. A card removed has nothing left to mark.
+  - liveplanner's **sheet cells** take a wash of the author's colour with a 1.5 px inner edge, on each cell the write
+    touched that is in view, from the `sheets` op's `by` the same way.
+  - livedocuments' and liveknowledge's **article paragraphs** take a 2 px bar in the author's colour in the margin
+    beside the paragraph, from the `article` op's block puts (a table cell's change marks its table). A paragraph
+    removed has none.
 - **Reduced motion** (the device's setting or the editor's Reduce Motion): no fade. A static ring (or bar, or ghost)
   shows for the cycle and goes.
 - **The setting**: Settings > Collaborate > **Highlight Others' Changes**, on by default. Off, none of the above is

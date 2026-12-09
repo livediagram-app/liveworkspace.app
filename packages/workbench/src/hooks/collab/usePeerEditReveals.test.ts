@@ -87,3 +87,33 @@ describe('createPeerEditFeed', () => {
     expect(store.getSnapshot()).toEqual([]);
   });
 });
+
+describe('receiveWrite', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('marks a relayed write under its writer, and nothing with the setting off', () => {
+    const store = createRevealStore();
+    let on = true;
+    const feed = createPeerEditFeed({
+      store: () => store,
+      readBox: () => null,
+      isDragging: () => false,
+      enabled: () => on,
+    });
+    feed.receiveWrite({ id: 'w', name: 'Ada', color: '#f00' }, 'cards', [
+      { id: 'card:a', kind: 'changed' },
+    ]);
+    vi.advanceTimersByTime(16);
+    expect(store.getSnapshot()).toMatchObject([
+      { source: 'peer', tabId: 'cards', color: '#f00', name: 'Ada', ids: ['card:a'] },
+    ]);
+    store.clear();
+    on = false;
+    feed.receiveWrite({ id: 'w', name: 'Ada', color: '#f00' }, 'cards', [
+      { id: 'card:b', kind: 'changed' },
+    ]);
+    vi.advanceTimersByTime(16);
+    expect(store.getSnapshot()).toEqual([]);
+  });
+});

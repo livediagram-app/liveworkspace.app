@@ -81,7 +81,7 @@ export async function writeItemsWithRetry<T extends { id: string }>(
     rev = written.rev;
     ticket.release(trashed.filter((id) => !written.landed.has(id)));
     const landed = [...nexts.values()].filter((i) => written.landed.has(i.id));
-    if (landed.length) relay(ctx, projectId, landed, [], rev);
+    if (landed.length) relay(ctx, projectId, landed, [], rev, caller.owner);
     if (landed.length && history) {
       const writes = landed.map((after) => ({ before: stored.get(after.id)!, after }));
       await appendItemHistory(ctx.env, projectId, writes, history.tag, writeSource(ctx, projectId));

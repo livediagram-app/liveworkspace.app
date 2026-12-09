@@ -1087,6 +1087,7 @@
     "./lib/peer-reveals": "./src/lib/peer-reveals.ts",
     "./lib/cursor-glide": "./src/lib/cursor-glide.ts",
     "./hooks/collab/usePeerEditReveals": "./src/hooks/collab/usePeerEditReveals.ts",
+    "./hooks/collab/usePeerMarks": "./src/hooks/collab/usePeerMarks.tsx",
     "./components/canvas/ChangesetRevealOverlay": "./src/components/canvas/ChangesetRevealOverlay.tsx"
   },
   "scripts": {
