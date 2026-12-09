@@ -72,6 +72,33 @@ describe('TabPresenceStack', () => {
     expect(joined.className).not.toMatch(/scale|pop-in/);
   });
 
+  it('pulses nobody in a first roster that lands after the settle window, ourselves included', () => {
+    // A slow room: the stack mounts empty and the roster arrives well past PRESENCE_SETTLE_MS.
+    const me = person('me', 'Me');
+    const view = render(<TabPresenceStack participants={[]} selfId="me" selfRole="edit" />);
+    act(() => {
+      vi.advanceTimersByTime(PRESENCE_SETTLE_MS * 3);
+    });
+    view.rerender(<TabPresenceStack participants={[me, ada]} selfId="me" selfRole="edit" />);
+    expect(slots(view.container, 'joined')).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(PRESENCE_SETTLE_MS);
+    });
+    view.rerender(<TabPresenceStack participants={[me, ada, bo]} selfId="me" selfRole="edit" />);
+    expect(slots(view.container, 'joined')).toBe(1);
+    expect(view.container.querySelector('[data-presence-slot="joined"]')!.textContent).toBe('Bo');
+  });
+
+  it('never pulses our own face, even when it lands after the others', () => {
+    const me = person('me', 'Me');
+    const view = render(<TabPresenceStack participants={[ada]} selfId="me" selfRole="edit" />);
+    act(() => {
+      vi.advanceTimersByTime(PRESENCE_SETTLE_MS);
+    });
+    view.rerender(<TabPresenceStack participants={[ada, me]} selfId="me" selfRole="edit" />);
+    expect(slots(view.container, 'joined')).toBe(0);
+  });
+
   it('holds a leaver for its fade and slide out, then drops it', () => {
     const view = render(<TabPresenceStack participants={[ada, bo]} selfId="me" selfRole="edit" />);
     view.rerender(<TabPresenceStack participants={[ada]} selfId="me" selfRole="edit" />);

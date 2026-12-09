@@ -83,17 +83,21 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
     const [rendered, setRendered] = useState<Slot<P>[]>(() =>
       participants.map((p) => ({ p, leaving: false, joined: false })),
     );
+    // The settle window starts with the first roster, not with the mount: a room that takes longer than the window
+    // to connect still lands its first roster (ourselves and those already here) without a pulse.
     const [settled, setSettled] = useState(false);
+    const hasRoster = participants.length > 0;
     useEffect(() => {
+      if (!hasRoster || settled) return;
       const id = window.setTimeout(() => setSettled(true), PRESENCE_SETTLE_MS);
       return () => window.clearTimeout(id);
-    }, []);
+    }, [hasRoster, settled]);
 
     // Reconciled during render, so an arrival shows on the render that brings it rather than a frame later.
     const [seenParticipants, setSeenParticipants] = useState(participants);
     if (participants !== seenParticipants) {
       setSeenParticipants(participants);
-      setRendered((prev) => reconcileSlots(prev, participants, settled));
+      setRendered((prev) => reconcileSlots(prev, participants, settled, selfId));
     }
 
     useEffect(() => {
@@ -212,12 +216,13 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
 }
 
 // The slots after `participants` changes: the ones still here refreshed, the ones gone marked leaving, arrivals
-// appended (marked joined once the stack has settled). The same array when nothing changed, so an identical list
+// appended (marked joined once the stack has settled, never ourselves). The same array when nothing changed, so an identical list
 // costs no re-render.
 export function reconcileSlots<P extends { id: string }>(
   prev: Slot<P>[],
   participants: P[],
   settled: boolean,
+  selfId?: string,
 ): Slot<P>[] {
   const incoming = new Map(participants.map((p) => [p.id, p] as const));
   const stable = new Set(prev.map((s) => s.p.id));
@@ -231,7 +236,8 @@ export function reconcileSlots<P extends { id: string }>(
     else next.push(slot);
   }
   for (const p of participants) {
-    if (!stable.has(p.id)) next.push({ p, leaving: false, joined: settled });
+    // We never pulse for ourselves: our own face is not someone arriving.
+    if (!stable.has(p.id)) next.push({ p, leaving: false, joined: settled && p.id !== selfId });
   }
   // No-op if nothing actually changed; a cheap reference check saves a re-render storm when the parent computes the
   // same identity on every animation frame.
