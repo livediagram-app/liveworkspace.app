@@ -182,10 +182,15 @@ describe('SessionPage', () => {
     expect(
       screen.getByRole('link', { name: 'Learn about setting up a session' }).getAttribute('href'),
     ).toBe('/help/plan/session-tabs/set-up-a-session/');
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    // Save Changes waits for a change.
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    expect(f.actions.changeSetup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '5 min' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
     expect(f.actions.changeSetup).toHaveBeenCalledWith({
       typeIds: ['work'],
       statuses: ['backlog'],
+      timeboxMs: 300_000,
     });
     expect(screen.queryByRole('heading', { name: 'Session Settings' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Session Settings' }));

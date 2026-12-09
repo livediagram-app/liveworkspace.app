@@ -3,7 +3,12 @@
 import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import type { SessionKindId } from '@liveplanner/items';
-import { newSessionTab, readDashboard, readSessionTab } from '@liveplanner/project';
+import {
+  isDefaultTabName,
+  newSessionTab,
+  readDashboard,
+  readSessionTab,
+} from '@liveplanner/project';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useSelectTab } from '@/app/project/[id]/useSelectTab';
 import { useTemplatePickMove } from '@/components/start/useTemplatePickMove';
@@ -243,6 +248,8 @@ export function EditorStartPanels() {
         <SessionStartHost
           sessionKind={settingUpSession}
           plan={ctx.plan.context}
+          renames={!!activeTab && isDefaultTabName(activeTab.name)}
+          tabId={activeTab?.id}
           onStart={(setup) => {
             ctx.sessions.startSession(newSessionTab(settingUpSession, setup));
             setSettingUpSession(null);

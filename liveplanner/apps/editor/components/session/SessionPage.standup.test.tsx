@@ -404,14 +404,23 @@ describe('SessionPage: Stand-up', () => {
     mount({ mayEdit: true, setup: { personOrder: 'alphabetical' } });
     expect(screen.getByText(/Alphabetical/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Session Settings' }));
-    expect(screen.getByRole('group', { name: 'People order' })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: 'People order' })).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: 'Sort By' })).toBeNull();
     expect(screen.getByRole('group', { name: 'Timebox per person' })).toBeTruthy();
-    expect(screen.getByText(/4 cards, 3 people/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Shuffled Daily' }));
+    // The queue counts people, and groups the cards under each.
+    expect(screen.getByText(/^4 cards, Alphabetical\./)).toBeTruthy();
+    const people = screen.getByRole('list', { name: 'Queued people' });
+    // The rows count in the order the stand-up walks them, person by person.
+    const places = [...people.querySelectorAll('[data-queue-row] .text-optical-centre')].map(
+      (el) => el.textContent,
+    );
+    expect(places).toEqual(places.map((_, at) => String(at + 1)));
+    expect(places.length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole('radio', { name: /Shuffled Daily/ }));
     expect(screen.getByText(/A fresh order each day/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.queryByRole('group', { name: 'People order' })).toBeNull();
+    expect(document.querySelector('[data-setup-group="people"] [data-setup-changed]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    expect(screen.queryByRole('radiogroup', { name: 'People order' })).toBeNull();
   });
 
   it('Cancel leaves the card unflagged; K steps back; Start Again clears everyone', () => {

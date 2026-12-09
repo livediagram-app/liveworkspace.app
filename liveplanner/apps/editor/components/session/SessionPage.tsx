@@ -332,6 +332,8 @@ function QueueSessionPage({
             initial={session.setup}
             plan={plan}
             settings
+            decided={session.decided}
+            tabId={tab.id}
             lastReviewAt={review ? reviewedAt(plan, tab.id) : null}
             onDone={(setup) => {
               actions.changeSetup(setup);

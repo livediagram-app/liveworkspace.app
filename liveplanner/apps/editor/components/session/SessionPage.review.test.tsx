@@ -311,7 +311,7 @@ describe('SessionPage: Sprint Review', () => {
   it('Session Settings offers the Done Range and Presenter', () => {
     mount({ mayEdit: true });
     fireEvent.click(screen.getByRole('button', { name: 'Session Settings' }));
-    expect(screen.getByRole('group', { name: 'Done range' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Done Range' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Presenter' })).toBeTruthy();
   });
 

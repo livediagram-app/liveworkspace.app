@@ -21,7 +21,7 @@ import { DemoStrip, demoLinks, demoPictures } from './DemoStrip';
 import { FeedbackStrip } from './FeedbackStrip';
 import { FollowUpDialog } from './FollowUpDialog';
 import { ReviewFeedbackMark } from './ReviewFeedbackMark';
-import { ReviewSetupParts, dateValue, dayStart, withRange } from './ReviewSetupParts';
+import { DoneRangePart, PresenterPart, dateValue, dayStart, withRange } from './ReviewSetupParts';
 import { ReviewSummary } from './ReviewSummary';
 import { feedbackThreadOf, feedbackWords, latestFeedback } from './review-feedback';
 import { reviewedAt } from './review-range';
@@ -356,7 +356,7 @@ describe('reviewedAt', () => {
   });
 });
 
-describe('ReviewSetupParts', () => {
+describe('DoneRangePart and PresenterPart', () => {
   const NOW = 100 * DAY_MS;
   const base: SessionSetup = { typeIds: ['task'], statuses: ['done'], since: NOW - 14 * DAY_MS };
   function mount(setup: SessionSetup, lastReviewAt: number | null) {
@@ -367,13 +367,16 @@ describe('ReviewSetupParts', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     const r = render(
-      <ReviewSetupParts id="d" setup={setup} lastReviewAt={lastReviewAt} onChange={onChange} />,
+      <>
+        <DoneRangePart setup={setup} lastReviewAt={lastReviewAt} onChange={onChange} />
+        <PresenterPart setup={setup} onChange={onChange} />
+      </>,
     );
     vi.useRealTimers();
     return { r, get: () => s };
   }
   const pill = (name: string) =>
-    within(screen.getByRole('group', { name: 'Done range' })).getByRole('button', { name });
+    within(screen.getByRole('group', { name: 'Done Range' })).getByRole('button', { name });
 
   it('presses the chip the range starts at and keeps a picked one as a date', () => {
     const m = mount(base, NOW - 3 * DAY_MS);
