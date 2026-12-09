@@ -91,85 +91,185 @@ export function SessionTabPage() {
   );
 }
 
-/** Set Up Refinement: the card types and stages as chips (each stage's count), the order, where Refined takes each
- *  type, the timebox, and the queue the set-up makes, over Start Session. */
+/** Set Up Refinement: the set-up on the left in four groups (Cards, with the stages as a checklist with counts; Order;
+ *  Outcomes; Limits), and the queue on the right as it stands for those picks. */
 export function SessionSetupDialog() {
-  const W = 420;
-  const H = 318;
-  const x = 46;
+  const W = 560;
+  const H = 380;
+  const x = 38;
+  const qx = 344;
+  const heading = (y: number, text: string, hint?: string) => (
+    <>
+      <Label x={x} y={y} size={10} weight={700} tone="strong">
+        {text}
+      </Label>
+      {hint ? (
+        <Label x={x + text.length * 6 + 8} y={y} size={8.5} tone="muted">
+          {hint}
+        </Label>
+      ) : null}
+    </>
+  );
+  const stages = [
+    { label: 'Backlog', n: 12, on: true },
+    { label: 'Needs Detail', n: 3, on: true },
+    { label: 'Ready', n: 5, on: false },
+    { label: 'Done', n: 9, on: false },
+  ];
+  const rows = [
+    { ref: 'WI-41', title: 'Checkout keeps the address', edge: 'fill-brand-500' },
+    { ref: 'BUG-12', title: 'Basket empties on sign-in', edge: 'fill-rose-500' },
+    { ref: 'WI-38', title: 'Saved cards on the account', edge: 'fill-brand-500' },
+    { ref: 'WI-44', title: 'Delivery dates up front', edge: 'fill-brand-500' },
+    { ref: 'BUG-15', title: 'Promo codes and case', edge: 'fill-rose-500' },
+    { ref: 'WI-29', title: 'Split the payment form', edge: 'fill-brand-500' },
+  ];
   return (
     <Scene w={W} h={H}>
       <Dialog
-        x={30}
+        x={20}
         y={8}
-        w={360}
+        w={520}
         h={H - 16}
         title="Set Up Refinement"
         sceneW={W}
         sceneH={H}
         scrim={false}
       >
-        <Label x={x} y={58} size={9} weight={700} tone="muted">
-          CARD TYPES
-        </Label>
+        <rect x={330} y={44} width={210} height={284} className="fill-slate-50" />
+        {heading(60, 'Cards')}
         <ChipRow
           x={x}
-          y={66}
+          y={68}
           chips={[{ label: 'Story', on: true }, { label: 'Bug', on: true }, { label: 'Task' }]}
         />
-        <Label x={x} y={100} size={9} weight={700} tone="muted">
-          STAGES
-        </Label>
-        <ChipRow
+        <rect
           x={x}
-          y={108}
-          chips={[
-            { label: 'Backlog', on: true, count: 12 },
-            { label: 'Needs Detail', on: true, count: 3 },
-            { label: 'Ready', count: 5 },
-          ]}
+          y={96}
+          width={276}
+          height={44}
+          rx={6}
+          className="fill-white stroke-slate-200"
+          strokeWidth={0.75}
         />
-        <Label x={x} y={142} size={9} weight={700} tone="muted">
-          ORDER
-        </Label>
-        <Label x={x} y={160} size={9.5}>
+        <line
+          x1={x}
+          y1={118}
+          x2={x + 276}
+          y2={118}
+          className="stroke-slate-100"
+          strokeWidth={0.75}
+        />
+        <line
+          x1={x + 138}
+          y1={96}
+          x2={x + 138}
+          y2={140}
+          className="stroke-slate-100"
+          strokeWidth={0.75}
+        />
+        {stages.map((st, i) => {
+          const cx = x + (i % 2) * 138 + 8;
+          const cy = 101 + Math.floor(i / 2) * 22;
+          return (
+            <g key={st.label}>
+              <rect
+                x={cx}
+                y={cy}
+                width={11}
+                height={11}
+                rx={2.5}
+                className={st.on ? 'fill-brand-600' : 'fill-white stroke-slate-300'}
+                strokeWidth={0.75}
+              />
+              {st.on ? (
+                <path
+                  d={`M${cx + 2.5} ${cy + 5.5}l2.2 2.2 4-4.4`}
+                  fill="none"
+                  className="stroke-white"
+                  strokeWidth={1.4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ) : null}
+              <Label x={cx + 17} y={cy + 6} size={9}>
+                {st.label}
+              </Label>
+              <Label x={cx + 124} y={cy + 6} size={8.5} anchor="end" tone="muted">
+                {st.n}
+              </Label>
+            </g>
+          );
+        })}
+        {heading(160, 'Order')}
+        <Label x={x} y={180} size={9}>
           Sort By
         </Label>
-        <Chip x={x + 52} y={151} label="Priority · Highest First" w={132} />
-        <Label x={x} y={182} size={9.5}>
+        <Chip x={x + 52} y={171} label="Priority" w={120} />
+        <Chip x={x + 180} y={171} label="Highest First" w={96} />
+        <Label x={x} y={202} size={9}>
           Then By
         </Label>
-        <Chip x={x + 52} y={173} label="Created At · Earliest First" w={150} />
-        <Label x={x} y={206} size={9} weight={700} tone="muted">
-          WHEN REFINED
-        </Label>
-        <Label x={x} y={223} size={9.5} tone="strong">
+        <Chip x={x + 52} y={193} label="Created At" w={120} />
+        <Chip x={x + 180} y={193} label="Earliest First" w={96} />
+        {heading(228, 'Outcomes', 'When Refined, each type moves to')}
+        <Label x={x} y={248} size={9} weight={600} tone="strong">
           Story
         </Label>
-        <Chip x={x + 52} y={214} label="Next Stage" w={88} />
-        <Label x={x + 160} y={223} size={9.5} tone="strong">
+        <Chip x={x + 52} y={239} label="Next Stage (Ready)" w={224} />
+        <Label x={x} y={270} size={9} weight={600} tone="strong">
           Bug
         </Label>
-        <Chip x={x + 190} y={214} label="Ready" w={64} />
-        <Label x={x} y={248} size={9} weight={700} tone="muted">
-          TIMEBOX
+        <Chip x={x + 52} y={261} label="Ready" w={224} />
+        {heading(294, 'Limits', 'Timebox is per card')}
+        <Label x={x} y={313} size={9}>
+          Timebox
         </Label>
         <ChipRow
           x={x + 52}
-          y={239}
+          y={304}
           chips={[
             { label: 'Off' },
-            { label: '2' },
-            { label: '3' },
-            { label: '5', on: true },
-            { label: '10' },
+            { label: '2 min' },
+            { label: '3 min' },
+            { label: '5 min', on: true },
           ]}
         />
-        <line x1={30} y1={266} x2={390} y2={266} className="stroke-slate-100" strokeWidth={0.75} />
-        <Label x={x} y={286} size={9.5} tone="muted">
-          15 cards, Priority highest first
+        <Label x={qx} y={60} size={10} weight={700} tone="strong">
+          Queue
         </Label>
-        <Button x={290} y={273} w={86} label="Start Session" variant="primary" />
+        <Label x={528} y={60} size={8.5} anchor="end" tone="muted">
+          Live as you pick
+        </Label>
+        <Label x={qx} y={84} size={20} weight={800} tone="strong">
+          15
+        </Label>
+        <Label x={qx + 28} y={86} size={10} weight={600} tone="strong">
+          cards
+        </Label>
+        <Label x={qx} y={104} size={8.5} tone="muted">
+          Priority, Highest First, then Created At.
+        </Label>
+        {rows.map((r, i) => (
+          <QueueRow
+            key={r.ref}
+            x={qx}
+            y={114 + i * 30}
+            w={184}
+            place={i + 1}
+            cardRef={r.ref}
+            title={r.title}
+            edge={r.edge}
+          />
+        ))}
+        <Label x={qx} y={308} size={8.5} tone="muted">
+          and 9 more.
+        </Label>
+        <line x1={20} y1={328} x2={540} y2={328} className="stroke-slate-100" strokeWidth={0.75} />
+        <Label x={x} y={347} size={9} tone="muted">
+          Names the tab Refinement and starts on WI-41.
+        </Label>
+        <Button x={444} y={335} w={84} label="Start Session" variant="primary" />
       </Dialog>
     </Scene>
   );
