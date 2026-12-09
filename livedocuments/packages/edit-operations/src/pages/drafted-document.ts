@@ -4,7 +4,7 @@
 // holds only its blank page takes the outline's look (Tab Style) and the pages take the blank's place; otherwise they
 // go after the page here and the tab keeps its look. An article is one: its title, then a section a row.
 import {
-  articlesOf,
+  blankPageOf,
   MAX_PAGES,
   nextArticleFlowId,
   pageKindOf,
@@ -35,26 +35,6 @@ export type DraftedDocument = {
   // The tab's blank page the build took the place of.
   replaced: string | null;
 };
-
-type Block = { runs?: readonly { text?: string }[] };
-
-// An article with nothing written: every block a run of no characters.
-const writingEmpty = (blocks: readonly unknown[] | undefined) =>
-  (blocks ?? []).every((b) => {
-    const runs = (b as Block).runs;
-    return runs !== undefined && runs.every((r) => !r.text);
-  });
-
-/** The tab's one page when it is blank (no elements, no writing) and of the kind, or its kind not chosen yet. */
-export function blankPageOf(tab: Tab, kind: DocumentBuild['kind']): string | null {
-  const pages = pagesOf(tab);
-  const page = pages[0];
-  if (pages.length !== 1 || !page || tab.elements.length > 0) return null;
-  if (!page.kind) return page.id;
-  if (pageKindOf(page) !== kind) return null;
-  if (page.flow && !writingEmpty(articlesOf(tab)[page.flow]?.blocks)) return null;
-  return page.id;
-}
 
 /** The article's Markdown: front matter of its title and summary, then every section. */
 export function documentMarkdown(build: DocumentBuild): string {

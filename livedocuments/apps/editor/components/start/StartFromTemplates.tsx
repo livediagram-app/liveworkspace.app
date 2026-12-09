@@ -19,10 +19,12 @@ import {
   lucideMic,
   lucidePartyPopper,
   lucideRocket,
+  lucideSparkles,
   lucideSquareDashed,
   lucideUsers,
 } from '@liveworkspace/icons/lucide';
 import type { TemplateKind } from '@livedocuments/templates';
+import type { DocumentDraftKind } from '@livedocuments/api-schema';
 import {
   communityStartCardsIn,
   communityStartCreditNote,
@@ -40,6 +42,13 @@ import type { HelpArticleKey } from '@/lib/help-articles';
 import { StartPanel } from './StartPanel';
 import { StartSaveSwitch } from './StartSaveSwitch';
 import { templateCard } from './template-card';
+import {
+  DESCRIBE_IT_GROUP,
+  describeCard,
+  describeMatches,
+  describeTileOf,
+  describeTilesFor,
+} from './describe-card';
 import { setStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { startClosedKey } from './start-closed-key';
 import { templateStartFor, type StartPageType } from './start-template-items';
@@ -57,6 +66,7 @@ const glyph = (icon: Parameters<typeof lucideGlyph>[0]) => lucideGlyph(icon, 16)
 // category (docs/specs/008-canvas/canvas-and-palette.md "Template categories").
 const RAIL_ICONS: Readonly<Record<string, ReturnType<typeof lucideGlyph>>> = {
   'blank-pages': glyph(lucideSquareDashed),
+  [DESCRIBE_IT_GROUP.id]: glyph(lucideSparkles),
   careers: glyph(lucideBriefcase),
   events: glyph(lucidePartyPopper),
   home: glyph(lucideHouse),
@@ -80,10 +90,17 @@ const COPY: { title: string; line: string; noMatch: string; help: HelpArticleKey
 export function StartFromTemplates({
   tabId,
   onTemplate,
+  onDescribe,
+  guest = false,
   leave = (href) => window.location.assign(href),
 }: {
   tabId: string;
   onTemplate: (kind: TemplateKind) => void;
+  // Describe It's tile chosen: the blank it lands, and the dialog asked for (describe-card.tsx). Absent, no group (the
+  // start before a document is made).
+  onDescribe?: (kind: DocumentDraftKind, blank: TemplateKind) => void;
+  // A guest's tiles wear Sign In.
+  guest?: boolean;
   // Leaving for a Community tile's copy (a full navigation; tests watch it instead).
   leave?: (href: string) => void;
 }) {
@@ -102,15 +119,24 @@ export function StartFromTemplates({
   const withCommunity = pageType === 'all';
   const start = templateStartFor(pageType);
   const copy = COPY;
+  // Describe It, straight after Blank Pages, when it can open and the page type has a tile.
+  const describeTiles = onDescribe ? describeTilesFor(pageType) : [];
+  const describeShown = describeTiles.length > 0;
+  const groups = useMemo(() => {
+    if (!describeShown) return start.groups;
+    const at = start.groups.findIndex((g) => g.id === 'blank-pages') + 1;
+    const describe = { ...DESCRIBE_IT_GROUP, kinds: [] as TemplateKind[] };
+    return [...start.groups.slice(0, at), describe, ...start.groups.slice(at)];
+  }, [start, describeShown]);
   const categories = useMemo(
     () =>
-      start.groups.map((g) => ({
+      groups.map((g) => ({
         id: g.id,
         name: g.name,
         line: g.line,
         icon: RAIL_ICONS[g.id] ?? FALLBACK_ICON,
       })),
-    [start],
+    [groups],
   );
   // Only an explicit blank (closeStartForBlank) opens with it closed, its page asking What Is This Page For?, until the
   // palette tray's Show Templates brings it back (StartAgainTray).
@@ -125,7 +151,7 @@ export function StartFromTemplates({
     },
     !closed,
   );
-  const rail = useMemo(() => start.groups.map((g) => g.id), [start]);
+  const rail = useMemo(() => groups.map((g) => g.id), [groups]);
   // On screen: the tours hold their offer until it goes (start-panel-open.ts).
   useEffect(() => {
     if (closed) return;
@@ -154,18 +180,34 @@ export function StartFromTemplates({
       }
       initialCategory="blank-pages"
       cardsIn={(id) => [
+        ...(id === DESCRIBE_IT_GROUP.id ? describeTiles.map((t) => describeCard(t, guest)) : []),
         ...(start.groups.find((g) => g.id === id)?.kinds ?? []).map(templateCard),
         ...(withCommunity ? communityStartCardsIn(community, id, tiles) : []),
       ]}
       // The rail counts templates: the Community's tiles arriving never change it.
-      countIn={(id) => start.groups.find((g) => g.id === id)?.kinds.length ?? 0}
+      countIn={(id) =>
+        id === DESCRIBE_IT_GROUP.id
+          ? describeTiles.length
+          : (start.groups.find((g) => g.id === id)?.kinds.length ?? 0)
+      }
       search={(query) => {
-        const own = start
-          .search(query)
-          .map((g) => ({ category: g.group, cards: g.kinds.map(templateCard) }));
+        const found = onDescribe ? describeMatches(pageType, query) : [];
+        const own = [
+          ...(found.length > 0
+            ? [{ category: DESCRIBE_IT_GROUP.id, cards: found.map((t) => describeCard(t, guest)) }]
+            : []),
+          ...start
+            .search(query)
+            .map((g) => ({ category: g.group, cards: g.kinds.map(templateCard) })),
+        ];
         return withCommunity ? withCommunityStartMatches(own, community, query, rail, tiles) : own;
       }}
       onChoose={(kind) => {
+        const tile = describeTileOf(kind);
+        if (tile && onDescribe) {
+          onDescribe(tile.kind, tile.blank);
+          return;
+        }
         const post = findCommunityStartPost(community, kind);
         if (post) {
           // Your own copy, through the post's community link, as the gallery's Make a Copy (and counted as one).

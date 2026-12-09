@@ -7,6 +7,8 @@ import { startClosedKey } from '@/components/start/start-closed-key';
 import { ExampleContentTray } from '@/components/start/ExampleContentTray';
 import { emptyCardShownOf, templateStartShownOf } from '@/components/start/useTemplateStartShown';
 import { useTemplatePickMove } from '@/components/start/useTemplatePickMove';
+import { requestDescribe } from '@/components/canvas/describe-page/describe-request';
+import { track } from '@/lib/telemetry';
 
 // The empty-canvas card a Participant or Viewer sees on an empty tab (liveworkspace/docs/specs/011-workbench/
 // first-edit.md): loaded only when one is shown, never on an Editor's first load.
@@ -39,6 +41,8 @@ export function EditorStartPanels() {
   const templateStart = useEditorChrome(templateStartShownOf);
   // A Participant's or Viewer's empty tab: the empty-canvas card (new-document-route.md "The empty-canvas hint").
   const emptyCard = useEditorChrome(emptyCardShownOf);
+  // A guest once sign-in has answered: Describe It's tiles wear Sign In.
+  const guest = useEditorChrome((s) => s.authLoaded && !s.accountUserId);
   return templateStart ? (
     <>
       <StartFromTemplates
@@ -48,6 +52,15 @@ export function EditorStartPanels() {
           void chrome.get().chooseTemplate(kind);
           moveOnTemplatePick();
         }}
+        // Describe It (describe-a-document.md "Where it starts"): the kind's blank lands, and the dialog opens on it
+        // once it has (DescribeRequestHost), or a guest's sign-in gate.
+        onDescribe={(kind, blank) => {
+          track('UI', 'Opened', 'DescribeDocumentStart');
+          requestDescribe({ scope: 'document', kind });
+          void chrome.get().chooseTemplate(blank);
+          moveOnTemplatePick();
+        }}
+        guest={guest}
       />
       {/* Closed, it can be brought back from the palette tray (StartAgainTray). */}
       <StartAgainTray key={`tray:${tabId}`} closedKey={startClosedKey(tabId)} tabName={tabName} />

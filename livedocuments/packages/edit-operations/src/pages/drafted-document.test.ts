@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   articlesOf,
+  blankPageOf,
   articleTitleOf,
   elementsOnPage,
   layOutPages,
@@ -9,12 +10,7 @@ import {
   type Tab,
 } from '@livedocuments/document';
 import type { DocumentPageDraft, DraftOutline } from '@livedocuments/api-schema';
-import {
-  blankPageOf,
-  documentMarkdown,
-  withDraftedDocument,
-  type DocumentBuild,
-} from './drafted-document';
+import { documentMarkdown, withDraftedDocument, type DocumentBuild } from './drafted-document';
 
 // docs/specs/007-editor/describe-a-document.md "The pages": every page of the outline made in order, as one change; a
 // blank tab takes the outline's look and the pages take the blank's place, else they go after the page here.

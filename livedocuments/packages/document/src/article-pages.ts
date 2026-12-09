@@ -24,6 +24,7 @@ import {
   pageSizesFor,
   withPages,
   type Page,
+  pageKindOf,
   type PageKind,
 } from './page';
 import { elementIdsOnPage, withPageContentReplaced } from './page-content';
@@ -358,4 +359,26 @@ export function newFlashcardFlow(): ArticleFlow {
     ],
     style: { margins: 'narrow' },
   };
+}
+
+type WritingBlock = { runs?: readonly { text?: string }[] };
+
+// Writing with nothing in it: every block runs of no characters.
+const writingEmpty = (blocks: readonly unknown[] | undefined) =>
+  (blocks ?? []).every((b) => {
+    const runs = (b as WritingBlock).runs;
+    return runs !== undefined && runs.every((r) => !r.text);
+  });
+
+/** The tab's one page when the tab is blank (no elements, no writing) and the page of `kind` or its kind not chosen
+ *  yet: what Describe a Document's pages take the place of (docs/specs/007-editor/describe-a-document.md "Where they
+ *  land"). Null otherwise. */
+export function blankPageOf(tab: PagesTab, kind: PageKind): string | null {
+  const pages = pagesOf(tab);
+  const page = pages[0];
+  if (pages.length !== 1 || !page || tab.elements.length > 0) return null;
+  if (!page.kind) return page.id;
+  if (pageKindOf(page) !== kind) return null;
+  if (page.flow && !writingEmpty(articlesOf(tab)[page.flow]?.blocks)) return null;
+  return page.id;
 }

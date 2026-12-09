@@ -7,7 +7,7 @@
 // a thinking model can take a minute. Cancel, Escape or the close stop the request. A refusal is said under the box in
 // the api's fixed words, the words kept to change; the model's own words are never shown. Its body keeps one height
 // whatever it says, so the centred dialog never jumps.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { ASK_BUILT_IN_PER_PERSON_PER_DAY } from '@liveworkspace/ask';
 import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
@@ -28,6 +28,9 @@ export const DESCRIBE_PAGE_NOT_ADDED =
   'The page couldn’t be added: the tab is locked, full, or now holds another kind of page.';
 export const DESCRIBE_PAGE_SLOW =
   'Still working. A model that thinks first can take up to a minute.';
+// The body's one height with the One Slide / Whole Deck switch over it: Describe a Document's too, so switching never
+// moves the dialog.
+export const DESCRIBE_BODY_SWITCHED = 'h-[448px]';
 // When the slow line shows.
 export const DESCRIBE_PAGE_SLOW_MS = 8_000;
 
@@ -39,10 +42,13 @@ export function DescribePageDialog({
   kind,
   make,
   onClose,
+  switcher = null,
 }: {
   kind: PageKind;
   make: MakePage;
   onClose: () => void;
+  // The One Slide / Whole Deck switch (DescribeHost), over the box.
+  switcher?: ReactNode;
 }) {
   const words = DESCRIBE_PAGE_WORDS[kind];
   const [text, setText] = useState('');
@@ -109,7 +115,11 @@ export function DescribePageDialog({
       />
       {/* One fixed height, room kept for the longest thing said under the box (a two-line refusal, or the slow line),
           so the centred dialog never moves; a phone's sheet takes its own height. */}
-      <div data-describe-page-body="" className="h-[396px] overflow-y-auto max-sm:h-auto">
+      <div
+        data-describe-page-body=""
+        className={`${switcher ? DESCRIBE_BODY_SWITCHED : 'h-[396px]'} overflow-y-auto max-sm:h-auto`}
+      >
+        {switcher}
         <DescribePrompt
           ref={box}
           dataAttr="data-describe-page"

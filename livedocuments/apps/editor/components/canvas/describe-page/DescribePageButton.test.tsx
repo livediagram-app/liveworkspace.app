@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// docs/specs/007-editor/describe-a-page.md "The button" and "The dialog": an Editor's who is signed in, named for the
-// tab's kind, disabled at the page limit; the host sending the open document's words and making the page through the
+// docs/specs/007-editor/describe-a-page.md "The button", "A guest" and "The dialog": an Editor's, named for the
+// tab's kind, disabled at the page limit, a guest's badged Sign In and opening the gate; the host sending the open document's words and making the page through the
 // view's newest page edits, marking it in Contents and saying what was made.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,9 +15,18 @@ vi.mock('@/lib/telemetry', () => ({ track: tracked }));
 // The dialog's code loads once pressed; here at once.
 vi.mock('next/dynamic', () => ({
   default: () =>
-    function Host(props: { kind: string; onClose: () => void; onMade?: () => void }) {
+    function Host(props: {
+      kind: string;
+      onClose: () => void;
+      onMade?: () => void;
+      ask?: { scope: string; pageId?: string };
+    }) {
       return (
-        <div data-host={props.kind} data-made={props.onMade ? 'yes' : 'no'}>
+        <div
+          data-host={props.kind}
+          data-made={props.onMade ? 'yes' : 'no'}
+          data-gate={props.ask ? `${props.ask.scope}:${props.ask.pageId ?? ''}` : undefined}
+        >
           <button type="button" onClick={props.onClose}>
             Close Host
           </button>
@@ -39,9 +48,11 @@ const chrome = vi.hoisted(() => ({
     activeTab: { id: 't1' },
   } as Chrome,
 }));
+const auth = vi.hoisted(() => ({ loaded: true }));
 vi.mock('@/app/document/[id]/EditorContext', () => ({
   useEditorChromeStore: () => ({ get: () => chrome.value }),
 }));
+vi.mock('./use-auth-loaded', () => ({ useAuthLoaded: () => auth.loaded }));
 const toasts = vi.hoisted(() => ({ success: vi.fn() }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toasts }));
 const drafted = vi.hoisted(() => vi.fn());
@@ -81,10 +92,16 @@ const contents = (over: Partial<PageContents> = {}) =>
 // With no argument, an edit that lands; `undefined` named, none (the page limit).
 const view = (...add: unknown[]) =>
   ({
+    pages: [
+      { id: 'p1', kind: 'slide', orientation: 'landscape' },
+      { id: 'p2', kind: 'slide', orientation: 'landscape' },
+    ],
+    elements: [],
     edit: { addDraftedPage: add.length ? add[0] : vi.fn(() => true) },
   }) as unknown as PagesModeView;
 
 beforeEach(() => {
+  auth.loaded = true;
   tracked.mockReset();
   toasts.success.mockReset();
   drafted.mockReset();
@@ -134,13 +151,28 @@ describe('DescribePageButton', () => {
     expect(full.hasAttribute('disabled')).toBe(true);
   });
 
-  it('shows nothing to a guest, without Add Page, or with no page', () => {
+  it('wears Sign In for a guest Editor, and opens the gate asked over the page here', async () => {
+    render(
+      <SignedIn on={false}>
+        <DescribePageButton view={view(undefined)} contents={contents()} />
+      </SignedIn>,
+    );
+    const button = screen.getByRole('button', { name: 'Describe a Slide with AI: Sign In' });
+    expect(button.querySelector('[data-sign-in-badge]')).toBeTruthy();
+    // A guest's press is never stopped by the page edits it cannot use yet.
+    expect(button.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(button);
+    expect(await screen.findByText('Close Host')).toBeTruthy();
+    expect(document.querySelector('[data-gate="page:p1"]')).toBeTruthy();
+    expect(tracked).not.toHaveBeenCalled();
+  });
+
+  it('shows nothing before sign-in answers, without Add Page, or with no page', () => {
+    auth.loaded = false;
     const { container } = render(
-      <>
-        <SignedIn on={false}>
-          <DescribePageButton view={view()} contents={contents()} />
-        </SignedIn>
-      </>,
+      <SignedIn on={false}>
+        <DescribePageButton view={view()} contents={contents()} />
+      </SignedIn>,
     );
     expect(container.innerHTML).toBe('');
     cleanup();
@@ -151,6 +183,15 @@ describe('DescribePageButton', () => {
       </SignedIn>,
     );
     expect(other.container.innerHTML).toBe('');
+  });
+
+  it('signed in wears no badge', () => {
+    render(
+      <SignedIn on>
+        <DescribePageButton view={view()} contents={contents()} />
+      </SignedIn>,
+    );
+    expect(document.querySelector('[data-sign-in-badge]')).toBeNull();
   });
 });
 
@@ -231,6 +272,15 @@ describe('DescribePageHost', () => {
       expect(await made.result).toBe(false);
       cleanup();
     }
+  });
+
+  it('puts the page after the page it was asked over, with no Contents to tell', async () => {
+    drafted.mockResolvedValue({ draft, provider: 'built-in', model: 'm' });
+    const add = vi.fn(() => true);
+    render(<DescribePageHost kind="slide" view={view(add)} after="p0" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Make It' }));
+    expect(await made.result).toBe(true);
+    expect(add).toHaveBeenCalledWith(draft, expect.objectContaining({}), 'p0');
   });
 
   it('asks nothing without an account or a document, and sends no team for a document in none', async () => {

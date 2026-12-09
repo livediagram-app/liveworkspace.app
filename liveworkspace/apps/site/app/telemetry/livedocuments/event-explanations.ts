@@ -153,6 +153,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone added an AI key of their own in Settings › AI after opening it from an AI feature on built-in AI.',
   'UI|Used|AskAi': 'Someone asked Ask AI a question about the open document.',
   'UI|Opened|DescribePage': 'Someone opened Describe a Page, the AI button by Add Page.',
+  'UI|Opened|DescribeDocument':
+    'Someone opened Describe on a whole deck, article or infographic, from the AI button by Add Page.',
+  'UI|Opened|DescribeDocumentStart':
+    'Someone chose a Describe It tile on the start, to have AI make a whole deck, article or infographic.',
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the document.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
@@ -402,6 +406,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Changed|TextSize': "Someone changed a selected element's text size.",
   'Tab|Changed|PageDescribed':
     'Someone added a page AI made from their description, in Describe a Page.',
+  'Tab|Changed|DocumentDescribed':
+    'Someone added every page of a deck, article or infographic AI made from their description, in Describe a Document.',
   'Tab|Changed|PageAddedLikeLast':
     'Someone added another page like the last one, with the + after the pages.',
   'Tab|Changed|PagesStacked':

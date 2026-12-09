@@ -714,6 +714,20 @@ export const PAGES_DESCRIBED = chart(
   { types: ['PageDescribed'] },
 );
 
+export const DESCRIBE_DOCUMENT_OPENED = opened(
+  'Describe a Document Opened',
+  "Describe opened on a whole deck, article or infographic: from the dialog's switch, or a Describe It tile on the start.",
+  (t) => t === 'DescribeDocument' || t === 'DescribeDocumentStart',
+);
+
+export const DOCUMENTS_DESCRIBED = chart(
+  'Tab',
+  'Changed',
+  'Documents Made by AI',
+  'A whole deck, article or infographic AI made from a description in Describe a Document, added to the tab.',
+  { types: ['DocumentDescribed'] },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -822,6 +836,8 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     DESCRIBE_PAGE_OPENED,
     PAGES_DESCRIBED,
+    DESCRIBE_DOCUMENT_OPENED,
+    DOCUMENTS_DESCRIBED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

@@ -60,7 +60,7 @@ describe('withDraftedDocumentFitted', () => {
   };
 
   it('builds every page, then fits only the texts it added', () => {
-    const fit = vi.fn((tab: Tab) => ({ tab, findings: [] }));
+    const fit = vi.fn((tab: Tab, _ids: readonly string[]) => ({ tab, findings: [] }));
     const tab = deck(1);
     const made = withDraftedDocumentFitted(
       tab,
@@ -70,7 +70,7 @@ describe('withDraftedDocumentFitted', () => {
     )!;
     expect(made.pageIds).toHaveLength(1);
     expect(made.notes).toEqual([{ pageId: made.pageIds[0], notes: 'Hello.' }]);
-    const added = fit.mock.calls[0]![1] as string[];
+    const added = fit.mock.calls[0]![1];
     expect(added.length).toBe(made.tab.elements.length);
   });
 
@@ -138,5 +138,88 @@ describe('pageEdits().addDraftedPage', () => {
     expect(h.edits().addDraftedPage!(slide, engine)).toBe(false);
     expect(h.edits(() => false).addDraftedPage!(slide, engine)).toBe(false);
     expect(harness(deck(100)).edits().addDraftedPage).toBeUndefined();
+  });
+});
+
+// docs/specs/007-editor/describe-a-document.md "One edit, live, and the AI's": every page of the build, fitted, one
+// edit; on a blank tab in its blank page's place; the view to the first new page; refused where it cannot land.
+describe('pageEdits().addDraftedDocument', () => {
+  const outline = {
+    title: 'Offsite',
+    summary: 'Two days',
+    style: 'strategy',
+    rows: [
+      { title: 'Offsite', points: [] },
+      { title: 'Agenda', points: ['Talks'] },
+    ],
+  };
+  const build = {
+    kind: 'slide' as const,
+    outline,
+    pages: [
+      { draft: slide, notes: 'Welcome everyone.' },
+      { draft: { ...slide, layout: 'title-only', label: 'Title Only' }, notes: 'Next.' },
+    ],
+  };
+  const fit = { fitDraftedTexts: (tab: Tab) => ({ tab, findings: [] }) };
+
+  function harness(tab: Tab, current: () => string | null = () => null) {
+    let tabs = [tab];
+    const onGoTo = vi.fn();
+    const onArticleCreated = vi.fn();
+    const commitTabs = vi.fn((map: (ts: Tab[]) => Tab[]) => {
+      tabs = map(tabs);
+    });
+    const edits = (mayEdit = () => true) =>
+      pageEdits({
+        tabId: tab.id,
+        tab: tabs[0]!,
+        current: pagesOf(tabs[0]),
+        elements: tabs[0]!.elements,
+        commitTabs,
+        onGoTo,
+        onLayoutPlaced: vi.fn(),
+        onArticleCreated,
+        mayEdit,
+        currentPage: current,
+      });
+    return { edits, tab: () => tabs[0]!, commitTabs, onGoTo, onArticleCreated };
+  }
+
+  it('lands every page in a blank tab’s place as one edit, and goes to the first', () => {
+    const h = harness(deck(1));
+    const made = h.edits().addDraftedDocument!(build, { ...engine, ...fit })!;
+    expect(h.commitTabs).toHaveBeenCalledTimes(1);
+    expect(made.replaced).toBe('page-1');
+    expect(pagesOf(h.tab()).map((p) => p.id)).toEqual(made.pageIds);
+    expect(made.notes.map((n) => n.notes)).toEqual(['Welcome everyone.', 'Next.']);
+    expect(h.onGoTo).toHaveBeenCalledWith(made.pageIds[0]);
+  });
+
+  it('puts them after the page here on a tab with pages, built on a peer’s change meanwhile', () => {
+    const h = harness(deck(2), () => 'page-1');
+    const stale = h.edits();
+    h.edits().rename('page-2', 'Peer');
+    expect(stale.addDraftedDocument!(build, { ...engine, ...fit })).not.toBeNull();
+    const pages = pagesOf(h.tab());
+    expect(pages).toHaveLength(4);
+    expect(pages[0]!.id).toBe('page-1');
+    expect(pages.at(-1)!.name).toBe('Peer');
+  });
+
+  it('makes an article’s writing, and refuses where it cannot land', () => {
+    const h = harness(articleTab());
+    const article = {
+      kind: 'article' as const,
+      outline,
+      pages: [
+        { draft: { kind: 'writing' as const, markdown: '## Offsite\n\nHello.' } },
+        { draft: { kind: 'writing' as const, markdown: '## Agenda\n\nTalks.' } },
+      ],
+    };
+    expect(h.edits().addDraftedDocument!(article, { ...engine, ...fit })).not.toBeNull();
+    expect(h.onArticleCreated).toHaveBeenCalledTimes(1);
+    expect(h.edits().addDraftedDocument!(build, { ...engine, ...fit })).toBeNull();
+    expect(h.edits(() => false).addDraftedDocument!(build, { ...engine, ...fit })).toBeNull();
   });
 });

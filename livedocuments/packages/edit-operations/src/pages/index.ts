@@ -9,7 +9,6 @@ export { DROPPED_SLOT, markDropped, withoutDroppedSlots } from './dropped-slots'
 export { enterPages, type PagesIds } from './enter';
 export { withDraftedPage, type DraftedPage, type DraftedPageOptions } from './drafted-page';
 export {
-  blankPageOf,
   documentMarkdown,
   withDraftedDocument,
   type DocumentBuild,

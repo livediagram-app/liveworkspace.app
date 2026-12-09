@@ -18,6 +18,7 @@ import {
   type NoteCard,
   type Page,
   type PageDesign,
+  type PageSlideDetail,
   type Tab,
   type ThemeDefinition,
 } from '@livedocuments/document';
@@ -166,6 +167,9 @@ export type PageDeckControls = {
   flushNotes: () => void;
   // Presents from this slide (Present From Here, docs/specs/007-editor/pages-mode.md "Slides").
   present: (slideId: string) => void;
+  // Speaker notes for pages just made (Describe a Document's, describe-a-document.md "Speaker notes"), onto their
+  // slides as an import's are (office-import.md "One undo step").
+  adoptNotes: (details: readonly PageSlideDetail[]) => void;
 };
 
 export function usePagesMode(deps: {

@@ -24,6 +24,7 @@ const controls = (slide?: { id: string; hidden: boolean; noteCards: readonly Not
   toggleHidden: vi.fn(),
   setNoteCards: vi.fn(),
   flushNotes: vi.fn(),
+  adoptNotes: vi.fn(),
   present: vi.fn(),
 });
 
