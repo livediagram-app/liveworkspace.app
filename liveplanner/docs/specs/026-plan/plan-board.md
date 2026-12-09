@@ -353,7 +353,7 @@ Where each is set, so a setting lives with what it changes, never in one central
   reads "3 of 4 max" over "This column's work limit (WIP limit): the most cards it should hold at once, so work is
   finished before more starts." and its accessible name says the same in words (Work Tracker 1644). Over the limit,
   the hover card reads "5 of 4 max, over the limit". Over the limit, the count turns to a warning colour and
-  the column header says so; it never refuses a card.
+  the column header says so, "Over work limit"; it never refuses a card.
 - **Column width**: a column is one slot wide, or two or three (its cog's **Width**); the slots share the board's
   width, so a wide column suits a busy stage.
 - **Column heads stand clear of the board's header**: 12 px of the board's surface sits between the header and the

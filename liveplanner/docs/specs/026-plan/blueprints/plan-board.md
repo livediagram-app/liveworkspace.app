@@ -815,7 +815,7 @@ PLAN_HANDWRITING_EX`). A heading opts in with `PLAN_HEADING_STYLE` (`font-family
 - Cursors (`components/plan/board-cursors.ts`): `planCardCursor(interactive, canEditCards)` is `grab` for an
   Editor or a Participant, `pointer` for a Viewer, nothing out of Plan mode; `planBoardBodyCursor(interactive)`
   sets `default` on the board body, which otherwise inherits the canvas's `cursor-grab`.
-- WIP over: count chip uses `--warning` tokens, column head text "Over WIP limit".
+- WIP over: count chip uses `--warning` tokens, column head text "Over work limit".
 - Column head count against a limit (Work Tracker 1644): `CountBadge` "3 / 4" inside a `HoverCard` (`pressWithText`)
   titled `limitWords(count, limit)` ("3 of 4 max", "5 of 4 max, over the limit") over `LIMIT_HINT` ("This column's
   work limit (WIP limit): the most cards it should hold at once, so work is finished before more starts."); the

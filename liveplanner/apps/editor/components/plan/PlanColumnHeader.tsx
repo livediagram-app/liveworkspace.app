@@ -164,7 +164,7 @@ export function PlanColumnHeader({
           className="text-[length:calc(10px*var(--plan-text-scale,1))] font-medium"
           style={{ color: palette.warning }}
         >
-          Over WIP limit
+          Over work limit
         </div>
       ) : null}
       {open ? (
