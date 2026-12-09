@@ -50,6 +50,13 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
   (not the panels floating over it), in the writing, or on the control that made the article (or, for
   a menu's item, the button that opened the menu) gives way to the title. A keyboard user who tabs or opens a menu
   while the article comes up keeps their place.
+- **An empty article opens with the caret in its title** (Work Tracker 1651), as a new Google Doc or Notion page
+  does: whenever the tab being worked on shows an article whose writing is empty (no text in any block), for
+  someone who may write, the caret goes into its first empty block, the title, as its writing comes up. That is a
+  new document made from **Blank Article**, a blank article template chosen for a tab, an empty article's tab
+  opened or switched to, and **+ Article**. The same late-caret rule applies: focus the person has put somewhere
+  of their own since is left there. An article with writing in it opens with no caret, so reading it never brings
+  up a phone's keyboard.
 - `Page.flow` names the article a page belongs to; every page of one article carries
   the same flow, and the pages of a flow always sit together in the row, in order. The writing is
   stored once, on the tab: `Tab.articles[flow]` (`ArticleFlow = { blocks, style? }`).
@@ -150,6 +157,18 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   tool; a drag selects text across blocks and pages; double-click selects a word, triple-click a
   block. Text selection spans blocks, lists and pages freely. Typing straight after a press lands at the caret and
   leaves every letter already in the block as it was (`e2e/article-click-type.spec.ts`).
+- **A press on the blank paper** (an article page's margins, or below its writing) puts the caret at the writing
+  nearest it, as on a page of a word processor; on an empty article, in its first empty block (the title), so a
+  press anywhere on a blank article page starts its title.
+- **Letters always write** (Work Tracker 1651). On an article tab, for someone who may write, with no element
+  selected, no label being edited and nothing else holding the keyboard (a field, a menu, a dialog), a printable
+  key (a letter, a digit or a mark; not Space, which stays the pan key) is the writing's: the caret goes into the
+  article being worked on (else the one on the page in view, else the tab's first), back where it was in the
+  article being worked on, else at its first empty block, else at the end of its writing, and the character lands
+  there, Markdown as you type and the slash menu included. So on an article tab with nothing selected the canvas's
+  single-key shortcuts (V, H, K, Z, S for Search Elements, the shape keys) never fire: typing "Launch plan" into a
+  new article writes "Launch plan". Their tools stay in the Toolbar strip, and with an element selected the keys
+  are its own (type-to-edit) as on any page. A Viewer, who writes nothing, keeps the view keys (V, H, K, Z).
 - **The caret stays in sight.** After the writer types or moves the caret (the arrow keys, Page Down, a paste), the
   view pans the least it must to show the caret, as the canvas brings any element into view (`scrollIntoView`), so
   writing that runs onto the next page, below the window or behind a phone's on-screen keyboard (what shows ends 24 px
