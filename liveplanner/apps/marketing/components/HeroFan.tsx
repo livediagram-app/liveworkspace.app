@@ -4,7 +4,7 @@ import { ctaHref } from '@liveplanner/api-schema';
 import { TemplatePreview } from '@liveplanner/template-previews';
 import { templateCreateHref, type TemplateKind } from '@liveplanner/templates';
 import { PREFERS_REDUCED_MOTION, useMediaQuery } from '@liveplanner/ui';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   HERO_FAN_FULL_MIN_PX,
   HERO_FAN_OPENING,
@@ -14,7 +14,6 @@ import {
   shuffleFan,
 } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
-import { HeroTourCard } from './HeroTourCard';
 
 // The fan of template cards along the hero's foot (docs/specs/019-marketing/marketing-site.md "Hero"):
 // each the editor picker's preview on a card, tilted out from the middle, its lower part running off
@@ -60,7 +59,8 @@ const ORDER_FULL = [1, 5, 0, 4, 2, 6];
 const ORDER_WIDE = [1, 4, 2, 5];
 const ORDER_PHONE = [2, 4];
 
-export function HeroFan() {
+/** `tour`: the tour's card (HeroTourCard), drawn on the server, so the fan's script carries none of it. */
+export function HeroFan({ tour }: { tour: ReactNode }) {
   const [slots, setSlots] = useState<TemplateKind[]>(() => [...HERO_FAN_OPENING]);
   // Whether the shuffled hand has been dealt (the static opening hand shows until it is), and whether
   // its cards are still springing in (until the first swap).
@@ -191,7 +191,7 @@ export function HeroFan() {
         if (i === TOUR_SLOT)
           return (
             <div key="tour" className={`shrink-0 ${TOUR_POSE}`}>
-              <HeroTourCard motion={firstDeal ? 'hero-fan-in' : ''} />
+              <div className={firstDeal ? 'hero-fan-in' : ''}>{tour}</div>
             </div>
           );
         const t = heroTemplate(kind);

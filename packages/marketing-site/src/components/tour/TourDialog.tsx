@@ -3,7 +3,8 @@
 import { VideoDialog } from '@liveworkspace/ui';
 import { tourHeroArt } from '@liveworkspace/ui/dialog-hero-art/tour';
 import { useEffect, useRef, useState } from 'react';
-import { chapterAt, TOURS, tourLength, tourVideoUrl, type TourSite } from '../../lib/tours';
+import { tourVideoUrl } from '../../lib/tour-url';
+import { chapterAt, TOURS, tourLength, type TourSite } from '../../lib/tours';
 
 // The tour player (liveworkspace/docs/specs/006-media/tours.md "The player"): the shared video dialog under the Tour
 // art, the chapters under the video, a spinner while it loads and a way back when it cannot play. Where it stopped is

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { chapterAt, TOURS, tourLabel, tourLength, tourVideoUrl, type TourSite } from './tours';
+import { tourVideoUrl } from './tour-url';
+import { chapterAt, TOURS, tourLabel, tourLength, type TourSite } from './tours';
 
 // liveworkspace/docs/specs/006-media/tours.md.
 const SITES = Object.keys(TOURS) as TourSite[];

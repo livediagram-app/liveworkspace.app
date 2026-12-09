@@ -51,7 +51,7 @@ describe('the kanban wall’s lane counts', () => {
   // The audit read "2/3" 0.52px high: as inline content the pill's own strut stretched its line past the
   // trimmed count. A flex pill holds the count alone, so the count's cap band is the pill's middle.
   it('holds each count as the only item of a flex pill', () => {
-    const html = renderToStaticMarkup(<HeroKanban />);
+    const html = renderToStaticMarkup(<HeroKanban tour={null} />);
     const pills = [
       ...html.matchAll(/<span class="([^"]*rounded-full[^"]*)"><span class="text-optical-line">/g),
     ];

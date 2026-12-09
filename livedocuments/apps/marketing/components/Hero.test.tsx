@@ -79,7 +79,8 @@ describe('the hero', () => {
     const tour = tours.find((b) => b.closest('.hero-fan'))!;
     expect(tour.getAttribute('aria-haspopup')).toBe('dialog');
     const slots = [...tour.closest('.hero-fan')!.children];
-    expect(slots.indexOf(tour.parentElement!)).toBe(TOUR_SLOT);
+    // The card, in its motion wrapper, in its slot.
+    expect(slots.indexOf(tour.parentElement!.parentElement!)).toBe(TOUR_SLOT);
   });
 
   it('asks the question under its two promise badges', () => {

@@ -3,18 +3,20 @@
 Derived from [tours.md](../tours.md). The spec decides; this file adds engineering precision. Paths are relative to
 the repository root.
 
-| File                                                                  | Role                                                                                              |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/media/src/tours.ts`                               | `handleTour`: `GET`/`HEAD /api/media/tours/<file>`, `TOUR_FILE`, `tourKey`                        |
-| `liveworkspace/apps/media/scripts/upload-tours.sh`                    | Puts every file `TOURS` names into the bucket (`--staging` for staging's)                         |
-| `packages/marketing-site/src/lib/tours.ts`                            | `TOURS`, `TourSite`, `tourLength`, `tourVideoUrl`, `tourLabel`, `chapterAt`                       |
-| `packages/marketing-site/src/components/tour/TourTrigger.tsx`         | The button that holds the dialog, loading `TourDialog` with `import()` on the first press         |
-| `packages/marketing-site/src/components/tour/TourDialog.tsx`          | `VideoDialog` with the Tour art, the chapters row, the loading and error states, the resume point |
-| `packages/marketing-site/src/components/tour/TourPoster.tsx`          | The poster, its play disc and its length chip                                                     |
-| `packages/ui/src/VideoDialog.tsx`                                     | Takes `poster`, `videoRef`, `autoPlay`, `over` (drawn over the video) and `below` (under it)      |
-| `packages/ui/src/dialog/hero/art/tour.tsx`                            | `tourHeroArt`                                                                                     |
-| `<product>/apps/marketing/public/tour-poster.webp`                    | Each site's poster (`liveworkspace/apps/site/public/tour-poster.webp` for the platform's)         |
-| `<product>/apps/marketing/public/_headers`, `liveworkspace/apps/site` | `Permissions-Policy` with `fullscreen=(self)`                                                     |
+| File                                                                  | Role                                                                                                      |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/media/src/tours.ts`                               | `handleTour`: `GET`/`HEAD /api/media/tours/<file>`, `TOUR_FILE`, `tourKey`                                |
+| `liveworkspace/apps/media/scripts/upload-tours.sh`                    | Puts every file `TOURS` names into the bucket (`--staging` for staging's)                                 |
+| `packages/marketing-site/src/lib/tours.ts`                            | `TOURS`, `TourSite`, `tourLength`, `tourLabel`, `chapterAt`: plain data, no imports (the button loads it) |
+| `packages/marketing-site/src/lib/tour-url.ts`                         | `tourVideoUrl`: the address, apart so only the lazy player loads the sites list                           |
+| `packages/marketing-site/src/components/tour/TourTrigger.tsx`         | Names the button where the page renders (no client code), then `TourButton`                               |
+| `packages/marketing-site/src/components/tour/TourButton.tsx`          | The client button that holds the dialog, loading `TourDialog` with `import()` on the first press          |
+| `packages/marketing-site/src/components/tour/TourDialog.tsx`          | `VideoDialog` with the Tour art, the chapters row, the loading and error states, the resume point         |
+| `packages/marketing-site/src/components/tour/TourPoster.tsx`          | The poster, its play disc and its length chip                                                             |
+| `packages/ui/src/VideoDialog.tsx`                                     | Takes `poster`, `videoRef`, `autoPlay`, `over` (drawn over the video) and `below` (under it)              |
+| `packages/ui/src/dialog/hero/art/tour.tsx`                            | `tourHeroArt`                                                                                             |
+| `<product>/apps/marketing/public/tour-poster.webp`                    | Each site's poster (`liveworkspace/apps/site/public/tour-poster.webp` for the platform's)                 |
+| `<product>/apps/marketing/public/_headers`, `liveworkspace/apps/site` | `Permissions-Policy` with `fullscreen=(self)`                                                             |
 
 ## Route
 

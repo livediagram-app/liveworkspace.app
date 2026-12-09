@@ -2,7 +2,8 @@
 // its chapters, the steps of the composition that rendered it (each step's start, to a tenth of a second). A new cut
 // is a new file name, never a changed file under an old one: the route caches a file for a year.
 
-import { workspaceOriginFor } from '@liveworkspace/sites';
+// No imports: the tour's button loads this with the landing page, so it stays plain data (its address, which needs
+// the sites list, is tour-url.ts, loaded by the player alone).
 
 export type TourSite =
   | 'livediagram'
@@ -134,11 +135,6 @@ export const TOURS: Record<TourSite, Tour> = {
 export function tourLength(seconds: number): string {
   const whole = Math.max(0, Math.round(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-}
-
-/** The tour's address as seen from a page on `host`: staging's bucket from a staging site. */
-export function tourVideoUrl(site: TourSite, host: string): string {
-  return `${workspaceOriginFor(host)}/api/media/tours/${TOURS[site].file}`;
 }
 
 /** What the tour's button is called: "Watch the livediagram tour, 2:35". */

@@ -24,7 +24,7 @@ packages/marketing-site/src
 │  ├─ ai/                       the Build with AI page (BuildWithAi) and its client picker, code
 │  │                            blocks, copy buttons, address card, prompts, capability grid
 │  │                            (AiCapabilityGrid), control and help; liveworkspace.app's /ai too
-│  ├─ tour/                     each landing hero's tour: TourTrigger (the button holding the player),
+│  ├─ tour/                     each landing hero's tour: TourTrigger (names it) and TourButton (holds the player),
 │  │                            TourDialog (VideoDialog, chapters, loading, error), TourPoster (poster, play, length)
 │  ├─ together/                 the "Better together" band: each handoff drawn (TogetherArt) with its
 │  │                            apps as named chips, the suite features in one band under them

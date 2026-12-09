@@ -3,10 +3,10 @@
 import { ctaHref } from '@livedesign/api-schema';
 import { TemplatePreview } from '@livedesign/template-previews';
 import { templateCreateHref, type TemplateKind } from '@livedesign/templates';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { boardHand, HERO_BOARD_OPENING, heroTemplate } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
-import { HeroTourBoardCard } from './HeroTourCard';
+import { BOARD_CARD, boardX as at, boardY as down } from './hero-board-card';
 
 // The moodboard round the hero's card from `xl` (docs/specs/019-marketing/marketing-site.md "Hero"): five
 // template cards and the tour's, three a side along the band's outer edges, each the picker's preview over its title on a
@@ -17,14 +17,10 @@ import { HeroTourBoardCard } from './HeroTourCard';
 // script runs (<html data-hero-deal>) until this visit's shuffled five replace it; after that it holds
 // still. It sits behind the copy.
 
-const at = (rem: number, spread = 1) =>
-  `calc(50% ${rem < 0 ? '-' : '+'} (${Math.abs(rem)}rem + ${spread} * var(--spread)))`;
-
 // How far down: the place on the band's 47.5rem floor, plus `share` of whatever height the band has past that
 // floor when it fills a taller screen (docs/specs/019-marketing/marketing-site.md "Hero"). The card takes 6/11
 // of the extra (Hero.tsx splits it 6 to 5, as its padding is), so the pieces peeking round it take the same and
 // stay with it, while the side cards spread out with the band: the top pair a little, the bottom pair most.
-const down = (rem: number, share: number) => `calc(${rem}rem + (100% - 47.5rem) * ${share})`;
 const WITH_CARD = 6 / 11;
 
 // Where each card sits, as the picked mockup lays them on a 1280px band: the left column 30-60px in from
@@ -37,11 +33,7 @@ const SLOTS: readonly { left: string; top: string; width: string; tilt: string }
   { left: at(26.25, 1.5), top: down(35, 0.9), width: '11.875rem', tilt: '2deg' },
 ];
 
-// The tour's card (liveworkspace/docs/specs/006-media/tours.md), pinned top right where a template card was.
-const TOUR = { left: at(25, 1.5), top: down(2.5, 0.1), width: '12.5rem', tilt: '3deg' };
-
-const BOARD_CARD =
-  'pointer-events-auto absolute flex cursor-pointer flex-col gap-1.5 rounded-[0.875rem] border border-rose-100 bg-white p-1.5 text-slate-900 shadow-[0_22px_40px_-22px_var(--hero-card-shadow)] outline-none transition-[transform,box-shadow] duration-micro ease-out [transform:rotate(var(--tilt))] hover:shadow-[0_30px_50px_-24px_var(--hero-card-shadow)] hover:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-transparent';
+// The tour's card sits top right, where a template card was (HeroTourBoardCard places itself the same way).
 
 const SWATCHES = ['bg-rose-300', 'bg-rose-500', 'bg-rose-700', 'bg-rose-900'];
 
@@ -54,7 +46,8 @@ const piece = (left: number, top: number, tilt: string): CSSProperties => ({
   transform: `rotate(${tilt})`,
 });
 
-export function HeroBoard() {
+/** `tour`: the tour's card (HeroTourBoardCard), drawn on the server, so the board's script carries none of it. */
+export function HeroBoard({ tour }: { tour: ReactNode }) {
   const [hand, setHand] = useState<TemplateKind[]>(() => [...HERO_BOARD_OPENING]);
   const [dealt, setDealt] = useState(false);
   const dealtHand = useRef<TemplateKind[]>(hand);
@@ -96,17 +89,7 @@ export function HeroBoard() {
           Aa
         </div>
       </div>
-      <HeroTourBoardCard
-        className={BOARD_CARD}
-        style={
-          {
-            left: TOUR.left,
-            top: TOUR.top,
-            width: TOUR.width,
-            '--tilt': TOUR.tilt,
-          } as CSSProperties
-        }
-      />
+      {tour}
       {hand.map((kind, i) => {
         const slot = SLOTS[i];
         if (!slot) return null;

@@ -1,5 +1,6 @@
 import { HeroConnectors } from './HeroConnectors';
 import { HeroFan } from './HeroFan';
+import { HeroTourBoardCard, HeroTourCard } from './HeroTourCard';
 import { HeroKanban } from './HeroKanban';
 import { HeroSearch } from './HeroSearch';
 
@@ -50,12 +51,12 @@ export function Hero() {
       </div>
       {/* The fan below `xl`, where the wall has no cards; hidden, it never swaps (it holds off screen). */}
       <div className="relative z-10 xl:hidden">
-        <HeroFan />
+        <HeroFan tour={<HeroTourCard />} />
       </div>
       {/* Last in the tree, so its shuffle runs after the fan's. Its lanes sit under the copy and the fan (z-10);
           its cards above the copy (z-20: they never cover a word), so they take the pointer where the copy's row
           spans them. */}
-      <HeroKanban />
+      <HeroKanban tour={<HeroTourBoardCard />} />
     </section>
   );
 }

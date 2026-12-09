@@ -3,10 +3,10 @@
 import { ctaHref } from '@liveplanner/api-schema';
 import { TemplatePreview } from '@liveplanner/template-previews';
 import { templateCreateHref, type TemplateKind } from '@liveplanner/templates';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { boardHand, HERO_BOARD_OPENING, heroTemplate } from '@/lib/hero-starts';
 import { createLabelPrefix } from '@/lib/create-label';
-import { HeroTourBoardCard } from './HeroTourCard';
+import { WALL_CARD as CARD, WALL_CARD_POSE } from './hero-wall-card';
 
 // The landing hero's kanban wall (docs/specs/019-marketing/marketing-site.md "Hero"): five lanes down the
 // band at every width, fading behind the copy, headed from `md`; from `xl` five template cards and the tour's in them, one
@@ -37,11 +37,8 @@ const SLOTS: readonly { lane: number; top: string; tilt: string }[] = [
   { lane: 4, top: down(20.625, 0.45), tilt: '-2deg' },
 ];
 // The tour's card (liveworkspace/docs/specs/006-media/tours.md), at the foot of To Do: something to do first.
-const TOUR = { lane: 1, top: down(38.25, 0.75), tilt: '-1deg' };
+const TOUR = { lane: 1, top: down(38.25, 0.75) };
 const DRAGGED = { lane: 2, top: down(37.875, 0.75) };
-
-const CARD =
-  'pointer-events-auto flex w-[12.25rem] flex-col gap-1.5 rounded-[0.875rem] border border-brand-100 bg-white p-1.5 text-slate-900 shadow-[0_22px_40px_-22px_var(--hero-card-shadow)] outline-none transition-[transform,box-shadow] duration-micro ease-out focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-transparent';
 
 function Card({ kind, tilt }: { kind: TemplateKind; tilt: string }) {
   const t = heroTemplate(kind);
@@ -49,7 +46,7 @@ function Card({ kind, tilt }: { kind: TemplateKind; tilt: string }) {
     <a
       href={ctaHref(templateCreateHref(kind), 'Home.HeroBoard')}
       style={{ '--tilt': tilt } as CSSProperties}
-      className={`${CARD} [transform:rotate(var(--tilt))] hover:shadow-[0_30px_50px_-24px_var(--hero-card-shadow)] hover:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:[transform:translateY(-0.375rem)_rotate(0deg)]`}
+      className={`${CARD} ${WALL_CARD_POSE}`}
     >
       <span className="flex aspect-[8/5] items-center justify-center rounded-[0.5625rem] bg-slate-50 [&>svg]:h-[80%] [&>svg]:w-auto">
         <TemplatePreview kind={kind} />
@@ -62,7 +59,8 @@ function Card({ kind, tilt }: { kind: TemplateKind; tilt: string }) {
   );
 }
 
-export function HeroKanban() {
+/** `tour`: the tour's card (HeroTourBoardCard), drawn on the server, so the wall's script carries none of it. */
+export function HeroKanban({ tour }: { tour: ReactNode }) {
   const [hand, setHand] = useState<TemplateKind[]>(() => [...HERO_BOARD_OPENING]);
   const [dealt, setDealt] = useState(false);
   const dealtHand = useRef<TemplateKind[]>(hand);
@@ -122,9 +120,7 @@ export function HeroKanban() {
             })}
             {i === TOUR.lane ? (
               <div className="absolute left-1/2 -translate-x-1/2" style={{ top: TOUR.top }}>
-                <HeroTourBoardCard
-                  className={`${CARD} [transform:rotate(${TOUR.tilt})] hover:shadow-[0_30px_50px_-24px_var(--hero-card-shadow)] hover:[transform:translateY(-0.375rem)_rotate(0deg)] focus-visible:[transform:translateY(-0.375rem)_rotate(0deg)]`}
-                />
+                {tour}
               </div>
             ) : null}
             {i === DRAGGED.lane + 1 ? (
