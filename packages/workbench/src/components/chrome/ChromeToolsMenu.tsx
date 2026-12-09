@@ -130,11 +130,11 @@ export function ToolsGlyph({ size = 14 }: { size?: number }) {
 // The home screen's icons a row (footer-tools-menu.md "What it holds"): up and down step this far.
 export const TOOLS_COLUMNS = 4;
 
-// A tool's icon: its glyph, white, on a rounded square in the brand's 600, lifting under the pointer, its name under it.
+// A tool's icon: its glyph, white, on a rounded square in the brand's 700 (600 in dark), lifting under the pointer, its name under it.
 const TILE =
   'group relative flex w-full min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-0 pb-1 pt-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
 const ICON =
-  'relative flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] transition-transform duration-micro group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 [&_svg]:size-6';
+  'relative flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white dark:bg-brand-600 shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] transition-transform duration-micro group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 [&_svg]:size-6';
 const NAME = 'line-clamp-2 w-full text-xs leading-4 text-slate-700 dark:text-slate-300';
 
 /** The name under a tool's icon: its short name, else its name less the ellipsis that says it opens outside Tools. */
