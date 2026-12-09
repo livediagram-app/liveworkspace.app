@@ -6,9 +6,11 @@
 
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { resetClipExemptionsForTests, useClipExemptions } from '../../lib/clip-exemptions';
 import {
   FLIP_BELOW_TOP,
   labelToolbarTransform,
+  toolbarScreenBox,
   useLabelToolbarPlacement,
   type ToolbarShift,
 } from './useLabelToolbarPlacement';
@@ -176,5 +178,93 @@ describe('labelToolbarTransform', () => {
     expect(labelToolbarTransform({ x: 78, y: 0 }, 0.5)).toBe(
       'translate(calc(-50% + 156px), 0px) scale(2)',
     );
+  });
+});
+
+describe('toolbarScreenBox', () => {
+  it('takes in a menu the toolbar holds open, and skips one not laid out', () => {
+    const toolbar = document.createElement('div');
+    toolbar.getBoundingClientRect = () => domRect({ left: 100, top: 200, width: 300, height: 44 });
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    menu.getBoundingClientRect = () => domRect({ left: 80, top: 244, width: 160, height: 220 });
+    const closed = document.createElement('div');
+    closed.setAttribute('role', 'listbox');
+    closed.getBoundingClientRect = () => domRect({ left: 0, top: 0, width: 0, height: 0 });
+    toolbar.append(menu, closed);
+    expect(toolbarScreenBox(toolbar)).toEqual({ left: 80, top: 200, right: 400, bottom: 464 });
+  });
+});
+
+describe('useLabelToolbarPlacement inside a page clip', () => {
+  afterEach(() => resetClipExemptionsForTests());
+
+  // A page clip layer at (50, 60) on screen, 400 px wide at zoom 1, holding the editor and its toolbar.
+  function mountInClip() {
+    const layer = document.createElement('div');
+    layer.setAttribute('data-page-clip', '');
+    layer.getBoundingClientRect = () => domRect({ left: 50, top: 60, width: 400, height: 600 });
+    Object.defineProperty(layer, 'offsetWidth', { configurable: true, value: 400 });
+    const editor = document.createElement('div');
+    editor.getBoundingClientRect = () => domRect({ left: 100, top: 400, width: 120, height: 40 });
+    const toolbar = document.createElement('div');
+    toolbar.getBoundingClientRect = () => domRect({ left: 40, top: 340, width: 300, height: 44 });
+    layer.append(editor, toolbar);
+    document.body.append(layer);
+    const placed = renderHook(() =>
+      useLabelToolbarPlacement({ current: editor }, { current: toolbar }),
+    );
+    // The page clip reads the exemptions in a component of its own, as the products' PageClip does.
+    const clip = renderHook(() => useClipExemptions());
+    return { result: clip.result, unmount: placed.unmount, layer, toolbar };
+  }
+
+  it('shows the toolbar past the page edge, in the layer px with room round it', () => {
+    const { result, layer } = mountInClip();
+    expect(result.current).toEqual([{ x: -18, y: 272, width: 316, height: 60 }]);
+    layer.remove();
+  });
+
+  it('measures again as a menu of its own opens, and lets go as the edit ends', async () => {
+    const { result, layer, toolbar, unmount } = mountInClip();
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    menu.getBoundingClientRect = () => domRect({ left: 40, top: 384, width: 160, height: 200 });
+    await act(async () => {
+      toolbar.append(menu);
+      await Promise.resolve();
+    });
+    expect(result.current[0]?.height).toBe(260);
+    act(() => unmount());
+    expect(result.current).toEqual([]);
+    layer.remove();
+  });
+
+  it('shows nothing past a clip that is not laid out', () => {
+    const layer = document.createElement('div');
+    layer.setAttribute('data-page-clip', '');
+    layer.getBoundingClientRect = () => domRect({ left: 0, top: 0, width: 0, height: 0 });
+    const toolbar = document.createElement('div');
+    toolbar.getBoundingClientRect = () => domRect({ left: 40, top: 340, width: 300, height: 44 });
+    layer.append(toolbar);
+    document.body.append(layer);
+    const editor = document.createElement('div');
+    editor.getBoundingClientRect = () => domRect({ left: 100, top: 400, width: 120, height: 40 });
+    renderHook(() => useLabelToolbarPlacement({ current: editor }, { current: toolbar }));
+    expect(renderHook(() => useClipExemptions()).result.current).toEqual([]);
+    layer.remove();
+  });
+
+  it('still places the toolbar where MutationObserver is missing', () => {
+    const saved = globalThis.MutationObserver;
+    // @ts-expect-error: a browser without it
+    delete globalThis.MutationObserver;
+    try {
+      const { result, layer } = mountInClip();
+      expect(result.current).toHaveLength(1);
+      layer.remove();
+    } finally {
+      globalThis.MutationObserver = saved;
+    }
   });
 });
