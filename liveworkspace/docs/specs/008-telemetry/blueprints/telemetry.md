@@ -199,7 +199,7 @@ both paths (the clicked callback and the silent one). `Session·Attributed` is i
 `TELEMETRY_ACTIONS` (as `Attributed`) and its `SERVER_EMITTED_EVENT_PAIRS`.
 
 **The channel** (`signupChannelOf`), in order: a source (`utm_source`, else `ref`) through the source rules
-(`made-with*` to `MadeWith`; Product Hunt names; directory names or `medium=directory`; `email` / `newsletter`
+(Product Hunt names; directory names or `medium=directory`; `email` / `newsletter`
 in medium or source; paid mediums; social, AI and search names), any other source to `Campaign`; then the
 landing (`share`, `embed`, `comparison`, `invite`, `template`); then the referrer host (one of the sites:
 `CrossApp`; `producthunt.com`; AI hosts before search hosts, since `gemini.google.com` is Google's; social;

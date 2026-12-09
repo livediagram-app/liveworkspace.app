@@ -194,10 +194,10 @@ export function VisitorsAndAccounts({
           </li>
           <li>
             Sign-Ups by Source counts each sign-up once, by the channel that first brought the
-            browser to the app: a tagged link (a launch post, the Made With badge, a directory), the
-            page it landed on (a shared link, a comparison page), or the site that sent it. Not
-            Known is a browser that kept no first touch, as when telemetry was off, so the channels
-            add up to the sign-ups.
+            browser to the app: a tagged link (a launch post, a newsletter, a directory), the page
+            it landed on (a shared link, a comparison page), or the site that sent it. Not Known is
+            a browser that kept no first touch, as when telemetry was off, so the channels add up to
+            the sign-ups.
           </li>
           <li>
             A browser that has turned telemetry off, or asks sites not to track, sends no visits;

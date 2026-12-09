@@ -16,8 +16,8 @@ describe('first touch', () => {
 
   it('round-trips through its encoded form', () => {
     const touch = {
-      source: 'made-with',
-      medium: 'badge',
+      source: 'producthunt',
+      medium: 'launch',
       campaign: 'livediagram',
       ref: '',
       referrer: 'example.com',

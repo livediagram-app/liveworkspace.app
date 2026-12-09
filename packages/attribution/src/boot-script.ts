@@ -4,7 +4,7 @@
 //
 // On a browser's first landing it keeps where the browser came from in the `lw_first_touch` cookie, and never
 // overwrites it. A click on a link to another of liveworkspace's sites carries it along in `lw_ft`, since the apps
-// share no parent domain a cookie could live on; a tagged link (the Made With badge's) speaks for itself instead. Nothing at all happens where telemetry may not count: the build's
+// share no parent domain a cookie could live on; a tagged link (with its own utm_source or ref) speaks for itself instead. Nothing at all happens where telemetry may not count: the build's
 // telemetry off, the browser asking sites not to track, the app's own telemetry switch off in this browser, a frame,
 // a crawler or an automated browser.
 

@@ -381,7 +381,7 @@ keyboard focus, and a phone needed a long press on a sliver of the chart.
 ## Where sign-ups come from
 
 Each app's sign-ups are counted by the channel that first brought the browser to that app: Product Hunt, a
-comparison page, a shared item, a "Made with" badge, a connector directory and the rest. It is **first touch**: the
+comparison page, a shared item, a connector directory and the rest. It is **first touch**: the
 first landing is kept and never overwritten by a later visit, and it is counted once, when the app's api counts the
 sign-up. It stays inside what an event is: the dashboard sees a channel token from a closed list, never the raw
 campaign, source or address, and no identity.
@@ -428,7 +428,7 @@ address never pass the app's own cookies to the accounts Worker ([accounts.md](.
 So the first touch travels in the link instead: on a page that captures, a click on a link to another of
 liveworkspace's sites (any of `@liveworkspace/sites`' ids, bare or under a subdomain; any `localhost` port in
 development) adds `lw_ft=<the kept first touch>` to it, unless it already has one, it is a tagged link that speaks for
-itself (with `utm_source` or `ref`, as the "Made with" link is), or the browser has none to carry. The page that opens adopts it as its own first touch when it has none, and takes `lw_ft` out of its
+itself (with `utm_source` or `ref` of its own), or the browser has none to carry. The page that opens adopts it as its own first touch when it has none, and takes `lw_ft` out of its
 address (`history.replaceState`) so a copied link doesn't pass it on. That is how a visitor who lands on
 liveworkspace.app from Product Hunt, signs up there and then opens livediagram from the apps list counts as a
 Product Hunt sign-up in livediagram. A landing on an app straight from another of the sites, with nothing
@@ -445,7 +445,6 @@ of an account the app already knows sends no channel. The cookie is left to expi
 
 | Channel       | When                                                                                                                                                                                                                  |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MadeWith`    | `utm_source` or `ref` is `made-with` (the "Made with" link on a shared item: `utm_source=made-with&utm_medium=badge&utm_campaign=<app>`)                                                                              |
 | `ProductHunt` | the source is Product Hunt (`producthunt`, `product-hunt`, `ph`), or the referrer is `producthunt.com`                                                                                                                |
 | `Directory`   | `utm_medium=directory`, or a source naming a connector or software directory (an MCP registry, Smithery, Glama, PulseMCP, the Chrome Web Store, AlternativeTo, G2, Capterra, SaaSHub, a `directory` or `marketplace`) |
 | `Email`       | `utm_medium` `email` or `newsletter`, or a source of either                                                                                                                                                           |
@@ -464,7 +463,7 @@ of an account the app already knows sends no channel. The cookie is left to expi
 | `Direct`      | a first touch with none of the above                                                                                                                                                                                  |
 | `Unknown`     | no first touch at all: telemetry was off or the browser asked not to be tracked when it landed, or it signed up from a page that doesn't capture                                                                      |
 
-A tagged link wins over where it landed (the badge's link to a marketing page is `MadeWith`), and where it landed
+A tagged link wins over where it landed (a launch post's link to a marketing page is `ProductHunt`), and where it landed
 wins over the referrer (a comparison page found through Google is `Comparison`, a share link pasted in a chat
 `Share`). The rules are the package's, tested once (`packages/attribution`), and the list is closed, so a new
 channel is a change there and in the dashboard's members.

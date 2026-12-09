@@ -24,13 +24,6 @@ describe('signupChannelOf', () => {
     expect(signupChannelOf(touch({}))).toBe('Direct');
   });
 
-  it('reads the Made With badge link', () => {
-    expect(
-      signupChannelOf(touch({ source: 'made-with', medium: 'badge', campaign: 'livediagram' })),
-    ).toBe('MadeWith');
-    expect(signupChannelOf(touch({ ref: 'made-with' }))).toBe('MadeWith');
-  });
-
   it.each([
     [{ source: 'producthunt' }, 'ProductHunt'],
     [{ ref: 'product-hunt' }, 'ProductHunt'],
@@ -50,7 +43,7 @@ describe('signupChannelOf', () => {
   });
 
   it('puts a tagged link before the landing, and the landing before the referrer', () => {
-    expect(signupChannelOf(touch({ source: 'made-with', landing: 'share' }))).toBe('MadeWith');
+    expect(signupChannelOf(touch({ source: 'producthunt', landing: 'share' }))).toBe('ProductHunt');
     expect(signupChannelOf(touch({ landing: 'comparison', referrer: 'www.google.com' }))).toBe(
       'Comparison',
     );

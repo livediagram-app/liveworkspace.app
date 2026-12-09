@@ -111,9 +111,9 @@ describe('firstTouchBootScript', () => {
     expect(() => firstTouchBootScript({ enabled: true, preferencesKey: "x');" })).toThrow();
   });
 
-  it('keeps the Made With link on the registrable domain', () => {
+  it('keeps a tagged link on the registrable domain', () => {
     const page = load({
-      url: 'https://www.livediagram.app/?utm_source=made-with&utm_medium=badge&utm_campaign=livediagram',
+      url: 'https://www.livediagram.app/?utm_source=producthunt&utm_medium=launch&utm_campaign=livediagram',
       referrer: 'https://example.com/post',
     });
     expect(page.written).toHaveLength(1);
@@ -121,14 +121,14 @@ describe('firstTouchBootScript', () => {
     expect(page.written[0]).toContain(';secure');
     expect(page.written[0]).toContain(';max-age=7776000');
     expect(firstTouchFromCookies(page.cookieHeader)).toEqual({
-      source: 'made-with',
-      medium: 'badge',
+      source: 'producthunt',
+      medium: 'launch',
       campaign: 'livediagram',
       ref: '',
       referrer: 'example.com',
       landing: '',
     });
-    expect(signupChannelFromCookies(page.cookieHeader)).toBe('MadeWith');
+    expect(signupChannelFromCookies(page.cookieHeader)).toBe('ProductHunt');
   });
 
   it('never overwrites a first touch', () => {
@@ -192,10 +192,9 @@ describe('firstTouchBootScript', () => {
     expect(page.click('https://liveplanner.app.evil.com/')).toBe(
       'https://liveplanner.app.evil.com/',
     );
-    // A tagged link, such as the Made With badge's, speaks for itself.
-    const badge =
-      'https://www.livediagram.app/?utm_source=made-with&utm_medium=badge&utm_campaign=livedesign';
-    expect(page.click(badge)).toBe(badge);
+    // A tagged link speaks for itself.
+    const tagged = 'https://www.livediagram.app/?utm_source=newsletter&utm_campaign=december';
+    expect(page.click(tagged)).toBe(tagged);
   });
 
   it('adopts a carried first touch and takes it out of the address', () => {

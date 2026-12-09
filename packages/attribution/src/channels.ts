@@ -7,7 +7,6 @@ import { firstTouchFromCookies, type FirstTouch } from './first-touch';
 
 /** Every channel, in the order the dashboard lists a tie. */
 export const SIGNUP_CHANNELS = [
-  'MadeWith',
   'ProductHunt',
   'Directory',
   'Share',
@@ -35,7 +34,6 @@ export function isSignupChannel(value: unknown): value is SignupChannel {
 
 /** The dashboard's name for each channel, in Title Case. */
 export const SIGNUP_CHANNEL_TITLES: Record<SignupChannel, string> = {
-  MadeWith: 'Made With Badge',
   ProductHunt: 'Product Hunt',
   Directory: 'Directories',
   Share: 'Shared Links',
@@ -173,7 +171,6 @@ export function isOwnSiteHost(host: string): boolean {
 }
 
 function channelOfSource(source: string, medium: string): SignupChannel {
-  if (/^made-?with(\b|[._-]|$)/.test(source)) return 'MadeWith';
   if (sourceHas(source, PRODUCT_HUNT)) return 'ProductHunt';
   if (medium === 'directory' || sourceHas(source, DIRECTORIES)) return 'Directory';
   if (EMAIL.includes(medium) || sourceHas(source, EMAIL)) return 'Email';
