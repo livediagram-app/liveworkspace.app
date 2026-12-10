@@ -1,10 +1,6 @@
 import { lucideArrowRight } from '@liveworkspace/icons/lucide';
-import {
-  EXTENSION_HELP_PATH,
-  EXTENSION_STORE_URL,
-  extensionHelpUrl,
-} from '@liveworkspace/settings-ui/extension-links';
-import { PLATFORM_SITE } from '@liveworkspace/sites';
+import { EXTENSION_HELP_PATH } from '@liveworkspace/settings-ui/extension-links';
+import { EXTENSION_STORE_URL } from '@liveworkspace/sites/extension';
 import { buttonClassName, ButtonContent, lucideGlyph } from '@liveworkspace/ui';
 import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
@@ -91,8 +87,8 @@ const FEATURES: readonly Feature[] = [
 ];
 
 export default function ExtensionPage() {
-  // The store listing once published; until then the help article (its address ends in the help centre's slash).
-  const install = EXTENSION_STORE_URL ?? extensionHelpUrl(PLATFORM_SITE.url);
+  // The Chrome Web Store listing, the one the help article and Settings › Browser Extension link to.
+  const install = EXTENSION_STORE_URL;
   return (
     <>
       <CliHashRedirect />

@@ -289,9 +289,9 @@ two pages of the three, so a reader who came to the wrong one is one click from 
 
 **Web Extension (`/extension`)**
 
-- **Hero:** "Web Extension", "Every app, beside every tab", the lede; Add to Chrome (the store listing,
-  `EXTENSION_STORE_URL`, or the help article until it is published) and Read the Guide; the browsers it works in,
-  free; a drawing of the popup.
+- **Hero:** "Web Extension", "Every app, beside every tab", the lede; Add to Chrome (the Chrome Web Store listing,
+  `EXTENSION_STORE_URL` in `@liveworkspace/sites/extension`) and Read the Guide; the browsers it works in, free; a
+  drawing of the popup.
 - **Get started:** three steps (add it, sign in to liveworkspace in that browser, press Alt L on any page).
 - **What it does:** six features (search from any tab, Capture, the side panel, share with a right-click, live links,
   calls).
@@ -1000,14 +1000,24 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   [data-export.md](../003-accounts/data-export.md#settings)). **Browser Extension** signposts the extension for Chrome, Brave
   and Edge ([extension.md](../024-extension/extension.md)): a drawing of a browser with the extension's side panel
   and command bar, one line on what it does (the command bar on Alt L, capture to a card, the side panel, Live
-  links and the new tab), **Add to Chrome**, and **Learn More**, the help article
-  (`/help/supported-devices/browser-extension` on liveworkspace.app). Add to Chrome opens the Chrome Web Store
-  listing in a new tab; until the listing is published (`EXTENSION_STORE_URL` in
-  `account-panels/extension/extension-links.ts` is null) it opens the help article, which says how to install it.
-  It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app; the
-  panel does not try to tell whether the extension is already installed. The switches are plain data in
-  `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
-  something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
+  links and the new tab), then one of two states, by whether the extension is installed in this browser. The panel
+  asks the extension itself (`hello`, [extension.md](../024-extension/extension.md#talking-to-the-sites)); with no
+  extension that could answer (`chrome.runtime` absent: not installed, or not a Chromium browser) it knows at once,
+  and otherwise waits at most 1.5 seconds, the space below the words empty meanwhile, before reading silence as not
+  installed. Nothing asks the person anything or logs an error.
+  - **Not installed:** **Add to Chrome**, the Chrome Web Store listing (`EXTENSION_STORE_URL` in
+    `@liveworkspace/sites/extension`, the one address the site's Web Extension page and the help article use too)
+    in a new tab, and **Learn More**, the help article (`/help/supported-devices/browser-extension/` on
+    liveworkspace.app). A line under them suits the browser: free from the Chrome Web Store for Chrome, Brave and
+    the other Chromium browsers; in Edge, allow extensions from other stores when it asks; in Firefox, Safari or on
+    a phone, it runs in a Chromium browser on a computer.
+  - **Installed:** **Connected: the extension is installed in this browser.** in green, then **Find it in Chrome**:
+    click the puzzle piece at the right of the toolbar, then the pin beside liveworkspace, drawn as the toolbar with
+    its extensions menu open, the two places numbered (our own drawing, not Google's pixels), and **Learn More**.
+    No install button.
+    It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app. The switches are plain data in
+    `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
+    something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
   - **How the categories merge** (`mergeAppCategories`, `packages/settings-ui/src/merge-categories.ts`). The
     sources are the common settings (every editor setting two or more apps have, `COMMON_SETTING_KEYS`,
     [accounts.md](../003-accounts/accounts.md#common-settings), built from the apps' catalogues by `commonCatalogue` in

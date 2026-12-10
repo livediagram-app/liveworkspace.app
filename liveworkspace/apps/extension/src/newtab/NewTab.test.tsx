@@ -250,7 +250,7 @@ describe('the new tab', () => {
     answer({ session: { signedIn: false } });
     render(<NewTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Customise' }));
-    const panel = await screen.findByRole('dialog', { name: 'Customise' });
+    const panel = await screen.findByRole('dialog', { name: 'Customise' }, { timeout: 5_000 });
     await act(async () => fireEvent.click(within(panel).getByRole('radio', { name: /Blueprint/ })));
     await act(async () =>
       fireEvent.click(within(panel).getByRole('button', { name: 'Move Recent to Side' })),

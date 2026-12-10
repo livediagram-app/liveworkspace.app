@@ -39,6 +39,22 @@ The Privacy Policy's "The browser extension" section (`/privacy#browser-extensio
 the Chrome Web Store requires: the session token in memory only, settings in the browser's storage, kept lists and
 previews on the device until sign-out, page content only when used there, Live Links' item lookups, no analytics.
 
+## Talking to the sites
+
+liveworkspace's own pages may ask the extension one thing: whether it is installed. Settings, Browser Extension asks,
+to show Connected and how to find it rather than Add to Chrome ([site.md](../010-site/site.md), Settings).
+
+- The page sends `{ type: 'hello' }` to the store item (`EXTENSION_ID` in `@liveworkspace/sites/extension`); the
+  extension answers `{ type: 'hello', version }` and nothing else.
+- Only the sites' own origins can send it: the manifest's `externally_connectable` lists the same sites as its hosts
+  (production, or the local ports in a development build), and the extension checks the sender's origin again before
+  answering. Any other page, or any other message, gets no answer.
+- It reads nothing and changes nothing, so it needs no new permission and the browser asks the person nothing.
+- No answer (not installed, an older version without it, a development build under another ID) reads as not
+  installed. A copy installed before this reaches people only once a version with it is released (Releases below).
+- A later request (reading or changing the extension's settings from the panel) is one more `type` in
+  `ExtensionRequest`, under the same origin check.
+
 ## Toolbar popup
 
 The pinned icon opens a panel of 800 by 584 at first. The person resizes it from either bottom corner, between 520 by
