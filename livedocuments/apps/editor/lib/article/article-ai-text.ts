@@ -10,11 +10,9 @@ import { TEXT_ACTION_MAX_CHARS, type AiTextList, type AiTextMark } from '@livedo
 import type { KeptBlock, KeptSpan } from '../ai-text/ai-text-keep';
 import { articleSchema, listAttr } from './article-schema';
 
-export const ARTICLE_AI_WORDS = {
-  nothing: 'Select some words first',
-  notText: 'Select words in paragraphs, headings or lists',
-  tooLong: `Select up to ${TEXT_ACTION_MAX_CHARS.toLocaleString('en')} characters`,
-} as const;
+import { ARTICLE_AI_WORDS } from './article-ai-words';
+
+export { ARTICLE_AI_WORDS };
 
 /** What AI acts on: the range, its words as they read now, and as AI text. */
 export type ArticleAiPick = {

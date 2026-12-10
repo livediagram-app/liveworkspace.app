@@ -10,7 +10,7 @@ import { NOTE_CARD_TEXT_MAX } from '@livedocuments/document';
 import { TEXT_ACTION_MAX_CHARS } from '@livedocuments/api-schema';
 import { track } from '@/lib/telemetry';
 import type { KeptBlock } from '@/lib/ai-text/ai-text-keep';
-import { ARTICLE_AI_WORDS } from '@/lib/article/article-ai-text';
+import { ARTICLE_AI_WORDS } from '@/lib/article/article-ai-words';
 import { AiTextButtonFace } from '@/components/ai-text/AiTextButtonFace';
 import { AiTextPanel } from '@/components/ai-text/AiTextPanel';
 import type { AiTextSurface } from '@/components/ai-text/ai-text-surface';

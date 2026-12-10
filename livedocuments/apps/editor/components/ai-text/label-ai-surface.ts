@@ -7,7 +7,7 @@ import { TEXT_ACTION_MAX_CHARS } from '@livedocuments/api-schema';
 import { runsPlainText } from '@liveworkspace/model-core/rich-text';
 import type { LabelSuggestion } from '@liveworkspace/workbench/components/label-editor/useLabelSuggestion';
 import { aiBlocksToRuns, atLineStart, runsToAiBlocks } from '@/lib/ai-text/label-ai-text';
-import { ARTICLE_AI_WORDS } from '@/lib/article/article-ai-text';
+import { ARTICLE_AI_WORDS } from '@/lib/article/article-ai-words';
 import type { AiTextSurface } from './ai-text-surface';
 
 type At = { start: number; end: number; midLine: boolean };
