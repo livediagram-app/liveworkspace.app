@@ -17,7 +17,7 @@ export function pageMargin(page: Pick<Page, 'orientation' | 'size' | 'fit'>): nu
 }
 
 // A page's margin as a share of its short side (docs/specs/007-editor/pages-mode.md).
-const PAGE_MARGIN_FRACTION = 0.07;
+export const PAGE_MARGIN_FRACTION = 0.07;
 
 /** The box a layout fills and snapping offers as the margin, in canvas px: the page's sheet less
  *  its margin. */

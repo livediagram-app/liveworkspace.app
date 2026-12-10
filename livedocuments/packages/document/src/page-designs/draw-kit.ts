@@ -185,7 +185,7 @@ export const sides = (c: Pick<DrawCtx, 'w' | 'h'>) => ({
 });
 
 /** A unit the page is drawn in: its shorter side's hundredth, times the scale. */
-export const unit = (c: DrawCtx) => (Math.min(c.w, c.h) / 100) * c.t.scale;
+export const unit = (c: Pick<DrawCtx, 'w' | 'h' | 't'>) => (Math.min(c.w, c.h) / 100) * c.t.scale;
 
 /** A fine grain over a rect: fractal noise in `colour` at `opacity` (an SVG filter; static layers only). */
 export function grainSvg(
