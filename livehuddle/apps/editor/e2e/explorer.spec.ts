@@ -23,6 +23,16 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
+// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"); its list is the Files tab.
+async function showMyWorkFiles(page: Page): Promise<void> {
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Files', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Files', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+}
+
 const row = (page: Page, title: string) =>
   page.locator('main').getByRole('link', { name: title, exact: true });
 
@@ -72,7 +82,7 @@ test('the panel names the open canvas, and the Explorer opens it again', async (
 
   // The Explorer lists it in My Work under that name, and its row is the canvas's address in the editor.
   await page.goto('/explorer');
-  await showView(page, 'My Work');
+  await showMyWorkFiles(page);
   await expect(row(page, 'Payments flow')).toBeVisible({ timeout: 15_000 });
   await row(page, 'Payments flow').click();
   await page.waitForURL(new RegExp(`/document/${id}`));
