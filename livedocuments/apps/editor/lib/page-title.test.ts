@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@livedocuments/document';
-import { PAGE_TITLE_MAX, pageTitleOf } from './page-title';
+import { SLIDE_LAYOUTS } from '@livedocuments/templates';
+import { hasLetter, PAGE_TITLE_MAX, pageTitleOf } from './page-title';
 
 const text = (id: string, label: string, y: number, extra: Partial<Element> = {}): Element =>
   ({ id, type: 'text', x: 0, y, width: 200, height: 40, label, ...extra }) as Element;
@@ -33,6 +34,48 @@ describe('pageTitleOf: the name Contents gives an unnamed page', () => {
 
   it("takes a text's first line with words, its spaces tidied", () => {
     expect(pageTitleOf([text('t', '\n   Launch   Plan  \nsecond line', 0)])).toBe('Launch Plan');
+  });
+
+  // Work Tracker 1660: words name a page, never a bare number.
+  it('passes over a bigger text with no letter in it while the page has words', () => {
+    expect(
+      pageTitleOf([
+        text('num', '01', 0, { textSize: 96 }),
+        text('title', 'Market Research', 100, { textSize: 48 }),
+        text('figure', '86%', 300, { textSize: 120 }),
+      ]),
+    ).toBe('Market Research');
+    // The words come after the figure in the list: still the words.
+    expect(
+      pageTitleOf([
+        text('title', 'Revenue', 100, { textSize: 'sm' }),
+        text('num', '£4.20', 0, { textSize: 96 }),
+      ]),
+    ).toBe('Revenue');
+  });
+
+  it('takes the biggest figure when the page holds no words', () => {
+    expect(
+      pageTitleOf([
+        text('a', '12', 0, { textSize: 'sm' }),
+        text('b', '2026', 50, { textSize: 96 }),
+      ]),
+    ).toBe('2026');
+  });
+
+  it('names a Section Header slide by its section title, not its number', () => {
+    const section = SLIDE_LAYOUTS.find((l) => l.label === 'Section Header')!;
+    const els = section.build({ x: 0, y: 0, width: 1920, height: 1080 });
+    expect(els.some((el) => el.type === 'text' && el.label === '01')).toBe(true);
+    expect(pageTitleOf(els)).toBe('Section title');
+  });
+
+  it('reads a letter in any script as words', () => {
+    expect(hasLetter('Q3')).toBe(true);
+    expect(hasLetter('Été')).toBe(true);
+    expect(hasLetter('日本')).toBe(true);
+    expect(hasLetter('01')).toBe(false);
+    expect(hasLetter('— 86% · 4.2 —')).toBe(false);
   });
 
   it('cuts a long title short', () => {

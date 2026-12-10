@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { isPageLayoutRef, pageNoun, pagePlaceName, pagesWithLayout } from './page-noun';
+import {
+  isPageLayoutRef,
+  pageLimitWords,
+  pageNoun,
+  pageNounPlural,
+  pagePlaceName,
+  pagesWithLayout,
+} from './page-noun';
 import { pageLabel, pagesOf, type Page } from './page';
 import { pageDuplicated } from './pages-edits';
 
@@ -12,6 +19,16 @@ describe('the kind word', () => {
     expect(pageNoun('article')).toBe('Page');
     expect(pageNoun('infographic')).toBe('Page');
     expect(pageNoun(undefined)).toBe('Page');
+  });
+
+  it('says the many in that word, and the page limit in it (Work Tracker 1660)', () => {
+    expect(pageNounPlural('slide')).toBe('Slides');
+    expect(pageNounPlural('flashcard')).toBe('Cards');
+    expect(pageNounPlural('article')).toBe('Pages');
+    expect(pageNounPlural(undefined)).toBe('Pages');
+    expect(pageLimitWords('slide')).toBe('A tab holds up to 100 slides');
+    expect(pageLimitWords('flashcard')).toBe('A tab holds up to 100 cards');
+    expect(pageLimitWords('infographic')).toBe('A tab holds up to 100 pages');
   });
 
   it('names a page by its place in that word', () => {
