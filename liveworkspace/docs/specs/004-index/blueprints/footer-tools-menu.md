@@ -59,6 +59,10 @@ Off a phone, `AnchoredPopover` sets `--anchored-room` on its panel (the room ins
 border), and Tools' floor (`TOOLS_HEIGHT_PX`) and a `ToolsView`'s height are each capped by it (`toolsRoomCap`), so on a short
 window the view shrinks to the room and its own scroller takes the overflow, its foot in view.
 
+- **A level inside a tool** (Work Tracker 1670). `view(ctx)` is handed `ctx.nest(step | null)`: a tool that opens a
+  level of its own (Meetings' meeting) sets `{ label, back }` while it shows and `null` as it leaves. While a step is
+  set the header's back button calls `step.back` and is named "Back to <tool label>", and Escape calls it too; Tools
+  clears the step whenever its view changes or closes.
 - **Dialogs in place.** An `inPlace` press opens the dialog slot (`openDialogSlot()`, `@liveworkspace/ui`) before
   `onSelect`. The first `Dialog` that opens after it while it is unclaimed (it records the slot's `seq` the render it
   opens) claims it and renders into the slot's node (a portal), not as a modal: no backdrop, focus trap, Escape
