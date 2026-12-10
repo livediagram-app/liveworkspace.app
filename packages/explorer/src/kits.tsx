@@ -30,20 +30,38 @@ export const kitInks: CSSProperties = (() => {
   } as CSSProperties;
 })();
 
+// Each size's row, disc and logo. `md` is Home's Start a Project bar: 24 px discs overlapping by 6 px, about 78 px
+// across. `sm` is a New menu's New Project card (Work Tracker 1672): 20 px discs overlapping by 5 px, about 65 px, the
+// share of a 224 px menu's row its tiles' icons take; at `md` the row took a third of the card and cut its words off.
+const MARK_SIZES = {
+  md: {
+    row: '-space-x-1.5 motion-safe:group-hover:-space-x-0.5 motion-safe:group-focus-visible:-space-x-0.5',
+    disc: 'size-6',
+    logo: 'size-4',
+  },
+  sm: {
+    row: '-space-x-[5px] motion-safe:group-hover:-space-x-px motion-safe:group-focus-visible:-space-x-px',
+    disc: 'size-5',
+    logo: 'size-3.5',
+  },
+} as const;
+
 /** A kit's apps' logos, overlapping, each on a disc cut out of the surface behind it (`ring`, the surface's colour);
- *  they part a little when the `group` they sit in is pointed at. */
-export function KitMarks({ ring }: { ring: string }) {
+ *  they part a little when the `group` they sit in is pointed at. `size` picks Home's (`md`) or a menu's (`sm`). */
+export function KitMarks({ ring, size = 'md' }: { ring: string; size?: keyof typeof MARK_SIZES }) {
+  const s = MARK_SIZES[size];
   return (
     <span
       aria-hidden
-      className="flex shrink-0 -space-x-1.5 transition-[margin] duration-micro motion-safe:group-hover:-space-x-0.5 motion-safe:group-focus-visible:-space-x-0.5"
+      data-kit-marks={size}
+      className={`flex shrink-0 transition-[margin] duration-micro ${s.row}`}
     >
       {KIT_APPS.map((app) => (
         <span
           key={app}
-          className={`flex size-6 items-center justify-center rounded-full ring-2 ${ring}`}
+          className={`flex ${s.disc} items-center justify-center rounded-full ring-2 ${ring}`}
         >
-          <BrandMark app={app} className="size-4" />
+          <BrandMark app={app} className={s.logo} />
         </span>
       ))}
     </span>

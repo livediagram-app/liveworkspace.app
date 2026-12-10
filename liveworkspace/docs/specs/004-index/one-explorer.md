@@ -146,10 +146,16 @@ Every New and Create menu the Explorer opens, in every app's Explorer and on liv
 pane header's Create, an empty folder's New), ends with **New Project**: a whole project, a file in each app, made and
 connected at once by liveworkspace's Start a Project (`/kits`, [../010-site/site.md](../010-site/site.md) "Start a
 Project"). It is not a tile like the rest but one card the menu's full width under them (`NewProjectItem`): ringed in a
-kit's apps' colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, those apps' logos
-stacked as its icon, **New Project** over "A file in every app, connected", and an arrow in a dark disc. Pointed at or
-focused, the wash deepens, the logos part a little and the arrow steps on (still under reduced motion, but for the
-wash). It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu, offers none.
+kit's apps' colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them. Its parts stack as
+the tiles above it do (Work Tracker 1672): first those apps' logos in a row, small (`KitMarks size="sm"`: 20 px discs
+overlapping by 5 px, about 70 px across, the share of the row New Canvas's and New Subfolder's icons take), then
+**New Project**, then "A file in every app, connected", which may wrap to a second line and never truncates. A quiet
+arrow, in the line's colour with no disc, sits in its top-right corner. Before, logos, words and a dark arrow disc
+shared one row: the logos kept Home's size (24 px discs), so in a 224 px menu they and the disc took over half the
+row and cut the name and line off. Pointed at or focused, the wash deepens, the logos part a little and the arrow
+steps on (still under reduced motion, but for the wash); focus also draws the ring. It is a link, so it opens in a
+new tab like any. A New that makes the kind alone, with no menu, offers none. Home's Start a Project bar keeps the
+logos at their full size (`KitMarks`' default).
 
 #### The way back
 
