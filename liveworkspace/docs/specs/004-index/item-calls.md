@@ -231,7 +231,8 @@ livehuddle's **Wrap Up**, the host's alone, asks where the meeting goes
 Every editor's [Tools](./footer-tools-menu.md) has **Meetings**, under Collaborate, for someone who can read the item's
 calls: an account or a guest holding the item, the item in the cloud (not Offline, an embed, a workbench frame or a
 Community copy). It opens inside Tools: the live call first, with **Join**, then the meetings, newest first, at most
-`ITEM_CALLS_READ_MAX` (20). Each says when it started and how long it ran, who was in it (eight names, then "+N"), and
+`ITEM_CALLS_READ_MAX` (20). Its icon counts those meetings on its corner (Work Tracker 1675; none with none, "20+" at
+the cap, spoken "3 meetings"), from the read the Call button already holds, so opening Tools reads nothing. Each says when it started and how long it ran, who was in it (eight names, then "+N"), and
 offers **Summary** (the page), **Actions** (the plan) and, while it is live, **Join**. Summary and Actions show only to a reader who
 can open that knowledgebase or plan themselves, so neither name reaches anyone who could not see it. With none:
 "No calls yet. Press Call at the top right to start one."
