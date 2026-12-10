@@ -58,12 +58,12 @@ const stillStuck = { category: 'troubleshooting', contact: 'contact' } as const;
 
 /** The chips under the hero's search: the articles most readers come for, by `categorySlug/slug`. */
 const popular: HelpHomeLayout['popular'] = [
-  { label: 'Your first document', path: 'getting-started/your-first-document' },
+  { label: 'Your First Document', path: 'getting-started/your-first-document' },
   { label: 'Sharing', path: 'getting-started/sharing-your-document' },
-  { label: 'Keyboard shortcuts', path: 'tips-and-tricks/keyboard-shortcuts' },
+  { label: 'Keyboard Shortcuts', path: 'tips-and-tricks/keyboard-shortcuts' },
   { label: 'Templates', path: 'canvas/templates' },
   { label: 'Exporting', path: 'account-and-data/exporting-documents' },
-  { label: 'Slide pages', path: 'pages/slide-pages' },
+  { label: 'Slide Pages', path: 'pages/slide-pages' },
 ];
 
 export const HOME: HelpHomeLayout = { sections, startHere, stillStuck, popular };
