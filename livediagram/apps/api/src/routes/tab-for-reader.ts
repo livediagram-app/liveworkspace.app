@@ -8,7 +8,7 @@
 // sees").
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
-import type { Element, Tab } from '@livediagram/document';
+import type { Tab } from '@livediagram/document';
 import { redactCommentAuthorIds } from '../comments';
 import type { ShareRole } from '@liveworkspace/api-schema/share-links';
 
@@ -23,7 +23,7 @@ export function tabForReader<T extends Pick<Tab, 'elements'>>(tab: T, reader: Re
   if (reader.owner === reader.documentOwnerId) return tab;
   if (reader.grant.community) return { ...redactTabForCommunity(tab), connection: undefined };
   return peopleForReader(
-    { ...tab, elements: redactCommentAuthorIds(tab.elements as Element[], reader.owner) },
+    { ...tab, elements: redactCommentAuthorIds(tab.elements, reader.owner) },
     reader.grant.role,
     reader.owner,
   );
