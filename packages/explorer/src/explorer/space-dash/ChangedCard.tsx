@@ -15,7 +15,7 @@ import { useExplorer } from '../context';
 import { HomeItemMenu, useHomeItem } from '../home/HomeItem';
 import { useNow } from '../../time';
 import { CardLink } from './DashLink';
-import { DashCard } from './DashCard';
+import { DashCard, DashUnread } from './DashCard';
 import { RowsSkeleton } from './DashSkeleton';
 import { agoWords } from './dash-model';
 import type { ShownDash } from './useSpaceDash';
@@ -25,11 +25,14 @@ type Change = ShownDash['recent'][number] & { who: string | null };
 export function ChangedCard({
   rows,
   loading,
+  failed = false,
   files,
   onCreate,
 }: {
   rows: readonly Change[];
   loading: boolean;
+  /** The index read failed: say so, never "Nothing here yet". */
+  failed?: boolean;
   /** The space's Files tab, where the heading leads. */
   files: ExplorerView;
   /** New, from the empty card (absent where nothing can be made here). */
@@ -45,6 +48,8 @@ export function ChangedCard({
     >
       {loading ? (
         <RowsSkeleton />
+      ) : failed ? (
+        <DashUnread>Couldn’t load what changed.</DashUnread>
       ) : rows.length === 0 ? (
         <CompactEmptyState
           icon={<ItemIcon />}

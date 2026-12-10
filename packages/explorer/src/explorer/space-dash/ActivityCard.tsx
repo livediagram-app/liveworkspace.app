@@ -5,7 +5,9 @@
 // to the Audit Log for a team's admins; anyone else's way to more is each item's History.
 
 import { memo } from 'react';
-import { CompactEmptyState } from '@liveworkspace/ui';
+import { CompactEmptyState, PictureDisc } from '@liveworkspace/ui';
+import { avatarFill } from '@liveworkspace/account-menu/initials';
+import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import { ClockIcon } from '../../ui/icons';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
@@ -13,22 +15,33 @@ import { Faces } from '../home/HomeItem';
 import { useItemBits } from '../rows';
 import { FOCUS_RING } from '../../ui/classes';
 import { CardLink } from './DashLink';
-import { DashCard } from './DashCard';
+import { DashCard, DashUnread } from './DashCard';
 import { FacesSkeleton } from './DashSkeleton';
 import { ACTIVITY_VERBS, whenWords } from './dash-model';
 import type { ShownDash } from './useSpaceDash';
 
-type Event = ShownDash['activity'][number] & { who: string | null };
+/** The person behind an event as their disc shows them: their name, never "You", and their own colour and picture. */
+export type ActivityFace = {
+  name: string;
+  email: string | null;
+  color: string | null;
+  picture: string | null;
+};
+
+type Event = ShownDash['activity'][number] & { who: string | null; face?: ActivityFace | null };
 
 export function ActivityCard({
   rows,
   loading,
+  failed = false,
   now,
   audit,
   className = '',
 }: {
   rows: readonly Event[];
   loading: boolean;
+  /** The index read failed: say so, never "No activity yet". */
+  failed?: boolean;
   now: number | null;
   /** The team's Audit Log, for its admins; null for anyone else and My Work. */
   audit: ExplorerView | null;
@@ -44,6 +57,8 @@ export function ActivityCard({
     >
       {loading ? (
         <FacesSkeleton rows={4} tall />
+      ) : failed ? (
+        <DashUnread>Couldn’t load the activity.</DashUnread>
       ) : rows.length === 0 ? (
         <CompactEmptyState
           icon={<ClockIcon />}
@@ -71,7 +86,20 @@ const ActivityRow = memo(function ActivityRow({ row, now }: { row: Event; now: n
   return (
     <div className="grid min-h-11 grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-2.5 px-1.5 py-2">
       <span className="flex pt-px">
-        <Faces names={[who]} size={28} />
+        {row.face ? (
+          <PictureDisc
+            aria-hidden
+            pictureUrl={row.face.picture}
+            name={row.face.name}
+            size={28}
+            style={{ backgroundColor: avatarFill(row.face.name, row.face.color) }}
+            className="flex shrink-0 text-[11px] font-semibold text-white"
+          >
+            {personInitials(row.face.name, row.face.email)}
+          </PictureDisc>
+        ) : (
+          <Faces names={[who]} size={28} />
+        )}
       </span>
       <p className="m-0 min-w-0 text-[13px] leading-[18px] text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300">
         <b className="font-semibold text-slate-900 dark:text-slate-100">

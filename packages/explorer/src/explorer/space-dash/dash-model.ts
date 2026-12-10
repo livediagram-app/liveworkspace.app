@@ -20,13 +20,14 @@ export function countWords({ count, more }: SpaceDashCount): string {
   return `${count.toLocaleString()}${more ? '+' : ''}`;
 }
 
-/** "3.2 GB", "640 KB", "12 B": bytes as storage is written, one decimal under ten. */
+/** "3.2 GB", "640 KB", "12 B": bytes as storage is written, one decimal under ten. Decimal units, as the tiers and the
+ *  Assets and Usage meters write them (@liveworkspace/subscription formatBytes), so Free's limit reads 500 MB here too. */
 export function bytesWords(n: number): string {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
   let value = Math.max(0, n);
   let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
     unit += 1;
   }
   if (unit === 0) return `${Math.round(value)} B`;

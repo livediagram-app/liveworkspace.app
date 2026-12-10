@@ -839,8 +839,10 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
     is each item's History.
 - **The layout.** From `lg` (64rem of pane): the stats four across, then three columns (Recently Changed; Most Used
-  Images over Image Storage; People, or on My Work Activity), then a team's Activity the full width. From `sm`: the
-  stats two by two, then two columns. On a phone: the stats one row that scrolls sideways (snapping card by card), then the widgets stacked: Recently Changed, Most Used Images, People, Activity;
+  Images over Image Storage; People, or on My Work Activity), then a team's Activity the full width. From 42rem: two
+  columns. From 28rem (a tablet beside the sidebar): the stats two by two. Narrower, on a phone: the stats one row that
+  scrolls sideways (snapping card by card, the next card cut by the edge), then the widgets stacked: Recently Changed,
+  Most Used Images, People, Activity;
   Image Storage leaves the stack (its stat card says it). 16px between everything; every card's heading sits on the
   same line as its neighbours'.
 - **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
@@ -848,7 +850,10 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
 - **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"
   with **New**; Most Used Images "No pictures in use yet"; Activity "No activity yet"; People
   never empty (the reader is in it). **A failed read** keeps the cards with "Couldn't load this dashboard." and
-  **Try Again** over them; the gallery failing leaves its two widgets to say so on their own.
+  **Try Again** over them: Recently Changed and Activity say they couldn't load (never their empty states), and the
+  Files and Changed This Week stats are left out. The gallery failing leaves its two widgets to say so on their own,
+  and pictures whose uses couldn't be checked read "Couldn't check which pictures are used", never "No pictures in use
+  yet".
 - **Who sees what.** Only what the reader may open: the index answers a team's dashboard only to its members
   (checked now, not from an hour-old token: a removed member gets 404 and the Team not found card), and every live
   item in a team is every member's; a person's own space answers only to them. Pictures are the space's gallery,

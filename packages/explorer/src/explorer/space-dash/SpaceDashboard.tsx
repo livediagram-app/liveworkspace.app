@@ -17,7 +17,7 @@ import { useClock } from '../../time';
 import { withLens, type ExplorerView } from '../../views';
 import { useExplorer } from '../context';
 import { filesViewOf } from '../space-tabs/space';
-import { ActivityCard } from './ActivityCard';
+import { ActivityCard, type ActivityFace } from './ActivityCard';
 import { ChangedCard } from './ChangedCard';
 import { WIDGET_COLUMN, WIDGET_FULL, WIDGETS_GRID } from './DashCard';
 import { ImagesCard, StorageCard } from './ImagesCard';
@@ -42,6 +42,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const { gallery: galleryHost } = useSpaceHosts(team);
   const now = useClock();
   const loading = dash === null && !error;
+  // The read failed with nothing kept to show: its cards say so, and its stats are left out rather than guessed.
+  const failed = dash === null && Boolean(error);
 
   // Who did what, by name: the team's members first (their page read them), else the people store's (useNamedEditors).
   const members = useMemo(() => {
@@ -56,9 +58,35 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     () => recentNamed.map((r) => ({ ...r, who: editorName(r.editor, viewerId, members) })),
     [recentNamed, viewerId, members],
   );
+  // Each event's face as the People card and the team's header draw that person: their own name (never "You") and
+  // their colour, so one person wears one disc across the page.
+  const faces = useMemo(() => {
+    const byUser = new Map<string, ActivityFace>();
+    for (const m of dashTeam?.details.members ?? [])
+      if (m.userId)
+        byUser.set(m.userId, {
+          name: memberName(m, false),
+          email: m.email,
+          color: m.color ?? null,
+          picture: m.picture ?? null,
+        });
+    return byUser;
+  }, [dashTeam]);
   const activity = useMemo(
-    () => activityNamed.map((a) => ({ ...a, who: editorName(a.editor, viewerId, members) })),
-    [activityNamed, viewerId, members],
+    () =>
+      activityNamed.map((a) => {
+        const who = editorName(a.editor, viewerId, members);
+        const member = a.editor?.id ? faces.get(a.editor.id) : undefined;
+        const face: ActivityFace | null =
+          a.editor && !a.editor.agent
+            ? (member ??
+              (a.editor.name
+                ? { name: a.editor.name, email: null, color: null, picture: null }
+                : null))
+            : null;
+        return { ...a, who, face };
+      }),
+    [activityNamed, viewerId, members, faces],
   );
 
   // A team's people and what each is doing, from the same read's edits and events.
@@ -162,10 +190,16 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             Couldn’t load this dashboard.
           </Callout>
         ) : null}
-        <StatsRow stats={stats} />
+        <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />
         <div className={WIDGETS_GRID}>
           <div className={WIDGET_COLUMN}>
-            <ChangedCard rows={recent} loading={loading} files={files} onCreate={create} />
+            <ChangedCard
+              rows={recent}
+              loading={loading}
+              failed={failed}
+              files={files}
+              onCreate={create}
+            />
           </div>
           {showImages ? (
             <div className={WIDGET_COLUMN}>
@@ -192,6 +226,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
           <ActivityCard
             rows={activity}
             loading={loading}
+            failed={failed}
             now={now || null}
             audit={audit}
             // A team's Activity spans every column; My Work's takes the third (it has no People).

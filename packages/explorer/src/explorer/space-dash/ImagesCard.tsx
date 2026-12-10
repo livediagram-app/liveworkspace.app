@@ -10,13 +10,13 @@ import { memo, useMemo } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useBlobUrl } from '../../library/blobs';
-import { imageName } from '../../library/gallery-filter';
+import { imageName, isUnchecked } from '../../library/gallery-filter';
 import type { GalleryHost } from '../../library/types';
 import { ImageIcon } from '../../ui/library-icons';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
 import { CardLink, DashLink } from './DashLink';
-import { DashCard } from './DashCard';
+import { DashCard, DashUnread } from './DashCard';
 import { BarSkeleton, TilesSkeleton } from './DashSkeleton';
 import {
   bytesWords,
@@ -48,6 +48,10 @@ export function ImagesCard({
     [gallery],
   );
   const loading = gallery.status === 'loading';
+  // A picture whose uses couldn't be checked (the index unreached) is never counted as unused.
+  const unchecked =
+    gallery.status === 'ready' &&
+    (gallery.read.images ?? []).some((i) => isUnchecked(gallery.read.usage, i.id));
   const count =
     ranked && ranked.items > 0
       ? `in ${ranked.items.toLocaleString()} ${ranked.items === 1 ? words.lowerOne : words.lowerMany}`
@@ -64,6 +68,9 @@ export function ImagesCard({
         <TilesSkeleton />
       ) : gallery.status === 'failed' ? (
         <Callout tone="error">Couldn’t load the pictures.</Callout>
+      ) : ranked && ranked.top.length === 0 && unchecked ? (
+        // Pictures there, but which are used couldn't be checked: never "No pictures in use yet".
+        <DashUnread>Couldn’t check which pictures are used.</DashUnread>
       ) : !ranked || ranked.top.length === 0 || !host ? (
         <CompactEmptyState
           icon={<ImageIcon />}
@@ -71,7 +78,8 @@ export function ImagesCard({
           description="Pictures placed in this space’s work gather here, the most used first."
         />
       ) : (
-        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+        // On a phone one row of three, as the design's phone draws it: a fourth would stand alone on a second row.
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 @max-2xl:[&>li:nth-child(n+4)]:hidden">
           {ranked.top.map((top) => (
             <li key={top.image.id} className="min-w-0">
               <ImageTile top={top} host={host} team={team} words={words} />

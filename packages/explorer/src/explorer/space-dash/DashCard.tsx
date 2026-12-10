@@ -9,16 +9,18 @@ import type { ReactNode } from 'react';
 export const DASH_CARD =
   'flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] @5xl:px-[18px] dark:border-slate-700 dark:bg-slate-800';
 
-/** The stats: a row that scrolls sideways on a phone, two by two from 36rem of pane, one row from 64rem. */
+/** The stats: a row that scrolls sideways on a phone, two by two from 28rem of pane (a tablet beside the sidebar), one
+ *  row from 64rem. */
 export function statsGrid(cards: number): string {
   const wide =
     cards >= 4 ? '@5xl:grid-cols-4' : cards === 3 ? '@5xl:grid-cols-3' : '@5xl:grid-cols-2';
-  const mid = cards >= 4 || cards === 2 ? '@xl:grid-cols-2' : '@xl:grid-cols-3';
-  return `-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-1 [scrollbar-width:none] @xl:grid @xl:overflow-visible @xl:pb-0 ${mid} ${wide}`;
+  const mid = cards >= 4 || cards === 2 ? '@md:grid-cols-2' : '@md:grid-cols-3';
+  return `-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-1 [scrollbar-width:none] @md:grid @md:overflow-visible @md:pb-0 ${mid} ${wide}`;
 }
 
-/** One stat card's width in the sideways row; a grid cell from 36rem. */
-export const STAT_CELL = 'w-[10.5rem] shrink-0 snap-start @xl:w-auto';
+/** One stat card's width in the sideways row, wide enough that the next card is cut by the edge (the design's phone),
+ *  so the row reads as one to swipe; a grid cell from 28rem. */
+export const STAT_CELL = 'w-[11.5rem] shrink-0 snap-start @md:w-auto';
 
 /** The widgets: stacked on a phone; two columns from 42rem of pane; three from 64rem. Each column is `contents` while
  *  stacked, so its cards fall into the stack's order (Recently Changed, Most Used Images, People, Activity). */
@@ -27,6 +29,16 @@ export const WIDGETS_GRID =
 export const WIDGET_COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-4';
 /** A card the width of every column (a team's Activity). */
 export const WIDGET_FULL = '@2xl:col-span-2 @5xl:col-span-3';
+
+/** What a card says when the read it draws from failed: never its empty state, which would say there is nothing. The
+ *  Try Again above the cards reads again. */
+export function DashUnread({ children }: { children: ReactNode }) {
+  return (
+    <p className="m-0 px-1.5 py-3 text-[13px] leading-[18px] text-slate-500 dark:text-slate-400">
+      {children}
+    </p>
+  );
+}
 
 export function DashCard({
   id,

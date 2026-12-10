@@ -32,7 +32,7 @@ const image = (i: number, over: Partial<GalleryImage> = {}): GalleryImage => ({
   id: `img-${i}`,
   name: `photo-${i}.png`,
   contentType: 'image/png',
-  byteSize: 1024 * 1024,
+  byteSize: 1_000_000,
   width: 640,
   height: 480,
   ...over,
@@ -152,7 +152,7 @@ describe('My Work’s Dashboard', () => {
       ],
       events: [
         ev(1, 'edited', 'user_ada', NOW - 12 * MIN, 'Ada'),
-        ev(2, 'commented', 'user_me', NOW - 3 * 60 * MIN),
+        ev(2, 'commented', 'user_me', NOW - 3 * 60 * MIN, 'Ann Wells'),
       ],
     });
     renderDash({ kind: 'dashboard' }, index);
@@ -183,6 +183,9 @@ describe('My Work’s Dashboard', () => {
     const activity = await region('Activity');
     expect(within(activity).getByText('Ada')).toBeTruthy();
     expect(within(activity).getByText('You')).toBeTruthy();
+    // The viewer's own disc wears their initials, never "You"'s.
+    expect(within(activity).getByText('AW')).toBeTruthy();
+    expect(within(activity).queryByText('YO')).toBeNull();
     expect(within(activity).getByRole('link', { name: 'Launch Deck' }).getAttribute('href')).toBe(
       '/p/item-2',
     );
@@ -218,6 +221,13 @@ describe('My Work’s Dashboard', () => {
     index.fail.set('spaceDash', new Error('down') as never);
     act(() => index.release());
     expect(await screen.findByText('Couldn’t load this dashboard.')).toBeTruthy();
+    // Its cards say the read failed, never that the space is empty, and its stats are left out, not left loading.
+    expect(
+      within(await region('Recently Changed')).getByText('Couldn’t load what changed.'),
+    ).toBeTruthy();
+    expect(screen.queryByText('Nothing here yet')).toBeNull();
+    expect(within(await region('Activity')).getByText('Couldn’t load the activity.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Files: / })).toBeNull();
     index.fail.delete('spaceDash');
     index.hold.delete('spaceDash');
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
@@ -243,7 +253,7 @@ describe('Most Used Images and Image Storage', () => {
   it('ranks the pictures by how many items place them, each opening Assets › Images at itself', async () => {
     const host = galleryHost(
       [
-        image(1, { byteSize: 3 * 1024 * 1024 }),
+        image(1, { byteSize: 3_000_000 }),
         image(2, { contentType: 'image/jpeg', name: 'b.jpg' }),
         image(3, { contentType: 'image/svg+xml', name: 'c.svg' }),
       ],

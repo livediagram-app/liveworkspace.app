@@ -44,9 +44,10 @@ describe('words', () => {
     expect(countWords({ count: 214, more: false })).toBe('214');
     expect(countWords({ count: 999, more: true })).toBe('999+');
     expect(bytesWords(12)).toBe('12 B');
-    expect(bytesWords(1536)).toBe('1.5 KB');
-    expect(bytesWords(3.2 * 1024 ** 3)).toBe('3.2 GB');
-    expect(bytesWords(640 * 1024)).toBe('640 KB');
+    expect(bytesWords(1500)).toBe('1.5 KB');
+    expect(bytesWords(500_000_000)).toBe('500 MB');
+    expect(bytesWords(3.2e9)).toBe('3.2 GB');
+    expect(bytesWords(640_000)).toBe('640 KB');
     expect(bytesWords(-5)).toBe('0 B');
   });
 
