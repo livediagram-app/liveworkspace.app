@@ -1321,6 +1321,10 @@ account can't be written back.
 Closing an account deletes its profile. When a guest signs in, the account keeps its own colour and
 display name and takes the guest's colour when it has none (and the guest's name only when the account
 has no name at all); then the guest's profile goes. Both run beside the settings, in the same hook.
+An account made by signing in with a code has no name until the sign-in page's name step, which runs just after
+that merge: the account's first name, given there, clears any display name the profile took from a guest, so the
+account shows the name its person typed rather than the guest's placeholder ("Nimble Robin"). A display name set
+once the account is named stays its own.
 
 ### Profile pictures
 
