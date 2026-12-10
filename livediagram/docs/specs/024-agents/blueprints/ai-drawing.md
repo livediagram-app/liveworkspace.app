@@ -82,8 +82,9 @@ changeset. A create is never special at the write: `placeGraph` turns it into `a
    dry-applied again; when that refuses, the first result stands.
 7. The gate (below). Passing, the draft is answered: `large` when a create or `added + changed + removed >=
 AI_DRAW_PREVIEW_MIN_CHANGES`. A create's draft carries `title` = `drawingTitle(answer, elementOps)`: the answer's
-   `title`, else the graph's `title`, else the label of the largest added box with words (area, then the first),
-   `headlineCase`d, whitespace collapsed, cut at `AI_DRAW_TITLE_MAX`; left out when none has words (AD9). An edit's
+   `title`, else the graph's `title`, else `summaryName(summary)` (the summary less a leading "Draw" and an article
+   after it), else the label of the largest added box with words (area, then the first), `headlineCase`d with each
+   hyphenated part raised, whitespace collapsed, cut at `AI_DRAW_TITLE_MAX`; left out when none has words (AD9). An edit's
    draft has no `title`.
 8. Out of asks, the turn fails with the last problem's code: `ai_draw_unreadable`, `ai_draw_redraw` or
    `ai_draw_unclean`; a model that answered nothing at all is `ai_draw_failed`.
@@ -168,7 +169,7 @@ only when replay is on.
   toast's Show) frames the result, once one touched id is on the tab or after `REVEAL_WAIT_MS` (2 s). The reveal
   passes `clearOf: aiDrawPanelBox(canvas)` to `fitToBounds` (lib/reveal-frame.ts: Tools' popover or the phone's drawer
   that holds `[data-ai-draw-tool]`, null while closed), and `revealFrame` fits through `fitClearOfPanel`, the Map's
-  inset, so the result lands left of the panel or above the sheet.
+  inset, so the result lands left of the panel or above the sheet; a clear frame under `REVEAL_CLEAR_MIN_SHARE` (0.5) of the plain fit's zoom gives way to the plain fit, padded by `fitPadding` as Fit is.
 - Naming (spec "Naming"): `useAiDrawRun` takes `naming` (`documentName()`, `tabName(tabId)` null for a missing or
   connected tab, `nameDocument(name)`, `nameTab(tabId, name)`). After a create's write, `namesToGive({ title,
 documentName, tabName })` names the canvas when `isUntitledName(documentName)` and the tab when its name matches

@@ -184,7 +184,9 @@ revision the draft was planned on and the fingerprint of every element it target
   colour; the editor that asked brings them into view, framed as the changeset toast's Show frames them (the tab,
   then every touched element, no closer than 100%), once the room has relayed them. With the Draw with AI panel
   still open, the frame lands in the canvas it leaves free: beside it on a wide screen, above the sheet on a phone
-  (the Map's fit clear of a panel, whichever side keeps the drawing larger).
+  (the Map's fit clear of a panel, whichever side keeps the drawing larger). Where that room would shrink the drawing
+  below half its size in Fit's frame (a phone's sheet standing over nearly all the canvas), the frame is Fit's, so
+  the drawing shows whole and centred once the sheet is lowered, never as a speck at the canvas's edge.
   The asking editor sees it land on the tab in view, so it gets the highlight and no toast
   ([Agent changesets](agent-changesets.md) "In the editor"); the turn's Undo is its one-click Undo. Had the person
   moved to another tab or hidden the page meanwhile, the toast comes as for any unseen changeset.
@@ -198,9 +200,10 @@ create names what it lands in, as a first label does ([Document structure](../00
 
 - **The title.** A create's answer carries a short `title` for the drawing, 2 to 5 words in Title Case ("Login Flow",
   "Online Shop Services"), at most `AI_DRAW_TITLE_MAX` characters. It comes in the same answer as the drawing, so naming
-  asks nothing more and costs no more credits. With no title, the graph's own `title` stands in, else the label of the
-  drawing's most prominent element (the largest box it adds that has words; the first of equal ones), its words'
-  first letters raised. Never a second ask. A repair ask's answer carries its own title.
+  asks nothing more and costs no more credits. With no title, the graph's own `title` stands in, else the answer's `summary`
+  without its leading "Draw" ("Draw sign-in flow" names it "Sign-In Flow"), as that names the whole drawing, and only
+  then the label of the drawing's most prominent element (the largest box it adds that has words; the first of equal
+  ones), which names one step. Each in Title Case, hyphenated parts too. Never a second ask. A repair ask's answer carries its own title.
 - **What it names**, once the create is written (Accept): the canvas, while it still has a blank's default name
   ("Untitled canvas" and the rest of the untitled names), and the tab it drew on, while that still has its default
   name (`Tab 2`) and is not a connected tab. Each name is capped as every name is

@@ -38,6 +38,21 @@ describe('revealFrame', () => {
     expect(on.right).toBeLessThanOrEqual(size.width);
   });
 
+  it('frames it as Fit does on a 390x844 phone whose sheet leaves no room above it', () => {
+    // The canvas under the phone's chrome, and Tools' sheet with Draw with AI standing over nearly all of it.
+    const size = { width: 390, height: 700 };
+    const sheet = { left: 0, right: 390, top: 60, bottom: 700 };
+    const login = { x: 0, y: 0, width: 420, height: 1100 };
+    const frame = revealFrame(size, login, sheet, { maxZoom: 1 });
+    expect(frame).toEqual(computeFitToScreen(size, login, 1));
+    // Whole and centred across the canvas, never a speck at its left edge.
+    const on = boxOnScreen(frame, size, login);
+    expect(on.left).toBeGreaterThanOrEqual(0);
+    expect(on.right).toBeLessThanOrEqual(size.width);
+    expect(Math.abs(on.left + on.right - size.width)).toBeLessThan(1);
+    expect(on.bottom - on.top).toBeGreaterThan(size.height / 2);
+  });
+
   it('keeps the plain fit when the drawing already clears the panel', () => {
     const size = { width: 1440, height: 820 };
     const small = { x: 0, y: 0, width: 200, height: 100 };

@@ -12,6 +12,7 @@ import { useCollabDeepLinkCapture } from '../useCollabDeepLink';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { boundsOfElements } from '@liveworkspace/workbench/lib/changeset-reveals';
 import { aiDrawPanelBox } from '@/lib/reveal-frame';
+import { fitPadding } from '@/lib/tab-fit-view';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
@@ -129,9 +130,14 @@ export function useEditorFollowing({
       setActiveId(tabId);
     }
     // Clear of the Draw with AI panel when the reveal is its own, still open over the canvas (ai-drawing.md
-    // "Writing it"); with it closed this is the toast's plain framing.
+    // "Writing it"), where that leaves room to read it in (a phone's sheet leaves none: Fit's frame); with it closed
+    // this is the toast's plain framing. Padded as Fit pads, clear of the Palette strip over the canvas's top.
     const canvas = canvasMainRef.current;
-    fitToBounds(bounds, { maxZoom: 1, clearOf: canvas ? aiDrawPanelBox(canvas) : null });
+    fitToBounds(bounds, {
+      maxZoom: 1,
+      clearOf: canvas ? aiDrawPanelBox(canvas) : null,
+      ...(canvas ? { padding: fitPadding(canvas.getBoundingClientRect()) } : {}),
+    });
   });
   useAssignRef(receiveFocusRef, focusInvite.receiveFocusHere);
 

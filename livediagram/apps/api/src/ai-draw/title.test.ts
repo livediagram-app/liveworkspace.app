@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AI_DRAW_TITLE_MAX } from '@livediagram/api-schema';
 import type { Element, ElementOp } from '@livediagram/document';
-import { drawingTitle, prominentLabel } from './title';
+import { drawingTitle, prominentLabel, summaryName } from './title';
 
 // A create's title (docs/specs/024-agents/ai-drawing.md "Naming"; blueprint AD9): the answer's, else the graph's, else
 // the largest added box's label.
@@ -48,6 +48,23 @@ describe('drawingTitle', () => {
       'Payment States',
     );
     expect(drawingTitle({ graph: {} }, ops)).toBe('Customer Checkout');
+  });
+
+  it('names the drawing from its summary before any one box, so a replayed create reads as the whole', () => {
+    const step = [add('a', 'Credentials valid?', 400, 200)];
+    expect(drawingTitle({ summary: 'Draw sign-in flow', graph: {} }, step)).toBe('Sign-In Flow');
+    expect(drawingTitle({ summary: 'Draw onboarding steps', graph: {} }, step)).toBe(
+      'Onboarding Steps',
+    );
+    expect(drawingTitle({ summary: 'draw a login sequence', graph: {} }, step)).toBe(
+      'Login Sequence',
+    );
+    // A title the answer or graph gives still wins; a summary that is only "Draw" falls to the box.
+    expect(drawingTitle({ title: 'Login', summary: 'Draw sign-in flow', graph: {} }, step)).toBe(
+      'Login',
+    );
+    expect(drawingTitle({ summary: 'Draw ', graph: {} }, step)).toBe('Credentials Valid?');
+    expect(summaryName(undefined)).toBe('');
   });
 
   it('cuts a long title on a word within the cap, and gives none when nothing has words', () => {

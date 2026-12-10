@@ -37,12 +37,32 @@ export function prominentLabel(elementOps: readonly ElementOp[]): string {
   return best;
 }
 
-/** The create's title, Title Case and within AI_DRAW_TITLE_MAX; undefined when nothing it drew has words. */
+// A summary names the whole drawing as a commit title does ("Draw sign-in flow"): its leading verb, and an article
+// after it, are no part of the name.
+const LEADING_DRAW = /^draw\s+(?:(?:a|an|the)\s+)?/iu;
+
+/** The summary as a name: "Draw sign-in flow" reads "sign-in flow"; '' when nothing is left. */
+export function summaryName(summary: string | undefined): string {
+  const words = (summary ?? '').trim();
+  return /^draw$/iu.test(words) ? '' : words.replace(LEADING_DRAW, '').trim();
+}
+
+// Headline case, with each hyphenated part raised too ("Sign-In Flow").
+const nameCase = (words: string): string =>
+  headlineCase(words).replace(/-(\p{Ll})/gu, (_, c: string) => `-${c.toUpperCase()}`);
+
+/** The create's title, Title Case and within AI_DRAW_TITLE_MAX; undefined when nothing it drew has words. The answer's
+ *  title, else the graph's, else the summary without its "Draw", else the largest added box's label (one step, so
+ *  the last resort). */
 export function drawingTitle(
-  answer: { title?: string; graph: { title?: string } },
+  answer: { title?: string; summary?: string; graph: { title?: string } },
   elementOps: readonly ElementOp[],
 ): string | undefined {
-  const raw = answer.title?.trim() || answer.graph.title?.trim() || prominentLabel(elementOps);
-  const title = shortName(headlineCase(raw.replace(/\s+/gu, ' ').trim()));
+  const raw =
+    answer.title?.trim() ||
+    answer.graph.title?.trim() ||
+    summaryName(answer.summary) ||
+    prominentLabel(elementOps);
+  const title = shortName(nameCase(raw.replace(/\s+/gu, ' ').trim()));
   return title || undefined;
 }
