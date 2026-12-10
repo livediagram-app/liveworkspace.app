@@ -7,9 +7,9 @@ const DAY = 86_400_000;
 
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
 
-/** "14:05", in the reader's own clock. */
+/** "14:05" or "2:05 PM", in the reader's own clock: no leading zero on a 12-hour clock. */
 export function meetingTime(at: number): string {
-  return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
 /** The day a meeting is grouped under: "Today", "Yesterday" or "Mon 8 Dec". */

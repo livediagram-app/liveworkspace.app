@@ -117,7 +117,7 @@ function Faces({ names, ring }: { names: readonly string[]; ring: string }) {
   const more = names.length - shown.length;
   const disc = `flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ring-2 ${ring}`;
   return (
-    <span aria-hidden className="flex shrink-0 -space-x-1.5" data-meeting-faces="">
+    <span aria-hidden className="flex shrink-0 -space-x-0.5" data-meeting-faces="">
       {shown.map((name, i) => (
         <span
           key={`${name}-${i}`}
@@ -221,9 +221,9 @@ function MeetingRow({
         type="button"
         data-meeting-row={meeting.id}
         onClick={onOpen}
-        className="group grid w-full cursor-pointer grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors duration-micro hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 active:bg-slate-100 dark:hover:bg-slate-800/60 dark:focus-visible:outline-brand-400 dark:active:bg-slate-800"
+        className="group grid w-full cursor-pointer grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors duration-micro hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 active:bg-slate-100 dark:hover:bg-slate-800/60 dark:focus-visible:outline-brand-400 dark:active:bg-slate-800"
       >
-        <span className="flex flex-col tabular-nums">
+        <span className="flex flex-col whitespace-nowrap tabular-nums">
           <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
             {meetingTime(meeting.startedAt)}
           </span>
