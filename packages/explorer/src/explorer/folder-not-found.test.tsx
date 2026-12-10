@@ -28,7 +28,7 @@ describe('a folder that is gone', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Folder not found' })).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.queryByText(/Couldn’t load this list/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Back to your plans' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to your files' })).toBeTruthy();
   });
 
   it('still offers Try Again when the read failed for another reason', async () => {

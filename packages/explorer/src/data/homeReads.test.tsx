@@ -1,6 +1,6 @@
 // Home's requests, counted: opening Home asks the index each distinct list once. Most Used and Recent, the hero's My Work
 // count and the first-run question are one items request; Shared With You Recently and the sidebar's Shared With Me
-// count are one page of Shared. The folding itself (homeReads.ts): one request per tick and scope, every asker
+// count are one page of Shared. The folding itself (homeReads.ts): one request per tick, every asker
 // answered, cancelled only once every asker lets go, and the old reads when the index answers no fold.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,7 @@ describe('Home’s requests', () => {
         welcome={{ manifest: MANIFEST, signedIn: true }}
       />,
     );
-    expect(await screen.findByRole('link', { name: '3 plans' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: '3 files' })).toBeTruthy();
     await screen.findByRole('heading', { name: /^Pinned/ });
     await screen.findByRole('heading', { name: /^Continue/ });
 
@@ -72,12 +72,10 @@ describe('Home’s requests', () => {
       any: true,
       newest: 4,
       dash: true,
-      app: 'liveplanner',
     });
     // The sidebar's count page: Home reads nothing of Shared any more.
     expect(index.calls.find((c) => c.method === 'listShared')!.args[0]).toEqual({
       limit: 100,
-      app: 'liveplanner',
     });
   });
 });
@@ -86,28 +84,25 @@ describe('the folding', () => {
   it('answers every asker of one tick from one request, each its own part', async () => {
     const index = seeded();
     const [recent, mine, any] = await Promise.all([
-      readRecentForHome(index.client, 'liveplanner', 'app', { limit: 8, used: 4 }),
-      readMineCount(index.client, 'liveplanner', 'app', 200),
-      readAnyItem(index.client, 'liveplanner', 'app'),
+      readRecentForHome(index.client, { limit: 8, used: 4 }),
+      readMineCount(index.client, 200),
+      readAnyItem(index.client),
     ]);
     expect(index.count('listItems')).toBe(1);
     expect(recent.items.map((i) => i.id)).toEqual(['item-1', 'item-2']);
     expect(mine).toEqual({ count: 3, more: false });
     expect(any).toBe(true);
-    // Another tick, another request; another scope, another request.
-    await readMineCount(index.client, 'liveplanner', 'app', 1);
-    await Promise.all([
-      readAnyItem(index.client, 'liveplanner', 'app'),
-      readAnyItem(index.client, 'liveplanner', 'all'),
-    ]);
-    expect(index.count('listItems')).toBe(4);
+    // Another tick, another request.
+    await readMineCount(index.client, 1);
+    await Promise.all([readAnyItem(index.client), readAnyItem(index.client)]);
+    expect(index.count('listItems')).toBe(3);
   });
 
   it('reads the larger Shared page once and cuts each asker’s own', async () => {
     const index = seeded();
     const [few, count] = await Promise.all([
-      readSharedFirstPage(index.client, 'liveplanner', 'app', 4),
-      readSharedFirstPage(index.client, 'liveplanner', 'app', 100),
+      readSharedFirstPage(index.client, 4),
+      readSharedFirstPage(index.client, 100),
     ]);
     expect(index.count('listShared')).toBe(1);
     expect(few).toMatchObject({ more: true });
@@ -120,8 +115,8 @@ describe('the folding', () => {
     const index = seeded();
     index.hold.add('listItems');
     const gone = new AbortController();
-    const kept = readMineCount(index.client, 'liveplanner', 'app', 200);
-    const dropped = readAnyItem(index.client, 'liveplanner', 'app', gone.signal);
+    const kept = readMineCount(index.client, 200);
+    const dropped = readAnyItem(index.client, gone.signal);
     await Promise.resolve();
     gone.abort();
     await expect(dropped).rejects.toMatchObject({ name: 'AbortError' });
@@ -131,7 +126,7 @@ describe('the folding', () => {
 
     // Every asker gone before it went out: nothing is asked.
     const all = new AbortController();
-    const lost = readAnyItem(index.client, 'liveplanner', 'app', all.signal);
+    const lost = readAnyItem(index.client, all.signal);
     all.abort();
     await expect(lost).rejects.toMatchObject({ name: 'AbortError' });
     await Promise.resolve();
@@ -151,10 +146,8 @@ describe('the folding', () => {
       },
     };
     const [mine, any] = await Promise.all([
-      readMineCount(bare, 'liveplanner', 'app', 200),
-      readRecentForHome(bare, 'liveplanner', 'app', { limit: 8, used: 4 }).then(() =>
-        readAnyItem(bare, 'liveplanner', 'app'),
-      ),
+      readMineCount(bare, 200),
+      readRecentForHome(bare, { limit: 8, used: 4 }).then(() => readAnyItem(bare)),
     ]);
     expect(mine).toEqual({ count: 3, more: false });
     expect(any).toBe(true);

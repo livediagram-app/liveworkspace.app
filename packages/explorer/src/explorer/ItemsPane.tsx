@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { App, Folder } from '@liveworkspace/index-client';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
-import { useOtherApps } from '../data/useOtherApps';
 import { makeListLens, viewList, type ListLens, type SharedMeta } from '../data/viewLists';
 import { isLensSet, parseLens, type ParsedLens } from '../lens';
 import {
@@ -26,7 +25,6 @@ import {
 import { CardView } from './CardView';
 import { useExplorer } from './context';
 import { EmptyPane, SkeletonRows } from './EmptyPane';
-import { OtherAppsHere } from './OtherAppsHere';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
@@ -55,7 +53,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
-  const { client, app, filter, overlay, epoch, folders, words, onCreate, viewerId } = ctx;
+  const { client, overlay, epoch, folders, words, onCreate, viewerId } = ctx;
   const [mode, setMode] = useViewMode();
   const phone = useIsPhone();
   // Details draws from its own chunk: a list that opens in it fetches the code while its items load.
@@ -75,9 +73,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // render keeps the same list.
   const viewKey = explorerPath(withLens(view, ''));
   const list = useMemo(
-    () => viewList(client, view, app, filter, sharedMeta, listLens),
+    () => viewList(client, view, sharedMeta, listLens),
     // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`: a host may build a new view object each render
-    [client, viewKey, app, filter, listLens, sharedMeta],
+    [client, viewKey, listLens, sharedMeta],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -112,10 +110,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // A lensed scope lists its subfolders' items too, so each names its folder.
   const showFolder = lensOn || ['recent', 'search', 'shared'].includes(view.kind);
   const showOwner = view.kind === 'recent' || view.kind === 'search';
-  const options = useMemo<RowOptions>(
-    () => ({ showApp: filter === 'all', showFolder, showOwner }),
-    [filter, showFolder, showOwner],
-  );
+  const options = useMemo<RowOptions>(() => ({ showFolder, showOwner }), [showFolder, showOwner]);
 
   // A team the person is not in (gone, left, never joined): its not-found card stands alone, with no filters, layout
   // toggle or Create, since nothing can be made or found there.
@@ -131,8 +126,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       : undefined;
   const createItem =
     place && !teamGone ? (app?: App) => (app ? onCreate(place, app) : onCreate(place)) : undefined;
-  // The empty states' one button makes the host app's kind.
-  const createOwn = createItem ? () => createItem() : undefined;
 
   // Archived also lists what this browser archived (its own group below); only both empty is empty.
   const localArchived = useThisBrowserArchived();
@@ -143,14 +136,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     state.items.length === 0 &&
     folderRows.length === 0 &&
     !(archivedView && localArchived.length > 0);
-  // Empty in this app, a place may still hold other apps' items: say so, so it is never deleted as empty.
-  const others = useOtherApps({
-    client,
-    view,
-    app,
-    enabled: empty && !state.error && !lensOn && filter === 'app' && PLACE_VIEWS.has(view.kind),
-    epoch,
-  });
 
   // The folder on screen, told to the host once its list is in (FolderShown).
   const { onFolderShown } = ctx;
@@ -237,8 +222,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       words={words}
       onClear={() => ctx.navigate(withLens(view, ''), { replace: true })}
     />
-  ) : empty && others ? (
-    <OtherAppsHere view={view} others={others} onCreate={createOwn} />
   ) : empty ? (
     <EmptyPane
       view={view}
@@ -447,8 +430,6 @@ function subtreeOf(folders: FolderStore, root: string): ReadonlySet<string> {
 // Where New Folder applies: the places folders live.
 const FOLDER_VIEWS: ReadonlySet<ExplorerView['kind']> = new Set(['all', 'folder', 'team']);
 // Shared With Me and the Trash keep one layout (livediagram's fixed lists).
-// The places whose emptiness may be only this app's: they also hold other apps' items.
-const PLACE_VIEWS: ReadonlySet<ExplorerView['kind']> = new Set(['all', 'folder', 'team']);
 const FIXED_LAYOUT: ReadonlySet<ExplorerView['kind']> = new Set(['shared', 'trash']);
 const NO_LOAD = async () => ({ items: [], nextCursor: null });
 

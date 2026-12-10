@@ -134,30 +134,29 @@ describe('Home’s hero', () => {
     } as never);
     const { onNavigate } = renderHome(index, { teams: [{ id: 'team-1', name: 'Design' }] });
     // Every space: My Work's and the team's, each once; it opens Search narrowed to those spaces.
-    const mine = await screen.findByRole('link', { name: '3 plans' });
+    const mine = await screen.findByRole('link', { name: '3 files' });
     const spaces = { kind: 'search', q: 'space:mine,team:team-1' };
     fireEvent.click(mine);
     expect(onNavigate).toHaveBeenLastCalledWith(spaces, mine.getAttribute('href'));
     fireEvent.click(screen.getByRole('link', { name: '1 open in your Inbox' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'inbox' }, '/explorer/inbox');
-    // No request of its own: the count, up to a page, rides on Most Used and Recent's read, in this app.
+    // No request of its own: the count, up to a page, rides on Most Used and Recent's read, across every app.
     expect(countCalls(index)).toHaveLength(1);
     expect(countCalls(index)[0]!.args[0]).toMatchObject({
       view: 'recent',
       used: 12,
       dash: true,
       mine: LIST_LIMIT_MAX,
-      app: 'liveplanner',
     });
     expect(index.count('listItems')).toBe(1);
   });
 
-  it('under All counts files, asks no one app’s question, and New asks which app', async () => {
+  it('in no app counts files, asks no one app’s question, and New asks which app', async () => {
     const index = createFakeIndex({
       items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas' })],
     });
     const { onCreate } = renderHome(index, {
-      filter: 'all',
+      inApp: false,
       newApps: ['livediagram', 'liveplanner'],
     });
     expect(await screen.findByRole('link', { name: '2 files' })).toBeTruthy();
@@ -188,7 +187,7 @@ describe('Home’s hero', () => {
         helpHref: '/help/offline/',
       },
     });
-    expect(await screen.findByRole('link', { name: '3 plans' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: '3 files' })).toBeTruthy();
   });
 
   it('draws no pill while its count is unknown, and none for a count that failed', async () => {
@@ -256,7 +255,7 @@ describe('Home’s hero', () => {
     ['livehuddle', 'huddle'],
     ['liveknowledge', 'tree'],
   ] as const)('draws %s’s own backdrop behind the band', async (app, backdrop) => {
-    renderHome(createFakeIndex(), { app, filter: 'app' });
+    renderHome(createFakeIndex(), { app });
     const heading = await screen.findByRole('heading', { level: 1 });
     const layer = document.querySelector('[data-home-hero] [data-hero-backdrop]');
     expect(layer?.getAttribute('data-hero-backdrop')).toBe(backdrop);
@@ -265,8 +264,8 @@ describe('Home’s hero', () => {
     expect(heading.className.includes('font-serif')).toBe(backdrop === 'typesetter');
   });
 
-  it('keeps the dots under All, whichever app hosts it', async () => {
-    renderHome(createFakeIndex(), { app: 'livedocuments', filter: 'all' });
+  it('keeps the dots in no app, whichever app is its fallback', async () => {
+    renderHome(createFakeIndex(), { app: 'livedocuments', inApp: false });
     const heading = await screen.findByRole('heading', { level: 1 });
     expect(document.querySelector('[data-hero-backdrop]')?.getAttribute('data-hero-backdrop')).toBe(
       'dots',

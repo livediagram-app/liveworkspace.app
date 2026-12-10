@@ -52,8 +52,8 @@ export type RenderThumbnail = (item: Item, size: 'row' | 'card') => ReactNode;
  *  folder. Called for every item drawn, so it returns quickly, and null for an item it has nothing to say about. */
 export type RenderItemMark = (item: Item, at: 'title' | 'time') => ReactNode;
 
-/** An app's logo, or the platform's for `'all'`: the filter's two choices wear them (the host owns the brands). */
-export type RenderAppLogo = (app: App | 'all') => ReactNode;
+/** An app's logo, where New's choices and Search's results name an app (the host owns the brands). */
+export type RenderAppLogo = (app: App) => ReactNode;
 
 /** What Home reports: a failed read of Home retried (`Loaded`, `Retry`), and a pick from it (`Selected`): a card
  *  opened from Most Used (`MostUsed`) or Recent (`Recent`), or See More followed to the Recent view (`SeeMore`). */

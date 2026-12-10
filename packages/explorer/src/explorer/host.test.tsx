@@ -4,7 +4,7 @@ import { createFakeIndex } from '../test/fakeClient';
 import { Explorer } from './Explorer';
 
 describe('a host’s own chrome', () => {
-  it('adds its rows to the sidebar’s More group and names the every-app filter', async () => {
+  it('adds its rows to the sidebar’s More group', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
     render(
@@ -15,14 +15,12 @@ describe('a host’s own chrome', () => {
         onNavigate={vi.fn()}
         itemHref={(i) => `/open/${i.id}`}
         onCreate={vi.fn()}
-        allLabel="All apps"
         sidebarLinks={[
           { id: 'browser', label: 'Offline', href: 'https://lp/offline', icon: 'browser' },
         ]}
       />,
     );
-    expect(await screen.findByRole('button', { name: 'All apps' })).toBeTruthy();
-    const row = screen.getAllByRole('treeitem', { name: 'Offline' })[0]!;
+    const row = (await screen.findAllByRole('treeitem', { name: 'Offline' }))[0]!;
     row.querySelector<HTMLButtonElement>('button[type=button]:not([aria-hidden])')!.click();
     expect(assign).toHaveBeenCalledWith('https://lp/offline');
     vi.unstubAllGlobals();
@@ -37,9 +35,7 @@ describe('a host’s own chrome', () => {
         onNavigate={vi.fn()}
         itemHref={(i) => `/open/${i.id}`}
         onCreate={vi.fn()}
-        allLabel="All Apps"
-        filter="all"
-        showAppFilter={false}
+        inApp={false}
       />,
     );
     await screen.findAllByRole('heading', { level: 1 });

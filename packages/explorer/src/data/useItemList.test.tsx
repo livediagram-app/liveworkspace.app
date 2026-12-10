@@ -21,7 +21,7 @@ function useView(
   const q = view.kind === 'search' ? view.q : '';
   const parsed = parseLens(q, { view: 'aggregate', teams: [], templates: [] });
   const lens = isLensSet(parsed.lens) ? makeListLens(parsed.lens, 'aggregate', 'user_me', 0) : null;
-  const list = viewList(index.client, view, 'liveplanner', 'app', undefined, lens)!;
+  const list = viewList(index.client, view, undefined, lens)!;
   return useItemList({
     key: list.key,
     load: list.load,
@@ -42,7 +42,6 @@ describe('useItemList', () => {
     expect(index.count('listItems')).toBe(1);
     expect(index.calls[0]!.args[0]).toMatchObject({
       limit: 200,
-      app: 'liveplanner',
       view: 'unsorted',
       team: 'personal',
     });
@@ -150,7 +149,7 @@ describe('useItemList with the overlay over time', () => {
     epoch: number,
     view: ExplorerView = { kind: 'all' },
   ) {
-    const list = viewList(index.client, view, 'liveplanner', 'app', undefined, null)!;
+    const list = viewList(index.client, view, undefined, null)!;
     return useItemList({
       key: list.key,
       load: list.load,

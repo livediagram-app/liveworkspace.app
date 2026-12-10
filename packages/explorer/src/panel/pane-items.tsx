@@ -4,15 +4,13 @@
 // inline rename and drag.
 
 import { memo } from 'react';
-import type { Folder } from '@liveworkspace/index-client';
+import type { Folder, FolderPreview as FolderPreviewData } from '@liveworkspace/index-client';
 import { jumpBackInLine } from '../data/viewLists';
 import type { ShownItem } from '../data/overlay';
 import { useExplorer } from '../explorer/context';
 import { AppMark } from '../explorer/badges';
 import { FolderMenu, ItemMenu } from '../explorer/menus';
-import { elsewhereLabel } from '../explorer/FolderMosaic';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from '../explorer/FolderInside';
-import type { ShownFolderPreview } from '../data/useFolderPreviews';
 import { useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -58,7 +56,7 @@ function usePaneItemMenu(item: ShownItem) {
 }
 
 export const JumpBackInCard = memo(function JumpBackInCard({ item }: { item: ShownItem }) {
-  const { openItem, filter, kind, actions, renamingId, setRenamingId } = useExplorer();
+  const { openItem, kind, actions, renamingId, setRenamingId } = useExplorer();
   const menu = usePaneItemMenu(item);
   const editing = renamingId === item.id;
   const drag = useItemDrag(item, editing);
@@ -87,7 +85,7 @@ export const JumpBackInCard = memo(function JumpBackInCard({ item }: { item: Sho
       label={name}
       meta={
         <span className="flex items-center gap-1.5">
-          {filter === 'all' ? <AppMark app={item.app} size={12} /> : null}
+          <AppMark app={item.app} size={12} />
           <span className="truncate">{jumpBackInLine(item, now)}</span>
         </span>
       }
@@ -101,17 +99,14 @@ export const JumpBackInCard = memo(function JumpBackInCard({ item }: { item: Sho
 export const FolderCard = memo(function FolderCard({
   folder,
   itemCount,
-  elsewhere,
   preview,
   onOpen,
 }: {
   folder: Folder;
   // How many items it holds, once the index has said.
   itemCount?: number;
-  // With none of this app's, how many other apps' items it holds (useFolderPreviews).
-  elsewhere?: number;
   // What is inside, for its glyph and app badges (one-explorer.md "What a folder holds, at a glance").
-  preview?: ShownFolderPreview;
+  preview?: FolderPreviewData;
   onOpen: () => void;
 }) {
   const inside = useFolderInside(folder, preview);
@@ -122,17 +117,10 @@ export const FolderCard = memo(function FolderCard({
   const drag = useFolderDrag(folder, editing);
   const own = folderCountLabel(
     folders.childrenOf(folder.id, folder.teamId).length,
-    elsewhere ? undefined : itemCount,
+    itemCount,
     words,
   );
-  // "2 folders · 3 in other apps": a folder of another app's items never reads as empty.
-  const count = elsewhere
-    ? own === 'Folder'
-      ? elsewhereLabel(elsewhere)
-      : `${own} · ${elsewhereLabel(elsewhere)}`
-    : inside.empty
-      ? 'Empty'
-      : own;
+  const count = inside.empty ? 'Empty' : own;
   const commit = (name: string) => {
     const next = name.trim();
     if (next && next !== folder.name) void folders.rename(folder.id, next);
@@ -191,8 +179,7 @@ export const ItemRow = memo(function ItemRow({
   item: ShownItem;
   current: boolean;
 }) {
-  const { openItem, filter, kind, actions, renamingId, setRenamingId, renderItemMark } =
-    useExplorer();
+  const { openItem, kind, actions, renamingId, setRenamingId, renderItemMark } = useExplorer();
   const menu = usePaneItemMenu(item);
   const now = useClock();
   const name = item.title || `Untitled ${kind.lowerOne}`;
@@ -218,7 +205,7 @@ export const ItemRow = memo(function ItemRow({
           />
         ) : (
           <span className="flex min-w-0 items-center gap-1">
-            {filter === 'all' ? <AppMark app={item.app} size={12} /> : null}
+            <AppMark app={item.app} size={12} />
             {renderItemMark?.(item, 'title')}
             <span className="min-w-0 truncate">{name}</span>
           </span>

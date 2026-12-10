@@ -1,11 +1,10 @@
 // Home's hero backdrop: what tells the apps apart behind the same words, pills, search and tiles
-// (liveworkspace/docs/specs/004-index/one-explorer.md "Each app's backdrop, on Home's hero"). It follows the app the list is filtered
-// to; All Apps keeps the dots. Static SVG and CSS in the host's brand ramp: no motion, nothing fetched. Which backdrop
+// (liveworkspace/docs/specs/004-index/one-explorer.md "Each app's backdrop, on Home's hero"). It follows the app the
+// Explorer is in; in no app, the dots. Static SVG and CSS in the host's brand ramp: no motion, nothing fetched. Which backdrop
 // is whose, and the textures' measures, live in hero-theme.ts, which every editor's start header reads too.
 
 import { useId } from 'react';
 import type { App } from '@liveworkspace/index-client';
-import type { AppFilter } from '../words';
 import {
   APP_BACKDROP,
   BLUEPRINT_MAJOR_PX,
@@ -16,8 +15,8 @@ import {
 
 export { heroHeadingFace } from './hero-theme';
 
-export function heroBackdropOf(app: App, filter: AppFilter): HeroBackdropKind {
-  return filter === 'all' ? 'dots' : APP_BACKDROP[app];
+export function heroBackdropOf(app: App, inApp: boolean): HeroBackdropKind {
+  return inApp ? APP_BACKDROP[app] : 'dots';
 }
 
 const LAYER = 'pointer-events-none absolute inset-0';

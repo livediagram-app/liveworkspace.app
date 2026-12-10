@@ -52,10 +52,8 @@ describe('ExplorerHeader', () => {
 
   it('shows neither menu when the Explorer is opened for an app', async () => {
     const ExplorerHeader = await load();
-    const { container } = render(
-      <ExplorerHeader app="liveplanner" search={null} scope={<span>scope</span>} />,
-    );
-    expect(await screen.findByText('scope')).toBeTruthy();
+    const { container } = render(<ExplorerHeader app="liveplanner" search={null} />);
+    await screen.findByRole('banner');
     expect(screen.queryByRole('button', { name: 'Product' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Support' })).toBeNull();
     expect(container.querySelector('[data-header-menu]')).toBeNull();

@@ -13,7 +13,7 @@ export const metadata = helpMetadata({
 
 **Home** is the page the [Explorer](/explorer) opens on, and the first row of its sidebar. It answers the question you bring back with you, on one screen: **what was I working on?**<NotFor app="livehuddle"> The [Inbox](/help/explorer/activity/) sits right below it in the sidebar.</NotFor>
 
-Home opens with a greeting across the top of the page. Under it, two pills say how many <Noun plural /> you have across My Work and your teams and whether anything waits in your **Inbox**; click one to go there.<ForApps app="liveplanner"> A pill shows once its count has arrived, so it never says "0 plans" while your plans are loading.</ForApps> The search field sits right there in the greeting, with **New <Noun capital />** inside it, so the first screen always offers a way to find something or start something. With **<AllLabel />** chosen, the tiles come from every app, and **Start a Project** beside their heading opens liveworkspace.app, where one press makes a whole project's files across the apps (a canvas and a plan, say) in a new folder, each one connected to the others.
+Home opens with a greeting across the top of the page. Under it, two pills say how many <Noun plural /> you have across My Work and your teams and whether anything waits in your **Inbox**; click one to go there.<ForApps app="liveplanner"> A pill shows once its count has arrived, so it never says "0 plans" while your plans are loading.</ForApps> The search field sits right there in the greeting, with **New <Noun capital />** inside it, so the first screen always offers a way to find something or start something. **Start a Project**, under **What you can make**, opens liveworkspace.app, where one press makes a whole project's files across the apps (a canvas and a plan, say) in a new folder, each one connected to the others.
 
 <NotFor app="livedesign,livehuddle,liveknowledge">
 
@@ -21,20 +21,14 @@ Beside the search field on a wide screen (below it on a smaller one), tiles for 
 
 </NotFor>
 
-<AppNote app="livedesign">
-  Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,
-  **Logo**, **App Wireframe**, **Web Wireframe** and **Photo**: click one to see the templates for
-  that kind of design and pick one or start blank. Nothing is made until you pick. With **
-  <AllLabel />
-  ** chosen, it shows one tile per app instead, with **Start a Project** to begin a project across
-  the apps.
-</AppNote>
-
-<AppNote app="liveknowledge">
-  Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,
-  **Company Wiki**, **Team Handbook**, **Engineering Handbook** and **Runbooks**: click one to see
-  the structures for that kind of knowledgebase and pick one or start blank. Nothing is made until you
-  pick.
+<AppNote app="livedesign,liveknowledge">
+  Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,{' '}
+  <Per
+    livedesign={<><strong>Logo</strong>, <strong>App Wireframe</strong>, <strong>Web Wireframe</strong> and <strong>Photo</strong>: click one to see the templates for that kind of design</>}
+    liveknowledge={<><strong>Company Wiki</strong>, <strong>Team Handbook</strong>, <strong>Engineering Handbook</strong> and <strong>Runbooks</strong>: click one to see the structures for that kind of knowledgebase</>}
+    all=""
+  />{' '}
+  and pick one or start blank. Nothing is made until you pick.
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -42,12 +36,9 @@ Beside the search field on a wide screen (below it on a smaller one), tiles for 
   since livehuddle has no Inbox. **What you can make** offers a Virtual Office, a Team Pod, a
   Coworking Space and an All-Hands Hall: click one to see the spaces of that kind and pick one or
   start blank. Nothing is made until you pick.
-  Switch the Explorer to **
-  <AllLabel />
-  ** and **What you can make** shows a kind of work from each app, with **Start a Project** beside
-  its heading: pick a project kit and a single click makes everything the project needs, such as a
+  **Start a Project** under **What you can make** offers project kits: pick a kit and a single click makes everything the project needs, such as a
   space, a plan, a diagram and a document, together in a new folder and each linked to the others.
-  See [This App or All Apps](/help/explorer/explorer-page/#this-app-or-all-apps).
+  See [Every App's Work](/help/explorer/explorer-page/#every-app-s-work).
 </AppNote>
 
 Prefer a plainer Home? Press the **×** (**Hide Home Banner**) beside **Help** in the greeting's corner to hide it. Home then opens with its title and the search field in the header, like every other page, and stays that way on your other devices. Turn it back on in **Settings > Explorer** with **Show Home Banner**.
@@ -97,7 +88,7 @@ On a wide screen, the next three sit in a row under it, each a click away. A pin
 
 **Recent** shows what you opened or made lately, newest first, as preview cards in the main column or as rows in the side column. Each card says when you opened or made it and where it lives ("Opened 2 hours ago · My Work"). One an AI tool made for you wears **Made by AI** after its name. Recent fills the room it has and leaves the rest for the widgets after it.
 
-With **<AllLabel />** chosen, chips over the cards filter Recent to one app; your choice is kept in this browser. **See All**, at the right of Recent's heading, opens [Recent](/help/explorer/recent/): every <Noun /> you opened lately, newest first, with the same filters as the rest of the Explorer.
+When your recent items come from more than one app, chips over the cards filter Recent to one app; your choice is kept in this browser. **See All**, at the right of Recent's heading, opens [Recent](/help/explorer/recent/): every <Noun /> you opened lately, newest first, with the same filters as the rest of the Explorer.
 
 <NotFor app="livehuddle">
 

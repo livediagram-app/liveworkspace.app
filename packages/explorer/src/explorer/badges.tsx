@@ -1,8 +1,7 @@
 'use client';
 
 // The marks an item carries in rows, cards and its menu header (liveplanner's project-badges.tsx): the
-// visibility badge (Public, Shared, Team, Private), Made by AI, the folder chip, and, in the All filter,
-// which app it belongs to; and a Plan card's status chip on its Inbox rows.
+// visibility badge (Public, Shared, Team, Private), Made by AI, the folder chip, which app it belongs to; and a Plan card's status chip on its Inbox rows.
 
 import { memo, type MouseEvent } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
@@ -203,8 +202,8 @@ export function FolderChip({ label, onOpen }: { label: string; onOpen: () => voi
 
 /**
  * Which app an item belongs to: the app's logo, its Living Prism, in the app's accent, and its kind word for a
- * screen reader. Shown on every row while the filter is All, and on every Inbox row always, so it is the stateless
- * glyph, not the animated mark.
+ * screen reader. Shown on every row and every Inbox row, so it is the stateless glyph, not the animated mark. The accent
+ * sits on the glyph alone: the screen-reader words keep the text colour, so the contrast audit never reads them in it.
  */
 export const AppMark = memo(function AppMark({ app, size = 16 }: { app: App; size?: number }) {
   const site = siteOf(app);
@@ -214,9 +213,11 @@ export const AppMark = memo(function AppMark({ app, size = 16 }: { app: App; siz
       <span
         data-app-mark={app}
         className="inline-flex shrink-0 items-center justify-center"
-        style={{ width: size, height: size, color: site.accent }}
+        style={{ width: size, height: size }}
       >
-        <BrandGlyph className="size-full" />
+        <span className="size-full" style={{ color: site.accent }}>
+          <BrandGlyph className="size-full" />
+        </span>
         <span className="sr-only">{`${word} in ${site.name}`}</span>
       </span>
     </Tooltip>
