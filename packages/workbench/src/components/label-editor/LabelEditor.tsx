@@ -120,6 +120,7 @@ function LabelEditorView<E extends BoxedElement>({
     applyHeading,
     applyTitleCaptionPreset,
     liveText,
+    suggest,
   } = useRichTextSession({
     element,
     initialLabel,
@@ -352,6 +353,7 @@ function LabelEditorView<E extends BoxedElement>({
           listStyle={listStyleOfText(liveText)}
           onSetAlign={(x, y) => onSetAlign?.(x, y)}
           element={element}
+          suggest={suggest}
         />
       </div>
     </div>
