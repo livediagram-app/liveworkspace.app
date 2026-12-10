@@ -69,6 +69,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'split-and-combine': '#8b5cf6',
   'link-cards': '#10b981',
   'live-status': '#10b981',
+  'data-links': '#0ea5e9',
   'choosing-fonts': '#0284c7',
   // Canvas category: Undo / Redo
   undo: '#0ea5e9',

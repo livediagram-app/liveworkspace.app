@@ -37,8 +37,9 @@ out of scope; importing one reports a clear error naming the supported types, ne
 Through the MCP the error names sequence diagrams among them, since the agents' input draws those; the editor's
 import names only the three dialects it takes.
 
-Also deliberately out of scope: `classDef` / `style` / `linkStyle` (the tab
-theme owns colours; Mermaid styling is skipped, never an error) and true
+Also deliberately out of scope on import: `classDef` / `style` / `linkStyle` (the tab
+theme owns colours; Mermaid styling is skipped, never an error). The export writes each node's own colours (see
+[Colours](#colours)). Also out of scope: true
 `RL` / `BT` layouts (`RL` folds to LR, `BT` to TB; the graph is identical,
 only the sweep direction differs).
 
@@ -241,6 +242,14 @@ a `sequenceDiagram` and draws it the way the sequence diagram template does.
 - **Limits**: at most 30 participants and 300 messages, notes and fragment lines; past them the parser refuses
   naming the limit. Graph input's `style: "sequence"` is held to the same caps (its nodes the participants, its
   edges the messages), refused the same way by the MCP and the api's changeset.
+
+## Colours
+
+The export carries the colours a node is drawn in: a node with its own written hex fill, border colour or border
+width gets one `style` line after the nodes, `style n1 fill:#fff1f2,stroke:#e11d48,stroke-width:4px`, so a
+data-linked shape's status colours ([Data-linked shapes](../009-elements/data-links.md)) travel with the flowchart.
+A colour that isn't a written hex (`transparent`, a theme token) is left out of the line, and a node with none gets
+no line. The import still skips `style` lines, so a round trip lands the same graph in the tab theme's colours.
 
 ## Layout
 

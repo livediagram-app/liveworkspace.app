@@ -7,6 +7,7 @@
 // ./mermaid-state.
 import { boxCentre, smallestHolder } from '@liveworkspace/element-model/containment';
 import { ARROW_THICKNESS_PX } from '@liveworkspace/element-model/arrow-style';
+import { BORDER_STROKE_PX, type BorderStroke } from '@liveworkspace/model-core/border-style';
 import type { ArrowElement, Element, ElementLink } from './index';
 import { visibleLayerElements, type Layer } from './layers';
 import { chartTextLines } from './chart-text';
@@ -87,6 +88,33 @@ type BoxedShape = Element & {
   shape?: string;
   link?: ElementLink;
 };
+
+// A written hex colour (#rgb, #rrggbb, #rrggbbaa), the only kind a `style` line carries: anything else (a named
+// colour, `transparent`, a theme token) is left out rather than written into Mermaid's comma-separated list.
+function isHex(v: unknown): v is string {
+  if (typeof v !== 'string' || v[0] !== '#' || ![4, 7, 9].includes(v.length)) return false;
+  for (let i = 1; i < v.length; i++) {
+    const c = v.charCodeAt(i);
+    const hex = (c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102);
+    if (!hex) return false;
+  }
+  return true;
+}
+
+// A node's own colours as drawn, as a `style` line (docs/specs/020-import-export/mermaid.md "Colours"): its fill,
+// border and border width, so a data-linked shape's status colours travel with the flowchart. Null when it has none.
+export function mermaidStyle(el: {
+  fillColor?: unknown;
+  strokeColor?: unknown;
+  strokeWidth?: unknown;
+}): string | null {
+  const parts: string[] = [];
+  if (isHex(el.fillColor)) parts.push(`fill:${el.fillColor}`);
+  if (isHex(el.strokeColor)) parts.push(`stroke:${el.strokeColor}`);
+  const px = BORDER_STROKE_PX[el.strokeWidth as BorderStroke];
+  if (typeof px === 'number') parts.push(`stroke-width:${px}px`);
+  return parts.length > 0 ? parts.join(',') : null;
+}
 
 export function mermaidFromTab(tab: { elements: Element[]; layers?: Layer[] }): string {
   // Hidden layers drop out of the export (docs/specs/006-document/layers.md): what you see on the
@@ -193,6 +221,12 @@ export function mermaidFromTab(tab: { elements: Element[]; layers?: Layer[] }): 
     // code: raw, `yes|no` closed the label early and the rest parsed as a node.
     const edgeLabel = escapeLabel(label).replace(/\|/g, '#124;');
     lines.push(`  ${from} ${op}${label ? `|${edgeLabel}|` : ''} ${to}`);
+  }
+
+  // Each node's own colours as `style` lines; the import skips them (the tab theme owns colours there).
+  for (const n of nodes) {
+    const style = mermaidStyle(n);
+    if (style) lines.push(`  style ${idMap.get(n.id)!} ${style}`);
   }
 
   // URL element links round-trip as `click` lines (docs/specs/020-import-export/mermaid.md). Other link

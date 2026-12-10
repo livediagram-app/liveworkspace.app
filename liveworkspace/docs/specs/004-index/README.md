@@ -16,6 +16,7 @@ Follow the references below only as needed; never upfront.
 - ./item-calls.md - when working on Start a Call Here: a livehuddle call about any item in a new tab, one call an item, the live pill and Join, invites in the Inbox, the summary and actions after it, the item's Meetings in Tools
 - ./write-up.md - when working on Write It Up: something from an item written as a knowledgebase page as the person, the default knowledgebase, the routes
 - ./live-data.md - when a chart or table draws from a plan: Sheet ranges, board counts and dashboard metrics, Freeze, tables, the cards watch, bounds, agents
+- ./plan-records.md - when an element follows a plan's Sheet row or Board card value by value: the records read on each reader's own access, the door, the watch, bounds
 - ./team-audit-log.md - when working on the team audit log: what a team's admins can look back on, how it is written, kept a year, anonymised and read
 - ./approvals.md - when working on approvals: asking named people to approve an item, their decisions, the badge, Changed Since Approval, who may approve (a Viewer included), the email, History and the audit log
 - ./request-access.md - when working on Request Access: asking for an item you can't open, revealing nothing, the limits, who is told (Inbox and email), granting in one click and declining

@@ -19,6 +19,7 @@ import type { CommunityShareInfo } from '@liveplanner/api-schema';
 import type { Copier, PutAwayRefusal, StandingGrant } from '@liveworkspace/index-app';
 import type {
   PlanDataAsk,
+  PlanRecordsAsk,
   PlanSendDoorAnswer,
   PlanSendDoorCall,
   PlanDiagramDoorCall,
@@ -36,6 +37,7 @@ import type {
   ExportCommentsResult,
   PlanDataListResult,
   PlanDataResult,
+  PlanRecordsResult,
   SheetListResult,
   SheetRangeResult,
   ExportQuery,
@@ -79,6 +81,7 @@ type PlanRoomClient = {
   readSheetRange(ask: SheetRangeAsk, watcher: string | null): Promise<SheetRangeResult>;
   planDataList(): Promise<PlanDataListResult>;
   planData(ask: PlanDataAsk, watcher: string | null): Promise<PlanDataResult>;
+  planRecords(ask: PlanRecordsAsk, watcher: string | null): Promise<PlanRecordsResult>;
   // Whether the plan holds this tab (a workbench ticket's check).
   hasTab(tabId: string): Promise<boolean>;
   // The index's reverse write of a connected tab (plan-room/connected-tab.ts).
@@ -187,6 +190,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     readSheetRange: (ask, watcher) => room.readSheetRange(planId, ask, watcher),
     planDataList: () => room.planDataList(planId),
     planData: (ask, watcher) => room.planData(planId, ask, watcher),
+    planRecords: (ask, watcher) => room.planRecords(planId, ask, watcher),
     hasTab: (tabId) => room.hasTab(planId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(planId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(planId, connectionId),
@@ -250,6 +254,11 @@ type PlanRoomRpc = {
   ): Promise<SheetRangeResult>;
   planDataList(planId: string): Promise<PlanDataListResult>;
   planData(planId: string, ask: PlanDataAsk, watcher: string | null): Promise<PlanDataResult>;
+  planRecords(
+    planId: string,
+    ask: PlanRecordsAsk,
+    watcher: string | null,
+  ): Promise<PlanRecordsResult>;
   hasTab(planId: string, tabId: string): Promise<boolean>;
   addConnectedTab(planId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(planId: string, connectionId: string): Promise<DisconnectedTabOutcome>;

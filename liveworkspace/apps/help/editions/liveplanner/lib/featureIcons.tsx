@@ -252,6 +252,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M15 9.5c-1.2 1.2-1.8 2.6-1.8 4.5s.6 3.3 1.8 4.5M19 9.5c1.2 1.2 1.8 2.6 1.8 4.5s-.6 3.3-1.8 4.5" />
     </Glyph>
   ),
+  // A sheet's row joined to a box: a row driving a shape in a diagram.
+  'diagram-links': (
+    <Glyph>
+      <rect x="2.5" y="4" width="9" height="16" rx="1" />
+      <path d="M2.5 8.5h9M2.5 12.5h9M2.5 16.5h9" />
+      <path d="M11.5 10.5h3" />
+      <rect x="14.5" y="7" width="7" height="7" rx="1.5" />
+    </Glyph>
+  ),
   // A window onto a small diagram: another tab shown live inside it.
   'using-tabs': (
     <Glyph>

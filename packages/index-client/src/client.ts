@@ -89,6 +89,7 @@ import type {
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
+import type { PlanRecordsAsk, PlanRecordsRead } from './plan-records';
 import type {
   Approval,
   ApprovalCandidate,
@@ -585,6 +586,20 @@ export function createIndexClient({
       options: RequestOptions & { grant?: string | null; watch?: string | null } = {},
     ) =>
       call<PlanDataRead>(`/items/${enc(itemId)}/plan-data`, {
+        method: 'POST',
+        body: options.watch ? { ...ask, watch: { itemId: options.watch } } : ask,
+        ...(options.grant ? { grant: options.grant } : {}),
+        signal: options.signal,
+      }),
+
+    // Plan records (plan-records.md), on the person's own access: one Sheet's rows or one Board's cards, value by value.
+    // `watch` as readSheetRange's.
+    readPlanRecords: (
+      itemId: string,
+      ask: PlanRecordsAsk,
+      options: RequestOptions & { grant?: string | null; watch?: string | null } = {},
+    ) =>
+      call<PlanRecordsRead>(`/items/${enc(itemId)}/plan-records`, {
         method: 'POST',
         body: options.watch ? { ...ask, watch: { itemId: options.watch } } : ask,
         ...(options.grant ? { grant: options.grant } : {}),
