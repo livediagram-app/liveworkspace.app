@@ -18,8 +18,9 @@ const LinkGlyph = lucideGlyph(lucideLink, 12);
 const CheckGlyph = lucideGlyph(lucideCheck, 14);
 const BothGlyph = lucideGlyph(lucideArrowLeftRight, 14);
 
+// justify-between keeps the switch at the end when the words are short (they don't fill the row).
 const ROW =
-  'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors motion-reduce:transition-none';
+  'flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors motion-reduce:transition-none';
 
 export function LinkTabsOption({
   link,
@@ -119,7 +120,7 @@ function BothWays({ link, names }: { link: LinkTabs; names: LinkTabsNames }) {
       aria-label={BOTH_WAYS_TITLE}
       aria-describedby={bothLineId}
       data-link-tabs-both={link.both ? 'on' : 'off'}
-      layout="flex w-full items-center gap-3 rounded-b-xl border border-t-0 px-3 py-2 text-left transition-colors motion-reduce:transition-none"
+      layout="flex w-full items-center justify-between gap-3 rounded-b-xl border border-t-0 px-3 py-2 text-left transition-colors motion-reduce:transition-none"
       className="border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-800"
     >
       {/* At least 44px with the row's padding, the glyph under the pair's link so the two rows read as one. */}
