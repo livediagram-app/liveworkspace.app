@@ -1,7 +1,7 @@
 'use client';
 
 // A Folder widget on Home's dashboard (one-explorer.md "Widgets you add"): one folder's items, last changed first, from
-// one items read of the folder (the folder view's own list, so the app filter and the overlay apply as there). Wide,
+// one items read of the folder (the folder view's own list, so the overlay applies as there). Wide,
 // preview cards in a grid; narrow, rows. The heading names the folder and its space, with Change Folder and Open. A
 // folder deleted or out of reach says so, with Change Folder and Remove. Loaded on its own, only once added.
 
@@ -15,7 +15,7 @@ import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelEmpty, PanelLink } from './DashPanel';
-import { AiMark, HomeItemMenu, HomeItemName, HomePreview, NameLead, useHomeItem } from './HomeItem';
+import { AiMark, HomeItemMenu, HomeItemName, HomePreview, useHomeItem } from './HomeItem';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
 
@@ -51,13 +51,13 @@ export default function FolderWidget({
   onRemove: () => void;
   className?: string;
 }) {
-  const { client, app, filter, overlay, epoch, folders, teamName, navigate } = useExplorer();
+  const { client, overlay, epoch, folders, teamName, navigate } = useExplorer();
   const folder = folders.byId.get(folderId) ?? null;
   const gone = !folder && !folders.loading && !folders.error;
   const wide = look === 'wide';
   const list = useMemo(
-    () => viewList(client, { kind: 'folder', id: folderId }, app, filter),
-    [client, folderId, app, filter],
+    () => viewList(client, { kind: 'folder', id: folderId }),
+    [client, folderId],
   );
   const state = useItemList({
     key: `home-folder:${list?.key ?? folderId}`,
@@ -208,7 +208,6 @@ const FolderRow = memo(function FolderRow({ item }: { item: ShownItem }) {
         />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 items-center gap-1.5">
-            <NameLead item={item} showApp={false} />
             <HomeItemName
               handle={handle}
               item={item}

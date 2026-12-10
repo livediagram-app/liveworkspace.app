@@ -85,9 +85,13 @@ export const StartHeaderBand = memo(function StartHeaderBand({
   kind,
   band,
   underHandle = false,
+  closes = false,
 }: {
   kind: HeroBackdropKind;
   band: StartBandColours;
+  // The header has the close beside the help: its search stands further in, and the lanes after the words' lane
+  // widen to stay under it (LANES_AFTER_WORDS).
+  closes?: boolean;
   // On a phone the panel is a sheet with a grab handle over its header: the band runs up under it, so the sheet's
   // top is the band's colour, not a strip of plain card. The handle stands over it (`relative z-10`).
   underHandle?: boolean;
@@ -107,13 +111,13 @@ export const StartHeaderBand = memo(function StartHeaderBand({
         } as CSSProperties
       }
     >
-      {pieces(kind, band)}
+      {pieces(kind, band, closes)}
     </div>
   );
 });
 
-function pieces(kind: HeroBackdropKind, band: StartBandColours): ReactNode {
-  if (kind === 'lanes') return <Lanes band={band} />;
+function pieces(kind: HeroBackdropKind, band: StartBandColours, closes: boolean): ReactNode {
+  if (kind === 'lanes') return <Lanes band={band} closes={closes} />;
   if (kind === 'blueprint') return <Blueprint band={band} />;
   if (kind === 'typesetter') return <Typesetter band={band} />;
   if (kind === 'shapes') return <Shapes band={band} />;
@@ -122,19 +126,38 @@ function pieces(kind: HeroBackdropKind, band: StartBandColours): ReactNode {
   return null;
 }
 
-// Board lanes: four lanes the band's full height, alternate ones a shade deeper; in the gap a card mid-drag, tilted,
+// How wide the lanes after the words' lane stand, inside the band's 6px inset (Work Tracker 1643). They take the
+// header's right side only, so the words' lane runs to where the title and its line can reach and no lane edge ever
+// crosses them. Read off StartPanel's header: from `sm` the search (17rem) and its right padding (3.5rem, or 7rem
+// with the close), the words ending 1rem (gap-x-4) before the search; the group starts 4px short of the search and
+// the words' lane ends 6px short of the words. On a phone the search has its own row and the title's row ends at
+// 1.25rem padding plus 2.5rem (6rem with the close): one lane there, ending 4px clear of the title's row.
+export const LANES_AFTER_WORDS = {
+  open: 'max-sm:w-[2.75rem] sm:w-[20.375rem]',
+  closes: 'max-sm:w-[6.25rem] sm:w-[23.875rem]',
+} as const;
+
+// Board lanes: the words in a lane of their own, then three narrower lanes (one on a phone) under the search and the
+// corner's buttons, alternate ones a shade deeper; in the words' lane, past the line's end, a card mid-drag, tilted,
 // over the dashed slot it will drop into.
-function Lanes({ band }: { band: StartBandColours }) {
+function Lanes({ band, closes }: { band: StartBandColours; closes: boolean }) {
+  const lane = 'min-w-0 flex-1 rounded-[10px]';
   return (
     <>
       <div className="absolute inset-1.5 flex gap-1.5">
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className="min-w-0 flex-1 rounded-[10px]"
-            style={{ backgroundColor: i % 2 ? band.wash : band.soft }}
-          />
-        ))}
+        <span data-start-lane="words" className={lane} style={{ backgroundColor: band.soft }} />
+        <span
+          className={`flex shrink-0 gap-1.5 ${closes ? LANES_AFTER_WORDS.closes : LANES_AFTER_WORDS.open}`}
+        >
+          {[1, 2, 3].map((i) => (
+            <span
+              key={i}
+              data-start-lane=""
+              className={`${lane} ${i > 1 ? 'max-sm:hidden' : ''}`}
+              style={{ backgroundColor: i % 2 ? band.wash : band.soft }}
+            />
+          ))}
+        </span>
       </div>
       <svg width="64" height="56" viewBox="0 0 64 56" className={GAP}>
         <rect

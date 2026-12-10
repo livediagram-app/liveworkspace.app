@@ -7406,8 +7406,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeSettingsResponse": {
     "additionalProperties": false,
+    "description": "A PUT's answer adds `was`, the settings before it, so an agent can say what it changed (Work Tracker 1657).",
     "properties": {
       "knowledgeSettings": {
+        "$ref": "#/components/schemas/KnowledgeSettingsWire"
+      },
+      "was": {
         "$ref": "#/components/schemas/KnowledgeSettingsWire"
       }
     },

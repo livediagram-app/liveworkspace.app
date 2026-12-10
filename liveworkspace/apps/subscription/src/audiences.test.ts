@@ -81,6 +81,9 @@ describe('a page on each app’s address', () => {
         expect(res.headers.get('Access-Control-Allow-Origin'), site.id).toBe(origin);
       }
     },
+    // One signed token and one full request through the Worker for every registered app: more than the default 5 s on
+    // a loaded runner under coverage (it timed out in CI), and it grows with each app registered.
+    60_000,
   );
 
   it('reads as signed out to an app whose API is not an audience', async () => {

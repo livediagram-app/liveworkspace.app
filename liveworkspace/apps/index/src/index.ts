@@ -54,6 +54,7 @@ import { handleItemShare, handleShareCode, handleShared } from './sharing';
 import { handleSpacePreviews } from './space-previews';
 import { handleSheetList, handleSheetRange } from './sheet-sources';
 import { handlePlanData } from './live-data';
+import { handlePlanRecords } from './plan-records';
 import { under } from '@liveworkspace/index-app/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
@@ -167,6 +168,8 @@ async function route(ctx: RouteContext): Promise<Response> {
     if (segments[2] === 'write-up' && segments.length === 3) return handleWriteUp(ctx, id);
     // A board's counts or a metric's rows on the person's own access, and the plan's boards for its picker (live-data.ts).
     if (segments[2] === 'plan-data' && segments.length === 3) return handlePlanData(ctx, id);
+    // A Sheet's rows or a Board's cards on the person's own access, for a shape following one (plan-records.ts).
+    if (segments[2] === 'plan-records' && segments.length === 3) return handlePlanRecords(ctx, id);
     // Approvals (approvals.ts): asked, decided, cancelled and read, a person in person only.
     if (segments[2] === 'approval') return handleApproval(ctx, id, segments.slice(3));
     // Request Access (access-requests.ts): asked, granted and declined, an account in person only.
@@ -254,6 +257,7 @@ const routeLabel = createApiRouteLabel(
     'sheet-range',
     'sheet-changed',
     'plan-data',
+    'plan-records',
     'approval',
     'decision',
     'access-requests',

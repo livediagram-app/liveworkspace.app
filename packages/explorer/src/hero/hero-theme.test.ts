@@ -4,7 +4,7 @@ import { APP_BACKDROP, heroHeadingFace, startHeadingFace } from './hero-theme';
 
 // liveworkspace/docs/specs/004-index/one-explorer.md "Each app's backdrop, on Home's hero"
 describe('each app’s hero theme', () => {
-  it('gives every app a backdrop of its own, none the All Apps dots', () => {
+  it('gives every app a backdrop of its own, none the dots kept for no app', () => {
     const kinds = APPS.map((app) => APP_BACKDROP[app]);
     expect(new Set(kinds).size).toBe(APPS.length);
     expect(kinds).not.toContain('dots');

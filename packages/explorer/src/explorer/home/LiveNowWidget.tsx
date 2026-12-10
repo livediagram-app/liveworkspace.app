@@ -33,7 +33,6 @@ export function LiveNowWidget({
   live,
   loading,
   look,
-  showApp,
   viewerId,
   editBar,
   steady = false,
@@ -43,7 +42,6 @@ export function LiveNowWidget({
   live: readonly ShownLive[];
   loading: boolean;
   look: Look;
-  showApp: boolean;
   viewerId: string | null;
   editBar?: ReactNode;
   /** The desktop side column: each row's who-line wraps to two lines, every row the same height. */
@@ -85,7 +83,7 @@ export function LiveNowWidget({
         <ul className={`grid gap-1 ${wide ? 'grid-cols-2' : ''}`}>
           {live.map((l) => (
             <li key={l.item.id} className="min-w-0">
-              <LiveRow live={l} showApp={showApp} viewerId={viewerId} twoLine={twoLine} />
+              <LiveRow live={l} viewerId={viewerId} twoLine={twoLine} />
             </li>
           ))}
         </ul>
@@ -96,12 +94,10 @@ export function LiveNowWidget({
 
 const LiveRow = memo(function LiveRow({
   live,
-  showApp,
   viewerId,
   twoLine,
 }: {
   live: ShownLive;
-  showApp: boolean;
   viewerId: string | null;
   twoLine: boolean;
 }) {
@@ -136,7 +132,7 @@ const LiveRow = memo(function LiveRow({
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
-            <NameLead item={item} showApp={showApp} />
+            <NameLead item={item} />
             <HomeItemName
               handle={handle}
               item={item}

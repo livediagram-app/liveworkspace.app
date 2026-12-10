@@ -273,6 +273,94 @@ describe('what apps report', () => {
     expect(days.map((d) => d.day)).toEqual([TODAY]);
   });
 
+  it('keeps a setting change as an event of its own, once per key, with no use day (Work Tracker 1657)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: TODAY * DAY + 5000 });
+    const ada = await person('user_tlset', { teams: [{ id: 'team_tlset' }] });
+    const item = await makeItem(ada.auth, { title: 'Handbook', teamId: 'team_tlset' });
+    const changed = (key: string, at: number, agent?: unknown) => ({
+      type: 'setting_changed',
+      key,
+      actorId: 'user_tlset',
+      actorName: 'Ada',
+      ...(agent === undefined ? {} : { agent }),
+      setting: { name: 'AI Editing', to: 'Edit Any Page', from: 'Suggest Edits Only' },
+      at,
+    });
+    const report = {
+      events: [
+        changed('k1', TODAY * DAY + 1000, { name: 'Claude', via: 'mcp' }),
+        changed('k2', TODAY * DAY + 2000),
+      ],
+    };
+    expect((await asApp(`/app/items/${item.id}/events`, report)).status).toBe(204);
+    // Sent again (a drain retried), it lands on the same events.
+    expect((await asApp(`/app/items/${item.id}/events`, report)).status).toBe(204);
+    const events = (await history(ada.auth, item.id)).events.filter(
+      (e) => e.type === 'setting_changed',
+    );
+    expect(events.map((e) => [e.actorId, e.actorName, e.detail, e.occurredAt])).toEqual([
+      [
+        'user_tlset',
+        'Ada',
+        { setting: 'AI Editing', to: 'Edit Any Page', from: 'Suggest Edits Only' },
+        TODAY * DAY + 2000,
+      ],
+      [
+        'user_tlset',
+        'Ada',
+        {
+          setting: 'AI Editing',
+          to: 'Edit Any Page',
+          from: 'Suggest Edits Only',
+          agent: 'Claude',
+          via: 'mcp',
+        },
+        TODAY * DAY + 1000,
+      ],
+    ]);
+    expect(
+      logged()
+        .filter((e) => e.type === 'setting_changed')
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual([`sc:${item.id}:k1`, `sc:${item.id}:k2`]);
+    // A team document's change is a row of its team's Audit Log.
+    const audit = h.db.sql
+      .prepare('SELECT id, type FROM team_audit_events WHERE team_id = ? ORDER BY id')
+      .all('team_tlset') as { id: string; type: string }[];
+    expect(audit).toEqual([
+      { id: `sc:${item.id}:k1`, type: 'setting_changed' },
+      { id: `sc:${item.id}:k2`, type: 'setting_changed' },
+    ]);
+    // Changing a setting is no use of the item.
+    const days = h.db.sql
+      .prepare('SELECT day FROM use_days WHERE person_id = ? AND item_id = ?')
+      .all('user_tlset', item.id);
+    expect(days).toEqual([]);
+  });
+
+  it('refuses a setting change with no key or no words', async () => {
+    const ada = await person('user_tlset2');
+    const item = await makeItem(ada.auth);
+    const ok = {
+      type: 'setting_changed',
+      key: 'k1',
+      actorId: 'user_tlset2',
+      setting: { name: 'AI Editing', to: 'Edit Any Page', from: 'Suggest Edits Only' },
+      at: 1,
+    };
+    const path = `/app/items/${item.id}/events`;
+    for (const events of [
+      [{ ...ok, key: undefined }],
+      [{ ...ok, key: 'a:b' }],
+      [{ ...ok, setting: undefined }],
+      [{ ...ok, setting: { name: 'AI Editing', to: '', from: 'x' } }],
+    ]) {
+      expect((await asApp(path, { events })).status).toBe(400);
+    }
+    expect((await asApp(path, { events: [ok] })).status).toBe(204);
+  });
+
   it('refuses a bad report, and another app’s', async () => {
     const ada = await person('user_tl8');
     const item = await makeItem(ada.auth);

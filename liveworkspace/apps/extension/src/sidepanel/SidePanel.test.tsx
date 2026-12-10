@@ -204,6 +204,9 @@ describe('SidePanel', () => {
     rpc.item.mockResolvedValue(item('p1', { title: 'Q1 Launch v2', updatedAt: Date.now() + 1000 }));
     render(<SidePanel />);
     expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
+    // The pane listens for the panel coming into view from the effect that also reads the latest edit: wait for that
+    // effect, since the heading is drawn a moment before it runs and an event sent in between is lost (it was, in CI).
+    await waitFor(() => expect(rpc.latest).toHaveBeenCalledWith({ id: 'p1' }));
     fireEvent(document, new Event('visibilitychange'));
     fireEvent.click(await screen.findByRole('button', { name: 'Open Q1 Launch v2 in a tab' }));
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.liveplanner.app/project/p1' });

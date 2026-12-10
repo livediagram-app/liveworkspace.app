@@ -1419,9 +1419,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
   'UI|Toggled|HighlightPeerChangesOff':
-    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's edits land without the outline and name tag on their screen.",
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits land without the outline and name tag on their screen.",
   'UI|Toggled|HighlightPeerChangesOn':
-    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's edits show an outline and name tag where they land.",
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
@@ -1931,6 +1931,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedIn': 'A visitor just signed in to their account.',
   'Session|SignedOut': 'A visitor just signed out.',
   'Session|SignedUp': 'A visitor just created an account.',
+  'Session|Attributed':
+    'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this design as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",

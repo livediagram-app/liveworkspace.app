@@ -1,4 +1,4 @@
-import type { RevealKind } from './changeset-reveals';
+import { mergeRevealKind, type RevealKind } from './changeset-reveals';
 
 // Which elements a person's room op added, changed or removed (liveworkspace/docs/specs/011-workbench/peer-activity.md
 // "A peer's edit shows where it lands"). Read structurally, so every editor's op union passes: an element op (`el`:
@@ -65,4 +65,44 @@ export function peerRevealItemsOf(op: unknown): PeerRevealItems | null {
       : null;
   }
   return null;
+}
+
+// An agent's changeset, as a person's edit (peer-activity.md "Whose changes"): each element op it carries, by kind (an
+// add fades in, an update or a patch pulses, a removal leaves its ghost), or, when the relay carried no ops (too large
+// for the room), each element it touched as changed. A reorder names nothing to point at. Read structurally, so every
+// editor's ChangesetRoomOp passes. One element named twice keeps the stronger kind (mergeRevealKind).
+export function changesetRevealItemsOf(op: unknown): { id: string; kind: RevealKind }[] {
+  if (!isObj(op)) return [];
+  const items = new Map<string, RevealKind>();
+  const put = (id: string | null, kind: RevealKind) => {
+    if (!id) return;
+    const was = items.get(id);
+    items.set(id, was ? mergeRevealKind(was, kind) : kind);
+  };
+  if (Array.isArray(op.elementOps)) {
+    for (const el of op.elementOps as unknown[]) {
+      if (!isObj(el)) continue;
+      if (el.kind === 'add') put(idOf(el.element), 'added');
+      else if (el.kind === 'update') put(idOf(el.element), 'changed');
+      else if (el.kind === 'patch') put(idOf(el), 'changed');
+      else if (el.kind === 'remove') put(idOf(el), 'removed');
+    }
+  } else if (Array.isArray(op.touched)) {
+    for (const id of op.touched as unknown[]) {
+      if (typeof id === 'string' && id.length > 0) put(id, 'changed');
+    }
+  }
+  return [...items].map(([id, kind]) => ({ id, kind }));
+}
+
+/** Who an agent's write the api relayed names (`by` on a `system` article op): its name and colour, or null. */
+export function systemWriterOf(op: unknown): { name: string; color: string } | null {
+  if (!isObj(op) || !isObj(op.by)) return null;
+  const { name, color } = op.by;
+  return typeof name === 'string' &&
+    name.length > 0 &&
+    typeof color === 'string' &&
+    color.length > 0
+    ? { name, color }
+    : null;
 }

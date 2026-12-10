@@ -19,7 +19,6 @@ export function MostUsedWidget({
   used,
   loading,
   look,
-  showApp,
   editBar,
   steady = false,
   onPick,
@@ -28,7 +27,6 @@ export function MostUsedWidget({
   used: readonly ShownItem[];
   loading: boolean;
   look: Look;
-  showApp: boolean;
   editBar?: ReactNode;
   /** Beside Recent: keep the full list's height whatever is left (rows.ts). */
   steady?: boolean;
@@ -73,7 +71,7 @@ export function MostUsedWidget({
           <ol className={`grid gap-x-3 ${wide ? 'grid-cols-2' : ''}`}>
             {rows.map((item, i) => (
               <li key={item.id} className="min-w-0">
-                <UsedRow item={item} rank={i + 1} peak={peak} showApp={showApp} wide={wide} />
+                <UsedRow item={item} rank={i + 1} peak={peak} wide={wide} />
               </li>
             ))}
           </ol>
@@ -92,13 +90,11 @@ const UsedRow = memo(function UsedRow({
   item,
   rank,
   peak,
-  showApp,
   wide,
 }: {
   item: ShownItem;
   rank: number;
   peak: number;
-  showApp: boolean;
   wide: boolean;
 }) {
   const handle = useHomeItem(item);
@@ -124,7 +120,7 @@ const UsedRow = memo(function UsedRow({
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-w-0 items-center gap-1.5">
-            <NameLead item={item} showApp={showApp} />
+            <NameLead item={item} />
             <HomeItemName
               handle={handle}
               item={item}

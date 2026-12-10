@@ -157,6 +157,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone opened Describe on a whole deck, article or infographic, from the AI button by Add Page.',
   'UI|Opened|DescribeDocumentStart':
     'Someone chose a Describe It tile on the start, to have AI make a whole deck, article or infographic.',
+  'UI|Opened|AiTextMenu':
+    'Someone opened AI on selected text, the AI button on a formatting bar, to rewrite, shorten, expand, fix or translate words.',
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the document.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
@@ -404,6 +406,15 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Changed|TextFormat':
     "Someone applied rich-text formatting, such as bold, a colour, a list, a heading, or a link, to part of an element's label.",
   'Element|Changed|TextSize': "Someone changed a selected element's text size.",
+  'Element|Changed|AiTextRewrite': 'Someone accepted words AI rewrote for them.',
+  'Element|Changed|AiTextShorten': 'Someone accepted words AI shortened for them.',
+  'Element|Changed|AiTextExpand': 'Someone accepted words AI expanded for them.',
+  'Element|Changed|AiTextFix': "Someone accepted AI's spelling and grammar fixes to their words.",
+  'Element|Changed|AiTextTone':
+    'Someone accepted their words in a new tone (formal, friendly or bold) from AI.',
+  'Element|Changed|AiTextTranslate': 'Someone accepted their words translated by AI.',
+  'Element|Changed|AiTextPrompt':
+    'Someone accepted words AI changed as they asked in their own words.',
   'Tab|Changed|PageDescribed':
     'Someone added a page AI made from their description, in Describe a Page.',
   'Tab|Changed|DocumentDescribed':
@@ -781,6 +792,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone picked a seasonal look (New Year, Easter, Halloween or Christmas) behind the Seasonal toggle in Tab Style, setting the tab's theme, finish, font and canvas pattern at once.",
   'Tab|Changed|AllTabs':
     "Someone pressed Apply to All Tabs in Tab Style, putting the open tab's style on every other tab at once.",
+  'Tab|Changed|BrandKit':
+    "Someone applied a brand kit to a tab from Tab Style's Brand card (its colours, fonts and title-slide logo at once), or a new team document started wearing its team's kit.",
+  'Tab|Changed|BrandFonts':
+    "Someone set a brand kit's heading and body fonts on a tab from the Brand Fonts card in Tab Style's Text.",
+  'Tab|Changed|BrandLogo':
+    "Someone switched a brand kit's logo on or off a deck's title slide from the Brand card.",
   'Tab|Changed|Finish':
     "Someone changed a tab's finish (Flexible, Professional, Sketch or Marker) from Tab Look & Feel.",
   'Tab|Changed|DefaultTextSize':
@@ -1381,9 +1398,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
   'UI|Toggled|HighlightPeerChangesOff':
-    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's edits land without the outline and name tag on their screen.",
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits land without the outline and name tag on their screen.",
   'UI|Toggled|HighlightPeerChangesOn':
-    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's edits show an outline and name tag where they land.",
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
@@ -1922,6 +1939,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedIn': 'A visitor just signed in to their account.',
   'Session|SignedOut': 'A visitor just signed out.',
   'Session|SignedUp': 'A visitor just created an account.',
+  'Session|Attributed':
+    'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this document as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",

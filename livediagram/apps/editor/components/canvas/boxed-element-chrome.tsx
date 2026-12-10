@@ -5,6 +5,7 @@ import {
   type ownColours,
 } from '@livediagram/document';
 import { ServiceStatusBadge } from '@/components/canvas/ServiceStatusBadge';
+import { DataLinkChrome } from '@/components/data-links/DataLinkChrome';
 import { LockBadge, SelectionChromeLayer } from '@/components/canvas/element-parts';
 import { ShapeHitOutline, type outlineHit } from '@/components/canvas/ShapeHitOutline';
 import { ReactionBurst } from '@/components/canvas/ReactionBurst';
@@ -35,6 +36,7 @@ type BoxedChromeLocals = {
   dropSide: ReturnType<typeof useIconDropTarget>['dropSide'];
   indicators: ReturnType<typeof useElementIndicators>;
   own: ReturnType<typeof ownColours>;
+  textColor: string;
   surface: ReturnType<typeof useCanvasSurface>;
   voteHighlighted: boolean;
   rotation: number;
@@ -80,6 +82,7 @@ export function useBoxedElementChrome(
     dropSide,
     indicators,
     own,
+    textColor,
     surface,
     voteHighlighted,
     rotation,
@@ -139,6 +142,16 @@ export function useBoxedElementChrome(
       typeof element.statusUrl === 'string' &&
       !isSelfDrawingShape(element.shape) ? (
         <ServiceStatusBadge url={element.statusUrl} />
+      ) : null}
+
+      {/* A data-linked shape's label line, badge and row card (docs/specs/009-elements/data-links.md). */}
+      {element.type === 'shape' && element.dataLink && !isSelfDrawingShape(element.shape) ? (
+        <DataLinkChrome
+          element={element}
+          isSelected={isSelected}
+          isEditing={isEditing}
+          textColor={textColor}
+        />
       ) : null}
 
       {/* The annotation marker IS the note affordance, so it suppresses

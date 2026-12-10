@@ -18,6 +18,8 @@
 //   `someone`, still set, so the design draws as before;
 // - a chart or table with live data from a plan (`chartSheetSource`, liveworkspace/docs/specs/004-index/live-data.md)
 //   keeps its last values and loses the link, so a stranger is told of no other item;
+// - a shape following a plan's row or card (`dataLink`, livediagram/docs/specs/009-elements/data-links.md) keeps its
+//   colours and loses the link, for the same reason;
 // - a live embed (`liveItem`, liveworkspace/docs/specs/004-index/live-embeds.md) keeps its snapshot and loses the link,
 //   for the same reason.
 //
@@ -61,6 +63,7 @@ type PeopleFields = {
   arcadeScores?: { name?: unknown; by?: unknown }[];
   componentEditBy?: unknown;
   chartSheetSource?: unknown;
+  dataLink?: unknown;
   liveItem?: unknown;
   // A Screen's tab (livehuddle, Work Tracker 1427): goes with its link.
   liveTab?: unknown;
@@ -82,6 +85,7 @@ function hasPeople(e: PeopleFields): boolean {
     ((e.pickerResult !== undefined || e.pickerDrawn !== undefined) &&
       e.pickerSource !== 'options') ||
     e.chartSheetSource !== undefined ||
+    e.dataLink !== undefined ||
     e.liveItem !== undefined ||
     e.liveTab !== undefined,
   );
@@ -95,6 +99,7 @@ export function redactElementsForCommunity<E extends object>(elements: E[]): E[]
       commentThread: _thread,
       cellComments: _cells,
       chartSheetSource: _source,
+      dataLink: _data,
       liveItem: _live,
       liveTab: _tab,
       addedBy: _adder,

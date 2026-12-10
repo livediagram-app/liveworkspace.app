@@ -14,6 +14,7 @@ import {
   pageIsDark,
   pageLaidOut,
   pagesOf,
+  pagesWithLayout,
   themedForTab,
   type Element,
   type LaidOutPage,
@@ -22,6 +23,14 @@ import {
 import type { PageLayoutId } from '@livedocuments/templates';
 import { createPageLayoutPreview } from '@liveworkspace/workbench/lib/page-layout-preview';
 import { track } from '@/lib/telemetry';
+
+/** The tab with slide `pageId` remembering `layout` as the layout last placed on it (pages-mode.md "A new slide's
+ *  layout"): Add Slide reads it. The tab itself on any other page, or when it already does. Pure. */
+export function withLayoutMarked(tab: Tab, pageId: string, layout: PageLayoutId): Tab {
+  const pages = pagesOf(tab);
+  const next = pagesWithLayout(pages, pageId, layout);
+  return next === pages ? tab : { ...tab, pages: [...next] };
+}
 
 /** The layout builder (buildPageLayoutOver), handed in: it loads on first use rather than with the editor. */
 type LayoutBuild = (
@@ -50,6 +59,7 @@ export function layoutPlacedTab(
 
 // Every page layout set, loaded on the first hover or press, kept out of the editor's first load.
 export const {
+  layoutBuilder,
   showLayout,
   useShownLayoutElements,
   shownLayoutElements,
@@ -60,4 +70,5 @@ export const {
     import('@livedocuments/templates/page-layout-build').then((m) => m.buildPageLayoutOver),
   place: layoutPlacedTab,
   onPlace: () => track('Tab', 'Changed', 'PageLayout'),
+  mark: withLayoutMarked,
 });

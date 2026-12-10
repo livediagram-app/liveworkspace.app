@@ -205,11 +205,15 @@ describe('PUT knowledge-settings, the AI fields', () => {
     ['editor', 200, undefined],
     ['participant', 403, undefined],
     ['viewer', 403, undefined],
-    // An Editor's full token acts as an Editor, with nothing granted, and still never changes AI Editing.
-    ['agent', 403, 'needs_a_person'],
-    ['agent-stored', 403, 'needs_a_person'],
-    ['agent-read-only', 403, undefined],
+    // An Editor's full token changes it for its person (Work Tracker 1657): within the person's own rights.
+    ['agent', 200, undefined],
+    ['agent-stored', 200, undefined],
+    // Every other agent hears why it may not.
+    ['agent-read-only', 403, 'ai_editing_needs_write'],
+    ['participant-agent', 403, 'ai_editing_needs_editor'],
+    ['viewer-agent', 403, 'ai_editing_needs_editor'],
   ])('as %s answers %i', async (who, status, error) => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
     const kit = await knowledgeKit({}, undefined, { aiEditing: 'suggest' });
     const res = await kit.call(who, 'PUT', SETTINGS, { aiEditing: 'any' });
     expect(res.status).toBe(status);
@@ -217,10 +221,11 @@ describe('PUT knowledge-settings, the AI fields', () => {
     expect((await settingsOf(kit)).aiEditing).toBe(status === 200 ? 'any' : undefined);
   });
 
-  it('lets a write-scoped token still set the Review Period alone', async () => {
+  it('lets a write-scoped token set the Review Period and the switch', async () => {
     const kit = await knowledgeKit({}, undefined, { aiEditing: 'suggest' });
     expect((await kit.call('agent', 'PUT', SETTINGS, { reviewEvery: 30 })).status).toBe(200);
-    expect((await kit.call('agent', 'PUT', SETTINGS, { aiEditUnverifies: true })).status).toBe(403);
+    expect((await kit.call('agent', 'PUT', SETTINGS, { aiEditUnverifies: true })).status).toBe(200);
+    expect(await settingsOf(kit)).toEqual({ reviewEvery: 30, aiEditUnverifies: true });
   });
 
   it('takes only the three levels and a boolean, and keeps the period and labels', async () => {
@@ -279,27 +284,38 @@ describe('get_context', () => {
 });
 
 describe('a create carrying the settings', () => {
-  it('keeps AI Editing from a person, never from an agent', async () => {
+  const make = (kit: Kit, who: Who, id: string, knowledgeSettings: object) =>
+    kit.call(who, 'POST', '/api/documents', { id, name: id, knowledgeSettings, tabs: [] });
+  const settingsOfDoc = async (kit: Kit, id: string) =>
+    (
+      await (
+        await kit.call('editor', 'GET', `/api/documents/${id}/knowledge-settings`)
+      ).json<KnowledgeSettingsResponse>()
+    ).knowledgeSettings;
+
+  it('keeps AI Editing from a person and from their full token (Work Tracker 1657)', async () => {
     const kit = await knowledgeKit({}, undefined, { aiEditing: 'suggest' });
-    const make = (who: Who, id: string) =>
-      kit.call(who, 'POST', '/api/documents', {
-        id,
-        name: id,
-        knowledgeSettings: { reviewEvery: 90, aiEditing: 'any', aiEditUnverifies: true },
-        tabs: [],
-      });
-    expect((await make('editor', 'kb-person')).status).toBe(201);
-    const person = await (
-      await kit.call('editor', 'GET', '/api/documents/kb-person/knowledge-settings')
-    ).json<KnowledgeSettingsResponse>();
-    expect(person.knowledgeSettings).toMatchObject({ aiEditing: 'any', aiEditUnverifies: true });
-    const made = await make('agent', 'kb-agent');
-    if (made.status === 201) {
-      const agent = await (
-        await kit.call('editor', 'GET', '/api/documents/kb-agent/knowledge-settings')
-      ).json<KnowledgeSettingsResponse>();
-      expect(agent.knowledgeSettings.aiEditing).toBeUndefined();
-      expect(agent.knowledgeSettings.aiEditUnverifies).toBeUndefined();
-    }
+    const chosen = { reviewEvery: 90, aiEditing: 'any', aiEditUnverifies: true };
+    expect((await make(kit, 'editor', 'kb-person', chosen)).status).toBe(201);
+    expect(await settingsOfDoc(kit, 'kb-person')).toMatchObject({
+      aiEditing: 'any',
+      aiEditUnverifies: true,
+    });
+    expect((await make(kit, 'agent', 'kb-agent', chosen)).status).toBe(201);
+    expect(await settingsOfDoc(kit, 'kb-agent')).toMatchObject({
+      aiEditing: 'any',
+      aiEditUnverifies: true,
+    });
+  });
+
+  it('takes a level sent without a period, and nothing the api does not know', async () => {
+    const kit = await knowledgeKit({}, undefined, { aiEditing: 'suggest' });
+    expect((await make(kit, 'agent', 'kb-level', { aiEditing: 'unverified' })).status).toBe(201);
+    expect(await settingsOfDoc(kit, 'kb-level')).toEqual({
+      reviewEvery: 90,
+      aiEditing: 'unverified',
+    });
+    expect((await make(kit, 'agent', 'kb-junk', { aiEditing: 'everything' })).status).toBe(201);
+    expect(await settingsOfDoc(kit, 'kb-junk')).toEqual({ reviewEvery: 90 });
   });
 });

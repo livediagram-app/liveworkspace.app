@@ -611,28 +611,19 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark) and opens filtered to its items, with **All Apps** one click away. The switch is the
-  header's **scope toggle**, beside the account control, and nowhere else on the page (Work Tracker 1571): it reads the
-  app's own name ("livediagram") and **All Apps**, each with its logo: the app's prism in its accent, and
-  liveworkspace's own for All Apps (the apps' Explorer panels do the same). From `lg` it is the two-segment switch
-  (`AppScopeToggle`), one click either way; below `lg`, where the header has no room for both names, it is one chip
-  (the current scope's logo, its name and a chevron; the name truncates before anything wraps) that opens a sheet of
-  the two, the current one ticked. Switching re-scopes the page in place, every view at once (Home, My Work, Shared
-  With Me, Recent, a team's page, a space's Assets and Trash), and the choice holds as the person moves between the
-  Explorer's pages, and through a reload, for that app in that tab (`sessionStorage`). Someone who came straight here (the
-  account menu's **Explorer**, a bookmark, a page of this site) is in no app: they see every app's items, Home and
-  Recent included, in liveworkspace's own colours. The last app used here (kept in this browser) only picks what
-  **New** makes and whose welcome and hero Home shows; it no longer filters the lists. In no app there is no scope
-  toggle at all: liveworkspace.app shows every app already.
+  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. It
+  never narrows a list: every view lists every app's items, wherever the Explorer opens, and there is no switch
+  between this app's items and all of them ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
+  Someone who came straight here (the account menu's **Explorer**, a bookmark, a page of this site) is in no app,
+  in liveworkspace's own colours. The last app used here (kept in this browser) only picks whose welcome Home shows.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
-  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search), the scope toggle
-  ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
+  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
   site header's **Product** and **Support** menus ([The header](#the-header)): the same buttons, rows and keys, their
   open menu still its own chunk fetched as a pointer or focus reaches a button. The buttons themselves load in a chunk
   of their own too, asked for as the page loads on liveworkspace.app's own address, so the Explorer's first load
-  grows by the lazy wrapper alone. They are liveworkspace's own, so the Explorer opened for an app (its scope toggle in
-  that place) or on an app's own address shows neither. Beside them the header has less room, so the search box is
+  grows by the lazy wrapper alone. They are liveworkspace's own, so the Explorer opened for an app (its logo in that
+  place) or on an app's own address shows neither. Beside them the header has less room, so the search box is
   its glyph square up to `lg` (1024px), not only under `sm`: the 256px box ran under the menus from 640 to 1023px.
   Under 375px the square leaves the header to the bottom bar's Search, and the row is the site header's own: logo,
   the two menus as close together as there, and the account control. On a phone the Explorer's sections bar sits right
@@ -869,7 +860,7 @@ Explorer is ([007-community](../007-community/community.md) "One page for every 
 are `app/community/`, `components/community/` and `lib/community/`.
 
 - **Which posts.** On an app's address, that app's posts, with **All Apps** a click away: the switch beside the
-  search reads the app's own name and **All Apps**, each with its logo, the Explorer's switch
+  search reads the app's own name and **All Apps**, each with its logo
   (`@liveworkspace/ui` `AppScopeToggle`). It starts on the app every time the page opens. On liveworkspace.app (the
   footer's **Community**) every app's posts, with no switch. My Shares is the app's, on its address only.
 - **The header.** The Explorer's (`components/AppPageHeader.tsx`, shared): the liveworkspace logo with the site
@@ -977,7 +968,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   a click (until 8 November 2026 the account's categories sat under an **Account** heading that was a single-open
   accordion, with Notifications, API Tokens, Webhooks and Your Data nested under Profile, and the rest under a rule).
   On a phone each label sits over its own card of rows. In order:
-  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI**, **Your Data** and
+  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI**, **Brand Kit**, **Your Data** and
   **Browser Extension**;
   **Apps**: the merged categories (one **Editor**, **Presenting**, **Appearance**, **Keyboard**, **Panels**, one
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
@@ -996,7 +987,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   overwrites a Space an editor still holds, read from the index through the host's
   `callSpaces` door and listed only where the host has one, `account-panels/calls/`, its own chunk;
   [item-calls.md](../004-index/item-calls.md#your-calls-space)), **AI** (Built-In AI or the person's own Anthropic or OpenAI key, and their teams'
-  keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **API Tokens** (making a token, seeing its
+  keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **Brand Kit** (the person's own
+  [brand kit](../003-accounts/brand-kit.md): logos, colours and fonts in the shared editor, `brand-kit/BrandKitPanel.tsx`,
+  its own chunk, for a signed-in account; its tile amber with a swatch fan), **API Tokens** (making a token, seeing its
   secret once with room to copy it, and revoking one, the AI tools connected in an app among them,
   `packages/settings-ui/src/account-panels/tokens/`, its own chunk fetched when the category is first shown),
   and **Your Data** (downloading everything the
@@ -1319,7 +1312,9 @@ pressable again, and so does coming Back to a page the browser kept.
 ## Behaviour
 
 - No analytics. The one cookie is the accounts session, set by the accounts API when someone
-  signs in. Served under an app's address, the sign-in pages leave only short-lived `lw_flow.`
+  signs in, beside the first touch (`lw_first_touch`), which the page keeps on a first landing only as telemetry's
+  consent allows and carries to an app on a click to it, so the app can count where its sign-ups came from
+  ([telemetry.md](../008-telemetry/telemetry.md#where-sign-ups-come-from)). Served under an app's address, the sign-in pages leave only short-lived `lw_flow.`
   cookies there, on `/api/workspace/auth`, which the hand-off clears. Every page asks the
   accounts API whether someone is signed in; the dashboard, the Explorer and the
   Settings panel also call their APIs. All of it is on this origin, but for Status, which also checks each

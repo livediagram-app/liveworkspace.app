@@ -135,14 +135,14 @@ export type ToolGroupId = 'write' | 'draw' | 'behaviour';
 export const TOOL_GROUPS: { id: ToolGroupId; label: string }[] = [
   {
     id: 'write',
-    label: 'Write',
+    label: 'Text',
   },
   {
     // Split back out from a combined "Write & Draw" (docs/specs/010-palette/palette-top-level-categories.md): once both were
     // one click from the category picker rather than two inside Tools, the
     // pairing bought nothing and the combined list ran to eight rows.
     id: 'draw',
-    label: 'Draw',
+    label: 'Pen',
   },
   // Behaviour (docs/specs/009-elements/mode-button.md): elements that DO something when someone interacts
   // with them, rather than elements that say something. Last, because a

@@ -52,6 +52,9 @@ export const PALETTE_CATEGORIES: {
   group?: number;
   fullWidth?: boolean;
   description: string;
+  // The name the category wore before it was renamed (docs/specs/010-palette/palette-top-level-categories.md
+  // "Names that say what is inside"): the element search still finds its tiles by it.
+  aliases?: string;
   icon: React.ReactNode;
 }[] = [
   {
@@ -92,7 +95,8 @@ export const PALETTE_CATEGORIES: {
   },
   {
     id: 'write',
-    label: 'Write',
+    label: 'Text',
+    aliases: 'Write',
     group: 0,
     description: 'The wordy elements: pages, text, sticky notes, annotations and pointer notes.',
     icon: <WriteTabIcon />,
@@ -100,7 +104,8 @@ export const PALETTE_CATEGORIES: {
 
   {
     id: 'draw',
-    label: 'Draw',
+    label: 'Pen',
+    aliases: 'Draw',
     group: 0,
     description: 'The gesture tools: pencil, shape pen, highlighter, polygon, and arrows.',
     icon: <DrawTabIcon />,
@@ -118,7 +123,7 @@ export const PALETTE_CATEGORIES: {
     // Build as two, what is built apart from what it is laid out in. No tiles of their own: Diagram's layout lists
     // Build's (and a few of Components') in them.
     id: 'diagrams',
-    label: 'Diagrams',
+    label: 'C4 model',
     group: 1,
     description:
       'The structures that grow as you type: mind nodes, org charts, flowcharts, sequence diagrams, tables and entities.',
@@ -127,15 +132,17 @@ export const PALETTE_CATEGORIES: {
   {
     // Concept graphics (docs/specs/009-elements/concept-graphics.md): the shapes ideas come in, as single elements.
     id: 'concepts',
-    label: 'Concepts',
+    label: 'Diagrams',
+    aliases: 'Concepts Smart Diagrams',
     group: 1,
     description:
-      'Concept graphics that lay out their own rows: a layer stack, a pyramid, a funnel, a cycle, a hub and spoke, onion rings, chevrons and a timeline. Add, reorder and retitle rows in place.',
+      'Diagrams that grow as you type or lay out their own rows: mind nodes, org charts, flowcharts, sequence diagrams, a layer stack, a pyramid, a funnel, a cycle, a hub and spoke, onion rings, chevrons, a timeline and a Sankey. Add, reorder and retitle rows in place.',
     icon: <ConceptsTabIcon />,
   },
   {
     id: 'layout',
-    label: 'Layout',
+    label: 'Containers',
+    aliases: 'Layout',
     group: 1,
     description:
       'What a diagram is arranged and labelled with: lanes, frames, stacks, boundaries, a diagram key, cards, badges and step numbers, and its pictures: an image or an avatar.',
@@ -170,6 +177,7 @@ export const PALETTE_CATEGORIES: {
   {
     id: 'technology',
     label: 'Tech',
+    aliases: 'Tech Icons Technology',
     group: 2,
     description:
       'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',

@@ -84,16 +84,17 @@ page is and offers; this section is the basics.
 
 ## Domain language
 
-| Term                | Means                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **page**            | One sheet of a tab (`Page`) , stored in `Tab.pages` in row order.                                                                                |
-| **page kind**       | What a page is for, fixed when it is made: an **infographic**, **article**, **slide** or **flashcard** page. Every page of a tab is of one kind. |
-| **page size**       | The sheet's format (`PageSizeId`): its short and long side in canvas px, or Fit to Content's own sides.                                          |
-| **row anchor**      | Where the row of pages sits on the canvas (`Page.rowAt`): the first page's centre.                                                               |
-| **orientation**     | Portrait (the long side upright) or landscape. A square page, and a slide size, has none.                                                        |
-| **page background** | What the sheet is painted with (`PageBackground`): a solid colour, a two-stop gradient or a picture under an overlay, plus a pattern.            |
-| **page layout**     | A ready-made arrangement of elements put onto one page (`PageLayoutId`), to start from and then edit.                                            |
-| **page panel**      | The page's settings, opened from the cog above its top-right corner.                                                                             |
+| Term                | Means                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **page**            | One sheet of a tab (`Page`) , stored in `Tab.pages` in row order.                                                                                   |
+| **page kind**       | What a page is for, fixed when it is made: an **infographic**, **article**, **slide** or **flashcard** page. Every page of a tab is of one kind.    |
+| **page size**       | The sheet's format (`PageSizeId`): its short and long side in canvas px, or Fit to Content's own sides.                                             |
+| **row anchor**      | Where the row of pages sits on the canvas (`Page.rowAt`): the first page's centre.                                                                  |
+| **orientation**     | Portrait (the long side upright) or landscape. A square page, and a slide size, has none.                                                           |
+| **page background** | What the sheet is painted with (`PageBackground`): a solid colour, a two-stop gradient or a picture under an overlay, plus a pattern.               |
+| **page layout**     | A ready-made arrangement of elements put onto one page (`PageLayoutId`), to start from and then edit.                                               |
+| **page panel**      | The page's settings, opened from the cog above its top-right corner.                                                                                |
+| **kind word**       | What every surface calls a page of the tab's kind (`pageNoun`): **Slide** in a deck, **Card** in flashcards, **Page** on an infographic or article. |
 
 ## Selecting on a page
 
@@ -176,8 +177,34 @@ middle, or, zoomed out so far that the gap is narrower than it, kept 12 screen p
 page), held at one screen size. It adds **another page like the last one**, at once: its kind and
 shape (an infographic page's size and orientation, a slide's size, an article's paper for a new
 article). It carries the last page's background as every new page does, never its content. Its
-tooltip and name say what it adds: **Add Slide**, **Add Infographic Page**, **Add
-Another Article**, **Add Card**. There is no way to choose another kind: the tab has one ("One kind a tab").
+tooltip and name say what it adds, in the tab's kind word ("Words for a page"): **Add Slide** in a deck, **Add
+Card** in flashcards, **Add Page** on an infographic or an article (where the new page starts the next article).
+There is no way to choose another kind: the tab has one ("One kind a tab").
+
+**A new slide's layout** (Work Tracker 1653): in a deck, Add Slide (the +, Contents' **Add Slide**, and a row's
+**Insert Slide Above** and **Insert Slide Below**) never makes an empty slide that asks for a layout. It looks at the
+slide the new one is made beside (the page here for Add Slide, the row's own slide for Insert), as a slide app does:
+
+- after a **title or section slide** (one whose layout is Title Slide, Section Header, Keynote Title or Title and
+  Image), the new slide is **Title and Bullets**, the title-and-content layout;
+- after a **content slide** (any other slide layout), the new slide **repeats that layout**, freshly built, so its
+  places hold the layout's own placeholder words and sample pictures, never the slide's content;
+- after a slide whose layout is not known (a blank slide, one from before this rule, a template's or an agent's
+  slide), the new slide is **Title and Bullets**.
+
+The layout is placed exactly as a press in the gallery places it (in the tab's theme and the deck's design, on the
+background the new slide carries over), in the same edit that adds the slide: one undo takes both away. A slide
+remembers the layout last placed on it (`Page.layout`, "A page"), by the gallery, the hover preview's press or Add
+Slide; a duplicate keeps it. **Add Blank Slide**, in Add Slide's menu in Contents' foot ("Contents" "Adding"), still
+makes an empty slide, with its Use a Layout and Change Design invites. Articles, infographic pages and cards are made
+as before: the rule is a deck's alone.
+
+**Words for a page** (Work Tracker 1654): every surface names a page by the tab's kind word, never a mix: the
+Contents rows' names ("Slide 2", "Page 2", "Card 2"), Add Slide / Add Page / Add Card, the row menu's **Insert Slide
+Above**, **Insert Slide Below** and **Slide Settings**, the page panel's name and placeholder, the page navigator
+("Slide 3 of 10"), and the toasts that name a page (Tidy Up, a background copied). The words of the empty tab's start
+(**Start Making Pages**, **Blank Pages**) stay as they are: the tab has no kind yet, so they keep the neutral word.
+An agent's words (the MCP's and the CLI's) stay as their own specs say.
 
 **Where a new page goes** (2026-11-04): right after the page someone is on, never at the end by default. Contents'
 **Add Page** (Add Slide, Add Card, ...) adds it after the page Contents marks as here (the card in front on a stack);
@@ -252,7 +279,7 @@ The **Project Brief** template (kind `article`) in /new starts a tab with one ar
   field, or on closing the panel), then its **Page** section while it has a size or orientation to
   choose (the **Size** tiles, each drawn to scale, and **Orientation**, Portrait / Landscape on the
   shared segmented control), then the action row (Split Into Pages on a Fit to Content page,
-  Duplicate, Move left, Move right, Delete) as icon buttons with tooltips, but for the move chevrons. No tabs: everything else
+  Duplicate, Move left, Move right, Delete) as icon buttons with tooltips, but for the move chevrons. The name's placeholder, and the panel's own name, use the tab's kind word ("Slide 2"; "Untitled slide" while there is one). No tabs: everything else
   a page has is a button beside the cog ("Beside the cog" below), its **Background** included on
   every kind (an infographic, slide or article page and a card), so the panel never repeats it. With
   no Page section (a card), one hairline parts the name from the actions.
@@ -298,7 +325,9 @@ field after `orientation` is optional and absent on a page that never set it:
 - `design` absent wears the tab's page design, if it has one; a design of its own (or `{ id: 'none' }`, no design)
   overrides it ([Page Designs](../011-theme/page-designs.md)). A design is drawn over the background and under
   everything on the page.
-- `name` absent shows the page's place ("Page 2"); a name replaces it in the label.
+- `name` absent shows the page's place in its kind word ("Slide 2", "Page 2", "Card 2"); a name replaces it in the label.
+- `layout` (a slide page's alone) is the slide layout last placed on it (its `PageLayoutId`, at most 64 characters of
+  `a` to `z`, digits and `-`), read by Add Slide ("A new slide's layout"). Absent: not known. Any other kind drops it.
 - `locked` is present (`true`) exactly on a locked page ("Locking a page").
 - `kind` absent is **infographic**; `flow` is present exactly on an article page (its article's
   id). A stored article page without a flow is read as an article of its own (its id as the
@@ -1433,7 +1462,7 @@ Both show the same list:
   it is (its background, motion still, and everything on it, drawn by the same renderer as the
   exports' thumbnails, 16:9, A4 or square as the page is; in the sidebar a page narrower than a slide, such as
   a portrait A4, sits centred in the row's picture space), and its name: its own, else
-  its title, else its place ("Page 3"). A slide's or an infographic's title is the first line of
+  its title, else its place in the tab's kind word ("Slide 3", "Page 3", "Card 3"). A slide's or an infographic's title is the first line of
   its biggest words, the topmost (then leftmost) where two are as big, cut at 60 characters
   (`lib/page-title.ts`), read as the tab's words settle rather than on every frame of a drag or
   every key a peer types; an article's or a card deck's is its title (and its line then leaves the
@@ -1467,11 +1496,12 @@ Both show the same list:
     the whole list, with no header (the row it hangs from names the page; a screen reader hears the page's name in
     the menu's own name). It opens on a **toolbar** of icon buttons, each with its hover card (2026-11-25):
     **Duplicate** on the left (while the copy fits under the page limit), then on the right **Lock** or **Unlock**
-    (tinted while locked), **Page Settings** (the cog: glides to the page and opens its settings, where it is
+    (tinted while locked), **Page Settings** (**Slide Settings** in a deck, **Card Settings** on a stack: the cog: glides to the page and opens its settings, where it is
     renamed and resized) and **Delete** (not on a locked page). Under it, in groups: the page's place in the
     show ("Slides" below): **Add to Slides** on any page the deck has no slide of, else **Present From
     Here** (while its slide is shown) and **Hide in Slides** or **Show in Slides**; **Insert Page Above** and **Insert
-    Page Below** (while a page fits under the page limit: a new empty page like this one, its kind and shape, as Add
+    Page Below** (**Insert Slide Above** and **Insert Slide Below** in a deck, which take a layout as Add Slide does,
+    "A new slide's layout"; **Insert Card Above** and **Insert Card Below** on a stack) (while a page fits under the page limit: a new empty page like this one, its kind and shape, as Add
     Page makes one, placed straight above or below the page's unit, so beside a whole article; it glides into view and
     is marked as here; one undo step); **Move Up** and **Move Down** (while the page's unit has a neighbour that way:
     an article moves whole). Each does exactly what the page's title bar or cog does; none but Page
@@ -1516,7 +1546,10 @@ Both show the same list:
   last (its kind and
   shape), always of the tab's kind ("One kind a tab"). A new page lands right after the page here ("Where a new page goes") (carrying the background, theme's Dusk for a new infographic), glides into view and the list scrolls to its new row, marked as here. At the page
   limit the button is disabled with the limit in
-  its tooltip. A page's ⋯ menu adds one exactly where it is wanted (Insert Page Above, Insert Page Below).
+  its tooltip. In a deck, **Add Slide** carries a chevron at its right (tooltip "More ways to add a slide",
+  `aria-haspopup="menu"`), opening a small menu above it: **Add Slide** (laid out, "A new slide's layout") and **Add Blank
+  Slide** (an empty slide, its Use a Layout invite showing). An Editor's alone, as Add
+  Slide is; disabled with it at the limit. A page's ⋯ menu adds one exactly where it is wanted (Insert Page Above, Insert Page Below).
 - **The foot's AI button** (2026-11-27): **Describe a Page** sits right after Add Page in the foot, in the docked
   sidebar, the popover and the phone's sheet alike ([Describe a Page](describe-a-page.md)); Tab Style opens from Style
   by the zoom, not from the foot. A Participant and a Viewer see the list without Add Page or the AI button.
@@ -1716,7 +1749,7 @@ dimmer the further back) and pages before it not drawn. One stage serves both (`
 - **Its own Previous and Next**: inside the page in front's bottom-right corner, 10 screen px in from its edges (as a
   card's sits in its corner; below the page it fell on the bottom-right cluster's row, which a framed page sits just
   above), held at one screen size (as the title bar is) in a small card like the title bar's: Previous, **Page 3 of 10**,
-  Next (**Slide 3 of 10** on stacked slides; `PageStackNav`). For every role; not in zen or presenting; left out of
+  Next (**Slide 3 of 10** on stacked slides, **Card 3 of 10** on cards; `PageStackNav`). For every role; not in zen or presenting; left out of
   exports. On a stack the cluster's page navigator is not shown ("Getting around the pages").
 - **The wheel** pans up and down only on a stack ([Flashcards](flashcards.md) "The stack").
 - The **title bar** and the **page label** are the page in front's alone; the **+ (Add Page)** sits beside the page
@@ -1767,7 +1800,7 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
 - **The page navigator**: in the bottom-right cluster, right of Undo / Redo (first when there is
   no Undo / Redo), while there are two pages or more: a cluster strip of the cluster's own 44 px
   controls, **Previous page**, the place of the page someone is on ("2 of 5"), **Next page**
-  (disabled at either end). An arrow fits that neighbouring page in the view, as a press on its label does, gliding
+  (disabled at either end), each in the tab's kind word (**Previous Slide**, "Slide 2 of 5", **Next Slide** in a deck). An arrow fits that neighbouring page in the view, as a press on its label does, gliding
   there (an ease-out over `VIEW_GLIDE_MS`, 280ms, `../packages/workbench/src/lib/viewport-glide.ts`) so the eye follows the
   move; a page just added glides into view the same way, and under reduced motion each lands at
   once. A second press mid-glide starts from where the view has got to. For everyone who can see

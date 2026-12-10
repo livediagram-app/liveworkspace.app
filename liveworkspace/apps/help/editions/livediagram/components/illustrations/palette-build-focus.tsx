@@ -1,4 +1,4 @@
-// Scenes for the palette articles on Bring Focus and the Build elements (Diagram mode's Concepts and Layout)
+// Scenes for the palette articles on Bring Focus and the Build elements (Diagram mode's Diagrams and Containers)
 // (docs/specs/012-collaboration/bring-focus.md, docs/specs/010-palette/build-category.md),
 // drawn with the labels the editor prints.
 
@@ -35,7 +35,7 @@ export function BringFocusInvite() {
   );
 }
 
-/** Diagram mode's Layout category open on its Containers group: rows with a one-line description, because five
+/** Diagram mode's Containers category open on its Grouping group: rows with a one-line description, because five
  *  containers look alike as icons. Names and blurbs as the palette prints them (tile-defs, palette-layouts.ts). */
 export function BuildRows() {
   const rows: {
@@ -53,9 +53,9 @@ export function BuildRows() {
   const py = 12;
   return (
     <Scene w={420} h={260} bg="plain">
-      <Panel x={px} y={py} w={296} h={238} title="LAYOUT">
+      <Panel x={px} y={py} w={296} h={238} title="CONTAINERS">
         <Label x={px + 12} y={py + 36} size={9} weight={700} tone="muted">
-          Containers
+          Grouping
         </Label>
         {rows.map((r, i) => {
           const y = py + 48 + i * 37;

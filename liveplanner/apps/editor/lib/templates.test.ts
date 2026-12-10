@@ -6,7 +6,7 @@ import {
   TEMPLATE_CATEGORIES,
   templateCanvasOverrides,
   templateCategory,
-  untitledNameForTemplate,
+  defaultNameForTemplate,
   type TemplateKind,
 } from '@liveplanner/templates';
 import { getTheme } from './themes';
@@ -146,14 +146,14 @@ describe('buildTemplatedTab', () => {
   });
 });
 
-describe('untitledNameForTemplate', () => {
-  it('names a templated project in title case after its template title', () => {
-    expect(untitledNameForTemplate('kanban')).toBe('Untitled Kanban Board');
-    expect(untitledNameForTemplate('bug-triage')).toBe('Untitled Bug Tracker');
+describe('defaultNameForTemplate', () => {
+  it('names a templated project in title case after its template title, never Untitled before it', () => {
+    expect(defaultNameForTemplate('kanban')).toBe('Kanban Board');
+    expect(defaultNameForTemplate('bug-triage')).toBe('Bug Tracker');
   });
-  it('keeps "Untitled project" for blank or no template', () => {
-    expect(untitledNameForTemplate('blank')).toBe('Untitled plan');
-    expect(untitledNameForTemplate(null)).toBe('Untitled plan');
+  it('keeps "Untitled plan" for blank or no template', () => {
+    expect(defaultNameForTemplate('blank')).toBe('Untitled plan');
+    expect(defaultNameForTemplate(null)).toBe('Untitled plan');
   });
 });
 

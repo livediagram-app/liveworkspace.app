@@ -132,6 +132,20 @@ function searchOnlyTiles(): PaletteTileDef[] {
   return searchOnly;
 }
 
+// A category's old names, by the tiles it holds in any mode (palette-categories `aliases`): a tile is found by the
+// name its category used to wear, so renaming Concepts to Diagrams loses nobody who still types "concepts".
+let aliasesByTile: Map<string, string> | null = null;
+function categoryAliases(tileId: string): string {
+  if (!aliasesByTile) {
+    aliasesByTile = new Map();
+    for (const mode of Object.keys(PALETTE_LAYOUTS) as EditorMode[])
+      for (const c of paletteCategoriesFor(mode, { esBoard: true }))
+        for (const t of c.tiles ?? [])
+          if (c.aliases) aliasesByTile.set(t.id, `${aliasesByTile.get(t.id) ?? ''} ${c.aliases}`);
+  }
+  return aliasesByTile.get(tileId) ?? '';
+}
+
 /** The query's matches, ranked exact name, name prefix, name substring, then keyword only; ties
  *  keep the input order. An empty query keeps every tile, in order. */
 export function rankTiles(query: string, tiles: readonly PaletteTileDef[]): PaletteTileDef[] {
@@ -143,7 +157,7 @@ export function rankTiles(query: string, tiles: readonly PaletteTileDef[]): Pale
       i,
       rank: paletteRank(q, {
         name: tileDisplayName(tile),
-        keywords: `${tile.label} ${tileKeywords(tile)}`,
+        keywords: `${tile.label} ${tileKeywords(tile)} ${categoryAliases(tile.id)}`,
       }),
     }))
     .filter((r) => r.rank < 4)

@@ -12,6 +12,7 @@
 // computed site with no entry, an entry with no site, or a value no chart
 // counts.
 
+import { SIGNUP_CHANNELS } from '@liveworkspace/attribution';
 import { WALKTHROUGH_LIMITS } from '../_shared/snapshot-walkthrough-metrics';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -256,6 +257,9 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['SuggestAddToKnowledgebase'],
   },
   // The Explorer on liveworkspace.app, in this app's name: its closed token lists (../platform-emitters.ts).
+  // Where a sign-up came from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the
+  // channel of the browser's first touch, one of the closed list in @liveworkspace/attribution.
+  'apps/api/src/auth/session-telemetry.ts Session·Attributed': { values: SIGNUP_CHANNELS },
   ...platformComputedEmitters(isValidTelemetryEvent),
   // The api worker.
   'apps/api/src/email/client.ts Email·Sent': { values: EMAIL_KINDS },
@@ -397,6 +401,18 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // The landing funnel (docs/specs/019-marketing/landing-funnel.md): the CTA a /new visit came from.
   'apps/editor/app/new/useCtaAttribution.ts Cta·Opened': { values: ALL_CTA_SOURCES },
   'apps/editor/app/new/useCtaAttribution.ts Cta·Created': { values: ALL_CTA_SOURCES },
+  // AI on selected text (docs/specs/007-editor/ai-text-actions.md "Telemetry"): an accepted suggestion, by its action.
+  'apps/editor/components/ai-text/useAiTextAction.ts Element·Changed': {
+    values: [
+      'AiTextRewrite',
+      'AiTextShorten',
+      'AiTextExpand',
+      'AiTextFix',
+      'AiTextTone',
+      'AiTextTranslate',
+      'AiTextPrompt',
+    ],
+  },
   // A phone's Appearance (docs/specs/007-editor/pages-mode.md "Beside the cog"): opening it, then the row's own control.
   'apps/editor/components/canvas/PageAppearanceButton.tsx UI·Opened': {
     values: [

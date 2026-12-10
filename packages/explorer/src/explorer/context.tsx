@@ -49,8 +49,6 @@ import {
   heroWords as heroWordsFor,
   FILE_WORDS,
   kindWords,
-  listWords,
-  type AppFilter,
   type HeroWords,
   type Words,
 } from '../words';
@@ -111,10 +109,12 @@ export type DialogTarget =
 
 type ExplorerContextValue = {
   app: App;
+  // Whether the Explorer is in an app (the one the person came from, whose colours it wears): false where it is in
+  // no app (liveworkspace.app reached from no app), where `app` only names a fallback. Either way the lists hold
+  // every app's items; in no app the hero offers every app's kinds and New every app's (createChoices).
+  inApp: boolean;
   client: IndexClient;
-  filter: AppFilter;
-  setFilter: (filter: AppFilter) => void;
-  // "Plan" for the host's own kind (New makes it); the list's words follow the filter.
+  // "Plan" for the host's own kind (New makes it); the lists, which mix every app's items, say "file".
   kind: Words;
   words: Words;
   overlay: ItemOverlay;
@@ -151,8 +151,8 @@ type ExplorerContextValue = {
   inboxHost?: InboxHost;
   // New: an item of `app`'s kind (the host's own when not given) at this placement.
   onCreate: (placement: Placement, app?: App) => void;
-  // The apps New offers while the list mixes every app (the All filter, with the host's newApps); null when New
-  // makes the host app's kind alone.
+  // The apps New offers (the host's newApps, where the Explorer is in no app); null when New makes the host app's
+  // kind alone.
   createChoices: readonly App[] | null;
   // Inline rename: one row at a time, by id (item or folder).
   renamingId: string | null;
@@ -242,14 +242,14 @@ function DefaultLink({
 
 export type ExplorerProviderProps = {
   app: App;
+  // Whether the Explorer is in an app (ExplorerContextValue.inApp); in one when omitted.
+  inApp?: boolean;
   client: IndexClient;
   view: ExplorerView;
-  filter: AppFilter;
-  setFilter: (filter: AppFilter) => void;
   onNavigate: (view: ExplorerView, href: string, options?: NavigateOptions) => void;
   itemHref: ItemHref;
   onCreate: (placement: Placement, app?: App) => void;
-  // The apps New can make where the list shows every app (liveworkspace.app), in the order offered.
+  // The apps New can make where the Explorer is in no app (liveworkspace.app), in the order offered.
   newApps?: readonly App[];
   onOpenItem?: (href: string, item: Item) => void;
   Link?: LinkComponent;
@@ -291,10 +291,9 @@ const NO_DEFAULT_OPTIONS: readonly DefaultFolderOption[] = [];
 
 export function ExplorerProvider({
   app,
+  inApp = true,
   client,
   view,
-  filter,
-  setFilter,
   onNavigate,
   itemHref: hostItemHref,
   onCreate,
@@ -436,17 +435,16 @@ export function ExplorerProvider({
     [teamNames],
   );
 
-  // New offers every app's kind while the list mixes them (liveworkspace.app in no app): the Explorer then speaks of
-  // files, not of the one app New would make by default.
-  const createChoices = filter === 'all' && newApps && newApps.length > 1 ? newApps : null;
+  // New offers every app's kind in no app, where the host gives them (liveworkspace.app): the Explorer then speaks of
+  // files, not of the one app New would make by default. In an app, New makes that app's kind.
+  const createChoices = !inApp && newApps && newApps.length > 1 ? newApps : null;
   const value = useMemo<ExplorerContextValue>(
     () => ({
       app,
+      inApp,
       client,
-      filter,
-      setFilter,
       kind: createChoices ? FILE_WORDS : kindWords(app),
-      words: listWords(app, filter),
+      words: FILE_WORDS,
       overlay,
       epoch,
       placedEpoch,
@@ -480,7 +478,7 @@ export function ExplorerProvider({
       dialog,
       openDialog,
       helpHref,
-      heroWords: heroWords ?? heroWordsFor(app, filter),
+      heroWords: heroWords ?? heroWordsFor(app, inApp),
       onHome,
       lensTemplates,
       lensModes,
@@ -492,9 +490,8 @@ export function ExplorerProvider({
     }),
     [
       app,
+      inApp,
       client,
-      filter,
-      setFilter,
       overlay,
       epoch,
       placedEpoch,

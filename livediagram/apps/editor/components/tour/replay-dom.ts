@@ -174,7 +174,7 @@ export const OPENABLES: Record<string, Openable> = {
       else press('[data-tour-id="tab-style-fine-tune"] button[aria-label^="Canvas"]');
     },
   },
-  // Workshop's category bar (palette-layouts.ts WORKSHOP, session-category.tsx): Write, Ask, Session, Icons.
+  // Workshop's category bar (palette-layouts.ts WORKSHOP, session-category.tsx): Text, Ask, Session, Icons.
   'bar-write': byBar('bar-write'),
   'bar-collab-ask': byBar('bar-collab-ask'),
   'bar-session': byBar('bar-session'),

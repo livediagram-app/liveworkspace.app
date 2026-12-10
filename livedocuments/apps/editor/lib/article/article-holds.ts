@@ -1,5 +1,6 @@
 // Collaborators' holds in the writing (docs/specs/007-editor/article-pages.md "Holding a paragraph"): each held block
-// (or table cell) outlined in its writer's colour with a chip naming them, and typing into it refused. Drawn as
+// (or table cell) outlined in its writer's colour (their caret's tag names them, liveworkspace/docs/specs/011-workbench/peer-activity.md
+// "One name per person"), and typing into it refused. Drawn as
 // decorations, never stored: the holds arrive by a meta transaction (setArticleHolds), which changes no text, so it
 // never reaches the history or a commit. Also where our own hold is: holdSpotOf, the block or cell at the caret.
 import type { Node as PMNode } from 'prosemirror-model';
@@ -103,16 +104,6 @@ function heldBy(
   return null;
 }
 
-function chipDom(hold: ArticlePeerHold): HTMLElement {
-  const span = document.createElement('span');
-  span.className = 'article-held-chip';
-  span.style.setProperty('--article-held', hold.color);
-  span.dataset.name = hold.name;
-  span.setAttribute('aria-hidden', 'true');
-  span.contentEditable = 'false';
-  return span;
-}
-
 function holdDecorations(doc: PMNode, holds: readonly ArticlePeerHold[]): DecorationSet {
   if (holds.length === 0) return DecorationSet.empty;
   const decos: Decoration[] = [];
@@ -123,12 +114,6 @@ function holdDecorations(doc: PMNode, holds: readonly ArticlePeerHold[]): Decora
         'data-held': '',
         style: `--article-held: ${hold.color}`,
         title: `${hold.name} is writing here`,
-      }),
-      Decoration.widget(r.from + 1, () => chipDom(hold), {
-        key: `held:${hold.id}:${hold.color}:${hold.name}`,
-        side: -1,
-        marks: [],
-        ignoreSelection: true,
       }),
     );
   }

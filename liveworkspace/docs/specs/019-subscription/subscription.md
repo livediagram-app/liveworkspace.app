@@ -205,6 +205,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | Send to Knowledge Base: a selection's summary          | 1                    | 12,000 characters of items read, 1,500 written      |
 | livedocuments: Describe a Page (built-in)              | 1                    | three asks at most, 2,000 tokens written each       |
 | livedocuments: Describe a Document (built-in)          | 1 a step             | a step: the outline, a row again, or one page       |
+| livedocuments: AI on selected text (built-in)          | 1                    | two asks at most, 4,000 tokens written each         |
 | livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 
 - **Said before, in the words the operation's own screen uses:** "Uses 2 AI credits" beside the button that starts
@@ -494,6 +495,8 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   until the service answers.
   Its **Usage** tab (owner, 2026-11-25) shows the team's usage against its limits for everyone in it, the same list
   as Settings' Your Usage, with what Pro for Teams allows beside each row on Free.
+  My Work has a **Usage** tab too (Work Tracker 1633): the person's own usage against their personal limits, the same
+  list, with what Pro allows beside each row on Free ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs)).
   A paid space wears the solid Pro badge after its name (owner 2026-11-25), and nothing more: a subscribed team on
   every tab of its page, on its sidebar row and on its tile in Home's Spaces; My Work on its sidebar row, its Home
   tile and beside the My Work title at the top of its page while the person has Pro. A personal folder's title wears

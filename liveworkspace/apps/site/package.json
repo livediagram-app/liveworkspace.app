@@ -32,6 +32,7 @@
     "@liveworkspace/agent-markdown": "workspace:*",
     "@liveworkspace/api-kit": "workspace:^",
     "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/comparisons": "workspace:*",

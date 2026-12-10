@@ -306,6 +306,7 @@ export * from './validate';
 export * from './savable';
 // A shape's live status binding (docs/specs/009-elements/live-status.md).
 export * from './status-source';
+export * from './data-link';
 
 // Every stored field per element type (docs/specs/024-agents/blueprints/edit-operations.md).
 export * from './element-fields';

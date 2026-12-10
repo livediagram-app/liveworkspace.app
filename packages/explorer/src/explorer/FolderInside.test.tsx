@@ -25,12 +25,11 @@ const folder = (id: string, parentId: string | null = null): Folder => ({
   updatedAt: 1,
 });
 
-const preview = (apps?: Partial<Record<App, number>>, itemCount = 0, elsewhere?: number) => ({
+const preview = (apps?: Partial<Record<App, number>>, itemCount = 0) => ({
   folderId: 'f',
   itemCount,
   items: [],
   ...(apps ? { apps } : {}),
-  ...(elsewhere === undefined ? {} : { elsewhere: { itemCount: elsewhere, items: [] } }),
 });
 
 describe('folderInside', () => {
@@ -67,8 +66,8 @@ describe('folderInside', () => {
     expect(folderInside(preview({ livediagram: 1 }), 0, 'liveplanner').empty).toBe(false);
   });
 
-  it("falls back to what is directly inside when the index sends no `apps`, other apps' included", () => {
-    expect(folderInside(preview(undefined, 0, 3), 0, 'liveplanner')).toMatchObject({
+  it('falls back to what is directly inside when the index sends no `apps`', () => {
+    expect(folderInside(preview(undefined, 3), 0, 'liveplanner')).toMatchObject({
       apps: [],
       items: 3,
       empty: false,
@@ -206,7 +205,7 @@ describe('on the Explorer and its panel', () => {
     return createFakeIndex({ items, folders });
   };
 
-  it("badges a card with every app inside, the host's first, even filtered to one app", async () => {
+  it("badges a card with every app inside, the host's first", async () => {
     const index = data();
     render(
       <Explorer

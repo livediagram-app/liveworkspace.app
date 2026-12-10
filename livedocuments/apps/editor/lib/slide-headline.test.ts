@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import type { Tab } from '@livedocuments/document';
-import { presentedSlideName, slideHeadline, SLIDE_HEADLINE_MAX } from './slide-headline';
+import { layOutPages, pagesOf, type Page, type Tab } from '@livedocuments/document';
+import { elementsByPage } from './elements-by-page';
+import { contentsRows } from './page-contents';
+import { pageTitleOf } from './page-title';
+import {
+  presentedSlideName,
+  presentedSlideTitle,
+  slideHeadline,
+  SLIDE_HEADLINE_MAX,
+} from './slide-headline';
 
 // docs/specs/012-collaboration/presentation-mode.md "The HUD": a slide nobody named
 // is called by its largest text.
@@ -100,5 +108,61 @@ describe('presentedSlideName', () => {
     });
     expect(names[3]).toBe('Label 60');
     expect(spent).toBeLessThan(cpuBudgetMs(50));
+  });
+});
+
+// Work Tracker 1656 (presentation-mode.md "Jump to a slide"): a page slide is named as its thumbnail in Contents is.
+describe('a page slide’s name', () => {
+  const titleSlideTab = async (title: string | null): Promise<Tab> => {
+    const { buildPageLayout } = await import('@livedocuments/templates/page-layout-build');
+    const pages = [
+      { id: 's1', orientation: 'landscape', size: 'slide', kind: 'slide' },
+      { id: 's2', orientation: 'landscape', size: 'slide', kind: 'slide' },
+    ];
+    const laid = layOutPages(pages as unknown as Page[]);
+    const els = buildPageLayout('slide-title', laid[0]!).map((el) =>
+      el.type === 'text' && el.label === 'Your presentation title'
+        ? { ...el, label: title ?? '' }
+        : el,
+    );
+    return { id: 't', name: 'Deck', elements: els, pages } as unknown as Tab;
+  };
+  const pageSlide = (pageId: string) => ({
+    id: `slide-${pageId}`,
+    tabId: 't',
+    elementIds: [],
+    pageId,
+  });
+
+  it('names a Title Slide by its edited title, not its subtitle, as its thumbnail does', async () => {
+    const t = await titleSlideTab('Q4 Review');
+    expect(presentedSlideName(pageSlide('s1'), t, 0)).toBe('Q4 Review');
+    const laid = layOutPages(pagesOf(t));
+    const byPage = elementsByPage(laid, t.elements);
+    const rows = contentsRows(laid, { titleOf: (id) => pageTitleOf(byPage.get(id) ?? []) });
+    expect(rows[0]!.name).toBe('Q4 Review');
+    expect(presentedSlideTitle(pageSlide('s1'), t)).toBe(rows[0]!.name);
+  });
+
+  it("falls back to the page's place in its kind word, never the tab's name", async () => {
+    const t = await titleSlideTab('Q4 Review');
+    expect(presentedSlideTitle(pageSlide('s2'), t)).toBeNull();
+    expect(presentedSlideName(pageSlide('s2'), t, 5)).toBe('Slide 2');
+  });
+
+  it("takes the slide's own name, then the page's, over its title", async () => {
+    const t = await titleSlideTab('Q4 Review');
+    const named = {
+      ...t,
+      pages: pagesOf(t).map((p) => (p.id === 's1' ? { ...p, name: 'Opening' } : p)),
+    } as Tab;
+    expect(presentedSlideName(pageSlide('s1'), named, 0)).toBe('Opening');
+    expect(presentedSlideName({ ...pageSlide('s1'), name: 'Hello' }, named, 0)).toBe('Hello');
+  });
+
+  it('names a slide whose page is gone as any other slide: its tab, then its place in the show', async () => {
+    const t = await titleSlideTab(null);
+    expect(presentedSlideName(pageSlide('gone'), t, 2)).toBe('Deck');
+    expect(presentedSlideName(pageSlide('gone'), { ...t, name: ' ' }, 2)).toBe('Slide 3');
   });
 });

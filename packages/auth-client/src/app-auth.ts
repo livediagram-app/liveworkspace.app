@@ -124,8 +124,10 @@ export type AppAuthOptions<Env extends AppAuthEnv> = {
   notFound: () => Response;
   rateLimited: () => Response;
   clientRateKey: (request: Request) => string;
-  // Session·SignedUp / SignedIn (docs/specs/017-telemetry/telemetry.md), counted once per completed sign-in.
-  reportSignIn: (env: Env, userId: string) => Promise<unknown>;
+  // Session·SignedUp / SignedIn (docs/specs/017-telemetry/telemetry.md), counted once per completed sign-in. The
+  // callback's request goes with it, whose `lw_first_touch` cookie says where a sign-up came from
+  // (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from").
+  reportSignIn: (env: Env, userId: string, request: Request) => Promise<unknown>;
 };
 
 export function readCookie(request: Request, name: string): string | null {
@@ -317,7 +319,7 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     if (silent) {
       if (!silent.tokens?.refreshToken) return redirect(silent.returnTo, silent.cookies);
       const silentUser = userOf(silent.tokens);
-      if (silentUser) waitUntil(options.reportSignIn(env, silentUser.id));
+      if (silentUser) waitUntil(options.reportSignIn(env, silentUser.id, request));
       return redirect(silent.returnTo, [
         ...silent.cookies,
         ...sessionCookies(silent.tokens.refreshToken, silentUser),
@@ -352,7 +354,7 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     }
     // This is the one moment a sign-in completes, so it is counted here, once, off the response path.
     const user = userOf(tokens);
-    if (user) waitUntil(options.reportSignIn(env, user.id));
+    if (user) waitUntil(options.reportSignIn(env, user.id, request));
     return redirect(pkce.returnTo, [
       clearCookie(PKCE_COOKIE),
       ...sessionCookies(tokens.refreshToken, user),

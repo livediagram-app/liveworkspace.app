@@ -14,23 +14,47 @@
 // telemetry is on, since this app's milestone emails can only be claimed for an account it has seen.
 
 import { recordSighting } from '@liveworkspace/auth-client';
+import { signupChannelFromCookies } from '@liveworkspace/attribution';
 import type { Env } from '../types';
 import { accountCredentials } from './accounts';
-import { reportServerEvent, telemetryEnabled } from '../server-telemetry';
+import { reportServerEvent, reportServerEvents, telemetryEnabled } from '../server-telemetry';
 
 type AuthSighting = 'SignedUp' | 'SignedIn' | null;
 
 // Records the sighting and reports the event it amounts to. Returns what was
 // counted, for tests. Never throws.
-export async function reportSignIn(env: Env, userId: string): Promise<AuthSighting> {
+export async function reportSignIn(
+  env: Env,
+  userId: string,
+  request?: Request,
+): Promise<AuthSighting> {
   const credentials = accountCredentials(env);
   if (!credentials) return null;
   try {
     const action = (await recordSighting(credentials, userId)) ? 'SignedUp' : 'SignedIn';
     if (!telemetryEnabled(env)) return null;
-    await reportServerEvent(env, 'Session', action);
+    await reportSession(env, action, request);
     return action;
   } catch {
     return null;
   }
+}
+
+// A sign-up goes with the channel of this browser's first touch on the app, in the same batch, so the channels add
+// up to the sign-ups (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"). Only the
+// channel token leaves: never the cookie's source, campaign or referrer.
+async function reportSession(
+  env: Env,
+  action: 'SignedUp' | 'SignedIn',
+  request: Request | undefined,
+): Promise<void> {
+  if (action === 'SignedIn') return reportServerEvent(env, 'Session', 'SignedIn');
+  return reportServerEvents(env, [
+    { category: 'Session', action: 'SignedUp', type: null },
+    {
+      category: 'Session',
+      action: 'Attributed',
+      type: signupChannelFromCookies(request?.headers.get('Cookie')),
+    },
+  ]);
 }

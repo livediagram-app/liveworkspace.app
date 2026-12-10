@@ -26,6 +26,7 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   share_document: 'document share',
   rename_document: 'document rename',
   style_document: 'document style',
+  set_ai_editing: 'ai-editing',
   delete_document: 'document rm',
   list_trash: 'document ls --trash',
   restore_document: 'document restore',

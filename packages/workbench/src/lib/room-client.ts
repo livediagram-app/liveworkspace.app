@@ -3,6 +3,7 @@
 // its wire (close codes, the ping frames, its op filters, its presence split, its release notes, its timings, its
 // socket URL) with `connectRoomClient` and keeps its own exports. Wire-format types live in each product's
 // api-schema; the frame shapes below are only the ones this client reads and builds.
+import { duringRoomCatchUp } from './changeset-unseen';
 import type { AgentPresence } from '@liveworkspace/api-schema/agent-presence';
 import { isCollabKey, type CollabKeyMessage } from '@liveworkspace/api-schema/collab-key';
 import {
@@ -452,7 +453,10 @@ export function connectRoomClient<
             lastSeq = msg.seq;
             handlers.onResync?.();
           } else {
-            for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
+            // Late, not live: a changeset in it raises its toast (agent-changesets.md "In the editor").
+            duringRoomCatchUp(() => {
+              for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
+            });
             lastEpoch = msg.epoch;
             if (msg.seq > lastSeq) lastSeq = msg.seq;
           }

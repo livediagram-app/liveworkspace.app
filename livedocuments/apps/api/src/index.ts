@@ -52,6 +52,7 @@ import { handleTrash } from './routes/trash';
 import { handleAsk } from './routes/ask';
 import { handlePageDrafts } from './routes/page-drafts';
 import { handleDocumentDrafts } from './routes/document-drafts';
+import { handleTextActions } from './routes/text-actions';
 import { resolveWorkbenchSession } from './auth/workbench-session';
 import { workbenchRefusal } from './auth/workbench-confinement';
 import { withServerRelease } from './server-release-header';
@@ -339,6 +340,9 @@ async function routeApiRequest(
     // Describe a Document (docs/specs/007-editor/describe-a-document.md): its outline and every page, a step a request.
     case 'document-drafts':
       return await handleDocumentDrafts(ctx);
+    // AI on selected text (docs/specs/007-editor/ai-text-actions.md): the selected words changed as asked.
+    case 'text-actions':
+      return await handleTextActions(ctx);
     case 'preferences':
       return await handlePreferences(ctx);
     case 'participants':

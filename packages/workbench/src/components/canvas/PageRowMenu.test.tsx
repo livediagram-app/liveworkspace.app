@@ -53,6 +53,25 @@ describe('pageRowModel', () => {
     expect(model.groups[0]!.map((a) => a.run)).toEqual([insertAbove, insertBelow]);
   });
 
+  // livedocuments' pages-mode.md "Words for a page": a deck's menu says slide.
+  it("names the page in the editor's word for it, Page when it gives none", () => {
+    const model = pageRowModel({
+      noun: 'Slide',
+      settings: vi.fn(),
+      insertAbove: vi.fn(),
+      insertBelow: vi.fn(),
+      locked: false,
+      toggleLock: vi.fn(),
+      remove: vi.fn(),
+    });
+    expect(labels(model)).toEqual([['Insert Slide Above', 'Insert Slide Below']]);
+    expect(model.noun).toBe('Slide');
+    expect(pageRowModel({ locked: false, toggleLock: vi.fn() }).noun).toBe('Page');
+    render(<PageRowMenu title="Slide 2" model={model} anchor={document.body} onClose={vi.fn()} />);
+    expect(screen.getByRole('menuitem', { name: 'Slide Settings' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Page Settings' })).toBeNull();
+  });
+
   it('leaves out what the page cannot take, and offers Unlock on a locked page', () => {
     const model = pageRowModel({ locked: true, toggleLock: vi.fn() });
     expect(labels(model)).toEqual([]);

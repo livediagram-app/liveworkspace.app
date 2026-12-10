@@ -1,9 +1,8 @@
 // Which index list each Explorer view reads, and which items still belong in it once a change is laid over
 // them. One request a page, at most LIST_PAGE items; never a request per row or folder.
 
-import type { App, IndexClient, Item, ItemFilters, Level } from '@liveworkspace/index-client';
+import type { IndexClient, Item, ItemFilters, Level } from '@liveworkspace/index-client';
 import type { ExplorerView } from '../views';
-import type { AppFilter } from '../words';
 import type { ShownItem } from './overlay';
 import {
   compileLens,
@@ -62,24 +61,19 @@ export function makeListLens(
   };
 }
 
-/** The list behind a view, or null for a view with no item list (Home, Inbox). With a lens, a scoped
- *  view lists its whole scope, subfolders included, as one flat list. */
+/** The list behind a view, or null for a view with no item list (Home, Inbox): every app's items. With a lens, a
+ *  scoped view lists its whole scope, subfolders included, as one flat list. */
 export function viewList(
   client: IndexClient,
   view: ExplorerView,
-  app: App,
-  filter: AppFilter,
   // Filled by the Shared list with each row's link details.
   sharedMeta?: Map<string, SharedMeta>,
   lens?: ListLens | null,
 ): ViewList | null {
-  const only = filter === 'app' ? app : undefined;
   const narrowed = lens ? lens.matches : () => true;
-  const ofApp = (i: ShownItem) => (only === undefined || i.app === only) && narrowed(i);
   const page = (cursor: string | null) => ({
     limit: LIST_PAGE,
     ...(cursor ? { cursor } : {}),
-    ...(only ? { app: only } : {}),
     ...lens?.filters,
   });
   const inTree = (folder: string) => (i: ShownItem) =>
@@ -91,7 +85,7 @@ export function viewList(
       return { items: res.items, nextCursor: res.nextCursor };
     };
   const key = (...parts: (string | undefined)[]) =>
-    [only ?? 'all', ...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
+    [...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
 
   switch (view.kind) {
     case 'home':
@@ -101,6 +95,7 @@ export function viewList(
     case 'shape-libraries':
     case 'walkthroughs':
     case 'offline':
+    case 'usage':
       return null;
     case 'all':
       // With a lens: every item of mine, at any depth.
@@ -108,7 +103,7 @@ export function viewList(
         return {
           key: key('mine'),
           load: items({ view: 'all', team: 'personal' }),
-          belongs: (i) => live(i) && ofApp(i) && i.teamId === null,
+          belongs: (i) => live(i) && narrowed(i) && i.teamId === null,
           enabled: true,
         };
       }
@@ -116,7 +111,7 @@ export function viewList(
       return {
         key: key('mine'),
         load: items({ view: 'unsorted', team: 'personal' }),
-        belongs: (i) => live(i) && ofApp(i) && i.folderId === null && i.teamId === null,
+        belongs: (i) => live(i) && narrowed(i) && i.folderId === null && i.teamId === null,
         enabled: true,
       };
     case 'recent':
@@ -130,7 +125,7 @@ export function viewList(
           );
           return { items: res.items, nextCursor: null };
         },
-        belongs: (i) => live(i) && ofApp(i) && !i.hiddenFromRecent,
+        belongs: (i) => live(i) && narrowed(i) && !i.hiddenFromRecent,
         cap: RECENT_LIMIT,
         enabled: true,
       };
@@ -153,7 +148,7 @@ export function viewList(
             nextCursor: res.nextCursor,
           };
         },
-        belongs: (i) => live(i) && ofApp(i),
+        belongs: (i) => live(i) && narrowed(i),
         enabled: true,
       };
     case 'trash': {
@@ -170,7 +165,7 @@ export function viewList(
           );
           return { items: res.items, nextCursor: res.nextCursor };
         },
-        belongs: (i) => i.trashedAt !== null && ofApp(i) && (i.teamId ?? null) === team,
+        belongs: (i) => i.trashedAt !== null && narrowed(i) && (i.teamId ?? null) === team,
         enabled: true,
       };
     }
@@ -179,7 +174,7 @@ export function viewList(
       return {
         key: key('archived'),
         load: items({ view: 'archived' }),
-        belongs: (i) => i.trashedAt === null && Boolean(i.archivedAt) && ofApp(i),
+        belongs: (i) => i.trashedAt === null && Boolean(i.archivedAt) && narrowed(i),
         enabled: true,
       };
     case 'search':
@@ -188,7 +183,7 @@ export function viewList(
       return {
         key: key('search'),
         load: items({ view: 'search' }),
-        belongs: (i) => i.trashedAt === null && ofApp(i),
+        belongs: (i) => i.trashedAt === null && narrowed(i),
         enabled: lens !== null && lens !== undefined,
       };
     case 'folder': {
@@ -197,8 +192,8 @@ export function viewList(
         key: key('folder', folder),
         load: items(lens ? { view: 'all', folder, deep: true } : { view: 'all', folder }),
         belongs: lens
-          ? (i) => live(i) && ofApp(i) && inTree(folder)(i)
-          : (i) => live(i) && ofApp(i) && i.folderId === folder,
+          ? (i) => live(i) && narrowed(i) && inTree(folder)(i)
+          : (i) => live(i) && narrowed(i) && i.folderId === folder,
         enabled: true,
       };
     }
@@ -213,8 +208,8 @@ export function viewList(
               : { view: 'all', folder: folderId },
           ),
           belongs: lens
-            ? (i) => live(i) && ofApp(i) && inTree(folderId)(i)
-            : (i) => live(i) && ofApp(i) && i.folderId === folderId,
+            ? (i) => live(i) && narrowed(i) && inTree(folderId)(i)
+            : (i) => live(i) && narrowed(i) && i.folderId === folderId,
           enabled: true,
         };
       }
@@ -222,14 +217,14 @@ export function viewList(
         return {
           key: key('team', team),
           load: items({ view: 'all', team }),
-          belongs: (i) => live(i) && ofApp(i) && i.teamId === team,
+          belongs: (i) => live(i) && narrowed(i) && i.teamId === team,
           enabled: true,
         };
       }
       return {
         key: key('team', team),
         load: items({ view: 'unsorted', team }),
-        belongs: (i) => live(i) && ofApp(i) && i.teamId === team && i.folderId === null,
+        belongs: (i) => live(i) && narrowed(i) && i.teamId === team && i.folderId === null,
         enabled: true,
       };
     }
@@ -268,20 +263,12 @@ export function jumpBackInSet<T extends Pick<Item, 'id' | 'useDays' | 'useOpens'
  */
 export function jumpBackInLoader(
   client: IndexClient,
-  app: App,
-  filter: AppFilter,
   n = JUMP_BACK_IN_PER_GROUP,
   extra = 0,
 ): ListLoader {
   return async (_cursor, signal) => {
     // Folded with Home's other reads asked with it (homeReads.ts).
-    const res = await readRecentForHome(
-      client,
-      app,
-      filter,
-      { limit: 2 * n + extra, used: n },
-      signal,
-    );
+    const res = await readRecentForHome(client, { limit: 2 * n + extra, used: n }, signal);
     return { items: jumpBackInSet(res.mostUsed, res.items, n, extra), nextCursor: null };
   };
 }
@@ -297,8 +284,6 @@ export const HOME_NEW = 4;
  */
 export function homeOpenedLoader(
   client: IndexClient,
-  app: App,
-  filter: AppFilter,
   n = JUMP_BACK_IN_PER_GROUP,
   newCount = HOME_NEW,
   // More recent ones still, for Home's dashboard: its parts each take theirs from the one page.
@@ -307,20 +292,15 @@ export function homeOpenedLoader(
   const used = n + newCount;
   const limit = 2 * n + newCount + more;
   return async (_cursor, signal) => {
-    const res = await readRecentForHome(client, app, filter, { limit, used }, signal);
+    const res = await readRecentForHome(client, { limit, used }, signal);
     return { items: jumpBackInSet(res.mostUsed, res.items, used, limit - used), nextCursor: null };
   };
 }
 
 /** Home's New: the items made most recently in the person's spaces, folded into Home's one items read. */
-export function newestLoader(
-  client: IndexClient,
-  app: App,
-  filter: AppFilter,
-  n = HOME_NEW,
-): ListLoader {
+export function newestLoader(client: IndexClient, n = HOME_NEW): ListLoader {
   return async (_cursor, signal) => ({
-    items: await readNewestForHome(client, app, filter, n, signal),
+    items: await readNewestForHome(client, n, signal),
     nextCursor: null,
   });
 }

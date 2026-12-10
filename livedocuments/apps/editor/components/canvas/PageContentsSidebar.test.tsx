@@ -164,19 +164,19 @@ describe('PageContentsSidebar', () => {
 
   it("stacks each page's Delete and ⋯ down its left, an Editor's alone, whose presses never glide", () => {
     const h = show();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Page 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Slide 2' }));
     expect(h.edit.removePage).toHaveBeenCalledWith('p2');
-    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Page 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Slide 2' }));
     // The toolbar's icons (named by aria-label), then the menu's rows.
     expect(
       screen.getAllByRole('menuitem').map((el) => el.getAttribute('aria-label') || el.textContent),
-    ).toEqual(['Duplicate', 'Page Settings', 'Delete', 'Add to Slides', 'Move Up', 'Move Down']);
+    ).toEqual(['Duplicate', 'Slide Settings', 'Delete', 'Add to Slides', 'Move Up', 'Move Down']);
     expect(screen.getByRole('menuitemcheckbox', { name: 'Lock' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Move Down' }));
     expect(h.edit.movePage).toHaveBeenCalledWith('p2', 1);
     expect(h.focusPage).not.toHaveBeenCalledWith('p2');
     // One menu for the whole list, whichever row's ⋯ opened it.
-    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Page 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Slide 1' }));
     expect(screen.getAllByRole('menu')).toHaveLength(1);
     expect(screen.queryByRole('menuitem', { name: 'Move Up' })).toBeNull();
     // No line of what each page is: the picture says it.
@@ -192,10 +192,10 @@ describe('PageContentsSidebar', () => {
 
   it("holds each page's place in the slide deck in its menu, and marks a hidden one", () => {
     const h = show();
-    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Page 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Slide 2' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Add to Slides' }));
     expect(h.deck.add).toHaveBeenCalledWith('p2');
-    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Page 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Slide 1' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide in Slides' }));
     expect(h.deck.toggleHidden).toHaveBeenCalledWith('s1');
     expect(document.querySelector('[data-contents-veil]')).toBeNull();
@@ -205,11 +205,11 @@ describe('PageContentsSidebar', () => {
     const veils = document.querySelectorAll('[data-contents-veil]');
     expect(veils).toHaveLength(1);
     expect(veils[0]!.textContent).toBe('Hidden');
-    const row = screen.getByRole('button', { name: 'Page 1' });
+    const row = screen.getByRole('button', { name: 'Slide 1' });
     expect(document.getElementById(row.getAttribute('aria-describedby')!)?.textContent).toBe(
       'Hidden in Slides',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Page 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Slide 1' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Show in Slides' }));
     expect(hid.deck.toggleHidden).toHaveBeenCalledWith('s1');
   });
@@ -217,7 +217,7 @@ describe('PageContentsSidebar', () => {
   it('opens a page’s settings from its menu, framing it first', async () => {
     const h = show();
     fireEvent.contextMenu(screen.getAllByRole('listitem')[2]!);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Page Settings' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Slide Settings' }));
     expect(h.focusPage).toHaveBeenCalledWith('p3');
     expect(screen.queryByRole('menu')).toBeNull();
     // Its settings open from its cog once it is framed.

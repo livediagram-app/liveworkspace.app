@@ -4,13 +4,16 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 
 ## Domain and naming
 
-| Spec term                                                  | Identifier                                                           |
-| ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| AI Editing                                                 | `knowledgeSettings.aiEditing: AiEditing` (`@liveknowledge/document`) |
-| Suggest Edits Only / Edit Unverified Pages / Edit Any Page | `'suggest'` / `'unverified'` / `'any'` (`AI_EDITING_LEVELS`)         |
-| the default                                                | `DEFAULT_AI_EDITING = 'suggest'`                                     |
-| Remove Verification When AI Edits                          | `knowledgeSettings.aiEditUnverifies?: true`                          |
-| what a token may do here                                   | `aiWriteReach(level, scopes)` (`@liveknowledge/document`)            |
+| Spec term                                                  | Identifier                                                                 |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| AI Editing                                                 | `knowledgeSettings.aiEditing: AiEditing` (`@liveknowledge/document`)       |
+| Suggest Edits Only / Edit Unverified Pages / Edit Any Page | `'suggest'` / `'unverified'` / `'any'` (`AI_EDITING_LEVELS`)               |
+| the default                                                | `DEFAULT_AI_EDITING = 'suggest'`                                           |
+| Remove Verification When AI Edits                          | `knowledgeSettings.aiEditUnverifies?: true`                                |
+| what a token may do here                                   | `aiWriteReach(level, scopes)` (`@liveknowledge/document`)                  |
+| the level's and the switch's words                         | `AI_EDITING_NAMES`, `aiEditingWords(settings)` (`@liveknowledge/document`) |
+| the History event                                          | `setting_changed` (`@liveworkspace/index-client`), `setting: 'AI Editing'` |
+| the MCP tool / the CLI command                             | `set_ai_editing` (`mcpSetAiEditing`) / `ai-editing` (`aiEditingSet`)       |
 
 ## Data and persistence
 
@@ -25,8 +28,23 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 
 - `PUT /api/documents/<id>/knowledge-settings` takes any of `{ reviewEvery?, aiEditing?, aiEditUnverifies? }`, at least
   one. `aiEditing` not a level: 400 `invalid_ai_editing`; `aiEditUnverifies` not a boolean: 400
-  `invalid_ai_edit_unverifies`. Either AI field from a token or a workbench session: 403 `needs_a_person`. A
-  Participant or Viewer: 403. Answers `{ knowledgeSettings }`, relays `document-meta` to open editors.
+  `invalid_ai_edit_unverifies`. Either AI field (Work Tracker 1657), in this order: a workbench session, 403
+  `needs_a_person`; a token whose person is not an Editor (`grant.personRole !== 'edit'`), 403
+  `ai_editing_needs_editor` naming the role; an Editor's token without `write` (`grant.scopes` lacks it), 403
+  `ai_editing_needs_write`. The review period alone from a Participant or Viewer: 403 as before. Answers
+  `{ knowledgeSettings }`, relays `document-meta` to open editors.
+- A change of either AI field writes the row and, in the same batch, one outbox key of kind `setting_changed`
+  (`settingChangeStatement`, `@liveworkspace/index-app`) carrying `{ key, setting: 'AI Editing', to, from, actorId,
+agent? }` (words from `aiEditingWords`, the agent from `itemAgentOf`); the drain sends it as a `setting_changed`
+  app event. A write that changes nothing writes neither.
+- `POST /api/documents` keeps `knowledgeSettings.aiEditing` and `aiEditUnverifies` from a person or a token that is
+  not read-only (`carriedKnowledgeSettings`), and carries the settings when either the period or the level is valid;
+  a workbench session's are dropped. A level other than the default writes a `setting_changed` key (from Suggest
+  Edits Only).
+- MCP `set_ai_editing { documentId, aiEditing, aiEditUnverifies? }` is one `PUT knowledge-settings`; its answer is
+  `{ documentId, ai_editing, ai_edit_unverifies, was, changed, ai_editing_allows, next }` (`aiEditingAnswer`), the
+  allows sentence from `aiEditingFieldsOf` with an Editor's scopes (only an Editor's full token gets this far). `create_document` takes `aiEditing` and `aiEditUnverifies` and sends
+  them as `knowledgeSettings`. The CLI's `ai-editing` and `document create --ai-editing` send the same.
 - `GET .../context` (`KnowledgeAgentContextResponse`) gains `aiEditing` and `aiEditUnverifies`.
 - MCP `get_context` and CLI `context` add `ai_editing`, `ai_edit_unverifies`, `ai_editing_allows`.
 
@@ -46,7 +64,10 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 
 ## Security and trust
 
-- A token never sets either field, even an Editor's; a workbench session neither. The setting only narrows.
+- Only an Editor's connection with `write` sets either field (in person, or its token); a workbench session never.
+  The level is the knowledgebase's, so an agent sets no more than its person could in the dialog.
+- Every change is in History and, for a team's knowledgebase, its Audit Log, naming the agent and its person.
+- No team lock exists to read (decided, ai-editing.md "Who sets it").
 
 ## Presentation and UX
 
@@ -67,7 +88,8 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 
 ## Observability
 
-- `[knowledge] ai editing` on a change (`documentId`, `aiEditing`, `aiEditUnverifies`, `was`); `[pages-agent] refused`
+- `[knowledge] ai editing` on a change (`documentId`, `aiEditing`, `aiEditUnverifies`, `was`, and `agent` and `via`
+  for an agent's); `[knowledge] ai editing refused` with `code` on each refusal of the PUT; `[pages-agent] refused`
   with `code` and `level` on each refusal; `[knowledge] ai edit unverified` when a write clears a mark.
 
 ## Testing
@@ -75,7 +97,10 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 - api: level x page state x token scope (routes/knowledge-ai-editing.test.ts); unverify on and off on a verified
   page; role tests for the PUT (Editor, Participant, Viewer, an Editor's token).
 - document: parse and store round trips; `aiWriteReach`.
-- MCP: `get_context` carries the three fields.
+- MCP: `get_context` carries the three fields; `set_ai_editing` sends each level and the switch, and says a refusal
+  in the api's words; `create_document` sends the level (ai-editing-tool.test.ts, create-tool.test.ts).
+- CLI: `ai-editing` for each level and `--unverifies`; `document create --ai-editing`.
+- index, index-app and explorer: the `setting_changed` key, its push, its event and its History and Audit Log words.
 - editor: the dialog's cards, switch, Save, Cancel and failure (AiEditingDialog.test.tsx); the menu row per role.
 
 ## Defaults ledger

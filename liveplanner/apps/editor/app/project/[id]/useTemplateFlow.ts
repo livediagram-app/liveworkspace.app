@@ -98,15 +98,17 @@ export function useTemplateFlow(opts: {
       templateTabs,
       templateCanvasOverrides,
       isDefaultProjectName,
-      untitledNameForTemplate,
+      defaultNameForTemplate,
       formTemplateStarter,
     } = await import('@/lib/template-builders');
-    // The first tab's template names a project still on a default name ("Untitled Flowchart",
-    // docs/specs/007-editor/templates-by-mode.md "The project's name"); a name someone gave it stays.
+    // The first tab's template names a project still on a default name ("Sprint Board", numbered past a recent
+    // plan's, docs/specs/007-editor/templates-by-mode.md "The project's name"); a name someone gave it stays
+    // (nameProject is the default naming, which never replaces a name the person typed).
     const nameAfterTemplate = () => {
       if (tabs[0]?.id !== activeId || !isDefaultProjectName(projectName)) return;
-      const named = untitledNameForTemplate(kind);
-      if (named !== projectName) nameProject(named);
+      const base = defaultNameForTemplate(kind);
+      if (base === projectName) return;
+      nameProject(base);
     };
     // A form template: the tab becomes its form, its board or sheet made as Start Planning makes them.
     if (isFormTemplateKind(kind) && startForm) {

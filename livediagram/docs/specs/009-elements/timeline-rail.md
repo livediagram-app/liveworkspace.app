@@ -1,6 +1,6 @@
 # Timeline
 
-The **Timeline** is a concept graphic in the palette's **Concepts** category: milestones along a line toward an
+The **Timeline** is a concept graphic in the palette's **Diagrams** category: milestones along a line toward an
 arrowhead, each a name and a when, taking turns above and below. Its kind is `shape: 'timeline-rail'`. What it shares
 with every concept graphic (rows edited in place, the Rows section, Build and Pulse, the theme's accent, its own
 [element tour](../007-editor/element-tours.md)) is in [Concept graphics](concept-graphics.md); its layout is that

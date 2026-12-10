@@ -2,10 +2,10 @@
 
 // <Explorer>: the One Explorer, the same in every app. The host renders it at its own /explorer, reads
 // the view from its URL (viewFromLocation) and passes it in; the Explorer asks to go elsewhere through
-// onNavigate and links items through itemHref, so it never touches the host's router. It shows this app's
-// items or every app's (the filter), and New makes this app's kind. It draws the page as livediagram's
-// Explorer does: the host's header (with the search field in its middle), then the sidebar and the pane, Home's hero
-// heading the pane beside the sidebar.
+// onNavigate and links items through itemHref, so it never touches the host's router. It lists every app's
+// items, and New makes this app's kind (in no app, the host's choice of every app's). It draws the page as
+// livediagram's Explorer does: the host's header (with the search field in its middle), then the sidebar and the
+// pane, Home's hero heading the pane beside the sidebar.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
@@ -29,6 +29,7 @@ import {
   InboxPane,
   ThisBrowserPane,
   InvitesPane,
+  MyWorkUsage,
   OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
@@ -37,8 +38,8 @@ import {
 } from './lazy-panes';
 import { ItemsPane } from './ItemsPane';
 import { SpacePage } from './space-tabs/SpacePage';
+import { useOwnUsage } from './space-tabs/own-usage';
 import { SearchField } from './SearchField';
-import { HeaderScope } from './HeaderScope';
 import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
 import { useHeroPresence } from './useHeroPresence';
@@ -53,7 +54,7 @@ import { TeamsProvider, useTeams } from '../teams/context';
 import { DriveReconnectBanner, withDriveMarks } from '../drive/DriveMarks';
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { quoted } from '../quoted';
-import { useHeroHidden, useFilter } from './explorer-prefs';
+import { useHeroHidden } from './explorer-prefs';
 import type { ExplorerProps } from './explorer-props';
 export { type ExplorerProps } from './explorer-props';
 
@@ -95,6 +96,7 @@ export function Explorer({
 
 function ExplorerInner({
   app,
+  inApp = true,
   client,
   view: askedView,
   onNavigate,
@@ -112,8 +114,6 @@ function ExplorerInner({
   shareUrl,
   share,
   inbox: inboxHost,
-  filter: controlledFilter,
-  onFilterChange,
   toolbar,
   header,
   onOpenSearch,
@@ -136,8 +136,6 @@ function ExplorerInner({
   welcome,
   sidebarLinks,
   thisBrowser,
-  allLabel,
-  showAppFilter,
   arrivalNotice,
   accounts,
   signedIn,
@@ -151,7 +149,6 @@ function ExplorerInner({
   const view: ExplorerView =
     askedView.kind === 'inbox' && !appHasInbox(app) ? { kind: 'home' } : askedView;
   const shownTeams = useTeams().teams;
-  const [filter, setFilter] = useFilter(app, controlledFilter, onFilterChange);
   const [heroHidden, hideHero] = useHeroHidden(app, controlledHeroHidden, onHideHero);
   const heroOnHome = view.kind === 'home' && !heroHidden;
   const hero = useHeroPresence(heroOnHome);
@@ -192,21 +189,18 @@ function ExplorerInner({
   const extras = useMemo(
     () => ({
       sidebarLinks: sidebarLinks ?? [],
-      allLabel: allLabel ?? 'All',
-      showAppFilter: showAppFilter ?? true,
       thisBrowser: thisBrowser ?? null,
       ...(onOpenSearch ? { openSearch: onOpenSearch } : {}),
       ...(onPrepareSearch ? { prepareSearch: onPrepareSearch } : {}),
     }),
-    [sidebarLinks, allLabel, showAppFilter, thisBrowser, onOpenSearch, onPrepareSearch],
+    [sidebarLinks, thisBrowser, onOpenSearch, onPrepareSearch],
   );
   return (
     <ExplorerProvider
       app={app}
+      inApp={inApp}
       client={client}
       view={view}
-      filter={filter}
-      setFilter={setFilter}
       onNavigate={navigate}
       itemHref={itemHref}
       onCreate={onCreate}
@@ -249,17 +243,13 @@ function ExplorerInner({
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
                 <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
                   {header ? (
-                    header({
-                      search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
-                      scope: <HeaderScope />,
-                    })
-                  ) : heroOnHome && !extras.showAppFilter ? null : (
-                    // A banner landmark, as a host's header is: the scope toggle beside the box is in one.
+                    header({ search: heroOnHome ? null : <BarSearch toolbar={toolbar} /> })
+                  ) : heroOnHome ? null : (
+                    // A banner landmark, as a host's header is.
                     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
                       <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
-                        {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
+                        <BarSearch toolbar={toolbar} />
                       </div>
-                      <HeaderScope />
                     </header>
                   )}
                   <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
@@ -380,8 +370,8 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, filter, epoch } = useExplorerContext();
-  const indexed = useItemCount(client, app, filter, true, epoch);
+  const { client, app, inApp, epoch } = useExplorerContext();
+  const indexed = useItemCount(client, true, epoch);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
   const items = useMemo(
@@ -390,13 +380,30 @@ function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: (
   );
   // What the app makes, the same set on a first run as on any other visit.
   const kinds = useMemo(
-    () => <WorkKinds app={app} all={filter === 'all'} startHref={startHref} />,
-    [app, filter, startHref],
+    () => <WorkKinds app={app} all={!inApp} startHref={startHref} />,
+    [app, inApp, startHref],
   );
   return <HomeHero items={items} kinds={kinds} onHide={onHide} />;
 }
 
 const OFFLINE = { offline: true } as const;
+const MY_WORK = { team: null } as const;
+
+/** My Work's Usage tab (one-explorer.md "A space's tabs", Work Tracker 1633): its page while usage can be shown or the
+ *  service has yet to answer; else its address gives way to My Work's Files, as a team's Usage link lands on its Files. */
+function OwnUsagePane() {
+  const { navigate } = useExplorerContext();
+  const gone = useOwnUsage() === null;
+  useEffect(() => {
+    if (gone) navigate({ kind: 'all' }, { replace: true });
+  }, [gone, navigate]);
+  if (gone) return null;
+  return (
+    <SpacePage space={MY_WORK} tab="usage">
+      <MyWorkUsage />
+    </SpacePage>
+  );
+}
 
 function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
   // The other sections' code, fetched once the page is idle so a move to one draws at once (lazy-panes.ts).
@@ -408,6 +415,8 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return <InboxPane />;
     case 'invites':
       return <InvitesPane />;
+    case 'usage':
+      return <OwnUsagePane />;
     // A space's Assets tab, one kind at a time, and Offline's own tabs (one-explorer.md "A space's tabs"): the space's
     // page around them. My Work's and a team's Files and Trash draw theirs in ItemsPane, which counts the list.
     case 'gallery':

@@ -5,6 +5,7 @@
 // what is inside one is a page. The page tools' shapes are knowledge-schema.ts.
 import { z } from 'zod';
 import { findArchived } from './archive-tools';
+import { createAiEditingShape } from './ai-editing-tool';
 import { ARTICLE_MARKDOWN_MAX, NAME_MAX_LENGTH, truncateName } from '@liveknowledge/document';
 export { SERVER_INSTRUCTIONS } from './server-instructions';
 
@@ -65,6 +66,8 @@ export const createDocumentShape = {
     .describe(
       'Start the first page from a template instead: a kind from list_templates. Not with "pages".',
     ),
+  // Its AI Editing from the start, as set_ai_editing sets it (ai-editing.md "Who sets it", Work Tracker 1657).
+  ...createAiEditingShape,
   // Making a knowledgebase is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()

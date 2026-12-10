@@ -115,6 +115,9 @@ export function relaySheet(ctx: RouteContext, projectId: string, op: SheetsRoomO
           refetch: true,
           ...(op.wid ? { wid: op.wid } : {}),
         }
-      : op;
+      : // An agent's write is marked on its person's own screen too (peer-activity.md "Off the canvas").
+        ctx.token && op.by
+        ? { ...op, agent: true }
+        : op;
   ctx.waitUntil?.(relaySheets(ctx.env, projectId, sent));
 }

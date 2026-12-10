@@ -15,7 +15,7 @@ const bar = (mode: EditorMode) =>
   );
 
 describe('the category bar’s categories', () => {
-  it('drops Popular and offers Write, Draw, Concepts and Layout apart in Diagram', () => {
+  it('drops Popular and offers Text, Pen, Diagrams and Containers apart in Diagram', () => {
     // My shapes is in the layout; the palette leaves it out until there is a library to place from.
     expect(bar('diagram').map((c) => c.id)).toEqual([
       'shapes',
@@ -30,10 +30,10 @@ describe('the category bar’s categories', () => {
   });
 
   // docs/specs/007-editor/toolbar-layout.md "What is on it": Draw holds only what a stroke or a drag makes.
-  it('keeps the words and comments out of Draw', () => {
+  it('keeps the words and comments out of Pen', () => {
     for (const mode of ['diagram', 'workshop'] as const) {
       const draw = bar(mode).find((c) => c.id === 'draw')!;
-      expect(draw.label).toBe('Draw');
+      expect(draw.label).toBe('Pen');
       for (const id of draw.tiles!.map((t) => t.id))
         expect(id, `${mode} ${id}`).toMatch(
           /^tools:(pencil|shape-pen|highlighter|polygon|arrow|line)$/,
@@ -63,9 +63,10 @@ describe('the category bar’s categories', () => {
   it('heads the Diagram flyouts’ groups', () => {
     const groups = (id: string) =>
       flyoutGroups(id, bar('diagram').find((c) => c.id === id)!.tiles!).map((g) => g.title);
-    expect(groups('write')).toEqual(['Text', 'Notes', 'Comments']);
+    expect(groups('write')).toEqual(['Words', 'Notes', 'Comments']);
     expect(groups('draw')).toEqual(['Pens', 'Outlines', 'Connectors']);
-    expect(groups('layout')).toEqual(['Containers', 'Parts', 'Pictures', 'Files']);
+    expect(groups('layout')).toEqual(['Grouping', 'Parts', 'Pictures', 'Files']);
+    expect(groups('concepts')).toEqual(['Structures', 'Layers', 'Process', 'Relationships']);
   });
 
   it('gathers Workshop’s session tools into Session, Ask keeping its own button', () => {
@@ -87,8 +88,22 @@ describe('the category bar’s categories', () => {
     expect(session.content).toBe(SESSION_GROUP_IDS.join(','));
   });
 
-  it('names every category in one word', () => {
-    for (const mode of ['diagram', 'workshop'] as const)
-      for (const c of bar(mode)) expect(c.label, `${mode} ${c.id}`).not.toMatch(/\s|&/);
+  // Work Tracker 1641: a name says what is inside, in at most two words, and shows once on a bar, apart from a
+  // mode's name ("Draw") and from the heads of its own flyout's groups.
+  it('names every category for what it holds, once, in at most two words', () => {
+    for (const mode of ['diagram', 'workshop'] as const) {
+      const labels = bar(mode).map((c) => c.label);
+      expect(new Set(labels).size, mode).toBe(labels.length);
+      for (const label of labels) {
+        expect(label.split(' ').length, `${mode} ${label}`).toBeLessThanOrEqual(2);
+        expect(label, mode).not.toMatch(/&/);
+        expect(['Diagram', 'Draw', 'Workshop'], `${mode} ${label}`).not.toContain(label);
+      }
+      for (const c of bar(mode).filter((x) => x.tiles))
+        expect(
+          flyoutGroups(c.id, c.tiles!).map((g) => g.title),
+          `${mode} ${c.label}`,
+        ).not.toContain(c.label);
+    }
   });
 });

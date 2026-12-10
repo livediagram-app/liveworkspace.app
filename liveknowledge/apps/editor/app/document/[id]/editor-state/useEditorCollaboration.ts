@@ -43,6 +43,7 @@ import {
   apiTakeDraftReplay,
   onTabDraft,
 } from '@/lib/api-client';
+import { agentRowName } from '@/lib/agent-presence-rows';
 
 // This editor's tab calls' draft doors, for the shared drafts hook (read when called).
 const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
@@ -151,8 +152,15 @@ export function useEditorCollaboration({
   });
   // The toast's Show, set with the viewport (useEditorViewport): declared here, before the feed that calls it.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
+  // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
+  // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+  const readRevealBox = (tabId: string, id: string) => {
+    const tab = tabsRef.current.find((t) => t.id === tabId);
+    const el = tab?.elements.find((e) => e.id === id);
+    return tab && el ? elementBounds(el, tab.elements) : null;
+  };
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
-  // editor"): applied, outlined, toasted. See useChangesetFeed.
+  // editor"): applied, revealed as a person's edit is, toasted. See useChangesetFeed.
   const changesetFeed = useChangesetFeed({
     documentId,
     selfId: selfParticipant.id,
@@ -167,6 +175,8 @@ export function useEditorCollaboration({
     refetchTabs: resyncFromServer,
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
+    readBox: readRevealBox,
+    activeTabId: activeId,
     toast,
     canUndo: canEdit,
   });
@@ -207,12 +217,10 @@ export function useEditorCollaboration({
   // the changeset outlines use.
   const peerEdits = usePeerEditReveals({
     store: changesetFeed.reveals,
-    readBox: (tabId, id) => {
-      const tab = tabsRef.current.find((t) => t.id === tabId);
-      const el = tab?.elements.find((e) => e.id === id);
-      return tab && el ? elementBounds(el, tab.elements) : null;
-    },
+    readBox: readRevealBox,
     isDragging: isPeerDragging,
+    // An agent's article write, relayed by the api, is named as the agent (peer-activity.md "Whose changes").
+    nameAgent: agentRowName,
   });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,

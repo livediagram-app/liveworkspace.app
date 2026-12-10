@@ -4,6 +4,11 @@
 // hands them over as a `TeamsHost`, built here once for every host: on liveworkspace.app by the session cookie, on an
 // app's address and in an editor through the app's router (`/api/workspace/account`) by the app's access token.
 
+import {
+  parseBrandKit,
+  type BrandKit,
+  type BrandKitAnswer,
+} from '@liveworkspace/settings/brand-kit';
 import type { TeamRef } from '../types';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { errorCodeForStatus, ownErrorWords } from '@liveworkspace/ui/error-words';
@@ -100,6 +105,11 @@ export type TeamsHost = {
   resetInviteLink: (teamId: string) => Promise<TeamResult<InviteLink>>;
   clearInviteLink: (teamId: string) => Promise<TeamResult<null>>;
   answer: (invitationId: string, accept: boolean) => Promise<TeamResult<AnsweredInvitation>>;
+  /** The team's brand kit and whether the reader may change it (liveworkspace/docs/specs/003-accounts/brand-kit.md);
+   *  a host without it has no Brand tab. */
+  brandKit?: (teamId: string) => Promise<TeamResult<BrandKitAnswer>>;
+  /** Saves the team's kit (admins), or removes it with null. */
+  saveBrandKit?: (teamId: string, kit: BrandKit | null) => Promise<TeamResult<BrandKitAnswer>>;
   /** A team was made, joined, renamed, left or deleted: the host renews its token, so it names the teams anew. */
   onTeamsChanged?: () => void | Promise<void>;
 };
@@ -277,6 +287,17 @@ export function createTeamsHost({
           return { teamId: r.teamId, teamName: r.teamName, status: r.status };
         },
       ),
+    brandKit: (teamId) => change(`/teams/${id(teamId)}/brand-kit`, 'GET', undefined, brandAnswer),
+    saveBrandKit: (teamId, kit) =>
+      kit
+        ? change(`/teams/${id(teamId)}/brand-kit`, 'PUT', { kit }, brandAnswer)
+        : change(`/teams/${id(teamId)}/brand-kit`, 'DELETE', undefined, brandAnswer),
     onTeamsChanged,
   };
 }
+
+// A kit as accounts answered it, read through the kit's parser: the tab holds a valid kit or none.
+const brandAnswer = (raw: unknown): BrandKitAnswer => {
+  const r = (raw ?? {}) as { kit?: unknown; canEdit?: unknown };
+  return { kit: parseBrandKit(r.kit), canEdit: r.canEdit === true };
+};

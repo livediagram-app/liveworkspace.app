@@ -39,6 +39,7 @@
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/article": "workspace:*",
     "@liveworkspace/ask": "workspace:^",
+    "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/automations-ui": "workspace:^",

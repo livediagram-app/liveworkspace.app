@@ -26,7 +26,8 @@ describe('a launched app (livehuddle) in the Explorer', () => {
       lowerMany: 'spaces',
     });
     expect(heroWords('livehuddle').question).toBe('who are you meeting today?');
+    expect(heroWords('livehuddle', false).question).toBe('what are you working on today?');
     expect(siteOf('livehuddle')).toMatchObject({ id: 'livehuddle.app', accent: '#10b981' });
-    expect(heroBackdropOf('livehuddle', 'app')).toBe('huddle');
+    expect(heroBackdropOf('livehuddle', true)).toBe('huddle');
   });
 });

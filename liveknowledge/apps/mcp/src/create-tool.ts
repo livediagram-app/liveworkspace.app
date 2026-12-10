@@ -101,6 +101,18 @@ export function registerCreateTool(server: McpServer, env: Env): void {
         source: 'mcp',
         intent: CREATION_INTENT,
         ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
+        // Its AI Editing from the start, when the person asked (ai-editing.md "Who sets it"): the api keeps it from
+        // an Editor's full token and records it in History.
+        ...(args.aiEditing
+          ? {
+              knowledgeSettings: {
+                aiEditing: args.aiEditing,
+                ...(args.aiEditUnverifies !== undefined
+                  ? { aiEditUnverifies: args.aiEditUnverifies }
+                  : {}),
+              },
+            }
+          : {}),
       }),
     });
     return textResult({

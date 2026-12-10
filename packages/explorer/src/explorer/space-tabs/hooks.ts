@@ -3,14 +3,17 @@
 // Where a space's tabs go (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): the hooks the space's
 // page and the team page read up front, apart from the tab bar (SpaceTabs), which loads from its own chunk.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { viewList } from '../../data/viewLists';
 import type { TrashSpace } from '../../drag/drag';
 import { useLibraryHost } from '../../library/context';
 import { useExplorer } from '../context';
 import {
   assetKindsOf,
   assetsViewOf,
+  filesCountOf,
   filesViewOf,
+  isMyWork,
   teamOfSpace,
   trashViewOf,
   type AssetKind,
@@ -25,7 +28,8 @@ export function useAssetKinds(space: TrashSpace): AssetKind[] {
   return useMemo(() => assetKindsOf(host, space), [host, key]);
 }
 
-/** Goes to one of a space's own tabs (Files, Assets, Trash); false for a tab it doesn't own (a team's others). */
+/** Goes to one of a space's own tabs (Files, Assets, Trash, My Work's Usage); false for a tab it doesn't own (a
+ *  team's others, its Usage among them). */
 export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   const { navigate } = useExplorer();
   const kinds = useAssetKinds(space);
@@ -35,7 +39,44 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
     else if (tab === 'assets') {
       const to = assetsViewOf(kinds, teamOfSpace(space));
       if (to) navigate(to);
-    } else return false;
+    } else if (tab === 'usage' && isMyWork(space)) navigate({ kind: 'usage' });
+    else return false;
     return true;
   };
+}
+
+/** The Files tab's count on a space's page (one-explorer.md "A space's tabs"): the one its list just read or last read
+ *  on this page (`shown`), else, on another tab opened straight from its address (Trash, Assets, Usage), the space's
+ *  root read once to count it, so the tabs read the same however the page was reached. Null while unknown, or for a
+ *  root too long to read whole (the Files list shows no count then either). Offline counts nothing here. */
+export function useFilesCount(
+  space: TrashSpace,
+  tab: SpaceTab,
+  shown: number | null,
+): number | null {
+  const { client, folders, epoch } = useExplorer();
+  const team = 'offline' in space ? undefined : (space.team ?? null);
+  const key = `${team ?? ''}:${epoch}`;
+  // On Files the list itself counts: no second read.
+  const ask = shown === null && tab !== 'files' && team !== undefined;
+  const [read, setRead] = useState<{ key: string; items: number } | null>(null);
+  useEffect(() => {
+    if (!ask) return;
+    const list = viewList(client, filesViewOf({ team: team ?? null }));
+    if (!list) return;
+    const controller = new AbortController();
+    list
+      .load(null, controller.signal)
+      .then(({ items, nextCursor }) => {
+        if (nextCursor === null) setRead({ key, items: items.filter(list.belongs).length });
+      })
+      .catch(() => {
+        // A count is a nicety: the tab goes without one.
+      });
+    return () => controller.abort();
+    // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `team` and `epoch`
+  }, [ask, client, key]);
+  if (shown !== null) return shown;
+  if (!ask || read?.key !== key || folders.loading) return null;
+  return filesCountOf(space, read.items + folders.childrenOf(null, team ?? null).length);
 }

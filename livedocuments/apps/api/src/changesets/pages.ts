@@ -20,7 +20,7 @@ import {
   pagesTextsLeftOut,
 } from '@livedocuments/edit-operations';
 import { lastChangesetRev } from '../db';
-import { readRoomHolds, relayPages } from '../room-client';
+import { readRoomHolds, relayPages, withArticleWriter } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { heldArticleTargets, heldMessage } from './held-paragraphs';
 import { readStoredTab } from './stored-tab';
@@ -140,7 +140,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     }
     // Awaited, bounded per op by ROOM_RELAY_TIMEOUT_MS; a room that misses one is logged and never
     // fails the write.
-    await relayPages(env, document.id, ops);
+    await relayPages(env, document.id, args.tokenId ? withArticleWriter(ops, args.author) : ops);
     console.info('[pages-agent] applied', {
       ...where,
       kind: 'pages' in request ? 'pages' : 'article',

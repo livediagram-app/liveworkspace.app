@@ -2817,6 +2817,146 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "DataLinkBase": {
+    "additionalProperties": false,
+    "properties": {
+      "fillColor": {
+        "type": "string"
+      },
+      "strokeColor": {
+        "type": "string"
+      },
+      "strokeWidth": {
+        "$ref": "#/components/schemas/BorderStroke"
+      },
+      "textColor": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "DataLinkSource": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "row",
+            "type": "string"
+          },
+          "row": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sheetId",
+          "row"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "key",
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sheetId",
+          "column",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "boardId": {
+            "type": "string"
+          },
+          "card": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "card",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "boardId",
+          "card"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "DataLook": {
+    "additionalProperties": false,
+    "properties": {
+      "fill": {
+        "type": "string"
+      },
+      "stroke": {
+        "type": "string"
+      },
+      "thick": {
+        "const": true,
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "DataRule": {
+    "additionalProperties": false,
+    "properties": {
+      "field": {
+        "type": "string"
+      },
+      "look": {
+        "$ref": "#/components/schemas/DataLook"
+      },
+      "op": {
+        "$ref": "#/components/schemas/DataRuleOp"
+      },
+      "value": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "field",
+      "op",
+      "look"
+    ],
+    "type": "object"
+  },
+  "DataRuleOp": {
+    "enum": [
+      "is",
+      "isNot",
+      "contains",
+      "above",
+      "below",
+      "empty",
+      "filled"
+    ],
+    "type": "string"
+  },
   "DecisionStatus": {
     "enum": [
       "proposed",
@@ -6795,6 +6935,42 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "ShapeDataLink": {
+    "additionalProperties": false,
+    "properties": {
+      "badge": {
+        "type": "string"
+      },
+      "base": {
+        "$ref": "#/components/schemas/DataLinkBase"
+      },
+      "label": {
+        "type": "string"
+      },
+      "plan": {
+        "type": "string"
+      },
+      "rules": {
+        "items": {
+          "$ref": "#/components/schemas/DataRule"
+        },
+        "type": "array"
+      },
+      "shown": {
+        "type": "number"
+      },
+      "source": {
+        "$ref": "#/components/schemas/DataLinkSource"
+      }
+    },
+    "required": [
+      "plan",
+      "source",
+      "rules",
+      "base"
+    ],
+    "type": "object"
+  },
   "ShapeElement": {
     "additionalProperties": false,
     "properties": {
@@ -6929,6 +7105,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "$ref": "#/components/schemas/ConceptRow"
         },
         "type": "array"
+      },
+      "dataLink": {
+        "$ref": "#/components/schemas/ShapeDataLink"
       },
       "decisionDate": {
         "type": "string"
@@ -8988,6 +9167,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "Reverted",
       "SignedIn",
       "SignedUp",
+      "Attributed",
       "SignedOut",
       "Started",
       "Ended",

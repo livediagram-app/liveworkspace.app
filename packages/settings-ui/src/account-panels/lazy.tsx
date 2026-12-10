@@ -13,6 +13,8 @@ const loadDataExport = () => import('./data-export/DataExportPanel');
 const loadAi = () => import('./ai/AiKeyPanel');
 const loadCalls = () => import('./calls/CallSpacePanel');
 const loadExtension = () => import('./extension/ExtensionPanel');
+const loadBrandKit = () => import('./brand-kit/BrandKitPanel');
+const BrandKitPanel = lazy(() => loadBrandKit().then((m) => ({ default: m.BrandKitPanel })));
 const ExtensionPanel = lazy(() => loadExtension().then((m) => ({ default: m.ExtensionPanel })));
 const CallSpacePanel = lazy(() => loadCalls().then((m) => ({ default: m.CallSpacePanel })));
 const AiKeyPanel = lazy(() => loadAi().then((m) => ({ default: m.AiKeyPanel })));
@@ -21,7 +23,14 @@ const DataExportPanel = lazy(() => loadDataExport().then((m) => ({ default: m.Da
 
 /** Fetches the panels' code ahead of time (a test warming its imports, say). */
 export async function preloadAccountPanels(): Promise<void> {
-  await Promise.all([loadTokens(), loadDataExport(), loadAi(), loadCalls(), loadExtension()]);
+  await Promise.all([
+    loadTokens(),
+    loadDataExport(),
+    loadAi(),
+    loadCalls(),
+    loadExtension(),
+    loadBrandKit(),
+  ]);
 }
 
 /** A category drawn from its own chunk, with a quiet placeholder while it loads. `flush`: the panel lays out its own
@@ -57,7 +66,10 @@ function AccountPanelCell({
 export function accountPanels(
   host: AccountPanelsHost,
 ): Required<
-  Pick<AccountSection, 'renderAi' | 'renderTokens' | 'renderDataExport' | 'renderExtension'>
+  Pick<
+    AccountSection,
+    'renderAi' | 'renderBrandKit' | 'renderTokens' | 'renderDataExport' | 'renderExtension'
+  >
 > &
   Pick<AccountSection, 'subscription' | 'renderCalls'> {
   const { callSpaces } = host;
@@ -77,6 +89,11 @@ export function accountPanels(
     renderAi: () => (
       <AccountPanelCell cell="ai" host={host}>
         <AiKeyPanel />
+      </AccountPanelCell>
+    ),
+    renderBrandKit: () => (
+      <AccountPanelCell cell="brand-kit" host={host}>
+        <BrandKitPanel />
       </AccountPanelCell>
     ),
     renderTokens: () => (

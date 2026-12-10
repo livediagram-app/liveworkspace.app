@@ -2,7 +2,8 @@
 //   GET  /api/documents/<id>/knowledge-settings                    the Review Period (every role)
 //   PUT  /api/documents/<id>/knowledge-settings   { reviewEvery?, aiEditing?, aiEditUnverifies? }
 //                                                                  set them (Editor: in person, or an Editor's full
-//                                                                  token for the period; AI Editing in person only,
+//                                                                  token; AI Editing from a token only on its
+//                                                                  person's request, recorded in History,
 //                                                                  docs/specs/030-knowledgebase/ai-editing.md)
 //   GET  /api/documents/<id>/knowledge-settings/preview?reviewEvery=
 //                                                                  how many pages would be Review Due (Editor)
@@ -21,7 +22,11 @@ import type {
   KnowledgeSettingsPreviewResponse,
   KnowledgeSettingsResponse,
 } from '@liveknowledge/api-schema';
+import { itemAgentOf, settingChangeStatement } from '@liveworkspace/index-app';
 import { getDocument } from '../db';
+import { AGENT_HEADERS } from '../changesets/front-door';
+import { DOCUMENT_OUTBOX } from '../document-room/document-outbox';
+import { aiEditingChange } from '../knowledge/ai-editing-audit';
 import { setKnowledgeSettings } from '../document-room/document-content';
 import { reviewDueCount } from '../knowledge/knowledge-reads';
 import { forbidden, json, methodNotAllowed, notFound } from '../responses';
@@ -49,7 +54,7 @@ async function handlePreview({ ctx, document }: KnowledgeRoute): Promise<Respons
   return json({ reviewEvery, reviewDue, reviewDueNow } satisfies KnowledgeSettingsPreviewResponse);
 }
 
-async function handleSet({ ctx, document }: KnowledgeRoute): Promise<Response> {
+async function handleSet({ ctx, document, grant }: KnowledgeRoute): Promise<Response> {
   const body = (await ctx.request.json().catch(() => null)) as {
     reviewEvery?: unknown;
     aiEditing?: unknown;
@@ -66,15 +71,15 @@ async function handleSet({ ctx, document }: KnowledgeRoute): Promise<Response> {
     return invalid('invalid_ai_editing', 'aiEditing is "suggest", "unverified" or "any".');
   if (aiEditUnverifies !== undefined && typeof aiEditUnverifies !== 'boolean')
     return invalid('invalid_ai_edit_unverifies', 'aiEditUnverifies is true or false.');
-  // AI Editing is an Editor's in person (ai-editing.md "Who sets it"): an agent never raises its own reach.
-  if ((aiEditing !== undefined || aiEditUnverifies !== undefined) && (ctx.token || ctx.workbench))
-    return json(
-      {
-        error: 'needs_a_person',
-        message: 'AI Editing is changed by an Editor in the app, never by an agent.',
-      },
-      { status: 403 },
-    );
+  // AI Editing is an Editor's: in person, or through their own agent when they ask (ai-editing.md "Who sets it", Work
+  // Tracker 1657), never past what the person could set in the dialog. Each refusal says why.
+  const touchesAi = aiEditing !== undefined || aiEditUnverifies !== undefined;
+  const refused = touchesAi ? aiEditingRefusal(ctx, grant) : null;
+  if (refused) {
+    console.info('[knowledge] ai editing refused', { documentId: document.id, code: refused.code });
+    return json({ error: refused.code, message: refused.message }, { status: 403 });
+  }
+  if (grant.role !== 'edit') return forbidden();
   const was = document.knowledgeSettings;
   // The labels ride the same value (page-surface.md "Page labels"): a change of one setting keeps the rest.
   const { aiEditing: _ai, aiEditUnverifies: _un, ...rest } = was;
@@ -88,8 +93,24 @@ async function handleSet({ ctx, document }: KnowledgeRoute): Promise<Response> {
     ...(unverifies ? { aiEditUnverifies: true as const } : {}),
   };
   if (storedKnowledgeSettings(knowledgeSettings) === storedKnowledgeSettings(was))
-    return json({ knowledgeSettings } satisfies KnowledgeSettingsResponse);
-  if (!(await setKnowledgeSettings(ctx.env, document.id, knowledgeSettings, Date.now())))
+    return json({ knowledgeSettings, was } satisfies KnowledgeSettingsResponse);
+  const now = Date.now();
+  // A change of AI Editing in effect is History's (`setting_changed`), written with the setting in one batch.
+  const agent = ctx.token ? itemAgentOf(ctx.request, ctx.token, AGENT_HEADERS) : null;
+  const audit = touchesAi
+    ? aiEditingChange(ctx.resolveOwner(), agent, was, knowledgeSettings, now)
+    : null;
+  if (
+    !(await setKnowledgeSettings(
+      ctx.env,
+      document.id,
+      knowledgeSettings,
+      now,
+      audit
+        ? [settingChangeStatement(ctx.env.DOCUMENT_DB, DOCUMENT_OUTBOX, document.id, audit)]
+        : [],
+    ))
+  )
     return notFound();
   if (reviewEvery !== undefined && reviewEvery !== was.reviewEvery)
     console.info('[knowledge] review period', {
@@ -97,15 +118,46 @@ async function handleSet({ ctx, document }: KnowledgeRoute): Promise<Response> {
       reviewEvery,
       was: was.reviewEvery,
     });
-  if (aiEditing !== undefined || aiEditUnverifies !== undefined)
+  if (touchesAi)
     console.info('[knowledge] ai editing', {
       documentId: document.id,
       aiEditing: level,
       aiEditUnverifies: unverifies,
       was: aiEditingOf(was),
+      ...(agent ? { agent: agent.name, via: agent.via } : {}),
     });
   await relayKnowledgeSettings(ctx.env, document, knowledgeSettings);
-  return json({ knowledgeSettings } satisfies KnowledgeSettingsResponse);
+  return json({ knowledgeSettings, was } satisfies KnowledgeSettingsResponse);
+}
+
+const ROLE_WORDS = { participate: 'a Participant', view: 'a Viewer' } as const;
+
+/** Why this caller may not change AI Editing, or null when it may (ai-editing.md "Who sets it"): a workbench session is
+ *  no agent connection; a token acts for its person, who must be an Editor, and needs the `write` scope. A person in
+ *  person is left to the role gate. */
+export function aiEditingRefusal(
+  ctx: Pick<KnowledgeRoute['ctx'], 'token' | 'workbench'>,
+  grant: Pick<KnowledgeRoute['grant'], 'personRole' | 'scopes'>,
+): { code: string; message: string } | null {
+  if (ctx.workbench)
+    return {
+      code: 'needs_a_person',
+      message:
+        'AI Editing is changed by an Editor in the app or through their own agent, not from an embedded editor.',
+    };
+  if (!ctx.token) return null;
+  if (grant.personRole !== 'edit')
+    return {
+      code: 'ai_editing_needs_editor',
+      message: `AI Editing is changed by an Editor of this knowledgebase. This connection acts for ${ROLE_WORDS[grant.personRole]} here, so it cannot change it: ask an Editor.`,
+    };
+  if (!grant.scopes?.includes('write'))
+    return {
+      code: 'ai_editing_needs_write',
+      message:
+        'This connection is read-only, so it cannot change AI Editing. Connect with a full token (the write scope) to change it, or change it in the app.',
+    };
+  return null;
 }
 
 /** To every open editor, as the document's other metadata goes: the tab list as it stands, and the settings (the
@@ -153,5 +205,6 @@ export async function handleSettingsRoutes(route: KnowledgeRoute): Promise<Respo
       knowledgeSettings: document.knowledgeSettings,
     } satisfies KnowledgeSettingsResponse);
   if (request.method !== 'PUT') return methodNotAllowed();
-  return editor ? handleSet(route) : forbidden();
+  // A token or a workbench session that may not set what it sent hears why (handleSet); a person is refused here.
+  return editor || ctx.token || ctx.workbench ? handleSet(route) : forbidden();
 }

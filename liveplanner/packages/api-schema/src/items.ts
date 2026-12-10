@@ -180,13 +180,16 @@ export type ItemTimeRequest = { field: string } & (
 
 // The room op every item write sends (system kind). `upserts` and `removed` are empty for a
 // session scoped to one tab: it refetches the items its tab shows.
-// `by`: who wrote it, when a person did (absent from an import, a form, an agent, or an op sent before it was named).
+// `by`: who wrote it, when a person did (absent from an import, a form, or an op sent before it was named).
+// `agent`: the write came through an API token (an agent acting for `by`), so even `by`'s own screen marks it
+// (liveworkspace/docs/specs/011-workbench/peer-activity.md "Off the canvas").
 export type ItemsRoomOp = {
   kind: 'items';
   upserts: Item[];
   removed: string[];
   rev: number;
   by?: ItemPerson;
+  agent?: true;
 };
 
 // PUT /api/projects/:id/item-types (docs/specs/026-plan/item-types.md "Storage and sync"): the

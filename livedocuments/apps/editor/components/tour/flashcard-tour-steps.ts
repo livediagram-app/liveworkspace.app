@@ -17,7 +17,7 @@ export function flashcardTourSteps(): PageTourStep[] {
     },
     {
       id: 'toolbar',
-      title: 'The Page Toolbar',
+      title: 'The Card Toolbar',
       body: 'Headings, bold, colours, lists and alignment. A card holds text only.',
       selector: () => ARTICLE_TOOLBAR,
       requires: (api) => pageSheet(api.pageId),

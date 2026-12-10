@@ -30,7 +30,7 @@ export {
   isDefaultProjectName,
   templateCanvasOverrides,
   templateTabs,
-  untitledNameForTemplate,
+  defaultNameForTemplate,
 } from '@liveplanner/templates';
 
 export function buildTemplatedTab(

@@ -8,7 +8,7 @@ import { WorkKinds, defaultStartHref, kitsUrl } from './WorkKinds';
 import { WORK_KINDS, WORK_KINDS_PER_APP, workKindQuery, workTiles } from './work-kinds';
 
 // What Home's hero pictures (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero"): each app's own
-// kinds, one per app under All, every set built the same way, each tile in its own app's colours and opening its app's
+// kinds, one per app in no app, every set built the same way, each tile in its own app's colours and opening its app's
 // start on its kind's category, before anything is made (Work Tracker 1617).
 
 const APPS = APP_NAMES;
@@ -60,6 +60,8 @@ const tilesOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[
 /** A set's shape, with its words and colours left out: what must match from app to app. */
 function shape(root: HTMLElement): string {
   const clone = root.cloneNode(true) as HTMLElement;
+  // Start a Project, under every set, is liveworkspace's own bar: the same whatever the app, its marks' ids aside.
+  clone.querySelector('[data-work-kits]')?.remove();
   for (const el of clone.querySelectorAll('*')) {
     for (const name of ['href', 'aria-label', 'title', 'style', 'data-work-kind', 'data-work-app'])
       el.removeAttribute(name);
@@ -118,7 +120,7 @@ describe('WorkKinds', () => {
     expect(one.querySelector('[data-work-kind] span')!.className).toContain('text-xs');
   });
 
-  it('shows one per app under All, each in that app’s colours and named by its kind', () => {
+  it('shows one per app in no app, each in that app’s colours and named by its kind', () => {
     const { container } = render(<WorkKinds app="liveplanner" all startHref={href} />);
     const tiles = tilesOf(container);
     expect(tiles.map((t) => t.getAttribute('data-work-app'))).toEqual([...APPS]);
@@ -174,7 +176,7 @@ describe('WorkKinds', () => {
   it('draws each picture without a raw colour, so the app’s ramp and the dark look reach every part', () => {
     for (const app of APPS) {
       const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
-      for (const el of container.querySelectorAll('svg *')) {
+      for (const el of container.querySelectorAll('ul svg *')) {
         expect(el.getAttribute('fill')).toBeNull();
         expect(el.getAttribute('stroke')).toBeNull();
       }
@@ -188,7 +190,7 @@ describe('WorkKinds', () => {
     const ms = cpuMsOf(() => {
       for (const app of APPS) {
         const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
-        counts.push(container.querySelectorAll('svg *').length);
+        counts.push(container.querySelectorAll('ul svg *').length);
         unmount();
       }
     });
@@ -200,16 +202,16 @@ describe('WorkKinds', () => {
 });
 
 describe('Start a Project', () => {
-  it('shows under All Apps alone, as a bar under the tiles, to liveworkspace’s /kits', () => {
-    const { container, unmount } = render(<WorkKinds app="liveplanner" all />);
-    const link = screen.getByRole('link', { name: /^Start a Project/ });
-    expect(link.getAttribute('href')).toMatch(/\/kits$/);
-    expect(link.textContent).toContain('A file in every app, connected');
-    // After the tiles, not beside the heading.
-    expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
-    unmount();
-    render(<WorkKinds app="liveplanner" all={false} />);
-    expect(screen.queryByRole('link', { name: /Start a Project/ })).toBeNull();
+  it('shows in an app and in no app alike, as a bar under the tiles, to liveworkspace’s /kits', () => {
+    for (const all of [true, false]) {
+      const { container, unmount } = render(<WorkKinds app="liveplanner" all={all} />);
+      const link = screen.getByRole('link', { name: /^Start a Project/ });
+      expect(link.getAttribute('href')).toMatch(/\/kits$/);
+      expect(link.textContent).toContain('A file in every app, connected');
+      // After the tiles, not beside the heading.
+      expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
+      unmount();
+    }
   });
 
   it('goes to staging’s from a staging address', () => {

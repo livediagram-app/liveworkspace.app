@@ -16,9 +16,11 @@
   },
   "dependencies": {
     "@liveplanner/api-schema": "workspace:*",
+    "@liveplanner/telemetry-client": "workspace:*",
     "@liveplanner/template-previews": "workspace:*",
     "@liveplanner/templates": "workspace:*",
     "@liveplanner/ui": "workspace:*",
+    "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",
     "@liveworkspace/comparisons": "workspace:*",
     "@liveworkspace/icons": "workspace:*",

@@ -22,6 +22,8 @@ import { NON_MARKETING_SEGMENTS, SIGNED_IN_HINT_COOKIE } from '@livediagram/api-
 import { viewTransitionGuardScript } from '@liveworkspace/marketing-site/lib/view-transition-guard';
 import { HERO_FAN_BOOT_SCRIPT } from '@liveworkspace/marketing-site/lib/hero-fan-boot';
 import { marketingSilentSignInScript } from '@liveworkspace/marketing-site/lib/silent-sign-in';
+import { firstTouchBootScript } from '@liveworkspace/attribution';
+import { USER_PREFERENCES_STORAGE_KEY } from '@livediagram/telemetry-client';
 import { IntroTelemetry } from '@/components/IntroTelemetry';
 
 // Skips a view transition into this product's other apps (viewTransitionGuardScript).
@@ -46,6 +48,15 @@ const TRUSTED_TYPES_BOOT = trustedTypesBootScript('');
 // Signing in without a click (@liveworkspace/marketing-site/lib/silent-sign-in): someone signed in to liveworkspace
 // is signed in here too, by a bounce that waits until the page has painted and gone idle.
 const SILENT_SIGN_IN_SCRIPT = trustedConstant(marketingSilentSignInScript(SIGNED_IN_HINT_COOKIE));
+
+// Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): a
+// browser's first landing kept in its first-touch cookie, under the same consent as telemetry, before the silent
+// sign-in can bounce the page away from its address.
+const FIRST_TOUCH = firstTouchBootScript({
+  enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
+  preferencesKey: USER_PREFERENCES_STORAGE_KEY,
+});
+const FIRST_TOUCH_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -165,6 +176,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* Trusted Types before anything else (docs/specs/016-platform/trusted-types.md). */}
         <script {...htmlProps(TRUSTED_TYPES_BOOT)} />
+        {FIRST_TOUCH_SCRIPT ? <script {...htmlProps(FIRST_TOUCH_SCRIPT)} /> : null}
         <script {...htmlProps(SILENT_SIGN_IN_SCRIPT)} />
         <style>{VIEW_TRANSITION_OPT_IN}</style>
         <script {...htmlProps(VIEW_TRANSITION_GUARD_SCRIPT)} />

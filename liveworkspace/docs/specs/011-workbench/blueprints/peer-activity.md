@@ -12,6 +12,7 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
 | `packages/workbench/src/styles/peer-reveal.css`                       | The reveal keyframes, imported by each editor's `app/globals.css`             |
 | `packages/workbench/src/lib/cursor-glide.ts`                          | The glide's maths: `glideStep`, `GLIDE_MS`, `CURSOR_REST_MS`                  |
 | `packages/workbench/src/components/canvas/RemoteCursor.tsx`           | Each cursor glides by transform and rests after `CURSOR_REST_MS`              |
+| `packages/workbench/src/lib/drawn-cursors.ts`                         | Whose cursors this screen draws now, for the name tag's "One name per person" |
 | `packages/workbench/src/components/chrome/TabPresenceStack.tsx`       | `createTabPresenceStack`: the stack, its join pulse and leave                 |
 | `packages/workbench/src/lib/collaborator-roster.ts`                   | The roster's groups, counts and badges                                        |
 | `packages/workbench/src/hooks/collab/peer-drag-previews.ts`           | `createPeerDragPreviews`: a peer's drag preview's timers and roles            |
@@ -20,14 +21,14 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
 
 ## Domain and naming
 
-| Term      | Identifier       | Meaning                                                                           |
-| --------- | ---------------- | --------------------------------------------------------------------------------- |
-| Reveal    | `Reveal`         | One author's marks on one tab: `{ id, source, tabId, color, name, items, until }` |
-| Reveal id | `Reveal.id`      | A changeset's id, or `peer:{presenceId}:{tabId}` for a person                     |
-| Item      | `RevealItem`     | One element's mark: `{ id, kind, at, until, box? }`                               |
-| Kind      | `RevealKind`     | `'added' \| 'changed' \| 'removed'`                                               |
-| Ghost     | `RevealItem.box` | A removed element's old bounds, captured before the op is applied                 |
-| Glide     | `glideStep`      | The cursor's eased step from where it is drawn to where it was last sent          |
+| Term      | Identifier       | Meaning                                                                                        |
+| --------- | ---------------- | ---------------------------------------------------------------------------------------------- |
+| Reveal    | `Reveal`         | One author's marks on one tab: `{ id, source, presenceId?, tabId, color, name, items, until }` |
+| Reveal id | `Reveal.id`      | A changeset's id, or `peer:{presenceId}:{tabId}` for a person                                  |
+| Item      | `RevealItem`     | One element's mark: `{ id, kind, at, until, box? }`                                            |
+| Kind      | `RevealKind`     | `'added' \| 'changed' \| 'removed'`                                                            |
+| Ghost     | `RevealItem.box` | A removed element's old bounds, captured before the op is applied                              |
+| Glide     | `glideStep`      | The cursor's eased step from where it is drawn to where it was last sent                       |
 
 ## Behaviour and state
 
@@ -44,13 +45,25 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
   `receivePeerEdit` runs before the op is applied (so a removed element's box can still be read), and does nothing
   when `from` is `system`, unknown (our own echo), the setting is off, or the op names no element. Items of kind
   `changed` from a peer whose drag preview is live are dropped.
-- The overlay reads the store with `useSyncExternalStore` and draws, per item on the active tab: `added` a ring and a
-  name tag over a fade-in; `changed` a ring pulse; `removed` a dashed ghost. Keys carry `at`, so a new cycle remounts
+- The overlay reads the store with `useSyncExternalStore` and draws, per item on the active tab: `added` a ring over a
+  fade-in, and a name tag unless the reveal's `presenceId` is in `drawnCursorIds()` (a `RemoteCursors` on this screen
+  draws that person's cursor, so it names them already); `changed` a ring pulse; `removed` a dashed ghost. Keys carry `at`, so a new cycle remounts
   and its CSS animation starts again. A peer item on an element not in view (the viewport store's visible rect) adds
   an edge chip for that reveal, one per reveal, placed where the line from the view's centre to the items' box meets
   the view's edge, inset 12 px.
 - `TabPresenceStack` reconciles slots during render as before; an arrival after the first render carries `joined`, a
   leaver `leaving`. Both are class names; the leaver is held `MOTION_MS.short` then dropped.
+- `RemoteCursors` publishes the ids it draws (none while this screen hides cursors) to `drawn-cursors.ts`, one entry
+  per mounted list, cleared on unmount; the overlay subscribes, so a cursor coming or going re-renders the overlay
+  alone, and a cursor moving re-renders nothing there.
+- An agent's name: each product's changeset feed names a changeset written through a token (`agentKey`) by
+  `agentRowName(author.name)` from its `lib/agent-presence-rows.ts`, for the reveal and the toast alike
+  (`changesetAuthorName`); the join check's catch-up does so for a listed changeset with `agent`; an `article` op's
+  `by` (always an agent's write) through `usePeerEditReveals({ nameAgent })`; liveplanner's `items` and `sheets` ops
+  with `agent` in `lib/peer-write-marks.ts`.
+- liveknowledge's page in edit mode is its draft shown under the saved flow's id (its `lib/page-edit/lens.ts`), while a
+  co-editor's ops name the draft's own flow (`draft`): its `ArticleEditor` reads the marks under both prefixes while
+  editable, so a co-editor's paragraph takes the bar.
 - `RemoteCursor` (with `live`, as `RemoteCursors` draws it; a replay's cursor is placed as given) keeps the drawn
   position in a ref and runs one `requestAnimationFrame` loop while a cursor is short
   of its target, writing `transform` directly (no React render per frame), and stops when it arrives. The rest timer
@@ -100,7 +113,8 @@ resetPeerDragPreviewsForTests }`.
   opacity to 0 and 4 px down over `MOTION_MS.short`.
 - Card ring (`.peer-mark-ring`): 1.5 px box-shadow round the card's edge, radius inherited. Cell wash
   (`.peer-mark-flash`): the author's colour at 40% under a 1.5 px inner edge, the whole at 0.45 opacity at its peak.
-  Article bar (`[data-peer-changed]::before`): 2 px wide, 8 px left of the paragraph. All three run `peer-reveal-ring`.
+  Article bar (`[data-peer-changed]::before`): 2 px wide, 8 px left of the paragraph, with no label. All three run
+  `peer-reveal-ring` and carry no name.
 - Edge chip: a 20 px disc with the author's initials, white 2 px border, a shadow; a focus ring when focused.
 
 ## Accessibility
@@ -116,6 +130,8 @@ resetPeerDragPreviewsForTests }`.
 - `peer-reveals.test.ts`: each op kind's mapping.
 - `cursor-glide.test.ts`: the step converges, snaps when close, and snaps under reduced motion.
 - `TabPresenceStack.test.tsx`: an arrival after mount is marked `joined`, a leaver `leaving`, then dropped.
+- `ChangesetRevealOverlay.test.tsx`: an added element's tag shows for an agent and for a person whose cursor is not
+  drawn, and not for a person whose cursor is.
 - `usePeerMarks.test.tsx`: marks under a prefix, newest per id; a card re-renders only for its own mark, which goes
   with the reveal. `usePeerEditReveals.test.ts`: `receiveWrite` marks, and not with the setting off.
 - `article-peer-changes.test.ts` (packages/article): a bar per named block, kept through an edit, no text changed.

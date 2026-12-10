@@ -5,7 +5,7 @@ import type { Item } from '@liveworkspace/index-client';
 import { useExplorer } from '../explorer/context';
 import { VisibilityBadge } from '../explorer/badges';
 import { ItemMenu, canManage } from '../explorer/menus';
-import { LocalPreview, ThisBrowserItemMenu, ThisBrowserPill } from '../explorer/ThisBrowser';
+import { LocalItemPreview, ThisBrowserItemMenu, ThisBrowserPill } from '../explorer/ThisBrowser';
 import type { ThisBrowserItem } from '../this-browser';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -96,7 +96,6 @@ export function LocalCurrentItem({
   onRename?: (title: string) => void;
   compact?: boolean;
 } & RenameRequestProps) {
-  const { app } = useExplorer();
   const [editing, setEditing] = useState(false);
   useRenameRequest(
     renameRequest,
@@ -115,7 +114,7 @@ export function LocalCurrentItem({
       editing={editing}
       setEditing={setEditing}
       onRename={(title) => onRename?.(title)}
-      thumbnail={<LocalPreview app={app} iconSize={18} className="h-full w-full shrink-0" />}
+      thumbnail={<LocalItemPreview item={item} iconSize={18} className="h-full w-full shrink-0" />}
       badge={<ThisBrowserPill />}
       menu={menu}
     >

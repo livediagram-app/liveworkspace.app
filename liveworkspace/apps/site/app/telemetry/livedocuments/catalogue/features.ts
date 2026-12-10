@@ -728,6 +728,32 @@ export const DOCUMENTS_DESCRIBED = chart(
   { types: ['DocumentDescribed'] },
 );
 
+// AI on selected text (livedocuments docs/specs/007-editor/ai-text-actions.md "Telemetry"): the AI menu opened on a
+// formatting bar, and each suggestion accepted, by the action asked for.
+export const AI_TEXT_MENU_OPENED = opened(
+  'AI on Selected Text Opened',
+  'The AI button on a formatting bar pressed (an article, a slide or page label, or a note card).',
+  (t) => t === 'AiTextMenu',
+);
+
+export const AI_TEXT_ACCEPTED = chart(
+  'Element',
+  'Changed',
+  'AI Suggestions Accepted',
+  'A suggestion from AI on selected text accepted, by its action: Rewrite, Shorten, Expand, Fix, Tone, Translate or a request of their own.',
+  {
+    types: [
+      'AiTextRewrite',
+      'AiTextShorten',
+      'AiTextExpand',
+      'AiTextFix',
+      'AiTextTone',
+      'AiTextTranslate',
+      'AiTextPrompt',
+    ],
+  },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -838,6 +864,8 @@ export const PANELS_OPENED: MetricStack = {
     PAGES_DESCRIBED,
     DESCRIBE_DOCUMENT_OPENED,
     DOCUMENTS_DESCRIBED,
+    AI_TEXT_MENU_OPENED,
+    AI_TEXT_ACCEPTED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
 import { isPressableControl } from '@livedocuments/ui';
-import { presentedSlideName } from '@/lib/slide-headline';
+import { presentedSlideName, presentedSlideTitle } from '@/lib/slide-headline';
 
 import { spokenNoteCards, type BoxedElement, type Slide, type Tab } from '@livedocuments/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -88,6 +88,12 @@ export function PresentationOverlay({
   const pointing = canvasTool === 'laser' || canvasTool === 'spotlight';
   const atEnd = at >= steps.length;
   const step = atEnd ? undefined : steps[at];
+  // The HUD's name for the slide on screen, as its thumbnail in Contents names it (presentation-mode.md "Jump to a
+  // slide"), read once a step rather than on every clock tick.
+  const hudName = useMemo(
+    () => (step ? presentedSlideName(step.slide, step.tab, step.index) : ''),
+    [step],
+  );
 
   // The HUD stays put while a popover is open, or it would be left orphaned.
   // A slide with no script cannot have its notes open: advancing onto one
@@ -249,10 +255,9 @@ export function PresentationOverlay({
       return;
     }
     if (!step) return;
-    const name = presentedSlideName(step.slide, step.tab, step.index);
     // A slide named only by its place says its place once.
-    const named = name !== `Slide ${step.index + 1}`;
-    announce(`Slide ${at + 1} of ${steps.length}${named ? `, ${name}` : ''}`);
+    const title = presentedSlideTitle(step.slide, step.tab);
+    announce(`Slide ${at + 1} of ${steps.length}${title ? `, ${title}` : ''}`);
   });
   useEffect(() => {
     sayWhere();
@@ -490,7 +495,7 @@ export function PresentationOverlay({
         <PresentationHud
           position={at + 1}
           total={steps.length}
-          name={presentedSlideName(step.slide, step.tab, step.index)}
+          name={hudName}
           slideId={step.slide.id}
           cards={cards}
           cardAt={cardAt}

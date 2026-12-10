@@ -1,8 +1,8 @@
 // Most Used's day chart (liveworkspace/docs/specs/004-index/one-explorer.md "Most Used, in the rail"): one cell per
 // UTC day of the index's 14-day window, the oldest on the left and today on the right, as GitHub's contribution chart
 // reads. A day the person never opened the item stays empty; the busier the day, the stronger the cell, measured
-// against the busiest day across the list (`peak`), so rows compare at a glance. Cells take the item's app colour:
-// the brand under one app, each app's own under All Apps, matching its mark.
+// against the busiest day across the list (`peak`), so rows compare at a glance. Cells take the item's own app's
+// colour, matching its mark.
 
 import type { App } from '@liveworkspace/index-client';
 import { BRAND_APPS } from '@liveworkspace/brand';

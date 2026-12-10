@@ -63,7 +63,7 @@ answers questions about a canvas and changes nothing; Draw with AI changes it.
     elements it adds and changes outlined in the brand colour, the Changes box under it, and **Accept**, **Try Again**
     and **Discard**. Accept writes it, Try Again asks again with the same prompt (another turn's worth of AI), Discard
     drops it. A preview never changes the canvas.
-- **Undo** on the newest written turn reverts its changeset (the toast's Undo, the same revert); the box then reads
+- **Undo** on the newest written turn reverts its changeset (the same revert as a changeset toast's Undo); the box then reads
   **Undone** with its lines struck through. Cmd/Ctrl+Z is the person's own history and, as for every changeset, never
   reverts it ([Agent changesets](agent-changesets.md#revert), locked decision 1); the turn's Undo and the toast's are
   the one step back.
@@ -177,13 +177,16 @@ revision the draft was planned on and the fingerprint of every element it target
   moment." The person's own selection never holds against their own AI. Changes elsewhere on the tab rebase as they
   do for every agent.
 - **Credited** as an agent's changeset: the author is the person, the agent **livediagram AI**, so the canvas's
-  history lists it as "livediagram AI for Ana" and the toast everyone else sees reads "Ana changed 9 elements: Login
+  history lists it as "livediagram AI for Ana" and the toast anyone who did not see it land gets reads "Ana changed 9 elements: Login
   flow with error handling · Show · Undo". Its token is the person's AI (`ai:<account>`), never an API token.
 - **Live for everyone**: relayed to the room as every changeset is, each touched element outlined in the person's
   colour; the editor that asked brings them into view, framed as the changeset toast's Show frames them (the tab,
   then every touched element, no closer than 100%), once the room has relayed them. With the Draw with AI panel
   still open, the frame lands in the canvas it leaves free: beside it on a wide screen, above the sheet on a phone
   (the Map's fit clear of a panel, whichever side keeps the drawing larger).
+  The asking editor sees it land on the tab in view, so it gets the highlight and no toast
+  ([Agent changesets](agent-changesets.md) "In the editor"); the turn's Undo is its one-click Undo. Had the person
+  moved to another tab or hidden the page meanwhile, the toast comes as for any unseen changeset.
 - **Revertable**: its Undo is the changeset revert; the history keeps it `CHANGESET_RETENTION_DAYS`.
 
 ## Presence

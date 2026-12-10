@@ -73,6 +73,7 @@ export function MenuTile({
   icon,
   label,
   count,
+  tag,
   labelStyle,
   onClick,
   disabled = false,
@@ -88,6 +89,8 @@ export function MenuTile({
   // How many things the tile acts on, shown as a badge beside the label
   // (docs/specs/004-interface-design/counts.md), never in brackets.
   count?: number;
+  // A word under the label saying where the choice comes from (a brand kit's face: "Brand"), in the menu's own type.
+  tag?: string;
   // Inline style for the label span — e.g. `{ fontFamily }` so a font tile
   // previews itself.
   labelStyle?: CSSProperties;
@@ -126,6 +129,11 @@ export function MenuTile({
         {label}
         {count !== undefined ? <CountBadge count={count} className="ml-1 align-middle" /> : null}
       </span>
+      {tag ? (
+        <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {tag}
+        </span>
+      ) : null}
     </button>
   );
 }

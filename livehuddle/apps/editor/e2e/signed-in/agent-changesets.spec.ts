@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { setPageHidden } from '@liveworkspace/e2e-kit/page-visibility';
 import { expect, paletteTile, pressPiece, test } from '../fixtures';
 import { agentSubmits, arrange, CANVAS, open, storedIds, WEBBER } from './agent-session';
 import { freshUserId, installSession } from './session';
@@ -47,17 +48,20 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
   await open(page, s);
 
   // The agent writes; the person sees it arrive, outlined, with a toast naming them.
+  // Nobody saw it land (the page in the background), so it raises the toast; seen, it would get the highlight alone.
+  await setPageHidden(page, true);
   expect((await agentSubmits(page, s, paymentBox)).status()).toBe(200);
   await expect(payments(page)).toBeVisible();
   await expect(page.locator('[data-reveal-id="payments"]')).toBeVisible();
+  await setPageHidden(page, false);
   const toast = page
     .getByRole('status')
-    .filter({ hasText: 'Webber Takken changed 1 element: add payment service' });
+    .filter({ hasText: "Webber Takken's Agent changed 1 element: add payment service" });
   await expect(toast).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('agent-changeset-toast.png') });
 
   // Show frames what changed.
-  await toast.getByRole('button', { name: "Show Webber Takken's changes" }).click();
+  await toast.getByRole('button', { name: "Show Webber Takken's Agent's changes" }).click();
   await expect(payments(page)).toBeInViewport();
   // The outline goes after its reveal time; the toast stays.
   await expect(page.locator('[data-reveal-id="payments"]')).toHaveCount(0, { timeout: 5_000 });
@@ -77,7 +81,7 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
   await expect(payments(page)).toBeVisible();
 
   // The toast's Undo reverts the changeset, for the person and in storage.
-  await toast.getByRole('button', { name: "Undo Webber Takken's changes" }).click();
+  await toast.getByRole('button', { name: "Undo Webber Takken's Agent's changes" }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Undid .+ change/ })).toBeVisible();
   await expect(payments(page)).toHaveCount(0);
   await expect.poll(() => storedIds(page, s), { timeout: 10_000 }).toEqual(['api']);

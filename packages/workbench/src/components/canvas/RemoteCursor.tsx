@@ -13,6 +13,7 @@ import {
   prefersReducedMotion,
   type GlidePoint,
 } from '../../lib/cursor-glide';
+import { setDrawnCursors } from '../../lib/drawn-cursors';
 
 // Another participant's cursor on the canvas: the arrow in their colour and the pill with their name (and their
 // picture, liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures", only when there is one).
@@ -166,6 +167,14 @@ export function RemoteCursors({
   const drawn = hidden ? NO_CURSORS : cursors;
   const anchor = useRef<HTMLDivElement>(null);
   const near = useCursorsNearPointer(drawn, zoom, anchor);
+  // Whose cursors are drawn, for the reveal overlay's name tag (peer-activity.md "One name per person"); keyed by the
+  // ids alone, so a cursor moving publishes nothing.
+  const [owner] = useState(() => ({}));
+  const ids = drawn.map((c) => c.id).join('\n');
+  useEffect(() => {
+    setDrawnCursors(owner, ids ? ids.split('\n') : []);
+  }, [owner, ids]);
+  useEffect(() => () => setDrawnCursors(owner, []), [owner]);
   if (drawn.length === 0) return null;
   return (
     <>

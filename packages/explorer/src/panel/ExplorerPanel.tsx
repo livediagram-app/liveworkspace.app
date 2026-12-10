@@ -32,7 +32,6 @@ import { sameView, type ExplorerView } from '../views';
 import { ContainingFolderProvider } from '../explorer/containing-folder';
 import type { TeamsHost } from '../data/teams';
 import { TeamsProvider, useTeams } from '../teams/context';
-import type { AppFilter } from '../words';
 
 import type {
   ItemHref,
@@ -126,7 +125,7 @@ export type ExplorerPanelProps = {
   renderItemMark?: RenderItemMark;
   /** Google Drive's unseen-folder mark beside a name, as on the Explorer page (ExplorerDriveHost). */
   drive?: ExplorerDriveHost | null;
-  /** The filter's logos, as on the Explorer page. */
+  /** The apps' logos, as on the Explorer page. */
   renderAppLogo?: RenderAppLogo;
   Link?: LinkComponent;
   onOpenItem?: (href: string, item: Item) => void;
@@ -147,7 +146,6 @@ export type ExplorerPanelProps = {
   /** Folders, default folders, the Trash and team libraries changed from the panel, for the host's telemetry
    *  (OrganiseTelemetry); stable. */
   onOrganise?: OrganiseTelemetry;
-  filter?: AppFilter;
   layout?: PanelLayout;
   // The panel is showing (a popover opened): a phone's sheet starts on Home each time.
   open?: boolean;
@@ -174,7 +172,7 @@ export function ExplorerPanel({
   ...props
 }: ExplorerPanelProps) {
   const extras = useMemo<ExplorerHostExtras>(
-    () => ({ sidebarLinks: [], allLabel: 'All', showAppFilter: true, thisBrowser }),
+    () => ({ sidebarLinks: [], thisBrowser }),
     [thisBrowser],
   );
   return (
@@ -232,7 +230,6 @@ function PanelInner({
   share,
   inbox: inboxHost,
   onOrganise,
-  filter: initialFilter = 'app',
   layout = 'side',
   open = false,
   notice,
@@ -300,7 +297,6 @@ function PanelInner({
   // panel"): another section starts at its place.
   const [openLibrary, setOpenLibrary] = useState<{ section: string; tab: LibraryTab } | null>(null);
   const library = openLibrary?.section === sectionKey(section) ? openLibrary.tab : null;
-  const [filter, setFilter] = useState<AppFilter>(initialFilter);
 
   // The pane's view, which the shared menus read and navigate (a folder's Open).
   const view = paneView(section, folderId, library);
@@ -369,8 +365,6 @@ function PanelInner({
       app={app}
       client={client}
       view={view}
-      filter={filter}
-      setFilter={setFilter}
       onNavigate={navigate}
       itemHref={itemHref}
       onCreate={onCreate}

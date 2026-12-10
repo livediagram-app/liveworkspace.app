@@ -29,7 +29,9 @@ felt inconsistent and janky.
 
 ## The colours
 
-A picker shows up to three groups, always in this order, each under a small heading:
+A picker shows up to three groups, always in this order, each under a small heading. Where the document offers a
+[brand kit](../011-theme/brand-kit.md#pickers-show-the-brand-first), a **Brand** group ("Brand · <kit name>": the
+kit's colours, each named with its role, and the one last hovered or picked named under them) comes before them all.
 
 1. **Theme Palette**, in every picker in the editor, whatever the surface (an element, a page background, an article, the laser): the active tab's theme colours, as the
    theme derives them ([Canvas and palette](../008-canvas/canvas-and-palette.md#colours)), each named by a

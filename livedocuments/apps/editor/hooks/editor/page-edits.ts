@@ -56,6 +56,7 @@ import { backgroundCopyEdits } from './pages-background-copy-edits';
 import { pageSplitEdits } from './page-split-edits';
 import { pageTidyEdits } from './page-tidy-edits';
 import { pageLayoutEdits } from './page-layout-place';
+import { newSlideLayoutFor, withNewSlideLayout, type NewSlideLayout } from './new-slide-layout';
 
 export type { CardSplitState } from './page-split-edits';
 import type { PageEdits } from './page-edits-type';
@@ -233,7 +234,29 @@ export function pageEdits({
     onGoTo(id);
     debugLog('[page] page added', { tabId, count: current.length + 1 });
   };
-  const addPageLike = (pageId: string, after = pageId) => {
+  // A new slide (pages-mode.md "A new slide's layout"): laid out by the rule from the slide it is made beside, in the
+  // one edit that adds it, once the builders are in (at once after the first). Should they fail to load, the slide is
+  // still added, empty, so the press is never lost. `blank` (Add Blank Slide) skips the layout. False when the page
+  // made is not a laid-out slide, for the caller to add at once.
+  const addSlideWithLayout = (
+    beside: Page,
+    blank: boolean,
+    make: (t: Tab, slide: NewSlideLayout | null) => Tab | null,
+    then: () => void,
+  ): boolean => {
+    if (pageKindOf(beside) !== 'slide' || blank) return false;
+    const land = (slide: NewSlideLayout | null) => {
+      if (!takesEdits()) return;
+      commitTab((t) => make(t, slide));
+      then();
+    };
+    void newSlideLayoutFor(beside.layout).then(land, (err: unknown) => {
+      debugLog('[page] new slide layout failed to load', { tabId, err: String(err) });
+      land(null);
+    });
+    return true;
+  };
+  const addPageLike = (pageId: string, after = pageId, opts: { blank?: boolean } = {}) => {
     if (!takesEdits()) return;
     const source = page(pageId);
     if (!source) return;
@@ -241,11 +264,18 @@ export function pageEdits({
     track('Tab', 'Changed', 'PageAddedLikeLast');
     const id = nextPageId(current);
     const flow = nextArticleFlowId(new Set(current.flatMap((p) => (p.flow ? [p.flow] : []))));
-    commitTab((t) => {
-      // Right after the page whose + was pressed, or Contents' page here.
-      const added = edited(t, pageAddedLike(t, pageId, id, flow, after));
-      return themed(added, id);
+    // Right after the page whose + was pressed, or Contents' page here.
+    const make = (t: Tab, slide: NewSlideLayout | null): Tab | null => {
+      const added = themed(edited(t, pageAddedLike(t, pageId, id, flow, after)), id);
+      return added && slide ? withNewSlideLayout(added, id, slide) : added;
+    };
+    const laidOut = addSlideWithLayout(page(after) ?? source, opts.blank === true, make, () => {
+      onLayoutPlaced();
+      onGoTo(id);
+      debugLog('[page] slide added with a layout', { tabId, from: pageId });
     });
+    if (laidOut) return;
+    commitTab((t) => make(t, null));
     if (kind === 'article' || kind === 'flashcard') {
       onGoTo(id);
       onArticleCreated?.(flow);
@@ -263,7 +293,17 @@ export function pageEdits({
     track('Tab', 'Changed', where === 'above' ? 'PageInsertedAbove' : 'PageInsertedBelow');
     const id = nextPageId(current);
     const flow = nextArticleFlowId(new Set(current.flatMap((p) => (p.flow ? [p.flow] : []))));
-    commitTab((t) => themed(edited(t, pageInsertedLike(t, pageId, id, flow, where)), id));
+    const make = (t: Tab, slide: NewSlideLayout | null): Tab | null => {
+      const added = themed(edited(t, pageInsertedLike(t, pageId, id, flow, where)), id);
+      return added && slide ? withNewSlideLayout(added, id, slide) : added;
+    };
+    // Insert Slide Above and Below take a layout as Add Slide does, by the row's own slide.
+    const goToNew = () => {
+      onLayoutPlaced();
+      onGoTo(id);
+    };
+    if (addSlideWithLayout(source, false, make, goToNew)) return;
+    commitTab((t) => make(t, null));
     onGoTo(id);
     if (kind === 'article' || kind === 'flashcard') onArticleCreated?.(flow);
     debugLog('[page] page inserted', { tabId, from: pageId, where, kind });

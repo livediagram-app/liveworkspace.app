@@ -13,12 +13,15 @@ precision. Paths are relative to the repository root.
 
 ## Interfaces and contracts
 
-- `createPageLayoutPreview<T extends { elements }, Id, B>({ load, place, onPlace })`:
+- `createPageLayoutPreview<T extends { elements }, Id, B>({ load, place, onPlace, mark? })`:
   - `load(): Promise<B>`: the builders, a dynamic `import('@<product>/templates/page-layout-build')`.
   - `place(tab, pageId, layout, build): T | null`: the product's `layoutPlacedTab`, pure; null for a page gone or
     locked.
   - `onPlace()`: the press's telemetry (`track('Tab', 'Changed', 'PageLayout')`).
-- It returns `showLayout(shown | null)`, `useShownLayoutElements(tabId)`, `shownLayoutElements(tabId)`,
+  - `mark(tab, pageId, layout): T` (optional): the placed tab, the page remembering the layout (livedocuments'
+    `withLayoutMarked`, its slide's `Page.layout`); run on both of a press's paths. Absent: the tab as placed.
+- It returns `layoutBuilder(): Promise<B>` (the one load, shared with the hover and the press: livedocuments' Add
+  Slide places a layout through it), `showLayout(shown | null)`, `useShownLayoutElements(tabId)`, `shownLayoutElements(tabId)`,
   `shownLayoutFor(tabId, pageId, layout, over)` and `pageLayoutEdits(deps)`. Each product exports them from its
   `page-layout-place.ts`; one instance per product module, so module state is per editor.
 - `pageLayoutEdits({ tabId, tab, elements, commitTab, isLocked, refusedLocked, onLayoutPlaced })` returns
@@ -38,7 +41,8 @@ precision. Paths are relative to the repository root.
   `showLayout({ tabId, pageId, layout, over: elements, elements: placed.elements })`.
 - `applyLayout`: `settle.cancel()`, `latest++`, then `refusedLocked` returns early. With the builders in it places at
   once (no await): `onPlace()`, `seen = shownLayoutFor(tabId, pageId, layout, elements)`, `commitTab(t =>
-seen && t.elements === elements ? { ...t, elements: seen } : place(t, ...))`, `showLayout(null)`,
+seen && t.elements === elements ? { ...t, elements: seen } : place(t, ...))`, the result through `mark` when given,
+  `showLayout(null)`,
   `onLayoutPlaced()`, `debugLog('[page] layout placed', { tabId, pageId, layout, shown })`.
 
 ## Performance and limits

@@ -24,6 +24,7 @@ import {
   REDUCE_MOTION_BOOT_SCRIPT,
   WEBFONTS_STYLESHEET_ID,
   WEBFONTS_SWAP_SCRIPT,
+  FIRST_TOUCH_BOOT_SCRIPT,
   SILENT_SIGN_IN_BOOT_SCRIPT,
   DOCUMENT_GRANT_BOOT_SCRIPT,
   TOKEN_ASK_BOOT_SCRIPT,
@@ -121,6 +122,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script {...htmlProps(TRUSTED_TYPES_BOOT)} />
         {/* Signing in without a click (liveworkspace/docs/specs/003-accounts/accounts.md): before anything else loads,
             since when it bounces it stops the page. */}
+        {FIRST_TOUCH_BOOT_SCRIPT ? <script {...htmlProps(FIRST_TOUCH_BOOT_SCRIPT)} /> : null}
         <script {...htmlProps(SILENT_SIGN_IN_BOOT_SCRIPT)} />
         {/* Ids work outside a secure context too (docs/specs/016-platform/secure-context.md), before any app code. */}
         <script {...htmlProps(RANDOM_UUID_BOOT_SCRIPT)} />

@@ -12,6 +12,7 @@
 // computed site with no entry, an entry with no site, or a value no chart
 // counts.
 
+import { SIGNUP_CHANNELS } from '@liveworkspace/attribution';
 import { WALKTHROUGH_LIMITS } from '../_shared/snapshot-walkthrough-metrics';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -211,6 +212,9 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: UI_SCALE_PARTS,
   },
   // The Explorer on liveworkspace.app, in this app's name: its closed token lists (../platform-emitters.ts).
+  // Where a sign-up came from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the
+  // channel of the browser's first touch, one of the closed list in @liveworkspace/attribution.
+  'apps/api/src/auth/session-telemetry.ts Session·Attributed': { values: SIGNUP_CHANNELS },
   ...platformComputedEmitters(isValidTelemetryEvent),
   // The api worker.
   'apps/api/src/email/client.ts Email·Sent': { values: EMAIL_KINDS },

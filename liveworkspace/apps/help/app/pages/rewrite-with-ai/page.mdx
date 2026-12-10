@@ -1,0 +1,70 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Rewrite Text with AI',
+  description:
+    'Select some words and have AI rewrite, shorten, expand, fix, change the tone of or translate them, then accept or discard the result.',
+  path: '/help/pages/rewrite-with-ai/',
+});
+
+<ArticleLayout
+  path="pages/rewrite-with-ai"
+  title="Rewrite Text with AI"
+  description="Select some words and have AI rewrite, shorten, expand, fix or translate them."
+  categoryTitle="Pages"
+  categorySlug="pages"
+>
+
+Select some words you have written and press **AI** on the formatting bar. AI changes just those words the way you ask, and shows you the result before anything is kept: you accept it or discard it.
+
+It is on every bar that formats words:
+
+- In an **article** or on a **flashcard**, on the bar at the top of the page.
+- In a text box or shape on a **slide** or an **infographic** page, on the **Selected Text** bar above it. With nothing selected, it works on all of the box's words.
+- On a slide's **note cards**, beside **Done** on the open card. With nothing selected, it works on the whole card.
+
+## Before You Start
+
+- You need to be signed in, and able to write the words: an **Editor**, or a **Participant** where they may write. Viewers have no formatting bar. On a share link without an account, the button shows **Sign In**.
+- It runs on your team's AI key, or your own (see [AI Keys](/help/account-and-data/ai-keys/)). Without one, it runs on built-in AI, included, and each change counts as one of your 30 built-in AI questions a day. With subscriptions on, each change spends 1 AI credit instead, and the credits are the limit.
+
+## Change Your Words
+
+1. Select the words. In an article, select within paragraphs, headings and lists, up to 4,000 characters.
+2. Press **AI** on the formatting bar.
+3. Pick what to do:
+   - **Rewrite** says it again in new words.
+   - **Shorten** makes it no more than about 60% as long.
+   - **Expand** adds a little more detail.
+   - **Fix Spelling and Grammar** corrects mistakes and changes nothing else.
+   - **Change Tone** makes it **Formal**, **Friendly** or **Bold**.
+   - **Translate** puts it into another language. Your browser's language comes first in the list.
+   - Or type what you want in **Tell AI what to do** at the top, such as "make it a list of three points", and press Enter.
+
+While AI writes, the bar says **Writing…**. **Cancel** stops it and leaves your words as they were.
+
+## Accept or Discard
+
+The words being changed are marked where they are. On a slide, an infographic page or a text box, the new words show in their place. In an article or a note card, they show in the card under the bar.
+
+- **Accept** keeps the new words. It is one change: **Undo** takes it back.
+- **Discard**, or Esc, keeps your words as they were. So does pressing anywhere else.
+- **Try Again** asks for another version of the same words.
+- **Show Original** shows your words as they were, to compare. Press it again to see the new ones.
+
+## Your Formatting Stays
+
+Bold, italics, underlines, links and lists in your words are kept on the same words in the new version. Colours, highlights and text sizes stay too. A link is never dropped: if AI can't keep one, it says so and leaves your words alone.
+
+On a slide or an infographic page, AI is told how much room the box has, so shortened words fit it. If the new words are still a little long for the box, the card says so: you can accept them and make the box bigger.
+
+## Working Together
+
+Everyone in the document sees the change once you press Accept, not before. In an article, if someone else is writing in the same paragraph when you accept, nothing changes and the card names them: try again when they have finished. On a slide, only one person edits a text box at a time.
+
+## Privacy
+
+Only the words you selected, and your request if you typed one, go to the AI: nothing else of your document is sent. Your words and the AI's reply are not logged.
+
+</ArticleLayout>

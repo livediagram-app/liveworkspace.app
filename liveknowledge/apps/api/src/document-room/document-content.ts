@@ -245,12 +245,14 @@ export async function setKnowledgeStyle(
 
 // The knowledgebase's settings (docs/specs/030-knowledgebase/verification.md "The Review Period") on a started
 // document: one row written, whatever the knowledgebase holds, since every page's state is worked out when read.
-// False when the document is not started. It is an edit: the last save moves, so the Drive file follows.
+// False when the document is not started. It is an edit: the last save moves, so the Drive file follows. `then` is
+// written once the row is (a change's History key, ai-editing-audit.ts), never for a document that is not started.
 export async function setKnowledgeSettings(
   env: DocumentEnv,
   documentId: string,
   settings: KnowledgeSettings,
   savedAt: number,
+  then: readonly D1PreparedStatement[] = [],
 ): Promise<boolean> {
   const res = await env.DOCUMENT_DB.prepare(
     'UPDATE document SET knowledge_settings = ?, saved_at = ? WHERE id = ? AND created_at > 0',
@@ -258,6 +260,7 @@ export async function setKnowledgeSettings(
     .bind(storedKnowledgeSettings(settings), savedAt, documentId)
     .run();
   if ((res.meta.changes ?? 0) === 0) return false;
+  if (then.length > 0) await env.DOCUMENT_DB.batch([...then]);
   // The next review to wait for moved (knowledge-emails.ts): the room looks again.
   env.REVIEW_PERIOD_CHANGED?.();
   return true;

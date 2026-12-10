@@ -66,7 +66,11 @@ export function TeamPage({
     return (
       <SpaceShell
         space={space}
-        tab={tab === 'people' || tab === 'usage' || tab === 'audit' ? DEFAULT_TEAM_TAB : tab}
+        tab={
+          tab === 'brand' || tab === 'people' || tab === 'usage' || tab === 'audit'
+            ? DEFAULT_TEAM_TAB
+            : tab
+        }
         filesCount={filesCount}
         title={name}
         icon={initialsOf(name)}
@@ -84,7 +88,7 @@ export function TeamPage({
   const onTab = (next: SpaceTab): boolean => {
     if (next === DEFAULT_TEAM_TAB && view.kind === 'team')
       navigate(withLens({ kind: 'team', id: teamId }, viewLens(view)));
-    else if (next === 'people' || next === 'usage' || next === 'audit')
+    else if (next === 'brand' || next === 'people' || next === 'usage' || next === 'audit')
       navigate({ kind: 'team', id: teamId, tab: next });
     else return false;
     return true;

@@ -33,6 +33,7 @@ import {
   pageSizeLabel,
 } from './page-sizes';
 import { layOutPages, rowPageAt } from './page-layout';
+import { isPageLayoutRef, pagePlaceName } from './page-noun';
 
 export {
   A4_LONG_SIDE,
@@ -132,6 +133,9 @@ export type Page = {
   // Its own page design (docs/specs/011-theme/page-designs.md "Stored data"), over the tab's; `{ id: 'none' }` wears
   // none. Absent wears the tab's.
   design?: PageDesignOverride;
+  // A slide's alone (docs/specs/007-editor/pages-mode.md "A new slide's layout"): the slide layout last placed on it
+  // (a PageLayoutId), read by Add Slide. Absent: not known.
+  layout?: string;
 };
 
 export type PageRect = { x: number; y: number; width: number; height: number };
@@ -210,6 +214,7 @@ function parsePageFields(v: unknown): Page | undefined {
   // A slide is landscape in a slide size, whatever was stored.
   if (kindFields.kind === 'slide') {
     const size = isPageSizeId(p.size) && SLIDE_PAGE_SIZE_IDS.includes(p.size) ? p.size : 'slide';
+    const layout = isPageLayoutRef(p.layout) ? { layout: p.layout } : {};
     return {
       id: p.id,
       orientation: 'landscape',
@@ -217,6 +222,7 @@ function parsePageFields(v: unknown): Page | undefined {
       ...(background ? { background } : {}),
       ...(name ? { name } : {}),
       kind: 'slide',
+      ...layout,
       ...design,
       ...lock,
     };
@@ -238,7 +244,6 @@ function parsePageFields(v: unknown): Page | undefined {
   };
 }
 
-/** The page's kind: an article, slide or flashcard page, or else an infographic page. */
 /** How a tab's pages stand (pages-mode.md "Stacked or side by side"): one page in front with the rest fanned behind
  *  it, or side by side. */
 export type PageArrangement = 'stack' | 'row';
@@ -433,7 +438,7 @@ export function pageLabel(
 ): string {
   const parts: string[] = [];
   if (page.name) parts.push(page.name);
-  else if (count > 1) parts.push(`Page ${index + 1}`);
+  else if (count > 1) parts.push(pagePlaceName(page, index));
   const sizeLabel = pageSizeLabel(page);
   parts.push(sizeLabel);
   const size = page.size ?? 'a4';

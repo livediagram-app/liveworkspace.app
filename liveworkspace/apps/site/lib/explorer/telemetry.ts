@@ -65,15 +65,15 @@ function senderOfApp(app: AppName): TelemetrySender {
   return APP_ITEMS[app].site;
 }
 
-/** Who the page's events count for: the app it is filtered to, or liveworkspace.app for All Apps (on liveworkspace.app). */
-export function setExplorerSender(app: AppName, filter: 'app' | 'all') {
+/** Who the page's events count for: the app the person came from, or liveworkspace.app in no app (on liveworkspace.app). */
+export function setExplorerSender(app: AppName | null) {
   // On an app's own address every event is that app's: the service takes a page's events only for its own origin.
   const host = pageApp();
   if (host) {
     sender = senderOfApp(host);
     return;
   }
-  sender = filter === 'app' ? senderOfApp(app) : PLATFORM_TELEMETRY_APP;
+  sender = app ? senderOfApp(app) : PLATFORM_TELEMETRY_APP;
 }
 
 /** The browser asks sites not to track. */

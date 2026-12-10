@@ -55,7 +55,11 @@ export type KnowledgeSettingsRequest = {
   aiEditing?: KnowledgeAiEditing;
   aiEditUnverifies?: boolean;
 };
-export type KnowledgeSettingsResponse = { knowledgeSettings: KnowledgeSettingsWire };
+/** A PUT's answer adds `was`, the settings before it, so an agent can say what it changed (Work Tracker 1657). */
+export type KnowledgeSettingsResponse = {
+  knowledgeSettings: KnowledgeSettingsWire;
+  was?: KnowledgeSettingsWire;
+};
 /** `GET .../knowledge-settings/preview?reviewEvery=`: how many pages are Review Due now and how many would be
  *  under the period asked about, so a dialog can say so before a shorter period is applied. */
 export type KnowledgeSettingsPreviewResponse = {

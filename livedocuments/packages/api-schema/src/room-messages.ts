@@ -326,6 +326,9 @@ export type RoomOp =
       ops: ArticleOp[];
       created?: true;
       grow?: true;
+      // An agent's writing, relayed by the api (set by the server alone): whose it is, so its paragraphs take the
+      // margin bar in that name and colour (liveworkspace/docs/specs/011-workbench/peer-activity.md "Off the canvas").
+      by?: { name: string; color: string };
     }
   | { kind: 'article'; tabId: string; flow: string; removed: true }
   // Document-level metadata changed: rename, tab reorder, tab add /

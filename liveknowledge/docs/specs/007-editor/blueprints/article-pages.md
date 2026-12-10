@@ -661,11 +661,8 @@ caret)`; `syncArticlePeople(participants)` names and colours carets and drops th
     from known people, kept by identity until a change.
   - The writing (`apps/editor/lib/article/article-holds.ts`, `articleHoldsPlugin(onRefused)`): the holds arrive by a
     meta transaction (`setArticleHolds`), never in the history. Decorations: `Decoration.node` on each held block (or
-    cell) with `data-held`, `--article-held: <colour>` and `title="<Name> is writing here"`, and a widget chip at its start
-    (`.article-held-chip`, aria-hidden, `data-name` the writer's name). The chip's `::after` is placed against the
-    held block (`position: relative` on a held top-level block or cell): in the left margin beside the first line,
-    `max-width` the page margin less 16 px (`--article-margin`, set on the flow from `flowFrame`) with an ellipsis,
-    joined to the outline by a `::before` tick; in a cell, on its top right corner over the padding. `filterTransaction` refuses a local transaction that changes the doc in a
+    cell) with `data-held`, `--article-held: <colour>` and `title="<Name> is writing here"`; no chip (the caret's tag names the writer, peer-activity.md "One name
+    per person"). `filterTransaction` refuses a local transaction that changes the doc in a
     held range: a step's range (its `from`/`to`, or `pos` for an attribute step) meeting a held block's inside, or for
     a held cell its cell, or its table outside every cell (a change of shape); `article-remote` transactions always
     pass. A refusal calls `onRefused(holder)`, which says `announceArticleHeld(name)` at most every 2.5 s. A new margin
@@ -893,7 +890,7 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | The room settles a claim: first wins, the loser hears the holder, a release, a Viewer's claim dropped, expiry, `/holds`                                                                                            | `apps/api/src/document-room/document-room-holds.test.ts`                                                                      |
 | Our hold: claimed while typing, refreshed, let go on leaving, idling or blur; peers' holds named, per tab, swept                                                                                                   | `apps/editor/lib/article/article-holds-store.test.ts`                                                                         |
 | A claim through `sequence`, refreshed by `send`, released once                                                                                                                                                     | `apps/editor/hooks/collab/useArticleHoldBroadcast.test.tsx`                                                                   |
-| Held blocks outlined with a name chip; typing, cell edits and a table's shape refused; two writers in one paragraph never lose words; a keystroke's cost with holds (5,000 paragraphs, budget 8 ms)                | `apps/editor/lib/article/article-holds.test.ts`                                                                               |
+| Held blocks outlined, with no name chip; typing, cell edits and a table's shape refused; two writers in one paragraph never lose words; a keystroke's cost with holds (5,000 paragraphs, budget 8 ms)              | `apps/editor/lib/article/article-holds.test.ts`                                                                               |
 | A pending claim commits its block as it was; a refused one is put back with the notice                                                                                                                             | `article-hold-commit.test.ts`, `apps/editor/components/canvas/article/useWritingHolds.test.tsx`                               |
 | An undo or redo keeps a peer-held block as its writer has it (replaced or put back in place), and a restore during a hold keeps their words                                                                        | `article-hold-undo.test.ts`, `apps/editor/hooks/canvas/useDocumentHistory.test.ts`                                            |
 | A peer's hold arriving from the room                                                                                                                                                                               | `apps/editor/app/document/[id]/room-op-article-hold.test.ts`                                                                  |

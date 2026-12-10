@@ -123,6 +123,7 @@ export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from './tab-stats';
 export * from './page';
+export * from './page-noun';
 export * from '@liveworkspace/model-core/page-fit';
 export * from './page-image';
 export * from './page-lock';
@@ -353,6 +354,7 @@ export { mixHex } from '@liveworkspace/model-core/color-wash';
 // MCP worker (docs/specs/015-api/mcp-server.md). Resolution in the viewer's appearance stays in apps/editor/lib/themes.ts.
 export * from '@liveworkspace/element-model/theme-graph';
 export * from './themes';
+export * from '@liveworkspace/element-model/kit-theme';
 export * from '@liveworkspace/element-model/theme-halves';
 export * from '@liveworkspace/element-model/theme-presets';
 

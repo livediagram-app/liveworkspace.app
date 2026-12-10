@@ -20,6 +20,8 @@ import {
 } from '@/components/rich-text/toolbar-chrome';
 import { noFocusSteal, ToolbarDropdown } from '@/components/rich-text/ToolbarDropdown';
 import type { ActiveFormat } from '@liveworkspace/workbench/components/label-editor/rich-text-format';
+import type { LabelSuggestion } from '@liveworkspace/workbench/components/label-editor/useLabelSuggestion';
+import { AiTextLabelControl } from '@/components/ai-text/AiTextLabelControl';
 import type {
   BoxedElement,
   Element,
@@ -59,6 +61,7 @@ export function RichTextToolbar({
   onEffect,
   onSetAlign,
   element,
+  suggest,
 }: {
   active: ActiveFormat;
   alignX: TextAlignX;
@@ -76,6 +79,8 @@ export function RichTextToolbar({
   onSetAlign: (x: TextAlignX, y: TextAlignY) => void;
   // The element whose label is edited: the colour is judged where it sits (colour-picker.md "Reading on its ground").
   element?: BoxedElement;
+  // AI on the selected words (docs/specs/007-editor/ai-text-actions.md), shown in place by the label editor.
+  suggest?: LabelSuggestion;
 }) {
   const toggles = runToggles('bold', 'italic', 'underline', 'strikethrough');
   const appearance = useCanvasSurface();
@@ -169,6 +174,12 @@ export function RichTextToolbar({
           gradient={active.gradient}
           onApply={onEffect}
         />
+      ) : null}
+      {suggest ? (
+        <>
+          {TOOLBAR_DIVIDER}
+          <AiTextLabelControl suggest={suggest} />
+        </>
       ) : null}
       {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the words picked, or the whole text. */}
       {element ? (

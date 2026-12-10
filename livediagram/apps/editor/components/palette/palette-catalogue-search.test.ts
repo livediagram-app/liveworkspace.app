@@ -28,6 +28,13 @@ describe('searchCatalogueTiles', () => {
     expect(elsewhere.filter((t) => !t.id.startsWith('sticker:'))).toEqual([]);
   });
 
+  it('finds technology marks by the category names, Tech, Technology and Tech Icons', () => {
+    for (const query of ['tech', 'technology', 'tech icons']) {
+      const { here } = searchCatalogueTiles({ query, mode: 'diagram' });
+      expect(from(here, 'tech:').length).toBeGreaterThan(0);
+    }
+  });
+
   it("still finds stickers from Diagram, in the other modes' section", () => {
     const sticker = getStickerCatalog()[0]!;
     const diagram = searchCatalogueTiles({ query: sticker.label, mode: 'diagram' });

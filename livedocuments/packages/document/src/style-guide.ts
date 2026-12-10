@@ -483,6 +483,12 @@ export function styleGuideMarkdown(labels: {
     '## Themes',
     ...Object.entries(THEME_GUIDE).map(([id, note]) => line(id, labels.theme(id), note)),
     '',
+    // A brand kit's colours as a theme (docs/specs/011-theme/brand-kit.md "AI page building").
+    '## Brand kits',
+    'A brand kit’s colours are a theme of their own: `kit-<primary>-<accent>-<light>-<dark>`, each six lower-case hex',
+    'digits without `#` (`kit-1e3a5f-0e9f8e-f4ede2-14202e`). Asked to use a brand’s colours, give tab_style that theme,',
+    'and the brand’s body typeface as its font; set its heading typeface on the headings.',
+    '',
     '## Page designs',
     ...(Object.entries(DESIGN_GUIDE) as [PageDesignId, StyleNote][]).map(([id, note]) =>
       line(id, labels.design(id), note),

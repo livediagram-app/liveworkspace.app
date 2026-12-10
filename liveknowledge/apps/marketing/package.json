@@ -16,9 +16,11 @@
   "dependencies": {
     "@liveknowledge/api-schema": "workspace:*",
     "@liveknowledge/knowledge": "workspace:^",
+    "@liveknowledge/telemetry-client": "workspace:*",
     "@liveknowledge/template-previews": "workspace:*",
     "@liveknowledge/templates": "workspace:*",
     "@liveknowledge/ui": "workspace:*",
+    "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",
     "@liveworkspace/comparisons": "workspace:*",

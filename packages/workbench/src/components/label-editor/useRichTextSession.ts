@@ -21,6 +21,7 @@ import { fitMultilineFontPx } from './fit-multiline-text';
 import type { LabelEditorProps, LabelRunStyle } from './LabelEditor.types';
 import { effectiveRunStyle, elementRunDefaults, labelBasePx, labelRunPx } from './label-style';
 import { offsetsToDomRange, selectRange } from './rich-text-dom';
+import { useLabelSuggestion, type LabelPreview } from './useLabelSuggestion';
 import { useRichTextRuns } from './useRichTextRuns';
 
 export function useRichTextSession({
@@ -204,10 +205,15 @@ export function useRichTextSession({
     };
   }, []);
 
+  // A suggestion shown in place (useLabelSuggestion): while one shows, the label commits as it was, so a press away or
+  // an unmount never accepts it.
+  const previewRef = useRef<LabelPreview | null>(null);
+  const runsToCommit = () => previewRef.current?.original ?? currentRuns();
+
   const commitNow = () => {
     if (settledRef.current) return;
     settledRef.current = true;
-    const runs = currentRuns();
+    const runs = runsToCommit();
     onCommit(runsPlainText(runs), runs);
   };
 
@@ -219,7 +225,7 @@ export function useRichTextSession({
   // mount-only effect's cleanup.
   const commitOnUnmount = useEffectEvent(() => {
     if (settledRef.current) return;
-    const runs = currentRuns();
+    const runs = runsToCommit();
     if (JSON.stringify(runs) === initialKey.current) return;
     onCommit(runsPlainText(runs), runs);
   });
@@ -227,6 +233,17 @@ export function useRichTextSession({
 
   // The page going (a reload, a closed tab) fires no blur: commit what was typed before the unload flush reads it.
   useCommitOnLeave(true, commitNow);
+
+  const suggest = useLabelSuggestion({
+    editorRef,
+    runsRef,
+    selectionRef,
+    previewRef,
+    paintRuns,
+    refreshActive,
+    currentRuns,
+    commitNow,
+  });
 
   const handleCancel = () => {
     settledRef.current = true;
@@ -251,5 +268,6 @@ export function useRichTextSession({
     applyHeading,
     applyTitleCaptionPreset,
     liveText,
+    suggest,
   };
 }

@@ -58,6 +58,10 @@ themes alike. Three faces once in the catalogue did not, and were replaced by a 
 
 ## Two levels
 
+Where the document offers a [brand kit](../011-theme/brand-kit.md#pickers-show-the-brand-first), both levels list
+the kit's faces first, marked Brand, and Tab Style's Text panel leads with a Brand Fonts card that sets the headings
+and body together.
+
 - **Per element**: a Font option in the inline edit-text toolbar's `⋯`
   menu (and, for arrows, the right-click context menu's Text category).
   Sets `Element.font`. "Tab default" clears the override.

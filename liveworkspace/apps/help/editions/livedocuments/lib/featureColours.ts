@@ -22,6 +22,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'working-with-pages': '#e11d48',
   'describe-a-page': '#7c3aed',
   'describe-a-document': '#6d28d9',
+  'rewrite-with-ai': '#6d28d9',
   'infographic-layouts': '#db2777',
   articles: '#0d9488',
   'exporting-pages': '#9333ea',
@@ -60,6 +61,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'changing-theme': '#d946ef',
   'multicolour-themes': '#ec4899',
   'page-designs': '#8b5cf6',
+  'brand-kits': '#b45309',
   'multi-select': '#8b5cf6',
   'choosing-fonts': '#0284c7',
   // Canvas category: Undo / Redo

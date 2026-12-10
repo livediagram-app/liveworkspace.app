@@ -582,6 +582,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'diagram-links',
+    title: 'Show a Plan on a Diagram',
+    description:
+      "A Sheet's rows or a Board's cards colouring, labelling and badging shapes in livediagram, live.",
+    keywords:
+      'diagram livediagram data link linked shapes architecture status sheet row rows card cards key column dropdown status colours live colour color badge label access',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Sheets',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'visualisations',
     title: 'Charts of Your Cards',
     description: 'Visualisation tabs: a Gantt chart, calendars and more, live from every card.',

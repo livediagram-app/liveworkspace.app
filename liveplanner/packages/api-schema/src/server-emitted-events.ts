@@ -16,6 +16,7 @@ export const SERVER_EMITTED_EVENT_PAIRS: readonly string[] = [
   'Project·Joined',
   'Project·Used',
   'Email·Sent',
+  'Session·Attributed',
   'Session·SignedIn',
   'Session·SignedUp',
   // Teams and API tokens are run on liveworkspace.app: accounts counts these as they happen, under the

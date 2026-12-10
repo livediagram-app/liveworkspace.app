@@ -4,6 +4,7 @@ import { storageOutageOf } from '@liveworkspace/api-kit/request-failure';
 import { sameSiteOrigin } from '@liveworkspace/sites/www';
 import { guestOfRequest } from '../guests.ts';
 import type { Auth } from '../auth.ts';
+import { brandKitRoutes } from '../brand-kit.ts';
 import type { Env } from '../env.ts';
 import { signupAppOf } from '../lifecycle.ts';
 import { resetSettings } from '../settings.ts';
@@ -137,6 +138,10 @@ export async function handleSignedIn(
   // Their AI key and their teams' (ai-keys/routes.ts); a write has passed the same-origin check above.
   const ai = await aiKeyRoutes(request, env, actor, parts, waitUntil);
   if (ai) return ai;
+
+  // Their brand kit and their teams' (brand-kit.ts).
+  const brand = await brandKitRoutes(request, db, actor.id, parts);
+  if (brand) return brand;
 
   const teams = await teamRoutes(request, env, actor, parts);
   if (teams) return teams;

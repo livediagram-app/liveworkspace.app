@@ -19,6 +19,11 @@ describe('cardWriteMarks', () => {
     expect(cardWriteMarks(op({ by: undefined }), 'me')).toBeNull();
     expect(cardWriteMarks(op({ upserts: [], removed: ['a'] }), 'me')).toBeNull();
   });
+  it("marks an agent's write through our own token on our own screen, named as the agent", () => {
+    const marks = cardWriteMarks(op({ agent: true }), 'w');
+    expect(marks?.items).toEqual([{ id: 'card:a', kind: 'changed' }]);
+    expect(marks?.by).toEqual({ id: 'agent:w', name: "Ada's Agent", color: '#f00' });
+  });
 });
 
 describe('cellWriteMarks', () => {
@@ -30,6 +35,13 @@ describe('cellWriteMarks', () => {
     by,
     applied: { kind: 'cells', cells: [{ r: 'r1', c: 'c1' }] },
     ...over,
+  });
+  it("marks an agent's write through our own token on our own screen", () => {
+    expect(cellWriteMarks(op({ agent: true }), 'w')?.items).toEqual([
+      { id: 'cell:s:r1|c1', kind: 'changed' },
+    ]);
+    expect(cellWriteMarks(op({ agent: true }), 'w')?.by.name).toBe("Ada's Agent");
+    expect(cellWriteMarks(op({}), 'w')).toBeNull();
   });
   it("marks each cell a person's write touched, on its tab", () => {
     expect(cellWriteMarks(op({}), 'me')).toEqual({
