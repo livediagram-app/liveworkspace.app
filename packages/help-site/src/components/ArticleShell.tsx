@@ -331,7 +331,7 @@ export function ArticleShell({
 /** A phone's Contents and guides (help-centre.md "Article pages"): a modal sheet from the right that takes the focus,
  *  keeps Tab inside, closes on Escape, the backdrop or its ×, gives the focus back to the button, and closes when one of
  *  its links is followed, so a section's link lands on the section rather than leaving the sheet over it. */
-function ArticleNavDrawer({
+export function ArticleNavDrawer({
   onClose,
   children,
 }: {
