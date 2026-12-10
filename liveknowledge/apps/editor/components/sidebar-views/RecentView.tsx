@@ -160,7 +160,8 @@ function RecentRow({
           className={`mt-px block truncate text-slate-600 dark:text-slate-400 ${touch ? 'text-[13px]' : 'text-xs'}`}
         >
           {who} · {what}
-          {entry.trashed ? ' · In the Trash' : ''}
+          {/* A page moved to the Trash says so already. */}
+          {entry.trashed && entry.kind !== 'deleted' ? ' · In the Trash' : ''}
         </span>
       </span>
       {/* The full date and time in a tooltip; a screen reader hears it in place of the short form. */}
@@ -225,7 +226,7 @@ export function RecentFilters({ touch }: { touch: boolean }) {
               sidebarViewStore.setRecentFilter(documentId, f.id);
             }}
             className={`cursor-pointer rounded-full border font-medium motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-brand-600 ${
-              touch ? 'h-9 px-3.5 text-[13px]' : 'h-6 px-2.5 text-xs'
+              touch ? 'h-9 px-3.5 text-[13px]' : 'h-6 px-2 text-xs'
             } ${
               on
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'

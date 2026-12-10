@@ -241,7 +241,15 @@ function ForYouRow({
             aria-label={item.reason ? `${item.title}, ${item.reason}` : item.title}
           />
           <Tile kind={item.kind} />
-          <span className="pointer-events-none min-w-0 flex-1">
+          {/* With a mouse the actions lie over the row's end: the text keeps the whole width at rest and fades
+              out under them while they show, so nothing moves. */}
+          <span
+            className={`pointer-events-none min-w-0 flex-1 ${
+              !touch && (action || snoozes)
+                ? 'group-hover/row:[mask-image:linear-gradient(to_left,transparent_5.75rem,black_7.25rem)] group-focus-within/row:[mask-image:linear-gradient(to_left,transparent_5.75rem,black_7.25rem)]'
+                : ''
+            }`}
+          >
             <span
               className={`block truncate font-medium text-slate-900 dark:text-slate-100 ${touch ? 'text-[15px]' : 'text-[13px]'}`}
             >
@@ -270,7 +278,7 @@ function ForYouRow({
             <button
               type="button"
               onClick={() => actions.act(item, action)}
-              className={`${ACTION_BUTTON} h-11 px-3.5 text-sm`}
+              className={`${ACTION_BUTTON} h-11 min-w-[4.75rem] px-3.5 text-sm`}
             >
               {ACTION_LABEL[action]}
             </button>
@@ -307,8 +315,8 @@ function ForYouRow({
           ) : null}
         </span>
       ) : action || snoozes ? (
-        // With a mouse: shown on the row's hover or focus, their room kept so the title cuts the same either way.
-        <span className="relative flex shrink-0 items-center gap-0.5 opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+        // With a mouse: shown on the row's hover or focus, laid over the row's end (the text fades under them).
+        <span className="absolute inset-y-0 right-2 flex items-center gap-0.5 opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100">
           {action ? (
             <button
               type="button"

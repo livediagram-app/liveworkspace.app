@@ -72,7 +72,15 @@ export function SidebarViewSwitch({
       data-sidebar-view-switch=""
       onKeyDown={onKeyDown}
       className={`grid gap-0.5 rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800/80 ${touch ? 'h-11' : 'h-8'}`}
-      style={{ gridTemplateColumns: `repeat(${views.length}, minmax(0, 1fr))` }}
+      // Equal widths while they fit; on a narrow sidebar For You keeps room for its whole name and count, and the
+      // others share the rest.
+      style={{
+        gridTemplateColumns: views
+          .map((v) =>
+            v === 'for-you' && count > 0 ? 'minmax(max-content, 1fr)' : 'minmax(0, 1fr)',
+          )
+          .join(' '),
+      }}
     >
       {views.map((v) => {
         const chosen = v === view;
@@ -91,7 +99,7 @@ export function SidebarViewSwitch({
             tabIndex={chosen ? 0 : -1}
             data-sidebar-view={v}
             onClick={() => onChange(v)}
-            className={`flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1.5 font-medium motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 ${
+            className={`flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 font-medium motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 ${
               touch ? 'text-sm' : 'text-xs'
             } ${
               chosen

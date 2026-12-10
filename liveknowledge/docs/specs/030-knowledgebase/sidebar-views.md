@@ -11,7 +11,7 @@ They share the sidebar's head (the knowledgebase's name and its menu, Search) an
 
 ## The switch
 
-- Under the head, a row of three tabs: **For You**, **Pages**, **Recent**, equal widths, on a slate track; the chosen
+- Under the head, a row of three tabs: **For You**, **Pages**, **Recent**, equal widths (on a sidebar too narrow for that, For You keeps room for its whole name and count and the other two share the rest), on a slate track; the chosen
   one is a white (dark: slate-800) pill with a hairline shadow. It is a real tab list for the keyboard
   (WAI-ARIA tabs, automatic activation): one Tab stop, Left and Right move between the tabs and show each, Home and
   End the first and the last. Each view is a `tabpanel` named by its tab.
@@ -68,7 +68,8 @@ this browser per knowledgebase.
   slate-600 (dark: slate-400).
 - Pressing the row (anywhere but its buttons) opens the page; a question's row starts its Write.
 - **With a mouse,** the action button and **Snooze** (a clock) show at the row's right while it is pointed at or holds
-  the focus, fading in over 150 ms; their room is kept, so the title cuts the same with or without them.
+  the focus, fading in over 150 ms, laid over the row's end: at rest the title and reason have the row's whole width,
+  and while the buttons show the text fades out under them, so nothing moves.
 - **On a touch screen** the action is a button always shown, 44 px tall, and Snooze is in the row's **…** (a 44 px
   square), the only other control.
 - **Snooze** hides the row until next Monday at 09:00 (this browser's time), kept in this browser per knowledgebase,
@@ -111,7 +112,7 @@ What changed in the knowledgebase, newest first, from its activity log (below), 
   "Approved", "Rejected", "Suggested 2 edits"), then the time ("10m", "3h", "Mon", "4 Nov").
   The person's own rows name them "You".
 - Filters: **Everyone**, **People**, **Agents**, **Me**; this browser's choice for the session.
-- Pressing a row opens its page; a page now in the Trash reads struck through with "In the Trash" and opens nothing;
+- Pressing a row opens its page; a page now in the Trash reads struck through with "In the Trash" (unless the row is the move itself, which says so) and opens nothing;
   a page deleted for good drops out of the log.
 - It loads 40 rows, and **Show More** at its foot the next 40. It refreshes when it is shown, when the window takes
   the focus and every minute while shown; new rows arrive at the top without moving what is under the pointer.
