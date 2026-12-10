@@ -513,6 +513,8 @@ export const INDEX_ERRORS = [
   // its code and reason).
   'knowledge_unavailable',
   'knowledge_refused',
+  // Send To (send-to.md): livedocuments could not be reached, or refused the new deck or infographic.
+  'document_unavailable',
   // Start a Call Here (item-calls.md): a Space asked for a call of its own, a call that could not be made, a summary
   // the knowledgebase turned away (422, its reason), an invite naming someone who can't reach the item.
   'not_for_spaces',

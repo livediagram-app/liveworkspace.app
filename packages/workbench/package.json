@@ -690,6 +690,7 @@
     "./components/send-to/SendToButton": "./src/components/send-to/SendToButton.tsx",
     "./components/send-to/SendToHost": "./src/components/send-to/SendToHost.tsx",
     "./components/send-to/SendToDialog": "./src/components/send-to/SendToDialog.tsx",
+    "./components/send-to/SendToDocumentStep": "./src/components/send-to/SendToDocumentStep.tsx",
     "./components/send-to/selection-outline": "./src/components/send-to/selection-outline.ts",
     "./components/send-to/send-to-tiles": "./src/components/send-to/send-to-tiles.ts",
     "./components/send-to/SendToMenuRow": "./src/components/send-to/SendToMenuRow.tsx",
