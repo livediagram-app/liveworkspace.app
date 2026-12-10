@@ -8988,6 +8988,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "Reverted",
       "SignedIn",
       "SignedUp",
+      "Attributed",
       "SignedOut",
       "Started",
       "Ended",

@@ -251,6 +251,9 @@ export const TELEMETRY_ACTIONS = [
   'Reverted',
   'SignedIn',
   'SignedUp',
+  // Session·Attributed·<Channel>: the channel of the browser's first touch, sent with every SignedUp by the api
+  // (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from").
+  'Attributed',
   'SignedOut',
   // Live session tools (docs/specs/012-collaboration/session-tools.md): a timer / vote started or ended, vote
   // results revealed, and a dot cast on an element.

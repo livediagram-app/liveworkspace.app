@@ -234,6 +234,9 @@ export const TELEMETRY_ACTIONS = [
   'Reverted',
   'SignedIn',
   'SignedUp',
+  // Session·Attributed·<Channel>: the channel of the browser's first touch, sent with every SignedUp by the api
+  // (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from").
+  'Attributed',
   'SignedOut',
   // Something with a beginning and an end: a presentation or a tour started, a tour ended.
   'Started',

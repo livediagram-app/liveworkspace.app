@@ -1,4 +1,5 @@
 import { STORAGE_KEY as USER_PREFERENCES_STORAGE_KEY } from '@/lib/user-preferences';
+import { firstTouchBootScript } from '@liveworkspace/attribution';
 import { silentSignInBootScript, silentCookiesForHint } from '@liveworkspace/auth-client/silent';
 import { SIGNED_IN_HINT_COOKIE } from '@livedocuments/api-schema';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -74,3 +75,13 @@ const THIS_BROWSER_KEY = thisBrowserKey('livedocuments');
 export const DOCUMENT_GRANT_BOOT_SCRIPT = trustedConstant(
   `try{var m=location.pathname.match(/^\\/document\\/([^/]+)\\/?$/);if(m&&m[1]!=='placeholder'&&m[1]!=='shared'&&!/(?:^|; )${SIGNED_IN_HINT_COOKIE}=1/.test(document.cookie)){var t=localStorage.getItem('${GUEST_TOKEN_STORAGE_KEY}');var s=new URLSearchParams(location.search).get('s');if(t||s){var h={};if(t)h.Authorization='Bearer '+t;if(s){h['X-Share-Code']=s;var pw=localStorage.getItem('${SHARE_PASSWORD_STORAGE_PREFIX}'+s);if(pw)h['X-Share-Password']=pw}var id=decodeURIComponent(m[1]);var k=localStorage.getItem('${THIS_BROWSER_KEY}');if(!(k&&(JSON.parse(k).items||[]).some(function(i){return i&&i.id===id})))window.__ldocGrant={id:id,share:s||'',p:fetch('${API_BASE}/index/items/'+encodeURIComponent(id)+'/grant',{method:'POST',headers:h}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}}}catch(e){}`,
 );
+
+// Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): a browser's
+// first landing here (a share link, an embed opened in its own tab, /join, /new) kept in its first-touch cookie, under
+// the same consent as telemetry. Before the silent sign-in, which can bounce the page away from its address. Empty
+// when the build's telemetry is off.
+const FIRST_TOUCH = firstTouchBootScript({
+  enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
+  preferencesKey: USER_PREFERENCES_STORAGE_KEY,
+});
+export const FIRST_TOUCH_BOOT_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
