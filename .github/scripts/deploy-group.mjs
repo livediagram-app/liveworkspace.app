@@ -5,7 +5,8 @@
 // which checks out and installs once and then runs this script, deploying the group's Workers one
 // after another. Each Worker's steps are the ones it had as a job of its own: its build when it
 // serves one (a static site's `out/`), its D1 database found or created and its migrations when it has one, `wrangler deploy`,
-// and for a product api its hosted vars, checked on the live deployment afterwards.
+// and for a product api its hosted vars, checked on the live deployment afterwards. An editor that names in-browser
+// models (its media-models.json) first has them put in the media bucket when missing.
 //
 // A Worker whose step fails stops there, so a failing migration never deploys the code after it, and
 // the group goes on with the rest: one bad Worker never hides another. The script exits 1 at the end
@@ -30,6 +31,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** The script that finds or creates a Worker's D1 database, beside this one. */
 export const ENSURE_D1 = fileURLToPath(new URL('./ensure-d1.mjs', import.meta.url));
+
+/** The script that puts an editor's models into the media bucket, in the checkout (relative to its root). */
+export const UPLOAD_MODELS = 'liveworkspace/apps/media/scripts/upload-models.mjs';
 
 /** Each tier's job name, before its group's. */
 export const TIER_LABELS = ['Services and apis', 'Sites', 'Routers'];
@@ -93,6 +97,17 @@ export function workerSteps(worker, { environment, ref, exists = existsSync }) {
   const env = envFlag(environment);
   const pro = PRO_ON[environment] === true;
   const steps = [];
+  // An editor whose in-browser models live in the media bucket (liveworkspace/docs/specs/006-media/models.md) names
+  // them in media-models.json: each is put there, when missing, before the editor that downloads it goes out.
+  const models = `${worker.dir}/media-models.json`;
+  if (exists(models)) {
+    steps.push({
+      name: 'Upload models',
+      cwd: '.',
+      cmd: 'node',
+      args: [UPLOAD_MODELS, models, ...(environment === 'staging' ? ['--staging'] : [])],
+    });
+  }
   if (worker.build) {
     const hosted = `${worker.product}/apps/api/scripts/hosted-vars.mjs`;
     const extraEnv = { NEXT_PUBLIC_BUILD_ID: ref, ...(pro && { NEXT_PUBLIC_PRO_ENABLED: 'true' }) };
