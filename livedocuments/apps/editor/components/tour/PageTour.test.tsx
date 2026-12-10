@@ -114,7 +114,7 @@ function Page({ of, deleted = false }: { of: Page; deleted?: boolean }) {
           <TitlePopover name="Background" />
           <TitlePopover name="Style" />
           <TitlePopover name="Text" />
-          <button type="button" data-tour-id="page-cog" aria-label="Page settings" />
+          <span data-page-panel-anchor="" />
         </div>
       )}
       <button type="button" data-tour-id="add-page" aria-label="Add Page" />

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The tour page (docs/specs/007-editor/pages-tour.md "Where it appears"): of the pages on screen whose kind is
-// still owed a track, unlocked and with their cog showing, the one showing the most of itself.
+// still owed a track, unlocked and with their title bar showing, the one showing the most of itself.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pickTourPage } from './pages-tour-page';
 
@@ -12,7 +12,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-// A drawn page at `rect` (left, top, width, height), with its cog unless `cog` is false.
+// A drawn page at `rect` (left, top, width, height), with its title bar's corner unless `cog` is false.
 function drawPage(
   id: string,
   kind: string,
@@ -23,7 +23,7 @@ function drawPage(
   el.dataset.pageId = id;
   el.dataset.pageKind = kind;
   if (locked) el.dataset.pageLocked = '';
-  if (cog) el.innerHTML = '<button data-tour-id="page-cog"></button>';
+  if (cog) el.innerHTML = '<span data-page-panel-anchor=""></span>';
   el.getBoundingClientRect = () =>
     ({ left, top, right: left + width, bottom: top + height, width, height }) as DOMRect;
   document.body.append(el);
@@ -44,7 +44,7 @@ describe('pickTourPage', () => {
     expect(pickTourPage((kind) => kind !== 'slide')).toEqual({ pageId: 'b', kind: 'article' });
   });
 
-  it('passes over a locked page and one too small to show its cog', () => {
+  it('passes over a locked page and one showing no title bar', () => {
     drawPage('a', 'slide', [0, 0, 800, 450], { locked: true });
     drawPage('b', 'infographic', [0, 0, 300, 300], { cog: false });
     expect(pickTourPage(all)).toBeNull();

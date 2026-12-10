@@ -32,6 +32,8 @@ import {
   pageIsDark,
   pageKindOf,
   pageLabel,
+  pageNoun,
+  pageNounPlural,
   resolveArticleStyle,
   resolveFontStack,
   type ArticleFlow,
@@ -338,6 +340,8 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
           pageId={id}
           zoom={zoom}
           label="Use a Layout"
+          // In the tab's kind word (pages-mode.md "Words for a page"): a deck's says slide.
+          hint={`Start from a ready-made ${pageNoun(page.kind).toLowerCase()}`}
           onOpen={() => {
             track('UI', 'Opened', 'EmptyPageInvite');
             act.requestLayouts(id);
@@ -346,7 +350,7 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
             ? {
                 also: {
                   label: 'Change Design',
-                  hint: 'Background and art behind your pages',
+                  hint: `Background and art behind your ${pageNounPlural(page.kind).toLowerCase()}`,
                   icon: DesignIcon,
                   onOpen: () => {
                     track('UI', 'Opened', 'EmptyPageDesign');

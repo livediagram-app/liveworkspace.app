@@ -194,7 +194,7 @@ export function FormTourHost() {
           seen,
           icon: <FormTourGlyph />,
           // Its length in steps, for this form as it is now, counted only as Get Started opens.
-          length: () => stepsLength(formTourSteps({ destination: destKind }).length),
+          length: () => stepsLength(formTourSteps({ destination: destKind })),
         }
       : null,
   );

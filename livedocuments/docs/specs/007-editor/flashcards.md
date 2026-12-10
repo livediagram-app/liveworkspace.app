@@ -90,7 +90,8 @@ A card is one short piece of writing on its own. It never grows another card.
   " (continued)" when the card has a title with words in it. One edit, one undo; the view flips to the new card. Where
   the first block that does not fit is the card's first block after its title (one paragraph alone too long for a
   card), nothing is moved: the button is disabled, its tooltip "One paragraph fills this card: shorten it to split".
-  At the page limit it is disabled with the limit in its tooltip.
+  At the page limit it is disabled with the limit in its tooltip ("A tab holds at most 100 cards: delete one to split
+  this card", the tab's kind word, [Pages](pages-mode.md) "Words for a page").
 - A card is laid out alone, so a card's writing never moves onto another card, and no card is ever added or removed
   for writing.
 

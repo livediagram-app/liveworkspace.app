@@ -102,7 +102,10 @@ describe('Split Onto a New Card', () => {
     expect(h.edits().cardSplitState('c0')).toBe('page-limit');
     h.edits().splitCard('c0');
     expect(h.commitTabs).not.toHaveBeenCalled();
-    expect(h.toastInfo).toHaveBeenCalledWith(expect.stringContaining(String(MAX_PAGES)));
+    // In the tab's kind word (Work Tracker 1660).
+    expect(h.toastInfo).toHaveBeenCalledWith(
+      `A tab holds at most ${MAX_PAGES} cards: delete one to split this card.`,
+    );
   });
 
   it('leaves a locked card as it is', () => {

@@ -8,7 +8,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { layOutPages, newSlidePage, type Element } from '@livedocuments/document';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { track } from '@/lib/telemetry';
+import { registerTabStyleOpen } from '@/lib/tab-style-opener';
 import { CanvasPages } from './CanvasPages';
+import { appearanceRowLine } from './PageAppearanceButton';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -62,6 +64,33 @@ describe('the Use a Layout invite', () => {
     cleanup();
     render(<CanvasPages view={view(true)} zoom={1} bare />);
     expect(invites()).toEqual([]);
+  });
+
+  // Work Tracker 1660: a deck's invites say slide; an infographic's say page.
+  it("speaks in the tab's kind word", () => {
+    const undo = registerTabStyleOpen(vi.fn());
+    render(<CanvasPages view={view(true)} zoom={1} />);
+    const [invite] = invites();
+    expect(invite!.textContent).toContain('Start from a ready-made slide');
+    const design = document.querySelector('[data-empty-page-invite-also]')!;
+    expect(design.textContent).toContain('Background and art behind your slides');
+    cleanup();
+    const sheets = layOutPages([{ id: 'i1', orientation: 'portrait', kind: 'infographic' }]);
+    render(<CanvasPages view={{ ...view(true), pages: sheets, elements: [] }} zoom={1} />);
+    expect(invites()[0]!.textContent).toContain('Start from a ready-made page');
+    expect(document.querySelector('[data-empty-page-invite-also]')!.textContent).toContain(
+      'Background and art behind your pages',
+    );
+    undo();
+  });
+
+  it("words Appearance's rows in the kind word too", () => {
+    expect(appearanceRowLine('layout', 'slide')).toBe('Start the slide from a layout');
+    expect(appearanceRowLine('background', 'flashcard')).toBe(
+      'Background and art behind your cards',
+    );
+    expect(appearanceRowLine('background', 'article')).toBe('Background and art behind your pages');
+    expect(appearanceRowLine('text', 'article')).toBe('Sizes and spacing of the writing');
   });
 
   it('is never shown to a Participant or Viewer (no edit on their view)', () => {
