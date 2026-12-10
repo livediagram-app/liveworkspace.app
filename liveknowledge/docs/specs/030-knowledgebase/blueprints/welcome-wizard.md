@@ -110,8 +110,10 @@ catalogue (`lookPagePreview`).
 
 ## Presentation and UX
 
-- `Dialog` `size="2xl"` (40rem), `phoneSheet`, height `h-[min(40rem,calc(100dvh-2rem))]` (a sheet up to 88dvh): the
-  header (100px), the step row, the body (`flex-1`, scrolling inside), the footer.
+- `Dialog` `size="2xl"` (40rem), `phoneSheet`, height `h-[min(44rem,calc(100dvh-2rem))]` (a sheet up to `min(46rem,92dvh)`, so a phone shows the Review Period step whole): the
+  header (100px), the step row, the body (`flex-1`, scrolling inside), the footer. 44rem holds the AI Editing and
+  Review Period steps whole on a desktop, so only the theme list scrolls (at 40rem both overflowed by a few lines and
+  showed a scrollbar). Next and Finish share one minimum width, so Back stays put as the last step arrives.
 - The step row: one button a step, its number in a 22px disc (a tick once visited and left), the name beside it, a
   hairline between them; the current one in the brand ink.
 - The body enters with `animate-view-forward` or `animate-view-back` keyed on the step (reduced motion: none).
