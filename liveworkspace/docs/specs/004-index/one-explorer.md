@@ -710,7 +710,9 @@ between them, the same on every space and in every app's Explorer:
 
 - **Order**: Files, Assets, then a team's **Brand**, then Trash, then a team's People, then Usage (My Work's and a
   team's, with Pro on) and a team's Audit Log (admins). Files counts what its root lists once loaded whole (items and
-  folders, as the team's Library tab did); Assets and Trash read nothing to count, so the tabs cost no request.
+  folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
+  tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
+  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts.
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. The Assets tab
   shows one kind at a time, picked by a **switch** at the head of its toolbar, in place of the pane's title:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**

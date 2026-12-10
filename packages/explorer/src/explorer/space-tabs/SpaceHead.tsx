@@ -9,7 +9,7 @@ import type { TrashSpace } from '../../drag/drag';
 import { MUTED } from '../../ui/classes';
 import { isMyWork, type SpaceTab } from './space';
 import { SpaceTabs } from './SpaceTabs';
-import { useAssetKinds, useSpaceTabNav } from './hooks';
+import { useAssetKinds, useFilesCount, useSpaceTabNav } from './hooks';
 import { useOwnUsage } from './own-usage';
 
 export const TONES = {
@@ -40,6 +40,7 @@ export function SpaceHead({
 }) {
   const kinds = useAssetKinds(space);
   const go = useSpaceTabNav(space);
+  const files = useFilesCount(space, tab, filesCount);
   // My Work's Usage after its Trash, while usage can be shown (own-usage.ts), and while it is the open tab.
   const usage = useOwnUsage();
   const ownUsage = isMyWork(space) && ((usage !== null && usage !== 'loading') || tab === 'usage');
@@ -74,7 +75,7 @@ export function SpaceHead({
         label={title}
         tabs={tabs}
         current={tab}
-        counts={{ files: filesCount }}
+        counts={{ files }}
         onTab={(next) => {
           if (next !== tab) go(next);
         }}
