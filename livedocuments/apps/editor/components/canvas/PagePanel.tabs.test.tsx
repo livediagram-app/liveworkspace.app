@@ -72,17 +72,19 @@ describe('the page panel', () => {
 
   it("shows an unnamed card's title as its name, in the name's own ink, so typing a name overrides it", () => {
     renderPanel({ id: 'c', orientation: 'landscape', kind: 'flashcard', flow: 'f' }, 'Opening');
-    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Card name' });
     expect(field.value).toBe('');
     expect(field.placeholder).toBe('Opening');
     expect(field.className).toContain('placeholder:text-slate-900');
     expect(screen.getByRole('dialog').getAttribute('aria-label')).toBe('Opening settings');
   });
 
-  it('keeps the hint look on a page with no title to go by', () => {
+  it('keeps the hint look on a page with no title to go by, in the tab’s kind word', () => {
     renderPanel(slide);
-    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
-    expect(field.placeholder).toBe('Untitled page');
+    // pages-mode.md "Words for a page": a deck's panel says slide.
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Slide name' });
+    expect(field.placeholder).toBe('Untitled slide');
+    expect(screen.getByRole('dialog').getAttribute('aria-label')).toBe('Slide settings');
     expect(field.className).toContain('placeholder:text-slate-400');
   });
 });
@@ -91,7 +93,7 @@ describe('the page panel', () => {
 describe('the page name and an input method', () => {
   it('stays in the field on the Enter that picks a composed word, and leaves on a plain one', () => {
     renderPanel(slide);
-    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Slide name' });
     field.focus();
     fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
     fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });

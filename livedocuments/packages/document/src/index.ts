@@ -123,6 +123,7 @@ export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from './tab-stats';
 export * from './page';
+export * from './page-noun';
 export * from '@liveworkspace/model-core/page-fit';
 export * from './page-image';
 export * from './page-lock';

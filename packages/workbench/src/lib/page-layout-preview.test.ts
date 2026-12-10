@@ -178,3 +178,62 @@ describe('createPageLayoutPreview', () => {
     expect(renderToString(createElement(Probe))).toBe('none');
   });
 });
+
+// A product's mark (livedocuments' slide Page.layout, which Add Slide reads): the placed tab passes through it on both
+// of a press's paths, and the builders are handed back for a product to place a layout on a page it makes.
+describe('createPageLayoutPreview with a mark', () => {
+  type M = T & { marked?: string };
+  function marked() {
+    const load = vi.fn(() => Promise.resolve<Build>((layout) => `themed-${layout}`));
+    const mark = vi.fn((tab: M, pageId: string, layout: Layout): M => ({
+      ...tab,
+      marked: `${pageId}:${layout}`,
+    }));
+    const preview = createPageLayoutPreview<M, Layout, Build>({
+      load,
+      place,
+      onPlace: vi.fn(),
+      mark,
+    });
+    let tab: M = { id: 't', elements: [{ id: 'x', page: 'p1' }] };
+    const edits = () =>
+      preview.pageLayoutEdits({
+        tabId: 't',
+        tab,
+        elements: tab.elements,
+        commitTab: (change) => {
+          tab = change(tab) ?? tab;
+        },
+        isLocked: () => false,
+        refusedLocked: () => false,
+        onLayoutPlaced: vi.fn(),
+      });
+    return { preview, edits, tab: () => tab, load, mark };
+  }
+
+  it('marks a fresh placing and a hover’s alike', async () => {
+    const h = marked();
+    await h.edits().applyLayout('p1', 'a');
+    expect(h.tab().marked).toBe('p1:a');
+    h.edits().previewLayout('p1', 'b');
+    await vi.waitFor(() => expect(h.preview.shownLayoutElements('t')).not.toBeNull());
+    await h.edits().applyLayout('p1', 'b');
+    expect(h.tab().marked).toBe('p1:b');
+    expect(h.mark).toHaveBeenCalledTimes(2);
+  });
+
+  it('marks nothing where the placer refuses', async () => {
+    const h = marked();
+    await h.edits().applyLayout('gone', 'a');
+    expect(h.mark).not.toHaveBeenCalled();
+    expect(h.tab().marked).toBeUndefined();
+  });
+
+  it('hands back the builders, loaded once for every use', async () => {
+    const h = marked();
+    const build = await h.preview.layoutBuilder();
+    expect(build('a')).toBe('themed-a');
+    await h.edits().applyLayout('p1', 'a');
+    expect(h.load).toHaveBeenCalledTimes(1);
+  });
+});

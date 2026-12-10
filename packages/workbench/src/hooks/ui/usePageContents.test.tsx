@@ -301,6 +301,20 @@ describe('usePageContents', () => {
     expect(edit.removePage).toHaveBeenCalledTimes(1);
   });
 
+  // livedocuments' pages-mode.md "Words for a page": the row's word names its menu.
+  it("hands a row's word to its menu", () => {
+    const edit = editsOf({ insertPageLike: vi.fn() });
+    const pages = pagesOf(2);
+    const { result } = setup({
+      edit,
+      pages,
+      rows: pages.map((p, i) => ({ ...rowOf(p, i), name: `Slide ${i + 1}`, noun: 'Slide' })),
+    });
+    const model = result.current.actionsFor(result.current.rows[0]!)!;
+    expect(model.noun).toBe('Slide');
+    expect(model.groups.flat().map((a) => a.label)).toContain('Insert Slide Below');
+  });
+
   it('inserts a page like this one above or below it, marking the new one, and not at the page limit', () => {
     const insertPageLike = vi.fn();
     const edit = editsOf({ insertPageLike });
@@ -345,6 +359,9 @@ describe('usePageContents', () => {
     act(() => result.current.addLike!());
     // With no page here, after the last.
     expect(edit.addPageLike).toHaveBeenCalledWith('p2', undefined);
+    // An empty page, skipping the editor's layout (livedocuments' Add Blank Slide).
+    act(() => result.current.addLike!({ blank: true }));
+    expect(edit.addPageLike).toHaveBeenLastCalledWith('p2', undefined, { blank: true });
     // One more page but no id it did not have before (an id reused): the last row is marked.
     rerender({ edit, pages: [...pages, { id: 'p1' }], here: undefined });
     expect(result.current.current).toBe('p1');

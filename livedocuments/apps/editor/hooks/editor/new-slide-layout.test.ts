@@ -1,0 +1,174 @@
+import { describe, expect, it, vi } from 'vitest';
+import { elementsOnPage, layOutPages, pagesOf, type Tab } from '@livedocuments/document';
+import { pageEdits } from './page-edits';
+import { newSlideLayoutFor, withNewSlideLayout } from './new-slide-layout';
+import { layoutPlacedTab } from './page-layout-place';
+
+vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+
+// docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653): Add Slide never makes an empty slide
+// asking for a layout. After a title or section slide it is title and content; after a content slide, that layout
+// again; Add Blank Slide stays empty; articles and infographics are made as before.
+function harness(tab: Tab, currentPage: () => string | null = () => null) {
+  let tabs = [tab];
+  const onGoTo = vi.fn();
+  const onLayoutPlaced = vi.fn();
+  const commitTabs = vi.fn((map: (ts: Tab[]) => Tab[]) => {
+    tabs = map(tabs);
+  });
+  const edits = () =>
+    pageEdits({
+      tabId: tab.id,
+      tab: tabs[0]!,
+      current: pagesOf(tabs[0]),
+      elements: tabs[0]!.elements,
+      commitTabs,
+      onGoTo,
+      onLayoutPlaced,
+      currentPage,
+    });
+  return { edits, tab: () => tabs[0]!, commitTabs, onGoTo, onLayoutPlaced };
+}
+
+const deck = (layouts: (string | undefined)[]): Tab =>
+  ({
+    id: 't',
+    name: 'T',
+    elements: [],
+    pages: layouts.map((layout, i) => ({
+      id: `s${i + 1}`,
+      orientation: 'landscape',
+      size: 'slide',
+      kind: 'slide',
+      ...(layout ? { layout } : {}),
+    })),
+  }) as unknown as Tab;
+
+const onNew = (tab: Tab, id: string) => elementsOnPage(tab.elements, layOutPages(pagesOf(tab)), id);
+const added = (before: Tab, after: Tab) =>
+  pagesOf(after).find((p) => !pagesOf(before).some((q) => q.id === p.id))!;
+
+describe('a new slide’s layout', () => {
+  it('lays a slide added after a Title Slide out in title and content, in one edit', async () => {
+    const start = deck(['slide-title']);
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalledTimes(1));
+    const made = added(start, h.tab());
+    expect(made).toMatchObject({ kind: 'slide', layout: 'slide-bullets' });
+    expect(onNew(h.tab(), made.id).length).toBeGreaterThan(0);
+    expect(h.onGoTo).toHaveBeenLastCalledWith(made.id);
+    expect(h.onLayoutPlaced).toHaveBeenCalled();
+  });
+
+  it('lays one out after a Section Header the same way', async () => {
+    const start = deck(['slide-section']);
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    expect(added(start, h.tab()).layout).toBe('slide-bullets');
+  });
+
+  it('repeats a content slide’s layout, freshly built, never its content', async () => {
+    const built = await newSlideLayoutFor('slide-two-columns');
+    const withContent = withNewSlideLayout(deck(['slide-two-columns']), 's1', built);
+    const h = harness(withContent);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const made = added(withContent, h.tab());
+    expect(made.layout).toBe('slide-two-columns');
+    const fresh = onNew(h.tab(), made.id);
+    const first = onNew(withContent, 's1');
+    expect(fresh).toHaveLength(first.length);
+    expect(fresh.every((e) => !first.some((f) => f.id === e.id))).toBe(true);
+  });
+
+  it('takes the slide here, not the last, as the slide it follows', async () => {
+    const start = deck(['slide-statement', 'slide-title']);
+    const h = harness(start, () => 's1');
+    h.edits().addPageLike!('s2', 's1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const pages = pagesOf(h.tab());
+    expect(pages.map((p) => p.id).slice(0, 1)).toEqual(['s1']);
+    expect(pages[1]!.layout).toBe('slide-statement');
+  });
+
+  it('lays out title and content after a slide whose layout is not known', async () => {
+    const start = deck([undefined]);
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    expect(added(start, h.tab()).layout).toBe('slide-bullets');
+  });
+
+  it('adds a blank slide at once for Add Blank Slide', () => {
+    const start = deck(['slide-title']);
+    const h = harness(start);
+    h.edits().addPageLike!('s1', 's1', { blank: true });
+    expect(h.commitTabs).toHaveBeenCalledTimes(1);
+    const made = added(start, h.tab());
+    expect(made.layout).toBeUndefined();
+    expect(onNew(h.tab(), made.id)).toHaveLength(0);
+    expect(h.onLayoutPlaced).not.toHaveBeenCalled();
+  });
+
+  it('inserts a slide below with a layout, by the row’s own slide', async () => {
+    const start = deck(['slide-title', 'slide-statement']);
+    const h = harness(start);
+    h.edits().insertPageLike!('s1', 'below');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const pages = pagesOf(h.tab());
+    expect(pages[1]!.layout).toBe('slide-bullets');
+    expect(pages[2]!.id).toBe('s2');
+  });
+
+  it('adds an infographic page and an article at once, empty, as before', () => {
+    const infographic = harness({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [{ id: 'p1', orientation: 'portrait', kind: 'infographic' }],
+    } as unknown as Tab);
+    infographic.edits().addPageLike!('p1');
+    expect(infographic.commitTabs).toHaveBeenCalledTimes(1);
+    expect(pagesOf(infographic.tab())).toHaveLength(2);
+    expect(infographic.tab().elements).toHaveLength(0);
+    const article = harness({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [{ id: 'a1', orientation: 'portrait', kind: 'article', flow: 'f1' }],
+      articles: {},
+    } as unknown as Tab);
+    article.edits().addPageLike!('a1');
+    expect(article.commitTabs).toHaveBeenCalledTimes(1);
+    expect(pagesOf(article.tab()).every((p) => p.layout === undefined)).toBe(true);
+  });
+
+  it('adds nothing when editing went while the builders loaded', async () => {
+    const start = deck(['slide-title']);
+    let locked = false;
+    const commitTabs = vi.fn();
+    pageEdits({
+      tabId: 't',
+      tab: start,
+      current: pagesOf(start),
+      elements: [],
+      commitTabs,
+      onGoTo: vi.fn(),
+      onLayoutPlaced: vi.fn(),
+      mayEdit: () => !locked,
+    }).addPageLike!('s1');
+    locked = true;
+    await newSlideLayoutFor(undefined);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(commitTabs).not.toHaveBeenCalled();
+  });
+
+  it('leaves the tab as it was when the new slide is gone', async () => {
+    const built = await newSlideLayoutFor(undefined);
+    const tab = deck(['slide-title']);
+    expect(withNewSlideLayout(tab, 'missing', built)).toBe(tab);
+    expect(layoutPlacedTab(tab, 'missing', built.layout, built.build)).toBeNull();
+  });
+});

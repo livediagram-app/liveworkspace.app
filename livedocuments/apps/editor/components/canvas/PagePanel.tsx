@@ -11,6 +11,8 @@ import { isComposingKey } from '@liveworkspace/ui';
 import {
   PAGE_NAME_MAX,
   pageHasOrientation,
+  pageNoun,
+  pagePlaceName,
   pageSizeChoices,
   type LaidOutPage,
 } from '@livedocuments/document';
@@ -148,8 +150,10 @@ export function PagePanel({
     window.addEventListener('wheel', onWheel, { capture: true, passive: true });
     return () => window.removeEventListener('wheel', onWheel, { capture: true });
   }, [onClose]);
-  const placeLabel = `Page ${page.index + 1}`;
-  const title = page.name || titleName || (count > 1 ? placeLabel : 'Page');
+  // The tab's kind word ("Slide 2"; pages-mode.md "Words for a page").
+  const noun = pageNoun(page.kind);
+  const placeLabel = pagePlaceName(page, page.index);
+  const title = page.name || titleName || (count > 1 ? placeLabel : noun);
   // A locked page's panel says so, its name and sections unavailable (docs/specs/007-editor/
   // pages-mode.md "Locking a page"); moving and duplicating it still work. A page of an
   // article another of whose pages is locked is held too, all but its own name.
@@ -161,8 +165,8 @@ export function PagePanel({
         <Callout tone="warning" role="status" className="mx-3 mt-2">
           {selfLocked
             ? mobile
-              ? 'This page is locked. Unlock it below to change it.'
-              : 'This page is locked. Unlock it beside the cog to change it.'
+              ? `This ${noun.toLowerCase()} is locked. Unlock it below to change it.`
+              : `This ${noun.toLowerCase()} is locked. Unlock it beside the cog to change it.`
             : "A page of this article is locked. Unlock it to change the article's pages."}
         </Callout>
       ) : null}
@@ -176,7 +180,8 @@ export function PagePanel({
         <NameField
           key={page.id}
           name={page.name ?? ''}
-          placeholder={titleName ?? (count > 1 ? placeLabel : 'Untitled page')}
+          noun={noun}
+          placeholder={titleName ?? (count > 1 ? placeLabel : `Untitled ${noun.toLowerCase()}`)}
           placeholderIsName={!!titleName}
           onRename={(name) => edit.rename(page.id, name)}
         />
@@ -250,11 +255,14 @@ export function PagePanel({
 // press closes it before the field would blur, so the close commits it too).
 function NameField({
   name,
+  noun,
   placeholder,
   placeholderIsName = false,
   onRename,
 }: {
   name: string;
+  // The tab's kind word: the field is the "Slide name" in a deck.
+  noun: string;
   placeholder: string;
   // The placeholder is the name the page goes by (its article's title), so it reads in the name's
   // own ink rather than as an empty field's hint.
@@ -284,7 +292,7 @@ function NameField({
         value={draft}
         maxLength={PAGE_NAME_MAX}
         placeholder={placeholder}
-        aria-label="Page name"
+        aria-label={`${noun} name`}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {

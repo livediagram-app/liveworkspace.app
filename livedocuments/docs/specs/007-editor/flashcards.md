@@ -41,8 +41,9 @@ The interface says **Flashcards** for the kind and the tab ("Blank Flashcards"),
   **Style** and **Text** ([Article pages](article-pages.md) "Article style"), whose **Page Numbers** row is not offered:
   a card always shows its place.
 - **Title bar**: the label above the card reads its name, then "Flashcard (5:3)" ("Opening · Flashcard (5:3)"): its
-  own name, else its title, so writing a card's title names it ([Pages](pages-mode.md) "Page names"); its
-  cog, lock, Style, Text and Background as on an article page.
+  own name, else its title, so writing a card's title names it ([Pages](pages-mode.md) "Page names"), else its place in
+  the kind word ("Card 2 · Flashcard (5:3)", [Pages](pages-mode.md) "Words for a page"); its cog,
+  lock, Style, Text and Background as on an article page.
 
 ## Text only
 
@@ -145,7 +146,7 @@ side by side shows its cards in a row, as slides stand, with no fan, footer nav 
 ## Flipping
 
 Every way of going to a page goes to a card by flipping, never by gliding the view along a row: the page navigator's
-**Previous page** / **Next page**, the arrow keys, Contents (a press, or Enter), a card's label, a swipe or a pan let
+**Previous Card** / **Next Card**, the arrow keys, Contents (a press, or Enter), a card's label, a swipe or a pan let
 go toward a neighbour, a new card, a duplicate, a split and a delete. The view stays where it is (the card in front
 framed); the card changes.
 

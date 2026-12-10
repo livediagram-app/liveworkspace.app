@@ -89,8 +89,9 @@ describe('a flashcard page', () => {
     expect(pages.map((x) => x.flow)).toEqual(['same', 'b', 'other']);
   });
 
-  it('is labelled by its size alone', () => {
-    expect(pageLabel(card('a'), 0, 3)).toBe('Page 1 · Flashcard (5:3)');
+  // pages-mode.md "Words for a page": a card's place is in the kind word.
+  it("is labelled by its size alone, its place a card's", () => {
+    expect(pageLabel(card('a'), 0, 3)).toBe('Card 1 · Flashcard (5:3)');
     expect(pageLabel({ ...card('a'), name: 'Opening' }, 0, 3)).toBe('Opening · Flashcard (5:3)');
   });
 

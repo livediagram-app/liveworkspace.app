@@ -76,9 +76,9 @@ describe('PageContentsPanel', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     // No page count: the list says it.
     expect(screen.queryByText('3 pages')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Page 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Slide 2/ }));
     expect(h.focusPage).toHaveBeenCalledWith('p2');
-    expect(screen.getByRole('button', { name: /^Page 2/ }).getAttribute('aria-current')).toBe(
+    expect(screen.getByRole('button', { name: /^Slide 2/ }).getAttribute('aria-current')).toBe(
       'page',
     );
     expect(h.onClose).not.toHaveBeenCalled();
@@ -113,19 +113,19 @@ describe('PageContentsPanel', () => {
 
   it("offers each page's actions in its ⋯ menu, an Editor's alone", () => {
     const h = show(3);
-    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Page 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions for Slide 2' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
     expect(h.duplicatePage).toHaveBeenCalledWith('p2');
     expect(h.focusPage).not.toHaveBeenCalled();
     // The popover's compact rows keep Delete in the menu, and the ⋯ under the page's number.
-    expect(screen.queryByRole('button', { name: 'Delete Page 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete Slide 2' })).toBeNull();
     const row = screen.getAllByRole('listitem')[1]!;
     expect(
-      row.querySelector('[aria-label="More Actions for Page 2"]')?.closest('.w-7'),
+      row.querySelector('[aria-label="More Actions for Slide 2"]')?.closest('.w-7'),
     ).not.toBeNull();
     cleanup();
     show(3, false);
-    expect(screen.queryByRole('button', { name: 'More Actions for Page 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More Actions for Slide 2' })).toBeNull();
   });
 
   it('moves between rows with the arrow keys', () => {

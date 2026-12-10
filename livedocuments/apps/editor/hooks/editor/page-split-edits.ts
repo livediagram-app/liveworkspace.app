@@ -7,6 +7,7 @@ import {
   MAX_PAGES,
   nextArticleFlowId,
   nextPageId,
+  pagePlaceName,
   pagesOf,
   withFlashcardSplit,
   withPageSplit,
@@ -55,7 +56,8 @@ export function pageSplitEdits({
     const before = pagesOf(tab);
     const at = before.findIndex((p) => p.id === pageId);
     // The page as its toasts name it: its own name, or where it stands.
-    const named = toastName(before[at]?.name) ?? (at < 0 ? 'This page' : `Page ${at + 1}`);
+    const here = before[at];
+    const named = toastName(here?.name) ?? (here ? pagePlaceName(here, at) : 'This page');
     const split = withPageSplit(tab, pageId);
     const made = split ? split.pages.length - before.length + 1 : 0;
     const first = split?.pages[at]?.id;

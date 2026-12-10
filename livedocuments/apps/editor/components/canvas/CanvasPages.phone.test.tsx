@@ -34,6 +34,7 @@ afterEach(() => {
 });
 
 const pages = layOutPages([newSlidePage('s1')]);
+const BAR_NAME = 'Slide';
 
 const edit = new Proxy(
   { contentCount: () => 1, applyToAllReach: () => 0, canTidy: () => true },
@@ -51,7 +52,8 @@ function view(editable: boolean): PagesModeView {
   } as unknown as PagesModeView;
 }
 
-const bar = () => screen.getByRole('toolbar', { name: 'Page' });
+// Named in the tab's kind word (pages-mode.md "Words for a page"): these are slides.
+const bar = () => screen.getByRole('toolbar', { name: BAR_NAME });
 const names = () =>
   within(bar())
     .getAllByRole('button')
@@ -120,7 +122,7 @@ describe("a page's title bar on a phone", () => {
 
   it('shows a Participant or Viewer no controls', () => {
     render(<CanvasPages view={view(false)} zoom={1} />);
-    expect(screen.queryByRole('toolbar', { name: 'Page' })).toBeNull();
+    expect(screen.queryByRole('toolbar', { name: BAR_NAME })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Appearance' })).toBeNull();
   });
 });

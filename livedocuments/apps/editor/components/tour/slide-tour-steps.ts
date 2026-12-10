@@ -31,7 +31,11 @@ export function slideTourSteps({ phone = false }: TrackOptions = {}): PageTourSt
       },
       'Background',
     ),
-    addPageStep({ id: 'add-page', title: 'Add Slide', body: '+ adds the next slide.' }),
+    addPageStep({
+      id: 'add-page',
+      title: 'Add Slide',
+      body: '+ adds the next slide, laid out for you: title and content after a title slide, else the layout of the slide before.',
+    }),
     contentsRowStep({
       id: 'contents',
       title: 'Your Slides',

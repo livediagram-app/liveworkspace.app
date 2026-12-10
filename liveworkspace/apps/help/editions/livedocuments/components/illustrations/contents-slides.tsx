@@ -1,6 +1,6 @@
 // The deck in Contents (docs/specs/007-editor/pages-mode.md "A page's place in the deck lives in Contents"): the
 // sidebar's filmstrip of slides in the show's order, a slide hidden from the show under its veil, and one page's ⋯
-// menu with its place in the show (Present From Here, Hide in Slides) after Page Settings. Composed from the shared
+// menu with its place in the show (Present From Here, Hide in Slides) after Slide Settings. Composed from the shared
 // primitives, with raw shapes for the filmstrip pictures.
 import { Scene, Label, Menu, TextBar } from '@liveworkspace/help-site/art/primitives';
 
@@ -106,7 +106,7 @@ export function ContentsSlidesMenu() {
         y={118}
         w={190}
         items={[
-          'Page Settings',
+          'Slide Settings',
           'Present From Here',
           'Hide in Slides',
           'Duplicate',
