@@ -1330,6 +1330,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <circle cx="18.5" cy="17" r="2.5" />
     </Glyph>
   ),
+  // A shape tinted by a rule, joined to a table's row: a shape following a plan's data.
+  'data-links': (
+    <Glyph>
+      <rect x="2.5" y="5" width="9" height="7" rx="1.5" />
+      <path d="M11.5 8.5h3" />
+      <rect x="14.5" y="4" width="7" height="16" rx="1" />
+      <path d="M14.5 8.5h7M14.5 12.5h7M14.5 16.5h7" />
+      <circle cx="7" cy="16.5" r="2" />
+    </Glyph>
+  ),
   'choosing-fonts': (
     <Glyph>
       <path d="M3 17.5L8 6.5l5 11" />
