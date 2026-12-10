@@ -201,6 +201,10 @@ describe('the Walkthroughs row in Tools', () => {
     );
     expect(row?.textContent).toContain('Walkthroughs');
     expect(row?.querySelector('[data-tools-aside]')?.textContent).toContain('1');
+    // Tools' one count badge, its spoken label naming what it counts (Work Tracker 1675).
+    expect(row?.querySelector('[data-tools-count]')?.getAttribute('aria-label')).toBe(
+      '1 walkthrough',
+    );
     fireEvent.click(row!);
     expect(bandLine()).toContain('Play a recorded talk-through.');
   });

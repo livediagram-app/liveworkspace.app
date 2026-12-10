@@ -126,11 +126,13 @@ describe('the Automations button', () => {
     expect(listAutomations).toHaveBeenCalledOnce();
     expect(toolsButton().getAttribute('aria-label')).toBe('Tools, a rule is paused');
     expect(document.querySelector('[data-tools-attention="amber"]')).toBeTruthy();
-    automationsRow();
-    expect(document.querySelector('[data-automations-count]')).toBeNull();
+    // Off, it still counts: every rule set up (Work Tracker 1675), amber while it is paused.
+    const badge = automationsRow()!.querySelector('[data-tools-count]')!;
+    expect(badge.getAttribute('aria-label')).toBe('1 rule');
+    expect(badge.innerHTML).toContain('bg-amber-500');
   });
 
-  it('counts the rules that are on in a badge, amber while one is paused, and none at 0', async () => {
+  it('counts every rule set up in a badge, amber while one is paused', async () => {
     listAutomations.mockResolvedValue({
       rules: [
         rule({ id: 'a', enabled: true }),
@@ -144,11 +146,12 @@ describe('the Automations button', () => {
     await act(async () => vi.advanceTimersByTime(AUTOMATIONS_FIRST_READ_MS));
     expect(toolsButton().getAttribute('aria-label')).toBe('Tools, a rule is paused');
     automationsRow();
-    const badge = document.querySelector('[data-automations-count]')!;
-    expect(badge.textContent).toBe('2');
-    expect(badge.className).toContain('bg-amber-500');
+    const badge = document.querySelector('[data-tools-count]')!;
+    expect(badge.textContent).toBe('3');
+    expect(badge.getAttribute('aria-label')).toBe('3 rules');
+    expect(badge.innerHTML).toContain('bg-amber-500');
     // Dark text on the amber, readable in both themes (white on amber-500 is 2.1:1).
-    expect(badge.className).toContain('text-amber-950');
+    expect(badge.innerHTML).toContain('text-amber-950');
   });
 
   it('asks to sync a plan kept Offline first, as Share does, then goes on to the screen', async () => {

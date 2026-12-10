@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The door (blueprint ui.md "The door"): the host gives the footer its row and draws the app's screen or gate; the
-// row counts the rules that are on, turns amber for one that paused, and opens whichever stands before the person.
+// row counts the rules set up, on or off, turns amber for one that paused, and opens whichever stands before the person.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePublishLocalMoveShowing } from '@liveworkspace/workbench/lib/offline/local-move-showing';
@@ -12,6 +12,7 @@ import {
   type AutomationsScreenProps,
 } from './AutomationsHost';
 import { automationsSignInHref, AutomationsSyncGate } from './AutomationsSyncGate';
+import { ToolCountBadge } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { useAutomationsToolsItem } from './automations-tools-item';
 import type { AutomationsScope } from './kit';
 import { fakeClient, fakeKit, fakeRule, SCOPE, type FakeClient } from './test/fake-kit';
@@ -24,7 +25,7 @@ function Row() {
   return (
     <button type="button" data-attention={item.attention} onClick={() => item.onSelect(null)}>
       {item.label} {item.description} {item.badges?.join(',')}
-      {item.aside}
+      {item.count ? <ToolCountBadge count={item.count} /> : null}
     </button>
   );
 }
@@ -92,7 +93,7 @@ describe('the host and the footer’s row', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('reads the list once the item has settled, and counts the rules that are on', async () => {
+  it('reads the list once the item has settled, and counts every rule set up, on or off', async () => {
     vi.useFakeTimers();
     const client = fakeClient([
       fakeRule(),
@@ -105,19 +106,30 @@ describe('the host and the footer’s row', () => {
       await vi.advanceTimersByTimeAsync(AUTOMATIONS_FIRST_READ_MS);
     });
     expect(client.list).toHaveBeenCalledTimes(1);
-    const count = document.querySelector('[data-automations-count]')!;
-    expect(count.getAttribute('aria-label')).toBe('2 on');
-    // A rule paused itself: the row turns amber.
+    const count = document.querySelector('[data-tools-count]')!;
+    expect(count.getAttribute('aria-label')).toBe('3 rules');
+    // A rule paused itself: the count and the row turn amber.
+    expect(count.innerHTML).toContain('bg-amber-500');
     expect(screen.getByRole('button', { name: /Automations…/ }).dataset.attention).toBe('amber');
   });
 
-  it('shows no count for no rule on, and caps a long one', async () => {
-    const none = fakeClient([fakeRule({ enabled: false })]);
+  it('counts a rule that is off, shows no count with no rule, and caps a long one', async () => {
+    const off = fakeClient([fakeRule({ enabled: false })]);
+    host(off, SCOPE);
+    await act(async () => {
+      await readAutomations(off, SCOPE);
+    });
+    const one = document.querySelector('[data-tools-count]')!;
+    expect(one.getAttribute('aria-label')).toBe('1 rule');
+    expect(one.innerHTML).toContain('bg-brand-700');
+    cleanup();
+    forgetAutomations();
+    const none = fakeClient([]);
     host(none, SCOPE);
     await act(async () => {
       await readAutomations(none, SCOPE);
     });
-    expect(document.querySelector('[data-automations-count]')).toBeNull();
+    expect(document.querySelector('[data-tools-count]')).toBeNull();
     cleanup();
     forgetAutomations();
     const many = fakeClient(Array.from({ length: 120 }, (_, i) => fakeRule({ id: `r${i}` })));
@@ -125,7 +137,7 @@ describe('the host and the footer’s row', () => {
     await act(async () => {
       await readAutomations(many, SCOPE);
     });
-    expect(document.querySelector('[data-automations-count]')!.textContent).toBe('99+');
+    expect(document.querySelector('[data-tools-count]')!.textContent).toBe('99+');
   });
 
   it('opens the gate while the item must sync, then the screen once it has', () => {
