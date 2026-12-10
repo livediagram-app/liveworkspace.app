@@ -138,6 +138,52 @@ describe('POST /api/ask, before any model is called', () => {
       message: 'This plan has no text to answer from yet. Add some and ask again.',
     });
   });
+
+  it('says a question from Search with nothing to look through in its own words', async () => {
+    const res = await serveAsk(
+      doorOf({ request: post({ question: 'Anything?', passages: [], purpose: 'find' }) }),
+    );
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({
+      error: 'ask_nothing_to_read',
+      message: ASK_WORDS.nothingToFind,
+    });
+  });
+});
+
+describe('POST /api/ask from Search (purpose find)', () => {
+  it("answers on the finder's instructions, with no earlier turns and no item", async () => {
+    const builtIn = builtInOf({ response: '<answer>The Retry Queue [2].</answer>' });
+    const res = await serveAsk(
+      doorOf({
+        builtIn,
+        request: post({
+          question: 'where do retries go',
+          passages,
+          purpose: 'find',
+          turns: [{ question: 'Earlier?', answer: 'Earlier answer.' }],
+        }),
+      }),
+    );
+    const events = await eventsOf(res);
+    expect(events.at(-1)).toMatchObject({
+      type: 'done',
+      text: 'The Retry Queue [1].',
+      sources: [{ ...passages[1], number: 1 }],
+    });
+    const [, input] = builtIn.run.mock.calls[0] as unknown as [
+      string,
+      { messages: { role: string; content: string }[] },
+    ];
+    expect(input.messages[0]!.content).toContain('find something in their workspace');
+    expect(JSON.stringify(input.messages)).not.toContain('Earlier answer');
+    expect(
+      logged.some(
+        ([line, data]) =>
+          line === '[ask] answered' && (data as { purpose: string }).purpose === 'find',
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('POST /api/ask on built-in AI', () => {

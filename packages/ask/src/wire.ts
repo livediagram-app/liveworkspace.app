@@ -8,6 +8,11 @@ import type { AskTurn } from './request';
 
 export const ASK_PATH = 'ask';
 
+/** What a server with no built-in AI says to a question with no key (`503 ask_unavailable`): no AI answers here at
+ *  all, so Ask from Search keeps saying so on its row. */
+export const ASK_NOT_SET_UP =
+  "Built-in AI isn't set up on this server. Add your own AI key in Settings to ask.";
+
 export type AskRequestBody = {
   question: string;
   passages: AskPassage[];
@@ -19,7 +24,13 @@ export type AskRequestBody = {
   ai?: 'built-in';
   /** The open item, read with Pro on only, to learn who pays a built-in question's AI credit (the index's word). */
   itemId?: string;
+  /** `find`: a question from the universal search panel (ask.md "Ask from Search"): the passages are what the
+   *  panel's search could show, and the model says which of them the person is looking for. */
+  purpose?: AskPurpose;
 };
+
+/** What a question is for: about the open item (the default), or finding something from Search. */
+export type AskPurpose = 'item' | 'find';
 
 /** Which AI answered: built-in AI, or the provider of the key. */
 export type AskProvider = 'built-in' | 'anthropic' | 'openai';
