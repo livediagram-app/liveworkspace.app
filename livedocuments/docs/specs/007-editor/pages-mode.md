@@ -1347,7 +1347,9 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
   its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
   page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (580 px,
-  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet.
+  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet, its
+  search and category chips fixed at the top and the tiles alone scrolling below them (one scroll, never the sheet's
+  and the gallery's at once), filling the sheet as it is dragged taller.
   Hovering a tile previews it on the page; pressing one places it (over anything there, at once)
   and closes the popover; closing it takes any preview away. Opening it is tracked as
   `UI / Opened / PageLayoutsButton`. These pages' panels hold no Layouts tab: the button is their
