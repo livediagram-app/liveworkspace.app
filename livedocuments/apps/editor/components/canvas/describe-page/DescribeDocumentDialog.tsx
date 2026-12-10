@@ -35,7 +35,7 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DESCRIBE_BODY_SWITCHED, DESCRIBE_PAGE_SLOW_MS } from './DescribePageDialog';
 import { describeDocumentHeroArt } from './DescribeDocumentHeroArt';
 import { DescribeBuildList } from './DescribeBuildList';
-import { DescribeOutline } from './DescribeOutline';
+import { DescribeOutline, FIELD_SELECT } from './DescribeOutline';
 import {
   buildLabel,
   DESCRIBE_DOCUMENT_LINE,
@@ -325,7 +325,7 @@ export function DescribeDocumentDialog({
                     <label className="flex flex-col gap-1">
                       <span className={FIELD_LABEL}>Length</span>
                       <Select
-                        size="sm"
+                        selectClassName={FIELD_SELECT}
                         value={pages === null ? 'auto' : String(pages)}
                         disabled={busy}
                         onChange={(e) =>
@@ -356,7 +356,7 @@ export function DescribeDocumentDialog({
                     <label className="flex flex-col gap-1">
                       <span className={FIELD_LABEL}>Tone</span>
                       <Select
-                        size="sm"
+                        selectClassName={FIELD_SELECT}
                         value={tone}
                         disabled={busy}
                         onChange={(e) => setTone(e.target.value as DocumentDraftTone)}

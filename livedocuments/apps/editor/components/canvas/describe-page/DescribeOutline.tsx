@@ -29,6 +29,10 @@ import {
 } from '@livedocuments/ui';
 import { DESCRIBE_DOCUMENT_WORDS } from './describe-document-words';
 
+// A select beside a text field (Length and Tone by Audience, the Look by the Title) stands as tall as the field, so their
+// labels and edges line up: 38 px, and 41 px on a phone, where every field's type is 16 px (globals.css).
+export const FIELD_SELECT = 'h-[38px] text-[13px] max-sm:h-[41px]';
+
 const ACTION =
   'flex size-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-35 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100';
 
@@ -119,6 +123,7 @@ function OutlineRow({
           value={row.title}
           maxLength={DOCUMENT_DRAFT_TITLE_MAX}
           readOnly={locked || regenerating}
+          placeholder={`${noun[0]!.toUpperCase()}${noun.slice(1)} title`}
           onChange={(e) => onChange({ ...row, title: e.target.value })}
           className="font-medium"
         />
@@ -223,11 +228,10 @@ export function DescribeOutline({
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-medium text-slate-600 dark:text-slate-300">Look</span>
             <Select
-              size="sm"
               value={outline.style}
               disabled={locked}
               onChange={(e) => onOutline({ ...outline, style: e.target.value })}
-              selectClassName="min-w-[10rem]"
+              selectClassName={`min-w-[10rem] ${FIELD_SELECT}`}
             >
               {STYLE_RECIPES.map((r) => (
                 <option key={r.id} value={r.id}>
