@@ -26,7 +26,8 @@ import {
   useStripPopover,
 } from '@liveworkspace/workbench/components/palette/ToolbarStripPopover';
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
-import { useStripCrowded } from '@liveworkspace/workbench/components/palette/useStripCrowded';
+import { useStripCrowding } from '@liveworkspace/workbench/components/palette/useStripCrowded';
+import { CORNER_CARD_EVENT } from '@liveworkspace/workbench/components/canvas/menu-join';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import {
@@ -138,6 +139,14 @@ export type AvatarPaletteProps = AvatarPaletteActions & {
   speechCooling?: boolean;
 };
 
+// How far from the window's right edge a strip must end to clear the top-right corner card: its left edge and 16px.
+function cornerClear(): number {
+  const left = document
+    .querySelector<HTMLElement>('[data-corner-row]')
+    ?.getBoundingClientRect().left;
+  return left ? Math.ceil(window.innerWidth - left + 16) : 0;
+}
+
 export function AvatarPalette(props: AvatarPaletteProps) {
   const { hidden, leading, onSendMessage } = props;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -157,8 +166,45 @@ export function AvatarPalette(props: AvatarPaletteProps) {
     categoriesKey: `${CATEGORIES.map((c) => c.label).join('|')}#${props.editWalk ? 'toggle' : ''}`,
     scale,
   });
+  // Too wide for the room between the menu box and the corner card even without its names (a tablet, a narrow
+  // window), the strip ran under the corner card and hid React and Say. Then it stands in that gap and its look and
+  // actions swipe as a phone's do, Say and the toggle staying put, until the gap could take the whole strip again.
+  const [railed, setRailed] = useState(false);
+  // The card is drawn afresh as the strip gives way (CardWidth), so the crowding measures the new one.
+  const crowding = useStripCrowding(cardRef, leading == null, railed);
+  const [railRight, setRailRight] = useState(0);
+  // The strip's whole width, measured only while it stands whole: the strip that gave way fits the gap, so judging by
+  // its own width would flip it back and forth.
+  const wholeWidth = useRef(0);
+  useLayoutEffect(() => {
+    if (swipe || !cardRef.current || typeof ResizeObserver === 'undefined') return;
+    // Read the card afresh each time: the strip's card is replaced as the bar settles.
+    const measure = () => {
+      const card = cardRef.current;
+      if (!card?.isConnected) return;
+      if (!card.querySelector(':scope > [data-strip-rail]'))
+        wholeWidth.current = card.getBoundingClientRect().width;
+      const menu =
+        document.querySelector<HTMLElement>('[data-toolbar-menu]')?.getBoundingClientRect().right ??
+        0;
+      const right = cornerClear();
+      setRailRight(right);
+      setRailed(wholeWidth.current > window.innerWidth - right - (menu ? menu + 16 : 0));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(cardRef.current);
+    window.addEventListener('resize', measure);
+    window.addEventListener(CORNER_CARD_EVENT, measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener(CORNER_CARD_EVENT, measure);
+    };
+  }, [swipe, hidden, railed]);
+  const rail = swipe || railed;
   const barLabels = fittedLabels || swipe;
-  const crowded = useStripCrowded(cardRef, leading == null);
+  const crowded = crowding.crowded && !railed;
   const open = CATEGORIES.find((c) => c.id === bar.openId) ?? null;
   // The preview card: a desktop's, while a flyout is open, where the window has room right of it. Measured when the
   // flyout opens or moves and on a resize, never per frame.
@@ -256,7 +302,15 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       data-toolbar-palette=""
       data-region="palette"
       data-panel-translucent=""
-      {...stripRootLayout({ scale, crowded, popoverOpen: bar.popover.open || say.open, hidden })}
+      {...stripRootLayout({
+        scale,
+        crowded,
+        popoverOpen: bar.popover.open || say.open,
+        hidden,
+        between: railed
+          ? { clear: crowding.clear, clearRight: Math.max(railRight, crowding.clearRight) }
+          : undefined,
+      })}
       onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -264,21 +318,21 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       }}
     >
       <StripRow leading={leading} leadingRef={leadingRef}>
-        <CardWidth swipe={swipe}>
+        <CardWidth swipe={rail}>
           <div
             ref={cardRef}
             data-tour-id="palette"
             data-floating-panel=""
             data-split-chrome=""
             className={`${
-              swipe ? `${CARD_CLASS} min-w-0 [&>:not([data-strip-rail])]:shrink-0` : CARD_CLASS
+              rail ? `${CARD_CLASS} min-w-0 [&>:not([data-strip-rail])]:shrink-0` : CARD_CLASS
             }`}
           >
             {/* An Editor's Edit | Walk toggle, first, so it stays put as the building strip gives way to this one
                 (docs/specs/008-canvas/avatar-mode.md "The Edit | Walk toggle"). */}
             {props.editWalk ?? null}
-            {/* On a phone the look and the actions swipe together; Say stays put. */}
-            {swipe ? (
+            {/* On a phone, or where the strip gave way, the look and the actions swipe together; Say stays put. */}
+            {rail ? (
               <div data-strip-rail="" className={`flex min-w-0 items-center ${STRIP_RAIL_SCROLL}`}>
                 {groups}
               </div>

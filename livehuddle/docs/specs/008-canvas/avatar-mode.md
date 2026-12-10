@@ -196,6 +196,10 @@ preview card's 3D character, and held the Status flyout at low contrast for abou
   "On mobile, in the palette, always include labels for the buttons and categories, it scrolls so its not an issue
   that they don't all fit on screen"); the Edit | Walk toggle stays glyphs alone. A flyout spans the screen between
   the gutters.
+- **Where the strip can't fit** between the menu card and the top-right corner card even without its names (a tablet
+  at 768 to 1024 px, a narrow window), it stands in that gap instead of running under the corner card, and its look
+  and action buttons swipe as a phone's do, the toggle and Say staying put, its names still dropped. It stands whole
+  again once the gap could take the whole strip.
 - **Hover cards**: none on the category buttons (the flyout names itself, as on the building strip); Randomise,
   Say and every [Call dock](#the-call-dock) button have one.
 
