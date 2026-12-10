@@ -1415,7 +1415,9 @@ canvas's ink.
   shows round or through it; only its inner top corner is rounded, and a border and a soft shadow
   part it from the canvas. It has no header of its own: the list starts at its top, and its foot
   holds an Editor's **Add Page** and, after it, **Describe a Page**'s AI button ([Describe a Page](describe-a-page.md)
-  "The button"), with **Contents Options** to their right (a square button the height of Add Page, a
+  "The button"), with **Contents Options** to their right. A foot too narrow for Add Page's whole name (a tablet's
+  narrower sidebar beside a deck's menu chevron) shows **+ Add** alone, never a name cut short ("Add ..."); its
+  accessible name and tooltip still say the kind (Add Slide) (a square button the height of Add Page, a
   cog glyph; tooltip "Contents Options"; tinted while its menu is open). It opens a small menu above it
   (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages** (**Stack
   Slides** in a deck, **Stack Cards** in flashcards: the tab's kind word, "Words for a page"), a switch
