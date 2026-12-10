@@ -4064,6 +4064,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         ]
       },
+      "guest": {
+        "const": true,
+        "type": "boolean"
+      },
+      "included": {
+        "type": "boolean"
+      },
+      "owner": {
+        "type": "string"
+      },
       "types": {
         "items": {
           "$ref": "#/components/schemas/CalendarFeedType"
@@ -11531,6 +11541,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "null"
           }
         ]
+      },
+      "guest": {
+        "const": true,
+        "type": "boolean"
+      },
+      "included": {
+        "type": "boolean"
+      },
+      "owner": {
+        "type": "string"
       }
     },
     "required": [
