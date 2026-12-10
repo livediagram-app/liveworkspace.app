@@ -34,6 +34,11 @@ vi.mock('@/app/document/[id]/EditorContext', () => ({
 vi.mock('@/components/knowledge/useThisKnowledgebaseSearch', () => ({
   useThisKnowledgebaseSearch: () => undefined,
 }));
+// Ask from Search's door is this knowledgebase's Ask (useKnowledgeSearchAsk.test covers it).
+const askDoor = vi.hoisted(() => ({ unavailable: null, ask: () => new Promise(() => {}) }));
+vi.mock('@/components/panels/useKnowledgeSearchAsk', () => ({
+  useKnowledgeSearchAsk: () => askDoor,
+}));
 vi.mock('@/hooks/canvas/useEditorCommands', () => ({
   useEditorCommands: () => ({ commandItems: [], runCommand: vi.fn() }),
 }));
@@ -47,6 +52,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 // The editor's search panel (docs/specs/008-canvas/canvas-and-palette.md "Search panel").
 describe('EditorSearchPanel', () => {
+  it('hands the panel this knowledgebase’s Ask as its Ask AI door', () => {
+    render(<EditorSearchPanel />);
+    expect(panelProps.current?.askAi).toEqual({ door: askDoor });
+  });
+
   it('opens a picked personal folder on the Explorer page', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { origin: 'https://example.test', assign });
