@@ -694,6 +694,31 @@ pageHasOrientation(page)`); `PagePanelTab` is `'page'` alone, kept for `requestP
   `data-add-page-like`, named `addAnotherLabel(last)`), calling `onAddLike(last.id)`
   (`edit.addPageLike`): another page of the last page's kind, which is the tab's (spec "One kind a
   tab"). There is no chooser of kinds.
+- **A new slide's layout** (spec "A new slide's layout", Work Tracker 1653): `pageEdits`' `addPageLike(pageId, after,
+{ blank })` and `insertPageLike(pageId, where)` make their page through one `make(t, slide)` (`pageAddedLike` /
+  `pageInsertedLike`, `edited`, `themed`, then `withNewSlideLayout` when `slide`). `addSlideWithLayout(beside, blank,
+make, then)` returns false (the caller commits `make(t, null)` at once, as before) unless `beside` is a slide and
+  not `blank`; else it awaits `newSlideLayoutFor(beside.layout)` (`apps/editor/hooks/editor/new-slide-layout.ts`:
+  `layoutBuilder()` from `page-layout-place.ts` and `nextSlideLayout` from `@livedocuments/templates/page-layout-build`,
+  the one lazy chunk), then, while `takesEdits()`, commits `make(t, slide)` as one edit and calls `onLayoutPlaced()`
+  and `onGoTo(id)`. A failed load logs `[page] new slide layout failed to load` and commits `make(t, null)`. `beside`
+  is `page(after) ?? source` for Add Slide, the row's own page for Insert.
+- `nextSlideLayout(previous)` (`packages/templates/src/next-slide-layout.ts`): `TITLE_AND_CONTENT_LAYOUT`
+  (`'slide-bullets'`) when `previous` is absent, in `TITLE_SLIDE_LAYOUTS` (`slide-title`, `slide-section`,
+  `slide-keynote`, `slide-title-image`) or not a `SLIDE_LAYOUTS` id; else `previous`.
+- `withNewSlideLayout(tab, id, { layout, build })` = `layoutPlacedTab(tab, id, layout, build)` (no content to carry:
+  the page is new) then `withLayoutMarked`. `withLayoutMarked(tab, pageId, layout)` (`page-layout-place.ts`) =
+  `pagesWithLayout(pagesOf(tab), pageId, layout)` (`packages/document/src/page-noun.ts`; the same tab when nothing
+  changes); also the `mark` handed to `createPageLayoutPreview`, so a gallery press remembers its layout.
+- `Page.layout`: `parsePageFields` keeps it on a slide page when `isPageLayoutRef` (1 to 64 of `a`-`z`, `0`-`9`,
+  `-`, read by char codes); every other kind drops it. `newSlidePage` never copies it; `withDuplicatedPage` spreads it.
+- **Words for a page** (spec "Words for a page", Work Tracker 1654): `pageNoun(kind)` (`packages/document/src/page-noun.ts`)
+  is `'Slide'` for `slide`, `'Card'` for `flashcard`, else `'Page'`; `pagePlaceName(page, index)` is `` `${noun} ${index + 1}` ``.
+  Read by `addAnotherLabel` / `addPageLabel` (`apps/editor/lib/add-page-labels.ts`), `contentsRows` (`name` and the
+  row's `noun`), `PagePanel` (title, placeholder `Untitled <noun>`, lock callout), `PageNavigatorClusterStrip` (from
+  `useCurrentPageKind`), `PageSheetTitleBar` (`PageTitleBar` `label`), `pageLabel`, and the Tidy Up, split and
+  background-copy toasts. The shared `pageRowModel({ noun })` labels `Insert <noun> Above` / `Below`, and
+  `PageRowMenu` `<noun> Settings` and its descriptions; `usePageContents` hands it `row.noun`.
 - **One kind a tab**: `tabPageKind(pages)` (`packages/document/src/page.ts`) = `pageKindOf(pages[0])`,
   infographic for no pages; `pageAdded` refuses `kind_not_offered` when `kind !== tabPageKind(pages)`
   and the tab has a page, before the room check. `pageAddedLike` and `pageDuplicated` copy a page's
@@ -796,7 +821,7 @@ next), ownerId)`; the editor follows the cache (`useEditorPreferences`). Setting
 - **Row tools** (`../packages/workbench/src/components/canvas/PageRowMenu.tsx`):
   - `pageRowModel` gives `{ groups, remove }`: groups in order `[settings]`, `extra`,
     `[duplicate, moveUp, moveDown, lock]`, each left out when empty. Keys and labels: `settings`
-    "Page Settings" (`lucideSettings`), `duplicate` "Duplicate" (`lucideCopy`), `move-up` "Move Up"
+    "Page Settings" (`<noun> Settings`, "Slide Settings" in a deck; `lucideSettings`), `duplicate` "Duplicate" (`lucideCopy`), `move-up` "Move Up"
     (`lucideArrowUp`), `move-down` "Move Down" (`lucideArrowDown`), `lock` "Lock" (`lucideLock`) or
     "Unlock" (`lucideLockOpen`).
   - `usePageRowMenu()`: one `{ id, anchor }` (or null) for the whole list, so one `PortalMenu`
@@ -829,10 +854,15 @@ next), ownerId)`; the editor follows the cache (`useEditorPreferences`). Setting
   grip at the row's end as before, the ⋯'s wrapper and the grip each wearing
   `rowToolsReveal(menu open)`, so the two appear together. Without `edit` neither column holds a control.
 - **Add Page**: `ContentsAddPage` is one wide button (`data-contents-add`,
-  **Add Page** with `lucidePlus`, its tooltip `addAnotherLabel(lastPage)`) that calls `addLike()`
+  `addPageLabel(lastPage)` with `lucidePlus`, its tooltip `addAnotherLabel(lastPage)`) that calls `addLike()`
   (`edit.addPageLike(lastPage.id)`), or `add('infographic')` with no last page (a tab with no
   pages is infographic). At the limit it is
-  disabled, the limit in its tooltip.
+  disabled, the limit in its tooltip. On a slide tab (`pageKindOf(lastPage) === 'slide'`, with `addLike`)
+  `ContentsAddMenu` (`apps/editor/components/canvas/ContentsAddMenu.tsx`) follows it: a 30 x 38 px chevron
+  (`lucideChevronUp`, `data-contents-add-menu`, `aria-haspopup="menu"`, Tooltip and name `ADD_SLIDE_MENU`, disabled
+  with Add Slide at the limit) toggling a `PortalMenu` (`placement="above"`) of two `MenuActionRow plain` rows:
+  **Add Slide** (`lucidePanelTop`, `addLike()`) and **Add Blank Slide** (`lucideSquare`, `addLike({ blank: true })`).
+  The shared `usePageContents`' `addLike(opts?)` passes `opts` to `addPageLike(lastPage.id, current, opts)`.
 - **Pictures**: `usePageContents` draws only rows an `IntersectionObserver` (root the list,
   `CONTENTS_DRAW_AHEAD_PX` margin) has seen, every row without one; `usePageThumbnails` holds its
   inputs until they rest `settleMs` (the sidebar's `CONTENTS_SIDEBAR_SETTLE_MS`, the popover's 0),

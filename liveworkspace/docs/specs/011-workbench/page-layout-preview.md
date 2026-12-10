@@ -39,3 +39,11 @@ so no preview; the preview is the hovering person's alone and never reaches anyo
 One copy in `packages/workbench` (`createPageLayoutPreview`), given each product's placing function, its builders and
 its telemetry; the products keep only their placer, which binds their own document model. See the
 [blueprint](blueprints/page-layout-preview.md).
+
+## A page remembers its layout
+
+A product may hand in `mark`, which the placed tab passes through on either path a press takes (the hover's elements
+or a fresh build), so the page can remember which layout it last wore: livedocuments' slides do (`Page.layout`), and
+Add Slide reads it to lay out the next slide (livedocuments' pages-mode.md "A new slide's layout"). The builders
+themselves are handed back as `layoutBuilder`, so a product can place a layout on a page it is making in the same
+edit, sharing the one load with the hover and the press. livedesign hands in neither and is unchanged.
