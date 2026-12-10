@@ -176,7 +176,10 @@ export function useTabCanvas(deps: TabCanvasDeps) {
   ) => {
     if (editsBlocked) return;
     commitTabs((ts) => ts.map((t) => (t.id === activeId ? restyle(t) : t)));
-    track('Tab', 'Changed', type);
+    // Each named outright, so the telemetry dashboard finds its chart (Brand Kits Worn).
+    if (type === 'BrandKit') track('Tab', 'Changed', 'BrandKit');
+    else if (type === 'BrandFonts') track('Tab', 'Changed', 'BrandFonts');
+    else track('Tab', 'Changed', 'BrandLogo');
   };
 
   // Tab default text size (docs/specs/004-interface-design/fonts.md): seeded onto NEW palette elements.

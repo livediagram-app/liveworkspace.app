@@ -49,7 +49,9 @@ export function kitTheme(id: string | undefined): ThemeDefinition | undefined {
   const c = kitThemeColours(id);
   if (!c) return undefined;
   return {
-    id: id as KitThemeId,
+    // Its own id, which names no catalogue theme: every product's ThemeDefinition keeps its catalogue's id type, and
+    // reads a kit's only by looking it up (isKitThemeId), so the id is carried through as that type.
+    id: id as ThemeDefinition['id'],
     label: KIT_THEME_LABEL,
     backgroundColor: c.light,
     backgroundPattern: 'grid',

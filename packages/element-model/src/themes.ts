@@ -9,7 +9,7 @@ import type { Element } from './element';
 import { themeHalf } from './theme-halves';
 import { rederiveColorPresetForTheme, rederiveTablePresetForTheme } from './theme-presets';
 import { isAccentBarShape } from './web-components';
-import { kitTheme, type KitThemeId } from './kit-theme';
+import { kitTheme } from './kit-theme';
 import { BOARD_THEMES, DEFAULT_SCHEME_DARK, DEFAULT_SCHEME_LIGHT, THEMES } from './themes-data';
 export { BOARD_THEMES, THEMES, DEFAULT_SCHEME_LIGHT, DEFAULT_SCHEME_DARK };
 
@@ -95,8 +95,7 @@ export type ThemePaletteEntry = {
 type ShapeColourOverride = { fill?: string; stroke?: string; text?: string };
 
 export type ThemeDefinition = {
-  // A built-in theme's id, or a brand kit's (kit-theme.ts), which names its colours.
-  id: ThemeId | BoardThemeId | KitThemeId;
+  id: ThemeId | BoardThemeId;
   label: string;
   // Backdrop.
   backgroundColor: string;
