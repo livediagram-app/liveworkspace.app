@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Add as a connected tab's memory (connected-tabs.md "Linked from a Send to", "Remembered"): both switches on the first
 // time, then as last left for each kind of destination; a storage that fails or holds junk forgets, never fails.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   LINK_TABS_FIRST,
   LINK_TABS_MEMORY_KEY,
@@ -77,6 +77,16 @@ describe('link tabs memory', () => {
       expect(recallLinkTabs('knowledge')).toEqual(LINK_TABS_FIRST);
     } finally {
       Object.defineProperty(window, 'localStorage', held);
+    }
+  });
+
+  it('forgets where there is no browser storage at all (the server)', () => {
+    vi.stubGlobal('localStorage', undefined);
+    try {
+      expect(recallLinkTabs('plan')).toEqual(LINK_TABS_FIRST);
+      expect(() => rememberLinkTabs('plan', { on: false, both: false })).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });
