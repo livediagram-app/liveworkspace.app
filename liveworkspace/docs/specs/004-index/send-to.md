@@ -134,9 +134,13 @@ built-in AI, each step (the outline, each page) one of the day's built-in questi
 
 ## Keyboard, screen readers and touch
 
-- The tiles are buttons in a group named "Destinations", reached by Tab, moved between by the arrow keys; Enter and
-  Space choose. A greyed tile stays focusable and is announced with its reason (`aria-disabled`, its line its
-  description). Escape closes the dialog, or goes back from a step.
+- The tiles are buttons in a group named "Destinations", reached by Tab, and moved between as the grid they are drawn
+  in: Left and Right move across and wrap round (the last tile to the first), Up and Down move a row and stop at the
+  edge (Down from Plan is Slide Deck), Home and End go to the first and last tile. On a phone, where the tiles are one
+  column, Up and Down step one tile. Enter and Space choose. A greyed tile stays focusable and is announced with its
+  reason (`aria-disabled`, its line its description).
+- Escape closes the dialog, or goes back from a step. Back or Escape from a step puts focus on the tile that opened
+  it, not on Close.
 - The menu row is "Send To", with the mark every menu row that opens a dialog carries (as Resources), and it is
   announced as opening a dialog; the toolbar button is "Send selected elements to another app".
 - On a phone the dialog is a bottom sheet, the tiles one column, every target at least 44 px.

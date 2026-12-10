@@ -27,7 +27,7 @@ vi.mock('../send-to-plan/send-menu-item', () => plan);
 vi.mock('../../bindings', () => ({ workbench: { track } }));
 
 import { SendToButton } from './SendToButton';
-import { SendToDialog, type SendToSession } from './SendToDialog';
+import { SendToDialog, tileAfterKey, tileColumns, type SendToSession } from './SendToDialog';
 import { draftCost, draftSteps } from './SendToDocumentStep';
 import { SendToHost } from './SendToHost';
 import { onSendTo, openSendTo, type SendToAsk } from './send-to-entry';
@@ -97,6 +97,14 @@ function setup(
   return { onClose, client };
 }
 
+// A matchMedia answering every query alike, with the listener calls the dialog's hooks make.
+const media = (matches: boolean) => (query: string) => ({
+  matches,
+  media: query,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+});
+
 const tile = (name: string) =>
   screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) });
 
@@ -138,23 +146,64 @@ describe('the tiles', () => {
     expect(tile('Infographic').textContent).toContain('Sign in to send these');
   });
 
-  it('moves between the tiles with the arrow keys, wrapping round', () => {
+  it('moves through the tiles as a grid: rows with Up and Down, across with wrapping, Home and End', () => {
     setup({ ask: { knowledge: () => CAPTURE } });
     const group = screen.getByRole('group', { name: 'Destinations' });
+    const key = (k: string) => fireEvent.keyDown(group, { key: k });
     tile('Plan').focus();
-    fireEvent.keyDown(group, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(tile('Knowledge Base'));
-    fireEvent.keyDown(group, { key: 'ArrowDown' });
+    key('ArrowDown');
     expect(document.activeElement).toBe(tile('Slide Deck'));
-    fireEvent.keyDown(group, { key: 'ArrowUp' });
-    fireEvent.keyDown(group, { key: 'ArrowLeft' });
-    fireEvent.keyDown(group, { key: 'ArrowLeft' });
+    // The bottom row stops at its edge.
+    key('ArrowDown');
+    expect(document.activeElement).toBe(tile('Slide Deck'));
+    key('ArrowRight');
     expect(document.activeElement).toBe(tile('Infographic'));
-    fireEvent.keyDown(group, { key: 'Enter' });
+    key('ArrowUp');
+    expect(document.activeElement).toBe(tile('Knowledge Base'));
+    key('ArrowUp');
+    expect(document.activeElement).toBe(tile('Knowledge Base'));
+    // Across wraps round, the last tile to the first and back.
+    key('ArrowRight');
+    expect(document.activeElement).toBe(tile('Slide Deck'));
+    key('End');
     expect(document.activeElement).toBe(tile('Infographic'));
+    key('ArrowRight');
+    expect(document.activeElement).toBe(tile('Plan'));
+    key('ArrowLeft');
+    expect(document.activeElement).toBe(tile('Infographic'));
+    key('Home');
+    expect(document.activeElement).toBe(tile('Plan'));
+    key('Enter');
+    expect(document.activeElement).toBe(tile('Plan'));
     (document.activeElement as HTMLElement).blur();
-    fireEvent.keyDown(group, { key: 'ArrowRight' });
+    key('ArrowRight');
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('steps one tile with Up and Down on a phone, where the tiles are one column', () => {
+    vi.stubGlobal('matchMedia', media(false));
+    try {
+      expect(tileColumns()).toBe(1);
+      setup({ ask: { knowledge: () => CAPTURE } });
+      const group = screen.getByRole('group', { name: 'Destinations' });
+      tile('Plan').focus();
+      fireEvent.keyDown(group, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(tile('Knowledge Base'));
+      fireEvent.keyDown(group, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(tile('Plan'));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    vi.stubGlobal('matchMedia', media(true));
+    expect(tileColumns()).toBe(2);
+    vi.unstubAllGlobals();
+  });
+
+  it('works out each key in a grid of any width', () => {
+    expect(tileAfterKey('ArrowDown', 0, 4, 2)).toBe(2);
+    expect(tileAfterKey('ArrowDown', 3, 4, 1)).toBe(3);
+    expect(tileAfterKey('ArrowUp', 1, 4, 1)).toBe(0);
+    expect(tileAfterKey('Tab', 1, 4, 2)).toBeNull();
   });
 
   it('hands Plan to the shared picker, or the app’s own, closing first', () => {
@@ -194,11 +243,14 @@ describe('a deck or an infographic', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByRole('dialog', { name: 'Send To' })).toBeTruthy();
-    // Escape goes back from the step too, rather than closing.
+    // Back hands focus to the tile that was chosen, not to Close.
+    await waitFor(() => expect(document.activeElement).toBe(tile('Slide Deck')));
+    // Escape goes back from the step too, rather than closing, and focus returns the same way.
     fireEvent.click(tile('Infographic'));
     await screen.findByRole('dialog', { name: 'Send to Infographic' });
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     expect(await screen.findByRole('dialog', { name: 'Send To' })).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(tile('Infographic')));
   });
 
   it('makes the document, opens it drafting, and ends on its link', async () => {

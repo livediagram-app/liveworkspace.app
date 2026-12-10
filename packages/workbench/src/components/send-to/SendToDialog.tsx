@@ -4,7 +4,15 @@
 // Slide Deck and Infographic, each its glyph, name and one line, or, out of reach, greyed with why. Plan and Knowledge
 // Base close it and open their own pickers on the same selection; Slide Deck and Infographic turn it to their own step
 // (SendToDocumentStep). Centred on screen, a bottom sheet on a phone.
-import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import type { DocumentSendKind } from '@liveworkspace/index-client';
 import type { AppName } from '@liveworkspace/sites';
@@ -51,6 +59,9 @@ export function SendToDialog({
 }) {
   const titleId = useId();
   const [kind, setKind] = useState<DocumentSendKind | null>(null);
+  // The tile whose step is open: focus goes back to it when the step goes Back (or Escape), not to Close.
+  const chosen = useRef<SendToTileId | null>(null);
+  const tilesRef = useRef<HTMLDivElement>(null);
 
   // What Slide Deck and Infographic would send: the app's capture when it has one, else each element's words. Read
   // once, as the dialog opens: the selection is what it was when Send To was pressed.
@@ -72,12 +83,21 @@ export function SendToDialog({
   useEffect(() => {
     workbench.track('UI', 'Opened', 'SendTo');
   }, []);
+  // Runs after the tiles' dialog placed its own first focus, so the chosen tile wins.
+  useEffect(() => {
+    if (kind || !chosen.current) return;
+    tilesRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-send-to-tile="${chosen.current}"]`)
+      ?.focus();
+    chosen.current = null;
+  }, [kind]);
 
   const choose = (tile: SendToTile) => {
     if (!tile.available) return;
     const drafted = DOCUMENT_KIND[tile.id];
     if (drafted) {
       workbench.track('UI', 'Opened', 'SendToDocument');
+      chosen.current = tile.id;
       setKind(drafted);
       return;
     }
@@ -91,20 +111,17 @@ export function SendToDialog({
     sendToKnowledge(ask.knowledge!());
   };
 
-  // The arrow keys move between the tiles, in reading order; Tab reaches each.
+  // The tiles move as the grid they are drawn in (send-to.md "Keyboard, screen readers and touch"): Left and Right
+  // across, wrapping; Up and Down a row, stopping at the edge; Home and End the first and last. On a phone the grid
+  // is one column, so Up and Down step one tile. Tab reaches each.
   const onTilesKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? -1
-          : 0;
-    if (!step) return;
     const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-send-to-tile]')];
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
+    const next = tileAfterKey(e.key, at, buttons.length, tileColumns());
+    if (next === null) return;
     e.preventDefault();
-    buttons[(at + step + buttons.length) % buttons.length]?.focus();
+    buttons[next]?.focus();
   };
 
   if (kind) {
@@ -133,6 +150,7 @@ export function SendToDialog({
         <div
           role="group"
           aria-label="Destinations"
+          ref={tilesRef}
           onKeyDown={onTilesKey}
           className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
@@ -190,4 +208,34 @@ function SendToTileButton({ tile, onChoose }: { tile: SendToTile; onChoose: () =
       </span>
     </button>
   );
+}
+
+// The tiles' grid: two columns from Tailwind's `sm` up (the group's `sm:grid-cols-2`), one on a phone.
+const TWO_COLUMNS = '(min-width: 40rem)';
+export const tileColumns = (): number =>
+  typeof window.matchMedia !== 'function' || window.matchMedia(TWO_COLUMNS).matches ? 2 : 1;
+
+/** The tile a key moves to from `at`, in a grid of `count` tiles `columns` wide; null for a key that moves none. */
+export function tileAfterKey(
+  key: string,
+  at: number,
+  count: number,
+  columns: number,
+): number | null {
+  switch (key) {
+    case 'ArrowRight':
+      return (at + 1) % count;
+    case 'ArrowLeft':
+      return (at - 1 + count) % count;
+    case 'ArrowDown':
+      return at + columns < count ? at + columns : at;
+    case 'ArrowUp':
+      return at - columns >= 0 ? at - columns : at;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return null;
+  }
 }
