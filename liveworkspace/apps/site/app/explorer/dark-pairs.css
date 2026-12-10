@@ -20,6 +20,7 @@
 @source inline("dark:bg-sky-950");
 @source inline("dark:bg-sky-950/25");
 @source inline("dark:bg-sky-950/40");
+@source inline("dark:bg-slate-300/15");
 @source inline("dark:bg-slate-900/70");
 @source inline("dark:bg-slate-950/40");
 @source inline("dark:bg-slate-950/50");
@@ -39,7 +40,6 @@
 @source inline("dark:fill-slate-100");
 @source inline("dark:fill-slate-400");
 @source inline("dark:fill-slate-950");
-@source inline("dark:focus-visible:ring-brand-400");
 @source inline("dark:focus:ring-slate-400/30");
 @source inline("dark:from-emerald-500/10");
 @source inline("dark:from-sky-950/30");
