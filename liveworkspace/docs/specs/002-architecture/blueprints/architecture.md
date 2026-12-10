@@ -469,6 +469,7 @@ env var:
 | `/api/workbench/*`                                                | `/api/account/workbench/*`         | the workbench route                        |
 | `/api/drive/*`                                                    | the same path, cookies dropped     | `DRIVE_PATH`, `forwardToDrive`             |
 | `/api/previews/*`, `/api/share/<code>/image.svg\|image.png\|card` | `/api/previews/…`                  | `PREVIEWS_PATH`, `previewsTargetFor`       |
+| `/api/media/models/*`                                             | the same path, cookies dropped     | `MEDIA_MODELS_PATH`, `previewsTargetFor`   |
 | `/status`                                                         | the status page at the app's group | `STATUS_PATH`, `statusPageUrl`             |
 
 The visitor's address travels as `X-Liveworkspace-Client-IP` (`WORKSPACE_CLIENT_IP_HEADER`), set from

@@ -29,7 +29,7 @@ greyscale](picture-crop-and-mask.md) shapes a picture, but never removes what is
     device took (six seconds the first time), and never reaches it before the run ends.
   - **Saving the cut-out** while it is uploaded to the gallery.
 - **Cancel** (or Escape while the bar has focus) stops it at once, the download included, and nothing changes. A
-  download cut short keeps the parts that had arrived.
+  download cut short starts again the next time.
 - **Done.** The picture on the element becomes the cut-out, one edit and one undo step, and the bar goes. The crop,
   the mask, the greyscale, the alt text and an Image search credit stay: the cut-out has the original's proportions,
   so a crop names the same part of it, and a search picture's credit still describes it.
@@ -90,11 +90,16 @@ this picture."
   32-bit floats, so the download is 47 MB instead of 179 MB with the same cut-outs on the 20 test pictures; the model's
   second, unused output is removed. `apps/editor/scripts/remove-background-model/build_model.py` rebuilds it from the
   pinned source, checking hashes.
-- **Served from the app.** The model, in two parts under the 25 MiB Workers Static Assets limit, and ONNX Runtime's
-  WebAssembly are the editor's own static files. Nothing is fetched from another site at any time.
+- **Kept in the media bucket, not in git** (owner, 2026-12-10: the model is data, not code). The one file,
+  `isnet-general-use-w8-<sha256>.onnx`, lives in liveworkspace's media bucket under `models/` and is served by the media
+  service's public route ([Models](../../../../liveworkspace/docs/specs/006-media/models.md)). `apps/editor/media-models.json`
+  names it, its size and its hash; the deploy puts it in the bucket, when missing, before the editor goes out.
+- **Served from the app's own address.** The editor downloads it from `/api/media/models/<file>` on its own origin,
+  which the router forwards to the media service, so nothing is fetched from another site and no CORS or Content
+  Security Policy entry is needed. ONNX Runtime's WebAssembly is the editor's own static files.
 - **Loaded on first use only**, never with the editor: the first Remove Background that needs it downloads it, and the
-  browser keeps it in Cache Storage, so later ones (and later visits) start at once. A part whose bytes do not match
-  their hash is fetched again, once.
+  browser keeps it in Cache Storage, so later ones (and later visits) start at once. A download whose bytes do not
+  match the hash is fetched again, once.
 - **Credited** on the licences page ([Third-party licences](../002-project-scope/third-party-licences.md)), with ONNX
   Runtime, the DIS licence and rembg's.
 
@@ -117,7 +122,7 @@ Every failure leaves the picture as it was and shows its sentence in the bar wit
 | Failure                                   | Says                                                                         |
 | ----------------------------------------- | ---------------------------------------------------------------------------- |
 | The picture's bytes can't be read         | "Couldn't read this picture. Try again."                                     |
-| The download fails (offline, a bad part)  | "Couldn't download the background remover. Check your connection and retry." |
+| The download fails (offline, bad bytes)   | "Couldn't download the background remover. Check your connection and retry." |
 | The model or the worker fails             | "Couldn't remove the background. Try again."                                 |
 | No subject                                | "Couldn't find a subject to keep in this picture."                           |
 | The upload is refused (a full gallery...) | The upload's own sentence ([Images](images.md) "Size cap")                   |
