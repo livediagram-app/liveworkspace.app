@@ -132,7 +132,7 @@ describe('the tiles', () => {
 
   it('says Offline and signed out before anything else', () => {
     setup({ session: { offline: true } });
-    expect(tile('Plan').textContent).toContain("You're offline.");
+    expect(tile('Plan').textContent).toContain('Saved only in this browser.');
     cleanup();
     setup({ session: { signedIn: false } });
     expect(tile('Infographic').textContent).toContain('Sign in to send these');

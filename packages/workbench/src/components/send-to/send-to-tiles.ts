@@ -48,7 +48,8 @@ const LINES: Record<SendToTileId, string> = {
 };
 
 export const SEND_TO_WHY = {
-  offline: "You're offline. Connect to send these.",
+  // Offline: an item kept only in this browser (the apps' Offline), not a lost connection.
+  offline: 'Saved only in this browser. Sync it to send these.',
   signedOut: 'Sign in to send these to another app.',
   planWords: 'Nothing selected has words to make a card from.',
   knowledge: (app: AppName) => `Not offered in ${app} yet.`,

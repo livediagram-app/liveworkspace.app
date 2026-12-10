@@ -54,13 +54,13 @@ of two or more shapes still opens Make Plan Cards' preview, everything else Send
 A tile that cannot be used now stays in its place, greyed, and its line says why instead, so the dialog keeps its
 shape. In this order, the first that holds:
 
-| Why                      | Tiles                   | Its line                                           |
-| ------------------------ | ----------------------- | -------------------------------------------------- |
-| Offline                  | Every tile              | "You're offline. Connect to send these."           |
-| Not signed in            | Every tile              | "Sign in to send these to another app."            |
-| Nothing with words       | Plan                    | "Nothing selected has words to make a card from."  |
-| The app has no AI for it | Knowledge Base          | "Not offered in <app> yet."                        |
-| Nothing to draft from    | Slide Deck, Infographic | "Nothing selected has words for AI to draft from." |
+| Why                      | Tiles                   | Its line                                             |
+| ------------------------ | ----------------------- | ---------------------------------------------------- |
+| Offline (this browser)   | Every tile              | "Saved only in this browser. Sync it to send these." |
+| Not signed in            | Every tile              | "Sign in to send these to another app."              |
+| Nothing with words       | Plan                    | "Nothing selected has words to make a card from."    |
+| The app has no AI for it | Knowledge Base          | "Not offered in <app> yet."                          |
+| Nothing to draft from    | Slide Deck, Infographic | "Nothing selected has words for AI to draft from."   |
 
 A guest signs in from the editor's own header, as for every account feature. AI's own limits (the day's built-in questions, the month's AI credits, a key that fails) are said by the step that spends
 them, in the fixed words of [Describe a Document](../../../../livedocuments/docs/specs/007-editor/describe-a-document.md)
