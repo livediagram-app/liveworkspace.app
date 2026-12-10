@@ -380,14 +380,12 @@ export function BottomBar({
       />
       {controls && (
         <g>
-          <Glyph name="tools" x={r - 150} y={y + 14} s={0.9} />
-          <Label x={r - 142} y={y + 14.5} size={9} tone="body">
+          <Glyph name="tools" x={r - 104} y={y + 14} s={0.9} />
+          <Label x={r - 96} y={y + 14.5} size={9} tone="body">
             Tools
           </Label>
-          <Glyph name="settings" x={r - 100} y={y + 14} s={0.9} />
-          <Label x={r - 92} y={y + 14.5} size={9} tone="body">
-            Settings
-          </Label>
+          {/* Settings, an icon alone at every width (Work Tracker 1674). */}
+          <Glyph name="settings" x={r - 54} y={y + 14} s={0.9} />
           <Glyph name="bell" x={r - 34} y={y + 14} s={0.9} />
           <Glyph name="monitor" x={r - 14} y={y + 14} s={0.9} />
         </g>

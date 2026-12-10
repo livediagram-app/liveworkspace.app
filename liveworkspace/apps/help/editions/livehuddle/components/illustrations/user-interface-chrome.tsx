@@ -164,8 +164,8 @@ export function TabPill({
   );
 }
 
-/** The quick controls at the right-hand end of the bottom bar (ChromeControls): Tools and
- *  Settings, named beside their icons as on a computer, then the appearance switch, an icon alone. */
+/** The quick controls at the right-hand end of the bottom bar (ChromeControls): Tools, named beside its icon as on
+ *  a computer, then Settings and the appearance switch, icons alone. */
 export function QuickControlsRow({
   x,
   y,
@@ -190,11 +190,9 @@ export function QuickControlsRow({
       <Label x={x + 19} y={y + 1} size={10} tone="body">
         Tools
       </Label>
+      {/* Settings, an icon alone at every width (Work Tracker 1674). */}
       <SettingsGlyph x={x + 64} y={y} />
-      <Label x={x + 75} y={y + 1} size={10} tone="body">
-        Settings
-      </Label>
-      <SunGlyph x={x + 132} y={y} />
+      <SunGlyph x={x + 86} y={y} />
     </g>
   );
 }
@@ -219,7 +217,7 @@ export function BottomBar({
       <Label x={180} y={y + 16} size={14} weight={600} tone="muted" anchor="middle">
         +
       </Label>
-      <QuickControlsRow x={labelled ? w - 150 : w - 72} y={y + 15} labelled={labelled} />
+      <QuickControlsRow x={labelled ? w - 106 : w - 72} y={y + 15} labelled={labelled} />
     </g>
   );
 }
