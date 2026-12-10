@@ -216,10 +216,22 @@ export function WritingOnAPage() {
           className="stroke-slate-200"
           strokeWidth={HAIR}
         />
-        <Label x={tx + 6} y={136.4} size={6.8} weight={700} className="fill-brand-800">
+        <Label
+          x={tx + 6}
+          y={136.4}
+          size={6.8}
+          weight={700}
+          className="fill-brand-800 dark:fill-(--help-art-brand-200)"
+        >
           Stage
         </Label>
-        <Label x={tx + 62} y={136.4} size={6.8} weight={700} className="fill-brand-800">
+        <Label
+          x={tx + 62}
+          y={136.4}
+          size={6.8}
+          weight={700}
+          className="fill-brand-800 dark:fill-(--help-art-brand-200)"
+        >
           Owner
         </Label>
         {['Build', 'Staging', 'Live'].map((cell, i) => (

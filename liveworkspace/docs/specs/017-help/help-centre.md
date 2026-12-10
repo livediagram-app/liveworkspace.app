@@ -296,6 +296,8 @@ and Supported Devices are drawn once for livediagram and livehuddle. What the sc
   outline, the round corner handles and edge pills of a selection, slim connectors, the system pointer for a cursor).
   No thick outlines, oversized glyphs or invented chrome.
 - The frame is rounded with a soft shadow, matching the cards. Figures, like scenes, are checked in light and dark.
+- In dark the art's pale brand wells turn into dark tinted wells, so accent ink drawn on them (a Verified chip's
+  words, a current tree row, a numbered dot) takes the light brand-200 under `dark:` rather than staying brand-800.
 
 **Card icons and accents.** Every card carries a small outline glyph in a tinted tile. Feature cards take their
 glyph and hue from two maps kept **key-for-key identical** (a bespoke glyph beside a fallback hue reads as an
