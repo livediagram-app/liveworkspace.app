@@ -19,7 +19,7 @@ import { quoted } from '../quoted';
 import { PaneIconButton } from '../panel/pane-parts';
 import { useExplorer } from './context';
 import { useHostExtras } from './host';
-import { LocalPreview } from './LocalPreview';
+import { LocalItemPreview } from './LocalItemPreview';
 
 /** Renames one archived here, in the app's offline store and Offline's list; a toast says when it couldn't. */
 function useRenameLocal(): (item: ThisBrowserItem, title: string) => Promise<boolean> {
@@ -96,7 +96,6 @@ function ArchivedLocalRow({
   onMove: () => void;
   onDelete?: () => void;
 }) {
-  const { app } = useExplorer();
   const rename = useRenameLocal();
   const [renaming, setRenaming] = useState(false);
   const name = item.title || 'Untitled';
@@ -107,7 +106,7 @@ function ArchivedLocalRow({
         data-archived=""
         className="flex items-center gap-3 px-4 py-3"
       >
-        <LocalPreview app={app} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
+        <LocalItemPreview item={item} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
         <InlineRenameInput
           initial={item.title}
           ariaLabel={`Rename ${name}`}
@@ -127,7 +126,7 @@ function ArchivedLocalRow({
         onClick={onOpen}
         className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500 dark:hover:bg-slate-800/60"
       >
-        <LocalPreview app={app} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
+        <LocalItemPreview item={item} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">

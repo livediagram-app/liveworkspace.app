@@ -20,7 +20,7 @@ import {
 } from '../explorer/trash-days';
 import { useTrashTier } from '../explorer/trash-tier';
 import {
-  LocalPreview,
+  LocalItemPreview,
   localTrashed,
   openThisBrowserItem,
   useThisBrowserItems,
@@ -136,7 +136,7 @@ export function TrashSection({ team }: { team: string | null }) {
 /** Offline's Trash: what the app's own Trash holds in this browser. Each opens in the editor, whose own Trash
  *  restores or deletes it. */
 export function OfflineTrashSection() {
-  const { app, words, kind } = useExplorer();
+  const { words, kind } = useExplorer();
   const { host } = useThisBrowserItems();
   const now = useClock();
   const trashed = useMemo(() => host?.items.filter(localTrashed) ?? [], [host]);
@@ -156,7 +156,11 @@ export function OfflineTrashSection() {
             <PaneRow
               key={item.id}
               leading={
-                <LocalPreview app={app} iconSize={16} className="size-8 shrink-0 rounded-lg" />
+                <LocalItemPreview
+                  item={item}
+                  iconSize={16}
+                  className="size-8 shrink-0 rounded-lg"
+                />
               }
               title={name}
               label={name}
