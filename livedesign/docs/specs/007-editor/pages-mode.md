@@ -1273,7 +1273,8 @@ The Export dialog exports **pages**, not the tab's content bounds.
   ([Photo pages](../031-photo/photo-pages.md)). There is no GIF or Markdown export.
 - **Pages**: every format asks **All pages** or **One page** (a segmented control), and with One
   page, which page (each by its label). PDF starts on All pages; PNG and SVG start on One page,
-  the first.
+  the page in view as the dialog opens (the first when none is): exporting the page being looked at
+  takes no picking.
   - **PDF, all pages**: one PDF, every page in order, one PDF page each.
   - **PDF, one page**: a one-page PDF of the chosen page.
   - **PNG / SVG, one page**: that page's image.
