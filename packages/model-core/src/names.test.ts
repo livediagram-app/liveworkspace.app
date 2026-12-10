@@ -118,4 +118,11 @@ describe('copyName', () => {
     expect(copyName(name)).toBe(`${name} (copy)`);
     expect([...copyName(name)].length).toBe(NAME_MAX_LENGTH);
   });
+
+  it("takes a tab's own suffix and keeps it on a full-length name", () => {
+    expect(copyName('Team Pod', ' copy')).toBe('Team Pod copy');
+    const out = copyName('Very long office floor name for the whole engineering team ok', ' copy');
+    expect([...out].length).toBeLessThanOrEqual(NAME_MAX_LENGTH);
+    expect(out.endsWith('… copy')).toBe(true);
+  });
 });

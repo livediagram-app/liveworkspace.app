@@ -20,6 +20,7 @@ import {
   normalizeFolderOrder,
   tabFolderName,
   tabInFolder,
+  copyName,
   truncateName,
   type Tab,
 } from '@livedesign/design';
@@ -233,7 +234,7 @@ export function useTabActions(deps: TabActionsDeps) {
     const copy: Tab = {
       ...reminted,
       id: crypto.randomUUID(),
-      name: truncateName(`${src.name} copy`),
+      name: copyName(src.name, ' copy'),
     };
     const srcIndex = tabs.findIndex((t) => t.id === id);
     commitTabs((ts) => {
