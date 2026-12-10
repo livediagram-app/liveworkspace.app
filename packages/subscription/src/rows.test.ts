@@ -85,6 +85,9 @@ describe('the comparison', () => {
     expect(cell('aiKnowledgeHistoryDays', 'pro')).toBe('1 year');
     expect(cell('ownAiKey', 'free')).toBe('Free');
     expect(cell('ownAiKey', 'team')).toBe('Free');
+    expect(cell('calendarFeeds', 'free')).toBe('Not included');
+    expect(cell('calendarFeeds', 'pro')).toBe('Included');
+    expect(cell('calendarFeeds', 'team')).toBe('Included');
   });
 
   it('words a limit a tier does not include, should one come back', () => {

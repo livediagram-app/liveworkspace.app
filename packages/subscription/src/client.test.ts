@@ -261,6 +261,8 @@ describe('an entitlement', () => {
       // ...and where one has, it is kept.
       automationRules: null,
       ownAiKey: 'yes',
+      // A yes-or-no an older service never sent: this build's own for the tier (Pro for Teams has calendar feeds).
+      calendarFeeds: undefined,
       // What the service did say is kept, a number where this build has none included.
       publicRoadmaps: 7,
       imageStorageBytes: 123,
@@ -288,6 +290,11 @@ describe('an entitlement', () => {
       Response.json({ ...pro(), limits: { ...limitsFor('pro'), ownAiKey: false } }),
     );
     expect((await flagged.client.entitlement(ADA))?.limits.ownAiKey).toBe(false);
+    expect(entitlement?.limits.calendarFeeds).toBe(true);
+    const free = setup(() =>
+      Response.json({ ...pro(), tier: 'free', seats: 1, limits: { automationRules: 25 } }),
+    );
+    expect((await free.client.entitlement(ADA))?.limits.calendarFeeds).toBe(false);
   });
 
   it('is remembered for no more owners than the cache holds: the oldest goes first', async () => {
