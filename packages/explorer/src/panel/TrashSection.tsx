@@ -160,6 +160,7 @@ export function OfflineTrashSection() {
                   item={item}
                   iconSize={16}
                   className="size-8 shrink-0 rounded-lg"
+                  framed
                 />
               }
               title={name}

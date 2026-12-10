@@ -126,7 +126,12 @@ export function LocalRow({
         href={thisBrowser?.itemHref(item)}
         className="flex min-w-0 flex-1 basis-full items-center sm:basis-auto gap-3 px-4 py-3 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500 dark:hover:bg-slate-800/60"
       >
-        <LocalItemPreview item={item} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
+        <LocalItemPreview
+          item={item}
+          iconSize={14}
+          className="h-8 w-8 shrink-0 rounded-lg"
+          framed
+        />
         <span className="flex min-w-0 flex-1 flex-col">
           {/* On a phone a long title takes its line and the pill goes under it; wider, the title truncates beside it. */}
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap">

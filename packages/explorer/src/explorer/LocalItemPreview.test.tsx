@@ -13,7 +13,7 @@ import {
   type ThisBrowserDrawing,
 } from '../this-browser-previews';
 import { Explorer } from './Explorer';
-import { __resetLocalItemPreviews } from './LocalItemPreview';
+import { __resetLocalItemPreviews, previewBoxClass } from './LocalItemPreview';
 import { useThisBrowserList, type ThisBrowserHost } from './ThisBrowser';
 
 const APP = 'liveplanner' as const;
@@ -212,5 +212,29 @@ describe('an Offline item’s picture', () => {
     expect(picture.getAttribute('data-local-item-preview')).toBe('offline');
     await putThisBrowserPreview(APP, 'item-1', { version: 2_001, ...ART });
     await waitFor(() => expect(picture.getAttribute('data-local-item-preview')).toBe('drawn'));
+  });
+});
+
+describe('the picture’s box', () => {
+  it('keeps a caller’s own placing, else is the drawing’s positioned box', () => {
+    expect(previewBoxClass('absolute inset-0', true, false).split(' ')).not.toContain('relative');
+    expect(previewBoxClass('h-full w-full', true, false).split(' ')).toContain('relative');
+    expect(previewBoxClass('fixed', false, false).split(' ')).not.toContain('relative');
+  });
+
+  it('frames a drawing only in a row’s bare square', () => {
+    expect(previewBoxClass('h-8 w-8', true, true)).toContain('border-slate-200');
+    expect(previewBoxClass('h-8 w-8', true, false)).not.toContain('border');
+    expect(previewBoxClass('h-8 w-8', false, true)).not.toContain('border');
+    expect(previewBoxClass('h-8 w-8', false, false)).not.toContain('bg-white');
+  });
+
+  it('frames the drawn rows of the Offline list', async () => {
+    writeThisBrowserStore(APP, { items: [local(1)], folders: [] });
+    await putThisBrowserPreview(APP, 'item-1', { version: 2_001, ...ART });
+    render(<Live />);
+    const picture = await pictureOf('item-1');
+    await waitFor(() => expect(picture.getAttribute('data-local-item-preview')).toBe('drawn'));
+    expect(picture.className).toContain('border-slate-200');
   });
 });

@@ -178,10 +178,13 @@ export const LocalItemPreview = memo(function LocalItemPreview({
   item,
   iconSize,
   className = '',
+  framed = false,
 }: {
   item: ThisBrowserItem;
   iconSize: number;
   className?: string;
+  /** A row's bare square, with no border of its own around it: the drawing gets a hairline. */
+  framed?: boolean;
 }) {
   const { app } = useExplorer();
   const { thisBrowser } = useHostExtras();
@@ -230,7 +233,7 @@ export const LocalItemPreview = memo(function LocalItemPreview({
       ref={ref}
       aria-hidden
       data-local-item-preview={shown ? 'drawn' : 'offline'}
-      className={`relative flex overflow-hidden ${shown ? 'bg-white dark:bg-slate-900' : ''} ${className}`}
+      className={previewBoxClass(className, !!shown, framed)}
     >
       {shown ? (
         <>
@@ -254,6 +257,22 @@ export const LocalItemPreview = memo(function LocalItemPreview({
     </span>
   );
 });
+
+/** The picture's box. A caller that places it itself (`absolute inset-0`, Home's cards) keeps that: `relative` beside it
+ *  wins in the stylesheet and folds the box to the height of its absolutely placed drawing, nothing. A row's bare
+ *  square (`framed`) gives the drawing, mostly white on a white row, a hairline. */
+export function previewBoxClass(className: string, drawn: boolean, framed: boolean): string {
+  const placed = /(^|\s)(absolute|fixed)(\s|$)/.test(className);
+  return [
+    placed ? '' : 'relative',
+    'flex overflow-hidden',
+    drawn ? 'bg-white dark:bg-slate-900' : '',
+    drawn && framed ? 'border border-slate-200 dark:border-slate-700' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 
 // The crossed cloud on the app's accent, on the drawing's lower right corner: still an Offline item at a glance.
 function OfflineMark({ app, small }: { app: App; small: boolean }) {

@@ -106,7 +106,12 @@ function ArchivedLocalRow({
         data-archived=""
         className="flex items-center gap-3 px-4 py-3"
       >
-        <LocalItemPreview item={item} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
+        <LocalItemPreview
+          item={item}
+          iconSize={14}
+          className="h-8 w-8 shrink-0 rounded-lg"
+          framed
+        />
         <InlineRenameInput
           initial={item.title}
           ariaLabel={`Rename ${name}`}
@@ -126,7 +131,12 @@ function ArchivedLocalRow({
         onClick={onOpen}
         className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500 dark:hover:bg-slate-800/60"
       >
-        <LocalItemPreview item={item} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
+        <LocalItemPreview
+          item={item}
+          iconSize={14}
+          className="h-8 w-8 shrink-0 rounded-lg"
+          framed
+        />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
