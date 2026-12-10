@@ -5,7 +5,8 @@
 // open, the same card grown into a text box in place. Only the open card mounts a text box, so a slide of twenty
 // cards costs one editor, never twenty (the cost flashcards pay, filed as Work Tracker #234).
 import { isComposingKey } from '@liveworkspace/ui';
-import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { NoteCardAiButton, NoteCardAiPanel } from './NoteCardAi';
 import {
   lucideChevronDown,
   lucideChevronUp,
@@ -226,6 +227,8 @@ function OpenCard({ card, index, touch, onClose, onText, onAddAfter }: NoteCardI
   }, []);
   const length = card.text.length;
   const atLimit = length >= NOTE_CARD_TEXT_MAX;
+  // AI on the card's words (docs/specs/007-editor/ai-text-actions.md), its menu and card under the header.
+  const [ai, setAi] = useState(false);
   return (
     <div
       data-note-card={card.id}
@@ -237,6 +240,7 @@ function OpenCard({ card, index, touch, onClose, onText, onAddAfter }: NoteCardI
       <div className="flex items-center gap-1.5 px-2 pt-1.5">
         <span className={NUMBER_CHIP}>{index + 1}</span>
         <span className="flex-1" />
+        <NoteCardAiButton open={ai} onToggle={() => setAi((o) => !o)} />
         <button
           type="button"
           onClick={onClose}
@@ -245,6 +249,9 @@ function OpenCard({ card, index, touch, onClose, onText, onAddAfter }: NoteCardI
           Done
         </button>
       </div>
+      {ai ? (
+        <NoteCardAiPanel box={box} text={card.text} onText={onText} onClose={() => setAi(false)} />
+      ) : null}
       <textarea
         ref={box}
         value={card.text}

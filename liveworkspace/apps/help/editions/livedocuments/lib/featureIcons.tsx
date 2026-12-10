@@ -239,6 +239,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
     </Glyph>
   ),
+  // Lines of writing, one marked, with a sparkle: selected words AI changes.
+  'rewrite-with-ai': (
+    <Glyph>
+      <path d="M3.5 6h10M3.5 10.5h7M3.5 19.5h12" />
+      <rect x="2.5" y="13" width="12" height="3.5" rx="1" />
+      <path d="M19 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
+    </Glyph>
+  ),
   // A page split into ready-made blocks: a layout to start from.
   'infographic-layouts': (
     <Glyph>

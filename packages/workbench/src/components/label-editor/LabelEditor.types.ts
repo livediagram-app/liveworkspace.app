@@ -14,6 +14,7 @@ import type {
 import type { BoxedElement } from '@liveworkspace/element-model/element';
 import type { LabelPadding } from './label-style';
 import type { ActiveFormat } from './rich-text-format';
+import type { LabelSuggestion } from './useLabelSuggestion';
 
 // Generic over the product's own element, which is assignable to the structural one, so a binding's toolbar and
 // key handling read it precisely.
@@ -74,6 +75,8 @@ export type LabelToolbarProps<E extends BoxedElement = BoxedElement> = {
   onApplyHeading: (level: RunHeading | null) => void;
   onApplyTitleCaption: () => void;
   onSetAlign: (x: TextAlignX, y: TextAlignY) => void;
+  // A suggestion shown in place (useLabelSuggestion): livedocuments' AI on selected text.
+  suggest?: LabelSuggestion;
 };
 
 /** The session's parts a product's own key handling reads (livediagram's mind node keys). */

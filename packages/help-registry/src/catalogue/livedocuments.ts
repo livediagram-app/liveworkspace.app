@@ -282,6 +282,17 @@ export const articles: Article[] = [
     apps: ['livedocuments'],
   },
   {
+    slug: 'rewrite-with-ai',
+    title: 'Rewrite Text with AI',
+    description: 'Select some words and have AI rewrite, shorten, expand, fix or translate them.',
+    keywords:
+      'ai rewrite rewrite with ai shorten expand fix spelling grammar change tone formal friendly bold translate language selected text selection ai button formatting bar suggestion accept discard try again show original tell ai what to do prompt slide title text box note card article built-in ai key credits',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Basics',
+    apps: ['livedocuments'],
+  },
+  {
     slug: 'infographic-layouts',
     title: 'Infographic Layouts',
     description:

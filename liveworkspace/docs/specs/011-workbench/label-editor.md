@@ -77,9 +77,10 @@ in the editors uses (`clampToViewport`).
 **Past a page's edge.** In Pages mode a page clip cuts element views off at the page edges, and the toolbar renders in
 its element's view, so by a page's edge (a text near an infographic page's side, a wide slide title on a phone) it was
 cut off with the element, its first buttons gone. The toolbar shows whole there: it publishes its box (the bar, its
-caption and any menu it holds open, 8 px round) to `lib/clip-exemptions.ts` in the clip layer's own px, re-measured
-with every slide and as its own menus open, and each product's `PageClip` adds those boxes to its clip path
-(`clipExemptionPath`). The box goes as the edit ends. Outside Pages mode there is no clip and nothing is published.
+caption and any menu it holds open, or a panel marked `data-toolbar-popup` such as livedocuments' AI menu, 8 px round)
+to `lib/clip-exemptions.ts` in the clip layer's own px, re-measured with every slide and as its own menus open, and
+each product's `PageClip` adds those boxes to its clip path (`clipExemptionPath`). The box goes as the edit ends.
+Outside Pages mode there is no clip and nothing is published.
 
 ## Performance
 

@@ -448,8 +448,8 @@ export function applyHeadingToLines(
   return applyFormatToRange(runs, target.start, target.end, { heading: level ?? undefined });
 }
 
-// The runs (split at boundaries) covering [start, end), with attrs kept.
-function sliceRuns(runs: TextRun[], start: number, end: number): TextRun[] {
+/** The runs (split at boundaries) covering [start, end), with attrs kept. */
+export function sliceRuns(runs: TextRun[], start: number, end: number): TextRun[] {
   if (start >= end) return [];
   const split = splitAt(splitAt(runs, start), end);
   const out: TextRun[] = [];
@@ -460,6 +460,22 @@ function sliceRuns(runs: TextRun[], start: number, end: number): TextRun[] {
     pos = runEnd;
   }
   return out;
+}
+
+/**
+ * The runs with the characters [start, end) replaced by `inserted`, which keeps its own formatting (AI on selected
+ * text's suggestion, livedocuments docs/specs/007-editor/ai-text-actions.md). Offsets are clamped; normalized.
+ */
+export function spliceRuns(
+  runs: TextRun[],
+  start: number,
+  end: number,
+  inserted: TextRun[],
+): TextRun[] {
+  const len = runsPlainText(runs).length;
+  const s = Math.max(0, Math.min(start, len));
+  const e = Math.max(s, Math.min(end, len));
+  return normalizeRuns([...sliceRuns(runs, 0, s), ...inserted, ...sliceRuns(runs, e, len)]);
 }
 
 /**

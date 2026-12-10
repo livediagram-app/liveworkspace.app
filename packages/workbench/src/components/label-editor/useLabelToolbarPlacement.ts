@@ -8,8 +8,9 @@ import { measuredBox } from '../../hooks/canvas/useEdgeAwarePlacement';
 import { clampToViewport } from '../../lib/clamp-to-viewport';
 import { setClipExemption, toClipLayerBox } from '../../lib/clip-exemptions';
 
-// What the toolbar shows of itself: the bar with its caption, and a menu it holds open (the block type, alignment).
-const TOOLBAR_POPUPS = '[role="menu"], [role="listbox"], [role="dialog"]';
+// What the toolbar shows of itself: the bar with its caption, and a menu it holds open (the block type, alignment), or
+// a panel that marks itself `data-toolbar-popup` (the AI menu, whose prompt field sits above its rows).
+const TOOLBAR_POPUPS = '[role="menu"], [role="listbox"], [role="dialog"], [data-toolbar-popup]';
 // Room kept round the toolbar's box past a page clip, so its shadow is not cut square.
 const EXEMPTION_PAD = 8;
 

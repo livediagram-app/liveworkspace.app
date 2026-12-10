@@ -204,6 +204,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | Ask AI in any app's Tools (built-in)                   | 1                    | 24,000 characters of passages read, 2,000 written   |
 | Send to Knowledge Base: a selection's summary          | 1                    | 12,000 characters of items read, 1,500 written      |
 | livedocuments: Describe a Page (built-in)              | 1                    | three asks at most, 2,000 tokens written each       |
+| livedocuments: AI on selected text (built-in)          | 1                    | two asks at most, 4,000 tokens written each         |
 | livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 
 - **Said before, in the words the operation's own screen uses:** "Uses 2 AI credits" beside the button that starts

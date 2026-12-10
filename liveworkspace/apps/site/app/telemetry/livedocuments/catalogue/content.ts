@@ -589,9 +589,10 @@ export const ELEMENTS_CHANGED = chart(
   'Changed',
   'Elements Changed',
   'Restyled or edited: colour, text, arrow ends, size, presets, the format painter and more.',
-  // An article's writing formatted (`Article…`) is its own card (Article Formatting, features.ts).
+  // An article's writing formatted (`Article…`) is its own card (Article Formatting, features.ts), as is an AI
+  // suggestion accepted (`AiText…`, AI Suggestions Accepted).
   {
-    typeIn: (t) => !LIVE_DATA_TYPES.includes(t ?? '') && !/^Article[A-Z]/.test(t ?? ''),
+    typeIn: (t) => !LIVE_DATA_TYPES.includes(t ?? '') && !/^(Article|AiText)[A-Z]/.test(t ?? ''),
   },
 );
 

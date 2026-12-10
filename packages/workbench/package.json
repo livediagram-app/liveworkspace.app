@@ -927,6 +927,8 @@
     "./components/label-editor/useRichTextFormatActions": "./src/components/label-editor/useRichTextFormatActions.ts",
     "./components/label-editor/useRichTextRuns": "./src/components/label-editor/useRichTextRuns.ts",
     "./components/label-editor/useRichTextSession": "./src/components/label-editor/useRichTextSession.ts",
+    "./components/label-editor/useLabelSuggestion": "./src/components/label-editor/useLabelSuggestion.ts",
+    "./components/label-editor/ai-suggestion-highlight": "./src/components/label-editor/ai-suggestion-highlight.ts",
     "./components/library/LibraryProvider": "./src/components/library/LibraryProvider.tsx",
     "./components/library/LibraryPaletteTab": "./src/components/library/LibraryPaletteTab.tsx",
     "./components/library/SaveToLibraryDialog": "./src/components/library/SaveToLibraryDialog.tsx",

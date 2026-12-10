@@ -153,6 +153,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone added an AI key of their own in Settings › AI after opening it from an AI feature on built-in AI.',
   'UI|Used|AskAi': 'Someone asked Ask AI a question about the open document.',
   'UI|Opened|DescribePage': 'Someone opened Describe a Page, the AI button by Add Page.',
+  'UI|Opened|AiTextMenu':
+    'Someone opened AI on selected text, the AI button on a formatting bar, to rewrite, shorten, expand, fix or translate words.',
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the document.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
@@ -400,6 +402,15 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Changed|TextFormat':
     "Someone applied rich-text formatting, such as bold, a colour, a list, a heading, or a link, to part of an element's label.",
   'Element|Changed|TextSize': "Someone changed a selected element's text size.",
+  'Element|Changed|AiTextRewrite': 'Someone accepted words AI rewrote for them.',
+  'Element|Changed|AiTextShorten': 'Someone accepted words AI shortened for them.',
+  'Element|Changed|AiTextExpand': 'Someone accepted words AI expanded for them.',
+  'Element|Changed|AiTextFix': "Someone accepted AI's spelling and grammar fixes to their words.",
+  'Element|Changed|AiTextTone':
+    'Someone accepted their words in a new tone (formal, friendly or bold) from AI.',
+  'Element|Changed|AiTextTranslate': 'Someone accepted their words translated by AI.',
+  'Element|Changed|AiTextPrompt':
+    'Someone accepted words AI changed as they asked in their own words.',
   'Tab|Changed|PageDescribed':
     'Someone added a page AI made from their description, in Describe a Page.',
   'Tab|Changed|PageAddedLikeLast':
