@@ -203,13 +203,20 @@ export function CompareView({
   const [confirmAt, setConfirmAt] = useState<HTMLElement | null>(null);
   const [reverting, setReverting] = useState(false);
   const [revertNote, setRevertNote] = useState<string | null>(null);
+  // Changes reverted from this view; with the list's own (a later changeset that reverted it), never reverted twice.
+  const [revertedHere, setRevertedHere] = useState<ReadonlySet<string>>(() => new Set());
+  const alreadyReverted =
+    changeId !== null &&
+    (revertedHere.has(changeId) ||
+      !!options?.some((o) => o.point.kind === 'change' && o.point.id === changeId && o.reverted));
   const revert = async () => {
-    if (!changeId) return;
+    if (!changeId || alreadyReverted || reverting) return;
     setConfirmAt(null);
     setReverting(true);
     setRevertNote(null);
     try {
       const answer = await onRevert(changeId);
+      setRevertedHere((done) => new Set(done).add(changeId));
       onReverted?.();
       setRevertNote(
         answer.reverted === 0
@@ -356,10 +363,10 @@ export function CompareView({
                   variant="secondary"
                   size="xs"
                   busy={reverting}
-                  disabled={reverting}
+                  disabled={reverting || alreadyReverted}
                   onClick={(e) => setConfirmAt(e.currentTarget)}
                 >
-                  {reverting ? 'Reverting…' : 'Revert This Change'}
+                  {reverting ? 'Reverting…' : alreadyReverted ? 'Reverted' : 'Revert This Change'}
                 </Button>
               ) : null}
             </div>

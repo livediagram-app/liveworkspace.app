@@ -130,6 +130,22 @@ describe('CompareView', () => {
     await waitFor(() => expect(onRevert).toHaveBeenCalledWith('cs_1'));
     expect(await screen.findByText('Reverted.')).toBeTruthy();
     expect(onReverted).toHaveBeenCalled();
+    // Done: the button says so and can't revert the same change again.
+    const done = await screen.findByRole('button', { name: 'Reverted' });
+    expect((done as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(done);
+    expect(screen.queryByRole('button', { name: 'Revert' })).toBeNull();
+    expect(onRevert).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no revert for a change a later changeset already reverted', async () => {
+    api.apiListChangesets.mockResolvedValue([
+      CHANGE,
+      { ...CHANGE, id: 'cs_2', revertOf: 'cs_1', createdAt: CHANGE.createdAt + 1 },
+    ]);
+    view();
+    const done = await screen.findByRole('button', { name: 'Reverted' });
+    expect((done as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('offers no revert to a Viewer, or where From is not a change', async () => {

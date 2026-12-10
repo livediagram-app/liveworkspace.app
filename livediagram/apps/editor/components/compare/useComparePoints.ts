@@ -14,7 +14,14 @@ import { errorMessage } from '@liveworkspace/ui/error-words';
 import { apiChangesetBefore, apiListChangesets } from '@/lib/api-client';
 import { NOW, pointKey, type ComparePoint } from './compare-store';
 
-export type PointOption = { key: string; point: ComparePoint; label: string; at: number };
+export type PointOption = {
+  key: string;
+  point: ComparePoint;
+  label: string;
+  at: number;
+  // A change some later changeset already reverted: Revert This Change is not offered for it.
+  reverted?: boolean;
+};
 
 export type PointsSource = {
   documentId: string;
@@ -99,8 +106,13 @@ export function usePointOptions(source: PointsSource | null): PointOption[] | nu
         : Promise.resolve([] as SnapshotSummary[]),
     ]).then(([changes, snaps]) => {
       if (!live) return;
+      const undone = new Set(changes.map((c) => c.revertOf).filter((id) => id !== null));
       const points = [
-        ...changes.filter((c) => c.tabId === tabId).map(changeOption),
+        ...changes
+          .filter((c) => c.tabId === tabId)
+          .map((c) =>
+            undone.has(c.id) ? { ...changeOption(c), reverted: true } : changeOption(c),
+          ),
         ...snaps.map(snapshotOption),
       ].sort((a, b) => b.at - a.at);
       setOptions([NOW_OPTION, ...points]);

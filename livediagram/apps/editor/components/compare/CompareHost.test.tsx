@@ -75,6 +75,36 @@ describe('CompareHost', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('hands focus to the canvas on close when what opened it is gone (Search)', () => {
+    m.ctx = context();
+    render(
+      <>
+        <main tabIndex={0} data-region="canvas" aria-label="Canvas" />
+        <CompareHost />
+      </>,
+    );
+    act(() => openCompare({ tabId: 't1', from: null }));
+    (document.activeElement as HTMLElement | null)?.blur();
+    act(() => closeCompare());
+    expect(document.activeElement).toBe(screen.getByRole('main', { name: 'Canvas' }));
+  });
+
+  it('leaves focus where it is when something still holds it', () => {
+    m.ctx = context();
+    render(
+      <>
+        <main tabIndex={0} data-region="canvas" aria-label="Canvas" />
+        <button type="button">Opener</button>
+        <CompareHost />
+      </>,
+    );
+    act(() => openCompare({ tabId: 't1', from: null }));
+    const opener = screen.getByRole('button', { name: 'Opener' });
+    opener.focus();
+    act(() => closeCompare());
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('reverts through the changeset revert, and counts it', async () => {
     m.ctx = context({ sessionShareCode: 'CODE' });
     m.apiRevertChangeset.mockResolvedValue({ reverted: 1, kept: [] });

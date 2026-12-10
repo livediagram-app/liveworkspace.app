@@ -36,14 +36,16 @@ in the spec.
   snapshots door, its snapshots, newest first after Now.
 - CV5. Opening: `openCompare` sets the request; `CompareHost` selects the request's tab first when it is not the open
   one, then renders `CompareView` (`next/dynamic`). Close and Escape clear it; a request whose tab is not in the document
-  (deleted, or outside a tab-scoped link) closes at once.
+  (deleted, or outside a tab-scoped link) closes at once. Closed with focus left on the page (Search's option that opened
+  it is gone), `CompareHost` focuses the canvas (`[data-region="canvas"]`).
 - CV6. The default From for Search's Compare Versions is the newest point by time among the tab's changes and
   snapshots; with none, the view opens on its empty state ("Nothing to compare yet").
 - CV7. Picking a row sets `selected`; the picture pans so the entry's box is centred at the current zoom, and the mark
   for that id draws at the selected weight. ArrowUp and ArrowDown move the selection; Home and End go to the ends.
 - CV8. Revert This Change (From is a change, `can.level === 'edit'` and not read-only): asks in `ConfirmPopover`, then
   `apiRevertChangeset` (the toast's call), then `track('UI', 'Reverted', 'CompareVersions')`. The changeset relayed
-  back updates Now, and the view redraws.
+  back updates Now, and the view redraws. A change reverted from the view, or one a later
+  changeset in the list reverted (`revertOf`), shows a disabled **Reverted** button: never reverted twice.
 
 ## Interfaces and contracts
 

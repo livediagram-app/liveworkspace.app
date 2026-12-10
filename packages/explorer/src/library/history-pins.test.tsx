@@ -123,6 +123,19 @@ describe('History with pins', () => {
     expect(within(dialog).getByText('2 events · 1 snapshot')).toBeTruthy();
   });
 
+  it("counts an event pin in the summary card as its day's heading does", async () => {
+    const at = Date.now();
+    const dialog = await open(
+      [
+        makeEvent(1, { id: 'e1', itemId: 'item-1', type: 'edited', occurredAt: at - 60_000 }),
+        makeEvent(2, { id: 'e2', itemId: 'item-1', type: 'renamed', occurredAt: at - 180_000 }),
+      ],
+      [{ ...pin('c1', at - 120_000), counts: 'event' }],
+    );
+    await waitFor(() => expect(dialog.querySelector('[data-pin="c1"]')).toBeTruthy());
+    expect(within(dialog).getAllByText('3 events').length).toBeGreaterThanOrEqual(2);
+  });
+
   it('shows pins where the item has no events yet, in place of the empty state', async () => {
     const at = Date.now();
     const dialog = await open([], [pin('s1', at - 1000), pin('s2', at - 2000)]);

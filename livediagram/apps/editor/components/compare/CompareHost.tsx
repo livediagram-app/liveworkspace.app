@@ -6,7 +6,7 @@
 // tab's changes for anyone who may read it, the snapshots through the snapshots door (an Editor of the whole canvas).
 // Revert This Change is offered to a session that may edit, the api's own rule.
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useSnapshotsDoor } from '@liveworkspace/snapshots/ui';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSelectTab } from '@/app/document/[id]/useSelectTab';
@@ -37,6 +37,20 @@ export function CompareHost() {
   // Counted once a view opens (Telemetry): never which point.
   useEffect(() => {
     if (request) track('UI', 'Opened', 'CompareVersions');
+  }, [request]);
+  // Closed with nothing to hand focus back to (Search's option that opened it is gone), focus goes to the canvas, so
+  // the keyboard carries on from the editor rather than the page. Runs after the dialog's own focus return.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (request) {
+      wasOpen.current = true;
+      return;
+    }
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    const now = document.activeElement;
+    if (now === null || now === document.body)
+      document.querySelector<HTMLElement>('[data-region="canvas"]')?.focus({ preventScroll: true });
   }, [request]);
   // A tab that left the document while compared closes the view.
   useEffect(() => {
