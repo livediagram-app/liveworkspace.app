@@ -64,12 +64,14 @@ export function SpaceTabs({
     watch.observe(el);
     return () => watch.disconnect();
   }, [tabs.length]);
+  // Again when a count lands: its badge widens the tabs, and a phone's open People tab was left cut at the edge.
+  const countsKey = tabs.map((t) => counts[t] ?? '').join(',');
   useEffect(() => {
     const el = list.current;
     const on = refs.current[current];
     if (!el || !on || el.scrollWidth <= el.clientWidth) return;
     el.scrollLeft = Math.max(0, on.offsetLeft + on.offsetWidth - el.clientWidth + 24);
-  }, [current]);
+  }, [current, countsKey]);
   useEffect(() => {
     const arrowed = arrowedTo;
     if (!arrowed || arrowed.tab !== current) return;
