@@ -67,7 +67,8 @@ export function DashCard({
       data-space-dash-card={id}
       className={`${DASH_CARD} ${className}`}
     >
-      <div className="mb-3 flex min-h-7 items-baseline gap-1.5">
+      {/* Centred in the link's height: a card with no link keeps its heading on its neighbours' line. */}
+      <div className="mb-3 flex min-h-7 items-center gap-1.5">
         {/* The heading is the card's name alone; its count follows it, read after it. */}
         <h2
           id={headingId}
