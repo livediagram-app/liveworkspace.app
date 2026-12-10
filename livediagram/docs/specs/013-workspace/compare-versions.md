@@ -50,7 +50,8 @@ A screen over the editor (on a phone, the whole screen), named "Compare Versions
 - **The change list** beside the picture (a bottom sheet on a phone, which its handle raises and lowers):
   a count ("12 changes") over one row per element that changed, removals first, then the rest in the tab's reading
   order. Each row: the change's badge, the element's kind and label, and what changed in words ("Moved", "Resized",
-  "Label “Pay” → “Payment”", "Restyled", "Note added"). Picking a row pans the picture to that element and selects it:
+  "Label “Pay” → “Payment”", "Restyled", "Note added"). Picking a row pans the picture to that element (on a phone, into
+  the part the sheet leaves showing) and selects it:
   its mark thickens and draws over its neighbours inside a faint outer ring, and the row reads as selected. The arrow
   keys, Home and End move through the rows.
 - **Read-only.** The view changes nothing; the canvas under it is untouched and keeps saving and receiving edits.
@@ -68,15 +69,15 @@ are chosen by the paper the tab is drawn on (a light paper takes the deep shade,
 mark sits on a halo of the paper's colour so it reads over any element, and the shades differ in lightness as well as
 hue.
 
-| Change     | On the picture                                                                                          | Light paper | Dark paper | Badge |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ----------- | ---------- | ----- |
-| Added      | A solid ring round the element                                                                          | `#15803d`   | `#4ade80`  | +     |
-| Removed    | A ghost: the element as From had it, faint, under a dashed ring                                         | `#991b1b`   | `#f87171`  | −     |
-| Moved      | A faint dashed outline where it was and a faint trail from there to where it is, ending in an arrowhead | `#1d4ed8`   | `#93c5fd`  | ↗     |
-| Resized    | A ring                                                                                                  | `#92400e`   | `#fcd34d`  | ⤡     |
-| Relabelled | A ring                                                                                                  | `#6d28d9`   | `#c4b5fd`  | T     |
-| Restyled   | A ring                                                                                                  | `#be185d`   | `#f9a8d4`  | ◐     |
-| Changed    | Anything else (a note, contents, a field, rotation, an arrow's ends): a ring                            | `#334155`   | `#cbd5e1`  | •     |
+| Change     | On the picture                                                                                                                                          | Light paper | Dark paper | Badge |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- | ----- |
+| Added      | A solid ring round the element                                                                                                                          | `#15803d`   | `#4ade80`  | +     |
+| Removed    | A ghost: the element as From had it, faint, under a dashed ring                                                                                         | `#991b1b`   | `#f87171`  | −     |
+| Moved      | A faint dashed outline where it was and a faint trail from its edge to the edge of where it is, ending in an arrowhead (no trail where the two overlap) | `#1d4ed8`   | `#93c5fd`  | ↗     |
+| Resized    | A ring                                                                                                                                                  | `#92400e`   | `#fcd34d`  | ⤡     |
+| Relabelled | A ring                                                                                                                                                  | `#6d28d9`   | `#c4b5fd`  | T     |
+| Restyled   | A ring                                                                                                                                                  | `#be185d`   | `#f9a8d4`  | ◐     |
+| Changed    | Anything else (a note, contents, a field, rotation, an arrow's ends): a ring                                                                            | `#334155`   | `#cbd5e1`  | •     |
 
 An element with several changes (moved and relabelled) wears one ring in its first kind's colour and every badge. An
 arrow's mark follows its line rather than a box.

@@ -45,6 +45,33 @@ const centre = (b: { x: number; y: number; width: number; height: number }): Pt 
   y: b.y + b.height / 2,
 });
 
+/** Where the line from `b`'s centre toward `p` leaves `b`. */
+function edgeToward(b: { x: number; y: number; width: number; height: number }, p: Pt): Pt {
+  const c = centre(b);
+  const dx = p.x - c.x;
+  const dy = p.y - c.y;
+  const t = Math.min(
+    1,
+    dx === 0 ? Infinity : b.width / 2 / Math.abs(dx),
+    dy === 0 ? Infinity : b.height / 2 / Math.abs(dy),
+  );
+  return { x: c.x + dx * t, y: c.y + dy * t };
+}
+
+/** A move's trail, from the edge of where it was to the edge of where it is, so its head never sits on the label; none
+ *  where the two places overlap too much to leave a gap between them (the dashed outline shows the move alone). */
+export function trailOf(
+  was: { x: number; y: number; width: number; height: number },
+  is: { x: number; y: number; width: number; height: number },
+): { from: Pt; to: Pt } | null {
+  const from = edgeToward(was, centre(is));
+  const to = edgeToward(is, centre(was));
+  const a = centre(was);
+  const b = centre(is);
+  // The gap runs the same way as the move, or the boxes overlap along it.
+  return (to.x - from.x) * (b.x - a.x) + (to.y - from.y) * (b.y - a.y) > 0 ? { from, to } : null;
+}
+
 const points = (route: Pt[]) => route.map((p) => `${p.x},${p.y}`).join(' ');
 
 function EntryMark({
@@ -90,10 +117,10 @@ function EntryMark({
         rx: 8,
       }
     : null;
-  const moved = entry.fromBox && box ? { from: centre(entry.fromBox), to: centre(box) } : null;
+  const moved = entry.fromBox && box ? trailOf(entry.fromBox, box) : null;
   return (
     <g data-compare-mark={entry.id} data-compare-kind={kind} data-selected={selected || undefined}>
-      {moved && entry.fromBox ? (
+      {entry.fromBox && box ? (
         <g opacity={0.6}>
           <rect
             x={entry.fromBox.x}
@@ -105,15 +132,17 @@ function EntryMark({
             stroke={markColour('moved', surface)}
             style={{ strokeWidth: px(1.5), strokeDasharray: dash(4, 4) }}
           />
-          <line
-            x1={moved.from.x}
-            y1={moved.from.y}
-            x2={moved.to.x}
-            y2={moved.to.y}
-            stroke={markColour('moved', surface)}
-            markerEnd={`url(#compare-trail-${surface})`}
-            style={{ strokeWidth: px(2), strokeDasharray: dash(2, 5) }}
-          />
+          {moved ? (
+            <line
+              x1={moved.from.x}
+              y1={moved.from.y}
+              x2={moved.to.x}
+              y2={moved.to.y}
+              stroke={markColour('moved', surface)}
+              markerEnd={`url(#compare-trail-${surface})`}
+              style={{ strokeWidth: px(2), strokeDasharray: dash(2, 5) }}
+            />
+          ) : null}
         </g>
       ) : null}
       {entry.route ? (

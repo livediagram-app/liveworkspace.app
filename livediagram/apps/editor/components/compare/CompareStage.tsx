@@ -29,7 +29,11 @@ const ZOOM_STEP = 1.25;
 
 type View = { x: number; y: number; z: number };
 
-export type CompareStageHandle = { centreOn: (box: Box) => void; fit: () => void };
+// `over`: what lies over the picture's foot (the list's sheet on a phone); the box is centred in what it leaves showing.
+export type CompareStageHandle = {
+  centreOn: (box: Box, over?: HTMLElement | null) => void;
+  fit: () => void;
+};
 
 const clamp = (z: number) => Math.min(COMPARE_ZOOM_MAX, Math.max(COMPARE_ZOOM_MIN, z));
 
@@ -111,7 +115,15 @@ export function CompareStage({
     ref,
     () => ({
       fit,
-      centreOn: (box) => setView((v) => viewCentredOn(box, size(), vb, v.z)),
+      centreOn: (box, over) => {
+        const seen = size();
+        const stage = viewport.current?.getBoundingClientRect();
+        const lid = over?.getBoundingClientRect();
+        // Covered only where it lies across the picture, not beside it (the desktop list).
+        if (stage && lid && lid.left < stage.right && lid.right > stage.left)
+          seen.height = Math.max(1, seen.height - Math.max(0, stage.bottom - lid.top));
+        setView((v) => viewCentredOn(box, seen, vb, v.z));
+      },
     }),
     [fit, size, vb],
   );

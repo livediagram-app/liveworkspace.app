@@ -86,7 +86,9 @@ in the spec.
 
 - CV21. `CompareView` is a `Dialog` (`phoneSheet={false}`, full window less a 1 rem margin from `sm` up). From `md`
   the list is a 20 rem column on the right; below it, a bottom sheet (`COMPARE_SHEET_PEEK_PX = 168` peek, its handle
-  toggles it to 60 % of the height; `SHEET_CLOSED` and `SHEET_OPEN` in `CompareView.tsx`).
+  toggles it to 60 % of the height; `SHEET_CLOSED` and `SHEET_OPEN` in `CompareView.tsx`). On a phone the picture
+  stops above the peek, so its zoom controls are never under the sheet, and `centreOn(box, sheet)` centres a picked
+  change in what the raised sheet leaves showing. A move's trail runs edge to edge (`trailOf` in `CompareMarks.tsx`).
 - CV22. Mark colours and badges are the spec's table (`MARK_STYLES` in `compare-marks.ts`), picked by
   `canvasSurface(paper)`; each mark is stroked twice, a halo of the paper 5 px wider first. The picture is
   `comparePicture` (`compare-picture.ts`): To by `renderTabToSvg` with no pattern, From's removed boxed elements drawn

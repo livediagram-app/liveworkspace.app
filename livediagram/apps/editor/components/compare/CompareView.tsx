@@ -172,10 +172,11 @@ export function CompareView({
   }, [options, fromChosen, toKey]);
 
   const stage = useRef<CompareStageHandle>(null);
+  const sheet = useRef<HTMLElement>(null);
   const select = (id: string) => {
     setSelectedId(id);
     const entry = entries.find((e) => e.id === id);
-    if (entry?.box) stage.current?.centreOn(entry.box);
+    if (entry?.box) stage.current?.centreOn(entry.box, sheet.current);
     document.getElementById(`${listId}-${id}`)?.scrollIntoView?.({ block: 'nearest' });
   };
 
@@ -287,7 +288,7 @@ export function CompareView({
           </h2>
           <p className="truncate text-xs text-slate-600 dark:text-slate-300">{tab.name}</p>
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:order-last max-md:w-full">
           <PointPicker
             label="From"
             value={fromChosen ?? 'now'}
@@ -319,8 +320,10 @@ export function CompareView({
         <DialogCloseButton onClick={onClose} />
       </div>
       <div className="relative flex min-h-0 flex-1">
-        <div className="min-h-0 min-w-0 flex-1">{body}</div>
+        {/* On a phone the closed sheet sits under the picture, never over its zoom controls. */}
+        <div className="min-h-0 min-w-0 flex-1 max-md:pb-[168px]">{body}</div>
         <aside
+          ref={sheet}
           aria-label="Changes"
           data-compare-list=""
           data-open={sheetOpen || undefined}
