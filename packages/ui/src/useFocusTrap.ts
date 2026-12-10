@@ -43,10 +43,11 @@ export function tabbables(node: HTMLElement): HTMLElement[] {
  *  trap's own key handling, for a full-window surface that takes every key itself before the trap's listener on its
  *  container could hear it (livedesign's prototype player). Any other key is left alone. */
 export function trapTab(
-  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
+  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'> & { defaultPrevented?: boolean },
   node: HTMLElement,
 ): void {
-  if (e.key !== 'Tab') return;
+  // A control inside that took Tab for itself (the search panel's Ask AI mode) keeps the focus where it is.
+  if (e.key !== 'Tab' || e.defaultPrevented) return;
   const items = tabbables(node);
   if (items.length === 0) {
     // Nothing to focus but the container: keep focus pinned here.
