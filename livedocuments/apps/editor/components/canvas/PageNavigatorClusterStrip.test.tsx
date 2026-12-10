@@ -11,14 +11,15 @@ describe('PageNavigatorClusterStrip', () => {
     act(() => setCurrentPageKind(null, null));
   });
 
-  it('shows the place of the page someone is on and goes to its neighbours', () => {
+  it("shows the place of the page someone is on and goes to its neighbours, in the tab's kind word", () => {
     const onGo = vi.fn();
     act(() => setCurrentPageKind('slide', 'b'));
     render(<PageNavigatorClusterStrip pageIds={['a', 'b', 'c']} onGo={onGo} />);
-    expect(screen.getByRole('group', { name: 'Page 2 of 3' }).textContent).toContain('2 of 3');
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    // A deck says Slide (pages-mode.md "Words for a page").
+    expect(screen.getByRole('group', { name: 'Slide 2 of 3' }).textContent).toContain('2 of 3');
+    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
     expect(onGo).toHaveBeenLastCalledWith('c');
-    fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
     expect(onGo).toHaveBeenLastCalledWith('a');
   });
 
@@ -28,7 +29,7 @@ describe('PageNavigatorClusterStrip', () => {
     expect(screen.getByRole('button', { name: 'Previous page' }).hasAttribute('disabled')).toBe(
       true,
     );
-    act(() => setCurrentPageKind('slide', 'b'));
-    expect(screen.getByRole('button', { name: 'Next page' }).hasAttribute('disabled')).toBe(true);
+    act(() => setCurrentPageKind('flashcard', 'b'));
+    expect(screen.getByRole('button', { name: 'Next card' }).hasAttribute('disabled')).toBe(true);
   });
 });

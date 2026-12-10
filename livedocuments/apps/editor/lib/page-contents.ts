@@ -12,6 +12,8 @@ import {
   pageHasOrientation,
   pageKindOf,
   pageSizeLabel,
+  pageNoun,
+  pagePlaceName,
   pageUnits,
   type ArticleFlow,
   type Page,
@@ -93,7 +95,9 @@ export function contentsRows(
     return {
       id: p.id,
       number: i + 1,
-      name: p.name?.trim() || titled || `${kind === 'flashcard' ? 'Card' : 'Page'} ${i + 1}`,
+      // Its place in the tab's kind word ("Slide 2", "Page 2", "Card 2"), as every surface calls it.
+      name: p.name?.trim() || titled || pagePlaceName(p, i),
+      noun: pageNoun(kind),
       line,
       locked: p.locked === true,
       aspect: p.rect.width / p.rect.height,

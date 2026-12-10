@@ -14,7 +14,7 @@ describe('AddPageButton', () => {
   it('sits level with the last page’s middle', () => {
     render(<AddPageButton last={page()} zoom={1} onAddLike={vi.fn()} />);
     const holder = screen
-      .getByRole('button', { name: 'Add Infographic Page' })
+      .getByRole('button', { name: 'Add Page' })
       .closest('div[style]') as HTMLElement;
     expect(holder.style.top).toBe('420px');
   });
@@ -43,8 +43,8 @@ describe('AddPageButton', () => {
 describe('addAnotherLabel', () => {
   it('names each kind', () => {
     expect(addAnotherLabel({ kind: 'slide' })).toBe('Add Slide');
-    expect(addAnotherLabel({})).toBe('Add Infographic Page');
-    expect(addAnotherLabel({ kind: 'article' })).toBe('Add Article');
+    expect(addAnotherLabel({})).toBe('Add Page');
+    expect(addAnotherLabel({ kind: 'article' })).toBe('Add Page');
     expect(addAnotherLabel({ kind: 'flashcard' })).toBe('Add Card');
   });
 });

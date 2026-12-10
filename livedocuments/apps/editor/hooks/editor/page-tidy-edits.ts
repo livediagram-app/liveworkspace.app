@@ -5,6 +5,7 @@ import {
   layOutPages,
   pageKindOf,
   pageMargin,
+  pagePlaceName,
   pagesOf,
   type LaidOutPage,
   type Page,
@@ -115,7 +116,8 @@ export function pageTidyEdits({
     if (!changed) {
       // Named, so the notice still reads in the notification list: its own name, or where it stands.
       const at = current.findIndex((p) => p.id === pageId);
-      const named = toastName(current[at]?.name) ?? (at < 0 ? 'This page' : `Page ${at + 1}`);
+      const here = current[at];
+      const named = toastName(here?.name) ?? (here ? pagePlaceName(here, at) : 'This page');
       toastInfo(`${named} is already tidy.`);
       debugLog('[page] tidy: already tidy', { tabId, pageId });
       return;

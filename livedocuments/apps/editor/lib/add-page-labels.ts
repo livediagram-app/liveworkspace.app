@@ -1,28 +1,14 @@
-// What the + beside the last page adds (docs/specs/007-editor/pages-mode.md "Adding a page"):
-// another page like the last, named for what it is ("Add Slide"), so the button says
-// exactly what a press makes.
-import { pageKindOf, type Page, type PageKind } from '@livedocuments/document';
+// What the + beside the last page adds (docs/specs/007-editor/pages-mode.md "Adding a page", "Words for a page"):
+// another page like the last, named in the tab's kind word ("Add Slide", "Add Page", "Add Card"), so the button says
+// exactly what a press makes and every surface calls a page the same thing (Work Tracker 1654).
+import { pageKindOf, pageNoun, type Page } from '@livedocuments/document';
 
-const KIND_NOUN: Record<PageKind, string> = {
-  infographic: 'Infographic Page',
-  article: 'Article',
-  slide: 'Slide',
-  flashcard: 'Card',
-};
-
-/** The page a press of the + adds, in words: its kind. */
-function anotherPageNoun(page: Pick<Page, 'kind'>): string {
-  return KIND_NOUN[pageKindOf(page)];
-}
-
-/** The + button's name: "Add Slide", "Add Card". */
+/** The + button's name: "Add Slide" in a deck, "Add Card" on a stack, "Add Page" on an infographic or an article. */
 export function addAnotherLabel(page: Pick<Page, 'kind'>): string {
-  return `Add ${anotherPageNoun(page)}`;
+  return `Add ${pageNoun(pageKindOf(page))}`;
 }
 
-/** Contents' footer button, short enough for its row: "Add Slide", "Add Card", "Add Article"; an
- *  infographic page's plain "Add Page". */
+/** Contents' footer button: as the +, and "Add Page" on a tab with no page yet. */
 export function addPageLabel(page: Pick<Page, 'kind'> | undefined): string {
-  if (!page || pageKindOf(page) === 'infographic') return 'Add Page';
-  return `Add ${anotherPageNoun(page)}`;
+  return page ? addAnotherLabel(page) : 'Add Page';
 }
