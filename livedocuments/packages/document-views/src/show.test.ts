@@ -130,6 +130,8 @@ describe('person ids (security)', () => {
       'iconId',
       'stickerId',
       'imageId',
+      // A cut-out's original picture, an image id like imageId (docs/specs/009-elements/remove-background.md).
+      'originalImageId',
       // The tab a tab window shows (docs/specs/009-elements/tab-window.md).
       'windowTabId',
     ]);
