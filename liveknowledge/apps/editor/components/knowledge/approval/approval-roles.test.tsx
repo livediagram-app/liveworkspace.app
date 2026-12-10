@@ -183,6 +183,25 @@ describe('Page Health’s Approval panel', () => {
     expect(screen.getByRole('button', { name: 'Request Again' })).toBeTruthy();
   });
 
+  it('keeps a pending request on one line, its name cut short before the time', () => {
+    render(
+      <PageHealthApprovalView
+        approval={PENDING}
+        actions={approvalActionsOf(PENDING, callerOf('editor'))}
+        nameOf={nameOf}
+        self="user_editor"
+        now={NOW}
+        onAct={vi.fn()}
+      />,
+    );
+    const line = document.querySelector('[data-approval-panel="pending"] p')!;
+    const [name, when] = [...line.querySelectorAll('span')];
+    expect(name!.className).toContain('truncate');
+    expect(when!.className).toContain('shrink-0');
+    expect(when!.textContent).toBe(' 3 hours ago');
+    expect(line.getAttribute('title')).toBe('Requested by Priya Shah, 3 hours ago');
+  });
+
   it('offers Cancel on the request form alone, never beside a pending page’s actions', () => {
     const onPutAway = vi.fn();
     const { rerender } = render(

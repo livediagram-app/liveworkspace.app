@@ -95,7 +95,7 @@ every page. The route writes the field and the row in one transaction; a deleted
 - **Page Health:** an **Approval** panel inside Page Health, above the Verified panel (owner 2026-11-22), shown when
   the page has an approval: the state with its glyph in a ring, who asked and when, who decided and when, the note,
   and the actions (the meta row popover's own body, so the two never differ). Pending, it says only who asked and
-  when, on one line (owner 2026-11-22). Asking for the first time confirms in a centred modal, never in the rail.
+  when, on one line (owner 2026-11-22): a long name is cut short there, never the time after it. Asking for the first time confirms in a centred modal, never in the rail.
 - **Knowledgebase Home:** **Waiting for Your Approval**, after Yours to Review: the pages Pending Approval that you
   did not ask for, in the knowledgebases you may write, oldest request first, ten a knowledgebase, each with its
   knowledgebase, who asked and when, and **Review** (opens the page). Nothing at all when there are none.
