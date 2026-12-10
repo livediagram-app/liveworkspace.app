@@ -108,6 +108,22 @@ describe('FlyoutHeader', () => {
     expect(screen.getByText('Drag a corner.').className).toContain('line-clamp-2');
     expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
   });
+
+  it('keeps its line to one on a wide screen but lets it run to two on a phone, never cut mid-word there', () => {
+    render(
+      <FlyoutHeader
+        icon={<svg />}
+        title="Gender"
+        tagline="Your portrait, male or female, or a new look at random."
+      />,
+    );
+    const line = screen.getByText(
+      'Your portrait, male or female, or a new look at random.',
+    ).className;
+    expect(line).toContain('truncate');
+    expect(line).toContain('phone:line-clamp-2');
+    expect(line).toContain('phone:whitespace-normal');
+  });
 });
 
 // livehuddle's avatar palette draws its outfits, statuses and reactions with the flyout's own tiles.
