@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { SubscriptionProvider } from '@liveworkspace/subscription-ui';
 import {
   ME,
@@ -26,8 +26,24 @@ import { SnapshotsDialog } from './SnapshotsDialog';
 // all with Pro off or on a tier with no age limit.
 
 vi.setConfig({ testTimeout: 30_000 });
+// The first dialog drawn in a file pays for everything it touches for the first time (the modules it loads and, under
+// coverage, instruments, the owner's view fetch): on a busy runner that took longer than the one second a find waits,
+// so the first test did not find its line (it failed so in CI). One dialog is drawn and waited for here, in a hook with
+// room, so each test then finds its text as fast as the last.
 beforeAll(async () => {
-  await import('./SnapshotsDialog');
+  setProForTests(true);
+  const list = { snapshots: [snap({ expiresAt: NOW + 7 * DAY })], kept: 5, retention: FREE };
+  render(
+    page(
+      <SnapshotsDialog
+        door={{ api: api(list), noun: 'canvas', viewerId: null }}
+        onClose={() => {}}
+      />,
+    ),
+  );
+  await screen.findByRole('button', { name: 'See Pro' }, { timeout: 45_000 });
+  cleanup();
+  setProForTests(null);
 }, 60_000);
 beforeEach(() => setProForTests(true));
 afterEach(() => setProForTests(null));
