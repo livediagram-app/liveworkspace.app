@@ -187,6 +187,9 @@ share):
   below 40rem (a phone, a small window), three from 40rem, four from 64rem, five from 84rem and six from 104rem. So a
   1280 px window shows three, 1440 px four, 1680 and 1920 px five, and 2560 px six. A card's picture keeps its height,
   so a wider card shows more of its picture's letterbox, never a taller card.
+  Under the name, a card's badges (Private, Shared, Made by AI, its folder) and its time sit on one line while they
+  fit; on a narrow card (two across on a phone) the time moves whole to the next line rather than being cut ("20 SECS
+  A…").
 - **The Assets tab's tiles** (Images, Shapes and a space's Library items) do the same on their own steps:
   the Gallery from two to six across, shapes and items from two to eight.
 - **Home** is one column below 60rem, and from there Continue and Pinned over the main and side columns, the main
