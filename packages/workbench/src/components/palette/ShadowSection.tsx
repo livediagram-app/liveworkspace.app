@@ -8,6 +8,7 @@
 // and the multi-select Style flyout (MultiStyleSections), so both surfaces
 // stay pixel-identical.
 
+import type { CSSProperties } from 'react';
 import { MenuSliderRow } from '../primitives/MenuSliderRow';
 import {
   DEFAULT_SHADOW,
@@ -24,7 +25,11 @@ import { ShadowMenuGlyph } from './context-menu-icons';
 
 // A preset tile's swatch: a small rounded chip carrying the preset's own
 // shadow at half scale (opacity boosted so the effect reads at 16px).
-// `null` renders the bare chip: the None tile.
+// `null` renders the bare chip: the None tile. A black shadow does not show
+// on a dark menu, so in dark mode the chip turns dark with a light rim and its
+// shadow is drawn in light slate: the five tiles then read apart by offset and
+// blur as they do in light mode (docs/specs/008-canvas/element-shadows.md).
+const SWATCH_DARK_SHADOW_RGB = '148, 163, 184'; // slate-400
 function ShadowPresetSwatch({ shadow }: { shadow: ElementShadow | null }) {
   const scaled = shadow
     ? {
@@ -34,11 +39,17 @@ function ShadowPresetSwatch({ shadow }: { shadow: ElementShadow | null }) {
         opacity: Math.min(1, shadow.opacity * 2),
       }
     : null;
+  const style = scaled
+    ? ({
+        '--swatch-shadow': shadowBoxCss(scaled),
+        '--swatch-shadow-dark': `${scaled.offsetX}px ${scaled.offsetY}px ${scaled.blur}px rgba(${SWATCH_DARK_SHADOW_RGB}, ${Math.min(1, shadow!.opacity * 2.5)})`,
+      } as CSSProperties)
+    : undefined;
   return (
     <span className="flex h-7 w-full items-center justify-center">
       <span
-        className="block h-4 w-4 rounded border border-slate-300 bg-white dark:border-slate-400 dark:bg-slate-200"
-        style={scaled ? { boxShadow: shadowBoxCss(scaled) } : undefined}
+        className="block h-4 w-4 rounded border border-slate-300 bg-white [box-shadow:var(--swatch-shadow,none)] dark:border-slate-300 dark:bg-slate-700 dark:[box-shadow:var(--swatch-shadow-dark,none)]"
+        style={style}
       />
     </span>
   );

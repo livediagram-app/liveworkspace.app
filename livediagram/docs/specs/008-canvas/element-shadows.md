@@ -42,6 +42,10 @@ like Border does). Contents:
   (`SHADOW_PRESETS` in `@livediagram/document`): hover-to-preview /
   click-to-commit like the border grids. `None` clears the field. `Hard` is
   the zero-blur offset "poster" shadow; the other three are elevation steps.
+  Each tile draws a small chip with the preset's shadow at half scale. In dark
+  mode a black shadow does not show on the dark menu, so the chip turns dark
+  with a light rim and its shadow is drawn in light slate: the tiles read apart
+  by offset and blur in both schemes.
 - **Sliders**: Offset X (±24), Offset Y (±24), Blur (0..48), Opacity
   (0..100%). They follow the opacity-slider policy (debounced non-history
   ticks, one undo step per gesture). Dragging any slider when
