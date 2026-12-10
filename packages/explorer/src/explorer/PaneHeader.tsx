@@ -22,7 +22,6 @@ import {
 } from '../ui/icons';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
-import { goBack } from './go-back';
 import { ChoiceTile, NewChoices } from './NewChoices';
 import { NewProjectItem } from './NewProjectItem';
 import { useExtras, type ViewModeTelemetry } from './extras';
@@ -55,8 +54,8 @@ export function PaneHeader({
   title?: string;
   /** What stands right after the heading (My Work's Pro badge, subscription.md "A team's page in the Explorer"). */
   titleAfter?: ReactNode;
-  /** Where the pane sits, root first. With a level above, the header leads with Back (goBack): to wherever the person
-   *  came from, or that level when nothing lies behind. */
+  /** Where the pane sits, root first. With a level above, the header leads with Back, which opens that level, never
+   *  the browser's history (one-explorer.md "The way back", Work Tracker 1634). */
   crumbs?: Crumb[];
   // New: the host app's kind, or `app`'s when New offers a choice (createChoices).
   onCreateItem?: (app?: App) => void;
@@ -84,7 +83,7 @@ export function PaneHeader({
   const [createButton, setCreateButton] = useState<HTMLButtonElement | null>(null);
   const phone = useIsPhone();
   const row = phoneRow && phone;
-  // The level above the open one, Back's target when nothing lies behind in the browser.
+  // The level above the open one: Back's target, whatever lies behind in the browser.
   const up = crumbs.length >= 2 ? crumbs[crumbs.length - 2]! : null;
   // Every app's New (and New Folder) in one menu while the list mixes every app.
   const choices = onCreateItem ? createChoices : null;
@@ -197,10 +196,10 @@ export function PaneHeader({
         {up ? (
           <HoverCard
             title="Back"
-            description="Returns to where you came from, or to the level above."
+            description={`Opens ${up.name}, the level above.`}
             className="mr-0.5 shrink-0"
           >
-            <BackChevron label="Back" onClick={() => goBack(up.onClick)} />
+            <BackChevron label="Back" onClick={() => up.onClick?.()} />
           </HoverCard>
         ) : null}
         {title !== undefined ? (
