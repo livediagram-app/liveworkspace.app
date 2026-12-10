@@ -22,6 +22,25 @@ const all = () =>
   });
 
 describe('buildIndicatorItems', () => {
+  // docs/specs/009-elements/data-links.md "How it is drawn": after the link, before the note; a lock without access.
+  it('puts a data link after the link and before the note, as a lock when the plan is closed', () => {
+    const data = (locked: boolean) =>
+      buildIndicatorItems({
+        link: { onFollow: vi.fn() },
+        data: { onOpen: vi.fn(), locked, where: 'Infra Status · row 4' },
+        note: vi.fn(),
+      });
+    expect(data(false).map((i) => i.kind)).toEqual(['link', 'data', 'note']);
+    expect(data(false)[1]).toMatchObject({
+      label: 'Linked to Infra Status · row 4',
+      hoverCard: { title: 'Linked to Infra Status · row 4' },
+    });
+    expect(data(true)[1]).toMatchObject({
+      kind: 'data-locked',
+      label: "Linked to a plan you can't open",
+    });
+  });
+
   it('orders commands first, then link, note, action, comment', () => {
     expect(all().map((i) => i.kind)).toEqual([
       'outline',

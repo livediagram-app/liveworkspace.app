@@ -29,6 +29,7 @@ import { AgentFocusContext } from '@liveworkspace/workbench/components/canvas/Ag
 import { ServiceStatusContext } from '@/lib/service-status-store';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
+import { DataLinksHost } from '@/components/data-links/DataLinksHost';
 import { track } from '@/lib/telemetry';
 import { documentGrant } from '@/lib/api/document-grants';
 import type { SheetLinkEvent } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -403,313 +404,332 @@ export function EditorView() {
               onTrack={trackSheetLink}
               noun="canvas"
             >
-              {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the chips' sends and the picker. */}
-              <SendToPlanHost
-                app="livediagram"
-                itemId={ctx.authLoaded && hydrated ? documentId : null}
-                tabId={activeId}
-                title={canvasName}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
-                knowledge={knowledgeSummariser}
-                enabled={canSendToPlan({
-                  signedIn: !!accountUserId,
-                  offline: isOffline,
-                  embed: !appChrome,
-                  community: sessionCommunity !== null,
-                })}
-              />
-              {/* Diagrams and Plans (docs/specs/013-workspace/make-plan-cards.md): Make Plan Cards and the plan's offers. */}
-              <PlanCardsHost
-                itemId={ctx.authLoaded && hydrated ? documentId : null}
-                tabId={activeId}
-                tabName={activeTab.name}
-                title={canvasName}
+              {/* Shapes linked to a plan's rows or cards (docs/specs/009-elements/data-links.md): read once per source for
+              the canvas, the element menu and the corner card, which all sit inside. */}
+              <DataLinksHost
                 elements={activeTab.elements}
-                enabled={canSendToPlan({
-                  signedIn: !!accountUserId,
-                  offline: isOffline,
-                  embed: !appChrome,
-                  community: sessionCommunity !== null,
-                })}
+                itemId={documentId}
                 canEdit={ctx.can.level === 'edit' && !isReadOnly}
-              />
-              {/* Start a Call Here (liveworkspace/docs/specs/004-index/item-calls.md): the Call button's item, and
-                  Meetings in Tools. */}
-              <ItemCallHost
-                app="livediagram"
-                itemId={ctx.authLoaded && hydrated ? documentId : null}
-                title={canvasName}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
                 signedIn={!!accountUserId}
-                enabled={canCall({
-                  offline: isOffline,
-                  embed: !appChrome,
-                  community: sessionCommunity !== null,
-                })}
-              />
-              <ViewportStoreProvider store={ctx.viewport}>
-                <CanvasSurfaceProvider surface={canvasSurface(backdrop.backgroundColor)}>
-                  {/* The active tab's finish (docs/specs/008-canvas/finish.md), for the menus and panels; each
+                commit={ctx.commitElements}
+                tick={ctx.tickElements}
+                grantOf={sheetLinkGrantOf}
+                ready={ctx.authLoaded && ctx.hydrated}
+                offered={!!accountUserId && !isOffline && !!appChrome && sessionCommunity === null}
+              >
+                {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the chips' sends and the picker. */}
+                <SendToPlanHost
+                  app="livediagram"
+                  itemId={ctx.authLoaded && hydrated ? documentId : null}
+                  tabId={activeId}
+                  title={canvasName}
+                  share={sessionShareCode ? { code: sessionShareCode } : null}
+                  knowledge={knowledgeSummariser}
+                  enabled={canSendToPlan({
+                    signedIn: !!accountUserId,
+                    offline: isOffline,
+                    embed: !appChrome,
+                    community: sessionCommunity !== null,
+                  })}
+                />
+                {/* Diagrams and Plans (docs/specs/013-workspace/make-plan-cards.md): Make Plan Cards and the plan's offers. */}
+                <PlanCardsHost
+                  itemId={ctx.authLoaded && hydrated ? documentId : null}
+                  tabId={activeId}
+                  tabName={activeTab.name}
+                  title={canvasName}
+                  elements={activeTab.elements}
+                  enabled={canSendToPlan({
+                    signedIn: !!accountUserId,
+                    offline: isOffline,
+                    embed: !appChrome,
+                    community: sessionCommunity !== null,
+                  })}
+                  canEdit={ctx.can.level === 'edit' && !isReadOnly}
+                />
+                {/* Start a Call Here (liveworkspace/docs/specs/004-index/item-calls.md): the Call button's item, and
+                  Meetings in Tools. */}
+                <ItemCallHost
+                  app="livediagram"
+                  itemId={ctx.authLoaded && hydrated ? documentId : null}
+                  title={canvasName}
+                  share={sessionShareCode ? { code: sessionShareCode } : null}
+                  signedIn={!!accountUserId}
+                  enabled={canCall({
+                    offline: isOffline,
+                    embed: !appChrome,
+                    community: sessionCommunity !== null,
+                  })}
+                />
+                <ViewportStoreProvider store={ctx.viewport}>
+                  <CanvasSurfaceProvider surface={canvasSurface(backdrop.backgroundColor)}>
+                    {/* The active tab's finish (docs/specs/008-canvas/finish.md), for the menus and panels; each
                 canvas provides its own tab's again. */}
-                  <CanvasFinishProvider finish={activeTab.finish}>
-                    {/* The wobble Sketch palette tiles are drawn through (palette-tile-finish.ts). */}
-                    <SketchFilterDefs />
-                    <UiScaleProvider value={uiScales}>
-                      <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
-                        <EditorModeProvider value={ctx.editorMode}>
-                          {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
+                    <CanvasFinishProvider finish={activeTab.finish}>
+                      {/* The wobble Sketch palette tiles are drawn through (palette-tile-finish.ts). */}
+                      <SketchFilterDefs />
+                      <UiScaleProvider value={uiScales}>
+                        <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
+                          <EditorModeProvider value={ctx.editorMode}>
+                            {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
                         tab of the document live beside it when one has been dragged to the right. */}
-                          <SplitViewFrame
-                            // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
-                            // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
-                            header={
-                              sessionCommunity && appChrome && hydrated ? (
-                                <>
-                                  <CommunityBar
-                                    community={sessionCommunity}
-                                    onMakeCopy={() => void makeCopy()}
-                                    copying={copying}
-                                  />
-                                  {header}
-                                </>
-                              ) : (
-                                header
-                              )
-                            }
-                            footer={footer}
-                          >
-                            {(headerInColumn, footerInColumn, splitShowing) => (
-                              <div
-                                // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
-                                data-editor-mode={ctx.editorMode.mode}
-                                className="flex h-dvh flex-col"
-                              >
-                                {/* Arrow click-to-connect hint (docs/specs/008-canvas/canvas-and-palette.md): shown while the gesture
+                            <SplitViewFrame
+                              // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                              // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                              header={
+                                sessionCommunity && appChrome && hydrated ? (
+                                  <>
+                                    <CommunityBar
+                                      community={sessionCommunity}
+                                      onMakeCopy={() => void makeCopy()}
+                                      copying={copying}
+                                    />
+                                    {header}
+                                  </>
+                                ) : (
+                                  header
+                                )
+                              }
+                              footer={footer}
+                            >
+                              {(headerInColumn, footerInColumn, splitShowing) => (
+                                <div
+                                  // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
+                                  data-editor-mode={ctx.editorMode.mode}
+                                  className="flex h-dvh flex-col"
+                                >
+                                  {/* Arrow click-to-connect hint (docs/specs/008-canvas/canvas-and-palette.md): shown while the gesture
             is armed so the user knows the next shape click connects, and
             gives a click target to cancel (clicking empty canvas also
             cancels). */}
-                                {connectSourceId !== null ? (
-                                  <div className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center">
-                                    <button
-                                      type="button"
-                                      onClick={cancelConnect}
-                                      className="pointer-events-auto flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-sm transition hover:bg-brand-100 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200"
-                                    >
-                                      <span className="text-optical-line">
-                                        Click a shape to connect the arrow
-                                      </span>
-                                      <span
-                                        className="text-optical-line text-brand-300"
-                                        aria-hidden
+                                  {connectSourceId !== null ? (
+                                    <div className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center">
+                                      <button
+                                        type="button"
+                                        onClick={cancelConnect}
+                                        className="pointer-events-auto flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-sm transition hover:bg-brand-100 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200"
                                       >
-                                        |
-                                      </span>
-                                      <span className="text-optical-line text-brand-700 dark:text-brand-300">
-                                        Cancel
-                                      </span>
-                                    </button>
-                                  </div>
-                                ) : null}
-                                {/* The approver's banner above the corner card's zero-height layer, so the card floats below it and
+                                        <span className="text-optical-line">
+                                          Click a shape to connect the arrow
+                                        </span>
+                                        <span
+                                          className="text-optical-line text-brand-300"
+                                          aria-hidden
+                                        >
+                                          |
+                                        </span>
+                                        <span className="text-optical-line text-brand-700 dark:text-brand-300">
+                                          Cancel
+                                        </span>
+                                      </button>
+                                    </div>
+                                  ) : null}
+                                  {/* The approver's banner above the corner card's zero-height layer, so the card floats below it and
                                   never over its buttons (approvals.md "Where it sits"). */}
-                                <ApprovalBanner />
-                                {headerInColumn}
-                                <AreaErrorBoundary area="TabDialogs">
-                                  <EditorTabDialogs />
-                                </AreaErrorBoundary>
-                                <AreaErrorBoundary area="Collaborators">
-                                  <CollaboratorsHost />
-                                </AreaErrorBoundary>
-                                {/* At the canvas's top edge, under the header and any Community bar. */}
-                                {landscapeBarsHandle}
-                                <AreaErrorBoundary
-                                  area="Canvas"
-                                  fallback="panel"
-                                  fallbackClassName="flex-1"
-                                >
-                                  {/* The room's live service states, for bound shapes' badges (docs/specs/009-elements/live-status.md). */}
-                                  <ServiceStatusContext.Provider value={ctx.serviceStatuses}>
-                                    {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
-                                    <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
-                                      <RevealShowContext.Provider value={ctx.showReveal}>
-                                        {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                                        <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
-                                          {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
-                                          <CommentBadgesContext.Provider
-                                            value={!(embedMode && isReadOnly) && !sessionCommunity}
+                                  <ApprovalBanner />
+                                  {headerInColumn}
+                                  <AreaErrorBoundary area="TabDialogs">
+                                    <EditorTabDialogs />
+                                  </AreaErrorBoundary>
+                                  <AreaErrorBoundary area="Collaborators">
+                                    <CollaboratorsHost />
+                                  </AreaErrorBoundary>
+                                  {/* At the canvas's top edge, under the header and any Community bar. */}
+                                  {landscapeBarsHandle}
+                                  <AreaErrorBoundary
+                                    area="Canvas"
+                                    fallback="panel"
+                                    fallbackClassName="flex-1"
+                                  >
+                                    {/* The room's live service states, for bound shapes' badges (docs/specs/009-elements/live-status.md). */}
+                                    <ServiceStatusContext.Provider value={ctx.serviceStatuses}>
+                                      {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
+                                      <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
+                                        <RevealShowContext.Provider value={ctx.showReveal}>
+                                          {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                          <AgentFocusContext.Provider
+                                            value={ctx.agentFocusByElement}
                                           >
-                                            {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
-                                            {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
-                                            {ctx.activeTabConnected &&
-                                            !ctx.identityOnlyScreenOpen ? (
-                                              <ConnectedTabHost />
-                                            ) : (
-                                              <SuppressElementIndicators when={embedMode}>
-                                                {/* Watch It Built's demo, drawn in for the canvas only (watch-it-built.md). */}
-                                                <ReplayScope>
-                                                  <EditorCanvasHost />
-                                                </ReplayScope>
-                                              </SuppressElementIndicators>
-                                            )}
-                                          </CommentBadgesContext.Provider>
-                                        </AgentFocusContext.Provider>
-                                      </RevealShowContext.Provider>
-                                    </ChangesetRevealContext.Provider>
-                                  </ServiceStatusContext.Provider>
-                                </AreaErrorBoundary>
-                                {/* Presenting (docs/specs/012-collaboration/presentation-mode.md) renders over everything and takes the keyboard.
+                                            {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
+                                            <CommentBadgesContext.Provider
+                                              value={
+                                                !(embedMode && isReadOnly) && !sessionCommunity
+                                              }
+                                            >
+                                              {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
+                                              {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
+                                              {ctx.activeTabConnected &&
+                                              !ctx.identityOnlyScreenOpen ? (
+                                                <ConnectedTabHost />
+                                              ) : (
+                                                <SuppressElementIndicators when={embedMode}>
+                                                  {/* Watch It Built's demo, drawn in for the canvas only (watch-it-built.md). */}
+                                                  <ReplayScope>
+                                                    <EditorCanvasHost />
+                                                  </ReplayScope>
+                                                </SuppressElementIndicators>
+                                              )}
+                                            </CommentBadgesContext.Provider>
+                                          </AgentFocusContext.Provider>
+                                        </RevealShowContext.Provider>
+                                      </ChangesetRevealContext.Provider>
+                                    </ServiceStatusContext.Provider>
+                                  </AreaErrorBoundary>
+                                  {/* Presenting (docs/specs/012-collaboration/presentation-mode.md) renders over everything and takes the keyboard.
             Nothing at all when no deck is running. */}
-                                <AreaErrorBoundary area="Presentation">
-                                  <PresentationHost />
-                                </AreaErrorBoundary>
-                                {embedMode ? (
-                                  // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
-                                  // switcher replace the full TabBar. Same selection clears as
-                                  // the TabBar's onSelect so element state never leaks across a
-                                  // tab switch.
-                                  <EmbedChrome
-                                    tabs={tabs}
-                                    activeId={activeId}
-                                    shareCode={sessionShareCode}
-                                    onSelectTab={selectTab}
-                                  />
-                                ) : null}
-                                {workbench ? (
-                                  // The workbench's Reconnect line; its Open in livediagram sits in the tab bar.
-                                  <WorkbenchReconnectLine
-                                    workbenchName={workbench.workbenchName}
-                                    ended={workbench.ended}
-                                  />
-                                ) : null}
-                                {footerInColumn}
-                                {/* Quick style panel (docs/specs/008-canvas/quick-style-panel.md): the most-used style choices beside
+                                  <AreaErrorBoundary area="Presentation">
+                                    <PresentationHost />
+                                  </AreaErrorBoundary>
+                                  {embedMode ? (
+                                    // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
+                                    // switcher replace the full TabBar. Same selection clears as
+                                    // the TabBar's onSelect so element state never leaks across a
+                                    // tab switch.
+                                    <EmbedChrome
+                                      tabs={tabs}
+                                      activeId={activeId}
+                                      shareCode={sessionShareCode}
+                                      onSelectTab={selectTab}
+                                    />
+                                  ) : null}
+                                  {workbench ? (
+                                    // The workbench's Reconnect line; its Open in livediagram sits in the tab bar.
+                                    <WorkbenchReconnectLine
+                                      workbenchName={workbench.workbenchName}
+                                      ended={workbench.ended}
+                                    />
+                                  ) : null}
+                                  {footerInColumn}
+                                  {/* Quick style panel (docs/specs/008-canvas/quick-style-panel.md): the most-used style choices beside
                 a selection. Stands down in zen / embeds / presenting and while an
                 element menu is open, which is the complete home of every setting. */}
-                                <AreaErrorBoundary area="QuickStyle">
-                                  <QuickStyleHost
-                                    deps={quickStyleDeps}
-                                    hidden={
-                                      // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
-                                      // no room for it next to the selection.
-                                      splitShowing ||
-                                      zenMode ||
-                                      embedMode ||
-                                      // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
-                                      !panelEnabled(userPreferences, 'quickStylePanelEnabled') ||
-                                      (contextMenu !== null && contextMenu.mode !== 'canvas')
-                                    }
-                                  />
-                                </AreaErrorBoundary>
-                                {ctx.searchOpen ? (
-                                  <AreaErrorBoundary area="Search">
-                                    <EditorSearchPanel />
+                                  <AreaErrorBoundary area="QuickStyle">
+                                    <QuickStyleHost
+                                      deps={quickStyleDeps}
+                                      hidden={
+                                        // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
+                                        // no room for it next to the selection.
+                                        splitShowing ||
+                                        zenMode ||
+                                        embedMode ||
+                                        // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
+                                        !panelEnabled(userPreferences, 'quickStylePanelEnabled') ||
+                                        (contextMenu !== null && contextMenu.mode !== 'canvas')
+                                      }
+                                    />
                                   </AreaErrorBoundary>
-                                ) : null}
-                                {/* Live poll (docs/specs/012-collaboration/live-poll.md). The prompt is shown to EVERY participant
+                                  {ctx.searchOpen ? (
+                                    <AreaErrorBoundary area="Search">
+                                      <EditorSearchPanel />
+                                    </AreaErrorBoundary>
+                                  ) : null}
+                                  {/* Live poll (docs/specs/012-collaboration/live-poll.md). The prompt is shown to EVERY participant
             including view-role; the results panel unlocks once you've
             responded (or if you're the host). Both vanish with the poll —
             nothing here is persisted. */}
-                                <PollPromptSheet
-                                  // Keyed on the poll so a second poll starts with a clean free-text
-                                  // box rather than inheriting the first one's half-typed answer.
-                                  key={livePoll.poll?.id ?? 'no-poll'}
-                                  // Asked of whoever may answer (docs/specs/013-workspace/share-roles.md): a Viewer only looks.
-                                  poll={
-                                    ctx.can.takePart && livePoll.poll && !livePoll.myAnswer
-                                      ? livePoll.poll
-                                      : null
-                                  }
-                                  onAnswer={livePoll.answerPoll}
-                                />
-                                {/* Bring Focus (docs/specs/012-collaboration/bring-focus.md). A dialog like the poll prompt above, and for
+                                  <PollPromptSheet
+                                    // Keyed on the poll so a second poll starts with a clean free-text
+                                    // box rather than inheriting the first one's half-typed answer.
+                                    key={livePoll.poll?.id ?? 'no-poll'}
+                                    // Asked of whoever may answer (docs/specs/013-workspace/share-roles.md): a Viewer only looks.
+                                    poll={
+                                      ctx.can.takePart && livePoll.poll && !livePoll.myAnswer
+                                        ? livePoll.poll
+                                        : null
+                                    }
+                                    onAnswer={livePoll.answerPoll}
+                                  />
+                                  {/* Bring Focus (docs/specs/012-collaboration/bring-focus.md). A dialog like the poll prompt above, and for
             the same reason: it is a question addressed to you, not a status
             line. Shown to view-role visitors too. */}
-                                <FocusInviteDialog
-                                  from={
-                                    focusInvite.invite
-                                      ? (livePresence.find((p) => p.id === focusInvite.invite!.from)
-                                          ?.name ?? 'Someone')
-                                      : null
-                                  }
-                                  onAccept={focusInvite.acceptFocus}
-                                  onDismiss={focusInvite.dismissFocus}
-                                />
-                                <AreaErrorBoundary area="Modals">
-                                  {/* In the replay's scope, so the Tab Style dialog shows the look Watch It Built is showing. */}
-                                  <ReplayScope>
-                                    <EditorModals />
-                                  </ReplayScope>
-                                </AreaErrorBoundary>
-                                <AreaErrorBoundary area="Popovers">
-                                  <EditorAnchoredPopovers />
-                                </AreaErrorBoundary>
-                                <AreaErrorBoundary area="ContextMenu">
-                                  <ReplayScope>
-                                    <EditorContextMenuHost />
-                                  </ReplayScope>
-                                </AreaErrorBoundary>
-                                <AreaErrorBoundary area="ElementDialogs">
-                                  <EditorElementDialogs />
-                                </AreaErrorBoundary>
-                                {/* Interactive editor tour (docs/specs/007-editor/editor-tour.md): renders nothing unless the /new
+                                  <FocusInviteDialog
+                                    from={
+                                      focusInvite.invite
+                                        ? (livePresence.find(
+                                            (p) => p.id === focusInvite.invite!.from,
+                                          )?.name ?? 'Someone')
+                                        : null
+                                    }
+                                    onAccept={focusInvite.acceptFocus}
+                                    onDismiss={focusInvite.dismissFocus}
+                                  />
+                                  <AreaErrorBoundary area="Modals">
+                                    {/* In the replay's scope, so the Tab Style dialog shows the look Watch It Built is showing. */}
+                                    <ReplayScope>
+                                      <EditorModals />
+                                    </ReplayScope>
+                                  </AreaErrorBoundary>
+                                  <AreaErrorBoundary area="Popovers">
+                                    <EditorAnchoredPopovers />
+                                  </AreaErrorBoundary>
+                                  <AreaErrorBoundary area="ContextMenu">
+                                    <ReplayScope>
+                                      <EditorContextMenuHost />
+                                    </ReplayScope>
+                                  </AreaErrorBoundary>
+                                  <AreaErrorBoundary area="ElementDialogs">
+                                    <EditorElementDialogs />
+                                  </AreaErrorBoundary>
+                                  {/* Interactive editor tour (docs/specs/007-editor/editor-tour.md): renders nothing unless the /new
             wizard's "Show me around" handoff flag is pending. */}
-                                <AreaErrorBoundary area="Tour">
-                                  <EditorTours />
-                                </AreaErrorBoundary>
+                                  <AreaErrorBoundary area="Tour">
+                                    <EditorTours />
+                                  </AreaErrorBoundary>
 
-                                {/* What a pasted board brought across (docs/specs/020-import-export/board-scene.md). */}
-                                <BoardSceneNotice
-                                  notice={boardSceneInsert.notice}
-                                  onClose={boardSceneInsert.dismissNotice}
-                                />
-                                {/* Make These a Plan (liveworkspace/docs/specs/016-notifications/suggestions.md): in the
+                                  {/* What a pasted board brought across (docs/specs/020-import-export/board-scene.md). */}
+                                  <BoardSceneNotice
+                                    notice={boardSceneInsert.notice}
+                                    onClose={boardSceneInsert.dismissNotice}
+                                  />
+                                  {/* Make These a Plan (liveworkspace/docs/specs/016-notifications/suggestions.md): in the
                                     notice slot, after the paste notice. */}
-                                <MakePlanSuggestion
-                                  itemId={ctx.authLoaded && hydrated ? documentId : null}
-                                  allowed={maySuggestTo({
-                                    level: ctx.can.level,
-                                    readOnly: isReadOnly,
-                                    signedIn: !!accountUserId,
-                                    offline: isOffline,
-                                    embed: !appChrome,
-                                    community: sessionCommunity !== null,
-                                  })}
-                                  elements={activeTab.elements}
-                                />
-                                <EditorStartPanels />
+                                  <MakePlanSuggestion
+                                    itemId={ctx.authLoaded && hydrated ? documentId : null}
+                                    allowed={maySuggestTo({
+                                      level: ctx.can.level,
+                                      readOnly: isReadOnly,
+                                      signedIn: !!accountUserId,
+                                      offline: isOffline,
+                                      embed: !appChrome,
+                                      community: sessionCommunity !== null,
+                                    })}
+                                    elements={activeTab.elements}
+                                  />
+                                  <EditorStartPanels />
 
-                                {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/021-event-storming/event-storming.md): names what holding Shift does
+                                  {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/021-event-storming/event-storming.md): names what holding Shift does
             right now, and offers the Alt insert-between gesture while a note is
             on the move. Suppressed while a mode banner owns the top slot. */}
-                                <ModifierHint
-                                  readOnly={isReadOnly}
-                                  drag={drag}
-                                  esBoard={esBoard}
-                                  elements={activeTab.elements}
-                                  hasElements={activeTab.elements.length > 0}
-                                  suppressed={
-                                    canvasTool === 'format' ||
-                                    formatSourceId !== null ||
-                                    pendingDraw !== null
-                                  }
-                                />
+                                  <ModifierHint
+                                    readOnly={isReadOnly}
+                                    drag={drag}
+                                    esBoard={esBoard}
+                                    elements={activeTab.elements}
+                                    hasElements={activeTab.elements.length > 0}
+                                    suppressed={
+                                      canvasTool === 'format' ||
+                                      formatSourceId !== null ||
+                                      pendingDraw !== null
+                                    }
+                                  />
 
-                                <EditorPhotoImport />
+                                  <EditorPhotoImport />
 
-                                {/* An editor older than the server's document format offers a reload, once its edits
+                                  {/* An editor older than the server's document format offers a reload, once its edits
               are saved (docs/specs/016-platform/new-version-prompt.md). */}
-                                <NewVersionPrompt hasUnsavedChanges={ctx.hasUnsavedChanges} />
-                              </div>
-                            )}
-                          </SplitViewFrame>
-                        </EditorModeProvider>
-                      </DockNamesProvider>
-                    </UiScaleProvider>
-                  </CanvasFinishProvider>
-                </CanvasSurfaceProvider>
-                <WalkthroughsLayer walkthroughs={walkthroughs} />
-                <WalkthroughsTools walkthroughs={walkthroughs} />
-              </ViewportStoreProvider>
+                                  <NewVersionPrompt hasUnsavedChanges={ctx.hasUnsavedChanges} />
+                                </div>
+                              )}
+                            </SplitViewFrame>
+                          </EditorModeProvider>
+                        </DockNamesProvider>
+                      </UiScaleProvider>
+                    </CanvasFinishProvider>
+                  </CanvasSurfaceProvider>
+                  <WalkthroughsLayer walkthroughs={walkthroughs} />
+                  <WalkthroughsTools walkthroughs={walkthroughs} />
+                </ViewportStoreProvider>
+              </DataLinksHost>
             </SheetLinksHost>
           </SelectionStoreProvider>
         </ApprovalDoorProvider>
