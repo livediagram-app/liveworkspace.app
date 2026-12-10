@@ -2828,6 +2828,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "strokeWidth": {
         "$ref": "#/components/schemas/BorderStroke"
+      },
+      "textColor": {
+        "type": "string"
       }
     },
     "type": "object"

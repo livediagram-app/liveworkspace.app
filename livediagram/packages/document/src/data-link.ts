@@ -5,6 +5,7 @@
 
 import type { BorderStroke } from '@liveworkspace/model-core/border-style';
 import { isRecord } from '@liveworkspace/model-core/is-record';
+import { inkOn } from './colors';
 
 export type DataLinkSource =
   | { kind: 'row'; sheetId: string; row: string }
@@ -28,7 +29,12 @@ export type DataLook = { fill?: string; stroke?: string; thick?: true };
 export type DataRule = { field: string; op: DataRuleOp; value?: string; look: DataLook };
 
 // The shape's own colours when it was linked: what no rule matching puts back.
-export type DataLinkBase = { fillColor?: string; strokeColor?: string; strokeWidth?: BorderStroke };
+export type DataLinkBase = {
+  fillColor?: string;
+  strokeColor?: string;
+  strokeWidth?: BorderStroke;
+  textColor?: string;
+};
 
 export type ShapeDataLink = {
   plan: string;
@@ -101,6 +107,7 @@ function isBase(v: unknown): v is DataLinkBase {
     isRecord(v) &&
     (v.fillColor === undefined || isLookColour(v.fillColor)) &&
     (v.strokeColor === undefined || isLookColour(v.strokeColor)) &&
+    (v.textColor === undefined || isLookColour(v.textColor)) &&
     (v.strokeWidth === undefined || BORDER_STROKES.includes(v.strokeWidth as BorderStroke))
   );
 }
@@ -265,20 +272,35 @@ export function evaluateDataLink(link: ShapeDataLink, index: DataRecordIndex): D
   };
 }
 
-// The shape fields a match writes: the rule's look over `base`; -1 is `base` itself. A field absent is deleted.
+// The ink a rule's fill carries: whichever of near-black and white reads on it (inkOn), so a pale Status Colours
+// tint keeps dark text in the dark appearance and in a dark export too; none for a rule with no solid fill.
+export function lookInk(look: DataLook | null | undefined): string | undefined {
+  const fill = look?.fill;
+  return fill && fill.length === 7 && fill[0] === '#' ? inkOn(fill) : undefined;
+}
+
+// The shape fields a match writes: the rule's look over `base`, with the ink that reads on its fill; -1 is `base`
+// itself. A field absent is deleted.
 export function lookFields(link: ShapeDataLink, matched: number): DataLinkBase {
   const look = matched >= 0 ? link.rules[matched]?.look : undefined;
   const out: DataLinkBase = {};
   const fill = look?.fill ?? link.base.fillColor;
   const stroke = look?.stroke ?? link.base.strokeColor;
   const width = look?.thick ? 'thick' : link.base.strokeWidth;
+  const text = lookInk(look) ?? link.base.textColor;
   if (fill !== undefined) out.fillColor = fill;
   if (stroke !== undefined) out.strokeColor = stroke;
   if (width !== undefined) out.strokeWidth = width;
+  if (text !== undefined) out.textColor = text;
   return out;
 }
 
-type Colourable = { fillColor?: string; strokeColor?: string; strokeWidth?: BorderStroke };
+type Colourable = {
+  fillColor?: string;
+  strokeColor?: string;
+  strokeWidth?: BorderStroke;
+  textColor?: string;
+};
 
 // The element with a match's look applied (and `shown` recorded), or the element itself when it already carries it.
 export function withMatchedLook<T extends Colourable & { dataLink?: ShapeDataLink }>(
@@ -293,6 +315,7 @@ export function withMatchedLook<T extends Colourable & { dataLink?: ShapeDataLin
   delete next.fillColor;
   delete next.strokeColor;
   delete next.strokeWidth;
+  delete next.textColor;
   Object.assign(next, lookFields(link, matched));
   const nextLink: ShapeDataLink = { ...link };
   if (matched >= 0) nextLink.shown = matched;
@@ -307,6 +330,7 @@ export function baseOf(el: Colourable): DataLinkBase {
   if (el.fillColor !== undefined) base.fillColor = el.fillColor;
   if (el.strokeColor !== undefined) base.strokeColor = el.strokeColor;
   if (el.strokeWidth !== undefined) base.strokeWidth = el.strokeWidth;
+  if (el.textColor !== undefined) base.textColor = el.textColor;
   return base;
 }
 

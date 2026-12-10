@@ -21,6 +21,7 @@ import {
   type ShapeDataLink,
 } from './data-link';
 import { elementValidationIssue } from './validate';
+import { contrastRatio } from './colors';
 
 const READ = {
   fields: ['Service', 'Status', 'Latency', 'Owner'],
@@ -185,13 +186,34 @@ describe('the look a match writes', () => {
       fillColor: '#fff1f2',
       strokeColor: '#e11d48',
       strokeWidth: 'thick',
+      textColor: '#0f172a',
     });
     expect(lookFields(l, 0)).toEqual({
       fillColor: '#ecfdf5',
       strokeColor: '#10b981',
       strokeWidth: 'thin',
+      textColor: '#0f172a',
     });
     expect(lookFields(l, -1)).toEqual({ fillColor: '#ffffff', strokeWidth: 'thin' });
+  });
+
+  // The dark appearance draws a shape's unset text in light ink: a matched fill carries the ink that reads on it, so
+  // the pale Status Colours keep dark text on the canvas and in a dark export, and a strong fill takes white.
+  it('gives a matched fill the ink that reads on it, and puts the base ink back', () => {
+    const l = { ...link(), base: { fillColor: '#ffffff', textColor: '#334155' } };
+    for (const [i, rule] of l.rules.entries()) {
+      const look = lookFields(l, i);
+      expect(contrastRatio(look.textColor!, rule.look.fill!)).toBeGreaterThanOrEqual(4.5);
+    }
+    const strong = {
+      ...l,
+      rules: [{ field: 'Status', op: 'is' as const, value: 'Down', look: { fill: '#be123c' } }],
+    };
+    expect(lookFields(strong, 0).textColor).toBe('#ffffff');
+    expect(lookFields(l, -1).textColor).toBe('#334155');
+    const el = { id: 'a', fillColor: '#ffffff', textColor: '#334155', dataLink: l };
+    expect(withMatchedLook(withMatchedLook(el, 2), -1)).toMatchObject({ textColor: '#334155' });
+    expect(baseOf(el)).toMatchObject({ textColor: '#334155' });
   });
 
   it('writes the shape only when the matched rule changes, and records which', () => {
