@@ -73,7 +73,7 @@ describe('duplicating a tab', () => {
     expect([...name]).toHaveLength(NAME_MAX_LENGTH);
     const copy = duplicate({ id: 't1', name, kind: 'board', elements: [board] });
     expect([...copy.name].length).toBeLessThanOrEqual(NAME_MAX_LENGTH);
-    expect(copy.name.endsWith('…')).toBe(true);
+    expect(copy.name.endsWith('… copy')).toBe(true);
     expect((copy.elements[0] as { planBoard: { title: string } }).planBoard.title).toBe(copy.name);
   });
 
