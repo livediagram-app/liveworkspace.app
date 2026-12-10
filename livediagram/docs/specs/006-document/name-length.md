@@ -85,7 +85,7 @@ The editor shortens at its own mutation points, so what the author sees is
 already the stored name without waiting on a round trip:
 
 - `useSelectionEditing`: the auto-name path.
-- `useTabActions.renameTab`, and `useTabActions.duplicateTab`'s `<name> copy`, which can itself run past the cap.
+- `useTabActions.renameTab`, and `useTabActions.duplicateTab`'s `<name> copy` (`copyName` with the tab's " copy"): a name near the cap is cut first, so the copy still ends in "copy" and never looks the same as its source tab.
 - The ms-whiteboard importer's board name (`lib/ms-whiteboard/board-identity.ts`).
 - The header rename in `editor-view-bars.tsx`.
 

@@ -27,6 +27,7 @@ import {
   pageMoveRefusal,
   pageSubtreeIds,
   subpageCount,
+  copyName,
   truncateName,
   withPageDeleted,
   withPageIndented,
@@ -312,7 +313,7 @@ export function useTabActions(deps: TabActionsDeps) {
     const reminted = remintTabElements({ ...src, elements: src.elements.map((el) => ({ ...el })) });
     // Capped like every name the editor makes (docs/specs/006-document/name-length.md): a full-length name's copy ran
     // past it. The copy's Title says its name, as every page's does.
-    const name = truncateName(`${src.name} copy`);
+    const name = copyName(src.name, ' copy');
     const copy: Tab = withPageTitle({ ...reminted, id: crypto.randomUUID(), name }, name);
     commitTabs((ts) => withPageDuplicated(ts, id, copy));
     markTabLoaded(copy.id);

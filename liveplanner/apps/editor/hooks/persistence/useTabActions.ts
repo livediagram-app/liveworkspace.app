@@ -24,6 +24,7 @@ import {
   normalizeFolderOrder,
   tabFolderName,
   tabInFolder,
+  copyName,
   truncateName,
   type Tab,
 } from '@liveplanner/project';
@@ -222,7 +223,7 @@ export function useTabActions(deps: TabActionsDeps) {
     const reminted = remintTabElements({ ...src, elements: src.elements.map((el) => ({ ...el })) });
     // Capped like every name the editor makes (docs/specs/006-project/name-length.md): a full-length name's copy ran
     // past it, and the board or chart titled after it with it.
-    const name = truncateName(`${src.name} copy`);
+    const name = copyName(src.name, ' copy');
     // A Board or Visualisation tab and its board or chart share one name (docs/specs/026-plan/plan-tabs.md "Names"):
     // the copy's are titled as the copy is, so neither takes the original's name back later.
     const copy: Tab = {
