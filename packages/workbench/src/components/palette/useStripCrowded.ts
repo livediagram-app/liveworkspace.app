@@ -33,6 +33,9 @@ export function crowdedPaddingRight(clearRight: number, scale: number): string |
 export function useStripCrowding(
   cardRef: RefObject<HTMLElement | null>,
   enabled: boolean,
+  // Changes when the strip draws its card afresh (livehuddle's avatar strip giving way to a swipe rail), so the
+  // measure follows the new card rather than the one that went.
+  cardKey?: unknown,
 ): { crowded: boolean; shifted: boolean; clear: number; clearRight: number } {
   const [state, setState] = useState({ crowded: false, shifted: false, clear: 0, clearRight: 0 });
   useLayoutEffect(() => {
@@ -80,6 +83,6 @@ export function useStripCrowding(
       window.removeEventListener('resize', measure);
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
-  }, [cardRef, enabled]);
+  }, [cardRef, enabled, cardKey]);
   return enabled ? state : { crowded: false, shifted: false, clear: 0, clearRight: 0 };
 }
