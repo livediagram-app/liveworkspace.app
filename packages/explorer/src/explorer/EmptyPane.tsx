@@ -34,6 +34,7 @@ export function emptyCopy(
   switch (view.kind) {
     // My Work's Usage lists no items; its space's words stand in.
     case 'usage':
+    case 'dashboard':
     case 'all':
       return {
         icon: <MyWorkIcon />,

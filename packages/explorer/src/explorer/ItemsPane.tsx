@@ -16,6 +16,7 @@ import {
   explorerPath,
   lensViewOf,
   SIDEBAR_LABELS,
+  teamFilesView,
   VIEW_TITLES,
   type ItemsView,
   viewLens,
@@ -475,7 +476,7 @@ function heading(
         const name = teamName(f.teamId) ?? 'Team';
         const crumbs = crumbsFor(view.id, {
           name,
-          onClick: () => navigate({ kind: 'team', id: f.teamId! }),
+          onClick: () => navigate(teamFilesView(f.teamId!)),
         });
         return { title, crumbs };
       }
@@ -494,7 +495,7 @@ function heading(
         title,
         crumbs: crumbsFor(view.folderId, {
           name,
-          onClick: () => navigate({ kind: 'team', id: view.id }),
+          onClick: () => navigate(teamFilesView(view.id)),
         }),
       };
     }

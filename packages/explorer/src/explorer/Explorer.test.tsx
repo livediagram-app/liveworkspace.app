@@ -430,8 +430,8 @@ describe('<Explorer>', () => {
     expect(trash.getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 'team_1' },
-      '/explorer/team?id=team_1',
+      { kind: 'team', id: 'team_1', tab: 'files' },
+      '/explorer/team?id=team_1&tab=files',
     );
     unmount();
     renderExplorer(index, { kind: 'trash', team: 'elsewhere' }, { teams });

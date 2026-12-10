@@ -31,6 +31,20 @@ describe('the Explorer’s sections', () => {
     expect(read('lazy-panes.ts')).toContain("import('./SectionsDrawer')");
   });
 
+  // A space's Dashboard (Work Tracker 1673) is every space's first view, yet its widgets load from their own chunk,
+  // a skeleton of its shape standing in.
+  it('the space Dashboard is not a static import of the Explorer or the team page', () => {
+    for (const file of [
+      'Explorer.tsx',
+      'TeamPane.tsx',
+      'ItemsPane.tsx',
+      'space-tabs/SpacePage.tsx',
+    ])
+      expect(staticImports(read(file)), file).not.toContain('./space-dash/SpaceDashboard');
+    expect(read('lazy-panes.ts')).toContain("import('./space-dash/SpaceDashboard')");
+    expect(read('lazy-panes.ts')).toContain('SpaceDashboard,');
+  });
+
   // A space's head and tab bar, with its Trash target, load from their own chunk (liveworkspace/docs/specs/010-site/
   // blueprints/site.md "Performance and limits"): /explorer sat at its budget, and every space's page draws them.
   it('the space head and tab bar are not static imports of a first-load module', () => {

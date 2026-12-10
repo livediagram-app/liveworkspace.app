@@ -138,7 +138,12 @@ describe('a space’s tabs', () => {
   it('gives My Work Files, Assets and Trash, Assets opening its first kind', async () => {
     const onNavigate = page({ kind: 'all' }, () => ({ gallery: galleryHost([]) }));
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'assets', 'trash']);
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'dashboard',
+      'files',
+      'assets',
+      'trash',
+    ]);
     expect(screen.getByRole('heading', { level: 1, name: 'My Work' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
@@ -154,7 +159,11 @@ describe('a space’s tabs', () => {
   it('leaves Assets out where the host keeps none of its kinds', async () => {
     page({ kind: 'all' }, () => ({}));
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'trash']);
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'dashboard',
+      'files',
+      'trash',
+    ]);
   });
 
   it('switches a team’s Assets between its kinds, and opens on the one last picked', async () => {

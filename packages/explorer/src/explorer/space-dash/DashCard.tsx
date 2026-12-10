@@ -1,0 +1,77 @@
+// A card of a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard"): a white
+// surface with a 1px border and 16px corners, labelled by its heading, with a quiet count beside the heading and, at
+// its right, the tab it leads to. The layout's columns and the stats row live here too, so the skeleton that stands in
+// while the Dashboard's code lands (DashSkeleton.tsx) has the same shape. Nothing heavy is imported: the skeleton loads
+// with the Explorer.
+
+import type { ReactNode } from 'react';
+
+export const DASH_CARD =
+  'flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] @5xl:px-[18px] dark:border-slate-700 dark:bg-slate-800';
+
+/** The stats: a row that scrolls sideways on a phone, two by two from 36rem of pane, one row from 64rem. */
+export function statsGrid(cards: number): string {
+  const wide =
+    cards >= 4 ? '@5xl:grid-cols-4' : cards === 3 ? '@5xl:grid-cols-3' : '@5xl:grid-cols-2';
+  const mid = cards >= 4 || cards === 2 ? '@xl:grid-cols-2' : '@xl:grid-cols-3';
+  return `-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-1 [scrollbar-width:none] @xl:grid @xl:overflow-visible @xl:pb-0 ${mid} ${wide}`;
+}
+
+/** One stat card's width in the sideways row; a grid cell from 36rem. */
+export const STAT_CELL = 'w-[10.5rem] shrink-0 snap-start @xl:w-auto';
+
+/** The widgets: stacked on a phone; two columns from 42rem of pane; three from 64rem. Each column is `contents` while
+ *  stacked, so its cards fall into the stack's order (Recently Changed, Most Used Images, People, Activity). */
+export const WIDGETS_GRID =
+  'flex flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @2xl:items-start @5xl:grid-cols-3';
+export const WIDGET_COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-4';
+/** A card the width of every column (a team's Activity). */
+export const WIDGET_FULL = '@2xl:col-span-2 @5xl:col-span-3';
+
+export function DashCard({
+  id,
+  title,
+  count,
+  link,
+  busy = false,
+  className = '',
+  children,
+}: {
+  id: string;
+  title: string;
+  /** A quiet count after the heading ("8", "in 38 files"). */
+  count?: string | null;
+  /** At the heading's right: the tab it leads to (CardLink). */
+  link?: ReactNode;
+  busy?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const headingId = `space-dash-${id}`;
+  return (
+    <section
+      aria-labelledby={headingId}
+      aria-busy={busy || undefined}
+      data-space-dash-card={id}
+      className={`${DASH_CARD} ${className}`}
+    >
+      <div className="mb-3 flex min-h-7 items-baseline gap-1.5">
+        {/* The heading is the card's name alone; its count follows it, read after it. */}
+        <h2
+          id={headingId}
+          className="m-0 min-w-0 truncate text-[14px] font-semibold leading-5 text-slate-900 dark:text-slate-100"
+        >
+          {title}
+        </h2>
+        {count ? (
+          <span className="shrink-0 text-xs font-medium leading-5 tabular-nums text-slate-500 dark:text-slate-400">
+            {count}
+          </span>
+        ) : null}
+
+        {link ? <span className="ml-auto flex shrink-0">{link}</span> : null}
+      </div>
+      {children}
+    </section>
+  );
+}

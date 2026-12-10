@@ -43,7 +43,7 @@ async function library(extra: Partial<React.ComponentProps<typeof Explorer>> = {
     <Explorer
       app="liveplanner"
       client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
-      view={{ kind: 'team', id: 't1' }}
+      view={{ kind: 'team', id: 't1', tab: 'files' }}
       onNavigate={vi.fn()}
       itemHref={(i) => `/p/${i.id}`}
       onCreate={vi.fn()}

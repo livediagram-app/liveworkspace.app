@@ -1,0 +1,147 @@
+'use client';
+
+// A space's Dashboard reads (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", "The read"): the
+// index's one bounded answer (`GET /space-dash`), kept per space for the page's life so a space opened again draws at
+// once while it reads again quietly; and the space's Gallery through the minute's cache the Assets tab shares
+// (library/gallery-cache.ts). The optimistic overlay is laid over the items as over every list, so a rename or a Trash
+// shows at once. Coming back to the tab after 30 seconds away reads again quietly, keeping what is on screen.
+
+import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import type { IndexClient, SpaceDash } from '@liveworkspace/index-client';
+import { isAbort } from '../../data/errors';
+import type { ShownItem } from '../../data/overlay';
+import { useReturnToTab } from '../../data/useReturnToTab';
+import { useLibraryHost, useSpaceHosts } from '../../library/context';
+import { readGallery, type GalleryRead } from '../../library/gallery-cache';
+import type { ImageStorage } from '@liveworkspace/subscription-ui/images';
+import { useExplorer } from '../context';
+
+/** At most this many spaces' answers are kept for the page. */
+const DASH_CACHE_MAX = 12;
+const answers = new WeakMap<IndexClient, Map<string, SpaceDash>>();
+
+function remembered(client: IndexClient, key: string): SpaceDash | null {
+  return answers.get(client)?.get(key) ?? null;
+}
+
+function remember(client: IndexClient, key: string, dash: SpaceDash): void {
+  let cache = answers.get(client);
+  if (!cache) {
+    cache = new Map();
+    answers.set(client, cache);
+  }
+  cache.delete(key);
+  cache.set(key, dash);
+  if (cache.size > DASH_CACHE_MAX) cache.delete(cache.keys().next().value as string);
+}
+
+/** The Dashboard's items with the overlay laid over them. */
+export type ShownDash = Omit<SpaceDash, 'recent' | 'activity'> & {
+  recent: (Omit<SpaceDash['recent'][number], 'item'> & { item: ShownItem })[];
+  activity: (Omit<SpaceDash['activity'][number], 'item'> & { item: ShownItem })[];
+};
+
+export type SpaceDashState = {
+  /** Null until the first answer (or the one this page remembers). */
+  dash: ShownDash | null;
+  /** The read failed with nothing to show. */
+  error: boolean;
+  retry: () => void;
+};
+
+const openable = (i: ShownItem) => !i.gone && i.trashedAt === null && !i.archivedAt;
+
+/** The space's dashboard: My Work's (`team` null) or a team's. */
+export function useSpaceDash(team: string | null): SpaceDashState {
+  const { client, overlay, epoch } = useExplorer();
+  const key = team ?? '';
+  const [attempt, setAttempt] = useState(0);
+  const [quiet, setQuiet] = useState(0);
+  const [loaded, setLoaded] = useState<{ key: string; dash: SpaceDash | null; error: boolean }>(
+    () => ({ key, dash: remembered(client, key), error: false }),
+  );
+  const overlayRef = useRef(overlay);
+  useInsertionEffect(() => {
+    overlayRef.current = overlay;
+  });
+  useEffect(() => {
+    const controller = new AbortController();
+    const startedAt = overlayRef.current.stamp();
+    client.spaceDash({ team }, { signal: controller.signal }).then(
+      (dash) => {
+        overlayRef.current.observe(
+          [...dash.recent.map((r) => r.item), ...dash.activity.map((a) => a.item)],
+          startedAt,
+        );
+        remember(client, key, dash);
+        setLoaded({ key, dash, error: false });
+      },
+      (error: unknown) => {
+        if (isAbort(error)) return;
+        // A quiet read again that fails keeps what is on screen.
+        setLoaded((had) =>
+          had.key === key && had.dash ? had : { key, dash: remembered(client, key), error: true },
+        );
+      },
+    );
+    return () => controller.abort();
+  }, [client, key, team, epoch, attempt, quiet]);
+  useReturnToTab(() => setQuiet((n) => n + 1), 30_000, true);
+  // Another space's answer never shows here, even for the render before its effect runs.
+  const raw = loaded.key === key ? loaded.dash : remembered(client, key);
+  const version = useSyncExternalStore(overlay.subscribe, overlay.version, overlay.version);
+  const dash = useMemo<ShownDash | null>(() => {
+    if (!raw) return null;
+    const lay = <R extends { item: SpaceDash['recent'][number]['item'] }>(rows: readonly R[]) =>
+      rows.flatMap((r) => {
+        const item = overlay.apply(r.item);
+        return openable(item) ? [{ ...r, item }] : [];
+      });
+    return { ...raw, recent: lay(raw.recent), activity: lay(raw.activity) };
+    // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
+  }, [raw, overlay, version]);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { dash, error: loaded.key === key && loaded.error && !raw, retry };
+}
+
+export type DashGallery =
+  | { status: 'none' }
+  | { status: 'loading' }
+  | { status: 'failed' }
+  | { status: 'ready'; read: GalleryRead; storage: ImageStorage | null };
+
+/** The space's Gallery for Most Used Images and Image Storage: none where the host keeps no gallery for it. */
+export function useDashGallery(team: string | null): DashGallery {
+  const owner = useLibraryHost();
+  const { gallery } = useSpaceHosts(team);
+  const space = team ?? '';
+  const [state, setState] = useState<{ space: string; value: DashGallery }>({
+    space,
+    value: { status: 'loading' },
+  });
+  useEffect(() => {
+    if (!gallery) return;
+    let live = true;
+    readGallery(owner, space, gallery).then(
+      (read) => {
+        if (!live) return;
+        setState({
+          space,
+          value:
+            read.images === null
+              ? { status: 'none' }
+              : { status: 'ready', read, storage: gallery.storage?.() ?? null },
+        });
+      },
+      () => {
+        if (live) setState({ space, value: { status: 'failed' } });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [owner, space, gallery]);
+  if (!gallery) return { status: 'none' };
+  return state.space === space ? state.value : { status: 'loading' };
+}

@@ -1,0 +1,377 @@
+// A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work Tracker 1673): My
+// Work and a team open on it; its stats and widgets come from one index read, the team page's members and the Gallery
+// read the Assets tab shares; every part leads to the tab that holds it; skeletons while loading, the shared empty
+// states when there is nothing, and a failed read says so with Try Again.
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TeamDetails, TeamsHost } from '../../data/teams';
+import { createFakeIndex, makeEvent, makeItem, type FakeIndex } from '../../test/fakeClient';
+import type { ItemEvent } from '@liveworkspace/index-client';
+import type { GalleryHost, GalleryImage, SpaceLibraryHosts } from '../../library/types';
+import type { ExplorerView } from '../../views';
+import type { HomeTelemetry } from '../../types';
+import { Explorer } from '../Explorer';
+import { teamChanges } from '../../data/teamChanges';
+
+// An event on item `item` (makeItem's `item-<n>`).
+let eventN = 0;
+const ev = (
+  item: number,
+  type: ItemEvent['type'],
+  actorId: string,
+  at: number,
+  actorName: string | null = null,
+) =>
+  makeEvent(100 + eventN++, { type, actorId, actorName, occurredAt: at, itemId: `item-${item}` });
+
+const NOW = Date.UTC(2026, 11, 10, 15, 0);
+const MIN = 60_000;
+const TEAM = { id: 't1', name: 'Design' };
+
+const image = (i: number, over: Partial<GalleryImage> = {}): GalleryImage => ({
+  id: `img-${i}`,
+  name: `photo-${i}.png`,
+  contentType: 'image/png',
+  byteSize: 1024 * 1024,
+  width: 640,
+  height: 480,
+  ...over,
+});
+
+function galleryHost(images: GalleryImage[], uses: Record<string, string[]>): GalleryHost {
+  return {
+    list: vi.fn(async () => images),
+    usage: vi.fn(async () => ({
+      uses: Object.fromEntries(
+        Object.entries(uses).map(([id, items]) => [
+          id,
+          items.map((item) => ({ id: item, title: `Doc ${item}` })),
+        ]),
+      ),
+      unchecked: new Set<string>(),
+    })),
+    imageBlob: vi.fn(async () => new Blob(['x'], { type: 'image/png' })),
+    remove: vi.fn(async () => {}),
+  };
+}
+
+function details(myRole: 'admin' | 'member' = 'admin'): TeamDetails {
+  return {
+    team: { id: 't1', name: 'Design', organisation: null, myRole, myMemberId: 'm1' },
+    members: [
+      {
+        id: 'm1',
+        userId: 'user_me',
+        email: 'me@x.test',
+        name: 'Mia Lane',
+        role: 'admin',
+        status: 'joined',
+      },
+      {
+        id: 'm2',
+        userId: 'user_ada',
+        email: 'ada@x.test',
+        name: 'Ada Kowal',
+        role: 'member',
+        status: 'joined',
+      },
+      {
+        id: 'm3',
+        userId: 'user_ben',
+        email: 'ben@x.test',
+        name: 'Ben Ortiz',
+        role: 'member',
+        status: 'joined',
+      },
+      {
+        id: 'm4',
+        userId: null,
+        email: 'kai@x.test',
+        name: null,
+        role: 'member',
+        status: 'invited',
+      },
+    ],
+  };
+}
+
+function teamsHost(team: TeamDetails): TeamsHost {
+  return {
+    myTeams: vi.fn(async () => ({ teams: [TEAM], invitations: [] })),
+    team: vi.fn(async () => team),
+  } as unknown as TeamsHost;
+}
+
+function renderDash(
+  view: ExplorerView,
+  index: FakeIndex,
+  extra: Partial<React.ComponentProps<typeof Explorer>> = {},
+) {
+  const onNavigate = vi.fn();
+  const utils = render(
+    <Explorer
+      app="liveplanner"
+      client={index.client}
+      view={view}
+      onNavigate={onNavigate}
+      itemHref={(i) => `/p/${i.id}`}
+      onCreate={vi.fn()}
+      viewerId="user_me"
+      heroHidden
+      teams={[TEAM]}
+      {...extra}
+    />,
+  );
+  return { onNavigate, ...utils };
+}
+
+const region = (name: string) => screen.findByRole('region', { name });
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  cleanup();
+  teamChanges.reset();
+  vi.useRealTimers();
+});
+
+describe('My Work’s Dashboard', () => {
+  it('is the tab My Work opens on: counts, the last changed with who changed them, and Activity', async () => {
+    const index = createFakeIndex({
+      items: [
+        makeItem(1, { title: 'Q3 Roadmap', updatedAt: NOW - 12 * MIN, createdAt: NOW - 2 * MIN }),
+        makeItem(2, {
+          title: 'Launch Deck',
+          updatedAt: NOW - 3 * 60 * MIN,
+          createdAt: NOW - 30 * 24 * 60 * MIN,
+        }),
+        makeItem(3, { title: 'In the team', teamId: 't1', updatedAt: NOW }),
+      ],
+      events: [
+        ev(1, 'edited', 'user_ada', NOW - 12 * MIN, 'Ada'),
+        ev(2, 'commented', 'user_me', NOW - 3 * 60 * MIN),
+      ],
+    });
+    renderDash({ kind: 'dashboard' }, index);
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'dashboard',
+      'files',
+      'trash',
+    ]);
+    expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
+
+    const recent = await region('Recently Changed');
+    expect(await within(recent).findByText('Q3 Roadmap')).toBeTruthy();
+    expect(within(recent).getByText('Ada edited · 12 min ago')).toBeTruthy();
+    expect(within(recent).getByText('Launch Deck')).toBeTruthy();
+    // Only My Work's: never the team's.
+    expect(within(recent).queryByText('In the team')).toBeNull();
+
+    // The stats, each a link to the tab that holds it.
+    const files = screen.getByRole('link', { name: /^Files: 2/ });
+    expect(files.getAttribute('href')).toBe('/explorer/all');
+    expect(files.textContent).toContain('+1 this week');
+    const changed = screen.getByRole('link', { name: /^Changed This Week: 2/ });
+    expect(changed.getAttribute('href')).toBe('/explorer/all?q=edited%3A7d');
+    // No team: no People.
+    expect(screen.queryByRole('region', { name: 'People' })).toBeNull();
+
+    const activity = await region('Activity');
+    expect(within(activity).getByText('Ada')).toBeTruthy();
+    expect(within(activity).getByText('You')).toBeTruthy();
+    expect(within(activity).getByRole('link', { name: 'Launch Deck' }).getAttribute('href')).toBe(
+      '/p/item-2',
+    );
+    // My Work has no Audit Log to lead to.
+    expect(within(activity).queryByRole('link', { name: /Audit Log/ })).toBeNull();
+
+    // One read of the index for all of it, and no Files count read on the Dashboard.
+    expect(index.count('spaceDash')).toBe(1);
+    expect(index.count('listItems')).toBe(0);
+  });
+
+  it('opens Files from its heading, and reports each pick as Home telemetry', async () => {
+    const onHome = vi.fn<HomeTelemetry>();
+    const index = createFakeIndex({ items: [makeItem(1, { title: 'Plan', updatedAt: NOW })] });
+    const { onNavigate } = renderDash({ kind: 'dashboard' }, index, { onHome });
+    const recent = await region('Recently Changed');
+    fireEvent.click(within(recent).getByRole('link', { name: /Files/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
+    expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Heading');
+    fireEvent.click(screen.getByRole('link', { name: /^Files: 1/ }));
+    expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Stat');
+    fireEvent.click(await within(recent).findByRole('link', { name: 'Plan' }));
+    expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Recent');
+  });
+
+  it('draws skeletons while it reads, never a spinner, then a failed read says so with Try Again', async () => {
+    const index = createFakeIndex({ items: [makeItem(1, { title: 'Plan', updatedAt: NOW })] });
+    index.hold.add('spaceDash');
+    renderDash({ kind: 'dashboard' }, index);
+    const recent = await region('Recently Changed');
+    expect(recent.getAttribute('aria-busy')).toBe('true');
+    expect(document.querySelector('[role="progressbar"], .animate-spin')).toBeNull();
+    index.fail.set('spaceDash', new Error('down') as never);
+    act(() => index.release());
+    expect(await screen.findByText('Couldn’t load this dashboard.')).toBeTruthy();
+    index.fail.delete('spaceDash');
+    index.hold.delete('spaceDash');
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await within(await region('Recently Changed')).findByText('Plan')).toBeTruthy();
+    expect(screen.queryByText('Couldn’t load this dashboard.')).toBeNull();
+  });
+
+  it('uses the shared empty states when the space holds nothing yet', async () => {
+    const onCreate = vi.fn();
+    const { onNavigate: _n } = renderDash({ kind: 'dashboard' }, createFakeIndex({}), { onCreate });
+    const recent = await region('Recently Changed');
+    expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
+    expect(recent.querySelector('[data-empty-state]')).toBeTruthy();
+    fireEvent.click(within(recent).getByRole('button', { name: /^New / }));
+    expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
+    const activity = await region('Activity');
+    expect(within(activity).getByText('No activity yet')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Files: 0, None new this week/ })).toBeTruthy();
+  });
+});
+
+describe('Most Used Images and Image Storage', () => {
+  it('ranks the pictures by how many items place them, each opening Assets › Images at itself', async () => {
+    const host = galleryHost(
+      [
+        image(1, { byteSize: 3 * 1024 * 1024 }),
+        image(2, { contentType: 'image/jpeg', name: 'b.jpg' }),
+        image(3, { contentType: 'image/svg+xml', name: 'c.svg' }),
+      ],
+      { 'img-1': ['a'], 'img-2': ['a', 'b', 'c'] },
+    );
+    const spaces = (team: string | null): SpaceLibraryHosts => (team ? {} : { gallery: host });
+    const { onNavigate } = renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces });
+    const images = await region('Most Used Images');
+    const tiles = await within(images).findAllByRole('link', { name: /used in/ });
+    // Placed by the most first; a picture nothing places is left out.
+    expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'b.jpg, used in 3 files',
+      'photo-1.png, used in 1 file',
+    ]);
+    expect(within(images).getByText('in 3 files')).toBeTruthy();
+    expect(tiles[0]!.textContent).toContain('3×');
+    fireEvent.click(tiles[0]!);
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'gallery', at: 'img-2' },
+      '/explorer/images?at=img-2',
+    );
+    // The bytes all told, split by format, in a legend that names each.
+    const storage = await region('Image Storage');
+    expect(within(storage).getByText('5 MB')).toBeTruthy();
+    expect(within(storage).getByRole('img', { name: '5 MB in 3 pictures' })).toBeTruthy();
+    expect(within(storage).getByText('PNG')).toBeTruthy();
+    expect(within(storage).getByText('JPEG')).toBeTruthy();
+    expect(within(storage).getByText('SVG')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Image Storage: 5 MB, in 3 pictures/ })).toBeTruthy();
+    // One list and one usage read, however many cards draw them.
+    expect(host.list).toHaveBeenCalledTimes(1);
+    expect(host.usage).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when no picture is in use, and leaves both out where the host keeps no gallery', async () => {
+    const host = galleryHost([image(1)], {});
+    renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces: () => ({ gallery: host }) });
+    const images = await region('Most Used Images');
+    expect(await within(images).findByText('No pictures in use yet')).toBeTruthy();
+    cleanup();
+    renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces: () => ({}) });
+    await region('Recently Changed');
+    expect(screen.queryByRole('region', { name: 'Most Used Images' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
+  });
+
+  it('gives Assets the list the Dashboard read a moment ago, and the picture it was opened at', async () => {
+    const host = galleryHost([image(1), image(2)], { 'img-2': ['a'] });
+    const spaces = () => ({ gallery: host });
+    const index = createFakeIndex({});
+    const { rerender } = renderDash({ kind: 'dashboard' }, index, { spaces });
+    await within(await region('Most Used Images')).findAllByRole('link', { name: /used in/ });
+    rerender(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'gallery', at: 'img-2' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+        teams={[TEAM]}
+        spaces={spaces}
+      />,
+    );
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-gallery-image="img-2"]')?.hasAttribute('data-arrived'),
+      ).toBe(true),
+    );
+    expect(host.list).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a team’s Dashboard', () => {
+  it('lists its people from the page’s own read, those editing now first, each opening People at them', async () => {
+    const index = createFakeIndex({
+      items: [
+        makeItem(1, { title: 'Q3 Roadmap', teamId: 't1', updatedAt: NOW - 2 * MIN }),
+        makeItem(2, { title: 'Spec', teamId: 't1', updatedAt: NOW - 90 * MIN }),
+      ],
+      events: [
+        ev(1, 'edited', 'user_ada', NOW - 2 * MIN),
+        ev(2, 'shared', 'user_ben', NOW - 90 * MIN),
+      ],
+    });
+    const host = teamsHost(details());
+    const { onNavigate } = renderDash({ kind: 'team', id: 't1' }, index, { teamsHost: host });
+    const people = await region('People');
+    const rows = await within(people).findAllByRole('link', { name: /,/ });
+    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Ada Kowal, Editing Q3 Roadmap',
+      'Ben Ortiz, Active 1 hr ago',
+      'Mia Lane (you), Admin',
+    ]);
+    expect(rows[0]!.querySelector('[data-presence="editing"]')).toBeTruthy();
+    fireEvent.click(rows[0]!);
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'people', at: 'm2' },
+      '/explorer/team?id=t1&tab=people&at=m2',
+    );
+    // Named by the team's members, with no request of the people store's.
+    const recent = await region('Recently Changed');
+    expect(within(recent).getByText('Ada Kowal edited · 2 min ago')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^People: 3, 1 editing now/ })).toBeTruthy();
+    // The members were read once, by the team's page.
+    expect(host.team).toHaveBeenCalledTimes(1);
+    // An admin's Activity leads to the Audit Log.
+    const activity = await region('Activity');
+    fireEvent.click(within(activity).getByRole('link', { name: /Audit Log/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'audit' },
+      '/explorer/team?id=t1&tab=audit',
+    );
+    expect(index.calls.filter((c) => c.method === 'spaceDash').map((c) => c.args)).toEqual([
+      [{ team: 't1' }],
+    ]);
+  });
+
+  it('opens People at the member it names, their row ringed', async () => {
+    renderDash({ kind: 'team', id: 't1', tab: 'people', at: 'm3' }, createFakeIndex({}), {
+      teamsHost: teamsHost(details()),
+    });
+    await waitFor(() =>
+      expect(document.querySelector('[data-team-member="m3"]')?.hasAttribute('data-arrived')).toBe(
+        true,
+      ),
+    );
+  });
+});

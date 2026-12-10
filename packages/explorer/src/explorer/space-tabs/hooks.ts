@@ -11,6 +11,7 @@ import { useExplorer } from '../context';
 import {
   assetKindsOf,
   assetsViewOf,
+  dashboardViewOf,
   filesCountOf,
   filesViewOf,
   isMyWork,
@@ -28,13 +29,15 @@ export function useAssetKinds(space: TrashSpace): AssetKind[] {
   return useMemo(() => assetKindsOf(host, space), [host, key]);
 }
 
-/** Goes to one of a space's own tabs (Files, Assets, Trash, My Work's Usage); false for a tab it doesn't own (a
- *  team's others, its Usage among them). */
+/** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's Usage); false for a tab it doesn't
+ *  own (a team's others, its Usage among them). */
 export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   const { navigate } = useExplorer();
   const kinds = useAssetKinds(space);
   return (tab) => {
-    if (tab === 'files') navigate(filesViewOf(space));
+    const dashboard = tab === 'dashboard' ? dashboardViewOf(space) : null;
+    if (dashboard) navigate(dashboard);
+    else if (tab === 'files') navigate(filesViewOf(space));
     else if (tab === 'trash') navigate(trashViewOf(space));
     else if (tab === 'assets') {
       const to = assetsViewOf(kinds, teamOfSpace(space));
@@ -57,8 +60,10 @@ export function useFilesCount(
   const { client, folders, epoch } = useExplorer();
   const team = 'offline' in space ? undefined : (space.team ?? null);
   const key = `${team ?? ''}:${epoch}`;
-  // On Files the list itself counts: no second read.
-  const ask = shown === null && tab !== 'files' && team !== undefined;
+  // On Files the list itself counts: no second read. The Dashboard reads nothing more for it: it is the first thing a
+  // space shows, and its own read is the one it makes (one-explorer.md "A space's Dashboard").
+  const ask = shown === null && tab !== 'files' && tab !== 'dashboard' && team !== undefined;
+
   const [read, setRead] = useState<{ key: string; items: number } | null>(null);
   useEffect(() => {
     if (!ask) return;

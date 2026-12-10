@@ -4,6 +4,8 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import { SkeletonRows } from './EmptyPane';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { SpaceHead } from './space-tabs/lazy';
+import { SpaceDashSkeleton } from './space-dash/DashSkeleton';
+
 import { preloadTeamCard } from './TeamPane';
 import { whenIdle } from './when-idle';
 
@@ -66,6 +68,14 @@ export const MyWorkUsage = lazyPanel(
   { fallback: SkeletonRows },
 );
 
+/** A space's Dashboard (`/explorer/dashboard`, a team's `/explorer/team?id=`, Work Tracker 1673): its widgets' code stays
+ *  out of the first load, its skeleton standing in while it lands, in the shape the Dashboard draws. */
+export const SpaceDashboard = lazyPanel(
+  'space-dashboard',
+  () => import('./space-dash/SpaceDashboard').then((m) => m.SpaceDashboard),
+  { fallback: SpaceDashSkeleton },
+);
+
 /** The phone's sidebar drawer, opened from the sections bar: only a phone's tap draws it. */
 export const SectionsDrawer = lazyPanel('sections-drawer', () =>
   import('./SectionsDrawer').then((m) => m.SectionsDrawer),
@@ -84,6 +94,7 @@ const PANES = [
   DetailsView,
   SectionsDrawer,
   MyWorkUsage,
+  SpaceDashboard,
   SpaceHead,
   LensBar,
   FilteredEmpty,
