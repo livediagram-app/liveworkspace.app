@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // The editor's bottom bar (docs/specs/007-editor/editor-app.md "Named on a wide desktop";
-// docs/specs/013-workspace/blueprints/workbench-embeds.md WB34, WB15): Tools and Settings, named unless Button
-// Labels is off; no pages, which are the page tree's; in a workbench, its Open link and no Appearance control.
+// docs/specs/013-workspace/blueprints/workbench-embeds.md WB34, WB15): Tools, named unless Button Labels is
+// off, and Settings, an icon alone either way (Work Tracker 1674); no pages, which are the page tree's; in a workbench, its Open link and no Appearance control.
 import { cleanup, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { renderInEditor } from '@/components/ask/test-chrome';
@@ -16,22 +16,25 @@ afterEach(cleanup);
 const render = (ui: ReactElement) => renderInEditor(ui);
 
 const toolsText = () => screen.getByRole('button', { name: 'Tools' }).textContent;
+const settingsText = () => screen.getByRole('button', { name: 'Application settings' }).textContent;
 const appearance = () => screen.queryAllByRole('button', { name: /appearance|theme|dark|light/i });
 
 describe('BottomBar', () => {
   it('names the footer buttons by default', () => {
-    render(<BottomBar onOpenSearch={() => {}} />);
+    render(<BottomBar onOpenSearch={() => {}} onOpenSettings={() => {}} />);
     expect(toolsText()).toBe('Tools');
+    expect(settingsText()).toBe('');
     expect(screen.getByRole('region', { name: 'Bottom bar' })).toBeTruthy();
   });
 
   it('shows the footer buttons as icons alone with Button Labels off', () => {
     render(
       <DockNamesProvider value={false}>
-        <BottomBar onOpenSearch={() => {}} />
+        <BottomBar onOpenSearch={() => {}} onOpenSettings={() => {}} />
       </DockNamesProvider>,
     );
     expect(toolsText()).toBe('');
+    expect(settingsText()).toBe('');
   });
 
   it('keeps History out of the bar, as a row in Tools', () => {
