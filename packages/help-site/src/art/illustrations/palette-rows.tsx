@@ -70,12 +70,15 @@ export function PaletteCategoryPanel({
   y,
   w = 236,
   category,
+  label,
   active,
 }: {
   x: number;
   y: number;
   w?: number;
   category: PaletteCategory;
+  // The name the product prints for the category, where it is not the key (livediagram's Text for Write).
+  label?: string;
   active?: string;
 }) {
   const rows = CATEGORY_ROWS[category]!;
@@ -92,7 +95,7 @@ export function PaletteCategoryPanel({
         strokeWidth={0.75}
       />
       <Label x={x + 20} y={y + 22} size={11} weight={700} tone="strong">
-        {category}
+        {label ?? category}
       </Label>
       <path
         d={`M${x + w - 28} ${y + 19} l4 4 l4 -4`}
@@ -156,12 +159,27 @@ export function PaletteCategoryPanel({
 }
 
 /** A row-style category on its own, centred in a scene, with one row armed. */
-export function PaletteRows({ category, active }: { category: PaletteCategory; active?: string }) {
+export function PaletteRows({
+  category,
+  label,
+  active,
+}: {
+  category: PaletteCategory;
+  label?: string;
+  active?: string;
+}) {
   const w = 256;
   const h = paletteRowsHeight(category);
   return (
     <Scene w={420} h={h + 32} bg="plain">
-      <PaletteCategoryPanel x={(420 - w) / 2} y={16} w={w} category={category} active={active} />
+      <PaletteCategoryPanel
+        x={(420 - w) / 2}
+        y={16}
+        w={w}
+        category={category}
+        label={label}
+        active={active}
+      />
     </Scene>
   );
 }
