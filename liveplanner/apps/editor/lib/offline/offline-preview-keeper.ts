@@ -20,10 +20,12 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const queue: string[] = [];
 let running = false;
 
+// Where there is no requestIdleCallback (Safari), a short wait stands in, never a 0 ms one that would run in the
+// same busy stretch as the write it follows.
 const idle = (run: () => void) =>
   typeof requestIdleCallback === 'function'
     ? requestIdleCallback(run, { timeout: 5000 })
-    : setTimeout(run, 0);
+    : setTimeout(run, 50);
 
 /** One plan's drawing from its stored record now, in both appearances; null when the plan has nothing to show or is
  *  gone. The editor's Explorer panel asks through this too (`drawPreview`). */

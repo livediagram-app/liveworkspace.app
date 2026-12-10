@@ -78,6 +78,8 @@ describe('an Offline plan’s kept preview', () => {
     await vi.advanceTimersByTimeAsync(SETTLE_MS - 10);
     expect(await readThisBrowserPreview('liveplanner', 'p')).toBeNull();
     await vi.advanceTimersByTimeAsync(20);
+    // Then its idle moment (a short wait where there is no requestIdleCallback).
+    await vi.advanceTimersByTimeAsync(100);
     vi.useRealTimers();
     const kept = await drawn('p');
     expect(kept.version).toBe(42);
