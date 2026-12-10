@@ -61,6 +61,21 @@ describe('visiblePageRows', () => {
     ]);
   });
 
+  it('keeps an icon’s place on a page with none under a parent that shows one, so it never starts left of it', () => {
+    // a with an icon > b with none > c with none: b sits under an icon, c under a page with none.
+    const tabs: TreeTab[] = [
+      { ...tab('a'), icon: { iconId: 'rocket' } },
+      tab('b', 'a'),
+      tab('c', 'b'),
+    ];
+    const rows = visiblePageRows(tabs, ALL);
+    expect(rows.map((r) => [r.id, r.iconSlot])).toEqual([
+      ['a', false],
+      ['b', true],
+      ['c', false],
+    ]);
+  });
+
   it('starts every page closed, so only the top-level pages show', () => {
     const rows = visiblePageRows(TABS, NONE);
     expect(rows.map((r) => [r.id, r.open, r.subpages])).toEqual([
