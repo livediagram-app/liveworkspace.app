@@ -2,8 +2,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const selectPage = vi.fn();
-vi.mock('./select-page', () => ({ selectPage: (...args: unknown[]) => selectPage(...args) }));
+const selectPage = vi.fn<(editor: unknown, id: string) => void>();
+vi.mock('./select-page', () => ({
+  selectPage: (editor: unknown, id: string) => {
+    selectPage(editor, id);
+  },
+}));
 const editor = { activeId: 'a', tabs: [{ id: 'a' }, { id: 'b' }] };
 vi.mock('@/app/document/[id]/EditorContext', () => ({
   useEditorChromeStore: () => ({ get: () => editor }),
