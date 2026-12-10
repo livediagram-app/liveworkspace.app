@@ -174,6 +174,10 @@ export function useEditorCollaboration(
     setRemoteSelections,
     peerMotion,
     setRemoteCursors,
+    remoteViewports,
+    setRemoteViewports,
+    followerIds,
+    setFollowerIds,
   } = usePresenceState();
   // The plan's links are the index's: the badge and the presence stack read them from there.
   usePlanShareState({
@@ -252,8 +256,10 @@ export function useEditorCollaboration(
     projectTrashed,
     realtime,
     refreshProjectList,
+    followerIds,
     remoteSelections,
     remoteTabFocus,
+    remoteViewports,
     replaceCommentId,
     resolveThread,
     roomRef,
@@ -272,9 +278,11 @@ export function useEditorCollaboration(
     setProjectShareCode,
     setProjectShareable,
     setProjectTeamId,
+    setFollowerIds,
     setRemoteCursors,
     setRemoteSelections,
     setRemoteTabFocus,
+    setRemoteViewports,
     setSaveStatus,
     setSavedAt,
     setSessionRole,

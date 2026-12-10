@@ -787,6 +787,7 @@
     "./lib/viewport": "./src/lib/viewport.ts",
     "./lib/viewport-glide": "./src/lib/viewport-glide.ts",
     "./lib/viewport-store": "./src/lib/viewport-store.ts",
+    "./lib/focus-audience": "./src/lib/focus-audience.ts",
     "./lib/zip-writer": "./src/lib/zip-writer.ts",
     "./lib/zoom-range": "./src/lib/zoom-range.ts",
     "./lib/useArchivedAddress": "./src/lib/useArchivedAddress.ts",
@@ -1079,7 +1080,17 @@
     "./hooks/ui/useSidebarWidth": "./src/hooks/ui/useSidebarWidth.ts",
     "./hooks/ui/useContentsSidebarWidth": "./src/hooks/ui/useContentsSidebarWidth.ts",
     "./lib/sidebar-width": "./src/lib/sidebar-width.ts",
-    "./lib/label-plates": "./src/lib/label-plates.ts"
+    "./lib/label-plates": "./src/lib/label-plates.ts",
+    "./lib/collaborator-roster": "./src/lib/collaborator-roster.ts",
+    "./hooks/collab/peer-drag-previews": "./src/hooks/collab/peer-drag-previews.ts",
+    "./components/chrome/TabPresenceStack": "./src/components/chrome/TabPresenceStack.tsx",
+    "./styles/peer-activity.css": "./src/styles/peer-activity.css",
+    "./lib/peer-reveals": "./src/lib/peer-reveals.ts",
+    "./lib/cursor-glide": "./src/lib/cursor-glide.ts",
+    "./hooks/collab/usePeerEditReveals": "./src/hooks/collab/usePeerEditReveals.ts",
+    "./hooks/collab/usePeerMarks": "./src/hooks/collab/usePeerMarks.tsx",
+    "./hooks/collab/usePresenceState": "./src/hooks/collab/usePresenceState.ts",
+    "./components/canvas/ChangesetRevealOverlay": "./src/components/canvas/ChangesetRevealOverlay.tsx"
   },
   "scripts": {
     "lint": "oxlint",

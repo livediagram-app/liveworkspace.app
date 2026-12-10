@@ -1,7 +1,7 @@
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import type { RoomHandlers } from '@/lib/api-client';
-import type { PresenceCoalescer } from './presence-coalescer';
+import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
@@ -11,6 +11,9 @@ import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
 import { remoteSelectionOf } from '@/lib/presence-rows';
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
+import { parseFocusHere } from '@liveplanner/api-schema';
+import { anchorOf } from '@/lib/content-cursor';
 
 type RoomOpFrom = Parameters<NonNullable<RoomHandlers['onOp']>>[0];
 type RoomOp = Parameters<NonNullable<RoomHandlers['onOp']>>[1];
@@ -89,6 +92,9 @@ export function receiveRoomOp(
       return;
     if (op.kind === 'tab') markTabLoaded(op.tabId);
     // A dragger's real change has arrived: their live preview has done its job.
+    // A person's edit is revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), read
+    // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
+    opts.receivePeerEdit?.(from, op);
     endPeerDragPreview(from);
     // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
     // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element
@@ -123,10 +129,30 @@ export function receiveRoomOp(
     // (see createPresenceCoalescer). Cursor
     // packets arrive at up to 30 Hz PER PEER, and a setState per
     // packet re-rendered the whole editor tree per message.
+    // A Board or Sheet tab's cursor carries the card or column under it (lib/content-cursor.ts), checked here.
+    const anchor = anchorOf(op.anchor);
     presence.cursor(
       from,
-      op.x !== null && op.y !== null ? { tabId: op.tabId, x: op.x, y: op.y } : null,
+      op.x !== null && op.y !== null
+        ? { tabId: op.tabId, x: op.x, y: op.y, ...(anchor ? { anchor } : {}) }
+        : null,
     );
+  } else if (op.kind === 'viewport') {
+    // Where a peer is looking (docs/specs/012-collaboration/follow-me-viewport.md), latest wins, in a store only a
+    // follow reads. Checked here too: a malformed view never sends a follower to a blank page.
+    const seen = parseViewport(op);
+    if (seen) {
+      opts.setRemoteViewports?.((prev) => {
+        const next = new Map(prev);
+        next.set(from, { tabId: seen.tabId, pan: seen.pan, zoom: seen.zoom, size: seen.size });
+        return next;
+      });
+    }
+  } else if (op.kind === 'focus-here') {
+    // Bring Focus (docs/specs/012-collaboration/bring-focus.md): no tab check, as the invitation names its own tab and
+    // taking it is what switches you. Checked here too: a malformed one offers nothing.
+    const focus = parseFocusHere(op);
+    if (focus) opts.receiveFocusHere?.(from, focus.tabId, focus.at, focus.target);
   } else if (op.kind === 'drag-preview') {
     // A collaborator mid-drag (docs/specs/008-canvas/drag-preview.md): drawn, never written.
     receivePeerDragPreview(from, op, (id) => roleByPresenceRef.current.get(id));

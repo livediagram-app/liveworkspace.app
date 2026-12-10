@@ -162,7 +162,13 @@ export function useChangesetFeed(opts: {
     }
   }, [sessionShareCodeRef, loadedTabIdsRef, seenRef, refetchTabs]);
 
-  return { receiveChangeset, checkSinceLoad, reveals };
+  // Brings a reveal's elements into view, for its off-screen chip (liveworkspace/docs/specs/011-workbench/peer-activity.md
+  // "Off screen").
+  const showReveal = useCallback(
+    (tabId: string, ids: readonly string[]) => latest.current.revealInView(tabId, ids),
+    [],
+  );
+  return { receiveChangeset, checkSinceLoad, reveals, showReveal };
 }
 
 type ToastRefs = {

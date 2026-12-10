@@ -20,5 +20,7 @@ Follow the references below only as needed; never upfront.
   film variable, the tooltip's `focused`, constants and tests
 - ./page-layout-preview.md - when implementing the layout hover preview: createPageLayoutPreview, the settle, each
   product's placer, constants and tests
+- ./peer-activity.md - when implementing peer activity: the reveal store and overlay, the op mapping, the cursor
+  glide, the presence stack, the shared presence modules, constants and tests
 - ./DEFAULTS.md - when you need a default the workbench specs leave open
 - ./COMPLETENESS.md - when checking which completeness categories the workbench blueprint covers

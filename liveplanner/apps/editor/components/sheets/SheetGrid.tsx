@@ -4,6 +4,10 @@
 // native scroll container over a spacer the size of the whole sheet, with a sticky viewport inside that draws only
 // what is in view: the cells, the headers, the selection, the editor. One tab stop; its keys are the grid's while it
 // has focus, and Escape hands them back to the canvas.
+import { PlanContentCursors } from '@/components/plan/PlanContentCursors';
+import { usePeerMarks } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
+import { ChangesetRevealContext } from '@liveworkspace/workbench/components/canvas/ChangesetRevealOverlay';
+import { cellMarkPrefix } from '@/lib/peer-write-marks';
 import { usePlan } from '@/components/plan/PlanContext';
 import { cardFieldChoice } from './card-field-options';
 import { SheetCardRows } from './SheetCardRows';
@@ -13,7 +17,14 @@ import { SheetRuleLayer } from './rules/SheetRuleLayer';
 import { invalidWhy } from './rules/sheet-rule-hover';
 import { previewFormatRules } from './rules/useSheetRulesState';
 import { SheetCellComments } from './SheetCellComments';
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import {
   cellKey,
   displayValue,
@@ -117,7 +128,20 @@ export function SheetGrid({ elementId, actions, input, pointRef, peers, zoom = 1
     if (next) el.scrollTo({ top: next.top, left: next.left });
   }, [ar, ac, measured]); // oxlint-disable-line react/exhaustive-deps -- only as the active cell moves or the grid is first measured, never on a scroll
 
-  const outlines = useSheetGridPresence(c, presence, presenceVersion, peers, pointer.hover, window);
+  const cellMarks = usePeerMarks(
+    useContext(ChangesetRevealContext),
+    c.sheet.tabId,
+    cellMarkPrefix(c.sheet.id),
+  );
+  const outlines = useSheetGridPresence(
+    c,
+    presence,
+    presenceVersion,
+    peers,
+    pointer.hover,
+    window,
+    cellMarks,
+  );
 
   // A card table's set-value columns keep room for their dropdown arrow (SheetCardRows).
   const plan = usePlan();
@@ -390,6 +414,8 @@ export function SheetGrid({ elementId, actions, input, pointRef, peers, zoom = 1
               </SheetCellSlot>
             ) : null}
           </div>
+          {/* Peers' cursors on a Sheet tab, in its content's terms (docs/specs/012-collaboration/README.md). */}
+          <PlanContentCursors scale={zoom} />
         </div>
       </div>
     </div>

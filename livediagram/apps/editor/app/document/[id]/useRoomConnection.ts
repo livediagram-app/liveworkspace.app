@@ -136,6 +136,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       // Each peer's server-verified role, read when their drag preview arrives: only an editor's is
       // drawn (docs/specs/008-canvas/drag-preview.md).
       roleByPresenceRef.current = new Map(participants.map((p) => [p.id, p.role] as const));
+      // Who may author a reveal, by name and colour (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+      opts.receivePeers?.(participants, opts.selfParticipantRef.current.id);
       nameByPresenceRef.current = new Map(participants.map((p) => [p.id, p.name] as const));
       setLivePresence(presenceRows(participants, lastSeenRef.current, now));
       // Each arrival seeded, the colour a later joiner yields, and what goes with whoever left

@@ -104,6 +104,13 @@ export const PANELS_SETTINGS = settingsStack(
       'Hide Participant Cursors',
       'Other people’s cursors hidden or shown, for this device.',
     ),
+    toggle(
+      'UI',
+      'HighlightPeerChangesOn',
+      'HighlightPeerChangesOff',
+      'Highlight Others\u2019 Changes',
+      'Other people\u2019s changes highlighted where they land, or not.',
+    ),
   ],
 );
 

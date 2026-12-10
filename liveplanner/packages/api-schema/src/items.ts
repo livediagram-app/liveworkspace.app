@@ -180,7 +180,14 @@ export type ItemTimeRequest = { field: string } & (
 
 // The room op every item write sends (system kind). `upserts` and `removed` are empty for a
 // session scoped to one tab: it refetches the items its tab shows.
-export type ItemsRoomOp = { kind: 'items'; upserts: Item[]; removed: string[]; rev: number };
+// `by`: who wrote it, when a person did (absent from an import, a form, an agent, or an op sent before it was named).
+export type ItemsRoomOp = {
+  kind: 'items';
+  upserts: Item[];
+  removed: string[];
+  rev: number;
+  by?: ItemPerson;
+};
 
 // PUT /api/projects/:id/item-types (docs/specs/026-plan/item-types.md "Storage and sync"): the
 // project's type catalogue, whole, or null to go back to the built-in types. `expectedRev` names the

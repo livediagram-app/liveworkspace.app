@@ -1,5 +1,6 @@
 // Who is in the room (plan-room.ts): the roster frames, agent presence, a session leaving, the live sessions and the
 // people a phone notification skips, and the multiplayer count. Each takes the room.
+import { sendFollowers } from './plan-room-follows';
 import { type LiveSession } from '../room-selections';
 import { answerAgentPresence, clearAgentsForOp } from '@liveworkspace/api-kit/room-agent-presence';
 import { reportServerEvent } from '../server-telemetry';
@@ -27,8 +28,11 @@ export async function clearAgentsFor(room: PlanRoom, op: unknown): Promise<void>
 
 export function dropSession(room: PlanRoom, ws: WebSocket): void {
   room.opRates.delete(ws);
-  const presenceId = room.readSession(ws)?.presence?.id;
+  const leaving = room.readSession(ws);
+  const presenceId = leaving?.presence?.id;
   if (presenceId) void room.selections.drop(presenceId).catch(() => {});
+  // The person it followed hears one fewer (follow-me-viewport.md "Wire").
+  if (leaving?.following) sendFollowers(room, leaving.following, ws);
   // Exclude the departing socket explicitly: depending on when the
   // runtime prunes it from getWebSockets(), it could otherwise still
   // appear in the roster of this very broadcast.

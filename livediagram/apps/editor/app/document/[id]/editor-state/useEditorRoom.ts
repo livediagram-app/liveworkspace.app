@@ -1,6 +1,9 @@
 'use client';
 
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { elementBounds } from '@livediagram/document';
+import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { ROOM_FULL_NOTICE } from '@/lib/api/room';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { createServiceStatusStore } from '@/lib/service-status-store';
@@ -243,6 +246,17 @@ export function useEditorRoom({
     onError: (message) => toast.error(message),
   });
 
+  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
+  // the changeset outlines use.
+  const peerEdits = usePeerEditReveals({
+    store: changesetFeed.reveals,
+    readBox: (tabId, id) => {
+      const tab = tabsRef.current.find((t) => t.id === tabId);
+      const el = tab?.elements.find((e) => e.id === id);
+      return tab && el ? elementBounds(el, tab.elements) : null;
+    },
+    isDragging: isPeerDragging,
+  });
   useRoomConnection({
     onAdderKey: participant.setAdderKey,
     hydrated,
@@ -309,6 +323,8 @@ export function useEditorRoom({
     receiveDocumentTrashed: () => documentTrashed.setDocumentTrashed(true),
     resyncFromServer,
     receiveChangeset: changesetFeed.receiveChangeset,
+    receivePeerEdit: peerEdits.receivePeerEdit,
+    receivePeers: peerEdits.setPeers,
     receiveServiceStatus: serviceStatuses.receive,
     receiveDeckSlides: (slides) => receiveDeckSlidesRef.current?.(slides),
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
@@ -401,6 +417,8 @@ export function useEditorRoom({
     view: {
       // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
       changesetReveals: changesetFeed.reveals,
+      // Brings a reveal's elements into view, for the overlay's off-screen chip.
+      showReveal: changesetFeed.showReveal,
       // The toast's Show framing (useEditorFollowing), for a change written here that the editor brings into view
       // (Draw with AI's Accept, docs/specs/024-agents/ai-drawing.md "Writing it").
       revealInView: revealChangesetInView,

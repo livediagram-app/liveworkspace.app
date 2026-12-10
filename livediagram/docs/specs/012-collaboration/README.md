@@ -51,3 +51,10 @@ There is no per-tab Activity panel or change log behind it.
   of the last stay in that step (`useBurstCheckpoint`).
 - Document-level history (renames, sharing, theme changes, a daily "worked on") is each item's [History](../013-workspace/history.md); the Explorer's [Inbox](../013-workspace/inbox.md) is unrelated.
 - Help: Undo and Redo are under Canvas, and the Activity Panel's old addresses redirect ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md#addresses-canonicals-and-the-old-paths)).
+
+## From the platform
+
+What a person sees of the others while they work (a peer's edit revealed where it lands, cursors that glide and rest,
+an avatar's pulse on arriving and its fade on leaving, and the Highlight Others' Changes setting) is the platform's,
+the same in every editor: [peer-activity.md](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
+product binds its own participant avatar to the shared presence stack and roster.

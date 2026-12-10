@@ -107,7 +107,6 @@ livedocuments/apps/editor/components/panels/ModePanel.tsx	liveknowledge/apps/edi
 livedocuments/apps/editor/components/primitives/usePopoverTopClearance.ts	liveknowledge/apps/editor/components/primitives/usePopoverTopClearance.ts
 livedocuments/apps/editor/e2e/signed-in/session.ts	liveknowledge/apps/editor/e2e/signed-in/session.ts
 livedocuments/apps/editor/hooks/canvas/useDockPopovers.ts	liveknowledge/apps/editor/hooks/canvas/useDockPopovers.ts
-livedocuments/apps/editor/hooks/collab/useFollowMe.ts	liveknowledge/apps/editor/hooks/collab/useFollowMe.ts
 livedocuments/apps/editor/hooks/collab/useReleaseSelectionLock.ts	liveknowledge/apps/editor/hooks/collab/useReleaseSelectionLock.ts
 livedocuments/apps/editor/hooks/editor/document-visibility-store.ts	liveknowledge/apps/editor/hooks/editor/document-visibility-store.ts
 livedocuments/apps/editor/hooks/editor/find-shortcut.ts	liveknowledge/apps/editor/hooks/editor/find-shortcut.ts

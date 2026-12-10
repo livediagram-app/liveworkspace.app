@@ -29,6 +29,7 @@
 @import '@liveworkspace/workbench/styles/scroll-edge-fade.css';
 /* The Automations pictures' motion (docs/specs/013-workspace/automations.md "The screen"), the platform's. */
 @import '@liveworkspace/automations-ui/automation-scenes.css';
+@import '@liveworkspace/workbench/styles/peer-activity.css';
 
 /* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
  * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
@@ -707,38 +708,6 @@ html[data-presenting][data-hide-pointer][data-pointer-idle] [data-presentation-s
   [data-elements-inert] [data-element-plane] > * {
     pointer-events: none;
   }
-}
-
-/*
- * The outline a relayed changeset draws (docs/specs/024-agents/blueprints/agent-changesets.md,
- * "Accessibility", CS37): it fades in, holds and fades out over its reveal time (set inline). Under
- * reduced motion it does not animate at all, so it appears and goes; collapsing it to its last frame,
- * as the rule above would, would hide it.
- */
-@keyframes changeset-reveal {
-  0% {
-    opacity: 0;
-  }
-  10%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.changeset-reveal {
-  animation-name: changeset-reveal;
-  animation-timing-function: ease-out;
-  animation-fill-mode: both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .changeset-reveal {
-    animation: none !important;
-  }
-}
-:root.reduce-motion .changeset-reveal {
-  animation: none !important;
 }
 
 /* Palette tiles in the tab's finish (docs/specs/008-canvas/finish.md, palette-tile-finish.ts). Professional:

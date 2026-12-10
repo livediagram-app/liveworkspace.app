@@ -5,6 +5,7 @@
 // the actions a board takes. A context, like MindOutlineContext, because the consumers are element
 // bodies far below the editor state. Undefined outside the editor (share view, exports): a board
 // then draws read-only from nothing.
+import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import type { StatusBoard } from '@/hooks/plan/usePlanStatusNames';
 import { createContext, use, useMemo, type ReactNode } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -40,7 +41,13 @@ import type { ValuesWrite } from '@/hooks/plan/item-undo-journal';
 import type { ItemsScope } from '@/lib/api/items';
 
 // Someone else's hands on a card: dragging it or reading it.
-export type PlanCardPresence = { name: string; color: string; state: 'drag' | 'view' };
+export type PlanCardPresence = {
+  name: string;
+  color: string;
+  state: 'drag' | 'view' | 'edit';
+  // Held to edit or drag: locked to this person (docs/specs/012-collaboration/README.md "The card lock").
+  locked?: boolean;
+};
 
 // What the type editor is open on: a new type, or a saved one by its id.
 export type ItemTypeEditing = 'new' | { id: string };
@@ -75,6 +82,9 @@ export type PlanContextValue = {
     placeOf: (item: Item) => { tabName: string } | null;
     showOnCanvas: (item: Item) => void;
   };
+  // Bring Everyone Here on a card's menu (docs/specs/012-collaboration/bring-focus.md "The element"): asks everyone
+  // else to come and look at the card. Absent for all but an Editor in a live room.
+  bringFocus?: (itemId: string) => void;
   status: PlanItemsStatus;
   self: ItemPerson | null;
   // People who could be assigned (the room, and the people already on items).
@@ -90,6 +100,10 @@ export type PlanContextValue = {
   // Votes need only participate access (docs/specs/026-plan/items.md "Who may do what").
   canVote: boolean;
   presence: ReadonlyMap<string, PlanCardPresence>;
+  // The card lock (docs/specs/012-collaboration/README.md "The card lock"): the cards somebody else is editing or
+  // dragging, with who; and, for an Editor, freeing one of them. Absent outside the editor: nothing is locked.
+  cardLocks?: ReadonlyMap<string, readonly LockHolder[]>;
+  releaseCardLock?: (holderId: string, itemId: string) => void;
   retry: () => void;
   // `via`: opened from inside the item panel, which steps its card trail (item-trail.ts) instead of starting one.
   openItem: (itemId: string, via?: ItemOpenVia) => void;

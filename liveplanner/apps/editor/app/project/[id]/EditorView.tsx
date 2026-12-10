@@ -21,7 +21,10 @@ import { CanvasPatternContext } from '@/components/canvas/canvas-pattern-context
 import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
-import { ChangesetRevealContext } from '@/components/canvas/ChangesetRevealOverlay';
+import {
+  ChangesetRevealContext,
+  RevealShowContext,
+} from '@/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusContext } from '@/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
@@ -45,6 +48,7 @@ import { SplitViewFrame } from '@/components/split/SplitViewFrame';
 import { EditorModals } from '@/components/dialogs/EditorModals';
 import { EditorTabDialogs } from '@/components/dialogs/EditorTabDialogs';
 import { CollaboratorsHost } from '@/components/dialogs/CollaboratorsHost';
+import { FocusInviteHost } from '@/components/dialogs/FocusInviteHost';
 import { EditorElementDialogs } from '@/components/dialogs/EditorElementDialogs';
 import { EditorContextMenuHost } from '@/components/palette/EditorContextMenuHost';
 import { EditorTours } from '@/components/tour/EditorTours';
@@ -97,12 +101,13 @@ import { useSelectTab } from './useSelectTab';
 import { UiScaleProvider } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockNames';
 import { CursorsDrawnContext } from '@liveworkspace/workbench/hooks/collab/useHideCursors';
-import { planHidesCursors } from '@/lib/plan-cursors';
+import { planCursorSpace } from '@/lib/plan-cursors';
 import { useEditorUiScales } from '@liveworkspace/workbench/hooks/ui/useEditorUiScales';
 // Each major area fails on its own and reports which one it was (docs/specs/017-telemetry/telemetry.md).
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { PlanSheetsArea } from '@/components/plan/PlanSheetsArea';
+import { ContentCursorsProvider } from '@/components/plan/PlanContentCursors';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -200,7 +205,7 @@ export function EditorView() {
   // The guest sign-in toast, delayed into the session (editor-view-hooks).
   useSignInToast(ctx);
   const backdrop = resolveViewBackdrop(activeTab, appearance);
-  const cursorsDrawn = !planHidesCursors(activeTab);
+  const cursorsDrawn = planCursorSpace(activeTab) !== 'none';
   // One value while the style holds, so the covers reading it stay quiet as the editor re-renders.
   const canvasPattern = useCanvasPattern(activeTab, backdrop);
 
@@ -400,195 +405,204 @@ export function EditorView() {
                           {/* Plan boards and cards, and the dialogs that draw them (exports), read the items and
               their actions here (docs/specs/026-plan/plan-board.md). */}
                           <PlanProvider value={ctx.plan.context}>
-                            <ThreadCountsProvider value={ctx.cardThreads.store}>
-                              <CardThreadsProvider value={cardThreadsValue}>
-                                <FormBoardContext.Provider value={formBoard}>
-                                  {/* The sheets bridge, and cell comments (docs/specs/029-sheets/sheet.md "Cell comments"): every Sheet
+                            {/* Cursors on a Board's or Sheet's page (docs/specs/012-collaboration/README.md). */}
+                            <ContentCursorsProvider peers={ctx.peerRows} send={ctx.broadcastCursor}>
+                              <ThreadCountsProvider value={ctx.cardThreads.store}>
+                                <CardThreadsProvider value={cardThreadsValue}>
+                                  <FormBoardContext.Provider value={formBoard}>
+                                    {/* The sheets bridge, and cell comments (docs/specs/029-sheets/sheet.md "Cell comments"): every Sheet
                 opens its cells' threads through the editor's one comment popover. */}
-                                  <SheetsProviders
-                                    bridge={ctx.sheetsBridge}
-                                    openComments={ctx.openComments}
-                                    openId={ctx.commentThreadOpenId}
-                                    openCell={ctx.commentThreadOpenCell}
-                                    canComment={ctx.can.takePart}
-                                  >
-                                    <CanvasFocusProvider value={ctx.focusBounds}>
-                                      <UiScaleProvider value={uiScales}>
-                                        <DockNamesProvider
-                                          value={userPreferences?.dockButtonNames !== false}
-                                        >
-                                          {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
-                      tab of the project live beside it when one has been dragged to the right. */}
-                                          <SplitViewFrame
-                                            // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
-                                            // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
-                                            header={
-                                              sessionCommunity && appChrome && hydrated ? (
-                                                <>
-                                                  <CommunityBar
-                                                    community={sessionCommunity}
-                                                    own={
-                                                      sessionCommunity.ownProjectId
-                                                        ? {
-                                                            href: `/project/${encodeURIComponent(sessionCommunity.ownProjectId)}`,
-                                                            label: 'Edit Your Plan',
-                                                          }
-                                                        : null
-                                                    }
-                                                    onMakeCopy={() => void makeCopy()}
-                                                    copying={copying}
-                                                  />
-                                                  {header}
-                                                </>
-                                              ) : (
-                                                header
-                                              )
-                                            }
-                                            footer={footer}
+                                    <SheetsProviders
+                                      bridge={ctx.sheetsBridge}
+                                      openComments={ctx.openComments}
+                                      openId={ctx.commentThreadOpenId}
+                                      openCell={ctx.commentThreadOpenCell}
+                                      canComment={ctx.can.takePart}
+                                    >
+                                      <CanvasFocusProvider value={ctx.focusBounds}>
+                                        <UiScaleProvider value={uiScales}>
+                                          <DockNamesProvider
+                                            value={userPreferences?.dockButtonNames !== false}
                                           >
-                                            {(headerInColumn, footerInColumn) => (
-                                              <div className="flex h-dvh flex-col">
-                                                {/* The approver's banner, a strip across the top, above the corner
+                                            {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
+                      tab of the project live beside it when one has been dragged to the right. */}
+                                            <SplitViewFrame
+                                              // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                                              // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                                              header={
+                                                sessionCommunity && appChrome && hydrated ? (
+                                                  <>
+                                                    <CommunityBar
+                                                      community={sessionCommunity}
+                                                      own={
+                                                        sessionCommunity.ownProjectId
+                                                          ? {
+                                                              href: `/project/${encodeURIComponent(sessionCommunity.ownProjectId)}`,
+                                                              label: 'Edit Your Plan',
+                                                            }
+                                                          : null
+                                                      }
+                                                      onMakeCopy={() => void makeCopy()}
+                                                      copying={copying}
+                                                    />
+                                                    {header}
+                                                  </>
+                                                ) : (
+                                                  header
+                                                )
+                                              }
+                                              footer={footer}
+                                            >
+                                              {(headerInColumn, footerInColumn) => (
+                                                <div className="flex h-dvh flex-col">
+                                                  {/* The approver's banner, a strip across the top, above the corner
                                                 card's zero-height layer so the card floats below it, never over its
                                                 buttons (approvals.md "Where it sits"). */}
-                                                <ApprovalBanner />
-                                                {headerInColumn}
-                                                <AreaErrorBoundary area="TabDialogs">
-                                                  <EditorTabDialogs />
-                                                </AreaErrorBoundary>
-                                                {/* View As Diagram (docs/specs/026-plan/view-as-diagram.md): a Board tab drawn in livediagram. */}
-                                                <AreaErrorBoundary area="TabDialogs">
-                                                  <ViewAsDiagramHost
-                                                    enabled={
-                                                      ctx.authLoaded &&
-                                                      hydrated &&
-                                                      canSendToPlan({
-                                                        signedIn: !!accountUserId,
-                                                        offline: isOffline,
-                                                        embed: !appChrome,
-                                                        community: sessionCommunity !== null,
-                                                      })
-                                                    }
-                                                  />
-                                                </AreaErrorBoundary>
-                                                <AreaErrorBoundary area="Collaborators">
-                                                  <CollaboratorsHost />
-                                                </AreaErrorBoundary>
-                                                {/* At the canvas's top edge, under the header and any Community bar. */}
-                                                {landscapeBarsHandle}
-                                                <AreaErrorBoundary
-                                                  area="Canvas"
-                                                  fallback="panel"
-                                                  fallbackClassName="flex-1"
-                                                >
-                                                  {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
-                                                  <ChangesetRevealContext.Provider
-                                                    value={ctx.changesetReveals}
-                                                  >
-                                                    {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                                                    <AgentFocusContext.Provider
-                                                      value={ctx.agentFocusByElement}
-                                                    >
-                                                      {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md),
-                                                nor for a Community visitor (docs/specs/025-community/community.md). */}
-                                                      <CommentBadgesContext.Provider
-                                                        value={
-                                                          !(embedMode && isReadOnly) &&
-                                                          !sessionCommunity
-                                                        }
-                                                      >
-                                                        {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
-                                                        {/* A connected tab's page stands in the board's place (connected-tabs.md). */}
-                                                        {ctx.activeTabConnected &&
-                                                        !ctx.identityOnlyScreenOpen ? (
-                                                          <ConnectedTabHost />
-                                                        ) : (
-                                                          <SuppressElementIndicators
-                                                            when={embedMode}
-                                                          >
-                                                            <EditorCanvasHost />
-                                                          </SuppressElementIndicators>
-                                                        )}
-                                                      </CommentBadgesContext.Provider>
-                                                    </AgentFocusContext.Provider>
-                                                  </ChangesetRevealContext.Provider>
-                                                  {ctx.plan.openItemId ||
-                                                  ctx.plan.editingType ||
-                                                  ctx.plan.requiredFields ? (
-                                                    // Its own boundary: a card that fails to draw must not take the board
-                                                    // with it (load-recovery.md "Offline"), and closes (PlanSheetsArea).
-                                                    <PlanSheetsArea plan={ctx.plan} />
-                                                  ) : null}
-                                                </AreaErrorBoundary>
-                                                {embedMode ? (
-                                                  // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
-                                                  // switcher replace the full TabBar. Same selection clears as
-                                                  // the TabBar's onSelect so element state never leaks across a
-                                                  // tab switch.
-                                                  <EmbedChrome
-                                                    tabs={tabs}
-                                                    activeId={activeId}
-                                                    shareCode={sessionShareCode}
-                                                    onSelectTab={selectTab}
-                                                  />
-                                                ) : null}
-                                                {workbench ? (
-                                                  // The workbench's Reconnect line; its Open in liveplanner sits in the tab bar.
-                                                  <WorkbenchReconnectLine
-                                                    workbenchName={workbench.workbenchName}
-                                                    ended={workbench.ended}
-                                                  />
-                                                ) : null}
-                                                {footerInColumn}
-                                                {ctx.searchOpen ? (
-                                                  <AreaErrorBoundary area="Search">
-                                                    <EditorSearchPanel />
+                                                  <ApprovalBanner />
+                                                  {headerInColumn}
+                                                  <AreaErrorBoundary area="TabDialogs">
+                                                    <EditorTabDialogs />
                                                   </AreaErrorBoundary>
-                                                ) : null}
-                                                <AreaErrorBoundary area="Modals">
-                                                  <EditorModals />
-                                                </AreaErrorBoundary>
-                                                <AreaErrorBoundary area="Popovers">
-                                                  <EditorAnchoredPopovers />
-                                                </AreaErrorBoundary>
-                                                <AreaErrorBoundary area="ContextMenu">
-                                                  <EditorContextMenuHost />
-                                                </AreaErrorBoundary>
-                                                <AreaErrorBoundary area="ElementDialogs">
-                                                  <EditorElementDialogs />
-                                                </AreaErrorBoundary>
-                                                {/* Interactive editor tour (docs/specs/007-editor/editor-tour.md): renders nothing unless the /new
+                                                  {/* View As Diagram (docs/specs/026-plan/view-as-diagram.md): a Board tab drawn in livediagram. */}
+                                                  <AreaErrorBoundary area="TabDialogs">
+                                                    <ViewAsDiagramHost
+                                                      enabled={
+                                                        ctx.authLoaded &&
+                                                        hydrated &&
+                                                        canSendToPlan({
+                                                          signedIn: !!accountUserId,
+                                                          offline: isOffline,
+                                                          embed: !appChrome,
+                                                          community: sessionCommunity !== null,
+                                                        })
+                                                      }
+                                                    />
+                                                  </AreaErrorBoundary>
+                                                  <AreaErrorBoundary area="Collaborators">
+                                                    <CollaboratorsHost />
+                                                    {/* Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation. */}
+                                                    <FocusInviteHost />
+                                                  </AreaErrorBoundary>
+                                                  {/* At the canvas's top edge, under the header and any Community bar. */}
+                                                  {landscapeBarsHandle}
+                                                  <AreaErrorBoundary
+                                                    area="Canvas"
+                                                    fallback="panel"
+                                                    fallbackClassName="flex-1"
+                                                  >
+                                                    {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
+                                                    <ChangesetRevealContext.Provider
+                                                      value={ctx.changesetReveals}
+                                                    >
+                                                      <RevealShowContext.Provider
+                                                        value={ctx.showReveal}
+                                                      >
+                                                        {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                                        <AgentFocusContext.Provider
+                                                          value={ctx.agentFocusByElement}
+                                                        >
+                                                          {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md),
+                                                nor for a Community visitor (docs/specs/025-community/community.md). */}
+                                                          <CommentBadgesContext.Provider
+                                                            value={
+                                                              !(embedMode && isReadOnly) &&
+                                                              !sessionCommunity
+                                                            }
+                                                          >
+                                                            {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
+                                                            {/* A connected tab's page stands in the board's place (connected-tabs.md). */}
+                                                            {ctx.activeTabConnected &&
+                                                            !ctx.identityOnlyScreenOpen ? (
+                                                              <ConnectedTabHost />
+                                                            ) : (
+                                                              <SuppressElementIndicators
+                                                                when={embedMode}
+                                                              >
+                                                                <EditorCanvasHost />
+                                                              </SuppressElementIndicators>
+                                                            )}
+                                                          </CommentBadgesContext.Provider>
+                                                        </AgentFocusContext.Provider>
+                                                      </RevealShowContext.Provider>
+                                                    </ChangesetRevealContext.Provider>
+                                                    {ctx.plan.openItemId ||
+                                                    ctx.plan.editingType ||
+                                                    ctx.plan.requiredFields ? (
+                                                      // Its own boundary: a card that fails to draw must not take the board
+                                                      // with it (load-recovery.md "Offline"), and closes (PlanSheetsArea).
+                                                      <PlanSheetsArea plan={ctx.plan} />
+                                                    ) : null}
+                                                  </AreaErrorBoundary>
+                                                  {embedMode ? (
+                                                    // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
+                                                    // switcher replace the full TabBar. Same selection clears as
+                                                    // the TabBar's onSelect so element state never leaks across a
+                                                    // tab switch.
+                                                    <EmbedChrome
+                                                      tabs={tabs}
+                                                      activeId={activeId}
+                                                      shareCode={sessionShareCode}
+                                                      onSelectTab={selectTab}
+                                                    />
+                                                  ) : null}
+                                                  {workbench ? (
+                                                    // The workbench's Reconnect line; its Open in liveplanner sits in the tab bar.
+                                                    <WorkbenchReconnectLine
+                                                      workbenchName={workbench.workbenchName}
+                                                      ended={workbench.ended}
+                                                    />
+                                                  ) : null}
+                                                  {footerInColumn}
+                                                  {ctx.searchOpen ? (
+                                                    <AreaErrorBoundary area="Search">
+                                                      <EditorSearchPanel />
+                                                    </AreaErrorBoundary>
+                                                  ) : null}
+                                                  <AreaErrorBoundary area="Modals">
+                                                    <EditorModals />
+                                                  </AreaErrorBoundary>
+                                                  <AreaErrorBoundary area="Popovers">
+                                                    <EditorAnchoredPopovers />
+                                                  </AreaErrorBoundary>
+                                                  <AreaErrorBoundary area="ContextMenu">
+                                                    <EditorContextMenuHost />
+                                                  </AreaErrorBoundary>
+                                                  <AreaErrorBoundary area="ElementDialogs">
+                                                    <EditorElementDialogs />
+                                                  </AreaErrorBoundary>
+                                                  {/* Interactive editor tour (docs/specs/007-editor/editor-tour.md): renders nothing unless the /new
           wizard's "Show me around" handoff flag is pending. */}
-                                                <AreaErrorBoundary area="Tour">
-                                                  <EditorTours />
-                                                </AreaErrorBoundary>
+                                                  <AreaErrorBoundary area="Tour">
+                                                    <EditorTours />
+                                                  </AreaErrorBoundary>
 
-                                                <EditorStartPanels />
+                                                  <EditorStartPanels />
 
-                                                {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md): names what holding Shift does
+                                                  {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md): names what holding Shift does
           right now. Suppressed while a mode banner owns the top slot. */}
-                                                <ModifierHint
-                                                  readOnly={isReadOnly}
-                                                  drag={drag}
-                                                  elements={activeTab.elements}
-                                                  hasElements={activeTab.elements.length > 0}
-                                                />
+                                                  <ModifierHint
+                                                    readOnly={isReadOnly}
+                                                    drag={drag}
+                                                    elements={activeTab.elements}
+                                                    hasElements={activeTab.elements.length > 0}
+                                                  />
 
-                                                {/* An editor older than the server's project format offers a reload, once its edits
+                                                  {/* An editor older than the server's project format offers a reload, once its edits
             are saved (docs/specs/016-platform/new-version-prompt.md). */}
-                                                <NewVersionPrompt
-                                                  hasUnsavedChanges={ctx.hasUnsavedChanges}
-                                                />
-                                              </div>
-                                            )}
-                                          </SplitViewFrame>
-                                        </DockNamesProvider>
-                                      </UiScaleProvider>
-                                    </CanvasFocusProvider>
-                                  </SheetsProviders>
-                                </FormBoardContext.Provider>
-                              </CardThreadsProvider>
-                            </ThreadCountsProvider>
+                                                  <NewVersionPrompt
+                                                    hasUnsavedChanges={ctx.hasUnsavedChanges}
+                                                  />
+                                                </div>
+                                              )}
+                                            </SplitViewFrame>
+                                          </DockNamesProvider>
+                                        </UiScaleProvider>
+                                      </CanvasFocusProvider>
+                                    </SheetsProviders>
+                                  </FormBoardContext.Provider>
+                                </CardThreadsProvider>
+                              </ThreadCountsProvider>
+                            </ContentCursorsProvider>
                           </PlanProvider>
                         </CanvasFinishProvider>
                       </CanvasPatternContext.Provider>

@@ -5,6 +5,7 @@
 // to the active tab and filtered to live participants) is unit-testable
 // without standing up the room. `now` and the last-seen map are passed in
 // rather than read from Date.now() / a ref, keeping the functions pure.
+import type { CursorPos } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { participantKey, statusFromIdleMs, type Participant } from './identity';
 import { MAX_SELECTION_IDS } from '@liveplanner/api-schema';
 import {
@@ -24,6 +25,8 @@ type CursorRow = {
   y: number;
   // The peer's Google picture, when the roster carried one (an account session's view only).
   picture?: string;
+  // On a Board or Sheet tab, the card or column the cursor is over (lib/content-cursor.ts).
+  anchor?: { id: string; fx: number; fy: number };
 };
 // `holds`: whether the selection locks the element against editing (docs/specs/013-workspace/share-roles.md): a
 // Viewer only looks, so its selection shows its badge and holds nothing. A peer with no role (an older room) holds.
@@ -141,7 +144,7 @@ export function buildParticipantsByTab(input: {
 // Remote cursor rows joined with presence (fresh colour + name) and
 // filtered to the active tab, dropping self + off-canvas (null) cursors.
 export function buildRemoteCursorRows(
-  remoteCursors: Map<string, { tabId: string; x: number; y: number } | null>,
+  remoteCursors: Map<string, CursorPos>,
   livePresenceById: Map<string, Participant>,
   selfId: string,
   activeId: string,
@@ -160,6 +163,7 @@ export function buildRemoteCursorRows(
       x: pos.x,
       y: pos.y,
       ...(p.picture ? { picture: p.picture } : {}),
+      ...(pos.anchor ? { anchor: pos.anchor } : {}),
     });
   }
   return rows;

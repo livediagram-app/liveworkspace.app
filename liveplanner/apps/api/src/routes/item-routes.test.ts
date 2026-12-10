@@ -112,7 +112,11 @@ describe('creating items', () => {
     expect(item.createdBy.id).not.toBe('owner');
     expect(res.body.rev).toBe(1);
     expect(relayed).toEqual([
-      { op: { kind: 'items', upserts: [item], removed: [], rev: 1 }, ordered: true },
+      // The writer is named, so the people watching see whose card it was (peer-activity.md "Off the canvas").
+      {
+        op: { kind: 'items', upserts: [item], removed: [], rev: 1, by: item.createdBy },
+        ordered: true,
+      },
     ]);
     const second = await add({ title: 'Two' }, { place: { status: 'todo', after: null } });
     expect(second.body.item.key).toBe(2);
@@ -408,7 +412,16 @@ describe('changing items', () => {
     relayed = [];
     expect((await call({ method: 'DELETE', path: `/items/${item.id}` })).status).toBe(204);
     expect(relayed).toEqual([
-      { op: { kind: 'items', upserts: [], removed: [item.id], rev: 2 }, ordered: true },
+      {
+        op: {
+          kind: 'items',
+          upserts: [],
+          removed: [item.id],
+          rev: 2,
+          by: { id: await itemPersonId('owner'), name: 'Webber', color: '#3b82f6' },
+        },
+        ordered: true,
+      },
     ]);
     expect((await call({ method: 'DELETE', path: `/items/${item.id}` })).status).toBe(404);
   });

@@ -1,19 +1,20 @@
 'use client';
 
-// A board card's right-click menu (docs/specs/026-plan/plan-board.md "Working on a board"): Open,
-// Duplicate, Move to another column, Flag (or Remove Flag),
+// A board card's right-click menu (docs/specs/026-plan/plan-board.md "Working on a board"): Open, Bring Everyone
+// Here (an Editor's, in a live room: docs/specs/012-collaboration/bring-focus.md), Duplicate, Move to another column, Flag (or Remove Flag),
 // Archive (or Restore), and Trash. Someone who
 // may only view gets Open alone; a Participant gets Open, Duplicate, Move to and Flag, as the item panel's menu gives it. Built on the shared ContextMenu, so it opens at the click, re-clamps to
 // the window as it grows, is a bottom sheet on a phone and keeps the long-press grace, like the element menu.
 import type { SyntheticEvent } from 'react';
 import { DuplicateIcon, PencilIcon, TrashIcon, PlanCardsIcon, lucideGlyph } from '@liveplanner/ui';
-import { lucideSquareCheck } from '@liveworkspace/icons/lucide';
+import { lucideLocateFixed, lucideSquareCheck } from '@liveworkspace/icons/lucide';
 import {
   MenuActionRow,
   MenuGroupSeparator,
   MenuHeader,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
+import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { isArchived, isFlagged, itemTitle, type PlanBoardSetup } from '@liveplanner/items';
 import { PlanBoardTileArt } from './plan-tile-art';
 import { duplicateItem } from './duplicate-item';
@@ -25,6 +26,8 @@ import type { PlanContextValue } from './PlanContext';
 
 // Select: starts picking several cards (docs/specs/026-plan/plan-board.md "Several cards at once").
 const SelectIcon = lucideGlyph(lucideSquareCheck, 16);
+// Bring Everyone Here: a target, as livediagram's Bring Focus element wears.
+const BringFocusIcon = lucideGlyph(lucideLocateFixed, 16);
 
 // A portal's events still bubble up the React tree to the board and canvas.
 const stop = (e: SyntheticEvent) => e.stopPropagation();
@@ -45,6 +48,7 @@ export function PlanCardMenu({
   flagged = false,
   onFlag,
   onSelect,
+  onBringFocus,
   onClose,
 }: {
   // Viewport coordinates of the right-click.
@@ -72,6 +76,8 @@ export function PlanCardMenu({
   onFlag: () => void;
   // Select: starts select mode with this card picked. Absent where a board takes no selection (a Dashboard slot).
   onSelect?: () => void;
+  // Bring Everyone Here (docs/specs/012-collaboration/bring-focus.md): an Editor's, in a live room. Absent: no row.
+  onBringFocus?: () => void;
   onClose: () => void;
 }) {
   const act = (fn: () => void) => () => {
@@ -93,6 +99,14 @@ export function PlanCardMenu({
       <ContextMenu position={at} label="Card menu" onClose={onClose}>
         <MenuHeader title={title} />
         <MenuActionRow plain label="Open" icon={<PencilIcon />} onClick={act(onOpen)} />
+        {onBringFocus ? (
+          <MenuActionRow
+            plain
+            label="Bring Everyone Here"
+            icon={<BringFocusIcon />}
+            onClick={act(onBringFocus)}
+          />
+        ) : null}
         {canEdit ? (
           <>
             <MenuActionRow
@@ -182,13 +196,31 @@ export function PlanCardMenuHost({
 }) {
   const item = plan.items.get(menu.itemId);
   if (!item) return null;
+  // A card somebody else is editing or dragging (docs/specs/012-collaboration/README.md "The card lock"): an Editor
+  // gets the one thing to do to it, free it, as on the other editors' canvases; anyone else reads it alone.
+  const holders = plan.cardLocks?.get(item.id);
+  const release = plan.releaseCardLock;
+  if (holders?.length && release) {
+    return (
+      <LockedElementMenu
+        at={menu.at}
+        holders={holders}
+        onRelease={(holderId) => {
+          release(holderId, item.id);
+          onClose();
+        }}
+        onClose={onClose}
+      />
+    );
+  }
+  const locked = !!holders?.length;
   const status = typeof item.fields['status'] === 'string' ? item.fields['status'] : '';
   return (
     <PlanCardMenu
       at={menu.at}
       title={itemTitle(item) || 'Card'}
-      canEdit={canEdit}
-      canRetire={canRetire}
+      canEdit={canEdit && !locked}
+      canRetire={canRetire && !locked}
       // The other columns, but none whose status the card's type leaves out (docs/specs/026-plan/item-types.md).
       columns={setup.columns
         .filter(
@@ -211,6 +243,7 @@ export function PlanCardMenuHost({
       flagged={isFlagged(item)}
       onFlag={() => toggleFlag(plan, item)}
       {...(onSelect ? { onSelect: () => onSelect(item.id) } : {})}
+      {...(plan.bringFocus ? { onBringFocus: () => plan.bringFocus?.(item.id) } : {})}
       archived={isArchived(item)}
       onArchive={() => {
         const was = isArchived(item);

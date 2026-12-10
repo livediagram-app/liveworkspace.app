@@ -16,7 +16,10 @@ import { resolveTabBackdrop } from '@/lib/themes';
 import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchFilterDefs } from '@/components/canvas/SketchFilterDefs';
-import { ChangesetRevealContext } from '@/components/canvas/ChangesetRevealOverlay';
+import {
+  ChangesetRevealContext,
+  RevealShowContext,
+} from '@/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusContext } from '@/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
@@ -479,15 +482,17 @@ export function EditorView() {
                           >
                             {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
                             <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
-                              {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                              <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
-                                {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
-                                {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
-                                  <ConnectedTabHost />
-                                ) : (
-                                  <EditorCanvasHost />
-                                )}
-                              </AgentFocusContext.Provider>
+                              <RevealShowContext.Provider value={ctx.showReveal}>
+                                {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
+                                  {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
+                                  {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
+                                    <ConnectedTabHost />
+                                  ) : (
+                                    <EditorCanvasHost />
+                                  )}
+                                </AgentFocusContext.Provider>
+                              </RevealShowContext.Provider>
                             </ChangesetRevealContext.Provider>
                           </AreaErrorBoundary>
                           {embedMode ? (

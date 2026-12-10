@@ -1,6 +1,9 @@
 'use client';
 
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { elementBounds } from '@livehuddle/document';
+import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { ROOM_FULL_NOTICE } from '@/lib/api/room';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFacilitator } from '@/hooks/collab/useFacilitator';
@@ -206,6 +209,17 @@ export function useEditorRoom({
     },
     [lastPersistedSelfRef, selfParticipantRef, setSelfParticipant],
   );
+  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
+  // the changeset outlines use.
+  const peerEdits = usePeerEditReveals({
+    store: changesetFeed.reveals,
+    readBox: (tabId, id) => {
+      const tab = tabsRef.current.find((t) => t.id === tabId);
+      const el = tab?.elements.find((e) => e.id === id);
+      return tab && el ? elementBounds(el, tab.elements) : null;
+    },
+    isDragging: isPeerDragging,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -263,6 +277,8 @@ export function useEditorRoom({
     receiveDocumentTrashed: () => documentTrashed.setDocumentTrashed(true),
     resyncFromServer,
     receiveChangeset: changesetFeed.receiveChangeset,
+    receivePeerEdit: peerEdits.receivePeerEdit,
+    receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
     receiveTabSaved: (tab, rev, digest) => {
@@ -346,6 +362,8 @@ export function useEditorRoom({
     view: {
       // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
       changesetReveals: changesetFeed.reveals,
+      // Brings a reveal's elements into view, for the overlay's off-screen chip.
+      showReveal: changesetFeed.showReveal,
       // The facilitator baton (docs/specs/012-collaboration/facilitator.md): who is running this session.
       facilitator,
       avatarShove,

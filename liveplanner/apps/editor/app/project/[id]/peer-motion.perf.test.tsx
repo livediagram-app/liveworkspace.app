@@ -10,7 +10,10 @@ import type { Tab } from '@liveplanner/project';
 import type { Participant } from '@/lib/identity';
 import type { PeerRowsSource } from '@/lib/peer-motion';
 import { usePeerCursorRows } from '@/hooks/collab/usePeerRows';
-import { createPresenceCoalescer, type PresenceCoalescer } from './presence-coalescer';
+import {
+  createPresenceCoalescer,
+  type PresenceCoalescer,
+} from '@liveworkspace/workbench/lib/presence-coalescer';
 import { usePresenceRows } from './usePresenceRows';
 import { usePresenceState } from './usePresenceState';
 

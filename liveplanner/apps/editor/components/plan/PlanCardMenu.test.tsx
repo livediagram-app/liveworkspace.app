@@ -157,3 +157,42 @@ describe('PlanCardMenu Select', () => {
     expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
   });
 });
+
+// docs/specs/012-collaboration/README.md "The card lock": a card somebody else holds gives an Editor Release alone,
+// and anyone else Open alone.
+describe('PlanCardMenu on a locked card', () => {
+  const item = { id: 'i1', type: 'task', key: 1, rev: 1, fields: { title: 'T', status: 'todo' } };
+  const holders = [{ id: 'p-ana', name: 'Ana', color: '#2563eb' }];
+  const setup = { columns: [{ status: 'doing', name: 'Doing' }] } as unknown as PlanBoardSetup;
+  const host = (release?: (holder: string, itemId: string) => void) =>
+    render(
+      <PlanCardMenuHost
+        menu={{ itemId: 'i1', at: { x: 0, y: 0 } }}
+        plan={
+          {
+            items: new Map([['i1', item as unknown as Item]]),
+            types: ITEM_TYPES,
+            cardLocks: new Map([['i1', holders]]),
+            ...(release ? { releaseCardLock: release } : {}),
+          } as unknown as PlanContextValue
+        }
+        setup={setup}
+        canEdit
+        onClose={vi.fn()}
+      />,
+    );
+
+  it("gives an Editor the holder's Release", () => {
+    const release = vi.fn();
+    host(release);
+    fireEvent.click(screen.getByRole('menuitem', { name: /Release Ana/ }));
+    expect(release).toHaveBeenCalledWith('p-ana', 'i1');
+    expect(screen.queryByRole('button', { name: 'Move to Doing' })).toBeNull();
+  });
+
+  it('gives anyone else Open alone', () => {
+    host();
+    expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Move to Doing' })).toBeNull();
+  });
+});

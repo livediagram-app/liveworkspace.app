@@ -7,6 +7,9 @@ import { useTabEntryEffects } from '../useTabEntryEffects';
 import { useCollabDeepLinkCapture } from '../useCollabDeepLink';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { boundsOfElements } from '@liveworkspace/workbench/lib/changeset-reveals';
+import { usePlanFollow } from '@/hooks/collab/usePlanFollow';
+import { usePlanBringFocus } from '@/hooks/collab/usePlanBringFocus';
+import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorProjectSlice } from './useEditorProject';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
@@ -28,10 +31,20 @@ export function useEditorViewport(
   planDataSlice: EditorPlanDataSlice,
 ) {
   const { activeId, readSelection, setActiveId } = selectionSlice;
-  const { hydrated, loadedTabIds, warmTabId } = projectSlice;
-  const { sharePasswordGate } = collaborationSlice;
+  const { hydrated, loadedTabIds, warmTabId, projectId, tabs } = projectSlice;
+  const {
+    sharePasswordGate,
+    roomRef,
+    remoteViewports,
+    followerIds,
+    livePresence,
+    toast,
+    projectShareable,
+    projectTeamId,
+    participant,
+  } = collaborationSlice;
   const { tabsRef } = persistenceSlice;
-  const { activeTab } = planDataSlice;
+  const { activeTab, receiveFocusRef } = planDataSlice;
   const {
     viewport,
     setViewportOffset,
@@ -65,6 +78,42 @@ export function useEditorViewport(
     }
     fitToBounds(bounds, { maxZoom: 1 });
   });
+  // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): our view to the room, and a view followed. The
+  // room is open for anyone else only on a shared or team plan, as for cursors.
+  const { followMe, planView } = usePlanFollow({
+    canvas: viewport,
+    canvasMainRef,
+    tabs,
+    activeId,
+    setActiveId,
+    skipTabFitRef,
+    live: hydrated && !!projectId && (projectShareable || !!projectTeamId),
+    roomRef,
+    remoteViewports,
+    followerIds,
+    livePresence,
+    notify: (message) => toast.info(message),
+  });
+
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): an Editor's press asks the room to look, a peer's
+  // leaves an invitation here. Every role is asked; only an Editor presses.
+  const roomLive = hydrated && !!projectId && (projectShareable || !!projectTeamId);
+  const bringFocus = usePlanBringFocus({
+    planView,
+    canvasMainRef,
+    tabs,
+    activeId,
+    setActiveId,
+    skipTabFitRef,
+    centreCanvasOn: (at) => scrollIntoView(at.x - 1, at.y - 1, 2, 2, { center: true }),
+    canPress: roomLive && participant.can.level === 'edit',
+    roomRef,
+    remoteViewports,
+    livePresence,
+    notify: (message) => toast.info(message),
+  });
+  useAssignRef(receiveFocusRef, bringFocus.receiveFocusHere);
+
   // Server capabilities (GET /api/capabilities). Fetched once at mount.
   const { emailEnabled } = useCapabilities(sharePasswordGate === null);
 
@@ -98,14 +147,18 @@ export function useEditorViewport(
   });
   return {
     arrivingCardRef,
+    bringFocusToCard: bringFocus.bringFocusToCard,
+    focusInvite: bringFocus.focusInvite,
     canvasMainRef,
     collabDeepLink,
     emailEnabled,
     fitToScreen,
     focusOn,
+    followMe,
     getViewportCanvasRect,
     getViewportCenter,
     isPinchingRef,
+    planView,
     requestFit,
     revealChangesetRef,
     scrollIntoView,

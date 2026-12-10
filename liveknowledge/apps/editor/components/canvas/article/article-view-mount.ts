@@ -27,6 +27,10 @@ import { articleLookOf } from '@/lib/article/article-style-vars';
 import { setLocalArticleCaret } from '@/lib/article/article-carets-store';
 import { articlePeersPlugin, onlyPeers } from '@/lib/article/article-peers';
 import {
+  articlePeerChangesPlugin,
+  onlyPeerChanges,
+} from '@liveworkspace/article/article-peer-changes';
+import {
   articleSentSpec,
   onlySent,
 } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
@@ -225,6 +229,7 @@ export function mountArticleView({
       decorationsPlugin(isEditable),
       todoTogglePlugin(isEditable),
       articlePeersPlugin,
+      articlePeerChangesPlugin,
       // Collaborators' holds: outlined, and our typing in them refused with a notice naming the writer
       // (docs/specs/007-editor/article-pages.md "Holding a paragraph").
       articleHoldsPlugin((hold) => announceArticleHeld(hold.name)),
@@ -336,7 +341,7 @@ export function mountArticleView({
       if (!v) return;
       v.updateState(v.state.apply(tr));
       // Collaborators' carets and holds arriving change nothing of ours: no commit, no toolbar update.
-      if (onlyPeers(tr) || onlyHolds(tr) || onlySent(tr)) return;
+      if (onlyPeers(tr) || onlyPeerChanges(tr) || onlyHolds(tr) || onlySent(tr)) return;
       if (tr.docChanged) {
         // The page tree names the page from its Title as it is typed (knowledgebases-and-pages.md "Name"): an
         // Editor's own Title edit sets it; any other change keeps a live title current.

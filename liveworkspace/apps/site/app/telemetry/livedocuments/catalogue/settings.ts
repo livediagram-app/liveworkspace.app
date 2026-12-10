@@ -191,6 +191,13 @@ export const COLLABORATE_SETTINGS = settingsStack(
     ),
     toggle(
       'UI',
+      'HighlightPeerChangesOn',
+      'HighlightPeerChangesOff',
+      'Highlight Others\u2019 Changes',
+      'Other people\u2019s changes highlighted where they land, or not.',
+    ),
+    toggle(
+      'UI',
       'QuickStylePanelOn',
       'QuickStylePanelOff',
       'Quick Style Panel',

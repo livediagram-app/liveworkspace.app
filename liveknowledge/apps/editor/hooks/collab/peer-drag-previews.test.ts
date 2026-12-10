@@ -77,10 +77,10 @@ describe("a collaborator's drag preview", () => {
     const off = subscribeDragPreview(() => (changes += 1));
     receivePeerDragPreview(
       'p1',
-      { kind: 'drag-preview', tabId: 't', patches: [{ id: a.id, x: 'far' }] } as never,
+      { kind: 'drag-preview', tabId: 't', patches: [{ id: a.id, x: 'far' }] },
       role('edit'),
     );
-    receivePeerDragPreview('p1', { kind: 'drag-preview', patches: [] } as never, role('edit'));
+    receivePeerDragPreview('p1', { kind: 'drag-preview', patches: [] }, role('edit'));
     off();
     expect(changes).toBe(0);
     expect(drawn()).toBeNull();

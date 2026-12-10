@@ -232,6 +232,8 @@ export function DashboardPage({
                     role="region"
                     aria-label={`${tab.name} dashboard`}
                     ref={pageRef}
+                    // The page a Follow reads and scrolls (lib/plan-view.ts).
+                    data-plan-scroller=""
                     // The bottom padding clears the canvas's bottom toolbars (about 64 px with their margin), so the
                     // last row scrolls fully into view above them; on a phone also the home indicator's safe area.
                     // A tinted background washes the page behind the slots (Dashboard Settings).

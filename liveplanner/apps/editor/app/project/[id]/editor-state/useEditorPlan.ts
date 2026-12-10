@@ -81,7 +81,7 @@ export function useEditorPlan(
     sheets,
     teams,
   } = planDataSlice;
-  const { arrivingCardRef } = viewportSlice;
+  const { arrivingCardRef, bringFocusToCard } = viewportSlice;
   const { arriveAtLink, commit } = editingSlice;
   // Plan boards and cards (docs/specs/026-plan/): the item panel, board set-up and every action a board
   // takes, handed to the canvas through PlanContext. See usePlanSlice.
@@ -221,6 +221,10 @@ export function useEditorPlan(
     teamPeople,
     presence: planPresence.presence,
     publishPresence: planPresence.publish,
+    // The card lock (docs/specs/012-collaboration/README.md "The card lock"): freeing a card is an Editor's, in a
+    // live room.
+    cardLocks: planPresence.locks,
+    releaseCardLock: planPresence.release,
     commit,
     commitTabs,
     // Read when called (Edit Field's filter count), never on a render.
@@ -235,6 +239,8 @@ export function useEditorPlan(
     // A form is an Editor's to make (docs/specs/030-forms/forms.md "Who may do what").
     newFormFor: participant.can.level === 'edit' ? forms.newFormFor : undefined,
     linkedActions: linkedPlan,
+    // Bring Everyone Here (docs/specs/012-collaboration/bring-focus.md): an Editor's, in a live room.
+    bringFocus: bringFocusToCard,
     // Copy Card Link in the item panel's ⋯ menu (docs/specs/026-plan/plan-board.md "Its address").
     cardLink: (itemId) =>
       cardLink({
@@ -245,6 +251,13 @@ export function useEditorPlan(
         itemId,
       }),
   });
+  // An Editor freed a card this person held (the card lock): named from the room's presence.
+  useAssignRef(planDataSlice.receiveCardReleasedRef, ({ itemId, by }) =>
+    plan.receiveCardReleased(
+      itemId,
+      collaborationSlice.livePresence.find((p) => p.id === by)?.name ?? 'An Editor',
+    ),
+  );
   // The open card in the address, and Back and Forward over it (docs/specs/026-plan/plan-board.md "Its address").
   useCardAddress({
     hydrated,

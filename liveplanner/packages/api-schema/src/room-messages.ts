@@ -43,6 +43,18 @@ export const PRESENCE_OP_KINDS = [
   // Someone's selection on a sheet (docs/specs/029-sheets/sheet.md "Collaboration"): outlined in their colour.
   // Ephemeral, never logged, from any session (a viewer selects too).
   'sheet-presence',
+  // Who the sender follows (docs/specs/012-collaboration/follow-me-viewport.md): kept by the room, never relayed.
+  'follow',
+  // Where the sender is looking (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): a canvas's pan and zoom,
+  // or a covered tab's scroll. Published on change at about 10 Hz by everyone; a mutation's fall-through would log,
+  // order and replay every frame of it, and drop a Viewer's, who must be followable too.
+  'viewport',
+  // "Come and look at this" (docs/specs/012-collaboration/bring-focus.md): about a moment, so never logged or
+  // replayed. The room relays an Editor's alone.
+  'focus-here',
+  // An Editor frees another person's hold on a card (docs/specs/012-collaboration/README.md "The card lock"): kept by
+  // the room, never relayed; the holder alone hears a `card-released`.
+  'card-release',
 ] as const;
 
 // Room op kinds that DO change the project: they get a monotonic `seq` within
@@ -160,6 +172,11 @@ export function isSystemOpKind(kind: unknown): kind is (typeof SYSTEM_OP_KINDS)[
 export type ServerMessage =
   // `agents`: agent presence, apart from `participants` so no session reader counts one (agent-presence PR14).
   | { kind: 'presence'; participants: ParticipantPresence[]; agents: AgentPresence[] }
+  // Who follows this session (docs/specs/012-collaboration/follow-me-viewport.md "Wire"): their presence ids, sorted,
+  // sent to this socket alone each time the list changes.
+  | { kind: 'followers'; ids: string[] }
+  // An Editor freed this session's hold on a card (the card lock): to the holder's socket alone.
+  | { kind: 'card-released'; itemId: string; by: string }
   // `seq`/`epoch` ride mutation ops only (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1): the room
   // assigns each mutation a monotonic sequence within an `epoch` (a random
   // id minted per DO instantiation) so a reconnecting client can ask what
@@ -378,14 +395,57 @@ export type RoomOp =
   // left the canvas surface so peers can hide their indicator. The
   // active tab id is included so we only render cursors of
   // participants who are looking at the same tab as us.
-  | { kind: 'cursor'; tabId: string; x: number | null; y: number | null }
+  // On a Board or Sheet tab `x`/`y` are the page's content px at a zoom of 1, and `anchor` the card or column under
+  // the pointer with the point within it as fractions (docs/specs/012-collaboration/README.md "Cursors on board and
+  // sheet tabs").
+  | {
+      kind: 'cursor';
+      tabId: string;
+      x: number | null;
+      y: number | null;
+      anchor?: { id: string; fx: number; fy: number };
+    }
+  // Who the sender follows (a presence id), or null when they stop (follow-me-viewport.md): to the room, never
+  // relayed.
+  | { kind: 'follow'; target: string | null }
+  // Free `holder`'s hold on a card (the card lock): to the room, an Editor's alone, never relayed.
+  | { kind: 'card-release'; itemId: string; holder: string }
+  // Where the sender is looking (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), checked by
+  // parseViewport (@liveworkspace/api-schema/viewport) where the room relays it and where a follower applies it. On a
+  // canvas, its pan and zoom; on a tab its board, sheet, Dashboard or form covers, `pan` is minus that page's scroll
+  // and `zoom` the sheet's zoom (1 elsewhere). `size` is the sender's view, so a follower on another screen keeps its
+  // centre.
+  | {
+      kind: 'viewport';
+      tabId: string;
+      pan: { x: number; y: number };
+      zoom: number;
+      size?: { width: number; height: number };
+    }
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): offer everyone else a jump to `at` on `tabId`, in the
+  // same space a `viewport`'s pan is in. `target` names the card (`card:<id>`) or cell (`cell:<sheetId>:<A1>`) the
+  // presser chose on a board or sheet, which a receiver centres where it is on its own screen. `zoom` rides for the
+  // wire's sake; a receiver keeps its own.
+  | {
+      kind: 'focus-here';
+      tabId: string;
+      at: { x: number; y: number };
+      zoom: number;
+      target?: string;
+    }
   // A dragger's live preview (docs/specs/008-canvas/drag-preview.md): one geometry patch per changed
   // element; `end` says the preview is over, `landed` that it was written (the real change follows as
   // element ops, after the autosave's wait), so receivers keep drawing it until then.
   | { kind: 'drag-preview'; tabId: string; patches?: DragPreviewPatch[]; end?: true; landed?: true }
   // The card the sender is dragging or reading on a Plan board (docs/specs/026-plan/plan-board.md), or
   // none (itemId null). Presence: relayed as is, never stored.
-  | { kind: 'plan-presence'; tabId: string; itemId: string | null; state?: 'drag' | 'view' }
+  // `edit`: the card is open to edit, or its edit has not landed yet, and peers see it locked (the card lock).
+  | {
+      kind: 'plan-presence';
+      tabId: string;
+      itemId: string | null;
+      state?: 'drag' | 'view' | 'edit';
+    }
   // The sender's selection on a sheet (docs/specs/029-sheets/sheet.md "Collaboration"), by ids, or none.
   | {
       kind: 'sheet-presence';
@@ -441,6 +501,10 @@ export type RoomOutgoing =
 export type RoomIncoming =
   | { kind: 'presence'; participants: ParticipantPresence[]; agents?: AgentPresence[] }
   | { kind: 'op'; from: string; op: RoomOp; seq?: number; epoch?: string }
+  // Who follows this session (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), to its socket alone.
+  | { kind: 'followers'; ids: string[] }
+  // An Editor freed this session's hold on a card (the card lock), to its socket alone.
+  | { kind: 'card-released'; itemId: string; by: string }
   | {
       kind: 'catchup';
       epoch: string;

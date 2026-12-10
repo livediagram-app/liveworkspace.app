@@ -190,7 +190,7 @@ async function create(ctx: PlanRouteContext, projectId: string): Promise<Respons
   if (sent) return sent;
   const made = await createMany(ctx, caller, [input]);
   if (made instanceof Response) return made;
-  relay(ctx, projectId, made.items, [], made.rev);
+  relay(ctx, projectId, made.items, [], made.rev, caller.owner);
   await appendItemHistory(
     ctx.env,
     projectId,
@@ -225,7 +225,7 @@ async function bulk(ctx: PlanRouteContext, projectId: string): Promise<Response>
   if (sent) return sent;
   const made = await createMany(ctx, caller, creates);
   if (made instanceof Response) return made;
-  relay(ctx, projectId, made.items, [], made.rev);
+  relay(ctx, projectId, made.items, [], made.rev, caller.owner);
   await appendItemHistory(
     ctx.env,
     projectId,
@@ -278,7 +278,7 @@ async function writeItem(
     const rev = await updateItemAtRev(ctx.env, caller.projectId, next, item.rev);
     if (rev === null) ticket.release([itemId]);
     else {
-      relay(ctx, caller.projectId, [next], [], rev);
+      relay(ctx, caller.projectId, [next], [], rev, caller.owner);
       await appendItemHistory(
         ctx.env,
         caller.projectId,
@@ -353,7 +353,7 @@ async function remove(ctx: PlanRouteContext, projectId: string, itemId: string):
     ticket.release([itemId]);
     return itemNotFound();
   }
-  relay(ctx, projectId, [], [itemId], deleted.rev);
+  relay(ctx, projectId, [], [itemId], deleted.rev, caller.owner);
   await cardLeftThreads(ctx, projectId, itemId, links);
   console.info('[items] deleted', { projectId, agent: ctx.token !== null });
   return noContent();

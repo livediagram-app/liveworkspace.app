@@ -23,7 +23,7 @@ export const CHANGESET_MERGE_WINDOW_MS = 10 * 60 * 1000;
 export const CHANGESET_RETENTION_DAYS = TRASH_DAYS_MAX;
 export const CHANGESET_RETENTION_MS = CHANGESET_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 // The outline in the author's colour.
-export const CHANGESET_REVEAL_MS = 2000;
+export const CHANGESET_REVEAL_MS = 1500;
 // Changesets from one token within this share one toast.
 export const CHANGESET_TOAST_COALESCE_MS = 10_000;
 export const CHANGESET_SUMMARY_MAX = 80;
