@@ -216,7 +216,8 @@ pointing at the button that opened it, on the edge facing the dock, over its but
   - it keeps clear of the Explorer's menu card in the top-left corner (the menu button and the editor mode
     switch beside it, [Editor modes](../007-editor/editor-modes.md#the-mode-switch)): on
     a phone or a tablet it starts 8 px to the card's right, whatever the card holds, so a tablet in
-    portrait still shows the whole dock, and when it scrolls sideways its tools
+    portrait still shows the whole dock (a phone on its side folds the header away, card and all, so there the
+    dock starts 12 px in, the margin its right edge keeps, rather than clearing a card that is not there), and when it scrolls sideways its tools
     stay clear of the menu card rather than sliding under it; from 1024 px wide it is centred with
     the same clearance on both sides, but only where centred it folds no more of the bar (see
     [When the bar is too wide](#when-the-bar-is-too-wide)) than beside the card: centring costs the
