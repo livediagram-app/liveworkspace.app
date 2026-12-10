@@ -4,7 +4,7 @@ import { arrowBetween, shapeAt } from './__fixtures__/build';
 import { checkoutTab } from './__fixtures__/checkout-tab';
 import { CHECKOUT_AFTER_REV, checkoutTabAfter } from './__fixtures__/checkout-tab-after';
 import { golden } from './__fixtures__/golden-path';
-import { diffView } from './diff';
+import { diffView, tabChanges } from './diff';
 
 const tabOf = (elements: Element[]): Tab => ({ id: 'tab-1', name: 'T', elements });
 const changeLines = (before: Element[], after: Element[]) =>
@@ -162,5 +162,44 @@ describe('diffView (R17, VW36)', () => {
       /^… \d changes? hidden: read_document \{"budget":\d+\}$/,
     );
     expect(json.changes.length).toBeLessThan(6);
+  });
+});
+
+// The model the CLI prints and the editor's Compare Versions draws (docs/specs/013-workspace/compare-versions.md
+// "One diff", CV1).
+describe('tabChanges (CV1)', () => {
+  it('names every change by id, with the fields the CLI prints', () => {
+    const a = shapeAt('square', 'a', 0, 0, 100, 50, { label: 'A' });
+    const b = shapeAt('square', 'b', 200, 0, 100, 50, { label: 'B' });
+    const c = shapeAt('square', 'c', 400, 0, 100, 50, { label: 'C' });
+    const d = shapeAt('square', 'd', 600, 0, 100, 50, { label: 'D' });
+    const changes = tabChanges(
+      tabOf([a, b, c]),
+      tabOf([{ ...a, x: 40, label: 'A2' }, { ...b, width: 160, fillColor: '#ff0000' }, d]),
+    );
+    expect(changes.map((ch) => [ch.op, ch.id])).toEqual([
+      ['-', 'c'],
+      ['~', 'a'],
+      ['~', 'b'],
+      ['+', 'd'],
+    ]);
+    expect(changes[1]!.changes.map((f) => f.field)).toEqual(['label', 'moved']);
+    expect(changes[1]!.changes[1]).toMatchObject({
+      text: 'moved +40,+0',
+      before: { x: 0, y: 0 },
+      after: { x: 40, y: 0 },
+    });
+    expect(changes[2]!.changes.map((f) => f.field)).toEqual(['resized', 'restyled']);
+    expect(changes[3]).toMatchObject({ kind: 'square', label: 'D', line: '+ square d "D"' });
+  });
+
+  it('prints the same lines diffView does', () => {
+    const lines = tabChanges(checkoutTab(), checkoutTabAfter()).map((c) => c.line);
+    const text = diffView(checkoutTab(), checkoutTabAfter(), { since: 41, rev: 47 }).text;
+    expect(text.split('\n').slice(1)).toEqual(lines);
+  });
+
+  it('finds nothing between a tab and itself', () => {
+    expect(tabChanges(checkoutTab(), checkoutTab())).toEqual([]);
   });
 });
