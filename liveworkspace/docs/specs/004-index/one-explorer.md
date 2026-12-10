@@ -506,7 +506,9 @@ side column is hidden), slides in, and is announced. Done saves it with the rest
 
 A panel with nothing in it is never a bare line of text: it draws a small purpose-made picture (inline SVG in the brand
 palette, its own in light and dark, `home/DashEmpty.tsx`), a short headline, one line of help and, where one helps,
-an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level.
+an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level. In
+a panel much taller than it needs (an empty Recent beside a long side column), it centres in the panel's first 24rem,
+not its whole height, so it shows where the panel starts rather than half a screen down an empty box.
 
 | Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
 | --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
