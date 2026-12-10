@@ -31,11 +31,15 @@ const shape = (id: string, x: number, y: number) =>
 afterEach(() => document.body.replaceChildren());
 
 describe('tabFitView', () => {
-  it('fits every boxed element on the tab', () => {
+  it('fits every boxed element on the tab, with a phone-width canvas keeping 5% at its sides', () => {
     const view = tabFitView(canvas(), [shape('a', 0, 0), shape('b', 900, 400)]);
     expect(view).toEqual(
-      computeFitToScreen({ width: 400, height: 800 }, { x: 0, y: 0, width: 1000, height: 450 }),
+      computeFitToScreen({ width: 400, height: 800 }, { x: 0, y: 0, width: 1000, height: 450 }, 1, {
+        x: 20,
+        y: 60,
+      }),
     );
+    expect(view?.zoom).toBeCloseTo(0.36);
   });
 
   it('goes back to the origin at 100% on an empty tab', () => {
