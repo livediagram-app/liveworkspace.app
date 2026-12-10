@@ -42,8 +42,8 @@ agent? }` (words from `aiEditingWords`, the agent from `itemAgentOf`); the drain
   a workbench session's are dropped. A level other than the default writes a `setting_changed` key (from Suggest
   Edits Only).
 - MCP `set_ai_editing { documentId, aiEditing, aiEditUnverifies? }` is one `PUT knowledge-settings`; its answer is
-  `{ documentId, ai_editing, ai_edit_unverifies, was, ai_editing_allows, next }`, the last two from
-  `aiEditingFieldsOf` with the caller's scopes. `create_document` takes `aiEditing` and `aiEditUnverifies` and sends
+  `{ documentId, ai_editing, ai_edit_unverifies, was, changed, ai_editing_allows, next }` (`aiEditingAnswer`), the
+  allows sentence from `aiEditingFieldsOf` with an Editor's scopes (only an Editor's full token gets this far). `create_document` takes `aiEditing` and `aiEditUnverifies` and sends
   them as `knowledgeSettings`. The CLI's `ai-editing` and `document create --ai-editing` send the same.
 - `GET .../context` (`KnowledgeAgentContextResponse`) gains `aiEditing` and `aiEditUnverifies`.
 - MCP `get_context` and CLI `context` add `ai_editing`, `ai_edit_unverifies`, `ai_editing_allows`.
