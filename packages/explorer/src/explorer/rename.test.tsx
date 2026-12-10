@@ -1,7 +1,7 @@
 // Rename from every place an item's menu offers it: Details rows, Home's cards, and the panel's current card
 // (whose new title the host's editor follows).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
 import { Explorer } from './Explorer';
@@ -33,6 +33,19 @@ const renamedTo = (index: ReturnType<typeof createFakeIndex>) =>
   index.calls.find((c) => c.method === 'updateItem')?.args;
 
 describe('rename', () => {
+  // Home's panels are lazy chunks, fetched and (under coverage) instrumented when Home first mounts: on a busy runner
+  // that took longer than the one second a find waits, so no card was there to open the menu of. Fetched here once, a
+  // panel only resolves.
+  beforeAll(async () => {
+    await Promise.all([
+      import('./home/ContinuePanel'),
+      import('./home/PinnedPanel'),
+      import('./home/RecentWidget'),
+      import('./home/InboxWidget'),
+      import('./home/LiveNowWidget'),
+      import('./home/MostUsedWidget'),
+    ]);
+  }, 60_000);
   beforeEach(() => localStorage.clear());
 
   it('works on a Details row', async () => {

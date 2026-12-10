@@ -464,5 +464,7 @@ describe('SettingsPanel axe', () => {
       fireEvent.click(button);
       expect(await axeViolations(NO_PAGE), button.textContent ?? '').toEqual([]);
     }
-  });
+    // One axe run for every category, and the list grows with each: more than the default 5 s on a loaded runner under
+    // coverage (it read 5.1 s in CI).
+  }, 60_000);
 });

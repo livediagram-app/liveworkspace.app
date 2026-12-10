@@ -231,7 +231,9 @@ describe('pictures kept snapshots name', () => {
     expect(first).toBeLessThan(cpuBudgetMs(2000));
     expect(later).toBeLessThan(cpuBudgetMs(20));
     expect(none).toBeLessThan(cpuBudgetMs(1000));
-  });
+    // The CPU budgets above are the speed checks; the test's own limit is for building and scanning 65 MB of fixtures
+    // in sqlite, which is wall time (disk, the collector, a loaded runner) the budgets do not count.
+  }, 60_000);
 
   // Another store's record (livedesign's photo blobs): its own table, the same scan, gone with its snapshot, and no
   // outbox key, since nothing reports it. Measured on node:sqlite (2026-12-01): five 17 MB snapshots of photo tile
@@ -270,5 +272,7 @@ describe('pictures kept snapshots name', () => {
       firstMs: Math.round(first),
     });
     expect(first).toBeLessThan(cpuBudgetMs(6000));
-  });
+    // The CPU budget is the speed check; building five 17 MB snapshots is wall time on top (it read 5.4 s of the default
+    // 5 s on a loaded runner).
+  }, 60_000);
 });
