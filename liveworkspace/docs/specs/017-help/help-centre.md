@@ -208,6 +208,10 @@ nothing moves after the page appears. Below the article, before the helpful vote
 and next** links: the articles beside it in its own reading order, which is the catalogue order of its siblings (the
 sub-articles of the same parent, or a category's top-level articles) within the scope. The first article has no
 previous link and the last no next link. A closing **Still need help?** card links Troubleshooting and Contact.
+Below `lg` the sidebar is a **Contents and guides** button under the reading time, opening the sidebar as a modal
+sheet from the right ("Article Navigation"): it takes the focus and keeps Tab inside, closes on Escape, its ×, the
+backdrop, or following any of its links (a section's link lands on the section, not under the sheet), and gives the
+focus back to the button.
 Sub-articles nest under their parent's folder, and a landing's slug never equals its category's slug (`the-canvas`,
 `the-explorer`, `using-tabs`), which would break the breadcrumb's parent link.
 
