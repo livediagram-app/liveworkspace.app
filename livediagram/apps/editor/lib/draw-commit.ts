@@ -12,7 +12,7 @@ import {
   type EventStormingNoteKind,
   type StickyElement,
 } from '@livediagram/document';
-import { ARROW_SNAP_THRESHOLD_PX, inheritedSizeFor } from '@/lib/canvas';
+import { ARROW_SNAP_THRESHOLD_PX, inheritedSizeFor, SNAP_THRESHOLD } from '@/lib/canvas';
 import {
   createComponent,
   createImage,
@@ -25,6 +25,9 @@ import {
   createVideo,
   BPMN_FLOW_LOOKS,
   defaultIconAnimation,
+  bodyDropAnchor,
+  endpointPosition,
+  snapToAnchor,
   snapToArrowPoint,
   type ArrowElement,
   type ArrowEnds,
@@ -143,7 +146,11 @@ export function drawnDragBox(
 // anchored at startY for a click (a click wants a flat line). Each
 // drawn endpoint snaps onto a nearby arrow's line at draw time
 // (docs/specs/008-canvas/arrow-to-arrow.md) so drawing a message onto another arrow connects
-// immediately; a stray click lays the placeholder free (no snapping).
+// immediately; a stray click lays the placeholder free (no snapping). With `pinToShapes` (a
+// Diagram tab's connector, docs/specs/008-canvas/canvas-and-palette.md "Adding elements"), an end
+// near a shape's anchor or released over its body pins to it, as an endpoint drag does
+// (arrow-endpoint-resolve): a connector drawn from one shape to another is connected at once and
+// follows them, where before both ends were left free under the shapes.
 export function buildDrawnArrow(
   startX: number,
   startY: number,
@@ -153,22 +160,48 @@ export function buildDrawnArrow(
   theme: ThemeDefinition,
   // The whiteboard's Line / Arrow shapes (docs/specs/023-draw-mode/draw-mode.md): their heads, and
   // no colour so the board's ink shows.
-  opts: { ends?: ArrowEnds; unpainted?: boolean } = {},
+  opts: { ends?: ArrowEnds; unpainted?: boolean; pinToShapes?: boolean } = {},
 ): ArrowElement {
   const isClick = isDrawTap(startX, startY, endX, endY);
   const arrowStartX = isClick ? startX - 80 : startX;
   const arrowEndX = isClick ? startX + 80 : endX;
   const arrowEndY = isClick ? startY : endY;
-  const snapDrawn = (x: number, y: number): Endpoint => {
+  // `towards`: where the other end is, for the anchor a body drop faces; `skipId`: the shape the
+  // other end is pinned to, so a short arrow leaving a shape never pins back onto it.
+  const snapDrawn = (
+    x: number,
+    y: number,
+    towards: { x: number; y: number },
+    skipId: string | null,
+  ): Endpoint => {
     if (isClick) return { kind: 'free', x, y };
-    const hit = snapToArrowPoint({ x, y }, elements, ARROW_SNAP_THRESHOLD_PX, '');
-    return hit ? { kind: 'on-arrow', arrowId: hit.arrowId, t: hit.t } : { kind: 'free', x, y };
+    const point = { x, y };
+    if (opts.pinToShapes) {
+      const near = snapToAnchor(
+        point,
+        skipId ? elements.filter((e) => e.id !== skipId) : elements,
+        SNAP_THRESHOLD,
+      );
+      if (near) return { kind: 'pinned', elementId: near.elementId, anchor: near.anchor };
+    }
+    const hit = snapToArrowPoint(point, elements, ARROW_SNAP_THRESHOLD_PX, '');
+    if (hit) return { kind: 'on-arrow', arrowId: hit.arrowId, t: hit.t };
+    const body = opts.pinToShapes ? bodyDropAnchor(point, elements, towards, skipId) : null;
+    if (body) return { kind: 'pinned', elementId: body.elementId, anchor: body.anchor };
+    return { kind: 'free', x, y };
   };
+  const from = snapDrawn(arrowStartX, startY, { x: arrowEndX, y: arrowEndY }, null);
+  const to = snapDrawn(
+    arrowEndX,
+    arrowEndY,
+    from.kind === 'free' ? { x: from.x, y: from.y } : endpointPosition(from, elements),
+    from.kind === 'pinned' ? from.elementId : null,
+  );
   return {
     id: crypto.randomUUID(),
     type: 'arrow',
-    from: snapDrawn(arrowStartX, startY),
-    to: snapDrawn(arrowEndX, arrowEndY),
+    from,
+    to,
     arrowEnds: opts.ends ?? 'none',
     ...(opts.unpainted
       ? {}
@@ -189,9 +222,11 @@ export function buildDressedDrawnArrow(
   board: { elements: Element[]; theme: ThemeDefinition; whiteboard: boolean },
   styleNewElement: <T extends Element>(el: T) => T,
 ): ArrowElement {
+  // A Diagram tab's connector pins to the shapes it is drawn between; a whiteboard's line stays ink.
   const drawn = buildDrawnArrow(startX, startY, endX, endY, board.elements, board.theme, {
     ends: intent.ends,
     unpainted: board.whiteboard,
+    pinToShapes: !board.whiteboard,
   });
   const styled = styleNewElement(board.whiteboard ? boardShape(drawn) : drawn);
   // A BPMN line look wins over the tool's remembered style: the tile promised it (docs/specs/009-elements/bpmn.md).
