@@ -36,10 +36,7 @@ const fits = (el: Labelled) => {
 
 /** The size a text is drawn at: its size (a preset's px, or an exact px) times its layout's scale. */
 export function drawnPx(el: Element & { textSize?: unknown }): number {
-  return (
-    fontSizeFor(el.textSize) *
-    labelTextScale(el)
-  );
+  return fontSizeFor(el.textSize) * labelTextScale(el);
 }
 
 /** One size smaller, as an exact px a tenth down, or null once that would draw it under FIT_MIN_PX. */
@@ -112,11 +109,9 @@ export function fitDraftedTexts(
     const ctx = prepareLintContext(current);
     const idOfRef = new Map(elementIds.map((id) => [refOf(ctx, id), id]));
     // The first new text a finding names (the upper of two printed over each other) is set smaller.
+    // Every finding names one: draftedFindings keeps only those touching the new texts.
     const shrink = new Set(
-      findings.flatMap((f) => {
-        const id = f.refs.map((r) => idOfRef.get(r)).find((x) => x !== undefined);
-        return id ? [id] : [];
-      }),
+      findings.map((f) => f.refs.map((r) => idOfRef.get(r)).find((x) => x !== undefined)),
     );
     let changed = false;
     current = {

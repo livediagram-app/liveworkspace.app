@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@livedocuments/document';
+import { textFits } from './checks/text-overflow';
 import { drawnPx, FIT_MIN_PX, fitDraftedTexts, fitElement } from './fit-texts';
 
 // docs/specs/007-editor/describe-a-document.md "Checked before they show": a text too long for its box is set smaller,
@@ -79,5 +80,31 @@ describe('fitDraftedTexts', () => {
     expect(Number(sizeOf(out.tab.elements[0]!))).toBeLessThan(40);
     expect(out.findings.length).toBeGreaterThan(0);
     expect(out.findings[0]!.code).toBe('text-overflow');
+  });
+
+  it('leaves an element named that has no words, and stops once the texts over each other are at the smallest', () => {
+    const a = text('a', 'Overlapping heading', { height: 400, textSize: FIT_MIN_PX });
+    const b = text('b', 'Overlapping heading', { height: 400, textSize: FIT_MIN_PX });
+    const blank = text('c', '   ', { x: 5000 });
+    const picture = {
+      id: 'd',
+      type: 'image',
+      label: 'Caption',
+      x: 6000,
+      y: 0,
+      width: 10,
+      height: 10,
+    } as unknown as Element;
+    const out = fitDraftedTexts(tab([a, b, blank, picture]), ['a', 'b', 'c', 'd']);
+    expect(sizeOf(out.tab.elements[0]!)).toBe(FIT_MIN_PX);
+    expect(out.tab.elements[2]).toBe(blank);
+    expect(out.tab.elements[3]).toBe(picture);
+    expect(out.findings.length).toBeGreaterThan(0);
+  });
+});
+
+describe('textFits', () => {
+  it('counts a text set to scale as fitting, however long', () => {
+    expect(textFits(text('a', words(500), { textSize: 'scale' }) as never)).toBe(true);
   });
 });

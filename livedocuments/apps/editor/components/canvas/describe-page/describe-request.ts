@@ -81,7 +81,8 @@ export function describeSignInHref(
 export function adoptDescribeAskFromAddress(): void {
   const ask = describeAskIn(window.location.search);
   if (!ask) return;
-  window.history.replaceState(window.history.state, '', withoutDescribeAsk(window.location.href));
+  // null, not history.state: Next copies its own state across, and skips a change handed its own back.
+  window.history.replaceState(null, '', withoutDescribeAsk(window.location.href));
   requestDescribe(ask);
 }
 
