@@ -292,6 +292,16 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
   'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
+  'UI|Opened|AiDraw': 'Someone opened Draw with AI in Tools.',
+  'UI|Used|AiDrawCreate': 'Someone asked Draw with AI to draw on an empty tab.',
+  'UI|Used|AiDrawEdit': 'Someone asked Draw with AI to change what is on a tab.',
+  'UI|Applied|AiDrawAccept': 'Someone accepted a Draw with AI preview, writing it to the canvas.',
+  'UI|Applied|AiDrawDirect': 'A small Draw with AI edit was written to the canvas at once.',
+  'UI|Declined|AiDraw': 'Someone discarded a Draw with AI preview; nothing was written.',
+  'UI|Undone|AiDraw': 'Someone took back a Draw with AI change with its Undo.',
+  'UI|Ran|AiDraw': 'The api asked the model once for a Draw with AI turn.',
+  'UI|Refused|AiDrawUnclean':
+    'The quality gate refused a Draw with AI result after repair, so nothing was shown.',
   'UI|Opened|Automations': 'Someone opened the Automations screen from the Tools menu.',
   'UI|Opened|AutomationsOffline':
     'Someone opened Automations on a canvas kept Offline, which asks them to sync it first.',
@@ -2022,6 +2032,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone turned off Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors show on their screen again.",
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
+  'UI|Toggled|HighlightPeerChangesOff':
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's edits land without the outline and name tag on their screen.",
+  'UI|Toggled|HighlightPeerChangesOn':
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
@@ -2979,6 +2993,9 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'UI|Used':
     'Someone used a wizard-skipping entry point into a new document, or accepted an offer.',
   'UI|Declined': 'Someone turned down an offer the editor made them.',
+  'UI|Applied': 'Something an AI feature proposed was written to the canvas.',
+  'UI|Undone': 'Someone took back what an AI feature changed on the canvas.',
+  'UI|Ran': 'The api asked a model once for an AI feature.',
   'UI|View': 'The welcome tour advanced to (or back to) a particular stage.',
 };
 

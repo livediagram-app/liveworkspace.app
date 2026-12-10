@@ -351,12 +351,13 @@ describe('settings catalogue', () => {
 
 // Account holds sub-categories; Panels holds sections (docs/specs/007-editor/user-preferences.md).
 describe('settings sub-categories', () => {
-  it('keeps Panel Opacity, then Collaborate with Hide Cursors alone, in Panels', () => {
+  it("keeps Panel Opacity, then Collaborate with Hide Cursors and Highlight Others' Changes, in Panels", () => {
     expect(SETTINGS_CATEGORIES.filter((c) => c.parent === 'panels')).toEqual([]);
     const panels = SETTINGS_CATEGORIES.find((c) => c.id === 'panels')!;
     expect(panels.rows.map((r) => [r.key, r.section ?? null])).toEqual([
       ['panelOpacity', null],
       ['hideCursors', 'Collaborate'],
+      ['highlightPeerChanges', 'Collaborate'],
     ]);
     // Their old sub-category ids still land on Panels, the retired Layers panel's too
     // (docs/specs/006-document/layers.md "Retired: the Layers panel").

@@ -7,7 +7,9 @@ import {
   IDENTITY_FILL,
   SparkleIcon,
   identityVars,
+  lucideGlyph,
 } from '@liveplanner/ui';
+import { lucideLock } from '@liveworkspace/icons/lucide';
 import { initialsOf } from '@liveplanner/project';
 import {
   AUTOMATION_PERSON_ID,
@@ -21,6 +23,9 @@ import {
 export const ASSISTANT_LABEL = 'AI assistant';
 export const assistantLabel = (person: { name: string }) => `${person.name}, ${ASSISTANT_LABEL}`;
 import { BoltIcon } from '@/components/automations/automation-glyphs';
+
+// The card lock's padlock, at the tag's text size.
+const LockGlyph = lucideGlyph(lucideLock, 10);
 
 export function PersonDisc({ person, label }: { person: ItemPerson; label?: string }) {
   // A rule's change is by Automation: its bolt on the brand tint, never the rule name's initials
@@ -80,14 +85,27 @@ export function PersonDisc({ person, label }: { person: ItemPerson; label?: stri
 }
 
 // A presence tag: the first name of whoever is dragging or reading a card, on their colour.
-export function PresenceTag({ name, color }: { name: string; color: string }) {
+// `locked`: they are editing or dragging the card, so it is theirs until they let go (the card lock,
+// docs/specs/012-collaboration/README.md): a padlock before the name says so.
+export function PresenceTag({
+  name,
+  color,
+  locked = false,
+}: {
+  name: string;
+  color: string;
+  locked?: boolean;
+}) {
   return (
     <span
       data-presence-tag=""
-      className={`absolute -top-px right-2 rounded-b px-1.5 text-[10px] font-semibold text-white ${IDENTITY_FILL}`}
+      data-locked={locked || undefined}
+      className={`absolute -top-px right-2 flex items-center gap-0.5 rounded-b px-1.5 text-[10px] font-semibold text-white ${IDENTITY_FILL}`}
       style={identityVars(color)}
     >
+      {locked ? <LockGlyph /> : null}
       {name.split(/\s+/)[0]}
+      {locked ? <span className="sr-only"> is editing this card</span> : null}
     </span>
   );
 }

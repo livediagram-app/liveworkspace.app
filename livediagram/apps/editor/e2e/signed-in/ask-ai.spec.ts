@@ -73,9 +73,9 @@ async function canvas(page: Page): Promise<string> {
 
 async function openAskAi(page: Page) {
   await page.locator('[data-tools-button]').click();
-  // Ask AI is an icon in the home screen's dock: no name under it, so its name and line are its accessible ones
-  // (footer-tools-menu.md "The dock").
-  const icon = page.locator('[data-tools-dock] [data-tools-item="ask-ai"]');
+  // Ask AI is an icon in the home screen's grid, its short name under it; its full name and line are its accessible
+  // ones (footer-tools-menu.md "The grid").
+  const icon = page.locator('[data-tools-grid] [data-tools-item="ask-ai"]');
   await expect(icon).toHaveAccessibleName('Ask AI');
   await expect(icon).toHaveAccessibleDescription('Ask a question, get an answer from this canvas.');
   return icon;

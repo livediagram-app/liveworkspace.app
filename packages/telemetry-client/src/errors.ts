@@ -3,7 +3,8 @@
 // Window-level uncaught exceptions + unhandled promise rejections. The type says WHERE and WHAT, from
 // closed vocabularies only: `<Kind>.<Page>.<ErrorName>`, e.g. `Uncaught.Document.TypeError`. The page
 // is the page-view path's first segment (ids already stripped) and the error name comes from a fixed
-// list (`Other` / `NonError` otherwise): never the message, stack, or URL. A stack's function names
+// list (`Other` / `NonError` otherwise, `CrossOrigin` / `NoErrorObject` for an event with no error at
+// all): never the message, stack, or URL. A stack's function names
 // would say more, but production bundles are minified, so they'd be noise that could still leak code
 // shape; the editor's area error boundaries name the part of the UI instead (`Render.<Area>.*`).
 //
@@ -47,6 +48,21 @@ export function isEdgeSnippetRefusal(
   return event.message.includes('TrustedHTML') && page(event.filename) === page(pageUrl);
 }
 
+// A window 'error' event with no error object is not a throw of ours: the browser's ResizeObserver
+// loop notice (Chrome and Safari raise it as an 'error' with no error) or a cross-origin script the
+// browser masks as "Script error.". Before this, both read `NonError`, which says `throw 'x'`, and
+// sent hunts for a throw that was never in the code. Like the edge-snippet check, the message is
+// only matched here, never sent. Null means it isn't counted; a name is the error-name part.
+export function noErrorObjectName(
+  event: Pick<ErrorEvent, 'message' | 'error'> | undefined,
+): 'CrossOrigin' | 'NoErrorObject' | null | undefined {
+  if (!event || event.error != null) return undefined;
+  const message = typeof event.message === 'string' ? event.message : '';
+  if (message.includes('ResizeObserver loop')) return null;
+  if (/^Script error\.?$/.test(message.trim())) return 'CrossOrigin';
+  return 'NoErrorObject';
+}
+
 /** A product's error tokens: its api-schema's functions of the same names. */
 export type ClientErrorTokens = {
   pageViewPath: (pathname: string) => string | null;
@@ -82,9 +98,13 @@ export function createClientErrorTracking(tokens: ClientErrorTokens): (track: Er
     if (errorTrackingInstalled || typeof window === 'undefined') return;
     errorTrackingInstalled = true;
     const allow = createPerTypeCap();
-    const emit = (kind: 'Uncaught' | 'UnhandledRejection', thrown: unknown) => {
+    const emit = (kind: 'Uncaught' | 'UnhandledRejection', thrown: unknown, name?: string) => {
       try {
-        const type = tokens.errorTypeToken(kind, currentErrorPage(), tokens.errorNameToken(thrown));
+        const type = tokens.errorTypeToken(
+          kind,
+          currentErrorPage(),
+          name ?? tokens.errorNameToken(thrown),
+        );
         if (!allow(type)) return;
         track('Error', 'Client', type);
       } catch {
@@ -96,7 +116,9 @@ export function createClientErrorTracking(tokens: ClientErrorTokens): (track: Er
     // bubble), which is exactly the scope.
     window.addEventListener('error', (e: ErrorEvent) => {
       if (isEdgeSnippetRefusal(e, currentPageUrl())) return;
-      emit('Uncaught', e?.error);
+      const name = noErrorObjectName(e);
+      if (name === null) return;
+      emit('Uncaught', e?.error, name);
     });
     window.addEventListener('unhandledrejection', (e: PromiseRejectionEvent) =>
       emit('UnhandledRejection', e?.reason),

@@ -23,9 +23,7 @@ describe('RemoteCursor', () => {
     expect(root.getAttribute('aria-hidden')).toBe('true');
     expect(root.className).toContain('pointer-events-none');
     expect(root.className).not.toContain('opacity-0');
-    expect(root.style.left).toBe('120px');
-    expect(root.style.top).toBe('40px');
-    expect(root.style.transform).toBe('scale(0.5)');
+    expect(root.style.transform).toBe('translate(120px, 40px) scale(0.5)');
     expect(root.querySelector('svg')?.getAttribute('fill')).toBe('#0ea5e9');
     const pill = root.querySelector('span') as HTMLElement;
     expect(pill.textContent).toBe('Ada Lovelace');
@@ -63,7 +61,7 @@ describe('RemoteCursors', () => {
     );
     const roots = [...container.querySelectorAll<HTMLElement>('[data-remote-cursor]')];
     expect(roots.map((r) => r.textContent)).toEqual(['Ada Lovelace', 'Bo']);
-    expect(roots[0]!.style.transform).toBe('scale(0.25)');
+    expect(roots[0]!.style.transform).toMatch(/ scale\(0.25\)$/);
   });
 
   it('draws none while this screen hides participant cursors, and all again when it stops', () => {

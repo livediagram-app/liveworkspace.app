@@ -16,19 +16,18 @@ export function AiTryList({
   description,
   suggestions,
   onPick,
+  title = 'Ask or Tell AI',
 }: {
   marker: string;
+  /** The empty state's title (livediagram's Draw with AI: "Describe It, AI Draws It"). */
+  title?: string;
   description: string;
   suggestions: readonly string[];
   onPick: (suggestion: string) => void;
 }) {
   return (
     <div className="flex flex-col items-center gap-4 py-2">
-      <CompactEmptyState
-        icon={<SparkleIcon size={18} />}
-        title="Ask or Tell AI"
-        description={description}
-      />
+      <CompactEmptyState icon={<SparkleIcon size={18} />} title={title} description={description} />
       <div className="flex w-full flex-col gap-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
           Try

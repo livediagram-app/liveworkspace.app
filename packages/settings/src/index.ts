@@ -33,6 +33,8 @@ export const COMMON_SETTING_KEYS = [
   // What a delete does with a picture nothing else uses (each product's docs/specs/009-elements/images.md "Deleting an
   // unused picture"), from November 2026.
   'unusedImageChoice',
+  // Highlight Others' Changes (liveworkspace/docs/specs/011-workbench/peer-activity.md), from December 2026.
+  'highlightPeerChanges',
 ] as const;
 
 export type CommonSettingKey = (typeof COMMON_SETTING_KEYS)[number];

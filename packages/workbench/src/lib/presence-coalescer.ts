@@ -2,7 +2,14 @@ import type { Dispatch, SetStateAction } from 'react';
 import { trimLaserBuffer, type LaserPoint } from './laser-buffer';
 import type { LaserConfig } from './laser-config';
 
-export type CursorPos = { tabId: string; x: number; y: number } | null;
+// `anchor`: where an editor whose page is not a canvas places it (liveplanner's Board and Sheet tabs: a card or
+// column and a point within it, docs/specs/012-collaboration/README.md there); carried untouched.
+export type CursorPos = {
+  tabId: string;
+  x: number;
+  y: number;
+  anchor?: { id: string; fx: number; fy: number };
+} | null;
 // The pen (docs/specs/008-canvas/laser-panel.md) rides along with the samples so peers render the
 // sender's laser rather than their own default.
 export type LaserTrail = { tabId: string; points: LaserPoint[]; config?: LaserConfig };

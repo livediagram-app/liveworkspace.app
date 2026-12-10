@@ -126,6 +126,35 @@ describe('gateClientOp', () => {
     expect(gateClientOp({ kind: 'drag-preview' }, as('participate'))).toEqual(DROP);
   });
 
+  // docs/specs/012-collaboration/follow-me-viewport.md "Wire": anyone's view relays, a Viewer's too, and a malformed
+  // one reaches nobody.
+  it("relays anyone's well-formed view and drops a malformed one", () => {
+    const view = { kind: 'viewport', tabId: 't', pan: { x: -40, y: -120 }, zoom: 1 };
+    for (const role of ['edit', 'participate', 'view']) {
+      expect(gateClientOp(view, as(role))).toEqual(relay(true));
+    }
+    expect(gateClientOp({ ...view, zoom: 0 }, as('edit'))).toEqual(DROP);
+    expect(gateClientOp({ ...view, pan: { x: 'a', y: 0 } }, as('view'))).toEqual(DROP);
+    expect(gateClientOp({ kind: 'viewport', tabId: 't' }, as('view'))).toEqual(DROP);
+  });
+
+  // docs/specs/012-collaboration/bring-focus.md "Rules": an Editor's invitation relays, nobody else's, and a malformed
+  // one reaches nobody.
+  it("relays an Editor's Bring Focus alone", () => {
+    const focus = {
+      kind: 'focus-here',
+      tabId: 't',
+      at: { x: 10, y: 20 },
+      zoom: 1,
+      target: 'card:c1',
+    };
+    expect(gateClientOp(focus, as('edit'))).toEqual(relay(true));
+    expect(gateClientOp(focus, as('participate'))).toEqual(DROP);
+    expect(gateClientOp(focus, as('view'))).toEqual(DROP);
+    expect(gateClientOp({ ...focus, at: { x: 'a', y: 0 } }, as('edit'))).toEqual(DROP);
+    expect(gateClientOp({ ...focus, tabId: 'other' }, as('edit', { tabScope: 't' }))).toEqual(DROP);
+  });
+
   it('keeps a tab-scoped session to its own tab', () => {
     const scoped = as('edit', { tabScope: 't1' });
     const tabOp = (tabId: string) => ({ kind: 'tab', tabId, tab: { id: tabId, elements: [] } });

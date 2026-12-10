@@ -5,15 +5,15 @@ what shows them, not the editor**. The same shape as the [Viewport store](viewpo
 
 ## Files
 
-| File                                                 | Role                                                                          |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `../packages/workbench/src/lib/state-store.ts`       | `createStateStore(initial)`: one value outside React, a setState-shaped `set` |
-| `apps/editor/lib/peer-motion.ts`                     | `createPeerMotion`, `PeerMotion`, `PeerRowsSource`, `CursorPos`               |
-| `apps/editor/app/project/[id]/usePresenceState.ts`   | Makes the store once; `setRemoteCursors` is its setter                        |
-| `apps/editor/app/project/[id]/presence-coalescer.ts` | Unchanged contract: writes the cursors once a frame through that setter       |
-| `apps/editor/app/project/[id]/usePresenceRows.ts`    | Builds `peerRows` by value; `participantsByTab` memoised                      |
-| `apps/editor/hooks/collab/usePeerRows.ts`            | `usePeerCursorRows`: subscribes and joins with presence                       |
-| `apps/editor/components/canvas/PeerCursors.tsx`      | The cursor layer: the only subscriber to cursors                              |
+| File                                               | Role                                                                          |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `../packages/workbench/src/lib/state-store.ts`     | `createStateStore(initial)`: one value outside React, a setState-shaped `set` |
+| `apps/editor/lib/peer-motion.ts`                   | `createPeerMotion`, `PeerMotion`, `PeerRowsSource`, `CursorPos`               |
+| `apps/editor/app/project/[id]/usePresenceState.ts` | Makes the store once; `setRemoteCursors` is its setter                        |
+| `packages/workbench/src/lib/presence-coalescer.ts` | Unchanged contract: writes the cursors once a frame through that setter       |
+| `apps/editor/app/project/[id]/usePresenceRows.ts`  | Builds `peerRows` by value; `participantsByTab` memoised                      |
+| `apps/editor/hooks/collab/usePeerRows.ts`          | `usePeerCursorRows`: subscribes and joins with presence                       |
+| `apps/editor/components/canvas/PeerCursors.tsx`    | The cursor layer: the only subscriber to cursors                              |
 
 ## Domain and naming
 

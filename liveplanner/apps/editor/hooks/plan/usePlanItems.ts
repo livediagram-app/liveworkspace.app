@@ -84,6 +84,8 @@ const ITEM_REFETCH_DEBOUNCE_MS = 400;
 export type PlanItemsStatus = 'loading' | 'ready' | 'error';
 
 export type PlanItems = {
+  // Whether a write to this item is on its way to the api (the card lock's hold until its change lands).
+  isWriting: (itemId: string) => boolean;
   store: ItemStoreState;
   items: ReadonlyMap<string, Item>;
   status: PlanItemsStatus;
@@ -696,7 +698,17 @@ export function usePlanItems(opts: {
     [],
   );
 
+  // Whether a write to this item is on its way to the api: the card lock keeps a card held until its change lands
+  // (docs/specs/012-collaboration/README.md "The card lock"). Read when asked, never on a render.
+  const isWriting = useCallback((itemId: string) => {
+    for (const w of inFlightRef.current.values()) {
+      if (itemIdsOfWrite(w).includes(itemId)) return true;
+    }
+    return false;
+  }, []);
+
   return {
+    isWriting,
     store,
     items,
     status,

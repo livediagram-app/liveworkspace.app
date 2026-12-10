@@ -11,6 +11,7 @@ import { useTabEntryEffects } from '../useTabEntryEffects';
 import { useCollabDeepLinkCapture } from '../useCollabDeepLink';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { boundsOfElements } from '@liveworkspace/workbench/lib/changeset-reveals';
+import { aiDrawPanelBox } from '@/lib/reveal-frame';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
@@ -127,7 +128,10 @@ export function useEditorFollowing({
       skipTabFitRef.current = tabId;
       setActiveId(tabId);
     }
-    fitToBounds(bounds, { maxZoom: 1 });
+    // Clear of the Draw with AI panel when the reveal is its own, still open over the canvas (ai-drawing.md
+    // "Writing it"); with it closed this is the toast's plain framing.
+    const canvas = canvasMainRef.current;
+    fitToBounds(bounds, { maxZoom: 1, clearOf: canvas ? aiDrawPanelBox(canvas) : null });
   });
   useAssignRef(receiveFocusRef, focusInvite.receiveFocusHere);
 

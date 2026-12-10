@@ -76,3 +76,38 @@ describe('usePlanPresence late join', () => {
 });
 
 void vi;
+
+// docs/specs/012-collaboration/README.md "The card lock".
+describe('usePlanPresence card lock', () => {
+  it('locks a card a peer edits or drags, not one they read, and drops the lock when they let go', () => {
+    const { hook } = setup([ana, ben]);
+    act(() => {
+      hook.result.current.receive(ana.id, { tabId: 't1', itemId: 'c1', state: 'edit' });
+      hook.result.current.receive(ben.id, { tabId: 't1', itemId: 'c2', state: 'view' });
+    });
+    expect(hook.result.current.locks.get('c1')).toEqual([ana]);
+    expect(hook.result.current.locks.has('c2')).toBe(false);
+    expect(hook.result.current.presence.get('c1')).toMatchObject({ locked: true, state: 'edit' });
+    expect(hook.result.current.presence.get('c2')?.locked).toBeUndefined();
+    act(() => hook.result.current.receive(ana.id, { tabId: 't1', itemId: null }));
+    expect(hook.result.current.locks.size).toBe(0);
+  });
+
+  it('reads a state it does not know as a read', () => {
+    const { hook } = setup([ana]);
+    act(() =>
+      hook.result.current.receive(ana.id, {
+        tabId: 't1',
+        itemId: 'c1',
+        state: 'later' as unknown as 'view',
+      }),
+    );
+    expect(hook.result.current.locks.size).toBe(0);
+  });
+
+  it("asks the room to free a holder's card", () => {
+    const { sent, hook } = setup([ana]);
+    act(() => hook.result.current.release(ana.id, 'c1'));
+    expect(sent).toEqual([{ kind: 'card-release', itemId: 'c1', holder: ana.id }]);
+  });
+});

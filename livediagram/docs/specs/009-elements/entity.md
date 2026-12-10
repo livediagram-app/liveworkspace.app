@@ -70,6 +70,14 @@ key and the type without them. Nothing is migrated; the first edit to the field 
   scans as types. A long type shortens first and never takes more than half the row.
 - **Rows past the box** are clipped, as before; an editor change to the fields resizes the box to fit them
   ("The box follows its fields").
+- **Zoomed out, rows are bars.** Below 40% zoom (the zoom at which badges hide) a field's 11px text is under 4.5
+  pixels on screen, which no one can read. There each row draws its name as a bar the length of the name, and its
+  type as a fainter bar on the right, where the text sat; the gutter's glyphs are left out. The box, band, stripes,
+  rule and title stay as they are, so the board keeps its shape. The switch happens once the zoom stops moving, never
+  mid-pinch, and the words come back the same way above 40%. A selected entity an Editor is working on keeps its
+  words. The export always draws the words. Why: drawing every glyph of a large schema again at each zoom step was
+  about half of the dropped frames while zooming one ([Canvas performance](../008-canvas/canvas-performance.md)
+  "Text no one can read is not drawn").
 
 The export draws the same band, stripes, gutter and glyphs, so a PNG or SVG matches the canvas.
 

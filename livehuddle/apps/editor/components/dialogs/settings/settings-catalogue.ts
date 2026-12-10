@@ -381,6 +381,19 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
       },
       {
         section: 'Collaborate',
+        kind: 'toggle',
+        key: 'highlightPeerChanges',
+        label: "Highlight Others' Changes",
+        keywords:
+          'highlight changes edits collaborators participants others peers flash ring outline reveal show who changed',
+        description:
+          'Briefly marks what someone else adds, changes or removes, in their colour, so you can see where they are working.',
+        read: (p) => p.highlightPeerChanges !== false,
+        write: (p, v) => ({ ...p, highlightPeerChanges: v }),
+        event: { category: 'UI', on: 'HighlightPeerChangesOn', off: 'HighlightPeerChangesOff' },
+      },
+      {
+        section: 'Collaborate',
         // Your hearing ring (docs/specs/012-collaboration/proximity-audio.md "Your hearing ring"). Missing means shown.
         kind: 'toggle',
         key: 'hearingRing',

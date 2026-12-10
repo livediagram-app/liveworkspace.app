@@ -368,3 +368,6 @@ export * from '@liveworkspace/api-schema/image-summary';
 
 // Automations on the wire (./automations.ts): a document's rules, their runs and the Incoming Webhook door.
 export * from './automations';
+
+// Draw with AI on the wire (./ai-draw.ts): the plan and apply requests, the draft, the bounds and words.
+export * from './ai-draw';

@@ -276,7 +276,9 @@ export function PlanCardFace({
     '--card-hover-shadow': `0 1px 2px rgba(15,23,42,0.06), 0 4px 10px -6px rgba(15,23,42,0.2), 0 10px 20px -12px color-mix(in srgb, ${accent} 25%, transparent)`,
     opacity: muted ? 0.7 : 1,
   } as React.CSSProperties;
-  const presenceTag = presence ? <PresenceTag name={presence.name} color={presence.color} /> : null;
+  const presenceTag = presence ? (
+    <PresenceTag name={presence.name} color={presence.color} locked={presence.locked === true} />
+  ) : null;
   // One field's bit, as it draws in a row (a pill, a chip, a disc); null when the card has nothing for it. `big`
   // is a Detailed header's larger chips.
   const pill = (f: CardField, big = false): ReactNode => {

@@ -11,7 +11,7 @@ const CollaboratorsDialog = dynamic(
 );
 
 // Mounts the Collaborators modal (docs/specs/012-collaboration/collaborator-enhancements.md) from EditorContext, so EditorView
-// only drops <CollaboratorsHost /> in. Going to a tab closes the modal: it is
+// only drops <CollaboratorsHost /> in. Going to a tab or starting a follow closes the modal: each is
 // "take me there", and the modal would sit over exactly what you asked to see.
 export function CollaboratorsHost() {
   const {
@@ -22,6 +22,7 @@ export function CollaboratorsHost() {
     activeId,
     selfParticipant,
     sessionRole,
+    followMe,
   } = useEditorContext();
   const selectTab = useSelectTab();
   if (!collaborators) return null;
@@ -33,6 +34,12 @@ export function CollaboratorsHost() {
       selfId={selfParticipant.id}
       selfRole={sessionRole}
       focusId={collaborators.focusId}
+      followingId={followMe.followingId}
+      onFollow={(id) => {
+        followMe.startFollowing(id);
+        closeCollaborators();
+      }}
+      onStopFollowing={followMe.stopFollowing}
       onGoToTab={(tabId) => {
         selectTab(tabId);
         closeCollaborators();

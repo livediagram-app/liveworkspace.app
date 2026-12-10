@@ -4,6 +4,7 @@
 // values, the active tab). Pure derivation:
 // no handlers, no setters, nothing here mutates state.
 
+import { planCursorSpace } from '@/lib/plan-cursors';
 import { useCallback, useMemo } from 'react';
 import {
   useLocalBesideTab,
@@ -140,9 +141,11 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
   // facts it is joined with, so a colour or a name is fresh without riding in every packet, and only the active
   // tab's cursors show. Kept while none of those change, so a frame of movement renders the cursor layer alone.
   const selfId = selfParticipant.id;
+  // A Board's or Sheet's cursors are drawn on its page, a general or Dashboard tab's on the canvas (plan-cursors.ts).
+  const cursorSpace = planCursorSpace(tabs.find((tab) => tab.id === activeId));
   const peerRows = useMemo<PeerRowsSource>(
-    () => ({ motion: peerMotion, livePresenceById, selfId, activeId, cursorsHidden }),
-    [peerMotion, livePresenceById, selfId, activeId, cursorsHidden],
+    () => ({ motion: peerMotion, livePresenceById, selfId, activeId, cursorsHidden, cursorSpace }),
+    [peerMotion, livePresenceById, selfId, activeId, cursorsHidden, cursorSpace],
   );
   const remoteSelectionsByElement = useMemo(
     () =>

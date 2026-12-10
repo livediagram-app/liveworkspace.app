@@ -1,0 +1,72 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Draw with AI',
+  description:
+    'Describe a diagram and AI draws it on the tab, or say what to change and AI changes only that: a preview for big changes, Undo for every one.',
+  path: '/help/canvas/draw-with-ai/',
+});
+
+<ArticleLayout
+  path="canvas/draw-with-ai"
+  title="Draw with AI"
+  description="Describe a diagram and AI draws it, or say what to change on the tab and AI changes only that."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+>
+
+**Draw with AI** draws a new diagram from a few words ("A login flow with error handling", "Microservices for an online shop"), and changes the diagram already on a tab without redrawing it ("Add a retry loop where it can fail", "Put these in swimlanes by team"). It uses the same shapes, colours and lines you would, in the tab's own theme, and it changes only what you ask for.
+
+## Open It
+
+- **Tools**: open **Tools** in the footer and press **Draw with AI**. It stays open beside the canvas while you work.
+- **An empty tab**: on **Start Diagramming**, press **Draw with AI** at the foot of the list, above Import.
+- **A selection**: select one element or several and press **Edit with AI** (the sparkle) on the bar over them. AI works on just those.
+
+The line above the box says what your next request works on: "Draws on this empty tab", "Changes the 4 selected elements", "Changes this tab (31 elements)" or "Draws into the selected frame". Select an empty frame to have AI draw inside it.
+
+## Draw Something New
+
+1. On an empty tab (or with an empty frame selected), describe what you want, or press one of the suggestions under **Try**.
+2. AI draws it and shows a **preview**: a picture of the tab as it would be, with the new elements outlined.
+3. Press **Accept** to put it on the canvas, **Try Again** to have AI draw it again, or **Discard** to drop it. Nothing on the canvas changes until you accept.
+
+On a tab that already has something on it, a new drawing lands beside what is there, never on top of it.
+
+## Change What Is There
+
+Say what to change: add a step, add error paths, rename, recolour, regroup into lanes, reconnect two steps, make it read top to bottom, tidy the layout. With a selection, AI changes only the selection; without one, it works on the whole tab.
+
+- **A small change** (fewer than 8 elements) is made straight away. The **Changes** box lists what changed, with **Undo**.
+- **A bigger change** waits as a preview, with **Accept**, **Try Again** and **Discard**, as a new drawing does.
+
+Everything AI does not name keeps its place, size, style and connections. New elements match the ones beside them.
+
+## Follow Up
+
+Keep going in the same box: "Make it vertical", "Add a retry loop", "Call the first step Sign In". AI remembers the last few turns, so "it" means what it just drew. While a preview waits, a follow-up replaces it: AI draws again with both requests. **New Chat** starts again.
+
+## Undo and History
+
+Each change AI makes is one step, credited in the canvas's [History](/help/collaboration/history/) to **livediagram AI** for you. Press **Undo** on the newest turn, or **Undo** on the toast, to take the whole change back. Your own `Ctrl`/`Cmd` + `Z` steps through your own edits, not AI's.
+
+## Clean Results
+
+Before you see anything, AI's result is checked: no overlapping boxes, no arrows left hanging or running behind boxes, no labels that can't be read, and no more crossing lines than before. A result that fails is sent back to AI with what was wrong, and if it still fails you see "AI couldn't draw that cleanly, so nothing was changed." instead of a broken diagram. Try saying it another way.
+
+## Working Together
+
+Everyone on the canvas sees your AI in the presence list ("Drawing with AI") while it works, and sees the change arrive. If someone changes the same elements while AI is drawing, their change wins and AI's is not applied ("The canvas changed while AI was drawing"); try again.
+
+## Who Can Use It
+
+- **Editors** draw and change with AI.
+- **Participants** and **Viewers** don't see it.
+- You need to be signed in. A canvas kept **Offline** needs syncing to the cloud first.
+
+## Which AI and What It Costs
+
+Draw with AI answers with the same AI as **Ask AI**: your own or your team's AI key from [Settings › AI](/help/account-and-data/ai-keys/), or built-in AI. The pill beside the box shows which, and lets you switch. On built-in AI each request counts as one of the day's questions and, where AI credits apply, uses 2 AI credits once the result is ready; a request that fails, or one you stop, costs nothing.
+
+</ArticleLayout>

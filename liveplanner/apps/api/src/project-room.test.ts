@@ -869,9 +869,12 @@ describe('PlanRoom op-role enforcement', () => {
   // instead of shipping untested.
   // `drag-preview` is presence an editor alone may send: a viewer's would make others' elements appear
   // to move (docs/specs/008-canvas/drag-preview.md). Its own test below pins both halves.
-  const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview'];
+  const EDITOR_ONLY_PRESENCE_KINDS = ['drag-preview', 'focus-here'];
+  // The presence kinds whose shape the room checks before relaying.
+  const PRESENCE_BODIES: Record<string, object> = { viewport: { pan: { x: 0, y: 0 }, zoom: 1 } };
+  // `follow` and `card-release` are presence the room keeps and never relays (their own tests below).
   for (const kind of [...PRESENCE_OP_KINDS].filter(
-    (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k),
+    (k) => !EDITOR_ONLY_PRESENCE_KINDS.includes(k) && k !== 'follow' && k !== 'card-release',
   )) {
     it(`relays a '${kind}' presence op from a view-role session`, () => {
       const { room } = newRoom();
@@ -879,7 +882,9 @@ describe('PlanRoom op-role enforcement', () => {
       const viewer = connect(room, 'viewer', 'view');
       editor.ws.sent.length = 0;
 
-      sendFrame(room, viewer.ws, { kind: 'op', op: { kind, tabId: 't', x: 1, y: 2 } });
+      // Each kind's own shape where the room checks it (a view: parseViewport), else a cursor's.
+      const body = PRESENCE_BODIES[kind] ?? { x: 1, y: 2 };
+      sendFrame(room, viewer.ws, { kind: 'op', op: { kind, tabId: 't', ...body } });
 
       expect(opsReceived(editor.ws)).toHaveLength(1);
     });
@@ -2439,5 +2444,74 @@ describe('the collab key (docs/specs/013-workspace/share-roles.md "The collab ke
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('PlanRoom follows (docs/specs/012-collaboration/follow-me-viewport.md "Wire")', () => {
+  function join(room: PlanRoom, name: string, role: 'edit' | 'view' = 'edit') {
+    const ws = makeSocket();
+    room.acceptSession(asWs(ws), role);
+    sendFrame(room, ws, { kind: 'hello', participant: { id: `p-${name}`, name, color: '#abc' } });
+    return ws;
+  }
+
+  it('keeps a follow, never relays it, and tells only the person followed', () => {
+    const { room } = newRoom();
+    const a = join(room, 'A');
+    const b = join(room, 'B', 'view');
+    const c = join(room, 'C');
+    const aId = storedPresence(a)!.id;
+    sendFrame(room, b, { kind: 'op', op: { kind: 'follow', target: aId } });
+    expect(receivedOf(a, 'followers').at(-1)).toEqual({
+      kind: 'followers',
+      ids: [storedPresence(b)!.id],
+    });
+    expect(receivedOf(c, 'followers')).toEqual([]);
+    expect(
+      [...received(a), ...received(c)].some(
+        (m) => m.kind === 'op' && (m.op as { kind?: string }).kind === 'follow',
+      ),
+    ).toBe(false);
+    sendFrame(room, b, { kind: 'op', op: { kind: 'follow', target: null } });
+    expect(receivedOf(a, 'followers').at(-1)).toEqual({ kind: 'followers', ids: [] });
+  });
+
+  it('tells the person followed when a follower leaves', () => {
+    const { room } = newRoom();
+    const a = join(room, 'A');
+    const b = join(room, 'B');
+    sendFrame(room, b, { kind: 'op', op: { kind: 'follow', target: storedPresence(a)!.id } });
+    // The fake never prunes the closing socket: the room leaves it out itself.
+    room.webSocketClose(asWs(b));
+    expect(receivedOf(a, 'followers').at(-1)).toEqual({ kind: 'followers', ids: [] });
+  });
+});
+
+describe('PlanRoom card lock release (docs/specs/012-collaboration/README.md "The card lock")', () => {
+  function join(room: PlanRoom, name: string, role: 'edit' | 'view' = 'edit') {
+    const ws = makeSocket();
+    room.acceptSession(asWs(ws), role);
+    sendFrame(room, ws, { kind: 'hello', participant: { id: `p-${name}`, name, color: '#abc' } });
+    return ws;
+  }
+
+  it("tells the holder alone of an Editor's release, and drops a Viewer's", () => {
+    const { room } = newRoom();
+    const a = join(room, 'A');
+    const b = join(room, 'B');
+    const v = join(room, 'V', 'view');
+    const holder = storedPresence(b)!.id;
+    sendFrame(room, v, { kind: 'op', op: { kind: 'card-release', itemId: 'c1', holder } });
+    expect(receivedOf(b, 'card-released')).toEqual([]);
+    sendFrame(room, a, { kind: 'op', op: { kind: 'card-release', itemId: 'c1', holder } });
+    expect(receivedOf(b, 'card-released')).toEqual([
+      { kind: 'card-released', itemId: 'c1', by: storedPresence(a)!.id },
+    ]);
+    expect(receivedOf(v, 'card-released')).toEqual([]);
+    expect(
+      received(v).some(
+        (m) => m.kind === 'op' && (m.op as { kind?: string }).kind === 'card-release',
+      ),
+    ).toBe(false);
   });
 });

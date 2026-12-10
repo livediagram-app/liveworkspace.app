@@ -48,6 +48,8 @@ export type WorkbenchPreferences = {
   suggestNextApp?: boolean;
   // Your Calls Space: the livehuddle Space Call opens in (components/item-call; the `all` scope's callSpace).
   callSpace?: string | null;
+  // Highlight Others' Changes off quiets a peer's edit reveal (hooks/collab/usePeerEditReveals; a common setting).
+  highlightPeerChanges?: boolean;
 };
 
 /** The product's api transport (its lib/api/core.ts), as far as workbench code calls it. */

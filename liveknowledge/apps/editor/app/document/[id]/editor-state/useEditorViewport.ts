@@ -1,6 +1,6 @@
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
 import { useEffect, useRef, useEffectEvent } from 'react';
-import { useFollowMe } from '@/hooks/collab/useFollowMe';
+import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
 import { useCapabilities } from '@/hooks/persistence/useCapabilities';

@@ -418,7 +418,10 @@ before the node, and every step uses it:
    topmost containers of (or the elements themselves in) b's connected component along pinned arrows, either
    direction, built only when the shift reaches the top level.
 2. **Beyond.** A unit is beyond when its centre on the axis lies past the midline (the node's near edge minus
-   half the gap), in the axis' direction.
+   half the gap), in the axis' direction. Within a container, every member beyond shifts (its rows or columns move
+   as one). At the top level, only the units beyond that are **in the way**: across the axis from the seed (the new
+   node, or the container that grew), then across from any unit already in the way, and so on; a unit off to the side
+   (another column of a flow down the page) stays where it is.
 3. **Shift.** Each unit beyond, a container unit with its `containerContents` ([Carry](#carry)), moves by `shift` along the axis.
    Locked units stay where they are (EO47): a locked container, a unit itself or carried inside one, stays with
    everything it holds, so its members never leave it.

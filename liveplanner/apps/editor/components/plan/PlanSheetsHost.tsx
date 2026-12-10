@@ -87,9 +87,14 @@ export function PlanSheetsHost({ plan }: { plan: PlanSlice }) {
     }
   }
   if (item) {
+    // Somebody else held the card first (the card lock, docs/specs/012-collaboration/README.md): it opens to read.
+    const panelCtx =
+      ctx.canEditCards && !plan.openItemEditable
+        ? { ...ctx, canEdit: false, canEditCards: false }
+        : ctx;
     return (
       <ItemPanel
-        {...itemPanelProps(ctx, item, reads, plan.closeItem)}
+        {...itemPanelProps(panelCtx, item, reads, plan.closeItem)}
         fresh={plan.freshItemId === item.id}
         maximised={maximised}
         onMaximise={setMaximised}

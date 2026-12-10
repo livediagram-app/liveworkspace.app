@@ -181,20 +181,25 @@ export function TabMenu({
 
   // Nudge the box back on-screen when it overflows an edge, again whenever its box changes (a menu that fitted when
   // it appeared can grow), so it slides to stay on screen rather than growing out of it. A phone's sheet is docked,
-  // not placed: nothing to clamp.
+  // not placed: nothing to clamp. Not again on its own nudge: at a zoom that is not a whole number a slid box reads
+  // back a few hundred-thousandths of a px off, so a clamp re-run on each answer crept without end ("Maximum update
+  // depth exceeded"). The functional update reads the nudge already applied, as the other menus' clamps do.
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node || !pos || phone) return;
     const clamp = () => {
-      const next = clampToViewport(node.getBoundingClientRect(), adjust);
-      if (next.x !== adjust.x || next.y !== adjust.y) setAdjust(next);
+      const rect = node.getBoundingClientRect();
+      setAdjust((prev) => {
+        const next = clampToViewport(rect, prev);
+        return next.x === prev.x && next.y === prev.y ? prev : next;
+      });
     };
     clamp();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(clamp);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [pos, adjust, phone, element]);
+  }, [pos, phone, element]);
 
   // Closing on an outside press (the canvas included), a wheel scroll or the window losing focus
   // (docs/specs/008-canvas/canvas-and-palette.md, Tab menu "Closing"). Escape closes it through useControlMenu.

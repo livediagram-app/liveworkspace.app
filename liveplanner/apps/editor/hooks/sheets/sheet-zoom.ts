@@ -30,6 +30,9 @@ export function getSheetZoom(): number {
   return zoom;
 }
 
+// Heard by a Follow (lib/plan-view.ts), which mirrors a Sheet's zoom.
+export const subscribeSheetZoom = listeners.subscribe;
+
 const one = () => 1;
 export function useSheetZoom(): number {
   return useSyncExternalStore(listeners.subscribe, getSheetZoom, one);

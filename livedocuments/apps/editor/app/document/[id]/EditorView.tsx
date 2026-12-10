@@ -20,7 +20,10 @@ import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
-import { ChangesetRevealContext } from '@/components/canvas/ChangesetRevealOverlay';
+import {
+  ChangesetRevealContext,
+  RevealShowContext,
+} from '@/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusContext } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -551,24 +554,26 @@ export function EditorView() {
                               >
                                 {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
                                 <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
-                                  {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                                  <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
-                                    {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
-                                    {/* Nor for a Community visitor (docs/specs/025-community/blueprints/community.md). */}
-                                    <CommentBadgesContext.Provider
-                                      value={!(embedMode && isReadOnly) && !sessionCommunity}
-                                    >
-                                      {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
-                                      {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
-                                      {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
-                                        <ConnectedTabHost />
-                                      ) : (
-                                        <SuppressElementIndicators when={embedMode}>
-                                          <EditorCanvasHost />
-                                        </SuppressElementIndicators>
-                                      )}
-                                    </CommentBadgesContext.Provider>
-                                  </AgentFocusContext.Provider>
+                                  <RevealShowContext.Provider value={ctx.showReveal}>
+                                    {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                    <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
+                                      {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
+                                      {/* Nor for a Community visitor (docs/specs/025-community/blueprints/community.md). */}
+                                      <CommentBadgesContext.Provider
+                                        value={!(embedMode && isReadOnly) && !sessionCommunity}
+                                      >
+                                        {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
+                                        {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
+                                        {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
+                                          <ConnectedTabHost />
+                                        ) : (
+                                          <SuppressElementIndicators when={embedMode}>
+                                            <EditorCanvasHost />
+                                          </SuppressElementIndicators>
+                                        )}
+                                      </CommentBadgesContext.Provider>
+                                    </AgentFocusContext.Provider>
+                                  </RevealShowContext.Provider>
                                 </ChangesetRevealContext.Provider>
                               </AreaErrorBoundary>
                               {PRESENTATION}

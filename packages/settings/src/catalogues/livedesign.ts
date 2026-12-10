@@ -474,6 +474,25 @@ export const CATALOGUE: AppCatalogue = {
             off: 'CollaboratePanelOff',
           },
         },
+        {
+          kind: 'toggle',
+          id: 'highlightPeerChanges',
+          label: "Highlight Others' Changes",
+          description:
+            'Briefly marks what someone else adds, changes or removes, in their colour, so you can see where they are working.',
+          keywords:
+            'highlight changes edits collaborators participants others peers flash ring outline reveal show who changed',
+          section: 'Collaborate',
+          key: 'highlightPeerChanges',
+          on: true,
+          off: false,
+          fallback: true,
+          event: {
+            category: 'UI',
+            on: 'HighlightPeerChangesOn',
+            off: 'HighlightPeerChangesOff',
+          },
+        },
       ],
     },
     {

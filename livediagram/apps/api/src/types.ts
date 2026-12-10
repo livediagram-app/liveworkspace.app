@@ -209,6 +209,10 @@ export type Env = {
   // nothing else changes. AI_GATEWAY (unset by default) routes the calls through an AI Gateway of that id.
   AI?: AutomationsAi;
   AI_GATEWAY?: string;
+  // Local development only (docs/specs/024-agents/ai-drawing.md "Trying it locally"): "1" answers Draw with AI from the
+  // eval's recorded answers instead of a model, so the editor's flow can be tried with no key and no built-in AI.
+  // Honoured only while APP_BASE_URL is a localhost origin; never set on a deployed Worker.
+  AI_DRAW_REPLAY?: string;
 };
 
 // The env a document's own code runs with, inside its Durable Object (src/document-room/document-room.ts): the

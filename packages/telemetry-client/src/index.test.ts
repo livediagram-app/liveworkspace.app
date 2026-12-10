@@ -404,6 +404,25 @@ describe('createClientErrorTracking', () => {
     expect(track.mock.calls).toEqual([['Error', 'Client', 'Uncaught.NonError']]);
   });
 
+  it('tells an event with no error object from a thrown non-Error, and skips the ResizeObserver notice', () => {
+    const track = vi.fn();
+    at('/document');
+    install(track);
+    windowTarget.fire('error', {
+      message: 'ResizeObserver loop completed with undelivered notifications.',
+      error: null,
+    });
+    windowTarget.fire('error', { message: 'ResizeObserver loop limit exceeded', error: undefined });
+    windowTarget.fire('error', { message: 'Script error.', filename: '', error: null });
+    windowTarget.fire('error', { message: 'Something odd', error: null });
+    windowTarget.fire('error', { message: 'Uncaught boom', error: 'boom' });
+    expect(track.mock.calls).toEqual([
+      ['Error', 'Client', 'Uncaught.Document.CrossOrigin'],
+      ['Error', 'Client', 'Uncaught.Document.NoErrorObject'],
+      ['Error', 'Client', 'Uncaught.Document.NonError'],
+    ]);
+  });
+
   it('caps each distinct type per page load so an error storm cannot flood', () => {
     const track = vi.fn();
     at('/document');

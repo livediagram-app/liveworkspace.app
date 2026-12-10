@@ -8,7 +8,7 @@
 // an undo) is merged in block by block, so neither loses the other. After every change it measures
 // where the writing reaches (how many pages, where each zone landed) and reports it, so the host
 // can add or remove pages and move zones' elements (useArticles).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditorView } from 'prosemirror-view';
 import { applyArticleOps, diffArticleFlow, type ArticleFlow } from '@liveknowledge/document';
 import { docToBlocks } from '@/lib/article/article-convert';
@@ -33,6 +33,10 @@ import { noteSlashPick } from '@/lib/article/slash-recent';
 import { setBlockStyle, toggleList } from '@/lib/article/article-commands';
 import { caretOf } from '@/lib/article/article-caret';
 import { setLocalArticleCaret, useArticlePeers } from '@/lib/article/article-carets-store';
+import { setArticlePeerChanges } from '@liveworkspace/article/article-peer-changes';
+import { usePeerMarks } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
+import { ChangesetRevealContext } from '@liveworkspace/workbench/components/canvas/ChangesetRevealOverlay';
+import { articleBlockRevealId } from '@liveworkspace/workbench/lib/peer-reveals';
 import { setArticlePeers } from '@/lib/article/article-peers';
 import { holdSpotOf } from '@/lib/article/article-holds';
 import { noteArticleCaret, pendingArticleHoldBlock } from '@/lib/article/article-holds-store';
@@ -381,6 +385,24 @@ export default function ArticleEditor(props: ArticleEditorProps) {
     const view = viewRef.current;
     if (view) view.dispatch(setArticlePeers(view.state, peers));
   }, [peers]);
+
+  // A collaborator's changed paragraphs: a bar in their colour beside each, for one pulse (liveworkspace/docs/specs/
+  // 011-workbench/peer-activity.md "Off the canvas"). Block ids are unique, so any tab's reveal store will do.
+  const changed = usePeerMarks(
+    useContext(ChangesetRevealContext),
+    null,
+    articleBlockRevealId(props.flow, ''),
+  );
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    if (view)
+      view.dispatch(
+        setArticlePeerChanges(
+          view.state,
+          changed.map((m) => ({ blockId: m.id, color: m.color, at: m.at })),
+        ),
+      );
+  }, [changed]);
 
   // Collaborators' holds in this article, and the room's answers to ours.
   useWritingHolds({ flow: props.flow, viewRef, committed, scheduleCommit });

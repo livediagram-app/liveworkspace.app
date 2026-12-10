@@ -18,6 +18,7 @@ function setup(overrides: Partial<Deps> = {}) {
     projectTeamId: null,
     activeId: 'tab1',
     cursorsHidden: false,
+    cursorSpace: 'canvas',
     ...overrides,
   };
   const hook = renderHook((d: Deps) => useEditorBroadcast(d), { initialProps: deps });
@@ -106,5 +107,32 @@ describe('useEditorBroadcast page put away', () => {
     vi.useRealTimers();
     const xs = sent.flatMap((m) => (m.kind === 'op' && m.op.kind === 'cursor' ? [m.op.x] : []));
     expect(xs).toEqual([1, null]);
+  });
+});
+
+// docs/specs/012-collaboration/README.md "Cursors on board and sheet tabs": only the active tab's own space speaks.
+describe('useEditorBroadcast cursor space', () => {
+  it("sends a Board page's cursor with its card, and never the canvas's under it", () => {
+    const { hook, sent } = setup({ cursorSpace: 'content' });
+    act(() => hook.result.current.broadcastCursor({ x: 5, y: 6 }));
+    expect(sent).toEqual([]);
+    act(() =>
+      hook.result.current.broadcastCursor(
+        { x: 10, y: 20, anchor: { id: 'card:c1', fx: 0.5, fy: 0.25 } },
+        'content',
+      ),
+    );
+    expect(sent).toEqual([
+      {
+        kind: 'op',
+        op: {
+          kind: 'cursor',
+          tabId: 'tab1',
+          x: 10,
+          y: 20,
+          anchor: { id: 'card:c1', fx: 0.5, fy: 0.25 },
+        },
+      },
+    ]);
   });
 });

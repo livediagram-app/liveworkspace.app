@@ -17,6 +17,7 @@ import { entryDefaultType } from './card-entry';
 import { columnPartStyle } from './column-part';
 import { planBoardColumnHeads } from './PlanBoardColumnHeads';
 import { FilterEmptyHint } from './FilterEmptyHint';
+import { PlanContentCursors } from './PlanContentCursors';
 import type { PlanBoardViewValues } from './plan-board-view-values';
 
 export function planBoardGrid(v: PlanBoardViewValues) {
@@ -83,6 +84,8 @@ export function planBoardGrid(v: PlanBoardViewValues) {
           </LaneRow>
         );
       })}
+      {/* Peers' cursors on a Board tab, in the grid's terms (docs/specs/012-collaboration/README.md). */}
+      {slotBoard ? null : <PlanContentCursors />}
     </div>
   );
 }

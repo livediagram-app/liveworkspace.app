@@ -14,4 +14,5 @@ changes and discusses a document, alone or beside people editing it live. The fr
 - ./edit-operations.md - when an agent edits elements: the operation vocabulary, selectors, placement, errors
 - ./diagram-lint.md - when checking a diagram without looking at it: the findings, their codes and output
 - ./mcp-export-history-import.md - when an agent exports a tab (SVG, PNG, Mermaid), lists or reverts its changes, or imports Mermaid or Excalidraw
+- ./ai-drawing.md - when the editor's Draw with AI draws or changes a tab: the tool, create and edit, the quality gate and repair, writing as a changeset, share roles, credits, the eval
 - ./blueprints/README.md - when implementing an agents spec from its blueprint

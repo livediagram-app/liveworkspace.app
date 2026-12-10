@@ -7,6 +7,10 @@ from, built once for every app. The platform spec, [Ask AI](../../../../livework
 the source of truth for the tool, what is sent, which AI answers and how the person switches, Sources, built-in AI's
 allowance and the route. This spec says only what is livediagram's own.
 
+Ask AI reads and changes nothing. Drawing and changing the canvas from a prompt is **Draw with AI**, its own row in
+Tools beside it ([AI drawing](../024-agents/ai-drawing.md)), which shares Ask's box, its AI pill, its choice of AI and
+its daily count.
+
 ## What is read
 
 Every tab's elements that hold words, the ones the Search panel reads: a shape's, sticky's or text's label and a table's cells. Asking loads the tabs not yet opened, as opening Search does.

@@ -29,6 +29,9 @@ import { USER_PREFERENCES_STORAGE_KEY } from '@livedocuments/telemetry-client';
 import { preferencesStore } from './preferences-sync';
 
 export type UserPreferences = {
+  // Highlight Others' Changes (liveworkspace/docs/specs/011-workbench/peer-activity.md): absent or true marks a
+  // person's edit where it lands; false leaves it unmarked. A common setting, the same in every app.
+  highlightPeerChanges?: boolean;
   // When `false`, the editor skips the auto-rebind on move
   // (docs/specs/008-canvas/arrow-anchors.md, `rebindArrowAnchorsAfterMove`
   // in packages/document). Missing / undefined / true === on.

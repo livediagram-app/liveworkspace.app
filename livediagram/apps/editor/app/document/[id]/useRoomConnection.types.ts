@@ -133,6 +133,14 @@ export type RoomConnectionOptions = {
   // An agent's changeset (docs/specs/024-agents/agent-changesets.md "In the editor"), relayed by the
   // worker; useChangesetFeed decides what to do with it.
   receiveChangeset: (op: ChangesetRoomOp) => void;
+  // A person's edit, before it is applied, for its reveal where it lands
+  // (liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands").
+  receivePeerEdit?: (from: string, op: unknown) => void;
+  // Every roster, for the reveal's name and colour; our own row is left out by `selfId`.
+  receivePeers?: (
+    participants: readonly { id: string; name: string; color: string }[],
+    selfId: string,
+  ) => void;
   // Slides an agent appended to the deck (docs/specs/012-collaboration/presentation-mode.md "Slides an agent appends"),
   // relayed by the worker; the deck appends the ones it lacks.
   receiveDeckSlides?: (slides: readonly Slide[]) => void;
