@@ -76,6 +76,28 @@ describe('the filter lens', () => {
     expect(screen.queryByRole('combobox', { name: 'Filter plans' })).toBeNull();
   });
 
+  it('shows the words it narrows by as a chip, which removes them and keeps the tokens', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1, { title: 'Road map' }), makeItem(2, { title: 'Budget' })],
+    });
+    const { onNavigate } = renderRouted(index, { kind: 'all', q: 'edited:7d road' });
+    const chip = await screen.findByRole('button', { name: 'Searching for “road”. Remove' });
+    expect(chip.textContent).toContain('“road”');
+    fireEvent.click(chip);
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'all', q: 'edited:7d' },
+      '/explorer/all?q=edited%3A7d',
+      { replace: true },
+    );
+  });
+
+  it('draws no words chip for a lens of tokens alone', async () => {
+    const index = createFakeIndex({ items: [makeItem(1, { title: 'By AI', source: 'ai' })] });
+    renderRouted(index, { kind: 'all', q: 'made-by:ai' });
+    await screen.findByRole('button', { name: 'Made by AI' });
+    expect(screen.queryByRole('button', { name: /^Searching for/ })).toBeNull();
+  });
+
   it('reads a typed token as its chip, the index narrowing by it', async () => {
     const index = createFakeIndex({
       items: [
