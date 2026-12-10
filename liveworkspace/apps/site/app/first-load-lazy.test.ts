@@ -48,6 +48,16 @@ describe('every page’s first load', () => {
     }
   });
 
+  it('the not-found card draws the static logo, so the brand palettes load once', () => {
+    // The live wordmark is a client component: its chunk (the apps' palettes and colour helpers) loaded on every page a
+    // second time beside the page's own copy, about 8.4 KiB on the Explorer (Work Tracker 1671).
+    const imports = staticImports(read('components/ErrorCard.tsx'));
+    expect(imports).toContain('@liveworkspace/brand/static');
+    expect(imports).not.toContain('./Wordmark');
+    expect(imports).not.toContain('@liveworkspace/brand');
+    expect(read('../../../packages/brand/src/StaticMark.tsx')).not.toMatch(/^['"]use client['"]/m);
+  });
+
   it('the build checks each watched page against its budget', () => {
     const { scripts } = JSON.parse(read('package.json')) as { scripts: { build: string } };
     const build = scripts.build;
