@@ -13,6 +13,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  Fragment,
   useRef,
   useState,
   type KeyboardEvent,
@@ -351,32 +352,39 @@ export function ChromeToolsMenu({
     setOpen(false);
     item.onSelect(anchor);
   };
-  // One icon with its short name under it; no hover card (Thomas, 2026-12-10), its full name is its accessible name.
+  // One icon with its short name under it; no hover card (Thomas, 2026-12-10). Its full name and line are its accessible
+  // name and description.
   const icon = (item: ChromeToolsItem) => (
-    <button
-      key={item.id}
-      type="button"
-      data-tools-item={item.id}
-      data-tools-group={item.group}
-      aria-label={item.label}
-      className={TILE}
-      onClick={() => press(item)}
-    >
-      <span className={ICON}>
-        <span aria-hidden className="flex">
-          {item.icon}
-        </span>
-        {item.aside ? (
-          <span
-            data-tools-aside=""
-            className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
-          >
-            {item.aside}
+    <Fragment key={item.id}>
+      <button
+        type="button"
+        data-tools-item={item.id}
+        data-tools-group={item.group}
+        aria-label={item.label}
+        aria-describedby={`${titleId}-line-${item.id}`}
+        className={TILE}
+        onClick={() => press(item)}
+      >
+        <span className={ICON}>
+          <span aria-hidden className="flex">
+            {item.icon}
           </span>
-        ) : null}
+          {item.aside ? (
+            <span
+              data-tools-aside=""
+              className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
+            >
+              {item.aside}
+            </span>
+          ) : null}
+        </span>
+        <span className={NAME}>{toolShortLabel(item)}</span>
+      </button>
+      {/* Its line, for a screen reader only: nothing shows on hover (no hover card). */}
+      <span id={`${titleId}-line-${item.id}`} className="sr-only">
+        {item.description}
       </span>
-      <span className={NAME}>{toolShortLabel(item)}</span>
-    </button>
+    </Fragment>
   );
   // Every tool, in the groups' order (Find first), so each group stays together without a heading.
   const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));

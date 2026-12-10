@@ -139,7 +139,7 @@ describe('a tool inside Tools', () => {
     expect(headerBack()).toBeNull();
   });
 
-  it('gives an icon no hover card or tooltip, its full name its accessible name', async () => {
+  it('gives an icon no hover card or tooltip, its full name and line its accessible ones', async () => {
     vi.useFakeTimers();
     try {
       render(<DialogTool />);
@@ -154,7 +154,10 @@ describe('a tool inside Tools', () => {
       });
       expect(screen.queryByRole('tooltip')).toBeNull();
       expect(notes.getAttribute('title')).toBeNull();
-      expect(notes.getAttribute('aria-describedby')).toBeNull();
+      // Its line stays its description, for a screen reader, without anything shown.
+      const line = document.getElementById(notes.getAttribute('aria-describedby')!)!;
+      expect(line.textContent).toBe('Notes on the item.');
+      expect(line.className).toContain('sr-only');
     } finally {
       vi.useRealTimers();
     }
