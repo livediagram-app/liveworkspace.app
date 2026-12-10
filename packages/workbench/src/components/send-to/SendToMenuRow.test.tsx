@@ -29,12 +29,27 @@ describe('SendToMenuRow', () => {
     off();
   });
 
-  it('puts a separator above it in the selection menu', () => {
+  // Each rule drawn above the row: a separator, or a section's own top hairline.
+  const rulesAbove = (container: HTMLElement) =>
+    [...container.children].filter(
+      (el) => el.getAttribute('role') === 'separator' || /\bborder-t\b/.test(el.className),
+    ).length;
+
+  it('puts exactly one rule above it in the selection menu, the group separator', () => {
     const off = onSendTo(() => {});
     const { container, rerender } = render(<SendToMenuRow ask={ask} onClose={() => {}} />);
-    const alone = container.childElementCount;
+    // The element menu: its own hairline, as its neighbours in the collaboration group.
+    expect(rulesAbove(container)).toBe(1);
+    expect(container.querySelector('[role="separator"]')).toBeNull();
     rerender(<SendToMenuRow ask={ask} onClose={() => {}} group />);
-    expect(container.childElementCount).toBe(alone + 1);
+    // The selection menu: the group's separator and no second hairline (Work Tracker 1676).
+    expect(rulesAbove(container)).toBe(1);
+    expect(container.firstElementChild!.getAttribute('role')).toBe('separator');
     off();
+  });
+
+  it('leaves no dangling separator where it is not drawn', () => {
+    const { container } = render(<SendToMenuRow ask={ask} onClose={() => {}} group />);
+    expect(container.innerHTML).toBe('');
   });
 });
