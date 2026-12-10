@@ -45,9 +45,42 @@ describe('ContentsAddPage', () => {
   });
 
   it('offers no other kind: the tab holds one (One kind a tab)', () => {
-    render(<ContentsAddPage contents={contents()} />);
+    render(<ContentsAddPage contents={contents({ lastPage: { id: 'i' } as never })} />);
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Add a Page of Any Kind' })).toBeNull();
+  });
+
+  // pages-mode.md "Words for a page": an infographic and an article both say Add Page.
+  it('reads Add Page on an infographic or an article, with no slide menu', () => {
+    for (const kind of [undefined, 'article'] as const) {
+      const c = contents({ lastPage: { id: 'a', kind } as never });
+      render(<ContentsAddPage contents={c} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Add Page' }));
+      expect(c.addLike).toHaveBeenCalledWith();
+      expect(screen.queryByRole('button', { name: 'More ways to add a slide' })).toBeNull();
+      cleanup();
+    }
+  });
+
+  // pages-mode.md "A new slide's layout": Add Slide's menu keeps Add Blank Slide.
+  it('offers Add Slide and Add Blank Slide in Add Slide’s menu on a deck', async () => {
+    const c = contents();
+    render(<ContentsAddPage contents={c} />);
+    const chevron = screen.getByRole('button', { name: 'More ways to add a slide' });
+    expect(chevron.getAttribute('aria-haspopup')).toBe('menu');
+    fireEvent.click(chevron);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Add Blank Slide' }));
+    expect(c.addLike).toHaveBeenLastCalledWith({ blank: true });
+    expect(screen.queryByRole('menuitem', { name: 'Add Blank Slide' })).toBeNull();
+    fireEvent.click(chevron);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Add Slide' }));
+    expect(c.addLike).toHaveBeenLastCalledWith();
+  });
+
+  it('disables Add Slide’s menu with it at the page limit', () => {
+    render(<ContentsAddPage contents={contents({ full: true })} />);
+    const chevron = screen.getByRole('button', { name: 'More ways to add a slide' });
+    expect(chevron.hasAttribute('disabled')).toBe(true);
   });
 
   it('is disabled at the page limit, and shows nothing to a Participant or a Viewer', () => {

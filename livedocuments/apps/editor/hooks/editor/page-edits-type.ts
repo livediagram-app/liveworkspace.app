@@ -18,7 +18,8 @@ export type PageEdits = SharedPageEdits<Page> &
     // Another page like this one, right after it (the + beside a page): its kind and shape.
     // Absent at the page limit.
     // Right after `after` (Contents' page here) when given, else right after `pageId`.
-    addPageLike?: (pageId: string, after?: string) => void;
+    // `blank` (Add Blank Slide): a slide added empty, with no layout (pages-mode.md "A new slide's layout").
+    addPageLike?: (pageId: string, after?: string, opts?: { blank?: boolean }) => void;
     // Describe a Page (docs/specs/007-editor/describe-a-page.md): the page the api drafted, made as Add Page makes the
     // next one (right after `after`, else the page someone is on), laid out and written through the agents' engine, one
     // edit. False when it could not land. Absent at the page limit.
