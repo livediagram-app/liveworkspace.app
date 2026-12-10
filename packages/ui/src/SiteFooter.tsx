@@ -48,6 +48,9 @@ const columns = ({
       // The app's own Explorer Home, on its own address (liveworkspace/docs/specs/004-index/one-explorer.md).
       { href: explorerHomeHref(app), label: 'Explorer' },
       ...(buildWithAi ? [{ href: '/ai', label: 'Build with AI' }] : []),
+      // The template hub, every built-in template with a page of its own (each product's
+      // docs/specs/019-marketing/marketing-site.md "Template pages").
+      { href: '/templates', label: 'Templates' },
       // This app's own comparisons (packages/comparisons/README.md).
       { href: '/alternatives', label: 'Comparison' },
       // The public gallery of shared documents (livediagram's docs/specs/025-community/community.md), unless
