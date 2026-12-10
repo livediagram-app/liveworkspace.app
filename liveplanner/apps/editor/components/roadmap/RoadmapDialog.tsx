@@ -299,6 +299,8 @@ export function RoadmapDialog({
       putRoadmap(roadmap);
     } catch {
       putRoadmap(before);
+      // The preview's heading goes back with the field, not left on the title that did not save.
+      setTyped(null);
       setSaveFailed(true);
     }
   }

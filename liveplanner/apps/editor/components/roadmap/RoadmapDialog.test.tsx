@@ -300,6 +300,19 @@ describe('Published', () => {
     expect(chip('Labels').getAttribute('aria-checked')).toBe('false');
   });
 
+  it('puts the title back, in the field and the preview, when its save fails', async () => {
+    await open({ roadmaps: [live({ title: 'Kept' })] });
+    client.saveRoadmap.mockRejectedValue(new Error('no'));
+    const title = screen.getByLabelText<HTMLInputElement>('Title');
+    fireEvent.change(title, { target: { value: 'Not Saved' } });
+    fireEvent.blur(title);
+    expect(await screen.findByText('Couldn’t save. Try again.')).toBeTruthy();
+    expect(title.value).toBe('Kept');
+    const preview = document.querySelector('[data-roadmap-preview]')!;
+    await waitFor(() => expect(preview.textContent).toContain('Kept'));
+    expect(preview.textContent).not.toContain('Not Saved');
+  });
+
   it('selects the link to copy by hand without a clipboard', async () => {
     await open({ roadmaps: [live()] });
     writeText.mockRejectedValue(new Error('denied'));
