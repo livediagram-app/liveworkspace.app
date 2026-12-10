@@ -8,17 +8,19 @@ The source is IS-Net general use (xuebinqin/DIS, Apache-2.0), in the ONNX form r
 3. stores every Conv weight as uint8 per output channel beside a DequantizeLinear node. The download is about a quarter
    of the float32 file, and every Conv still runs in float32: activations are never quantized (dynamic quantization
    left blotches on busy backgrounds, measured on the 20 test pictures);
-4. splits the file into parts under the 25 MiB Workers Static Assets limit, and prints each part's SHA-256 for
-   `lib/remove-background/model-files.ts`.
+4. writes the whole file as `isnet-general-use-w8-<sha256>.onnx` and prints its size and SHA-256, the entry for
+   `media-models.json`. The file goes in the media service's bucket, never in git
+   (liveworkspace/docs/specs/006-media/models.md); liveworkspace/apps/media/scripts/upload-models.mjs puts it there.
 
 Run it with Python 3.9+ and `pip install onnx==1.19.1 numpy==2.0.2`:
 
     python3 build_model.py <out-dir>
 
-The same inputs give the same bytes, so the parts' hashes check a rebuild.
+The same inputs give the same bytes, so the hash checks a rebuild.
 """
 
 import hashlib
+import json
 import os
 import sys
 import urllib.request
@@ -30,7 +32,6 @@ from onnx import helper, numpy_helper
 SOURCE_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx"
 SOURCE_SHA256 = "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a"
 NAME = "isnet-general-use-w8"
-PART_BYTES = 24 * 1024 * 1024
 
 
 def sha256(data: bytes) -> str:
@@ -119,12 +120,11 @@ def main() -> None:
     count = quantize_conv_weights(model)
     onnx.checker.check_model(model)
     data = model.SerializeToString()
-    print(f"{count} weights, {len(data)} bytes, sha256 {sha256(data)}")
-    for i in range(0, len(data), PART_BYTES):
-        part = data[i:i + PART_BYTES]
-        path = os.path.join(out, f"{NAME}.part{i // PART_BYTES + 1}.bin")
-        open(path, "wb").write(part)
-        print(os.path.basename(path), len(part), sha256(part))
+    digest = sha256(data)
+    path = os.path.join(out, f"{NAME}-{digest}.onnx")
+    open(path, "wb").write(data)
+    print(f"{count} weights")
+    print(json.dumps({"file": os.path.basename(path), "bytes": len(data), "sha256": digest}))
 
 
 if __name__ == "__main__":

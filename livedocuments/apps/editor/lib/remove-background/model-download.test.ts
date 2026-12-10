@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { ModelDownloadError, downloadModel } from './model-download';
-import { MODEL_BYTES, MODEL_PARTS, type ModelPart } from './model-files';
+import { MODEL_BYTES, MODEL_PARTS, MODELS_PATH, type ModelPart } from './model-files';
 
 // docs/specs/009-elements/remove-background.md "The model": Cache Storage first, streamed fetches checked by hash.
 
@@ -138,9 +138,13 @@ describe('downloadModel', () => {
   });
 });
 
-describe('the shipped parts', () => {
-  it('are each under the 25 MiB static asset limit and add up to the model', () => {
-    for (const part of MODEL_PARTS) expect(part.bytes).toBeLessThan(25 * 1024 * 1024);
+describe('the shipped model', () => {
+  it('is one file on the media route, named by its own hash, as media-models.json says', () => {
+    expect(MODEL_PARTS).toHaveLength(1);
+    const [model] = MODEL_PARTS;
+    expect(model!.url).toBe(`${MODELS_PATH}/isnet-general-use-w8-${model!.sha256}.onnx`);
+    expect(model!.url.startsWith('/api/media/models/')).toBe(true);
+    expect(model!.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(MODEL_BYTES).toBe(46_535_900);
   });
 });
