@@ -63,6 +63,11 @@ register livehuddle's client). Outside `dev`, run `corepack pnpm db:migrate:loca
 service's local rows: the eight run in one process and keep one state folder, which each service's
 `.wrangler/state` links to ([packages/local-workers](../docs/structure.md)).
 
+The media Worker also serves the models editors download (`/api/media/models/<file>`,
+[docs/specs/006-media/models.md](docs/specs/006-media/models.md)), which are not in the repository. Seed its local
+bucket once with `node liveworkspace/apps/media/scripts/upload-models.mjs livedocuments/apps/editor/media-models.json --local`
+from the monorepo root; deploys put them into the real buckets themselves.
+
 Locally, emails aren't sent. Each code email is printed in the accounts Worker's output. Turnstile
 uses Cloudflare's always-pass test keys.
 
