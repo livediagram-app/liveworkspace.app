@@ -79,12 +79,12 @@ Under **Edit Any Page** one more switch shows: **Remove Verification When AI Edi
   Choose a level, and under **Edit Any Page** whether to remove verification. Press **Save**.
 </Step>
 
-Only an Editor sees **AI Editing**, and no agent, token or command can change it. A Participant's or a Viewer's agent, or a read-only token, never writes, whatever the level. Agents read the level from `get_knowledge_context` (the CLI's `context`), so they know whether to write or suggest. A refused write names the setting and tells the agent to use `suggest_knowledge_edit`.
+Only an Editor sees **AI Editing**. An Editor's own agent, connected with a full token, can change it too, but only when you ask it to (for example "let Claude edit the pages here"): it uses `set_knowledge_ai_editing` (the CLI's `liveknowledge ai-editing`), or sets the level as it makes a new Knowledgebase. A Participant's or a Viewer's agent, or a read-only token, is refused and told why, so an agent never gives itself more than its person has. Each change shows in the Knowledgebase's **History** as **AI Editing Changed**, made by the agent for its person (for example "To Edit Any Page, was Suggest Edits Only"), and in the team's Audit Log. The next write follows the new level at once. A Participant's or a Viewer's agent, or a read-only token, never writes, whatever the level. Agents read the level from `get_knowledge_context` (the CLI's `context`), so they know whether to write or suggest. A refused write names the setting and tells the agent to use `suggest_knowledge_edit`.
 
 ## What an Agent Never Does
 
 - It never verifies a page. A page an agent creates is **Never Verified**.
-- No MCP tool or CLI command changes the Review Period, AI Editing or Knowledgebase Style. An Editor sets them in the app.
+- It never changes AI Editing on its own: only when its person asks, and only for an Editor. No MCP tool or CLI command changes the Knowledgebase Style; an Editor sets it in the app.
 - It never sees the team's AI key, if it added one.
 - It never reaches a Knowledgebase kept Offline.
 
