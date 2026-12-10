@@ -134,7 +134,7 @@ h1{font-size:3.1em;font-weight:700;line-height:1.06;letter-spacing:-.03em;margin
 .byline{display:flex;align-items:center;gap:12px;margin:0 0 32px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:${ui};font-size:13.5px;line-height:1.5;color:var(--muted)}
 .byline strong{color:var(--ink);font-weight:600}
 .writer-mark{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--accent) var(--tint),var(--bg));color:var(--ink);font-size:13px;font-weight:600}
-.home{text-align:center}.home .writing{text-align:left}
+.home{text-align:center}.home .writing{text-align:left}.home .icon .art{margin-inline:auto}
 .eyebrow{margin:0 0 14px;font-family:${ui};font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .home h1{font-size:3.6em}
 .home-meta{margin:0 0 28px;font-family:${ui};font-size:13.5px;color:var(--muted)}
