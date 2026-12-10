@@ -236,13 +236,6 @@ export default function NewProjectPage() {
     );
     // A Retry re-runs the create, not the preference write below.
     lastCreateArgs.current = { kind: templateKind, settings, ids: { projectId, tabId } };
-    // Named after its template ("Sprint Board"), numbered past a recent plan of the same name ("Sprint Board 2");
-    // renamed in the editor (docs/specs/007-editor/templates-by-mode.md "The project's name"). A Retry keeps the name
-    // the first attempt gave.
-    const projectName =
-      (retrying && lastName.current) ||
-      giveDefaultName(defaultNameForTemplate(templateKind), Date.now());
-    lastName.current = projectName;
     markNameConfirmed();
     // Never create as the 'pending' placeholder — see resolveSelf above.
     const settleIdentity = resolveSelf;
@@ -261,6 +254,14 @@ export default function NewProjectPage() {
           debugLog(`[new] background identity failed: ${String(err)}`),
         );
       }
+      // Named after its template ("Sprint Board"), numbered past a recent plan of the same name ("Sprint Board 2");
+      // renamed in the editor (docs/specs/007-editor/templates-by-mode.md "The project's name"). A Retry keeps the
+      // name the first attempt gave. Given only now, after a first visit's guest token: fetching one leaves the page
+      // and runs this create again on the way back, and a name given before it would number the plan past itself.
+      const projectName =
+        (retrying && lastName.current) ||
+        giveDefaultName(defaultNameForTemplate(templateKind), Date.now());
+      lastName.current = projectName;
       // The template's tabs, card types and example cards, or one blank tab (lib/new-project-content.ts).
       const { tabs, tab, itemTypes, seedItems } = await newProjectContent({
         templateKind,
