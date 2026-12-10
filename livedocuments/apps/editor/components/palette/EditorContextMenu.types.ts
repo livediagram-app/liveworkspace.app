@@ -81,6 +81,10 @@ export type EditorContextMenuProps = {
   // clear the picked image back to a placeholder.
   onOpenImagePicker: (elementId: string) => void;
   onRemoveImage: (elementId: string) => void;
+  // Remove Background and Restore Original (docs/specs/009-elements/remove-background.md): absent where the picture
+  // may not change (a Participant, a Viewer, an embed), so their tile is not drawn.
+  onRemoveBackground?: (elementId: string) => void;
+  onRestoreOriginal?: (elementId: string) => void;
   // Write an image's alt text, cleaned (docs/specs/009-elements/images.md "Alt text").
   onSetImageAlt: (elementId: string, typed: string) => void;
   // Clear the link off the selected element (docs/specs/009-elements/link-cards.md link-card "Remove Link").

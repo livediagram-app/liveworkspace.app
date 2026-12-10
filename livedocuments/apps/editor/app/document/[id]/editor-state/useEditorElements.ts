@@ -4,6 +4,7 @@ import { restingTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaul
 import { checklistDeltaFor, pageSnapBoxes } from '@livedocuments/document';
 import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
 import { useEditorImages } from '@/hooks/canvas/useEditorImages';
+import { useRemoveBackground } from '@/hooks/canvas/useRemoveBackground';
 import { useElementSelectionActions } from '@/hooks/canvas/useElementSelectionActions';
 import { useShapeDrawing } from '@/hooks/canvas/useShapeDrawing';
 import { useElementHelpers } from '../useElementHelpers';
@@ -141,6 +142,17 @@ export function useEditorElements({
     documentId,
     ownerId: selfParticipant.id,
     sessionShareCode,
+  });
+
+  // Remove Background and Restore Original (docs/specs/009-elements/remove-background.md "Share roles"): offered where
+  // the picker opens, so a locked image takes them and an embed does not.
+  const { removeBackground, restoreOriginal } = useRemoveBackground({
+    allowed: !!imageContext?.onOpenPicker,
+    elements: () => activeTab.elements,
+    commitPicture: (mapElements) => commit(mapElements, { picture: true }),
+    ownerId: selfParticipant.id,
+    documentId,
+    shareCode: sessionShareCode,
   });
 
   // --- Element CRUD --------------------------------------------------------
@@ -287,6 +299,8 @@ export function useEditorElements({
     applyImageToElement,
     removeImageFromElement,
     setImageAlt,
+    removeBackground,
+    restoreOriginal,
     refreshRecentImages,
     closeImagePicker,
     pageSnapBoxList,
