@@ -3,9 +3,7 @@
 // upgrade. The largest resource: every sub-path
 // under a document id lives here.
 
-import { redactCommentAuthorIds } from '../comments';
-import { redactTabForCommunity } from '@liveworkspace/community/app';
-import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
+import { tabForReader } from './tab-for-reader';
 import { deleteTabRow, getDocument, getDocumentForSave, getTab } from '../db';
 import { indexFor } from '../index-service';
 import { conflict, forbidden, json, noContent, notFound } from '../responses';
@@ -138,27 +136,10 @@ export async function handleDocumentSubresources(
       if (!tab) return notFound();
       // An agent's read shows it on this tab (docs/specs/024-agents/agent-presence.md "Presence").
       refreshAfterRead(ctx, existing, tabId, owner);
-      // Blank other people's comment author ids before handing the tab
-      // to a non-owner: a visitor should only ever see their OWN author
-      // id (so they can delete-own), never another participant's owner
-      // id. The document owner sees everything (viewerId === ownerId is a
-      // no-op). Same anti-claim posture as redactOwner on the document.
-      //
-      // A Community visitor gets the board without its conversation or its people
-      // (docs/specs/025-community/community.md, @liveworkspace/community/app redact.ts).
+      // The tab as this reader may see it (tab-for-reader.ts): other people's ids blanked, a Community visit's
+      // conversation and people gone.
       const communityVisit = owner !== existing.ownerId && grant.community;
-      const safe =
-        owner === existing.ownerId
-          ? tab
-          : communityVisit
-            ? // Nor which other item a connected tab stands for (connected-tabs.md).
-              { ...redactTabForCommunity(tab), connection: undefined }
-            : // A Viewer reads names, not other people's ids (share-roles.md "Ids a Viewer sees").
-              peopleForReader(
-                { ...tab, elements: redactCommentAuthorIds(tab.elements, owner) },
-                grant.role,
-                owner,
-              );
+      const safe = tabForReader(tab, { owner, documentOwnerId: existing.ownerId, grant });
       if (view) return answerTabView(ctx, view, existing, safe, owner);
       // docs/specs/013-workspace/explorer-home.md "Opens": the reader's own open, for their Home and Most Used, at the
       // index. Only when the editor declares this read an open: a resync, a duplicate, Take Offline, the Drive

@@ -11,7 +11,7 @@ export { buildViewModel, headerFactsOf, type ViewContext, type ViewModel } from 
 export { headerLine, type HeaderFacts } from './header';
 export { renderView, type ViewRequest } from './render-view';
 export { overviewView, editedAge, type OverviewTabInput } from './overview';
-export { diffView } from './diff';
+export { diffView, tabChanges, type TabChange, type TabFieldChange } from './diff';
 export { PERSON_ID_FIELDS } from './show';
 export { commentHosts, threadListingLines } from './comments';
 export { selectionReference } from './selection-reference';

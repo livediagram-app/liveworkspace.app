@@ -103,6 +103,7 @@ export function SnapshotsDialog({
                   await state.remove(snapshot.id);
                   setConfirm(null);
                 }}
+                onCompare={door.compare ? () => door.compare!(snapshot) : undefined}
               />
             ))}
           </ul>

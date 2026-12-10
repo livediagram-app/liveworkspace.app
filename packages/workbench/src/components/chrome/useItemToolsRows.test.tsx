@@ -4,7 +4,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import type { HistoryExtras } from '@liveworkspace/explorer';
+import type { HistoryExtras, HistoryPin } from '@liveworkspace/explorer';
 import { usePublishItemVersions, useToolsDoorItems } from './tools-door';
 import {
   historyMode,
@@ -68,6 +68,7 @@ function Rows(props: {
   offline?: ItemToolsOffline | null;
   history?: ItemHistoryHost | null;
   snapshots?: ItemSnapshotsHost | null;
+  usePins?: () => readonly HistoryPin[];
 }) {
   const dialog = useItemToolsRows({ app: 'livediagram', history: null, ...props });
   const items = useToolsDoorItems();
@@ -169,6 +170,26 @@ describe('History with Snapshots in it (owner, 2026-11-17)', () => {
     expect(dialog.textContent).toContain('Pinned Launch');
     fireEvent.click(screen.getByRole('button', { name: 'Close History' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it("lays the app's own pins on the timeline, beside the snapshots and without them", () => {
+    const pins: HistoryPin[] = [
+      { key: 'change:c1', at: 2, counts: 'event', render: () => <p>AI change pinned</p> },
+    ];
+    const usePins = () => pins;
+    const { unmount } = render(
+      <Rows signedIn history={HISTORY} snapshots={SNAPSHOTS} usePins={usePins} />,
+    );
+    fireEvent.click(row('History'));
+    const both = screen.getByRole('dialog', { name: 'Item History' }).textContent;
+    expect(both).toContain('Pinned Launch');
+    expect(both).toContain('AI change pinned');
+    unmount();
+    render(<Rows signedIn history={HISTORY} usePins={usePins} />);
+    fireEvent.click(row('History'));
+    expect(screen.getByRole('dialog', { name: 'Item History' }).textContent).toContain(
+      'AI change pinned',
+    );
   });
 
   it('shows the timeline alone where there are no snapshots to take', () => {

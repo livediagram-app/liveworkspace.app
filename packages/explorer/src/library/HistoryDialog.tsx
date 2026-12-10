@@ -208,7 +208,7 @@ export function HistoryDialog({
           events={events}
           item={item}
           now={now}
-          count={summary.count}
+          count={summary.count + pins.filter((p) => p.counts === 'event').length}
           more={more}
           people={summary.people}
           viewerId={viewerId}

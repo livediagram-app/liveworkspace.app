@@ -67,6 +67,7 @@ const api = (list: SnapshotListResponse): SnapshotsApi => ({
   take: async () => snap(),
   remove: async () => undefined,
   revert: async () => ({ snapshotId: 's_1', safetySnapshotId: 's_x', generation: 1 }),
+  read: async () => ({ snapshot: snap(), text: '' }),
 });
 
 // The page as an editor mounts it: the provider, answering whether this person may upgrade the owner.

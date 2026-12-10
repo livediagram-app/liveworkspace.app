@@ -41,6 +41,8 @@ export type SnapshotListResponse = {
   retention?: SnapshotRetentionInfo;
 };
 export type SnapshotTakeResponse = { snapshot: SnapshotSummary };
+/** One snapshot read whole (SN46): its summary and the item's file it holds, for an app's compare view. */
+export type SnapshotReadResponse = { snapshot: SnapshotSummary; text: string };
 export type SnapshotRevertResponse = {
   reverted: { snapshotId: string; safetySnapshotId: string; generation: number };
 };

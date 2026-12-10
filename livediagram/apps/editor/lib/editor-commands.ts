@@ -89,6 +89,9 @@ export type CommandContext = {
   // Can this deployment read a photographed wall (docs/specs/021-event-storming/event-storming.md Phase 8)? False
   // without a model key, where the verb would be an offer nobody can accept.
   photoImportAvailable: boolean;
+  // A stored canvas this session can read in full (docs/specs/013-workspace/compare-versions.md "Where it opens"):
+  // not offline, embedded, in a workbench or a Community copy. Offers Compare Versions, view-safe.
+  canCompare?: boolean;
 };
 
 // The handlers the commands call. Injected by useEditorCommands; each is the
@@ -131,6 +134,8 @@ export type CommandHandlers = {
   // flip the palette's switch runs.
   // Open the wall-photo reader (docs/specs/021-event-storming/event-storming.md Phase 8).
   openPhotoImport: () => void;
+  // Compare Versions on the open tab, from its newest version (compare-versions.md).
+  openCompare?: () => void;
 };
 
 // The canvas tools reachable from search, in the tool dropdown's own order.
@@ -273,6 +278,15 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
     },
     ...toolCommands(ctx, h),
   ];
+  // View-safe: it draws two versions and changes nothing; a Viewer may compare what they can already see.
+  if (ctx.canCompare && h.openCompare)
+    viewSafe.push({
+      id: 'compare-versions',
+      name: 'Compare Versions…',
+      keywords:
+        'compare versions diff difference changes history before after snapshot what changed',
+      run: h.openCompare,
+    });
   if (ctx.isReadOnly) return viewSafe;
 
   const out: EditorCommand[] = [];

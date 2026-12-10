@@ -36,6 +36,7 @@ function handlers(): CommandHandlers {
     openShortcuts: vi.fn(),
     setTool: vi.fn(),
     openPhotoImport: vi.fn(),
+    openCompare: vi.fn(),
   };
 }
 
@@ -487,5 +488,20 @@ describe('buildEditorCommands — locked tab', () => {
     expect(ids(base)).not.toContain('tool:avatar');
     expect(ids({ ...base, isReadOnly: true })).not.toContain('tool:avatar');
     expect(ids({ ...base, canvasTool: 'avatar' })).not.toContain('tool:avatar');
+  });
+});
+
+describe('buildEditorCommands: Compare Versions (compare-versions.md "Where it opens")', () => {
+  it('offers it, view-safe, on a stored canvas read in full, and runs the compare handler', () => {
+    expect(ids(base)).not.toContain('compare-versions');
+    expect(ids({ ...base, canCompare: true })).toContain('compare-versions');
+    expect(ids({ ...base, canCompare: true, isReadOnly: true })).toContain('compare-versions');
+    const h = handlers();
+    const command = buildEditorCommands({ ...base, canCompare: true }, h).find(
+      (c) => c.id === 'compare-versions',
+    )!;
+    expect(command.name).toBe('Compare Versions…');
+    command.run();
+    expect(h.openCompare).toHaveBeenCalled();
   });
 });

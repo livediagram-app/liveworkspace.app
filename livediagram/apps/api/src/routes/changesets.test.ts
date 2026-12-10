@@ -512,6 +512,79 @@ describe('the history and one changeset', () => {
   });
 });
 
+// Compare Versions' "Before a change" (docs/specs/013-workspace/compare-versions.md, CV9, CV27).
+describe('the tab before a change', () => {
+  it('answers the tab as its revert would leave it, writing nothing', async () => {
+    quiet();
+    const { db } = await setUp();
+    const written = await (
+      await submit(db, {
+        operations: [
+          { op: 'set', target: 'a', fields: { label: 'z' } },
+          { op: 'rm', target: 'b' },
+        ],
+      })
+    ).json<{ changeset: { id: string } }>();
+    const res = await call(db, 'GET', `/api/documents/D/changesets/${written.changeset.id}/before`);
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      changeset: { id: string };
+      tab: { id: string; elements: Element[] };
+      kept: number;
+    }>();
+    expect(body.changeset.id).toBe(written.changeset.id);
+    expect(body.kept).toBe(0);
+    expect(body.tab.id).toBe('t1');
+    expect(body.tab.elements.map((e) => [e.id, (e as { label?: string }).label])).toEqual([
+      ['a', 'a'],
+      ['b', 'b'],
+    ]);
+    // Written nowhere: the stored tab still has the change.
+    expect(stored(db).map((e) => e.id)).toEqual(['a']);
+    expect(records(db)).toHaveLength(1);
+  });
+
+  it('keeps what changed since, and answers a Viewer too', async () => {
+    quiet();
+    const { db } = await setUp();
+    const written = await (
+      await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] })
+    ).json<{ changeset: { id: string } }>();
+    await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'later' } }] });
+    testShareLink(db, 'D', 'VIEWCODE', 'view');
+    const res = await call(
+      db,
+      'GET',
+      `/api/documents/D/changesets/${written.changeset.id}/before`,
+      undefined,
+      { owner: 'guest', headers: { 'X-Share-Code': 'VIEWCODE' } },
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{ tab: { elements: Element[] }; kept: number }>();
+    expect(body.kept).toBe(1);
+    expect((body.tab.elements[0] as { label?: string }).label).toBe('later');
+  });
+
+  it('reads as missing for another tab through a tab-scoped link, and for an unknown change', async () => {
+    quiet();
+    const { db } = await setUp();
+    const written = await (
+      await submit(db, { operations: [{ op: 'rm', target: 'b' }] })
+    ).json<{ changeset: { id: string } }>();
+    testShareLink(db, 'D', 'TABCODE', 'view', 'other');
+    const scoped = await call(
+      db,
+      'GET',
+      `/api/documents/D/changesets/${written.changeset.id}/before`,
+      undefined,
+      { owner: 'guest', headers: { 'X-Share-Code': 'TABCODE' } },
+    );
+    expect(scoped.status).toBe(404);
+    const unknown = await call(db, 'GET', '/api/documents/D/changesets/cs_0000000000/before');
+    expect(unknown.status).toBe(404);
+  });
+});
+
 describe('who a list credits (CS49)', () => {
   type Listed = { author: { name: string }; agent: boolean; agentName?: string; credit?: string };
   // A document whose owner has no profile, only an account (or not even a name there), touched only by an agent.

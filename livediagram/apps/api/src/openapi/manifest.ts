@@ -581,6 +581,18 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 401, 403, 404, 409, 410, 413],
   },
   {
+    method: 'GET',
+    path: '/documents/{id}/changesets/{changesetId}/before',
+    segment: 'documents',
+    tag: 'Changesets',
+    summary:
+      "The changeset's tab as it was before it landed, for Compare Versions: worked out from the revert's own plan, redacted as a tab read is for you. Anyone who may read that tab; a tab-scoped link only for its own tab's changesets.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    responseSchema: { type: 'object' },
+    statuses: [200, 401, 404, 410],
+  },
+  {
     method: 'POST',
     path: '/documents/{id}/tabs/{tabId}/ai-draw',
     segment: 'documents',

@@ -6,6 +6,7 @@
  *  emerald / amber / rose) so cards stay coherent with the product. */
 export const FEATURE_ENTITY_HEX: Record<string, string> = {
   snapshots: '#0d9488',
+  'compare-versions': '#16a34a',
   walkthroughs: '#e11d48',
   automations: '#7e22ce',
   library: '#be185d',

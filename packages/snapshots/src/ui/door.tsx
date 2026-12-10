@@ -7,6 +7,7 @@
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { snapshotsApi, type SnapshotsApi, type SnapshotsApiDeps } from '../client';
+import type { SnapshotSummary } from '../wire';
 
 export type SnapshotsDoor = {
   api: SnapshotsApi;
@@ -14,6 +15,9 @@ export type SnapshotsDoor = {
   noun: string;
   /** The viewer's id, so their own snapshots read "You". */
   viewerId: string | null;
+  /** The app's compare view on this snapshot against now (SN22, SN46; livediagram's Compare versions): each row
+   *  offers Compare when it is given. */
+  compare?: (snapshot: SnapshotSummary) => void;
 };
 
 type DoorContext = { door: SnapshotsDoor } | null;
@@ -33,15 +37,22 @@ export function useItemSnapshotsDoor(input: {
   viewerId: string | null;
   apiFetch: SnapshotsApiDeps['apiFetch'];
   apiHeaders: SnapshotsApiDeps['apiHeaders'];
+  /** The app's compare view (SN22), stable (a module function). */
+  compare?: SnapshotsDoor['compare'];
 }): SnapshotsDoor | null {
-  const { allowed, itemUrl, noun, viewerId, apiFetch, apiHeaders } = input;
+  const { allowed, itemUrl, noun, viewerId, apiFetch, apiHeaders, compare } = input;
   return useMemo(
     () =>
       allowed && itemUrl
-        ? { api: snapshotsApi({ apiFetch, apiHeaders, itemUrl }), noun, viewerId }
+        ? {
+            api: snapshotsApi({ apiFetch, apiHeaders, itemUrl }),
+            noun,
+            viewerId,
+            ...(compare ? { compare } : {}),
+          }
         : null,
     // The host passes stable apiFetch and apiHeaders (module functions, or memoised on who is asking).
-    [allowed, itemUrl, noun, viewerId, apiFetch, apiHeaders],
+    [allowed, itemUrl, noun, viewerId, apiFetch, apiHeaders, compare],
   );
 }
 
@@ -68,6 +79,8 @@ export function useEditorSnapshotsDoor(input: {
     ownerId: string,
     opts: { share: string | null; body?: boolean },
   ) => Promise<HeadersInit>;
+  /** The app's compare view on a snapshot (SN22), stable (a module function). */
+  compare?: SnapshotsDoor['compare'];
 }): SnapshotsDoor | null {
   const ownerId = input.selfId && input.selfId !== 'self' ? input.selfId : null;
   const allowed =
@@ -94,6 +107,7 @@ export function useEditorSnapshotsDoor(input: {
     viewerId: ownerId,
     apiFetch: input.apiFetch,
     apiHeaders: headers,
+    compare: input.compare,
   });
 }
 
