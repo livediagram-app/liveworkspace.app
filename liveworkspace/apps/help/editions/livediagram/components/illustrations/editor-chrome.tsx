@@ -1,7 +1,7 @@
 // livediagram's editor chrome as it stands on a computer (apps/editor/components/chrome and palette), measured off the
 // real editor at 1280 wide and drawn at 0.55 of its size: the logo card and the menu card top-left (the menu button
 // and the mode switch, Diagram / Draw / Workshop), the palette strip (the selection mode with its chevron, then the
-// icon-only categories Shapes, Text, Pen · Diagrams, Containers · Icons, Tech Icons · Library and Search), the corner card
+// icon-only categories Shapes, Text, Pen · Diagrams, Containers · Icons, Tech · Library and Search), the corner card
 // top-right (Share, Sign In), the corner cluster bottom-right (Undo | Redo, Cleanup · Layers · Theme, zoom) and the
 // bottom bar (the tab card, +, Get Started, Tools, Settings, notifications, appearance).
 //

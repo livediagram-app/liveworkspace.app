@@ -71,7 +71,7 @@ export const STRIP_NAMES: Record<StripItem, string> = {
   concepts: 'Diagrams',
   layout: 'Containers',
   icons: 'Icons',
-  tech: 'Tech Icons',
+  tech: 'Tech',
   library: 'Library',
   search: 'Search',
 };

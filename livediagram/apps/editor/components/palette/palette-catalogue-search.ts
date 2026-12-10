@@ -49,8 +49,8 @@ const TECH: Catalogue<TechIconDef> = {
   entries: getLoadedTechIconCatalog,
   id: (t) => t.id,
   name: (t) => t.label,
-  // "tech" is the category's old name (palette-categories `aliases`): its marks are still found by it.
-  keywords: (t) => `${t.keywords} ${t.id} ${t.provider} tech technology`,
+  // The category's names (palette-categories `label` and `aliases`): "tech", "technology" and "tech icons" find its marks.
+  keywords: (t) => `${t.keywords} ${t.id} ${t.provider} tech technology tech icons`,
   tile: techTileDef,
 };
 

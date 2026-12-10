@@ -176,8 +176,8 @@ export const PALETTE_CATEGORIES: {
   },
   {
     id: 'technology',
-    label: 'Tech Icons',
-    aliases: 'Tech Technology',
+    label: 'Tech',
+    aliases: 'Tech Icons Technology',
     group: 2,
     description:
       'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',

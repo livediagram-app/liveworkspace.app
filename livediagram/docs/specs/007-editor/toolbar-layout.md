@@ -65,7 +65,7 @@ under the pointer as a category is switched.
 
   | Mode     | Bar                                                          |
   | -------- | ------------------------------------------------------------ |
-  | Diagram  | Shapes, Text, Pen · Diagrams, Containers · Icons, Tech Icons |
+  | Diagram  | Shapes, Text, Pen · Diagrams, Containers · Icons, Tech       |
   | Workshop | Shapes, Text, Pen · Containers · Ask, Session · Icons · Data |
 
   Media is not a category of its own in either mode: its Image and Avatar close Containers, side by side as one **Pictures** group

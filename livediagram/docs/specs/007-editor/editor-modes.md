@@ -277,7 +277,7 @@ holds.
   it holds the category's own tiles (`tilesForCategory`), so a layout spells
   out only where a mode differs. `boardOnly` keeps a category to
   event-storming boards.
-- **Catalogue categories** (My shapes, Icons, Tech Icons) are
+- **Catalogue categories** (My shapes, Icons, Tech) are
   bodies with their own content and take no tile list.
 - **A body decides presentation only** (a grid, rows with a blurb, Media's
   and Components' collapsed groups); it
@@ -322,7 +322,7 @@ and sets targets.
 | Event Storming    | board   | no       |
 | Icons             | yes     | yes      |
 | Stickers          | no      | yes      |
-| Tech Icons        | yes     | no       |
+| Tech              | yes     | no       |
 | Media             | yes     | yes      |
 | Data              | no      | yes      |
 | Collaborate's six | no      | yes      |

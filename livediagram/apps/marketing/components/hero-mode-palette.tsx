@@ -112,7 +112,7 @@ export const MODE_BAR: Partial<Record<HeroMode, readonly (readonly BarCategory[]
     ],
     [
       { key: 'icons', label: 'Icons', Icon: IconsTabIcon },
-      { key: 'tech', label: 'Tech Icons', Icon: TechTabIcon },
+      { key: 'tech', label: 'Tech', Icon: TechTabIcon },
     ],
   ],
   workshop: [

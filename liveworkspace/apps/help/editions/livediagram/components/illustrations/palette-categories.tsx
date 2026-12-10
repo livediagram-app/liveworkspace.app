@@ -12,7 +12,7 @@ import { Flyout } from './palette-flyout';
 const CATEGORY: Record<string, { item: StripItem; blurb: string }> = {
   Text: { item: 'write', blurb: 'Words on the canvas: text, notes and comments.' },
   Icons: { item: 'icons', blurb: 'Single-colour glyphs for any idea.' },
-  'Tech Icons': { item: 'tech', blurb: 'Cloud and infrastructure marks for architecture.' },
+  Tech: { item: 'tech', blurb: 'Cloud and infrastructure marks for architecture.' },
 };
 
 /** A category open: the palette strip across the top with the category pressed, and its flyout hanging under it from
@@ -338,7 +338,7 @@ export function TechGrid() {
   ];
   return (
     <Scene w={420} h={262} bg="plain">
-      <PaletteFrame category="Tech Icons" h={244}>
+      <PaletteFrame category="Tech" h={244}>
         <SearchField y={76} text="Search tech" />
         <Label x={76} y={116} size={10} weight={600} tone="accent">
           Tech

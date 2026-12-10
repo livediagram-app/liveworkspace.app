@@ -113,7 +113,7 @@ describe('ToolbarPalette', () => {
       'Diagrams',
       'Containers',
       'Icons',
-      'Tech Icons',
+      'Tech',
     ]);
     // No tiles of their own on the strip: they are in the flyouts.
     expect(within(strip()).queryByRole('button', { name: 'Add Square' })).toBeNull();
@@ -188,7 +188,7 @@ describe('ToolbarPalette', () => {
     expect(barNames()).toContain('Icons');
     // Diagram's Icons is the glyphs alone: no Stickers side to switch to.
     expect(within(openFlyout('Icons')).queryByRole('group', { name: 'Browse' })).toBeNull();
-    expect(barNames()).toContain('Tech Icons');
+    expect(barNames()).toContain('Tech');
     cleanup();
     show({ mode: 'workshop' });
     expect(barNames()).toEqual([
