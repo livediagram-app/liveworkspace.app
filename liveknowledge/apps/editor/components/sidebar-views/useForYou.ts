@@ -67,34 +67,42 @@ export function useForYou(available: boolean): ForYou {
   const running = useRef<AbortController | null>(null);
   const again = useRef(false);
 
-  const read = useCallback(() => {
-    if (!available || !documentId) return;
-    // A read under way finishes first; one more follows it, so the newest change is always read.
-    if (running.current) {
-      again.current = true;
-      return;
-    }
-    const abort = new AbortController();
-    running.current = abort;
-    apiForYou({ ownerId, shareCode }, documentId, abort.signal)
-      .then((body) => {
-        if (!abort.signal.aborted) setServer(body);
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (running.current === abort) running.current = null;
-        if (!abort.signal.aborted) setLoaded(true);
-        if (again.current && !abort.signal.aborted) {
-          again.current = false;
-          read();
-        }
-      });
-  }, [available, documentId, ownerId, shareCode]);
+  const read = useCallback(
+    function readForYou() {
+      if (!available || !documentId) return;
+      // A read under way finishes first; one more follows it, so the newest change is always read.
+      if (running.current) {
+        again.current = true;
+        return;
+      }
+      const abort = new AbortController();
+      running.current = abort;
+      apiForYou({ ownerId, shareCode }, documentId, abort.signal)
+        .then((body) => {
+          if (!abort.signal.aborted) setServer(body);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (running.current === abort) running.current = null;
+          if (!abort.signal.aborted) setLoaded(true);
+          if (again.current && !abort.signal.aborted) {
+            again.current = false;
+            readForYou();
+          }
+        });
+    },
+    [available, documentId, ownerId, shareCode],
+  );
 
-  // Another knowledgebase, or For You gone: nothing of the last one's stays.
-  useEffect(() => {
+  // Another knowledgebase, or For You gone: nothing of the last one's stays (reset while rendering, not in an effect).
+  const heldFor = `${documentId ?? ''}|${available ? 1 : 0}`;
+  const [shownFor, setShownFor] = useState(heldFor);
+  if (shownFor !== heldFor) {
+    setShownFor(heldFor);
     setServer(null);
     setLoaded(false);
+  }
+  useEffect(() => {
     return () => {
       running.current?.abort();
       running.current = null;

@@ -25,7 +25,7 @@ function Harness({ onChange }: { onChange: (v: SidebarView) => void }) {
 
 describe('SidebarViewSwitch', () => {
   it('is one Tab stop that the arrows, Home and End move through', () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(v: SidebarView) => void>();
     render(<Harness onChange={onChange} />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.tabIndex)).toEqual([-1, 0, -1]);

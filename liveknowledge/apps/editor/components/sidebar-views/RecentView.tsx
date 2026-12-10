@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityEntry } from '@liveknowledge/api-schema';
 import { automaticPresenceColour } from '@liveworkspace/settings/presence';
-import { IDENTITY_FILL, identityVars } from '@liveknowledge/ui';
+import { IDENTITY_FILL, identityVars, Tooltip } from '@liveknowledge/ui';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { selectPage } from '@/components/page-tree/select-page';
 import { apiActivity } from '@/lib/api/knowledge';
@@ -45,6 +45,12 @@ function useActivityFeed() {
   const ownerId = useEditorChrome((s) => s.selfParticipant.id);
   const shareCode = useEditorChrome((s) => s.sessionShareCode);
   const [feed, setFeed] = useState<Feed>(START);
+  // Another knowledgebase: its feed starts over (reset while rendering, not in an effect).
+  const [feedFor, setFeedFor] = useState(documentId);
+  if (feedFor !== documentId) {
+    setFeedFor(documentId);
+    setFeed(START);
+  }
   const [loadingMore, setLoadingMore] = useState(false);
   const busy = useRef(false);
 
@@ -84,9 +90,6 @@ function useActivityFeed() {
       .finally(() => setLoadingMore(false));
   }, [documentId, ownerId, shareCode, feed.entries, loadingMore]);
 
-  useEffect(() => {
-    setFeed(START);
-  }, [documentId]);
   useEffect(() => {
     refresh();
     const onFocus = () => refresh();
@@ -141,16 +144,18 @@ function RecentRow({
     <>
       <Who entry={entry} touch={touch} />
       <span className="min-w-0 flex-1">
-        <span
-          title={entry.title}
-          className={`block truncate font-medium ${touch ? 'text-[15px]' : 'text-[13px]'} ${
-            entry.trashed
-              ? 'text-slate-500 line-through decoration-slate-300 dark:text-slate-400 dark:decoration-slate-600'
-              : 'text-slate-900 dark:text-slate-100'
-          }`}
-        >
-          {entry.title || 'Untitled Page'}
-        </span>
+        {/* The full title, for a row too narrow to show it (quiet when it shows whole). */}
+        <Tooltip label={entry.title || 'Untitled Page'}>
+          <span
+            className={`block truncate font-medium ${touch ? 'text-[15px]' : 'text-[13px]'} ${
+              entry.trashed
+                ? 'text-slate-500 line-through decoration-slate-300 dark:text-slate-400 dark:decoration-slate-600'
+                : 'text-slate-900 dark:text-slate-100'
+            }`}
+          >
+            {entry.title || 'Untitled Page'}
+          </span>
+        </Tooltip>
         <span
           className={`mt-px block truncate text-slate-600 dark:text-slate-400 ${touch ? 'text-[13px]' : 'text-xs'}`}
         >
@@ -158,13 +163,16 @@ function RecentRow({
           {entry.trashed ? ' · In the Trash' : ''}
         </span>
       </span>
-      <time
-        dateTime={new Date(entry.at).toISOString()}
-        title={longWhen(entry.at)}
-        className="shrink-0 self-start pt-0.5 text-[11px] tabular-nums text-slate-500 dark:text-slate-400"
-      >
-        {shortWhen(entry.at, now)}
-      </time>
+      {/* The full date and time in a tooltip; a screen reader hears it in place of the short form. */}
+      <Tooltip label={longWhen(entry.at)}>
+        <time
+          dateTime={new Date(entry.at).toISOString()}
+          className="shrink-0 self-start pt-0.5 text-[11px] tabular-nums text-slate-500 dark:text-slate-400"
+        >
+          <span aria-hidden="true">{shortWhen(entry.at, now)}</span>
+          <span className="sr-only">{longWhen(entry.at)}</span>
+        </time>
+      </Tooltip>
     </>
   );
   const shape = `flex w-full items-center gap-2.5 rounded-lg px-2 text-left ${touch ? 'min-h-14 py-2' : 'min-h-11 py-1.5'}`;

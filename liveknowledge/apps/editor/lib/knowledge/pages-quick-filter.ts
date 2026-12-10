@@ -14,12 +14,15 @@ export type QuickFilterInput = {
   self: string | null;
 };
 
-const countOf = (counts: QuickFilterInput['suggestionCounts'], id: string): number =>
-  !counts
-    ? 0
-    : counts instanceof Map
-      ? (counts.get(id) ?? 0)
-      : ((counts as Record<string, number>)[id] ?? 0);
+const isCountMap = (
+  counts: NonNullable<QuickFilterInput['suggestionCounts']>,
+): counts is ReadonlyMap<string, number> => counts instanceof Map;
+
+const countOf = (counts: QuickFilterInput['suggestionCounts'], id: string): number => {
+  if (!counts) return 0;
+  if (isCountMap(counts)) return counts.get(id) ?? 0;
+  return counts[id] ?? 0;
+};
 
 /** Each filter's pages. */
 export function quickFilterSets(

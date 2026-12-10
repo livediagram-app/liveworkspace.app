@@ -4,7 +4,7 @@
 // first, in folding groups; each row says what it is and why it is here, and offers one action and Snooze. With a
 // mouse the two show on the row's hover or focus, their room always kept; on a touch screen the action is always there
 // and Snooze is in the row's "…".
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { useKnowledgeActions } from '@/components/knowledge/usePageKnowledge';
 import { useAskSession } from '@/components/ask/useAskSession';
@@ -29,7 +29,7 @@ import {
 import { wantTitleFocus } from '@/lib/page-title-focus';
 import { track } from '@/lib/telemetry';
 import { questionKey } from '@liveknowledge/knowledge';
-import { HoverCard } from '@liveknowledge/ui';
+import { HoverCard, Tooltip } from '@liveknowledge/ui';
 import {
   MenuActionRow,
   PortalMenu,
@@ -215,8 +215,8 @@ function ForYouRow({
   active: boolean;
   actions: ReturnType<typeof useForYouActions>;
 }) {
-  const [menu, setMenu] = useState(false);
-  const moreRef = useRef<HTMLButtonElement>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const menu = menuAnchor !== null;
   const action = item.kind === 'question' && !actions.canWrite ? null : item.action;
   const snoozes = item.counts || item.kind === 'watching';
   // The whole row opens the page; its buttons are its own, laid over it so the row is one target and never a
@@ -229,36 +229,41 @@ function ForYouRow({
         touch ? 'min-h-14 py-2' : 'min-h-11 py-1.5'
       } ${active ? 'bg-slate-200/60 dark:bg-slate-800/70' : 'hover:bg-slate-200/50 focus-within:bg-slate-200/50 dark:hover:bg-slate-800/60 dark:focus-within:bg-slate-800/60'}`}
     >
-      <button
-        type="button"
-        onClick={() => actions.act(item, 'row')}
-        aria-current={active ? 'page' : undefined}
-        className="absolute inset-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
-        aria-label={item.reason ? `${item.title}, ${item.reason}` : item.title}
-      />
-      <Tile kind={item.kind} />
-      <span className="pointer-events-none min-w-0 flex-1">
-        <span
-          title={item.title}
-          className={`block truncate font-medium text-slate-900 dark:text-slate-100 ${touch ? 'text-[15px]' : 'text-[13px]'}`}
-        >
-          {item.title}
-        </span>
-        {item.reason ? (
-          <span
-            className={`mt-px block truncate text-slate-600 dark:text-slate-400 ${touch ? 'text-[13px]' : 'text-xs'}`}
-          >
-            {item.fresh ? (
+      {/* The full title, for a row too narrow to show it: on hover and on the row's keyboard focus. The row's button
+          sits inside, laid over the whole row (the li holds its position), so pointing anywhere but the actions counts. */}
+      <Tooltip label={item.title}>
+        <span className="flex min-w-0 flex-1 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => actions.act(item, 'row')}
+            aria-current={active ? 'page' : undefined}
+            className="absolute inset-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
+            aria-label={item.reason ? `${item.title}, ${item.reason}` : item.title}
+          />
+          <Tile kind={item.kind} />
+          <span className="pointer-events-none min-w-0 flex-1">
+            <span
+              className={`block truncate font-medium text-slate-900 dark:text-slate-100 ${touch ? 'text-[15px]' : 'text-[13px]'}`}
+            >
+              {item.title}
+            </span>
+            {item.reason ? (
               <span
-                role="img"
-                aria-label="New"
-                className="mr-1 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-brand-600 align-middle dark:bg-brand-400"
-              />
+                className={`mt-px block truncate text-slate-600 dark:text-slate-400 ${touch ? 'text-[13px]' : 'text-xs'}`}
+              >
+                {item.fresh ? (
+                  <span
+                    role="img"
+                    aria-label="New"
+                    className="mr-1 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-brand-600 align-middle dark:bg-brand-400"
+                  />
+                ) : null}
+                {item.reason}
+              </span>
             ) : null}
-            {item.reason}
           </span>
-        ) : null}
-      </span>
+        </span>
+      </Tooltip>
       {touch ? (
         <span className="relative flex shrink-0 items-center gap-1">
           {action ? (
@@ -272,12 +277,11 @@ function ForYouRow({
           ) : null}
           {snoozes ? (
             <button
-              ref={moreRef}
               type="button"
               aria-label={`More for ${item.title}`}
               aria-haspopup="menu"
               aria-expanded={menu}
-              onClick={() => setMenu(true)}
+              onClick={(e) => setMenuAnchor(e.currentTarget)}
               className={`${ICON_BUTTON} h-11 w-11`}
             >
               <RowMoreIcon />
@@ -285,9 +289,9 @@ function ForYouRow({
           ) : null}
           {menu ? (
             <PortalMenu
-              anchor={moreRef.current}
+              anchor={menuAnchor}
               placement="below"
-              onClose={() => setMenu(false)}
+              onClose={() => setMenuAnchor(null)}
               label={`More for ${item.title}`}
             >
               <MenuActionRow
@@ -295,7 +299,7 @@ function ForYouRow({
                 label="Snooze Until Monday"
                 icon={<SnoozeIcon />}
                 onClick={() => {
-                  setMenu(false);
+                  setMenuAnchor(null);
                   actions.snooze(item);
                 }}
               />
