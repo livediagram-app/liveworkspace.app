@@ -27,6 +27,11 @@ export const ROUTER_BINDING_CASES: readonly RouterBindingCase[] = [
   { binding: 'WORKSPACE_DRIVE', path: '/api/drive/config', target: '/api/drive/config' },
   { binding: 'WORKSPACE_MEDIA', path: '/api/previews/items/x', target: '/api/previews/items/x' },
   {
+    binding: 'WORKSPACE_MEDIA',
+    path: '/api/media/models/m-0.onnx',
+    target: '/api/media/models/m-0.onnx',
+  },
+  {
     binding: 'WORKSPACE_COMMUNITY',
     path: '/community/sitemap.xml',
     target: '/api/community/sitemap',

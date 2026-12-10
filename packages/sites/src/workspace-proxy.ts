@@ -637,9 +637,16 @@ export const PRODUCTION_PREVIEWS_ORIGIN = 'https://www.liveworkspace.app';
 export const PREVIEWS_PATH = '/api/previews';
 const SHARE_DOOR = /^\/api\/share\/([^/]+)\/(image\.svg|image\.png|card)$/;
 
-/** The path on the previews service a request to `pathname` goes to, or null when it is not a preview. */
+/**
+ * The apps' in-browser models (liveworkspace/docs/specs/006-media/models.md): public, immutable files on the same
+ * service, forwarded at the same path so an editor downloads its model from its own origin.
+ */
+export const MEDIA_MODELS_PATH = '/api/media/models';
+
+/** The path on the previews service a request to `pathname` goes to, or null when it is not a preview or a model. */
 export function previewsTargetFor(pathname: string): string | null {
   if (underPrefix(pathname, PREVIEWS_PATH)) return pathname;
+  if (pathname.startsWith(`${MEDIA_MODELS_PATH}/`)) return pathname;
   const door = SHARE_DOOR.exec(pathname);
   return door ? `${PREVIEWS_PATH}/share/${door[1]}/${door[2]}` : null;
 }
