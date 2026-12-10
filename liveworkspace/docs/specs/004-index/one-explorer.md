@@ -314,7 +314,8 @@ circle, the round table), with a title mark before the title holding the motif a
 hero's face (`startHeadingFace`: serif for the Typesetter). It reads the theme, never the hero's art: the hero paints
 in the brand ramp under the chrome's light or dark class, the start header in the start palette (the app's own
 light or dark colours, never the tab's theme). The no-app dots are no app's, so no start header shows
-them.
+them. No piece's edge crosses the words: the planner's lanes give the title and its line a lane of their own, the
+others under the search and the corner's buttons (liveplanner's start-panel.md, "The words keep one lane").
 
 Dialogs that are an app's main screens (Automations, Share) wear the same band as a header of their own, in the brand
 ramp and at the start header's height, mark and title: [The dialog hero header](./dialog-hero-header.md).
