@@ -45,12 +45,14 @@ export default function Home() {
     <>
       <Header share />
       <main>
-        <section className="hero-tall relative overflow-hidden [--hero-tall-header:64px]">
+        {/* Fills the first screen less a 9rem peek, so the tour band shows under it (site.md "The front door",
+            Height). */}
+        <section className="hero-tall relative overflow-hidden [--hero-tall-header:64px] [--hero-tall-peek:9rem]">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.12),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.12),transparent_70%)] dark:bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.16),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.18),transparent_70%)]"
           />
-          <div className="relative mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-12 px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-20 lg:grid-cols-[1fr_1fr] lg:gap-8 lg:pt-24 lg:pb-28">
+          <div className="relative mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-10 px-4 pt-12 pb-14 sm:gap-12 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[1fr_1fr] lg:gap-8 lg:pt-10 lg:pb-12">
             <div className="lw-rise text-center sm:text-left">
               <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.03em] text-slate-900 sm:text-6xl lg:text-[4.25rem] dark:text-white">
                 Everything your team makes,{' '}
