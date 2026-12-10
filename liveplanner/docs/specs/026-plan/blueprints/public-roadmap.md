@@ -77,7 +77,8 @@ item, types)`, `publicRoadmapOf(input)` (`RoadmapViewInput`),
   for someone who may publish (`roadmapScopeFor`), null otherwise. `use-roadmaps-on-boards.ts`
   (`useRoadmapsOnBoards(scope)`) reads `readRoadmaps` once, on the first `want()` (the first pill mounted), and keeps
   the roadmaps by board id; `RoadmapDialog`'s `onRoadmaps` hands it every change of its own list (a read, Publish, a
-  settings save, Unpublish), and its `startBoardId` opens it on the pill's board (the board's tab picked from the read).
+  settings save, Unpublish), and its `startBoardId` opens it on the pill's board (the board's tab picked from the
+  first read only: a tier or focus re-read, `useTierReread`, keeps the tab picked since, Work Tracker 1661).
   `RoadmapBoardPill.tsx` draws the pill in `PlanBoardHeader`'s widget zone after `FormBoardStrip`, both through
   `components/plan/widgets/BoardStripPill.tsx` (`BoardStripPill`, `BoardStripButton`: the shell, glyph, name, dot and
   icon buttons the Form pill had). The pill shows the word Roadmap (the title is its `aria-label`); on a phone the
@@ -309,7 +310,8 @@ column?, color?, votes? }[] }`.
   the strip. Then two panes: the settings (`data-roadmap-settings`, `md:w-[24rem]`, its own scroll) and, from `md`,
   the preview pane (`aside` "Preview", `data-roadmap-preview-pane`). The settings: `RoadmapSourcePicker` (Board,
   only with a choice), the limit panel or guest note, `RoadmapSettingsForm` in `RoadmapSection`s (Page: Title
-  and Intro `TextInput`s, Suggest an Idea `Select` (On This Page, None, the forms, Create) and, with On This Page,
+  and Intro `TextInput`s, each holding what is typed until blur or Enter and following a settings change from outside
+  as it renders, never in an effect that could run after the first key and wipe it (Work Tracker 1661), Suggest an Idea `Select` (On This Page, None, the forms, Create) and, with On This Page,
   New Ideas Land In; What Shows: Columns, Card Types and Fields as accordion `ToggleList`s, one
   open at a time; Visitors: Voting `SettingsToggleRow` and the Votes line), then the warning `Callout`. The footer:
   Publish Roadmap, or Unpublish (`ConfirmPopover`) and Done; stacked full width on a phone, a row at the end from `md`
