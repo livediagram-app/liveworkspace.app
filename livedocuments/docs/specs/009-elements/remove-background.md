@@ -135,9 +135,9 @@ server keeps the rule as it keeps any picture change: a Viewer's or a Participan
 ## The field
 
 `originalImageId?: string` on `ImageElement`: the picture the shown one was cut out of (a gallery id, or a `data:`
-URI in an Offline document). Set only by Remove Background, dropped by Restore Original, Change Image and Remove
-Image. Every reader takes a non-empty string and drops anything else. Agents read it with the element and may leave it
-as it is; an agent's `imageId` change drops it as the editor's does.
+URI in an Offline document). The editor sets it only in Remove Background and drops it in Restore Original, Change
+Image and Remove Image. The write paths refuse anything but a non-empty string, naming the field. Agents see it with
+the element (`read_document`) and carry it through their edits like any other field.
 
 ## Performance
 

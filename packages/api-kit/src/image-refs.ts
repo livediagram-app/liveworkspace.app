@@ -4,7 +4,7 @@
 // Page whose `background.fill` is a picture (`kind: 'image'`) naming one
 // (docs/specs/007-editor/pages-mode.md "Image backgrounds"), or a tab's top-level `cover` whose `imageId` names one
 // (liveknowledge's docs/specs/030-knowledgebase/page-surface.md "The cover"). A product without pages or covers hands
-// in none.
+// in none. An image element's `originalImageId`, the picture a cut-out was made from, is one too.
 // The SQL twin of this extractor lives in each api's db/image-refs.ts; a parity test
 // holds the two to one corpus, because a reference either one misses is an
 // image the retention sweep would reap.
@@ -33,8 +33,15 @@ export function imageRefIds(elements: unknown, pages?: unknown, cover?: unknown)
   if (Array.isArray(elements)) {
     for (const el of elements) {
       if (typeof el !== 'object' || el === null) continue;
-      const { type, imageId } = el as { type?: unknown; imageId?: unknown };
+      const { type, imageId, originalImageId } = el as {
+        type?: unknown;
+        imageId?: unknown;
+        originalImageId?: unknown;
+      };
       if ((type === 'image' || type === 'shape') && isGalleryImageId(imageId)) ids.add(imageId);
+      // The picture a cut-out was made from (livedocuments' docs/specs/009-elements/remove-background.md): kept while
+      // Restore Original can put it back.
+      if (type === 'image' && isGalleryImageId(originalImageId)) ids.add(originalImageId);
     }
   }
   if (Array.isArray(pages)) {
@@ -50,10 +57,11 @@ export function imageRefIds(elements: unknown, pages?: unknown, cover?: unknown)
   return [...ids];
 }
 
-const IMAGE_ID_IN_TEXT = /"imageId"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+const IMAGE_ID_IN_TEXT = /"(?:imageId|originalImageId)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
 
-// For a body that won't parse: every string after an "imageId" key counts,
-// image element or not. Over-counting keeps bytes; under-counting loses them.
+// For a body that won't parse: every string after an "imageId" (or an "originalImageId") key counts,
+// image element or not. Over-counting keeps bytes; under-counting loses them. A body with an original always has an
+// "imageId" too (the cut-out), so the prechecks below still hold.
 export function imageRefIdsFromText(data: string): string[] {
   const ids = new Set<string>();
   for (const match of data.matchAll(IMAGE_ID_IN_TEXT)) {

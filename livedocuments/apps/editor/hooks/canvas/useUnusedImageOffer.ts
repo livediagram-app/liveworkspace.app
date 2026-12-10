@@ -5,7 +5,7 @@
 // back what useElementSelectionActions calls with the elements a delete took. Nothing is read until then: the tabs
 // are read from their ref and the api asked once a delete has removed an image element.
 import type { RefObject } from 'react';
-import { elementsImageIds, type Element, type Tab } from '@livedocuments/document';
+import { elementsHeldImageIds, type Element, type Tab } from '@livedocuments/document';
 import { useUnusedImagePrompt } from '@liveworkspace/workbench/hooks/editor/useUnusedImagePrompt';
 import {
   everyTabLoaded,
@@ -64,6 +64,7 @@ export function useUnusedImageOffer(deps: Deps): (removed: Element[]) => void {
     remember: (choice) =>
       deps.setUserPreferences(withUnusedImageChoice(deps.userPreferences, choice)),
   });
-  // An image's picture and a quote's photo (docs/specs/009-elements/quote.md).
-  return (removed) => offer(elementsImageIds(removed));
+  // An image's picture and a quote's photo (docs/specs/009-elements/quote.md), and a cut-out's original
+  // (docs/specs/009-elements/remove-background.md "The gallery").
+  return (removed) => offer(elementsHeldImageIds(removed));
 }

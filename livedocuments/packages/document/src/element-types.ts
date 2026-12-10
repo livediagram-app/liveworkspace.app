@@ -809,6 +809,9 @@ export type ImageElement = {
   crop?: ImageCrop;
   mask?: ImageMask;
   greyscale?: true;
+  // The picture this one was cut out of by Remove Background (docs/specs/009-elements/remove-background.md): a
+  // gallery id, or a data: URI in an Offline document. Restore Original puts it back.
+  originalImageId?: string;
   // Creator + licence credit of a picture picked from Image search
   // (docs/specs/009-elements/image-search.md). Absent for uploads.
   credit?: ImageCredit;
