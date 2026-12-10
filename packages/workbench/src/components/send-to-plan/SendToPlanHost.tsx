@@ -26,6 +26,7 @@ import {
 import { setKnowledgeSendSource } from '../send-to-knowledge/knowledge-send-store';
 import { setKnowledgeReceivedSource } from '../send-to-knowledge/knowledge-received-store';
 import { SelectionMenuHost } from '../selection-menu/SelectionMenu';
+import { SendToHost, type SendToHostSession } from '../send-to/SendToHost';
 
 const SendToKnowledgeDialog = lazy(() =>
   import('../send-to-knowledge/SendToKnowledgeDialog').then((m) => ({
@@ -60,6 +61,9 @@ type SendToPlanHostProps = {
   tabTitle?: string;
   // Send to Knowledge Base's summary on the app's own AI (send-to-knowledge.md); without it no entry offers it.
   knowledge?: KnowledgeSummariser | null;
+  // Send To (send-to.md): whether the person is signed in and the item Offline, so its tiles can say why one is out of
+  // reach; null (an embed, a workbench frame, a Community copy) offers no Send To at all.
+  sendTo?: SendToHostSession | null;
 };
 
 export function SendToPlanHost(props: SendToPlanHostProps) {
@@ -69,6 +73,14 @@ export function SendToPlanHost(props: SendToPlanHostProps) {
   return (
     <>
       {props.itemId ? <SelectionMenuHost /> : null}
+      {props.itemId && props.sendTo ? (
+        <SendToHost
+          app={props.app}
+          itemId={props.itemId}
+          title={props.title}
+          session={props.sendTo}
+        />
+      ) : null}
       <SendPickers {...props} />
     </>
   );
