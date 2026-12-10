@@ -1,6 +1,7 @@
 // Making, renaming and deleting a team (teams.ts).
 
 import { deleteTeamAiKeyStatement } from '../ai-keys/store.ts';
+import { deleteTeamBrandKitStatement } from '../brand-kit.ts';
 
 import {
   type Actor,
@@ -125,6 +126,8 @@ export function deleteTeamRows(db: D1Database, teamId: string, now: number): D1P
       .bind(now, teamId),
     // Its AI key goes with it (ai-keys.md "Deletion and export").
     deleteTeamAiKeyStatement(db, teamId),
+    // And its brand kit (brand-kit.md "Where it is kept").
+    deleteTeamBrandKitStatement(db, teamId),
   ];
 }
 

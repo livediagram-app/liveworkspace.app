@@ -12,7 +12,8 @@
     "./ai-source": "./src/ai-source/index.ts",
     "./request": "./src/request.ts",
     "./call-spaces": "./src/account-panels/calls/call-spaces.ts",
-    "./extension-links": "./src/account-panels/extension/extension-links.ts"
+    "./extension-links": "./src/account-panels/extension/extension-links.ts",
+    "./brand-kit": "./src/brand-kit/index.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -47,6 +48,7 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:^",
     "@liveworkspace/subscription": "workspace:*",

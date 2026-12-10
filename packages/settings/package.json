@@ -12,7 +12,8 @@
     "./common": "./src/common.ts",
     "./presence": "./src/presence.ts",
     "./push": "./src/push.ts",
-    "./sections": "./src/sections.ts"
+    "./sections": "./src/sections.ts",
+    "./brand-kit": "./src/brand-kit.ts"
   },
   "scripts": {
     "lint": "oxlint",

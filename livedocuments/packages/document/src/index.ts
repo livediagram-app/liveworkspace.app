@@ -353,6 +353,7 @@ export { mixHex } from '@liveworkspace/model-core/color-wash';
 // MCP worker (docs/specs/015-api/mcp-server.md). Resolution in the viewer's appearance stays in apps/editor/lib/themes.ts.
 export * from '@liveworkspace/element-model/theme-graph';
 export * from './themes';
+export * from '@liveworkspace/element-model/kit-theme';
 export * from '@liveworkspace/element-model/theme-halves';
 export * from '@liveworkspace/element-model/theme-presets';
 

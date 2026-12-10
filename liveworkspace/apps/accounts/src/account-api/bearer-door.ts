@@ -11,6 +11,7 @@ import {
 } from '../own-sessions.ts';
 import { signInMethods, startGoogleLink } from '../link-google.ts';
 import type { Auth } from '../auth.ts';
+import { brandKitRoutes } from '../brand-kit.ts';
 import type { Env } from '../env.ts';
 import { resetSettings } from '../settings.ts';
 import { pushDeviceRoutes } from '../push/routes.ts';
@@ -88,6 +89,9 @@ export async function handleBearer(
   }
   const ai = await aiKeyRoutes(request, env, actor, parts, waitUntil);
   if (ai) return ai;
+  // Their brand kit and their teams' (brand-kit.ts).
+  const brand = await brandKitRoutes(request, db, actor.id, parts);
+  if (brand) return brand;
   if (section === 'teams' || section === 'invitations') {
     const teams = await teamRoutes(
       request,
