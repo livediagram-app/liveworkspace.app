@@ -4,6 +4,18 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { App, IndexClient } from '@liveworkspace/index-client';
 import { appLabel, everyAppResults, useItemSearch } from '@liveworkspace/explorer/item-search';
+import {
+  appAskSend,
+  editorCandidates,
+  indexFinder,
+  SearchAskBody,
+  SearchAskLead,
+  SearchAskRow,
+  SearchAskToggle,
+  useFindDoor,
+  useSearchAsk,
+  type SearchAskDoor,
+} from '@liveworkspace/ask/search-ask';
 import { ThisBrowserPill } from '@liveworkspace/workbench/components/primitives/ThisBrowserPill';
 import { CloseIcon, NoMatches, SearchIcon, useEscape, useFocusTrap } from '@livedocuments/ui';
 import type { Tab } from '@livedocuments/document';
@@ -103,12 +115,19 @@ type SearchPanelProps = {
   // own app). Without it the panel finds only what its host lists.
   workspace?: { client: IndexClient };
   onSelectWorkspaceItem?: (item: { id: string; app: App; sharedVia: string | null }) => void;
+  // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): the signed-in account the app's Ask
+  // route asks as (null for a guest, who is told to sign in), or a door of the host's own. Without it the panel has
+  // no Ask AI mode.
+  askAi?: { accountId: string | null } | { door: SearchAskDoor } | undefined;
   onClose: () => void;
 };
 
 // How many the index is asked for: more than the group shows, since this app's own documents (listed above) come back
 // too and are left out.
 const EVERY_APP_ASK = 24;
+
+// What Ask from Search calls this app's own files.
+const ASK_LIBRARY = { kind: 'document', noun: 'Document' };
 
 // Result-grouping logic (matching, capping, fallbacks) lives in
 // `lib/search.ts`; the panel just renders.
@@ -138,6 +157,7 @@ export function SearchPanel({
   onRunCommand,
   workspace,
   onSelectWorkspaceItem,
+  askAi,
   onClose,
 }: SearchPanelProps) {
   const [query, setQuery] = useState('');
@@ -240,6 +260,54 @@ export function SearchPanel({
     setActiveIndex(0);
   }
 
+  // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): what the AI may look through is what
+  // this panel's search could show for each of the question's words, its palette adds left out.
+  const askDoor = useFindDoor(
+    askAi && 'accountId' in askAi
+      ? {
+          signedIn: askAi.accountId !== null,
+          loadSend: appAskSend(askAi.accountId ?? ''),
+          sources: {
+            local: (words) =>
+              editorCandidates(
+                buildSearchResults({
+                  query: words,
+                  documents: liveDocs,
+                  folders,
+                  shared,
+                  teams,
+                  teamFolders,
+                  teamDocuments,
+                  tabs,
+                  currentTabId,
+                  commandItems,
+                  helpItems,
+                  settingItems,
+                }),
+                ASK_LIBRARY,
+                handleSelect,
+              ),
+            index: workspace
+              ? indexFinder(workspace.client, null, (item) =>
+                  handleSelect({
+                    kind: 'workspace',
+                    id: item.id,
+                    name: item.title || 'Untitled',
+                    app: item.app,
+                    sharedVia: item.sharedVia,
+                  }),
+                )
+              : null,
+          },
+        }
+      : null,
+  );
+  const ask = useSearchAsk(
+    askAi && 'door' in askAi ? askAi.door : askDoor,
+    query,
+    flatItems.length,
+  );
+
   const handleSelect = (item: SearchResultItem) => {
     // Help opens the article in a new tab and records the SAME per-article
     // UI/Opened telemetry every other help link fires (keyed by the article
@@ -273,7 +341,8 @@ export function SearchPanel({
   };
 
   const handleInputKey = (e: React.KeyboardEvent) => {
-    if (isComposingKey(e)) return;
+    // A key Ask AI took (in the capture phase, below) is done with.
+    if (isComposingKey(e) || e.defaultPrevented) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIndex((i) => Math.min(flatItems.length - 1, i + 1));
@@ -307,9 +376,7 @@ export function SearchPanel({
         className="flex w-[34rem] max-w-full animate-fly-up-in flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
       >
         <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-          <span className="text-slate-400 dark:text-slate-400" aria-hidden>
-            <SearchIcon />
-          </span>
+          <SearchAskLead ask={ask} icon={<SearchIcon />} />
           <input
             ref={inputRef}
             value={query}
@@ -322,19 +389,24 @@ export function SearchPanel({
               }
             }}
             onKeyDown={handleInputKey}
+            // Ask AI's keys first, Tab among them, before the focus trap hears it (ask.md "Ask from Search").
+            onKeyDownCapture={(e) => {
+              if (!isComposingKey(e)) ask.keyDown(e, activeIndex === 0);
+            }}
             role="combobox"
-            aria-label="Search"
             aria-autocomplete="list"
-            aria-expanded={flatItems.length > 0}
-            aria-controls={listId}
-            aria-activedescendant={flatItems.length > 0 ? optionId(activeIndex) : undefined}
-            placeholder={
-              tabs
+            {...ask.field({
+              label: 'Search',
+              placeholder: tabs
                 ? 'Search documents, folders, teams, tabs, elements, help...'
-                : 'Search documents, folders, teams, help...'
-            }
+                : 'Search documents, folders, teams, help...',
+              controls: listId,
+              expanded: flatItems.length > 0,
+              activeDescendant: flatItems.length > 0 ? optionId(activeIndex) : undefined,
+            })}
             className="flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
+          <SearchAskToggle ask={ask} />
           <button
             type="button"
             onClick={onClose}
@@ -348,16 +420,28 @@ export function SearchPanel({
         </div>
         {/* How many it found, said once the reader pauses on a query. */}
         <p aria-live="polite" className="sr-only">
-          {query.trim()
-            ? `${flatItems.length} ${flatItems.length === 1 ? 'result' : 'results'}`
+          {ask.mode === 'search'
+            ? query.trim()
+              ? `${flatItems.length} ${flatItems.length === 1 ? 'result' : 'results'}`
+              : ''
             : ''}
         </p>
+        <p aria-live="polite" className="sr-only">
+          {ask.announcement}
+        </p>
+        {ask.mode === 'ask' ? (
+          <div className="max-h-[60vh] overflow-y-auto py-1">
+            <SearchAskBody ask={ask} dense />
+          </div>
+        ) : null}
         <div
           id={listId}
           role="listbox"
           aria-label="Results"
+          hidden={ask.mode === 'ask'}
           className="max-h-[60vh] overflow-y-auto py-1"
         >
+          <SearchAskRow ask={ask} dense />
           {groups.length === 0 ? (
             query.trim() ? (
               // The shared empty state (docs/specs/004-interface-design/empty-states.md), naming what is searched.
@@ -374,7 +458,9 @@ export function SearchPanel({
               />
             ) : (
               <p className="px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                Start typing to search.
+                {ask.on
+                  ? 'Start typing to search, or type a question and press Tab to ask AI.'
+                  : 'Start typing to search.'}
               </p>
             )
           ) : (
@@ -395,7 +481,7 @@ export function SearchPanel({
                   </p>
                   {group.items.map((item, i) => {
                     const idx = baseIndex + i;
-                    const active = idx === activeIndex;
+                    const active = idx === activeIndex && !ask.rowLit;
                     return (
                       <button
                         key={item.kind === 'element' ? `${item.tabId}:${item.elementId}` : item.id}
