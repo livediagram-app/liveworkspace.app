@@ -44,7 +44,11 @@ import { useBoxedElementChrome } from './boxed-element-chrome';
 import { boxedElementStyle } from './boxed-element-style';
 import { useBoxedLabel } from './boxed-element-label';
 import { boxedPointer } from './boxed-element-pointer';
-import { useDataLinkSeen } from '@/components/data-links/DataLinkChrome';
+import {
+  DATA_LABEL_ROOM,
+  useDataLabelShown,
+  useDataLinkSeen,
+} from '@/components/data-links/DataLinkChrome';
 
 // Wrapped in React.memo at the export below: with id-bearing
 // callbacks the parent passes a single stable function per kind
@@ -61,6 +65,7 @@ function BoxedElementViewImpl(raw: BoxedElementViewProps) {
   // rule's look over its stored colours, before any Editor saves it. The same props when it follows nothing.
   const seen = useDataLinkSeen(raw.element);
   const props = seen === raw.element ? raw : { ...raw, element: seen };
+  const dataLabelShown = useDataLabelShown(seen);
   const {
     element,
     isSelected,
@@ -474,7 +479,19 @@ function BoxedElementViewImpl(raw: BoxedElementViewProps) {
             onOpenElementSettings={onOpenElementSettings}
             onToggleReveal={onToggleReveal}
             label={label}
-            labelNode={labelNode}
+            labelNode={
+              dataLabelShown && !isEditing ? (
+                // A data-linked shape's name laid out above its label line (docs/specs/009-elements/data-links.md).
+                <div
+                  className="pointer-events-none absolute inset-x-0 top-0"
+                  style={{ bottom: DATA_LABEL_ROOM }}
+                >
+                  {labelNode}
+                </div>
+              ) : (
+                labelNode
+              )
+            }
             // Clear of the indicators and on the label body (a cylinder's, under its lid).
             contentInset={clearingInset(indicators.layout?.inset, labelBodyInset(element))}
             textColor={textColor}

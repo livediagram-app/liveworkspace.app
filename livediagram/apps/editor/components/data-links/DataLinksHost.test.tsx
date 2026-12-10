@@ -10,6 +10,7 @@ import type { PlanRecordsRead } from '@liveworkspace/index-client';
 import { DataLinksHost } from './DataLinksHost';
 import { DataLinkStoreContext, type DataLinkStore } from './data-link-store';
 import { dataLinkMenuItem } from './data-link-menu-item';
+import { DataLinkChrome } from './DataLinkChrome';
 
 const index = vi.hoisted(() => ({ readPlanRecords: vi.fn() }));
 vi.mock('@liveworkspace/workbench/lib/index-client', () => ({ indexClient: index }));
@@ -60,7 +61,7 @@ function Grab() {
   return null;
 }
 
-function host(elements: Element[], canEdit = true) {
+function host(elements: Element[], canEdit = true, chrome = false) {
   index.readPlanRecords.mockResolvedValue(READ);
   const commit = vi.fn();
   render(
@@ -76,9 +77,18 @@ function host(elements: Element[], canEdit = true) {
       offered
     >
       <Grab />
+      {chrome ? <div data-element-id="a" /> : null}
+      {chrome ? (
+        <DataLinkChrome
+          element={elements[0] as never}
+          isSelected
+          isEditing={false}
+          textColor="#0f172a"
+        />
+      ) : null}
     </DataLinksHost>,
   );
-  return { commit };
+  return { commit, container: document.body };
 }
 
 describe('the host', () => {
@@ -132,5 +142,32 @@ describe('the host', () => {
     host(elements, false);
     await waitFor(() => expect(grabbed.store).not.toBeNull());
     expect(dataLinkMenuItem(elements[0] as never)).toBeNull();
+  });
+
+  // docs/specs/009-elements/data-links.md "The row card": it steps aside while either dialog is open, so it never
+  // covers Move Up, Unlink or Unlink All.
+  it('hides the row card while Data Rules or Link to Data is open', async () => {
+    const elements = [shape('a', 'Payments', { ...keyLink('Payments'), label: 'Status' })];
+    host(elements, true, true);
+    await waitFor(() => expect(grabbed.store?.view('a')?.state).toBe('live'));
+    act(() => grabbed.store!.actions.openCard('a'));
+    expect(await screen.findByRole('dialog', { name: 'Linked record' })).toBeTruthy();
+    act(() => grabbed.store!.actions.openRules('a'));
+    expect(await screen.findByRole('button', { name: 'Unlink' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Linked record' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('dialog', { name: 'Linked record' })).toBeTruthy();
+  });
+
+  it('draws the label line under the name, and the badge on the corner', async () => {
+    const elements = [
+      shape('a', 'Payments', { ...keyLink('Payments'), label: 'Status', badge: 'Status' }),
+    ];
+    const { container } = host(elements, true, true);
+    await waitFor(() => expect(container.querySelector('[data-data-link-label]')).not.toBeNull());
+    expect(container.querySelector('[data-data-link-label]')!.textContent).toBe('Down');
+    expect(
+      container.querySelector('[data-data-link-badge]')!.closest('.-right-2\\.5'),
+    ).not.toBeNull();
   });
 });

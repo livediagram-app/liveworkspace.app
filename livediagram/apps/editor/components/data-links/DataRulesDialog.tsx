@@ -14,6 +14,7 @@ import {
   dataRuleOpWords,
   evaluateDataLink,
   indexRecords,
+  inkOn,
   lookFields,
   statusColourRules,
   type DataRule,
@@ -324,7 +325,7 @@ export function DataRulesDialog({
                 style={{
                   backgroundColor: previewLook.fillColor ?? '#ffffff',
                   border: `${thick ? 3 : 1.5}px solid ${previewLook.strokeColor ?? '#94a3b8'}`,
-                  color: '#0f172a',
+                  color: previewLook.textColor ?? inkOn(previewLook.fillColor ?? '#ffffff'),
                 }}
               >
                 <span className="w-full truncate text-sm font-medium">{name}</span>

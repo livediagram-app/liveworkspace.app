@@ -52,13 +52,17 @@ of one of them. A malformed link is an invalid element naming `dataLink`.
 
 - **The colours are the shape's own.** When a person who may edit the diagram has it open and can read the plan, the
   matched rule's look is written into the shape's `fillColor`, `strokeColor` and `strokeWidth` quietly (no undo step),
-  and `shown` says which rule that was. When no rule matches, `base` is written back. A colour is only written when
+  and `shown` says which rule that was. A rule with a fill also writes `textColor`, the ink that reads on that fill
+  (near-black or white, `inkOn`), so a pale Status Colours tint keeps readable text in the dark appearance and in a
+  dark export, where an unset text colour is light; `base` keeps the shape's own `textColor` for when no rule matches. When no rule matches, `base` is written back. A colour is only written when
   the matched rule changes, so a person who restyles a linked shape by hand keeps their colour until the data moves.
 - **Live for every reader with access.** A Participant or Viewer who can read the plan sees the matched rule's look
   drawn over the stored colours at once, before any Editor saves it.
-- **The label** is a second line inside the shape's bottom edge in the shape's text colour, small (11px at 100%),
-  truncated to the shape's width, shown only on a shape at least 48px tall.
-- **The badge** is Live Status's pill ([live-status.md](live-status.md) "The badge"): bottom-right, half outside, a dot
+- **The label** is a second line under the name, in the shape's text colour, small (12px at 100%), truncated to the
+  shape's width, shown only on a shape at least 48px tall: the name is laid out in the shape above a 24px band at its
+  foot (`DATA_LABEL_ROOM`), and the label sits in that band, clear of the badge's overhang.
+- **The badge** is Live Status's pill ([live-status.md](live-status.md) "The badge"): on the bottom-right corner,
+  overhanging it by 10px to the side and half its height below, a dot
   in the matched look's border colour (else its fill, else grey) and the value. A shape that also has a Live Status
   badge shows the data badge at its bottom-left. Both hide below `ADORNMENT_MIN_ZOOM`.
 - **The indicator** (indicator option A, approved 2026-12-09): a **table glyph** among the shape's
@@ -70,8 +74,9 @@ of one of them. A malformed link is an invalid element naming `dataLink`.
 
 ## The row card
 
-Selecting one linked shape (not while its words are edited or a drag runs) shows its card beside it, to its right,
-kept on screen; a phone shows it as a bottom sheet instead.
+Selecting one linked shape (not while its words are edited, a drag runs, or Link to Data or Data Rules is open) shows
+its card beside it, to its right, kept on screen; a phone shows it as a bottom sheet instead. It steps aside for the
+dialogs so it never covers their buttons.
 
 - Header: the matched look's dot, the shape's words, and where it comes from ("Row 4 · Services", "WI-12 · Roadmap").
 - Each field and its value, in the plan's order (at most 12, the rest counted), then "Updated 12 seconds ago".
@@ -146,8 +151,9 @@ Access to the values follows each reader's own access to the plan, never the dia
 
 - **Duplicate, copy and paste** keep the link, as live data does.
 - **Exports** (PNG, SVG, PDF, Mermaid, the tab's JSON, Excalidraw) draw the shapes as the exporter sees them (the
-  live look when they can read the plan, else the last saved), and carry **no link and no values**: no label, no
-  badge, no `dataLink`.
+  live look when they can read the plan, else the last saved), with the matched look's text ink, and carry **no link
+  and no values**: no label, no badge, no `dataLink`. Mermaid writes the colours as `style` lines
+  ([mermaid.md](../020-import-export/mermaid.md) "Colours").
 - **Save to Library** and a **Community** post or copy drop the link and keep the colours.
 
 ## Telemetry

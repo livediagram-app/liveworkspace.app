@@ -38,6 +38,8 @@ export class DataLinkStore {
   summary: DataLinkSummary = null;
   // The shape whose row card is open from its indicator or badge (a selection opens its own).
   cardFor: string | null = null;
+  // Link to Data or Data Rules is open: the row card steps aside so it never covers the dialog.
+  dialogOpen = false;
 
   view(id: string): DataLinkView | undefined {
     return this.views.get(id);
@@ -86,6 +88,12 @@ export class DataLinkStore {
     this.notifyAll();
   }
 
+  setDialogOpen(open: boolean): void {
+    if (this.dialogOpen === open) return;
+    this.dialogOpen = open;
+    this.notifyAll();
+  }
+
   private notifyAll() {
     this.version++;
     for (const l of this.all) l();
@@ -130,6 +138,7 @@ export function useDataLinkMeta(): {
   actions: DataLinkActions | null;
   summary: DataLinkSummary;
   cardFor: string | null;
+  dialogOpen: boolean;
 } {
   const store = useContext(DataLinkStoreContext);
   useSyncExternalStore(
@@ -142,5 +151,6 @@ export function useDataLinkMeta(): {
     actions: store?.actions ?? null,
     summary: store?.summary ?? null,
     cardFor: store?.cardFor ?? null,
+    dialogOpen: store?.dialogOpen ?? false,
   };
 }

@@ -100,6 +100,8 @@ export function DataLinksHost({
       summary,
     );
   }, [store, canEdit, signedIn, summary, selection]);
+  // The row card steps aside while either dialog is open, so it never covers the dialog's buttons.
+  useLayoutEffect(() => store.setDialogOpen(open !== null), [store, open]);
 
   useEffect(() => {
     setActiveDataLinks({ store, offered });

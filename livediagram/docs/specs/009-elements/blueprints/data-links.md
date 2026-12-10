@@ -68,6 +68,7 @@ absent in the result is deleted from the shape.
 | `DATA_LINK_TEXT_MAX`    | 200   | `PLAN_RECORD_VALUE_MAX`                            |
 | `DATA_LOOK_COLOUR_MAX`  | 32    | A stock name or a hex with alpha                   |
 | `DATA_LABEL_MIN_HEIGHT` | 48    | Px a shape needs for the label line; 40 to 64      |
+| `DATA_LABEL_ROOM`       | 24    | Px band at a shape's foot the label line takes     |
 | `DATA_CARD_FIELDS_MAX`  | 12    | Fields the row card lists before counting the rest |
 
 ## Testing

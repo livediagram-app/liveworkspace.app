@@ -17,6 +17,9 @@ import { DataLinkCardFloat } from './DataLinkCard';
 
 // The px a shape needs for the label line (blueprint "Constants").
 export const DATA_LABEL_MIN_HEIGHT = 48;
+// The band the label line takes at the foot of the shape: the name is laid out above it, so the label reads under
+// the name and clear of the badge's overhang on the corner (the approved design).
+export const DATA_LABEL_ROOM = 24;
 
 /** The element as this reader sees it: the matched rule's look over its stored colours. */
 export function useDataLinkSeen<E extends { id: string; type: string; dataLink?: unknown }>(
@@ -24,6 +27,23 @@ export function useDataLinkSeen<E extends { id: string; type: string; dataLink?:
 ): E {
   const view = useDataLinkView(el.dataLink ? el.id : null);
   return seenWithLook(el as never, view) as E;
+}
+
+/** Whether the label line shows, so the shape lays its name out above it (BoxedElementView). */
+export function useDataLabelShown(element: {
+  id: string;
+  height: number;
+  dataLink?: unknown;
+}): boolean {
+  const view = useDataLinkView(element.dataLink ? element.id : null);
+  const zoom = useCanvasZoom();
+  return dataLabelShows(view, element.height, zoom);
+}
+
+function dataLabelShows(view: DataLinkView | undefined, height: number, zoom: number): boolean {
+  if (view?.state !== 'live' || zoom < ADORNMENT_MIN_ZOOM || height < DATA_LABEL_MIN_HEIGHT)
+    return false;
+  return !!view.eval.label?.trim();
 }
 
 const NO_SELECTION: Pick<SelectionStore, 'get' | 'subscribe'> = {
@@ -51,11 +71,11 @@ export function DataLinkChrome({
   const badge = live?.eval.badge?.trim();
   return (
     <>
-      {adorn && label && element.height >= DATA_LABEL_MIN_HEIGHT ? (
+      {label && dataLabelShows(view, element.height, zoom) ? (
         <span
           data-data-link-label=""
-          className="pointer-events-none absolute inset-x-2 bottom-1 truncate text-center text-[11px] leading-tight opacity-80"
-          style={{ color: textColor }}
+          className="pointer-events-none absolute inset-x-3 truncate text-center text-[12px] leading-tight"
+          style={{ color: textColor, bottom: 9 }}
         >
           {label}
         </span>
@@ -77,7 +97,7 @@ function DataBadge({ view, word, left }: { view: DataLinkView; word: string; lef
       description={
         view.state === 'live' ? `From ${view.read.sourceName} in ${view.read.itemName}.` : ''
       }
-      className={`pointer-events-auto absolute bottom-0 z-[1] translate-y-1/2 ${left ? 'left-2.5' : 'right-2.5'}`}
+      className={`pointer-events-auto absolute bottom-0 z-[1] translate-y-1/2 ${left ? '-left-2.5' : '-right-2.5'}`}
     >
       <span
         role="img"
@@ -102,14 +122,15 @@ function DataBadge({ view, word, left }: { view: DataLinkView; word: string; lef
 }
 
 // The card while this is the one shape selected (or its indicator asked for it), hidden while the pointer is down on
-// the canvas (a drag), and closed by its own Escape until the selection changes.
+// the canvas (a drag) and while Link to Data or Data Rules is open over it, and closed by its own Escape until the
+// selection changes.
 function SelectedCard({ element, view }: { element: ShapeElement; view: DataLinkView }) {
   const selection = useOptionalSelectionStore() ?? NO_SELECTION;
   const alone = useStoreSlice(
     selection as SelectionStore,
     (s) => s.selectedId === element.id && s.multiSelectedIds.size <= 1,
   );
-  const { actions, cardFor, store } = useDataLinkMeta();
+  const { actions, cardFor, store, dialogOpen } = useDataLinkMeta();
   const [closed, setClosed] = useState(false);
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
@@ -127,7 +148,7 @@ function SelectedCard({ element, view }: { element: ShapeElement; view: DataLink
     };
   }, []);
   const asked = cardFor === element.id;
-  if (!actions || dragging || (!alone && !asked) || (closed && !asked)) return null;
+  if (!actions || dialogOpen || dragging || (!alone && !asked) || (closed && !asked)) return null;
   return (
     <DataLinkCardFloat
       elementId={element.id}
