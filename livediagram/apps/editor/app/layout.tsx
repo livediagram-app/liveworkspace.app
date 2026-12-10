@@ -26,7 +26,9 @@ import {
   WEBFONTS_SWAP_SCRIPT,
   SILENT_SIGN_IN_BOOT_SCRIPT,
   DOCUMENT_GRANT_BOOT_SCRIPT,
+  TOKEN_ASK_BOOT_SCRIPT,
 } from './pre-hydration-scripts';
+import { e2eAuthEnabled } from '@liveworkspace/workbench/lib/auth-config';
 import { EDITOR_BUILD_ID } from '@/lib/server-release';
 import { STALE_HTML_GUARD_ATTRIBUTES, STALE_HTML_GUARD_SCRIPT } from '@/lib/stale-html-guard';
 import './globals.css';
@@ -124,6 +126,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script {...htmlProps(RANDOM_UUID_BOOT_SCRIPT)} />
         {/* A canvas's grant, asked for while the code loads (lib/api/document-grants.ts). */}
         <script {...htmlProps(DOCUMENT_GRANT_BOOT_SCRIPT)} />
+        {/* A signed-in document's session, asked for while the code loads (lib/early-token-ask.ts). */}
+        {e2eAuthEnabled ? null : <script {...htmlProps(TOKEN_ASK_BOOT_SCRIPT)} />}
         {/* Then the stale HTML guard (docs/specs/016-platform/stale-builds.md "The pre-boot
             guard"), listening before any build asset can fail to load. Its source is static; its
             settings ride as data attributes on this element. */}
