@@ -248,14 +248,14 @@ describe('SendToKnowledgeDialog', () => {
   });
 });
 
-// Connect as tabs (connected-tabs.md "Linked from a Send to").
+// Add as a connected tab (connected-tabs.md "Linked from a Send to").
 describe('connect as tabs', () => {
   it('links the source and the knowledgebase once the section is inserted', async () => {
     const c = client();
     const onClose = vi.fn();
     open(c, undefined, onClose);
     await pickKbAndPage();
-    const row = await screen.findByRole('switch', { name: 'Connect as tabs' });
+    const row = await screen.findByRole('switch', { name: 'Add as a connected tab' });
     await waitFor(() => expect(c.linkedTabs).toHaveBeenCalledWith('D', 'K', expect.anything()));
     expect(row.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(await screen.findByRole('button', { name: 'Add Without Summary' }));
@@ -270,7 +270,7 @@ describe('connect as tabs', () => {
     });
     open(c);
     await pickKbAndPage();
-    const row = await screen.findByRole('switch', { name: 'Connect as tabs' });
+    const row = await screen.findByRole('switch', { name: 'Add as a connected tab' });
     await waitFor(() => expect(row.hasAttribute('disabled')).toBe(true));
     expect(row.getAttribute('aria-checked')).toBe('false');
     expect(row.textContent).toContain('You can’t change the tabs of either file.');
@@ -305,7 +305,7 @@ describe('SendToKnowledgeDialog with words', () => {
     expect(screen.queryByRole('button', { name: /Write With AI/ })).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>('Heading').value).toBe('What are the steps?');
     await pickKbAndPage();
-    expect(screen.queryByRole('switch', { name: 'Connect as tabs' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Add as a connected tab' })).toBeNull();
     const preview = screen.getByRole('button', { name: 'Preview' });
     await waitFor(() => expect(preview.hasAttribute('disabled')).toBe(false));
     fireEvent.click(preview);

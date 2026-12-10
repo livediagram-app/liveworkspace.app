@@ -68,7 +68,7 @@ picker with its words in place of a selection:
   there); the index refuses it too.
 - **Who sees it**: any session that may send (a signed-in account in person, the item in the cloud, not an embed,
   Offline or a Community copy), in every app, with no summariser needed.
-- No Connect as tabs: an answer is not a file.
+- No Add as a connected tab option: an answer is not a file.
 
 ## The summary
 
@@ -110,8 +110,9 @@ on a page in liveknowledge. They stay as they are here.", and liveknowledge's ar
    **New Page** asks its **Title** (the source's name by default) and its **Parent**: the top level, or any page.
 4. **Heading**: the section's heading, the selection's first frame or label by default, editable, may be empty.
 5. **Focus** (optional): "What should it focus on?", one line.
-6. **Connect as tabs** (a switch, on unless the files are already connected): once the section is written, the source
-   and the knowledgebase each get a connected tab that opens the other ([Connect as tabs](connected-tabs.md#linked-from-a-send-to)).
+6. **Add as a connected tab** (a switch, on unless the files are already connected, with **Both ways** under it): once
+   the section is written, the source gets a connected tab that opens the knowledgebase, and with Both ways the
+   knowledgebase one back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)).
 7. **Write With AI** (with "Uses 1 AI credit" beside it when Pro is on) asks for the summary; **Add Without Summary**
    skips the AI: the section is the items' labels as a list, the picture and the link.
 

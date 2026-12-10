@@ -2,8 +2,8 @@
 // Send To's dialog (liveworkspace/docs/specs/004-index/send-to.md "The dialog", "The step", "Progress, cancel and the
 // link"): the four tiles and their reasons, the arrow keys, Plan and Knowledge Base handing over to their own pickers,
 // and Slide Deck and Infographic making an empty document, opening it with the outline in its fragment, a Cancel
-// trashing one made meanwhile, a refusal said in fixed words, and the link at the end. Also the host and the read-only
-// toolbar button.
+// trashing one made meanwhile, a refusal said in fixed words, and the link at the end; Add as a connected tab linking
+// the source and the new document before it opens (Work Tracker 1677). Also the host and the read-only toolbar button.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { IndexError, readDocumentSendFragment } from '@liveworkspace/index-client';
 import { forcePro } from '@liveworkspace/subscription-ui/flag';
@@ -69,7 +69,9 @@ afterEach(() => {
   plan.sendElements.mockReset();
   plan.canSendElements.mockReset().mockReturnValue(true);
   track.mockReset();
+  toast.warning.mockReset();
   forcePro(null);
+  localStorage.clear();
 });
 
 function setup(
@@ -82,6 +84,9 @@ function setup(
       link: 'https://docs/document/D',
     }),
     deleteItem: vi.fn().mockResolvedValue(undefined),
+    linkedTabs: vi.fn(),
+    linkedTabsSource: vi.fn().mockResolvedValue({ source: 'can' }),
+    linkTabs: vi.fn().mockResolvedValue({ source: 'made', target: 'made' }),
     ...over.client,
   };
   const ask: SendToAsk = { elements: ELEMENTS, ...over.ask };
@@ -430,6 +435,119 @@ describe('a deck or an infographic', () => {
     cleanup();
     await act(async () => fail(new Error('x')));
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('Add as a connected tab', () => {
+  const connect = () => screen.getByRole('switch', { name: 'Add as a connected tab' });
+
+  it('links the source and the new document before pointing its tab at it', async () => {
+    const order: string[] = [];
+    const { client } = setup({
+      client: {
+        linkTabs: vi.fn(async () => {
+          order.push(`link ${tab.location.href || 'unopened'}`);
+          return { source: 'made', target: 'made' };
+        }),
+      },
+    });
+    fireEvent.click(tile('Slide Deck'));
+    await screen.findByRole('dialog', { name: 'Send to Slide Deck' });
+    expect(connect().getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('switch', { name: 'Both ways' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(
+      screen.getByText('Retro and Retro Deck each get a tab that opens the other.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Make Deck/ }));
+    await screen.findByRole('link', { name: 'Open Deck' });
+    expect(client.linkedTabsSource).toHaveBeenCalledWith('S', expect.anything());
+    expect(client.linkTabs).toHaveBeenCalledWith('S', 'D');
+    expect(order).toEqual(['link unopened']);
+    expect(tab.location.href).toContain('https://docs/document/D#send=');
+    expect(track).toHaveBeenCalledWith('Tab', 'Added', 'ConnectedBoth');
+  });
+
+  it('links one way with Both ways off, and remembers it for the next deck', async () => {
+    const { client } = setup();
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('switch', { name: 'Both ways' }));
+    await screen.findByText('Retro gets a tab that opens Retro Deck.');
+    fireEvent.click(screen.getByRole('button', { name: /Make Deck/ }));
+    await screen.findByRole('link', { name: 'Open Deck' });
+    expect(client.linkTabs).toHaveBeenCalledWith('S', 'D', { oneWay: true });
+    cleanup();
+    setup();
+    fireEvent.click(tile('Slide Deck'));
+    expect(
+      (await screen.findByRole('switch', { name: 'Both ways' })).getAttribute('aria-checked'),
+    ).toBe('false');
+    // Each destination keeps its own: an infographic still starts both ways.
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Infographic/ }));
+    expect(
+      (await screen.findByRole('switch', { name: 'Both ways' })).getAttribute('aria-checked'),
+    ).toBe('true');
+  });
+
+  it('links nothing when off', async () => {
+    const { client } = setup();
+    fireEvent.click(tile('Infographic'));
+    await screen.findByRole('dialog', { name: 'Send to Infographic' });
+    fireEvent.click(connect());
+    await waitFor(() => expect(connect().getAttribute('aria-checked')).toBe('false'));
+    fireEvent.click(screen.getByRole('button', { name: /Make Infographic/ }));
+    await screen.findByRole('link', { name: 'Open Infographic' });
+    expect(client.linkTabs).not.toHaveBeenCalled();
+  });
+
+  it('starts off for a source the person may not change, saying only the new one gets a tab', async () => {
+    const { client } = setup({
+      client: { linkedTabsSource: vi.fn().mockResolvedValue({ source: 'cannot' }) },
+    });
+    fireEvent.click(tile('Slide Deck'));
+    expect(
+      await screen.findByText('Only Retro Deck gets a tab: you can’t change Retro’s tabs.'),
+    ).toBeTruthy();
+    expect(connect().getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryByRole('switch', { name: 'Both ways' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Make Deck/ }));
+    await screen.findByRole('link', { name: 'Open Deck' });
+    expect(client.linkTabs).not.toHaveBeenCalled();
+  });
+
+  it('says a failed link and still ends on the document', async () => {
+    setup({ client: { linkTabs: vi.fn().mockRejectedValue(new Error('down')) } });
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
+    expect(await screen.findByRole('link', { name: 'Open Deck' })).toBeTruthy();
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Sent. The two files could not be connected as tabs just now.',
+    );
+  });
+
+  it('holds the switches still while the document is made', async () => {
+    setup({ client: { newDocumentForSend: vi.fn(() => new Promise(() => {})) } });
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
+    await screen.findByText('Making the deck…');
+    expect((connect() as HTMLButtonElement).matches(':disabled')).toBe(true);
+  });
+
+  it('puts the document in the Trash when Cancel lands while it links', async () => {
+    let linked: (v: unknown) => void = () => {};
+    const { client } = setup({
+      client: { linkTabs: vi.fn(() => new Promise((r) => (linked = r))) },
+    });
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
+    await waitFor(() => expect(client.linkTabs).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await act(async () => linked({ source: 'made', target: 'made' }));
+    expect(client.deleteItem).toHaveBeenCalledWith('D');
+    expect(tab.location.href).toBe('');
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });
 

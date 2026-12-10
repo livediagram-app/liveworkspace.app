@@ -86,7 +86,7 @@ ends with a row of two buttons under its footer, above the question box: **Send 
   **Viewer** of the item all see both (sending reads the source and needs Edit only on the plan or knowledgebase,
   which the pickers check). In liveknowledge, Send to Knowledge Base lists other knowledgebases only: **Save as Page**
   already writes into this one.
-- **No Connect as tabs**: neither picker offers it for an answer. An answer is not a file, and sending one says
+- **No Add as a connected tab option**: neither picker offers it for an answer. An answer is not a file, and sending one says
   nothing about the item and the plan or knowledgebase belonging together; the person connects them from either
   file's tab menu when they do.
 

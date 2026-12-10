@@ -7,6 +7,7 @@ import {
   type ConnectionOpen,
   type LinkedTabsMade,
   type LinkedTabsRead,
+  type LinkedTabsSourceRead,
   type ShareLink,
 } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
@@ -123,9 +124,9 @@ describe('reading how two files stand', () => {
       target: 'can',
     });
   });
-  it('answers missing for no other file, an unreadable source, and a file in the trash or archived', async () => {
+  it('answers missing for an other file that is no id, an unreadable source, and a file in the trash or archived', async () => {
     const { ada, doc, plan } = await world();
-    expect((await call(`/items/${doc.id}/linked-tabs`, { auth: ada.auth })).status).toBe(404);
+    expect((await call(`/items/${doc.id}/linked-tabs?with=`, { auth: ada.auth })).status).toBe(404);
     const ben = await person('user_b');
     const bens = await makeItem(ben.auth, { app: 'liveplanner' });
     expect((await read(ada.auth, bens.id, plan.id)).status).toBe(404);
@@ -136,6 +137,31 @@ describe('reading how two files stand', () => {
       .run(plan.id);
     expect((await link(ada.auth, doc.id, plan.id)).status).toBe(404);
     expect(doorCalls()).toEqual([]);
+  });
+
+  it('answers the source alone for a file still to be made, as the person reaches it (Work Tracker 1677)', async () => {
+    const { ada, doc } = await world();
+    const alone = (auth: string | null, id: string) => call(`/items/${id}/linked-tabs`, { auth });
+    const res = await alone(ada.auth, doc.id);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(await body<LinkedTabsSourceRead>(res)).toEqual({ source: 'can' });
+    // A Viewer of it may not change its tabs.
+    const ben = await person('user_b');
+    const viewCode = await shareLink(ada.auth, doc.id, 'view');
+    await call(`/share/${viewCode}`, { auth: ben.auth });
+    expect(await body<LinkedTabsSourceRead>(await alone(ben.auth, doc.id))).toEqual({
+      source: 'cannot',
+    });
+    // The same refusals as a read of two.
+    expect((await alone(null, doc.id)).status).toBe(401);
+    const guest = await person('guest_g', { guest: true });
+    expect((await alone(guest.auth, doc.id)).status).toBe(403);
+    const dan = await person('user_d');
+    expect((await alone(dan.auth, doc.id)).status).toBe(404);
+    expect((await alone(ada.auth, 'bad id')).status).toBe(404);
+    h.db.sql.prepare('UPDATE items SET trashed_at = 1 WHERE id = ?').run(doc.id);
+    expect((await alone(ada.auth, doc.id)).status).toBe(404);
   });
 
   it('counts a linked tab still on its way in as connected', async () => {
@@ -222,6 +248,52 @@ describe('linking two files', () => {
       target: 'cannot',
     });
     expect(doorCalls()).toEqual([]);
+  });
+
+  it('gives only the source its tab one way, skipping a target that could have had one (Work Tracker 1677)', async () => {
+    const { ada, doc, plan } = await world();
+    const res = await call(`/items/${doc.id}/linked-tabs`, {
+      method: 'POST',
+      auth: ada.auth,
+      body: { targetId: plan.id, oneWay: true },
+    });
+    expect(res.status).toBe(201);
+    expect(await body<LinkedTabsMade>(res)).toEqual({ source: 'made', target: 'skipped' });
+    expect(doorCalls().map((c) => new URL(c.url).pathname)).toEqual([
+      `/api/internal/items/${doc.id}/connected-tabs`,
+    ]);
+    expect(rows('connections')).toEqual([
+      expect.objectContaining({ host_item_id: doc.id, target_item_id: plan.id, linked: 1 }),
+    ]);
+    // Asked both ways later, the target gets its tab, paired with the source's.
+    h.appCalls = [];
+    expect(await body<LinkedTabsMade>(await link(ada.auth, doc.id, plan.id))).toEqual({
+      source: 'connected',
+      target: 'made',
+    });
+    const both = rows('connections');
+    expect(both).toHaveLength(2);
+    expect(both[0]!.pair_id).toBe(both[1]!.id);
+    // One way where the target is already connected answers it as it stands.
+    expect(
+      await body<LinkedTabsMade>(
+        await call(`/items/${doc.id}/linked-tabs`, {
+          method: 'POST',
+          auth: ada.auth,
+          body: { targetId: plan.id, oneWay: true },
+        }),
+      ),
+    ).toEqual({ source: 'connected', target: 'connected' });
+    // A oneWay that is not a boolean is refused.
+    expect(
+      (
+        await call(`/items/${doc.id}/linked-tabs`, {
+          method: 'POST',
+          auth: ada.auth,
+          body: { targetId: plan.id, oneWay: 'yes' },
+        })
+      ).status,
+    ).toBe(400);
   });
 
   it('takes back a side whose app could not be reached, keeping the other', async () => {

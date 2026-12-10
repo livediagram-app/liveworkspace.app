@@ -106,7 +106,7 @@ export function SendToDiagramDialog({
   );
   const live = useRef(true);
   const previewRef = useRef<HTMLElement>(null);
-  // Connect as tabs (connected-tabs.md "Linked from a Send to"): the source and the diagram, once it is written.
+  // Add as a connected tab (connected-tabs.md "Linked from a Send to"): the source and the diagram, once it is written.
   const destination =
     where.mode === 'update'
       ? { id: where.send.diagram.id, title: where.send.diagram.title }
@@ -117,6 +117,7 @@ export function SendToDiagramDialog({
     sourceId: source.itemId,
     targetId: destination?.id ?? null,
     client,
+    remember: 'diagram',
   });
 
   useEffect(() => {
