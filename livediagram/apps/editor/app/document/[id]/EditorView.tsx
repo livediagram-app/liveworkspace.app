@@ -416,6 +416,7 @@ export function EditorView() {
                 grantOf={sheetLinkGrantOf}
                 ready={ctx.authLoaded && ctx.hydrated}
                 offered={!!accountUserId && !isOffline && !!appChrome && sessionCommunity === null}
+                contextMenuOpen={contextMenu !== null && contextMenu.mode !== 'canvas'}
               >
                 {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the chips' sends and the picker. */}
                 <SendToPlanHost

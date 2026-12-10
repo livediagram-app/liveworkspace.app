@@ -57,6 +57,7 @@ export function DataLinksHost({
   grantOf,
   ready,
   offered,
+  contextMenuOpen = false,
   children,
 }: {
   elements: readonly Element[];
@@ -69,6 +70,8 @@ export function DataLinksHost({
   ready: boolean;
   // This session may link: signed in, online, not an embed or a Community post (with `canEdit`).
   offered: boolean;
+  // The element or selection context menu is open: the row card steps aside so it never covers the menu's rows.
+  contextMenuOpen?: boolean;
   children: ReactNode;
 }) {
   const [store] = useState(() => new DataLinkStore());
@@ -100,8 +103,11 @@ export function DataLinksHost({
       summary,
     );
   }, [store, canEdit, signedIn, summary, selection]);
-  // The row card steps aside while either dialog is open, so it never covers the dialog's buttons.
-  useLayoutEffect(() => store.setDialogOpen(open !== null), [store, open]);
+  // The row card steps aside while either dialog or a context menu is open, so it never covers their buttons or rows.
+  useLayoutEffect(
+    () => store.setDialogOpen(open !== null || contextMenuOpen),
+    [store, open, contextMenuOpen],
+  );
 
   useEffect(() => {
     setActiveDataLinks({ store, offered });

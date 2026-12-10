@@ -64,7 +64,7 @@ function Grab() {
 function host(elements: Element[], canEdit = true, chrome = false) {
   index.readPlanRecords.mockResolvedValue(READ);
   const commit = vi.fn();
-  render(
+  const tree = (contextMenuOpen: boolean) => (
     <DataLinksHost
       elements={elements}
       itemId="D1"
@@ -75,6 +75,7 @@ function host(elements: Element[], canEdit = true, chrome = false) {
       grantOf={async () => null}
       ready
       offered
+      contextMenuOpen={contextMenuOpen}
     >
       <Grab />
       {chrome ? <div data-element-id="a" /> : null}
@@ -86,9 +87,14 @@ function host(elements: Element[], canEdit = true, chrome = false) {
           textColor="#0f172a"
         />
       ) : null}
-    </DataLinksHost>,
+    </DataLinksHost>
   );
-  return { commit, container: document.body };
+  const { rerender } = render(tree(false));
+  return {
+    commit,
+    container: document.body,
+    menu: (on: boolean) => rerender(tree(on)),
+  };
 }
 
 describe('the host', () => {
@@ -156,6 +162,20 @@ describe('the host', () => {
     expect(await screen.findByRole('button', { name: 'Unlink' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Linked record' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('dialog', { name: 'Linked record' })).toBeTruthy();
+  });
+
+  // The element's context menu opens beside the shape where the card sits: the card steps aside while it is open,
+  // so it never covers the menu's rows, and comes back when it closes.
+  it('hides the row card while the context menu is open', async () => {
+    const elements = [shape('a', 'Payments', { ...keyLink('Payments'), label: 'Status' })];
+    const { menu } = host(elements, true, true);
+    await waitFor(() => expect(grabbed.store?.view('a')?.state).toBe('live'));
+    act(() => grabbed.store!.actions.openCard('a'));
+    expect(await screen.findByRole('dialog', { name: 'Linked record' })).toBeTruthy();
+    menu(true);
+    expect(screen.queryByRole('dialog', { name: 'Linked record' })).toBeNull();
+    menu(false);
     expect(await screen.findByRole('dialog', { name: 'Linked record' })).toBeTruthy();
   });
 

@@ -38,7 +38,7 @@ export class DataLinkStore {
   summary: DataLinkSummary = null;
   // The shape whose row card is open from its indicator or badge (a selection opens its own).
   cardFor: string | null = null;
-  // Link to Data or Data Rules is open: the row card steps aside so it never covers the dialog.
+  // Link to Data, Data Rules or a context menu is open: the row card steps aside so it never covers them.
   dialogOpen = false;
 
   view(id: string): DataLinkView | undefined {

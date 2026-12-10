@@ -74,9 +74,10 @@ of one of them. A malformed link is an invalid element naming `dataLink`.
 
 ## The row card
 
-Selecting one linked shape (not while its words are edited, a drag runs, or Link to Data or Data Rules is open) shows
-its card beside it, to its right, kept on screen; a phone shows it as a bottom sheet instead. It steps aside for the
-dialogs so it never covers their buttons.
+Selecting one linked shape (not while its words are edited, a drag runs, its context menu is open, or Link to Data or
+Data Rules is open) shows its card beside it, to its right, kept on screen; a phone shows it as a bottom sheet instead.
+It steps aside for the dialogs and the context menu so it never covers their buttons or rows, and comes back when
+they close.
 
 - Header: the matched look's dot, the shape's words, and where it comes from ("Row 4 · Services", "WI-12 · Roadmap").
 - Each field and its value, in the plan's order (at most 12, the rest counted), then "Updated 12 seconds ago".
