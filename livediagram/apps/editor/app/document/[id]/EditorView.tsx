@@ -14,7 +14,8 @@ import { EditorModeProvider } from '@/components/chrome/editor-mode/editor-mode-
 import { NewVersionPrompt } from '@/components/chrome/NewVersionPrompt';
 import { registerUnsavedWork } from '@liveworkspace/workbench/lib/unsaved-work';
 import { useRegionCycle } from '@liveworkspace/workbench/hooks/ui/useRegionCycle';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { canvasSurface } from '@livediagram/document';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { readDrawPattern } from '@/lib/whiteboard-dock-prefs';
@@ -81,6 +82,8 @@ import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockName
 import { useEditorUiScales } from '@liveworkspace/workbench/hooks/ui/useEditorUiScales';
 // Each major area fails on its own and reports which one it was (docs/specs/017-telemetry/telemetry.md).
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
+import { CompareHost } from '@/components/compare/CompareHost';
+import { openCompare } from '@/components/compare/compare-store';
 import { QuickStyleHost } from '@/components/canvas/QuickStyleHost';
 import { panelEnabled } from '@/lib/user-preferences';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
@@ -136,8 +139,18 @@ export function EditorView() {
   // Offline Mode (docs/specs/006-document/offline-mode.md): a document saved only in this browser. Drives the
   // "Offline" header badge and hides server-only actions (Share).
   const isOffline = useIsOfflineDocument(ctx.documentId);
+  // A snapshot's Compare (compare-versions.md): the open tab as the snapshot held it, against now.
+  const activeIdRef = useLatest(ctx.activeId);
+  const compareSnapshot = useCallback(
+    (snapshot: { id: string }) => {
+      if (activeIdRef.current)
+        openCompare({ tabId: activeIdRef.current, from: { kind: 'snapshot', id: snapshot.id } });
+    },
+    [activeIdRef],
+  );
   // Snapshots (docs/specs/013-workspace/snapshots.md): the footer's button and dialog, for an Editor of the whole item.
   const snapshotsDoor = useEditorSnapshotsDoor({
+    compare: compareSnapshot,
     hydrated: ctx.hydrated,
     isOffline,
     embedMode: ctx.embedMode,
@@ -561,6 +574,10 @@ export function EditorView() {
             Nothing at all when no deck is running. */}
                                 <AreaErrorBoundary area="Presentation">
                                   <PresentationHost />
+                                </AreaErrorBoundary>
+                                {/* Compare Versions (docs/specs/013-workspace/compare-versions.md): nothing until one opens. */}
+                                <AreaErrorBoundary area="Modals">
+                                  <CompareHost />
                                 </AreaErrorBoundary>
                                 {embedMode ? (
                                   // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
