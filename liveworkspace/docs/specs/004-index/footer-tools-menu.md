@@ -24,7 +24,7 @@ header](./dialog-hero-header.md) (art `tools`: the tools hung on a pegboard), ti
 your experience." (the title and line stop 7.5rem from the right, clear of the art), its close in the panel's top right, centred on the band's row like a hero header's close. Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
 home screen like on a phone"; option A, Springboard, of the five drawn):
 
-- **Icons, four a row.** Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
+- **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
   editor's accent, so a themed tab's too), a faint inner shadow at its foot, and its name centred under it (12 px,
   one line, at most two where a name will not fit, cut past that). Under the icon goes the tool's short name where it
   has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name less a closing

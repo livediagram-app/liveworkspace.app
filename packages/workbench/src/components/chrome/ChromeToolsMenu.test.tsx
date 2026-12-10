@@ -454,10 +454,11 @@ describe('the home screen', () => {
     at('auto').focus();
     key('ArrowRight');
     expect(focused()).toBe('cal');
+    // Three a row: search ask auto / cal meet walk / road history.
     key('ArrowDown');
-    expect(focused()).toBe('history');
+    expect(focused()).toBe('road');
     key('ArrowDown');
-    expect(focused()).toBe('history');
+    expect(focused()).toBe('road');
     key('ArrowUp');
     expect(focused()).toBe('cal');
     key('End');
