@@ -123,7 +123,8 @@ With an empty box, the panel lists what it can browse (your <Noun plural />, you
 
 <ForApps app="livedesign,livedocuments">
 
-<Noun plural capital /> kept [Offline](/help/privacy-and-security/offline-mode/) are not searched in either place: find them under **Offline** in the Explorer.
+<Noun plural capital /> kept [Offline](/help/privacy-and-security/offline-mode/) are not searched in
+either place: find them under **Offline** in the Explorer.
 
 </ForApps>
 
@@ -147,10 +148,10 @@ These only appear once you have typed something, and only inside a <Noun />.<Not
 </NotFor>
 
 <AppNote app="liveknowledge">
-  Type an action's name and run it: **Create New Page**, **Rename Page**, **Share Knowledgebase**, **Export…**, **Import…**,
-  **Knowledgebase Style**, **Find in Page**, **Open Settings** or **Keyboard Shortcuts**. The panel
-  doubles as a command palette on `⌘K`. These only appear once you have typed something, and only
-  inside a Knowledgebase.
+  Type an action's name and run it: **Create New Page**, **Rename Page**, **Share Knowledgebase**,
+  **Export…**, **Import…**, **Knowledgebase Style**, **Find in Page**, **Open Settings** or
+  **Keyboard Shortcuts**. The panel doubles as a command palette on `⌘K`. These only appear once you
+  have typed something, and only inside a Knowledgebase.
 </AppNote>
 
 Two more groups help you find your way:
@@ -158,19 +159,40 @@ Two more groups help you find your way:
 - **Jump to a setting:** a **Settings** group matches the rows of the [Settings](/help/user-interface/settings/) dialog, by name and by the words people use for them, so "dark mode" finds **Theme**. Each result says which category it lives in ("in Appearance"), and picking it opens Settings on that row with the row highlighted.
 - **Find the help for it:** a **Help** group lists matching articles from this help centre, so the explanation of a feature is reachable from the same box as the feature. Articles match on their search synonyms too. Picking one opens the article in a new browser tab, so you do not lose your place.
 
-<NotFor app="livediagram">On the Explorer page, signed in, the Settings group lists the sections of your account's Settings and each app's settings instead<ForApps app="liveplanner"> (an **Account Settings** section, or an app's own, such as **liveplanner Settings**) and opens Settings there</ForApps>, and the Help group offers the Explorer's own articles. </NotFor><Per liveplanner={'"kanban" finds Boards.'} liveknowledge="" all={'In the editor, "transparency" finds Opacity.'} />
+<NotFor app="livediagram">
+  On the Explorer page, signed in, the Settings group lists the sections of your account's Settings
+  and each app's settings instead
+  <ForApps app="liveplanner">
+    {' '}
+    (an **Account Settings** section, or an app's own, such as **liveplanner Settings**) and opens
+    Settings there
+  </ForApps>
+  , and the Help group offers the Explorer's own articles.{' '}
+</NotFor>
+<Per
+  liveplanner={'"kanban" finds Boards.'}
+  liveknowledge=""
+  all={'In the editor, "transparency" finds Opacity.'}
+/>
 
-<Figure app="livediagram,livedesign,liveplanner,livehuddle,all" caption="A Settings result names the category it opens on, with matching help articles listed last.">
+<Figure
+  app="livediagram,livedesign,liveplanner,livehuddle,all"
+  caption="A Settings result names the category it opens on, with matching help articles listed last."
+>
   <SearchSettings />
 </Figure>
 
-<Figure app="livedocuments" caption="A Settings result names the category it opens on, with matching help articles listed last.">
+<Figure
+  app="livedocuments"
+  caption="A Settings result names the category it opens on, with matching help articles listed last."
+>
   <DocumentsSearchSettings />
 </Figure>
 
 <NotFor app="liveknowledge">
 
-<Per livedesign="The Help group" livediagram="The Help group" all="In the editor the Help group" /> always sits last, so a help article never steals the `Enter` from somewhere you were trying to go.
+<Per livedesign="The Help group" livediagram="The Help group" all="In the editor the Help group" />
+always sits last, so a help article never steals the `Enter` from somewhere you were trying to go.
 
 </NotFor>
 
@@ -184,6 +206,18 @@ That means opening a <Noun /><NotFor app="livediagram"> or folder</NotFor>, swit
 
 </NotFor>
 
+## Ask AI from search
+
+When a name is not enough, ask the AI to find it from the same box. Type what you are looking for in your own words, then press `Tab`: the box turns into **Ask AI** (its placeholder reads "Ask AI to find…") and asks at once, with your words kept. The first row of the results, **Ask AI: "your words"**, does the same when you click it or pick it with the arrow keys and press `Enter`. Typing on its own still only searches, and nothing is sent to the AI until you ask.
+
+The answer appears in the panel, with the things it found listed under it as numbered results. Use the arrow keys to move through them and `Enter` to open one, or click it. Press `Tab` or `Shift` + `Tab` to go back to searching with your words still in the box.
+
+The AI only looks through what search itself could show you, with the same permissions, so it never finds anything you could not open.<ForApps app="liveknowledge"> In a knowledgebase it asks this knowledgebase's **Ask**: the answer cites its pages, and **Open in Ask**, after the results, carries on the same chat in the Ask view.</ForApps>
+
+On a phone or tablet there is no `Tab` key: tap the **Ask AI** button next to the close button to switch, and tap it again to go back.
+
+If there is no AI to ask, the Ask AI row says why, for example **Sign in to ask AI.** or **Ask AI needs a connection.**, and `Tab` moves around the panel as usual. Answers use the same AI and limits as Ask everywhere else.
+
 ## Read-only views
 
 Search only navigates, so it works in a view-only <Noun /> too: you can still find and jump to tabs<NotFor app="liveknowledge,liveplanner"> and elements</NotFor>. The command palette keeps only the actions that do not change the <Noun />.<NotFor app="liveknowledge,liveplanner"> **Add to canvas** results are not offered there.</NotFor><NotFor app="liveknowledge"> See [The Command Palette](/help/search-panel/the-search-panel/command-palette/#in-read-only-views).</NotFor>
@@ -191,7 +225,10 @@ Search only navigates, so it works in a view-only <Noun /> too: you can still fi
 <NotFor app="liveknowledge,liveplanner">
 
 <Tip>
-  Looking for <Per livediagram="a node" livehuddle="an element" all="something" /> buried deep in a <Per livedesign="long" livedocuments="long" all="big" /> <Noun />? Open search inside the editor and type part of its label<NotFor app="livehuddle">, even a word from a table cell,</NotFor> and jump straight to it.
+  Looking for <Per livediagram="a node" livehuddle="an element" all="something" /> buried deep in a{' '}
+  <Per livedesign="long" livedocuments="long" all="big" /> <Noun />? Open search inside the editor
+  and type part of its label<NotFor app="livehuddle">, even a word from a table cell,</NotFor> and
+  jump straight to it.
 </Tip>
 
 </NotFor>

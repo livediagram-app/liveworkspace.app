@@ -34,6 +34,25 @@ Implements [ask.md](../ask.md).
 | `src/ui/ask-ai-choice.ts`     | the person's choice, in `localStorage`                                                                                                                                                                                                                                     |
 | `src/ui/answer-lite.ts`       | the light Markdown a finished answer is drawn from                                                                                                                                                                                                                         |
 
+Ask from Search (ask.md "Ask from Search"), `@liveworkspace/ask/search-ask` (`src/search/`):
+
+- `find.ts`: `findWords`, `findPassages`, `gatherCandidates` (the host's lists for the whole question, then each word,
+  then the index per word; de-duplicated by key, at most `FIND_CANDIDATES_MAX`), `itemCandidate`, `indexFinder`,
+  `foundOf` and `findDoor` (sends `purpose: 'find'`, nothing when nothing was found).
+- `editor-candidates.ts`: `editorCandidate(s)`, an editor's search rows (the shared editor search's) as things to
+  find, palette adds left out; files and the index's items share the key `item:<id>`.
+- `use-search-ask.ts`: `useSearchAsk(door, query, count)`, the mode's state, keys (`keyDown`, called in the field's
+  capture phase so Tab is taken before the focus trap, which leaves a Tab already handled), announcements and the
+  field's attributes.
+- `use-find-door.ts`: `useFindDoor` (signed in, online, the sources read as a question is asked), `appAskSend`.
+- `SearchAskParts.tsx`: `SearchAskLead`, `SearchAskRow`, `SearchAskToggle`, `SearchAskBody` (lazy) and
+  `useSearchAskView` (for the Explorer's panel, which takes the mode as a `useAsk` hook, since the explorer package
+  cannot depend on this one); `SearchAskAnswer.tsx`, the answer and its finds, loaded on the first switch.
+- `ui/ask-client.ts`: `askSenderVia(post)`, the sender over any transport (the site's, with the workspace token);
+  `askSender(accountId)` is it over the workbench's api.
+- Each editor's `SearchPanel` takes `askAi` (`{ accountId }`, or liveknowledge's `{ door }` from
+  `useKnowledgeSearchAsk`); the site's `ExplorerSearch` hands `useAsk` over `lib/explorer/search-ask.ts`.
+
 Sending an answer on (ask.md "Sending an answer on") is the workbench's, so liveknowledge's Ask uses the same row:
 `components/send-to-plan/AnswerSendActions.tsx` (the two buttons, shown only while the host lets this session send),
 `components/send-to-plan/answer-items.ts` (`answerItems`, the list items read left to right, a CPU-time test on a
@@ -58,6 +77,9 @@ huge input), Send to Plan's `sendFromHere('text', 'answer', …)` with no tab or
 | `AI_CREDIT_COSTS.ask` (`@liveworkspace/subscription`) | 1       |
 | `ASK_MAX_TOKENS`                                      | 8000    |
 | `ASK_MAX_RANK_WORDS`                                  | 24      |
+| `FIND_WORDS_MAX`                                      | 4       |
+| `FIND_ITEMS_PER_WORD`                                 | 8       |
+| `FIND_CANDIDATES_MAX`                                 | 60      |
 
 ## Each app's door
 
