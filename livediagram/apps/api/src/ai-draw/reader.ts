@@ -2,7 +2,11 @@
 // ai-drawing.md "The reader"): the model's reply is untrusted text, read strictly into the words to show, the summary,
 // and one graph or one block of edit operations. Anything off the shape is a problem the AI is told about on the next
 // ask, never guessed at. Pure.
-import { CHANGESET_SUMMARY_MAX, AI_DRAW_REPLY_MAX } from '@livediagram/api-schema';
+import {
+  AI_DRAW_REPLY_MAX,
+  AI_DRAW_TITLE_MAX,
+  CHANGESET_SUMMARY_MAX,
+} from '@livediagram/api-schema';
 import { isBpmnSymbol, isRecord, resolveGraphInput, type GraphInput } from '@livediagram/document';
 import {
   formatRejections,
@@ -15,7 +19,9 @@ export type AiDrawAnswer = {
   reply: string;
   summary: string;
 } & (
-  { graph: GraphInput; bpmn: Map<string, string> } | { ops: EditOperation[] } | { nothing: true }
+  | { graph: GraphInput; bpmn: Map<string, string>; title?: string }
+  | { ops: EditOperation[] }
+  | { nothing: true }
 );
 
 export type AiDrawRead = { ok: true; answer: AiDrawAnswer } | { ok: false; problem: string };
@@ -170,7 +176,9 @@ export function readAiDrawReply(text: string, empty: boolean): AiDrawRead {
   if (hasGraph) {
     const graph = readGraph(raw.graph as Record<string, unknown>);
     if ('problem' in graph) return { ok: false, problem: graph.problem };
-    return { ok: true, answer: { reply, summary, ...graph.value } };
+    // A create's name for what it drew (ai-drawing.md "Naming"); a missing one is no problem, a stand-in is found.
+    const title = clean(raw.title, AI_DRAW_TITLE_MAX);
+    return { ok: true, answer: { reply, summary, ...graph.value, ...(title ? { title } : {}) } };
   }
   const ops = readOps(raw.ops);
   if ('problem' in ops) return { ok: false, problem: ops.problem };

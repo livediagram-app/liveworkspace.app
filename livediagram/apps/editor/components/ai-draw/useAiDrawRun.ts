@@ -19,6 +19,7 @@ import {
 import { apiRevertChangeset } from '@/lib/api/changesets';
 import { track } from '@/lib/telemetry';
 import { applyAiDraw, planAiDraw } from './ai-draw-client';
+import { namedLines, namesToGive, namesToRestore, type AiDrawNames } from './ai-draw-names';
 import {
   aiDrawOutcome,
   aiDrawThread,
@@ -40,7 +41,24 @@ export type AiDrawRunOptions = {
   selection: () => readonly string[];
   /** The changeset toast's Show framing: the tab, then the ids, framed no closer than 100%. */
   revealInView?: (tabId: string, ids: readonly string[]) => void;
+  /** The canvas's and tabs' names, read and given through the editor's own renames (ai-drawing.md "Naming"). */
+  naming?: AiDrawNaming;
 };
+
+export type AiDrawNaming = {
+  documentName: () => string;
+  /** A tab's name now; null when the tab is gone or connected to a file (its name is its own). */
+  tabName: (tabId: string) => string | null;
+  nameDocument: (name: string) => void;
+  /** Names a tab without a step in the person's Cmd/Ctrl+Z history, as a first label's naming does. */
+  nameTab: (tabId: string, name: string) => void;
+};
+
+// Gives each name: the canvas's and the tab's.
+function giveNames(naming: AiDrawNaming, tabId: string, names: AiDrawNames): void {
+  if (names.document) naming.nameDocument(names.document.to);
+  if (names.tab) naming.nameTab(tabId, names.tab.to);
+}
 
 // How long a written result is waited for on the canvas before it is brought into view anyway: the write answers
 // before the room has relayed what it added.
@@ -106,12 +124,28 @@ export function useAiDrawRun(opts: AiDrawRunOptions): AiDrawRun {
           base: draft.base,
           summary: draft.summary,
         });
+        // A create names a still-default canvas and tab after its title (ai-drawing.md "Naming"), once written.
+        const naming = live.current.naming;
+        const named =
+          naming && written.changeset && draft.mode === 'create'
+            ? namesToGive({
+                title: draft.title,
+                documentName: naming.documentName(),
+                tabName: naming.tabName(tabId),
+              })
+            : {};
+        if (naming) giveNames(naming, tabId, named);
         setAiDrawOutcome(tabId, turnId, {
           draft,
           state: 'applied',
           changesetId: written.changeset?.id ?? null,
+          ...(named.document || named.tab ? { named } : {}),
         });
-        updateAiDrawTurn(tabId, turnId, { steps: written.changeset ? 1 : 0 });
+        const said = namedLines(named);
+        updateAiDrawTurn(tabId, turnId, {
+          steps: written.changeset ? 1 : 0,
+          ...(said.length ? { lines: [...linesOf(draft), ...said] } : {}),
+        });
         track('UI', 'Applied', how === 'Accept' ? 'AiDrawAccept' : 'AiDrawDirect');
         // The editor that asked brings the result into view (docs/specs/024-agents/ai-drawing.md "Writing it"),
         // once the room has relayed it.
@@ -258,6 +292,17 @@ export function useAiDrawRun(opts: AiDrawRunOptions): AiDrawRun {
     const tabId = o.tabId;
     void apiRevertChangeset(o.ownerId, o.documentId, outcome.changesetId, o.shareCode).then(
       () => {
+        // The names it gave go back with the drawing, unless someone renamed them since.
+        const naming = live.current.naming;
+        if (naming && outcome.named)
+          giveNames(
+            naming,
+            tabId,
+            namesToRestore(outcome.named, {
+              documentName: naming.documentName(),
+              tabName: naming.tabName(tabId),
+            }),
+          );
         updateAiDrawTurn(tabId, turnId, { undone: true });
         track('UI', 'Undone', 'AiDraw');
       },

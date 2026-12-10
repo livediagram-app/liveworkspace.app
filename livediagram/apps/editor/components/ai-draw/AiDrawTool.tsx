@@ -25,7 +25,8 @@ import {
 import { requestOpenSettings } from '@liveworkspace/workbench/lib/open-settings';
 import { selectionIds, type SelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { AI_DRAW_WORDS, aiDrawEmptyFrame } from '@livediagram/api-schema';
-import type { Element } from '@livediagram/document';
+import type { Element, Tab } from '@livediagram/document';
+import { connectionOf } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { AiDrawPreview } from './AiDrawPreview';
@@ -54,6 +55,12 @@ export function aiDrawScope(
     return { kind: 'selection', line: `Changes the ${chosen.length} selected elements` };
   const n = elements.length;
   return { kind: 'tab', line: `Changes this tab (${n} element${n === 1 ? '' : 's'})` };
+}
+
+/** A tab's own name, for Draw with AI's naming; null when the tab is gone or connected to a file. */
+export function tabNameOf(tabs: readonly Tab[], id: string): string | null {
+  const tab = tabs.find((t) => t.id === id);
+  return tab && !connectionOf(tab) ? tab.name : null;
 }
 
 export const AI_DRAW_SUGGESTIONS: Record<AiDrawScope['kind'], readonly string[]> = {
@@ -163,9 +170,9 @@ function AiDrawSession({ documentId }: { documentId: string }) {
   });
   const view = askAiView(line, choice);
   // The latest tab and selection, read when a prompt is sent.
-  const latest = useRef({ tab, selection });
+  const latest = useRef({ tab, selection, tabs: ctx.tabs, documentName: ctx.documentName });
   useEffect(() => {
-    latest.current = { tab, selection };
+    latest.current = { tab, selection, tabs: ctx.tabs, documentName: ctx.documentName };
   });
   const run = useAiDrawRun({
     ownerId: ctx.selfParticipant.id,
@@ -177,6 +184,13 @@ function AiDrawSession({ documentId }: { documentId: string }) {
     elementIds: () => new Set(latest.current.tab.elements.map((el) => el.id)),
     selection: () => latest.current.selection,
     revealInView: ctx.revealInView,
+    // A create names a still-default canvas and tab through the editor's own renames (ai-drawing.md "Naming").
+    naming: {
+      documentName: () => latest.current.documentName,
+      tabName: (id) => tabNameOf(latest.current.tabs, id),
+      nameDocument: ctx.nameDocument,
+      nameTab: ctx.nameTabQuietly,
+    },
   });
   const asking = newest?.status === 'asking';
 
