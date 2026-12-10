@@ -7,10 +7,15 @@
 //   POST   make the feed with the body's options, or, over an existing one, Reset Link; answers the link's path once
 //   PUT  change the feed's options, keeping its link (404 without a feed)
 //   DELETE Turn Off
+//
+// With Pro on, calendar feeds are Pro's (calendar-feed.md "Tiers"): the plan's owner's tier, the room's, says whether
+// a feed may be made (POST, 403 `calendar_feed_needs_pro` without), and GET says so. PUT and DELETE never ask.
 import type {
   CalendarFeedIssueResponse,
+  CalendarFeedNeedsPro,
   CalendarFeedOptionsResponse,
   CalendarFeedResponse,
+  CalendarFeedTier,
 } from '@liveplanner/api-schema';
 import { CALENDAR_FEED_TYPES_MAX } from '@liveplanner/api-schema';
 import { feedTypesOf } from '../calendar/feed-boards';
@@ -21,7 +26,9 @@ import {
   revokeCalendarFeed,
   setCalendarFeedOptions,
 } from '../calendar/feed-store';
+import { CALENDAR_FEEDS_LIMIT, planFeedsIncludedNow } from '../calendar/feed-tier';
 import { getProject } from '../db';
+import { tierOn } from '../plan-room/tier/plan-tier';
 import { json, methodNotAllowed, noContent } from '../responses';
 import { grantOn, missingProject, readBody, requireOwner, type PlanRouteContext } from './context';
 
@@ -78,18 +85,43 @@ async function optionsOf(
   return { typeIds: typeIds as string[] | null, boardId: null, mine, includeDone };
 }
 
+// With Pro on, whether the plan's owner's tier has calendar feeds (asked once more when it says no: the owner may have
+// just upgraded) and whose tier it is; nothing with Pro off.
+async function tierOf(ctx: PlanRouteContext): Promise<CalendarFeedTier> {
+  const tier = await tierOn(ctx.env);
+  if (!tier) return {};
+  const included = await planFeedsIncludedNow(tier);
+  return {
+    included,
+    ...(tier.owner ? { owner: tier.owner } : {}),
+    ...(tier.guest ? { guest: true as const } : {}),
+  };
+}
+
 async function read(ctx: PlanRouteContext, projectId: string, person: string): Promise<Response> {
-  const [feed, types] = await Promise.all([
+  const [feed, types, tier] = await Promise.all([
     calendarFeedFor(ctx.env, projectId, person),
     feedTypesOf(ctx.env, projectId),
+    tierOf(ctx),
   ]);
-  const body: CalendarFeedResponse = { feed, types };
+  const body: CalendarFeedResponse = { ...tier, feed, types };
   return answer(body);
 }
 
 async function issue(ctx: PlanRouteContext, projectId: string, person: string): Promise<Response> {
   const options = await optionsOf(ctx, projectId);
   if (options instanceof Response) return options;
+  // Made (or reset) only on a tier with calendar feeds, Pro on: nothing is made otherwise.
+  const tier = await tierOf(ctx);
+  if (tier.included === false) {
+    console.info('[calendar-feed] refused', { reason: 'tier' });
+    const body: CalendarFeedNeedsPro = {
+      ...tier,
+      error: 'calendar_feed_needs_pro',
+      limit: CALENDAR_FEEDS_LIMIT,
+    };
+    return answer(body, 403);
+  }
   const reset = (await calendarFeedFor(ctx.env, projectId, person)) !== null;
   const now = Date.now();
   const token = await issueCalendarFeed(ctx.env, projectId, person, options, now);

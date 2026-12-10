@@ -304,7 +304,10 @@ export function EditorView() {
     setShareOpen: ctx.setShareDialogOpen,
   });
   // Subscribe to Calendar's scope: the tab menu's row (editor-view-hooks).
-  const { calendarFeedScope, calendarFeedGate } = useEditorCalendarFeed(ctx, isOffline);
+  const { calendarFeedScope, calendarFeedGate, calendarFeedOwner } = useEditorCalendarFeed(
+    ctx,
+    isOffline,
+  );
   // Publish Roadmap's scope (its Tools row; the dialog picks the tab), and the active tab's boards (Email to Board's).
   const roadmapScope = useEditorRoadmap(ctx, isOffline);
   const roadmapHasBoards = useMemo(
@@ -333,7 +336,11 @@ export function EditorView() {
       >
         {/* A template's starter rules, once the plan it made can hold them (plan-templates.md "Starter rules"). */}
         <PendingStarterRules tabId={tabs[0]?.id} projectId={ctx.projectId} offline={isOffline} />
-        <CalendarFeedHost scope={calendarFeedScope} gate={calendarFeedGate}>
+        <CalendarFeedHost
+          scope={calendarFeedScope}
+          owner={calendarFeedOwner}
+          gate={calendarFeedGate}
+        >
           <RoadmapHost
             scope={roadmapScope}
             hasBoards={roadmapHasBoards}

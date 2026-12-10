@@ -37,6 +37,9 @@ export type Limits = {
   publicRoadmaps: number | null;
   /** Knowledgebases published to the web at once, per owner. Pro only: Free's 0 (owner, 2026-12-06). */
   publicKnowledgebases: number | null;
+  /** Whether the owner's liveplanner calendar feeds answer (Subscribe to Calendar, a plan's and My Work's). Pro only
+   *  (owner, 2026-12-10, Work Tracker 1666): on Free a feed cannot be made, and one made before answers empty. */
+  calendarFeeds: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
   imageStorageBytes: number;
@@ -70,6 +73,7 @@ const FREE: Limits = {
   formResponsesPerMonth: 100,
   publicRoadmaps: 0,
   publicKnowledgebases: 0,
+  calendarFeeds: false,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
   imageMaxBytes: IMAGE_MAX_BYTES,
@@ -89,6 +93,7 @@ const PRO: Limits = {
   formResponsesPerMonth: 10_000,
   publicRoadmaps: null,
   publicKnowledgebases: null,
+  calendarFeeds: true,
   aiCreditsPerMonth: 500,
   imageStorageBytes: 25 * GB,
   imageMaxBytes: IMAGE_MAX_BYTES,

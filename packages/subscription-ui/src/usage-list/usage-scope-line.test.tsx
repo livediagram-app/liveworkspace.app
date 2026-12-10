@@ -33,4 +33,21 @@ describe('UsageList', () => {
     expect(list.firstElementChild?.hasAttribute('data-before')).toBe(true);
     expect(list.children[1]?.tagName).toBe('SECTION');
   });
+
+  it('offers Pro on a yes-or-no Free leaves out, and says Included on Pro (Subscribe to Calendar)', () => {
+    const { fetcher } = serviceFetch();
+    const row = (tier: 'free' | 'pro') => {
+      const { container, unmount } = render(
+        <SubscriptionProvider getToken={tokenOf(null)} fetch={fetcher} navigate={() => {}}>
+          <UsageList summary={summary(ME, tier)} />
+        </SubscriptionProvider>,
+      );
+      const text = container.querySelector('[data-usage-row="calendarFeeds"]')?.textContent ?? '';
+      unmount();
+      return text;
+    };
+    expect(row('free')).toContain('Part of Pro');
+    expect(row('pro')).toContain('Included');
+    expect(row('pro')).not.toContain('Part of Pro');
+  });
 });

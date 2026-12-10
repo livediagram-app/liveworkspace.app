@@ -63,6 +63,10 @@ Which tools each app offers:
   is still seen with the menu shut, and the button's name says so ("Tools, a rule is paused").
 - **Walkthroughs** keeps the count of recorded walkthroughs on its icon's corner (none at 0). It never puts a dot on Tools:
   a walkthrough is there to play when wanted, not news.
+- **Subscribe to Calendar** (liveplanner), with Pro on, wears the round Pro mark (the outline mark as a circle) on its
+  icon's corner while the plan's owner is on Free, as the person's own subscription read already holds it, and its
+  line ends "Part of Pro." A press opens it, whose dialog offers the upgrade (Work Tracker 1666,
+  [calendar-feed.md](../../../../liveplanner/docs/specs/026-plan/calendar-feed.md) "Tiers").
 - Pressing an icon opens its tool **inside Tools** (below), sending the same telemetry the button did. **Search**,
   liveplanner's **Automations** (owner, 2026-11-17) and liveplanner's **Publish Roadmap** (owner, 2026-12-07: its
   settings sit beside a preview of the page, wider than Tools) are the exceptions: each closes Tools and opens its own

@@ -5,7 +5,8 @@ Status: being built, local only (owner's direction, 2026-11-20). Billing is the 
 ## What
 
 liveworkspace's hosted service has three tiers: **Free**, **Pro** (one person) and **Pro for Teams** (one team). A
-tier sets limits on a handful of features across the apps. Nothing is a Pro-only feature: everything works on Free, with smaller limits.
+tier sets limits on a handful of features across the apps. Almost everything works on Free, with smaller limits; a few
+features are Pro's alone (Publish to the Web, Public Roadmaps and Subscribe to Calendar: "Pro's features" below).
 Every limit is the account's (a person's or a team's), over everything it owns in every app: none is per item
 (owner, 2026-11-22).
 
@@ -106,24 +107,25 @@ walkthrough belongs to whoever recorded it, in every app, so their storage count
 
 A limit of "none" means unlimited. Days are UTC days and months are UTC calendar months.
 
-| Limit                              | Legacy (flag off)  | Free         | Pro     | Pro for Teams          |
-| ---------------------------------- | ------------------ | ------------ | ------- | ---------------------- |
-| Automation Runs, a month           | not counted        | 250          | 5,000   | 2,500 a member, pooled |
-| Automation Rules                   | not counted        | 25           | none    | none                   |
-| Email to Board, a month            | not counted        | 100          | none    | none                   |
-| Form Responses, a month            | not counted        | 100          | 10,000  | 5,000 a member, pooled |
-| Public Roadmaps                    | not counted        | not included | none    | none                   |
-| Public Knowledgebases              | not counted        | not included | none    | none                   |
-| AI Credits, a month                | not counted        | 50           | 500     | 500 a member, pooled   |
-| Image Storage                      | 1 GiB              | 500 MB       | 25 GB   | 25 GB a member, pooled |
-| Largest Image                      | 10 MB              | 25 MB        | 25 MB   | 25 MB                  |
-| Version History and Snapshots kept | 30 days, five kept | 7 days       | none    | none                   |
-| Trash                              | 30 days            | 7 days       | 30 days | 30 days                |
-| Walkthrough Length                 | 10 minutes         | 5 min        | 30 min  | 30 min                 |
-| Walkthroughs Stored                | 50                 | 5            | 250     | 250 a person           |
-| Call Minutes, a month              | not counted        | 1,000        | 5,000   | 2,500 a member, pooled |
-| AI Knowledge History               | 90 days            | 30 days      | 1 year  | 1 year                 |
-| Bring Your Own AI                  | free               | free         | free    | free                   |
+| Limit                              | Legacy (flag off)  | Free         | Pro      | Pro for Teams          |
+| ---------------------------------- | ------------------ | ------------ | -------- | ---------------------- |
+| Automation Runs, a month           | not counted        | 250          | 5,000    | 2,500 a member, pooled |
+| Automation Rules                   | not counted        | 25           | none     | none                   |
+| Email to Board, a month            | not counted        | 100          | none     | none                   |
+| Form Responses, a month            | not counted        | 100          | 10,000   | 5,000 a member, pooled |
+| Public Roadmaps                    | not counted        | not included | none     | none                   |
+| Public Knowledgebases              | not counted        | not included | none     | none                   |
+| Subscribe to Calendar              | included           | not included | included | included               |
+| AI Credits, a month                | not counted        | 50           | 500      | 500 a member, pooled   |
+| Image Storage                      | 1 GiB              | 500 MB       | 25 GB    | 25 GB a member, pooled |
+| Largest Image                      | 10 MB              | 25 MB        | 25 MB    | 25 MB                  |
+| Version History and Snapshots kept | 30 days, five kept | 7 days       | none     | none                   |
+| Trash                              | 30 days            | 7 days       | 30 days  | 30 days                |
+| Walkthrough Length                 | 10 minutes         | 5 min        | 30 min   | 30 min                 |
+| Walkthroughs Stored                | 50                 | 5            | 250      | 250 a person           |
+| Call Minutes, a month              | not counted        | 1,000        | 5,000    | 2,500 a member, pooled |
+| AI Knowledge History               | 90 days            | 30 days      | 1 year   | 1 year                 |
+| Bring Your Own AI                  | free               | free         | free     | free                   |
 
 - **Account-wide** (owner, 2026-11-22): every count is the owner's over everything they own in every app, never an
   item's. **Automation Runs** counts each run that does something (a No Match costs nothing) and each message a run
@@ -154,6 +156,18 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   published while it was Free's 1 keeps answering ("An owner over a new limit keeps what they have"). The comparison
   reads "Not included" for Free (liveknowledge/docs/specs/030-knowledgebase/publishing.md "Tiers",
   liveplanner/docs/specs/026-plan/public-roadmap.md "Tiers").
+- **Subscribe to Calendar is Pro's** (owner, 2026-12-10, Work Tracker 1666: "Subscribe to Calendar should be a Pro
+  Tier option, not available for free accounts"): liveplanner's calendar feeds, a plan's and My Work's, are
+  `calendarFeeds` in the limits, a yes or no rather than a count: Free has none, Pro and Pro for Teams have them. A
+  plan's feed follows the plan's owner (the team's tier for a team's plan, as Publish to the Web does), the My Work
+  feed the person's own tier. The server decides it from the entitlement, never the browser: making a feed on Free is
+  refused, and a feed made earlier is **paused** while its owner is on Free: its link answers a valid, empty calendar
+  (its name kept, no events), so a calendar app polling it shows nothing and raises no error. Nothing is deleted: the
+  feed, its link and its options are kept, and it answers in full again as soon as the owner has Pro. A guest's plan
+  has Free's none. The comparison reads "Not included" for Free and "Included" for Pro
+  ([calendar-feed.md](../../../../liveplanner/docs/specs/026-plan/calendar-feed.md) "Tiers").
+- **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web) and
+  Subscribe to Calendar. Everything else works on every tier, with the limits above.
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
   Pro month of credits can be spent ("Credits first, ceilings behind" below). The hourly caps, and the caps that
@@ -537,7 +551,8 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   counts items) and Free's promises (no card to sign up, no trial that runs out, export your work any time); then a
   card each, with its own drawing, for working together live (cursors, comments, share roles), every template, import
   and export, Offline, Google Drive, and AI assistants and scripts (the MCP server and CLI). Examples,
-  never the whole list, and never a Pro-only feature: Publish to the Web is Pro's, so it is not among them.
+  never the whole list, and never a Pro-only feature: Publish to the Web and Subscribe to Calendar are Pro's, so they are
+  not among them.
   Its cards name the paid tiers Pro (for Individuals) and Pro (for Teams), so the difference reads in the heading;
   everywhere else they are Pro and Pro for Teams. The page sells limits, not webhooks: an app's own webhooks are
   retired in favour of automations, whose Send to Webhook, Slack and Teams steps spend Automation Runs.
@@ -562,7 +577,8 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
 - **You're Back on Free:** when a person opens Subscription within 30 days of their paid tier ending, a card over
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
   stands: Automation Runs (Lower Limit), Automation Rules (Lower Limit, down from unlimited), Image Storage (Uploads Paused when over Free's storage,
-  otherwise Lower Limit) and Version History and Snapshots (Lower Limit). Go Pro Again opens the upgrade dialog;
+  otherwise Lower Limit), Version History and Snapshots (Lower Limit) and Subscribe to Calendar (Paused: calendar
+  links show no cards until Pro is back, nothing deleted; Work Tracker 1666). Go Pro Again opens the upgrade dialog;
   Dismiss ends it for good. The service says it: the summary of an owner whose paid tier ended in the last 30 days
   carries when it ended (`endedAt`) and the tier it was, from the subscription's own row, so every browser says the
   same and nothing is kept in a browser. Dismiss is kept on that row, for that ending: another browser says nothing

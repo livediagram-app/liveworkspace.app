@@ -35,7 +35,8 @@ const EVERY_APP: readonly RowApp[] = ROW_APPS;
 // Walkthroughs: every app but livehuddle, which records none.
 const WALKTHROUGH_APPS: readonly RowApp[] = ROW_APPS.filter((app) => app !== 'livehuddle');
 
-type RowUnit = 'count' | 'bytes' | 'days' | 'duration' | 'free';
+// `free`: a yes on every tier (Bring Your Own AI). `included`: a yes or no a tier has (Subscribe to Calendar).
+type RowUnit = 'count' | 'bytes' | 'days' | 'duration' | 'free' | 'included';
 
 export type LimitRow = {
   key: LimitKey;
@@ -131,6 +132,18 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     ],
     unit: 'count',
     usage: 'publicKnowledgebases',
+  },
+  {
+    key: 'calendarFeeds',
+    label: 'Subscribe to Calendar',
+    group: 'Publishing',
+    apps: ['liveplanner'],
+    info: [
+      'A private link that puts a plan’s card dates in your own calendar.',
+      'Google Calendar, Outlook and Apple Calendar keep them up to date.',
+      'One for each plan, and one for your own cards across plans.',
+    ],
+    unit: 'included',
   },
   {
     key: 'aiCreditsPerMonth',
@@ -260,8 +273,11 @@ export function formatAmount(row: LimitRow, value: number): string {
 /** One cell of the comparison: what a tier allows for a row, as words. */
 export function formatTierLimit(row: LimitRow, tier: Tier): string {
   const value = TIER_LIMITS[tier][row.key];
-  // A yes-or-no limit (Bring Your Own AI) is its only boolean.
-  if (row.unit === 'free' || typeof value === 'boolean') return value ? 'Free' : 'Not included';
+  // A yes-or-no limit: Bring Your Own AI is free on every tier, Subscribe to Calendar included on some.
+  if (row.unit === 'free' || row.unit === 'included' || typeof value === 'boolean') {
+    if (!value) return 'Not included';
+    return row.unit === 'included' ? 'Included' : 'Free';
+  }
   if (value === null) return 'Unlimited';
   if (value === 0) return 'Not included';
   const amount = formatAmount(row, value);
