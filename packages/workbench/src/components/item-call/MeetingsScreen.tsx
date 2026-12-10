@@ -16,7 +16,8 @@ import {
   type ReactNode,
 } from 'react';
 import type { ItemMeeting } from '@liveworkspace/index-client';
-import { avatarFill, initials } from '@liveworkspace/account-menu/initials';
+import { initials } from '@liveworkspace/account-menu/initials';
+import { presenceColourOf } from '@liveworkspace/settings/presence';
 import {
   CompactEmptyState,
   SkeletonRows,
@@ -33,6 +34,7 @@ import {
   lucideVideo,
 } from '@liveworkspace/icons/lucide';
 import { workbench } from '../../bindings';
+import { IDENTITY_FILL, identityVars } from '../../lib/identity-fill';
 import type { ToolViewContext } from '../chrome/ChromeToolsMenu';
 import { listCallSpaces } from './call-spaces-read';
 import { useItemCalls } from './item-call-store';
@@ -119,8 +121,8 @@ function Faces({ names, ring }: { names: readonly string[]; ring: string }) {
       {shown.map((name, i) => (
         <span
           key={`${name}-${i}`}
-          className={`${disc} text-white`}
-          style={{ backgroundColor: avatarFill(name) }}
+          className={`${disc} ${IDENTITY_FILL}`}
+          style={identityVars(presenceColourOf(name, null))}
         >
           <span className="text-optical-centre">{initials(name)}</span>
         </span>
@@ -252,7 +254,7 @@ function MeetingRow({
         </span>
         <span
           aria-hidden
-          className="flex text-slate-400 transition-transform duration-micro group-hover:translate-x-0.5 group-hover:text-slate-600 motion-reduce:transition-none dark:text-slate-500 dark:group-hover:text-slate-300"
+          className="flex text-slate-400 transition-transform duration-micro group-hover:translate-x-0.5 group-hover:text-slate-600 motion-reduce:transition-none dark:text-slate-400 dark:group-hover:text-slate-300"
         >
           <ChevronGlyph />
         </span>
@@ -300,7 +302,7 @@ function KeptCard({
       </span>
       <span
         aria-hidden
-        className="flex text-slate-400 transition-colors duration-micro group-hover:text-brand-700 dark:text-slate-500 dark:group-hover:text-brand-300"
+        className="flex text-slate-400 transition-colors duration-micro group-hover:text-brand-700 dark:text-slate-400 dark:group-hover:text-brand-300"
       >
         <OutGlyph />
       </span>
@@ -406,8 +408,8 @@ function MeetingDetail({
               <li key={`${name}-${i}`} className="flex items-center gap-2.5">
                 <span
                   aria-hidden
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white"
-                  style={{ backgroundColor: avatarFill(name) }}
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${IDENTITY_FILL}`}
+                  style={identityVars(presenceColourOf(name, null))}
                 >
                   <span className="text-optical-centre">{initials(name)}</span>
                 </span>
