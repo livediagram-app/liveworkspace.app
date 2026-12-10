@@ -4,6 +4,7 @@
 // page's PNG and SVG preview its see-through paper as the download has it, and there is no
 // "Hidden layers" option, as the mode has no Layers (docs/specs/006-design/layers.md "Retired: the Layers panel").
 
+import { setCurrentPageKind } from '@/lib/current-page-kind';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, createText, pagesOf, layOutPages, type Tab } from '@livedesign/design';
@@ -151,5 +152,18 @@ describe('LogoKitPanel', () => {
     expect(onClose).toHaveBeenCalled();
     expect(modelUi.get().dialog).toBe('export');
     modelUi.reset();
+  });
+
+  // One page starts on the page in view, not the first (pages-mode.md "Export").
+  it('starts One page on the page in view', () => {
+    setCurrentPageKind('logo', 'logo2');
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
+    expect((screen.getByLabelText('Page to export') as HTMLSelectElement).value).toBe('1');
+    setCurrentPageKind(null);
+    cleanup();
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
+    expect((screen.getByLabelText('Page to export') as HTMLSelectElement).value).toBe('0');
   });
 });
