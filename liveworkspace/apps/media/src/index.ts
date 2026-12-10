@@ -13,11 +13,13 @@ import { json, notFound, unavailable } from './http';
 import { sweepUnusedImages } from './retention';
 import { handleSharedWalkthrough, sweepPendingWalkthroughs } from './walkthroughs';
 import { handleTour } from './tours';
+import { handleModel } from './models';
 import { sweepDeletedTeams } from './library/deleted-teams';
 import { moveTeamPictures } from './team-move';
 
 const SHARED_WALKTHROUGHS_PATH = '/walkthroughs/shared';
 const TOURS_PATH = '/tours';
+const MODELS_PATH = '/models';
 import { handlePreviews } from './previews/routes';
 import { handleApp } from './routes';
 import { under } from '@liveworkspace/index-app/worker-http';
@@ -49,6 +51,7 @@ const routeLabel = createApiRouteLabel(
     'share',
     'shared',
     'tours',
+    'models',
     'embeds',
   ]),
 );
@@ -80,6 +83,11 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
   if (mediaEnabled(env) && under(path, TOURS_PATH)) {
     if (!env.MEDIA) return unavailable();
     return handleTour(request, env.MEDIA, path.slice(TOURS_PATH.length + 1));
+  }
+  // An app's in-browser model (liveworkspace/docs/specs/006-media/models.md "The route"): its editor downloads it, no key.
+  if (mediaEnabled(env) && under(path, MODELS_PATH)) {
+    if (!env.MEDIA) return unavailable();
+    return handleModel(request, env.MEDIA, path.slice(MODELS_PATH.length + 1));
   }
   if (!mediaEnabled(env) || !under(path, '/app')) return notFound();
   const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
