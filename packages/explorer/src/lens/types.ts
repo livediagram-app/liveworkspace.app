@@ -32,12 +32,15 @@ export type LensTeam = { id: string; name: string };
 export type LensOption = { value: string; label: string };
 
 /** What parsing needs to know: where the reader is, their teams, the host's editor modes (none: no Mode dimension)
- *  and its template families (none: no Template dimension). */
+ *  and its template families (none: no Template dimension). `oneApp`: the kind the list is held to (the header's Which
+ *  apps on the app), so Opens in offers no chip or suggestion; a typed `opens-in:` token still reads, and narrows within
+ *  it. */
 export type LensContext = {
   view: LensView;
   teams: readonly LensTeam[];
   templates: readonly LensOption[];
   modes?: readonly LensOption[];
+  oneApp?: OpensInValue | null;
   /** The list is Offline's, which keeps no template, maker or mode: those dimensions offer no chip there. */
   local?: boolean;
 };

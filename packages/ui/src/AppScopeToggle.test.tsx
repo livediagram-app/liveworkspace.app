@@ -42,4 +42,22 @@ describe('AppScopeToggle', () => {
     fireEvent.click(all);
     expect(onChange).toHaveBeenCalledWith('all');
   });
+
+  it('shows each side’s logo alone below lg, its name kept for a screen reader', () => {
+    render(
+      <AppScopeToggle
+        label="Which apps"
+        value="all"
+        onChange={vi.fn()}
+        logoOnlyBelowLg
+        app={{ label: 'livediagram', logo: <svg />, description: 'Only canvases' }}
+        all={{ label: 'All Apps', logo: <svg />, description: "Every app's items" }}
+      />,
+    );
+    const group = screen.getByRole('group', { name: 'Which apps' });
+    const app = within(group).getByRole('button', { name: 'livediagram' });
+    expect(app.querySelector('span:not([aria-hidden])')!.className).toContain('max-lg:sr-only');
+    expect(app.querySelector('span[aria-hidden]')!.className).toContain('lg:mr-1.5');
+    expect(within(group).getByRole('button', { name: 'All Apps' })).toBeTruthy();
+  });
 });

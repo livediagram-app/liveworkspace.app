@@ -7,7 +7,7 @@
 // (`more`), and the pill reads "200+ plans" rather than counting every item.
 
 import { useEffect, useState } from 'react';
-import { LIST_LIMIT_MAX, type IndexClient } from '@liveworkspace/index-client';
+import { LIST_LIMIT_MAX, type App, type IndexClient } from '@liveworkspace/index-client';
 import { isAbort } from './errors';
 import { readMineCount } from './homeReads';
 
@@ -17,21 +17,24 @@ export function useItemCount(
   client: IndexClient,
   enabled: boolean,
   epoch: number,
+  // One app's items alone (the header's Which apps), or every app's.
+  only: App | null = null,
 ): ItemCount | undefined {
-  const [state, setState] = useState<{ value: ItemCount | undefined } | null>(null);
+  const scope = only ?? 'all';
+  const [state, setState] = useState<{ scope: string; value: ItemCount | undefined } | null>(null);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
     // Counted by the index beside Most Used and Recent's read when Home asks both at once (homeReads.ts).
-    readMineCount(client, LIST_LIMIT_MAX, controller.signal)
-      .then((value) => setState({ value }))
+    readMineCount(client, LIST_LIMIT_MAX, controller.signal, only)
+      .then((value) => setState({ scope: only ?? 'all', value }))
       .catch((e: unknown) => {
         // A count that failed to load has nothing to tell: the pill stays away.
-        if (!isAbort(e)) setState({ value: undefined });
+        if (!isAbort(e)) setState({ scope: only ?? 'all', value: undefined });
       });
     return () => controller.abort();
-  }, [client, enabled, epoch]);
-  // Never "0" while one loads. After a reload the last count stays up until the new one lands, so the pill never
-  // blinks.
-  return state?.value;
+  }, [client, enabled, epoch, only]);
+  // Never "0" while one loads, and never another scope's count. After a reload the last count stays up until the new
+  // one lands, so the pill never blinks.
+  return state?.scope === scope ? state.value : undefined;
 }
