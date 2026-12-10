@@ -9,6 +9,7 @@
 // A suggestion changes nothing until it is accepted, and accepting never verifies the page (nor unverifies it). Each
 // of the three tells the open editors and arms the outbox (suggestions-changed.ts), so the page's marks and the
 // owner's Inbox row follow (insights.md "On the page", "In the owner's Inbox").
+import { noteActivity } from '../knowledge/page-activity';
 import { SUGGESTION_ADDED_EVENT } from '@liveknowledge/document/automations';
 import { hearsKnowledge, queueSuggestion } from '../document-room/automations/knowledge-events';
 import { routeWho } from '../document-room/automations/knowledge-who';
@@ -132,6 +133,16 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
       who: await routeWho(ctx),
     });
   await noteSuggestionsChanged(ctx.env, document.id, [tab]);
+  // Recent's log (sidebar-views.md "The activity log"): a stream of suggestions folds as saves do.
+  await noteActivity(ctx.env, {
+    tabs: [tab],
+    kind: 'suggested',
+    who: {
+      id: accountOf(ctx) ?? ctx.resolveOwner() ?? agent,
+      ...(reader.kind === 'agent' ? { agent } : { name: agent }),
+    },
+    now,
+  });
   console.info('[knowledge] suggested', {
     documentId: document.id,
     tabId: tab,

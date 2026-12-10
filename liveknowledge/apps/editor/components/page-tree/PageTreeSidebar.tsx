@@ -27,6 +27,20 @@ import { usePageTreeWidth } from './page-tree-width';
 import { SidebarResizeHandle } from '@liveworkspace/workbench/components/canvas/SidebarResizeHandle';
 import { useSlideOut } from '@/lib/ui/use-slide-out';
 import { PageTrashRailButton, PageTrashRow } from '@/components/page-trash/PageTrashRow';
+import { ForYouView } from '@/components/sidebar-views/ForYouView';
+import { PagesQuickFilters } from '@/components/sidebar-views/PagesQuickFilters';
+import { RecentFilters, RecentView } from '@/components/sidebar-views/RecentView';
+import {
+  CountPill,
+  SidebarViewSwitch,
+  panelIdOf,
+  tabIdOf,
+} from '@/components/sidebar-views/SidebarViewSwitch';
+import { BellIcon } from '@/components/sidebar-views/sidebar-view-icons';
+import type { SidebarViews } from '@/components/sidebar-views/useSidebarViews';
+import type { SidebarView } from '@/lib/knowledge/sidebar-view-store';
+import { useRelativeNow } from '@/lib/relative-time';
+import type { PagesQuick } from './usePageTreeModel';
 
 /** How long the pointer rests on the rail before the tree slides out, and lingers off it before it slides back (ms). */
 export const PEEK_OPEN_MS = 150;
@@ -62,6 +76,11 @@ export type PageTreeSidebarProps = PageTreeProps & {
   joined: boolean;
   // The knowledgebase's page Trash row, above New Page, where this session may see the Trash.
   trash?: boolean;
+  // The views (sidebar-views.md): For You, Pages, Recent. Without them the sidebar is the tree alone.
+  views?: SidebarViews | undefined;
+  // The Pages view's quick filters, and the label filter's own pages for its heading.
+  quick?: PagesQuick | undefined;
+  labelOnly?: ReadonlySet<string> | null | undefined;
 };
 
 // The foot's Hide Pages: bordered, as livedocuments' Contents Options beside Add Page.
@@ -77,8 +96,17 @@ export function PageTreeSidebar({
   top,
   joined,
   trash = false,
+  views,
+  quick,
+  labelOnly,
   ...tree
 }: PageTreeSidebarProps) {
+  const now = useRelativeNow();
+  const switching = (views?.views.length ?? 1) > 1;
+  const count = views?.forYou.count ?? 0;
+  const forYouHere = views?.views.includes('for-you') ?? false;
+  // The view a peek shows: For You when it was the rail's bell that was rested on, else the view last chosen.
+  const [peekView, setPeekView] = useState<SidebarView | null>(null);
   const scale = useUiScale('panels');
   // A tablet's sidebar is a touch screen's tree: 44 px rows, + and ... always there (Work Tracker 1417).
   const coarse = useCoarsePointer();
@@ -102,10 +130,13 @@ export function PageTreeSidebar({
     setPeek(false);
     onSetCollapsed(next);
   };
-  const startPeek = useCallback((e: React.PointerEvent) => {
+  const startPeek = useCallback((e: React.PointerEvent, view: SidebarView | null = null) => {
     if (e.pointerType !== 'mouse') return;
     clearTimer();
-    timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
+    timer.current = window.setTimeout(() => {
+      setPeekView(view);
+      setPeek(true);
+    }, PEEK_OPEN_MS);
   }, []);
   const endPeek = useCallback((e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
@@ -139,7 +170,7 @@ export function PageTreeSidebar({
       {...(over?.kind === 'peek'
         ? { onPointerEnter: clearTimer, onPointerLeave: endPeek }
         : collapsed && !over
-          ? { onPointerEnter: startPeek, onPointerLeave: endPeek }
+          ? { onPointerEnter: (e: React.PointerEvent) => startPeek(e), onPointerLeave: endPeek }
           : {})}
       style={{ ...uiScaleStyle(scale), left: 0, top: rise ? 0 : px(top), width }}
       className={`${SURFACE} ${over ? 'shadow-xl' : ''} ${over?.leaving ? '-translate-x-full' : ''} ${
@@ -178,6 +209,34 @@ export function PageTreeSidebar({
           <ExpandIcon />
         </button>
       </HoverCard>
+      {/* For You, with its count: pressing it opens the sidebar on For You; resting on it peeks For You. */}
+      {forYouHere && views ? (
+        <HoverCard
+          title="For You"
+          description={count > 0 ? `${count} waiting on you.` : 'Nothing is waiting on you.'}
+        >
+          <button
+            type="button"
+            aria-label={count > 0 ? `For You, ${count} waiting` : 'For You'}
+            data-rail-for-you=""
+            onPointerEnter={(e) => {
+              e.stopPropagation();
+              startPeek(e, 'for-you');
+            }}
+            onClick={() => {
+              views.setView('for-you');
+              setTreeCollapsed(false);
+            }}
+            className={`${ICON_BUTTON} relative`}
+          >
+            <BellIcon />
+            <CountPill
+              count={count}
+              className="absolute -right-1 -top-1 ring-2 ring-slate-50 dark:ring-slate-900"
+            />
+          </button>
+        </HoverCard>
+      ) : null}
       <SearchField compact />
       {tree.canEdit ? (
         <HoverCard
@@ -199,108 +258,159 @@ export function PageTreeSidebar({
     </div>,
   );
   const shownName = name.trim() || 'Untitled Knowledgebase';
-  const body = (mode: 'open' | 'peek', withBand: boolean) => (
-    <>
-      {withBand ? <MenuJoinBand height={px(top)} /> : null}
-      {/* The knowledgebase's name has the row to itself: Hide Pages sits at the sidebar's foot, left of New Page
+  const body = (mode: 'open' | 'peek', withBand: boolean) => {
+    const view: SidebarView =
+      mode === 'peek' && peekView && views?.views.includes(peekView)
+        ? peekView
+        : (views?.view ?? 'pages');
+    const scope = mode;
+    const chooseView = (next: SidebarView) => {
+      setPeekView(null);
+      views?.setView(next);
+    };
+    return (
+      <>
+        {withBand ? <MenuJoinBand height={px(top)} /> : null}
+        {/* The knowledgebase's name has the row to itself: Hide Pages sits at the sidebar's foot, left of New Page
           (owner 2026-11-21: "so the knowledgebase name can stretch further"). */}
-      <div className="flex min-h-11 items-center gap-1 pl-3 pr-3 pt-2">
-        {renaming && onRenameKnowledgebase ? (
-          <NameEditor
-            label="Knowledgebase name"
-            initial={name}
-            typed={renaming.typed}
-            onCommit={(next) => {
-              onRenameKnowledgebase(next);
-              setRenaming(null);
-            }}
-            onCancel={() => setRenaming(null)}
-            className={`${PAGE_RENAME_FIELD} h-8 text-sm`}
-          />
-        ) : menu ? (
-          // The name is its menu's button (knowledgebases-and-pages.md "The knowledgebase's menu"): Rename is a row.
-          menu({
-            name: shownName,
-            onRename: onRenameKnowledgebase ? (typed) => setRenaming({ typed }) : undefined,
-          })
+        <div className="flex min-h-11 items-center gap-1 pl-3 pr-3 pt-2">
+          {renaming && onRenameKnowledgebase ? (
+            <NameEditor
+              label="Knowledgebase name"
+              initial={name}
+              typed={renaming.typed}
+              onCommit={(next) => {
+                onRenameKnowledgebase(next);
+                setRenaming(null);
+              }}
+              onCancel={() => setRenaming(null)}
+              className={`${PAGE_RENAME_FIELD} h-8 text-sm`}
+            />
+          ) : menu ? (
+            // The name is its menu's button (knowledgebases-and-pages.md "The knowledgebase's menu"): Rename is a row.
+            menu({
+              name: shownName,
+              onRename: onRenameKnowledgebase ? (typed) => setRenaming({ typed }) : undefined,
+            })
+          ) : (
+            <p
+              data-knowledgebase-name=""
+              className="min-w-0 flex-1 truncate px-1.5 py-1 text-sm font-semibold"
+            >
+              {shownName}
+            </p>
+          )}
+          {/* With the views, Search is the magnifier beside the name, so the switch costs no height
+            (sidebar-views.md "The switch"). */}
+          {switching && !renaming ? <SearchField compact /> : null}
+        </div>
+        {switching ? (
+          <div className="px-3 pt-1.5">
+            <SidebarViewSwitch
+              views={views!.views}
+              view={view}
+              onChange={chooseView}
+              count={count}
+              touch={coarse}
+              scope={scope}
+            />
+          </div>
         ) : (
-          <p
-            data-knowledgebase-name=""
-            className="min-w-0 flex-1 truncate px-1.5 py-1 text-sm font-semibold"
-          >
-            {shownName}
-          </p>
+          // Search the knowledgebase (search-and-ask.md "Search"): the same dialog Cmd or Ctrl K opens.
+          <div className="px-3 pt-2">
+            <SearchField />
+          </div>
         )}
-      </div>
-      {/* Search the knowledgebase (search-and-ask.md "Search"): the same dialog Cmd or Ctrl K opens. */}
-      <div className="px-3 pt-2">
-        <SearchField />
-      </div>
-      {/* The Pages heading, with Filter by Label and its bar (page-surface.md "The label filter"). */}
-      <LabelFilterHeading only={tree.only} inset="px-[18px]" top="pt-3" />
-      {/* The pages, then the Trash as the list's last item, scrolling together (knowledgebases-and-pages.md "The page
+        {view === 'pages' ? (
+          <>
+            {/* The Pages heading, with Filter by Label and its bar (page-surface.md "The label filter"), then the
+              quick filters (sidebar-views.md "Pages"). */}
+            <LabelFilterHeading only={labelOnly ?? tree.only} inset="px-[18px]" top="pt-3" />
+            <PagesQuickFilters quick={quick} touch={coarse} inset="px-3" />
+          </>
+        ) : view === 'recent' ? (
+          <RecentFilters touch={coarse} />
+        ) : null}
+        {/* The pages, then the Trash as the list's last item, scrolling together (knowledgebases-and-pages.md "The page
           Trash"); the row draws nothing while the Trash is empty. This is the sidebar's one scroller: the list inside
           is never one of its own, whose overscroll-contain on a box that cannot scroll swallowed every wheel and
           two-finger scroll over the rows (Work Tracker 1459). */}
-      <div
-        data-page-tree-scroll=""
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-2"
-      >
-        <PageTree {...tree} touch={tree.touch || coarse} />
-        {trash ? <PageTrashRow /> : null}
-      </div>
-      <div className="border-t border-slate-200 p-3 dark:border-slate-800">
-        {/* The knowledgebase's 500 pages, from 80% of them (tiers.md "Pages"). */}
-        <PageTreeLimit tabs={tree.tabs} />
-        {/* Describe to Set Up, while the knowledgebase is empty (describe-to-set-up.md "The control"). */}
-        {tree.canEdit ? <DescribeToSetUpButton /> : null}
-        {/* Hide Pages (or Keep Pages Open while it peeks) is a bordered button at the foot's right, after New Page, as
-            livedocuments' Contents Options sits beside Add Page (owner 2026-11-21); a reader has it alone, at the right. */}
-        <div data-page-tree-foot-row="" className="flex items-center justify-end gap-1.5">
-          {tree.canEdit ? (
-            <div className="min-w-0 flex-1">
-              <AddToSidebar
-                tabs={tree.tabs}
-                onAdd={() => tree.actions.onAdd()}
-                onConnect={
-                  tree.connected?.canConnect ? () => tree.connected?.onConnect() : undefined
-                }
-              />
-            </div>
-          ) : null}
-          {mode === 'peek' ? (
-            <HoverCard
-              title="Keep Pages Open"
-              description="Keeps the page tree open beside the page."
-            >
-              <button
-                type="button"
-                aria-label="Keep Pages Open"
-                data-page-tree-pin=""
-                onClick={() => setTreeCollapsed(false)}
-                className={FOOT_BUTTON}
-              >
-                <ExpandIcon />
-              </button>
-            </HoverCard>
+        <div
+          data-page-tree-scroll=""
+          {...(switching
+            ? {
+                role: 'tabpanel',
+                id: panelIdOf(view, scope),
+                'aria-labelledby': tabIdOf(view, scope),
+              }
+            : {})}
+          data-sidebar-panel={view}
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${view === 'pages' ? 'px-1.5' : ''}`}
+        >
+          {view === 'for-you' && views ? (
+            <ForYouView forYou={views.forYou} touch={coarse} now={now} />
+          ) : view === 'recent' ? (
+            <RecentView touch={coarse} now={now} />
           ) : (
-            <HoverCard title="Hide Pages" description="Collapses the page tree to a narrow rail.">
-              <button
-                type="button"
-                aria-label="Hide Pages"
-                aria-expanded
-                data-page-tree-collapse=""
-                onClick={() => setTreeCollapsed(true)}
-                className={FOOT_BUTTON}
-              >
-                <CollapseIcon />
-              </button>
-            </HoverCard>
+            <>
+              <PageTree {...tree} touch={tree.touch || coarse} />
+              {trash ? <PageTrashRow /> : null}
+            </>
           )}
         </div>
-      </div>
-    </>
-  );
+        <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+          {/* The knowledgebase's 500 pages, from 80% of them (tiers.md "Pages"). */}
+          <PageTreeLimit tabs={tree.tabs} />
+          {/* Describe to Set Up, while the knowledgebase is empty (describe-to-set-up.md "The control"). */}
+          {tree.canEdit ? <DescribeToSetUpButton /> : null}
+          {/* Hide Pages (or Keep Pages Open while it peeks) is a bordered button at the foot's right, after New Page, as
+            livedocuments' Contents Options sits beside Add Page (owner 2026-11-21); a reader has it alone, at the right. */}
+          <div data-page-tree-foot-row="" className="flex items-center justify-end gap-1.5">
+            {tree.canEdit ? (
+              <div className="min-w-0 flex-1">
+                <AddToSidebar
+                  tabs={tree.tabs}
+                  onAdd={() => tree.actions.onAdd()}
+                  onConnect={
+                    tree.connected?.canConnect ? () => tree.connected?.onConnect() : undefined
+                  }
+                />
+              </div>
+            ) : null}
+            {mode === 'peek' ? (
+              <HoverCard
+                title="Keep Pages Open"
+                description="Keeps the page tree open beside the page."
+              >
+                <button
+                  type="button"
+                  aria-label="Keep Pages Open"
+                  data-page-tree-pin=""
+                  onClick={() => setTreeCollapsed(false)}
+                  className={FOOT_BUTTON}
+                >
+                  <ExpandIcon />
+                </button>
+              </HoverCard>
+            ) : (
+              <HoverCard title="Hide Pages" description="Collapses the page tree to a narrow rail.">
+                <button
+                  type="button"
+                  aria-label="Hide Pages"
+                  aria-expanded
+                  data-page-tree-collapse=""
+                  onClick={() => setTreeCollapsed(true)}
+                  className={FOOT_BUTTON}
+                >
+                  <CollapseIcon />
+                </button>
+              </HoverCard>
+            )}
+          </div>
+        </div>
+      </>
+    );
+  };
   // One element for the open tree, whether it stands beside the page or is sliding out over the rail, so folding it
   // away animates it rather than swapping it for a copy.
   return (

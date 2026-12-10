@@ -56,6 +56,7 @@ import { pageTrashSchemaStep } from './page-trash';
 import { pageReactionsSchemaStep } from '../knowledge/page-reactions';
 import { pageWatchSchemaStep } from '../knowledge/page-watch';
 import { requiredReadingSchemaStep } from '../knowledge/page-reading';
+import { pageActivitySchemaStep } from '../knowledge/page-activity';
 import { suggestionsOutboxStep } from '../knowledge/suggestions-outbox';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
@@ -528,6 +529,11 @@ const V49 = publishedEmbedsRedrawStep;
 // before its ALTER; runs again harmlessly.
 const V50 = publishedEmbedPicturesStep;
 
+// Step 51: the knowledgebase's activity log, what changed on which page by whom, for the sidebar's Recent
+// (knowledge/page-activity.ts; docs/specs/030-knowledgebase/sidebar-views.md "The activity log"). Additive, IF NOT
+// EXISTS; it starts empty.
+const V51 = pageActivitySchemaStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -571,6 +577,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V48,
   V49,
   V50,
+  V51,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

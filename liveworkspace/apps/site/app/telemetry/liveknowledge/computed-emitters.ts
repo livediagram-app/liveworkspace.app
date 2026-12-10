@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { EXPLORER_TELEMETRY_EVENTS, HOME_FRAME_PICKS } from '@liveworkspace/telemetry';
 import { platformComputedEmitters } from '../platform-emitters';
+import { FOR_YOU_USED, PAGES_FILTERS, RECENT_FILTERS } from './sidebar-view-tokens';
 import {
   LEVEL_TELEMETRY_TYPE,
   ALL_CTA_SOURCES,
@@ -286,6 +287,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/editor/components/knowledge/approval/usePageApproval.ts Tab·Changed': {
     values: ['RejectedWithNote'],
   },
+  // The sidebar's views (docs/specs/030-knowledgebase/sidebar-views.md "Telemetry"): the Pages view's quick filters,
+  // For You's rows and actions (ForYou<Kind><Action>), and Recent's filters.
+  'apps/editor/components/page-tree/usePageTreeModel.tsx UI·Used': { values: PAGES_FILTERS },
+  'apps/editor/components/sidebar-views/ForYouView.tsx UI·Used': { values: FOR_YOU_USED },
+  'apps/editor/components/sidebar-views/RecentView.tsx UI·Used': { values: RECENT_FILTERS },
   // A watch started or stopped on a page or a section (docs/specs/030-knowledgebase/watching.md).
   'apps/editor/components/page-watch/usePageWatch.ts UI·Toggled': {
     values: ['WatchPageOn', 'WatchPageOff', 'WatchSectionOn', 'WatchSectionOff'],

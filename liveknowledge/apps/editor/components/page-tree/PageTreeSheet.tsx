@@ -3,7 +3,7 @@
 // The page tree on a phone (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "On a phone the tree is a sheet
 // opened from the top bar"): a Pages button in the top row, and the same tree in the shared bottom sheet, its rows 44px tall.
 // Choosing a page closes the sheet.
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';
 import { HoverCard } from '@liveknowledge/ui';
 import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
@@ -18,14 +18,33 @@ import { PageTreeLimit } from './PageTreeLimit';
 import { PAGE_RENAME_FIELD } from './page-tree-row-styles';
 import { PagesIcon } from './page-tree-icons';
 import { PageTrashRow } from '@/components/page-trash/PageTrashRow';
+import { ForYouView } from '@/components/sidebar-views/ForYouView';
+import { PagesQuickFilters } from '@/components/sidebar-views/PagesQuickFilters';
+import { RecentFilters, RecentView } from '@/components/sidebar-views/RecentView';
+import {
+  CountPill,
+  SidebarViewSwitch,
+  panelIdOf,
+  tabIdOf,
+} from '@/components/sidebar-views/SidebarViewSwitch';
+import type { SidebarViews } from '@/components/sidebar-views/useSidebarViews';
+import { useRelativeNow } from '@/lib/relative-time';
+import type { PagesQuick } from './usePageTreeModel';
 
 export function PageTreeSheet({
   name,
   onRenameKnowledgebase,
   menu,
   trash = false,
+  views,
+  quick,
+  labelOnly,
   ...tree
 }: PageTreeProps & {
+  // The views (sidebar-views.md "On a phone"); without them the sheet is the tree alone.
+  views?: SidebarViews | undefined;
+  quick?: PagesQuick | undefined;
+  labelOnly?: ReadonlySet<string> | null | undefined;
   // The knowledgebase's page Trash row, above New Page, where this session may see the Trash.
   trash?: boolean;
   name: string;
@@ -34,6 +53,11 @@ export function PageTreeSheet({
   menu?: ((head: KnowledgebaseHead & { close: () => void }) => ReactNode) | undefined;
 }) {
   const [open, setOpen] = useState(false);
+  const now = useRelativeNow();
+  const switching = (views?.views.length ?? 1) > 1;
+  const view = views?.view ?? 'pages';
+  const count = views?.forYou.count ?? 0;
+  const close = useCallback(() => setOpen(false), []);
   // A page's label pill pressed: the sheet opens on the filtered tree (page-surface.md "Page labels").
   useLabelFilterReveal(() => setOpen(true));
   const [renaming, setRenaming] = useState<HeadRename | null>(null);
@@ -88,10 +112,17 @@ export function PageTreeSheet({
   }, [open]);
   return (
     <>
-      <HoverCard title="Pages" description="Opens this knowledgebase's page tree.">
+      <HoverCard
+        title="Pages"
+        description={
+          count > 0
+            ? `Opens this knowledgebase's pages. ${count} waiting on you.`
+            : "Opens this knowledgebase's page tree."
+        }
+      >
         <button
           type="button"
-          aria-label="Pages"
+          aria-label={count > 0 ? `Pages, ${count} waiting on you` : 'Pages'}
           aria-haspopup="dialog"
           aria-expanded={open}
           data-page-tree-button=""
@@ -100,6 +131,7 @@ export function PageTreeSheet({
         >
           <PagesIcon />
           <span>Pages</span>
+          <CountPill count={count} />
         </button>
       </HoverCard>
       {open ? (
@@ -142,23 +174,61 @@ export function PageTreeSheet({
           <div className="px-4 pb-1 pt-2">
             <SearchField />
           </div>
-          <LabelFilterHeading only={tree.only} touch inset="px-4" top="pt-2" />
+          {switching && views ? (
+            <div className="px-4 pb-1 pt-2">
+              <SidebarViewSwitch
+                views={views.views}
+                view={view}
+                onChange={views.setView}
+                count={count}
+                touch
+                scope="sheet"
+              />
+            </div>
+          ) : null}
+          {view === 'pages' ? (
+            <>
+              <LabelFilterHeading only={labelOnly ?? tree.only} touch inset="px-4" top="pt-2" />
+              <PagesQuickFilters quick={quick} touch inset="px-4" />
+            </>
+          ) : view === 'recent' ? (
+            <RecentFilters touch />
+          ) : null}
           {/* The pages and the Trash scroll together, as in the sidebar; the list is never a scroller of its own
               (PageTree), so a swipe that starts on it always moves this. No overscroll-contain here: the sheet's body
               holds a swipe at its end, and on a box that cannot scroll it would stop one going anywhere. */}
-          <div data-page-tree-scroll="" className="min-h-0 flex-1 overflow-y-auto">
-            <PageTree
-              {...tree}
-              actions={sheetActions}
-              connected={sheetConnected}
-              touch
-              className="px-2"
-            />
-            {/* The Trash, the list's last item, only while it holds pages; its dialog opens over the page, so the
+          <div
+            data-page-tree-scroll=""
+            data-sidebar-panel={view}
+            {...(switching
+              ? {
+                  role: 'tabpanel',
+                  id: panelIdOf(view, 'sheet'),
+                  'aria-labelledby': tabIdOf(view, 'sheet'),
+                }
+              : {})}
+            className="min-h-0 flex-1 overflow-y-auto"
+          >
+            {view === 'for-you' && views ? (
+              <ForYouView forYou={views.forYou} touch now={now} onOpened={close} />
+            ) : view === 'recent' ? (
+              <RecentView touch now={now} onOpened={close} />
+            ) : (
+              <>
+                <PageTree
+                  {...tree}
+                  actions={sheetActions}
+                  connected={sheetConnected}
+                  touch
+                  className="px-2"
+                />
+                {/* The Trash, the list's last item, only while it holds pages; its dialog opens over the page, so the
                 sheet closes. */}
-            <div className="px-2 pb-2">
-              {trash ? <PageTrashRow touch onOpen={() => setOpen(false)} /> : null}
-            </div>
+                <div className="px-2 pb-2">
+                  {trash ? <PageTrashRow touch onOpen={() => setOpen(false)} /> : null}
+                </div>
+              </>
+            )}
           </div>
           {tree.canEdit ? (
             <div className="border-t border-slate-200 p-3 dark:border-slate-800">

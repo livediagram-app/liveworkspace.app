@@ -288,8 +288,8 @@ describe("a document's content lives in its own Durable Object", () => {
     expect(saved.status).toBe(200);
     expect(w.calls).toEqual(['route']);
     // The tab's write, then who wrote it (knowledge/page-authors.ts notePageWrite), its own batch so a failed note
-    // never fails the save.
-    expect(document.transactions - before).toBe(2);
+    // never fails the save, then Recent's note of it (knowledge/page-activity.ts), one batch of its own.
+    expect(document.transactions - before).toBe(3);
 
     w.calls.length = 0;
     const read = await w.send('GET', '/api/documents/A/tabs/t1');
