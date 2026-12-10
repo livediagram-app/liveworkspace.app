@@ -4,6 +4,7 @@ import * as engine from '@livedocuments/edit-operations/pages';
 import type { PageDraft } from '@livedocuments/api-schema';
 import { withDraftedDocumentFitted, withDraftedPage } from './page-draft-edit';
 import { pageEdits } from './page-edits';
+import { isArticleSettleClaimed } from '@/lib/article/article-grow-store';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -207,7 +208,7 @@ describe('pageEdits().addDraftedDocument', () => {
     expect(pages.at(-1)!.name).toBe('Peer');
   });
 
-  it('makes an article’s writing, and refuses where it cannot land', () => {
+  it('makes an article’s writing, claimed for this editor to lay out, and refuses where it cannot land', () => {
     const h = harness(articleTab());
     const article = {
       kind: 'article' as const,
@@ -217,8 +218,10 @@ describe('pageEdits().addDraftedDocument', () => {
         { draft: { kind: 'writing' as const, markdown: '## Agenda\n\nTalks.' } },
       ],
     };
-    expect(h.edits().addDraftedDocument!(article, { ...engine, ...fit })).not.toBeNull();
+    const made = h.edits().addDraftedDocument!(article, { ...engine, ...fit })!;
     expect(h.onArticleCreated).toHaveBeenCalledTimes(1);
+    // The writer settles it: its first layouts add the pages the writing needs, as an import's do.
+    expect(isArticleSettleClaimed(h.tab().id, made.flow!)).toBe(true);
     expect(h.edits().addDraftedDocument!(build, { ...engine, ...fit })).toBeNull();
     expect(h.edits(() => false).addDraftedDocument!(build, { ...engine, ...fit })).toBeNull();
   });

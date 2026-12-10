@@ -7,6 +7,7 @@ import type { Page, Tab } from '@livedocuments/document';
 import type { PageDraft } from '@livedocuments/api-schema';
 import type { DocumentBuild, DraftedDocument } from '@livedocuments/edit-operations/pages';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { markArticleSettle } from '@/lib/article/article-grow-store';
 import { track } from '@/lib/telemetry';
 import {
   withDraftedDocumentFitted,
@@ -39,6 +40,12 @@ export function pageDraftEdits({
   onArticleCreated?: ((flow: string) => void) | undefined;
 }) {
   const dressed = (t: Tab, id: string) => themed(t, id) ?? t;
+  // An article AI wrote here: this editor is its writer, so its first layouts add the pages the writing needs (as an
+  // import's do), else it shows on one page, cut off, until the document is opened again. Then the writing takes focus.
+  const settleArticle = (flow: string) => {
+    markArticleSettle(tabId, flow);
+    onArticleCreated?.(flow);
+  };
 
   // Describe a Page: the drafted page made as Add Page makes the next one, one edit. False when it could not land (a
   // lock, the page limit, the tab's kind changed while it was drafted).
@@ -60,7 +67,7 @@ export function pageDraftEdits({
     );
     onLayoutPlaced();
     onGoTo(made.pageId);
-    if (made.flow) onArticleCreated?.(made.flow);
+    if (made.flow) settleArticle(made.flow);
     debugLog('[page] described page added', { tabId, kind: draft.kind });
     return true;
   };
@@ -92,7 +99,7 @@ export function pageDraftEdits({
     onLayoutPlaced();
     const first = made.pageIds[0];
     if (first) onGoTo(first);
-    if (made.flow) onArticleCreated?.(made.flow);
+    if (made.flow) settleArticle(made.flow);
     debugLog('[page] described document added', {
       tabId,
       kind: build.kind,
