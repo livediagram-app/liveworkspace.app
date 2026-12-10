@@ -23,7 +23,7 @@ greyscale](picture-crop-and-mask.md) shapes a picture, but never removes what is
   safe area on a phone, where the crop bar sits): what is happening, a progress bar and **Cancel**. The editor stays
   in the person's hands throughout: the work runs in a Web Worker, never on the page.
   - **Preparing the picture** while it is read and decoded.
-  - **Downloading the background remover, 12 of 45 MB** the first time a browser needs the model (below), the bar
+  - **Downloading the background remover, 12 of 47 MB** the first time a browser needs the model (below), the bar
     filling with the bytes.
   - **Finding the subject** while the model runs. The bar fills toward the end over the time the last run on this
     device took (six seconds the first time), and never reaches it before the run ends.
@@ -39,6 +39,9 @@ greyscale](picture-crop-and-mask.md) shapes a picture, but never removes what is
   cut-out is ready (another person changed it, the element was deleted, an undo took it back), nothing is placed;
   the cut-out stays in the gallery and the bar says "The picture changed, so it was left as it is."
 
+The cut-out is drawn with no white under it, on the canvas and in every export ([Images](images.md) "The white
+under a picture"), so a logo or a person sits straight on a coloured slide.
+
 ## Restore Original
 
 **Restore Original** puts the picture the cut-out was made from back on the element, one edit and one undo step.
@@ -51,8 +54,9 @@ crop.
 
 - **The original stays.** Its gallery row is never changed or deleted by Remove Background.
 - **The cut-out is a new picture** in the gallery of whoever pressed it (a team's gallery in a team's document, as any
-  upload, [Images](images.md) "Placement grants"), named after the original's alt text with " (no background)" and
-  `.png`, or "Picture (no background).png" when there is none. It counts against the gallery's cap like any upload.
+  upload, [Images](images.md) "Placement grants"), named after the original's alt text (less a file extension it
+  ends with, as an alt text that is still the uploaded file's name does) with " (no background)" and `.png`, or
+  "Picture (no background).png" when there is none. It counts against the gallery's cap like any upload.
 - **Offline.** In an Offline document both are `data:` pictures embedded in the document, as every picture there is.
 - **Kept while remembered.** An element's `originalImageId` is a reference like its `imageId` ([Reference
   index](images.md#reference-index)), so the retention sweep never takes an original a cut-out can still restore, a
@@ -83,7 +87,7 @@ this picture."
   RMBG-2.0) are out; BiRefNet (MIT) cuts people out better but is two and a half times the download and several
   times the work, too much for a phone.
 - **As shipped.** Every convolution's weights are stored as 8-bit integers with a scale per channel and run in
-  32-bit floats, so the download is 45 MB instead of 179 MB with the same cut-outs on the 20 test pictures; the model's
+  32-bit floats, so the download is 47 MB instead of 179 MB with the same cut-outs on the 20 test pictures; the model's
   second, unused output is removed. `apps/editor/scripts/remove-background-model/build_model.py` rebuilds it from the
   pinned source, checking hashes.
 - **Served from the app.** The model, in two parts under the 25 MiB Workers Static Assets limit, and ONNX Runtime's

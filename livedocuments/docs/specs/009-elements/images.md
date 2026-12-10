@@ -136,6 +136,13 @@ whose size is not stored learns it when it loads; until then its white is inset 
 radius, or a mask's shape) still bounds the white, and a crop's part counts as the picture. Exports draw at whole
 pixels and keep their full-size white backing.
 
+A cut-out has no white at all, neither the frame's nor a band's: an image whose element names the `originalImageId`
+it was cut from ([Remove Background](remove-background.md)) shows the page through its transparency, on the canvas
+and in the SVG, PNG and PDF exports (`imageHasBacking`, in the same shared module; read structurally, so the other
+products, whose images never carry the field, draw every picture on white as before). Any other picture keeps the white,
+a transparent PNG uploaded as it is included: the white is what it was made on, and telling a transparent upload apart
+would mean decoding every picture before drawing it.
+
 ### Shown at the size they are seen
 
 A picture is kept whole in the gallery, and exports draw the original, but the editor shows a copy
