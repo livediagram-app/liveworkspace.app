@@ -138,24 +138,57 @@ app's. It goes to the app's new-item route, where the app creates the Durable Ob
 registers it in the index in one step, then opens it.
 
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
-app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone.
+app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone, in one
+press. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
+Home's header): there it holds New <Kind> and New Project only. Where it makes only a folder (Offline), it is one
+button.
+
+#### The New menu's rows
+
+Every New and Create menu (`NewChoices`, in a `PortalMenu` with `create`) is one list of full-width rows, about 280 px
+wide, the same in every app's Explorer and on liveworkspace.app (Work Tracker 1678). Each option is a row (8 by 10 px
+padding, 8 px corners, a 12 px gap):
+
+- **A tile**, 32 px with 8 px corners, tinted in the app's accent (`BRAND_APPS` lockup accent: 10% in light, 18% in
+  dark) and holding the app's real logo (`BrandMark`, 18 px). New Folder and New Subfolder wear a slate tile with the
+  folder glyph.
+- **The name** ("New Canvas", "New Knowledgebase", "New Subfolder"), 13 px semibold, over **a line**, 11.5 px and
+  muted. Both may wrap and neither truncates; at 280 px every name and line holds one line.
+
+The lines say what the option makes, or, where it matters more, where it lands:
+
+| Option                        | Its line                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search" |
+| An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                           |
+| An app's New, without folders | "Saved to My Work" (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                               |
+| New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                          |
+| New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                        |
+| New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                               |
+
+Where New offers every app (liveworkspace.app in no app, `createChoices`), each app's row keeps its app's line in every
+place, since six rows all saying "Saved to My Work" would no longer tell the apps apart; New Folder's line still says
+where. The order is the apps', then New Folder or New Subfolder, then a hairline, then New Project.
+
+Each row is a `menuitem` named by its name alone, its line its description (`aria-describedby`). The arrow keys, Home
+and End move through the rows (New Project included), as every `PortalMenu` does. Pointed at, a row takes a slate
+wash; pressed, a deeper one; focused from the keyboard, the wash and a brand ring inside its corners; dark mode draws
+each on slate-800 and slate-700. On a phone (under `sm`) the menu rises as a bottom sheet instead, over a dimmed page:
+a grab pill, the menu's name ("Create", "New") as its heading, and the same rows, 52 px tall; a tap on the dimmed page
+or Escape closes it.
 
 #### New Project in every New menu
 
 Every New and Create menu the Explorer opens, in every app's Explorer and on liveworkspace.app (the hero's New, the
 pane header's Create, an empty folder's New), ends with **New Project**: a whole project, a file in each app, made and
 connected at once by liveworkspace's Start a Project (`/kits`, [../010-site/site.md](../010-site/site.md) "Start a
-Project"). It is not a tile like the rest but one card the menu's full width under them (`NewProjectItem`): ringed in a
-kit's apps' colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them. Its parts stack as
-the tiles above it do (Work Tracker 1672): first those apps' logos in a row, small (`KitMarks size="sm"`: 20 px discs
-overlapping by 5 px, about 70 px across, the share of the row New Canvas's and New Subfolder's icons take), then
-**New Project**, then "A file in every app, connected", which may wrap to a second line and never truncates. A quiet
-arrow, in the line's colour with no disc, sits in its top-right corner. Before, logos, words and a dark arrow disc
-shared one row: the logos kept Home's size (24 px discs), so in a 224 px menu they and the disc took over half the
-row and cut the name and line off. Pointed at or focused, the wash deepens, the logos part a little and the arrow
-steps on (still under reduced motion, but for the wash); focus also draws the ring. It is a link, so it opens in a
-new tab like any. A New that makes the kind alone, with no menu, offers none. Home's Start a Project bar keeps the
-logos at their full size (`KitMarks`' default).
+Project"). It is one row like the rest, under a hairline (`NewProjectItem`, Work Tracker 1678): ringed in a kit's apps'
+colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, it holds those four apps'
+real logos in a 2 by 2 grid in its tile's place (`KitGrid`, 34 px square: each logo white on its app's colour), then
+**New Project** over "A file in every app, connected" (which may wrap and never truncates), then a chevron at its end.
+Pointed at or focused, the wash deepens and the chevron steps on (still under reduced motion, but for the wash); focus
+also draws the ring. It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu,
+offers none. Home's Start a Project bar keeps the overlapping logos (`KitMarks`).
 
 #### The way back
 
