@@ -83,7 +83,11 @@ describe('the editor’s first load', () => {
   });
 
   it('keeps the untitled name apart from the template catalogue', () => {
-    // The untitled name is read on every load: it lives in its own leaf module.
-    expect(staticImports(read('../../packages/templates/src/legacy-untitled.ts'))).toEqual([]);
+    // The untitled name is read on every load: it lives in its own leaf module, whose one import (the numbered
+    // names, Work Tracker 1645) is a leaf too, never the template catalogue.
+    expect(staticImports(read('../../packages/templates/src/legacy-untitled.ts'))).toEqual([
+      './numbered-names',
+    ]);
+    expect(staticImports(read('../../packages/templates/src/numbered-names.ts'))).toEqual([]);
   });
 });

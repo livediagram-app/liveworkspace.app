@@ -43,9 +43,10 @@ import { handTemplatePick } from '@liveworkspace/explorer';
 import {
   isBlankTemplate,
   templateFamilyOf,
-  untitledNameForTemplate,
+  defaultNameForTemplate,
   type TemplateKind,
 } from '@liveplanner/templates';
+import { giveDefaultName } from '@/lib/recent-plan-names';
 import { creationIntentOf } from '@liveplanner/api-schema';
 import {
   choosePlacementAgainUrl,
@@ -145,6 +146,8 @@ export default function NewProjectPage() {
     // The ids it wrote under, reused by its Retry (createIdsFor).
     ids: CreateIds;
   } | null>(null);
+  // The name the last create gave, kept by its Retry so a retried plan is not numbered past itself.
+  const lastName = useRef<string | null>(null);
 
   // Landing funnel (docs/specs/019-marketing/landing-funnel.md): the public-page CTA that brought this visit
   // here, if any. Counts the arrival now and the project once it's committed.
@@ -233,8 +236,6 @@ export default function NewProjectPage() {
     );
     // A Retry re-runs the create, not the preference write below.
     lastCreateArgs.current = { kind: templateKind, settings, ids: { projectId, tabId } };
-    // Named after its template ("Untitled Diagram"); renamed in the editor.
-    const projectName = untitledNameForTemplate(templateKind);
     markNameConfirmed();
     // Never create as the 'pending' placeholder — see resolveSelf above.
     const settleIdentity = resolveSelf;
@@ -253,6 +254,14 @@ export default function NewProjectPage() {
           debugLog(`[new] background identity failed: ${String(err)}`),
         );
       }
+      // Named after its template ("Sprint Board"), numbered past a recent plan of the same name ("Sprint Board 2");
+      // renamed in the editor (docs/specs/007-editor/templates-by-mode.md "The project's name"). A Retry keeps the
+      // name the first attempt gave. Given only now, after a first visit's guest token: fetching one leaves the page
+      // and runs this create again on the way back, and a name given before it would number the plan past itself.
+      const projectName =
+        (retrying && lastName.current) ||
+        giveDefaultName(defaultNameForTemplate(templateKind), Date.now());
+      lastName.current = projectName;
       // The template's tabs, card types and example cards, or one blank tab (lib/new-project-content.ts).
       const { tabs, tab, itemTypes, seedItems } = await newProjectContent({
         templateKind,

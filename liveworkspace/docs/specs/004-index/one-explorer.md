@@ -549,6 +549,27 @@ Where the Explorer reads this browser's store (an app's own address), the items 
 and Recent's candidates by the same rule (opened or made most recently first), each an Offline card or row with
 Offline's own menu. They cannot be pinned (a pin is kept by the index, which does not know them).
 
+Each shows its **real preview** where its app keeps one in this browser ([Offline previews](#offline-previews)), else
+Offline's picture (`LocalPreview`).
+
+#### Offline previews
+
+An app may keep a picture of each of its Offline items in this browser's **preview store**
+(`@liveworkspace/explorer/this-browser-previews`: IndexedDB, one entry per app and item with the item's `updatedAt`
+it was drawn at and the drawing in light and dark, at most 200 per app and 512 KB a drawing), drawn by the app's own
+code from its offline store, since only that code knows how to draw its items (liveplanner first, Work Tracker 1645).
+Every Offline picture in the Explorer (Home's cards and rows, Offline's rows, the panel's Offline pane, the Trash and
+Archived groups) goes through one component, `LocalItemPreview`:
+
+- It reads the store only once its box is near the screen, from a page-wide cache after the first read, and never
+  holds the list up: Offline's picture shows until the read answers.
+- A kept drawing shows as the item's picture in the reader's appearance, with a small Offline mark (the crossed
+  cloud on the app's accent) on its corner, so it still reads as an Offline item at a glance.
+- A host that can draw (`ThisBrowserHost.drawPreview`, the editor's panel) is asked for a missing or stale one (kept
+  at an older `updatedAt`) on an idle moment, one at a time; the answer is kept for every Explorer on the origin. The
+  Explorer page, liveworkspace's build, has no `drawPreview` and shows what the app kept.
+- An app that keeps none (every other app today) shows `LocalPreview`, as before.
+
 #### Home's first run
 
 A first run (the host's welcome, nothing the person can open yet) shows **Start Blank**, **Popular Templates** and,
@@ -1075,9 +1096,9 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   editor the same way. A link alone never moves or deletes anything.
 - **Offline on Home.** An opened Offline item is one card among Recent's others, the same size and
   shape as the rest of its group (a thumbnail area, the title, and a line with the **Offline** badge and when it
-  was opened). It has no snapshot (none leaves the browser), so its thumbnail is a picture of the browser it lives in,
-  tinted in the accent of the app that owns it (`LocalPreview`): the same picture on its Offline rows, on the page
-  and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the tint says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
+  was opened). It has no server snapshot (none leaves the browser), so its thumbnail is the drawing its app keeps in this
+  browser ([Offline previews](#offline-previews)), else a picture of the browser it lives in, tinted in the accent of
+  the app that owns it (`LocalPreview`): the same picture on its Offline rows, on the page and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the tint says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
   (signed in, as Offline's rows offer it: in place in the panel, handed over to the editor on the page) and,
   where the host has `remove`, **Delete**, asked first and in place (the card leaves Recent where it was). It drags as
   the others do, and each target means what it can for an item the account doesn't hold. On **Offline's Trash** it

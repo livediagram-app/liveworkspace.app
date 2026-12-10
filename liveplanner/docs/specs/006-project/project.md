@@ -54,7 +54,7 @@ that named it moved in one change:
   new in its first migration, with no rename history; it holds each plan's
   content ([API](../015-api/api.md#storage)); the room ops are `project-meta` and `project-trashed`.
 - **Stored names:** a project still called "Untitled diagram" counts as untitled, exactly as "Untitled project"
-  does.
+  and "Untitled plan" (numbered or not, "Untitled plan 2") do.
 - **No old addresses.** There is no `/diagram/<id>` link or old help address to honour: the router redirects neither, and there are no `/api/diagrams…` routes and no MCP `*_diagram` tools.
 
 Files that hold the old names on purpose are named `legacy-*`.

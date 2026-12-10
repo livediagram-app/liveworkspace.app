@@ -42,6 +42,29 @@ The hero's top right holds Home's **Help** link ([Contextual help links](../018-
 phone (below `sm`) the sections bar above the hero opens the sidebar's drawer, and the hero has no menu button of its
 own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "The sidebar", On a phone).
 
+## Previews
+
+Every plan's card on Home (Continue, Pinned, Recent, Most Used, New, a Folder widget) and in the Explorer's lists shows
+a small picture of its content, its first tab as it looks: a board's columns and cards, a sheet's grid, a form's
+questions (Work Tracker 1645), so plans can be told apart at a glance.
+
+- **Synced plans** show the preview liveworkspace's media service draws and keeps for them
+  ([previews.md](../../../../liveworkspace/docs/specs/006-media/previews.md), [Project snapshots](../006-project/project-snapshots.md)).
+- **Offline plans** have no server copy, so the browser draws theirs from the stored plan, with the same renderer the
+  server and the exports use (`apps/editor/lib/offline/offline-preview.ts`): the first tab's canvas with its cards,
+  Sheets with their cells, a Form tab as its form, once in light and once in dark. A Dashboard, or a tab with nothing
+  drawn, keeps Offline's picture (`LocalPreview`). The picture keeps a small Offline mark on its corner (the crossed
+  cloud), so an Offline plan still reads as one at a glance.
+- **Drawn lazily and kept.** A drawing is made after a write to an offline plan has settled (two seconds of quiet), on
+  an idle moment, and once per page load for any offline plan whose kept picture is older than the plan, one at a time
+  off the page's critical path. Each is kept in this browser's preview store
+  (`@liveworkspace/explorer/this-browser-previews`, IndexedDB, at most 200 per app, each at most 512 KB), where the
+  Explorer on liveplanner's own address (liveworkspace's build, which can't run liveplanner's renderer) reads it too.
+  A card asks for its picture only once it scrolls near the screen and never waits on it: it shows Offline's picture
+  until the kept one is read, then the read picture from a page-wide cache. The editor's Explorer panel, which runs
+  liveplanner's code, also draws a missing or stale one when its card first shows (`ThisBrowserHost.drawPreview`).
+- A plan deleted, synced to the account or cleared from this browser drops its kept picture with it.
+
 ## Hiding the banner
 
 Next to Help, wherever the hero puts it (the right end of the pills' row below `lg`, the wide top right from `lg`, level with the pills either way), sits a **close** (an ×
