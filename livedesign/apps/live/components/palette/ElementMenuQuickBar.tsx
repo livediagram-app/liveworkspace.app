@@ -13,7 +13,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/element-resources';
 import type { ReactNode } from 'react';
 import { type BoxedElement, type Element } from '@livedesign/design';
-import { Tooltip } from '@livedesign/ui';
+import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { ClearStylesGlyph } from '@/components/canvas/quick-style-rows';
 import { useClearStyles } from '@liveworkspace/workbench/lib/clear-styles-store';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
@@ -55,39 +55,21 @@ export function quickBarItems(
   return options;
 }
 
-const BUTTON =
-  'relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition focus-visible:outline-2 focus-visible:outline-brand-600';
-const REST =
-  'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
-export function ElementMenuQuickBar({ target, onClose }: { target: Element; onClose: () => void }) {
+/** The element menu's Clear Styles row (docs/specs/008-canvas/element-menu-quick-bar.md), under Appearance: the
+ *  element's quick-style colours, width and line style back to the theme's. Drawn only while the element takes a
+ *  quick style. It was once the lone glyph of a quick bar row above the categories, which read as an empty header. */
+export function ClearStylesRow({ target, onClose }: { target: Element; onClose: () => void }) {
   const clearStyles = useClearStyles();
-  const canClear = !!clearStyles && clearStyles.targetIds.has(target.id);
-  // Only a boxed element takes them: arrows are never linked, noted, commented on or assigned.
-  if (!canClear) return null;
+  if (!clearStyles || !clearStyles.targetIds.has(target.id)) return null;
   return (
-    <div
-      role="toolbar"
-      aria-label="Quick actions"
-      data-element-quick-bar=""
-      className="flex items-center gap-0.5 border-b border-slate-100 px-1.5 py-1 dark:border-slate-800"
-    >
-      {canClear ? (
-        <Tooltip label="Clear Styles">
-          <button
-            type="button"
-            aria-label="Clear Styles"
-            data-quick-bar="clear-styles"
-            onClick={() => {
-              // Tracked as the panel's Clear Styles is (QuickClearStyles): one action, two ways in.
-              clearStyles.clear();
-              onClose();
-            }}
-            className={`${BUTTON} ${REST} ml-auto`}
-          >
-            <ClearStylesGlyph />
-          </button>
-        </Tooltip>
-      ) : null}
-    </div>
+    <MenuActionRow
+      icon={<ClearStylesGlyph />}
+      label="Clear Styles"
+      onClick={() => {
+        // Tracked as the panel's Clear Styles is (QuickClearStyles): one action, two ways in.
+        clearStyles.clear();
+        onClose();
+      }}
+    />
   );
 }
