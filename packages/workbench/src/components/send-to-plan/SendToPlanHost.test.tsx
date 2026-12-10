@@ -12,6 +12,7 @@ vi.mock('../../lib/index-client', () => ({ indexClient: { planSends, listItems }
 vi.mock('../../hooks/ui/useToast', () => ({ useToast: () => ({ success: vi.fn() }) }));
 
 import { SendToPlanHost } from './SendToPlanHost';
+import { openSendTo } from '../send-to/send-to-entry';
 import { closeSelectionMenu, openSelectionMenu } from '../selection-menu/selection-menu-store';
 import {
   canSendHere,
@@ -59,6 +60,24 @@ describe('SendToPlanHost', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
     act(() => screen.getByRole('button', { name: 'Cancel' }).click());
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('mounts Send To for an open item with a session, and not without one', async () => {
+    const { unmount } = render(
+      <SendToPlanHost
+        app="livediagram"
+        itemId="D"
+        title="Retro"
+        enabled
+        sendTo={{ signedIn: true, offline: false }}
+      />,
+    );
+    act(() => openSendTo({ elements: [{ id: 'a', type: 'sticky', label: 'Hire', x: 0, y: 0 }] }));
+    expect(await screen.findByRole('dialog', { name: /Send To/ })).toBeTruthy();
+    unmount();
+    render(<SendToPlanHost app="livediagram" itemId="D" title="Retro" enabled />);
+    act(() => openSendTo({ elements: [{ id: 'a', type: 'sticky', label: 'Hire', x: 0, y: 0 }] }));
+    expect(screen.queryByRole('dialog', { name: /Send To/ })).toBeNull();
   });
 
   it('does nothing for a session that cannot send', () => {
