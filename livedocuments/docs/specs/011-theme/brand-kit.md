@@ -115,7 +115,7 @@ Describe a Page ([describe-a-page.md](../007-editor/describe-a-page.md)) and Des
   holds only the kit's logo (a team deck started branded) is still the blank page the build takes the place of.
 - **One edit, for everyone.** The kit's faces and the logo land in the draft's one edit (one Undo takes it all
   away), so every peer sees the same pages; a draft made again on a tab a peer changed meanwhile takes the same kit
-  and the same placed logo.
+  and the same placed logo (`apps/editor/lib/brand-kit/draft-brand.ts`).
 - **Agents** read the kit's theme in the [style guide](style-guide.md#brand-kits) (its Brand Kits section):
   `tab_style` takes a `kit-…` theme id like any built-in one, so an agent handed a kit's colours can dress a tab in
   them.

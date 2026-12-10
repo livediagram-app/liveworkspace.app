@@ -94,7 +94,8 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
   (cards mapped back to their slots, an empty half and a repeated number dropped, stat rows spread, trend layouts
   offered only for a trend) and the route's roles, refusals, retries and answers.
 - `apps/editor/hooks/editor/page-draft-edit.test.ts`: every kind made, after the page here, on a peer's newer tab, and
-  each refusal; `page-draft-edits.test.ts`: the kit carried by the edit and by its rebuild on a peer's tab.
+  each refusal, and the kit carried by the edit and by its rebuild on a peer's tab (a page's faces; a blank deck's
+  whole kit and title-slide logo).
 - `apps/editor/lib/brand-kit/draft-brand.test.ts`: which kit a draft takes, the faces on new texts and articles only,
   a deck's title slide's logo, and no kit as before.
 - `apps/editor/components/canvas/describe-page/*.test.tsx`, `lib/api/page-drafts.test.ts`: the button's roles and
