@@ -9,8 +9,9 @@ presence as that person's agent, and comments are how people and agents talk on 
 ## Attribution
 
 - An agent's changesets and comments carry the name and colour of the token's owner, and its presence the owner's
-  colour and the name "{owner}'s Agent". "Webber changed 3 elements" reads the same whether Webber or his agent made
-  the change.
+  colour and the name "{owner}'s Agent". In the editor, though, an agent's change is named as
+  the agent, as its presence is: its reveal's name tag and its toast read "Webber's Agent changed 3 elements", so a
+  change Webber's agent made through Webber's own token never reads as Webber's own on his screen.
 - The token id is recorded on every changeset and comment for the audit trail (logs, `changeset ls`, revoking a
   token), and never shown as a name.
 

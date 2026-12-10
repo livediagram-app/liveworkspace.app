@@ -602,7 +602,10 @@ document's object from its alarm once a day (`MAINTENANCE_EVERY_MS`); parts foll
   when the toast is drawn), Show alone otherwise. After Undo: "Undid {name}'s change", or
   "Undid {name}'s change, {k} kept because they changed since";
   on failure an error toast "Could not undo {name}'s change".
-- Name and colour are the author's: "Webber changed 3 elements" reads the same for Webber and for his agent.
+- Colour is the author's; the name in the editor is the agent's: a changeset relayed with `agentKey` (written through a
+  token) is named `agentRowName(author.name)` ("Webber's Agent changed 3 elements"), from `lib/agent-presence-rows.ts`,
+  in its reveal's name tag and its toast (`authorNameOf` in `changeset-toast.ts`); a listed one with `agent` likewise
+  in the join check's catch-up toast. A revert made in an editor (an Undo, no token) names the person.
 - No toast on a skipped op; a refetched op toasts as soon as the refetch lands. With "Show notifications" off there
   is no toast; the reveal still shows.
 - The summary shows in the toast, the list route and `changeset ls`; the editor has no changeset history surface.

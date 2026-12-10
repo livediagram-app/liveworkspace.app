@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   catchUpToasts,
+  changesetAuthorName,
   changesetLandedInView,
   duringRoomCatchUp,
   inRoomCatchUp,
@@ -94,5 +95,34 @@ describe('catchUpToasts', () => {
         new Set(['mine']),
       ),
     ).toEqual([]);
+  });
+
+  it("names an agent's changesets as the agent, apart from the person's own", () => {
+    const nameAgent = (owner: string) => `${owner}'s Agent`;
+    const toasts = catchUpToasts(
+      [listed('a', { agent: true }), listed('b', { rev: 3, createdAt: 5 })],
+      behind,
+      new Set(),
+      nameAgent,
+    );
+    expect(toasts.map((t) => [t.key, t.name])).toEqual([
+      ["catch-up:Webber's Agent", "Webber's Agent"],
+      ['catch-up:Webber', 'Webber'],
+    ]);
+  });
+});
+
+// agent-presence.md "Attribution": the editor names an agent's change as the agent; an Undo made in an editor (no
+// token) as the person.
+describe('changesetAuthorName', () => {
+  const nameAgent = (owner: string) => `${owner}'s Agent`;
+  it('names a token-written changeset as the agent, and an editor-made one as the person', () => {
+    expect(changesetAuthorName({ author: { name: 'Webber' }, agentKey: 'k' }, nameAgent)).toBe(
+      "Webber's Agent",
+    );
+    expect(changesetAuthorName({ author: { name: 'Webber' }, agent: true }, nameAgent)).toBe(
+      "Webber's Agent",
+    );
+    expect(changesetAuthorName({ author: { name: 'Webber' } }, nameAgent)).toBe('Webber');
   });
 });

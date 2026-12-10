@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { createRevealStore, PEER_REVEAL_MS } from '../../lib/changeset-reveals';
+import { setDrawnCursors } from '../../lib/drawn-cursors';
 import {
   ChangesetRevealContext,
   ChangesetRevealOverlay,
@@ -95,6 +96,36 @@ describe('ChangesetRevealOverlay', () => {
       vi.advanceTimersByTime(PEER_REVEAL_MS);
     });
     expect(view.container.querySelector('[data-reveal-id]')).toBeNull();
+  });
+
+  it("names what a person added only while their cursor is not drawn here, and an agent's always", () => {
+    const { store, view } = setUp([box('a', 0), box('b', 200)]);
+    const cursors = {};
+    act(() => setDrawnCursors(cursors, ['p1']));
+    act(() => {
+      store.addPeer({
+        presenceId: 'p1',
+        tabId: 't1',
+        color: 'rgb(14, 165, 233)',
+        name: 'Ada',
+        items: [{ id: 'a', kind: 'added' }],
+      });
+      store.addPeer({
+        presenceId: 'agent:k1',
+        tabId: 't1',
+        color: 'rgb(249, 115, 22)',
+        name: "Webber's Agent",
+        items: [{ id: 'b', kind: 'added' }],
+      });
+      vi.advanceTimersByTime(16);
+    });
+    const mark = (id: string) =>
+      view.container.querySelector<HTMLElement>(`[data-reveal-id="${id}"]`)!;
+    // Ada's cursor pill names her already (peer-activity.md "One name per person"); the agent has no cursor.
+    expect(mark('a').textContent).toBe('');
+    expect(mark('b').textContent).toBe("Webber's Agent");
+    act(() => setDrawnCursors(cursors, []));
+    expect(mark('a').textContent).toBe('Ada');
   });
 
   it('draws nothing for another tab, or without a feed', () => {

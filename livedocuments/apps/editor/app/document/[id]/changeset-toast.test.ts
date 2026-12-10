@@ -36,7 +36,9 @@ const op = (over: Partial<ChangesetRoomOp> = {}): ChangesetRoomOp => ({
 describe('changesetToastCopy', () => {
   it('names the author and every element changed, adds and removals included, then the summary', () => {
     const toast = coalesceChangesetToast(new Map(), op(), 0);
-    expect(changesetToastCopy(toast)).toBe('Webber changed 3 elements: add payment service');
+    expect(changesetToastCopy(toast)).toBe(
+      "Webber's Agent changed 3 elements: add payment service",
+    );
   });
 
   it('reads one element in the singular, and no summary when the latest has none', () => {
@@ -45,7 +47,7 @@ describe('changesetToastCopy', () => {
       op({ summary: undefined, counts: { added: 0, changed: 1, removed: 0 } }),
       0,
     );
-    expect(changesetToastCopy(toast)).toBe('Webber changed 1 element');
+    expect(changesetToastCopy(toast)).toBe("Webber's Agent changed 1 element");
   });
 });
 

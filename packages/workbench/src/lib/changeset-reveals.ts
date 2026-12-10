@@ -27,6 +27,9 @@ export type Reveal = {
   // An outline's id, or `peer:{presenceId}:{tabId}` for a person's or an agent's burst.
   id: string;
   source: 'agent' | 'peer';
+  // A burst's author as the feed named them (a person's presence id, or `agent:`/`write:` for an agent or a relayed
+  // write): whose drawn cursor names them already (peer-activity.md "One name per person").
+  presenceId?: string;
   tabId: string;
   color: string;
   // The author's name, for the name tag and the off-screen chip.
@@ -171,6 +174,7 @@ export function createRevealStore(now: () => number = Date.now): RevealStore {
       byId.set(id, {
         id,
         source: 'peer',
+        presenceId: input.presenceId,
         tabId: input.tabId,
         color: input.color,
         name: input.name,
