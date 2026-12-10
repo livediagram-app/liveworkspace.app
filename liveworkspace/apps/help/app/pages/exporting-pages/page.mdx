@@ -48,16 +48,7 @@ Pick a format and choose **All pages** or **One page** above the preview:
 - **PDF** starts on **All pages**: one PDF with every page in order, each at its own size and orientation. An A4 page comes out at print size, a true A4 page. With **One page** you get a one-page PDF of the page you pick.
 - **PNG** and **SVG** start on **One page**, the first by default, and you get that page's image. With **All pages** you get a **.zip** holding one image per page, numbered in page order.
 
-<AppNote app="livedesign">
-  The files are numbered like `01 Page 1 - 1024 x 1024 - Logo.png`.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The files are numbered like `01 Page 1 - A4 - Portrait - Infographic.png`. The PDF is drawn in
-  real text and shapes, not a flat picture, so you can select, copy and search its words, and it
-  stays sharp however far you zoom in. In a PDF of an article, the entries of its table of contents
-  jump to their pages and the links in its text open their addresses.
-</AppNote>
+The files are numbered like <Per livedesign={<code>01 Page 1 - 1024 x 1024 - Logo.png</code>} livedocuments={<code>01 Page 1 - A4 - Portrait - Infographic.png</code>} all={<><code>01 Page 1 - A4 - Portrait - Infographic.png</code> or <code>01 Page 1 - 1024 x 1024 - Logo.png</code></>} />.<ForApps app="livedocuments"> The PDF is drawn in real text and shapes, not a flat picture, so you can select, copy and search its words, and it stays sharp however far you zoom in. In a PDF of an article, the entries of its table of contents jump to their pages and the links in its text open their addresses.</ForApps>
 
 A line under the choice says what the download will be ("3 pages, one PDF.", "A .zip of 3 PNG files, one per page.").
 
@@ -128,6 +119,9 @@ A font travels by name: an app that has it shows it, and one that doesn't uses a
 
 <AppNote app="livedocuments">
   **Import** takes **JSON** (a livedocuments tab, pages and all) on every tab, **Markdown** or **Word**, which become an article, on an article tab or an empty one, and **PowerPoint**, which becomes slide pages, on a slide deck tab or an empty one (see [Importing a Tab](/help/tabs/import-tabs/) and [Markdown Import](/help/tools/markdown-import/)).
+</AppNote>
+
+<ForApps app="livedocuments">
 
 **Turning pages into slides.** Pages are often presented, so the deck is built where the pages are listed: in **Contents**.
 
@@ -141,6 +135,6 @@ Hide page slides, present from one or add notes as in [Building a Deck](/help/se
 
 **Presenting.** Press **Present** and each page fills the screen on its own: no labels, cogs or buttons around it, and none of its neighbouring pages beside it. Everything else about presenting is as for any deck; see [Presenting](/help/selection-modes/slide-deck/presenting/).
 
-</AppNote>
+</ForApps>
 
 </ArticleLayout>

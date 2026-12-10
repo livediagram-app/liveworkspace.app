@@ -1,7 +1,7 @@
 # Knowledgebases and pages
 
 Status: **built, not yet verified in a browser** ([Build plan](../005-project-roadmap/build-plan.md) steps 4 and 5).
-Built: one page kind, every tab a page of writing, with slides and infographics unreachable
+Built: one page kind, every tab a page of writing, with slides and infographics deleted (Work Tracker 1596)
 ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Unreachable, to delete"), the item's default
 name, the continuous page ([blueprint](blueprints/continuous-page.md)), and the page tree
 ([blueprint](blueprints/page-tree.md)): its model, its storage and sync, the server's check of the limits, the share
@@ -72,7 +72,13 @@ Web](publishing.md)): its "public site", never its "Public".
   subpages, those too, so a reader sees its categories at once (Work Tracker 1489). The first page stays open until the
   reader closes it, and then stays closed for them; a page the reader opens stays open,
   kept per browser, per knowledgebase (a viewer's own, never written to the knowledgebase, so one reader's tree never
-  changes another's). The current page's ancestors are always open, so a page opened by its link shows where it is.
+  changes another's). Opening a page (a press on its row, a link, search, the breadcrumb) opens the pages above it, so
+  a page opened by its link shows where it is, and opens the page itself one level deep: its direct subpages show, and
+  every page below them starts closed (Work Tracker 1622). That happens once, as the page opens: the reader may then
+  close any page by its chevron, the open page's parent and ancestors too, and it stays closed until they open it again
+  or open another page (owner 2026-12-07: "I should be able to collapse a parent folder by manually clicking it, even
+  if I am in a document within it"). Pressing the open page's own row again opens it if it was closed. Opening a page
+  by its chevron (or the Right key) shows its direct subpages the same way.
   A page the reader makes or moves under another opens the pages above it, and they stay open: Add Subpage, a page
   link's Create Page, an Import, a structure from the start screen or Describe to Set Up, an Indent and a drop onto a
   page all show the new or moved page where it went. The current page wears the brand tint. A button at the sidebar's head collapses it to a narrow rail
@@ -206,9 +212,19 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
   | See the Trash, Restore a page     | yes    | yes         | no     |
   | Delete Forever, Empty Trash       | yes    | no          | no     |
 
-  A link confined to one page and a Community visitor never see it. An agent's page delete (the MCP server's
-  `delete_document` with a page, the CLI's `tab rm`, `DELETE .../tabs/<page>`) also moves the page to the Trash, and
-  says so in its result; an agent never lists, restores or empties the Trash, which is a person's in the editor.
+  A link confined to one page and a Community visitor never see it.
+
+- **Agents** (owner 2026-12-07, Work Tracker 1626). An agent moves a page to the Trash with the MCP server's
+  `trash_knowledge_page` (`trash_page` in liveknowledge's own tool list), by the page's id or its title, through
+  `POST .../trash/<page>`: the page and every page under it go, as the editor's Delete takes them, and the answer
+  names how many pages moved and that `restore_knowledge_page` brings them back. `delete_knowledgebase` with a page
+  goes the same way. A title several pages share is refused, naming each by its id; an unknown page is refused, naming
+  the pages there are. `list_knowledge_page_trash` lists the Trash and `restore_knowledge_page` restores a page with
+  its subpages, so an agent can undo its own move. Only an Editor's connection may: the same gate as the editor's
+  Delete, Restore and Trash list (a Participant's token writes no page, a Viewer's reads). The last page is refused,
+  and so is a page with a locked page in it, as in the editor. No agent deletes a page forever or empties the Trash:
+  those doors refuse a token (`403 trash_is_a_persons`) and stay a person's, in the editor. `DELETE .../tabs/<page>`
+  (the CLI's `tab rm`) still moves that one page alone, as before.
 
 ## The knowledgebase's menu
 

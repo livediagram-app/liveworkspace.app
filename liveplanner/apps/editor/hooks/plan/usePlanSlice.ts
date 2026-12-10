@@ -1,7 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
+import type { CardHoldState } from '@/lib/card-lock';
+import { useCardHold } from './useCardHold';
 import type { Element, Tab } from '@liveplanner/project';
 import type {
   FieldRetypeTarget,
@@ -70,14 +73,20 @@ export function usePlanSlice(opts: {
   statusTypes?: BoardStatusTypes;
   // Each board's title and statuses (the type editor's States groups).
   statusBoards?: readonly StatusBoard[];
-  // Tells the room which card this person is dragging or reading (usePlanPresence).
-  publishPresence?: (itemId: string | null, state: 'drag' | 'view') => void;
+  // Tells the room which card this person is dragging, editing or reading (usePlanPresence).
+  publishPresence?: (itemId: string | null, state: CardHoldState) => void;
+  // The cards somebody else is editing or dragging, and freeing one (an Editor's): the card lock
+  // (docs/specs/012-collaboration/README.md "The card lock").
+  cardLocks?: ReadonlyMap<string, readonly LockHolder[]>;
+  releaseCardLock?: (holderId: string, itemId: string) => void;
   // Shows a refusal on screen (a toast): a canvas Plan card dropped where it cannot go.
   notify?: (message: string) => void;
   // New Form on a board's cog (useFormActions); stable.
   newFormFor?: (boardElementId: string) => void;
   // The Actions board's links (useLinkedActionCards); stable callbacks, placeOf changes with the tabs.
   linkedActions?: PlanContextValue['linkedActions'];
+  // Bring Everyone Here on a card's menu (usePlanBringFocus); stable, absent for all but an Editor in a live room.
+  bringFocus?: (itemId: string) => void;
   // A card's address for Copy Card Link; read when pressed, so it may change every render.
   cardLink?: (itemId: string) => string;
   // During a warm paint, the room the board keeps for the kept role's strips (PlanContextValue.warmRights).
@@ -127,8 +136,14 @@ export function usePlanSlice(opts: {
   const select = useCallback((id: string | null) => selectRef.current(id), [selectRef]);
   const announce = useCallback((message: string) => announceRef.current(message), [announceRef]);
   const publishPresence = useCallback(
-    (itemId: string | null, state: 'drag' | 'view') => publishRef.current?.(itemId, state),
+    (itemId: string | null, state: CardHoldState) => publishRef.current?.(itemId, state),
     [publishRef],
+  );
+  const releaseRef = useLatest(opts.releaseCardLock);
+  const hasRelease = opts.releaseCardLock !== undefined;
+  const releaseCardLock = useCallback(
+    (holderId: string, itemId: string) => releaseRef.current?.(holderId, itemId),
+    [releaseRef],
   );
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   // The card this person just made and opened (openNewItem): its panel selects its title so typing names it.
@@ -187,7 +202,20 @@ export function usePlanSlice(opts: {
     restoreItem,
     emptyTrash,
     requiredGate,
+    discardUntouched,
   } = usePlanItemWrites(planItems, itemTypes, setOpenItemId);
+  // The card just made and open now, read as its panel closes or another card opens: a chip drag's, a palette's or a
+  // Gantt Add Card's still untouched then is removed (docs/specs/026-plan/plan-board.md "A card just made opens at
+  // once"). Others made to be named (New {Type}) are not drafts, and stay.
+  const freshRef = useRef<string | null>(null);
+  const leaveFresh = useCallback(
+    (next: string | null) => {
+      const was = freshRef.current;
+      freshRef.current = null;
+      if (was && was !== next) void discardUntouched(was);
+    },
+    [discardUntouched],
+  );
   // The tabs read when called, and a field's filters taken off them as one canvas commit (docs/specs/026-plan/
   // item-types.md "Edit Field": Filters on the field). Answers whether any came off: only then is a step made.
   const planTabs = useCallback(() => readTabsRef.current?.() ?? NO_TABS, [readTabsRef]);
@@ -218,12 +246,16 @@ export function usePlanSlice(opts: {
     select,
   });
 
-  const openItem = useCallback((itemId: string, via?: ItemOpenVia) => {
-    setOpenItemId(itemId);
-    setFreshItemId(null);
-    setItemTrail((trail) => (via ? stepTrail(trail, itemId) : [itemId]));
-    track('Plan', 'Opened', via ?? 'Item');
-  }, []);
+  const openItem = useCallback(
+    (itemId: string, via?: ItemOpenVia) => {
+      leaveFresh(itemId);
+      setOpenItemId(itemId);
+      setFreshItemId(null);
+      setItemTrail((trail) => (via ? stepTrail(trail, itemId) : [itemId]));
+      track('Plan', 'Opened', via ?? 'Item');
+    },
+    [leaveFresh],
+  );
 
   // A card this person just made (Add Card, a palette card placed in a column, New {Type} on a card): opened at
   // once, its title selected to be named (docs/specs/026-plan/plan-board.md "Open an item"). Never for a card
@@ -232,6 +264,7 @@ export function usePlanSlice(opts: {
     (itemId: string, via?: ItemOpenVia) => {
       openItem(itemId, via);
       setFreshItemId(itemId);
+      freshRef.current = itemId;
       // Keys typed before its title takes focus are held for it (fresh-title-keys.ts).
       armFreshTitleKeys();
     },
@@ -278,20 +311,19 @@ export function usePlanSlice(opts: {
     [planItems.items, itemTypes.types, write, removeCard, announce, statusNamesRef, notifyRef],
   );
 
-  // Dragging outranks reading; letting go goes back to the open item, if any.
   // The card being dragged here, so the Trash can make itself a target.
   const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
-  const setDragging = useCallback(
-    (itemId: string | null) => {
-      setDraggingItemId(itemId);
-      if (itemId) publishPresence?.(itemId, 'drag');
-      else publishPresence?.(openItemId, 'view');
-    },
-    [publishPresence, openItemId],
-  );
-  useEffect(() => {
-    publishPresence?.(openItemId, 'view');
-  }, [openItemId, publishPresence]);
+  const setDragging = useCallback((itemId: string | null) => setDraggingItemId(itemId), []);
+  // What this person holds, said to the room: a drag, then the open card (to edit or to read), then a card whose
+  // change is still on its way (the card lock).
+  const cardHold = useCardHold({
+    openItemId,
+    draggingId: draggingItemId,
+    canEditCards,
+    locks: opts.cardLocks,
+    isWriting: planItems.isWriting,
+    publish: publishPresence,
+  });
 
   const context = useMemo<PlanContextValue>(
     () => ({
@@ -304,6 +336,7 @@ export function usePlanSlice(opts: {
       createTypeForBoard,
       ...(opts.newFormFor && canEdit ? { newFormFor: opts.newFormFor } : {}),
       ...(opts.linkedActions ? { linkedActions: opts.linkedActions } : {}),
+      ...(opts.bringFocus ? { bringFocus: opts.bringFocus } : {}),
       ...(opts.warmRights ? { warmRights: opts.warmRights } : {}),
       status: planItems.status,
       self: planItems.self,
@@ -314,6 +347,8 @@ export function usePlanSlice(opts: {
       canEditCards,
       canVote,
       presence,
+      ...(opts.cardLocks ? { cardLocks: opts.cardLocks } : {}),
+      ...(hasRelease && canEdit ? { releaseCardLock } : {}),
       retry: planItems.refetch,
       openItem,
       openNewItem,
@@ -411,6 +446,10 @@ export function usePlanSlice(opts: {
       opts.statusBoards,
       opts.newFormFor,
       opts.linkedActions,
+      opts.bringFocus,
+      opts.cardLocks,
+      hasRelease,
+      releaseCardLock,
     ],
   );
 
@@ -420,8 +459,20 @@ export function usePlanSlice(opts: {
     freshItemId,
     itemTrail,
     closeItem: () => {
+      leaveFresh(null);
       setOpenItemId(null);
       setFreshItemId(null);
+    },
+    // The open card is this person's to change: false while somebody else held it first (its panel opens to read).
+    openItemEditable: cardHold.editing,
+    // An Editor freed a card this person held (the room's `card-released`): its panel closes and the hold ends.
+    receiveCardReleased: (itemId: string, byName: string) => {
+      cardHold.dropWriteHold();
+      if (openItemId === itemId) {
+        setOpenItemId(null);
+        setFreshItemId(null);
+      }
+      opts.notify?.(`${byName} freed a card you were editing`);
     },
     // Opens an item without counting it as the person's (the Plan tour's card panel step).
     showItem: setOpenItemId,

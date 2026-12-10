@@ -70,8 +70,8 @@ const fieldsArg = z
       '("Severity": "S2"; a Card field takes "#12"; a field marked multiple takes a list or a comma list, "Sam, Ana" or ' +
       '"#3, #5", and [] or null clears it; a longtext field takes Markdown, as description does). ' +
       FIELD_LIMITS +
-      ' A field the card type lacks is refused: add it with ' +
-      'change_card_types. A new card must give every custom field list_items marks required. An image field ' +
+      ' A field the card type lacks, built-in (priority on a type without it) or custom, is refused: add it with ' +
+      'change_card_types first (addFields or addCustom). A new card must give every custom field list_items marks required. An image field ' +
       '(one picture, or several with multiple) and attachments take picture ids from upload_image: ' +
       '{"add": ["<id>"]} (added at the end, up to 20; an image field holding one is set to it), {"remove": ["<id>"]}, ' +
       'both, or [] to clear; a bare id or a list of ids reads as add. Only a picture uploaded for this plan is placed.',
@@ -139,6 +139,35 @@ export const listItemsShape = {
     ),
 };
 
+// Where in another app a card came from (Send to Plan): change_items' sentFrom, and what `item add --sent-from` is
+// checked against.
+export const sentFromSchema = z.strictObject({
+  app: z.enum([
+    'livediagram',
+    'livedocuments',
+    'livedesign',
+    'livehuddle',
+    'liveknowledge',
+    'liveplanner',
+  ]),
+  itemId: z.string().min(1).max(200).describe('The source item’s id (its URL’s last part)'),
+  tabId: z.string().min(1).max(200).optional().describe('Its tab, when the place is on one'),
+  elementId: z
+    .string()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe("The exact sticky, shape, block or thread, as its own app's read lists it"),
+  text: z.string().max(2000).describe('The words the card was made from'),
+  connectTabs: z
+    .boolean()
+    .optional()
+    .describe(
+      'Also connect the source file and this plan as tabs, each opening the other (Connect as tabs), ' +
+        'where your person may change that file’s tabs. Never adds a second tab between the same two files.',
+    ),
+});
+
 // Each change is strict: a key it does not take is refused, never dropped. A dropped `column` (the board's own word for
 // a status) left a card waiting off every board with nothing said (docs/specs/026-plan/plan-agents.md).
 const itemChange = z.discriminatedUnion('op', [
@@ -160,7 +189,7 @@ const itemChange = z.discriminatedUnion('op', [
     status: statusArg
       .optional()
       .describe(
-        'The column it starts in, at the end, by name. Left out, it waits off every board.',
+        'The column it starts in, at the end, by name. Left out, its type’s Default State, else the first column it can be in.',
       ),
     fields: fieldsArg.optional(),
     template: z
@@ -172,33 +201,7 @@ const itemChange = z.discriminatedUnion('op', [
           'it takes the template’s title, description, checklist, labels and field values, and title and fields ' +
           'given here win over them, field by field.',
       ),
-    sentFrom: z
-      .strictObject({
-        app: z.enum([
-          'livediagram',
-          'livedocuments',
-          'livedesign',
-          'livehuddle',
-          'liveknowledge',
-          'liveplanner',
-        ]),
-        itemId: z.string().min(1).max(200).describe('The source item’s id (its URL’s last part)'),
-        tabId: z.string().min(1).max(200).optional().describe('Its tab, when the place is on one'),
-        elementId: z
-          .string()
-          .min(1)
-          .max(200)
-          .optional()
-          .describe("The exact sticky, shape, block or thread, as its own app's read lists it"),
-        text: z.string().max(2000).describe('The words the card was made from'),
-        connectTabs: z
-          .boolean()
-          .optional()
-          .describe(
-            'Also connect the source file and this plan as tabs, each opening the other (Connect as tabs), ' +
-              'where your person may change that file’s tabs. Never adds a second tab between the same two files.',
-          ),
-      })
+    sentFrom: sentFromSchema
       .optional()
       .describe(
         'Where in another app the card came from (Send to Plan): the card shows a Sent From link to the exact ' +

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  APP_ITEMS,
+  APP_NAMES,
   LOCAL_PORTS,
   PLATFORM_SITE,
   SITES,
@@ -112,5 +114,15 @@ describe('possessive', () => {
     expect(possessive('livediagram')).toBe('livediagram’s');
     expect(possessive('livedocuments')).toBe('livedocuments’');
     expect(possessive('Acme Teams')).toBe('Acme Teams’');
+  });
+});
+
+// Work Tracker 1612: liveplanner's Explorer read its images through livediagram's API with liveplanner's token, which
+// livediagram refuses. Every app keeps its own gallery, a path on its own API.
+describe('every app’s Image Gallery', () => {
+  it('is on its own API, never another origin', () => {
+    for (const app of APP_NAMES) {
+      expect(APP_ITEMS[app].imagesPath, app).toBe('/api/images');
+    }
   });
 });

@@ -1,5 +1,3 @@
-export type MapSize = 'short' | 'medium' | 'tall';
-
 // Per-user editor preference flags. See docs/specs/007-editor/user-preferences.md.
 //
 // Storage:
@@ -28,6 +26,9 @@ import { USER_PREFERENCES_STORAGE_KEY } from '@liveknowledge/telemetry-client';
 import { preferencesStore } from './preferences-sync';
 
 export type UserPreferences = {
+  // Highlight Others' Changes (liveworkspace/docs/specs/011-workbench/peer-activity.md): absent or true marks a
+  // person's edit where it lands; false leaves it unmarked. A common setting, the same in every app.
+  highlightPeerChanges?: boolean;
   // When `false`, the editor skips the auto-rebind on move
   // (docs/specs/008-canvas/arrow-anchors.md, `rebindArrowAnchorsAfterMove`
   // in packages/document). Missing / undefined / true === on.
@@ -39,16 +40,6 @@ export type UserPreferences = {
   // NEXT_PUBLIC_TELEMETRY_ENABLED gate and the api worker's
   // TELEMETRY_ENABLED gate. Missing / undefined === on.
   telemetryEnabled?: boolean;
-  // Map panel options (docs/specs/008-canvas/minimap.md). Both default ON / medium via `!== false`
-  // and `?? 'medium'`, so an existing user's map is unchanged.
-  //
-  // `mapDimOutside` shades everything outside the current view. It reads as
-  // "you are here" at a glance, but on a dense canvas some people want the
-  // whole map bright, so it is a toggle rather than a rule.
-  mapDimOutside?: boolean;
-  // How tall the map is. A big canvas is unreadable in a 144px strip; a
-  // small one doesn't need more.
-  mapSize?: MapSize;
   // Panel switches (docs/specs/007-editor/user-preferences.md), each ON
   // unless stored `false`. Off removes the panel and the chrome that reaches
   // it, never the feature underneath. Read them through `panelEnabled`.
@@ -112,16 +103,6 @@ export type UserPreferences = {
   // breakage. Missing / undefined / true === notifications on, the
   // default. See hooks/useToast.tsx.
   notificationsEnabled?: boolean;
-  // Middle-mouse pan. When `false`, holding the middle button no longer
-  // drags the canvas in both axes (the browser's own middle-drag behaviour
-  // takes over instead). Missing / undefined / true === on, the default —
-  // it mirrors Figma, and the pan works from anywhere on the canvas
-  // regardless of the active tool. Lives in the Controls group.
-  middleMousePan?: boolean;
-  // Minimap (docs/specs/008-canvas/minimap.md). When `false`, the bottom-left canvas minimap is hidden.
-  // Missing / undefined / true === shown, the default (and even then only once
-  // the tab has a few elements, and on desktop). The minimap's own close button writes an explicit `false`.
-  showMinimap?: boolean;
   // Explorer Home's banner, the hero (docs/specs/013-workspace/explorer-home.md "Hiding the banner"). When `false`,
   // Home opens on its ordinary page header and the header's search field instead. Missing / undefined / true ===
   // shown, the default. The banner's own close button writes an explicit `false`; Settings turns it back on.

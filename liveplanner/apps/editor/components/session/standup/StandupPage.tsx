@@ -25,6 +25,7 @@ import { useSessionTimebox } from '../useSessionTimebox';
 import { BlockedDialog } from './BlockedDialog';
 import { BlockersSummary } from './BlockersSummary';
 import { BLOCKED_KEY, DONE_KEY, StandupActionBar } from './StandupActionBar';
+import { SessionFoot } from '../session-foot';
 import { StandupSidebar } from './StandupSidebar';
 import { COMMENT_WORDS, personLine, personName } from './standup-words';
 import { useStandupRun } from './useStandupRun';
@@ -158,39 +159,43 @@ export function StandupPage({
       <div className="flex min-h-0 flex-1 flex-col" data-session-card={shown.id}>
         <SessionCard plan={plan} item={shown} />
       </div>
-      <FeedbackStrip
-        key={`comment:${shown.id}`}
-        cardRef={shownRef}
-        canAdd={room.canComment}
-        words={COMMENT_WORDS}
-        onAdd={(text) => room.addNote(shown.id, text)}
-      />
-      {room.peeking || !person || !current ? null : (
-        <StandupActionBar
-          runs={runs}
-          holderName={holderName}
-          name={personName(person.person)}
-          line={personLine(
-            personName(person.person),
-            person.cards.indexOf(current) + 1,
-            person.cards.length,
-            decided?.[current.id]?.outcome === 'flagged' ? decided[current.id]!.reason : undefined,
-          )}
+      <SessionFoot>
+        <FeedbackStrip
+          key={`comment:${shown.id}`}
           cardRef={shownRef}
-          flagged={isFlagged(current)}
-          stage={itemStatus(current) ?? ''}
-          stages={typeStatusesOf(typeIn(plan.types, current.type), planStatuses)}
-          statusName={statusName}
-          doneBy={session.peopleDone?.[person.key]?.by ?? null}
-          timebox={timebox}
-          last={undoLast}
-          completeRef={doneRef}
-          onBlocked={() => setBlocking(current.id)}
-          onStage={room.moveStage}
-          onDone={room.done}
-          onUndoDone={() => room.undoPerson(person.key)}
+          canAdd={room.canComment}
+          words={COMMENT_WORDS}
+          onAdd={(text) => room.addNote(shown.id, text)}
         />
-      )}
+        {room.peeking || !person || !current ? null : (
+          <StandupActionBar
+            runs={runs}
+            holderName={holderName}
+            name={personName(person.person)}
+            line={personLine(
+              personName(person.person),
+              person.cards.indexOf(current) + 1,
+              person.cards.length,
+              decided?.[current.id]?.outcome === 'flagged'
+                ? decided[current.id]!.reason
+                : undefined,
+            )}
+            cardRef={shownRef}
+            flagged={isFlagged(current)}
+            stage={itemStatus(current) ?? ''}
+            stages={typeStatusesOf(typeIn(plan.types, current.type), planStatuses)}
+            statusName={statusName}
+            doneBy={session.peopleDone?.[person.key]?.by ?? null}
+            timebox={timebox}
+            last={undoLast}
+            completeRef={doneRef}
+            onBlocked={() => setBlocking(current.id)}
+            onStage={room.moveStage}
+            onDone={room.done}
+            onUndoDone={() => room.undoPerson(person.key)}
+          />
+        )}
+      </SessionFoot>
       {blocking && current && blocking === current.id && runs && !room.peeking ? (
         <BlockedDialog
           key={`blocked:${current.id}`}
@@ -240,6 +245,8 @@ export function StandupPage({
             initial={session.setup}
             plan={plan}
             settings
+            decided={session.decided}
+            tabId={tab.id}
             onDone={(setup) => {
               actions.changeSetup(setup);
               setSettingsOpen(false);

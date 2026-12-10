@@ -9,6 +9,7 @@ import type { SheetController } from './sheet-controller';
 import type { GridWindow } from './sheet-geometry';
 import type { SheetPresence } from './sheet-presence-store';
 import type { Outline } from './SheetSelectionLayer';
+import type { PeerMark } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
 
 // Find's matches: a soft yellow, as a spreadsheet marks them.
 const FIND_HIGHLIGHT = '#facc15';
@@ -21,6 +22,9 @@ export function useSheetGridPresence(
   peers: readonly SheetPeer[],
   pointerHover: { r: number; c: number } | null,
   window: GridWindow,
+  // Cells a person just wrote (ids `row|col`): washed in their colour for one pulse (peer-activity.md "Off the
+  // canvas").
+  cellMarks: readonly PeerMark[] = [],
 ): Outline[] {
   // This person's selection, said to the room (useSheetPresence's store throttles it).
   useEffect(() => {
@@ -90,6 +94,19 @@ export function useSheetGridPresence(
         });
       });
     }
+    // Cells a person just wrote, where they stand now.
+    if (cellMarks.length) {
+      const rowAt = new Map(c.sheet.layout.rows.map((id, i) => [id, i] as const));
+      const colAt = new Map(c.sheet.layout.cols.map((id, i) => [id, i] as const));
+      for (const m of cellMarks) {
+        const [rowId, colId] = m.id.split('|');
+        const r = rowAt.get(rowId ?? '');
+        const col = colAt.get(colId ?? '');
+        if (r === undefined || col === undefined) continue;
+        if (r < window.r1 || r > window.r2 || col < window.c1 || col > window.c2) continue;
+        out.push({ range: { r1: r, c1: col, r2: r, c2: col }, color: m.color, mark: m });
+      }
+    }
     // Find's matches in view.
     for (const h of c.findHits)
       if (h.r >= window.r1 && h.r <= window.r2 && h.c >= window.c1 && h.c <= window.c2)
@@ -109,5 +126,6 @@ export function useSheetGridPresence(
     c.findHits,
     window,
     pointerHover,
+    cellMarks,
   ]);
 }

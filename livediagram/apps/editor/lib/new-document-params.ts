@@ -1,5 +1,6 @@
 import { parseEditorMode, type EditorMode } from '@livediagram/document';
 import { BLANK_TEMPLATE_FOR_MODE, templateKindOf, type TemplateKind } from '@livediagram/templates';
+import { startFirstCategory } from '@liveworkspace/workbench/components/start/start-first';
 
 // The /new links that name a template (docs/specs/007-editor/new-document-route.md "Start Blank and template
 // links"): `?blank=1` commits a blank document, `?template=<kind>` (built by the templates package's
@@ -72,17 +73,24 @@ export function placementParamsFromSearch(search: string): { folderId?: string; 
 // What `/new` creates on arrival (docs/specs/007-editor/new-document-route.md "No welcome step"): a `?blank=1` or
 // `?template=` link's template, its start closed; else the `?mode=` preset's blank (a Blank Diagram with none), on
 // its start unless `?start=blank` asked for none. `link` names a link that chose the template, for its telemetry.
+// `startFirst` is the start's category a `?category=` link (Explorer Home's hero) asks to see before anything is made
+// (new-document-route.md "Start first"), in `mode`; null where the blank is made at once.
 export function newDocumentKind(search: string): {
   kind: TemplateKind;
   startClosed: boolean;
   link: TemplateKind | null;
+  mode: EditorMode;
+  startFirst: string | null;
 } {
-  const link = wizardBypassKind(search);
-  if (link) return { kind: link, startClosed: true, link };
   const mode = wizardPresetMode(search) ?? 'diagram';
+  const link = wizardBypassKind(search);
+  if (link) return { kind: link, startClosed: true, link, mode, startFirst: null };
+  const startClosed = wizardStartsBlank(search);
   return {
     kind: BLANK_TEMPLATE_FOR_MODE[mode],
-    startClosed: wizardStartsBlank(search),
+    startClosed,
     link: null,
+    mode,
+    startFirst: startClosed ? null : startFirstCategory(search),
   };
 }

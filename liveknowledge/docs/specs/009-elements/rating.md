@@ -1,9 +1,11 @@
 # Rating
 
-A **Rating** element is a row of five stars showing a 1–5 score. Drag it in from
-the palette (Data category, by the progress elements), set the score, and optionally
-give it a star-specific animation, the same shape of feature as the progress
-elements ([Progress elements](progress.md)).
+A **Rating** element is a row of five stars showing a 1–5 score, with an optional star-specific animation, the same
+shape of feature as the progress elements ([Progress elements](progress.md)).
+
+**In liveknowledge** (Work Tracker 1596): the rating is not offered. The palette holds four categories (Shapes, Write,
+Concepts, Icons; [Palette top-level categories](../010-palette/palette-top-level-categories.md)) and none carries it.
+One still draws and edits as this spec says when it arrives in a livedocuments JSON import.
 
 ## Behaviour
 

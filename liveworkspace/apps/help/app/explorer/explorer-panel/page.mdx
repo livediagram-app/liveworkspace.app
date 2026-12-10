@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="explorer/explorer-panel" title="Explorer Panel" description="The Explorer inside the editor: browse your library and open another piece of work without leaving the one you are in." categoryTitle="Explorer" categorySlug="explorer">
 
-The **Explorer panel** is the Explorer inside the editor. Press the **menu button** (☰) in the top-left corner of the <Noun /> and it opens under the button; press the button again, click anywhere outside it or press Escape, and it closes. While it is open, the rest of the window dims so the panel stands out; on a computer or tablet it opens wide and tall, nearly the height of the window, and on a phone it fills the screen below the button. It reads the same library as the [full-page Explorer](/help/explorer/explorer-page/), so you can browse your library, catch up on what happened and open another <Noun /> without leaving the one you are on.
+The **Explorer panel** is the Explorer inside the editor. Press the **menu button** (☰) in the top-left corner of the <Noun /> and it opens under the button; press the button again, click anywhere outside it or press Escape, and it closes. While it is open, the rest of the window dims so the panel stands out; on a computer or tablet it opens wide and tall, nearly the height of the window, and on a phone it fills the screen below the button. It reads the same library as the [full-page Explorer](/help/explorer/explorer-page/), and like it always shows every app's items, each with its app's logo, so you can browse your library, catch up on what happened and open another <Noun /> without leaving the one you are on.
 
 <AppNote app="liveplanner">
   The menu button sits at the top left of the plan, beside the logo.
@@ -25,25 +25,13 @@ The **Explorer panel** is the Explorer inside the editor. Press the **menu butto
 - **Offline**, last among the spaces, shows how many <Noun plural /> are saved only in this browser and opens their page ([Offline Mode](/help/privacy-and-security/offline-mode/)). It appears only while there is at least one (or one of its folders, or something in its Trash). It lists all of its <Noun plural />, whichever folder holds them, and its Library holds its Trash.
 - Along the foot are <AppName />'s other places: **Home**, **Explorer**, **Community** (when it is on) and **Help**.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign,liveknowledge">
-  See [Inbox](/help/explorer/activity/) for the Inbox.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram">
-  My Work's Library holds your [Image Gallery](/help/explorer/image-gallery/), your [Shape
-  Libraries](/help/explorer/shape-libraries/), your
-  [Walkthroughs](/help/collaboration/walkthroughs/) and your Trash, each on a tab of its own.
-</AppNote>
+See [Inbox](/help/explorer/activity/) for the Inbox.
 
-<AppNote app="livedesign">
-  My Work's Library holds your [Image Gallery](/help/explorer/image-gallery/) (upload an image, see
-  which designs use each one), your [Walkthroughs](/help/collaboration/walkthroughs/) and your Trash.
-</AppNote>
+My Work's Library holds your <Per livediagram={<><a href="/help/explorer/image-gallery/">Image Gallery</a>, your <a href="/help/explorer/shape-libraries/">Shape Libraries</a>, your <a href="/help/collaboration/walkthroughs/">Walkthroughs</a></>} livedesign={<><a href="/help/explorer/image-gallery/">Image Gallery</a> (upload an image, see which designs use each one), your <a href="/help/collaboration/walkthroughs/">Walkthroughs</a></>} liveplanner={<a href="/help/collaboration/walkthroughs/">Walkthroughs</a>} all={<><a href="/help/explorer/image-gallery/">Image Gallery</a>, your <a href="/help/collaboration/walkthroughs/">Walkthroughs</a></>} /> and your Trash<Per livediagram=", each on a tab of its own" livedocuments=", each on a tab of its own" liveknowledge=", each on a tab of its own" all="" />.
 
-<AppNote app="livedocuments,liveknowledge">
-  My Work's Library holds your [Image Gallery](/help/explorer/image-gallery/), your
-  [Walkthroughs](/help/collaboration/walkthroughs/) and your Trash, each on a tab of its own.
-</AppNote>
+</NotFor>
 
 <AppNote app="livehuddle">
   The rail has no Inbox: **Overview** is Home and Shared With Me, and the group of places is
@@ -51,28 +39,17 @@ The **Explorer panel** is the Explorer inside the editor. Press the **menu butto
   [Image Gallery](/help/explorer/image-gallery/) and your Trash.
 </AppNote>
 
-<AppNote app="liveplanner">
-  My Work's Library holds your [Walkthroughs](/help/collaboration/walkthroughs/) and your Trash.
-</AppNote>
-
 It is the same data as the full page: a rename or a move shows in both at once. Each <Noun /> has the same menu as on the Explorer page, from its **⋯** button or a right-click, so **Change Folder**, **Share** and the rest work here too. **Open Containing Folder** opens the item's folder right here in the pane and rings the item, without leaving the <Noun /> you are in. **History** is left out of the panel's menus: for the <Noun /> you are in, find it under **Tools** in the footer, beside **Automations…**. The panel's menu adds **Take Offline**, which moves a <Noun /> into this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)); **Sync <Noun capital />** moves one back to your account. Drag one of your own <Noun plural /> onto a folder in the pane, or onto **My Work** or a team in the rail, to file it there; rest it on a section in the rail for a moment and that section opens.
 
 In **Change Folder**, **New Team** makes a team on the spot and files the <Noun /> into it.
 
-<AppNote app="livedesign">History and Automations sit in the editor's **Tools** menu.</AppNote>
+<ForApps app="livedesign,livedocuments,livehuddle">
 
-<AppNote app="livedocuments">
-  History and Automations are under **Tools** in the bar at the foot of the editor.
-</AppNote>
+History and Automations <Per livedesign={<>sit in the editor's <strong>Tools</strong> menu</>} livedocuments={<>are under <strong>Tools</strong> in the bar at the foot of the editor</>} livehuddle={<>are the exception: in the editor they sit in <strong>Tools</strong> at the foot of the screen, for the Space you are in</>} all={<>are under <strong>Tools</strong> in the editor</>} />.
 
-<AppNote app="livehuddle">
-  History and Automations are the exception: in the editor they sit in **Tools** at the foot of the
-  screen, for the Space you are in.
-</AppNote>
+</ForApps>
 
-The **⋯** button in the panel's header, beside the help button, opens a menu with **New <Noun capital />** and **Open Explorer** (the full-page library, opened where this <Noun /> lives), then **Share** and **Export** for the <Noun /> you are in, then **Search**, **GitHub** (the open-source code), **Licences** and **Settings**. On a phone the panel has no header menu, since everything in it is a tap away already.
-
-<AppNote app="liveplanner">The menu has no **GitHub** row.</AppNote>
+The **⋯** button in the panel's header, beside the help button, opens a menu with **New <Noun capital />** and **Open Explorer** (the full-page library, opened where this <Noun /> lives), then **Share** and **Export** for the <Noun /> you are in, then **Search**, <NotFor app="liveplanner">**GitHub** (the open-source code), </NotFor>**Licences** and **Settings**. On a phone the panel has no header menu, since everything in it is a tap away already.
 
 ## When you will see it
 

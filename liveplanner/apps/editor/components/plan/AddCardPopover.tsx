@@ -1,35 +1,28 @@
 'use client';
 
-// "Add a card" (docs/specs/026-plan/plan-board.md "Working on a board"): a cell's Add Card button
-// opens this menu, as Pages mode's + opens "Add a page". It offers the card types the board shows,
-// each a tile with its glyph on its colour; choosing one adds a card of it (titled "New task"...) at
-// the end of the cell, to be titled in place or in its panel. Built on the shared PortalMenu and
+// The Add a Card menu (docs/specs/026-plan/plan-board.md "Add a card"): a title box's type chip (headed "Card Type"),
+// a card type chip with templates, a Gantt chart's Add Card and New {Type} open it. It offers the card types the board
+// shows, each a tile with its glyph on its colour, its name and under it what the type is for (typePurpose, Work
+// Tracker 1644), never a field count; choosing one hands its caller the card to start. Built on the shared PortalMenu and
 // option list (OptionRows), so arrow keys, Escape, focus return and an outside press behave as every other
 // menu does; a wheel or trackpad pan outside it closes it too, since the board it hangs from moves
 // away. On a phone it is a bottom sheet that takes focus on its first choice and closes on Escape or a tap outside
 // it, focus going back to the button. It wears the board's colours (the tab's theme), as the cells it opens from do;
 // a new card type is made from the Card Types panel or Board, Supported Cards, not from here. A type's card templates
 // are rows of their own under it (docs/specs/026-plan/item-types.md "Where a card is added, its templates are
-// offered"): choosing one adds the card filled in from it.
+// offered"): choosing one adds the card filled in from it. Picking one counts nothing: the template is counted as used
+// where a card is made from it (addItem's `template`), so a pick that makes no card is not counted.
 import { useCallback, useEffect, useRef, type SyntheticEvent } from 'react';
-import { type ItemTypeDef } from '@liveplanner/items';
+import { typePurpose, type ItemTypeDef } from '@liveplanner/items';
 import { lucideGlyph, useClickOutside, useEscape } from '@liveplanner/ui';
 import { lucideClipboardType } from '@liveworkspace/icons/lucide';
-import { track } from '@/lib/telemetry';
 import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
 import { PortalMenu } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { OptionRows } from './OptionRows';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { CardTypeTile } from './CardTypeTile';
-import { typeSummary } from './card-type-summary';
-import {
-  addCardChoices,
-  hasTemplates,
-  newCardOf,
-  templateSummary,
-  type NewCard,
-} from './card-template-start';
+import { addCardChoices, newCardOf, templateSummary, type NewCard } from './card-template-start';
 import { ACCENT_TEXT, ACCENT_TINT, accentVars, type PlanPalette } from './plan-palette';
 
 export type { NewCard } from './card-template-start';
@@ -45,15 +38,18 @@ export function AddCardPopover({
   types,
   onAdd,
   palette,
+  heading = 'Add a Card',
   onClose,
 }: {
-  // The Add Card button the menu hangs from.
+  // The button the menu hangs from.
   anchor: HTMLElement | null;
   // The types this board shows, in the project's order.
   types: readonly ItemTypeDef[];
   onAdd: (card: NewCard) => void;
   // The board's colours, to wear the tab's theme (docs/specs/026-plan/plan-board.md "Theme and style").
   palette?: PlanPalette;
+  // Its small heading (and the sheet's name on a phone): "Card Type" from a title box's type chip.
+  heading?: string;
   onClose: () => void;
 }) {
   const mobile = useIsMobileViewport();
@@ -100,15 +96,13 @@ export function AddCardPopover({
       <BottomSheet
         ref={attachSheet}
         role="dialog"
-        aria-label="Add a card"
+        aria-label={heading}
         onClose={onClose}
         zClassName="z-[var(--z-overlay)]"
         onPointerDown={stop}
       >
         <div className="flex flex-col gap-1 px-2 pb-3" onKeyDown={stop}>
-          <p className="px-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Add a Card
-          </p>
+          <p className="px-2 text-xs font-semibold text-slate-500 dark:text-slate-400">{heading}</p>
           {choices}
         </div>
       </BottomSheet>
@@ -121,9 +115,9 @@ export function AddCardPopover({
       <PortalMenu
         anchor={anchor}
         placement="below-start"
-        // Templates carry what they fill under their names ("Title, Description, Checklist, Labels"): the wider
-        // menu keeps that line whole. A plan without templates keeps the menu it had.
-        wide={types.some(hasTemplates)}
+        // Every row carries a line under its name (a type's purpose, a template's fields): the wider menu keeps it
+        // whole.
+        wide
         onClose={onClose}
         initialFocus="first"
         {...(palette
@@ -136,13 +130,13 @@ export function AddCardPopover({
             }
           : {})}
       >
-        {/* A small heading, then a row per type: its small card, its name and what it holds. */}
+        {/* A small heading, then a row per type: its small card, its name and what it is for. */}
         <div data-add-card-menu="" className="min-w-0 pt-1">
           <p
             className={`px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide ${palette ? '' : 'text-slate-500 dark:text-slate-400'}`}
             style={palette ? { color: palette.muted } : undefined}
           >
-            Add a Card
+            {heading}
           </p>
           {choices}
         </div>
@@ -192,17 +186,18 @@ function AddCardChoices({
           : {
               id,
               label: t.label,
-              // The header chips' small card (CardTypeTile), and what the type holds under its name.
+              // The header chips' small card (CardTypeTile), and what the type is for under its name.
               icon: <CardTypeTile color={t.color} glyph={t.glyph} size={28} />,
-              detail: typeSummary(t),
-              // Spoken by its name alone: the field count is a sighted aside.
+              detail: typePurpose(t),
+              wrapDetail: true,
+              // Spoken by its name, its purpose read as its description.
               ariaLabel: t.label,
+              ariaDescription: typePurpose(t),
             },
       )}
       onPick={(id) => {
         const choice = choices.find((c) => c.id === id);
         if (!choice) return;
-        if (choice.template) track('Plan', 'Used', 'CardTemplate');
         onAdd(newCardOf(choice.type, choice.template));
       }}
     />

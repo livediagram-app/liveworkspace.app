@@ -4,7 +4,7 @@
 > the REST API is the only front door. Where this file names the MCP or the CLI, it records livediagram's front
 > doors over the same engine, where this design came from; their wire values (`mcp`, `cli`) still parse.
 
-**Status: built.** Closed livediagram-app/livediagram.app#343. Operations are the full
+**Status: built.** Closed livediagram-app/liveworkspace.app#343. Operations are the full
 [edit operations](edit-operations.md), in the line form or JSON, plus `replace`. Every answer's `lint` is `null`: the [lint](diagram-lint.md) left livehuddle ([The element engine](../002-project-scope/not-in-livehuddle.md#the-element-engine), part 5), and the member stays so a client keeps parsing; the
 [agent presence](agent-presence.md) refresh is built: each changeset a token applies or reverts refreshes that
 token's presence on the tab.
@@ -163,9 +163,23 @@ The room's answer is the source; when the room cannot be reached, nothing counts
   revision a save sends as `X-Changeset-Seen` is the one its own snapshot holds, never one that arrived after it.
 - An editor joining its room reads the document's newest changesets and re-reads, in place, any open tab it is
   behind on: a changeset relayed before it joined (a first join replays no log), or one whose relay never arrived,
-  reaches the screen without a reload. What it brings is not outlined or toasted.
-- Each element the changeset touched shows an outline in the owner's colour for `CHANGESET_REVEAL_MS`; with reduced
-  motion it appears and disappears without animation.
+  reaches the screen without a reload. What it brings is not revealed (it is already in place), but nobody saw it
+  land, so it raises its author's toast, with Undo alone (what it touched is not known, so there is nothing to Show).
+- What the changeset did shows where it landed exactly as a person's edit does
+  ([peer activity](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
+  lands"), in the author's colour, one cycle of at most 1.5 s, never a scale: an element it added fades in with a
+  ring and the author's name tag, one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
+  The kinds come from its element ops (a relay too large to carry them marks each touched element as changed). A
+  change out of view puts the author's chip on the canvas edge, which pans there. Off the canvas the same marks
+  apply: liveplanner's cards and sheet cells, and the article paragraphs of livedocuments and liveknowledge. A burst
+  of changesets from one agent on a tab is one reveal. With reduced motion the ring or ghost shows still and goes.
+  Settings > Collaborate > Highlight Others' Changes governs it, as it does a person's; nothing else outlines a
+  changeset, so each change is drawn once.
+- **The toast is for a change nobody saw land.** Whether it was seen is decided once per changeset, as it arrives:
+  on the tab in view, while the page is visible and live, it was seen, and gets the highlight alone, no toast and so
+  no one-click Undo. It raises the toast when it
+  landed on another tab, when the page was hidden or in the background, or when it came in a catch-up: the room's
+  replay after a reconnect, or the join check's re-read of changes made since the page loaded.
 - A toast names the person and the change: "Webber changed 3 elements: add payment service · Show · Undo" (the
   summary of the latest changeset in it, when it has one; adds and removals count as changed). **Show** brings the
   touched elements into view; **Undo** reverts. Changesets from one token within `CHANGESET_TOAST_COALESCE_MS`
@@ -174,7 +188,7 @@ The room's answer is the source; when the room cannot be reached, nothing counts
   or a Participant sees Show alone, since the api would refuse the revert.
 - The toast stays up for the answer time ([Toasts](../004-interface-design/toasts.md#timing), 10 seconds, paused
   while hovered or focused), or until dismissed; a newer burst from the same token replaces it. It is an information toast, so
-  the "Show notifications" preference silences it; the outline still shows.
+  the "Show notifications" preference silences it; the reveal still shows.
 
 ## livediagram's MCP server
 
@@ -197,7 +211,7 @@ erases nothing:
 | `CHANGESET_RELAY_MAX_BYTES`   | 192 KiB    | Under the room's 256 KiB frame cap with room for metadata                |
 | `CHANGESET_MERGE_WINDOW_MS`   | 10 minutes | Covers a pre-spec bundle until the new-version prompt reloads it         |
 | `CHANGESET_RETENTION_DAYS`    | 30         | Matches the Trash: an agent's work can be undone as long as a delete can |
-| `CHANGESET_REVEAL_MS`         | 2000       | Long enough to notice, short enough not to clutter                       |
+| `CHANGESET_REVEAL_MS`         | 1500       | Long enough to notice, short enough not to clutter                       |
 | `CHANGESET_TOAST_COALESCE_MS` | 10000      | One toast per burst of work                                              |
 
 A changeset's element ops, inverse and result lines are stored beside its record, one row each, so only the tab

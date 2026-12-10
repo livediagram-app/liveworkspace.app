@@ -11,7 +11,8 @@
     "./token-list": "./src/token-list.ts",
     "./ai-source": "./src/ai-source/index.ts",
     "./request": "./src/request.ts",
-    "./call-spaces": "./src/account-panels/calls/call-spaces.ts"
+    "./call-spaces": "./src/account-panels/calls/call-spaces.ts",
+    "./extension-links": "./src/account-panels/extension/extension-links.ts"
   },
   "scripts": {
     "lint": "oxlint",

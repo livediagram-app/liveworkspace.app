@@ -147,7 +147,7 @@ describe('run', () => {
       code: 4,
       err: expect.stringContaining('not signed in to https://www.liveknowledge.app'),
     });
-    expect(none.err).toContain('hint: liveknowledge auth login, or set LIVEWORKSPACE_TOKEN');
+    expect(none.err).toContain('hint: liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
     const guestOnly = fakeIo({
       env: { LIVEKNOWLEDGE_TOKEN: TOKEN },
       routes: [() => Response.json({})],

@@ -2,7 +2,6 @@
 import { renderHook } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@liveknowledge/document';
-import { rollMashup } from '@/lib/look-mashup';
 import { useTabCanvas } from './useTabCanvas';
 import { loadTidyEngine } from '@/lib/tidy-engine';
 
@@ -94,54 +93,6 @@ describe('useTabCanvas finish', () => {
   });
 });
 
-// Looks (docs/specs/011-theme/canvas-and-theme-dialog.md "Looks").
-describe('useTabCanvas applyTabLook', () => {
-  it('sets the theme, finish, font and pattern as one step, and tracks it', () => {
-    track.mockClear();
-    const h = setup([box('a')]);
-    h.api.applyTabLook('boardroom');
-    expect(h.commitTabs).toHaveBeenCalledTimes(1);
-    const t = h.tabs()[0]!;
-    expect([t.theme, t.finish, t.font, t.backgroundPattern]).toEqual([
-      'steel',
-      'professional',
-      'inter',
-      'blank',
-    ]);
-    expect(h.tabs()[1]!.theme).toBeUndefined();
-    expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'Look');
-  });
-
-  it("applies the Mashup card's random look whole, tracked as a Mashup", () => {
-    track.mockClear();
-    const h = setup([box('a')]);
-    const mashup = rollMashup({ random: () => 0.5 });
-    h.api.applyTabLook(mashup);
-    expect(h.commitTabs).toHaveBeenCalledTimes(1);
-    const t = h.tabs()[0]!;
-    expect([t.theme, t.finish, t.font, t.backgroundPattern, t.backgroundOpacity]).toEqual([
-      mashup.theme,
-      mashup.finish,
-      mashup.font,
-      mashup.pattern,
-      mashup.patternOpacity,
-    ]);
-    expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'Mashup');
-    expect(track).not.toHaveBeenCalledWith('Tab', 'Changed', 'Look');
-  });
-
-  it('ignores an unknown look and a blocked session', () => {
-    const h = setup([box('a')]);
-    h.api.applyTabLook('nope');
-    expect(h.commitTabs).not.toHaveBeenCalled();
-    const blocked = setup([box('a')], true);
-    blocked.api.applyTabLook('everyday');
-    expect(blocked.commitTabs).not.toHaveBeenCalled();
-  });
-});
-
-// docs/specs/008-canvas/layout-cleanup.md "A tidy never trashes the work": the command palette's press is
-// judged; one that would not help is refused with a notice and nothing is committed.
 describe('useTabCanvas tidiers', () => {
   const tidy = [box('a', { width: 100, height: 50 }), box('b', { y: 200, width: 100, height: 50 })];
   const loop = [
@@ -185,29 +136,3 @@ describe('useTabCanvas tidiers', () => {
 });
 
 // docs/specs/011-theme/canvas-and-theme-dialog.md "New Page Background".
-describe('useTabCanvas New Page Background', () => {
-  const mint = { kind: 'solid' as const, color: '#ccfbf1' };
-
-  it('sets and clears the background new pages start on, one step each', () => {
-    const h = setup([]);
-    h.api.setNewPageBackground({ fill: mint });
-    expect(h.tabs()[0]!.newPageBackground).toEqual({ fill: mint });
-    expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'NewPageBackground');
-    h.api.setNewPageBackground(null);
-    expect('newPageBackground' in h.tabs()[0]!).toBe(false);
-    expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'NewPageBackgroundCarried');
-  });
-
-  it('applies it to every page and says so, and refuses a blocked session', () => {
-    const notify = vi.fn();
-    const h = setup([], false, notify);
-    h.api.applyNewPageBackgroundToEveryPage();
-    expect(notify).toHaveBeenCalledWith(
-      expect.stringMatching(/^Background applied to \d+ pages?\.$/),
-    );
-    const blocked = setup([], true);
-    blocked.api.setNewPageBackground({ fill: mint });
-    blocked.api.applyNewPageBackgroundToEveryPage();
-    expect(blocked.commitTabs).not.toHaveBeenCalled();
-  });
-});

@@ -27,4 +27,36 @@ describe('AppPageHeader', () => {
     const { container } = render(<AppPageHeader app={null} marker="community" />);
     expect(row(container)).toEqual(expect.arrayContaining(['mx-auto', 'max-w-7xl']));
   });
+
+  it('stands the menus first on the right and marks the search box compact (the Explorer in no app)', () => {
+    const { container } = render(
+      <AppPageHeader
+        app={null}
+        marker="explorer"
+        wide
+        center={<span data-search>search</span>}
+        menus={<span data-menus>menus</span>}
+      />,
+    );
+    const header = container.querySelector('header')!;
+    expect(header.hasAttribute('data-compact-search')).toBe(true);
+    const right = header.querySelector('header > div > div:last-child')!;
+    expect(right.firstElementChild!.className).toBe('text-sm font-medium');
+    expect(right.querySelector('[data-menus]')).toBeTruthy();
+    expect(header.querySelector('[data-search]')!.parentElement!.className).toBe('w-full max-w-md');
+    // Below 375px the empty search slot leaves with its gap, as the site's header has no middle.
+    expect(header.querySelector('header > div > div:nth-child(2)')!.className).toContain(
+      'max-[374px]:hidden',
+    );
+  });
+
+  it('keeps today’s row without menus (an app’s Explorer, the Community)', () => {
+    const { container } = render(<AppPageHeader app={null} marker="explorer" wide />);
+    const header = container.querySelector('header')!;
+    expect(header.hasAttribute('data-compact-search')).toBe(false);
+    expect(row(container)).toContain('gap-3');
+    expect(header.querySelector('header > div > div:nth-child(2)')!.className).not.toContain(
+      'max-[374px]:hidden',
+    );
+  });
 });

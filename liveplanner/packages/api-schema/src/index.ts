@@ -329,6 +329,7 @@ export * from '@liveworkspace/api-schema/access-levels';
 export * from './cta-sources';
 export * from './page-views';
 export * from './room-messages';
+export * from './focus-here';
 export * from './changesets';
 export * from './items';
 export * from './flow';
@@ -342,6 +343,16 @@ export * from './github';
 export * from './calendar-feed';
 // The public roadmap (docs/specs/026-plan/public-roadmap.md).
 export * from './roadmap';
+// What a visitor is sent, built from the board's cards: the public route's and the dialog's preview.
+export {
+  onRoadmap,
+  publicCardOf,
+  publicCardViewOf,
+  publicRoadmapOf,
+  roadmapColumnColor,
+  summaryOf,
+  type RoadmapViewInput,
+} from './roadmap-view';
 // Email to Board (docs/specs/026-plan/email-to-board.md).
 export * from './email-intake';
 export * from './sheets';

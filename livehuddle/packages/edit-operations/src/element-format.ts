@@ -139,8 +139,8 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   wall: ['wallEnds', 'variant'],
   // docs/specs/009-elements/office.md "Rug types", corridor.md: a rug's pattern and a corridor's shape.
   rug: ['variant'],
-  // office.md "Long Table": a Meeting Table's type.
-  'meeting-table': ['variant'],
+  // office.md "Long Table": a Meeting Table's type, and a Long Table's open head ("An open head").
+  'meeting-table': ['variant', 'openHead'],
   corridor: ['variant'],
   // docs/specs/009-elements/bed.md: a Bed's type (Single or Double), and the way it faces.
   bed: ['variant', 'chairFacing'],

@@ -39,7 +39,7 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   checklist ticks) are not changed by edit operations; comments have their own endpoints. A named `x`, `y`,
   `width` or `height` is a stored, absolute coordinate.
 - **Values** use the document's vocabulary: `shape=stadium` (off-vocabulary shapes coerced as the MCP does),
-  `fill=green` (a theme slot: `theme`, the theme's own colour, or one of the six hues the quick style panel offers
+  `fill=green` (a theme slot: `theme`, the theme's own colour, or one of the theme's six hues
   for that theme, which follow a theme change; a hex value is accepted with the warning `colour_overrides_theme`,
   a sticky's colours excepted, which take the sticky palette's names), `text=sm`, `line=angled`. A shape's
   label over 40 characters keeps the heading and the rest is cut (`note=`, `noteRich=` and an element's `link=` are

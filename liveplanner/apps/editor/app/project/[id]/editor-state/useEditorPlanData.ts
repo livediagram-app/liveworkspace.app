@@ -1,4 +1,8 @@
-import { planHidesCursors } from '@/lib/plan-cursors';
+import { planCursorSpace } from '@/lib/plan-cursors';
+import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { cardWriteMarks, cellWriteMarks } from '@/lib/peer-write-marks';
+import { elementBounds } from '@liveplanner/project';
+import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { noteStatusWrite } from '@/lib/write-up-trigger';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
 import { usePlanPresence } from '@/hooks/plan/usePlanPresence';
@@ -118,9 +122,11 @@ export function useEditorPlanData(
     setLivePresence,
     setProjectItemTypes,
     setProjectName,
+    setFollowerIds,
     setRemoteCursors,
     setRemoteSelections,
     setRemoteTabFocus,
+    setRemoteViewports,
     toast,
   } = collaborationSlice;
   const { changesetFeed, resyncFromServer, selfParticipantRef, tabsRef } = persistenceSlice;
@@ -141,6 +147,8 @@ export function useEditorPlanData(
     // Which of this session's card writes may wait for the connection (offline-changes.md "Roles").
     level: participant.can.level,
     pushUndo: itemUndo.push,
+    // A new card closed untouched leaves no step (docs/specs/026-plan/plan-board.md "A card just made opens at once").
+    dropUndo: itemUndo.drop,
     onError: (message) => toast.error(message),
     // An undo of a card's delete puts it back on its threads (docs/specs/026-plan/items.md "Cards coming and going").
     threadsOf: (itemId) => cardThreadsRef.current?.threadsOf(itemId) ?? [],
@@ -255,6 +263,33 @@ export function useEditorPlanData(
   });
 
   const roomFullNotice = useRoomFullNotice(toast.warning);
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation, handed to the viewport slice,
+  // composed after the room (useEditorViewport assigns it).
+  const receiveFocusRef = useRef<
+    | ((
+        from: string,
+        tabId: string,
+        at: { x: number; y: number },
+        target: string | undefined,
+      ) => void)
+    | null
+  >(null);
+  // The card lock (docs/specs/012-collaboration/README.md "The card lock"): an Editor freed our hold on a card, handed
+  // to the plan slice, composed after the room (useEditorPlan assigns it).
+  const receiveCardReleasedRef = useRef<((msg: { itemId: string; by: string }) => void) | null>(
+    null,
+  );
+  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
+  // the changeset outlines use.
+  const peerEdits = usePeerEditReveals({
+    store: changesetFeed.reveals,
+    readBox: (tabId, id) => {
+      const tab = tabsRef.current.find((t) => t.id === tabId);
+      const el = tab?.elements.find((e) => e.id === id);
+      return tab && el ? elementBounds(el, tab.elements) : null;
+    },
+    isDragging: isPeerDragging,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -295,6 +330,8 @@ export function useEditorPlanData(
     setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
+    setRemoteViewports,
+    setFollowerIds,
     setProjectName,
     setSelfParticipant,
     receiveProjectTrashed: () => projectTrashed.setProjectTrashed(true),
@@ -305,18 +342,33 @@ export function useEditorPlanData(
       await resyncFromServer();
     },
     receiveChangeset: changesetFeed.receiveChangeset,
+    receivePeerEdit: peerEdits.receivePeerEdit,
+    receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-project/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
     receiveTabSaved: (tab, rev, digest) => {
       if (!projectId || !canEdit || participant.participating) return;
       void apiAdoptPeerSave(projectId, tab, rev, digest);
     },
-    receiveItems: planItems.receive,
+    receiveItems: (op) => {
+      // A person's card write, ringed on the board (peer-activity.md "Off the canvas").
+      const marks = cardWriteMarks(op, planItems.self?.id);
+      if (marks) peerEdits.receiveWrite(marks.by, marks.tabId, marks.items);
+      planItems.receive(op);
+    },
     receiveThreads: cardThreads.receive,
     receivePullRequests: pullRequests.receive,
     receiveItemTypes: itemTypes.receive,
     receivePlanPresence: planPresence.receive,
-    receiveSheets: sheets.receiveSheets,
+    receiveCardReleased: (msg) => receiveCardReleasedRef.current?.(msg),
+    receiveFocusHere: (from, tabId, at, target) =>
+      receiveFocusRef.current?.(from, tabId, at, target),
+    receiveSheets: (op) => {
+      // A person's cell write, washed over the cells it touched.
+      const marks = cellWriteMarks(op, planItems.self?.id);
+      if (marks) peerEdits.receiveWrite(marks.by, marks.tabId, marks.items);
+      sheets.receiveSheets(op);
+    },
     receiveSheetPresence: sheets.receiveSheetPresence,
     onRoomJoined: () => {
       roomFullNotice.joined();
@@ -436,8 +488,10 @@ export function useEditorPlanData(
     projectShareable,
     projectTeamId,
     activeId,
-    // A vote hides them, and so does a Plan tab other than a Dashboard (plan-cursors.ts).
-    cursorsHidden: voteCursorsHidden || planHidesCursors(activeTab),
+    // A vote hides them, and so does a tab that shows none (a Form, a Session); a Board's or Sheet's ride in its
+    // page (plan-cursors.ts).
+    cursorsHidden: voteCursorsHidden || planCursorSpace(activeTab) === 'none',
+    cursorSpace: planCursorSpace(activeTab),
   });
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
@@ -480,6 +534,8 @@ export function useEditorPlanData(
     planItems,
     planPresence,
     pullRequests: pullRequests.statuses,
+    receiveFocusRef,
+    receiveCardReleasedRef,
     setTagColour,
     sheets,
     sheetsCommitRef,

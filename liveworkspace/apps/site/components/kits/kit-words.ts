@@ -52,6 +52,15 @@ export const createLabels = (kit: Kit) => ({
   narrow: `Create ${kit.parts.length} Files`,
 });
 
+/** A kit card's foot: how many files it makes. */
+export const filesLine = (kit: Kit): string => `${kit.parts.length} files`;
+
+/** The docked bar's summary: how many files, and how many connections between them (every pair, both ways). */
+export const makesLine = (kit: Kit): string => {
+  const n = kit.parts.length;
+  return `${filesLine(kit)}, ${n * (n - 1)} connections`;
+};
+
 /** The run's outcome: every part and connection made, some, or no part at all. */
 type RunOutcome = 'ready' | 'partial' | 'none';
 

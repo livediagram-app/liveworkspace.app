@@ -19,7 +19,6 @@ import {
 import { flowFrame } from '@/lib/article/article-flow-geometry';
 import { continuousFootPadding } from '@/lib/article/continuous-page-height';
 import { articleStyleVars } from '@/lib/article/article-style-vars';
-import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { slashKey, slashPlugin, type SlashBridge } from '@/lib/article/article-slash';
 import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items';
 import { groupJump } from '@/lib/article/slash-menu-model';
@@ -27,6 +26,10 @@ import { readSlashPicks, recentIds } from '@/lib/article/slash-recent';
 import { articleLookOf } from '@/lib/article/article-style-vars';
 import { setLocalArticleCaret } from '@/lib/article/article-carets-store';
 import { articlePeersPlugin, onlyPeers } from '@/lib/article/article-peers';
+import {
+  articlePeerChangesPlugin,
+  onlyPeerChanges,
+} from '@liveworkspace/article/article-peer-changes';
 import {
   articleSentSpec,
   onlySent,
@@ -98,7 +101,6 @@ type MountContext = {
   notesRef: MutableRefObject<FootnoteNotes | null>;
   announced: MutableRefObject<boolean>;
   blurTimer: MutableRefObject<number | null>;
-  barsCache: MutableRefObject<{ ink: string; ops: ArticleDrawOp[] } | null>;
   slashLive: MutableRefObject<{
     items: readonly SlashItem[];
     starts: readonly number[];
@@ -137,7 +139,6 @@ export function mountArticleView({
   notesRef,
   announced,
   blurTimer,
-  barsCache,
   slashLive,
   pickSlashRef,
   handleRef,
@@ -228,6 +229,7 @@ export function mountArticleView({
       decorationsPlugin(isEditable),
       todoTogglePlugin(isEditable),
       articlePeersPlugin,
+      articlePeerChangesPlugin,
       // Collaborators' holds: outlined, and our typing in them refused with a notice naming the writer
       // (docs/specs/007-editor/article-pages.md "Holding a paragraph").
       articleHoldsPlugin((hold) => announceArticleHeld(hold.name)),
@@ -339,7 +341,7 @@ export function mountArticleView({
       if (!v) return;
       v.updateState(v.state.apply(tr));
       // Collaborators' carets and holds arriving change nothing of ours: no commit, no toolbar update.
-      if (onlyPeers(tr) || onlyHolds(tr) || onlySent(tr)) return;
+      if (onlyPeers(tr) || onlyPeerChanges(tr) || onlyHolds(tr) || onlySent(tr)) return;
       if (tr.docChanged) {
         // The page tree names the page from its Title as it is typed (knowledgebases-and-pages.md "Name"): an
         // Editor's own Title edit sets it; any other change keeps a live title current.
@@ -444,7 +446,6 @@ export function mountArticleView({
     committed,
     idle,
     lastLocal,
-    barsCache,
     flush,
     undoRedo,
     noteRoots: () => notesRef.current?.roots() ?? [],

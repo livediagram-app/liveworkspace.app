@@ -807,6 +807,14 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     tag: 'Documents',
     summary:
       'One tab drawn by the shared renderer (images inlined when the host stores them). Read-gated like the tab; never cached.',
+    query: [
+      {
+        name: 'page',
+        required: false,
+        description:
+          'One page of a Pages tab alone, counted from 1; 404 when the tab has no such page.',
+      },
+    ],
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: { type: 'string' },

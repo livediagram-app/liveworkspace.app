@@ -280,7 +280,7 @@ describe('item flags', () => {
       itemSet.input.parse({ project: DOC_A, item: '#1', clear: ['flagged'] }),
     );
     expect(seen.map((s) => s.body)).toEqual([
-      { type: 'task', fields: { flagged: true, title: 'New' } },
+      { type: 'task', fields: { flagged: true, title: 'New' }, place: { status: 'todo' } },
       { set: { flagged: true } },
       { clear: ['flagged'] },
       { clear: ['flagged'] },
@@ -301,11 +301,47 @@ describe('item flags', () => {
   });
 });
 
+describe('item add on a plan whose board was added later (Work Tracker 1630)', () => {
+  // The plan was made empty and given a board afterwards: its statuses are the board's own ids, and a type's
+  // Default State may not be among them.
+  const late = (names: [string, string][]) => ({
+    ...PLAN,
+    boards: [{ ...PLAN.boards[0]!, columns: names.map(([status, name]) => ({ status, name })) }],
+    statuses: names.map(([status, name]) => ({ status, name })),
+  });
+
+  it('puts a card with no column in the Default State the board names', async () => {
+    const { ctx, seen } = api({
+      [`/projects/${DOC_A}/plan`]: late([
+        ['s-backlog', 'Backlog'],
+        ['s-todo', 'To Do'],
+      ]),
+    });
+    await itemAdd.run!(ctx, itemAdd.input.parse({ project: DOC_A, title: 'A card' }));
+    expect((seen[0]!.body as { place: unknown }).place).toEqual({ status: 's-todo' });
+  });
+
+  it('puts it in the board’s first column when the board lacks the Default State', async () => {
+    const { ctx, seen } = api({
+      [`/projects/${DOC_A}/plan`]: late([
+        ['s-open', 'Open'],
+        ['s-closed', 'Closed'],
+      ]),
+    });
+    await itemAdd.run!(ctx, itemAdd.input.parse({ project: DOC_A, title: 'A card' }));
+    expect((seen[0]!.body as { place: unknown }).place).toEqual({ status: 's-open' });
+  });
+});
+
 describe('item output and refusals', () => {
   it('prints each write as a line, and its number when quiet', async () => {
     const { ctx, seen } = api();
     const added = await itemAdd.run!(ctx, itemAdd.input.parse({ project: DOC_A, title: 'New' }));
-    expect(seen[0]!.body).toEqual({ type: 'task', fields: { title: 'New' } });
+    expect(seen[0]!.body).toEqual({
+      type: 'task',
+      fields: { title: 'New' },
+      place: { status: 'todo' },
+    });
     expect(itemAdd.text!(added)).toEqual(['+ T-3 [task] New']);
     expect(itemAdd.quiet!(added)).toEqual(['T-3']);
     const set = await itemSet.run!(
@@ -455,14 +491,19 @@ describe('item edges after names', () => {
       [`/projects/${DOC_A}/plan`]: { boards: [], statuses: [], types: ITEM_TYPES },
     }).ctx;
     const ls = await itemLs.run!(bare, { project: DOC_A, type: undefined, status: undefined });
-    expect(itemLs.text!(ls)[0]).toContain('no board yet');
+    expect(itemLs.text!(ls)[0]).toContain(
+      'no board yet. Add one with liveplanner board add (a preset',
+    );
     // A new plan has no card types until a board brings them: the refusal says how to add one.
     const typeless = api({
       [`/projects/${DOC_A}/plan`]: { boards: [], statuses: [], types: [] },
     }).ctx;
     await expect(
       itemAdd.run!(typeless, itemAdd.input.parse({ project: DOC_A, title: 'First' })),
-    ).rejects.toThrow(/no board yet.*board add in the CLI/);
+    ).rejects.toMatchObject({
+      message: expect.stringMatching(/no board yet. Add one with add_board/),
+      hint: `add a board first: liveplanner board add "${DOC_A}" --preset kanban`,
+    });
     const refusing = api({
       [`${path}/itembbb111`]: () => Response.json({ error: 'forbidden' }, { status: 403 }),
     }).ctx;

@@ -1,7 +1,7 @@
 'use client';
 
 // Home's New (liveworkspace/docs/specs/004-index/one-explorer.md "Continue"): the four items made most recently in the
-// person's own space and their teams' (in this app, or every app under All Apps), newest first, so something just made
+// person's own space and their teams' (every app's), newest first, so something just made
 // and never opened (an AI tool's batch over MCP, which leaves Recent alone) is one look away. They join Continue's and
 // Recent's candidates by when each was made (home/dashboard.ts). This browser's own items are merged in by the same
 // rule. Its read rides on Home's one items read (`newest`, data/homeReads.ts), so it costs no request; with nothing made
@@ -37,10 +37,10 @@ type HomeNewState = {
 
 /** New's read and merge, held by HomePane: Most Used and Recent leave out what it shows (one-explorer.md "Each item shows once"). */
 export function useHomeNew(): HomeNewState {
-  const { client, app, filter, overlay, epoch } = useExplorer();
-  const load = useMemo(() => newestLoader(client, app, filter), [client, app, filter]);
+  const { client, overlay, epoch } = useExplorer();
+  const load = useMemo(() => newestLoader(client), [client]);
   const made = useItemList({
-    key: `home-new:${filter}`,
+    key: 'home-new',
     load,
     overlay,
     belongs: stillNew,

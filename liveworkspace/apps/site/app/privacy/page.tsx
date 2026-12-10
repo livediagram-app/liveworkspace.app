@@ -395,6 +395,18 @@ const SECTIONS: LegalSection[] = [
           totals are counted by our servers and can&rsquo;t be turned off: sign-ups and sign-ins,
           first visits to a share link, multiplayer sessions, emails sent and server errors.
         </p>
+        <p>
+          To learn which channels bring new people (a launch post, a comparison page, a shared link,
+          a search), the first time your browser lands on an app or on liveworkspace.app the page
+          keeps where it came from in a first-party cookie for 90 days: the campaign labels in the
+          link (<code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code> and{' '}
+          <code>ref</code>), the name of the site that sent you, and the kind of page you landed on.
+          A link from one of our sites to another carries it along. If you then create an account,
+          the app&rsquo;s server counts the sign-up under one fixed channel label, such as
+          &ldquo;Search&rdquo; or &ldquo;Share&rdquo;, and nothing else from the cookie is stored or
+          sent anywhere. It is kept only where the events above may be: not when you have turned
+          them off, and not when your browser sends Global Privacy Control or Do Not Track.
+        </p>
       </>
     ),
   },
@@ -418,8 +430,9 @@ const SECTIONS: LegalSection[] = [
         have one) for its header. If you use an app without an account, liveworkspace.app sets a
         cookie holding your guest id. The apps keep your guest id, your preferences (also saved to
         our database so they follow you) and your Community key in local storage, and
-        liveworkspace.app keeps your light or dark choice there. We do not use advertising or
-        tracking cookies.
+        liveworkspace.app keeps your light or dark choice there. Each app and liveworkspace.app may
+        also keep the first-touch cookie described under anonymous product analytics, which holds no
+        id and is never shared. We do not use advertising or tracking cookies.
       </p>
     ),
   },
@@ -666,6 +679,50 @@ const SECTIONS: LegalSection[] = [
           </a>
           , including the Limited Use requirements.
         </p>
+      </>
+    ),
+  },
+  {
+    id: 'browser-extension',
+    title: 'The browser extension',
+    body: (
+      <>
+        <p>
+          The liveworkspace extension for Chrome and other Chromium browsers is optional. It works
+          with the account you are signed in to at liveworkspace.app in that browser.
+        </p>
+        <ul>
+          <li>
+            <strong>Your sign-in.</strong> It asks liveworkspace.app for a short-lived token using
+            your browser&apos;s sign-in, and keeps it only in the browser&apos;s memory for the
+            session, never on disk. It reads your name and email to greet you and show your teams.
+          </li>
+          <li>
+            <strong>On your device.</strong> Your extension settings are kept in your browser&apos;s
+            storage, which your browser may sync between your own devices. To open quickly, it keeps
+            your latest lists and item previews on your device. They are deleted when you sign out
+            or remove the extension.
+          </li>
+          <li>
+            <strong>Pages you use it on.</strong> It reads the page you are on only when you use it
+            there: Capture, clipping a selection, Make a Card, Ask AI or the command bar. What you
+            choose (the page&apos;s title and address, the part you capture or select, your note) is
+            saved to your liveworkspace account, where you chose to put it. Ask AI sends the
+            page&apos;s text to answer your question, as described under{' '}
+            <a href="#ai-features">AI features</a>.
+          </li>
+          <li>
+            <strong>Live Links.</strong> Off until you turn it on, and your browser asks you first.
+            While it is on, it looks on the pages you visit for links to liveworkspace items, and
+            asks liveworkspace only about those items, so it can show their names and who is in
+            them. It does not send the pages or your browsing history.
+          </li>
+          <li>
+            <strong>Nothing else.</strong> The extension has no analytics and no ads, and sells or
+            shares nothing. Its use of data follows the Chrome Web Store User Data Policy, including
+            the Limited Use requirements.
+          </li>
+        </ul>
       </>
     ),
   },

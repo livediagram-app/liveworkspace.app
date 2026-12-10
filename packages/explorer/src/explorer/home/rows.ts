@@ -26,6 +26,14 @@ const ROW_PX = {
   knowledge: { narrow: 58, wide: 58 },
 };
 
+// Live Now's rows in the desktop side column, where its who-line takes two lines ("Claude Code for Bob Stone edited
+// 13 min ago · Design Guild"): every row that tall (min-h-[72px] and gap-1), so the column never jumps.
+const LIVE_TWO_LINE_ROW_PX = 76;
+
+/** Live Now's body height: its rows, two-line ones in the desktop side column. */
+export const liveBodyHeight = (look: Look, twoLine: boolean): number =>
+  twoLine ? WIDGET_ROWS.live.narrow * LIVE_TWO_LINE_ROW_PX : bodyHeight('live', look);
+
 /** How many a widget shows in a look. */
 export const rowsOf = (widget: keyof typeof WIDGET_ROWS, look: Look): number =>
   WIDGET_ROWS[widget][look];

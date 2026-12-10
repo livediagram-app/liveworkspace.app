@@ -27,6 +27,42 @@ describe('make room', () => {
     ]);
   });
 
+  it('leaves a connected step off to the side where it is, and shifts what is in the way', () => {
+    const box = (id: string, x: number, y: number): Element => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y,
+      width: 140,
+      height: 60,
+    });
+    const line = (id: string, from: string, to: string): Element => ({
+      id,
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: from, anchor: 's' },
+      to: { kind: 'pinned', elementId: to, anchor: 'n' },
+    });
+    // A column a → b → c, and d off to its side, below the insert, joined to c.
+    const tab: Tab = {
+      id: 't',
+      name: 'T',
+      elements: [
+        box('a', 0, 0),
+        box('b', 0, 200),
+        box('c', 0, 400),
+        box('d', 400, 260),
+        line('ab', 'a', 'b'),
+        line('bc', 'b', 'c'),
+        line('cd', 'c', 'd'),
+      ],
+    };
+    const after = applied(run('insert square width=140 height=60 between a b', tab)).tab;
+    expect(boxIn(after, 'd')).toEqual(boxIn(tab, 'd'));
+    expect(boxIn(after, 'b')[1]).toBeGreaterThan(200);
+    expect(boxIn(after, 'c')[1]).toBeGreaterThan(400);
+  });
+
   it('leaves what is not connected to b where it is', () => {
     const tab = applied(run('insert square width=140 height=120 between n6 n7')).tab;
     expect(boxIn(tab, 't1')).toEqual(boxIn(checkoutFlow(), 't1'));

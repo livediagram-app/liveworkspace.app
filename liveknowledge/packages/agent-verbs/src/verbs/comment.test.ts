@@ -191,6 +191,17 @@ describe('comment add, reply, resolve, reopen', () => {
     ]);
   });
 
+  // A CLI comment stays out of Inbox unless it asks for an answer (inbox-reading.md "AI comments").
+  it('asks for an answer with --needs-response', async () => {
+    const { seen, ctx } = setUp();
+    await commentAdd.run!(ctx, { doc: DOC_A, ref: 'api-gw', text: 'Which?', needsResponse: true });
+    await commentReply.run!(ctx, { doc: DOC_A, ref: 'api-gw', text: 'And?', needsResponse: true });
+    expect(seen.map((s) => s.body)).toEqual([
+      { elementId: 'api-gw', text: 'Which?', needsResponse: true },
+      { text: 'And?', needsResponse: true },
+    ]);
+  });
+
   it('replies to, resolves and reopens a thread through its last comment', async () => {
     const { seen, ctx } = setUp();
     expect((await commentReply.run!(ctx, { doc: DOC_A, ref: 'api-gw', text: 'Yes' })).text).toBe(

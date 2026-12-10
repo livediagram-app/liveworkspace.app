@@ -1,4 +1,3 @@
-import { useRef, type CSSProperties } from 'react';
 import {
   BORDER_RADIUS_PX,
   cornerRadiusPx,
@@ -18,39 +17,10 @@ import {
 } from '@liveworkspace/workbench/components/canvas/web/web-face-props';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { usePresenting } from '@/components/canvas/PresentingContext';
-import { useCountUp } from '@/components/canvas/useCountUp';
-
-// A value counting up while its slide is presented (docs/specs/009-elements/stat-row.md "Count-up when presented"):
-// a plain line whose digits useCountUp writes outside React, hidden from screen readers (the card carries the value).
-function CountUpValue({
-  value,
-  className,
-  style,
-}: {
-  value: string;
-  className: string;
-  style: CSSProperties;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useCountUp(ref, value, true);
-  return (
-    <span
-      ref={ref}
-      aria-hidden
-      data-count-up=""
-      className={`block w-full truncate ${className}`}
-      style={style}
-    >
-      {value}
-    </span>
-  );
-}
 
 // Stat row (docs/specs/009-elements/web-components-and-no-groups.md, stat-row.md): KPI cards sharing the width, each a
 // big value in the accent over a muted caption and, when the row has one, a change pill coloured by its trend. The
-// value's size follows the card height (see statRowLayout), so resizing the row taller grows the numbers. While the
-// tab is presented the values count up.
+// value's size follows the card height (see statRowLayout), so resizing the row taller grows the numbers.
 export function StatRowFace({
   element,
   accent,
@@ -61,11 +31,9 @@ export function StatRowFace({
   onSetRows,
 }: WebFaceProps<ShapeElement>) {
   const zoom = useCanvasZoom();
-  const presenting = usePresenting();
   const surface = useElementSurface(element.id);
   const stats = element.stats ?? [];
   const l = statRowLayout(element.width, element.height, stats.length, statsHaveChange(stats));
-  const counting = presenting && element.statCountUp !== false;
   const edit = (i: number, field: keyof StatItem, v: string) =>
     onSetRows({ stats: stats.map((st, j) => (j === i ? { ...st, [field]: v } : st)) });
   const valueClass = 'text-center font-bold leading-tight tabular-nums';
@@ -100,21 +68,17 @@ export function StatRowFace({
               className="absolute flex items-center justify-center [&>*]:max-w-full"
               style={rectStyle(l.value)}
             >
-              {counting ? (
-                <CountUpValue value={st.value} className={valueClass} style={valueStyle} />
-              ) : (
-                <InlineTextLine
-                  value={st.value}
-                  placeholder="0"
-                  editable={editable}
-                  onCommit={(v) => edit(i, 'value', v)}
-                  zoom={zoom}
-                  maxLength={WEB_TEXT_MAX}
-                  className={valueClass}
-                  style={valueStyle}
-                  ariaLabel={`Stat ${i + 1} value`}
-                />
-              )}
+              <InlineTextLine
+                value={st.value}
+                placeholder="0"
+                editable={editable}
+                onCommit={(v) => edit(i, 'value', v)}
+                zoom={zoom}
+                maxLength={WEB_TEXT_MAX}
+                className={valueClass}
+                style={valueStyle}
+                ariaLabel={`Stat ${i + 1} value`}
+              />
             </div>
             <div
               className="absolute flex items-center justify-center [&>*]:max-w-full"

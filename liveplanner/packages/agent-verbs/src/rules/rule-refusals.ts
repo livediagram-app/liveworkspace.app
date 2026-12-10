@@ -11,7 +11,7 @@ export type RuleRefusal = { code: string; message: string };
 const BODY_WORDS: Readonly<Record<string, string>> = {
   automation_invalid: 'fix that part and send the change again.',
   automation_value_unknown:
-    'a {{value}} the rule does not know: the values are listed in change_rules’ rule format.',
+    'a {{value}} the rule does not know: the values are listed in the rule format (change_rules).',
   automation_condition_unsupported:
     'a time trigger (scheduled, due_in, overdue, stuck), an incoming_webhook, an email_received or a GitHub trigger has nobody of the plan behind it: leave out who conditions and the "trigger" assignee or recipient.',
   automation_step_unsupported:

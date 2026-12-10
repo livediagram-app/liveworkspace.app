@@ -216,6 +216,78 @@ function galleryFullWords(err: ApiError, words: UploadWords): string {
   return `The image gallery is full: ${holds}. Remove pictures it no longer needs with ${where}, then upload again.`;
 }
 
+// The picture as it was checked here, in words ("a PNG, 64 by 48, 33 B"), so a refusal after the checks tells the
+// caller its input was fine (Work Tracker 1632).
+function checkedWords(image: PreparedImage): string {
+  const format = image.contentType.slice('image/'.length).toUpperCase();
+  return `a ${format}, ${image.width} by ${image.height}, ${sizeText(image.bytes.byteLength)}`;
+}
+
+// The statuses each product's api refusal already words for its own tools (agent-verbs api-refusal.ts: the token, a
+// view-only or read-only caller, an item not found or in the Trash, the rate limit), and a 5xx, which is a failure,
+// not a refusal: left to the caller.
+const WORDED_ELSEWHERE: ReadonlySet<number> = new Set([401, 403, 404, 410, 429]);
+
+// How much of an api refusal's own message is quoted.
+const REFUSAL_MESSAGE_MAX = 200;
+
+type Worded = { message: string; hint: string };
+
+// The media service's own upload refusals (liveworkspace/docs/specs/006-media/media.md "Uploads"), as the api passes
+// them on, each in words with the picture as checked here.
+const SERVICE_REFUSALS: Readonly<Record<string, (checked: string) => Worded>> = {
+  upload_conflict: () => ({
+    message:
+      'Another upload changed the gallery at the same moment, so this one was not stored. Make the same call again.',
+    hint: 'make the same call again',
+  }),
+  malformed_jpeg: (checked) => ({
+    message: `The image store could not read that JPEG (${checked}) to strip its metadata, so it looks damaged. Export it again, or as a PNG, and upload that.`,
+    hint: 'export the picture again, or as a PNG, and upload that',
+  }),
+  invalid_dimensions: (checked) => ({
+    message: `The image store refused the size read from the picture’s own header (${checked}). Export it again and upload that.`,
+    hint: 'export the picture again and upload that',
+  }),
+  unsupported_type: (checked) => ({
+    message: `The image store refused that picture’s type, though it reads as ${checked} here. Convert it to PNG or JPEG and upload again.`,
+    hint: 'convert it to PNG or JPEG and upload again',
+  }),
+};
+
+// The words of an api 4xx to an upload that passed every check here: the media service's own refusals by their code,
+// anything else by its code and status, never a bare code (docs/specs/015-api/mcp-server.md §4.5c "Refusals, in
+// words").
+function uploadRefused(err: ApiError, image: PreparedImage): void {
+  if (err.status >= 500 || WORDED_ELSEWHERE.has(err.status)) return;
+  const checked = checkedWords(image);
+  const own = err.code ? SERVICE_REFUSALS[err.code]?.(checked) : undefined;
+  if (own) refuse(err.status, err.code!, own.message, own.hint);
+  const code = err.code ?? `http_${err.status}`;
+  const said = refusalMessageOf(err.body);
+  refuse(
+    err.status,
+    code,
+    `The server refused the upload (${code}, HTTP ${err.status})${said ? `: "${said}"` : ''}, after the picture passed ` +
+      `every check here (${checked}), so the picture is not at fault. Make the same call again; if it is refused ` +
+      'again, tell the person the image gallery is not taking uploads, naming this code.',
+    'make the same call again; if it is refused again, the gallery is not taking uploads',
+  );
+}
+
+// The `message` an api refusal carries (`{ error: "bad_request", message }`), cut short; null when it has none.
+function refusalMessageOf(body: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  const message = (parsed as { message?: unknown } | null)?.message;
+  if (typeof message !== 'string' || !message.trim()) return null;
+  return Array.from(message.trim()).slice(0, REFUSAL_MESSAGE_MAX).join('');
+}
+
 // The api's upload route: the gallery's own, or one that also records the picture for an item (liveplanner's
 // `/images?p={planId}`, docs/specs/015-api/mcp-server.md §4.5b there).
 export const GALLERY_UPLOAD_PATH = '/images';
@@ -264,10 +336,12 @@ export async function uploadToGallery(
       refuse(
         503,
         'images_unavailable',
-        'Images are not available on this server.',
+        `The image store did not take the picture (${checkedWords(image)}): images are not available on this server ` +
+          'right now, or its image store did not answer. The picture is not at fault: try the same call again later.',
         'try again later',
       );
     }
+    if (err instanceof ApiError) uploadRefused(err, image);
     throw err;
   }
   const { image: stored, deduped } = answer;

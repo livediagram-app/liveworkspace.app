@@ -139,6 +139,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone clicked a form's row in the Explorer's Inbox (its new responses), jumping to the board they land on.",
   'Activity|Selected|Thread':
     "Someone clicked a Sheet cell's comment-thread row in the Explorer's Inbox, jumping to the cell.",
+  'Canvas|Used|BringFocus':
+    "An Editor pressed Bring Everyone Here on a card's menu, inviting everyone in the room to look at that card.",
+  'Canvas|Used|FollowMe':
+    "Someone started following a teammate, so their tab and scroll track that person's until they scroll themselves.",
   'Canvas|Used|WaterCooler':
     'Someone walked their Avatar-mode character up to a water cooler and took a cup of water.',
   'Canvas|Used|CoffeeMachine':
@@ -151,8 +155,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone went into Avatar mode on a board with an Avatar Pad, so their character beamed in on the pad.',
   'Canvas|Used|AvatarMode':
     'Someone switched to Avatar mode, steering a small walking character around the canvas instead of the usual pointer.',
-  'Canvas|Used|FollowMe':
-    "Someone pinned their canvas to a peer's viewport, following their pan, zoom, and tab until they take it back.",
   'Canvas|Used|FormatPainter':
     "Someone picked up the Format tool, ready to copy one element's style onto others by tapping them.",
   'Canvas|Used|Highlighter':
@@ -597,6 +599,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode projects.",
   'Error|Warning|SessionToken.TimedOut':
     "A signed-in browser's session did not hand out a token within 10 seconds, so the request gave up instead of waiting forever.",
+  'Error|Warning|SessionToken.Unreachable':
+    'A signed-in browser had no token to send because its last ask for one got no answer it could read (the service unreachable, or the network not back yet), not because the session ended.',
   'Facilitator|Changed|Granted':
     'The facilitator of a live session handed the role to someone else.',
   'Facilitator|Changed|Unlocked':
@@ -862,6 +866,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Plan|Changed|Roadmap': "Someone changed a published roadmap's settings, keeping its link.",
   'Plan|Copied|Roadmap': "Someone copied a published roadmap's link.",
   'Plan|Ended|Roadmap': 'Someone unpublished a roadmap: its link stopped at once.',
+  'Plan|Sent|Idea':
+    'A visitor suggested an idea on a public roadmap page, making a card on its board.',
   'UI|Opened|EmailIntake': 'Someone opened Email to Board from the tab menu.',
   'Plan|Created|EmailIntake':
     "Someone turned on a board's own email address: mail to it becomes cards in its first column.",
@@ -1000,6 +1006,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A facilitator made a follow-up card from feedback in a Sprint Review session, linked to the card it came from.',
   'Plan|Used|SessionUndone':
     'A facilitator undid a decision in a Session tab, taking the card back to where it was.',
+  'Plan|Used|SessionStartAnyway':
+    'A facilitator pressed Start Anyway on a Set Up dialog with no card in its queue yet; cards join as they arrive.',
+  'Plan|Used|SessionStageAdded':
+    "A facilitator added a stage to a session's set-up from the empty queue, such as Add Backlog.",
   'Plan|Changed|SessionSetup': "Someone changed a Session tab's set-up from Session Settings.",
   'Plan|Created|SuggestedDashboard':
     'Someone started a dashboard Start Planning suggested for their cards, under For You.',
@@ -1916,6 +1926,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone turned off Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors show on their screen again.",
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
+  'UI|Toggled|HighlightPeerChangesOff':
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits land without the outline and name tag on their screen.",
+  'UI|Toggled|HighlightPeerChangesOn':
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
@@ -2619,6 +2633,13 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Editor|Changed': 'Someone switched a tab between Diagram mode and Draw mode.',
   'Element|Created': 'Someone made an element in a way other than placing it from the palette.',
   'Draw|Created': 'Someone made a whiteboard tab, a plain board drawn on with pens.',
+  'Intro|Opened':
+    'Someone pressed to watch the intro video, from its card in the landing hero (Card) or a chapter (Chapter).',
+  'Intro|Played': 'The intro video began playing after someone opened it.',
+  'Intro|Selected': 'Someone jumped to a chapter of the intro video in its player.',
+  'Intro|Ended': 'Someone watched the intro video through to its last frame.',
+  'Intro|Closed': 'Someone shut the intro video after it started and before it ended.',
+  'Intro|Refused': 'The intro video could not play (offline, or its file missing).',
   'Cta|Opened':
     'Someone followed a call to action on a public page (the landing page, a feature or comparison page, the help centre) and reached the New Project page.',
   'Cta|Created':
@@ -2779,6 +2800,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedIn': 'A visitor just signed in to their account.',
   'Session|SignedOut': 'A visitor just signed out.',
   'Session|SignedUp': 'A visitor just created an account.',
+  'Session|Attributed':
+    'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this plan as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",
@@ -2839,6 +2862,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Used':
     "Someone applied one of a board's saved filters, started a card from one of its card type's templates, or decided a card in a Session tab.",
   'Plan|Copied': 'Someone copied something from a plan, like a new webhook secret.',
+  'Plan|Sent':
+    'Something came in to a plan from outside it, like an idea suggested on a public roadmap.',
   'Plan|Shared': 'Someone handed something from a plan to another app, like a calendar link.',
   'Plan|Renamed': "Someone renamed one of a board's saved filters.",
   'Plan|Toggled':

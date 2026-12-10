@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EXIT_GRACE_MS, runBin } from './bin';
+import { EXIT_GRACE_MS, EXIT_SIGPIPE, runBin } from './bin';
 import { UPDATE_CHECK_ARG, type BinUpdate } from './update-check';
 
 afterEach(() => vi.useRealTimers());
@@ -49,6 +49,29 @@ describe('runBin', () => {
       { proc: proc as unknown as NodeJS.Process, cons },
     );
     expect(written.filter(Boolean)).toEqual(['[x] 1\n', 'info\n']);
+  });
+
+  it('ends quietly with 141 when the pipe’s reader stops early, and rethrows any other stream error', async () => {
+    const handlers: ((err: NodeJS.ErrnoException) => void)[] = [];
+    const exit = vi.fn();
+    const stream = {
+      write: (_: string, done?: () => void) => done?.(),
+      on: (event: string, handler: (err: NodeJS.ErrnoException) => void) => {
+        if (event === 'error') handlers.push(handler);
+      },
+    };
+    const proc = {
+      argv: ['node', 'bin.ts'],
+      exitCode: undefined,
+      stdout: stream,
+      stderr: stream,
+      exit,
+    };
+    await runBin(async () => 0, {}, { proc: proc as unknown as NodeJS.Process, cons: quiet() });
+    expect(handlers).toHaveLength(2);
+    handlers[0]!(Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }));
+    expect(exit).toHaveBeenCalledWith(EXIT_SIGPIPE);
+    expect(() => handlers[1]!(Object.assign(new Error('boom'), { code: 'EIO' }))).toThrow('boom');
   });
 
   describe('the update check', () => {

@@ -66,23 +66,50 @@ only the articles that apply to it; All Apps shows every article.
   its ring: the prism's top face is its faintest, so its ink sits low of its box (0.63px at 22px on dark, past the
   optical audit's 0.5px). A category card's illustration carries the same row, small, in its top right corner, with
   "All apps", "N apps" or "+N", when the category holds shared articles. Search results show it at the row's end.
-- **App notes.** Inside an article, an `<AppNote app="…">` block holds what is true for one app only (or for some
-  of the apps, `app="livediagram,liveplanner"`). It is drawn as
-  an accented box in that app's palette: a light tint of the app's brand, a border of the same hue, the app's mark at
-  its start and "In <app>" as its label. In an app's help that app's notes are open, the other apps' notes fold into
-  one closed row ("How this works in N other apps", with their marks). Under All Apps every note is open, in the
-  registry's app order. Apps an article applies to that have no note are listed in one quiet line ("Works the same
-  in livedocuments and livedesign").
+- **Write it once.** What an article's apps share is written once, as plain text, with each app's own words filled
+  in: `<AppName />` (the app's name, liveworkspace under All Apps), `<Cli />` (its command, as code: `livediagram`,
+  and `liveworkspace` under All Apps), `<Noun />` (below) and `<Per livediagram="canvases" liveplanner="plans" … />`
+  for any other word or phrase that differs. `<Per>` takes a value per app and an optional `all`; without `all`, All
+  Apps reads the apps' values as a list ("canvases, plans or designs", `join="and"` for "and"), each value once. An
+  app with no value of its own reads the `all` text. A sentence that differs only in such words is never written once
+  per app: a guard (`lib/guards/note-echoes.test.ts`) fails on two notes side by side that read 75% alike once each
+  app's own words are taken out, and on a note that names every app its article applies to.
+- **App notes.** Inside an article, an `<AppNote app="…">` block holds what is really different for one app (or for
+  some of the apps, `app="livediagram,liveplanner"`): different steps, a different control, a feature only some apps
+  have. In an app's help that app's notes read as the article's own text, with no box (the reader is in that app,
+  so it is no aside to them), and the other apps' notes fold into one closed row at the end ("How this works in N
+  other apps", with their marks). Apps an article applies to that have no note are listed in one quiet line ("Works
+  the same in livedocuments and livedesign").
 - **Inline app text.** A phrase or sentence only some apps' help shows, with no box, is `<ForApps app="…">…</ForApps>`
   (shown in those apps' helps) or `<NotFor app="…">…</NotFor>` (shown in every help but those), so it sits in a
   paragraph or a list item (a sentence about Add a Tab to Another, which liveknowledge has no counterpart of).
-  Under All Apps both show. An app list in help that names the five apps the help centre had before liveknowledge and
+  An app list in help that names the five apps the help centre had before liveknowledge and
   leaves it out is a failing test (`lib/guards/app-lists.test.ts`), unless its article is in the test's exemption
   list with the reason.
 - **The work's name.** Shared copy names the work with `<Noun />` (and `<Noun plural />`, `<Noun capital />`), which
   reads canvas, plan, document, design or Space for the current app and "file" under All Apps, the words the
-  Explorer uses. Product names in shared copy come from `<AppName />`. The Explorer's switch to every app's items is
+  Explorer uses. The Explorer's switch to every app's items is
   `<AllLabel />`: **All** in an app's Explorer, **All Apps** on liveworkspace.app's.
+
+### One app at a time under All Apps
+
+All Apps holds every app's version of an article, and never stacks them: the reader reads one app's, or the shared
+text alone.
+
+- **The app lens.** On an article for more than one app, the Applies To row is a picker: **All** and each app's mark,
+  the chosen one pressed, with "Showing <app>" under it once an app is chosen. Choosing an app turns the page into
+  that app's version, as its own help reads: its words in every `<AppName />`, `<Cli />`, `<Noun />` and `<Per>`, its
+  notes as plain text, the other apps' notes and inline text gone. **All** reads the shared words (liveworkspace,
+  file, the `all` text or the list). The choice is kept in the browser (`localStorage`, `help-lens`) and holds on
+  every article that applies to that app; on one that does not, the page reads as All. It is set before the page
+  paints, so the page never shows one version and then another.
+- **Notes side by side are one box.** Under All, notes with nothing but blank lines between them are one box: a tab
+  row of the apps they name (each mark and name a tab, arrow keys move along it), and the first app's note under it.
+  A tab shows its note in that box only, so the apps can be compared in place; the header's picker is what turns the
+  page. A note on its own is a box of one, with its "In <app>" label and no tabs.
+- **The shared lines.** The "Works the same in…" line shows under All only.
+- Without script the page reads as All, every box showing its first app's note.
+
 - **Figures** may carry one variant per app; a page shows the current app's, and a shared figure in liveworkspace's
   slate where an app has none.
 - **Read It In.** An article for more than one app lists those apps in its Contents card under **Read It In**, the
@@ -324,6 +351,11 @@ that link one article contextually (`help-articles.ts`) are the contextual help 
 ## Addresses, canonicals and the old paths
 
 - An article's path is `/help/<categorySlug>/<slug>/`, the same on every address it applies to.
+- **The trailing slash.** Every help page's address ends in `/`. A page asked for without it (`/help/tabs/using-tabs`)
+  answers `308` to the same path with the slash, its query kept (a browser keeps the `#fragment` itself), on every
+  address: liveworkspace.app and each app's `/help`. A file (its last segment has an extension) and `/_next/` are
+  served as they are. A link the code builds to a help page is written with the slash, so it never takes the hop; a
+  test fails a help link written without one.
 - **Canonical.** An article for one app is canonical on that app's `www` address. An article for two or more apps is
   canonical on `www.liveworkspace.app/help/…`, and the app copies point there, so search engines index one page.
 - An app address asked for an article that does not apply to it answers `308` to the article on its canonical

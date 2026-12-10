@@ -104,6 +104,9 @@ reads as one family; the icon says the tone at a glance, and an error or warning
 | `warning` | Triangle, amber     | It worked, but not fully, or only here ("Showing this browser only")       | 6 s       | `status` (polite)   |
 | `error`   | Alert circle, rose  | Something failed and nothing changed, or changes are at risk of not saving | 6 s       | `alert` (assertive) |
 
+A toast with buttons (an offer, an action toast, a plain toast with Undo) times out after the answer time instead,
+10 s, or 5 s for the Explorer's Undo toasts ([Timing](#timing)).
+
 ## Every toast can be closed, and may carry an action
 
 - **Every toast has a close button** (and Escape, with the focus inside it). Closing an offer is its decline.
@@ -136,6 +139,13 @@ on saves nothing.
 - A plain toast times out after its tone's time (above). One with buttons stays up for 10 seconds
   (`TOAST_ANSWER_TIMEOUT_MS`), long enough to reach for Undo, and then leaves. What its button offered is still
   reachable elsewhere (a deleted canvas waits in the Trash, an agent's change in the history).
+- **The Explorer's Undo toasts are shorter: 5 seconds** (`EXPLORER_UNDO_TOAST_MS`, through a plain toast's own
+  `timeoutMs`). Moved, moved to the Trash, deleted and restored come in runs, and at 10 seconds a run of them covered
+  the list (the owner, Work Tracker 1628: "on explorer the toasts for things like deleted, moved hang around for too
+  long, shorten it"). The pause is unchanged, so Undo stays reachable while hovered or focused, and a missed Undo is
+  still a Restore in the Trash. Offers and action toasts elsewhere keep 10 seconds: they ask a question or report
+  someone else's change (an agent's, a collaborator's), which takes longer to read than a confirmation of one's own
+  action.
 - **A standing toast** (`sticky`) says something that stays true until it is dealt with: a new version of the editor
   is ready, the account is not answering, nothing on the tab is in view, a board shows a template's example cards, a
   guest has been editing a while without an account. It

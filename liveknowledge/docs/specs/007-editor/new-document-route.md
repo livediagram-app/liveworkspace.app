@@ -24,6 +24,26 @@ to create a document" end to end, so the editor's load never has to ask "do I mi
 | `/document/shared?s=<>` | Visitor view of a shared document     | Same placeholder file. Client reads the share code from the `s` query param.                                            |
 | `/new`                  | Create a document                     | Asks nothing: makes the document (from `?template=` or blank), POSTs it and hands it to the editor at `/document/<id>`. |
 
+## Start first
+
+`/new?category=<id>` (a tile in "What you can make" on Explorer Home's hero,
+[one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero",
+Work Tracker 1617) is the one `/new` that makes nothing on arrival. It shows the start on that category, over the editor's
+header and plain ground (`app/new/StartFirstScreen.tsx`, the shared `StartFirstScreen`), so the person picks a template
+or the blank before anything is made. An unknown category shows the start on its usual first one.
+
+- **Back** returns to the page the link was pressed on (Home) with nothing made (this start has no ×). A restore from the
+  back/forward cache shows the start again, as it was; it never backs out.
+- **A pick** is handed on (`handStartChoice`, this browser tab's session storage, read once and only for two minutes),
+  then the blank knowledgebase is made as `/new` makes one, and its first tab's own start makes the pick as though it were
+  pressed there, so every choice, and what it does, is the editor's own. A create that fails clears the hand-over;
+  Retry hands it again.
+- **A Community tile** goes to its copy, as it does in the editor, with no blank made first.
+- **Connect File**, and a search's matches in other modes, wait for the editor: they change a tab, and there is none
+  yet.
+- A link that says what to make (`?template=`, `?blank=1`, `?start=blank`, `?structure=`) wins over `?category=`: it is made at
+  once, as before.
+
 ## Path scheme
 
 Editor URLs use a path segment rather than a query string. `output:
@@ -332,8 +352,8 @@ creating stage and the editor's own load (`DocumentLoading`) render the same
 full-screen component, so the handoff above never visibly changes screens.
 Its label moves from **"Creating your document"** (over "Setting up its first
 page") to **"Opening your document"** (over "Getting everything in place");
-everything else stays put. A document is pages (articles, slides and
-infographics), never a canvas, so the copy says page.
+everything else stays put. A document is pages (article pages), never a
+canvas, so the copy says page.
 
 - **Surface:** headerless and full height, on the canvas colour
   (`slate-50` / `slate-950`) with the editor's dot grid faded out towards the
@@ -343,7 +363,8 @@ infographics), never a canvas, so the copy says page.
   whose heading and paragraphs write themselves line by line behind a caret,
   while a collaborator cursor labelled "You" drags a picture in between them;
   then the work fans out into its other shapes, an infographic to one side
-  and a slide to the other, a sheen runs across the page, and it all
+  and a slide to the other (picture only: the loader is shared art, not something liveknowledge makes), a sheen
+  runs across the page, and it all
   dissolves before the loop restarts. Each product's loader shows that product's own work.
 - **Continuity:** the loop's phase is measured from the first time the
   animation mounts in the document, so a remount (the creating stage giving
@@ -414,7 +435,8 @@ carries a theme id (`onPick`, `commitNewDocument`, `buildTemplatedTab` take a `s
 - `/new` → created at once on liveknowledge, filed in the person's default folder for it.
 - `/new?blank=1` → blank document created, its start closed.
 - `/new?blank=1&folder=<id>` → the blank document files into that folder.
-- `/new?template=slide-deck` → a slide deck created and the editor loads on `/document/<id>`.
+- `/new?template=status-report` → a status report created and the editor loads on `/document/<id>`.
+- `/new?template=slide-deck` → a document that opens on its start: a slide deck is not a listed template.
 - `/new?template=not-a-kind` → a document that opens on its start.
 - `/new?q=article` → on the new document Start Making Pages opens with its search reading "article".
 

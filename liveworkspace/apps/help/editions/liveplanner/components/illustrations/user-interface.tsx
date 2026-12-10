@@ -110,7 +110,7 @@ export function TitleBarParts() {
       </Label>
       <ChromeCard x={6} y={22} w={428} h={34} r={8} />
       <BoardHeader x={6} y={22} w={428} title="Sprint 12" types={types} account={false}>
-        <CompletionWidget x={wx} y={22 + 5.5} pct={60} of="3/5" />
+        <CompletionWidget x={wx} y={22 + 5.5} done={3} total={5} />
       </BoardHeader>
       <AccountCard
         right={430}

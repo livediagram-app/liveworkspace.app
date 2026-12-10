@@ -89,7 +89,7 @@ Every run on `main` saves its turbo and Next build caches under a key ending in 
 restore takes the newest of each family, so the older copies are never read again. They still count
 against the repository's 10 GB of cache storage, and past it GitHub evicts the least recently used
 caches of every family: on 2026-11-06 the repository held 10.65 GB, 6.04 GB of it superseded copies.
-**Cache prune** (`cache-prune.yml`) runs `.github/scripts/cache-prune.mjs` whenever CI or E2E finishes
+**Cache Prune** (`cache-prune.yml`) runs `.github/scripts/cache-prune.mjs` whenever CI or E2E finishes
 on `main`, and deletes every cache a newer one of the same family (key without its commit, on the same
 ref) replaced. A key without a commit, such as setup-node's pnpm store, is never touched. It runs
 `main`'s own script and checks out nothing else, so its `actions: write` never meets a pull request's
@@ -194,9 +194,9 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
 - **Canvas performance** runs in no workflow: each product's probe runs by hand (`pnpm perf:canvas` in its
   editor), before and after a change that touches the canvas. Its nightly run, which opened an issue per product
   on a miss, went red every night without anyone acting on it, and was removed on 2026-11-19.
-- **Cache prune** (`cache-prune.yml`): after CI or E2E on `main`, deletes the superseded caches (see
+- **Cache Prune** (`cache-prune.yml`): after CI or E2E on `main`, deletes the superseded caches (see
   [Cache pruning](#cache-pruning)).
-- **Lucide re-vendor** (`lucide-revendor.yml`): on pull requests that change `packages/icons/package.json`.
+- **Lucide Re-Vendor** (`lucide-revendor.yml`): on pull requests that change `packages/icons/package.json`.
   One job installs (with `--ignore-scripts`) and regenerates under a read-only token; a second, which installs
   nothing, applies only the two generated files and holds the write token in its last step alone.
 - **Dependency updates** (`dependabot.yml`): Dependabot, weekly, for the npm tree (one lockfile for every
@@ -207,7 +207,7 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
 - **Deploys** (`deploy-staging.yml` and `deploy-production.yml`, both calling `deploy.yml`, which calls
   `deploy-group.yml` once per group of Workers): see [Deploys](#deploys).
 
-- **Rotate service keys** (`rotate-service-keys.yml`): only by hand, with the environment as its input; its monthly
+- **Rotate Service Keys** (`rotate-service-keys.yml`): only by hand, with the environment as its input; its monthly
   schedule is written out in the file and off. See [Service keys](#service-keys).
 
 - **CodeQL** (`codeql.yml`): one Analyze job scans the whole repository (Actions and
@@ -228,6 +228,12 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   `liveworkspace/server.json`, the one MCP's descriptor (the apps have no MCP of their own to list), to the official
   MCP Registry, signed in with the repository's GitHub OIDC token, which proves the `io.github.livediagram-app`
   namespace; no secret.
+
+- **Extension Release** (`extension-release.yml`): only by hand (`workflow_dispatch`), never on a push. It packs the
+  browser extension and submits it to the Chrome Web Store (liveworkspace/docs/specs/024-extension/extension.md
+  "Releases"), as the store's next patch unless `package.json` is ahead. It signs in to Google through Workload
+  Identity Federation (the `liveworkspace` project's `github` pool, this repository only) as the `extension-release`
+  service account; no secret.
 
 - **The CLI** (`liveworkspace` on npm, the workspace `@liveworkspace/cli`, liveworkspace/docs/specs/023-cli/cli.md): every app's commands ship in one npm
   package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and
@@ -773,7 +779,7 @@ generated; pasted, from outside, typed in once at install; manual, a one-off set
   until a rotation; one only some holders have is named in a warning, for the Rotate action to fix. A holder
   wrangler can't find gets secrets only when this deploy ships it. Pasted secrets are never set here. The plan job's
   limit is 10 minutes for it; a failure fails the plan, so nothing deploys without its keys.
-- **Rotate service keys** (`rotate-service-keys.yml`, `workflow_dispatch` with `staging` or `production`; a monthly
+- **Rotate Service Keys** (`rotate-service-keys.yml`, `workflow_dispatch` with `staging` or `production`; a monthly
   `schedule` is written out and commented, so it is off; concurrency group `service-keys-<environment>`, which never
   cancels a deploy). Every internal secret marked rotatable gets a new value in three phases, one secrets update per
   Worker each, none needing the old value: (1) each receiver gets it as `<KEY>_NEXT` and accepts both; (2) each

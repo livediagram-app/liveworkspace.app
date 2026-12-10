@@ -137,14 +137,21 @@ describe('export --all', () => {
     expect(io.fileMap.get('out/shop/flow-flow-0001.md')!.data).toContain('Web app');
   });
 
-  it('waits out the rate limit, and gives up after three tries', async () => {
+  it('waits out the rate limit, the host client first, and gives up after three more tries', async () => {
     const patient = await cli(
       ['export', '--all', '--to', 'b'],
       host({ 'cccc0003-doc': docs['cccc0003-doc']! }, { limited: 2 }),
     );
     expect(patient.code).toBe(0);
-    expect(patient.io.slept).toEqual([EXPORT_RATE_RETRY_MS, EXPORT_RATE_RETRY_MS]);
-    expect((await cli(['export', '--all', '--to', 'b'], host(docs, { limited: 4 }))).code).toBe(6);
+    // Two 429s the host client waits out itself (transport.ts); a fourth in a row is export's to wait a minute on.
+    expect(patient.io.slept).toEqual([5_000, 15_000]);
+    const longer = await cli(
+      ['export', '--all', '--to', 'b'],
+      host({ 'cccc0003-doc': docs['cccc0003-doc']! }, { limited: 4 }),
+    );
+    expect(longer.code).toBe(0);
+    expect(longer.io.slept).toEqual([5_000, 15_000, 30_000, EXPORT_RATE_RETRY_MS]);
+    expect((await cli(['export', '--all', '--to', 'b'], host(docs, { limited: 16 }))).code).toBe(6);
   });
 
   it('reports a project it cannot read and exports the rest, exiting with the failure', async () => {

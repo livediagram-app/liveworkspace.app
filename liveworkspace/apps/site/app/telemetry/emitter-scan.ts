@@ -23,7 +23,8 @@
 //   - a shared package's bound `track` called on its bindings (`avatarBindings.track('UI', 'Changed',
 //     'AvatarStatus')`), when its category is written out: a member call whose category is a variable is a
 //     binding's own pass-through (`emitter.track(category, action, type)`), scanned where its events start;
-//   - objects handed to `insertTelemetryEvents` (the api worker's own writes);
+//   - objects handed to `insertTelemetryEvents` (the api worker's own writes), and to `reportServerEvents` with their
+//     category written out (a sign-up's batch);
 //   - Settings catalogue rows (emitter-scan-settings.ts).
 // Anything else is COMPUTED: the triple is known to exist but its value is not
 // statically knowable. The test decides what a computed value may stand for.
@@ -348,12 +349,17 @@ function emitsIn(scan: FileScan): Emit[] {
         args = args.slice(1);
       }
       if (EMITTERS.has(name) && args.length >= 2) add(node, [args[0], args[1], args[2]]);
-      if (name === 'insertTelemetryEvents') {
+      if (name === 'insertTelemetryEvents' || name === 'reportServerEvents') {
         for (const arg of node.arguments) {
           arg.forEachChild(function find(child) {
             if (isObjectLiteralExpression(child)) {
               const prop = (key: string) => propertyValue(child, key);
-              if (prop('category')) add(node, [prop('category'), prop('action'), prop('type')]);
+              const category = prop('category');
+              // A batch's objects with their category written out; `reportServerEvent`'s own pass-through
+              // (`{ category, action, type }`) is scanned where its events start.
+              const written =
+                name === 'insertTelemetryEvents' || (category && isStringLiteral(category));
+              if (category && written) add(node, [category, prop('action'), prop('type')]);
             }
             child.forEachChild(find);
           });

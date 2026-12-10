@@ -3,7 +3,7 @@ import { APP_ORDER, topCategorySlug, type Article } from '@liveworkspace/help-re
 import { articleHref, categoryHref } from '@liveworkspace/help-registry/hrefs';
 import { articleLink } from '../lib/neighbours';
 import type { HelpSite } from '../site';
-import { AppNotesFold, findAppNotes, notedApps, SameIn } from './AppNote';
+import { AppNotesFold, findAppNotes, groupNotes, notedApps, SameIn } from './AppNote';
 import { ArticleShell, type ArticleLayoutProps, type ReadInLink } from './ArticleShell';
 
 // The layout every article's MDX renders (liveworkspace/docs/specs/017-help/help-centre.md "Article pages"). A server component:
@@ -126,6 +126,8 @@ export function ArticleLayout({
         readIn,
         afterContent: appNotesAfter(site, article, props.children),
       })}
+      // Under All Apps notes side by side are one box (help-centre.md "One app at a time under All Apps").
+      {...(scope === 'all' && { children: groupNotes(props.children) })}
     />
   );
 }

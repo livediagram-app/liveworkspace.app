@@ -4,6 +4,11 @@ How an agent (the MCP tools and the CLI's verbs, [Agents](README.md)) reads and 
 infographic and slide pages ([Pages](../007-editor/pages-mode.md)) and articles ([Article pages](../007-editor/article-pages.md)). People
 with the document open see an agent's pages and writing arrive at once, as anyone's.
 
+In liveknowledge the infographic and slide page kinds below are the document model's, kept until the tools move to
+knowledgebase pages (build plan step 13, [Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why"). The editor offers none of them, and in a
+knowledgebase the api refuses adding one (`kind_not_offered`,
+[Continuous page blueprint](../030-knowledgebase/blueprints/continuous-page.md)).
+
 The bar: an agent asked to "write a document", "make a deck" or "lay out an infographic" makes it on the right kind of page
 on the first try, writes an article in Markdown, and is never told a change worked when it shows on no page.
 

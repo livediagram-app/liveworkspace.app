@@ -117,7 +117,9 @@ describe('writing from the CLI', () => {
     expect(await cli(io, ['edit', 'Auth flow', '-f', '-', '--dry-run'])).toEqual({
       code: 0,
       out: 'dry run · rev 5 · lint clean · nothing written\n',
-      err: 'warning: no_base\n',
+      err: expect.stringMatching(
+        /^warning: written without a read of the tab, .* tab view\) to have one caught\n$/,
+      ),
     });
   });
 
@@ -209,5 +211,27 @@ describe('creating from the CLI', () => {
     expect(result.out).toBe(
       `+ document ${body!.id.slice(0, 8)} "Shop" · 1 tab · https://www.livediagram.app/document/${body!.id}\n`,
     );
+  });
+});
+
+describe('sharing from the CLI', () => {
+  it('sends requireSignIn false for --no-require-sign-in, and true for --require-sign-in', async () => {
+    const sent: unknown[] = [];
+    const { route } = host();
+    const share: Route = async (request, url) => {
+      if (url.pathname !== `/api/documents/${DOC}/share`) return route(request, url);
+      sent.push(JSON.parse(await request.text()));
+      return Response.json({ link: { code: 'c0de', role: 'view', expiresAt: null } });
+    };
+    const io = session(share);
+    expect(
+      (await cli(io, ['document', 'share', 'Auth flow', '--role', 'view', '--no-require-sign-in']))
+        .code,
+    ).toBe(0);
+    expect((await cli(io, ['document', 'share', 'Auth flow', '--require-sign-in'])).code).toBe(0);
+    expect(sent).toEqual([
+      { role: 'view', expiry: 'never', requireSignIn: false },
+      { role: 'participate', expiry: 'never', requireSignIn: true },
+    ]);
   });
 });

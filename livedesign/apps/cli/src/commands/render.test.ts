@@ -31,7 +31,10 @@ const host: Route = (_r, url) => {
     });
   if (path === `/api/designs/${DOC}/tabs/main/render.svg`) {
     renders += 1;
-    return new Response(SVG);
+    const page = url.searchParams.get('page');
+    if (page === 'Back cover') return new Response('Not found', { status: 404 });
+    if (page === '3') return Response.json({ error: 'forbidden' }, { status: 403 });
+    return new Response(page ? SVG.replace('Web app', `Page ${page}`) : SVG);
   }
   if (path === `/api/designs/${DOC}/tabs/main`)
     return new Response(JSON.stringify({ tab: { id: 'main', name: 'Main', elements: [] } }), {
@@ -57,6 +60,21 @@ describe('tab render', () => {
     const svg = await cli(['tab', 'render', DOC, '--svg', 'shop.svg']);
     expect(svg.out).toBe('shop.svg  240×120 · 1 KB\n');
     expect(svg.io.fileMap.get('shop.svg')!.data).toBe(SVG);
+  });
+
+  it('draws one page with --page, and names a page the tab does not hold', async () => {
+    const svg = await cli(['tab', 'render', DOC, '--page', '2', '--svg', 'p.svg']);
+    expect(svg.code).toBe(0);
+    expect(svg.io.fileMap.get('p.svg')!.data).toContain('Page 2');
+    const missing = await cli(['tab', 'render', DOC, '--page', 'Back cover', '--svg', 'p.svg']);
+    expect(missing.code).toBe(3);
+    expect(missing.err).toBe(
+      `error: "Main" has no page "Back cover"\nhint: its pages: livedesign page ls "${DOC}" --tab "Main"\n`,
+    );
+    // Any other refusal is the api's own.
+    const refused = await cli(['tab', 'render', DOC, '--page', '3', '--svg', 'p.svg']);
+    expect(refused.code).not.toBe(0);
+    expect(refused.err).not.toContain('has no page');
   });
 
   it('needs exactly one of --png and --svg', async () => {

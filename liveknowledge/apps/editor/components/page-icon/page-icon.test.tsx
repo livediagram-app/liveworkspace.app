@@ -304,7 +304,7 @@ describe('the icon in the tree and the breadcrumb', () => {
   ];
 
   it('rides each row as one plain key', () => {
-    const rows = visiblePageRows(tabs, new Set(), 'c');
+    const rows = visiblePageRows(tabs, new Set(['a', 'b']));
     expect(rows.map((r) => r.icon)).toEqual(['e:📚', 'i:rocket', null]);
   });
 

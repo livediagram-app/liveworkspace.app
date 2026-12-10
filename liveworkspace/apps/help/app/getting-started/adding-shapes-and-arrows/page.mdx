@@ -14,42 +14,25 @@ export const metadata = helpMetadata({
 
 Shapes, joined by arrows, are the building blocks of a lot of work. <AppName /> makes both fast: shapes come from the **Palette**, and arrows snap between shapes with quick-connect. This article covers the basics; for the full catalogue see [Shapes](/help/palette/shapes/) and [Arrows](/help/palette/arrows/).
 
-<AppNote app="livediagram">Almost every diagram is shapes joined by arrows.</AppNote>
-
-<AppNote app="livedesign">
-  A lot of what goes on a page is shapes, often joined by arrows: the circles and stars a mark is
-  built from, a box on a wireframe, a flow between screens.
-</AppNote>
-
-<AppNote app="livedocuments">
-  A lot of what goes on a page is shapes, often joined by arrows: a process on an infographic, a
-  flow on a slide, a diagram in an article.
-</AppNote>
+<Per livediagram="Almost every diagram is shapes joined by arrows." livedocuments="A lot of what goes on a page is shapes, often joined by arrows: a process on an infographic, a flow on a slide, a diagram in an article." livedesign="A lot of what goes on a page is shapes, often joined by arrows: the circles and stars a mark is built from, a box on a wireframe, a flow between screens." all="" />
 
 ## Adding Shapes
 
 The **Palette**, the strip across the top of the editor, holds everything you can add. It starts with the selection mode (Select, Hand and the rest), then the palette's categories by name. Rest the pointer on a category, or click it, and its elements open in a panel underneath. See [where each one lives](/help/palette/tools/) for the full map.
 
 <AppNote app="livediagram">
-  **The categories.** After the selection modes (Select, Hand, Eraser and the rest) come the palette's categories by name: in Diagram mode **Shapes**, **Write**, **Draw**, **Concepts**, **Layout**, **Icons** and **Tech**, then **Library** once you have saved shapes.
+  **The categories.** After the selection modes (Select, Hand, Eraser and the rest) come the palette's categories by name: in Diagram mode **Shapes**, **Text**, **Pen**, **Diagrams**, **Containers**, **Icons** and **Tech**, then **Library** once you have saved shapes.
 
   <Figure app="livediagram" caption="Rest on Shapes and its panel opens under it: the basics, the flowchart shapes and more.">
     <ToolbarCategoryFlyout />
   </Figure>
 </AppNote>
 
-<AppNote app="livedesign">
-  **The categories.** On a blank page they are **Shapes**, **Write**, **Concepts**, **Components**,
-  **Icons**, **Media** and **Data**, with the **Library** button after them; a wireframe and a logo
-  page each arrange theirs for what that page is made of, and on a photo page the strip holds the
-  photo tools.
-</AppNote>
+<NotFor app="livediagram">
 
-<AppNote app="livedocuments">
-  **The categories.** On an infographic page they are **Shapes**, **Write**, **Concepts**,
-  **Components**, **Icons**, **Media** and **Data**; a slide arranges its own for what a slide is
-  made of, and on an article page the strip holds the article's formatting.
-</AppNote>
+**The categories.** On <Per livedocuments="an infographic page" livedesign="a blank page" /> they are **Shapes**, **Write**, **Concepts**, **Components**, **Icons**, **Media** and **Data**<ForApps app="livedesign">, with the **Library** button after them</ForApps>; <Per livedocuments="a slide arranges its own for what a slide is made of, and on an article page the strip holds the article's formatting" livedesign="a wireframe and a logo page each arrange theirs for what that page is made of, and on a photo page the strip holds the photo tools" all="other kinds of page arrange theirs for what they are made of" />.
+
+</NotFor>
 
 <Step n={1}>
   Rest on **Shapes** in the palette, or click it: its panel opens with the square, circle, diamond,
@@ -72,9 +55,9 @@ Common shapes have their own keys, too: `R` square, `O` circle, `D` diamond, `C`
 The categories sit in groups along the strip, a thin line between each.
 
 <AppNote app="livediagram">
-  In Diagram mode **Shapes**, **Write** (text, notes and comments) and **Draw** (the pencil,
-  highlighter and arrows) come first; then **Concepts** (mind maps, org charts, flowcharts and
-  sequence diagrams, then pyramids, funnels, cycles and the Sankey) and **Layout** (frames, lanes,
+  In Diagram mode **Shapes**, **Text** (text, notes and comments) and **Pen** (the pencil,
+  highlighter and arrows) come first; then **Diagrams** (mind maps, org charts, flowcharts and
+  sequence diagrams, then pyramids, funnels, cycles and the Sankey) and **Containers** (frames, lanes,
   tables, cards, and pictures: an image or an avatar); then **Icons** and **Tech** (the full-colour
   cloud and infrastructure marks, see [Technology icons](/help/palette/technology/)). Stickers (the
   Icons category's Stickers side), the **Data** charts and the workshop elements (**Ask** and
@@ -83,22 +66,11 @@ The categories sit in groups along the strip, a thin line between each.
   from the [Search panel](/help/search-panel/the-search-panel/search-add-to-canvas/).
 </AppNote>
 
-<AppNote app="livedesign">
-  **Shapes** holds the shapes, **Write** holds Text, the Sticky Note and the Pointer Note;
-  **Concepts** the concept graphics, the Timeline and the Sankey; **Components** the ready-made
-  blocks (Hero, Header, Banner, Card, Callout, Stat and more); **Icons** glyphs and colour stickers;
-  **Media** pictures and embeds; and **Data** the charts, meters and the Table. The **Library**
-  button, after the categories and beside Search, holds the shapes and components you and your teams
-  saved. There is no arrow tile on the strip: arrows come from quick-connect, or the `A` key.
-</AppNote>
+<NotFor app="livediagram">
 
-<AppNote app="livedocuments">
-  Every tile is in one of them: **Write** holds Text, the Sticky Note and the Pointer Note;
-  **Concepts** the concept graphics, the Timeline and the Sankey; **Components** the ready-made
-  blocks (Hero, Header, Banner, Card, Callout, Stat and more); **Media** pictures and embeds; and
-  **Data** the charts, meters and the Table. There is no arrow tile on the strip: arrows come from
-  quick-connect, or the `A` key.
-</AppNote>
+Every tile is in one of them: <ForApps app="livedesign">**Shapes** holds the shapes, </ForApps>**Write** holds Text, the Sticky Note and the Pointer Note; **Concepts** the concept graphics, the Timeline and the Sankey; **Components** the ready-made blocks (Hero, Header, Banner, Card, Callout, Stat and more); <ForApps app="livedesign">**Icons** glyphs and colour stickers; </ForApps>**Media** pictures and embeds; and **Data** the charts, meters and the Table.<ForApps app="livedesign"> The **Library** button, after the categories and beside Search, holds the shapes and components you and your teams saved.</ForApps> There is no arrow tile on the strip: arrows come from quick-connect, or the `A` key.
+
+</NotFor>
 
 ## Connecting With Arrows
 
@@ -119,25 +91,15 @@ The fastest way to draw an arrow is **quick-connect**:
   shape. On a phone, tap **Arrow**, then tap the target shape.
 </Step>
 
-<AppNote app="livedesign,livediagram">
-  The options are **Duplicate**, **Arrow**, **Pencil** and **Text**.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The options are **Duplicate**, **Arrow** and **Text**.
-</AppNote>
+The options are <ForApps app="livediagram">**Next Step**, </ForApps>**Duplicate**, **Arrow**<NotFor app="livedocuments">, **Pencil**</NotFor> and **Text**.
 
 <Step n={3}>To draw a free connector instead, press `A` and drag between any two points.</Step>
 
 <AppNote app="livediagram">
-  You can also pick **Add Arrow** (in the **Draw** category) to start the same connector.
+  You can also pick **Add Arrow** (in the **Pen** category) to start the same connector.
 </AppNote>
 
-**Duplicate** in the same options drops a copy of the shape beside it. Turn on **Quick-Add on Hover** in Settings and the options open as soon as you hover a **+**. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
-
-<AppNote app="livedesign,livediagram,livedocuments">
-  The copy comes with no arrow between them, so you can wire it up however you like.
-</AppNote>
+<ForApps app="livediagram">**Next Step**, first in the options of a shape or sticky note, adds a copy of it on that side joined by an arrow, ready for you to type its name. </ForApps>**Duplicate** in the same options drops a copy of the shape beside it, with no arrow between them, so you can wire it up however you like. Turn on **Quick-Add on Hover** in Settings and the options open as soon as you hover a **+**. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
 
 ## Styling Arrows
 
@@ -149,6 +111,13 @@ The fastest way to draw an arrow is **quick-connect**:
 - **Pass Behind Boxes:** on by default, so a long arrow crossing an unrelated shape ducks under it instead of drawing a line over its label. Turn it off per arrow from the **Line** section if you want the old always-on-top look.
 
 Drag an arrow's line to bend it where you grabbed it, and use the handles on curved and angled arrows to shape the path exactly. See [Arrow Styles](/help/palette/arrows/arrow-styles/).
+
+<AppNote app="livediagram">
+  **Build a flow from the keyboard.** Select a shape and press `Tab`: the next step appears to its
+  right (or onward along the arrow that leads into it), joined by an arrow, with its label open. Type
+  its name and press `Tab` again for the one after. `⌘` with an arrow key adds the next step on that
+  side.
+</AppNote>
 
 <Tip>
   Working in a flow? Drop a shape, label it, quick-connect to the next spot, and repeat. Because a

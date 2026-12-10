@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APPS } from '@liveworkspace/index-client';
 import { explorerPath, sameView, viewFromLocation, type ExplorerView } from './views';
-import { kindWords, listWords, siteOf } from './words';
+import { FILE_WORDS, kindWords, siteOf } from './words';
 
 describe('a team’s tabs', () => {
   it('writes a tab other than Files into the address, before the lens', () => {
@@ -113,7 +113,7 @@ describe('views and their addresses', () => {
 });
 
 describe('words', () => {
-  it('names each app’s kind, and says item while every app shows', () => {
+  it('names each app’s kind, and its lists say files', () => {
     expect(APPS.map((a) => kindWords(a).one)).toEqual([
       'Canvas',
       'Plan',
@@ -123,7 +123,7 @@ describe('words', () => {
       'Knowledgebase',
     ]);
     expect(kindWords('livediagram').many).toBe('Canvases');
-    expect(listWords('liveplanner', 'all').lowerMany).toBe('files');
+    expect(FILE_WORDS.lowerMany).toBe('files');
   });
 
   it('has a site, with an accent, for every app', () => {

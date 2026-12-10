@@ -1,27 +1,20 @@
 'use client';
 
 // Publish Roadmap (docs/specs/026-plan/public-roadmap.md "The dialog"): a board of the tab as a public page, read
-// fresh when it opens, in one of two states. Not published: the settings and Publish Roadmap. Published: the live link
-// with Copy Link and Open Roadmap, the settings saving as they change (the link kept), and Unpublish behind a confirm.
-// A tab with several boards gets a board picker at the top. The privacy note is always there. Once published with
-// Voting on, a chosen card type whose cards would not show their votes gets Votes on its own (one change to the plan's
-// card types), never as an offer. Opened from a board's Roadmap pill it starts on that board (`startBoardId`), and every
-// change to its list of published roadmaps goes back to the pills (`onRoadmaps`).
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+// fresh when it opens. A wide dialog (Work Tracker 1623): the status strip (Not published, or Live with the link in
+// the shared copy-link field and Open Roadmap), the settings in labelled sections (Board, Page, What Shows, Visitors)
+// beside a preview of the page as visitors will see it, and the footer (Publish Roadmap, or Unpublish behind a
+// confirm and Done). A published roadmap's settings save as they change, the link kept. The privacy note is always
+// there. Once published with Voting on, a chosen card type whose cards would not show their votes gets Votes on its
+// own (one change to the plan's card types), never as an offer. Opened from a board's Roadmap pill it starts on that
+// board (`startBoardId`), and every change to its list of published roadmaps goes back to the pills (`onRoadmaps`).
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PublishedRoadmap, RoadmapSettings, RoadmapsResponse } from '@liveplanner/api-schema';
-import {
-  Button,
-  ConfirmPopover,
-  buttonClassName,
-  lucideGlyph,
-  useCopiedFlash,
-} from '@liveplanner/ui';
+import { Button, ConfirmPopover, useMediaQuery } from '@liveplanner/ui';
 import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { lucideExternalLink, lucideGlobe, lucideSquareKanban } from '@liveworkspace/icons/lucide';
 import { hasUnsavedWork } from '@liveworkspace/workbench/lib/unsaved-work';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
-import { ChoicePills } from '@/components/primitives/ChoicePills';
 import { apiPublishForm } from '@/lib/api/forms';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { typeShowsVotes, withInheritance, withVotesShown } from '@liveplanner/items';
@@ -42,13 +35,12 @@ import { defaultRoadmapSettings, settingsReady } from './roadmap-defaults';
 import type { RoadmapScope } from './roadmap-gate';
 import { roadmapHeroArt } from './RoadmapHeroArt';
 import { RoadmapSettingsForm } from './RoadmapSettingsForm';
+import { RoadmapPreview } from './RoadmapPreview';
+import { RoadmapPreviewSkeleton, RoadmapSettingsSkeleton } from './RoadmapSkeleton';
+import { RoadmapSourcePicker } from './RoadmapSourcePicker';
+import { RoadmapStatus } from './RoadmapStatus';
+import { useRoadmapPreview } from './use-roadmap-preview';
 import { Callout } from '@liveworkspace/ui/callout';
-
-const GlobeIcon = lucideGlyph(lucideGlobe, 14);
-const ExternalIcon = lucideGlyph(lucideExternalLink, 14);
-
-const LINK_FIELD =
-  'w-full min-w-0 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
 
 const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
   title: r.title,
@@ -57,9 +49,17 @@ const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
   fields: r.fields,
   voting: r.voting,
   formCode: r.formCode,
+  ...(r.intro ? { intro: r.intro } : {}),
+  ideas: r.ideas ?? null,
 });
 
 // "Project", "Project and Bug", "Project, Bug and Task".
+// The footer's buttons from md: sized to their words, not the dialog's width.
+const FOOTER_BUTTON = 'md:w-auto md:min-w-[8.5rem] md:px-5';
+
+// Below this the dialog is one column, with no preview (spec "The dialog").
+const NARROW = '(max-width: 767.98px)';
+
 export function namesOf(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
@@ -86,7 +86,6 @@ export function RoadmapDialog({
 }) {
   const titleId = useId();
   const [tabId, setTabId] = useState(startTabId);
-  const fieldId = useId();
   const [data, setData] = useState<RoadmapsResponse | null>(null);
   const [readFailed, setReadFailed] = useState(false);
   const [boardId, setBoardId] = useState<string | null>(startBoardId ?? null);
@@ -102,7 +101,10 @@ export function RoadmapDialog({
     null,
   );
   const [swapping, setSwapping] = useState<HTMLElement | null>(null);
-  const { copied, flash } = useCopiedFlash(1800);
+  // The title as it is typed, for the preview's heading before it is handed up (null: the saved one).
+  const [typed, setTyped] = useState<string | null>(null);
+  // Typing never waits on the preview: its heading follows a beat behind when the page is busy.
+  const previewTitle = useDeferredValue(typed?.trim() ?? '');
   // The types just given Votes, named for the note that says so.
   const [votesAdded, setVotesAdded] = useState<string | null>(null);
   const editor = useOptionalEditorContext();
@@ -177,6 +179,11 @@ export function RoadmapDialog({
           return type && !typeShowsVotes(type) ? [type] : [];
         })
       : [];
+
+  // The page as visitors will see it, for the preview (memoised on what changes the page, never the title).
+  // Not built at all below 768px, where no preview shows (phrased so a window without matchMedia counts as wide).
+  const narrow = useMediaQuery(NARROW);
+  const preview = useRoadmapPreview(board, narrow ? null : settings);
 
   // A published roadmap with Voting on gives every chosen type that lacks Votes the field, as one change to the plan's
   // card types (one undo step): at Publish, when a type or Voting comes on later, and on opening one published before.
@@ -366,20 +373,6 @@ export function RoadmapDialog({
     if (code) await change({ ...settings, formCode: code });
   }
 
-  async function copy() {
-    if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      flash();
-      track('Plan', 'Copied', 'Roadmap');
-    } catch {
-      // No clipboard (an insecure context, a refused permission): the field is selected to copy by hand.
-      const field = document.getElementById(fieldId) as HTMLInputElement | null;
-      field?.focus();
-      field?.select();
-    }
-  }
-
   const state = !data
     ? readFailed
       ? 'error'
@@ -427,192 +420,184 @@ export function RoadmapDialog({
       ? { where: 'here-many' }
       : { where: 'elsewhere' };
 
+  const ready = state === 'draft' || state === 'published';
+  const pickTab = (id: string) => {
+    setTabId(id);
+    setFormPending(false);
+    setBoardId(null);
+    setDraft(null);
+    setTyped(null);
+    setSaveFailed(false);
+  };
+  const pickBoard = (id: string) => {
+    setBoardId(id);
+    setFormPending(false);
+    setDraft(null);
+    setTyped(null);
+    setSaveFailed(false);
+  };
+
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet>
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      size="3xl"
+      phoneSheet
+      // One height whatever opens inside it (spec "The dialog"): the settings scroll within.
+      className="max-h-[calc(100dvh-2rem)] overflow-hidden sm:h-[min(46rem,calc(100dvh-2rem))] max-sm:h-[85dvh]"
+    >
       <HeroDialogHeader
         art={roadmapHeroArt}
         titleId={titleId}
         title="Publish Roadmap"
+        subtitle="A public page of the cards you choose."
         onClose={onClose}
+        underHandle
       />
-      <div
-        className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"
-        data-roadmap-dialog-state={state}
-      >
-        {state === 'loading' ? <RoadmapSkeleton /> : null}
-        {state === 'error' ? (
-          <div className="flex items-center justify-between gap-3">
-            <p role="alert" className="text-sm text-slate-700 dark:text-slate-200">
-              Couldn’t load your roadmap.
-            </p>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setReadFailed(false);
-                void read();
-              }}
-            >
-              Try Again
-            </Button>
-          </div>
-        ) : null}
-        {state === 'no-board' ? (
-          <p className="text-sm text-slate-700 dark:text-slate-200">
-            This plan has no saved board to publish yet. Try again in a moment.
-          </p>
-        ) : null}
-        {/* Where it comes from (owner, 2026-11-17): the tabs holding a board as pills, then the tab's boards when it
-            has several; a published one wears a green dot. */}
-        {tabs.length > 1 || boards.length > 1 ? (
-          <section
-            aria-label="Board to publish"
-            className="flex flex-col gap-2.5"
-            data-roadmap-source=""
-          >
-            {tabs.length > 1 && tab ? (
-              <div className="flex flex-col gap-1.5" data-roadmap-tab-picker="">
-                <span className={PICK_HEADING}>Tab</span>
-                <ChoicePills
-                  label="Tab"
-                  data="roadmap-tab"
-                  disabled={busy}
-                  pills={tabs.map((t) => ({
-                    id: t.id,
-                    label: t.name,
-                    icon: <BoardGlyph />,
-                    aside: publishedOn(t.id) ? <PublishedDot /> : undefined,
-                  }))}
-                  pressed={(id) => id === tab.id}
-                  onPick={(id) => {
-                    setTabId(id);
-                    setFormPending(false);
-                    setBoardId(null);
-                    setDraft(null);
-                    setSaveFailed(false);
-                  }}
-                />
-              </div>
-            ) : null}
-            {boards.length > 1 && board ? (
-              <div className="flex flex-col gap-1.5">
-                <span className={PICK_HEADING}>Board</span>
-                <ChoicePills
-                  label="Board"
-                  data="roadmap-board"
-                  disabled={busy}
-                  pills={boards.map((b) => ({
-                    id: b.id,
-                    label: b.title || b.tabName,
-                    aside: data?.roadmaps.some((r) => r.boardId === b.id) ? (
-                      <PublishedDot />
-                    ) : undefined,
-                  }))}
-                  pressed={(id) => id === board.id}
-                  onPick={(id) => {
-                    setBoardId(id);
-                    setFormPending(false);
-                    setDraft(null);
-                    setSaveFailed(false);
-                  }}
-                />
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-        {state === 'unpublishable' ? (
-          <p className="text-sm text-slate-700 dark:text-slate-200">
-            This board has no columns to publish.
-          </p>
-        ) : null}
-        {state === 'published' && url ? (
-          <div className="flex flex-col gap-2.5" data-roadmap-link="">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-              <GlobeIcon />
-              Your roadmap is live.
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                id={fieldId}
-                readOnly
-                aria-label="Roadmap link"
-                value={url}
-                spellCheck={false}
-                onFocus={(e) => e.currentTarget.select()}
-                className={LINK_FIELD}
-              />
-              <Button size="sm" onClick={() => void copy()} className="shrink-0">
-                {copied ? 'Copied' : 'Copy Link'}
-              </Button>
-            </div>
-            <span role="status" className="sr-only">
-              {copied ? 'Roadmap link copied' : ''}
-            </span>
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener"
-              className={`${buttonClassName({ variant: 'secondary', size: 'xs' })} self-start`}
-            >
-              <ExternalIcon />
-              Open Roadmap
-            </a>
-          </div>
-        ) : null}
-        {atLimit && limitMax !== null && tier.settled ? (
-          <RoadmapLimit
-            tier={tier}
-            max={limitMax}
-            holder={holder}
-            busy={busy || makingForm}
-            // No swap where the tier publishes none: unpublishing another frees no place.
-            onSwap={
-              limitMax > 0 && other && settings && settingsReady(settings) ? setSwapping : undefined
-            }
-          />
-        ) : null}
-        {guestAtLimit ? (
-          <GuestLimitNote sentence={roadmapGuestSentence(refused?.max ?? guestUsage?.limit ?? 1)} />
-        ) : null}
-        {(state === 'draft' || state === 'published') && board && settings && data ? (
-          <RoadmapSettingsForm
-            key={board.id}
-            board={board}
-            forms={data.forms}
-            settings={settings}
-            disabled={busy || makingForm}
-            createForm={
-              newForm
-                ? {
-                    pending: formPending,
-                    choose: (on: boolean) => void chooseCreate(on),
-                    busy: makingForm,
-                    problem: formProblem,
-                    hiddenColumn: hidden?.name ?? null,
-                  }
-                : undefined
-            }
-            onChange={(next) => void change(next)}
-            votesAdded={votesAdded && settings.voting ? votesAdded : null}
-          />
-        ) : null}
-        {state === 'draft' || state === 'published' ? (
-          <Callout tone="warning">
-            Anyone with the link can see the chosen columns, card types and fields. People, comments
-            and other fields are never shown.
-          </Callout>
-        ) : null}
-        {saveFailed ? (
+      {ready ? (
+        <RoadmapStatus url={url} onCopied={() => track('Plan', 'Copied', 'Roadmap')} />
+      ) : null}
+      {saveFailed ? (
+        <div className="shrink-0 px-4 pt-3 sm:px-6">
           <Callout tone="error" role="alert">
             Couldn’t save. Try again.
           </Callout>
-        ) : null}
+        </div>
+      ) : null}
+      <div className="flex min-h-0 flex-1" data-roadmap-dialog-state={state}>
+        <div
+          className="scrollbar-slim flex min-h-0 min-w-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 md:w-[24rem] md:flex-none md:border-r md:border-slate-200 md:dark:border-slate-800"
+          data-roadmap-settings=""
+        >
+          {state === 'loading' ? <RoadmapSettingsSkeleton /> : null}
+          {state === 'error' ? (
+            <div className="flex items-center justify-between gap-3">
+              <p role="alert" className="text-sm text-slate-700 dark:text-slate-200">
+                Couldn’t load your roadmap.
+              </p>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setReadFailed(false);
+                  void read();
+                }}
+              >
+                Try Again
+              </Button>
+            </div>
+          ) : null}
+          {state === 'no-board' ? (
+            <p className="text-sm text-slate-700 dark:text-slate-200">
+              This plan has no saved board to publish yet. Try again in a moment.
+            </p>
+          ) : null}
+          <RoadmapSourcePicker
+            tabs={tabs.map((t) => ({ id: t.id, label: t.name, published: publishedOn(t.id) }))}
+            tabId={tab?.id ?? null}
+            boards={boards.map((b) => ({
+              id: b.id,
+              label: b.title || b.tabName,
+              published: !!data?.roadmaps.some((r) => r.boardId === b.id),
+            }))}
+            boardId={board?.id ?? null}
+            disabled={busy}
+            onTab={pickTab}
+            onBoard={pickBoard}
+          />
+          {state === 'unpublishable' ? (
+            <p className="text-sm text-slate-700 dark:text-slate-200">
+              This board has no columns to publish.
+            </p>
+          ) : null}
+          {atLimit && limitMax !== null && tier.settled ? (
+            <RoadmapLimit
+              tier={tier}
+              max={limitMax}
+              holder={holder}
+              busy={busy || makingForm}
+              // No swap where the tier publishes none: unpublishing another frees no place.
+              onSwap={
+                limitMax > 0 && other && settings && settingsReady(settings)
+                  ? setSwapping
+                  : undefined
+              }
+            />
+          ) : null}
+          {guestAtLimit ? (
+            <GuestLimitNote
+              sentence={roadmapGuestSentence(refused?.max ?? guestUsage?.limit ?? 1)}
+            />
+          ) : null}
+          {ready && board && settings && data ? (
+            <RoadmapSettingsForm
+              key={board.id}
+              board={board}
+              forms={data.forms}
+              settings={settings}
+              disabled={busy || makingForm}
+              createForm={
+                newForm
+                  ? {
+                      pending: formPending,
+                      choose: (on: boolean) => void chooseCreate(on),
+                      busy: makingForm,
+                      problem: formProblem,
+                      hiddenColumn: hidden?.name ?? null,
+                    }
+                  : undefined
+              }
+              onChange={(next) => void change(next)}
+              onTitleInput={setTyped}
+              votesAdded={votesAdded && settings.voting ? votesAdded : null}
+            />
+          ) : null}
+          {ready ? (
+            <Callout tone="warning">
+              Anyone with the link can see the chosen columns, card types and fields. People,
+              comments and other fields are never shown.
+            </Callout>
+          ) : null}
+        </div>
+        {/* Beside the settings from 768px up (spec "The dialog"); a phone and a narrow window have none. */}
+        <aside
+          aria-label="Preview"
+          className="hidden min-w-0 flex-1 flex-col gap-3 bg-slate-50 p-5 md:flex dark:bg-slate-950/40"
+          data-roadmap-preview-pane=""
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Preview
+            </h3>
+            <span className="text-xs text-slate-500 dark:text-slate-400">As visitors see it</span>
+          </div>
+          {ready && preview && settings ? (
+            <RoadmapPreview
+              page={preview}
+              title={previewTitle || settings.title}
+              intro={settings.intro ?? ''}
+              voting={settings.voting}
+              suggest={!!settings.ideas || !!settings.formCode || formPending}
+              url={url}
+            />
+          ) : state === 'loading' ? (
+            <RoadmapPreviewSkeleton />
+          ) : (
+            <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300 px-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              The preview shows here once a board can be published.
+            </p>
+          )}
+        </aside>
       </div>
-      {state === 'draft' || state === 'published' ? (
-        // The tools' one footer look (owner, 2026-11-17): full width, pinned at the foot, the main action last.
-        <ToolFooter>
+      {ready ? (
+        // The tools' one footer look (owner, 2026-11-17): pinned at the foot, the main action last. Stacked full width on
+        // a phone; from md a row at the end, so the wide dialog keeps its height for the settings, and Unpublish's
+        // confirm has room to open beside it, inside the dialog.
+        <ToolFooter className="md:flex-row md:justify-end md:px-6 md:py-3">
           {state === 'draft' ? (
             <ToolFooterButton
+              className={FOOTER_BUTTON}
               busy={busy || makingForm}
               // Never held off by the limit as last read (the owner may have upgraded since): a press asks the
               // api, which answers with the limit when it still holds.
@@ -625,13 +610,16 @@ export function RoadmapDialog({
           {state === 'published' ? (
             <>
               <ToolFooterButton
+                className={FOOTER_BUTTON}
                 variant="secondary"
                 busy={busy}
                 onClick={(e) => setConfirming(e.currentTarget)}
               >
                 Unpublish
               </ToolFooterButton>
-              <ToolFooterButton onClick={onClose}>Done</ToolFooterButton>
+              <ToolFooterButton className={FOOTER_BUTTON} onClick={onClose}>
+                Done
+              </ToolFooterButton>
             </>
           ) : null}
         </ToolFooter>
@@ -657,50 +645,5 @@ export function RoadmapDialog({
         />
       ) : null}
     </Dialog>
-  );
-}
-
-const BAR = 'animate-pulse rounded bg-slate-200/80 motion-reduce:animate-none dark:bg-slate-700/60';
-const BOX = 'animate-pulse rounded-lg bg-slate-100 motion-reduce:animate-none dark:bg-slate-800/70';
-
-/** Loading, in the settings' own shape (Title, Columns, Fields, the privacy note and the footer's room), so a roadmap
- *  not yet published does not shrink while it loads and grow when its settings arrive (owner, 2026-11-17). */
-function RoadmapSkeleton() {
-  return (
-    <div aria-busy="true" data-roadmap-skeleton="" className="flex flex-col gap-5">
-      <span className="sr-only">Loading your roadmap</span>
-      <div className="flex flex-col gap-1.5">
-        <div className={`h-3 w-12 ${BAR}`} />
-        <div className={`h-9 ${BOX}`} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <div className={`h-3 w-16 ${BAR}`} />
-        {[0, 1, 2, 3].map((n) => (
-          <div key={n} className={`h-9 ${BOX}`} />
-        ))}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <div className={`h-3 w-14 ${BAR}`} />
-        <div className={`h-9 ${BOX}`} />
-      </div>
-      <div className={`h-14 ${BOX}`} />
-      {/* The footer's room: Publish shows under the body once loaded. */}
-      <div className="h-12" />
-    </div>
-  );
-}
-
-const PICK_HEADING =
-  'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
-const BoardGlyph = lucideGlyph(lucideSquareKanban, 14);
-
-/** A board already out as a roadmap. */
-function PublishedDot() {
-  return (
-    <span
-      role="img"
-      aria-label="published"
-      className="ml-0.5 size-1.5 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400"
-    />
   );
 }

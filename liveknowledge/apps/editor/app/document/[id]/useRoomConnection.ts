@@ -37,7 +37,7 @@ import {
 // the server (docs/specs/024-agents/agent-changesets.md "Rooms for personal documents"). Lifted out of editor-page.tsx verbatim — the
 // presence reconciliation (unique-colour, idle seeding, leaver cleanup)
 // and the onOp application (tab / document-meta / select / cursor /
-// laser / tab-focus / log / share-revoked) are unchanged. All the state
+// tab-focus / log / share-revoked) are unchanged. All the state
 // it drives lives in the page and is passed in; the deps array stays
 // [hydrated, documentId, documentServerStored] (a name/colour change must not
 // reconnect), so the exhaustive-deps disable rides along.
@@ -64,7 +64,6 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
-    setRemoteLaserTrails,
     setSelfParticipant,
     receiveSelectionReleased,
     setFollowerIds,
@@ -130,6 +129,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       // Each peer's server-verified role, read when their drag preview arrives: only an editor's is
       // drawn (docs/specs/008-canvas/drag-preview.md).
       roleByPresenceRef.current = new Map(participants.map((p) => [p.id, p.role] as const));
+      // Who may author a reveal, by name and colour (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+      opts.receivePeers?.(participants, opts.selfParticipantRef.current.id);
       // Who is editing which page (docs/specs/030-knowledgebase/editing.md "Edit mode"), from each session's `editing`.
       notePageEditors(participants);
       setLivePresence(presenceRows(participants, lastSeenRef.current, now));
@@ -227,13 +228,10 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       return;
     }
     joinedRef.current = false;
-    // Batched cursor / laser presence, committed one Map update
+    // Batched cursor presence, committed one Map update
     // per animation frame instead of one per packet — see the coalescer.
     // Created per effect run, so a reconnect starts with empty buffers.
-    const presence = createPresenceCoalescer({
-      setRemoteCursors,
-      setRemoteLaserTrails,
-    });
+    const presence = createPresenceCoalescer({ setRemoteCursors });
 
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
@@ -313,6 +311,5 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     setLiveAgents,
     setRemoteSelections,
     setRemoteCursors,
-    setRemoteLaserTrails,
   ]);
 }

@@ -141,6 +141,8 @@ type Turnable = Rect & {
   chairFacing?: SeatFacing;
   rotation?: number;
   variant?: unknown;
+  // A Long Table with no chair at its head (office.md "An open head").
+  openHead?: boolean;
 };
 
 /**
@@ -165,7 +167,7 @@ export function turnPiece<E extends Turnable>(el: E, to: SeatFacing): E {
     return turnFlat(el, to);
   // A Long Table's drawings are built for its box (office.md "Long Table"), so it turns from its own.
   const art = isLongTable(el)
-    ? longTableArt(el.width, el.height, pieceFacing(el))
+    ? longTableArt(el.width, el.height, pieceFacing(el), el.openHead === true)
     : // A Bed turns from its own type's drawings (bed.md "Turned"), a Double's wider than a Single's.
       el.shape === 'bed'
       ? bedArt(el.variant)

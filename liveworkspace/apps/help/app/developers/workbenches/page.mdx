@@ -18,35 +18,9 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("workbenches")}
 >
 
-<AppNote app="livediagram,livedocuments,livedesign">
+A **workbench** is a developer tool that shows a <AppName /> <Noun /> live beside a coding agent. You <Per liveplanner="work in the editor right there (move cards, fill in a sheet, check a dashboard)" all="draw in the editor right there" />, everything reaches <AppName /> at once, and when you type a message to your agent, the tool attaches what you had selected so the agent reads exactly <Per liveplanner="that" all="those elements" />.
 
-A **workbench** is a developer tool that shows a <AppName /> <Noun /> live beside a coding agent. You draw in the editor right there, everything reaches <AppName /> at once, and when you type a message to your agent, the tool attaches what you had selected so the agent reads exactly those elements.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-A **workbench** is a developer tool that shows a liveplanner plan live beside a coding agent. You work in the editor right there (move cards, fill in a sheet, check a dashboard), everything reaches liveplanner at once, and when you type a message to your agent, the tool attaches what you had selected so the agent reads exactly that.
-
-</AppNote>
-
-<AppNote app="livediagram">
-
-The editor in a workbench is signed in as you, for one canvas at a time. It has the canvas, the tab bar, the palette and the panels; account settings, sharing and your canvas library stay in livediagram itself, one click away through **Open in livediagram**.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-The editor in a workbench is signed in as you, for one plan at a time. It has the plan's tabs, its boards, sheets, dashboards and forms, and the controls around them; account settings, sharing and your plan library stay in liveplanner itself, one click away through **Open in liveplanner**.
-
-</AppNote>
-
-<AppNote app="livedocuments,livedesign">
-
-The editor in a workbench is signed in as you, for one <Noun /> at a time. It has the canvas, the tab bar, the palette and the panels; account settings, sharing and your <Noun /> library stay in <AppName /> itself, one click away through **Open in <AppName />**.
-
-</AppNote>
+The editor in a workbench is signed in as you, for one <Noun /> at a time. It has <Per liveplanner="the plan's tabs, its boards, sheets, dashboards and forms, and the controls around them" all="the canvas, the tab bar, the palette and the panels" />; account settings, sharing and your <Noun /> library stay in <AppName /> itself, one click away through <Per livediagram={<strong>Open in livediagram</strong>} liveplanner={<strong>Open in liveplanner</strong>} livedocuments={<strong>Open in livedocuments</strong>} livedesign={<strong>Open in livedesign</strong>} all={<><strong>Open in</strong> and the app's name</>} />.
 
 Building a tool of your own? [Building a Workbench](/help/developers/workbenches/building-a-workbench/) has the full integration contract.
 
@@ -92,17 +66,7 @@ Pairing belongs to one CLI sign-in and one address. If someone obtained your tok
 
 ## Open a <Noun capital />
 
-<AppNote app="livediagram">
-
-The workbench does this for you when you open a diagram in it. By hand:
-
-</AppNote>
-
-<AppNote app="liveplanner,livedocuments,livedesign">
-
-The workbench does this for you when you open a <Noun /> in it. By hand:
-
-</AppNote>
+The workbench does this for you when you open a <Per livediagram="diagram" liveplanner="plan" livedocuments="document" livedesign="design" all="file" /> in it. By hand:
 
 <AppNote app="livediagram">
 
@@ -152,8 +116,6 @@ livediagram folder ls
 livediagram workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
 ```
 
-The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash canvases and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. `livediagram folder create <name> [--in <folder>]` makes a folder for a project and prints its id.
-
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -163,8 +125,6 @@ liveplanner workbench pair --origin https://127.0.0.1:5175 --name "Acme Editor" 
 liveplanner folder ls
 liveplanner workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
 ```
-
-The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash plans and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. `liveplanner folder create <name> [--in <folder>]` makes a folder for a plan and prints its id.
 
 </AppNote>
 
@@ -176,8 +136,6 @@ livedocuments folder ls
 livedocuments workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
 ```
 
-The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash documents and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. `livedocuments folder create <name> [--in <folder>]` makes a folder for a project and prints its id.
-
 </AppNote>
 
 <AppNote app="livedesign">
@@ -188,23 +146,13 @@ livedesign folder ls
 livedesign workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
 ```
 
-The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash designs and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. `livedesign folder create <name> [--in <folder>]` makes a folder for a project and prints its id.
-
 </AppNote>
+
+The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash <Noun plural /> and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. <Per livediagram={<code>{"livediagram folder create <name> [--in <folder>]"}</code>} liveplanner={<code>{"liveplanner folder create <name> [--in <folder>]"}</code>} livedocuments={<code>{"livedocuments folder create <name> [--in <folder>]"}</code>} livedesign={<code>{"livedesign folder create <name> [--in <folder>]"}</code>} all={<><code>{"folder create <name> [--in <folder>]"}</code>, in each app's CLI,</>} /> makes a folder for a <Per liveplanner="plan" all="project" /> and prints its id.
 
 ## Talk to Your Agent About a Selection
 
-<AppNote app="livediagram,livedocuments,livedesign">
-
-Select elements, then type your message. The workbench adds a short block to it, naming the <Noun />, the tab and each selected element, for example:
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-Select something on the tab, such as a board or a sheet, then type your message. The workbench adds a short block to it, naming the plan, the tab and what you selected, for example:
-
-</AppNote>
+<Per liveplanner="Select something on the tab, such as a board or a sheet," all="Select elements," /> then type your message. The workbench adds a short block to it, naming the <Noun />, the tab and <Per liveplanner="what you selected" all="each selected element" />, for example:
 
 <AppNote app="livediagram">
 
@@ -246,36 +194,10 @@ read: livedesign tab view 3h9x2a --tab 0b34 --view show --ref 146b
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
-
-With nothing selected, it names the whole tab. The block is plain text in your message, nothing hidden. Your agent reads the elements with the CLI and its changes appear in the editor as you watch, with an **Undo** on each.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-With nothing selected, it names the whole tab. The block is plain text in your message, nothing hidden. Your agent reads the tab with the CLI, and its changes appear in the editor as you watch; a change to the tab itself comes with an **Undo**.
-
-</AppNote>
+With nothing selected, it names the whole tab. The block is plain text in your message, nothing hidden. Your agent reads the <Per liveplanner="tab" all="elements" /> with the CLI, and its changes appear in the editor as you watch<Per liveplanner={<>; a change to the tab itself comes with an <strong>Undo</strong></>} all={<>, with an <strong>Undo</strong> on each</>} />.
 
 ## Stop or Unpair
 
-<AppNote app="livediagram">
-
-A workbench session lasts a working day and renews itself while the tool is open. To stop a tool for good, go to **Settings**, then **Developers**, **API Tokens**: it lists your **Paired workbenches**, each with what it may open (**One canvas at a time** or **Whole workspace**), and **Unpair** (which asks first) turns their open diagrams read-only straight away, until you allow the tool again. Revoking the token does the same for every tool it paired.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-A workbench session lasts a working day and renews itself while the tool is open. To stop a tool for good, go to **Settings**, then **Developers**, **API Tokens**: **Paired workbenches** lists each tool by name and address, with what it may open (**One plan at a time** or **Whole workspace**), and **Unpair** turns its open plans read-only straight away. Revoking the token, in the same place, does the same, within a few minutes, for every tool it paired.
-
-</AppNote>
-
-<AppNote app="livedocuments,livedesign">
-
-A workbench session lasts a working day and renews itself while the tool is open. To stop a tool for good, go to **Settings**, then **Developers**, **API Tokens**: it lists your **Paired workbenches**, each with what it may open (**One <Noun /> at a time** or **Whole workspace**), and **Unpair** turns their open <Noun plural /> read-only straight away. Revoking the token does the same for every tool it paired.
-
-</AppNote>
+A workbench session lasts a working day and renews itself while the tool is open. To stop a tool for good, go to **Settings**, then **Developers**, **API Tokens**: **Paired workbenches** lists each tool<ForApps app="liveplanner"> by name and address</ForApps>, with what it may open (**One <Noun /> at a time** or **Whole workspace**), and **Unpair**<ForApps app="livediagram"> (which asks first)</ForApps> turns its open <Noun plural /> read-only straight away<ForApps app="livediagram">, until you allow the tool again</ForApps>. Revoking the token<ForApps app="liveplanner">, in the same place,</ForApps> does the same<ForApps app="liveplanner">, within a few minutes,</ForApps> for every tool it paired.
 
 </ArticleLayout>

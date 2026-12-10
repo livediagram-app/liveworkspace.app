@@ -21,7 +21,10 @@ import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
-import { ChangesetRevealContext } from '@/components/canvas/ChangesetRevealOverlay';
+import {
+  ChangesetRevealContext,
+  RevealShowContext,
+} from '@/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusContext } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -29,7 +32,6 @@ import { documentGrant } from '@/lib/api/document-grants';
 import type { SheetLinkEvent } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';
-import { PresentationHost } from '@/components/canvas/PresentationHost';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { API_BASE } from '@/lib/api-client';
 import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoCopyParam';
@@ -73,8 +75,6 @@ import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockName
 import { useEditorUiScales } from '@liveworkspace/workbench/hooks/ui/useEditorUiScales';
 // Each major area fails on its own and reports which one it was (docs/specs/017-telemetry/telemetry.md).
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
-import { QuickStyleHost } from '@/components/canvas/QuickStyleHost';
-import { panelEnabled } from '@/lib/user-preferences';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { EditorFindHost } from '@/components/find/FindHost';
 import { KnowledgeViewAnchor, KnowledgeViewHost } from '@/components/ask/KnowledgeViewHost';
@@ -133,13 +133,6 @@ const TAB_DIALOGS = (
 const COLLABORATORS = (
   <AreaErrorBoundary area="Collaborators">
     <CollaboratorsHost />
-  </AreaErrorBoundary>
-);
-// Presenting (docs/specs/012-collaboration/presentation-mode.md) renders over everything and takes the keyboard.
-// Nothing at all when no deck is running.
-const PRESENTATION = (
-  <AreaErrorBoundary area="Presentation">
-    <PresentationHost />
   </AreaErrorBoundary>
 );
 const MODALS = (
@@ -239,7 +232,6 @@ export function EditorView() {
   // Which team the item is in, for every AI feature's source line (ai-keys.md "The source line").
   useAiSourceScope(ctx.documentTeamId ?? null, !!ctx.accountUserId);
   const {
-    slideDeck,
     activeId,
     activeTab,
     embedMode,
@@ -250,7 +242,6 @@ export function EditorView() {
     canvasTool,
     drag,
     accountUserId,
-    contextMenu,
     copying,
     documentId,
     documentShareable,
@@ -354,7 +345,6 @@ export function EditorView() {
     activeTab: ctx.activeId,
     selectTab,
     selectionStore: ctx.selectionStore,
-    deck: ctx.slideDeck,
   });
   // The Share legend's Offline stop takes the document offline, after Take Offline's confirm, for the person whose
   // Explorer menu would offer it: one who may share it (owner or joined team member), not through a link or the
@@ -421,9 +411,9 @@ export function EditorView() {
     );
 
   // The bars handle, at the canvas's top-right corner: only on a phone held sideways (CSS), and only
-  // where there are bars to fold (not in zen, an embed, the workbench frame or a running presentation).
+  // where there are bars to fold (not in zen, an embed or the workbench frame).
   const landscapeBarsHandle =
-    header && footer && slideDeck.presentingAt === null ? (
+    header && footer ? (
       <LandscapeBarsHandle shown={landscapeBars.shown} onToggle={landscapeBars.toggle} />
     ) : null;
 
@@ -524,7 +514,7 @@ export function EditorView() {
                           }
                           footer={footer}
                         >
-                          {(headerInColumn, footerInColumn, splitShowing) => (
+                          {(headerInColumn, footerInColumn) => (
                             <div
                               // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
                               data-editor-mode={ctx.editorMode.mode}
@@ -568,27 +558,28 @@ export function EditorView() {
                               >
                                 {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
                                 <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
-                                  {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                                  <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
-                                    {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
-                                    {/* Nor for a Community visitor (docs/specs/025-community/blueprints/community.md). */}
-                                    <CommentBadgesContext.Provider
-                                      value={!(embedMode && isReadOnly) && !sessionCommunity}
-                                    >
-                                      {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
-                                      {/* A connected file is never the open page (links-and-embeds.md): for the moment a load lands on one, before the editor moves to the nearest page, nothing is drawn or edited. */}
-                                      {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
-                                        <div className="min-h-0 flex-1 bg-slate-50 dark:bg-slate-950" />
-                                      ) : (
-                                        <SuppressElementIndicators when={embedMode}>
-                                          <EditorCanvasHost />
-                                        </SuppressElementIndicators>
-                                      )}
-                                    </CommentBadgesContext.Provider>
-                                  </AgentFocusContext.Provider>
+                                  <RevealShowContext.Provider value={ctx.showReveal}>
+                                    {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                    <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
+                                      {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
+                                      {/* Nor for a Community visitor (docs/specs/025-community/blueprints/community.md). */}
+                                      <CommentBadgesContext.Provider
+                                        value={!(embedMode && isReadOnly) && !sessionCommunity}
+                                      >
+                                        {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
+                                        {/* A connected file is never the open page (links-and-embeds.md): for the moment a load lands on one, before the editor moves to the nearest page, nothing is drawn or edited. */}
+                                        {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
+                                          <div className="min-h-0 flex-1 bg-slate-50 dark:bg-slate-950" />
+                                        ) : (
+                                          <SuppressElementIndicators when={embedMode}>
+                                            <EditorCanvasHost />
+                                          </SuppressElementIndicators>
+                                        )}
+                                      </CommentBadgesContext.Provider>
+                                    </AgentFocusContext.Provider>
+                                  </RevealShowContext.Provider>
                                 </ChangesetRevealContext.Provider>
                               </AreaErrorBoundary>
-                              {PRESENTATION}
                               {/* Version History (docs/specs/006-document/version-history.md): over the editor while open. */}
                               <AreaErrorBoundary area="VersionHistory">
                                 <VersionHistoryHost onSelectTab={selectTab} />
@@ -613,23 +604,6 @@ export function EditorView() {
                                 />
                               ) : null}
                               {footerInColumn}
-                              {/* Quick style panel (docs/specs/008-canvas/quick-style-panel.md): the most-used style choices beside
-              a selection. Stands down in zen / embeds / presenting and while an
-              element menu is open, which is the complete home of every setting. */}
-                              <AreaErrorBoundary area="QuickStyle">
-                                <QuickStyleHost
-                                  hidden={
-                                    // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
-                                    // no room for it next to the selection.
-                                    splitShowing ||
-                                    zenMode ||
-                                    embedMode ||
-                                    // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
-                                    !panelEnabled(userPreferences, 'quickStylePanelEnabled') ||
-                                    (contextMenu !== null && contextMenu.mode !== 'canvas')
-                                  }
-                                />
-                              </AreaErrorBoundary>
                               {/* Find and replace over the canvas (docs/specs/007-editor/find-and-replace.md). */}
                               <AreaErrorBoundary area="Search">
                                 <EditorFindHost

@@ -173,6 +173,22 @@ describe('itemPanelProps', () => {
       itemPanelProps(ctxOf({ cardLink: undefined }), card('a'), reads, close),
     ).not.toHaveProperty('onCopyLink');
   });
+
+  it('turns a built-in field on for the card’s type for an Editor alone (Work Tracker 1616)', () => {
+    const saveCatalogue = vi.fn<(next: { types: ItemTypeDef[] }) => void>();
+    const ctx = ctxOf({
+      itemTypes: {
+        catalogue: { version: 1, types: [{ ...story, fields: ['title', 'status'], custom: [] }] },
+        saveCatalogue,
+      } as never,
+    });
+    itemPanelProps(ctx, card('a'), reads, vi.fn()).onOfferField!('priority');
+    expect(saveCatalogue.mock.calls[0]![0].types[0]!.fields).toContain('priority');
+    expect(ctx.announce).toHaveBeenCalledWith('Priority added to Story cards');
+    expect(itemPanelProps(ctxOf({ canEdit: false }), card('a'), reads, vi.fn())).not.toHaveProperty(
+      'onOfferField',
+    );
+  });
 });
 
 describe('SessionCard', () => {

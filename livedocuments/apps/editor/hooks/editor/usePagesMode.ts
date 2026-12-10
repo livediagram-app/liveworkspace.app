@@ -39,10 +39,10 @@ import {
   type PagesModeKit,
   type PagesModeMeasure,
 } from '@liveworkspace/workbench/hooks/editor/usePagesMode';
-import { lastPageKey } from '@/lib/last-page';
+import { lastPageKey } from '@liveworkspace/workbench/lib/last-page';
 import { currentPageIdNow, setCurrentPageKind } from '@/lib/current-page-kind';
-import { useLastPage } from './useLastPage';
-import { textHasCaretIn, usePageSnap } from './usePageSnap';
+import { useLastPage } from '@liveworkspace/workbench/hooks/editor/useLastPage';
+import { textHasCaretIn, usePageSnap } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { getActiveArticle } from '@/lib/article/article-editor-store';
 import {
   cardInFrontOf,

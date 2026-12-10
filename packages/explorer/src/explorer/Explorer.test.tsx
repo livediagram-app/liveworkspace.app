@@ -148,19 +148,23 @@ describe('<Explorer>', () => {
     expect(await screen.findAllByText('New Canvas')).not.toHaveLength(0);
   });
 
-  it('offers each app’s New under All where the host passes newApps, and only the host’s under This app', async () => {
+  it('offers each app’s New in no app, where the host passes newApps, and only the host’s in an app', async () => {
+    const newApps = ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'] as const;
+    const first = renderExplorer(createFakeIndex(), { kind: 'folder', id: 'f9' }, { newApps });
+    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    expect(screen.queryByRole('menuitem', { name: /New Canvas/ })).toBeNull();
+    // The host's Create ends with New Project too, to liveworkspace's Start a Project.
+    expect(screen.getByRole('menuitem', { name: /^New Project/ }).getAttribute('href')).toMatch(
+      /\/kits$/,
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
+    expect(first.onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null });
+    first.unmount();
     const { onCreate } = renderExplorer(
       createFakeIndex(),
       { kind: 'folder', id: 'f9' },
-      {
-        newApps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
-      },
+      { newApps, inApp: false },
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
-    expect(screen.queryByRole('menuitem', { name: /New Canvas/ })).toBeNull();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
-    expect(onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null });
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
     const tiles = screen.getAllByRole('menuitem').map((m) => m.textContent);
     expect(tiles).toEqual([
@@ -169,33 +173,36 @@ describe('<Explorer>', () => {
       'New Documentlivedocuments',
       'New Designlivedesign',
       'New Subfolder',
+      'New ProjectA file in every app, connected',
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: /New Design/ }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null }, 'livedesign');
   });
 
-  it('shows every app’s items with their marks under All, each linking to its own app', async () => {
+  // Owner, 2026-12-09: no app filter. In an app the Explorer lists every app's items, each with its mark.
+  it('lists every app’s items in an app, each with its mark and linking to its own app, and draws no scope toggle', async () => {
     const index = createFakeIndex({
       items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' })],
     });
     renderExplorer(index, { kind: 'all' });
-    await waitFor(() => expect(rows()).toHaveLength(1));
-    expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).toMatchObject({
-      app: 'liveplanner',
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     await waitFor(() => expect(rows()).toHaveLength(2));
     expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).not.toHaveProperty(
       'app',
     );
+    expect(screen.queryByRole('group', { name: 'Which apps' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'All' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /All Apps/ })).toBeNull();
+    expect(document.querySelector('[data-header-scope]')).toBeNull();
     const flow = screen.getByRole('link', { name: 'Flow' });
     expect(flow.getAttribute('href')).toBe('https://livediagram.app/open/item-2');
     // The app's mark is its logo, the prism, in the app's accent: no letter.
     const mark = document.querySelector<HTMLElement>('[data-app-mark="livediagram"]')!;
     expect(mark.querySelector('svg')).toBeTruthy();
-    expect(mark.style.color).toBe('rgb(14, 165, 233)');
+    // The accent dresses the glyph only: the screen-reader words keep the text colour (the dark contrast audit).
+    expect(mark.querySelector('svg')!.parentElement!.style.color).toBe('rgb(14, 165, 233)');
+    expect(mark.style.color).toBe('');
     expect(mark.querySelector('[aria-hidden]')?.textContent).toBe('');
-    expect(localStorage.getItem('liveworkspace:explorer-filter:liveplanner')).toBe('all');
+    expect(document.querySelector('[data-app-mark="liveplanner"]')).toBeTruthy();
   });
 
   it('links an Inbox row to its app, item, tab and element', async () => {
@@ -222,7 +229,7 @@ describe('<Explorer>', () => {
       createdAt: 1,
       updatedAt: 2,
     });
-    renderExplorer(index, { kind: 'inbox' }, { viewerId: 'user_me', filter: 'all' });
+    renderExplorer(index, { kind: 'inbox' }, { viewerId: 'user_me' });
     // The first row is read in the pane beside the list; its Open goes to the place.
     await screen.findByRole('option', { name: /Review the intro/ });
     const link = screen.getByRole('link', { name: 'Open in livedocuments' });
@@ -262,7 +269,7 @@ describe('<Explorer>', () => {
     const index = createFakeIndex({
       items: [makeItem(1, { app: 'livediagram', kind: 'canvas' }), makeItem(2)],
     });
-    renderExplorer(index, { kind: 'all' }, { filter: 'all' });
+    renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows()).toHaveLength(2));
     fireEvent.click(screen.getByRole('button', { name: 'Menu for Item 1' }));
     expect(await screen.findByRole('menuitem', { name: 'Delete Canvas' })).toBeTruthy();
@@ -312,7 +319,7 @@ describe('<Explorer>', () => {
     const meter = document.querySelector<HTMLElement>('[data-days-left]')!;
     expect(meter.textContent).toBe('30 days left');
     expect(meter.hasAttribute('data-days-soon')).toBe(false);
-    expect(document.querySelector('[data-trash-intro]')?.textContent).toContain('1 plan');
+    expect(document.querySelector('[data-trash-intro]')?.textContent).toContain('1 file');
     expect(document.querySelector('[data-trash-intro]')?.textContent).not.toContain('this week');
     // The menu's words, and the name after them (the accessible name starts with what the button shows).
     expect(screen.getByRole('button', { name: 'Delete Forever: Item 1' }).textContent).toBe(
@@ -342,7 +349,7 @@ describe('<Explorer>', () => {
     expect(screen.getByText(/because it was empty/)).toBeTruthy();
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
     const intro = document.querySelector('[data-trash-intro]')!;
-    expect(intro.textContent).toContain('3 plans');
+    expect(intro.textContent).toContain('3 files');
     expect(intro.textContent).toContain('2 leaving soon');
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
@@ -358,7 +365,7 @@ describe('<Explorer>', () => {
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
   });
 
-  it('empties one space’s Trash of this app’s items only, the team’s too', async () => {
+  it('empties one space’s Trash of every app’s items, the team’s too', async () => {
     const at = Date.now();
     const index = createFakeIndex({
       items: [
@@ -369,18 +376,16 @@ describe('<Explorer>', () => {
     const { rerender } = renderExplorer(
       index,
       { kind: 'trash' },
-      { teams: [{ id: 'team_1', name: 'Design' }], filter: 'app' },
+      { teams: [{ id: 'team_1', name: 'Design' }] },
     );
     await screen.findByRole('heading', { name: 'My Work' });
     fireEvent.click(screen.getByRole('button', { name: 'Empty Trash: My Work' }));
     const confirm = screen.getByRole('dialog');
-    expect(within(confirm).getByText(/Every plan in your Trash is deleted for good/)).toBeTruthy();
+    expect(within(confirm).getByText(/Everything in your Trash is deleted for good/)).toBeTruthy();
     await act(async () => {
       fireEvent.click(within(confirm).getByRole('button', { name: 'Empty Trash' }));
     });
-    expect(index.calls.find((c) => c.method === 'emptyTrash')?.args).toEqual([
-      { app: 'liveplanner' },
-    ]);
+    expect(index.calls.find((c) => c.method === 'emptyTrash')?.args).toEqual([{}]);
     // The team's own Trash, in its Library.
     rerender(
       <Explorer
@@ -391,7 +396,6 @@ describe('<Explorer>', () => {
         itemHref={itemHref}
         onCreate={vi.fn()}
         teams={[{ id: 'team_1', name: 'Design' }]}
-        filter="app"
       />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: Design' }));
@@ -402,7 +406,7 @@ describe('<Explorer>', () => {
       );
     });
     expect(index.calls.filter((c) => c.method === 'emptyTrash')[1]?.args).toEqual([
-      { team: 'team_1', app: 'liveplanner' },
+      { team: 'team_1' },
     ]);
   });
 

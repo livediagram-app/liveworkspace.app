@@ -73,9 +73,9 @@ the header (`colourIsOpaque`).
   are the two blank templates, which hold no labels.
 - **A page's own paper.** An element on a page with a fill of its own (a solid, a gradient, an
   image) is drawn for that page, not for the viewer's chrome: its theme colours in the half whose surface matches
-  the page's (a light slide takes the light half, a dark one the dark half), its stock colours for that surface. A
-  layout placed on a light slide in Steel keeps its dark words in dark chrome, where the dark half's light ink would
-  sink into the slide. A label with no fill of its own sits on the page itself, so its words are drawn against the
+  the page's (a light page takes the light half, a dark one the dark half), its stock colours for that surface. A
+  layout placed on a light page in Steel keeps its dark words in dark chrome, where the dark half's light ink would
+  sink into the page. A label with no fill of its own sits on the page itself, so its words are drawn against the
   page as a box's are against its fill: where the half's ink would put them on the page below 4.5:1, and read worse
   than the stored ink does there, they keep the stored ink (a template's pale slate words on its dark cover once took
   the half's dark stroke, since a theme slot shared their colour, and vanished into the page). Elements on plain
@@ -90,9 +90,8 @@ the header (`colourIsOpaque`).
   Bold of white on a mid-tone fill is drawn with the darker fill).
 - Writing follows the writer: a new element takes the writer's half of the theme, and everyone else sees it in theirs.
   Picking a theme or a look applies it in the picker's half.
-- Everything that draws a tab for a person follows their half: the canvas, the Map, layer and slide thumbnails,
-  exports made from the editor, the palette's tile tint, the theme and look previews in Tab Style, and the quick
-  style swatches. Server-made images (thumbnails, the MCP's inline renders) have no viewer and draw what is stored.
+- Everything that draws a tab for a person follows their half: the canvas, layer thumbnails,
+  exports made from the editor, the palette's tile tint, and the theme and look previews in Knowledgebase Style. Server-made images (thumbnails, the MCP's inline renders) have no viewer and draw what is stored.
 
 ## No match prompt
 

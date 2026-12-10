@@ -215,8 +215,10 @@ export type AppItems = {
   // The person's Library in the app's API, which the Explorer on liveworkspace.app reads by the workspace token: their
   // images (`GET`/`POST`, `GET usage`, `GET`/`DELETE <id>`; the media service behind it) and their shape libraries
   // (`GET`, `PUT`/`DELETE <id>`, `GET <id>/previews` for every shape drawn as an SVG; a Durable Object behind it).
-  // Null where the app keeps none, and the Library leaves that page out.
-  imagesPath: string | null;
+  // Every app keeps images, so its Explorer reads them from its own API, never another app's, whose API would refuse
+  // its token (Work Tracker 1612). Shape libraries are null where the app keeps none, and the Library leaves that page
+  // out.
+  imagesPath: string;
   shapeLibrariesPath: string | null;
   // The person's own walkthroughs (`GET ?mine=1`, `GET <id>/media?d=`, `DELETE <id>?d=`; the media service behind it),
   // for the Library's Walkthroughs page (liveworkspace/docs/specs/006-media/walkthroughs.md "The Explorer's
@@ -322,7 +324,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     offlineConversions: true,
     offlineStore: { db: 'liveplanner-offline', store: 'projects' },
     sharePath: '/project/shared?s=',
-    imagesPath: null,
+    imagesPath: '/api/images',
     shapeLibrariesPath: null,
     walkthroughsPath: '/api/walkthroughs',
     libraryPath: null,
@@ -511,6 +513,7 @@ export function explorerSwitchHref(pathname: string, search = ''): ((site: Site)
 }
 
 export {
+  appItemHref,
   appOfAnyOrigin,
   appOfOrigin,
   appOrigins,

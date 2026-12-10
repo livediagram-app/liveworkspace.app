@@ -1,6 +1,7 @@
 // The new tab's one box (extension.md "New tab"): typing searches the workspace, with rows to search the web or go to
 // a typed address; Tab turns it into a question for AI, which opens in the side panel.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ASK_PENDING_KEY, type PendingAsk } from '../background/ask';
 import type { ItemView } from '../shared/types';
 import { WorkspaceIcon } from '../ui/AppIcon';
 import { useDebounced, useLoad } from '../ui/hooks';
@@ -28,12 +29,29 @@ export function choicesFor(text: string, items: ItemView[], asking: boolean): Ch
   ];
 }
 
+// This tab's window, read once the page opens: the side panel must be opened in the same moment as the key or click
+// that asks for it (Chrome drops the request once anything is awaited, or when the background opens it on our behalf).
+let windowId: number | undefined;
+void globalThis.chrome?.windows?.getCurrent?.()?.then(
+  (w) => (windowId = w.id),
+  () => undefined,
+);
+
+/** Ask AI with the question: held for the side panel (which takes it as it opens, or at once when it is open), and
+ *  the panel opened right away, in the person's own gesture. */
+export function askInPanel(question: string) {
+  const held: PendingAsk = { question, at: Date.now() };
+  void chrome.storage.session.set({ [ASK_PENDING_KEY]: held });
+  if (windowId === undefined || !chrome.sidePanel?.open) return void rpc.openAsk({ question });
+  chrome.sidePanel.open({ windowId }).catch(() => void rpc.openAsk({ question }));
+}
+
 export function pick(choice: Choice, text: string) {
   const q = text.trim();
   if (choice.kind === 'item') location.assign(choice.item.url);
   else if (choice.kind === 'go') location.assign(choice.url);
   else if (choice.kind === 'web') void chrome.search.query({ text: q, disposition: 'CURRENT_TAB' });
-  else void rpc.openAsk({ question: q });
+  else askInPanel(q);
 }
 
 export function AskBox({ team }: { team: string | null }) {
@@ -51,13 +69,18 @@ export function AskBox({ team }: { team: string | null }) {
     [text, results.data, asking],
   );
   useEffect(() => input.current?.focus(), []);
+  const toggle = () => {
+    setAsking((a) => !a);
+    setSelected(0);
+    input.current?.focus();
+  };
   const open = choices.length > 0;
 
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Tab' && !e.shiftKey && text.trim()) {
+    if (e.key === 'Tab' && !e.shiftKey) {
+      // Tab always switches, typed or not, as the chip says; Shift+Tab still leaves the box.
       e.preventDefault();
-      setAsking((a) => !a);
-      setSelected(0);
+      toggle();
     } else if (e.key === 'ArrowDown' && open) {
       e.preventDefault();
       setSelected((s) => Math.min(s + 1, choices.length - 1));
@@ -99,9 +122,18 @@ export function AskBox({ team }: { team: string | null }) {
           }
           className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400"
         />
-        <span className="shrink-0 rounded-md border border-slate-300 px-2 py-[3px] text-xs font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300">
-          {asking ? 'Tab to search' : 'Tab to ask AI'}
-        </span>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-pressed={asking}
+          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors ${asking ? 'border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200' : 'border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+        >
+          {asking ? <SearchIcon size={13} /> : <SparklesIcon size={13} />}
+          {asking ? 'Search instead' : 'Ask AI'}
+          <kbd className="rounded border border-current/30 px-1 font-sans text-[10px] opacity-70">
+            Tab
+          </kbd>
+        </button>
       </label>
       {open && (
         <div

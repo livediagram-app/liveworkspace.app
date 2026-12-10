@@ -12,7 +12,10 @@ import {
   type RoomHandlers,
 } from '@/lib/api-client';
 import { keepPlanGrantFresh, planGrant } from '@/lib/api/plan-grants';
-import { createPresenceCoalescer, type PresenceCoalescer } from './presence-coalescer';
+import {
+  createPresenceCoalescer,
+  type PresenceCoalescer,
+} from '@liveworkspace/workbench/lib/presence-coalescer';
 import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
@@ -103,6 +106,11 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     setSelfParticipant((prev) => (prev.key === key ? prev : { ...prev, key })),
   );
   const roomJoined = useEffectEvent(() => onRoomJoined());
+  // Who follows us (docs/specs/012-collaboration/follow-me-viewport.md "Who follows whom"), as the room tells us.
+  const roomFollowers = useEffectEvent((ids: string[]) => opts.setFollowerIds?.(ids));
+  const roomCardReleased = useEffectEvent((msg: { itemId: string; by: string }) =>
+    opts.receiveCardReleased?.(msg),
+  );
   // The room's handlers, as effect events: the socket opens once per project (the effect below), and each
   // message still runs against the current props, which is what a handler must see.
   const roomPresence = useEffectEvent(
@@ -119,6 +127,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       // Each peer's server-verified role, read when their drag preview arrives: only an editor's is
       // drawn (docs/specs/008-canvas/drag-preview.md).
       roleByPresenceRef.current = new Map(participants.map((p) => [p.id, p.role] as const));
+      // Who may author a reveal, by name and colour (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+      opts.receivePeers?.(participants, opts.selfParticipantRef.current.id);
       setLivePresence(presenceRows(participants, lastSeenRef.current, now));
       // Each arrival seeded, the colour a later joiner yields, and what goes with whoever left
       // (@liveworkspace/workbench/lib/room-presence).
@@ -207,8 +217,15 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
 
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
+      onFollowers: (ids) => roomFollowers(ids),
+      onCardReleased: (msg) => roomCardReleased(msg),
       onSourceChanged: (msg) => emitSourceChanged(msg),
-      onPresence: (participants, agents) => roomPresence(participants, agents),
+      onPresence: (participants, agents) => {
+        // Buffered packets from anyone who has left go before the roster prunes their state, so
+        // the next frame's flush cannot bring a departed peer's cursor back.
+        presence.prune(new Set(participants.map((p) => p.id)));
+        roomPresence(participants, agents);
+      },
       // Elements in a former stored shape from a peer loaded before a deploy are migrated
       // before anything applies them (docs/specs/006-project/stroke-points.md); an op that is not the
       // shape its kind promises is dropped first (room-op-shape.ts).

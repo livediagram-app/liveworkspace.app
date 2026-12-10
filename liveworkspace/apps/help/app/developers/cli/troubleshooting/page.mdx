@@ -1,0 +1,93 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'CLI Troubleshooting',
+  description:
+    'What a CLI error means and how to fix it: sign-in problems, a host it cannot reach, rate limits, conflicts, a closed pipe and an old package in the way.',
+  path: '/help/developers/cli/troubleshooting/',
+});
+
+<ArticleLayout
+  path="developers/cli/troubleshooting"
+  title="CLI Troubleshooting"
+  description="Sign-in problems, network and host errors, rate limits and the other errors the CLI can show."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+Every error the CLI prints names what was wrong and suggests one command that fixes it, and its exit code says what kind of problem it is ([Scripting the CLI: Output and Exit Codes](/help/developers/cli/scripting/#exit-codes)). Start with the hint; this page covers the rest.
+
+## Signing In
+
+**"Not signed in" (exit 4).** Run `liveworkspace auth status` to see what the CLI is using. Sign in with `liveworkspace auth login`, or set `LIVEWORKSPACE_TOKEN`. If you use a token variable, check it is set, and not empty, in the same shell, and that it starts with `lwt_`. A read-only token cannot write, and its writes exit 4 too. If you use profiles, each one needs its own sign-in.
+
+**"The token for profile … is no longer in this system's keychain" (exit 4).** The secret store lost it. Run `liveworkspace auth login` again.
+
+**`auth logout` says a token variable is set (exit 2).** The CLI did not create that token, so it will not revoke it. Unset the variable it names, or revoke the token in **Settings**, **Developers**, **API Tokens**.
+
+**The browser sign-in never finishes.** The terminal waits up to ten minutes for the page to call back to your own computer. On a remote machine or in a container the browser cannot reach it: run `liveworkspace auth login --device` and enter the code on any device. A device code also lasts ten minutes; run the command again for a new one.
+
+**A self-hosted server offers no browser or device sign-in.** Without its sign-in server, give it a token: `printf %s "$TOKEN" | liveworkspace auth login --with-token`. A server without accounts has no tokens at all, and the CLI says it cannot act there.
+
+[CLI Sign-In, Profiles and Privacy](/help/developers/cli/sign-in-profiles-and-privacy/) has which credential wins when several are set.
+
+## Network and Host Errors
+
+**"could not reach …" (exit 7).** The CLI could not connect to the host it names, and its hint links this page. Check your connection, then check the host is the one you meant: `liveworkspace auth status` shows it. A `--host`, a host variable (such as `LIVEDIAGRAM_HOST`) or a profile may be pointing at a local server that is not running. Exit 7 is also a server failure; retry in a little while.
+
+**"No profile …" or "--host and --profile" (exit 2).** The profile is not in `~/.config/liveworkspace/config.toml`, or you gave both options: give one. An empty `LIVEWORKSPACE_PROFILE=` counts as unset.
+
+**"Update required".** The host needs a newer CLI for writes. Run `npm install -g liveworkspace@latest`; reads keep working until you do.
+
+## Rate Limits
+
+**"Rate limited by the host; trying again in … s".** Your token went over its per-minute budget. The CLI waits and retries on its own, up to three times. If it still exits 6, wait a minute and run it again, or spread the work over more time. [Scripting the CLI](/help/developers/cli/scripting/#rate-limits-are-waited-out) has the limits.
+
+## Names, Conflicts and Values
+
+**"Ambiguous" or "not found" (exit 3).** The CLI lists what matched. Use more of the name, the start of the id, or paste the <Noun />'s link.
+
+**"Conflict" (exit 5).** Someone changed what you are changing since you read it, or is editing it right now. Read the tab again and redo your change; `--wait-held <seconds>` waits for someone who is mid-edit.
+
+<NotFor app="liveknowledge">
+
+[Making Changes with the CLI](/help/developers/cli/making-changes/#how-changes-stay-safe) explains how a change is checked against what you read.
+
+</NotFor>
+
+**A value is refused (exit 1).** The error lists the values that field accepts, and `schema` shows every field of every element kind.
+
+**"… is not an app" (exit 2).** After `liveworkspace`, name an app: `diagram`, `plan`, `doc`, `design` or `knowledge`, or use the app's own command, such as `livediagram`.
+
+## Pipes, Files and Output
+
+**The command exits 141 under `| head`.** That is expected: the reader closed the pipe early, and the CLI stops quietly as other shell tools do.
+
+**Nothing happens in CI.** The CLI never asks for input in a pipe. Set the token variable and pass every option the command needs.
+
+**`pull` refuses to overwrite my file.** The file has edits you have not pushed. `push` them, or `pull --force` to throw them away.
+
+**`push` says some changes were not pushed.** Only elements are pushed. Rename tabs or change themes with `tab rename` or in the app.
+
+**`skill install` writes nothing.** It needs `--to <dir>`, your agent's skills folder. Without it, it lists the usual ones.
+
+**The output is too long for my agent.** Add `--budget <n>` to a view, or use a narrower view such as `graph` or `find`.
+
+<AppNote app="livedocuments">
+
+**"… has no page …" (exit 3).** `tab render --page` was given a page the tab does not have. `livedocuments page ls` lists them.
+
+</AppNote>
+
+## Installing
+
+**npm says `livediagram` already exists.** You still have the old `@livediagram/cli` package, which installs a `livediagram` command too. Run `npm uninstall -g @livediagram/cli`, then `npm install -g liveworkspace`, then sign in again with `liveworkspace auth login`: the old package's sign-in does not carry over.
+
+**`liveworkspace` is not found after installing.** The CLI needs Node 22 or later. Check `node --version`, and that npm's global folder is on your `PATH`, or run it without installing as `npx liveworkspace`.
+
+## Still Stuck
+
+Add `--help` to the command (or put `help` in front of it), run it again with `LIVEWORKSPACE_DEBUG=1` to see what it does on stderr, or read the how-to with `guide <topic>`. If it still looks wrong, [contact us](/help/contact/) with the command, its exit code and the error it printed. Leave out your token: no one needs it, and `auth status` never shows it.
+
+</ArticleLayout>

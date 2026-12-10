@@ -38,7 +38,8 @@ Here: choose where to meet, then a livehuddle call about this <noun> opens in a 
 - **One call an item.** While a call about the item is live, pressing starts nothing new: the person joins that call.
 - **A Document Room with the item on its wall** (Work Tracker 1427). A Space made for the call is livehuddle's
   [Document Room](../../../../livehuddle/docs/specs/012-collaboration/virtual-office-template.md#document-room)
-  (`ITEM_CALL_TEMPLATE`, `document-room`): chairs facing a big wall Screen, and the item already on the Screen, each
+  (`ITEM_CALL_TEMPLATE`, `document-room`): a medium meeting room round one large table with a big wall Screen at its
+  head (Work Tracker 1608), and the item already on the Screen, each
   person seeing it with their own access. The index asks the template door for it with `screen: {app, itemId, name}`
   ([kits.md](kits.md) "The apps' door"). A call in a Calls Space leaves that Space as it is.
 - The call's tab is named for the item, so pressing Call or Join again brings the open call's tab to the front instead

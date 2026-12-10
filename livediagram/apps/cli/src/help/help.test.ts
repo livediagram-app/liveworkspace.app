@@ -38,8 +38,8 @@ describe('help', () => {
   it("shows a verb's usage, flags, examples and what it prints", () => {
     const view = verbHelp(VERBS.find((v) => v.id === 'tab.view')!);
     expect(view).toContain('Usage: livediagram tab view <doc> [flags]');
-    expect(view).toContain('  --budget <n>  Fit the view to about this many tokens');
-    expect(view).toContain('  --coarse  layout: rows instead of geometry');
+    expect(view).toMatch(/^ {2}--budget <n> +Fit the view to about this many tokens/m);
+    expect(view).toMatch(/^ {2}--coarse +layout: rows instead of geometry/m);
     expect(view).toContain('  --view <outline|graph|layout|comments|show|find>');
     expect(view).toContain('Prints: the view as the api serves it');
     expect(verbHelp(VERBS.find((v) => v.id === 'guide')!)).toContain(
@@ -72,8 +72,8 @@ describe('help for writes', () => {
     expect(verbHelp(VERBS.find((v) => v.id === 'element.set')!)).toContain(
       'Usage: livediagram element set <doc> <words…> [flags]',
     );
-    expect(verbHelp(VERBS.find((v) => v.id === 'changeset.apply')!)).toContain(
-      '  -f, --file <text>  The file to send, or - for stdin',
+    expect(verbHelp(VERBS.find((v) => v.id === 'changeset.apply')!)).toMatch(
+      /\n {2}-f, --file <text> +The file to send, or - for stdin\n/,
     );
     expect(topHelp()).toMatch(/\n {2}changeset +apply \(edit\), ls, show, revert\n/);
   });

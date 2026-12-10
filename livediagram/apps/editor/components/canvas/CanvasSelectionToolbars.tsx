@@ -41,6 +41,7 @@ import { libraryDraftOf } from '@/lib/library-draft';
 import { WEB_ROW_ACTION } from '@/lib/web-row-actions';
 import { flowchartStepToolbarFor } from '@/components/flowchart/flowchart-step-toolbar';
 import { SelectionPopover } from '@/components/canvas/SelectionPopover';
+import { openAiDraw, useAiDrawOffered } from '@/components/ai-draw/useAiDrawTool';
 import { useInsertionSlot } from '@/lib/insertion-preview';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { useElementTourOffer } from '@/lib/element-tour-offer';
@@ -94,6 +95,8 @@ export function CanvasSelectionToolbars({
   // come back the moment the drag ends.
   const insertionOpen = useInsertionSlot() !== null;
   const commentsShown = useCommentBadges();
+  // Edit with AI on the bars, while Draw with AI is offered here (useAiDrawTool).
+  const aiDraw = useAiDrawOffered();
   // While a selection is moved, resized or reshaped the toolbars stand down and stop measuring
   // (docs/specs/008-canvas/canvas-performance.md); they come back at the new place when it ends.
   const moving = selectionMoving(useCanvasGesture());
@@ -254,6 +257,7 @@ export function CanvasSelectionToolbars({
                 : undefined
             }
             onDuplicate={readOnly ? undefined : selected ? onDuplicateSelected : undefined}
+            onEditWithAi={readOnly || !selected || !aiDraw ? undefined : openAiDraw}
             // Intra-layer z-order (docs/specs/006-document/layers.md): stack within the element's own
             // band. The element menu's Bring to Front moves LAYERS; these
             // are the missing nudge for two things on the same one.
@@ -345,6 +349,7 @@ export function CanvasSelectionToolbars({
               allLocked={multiElements.every((el) => el.locked === true)}
               selectedElements={multiElements}
               onDuplicate={props.onDuplicateMultiSelected}
+              onEditWithAi={readOnly || !aiDraw ? undefined : openAiDraw}
               onSaveToLibrary={readOnly ? undefined : () => libraryDraftOf(multiElements)}
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}

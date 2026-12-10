@@ -48,12 +48,12 @@ Auto-Align is the gentle tidier. It rounds every boxed element's size to a 10 px
 - **Elements keep their proportions.** A square stays square; one drawn wide stays wide. An element whose aspect ratio you locked keeps its ratio.
 - **Running it again changes nothing.** Once a tab is tidy, running it moves nothing and a notice says the tab is already tidy.
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  - **Arrows follow their shapes.** An arrow attached to a shape stays attached as the shape snaps;
-  only loose arrow ends snap on their own. - **Locked elements stay put.** A [locked
-  element](/help/canvas/locking/) is not snapped. A circle, diamond or actor drawn square stays
-  square, so a flowchart's decision diamonds keep their shape.
-</AppNote>
+<NotFor app="livehuddle">
+
+- **Arrows follow their shapes.** An arrow attached to a shape stays attached as the shape snaps; only loose arrow ends snap on their own.
+- **Locked elements stay put.** A [locked element](/help/canvas/locking/) is not snapped. A circle, diamond or actor drawn square stays square, so a flowchart's decision diamonds keep their shape.
+
+</NotFor>
 
 <AppNote app="livediagram">
   A snap that would nudge a shape part-way out of the lane or frame it sits in is skipped too,
@@ -89,12 +89,10 @@ Auto-Align is the gentle tidier. It rounds every boxed element's size to a 10 px
   **Auto-align** at the bottom of the Tidy panel.
 </AppNote>
 
-If the result isn't what you wanted, one undo (⌘Z / Ctrl+Z) restores the previous positions exactly. Auto-Align needs edit access.
+If the result isn't what you wanted, one undo (⌘Z / Ctrl+Z) restores the previous positions exactly. Auto-Align needs edit access.<NotFor app="livehuddle"> It leaves a locked tab alone.</NotFor>
 
 <AppNote app="livediagram,livedesign,livedocuments">
-  It leaves a locked tab alone.
-
-**When to use it instead of Auto Layout.** Reach for Auto-Align when the tab already looks right and you just want it crisp: rows that should share a baseline, columns that should share an edge, shapes that should be the same size. If instead your shapes have no real layout, or you want positions computed from how shapes are connected, use [Auto Layout](/help/tools/layout-cleanup/auto-layout/) instead. Auto Layout already lands every shape's centre on the grid, so its result needs no Auto-Align afterwards.
+  **When to use it instead of Auto Layout.** Reach for Auto-Align when the tab already looks right and you just want it crisp: rows that should share a baseline, columns that should share an edge, shapes that should be the same size. If instead your shapes have no real layout, or you want positions computed from how shapes are connected, use [Auto Layout](/help/tools/layout-cleanup/auto-layout/) instead. Auto Layout already lands every shape's centre on the grid, so its result needs no Auto-Align afterwards.
 
 </AppNote>
 

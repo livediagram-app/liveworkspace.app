@@ -1,4 +1,4 @@
-name: E2E (one product)
+name: E2E (One Product)
 
 # One product's end-to-end suites, as its own repository's e2e workflow ran them (each product's
 # docs/specs/003-system-architecture/e2e-smoke.md), called by e2e.yml for each product a change

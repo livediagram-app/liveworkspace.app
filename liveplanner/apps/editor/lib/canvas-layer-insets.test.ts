@@ -430,6 +430,7 @@ describe('bannerInset', () => {
     expect(measureCanvasChrome(main!, true, memo)).toEqual({
       insets: { top: 188 - 80 + BANNER_GAP_PX, right: 0, bottom: 0, left: 0 },
       band: null,
+      banner: true,
     });
     expect(memo.banded).toBe(false);
     // A Dashboard's page (no band) moves below them too.

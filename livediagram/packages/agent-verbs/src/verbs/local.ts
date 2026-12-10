@@ -344,15 +344,16 @@ const pictureOutput = z.object({ lines: z.array(z.string()) });
 
 export const tabRender = defineVerb({
   id: 'tab.render',
-  summary: 'A picture of a tab, as PNG or SVG',
+  summary: 'A tab as PNG, SVG or Mermaid',
   description:
-    'Writes a tab as the shared renderer draws it, to --png or --svg (one of them), at scale 1. Prints the path, its size in pixels and in KB.',
+    'Writes a tab as the shared renderer draws it, to --png or --svg, at scale 1, or its boxes and arrows as a Mermaid flowchart to --mermaid (- prints it); one of them. Prints the path and its size.',
   behaviour: 'read',
   local: true,
   input: z.object({
     doc: z.string().describe('A name, id prefix or livediagram URL'),
     tab: z.string().optional().describe('A tab name or id prefix; the first tab when omitted'),
     ...pictureFlags,
+    mermaid: z.string().optional().describe('Write a Mermaid flowchart here, or - for stdout'),
   }),
   output: pictureOutput,
   text: ({ lines }) => lines,
@@ -360,9 +361,9 @@ export const tabRender = defineVerb({
     positionals: ['doc'],
     examples: [
       'livediagram tab render "Shop" --png shop.png',
-      'livediagram tab render 3f9c --tab Flow --svg flow.svg',
+      'livediagram tab render 3f9c --tab Flow --mermaid flow.mmd',
     ],
-    prints: '<path>  <width>×<height> · <n> KB',
+    prints: '<path>  <width>×<height> · <n> KB; for --mermaid -, the Mermaid',
   },
 });
 

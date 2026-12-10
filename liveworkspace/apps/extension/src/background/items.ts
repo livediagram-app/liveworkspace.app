@@ -2,13 +2,51 @@
 // Starred (the Explorer's pins), Shared With Me, one item, and its preview.
 import type { EventType, HomeDash, Item } from '@liveworkspace/index-client';
 import { isAppName, type AppName } from '@liveworkspace/sites';
-import { itemUrl } from '../shared/apps';
-import type { Appearance, ItemView, LiveCall } from '../shared/types';
+import { itemUrl, shareLinkUrl } from '../shared/apps';
+import type { ActivityView, Appearance, ItemView, LiveCall } from '../shared/types';
 import { fromIndex, type Api } from './api';
 
 export const SEARCH_LIMIT = 12;
 export const RECENT_LIMIT = 12;
 const PREVIEWS_KEPT = 80;
+// Kept pictures across restarts: the Cache API, pruned oldest first past this many.
+const PREVIEWS_STORED = 300;
+const PREVIEW_CACHE = 'lw-previews';
+const PRUNE_EVERY = 25;
+let storedSincePrune = 0;
+
+const toDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+/** Pictures by their versioned address; quietly a no-op where the Cache API is missing (tests). */
+export const previewStore = {
+  async get(url: string): Promise<string | null> {
+    if (typeof caches === 'undefined') return null;
+    try {
+      const hit = await (await caches.open(PREVIEW_CACHE)).match(url);
+      return hit ? await hit.text() : null;
+    } catch {
+      return null;
+    }
+  },
+  async put(url: string, svg: string) {
+    if (typeof caches === 'undefined') return;
+    try {
+      const cache = await caches.open(PREVIEW_CACHE);
+      await cache.put(url, new Response(svg, { headers: { 'content-type': 'image/svg+xml' } }));
+      // Pruned now and then, not on every picture: listing the keys reads the whole store.
+      if (++storedSincePrune < PRUNE_EVERY) return;
+      storedSincePrune = 0;
+      const keys = await cache.keys();
+      for (const old of keys.slice(0, Math.max(0, keys.length - PREVIEWS_STORED)))
+        await cache.delete(old);
+    } catch {
+      // Full or unavailable: it is fetched again next time.
+    }
+  },
+  async clear() {
+    if (typeof caches !== 'undefined') await caches.delete(PREVIEW_CACHE).catch(() => false);
+  },
+};
 
 type Dash = Pick<HomeDash, 'live' | 'calls'> | undefined;
 
@@ -52,6 +90,9 @@ export const EVENT_WORDS: Partial<Record<EventType, string>> = {
   action_assigned: 'assigned an action',
   action_done: 'finished an action',
 };
+
+/** The most History lines the side panel shows at once. */
+export const HISTORY_LIMIT = 30;
 
 // `me` names the signed-in person, so their own change reads as "You".
 export function createItems(api: Api, me: () => Promise<string | null> = async () => null) {
@@ -103,6 +144,37 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
       else await api.index.unpinItem(arg.id).catch(fromIndex);
     },
 
+    /**
+     * A share link at `level` to hand someone (extension.md "Item menu"): one of the item's live links at that level
+     * for its every tab when there is one, else a new one. Only someone who may share the item gets one.
+     */
+    async shareLink(arg: { id: string; level: 'view' | 'edit' }): Promise<string> {
+      const { links } = await api.index.listShareLinks(arg.id).catch(fromIndex);
+      const now = Date.now();
+      const held = links.find(
+        (l) =>
+          l.level === arg.level &&
+          l.tabId === null &&
+          !l.public &&
+          (l.expiresAt === null || l.expiresAt > now),
+      );
+      const link =
+        held ??
+        (await api.index.createShareLink(arg.id, { level: arg.level }).catch(fromIndex)).link;
+      const read = await api.index.getItem(arg.id).catch(fromIndex);
+      const app = read.item.app;
+      if (!isAppName(app)) throw new Error('This item can’t be shared from here');
+      return shareLinkUrl(app, link.code);
+    },
+
+    /** To the Trash (restored from there for its space's time); `restore` takes it back. */
+    async trash(arg: { id: string }) {
+      await api.index.deleteItem(arg.id).catch(fromIndex);
+    },
+    async restore(arg: { id: string }) {
+      await api.index.restoreItem(arg.id).catch(fromIndex);
+    },
+
     async shared() {
       const page = await api.index.listShared({ limit: RECENT_LIMIT }).catch(fromIndex);
       return views(
@@ -123,10 +195,14 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
       if (held) return held;
       const read = (async () => {
         const url = `${api.workspace()}/api/previews/items/${encodeURIComponent(arg.id)}?v=${arg.v}&appearance=${arg.appearance}`;
+        // Kept past the worker's sleep: a version's picture never changes, so a kept one is shown without asking.
+        const kept = await previewStore.get(url);
+        if (kept !== null) return toDataUrl(kept);
         const res = await api.raw(url);
         if (!res.ok) return null;
         const svg = await res.text();
-        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        void previewStore.put(url, svg);
+        return toDataUrl(svg);
       })();
       previews.set(key, read);
       read.catch(() => previews.delete(key));
@@ -147,6 +223,32 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
             at: event.occurredAt,
           }
         : null;
+    },
+
+    /** The item's recent History, newest first, in words: what the side panel shows beside an open item. */
+    async history(arg: { id: string; limit?: number }): Promise<ActivityView[]> {
+      const limit = Math.min(Math.max(arg.limit ?? HISTORY_LIMIT, 1), HISTORY_LIMIT);
+      const [page, self] = await Promise.all([
+        api.index.itemHistory(arg.id, { limit }).catch(fromIndex),
+        me().catch(() => null),
+      ]);
+      return (page.events ?? []).map((event) => {
+        const detail = event.detail ?? {};
+        const agent = detail.agent ?? null;
+        const mine = !agent && Boolean(self) && event.actorId === self;
+        return {
+          id: event.id,
+          who: agent ?? (mine ? 'You' : (event.actorName ?? 'Someone')),
+          self: mine,
+          what: EVENT_WORDS[event.type] ?? 'changed it',
+          text:
+            detail.text ??
+            (event.type === 'renamed' && detail.from ? `was “${detail.from}”` : null) ??
+            detail.action ??
+            null,
+          at: event.occurredAt,
+        };
+      });
     },
   };
 }

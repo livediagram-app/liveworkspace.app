@@ -143,7 +143,8 @@ found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`tr
 
 - **Catalogue**: `MCP_TOOL_VERBS` (packages/agent-verbs `verbs/mcp-tools.ts`), the page tools first:
   `get_context`, `list_pages`, `search_pages`, `read_page`, `report_gap`, `create_page`, `suggest_edit`,
-  `write_page`, `move_page`, then approval and a page's comments (`request_approval`, `list_page_comments`,
+  `write_page`, `move_page`, the page Trash (`trash_page`, `list_page_trash`, `restore_page`, apps/mcp
+  `page-trash-tools.ts`), then approval and a page's comments (`request_approval`, `list_page_comments`,
   `change_page_comments`, apps/mcp `page-feedback-tools.ts`); then `find_documents`, `create_document`, `rename_document`, `share_document`,
   `archive_document`, `unarchive_document`, `delete_document`, `restore_document`, `list_trash`,
   `list_templates`, `list_images`, `upload_image`, `delete_image`, `list_threads`, `change_threads`.
@@ -152,6 +153,17 @@ found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`tr
 - **Calls to the api, measured in `knowledge-tools.test.ts`**: one for each of the nine. `rename_document` and
   `delete_document` with `page` make two (the page tree, then the write). `create_document` makes one for the
   knowledgebase and its pages together.
+- **The page Trash** (Work Tracker 1626): `trash_page` is one `POST trash/<page>` (the page by id or title, resolved
+  by the api's `pageNamed`; `409 page_ambiguous` names each id) answering the ids that moved and the subpage count;
+  `list_page_trash` one `GET trash`; `restore_page` reads `GET trash` and resolves the page among the rows and their
+  subpages (`pageRowNamed` with the Trash as its place), then `POST trash/<page>/restore`. `delete_document` with a
+  page goes through `POST trash/<page>` too, and answers `pages`. No tool sends `DELETE trash...`.
+- **Answers follow AI Editing** (Work Tracker 1625): the api's `aiWrite` (`aiWriteFor` in
+  `apps/api/src/routes/agent-write-gate.ts`: `writesPages`, then a token's `write` scope and `agentMayRewrite`, the
+  write gate's own rule without its log line) rides `GET pages/<tab>` and `POST pages`; `read_page` and
+  `create_page` answer it as `direct_write`, and `change-next.ts` (`createdNext`, `changeNext`) names
+  `write_page` where it is true and `suggest_edit` where it is false or absent. `create_page`'s `next` calls the page
+  live and its `never-verified` a verification status.
 - **Defaults**: `read_page` asks for 6,000 characters (`READ_PAGE_DEFAULT_CHARS`); `search_pages` answers 8
   results of the api's 20 (`SEARCH_DEFAULT_LIMIT`); `list_pages` 100 rows (`LIST_PAGES_DEFAULT_LIMIT`), with
   `under`, `limit`, `offset`. What is left out is counted (`left_out`, `more`) and every answer's `next` names the
@@ -236,18 +248,21 @@ every tool does.
 
 ## Testing
 
-| Rule                                                                 | Test                                                                                       |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Scopes by token kind and role alone                                  | `packages/api-schema/src/agent-scopes.test.ts`                                             |
-| An Editor's agent under each AI Editing level; Viewer, read-only     | `apps/api/src/routes/agent-writes.test.ts`                                                 |
-| Suggest, accept, dismiss by role; stale; the cap; the prune          | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                  |
-| The agent routes by role and scope; a page by title; `page_verified` | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
-| `page_review_due`; Connected Agents per role; the hourly write       | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
-| The card's chips under each level, no menu, the AI Editing line      | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`          |
-| Sections, cuts and passages                                          | `packages/knowledge/src/page-markdown.test.ts`                                             |
-| One request a tool, the name sent, trust fields, sizes, refusals     | `apps/mcp/src/knowledge-tools.test.ts`                                                     |
-| `review_period` said once; no tool takes a review interval           | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts` |
-| The client's name                                                    | `packages/mcp-kit/src/agent-name.test.ts`                                                  |
-| The tools' words and shapes                                          | `packages/agent-verbs/src/verbs/mcp-tools.test.ts`, `mcp/schema.test.ts`                   |
-| The CLI's commands                                                   | `packages/agent-verbs/src/verbs/knowledge.test.ts`                                         |
-| Export, import, the zip reader                                       | `apps/cli/src/commands/knowledge-files.test.ts`, `zip-reader.test.ts`                      |
+| Rule                                                                  | Test                                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Scopes by token kind and role alone                                   | `packages/api-schema/src/agent-scopes.test.ts`                                             |
+| An Editor's agent under each AI Editing level; Viewer, read-only      | `apps/api/src/routes/agent-writes.test.ts`                                                 |
+| Suggest, accept, dismiss by role; stale; the cap; the prune           | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                  |
+| The agent routes by role and scope; a page by title; `page_verified`  | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
+| `page_review_due`; Connected Agents per role; the hourly write        | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
+| The card's chips under each level, no menu, the AI Editing line       | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`          |
+| Sections, cuts and passages                                           | `packages/knowledge/src/page-markdown.test.ts`                                             |
+| One request a tool, the name sent, trust fields, sizes, refusals      | `apps/mcp/src/knowledge-tools.test.ts`                                                     |
+| `review_period` said once; no tool takes a review interval            | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts` |
+| The client's name                                                     | `packages/mcp-kit/src/agent-name.test.ts`                                                  |
+| `aiWrite` under each AI Editing level and role; agrees with the write | `apps/api/src/routes/ai-write-answer.test.ts`                                              |
+| Answers and next steps under each AI Editing level                    | `apps/mcp/src/ai-editing-answers.test.ts`                                                  |
+| The page Trash tools; no delete forever                               | `apps/mcp/src/page-trash-tools.test.ts`, `apps/api/src/routes/page-trash-routes.test.ts`   |
+| The tools' words and shapes                                           | `packages/agent-verbs/src/verbs/mcp-tools.test.ts`, `mcp/schema.test.ts`                   |
+| The CLI's commands                                                    | `packages/agent-verbs/src/verbs/knowledge.test.ts`                                         |
+| Export, import, the zip reader                                        | `apps/cli/src/commands/knowledge-files.test.ts`, `zip-reader.test.ts`                      |

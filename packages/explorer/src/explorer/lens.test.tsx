@@ -135,7 +135,7 @@ describe('the filter lens', () => {
   it('says when nothing matches, names the words it could not read, and clears from there', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { title: 'Road map' })] });
     renderRouted(index, { kind: 'all', q: 'zzz colour:red' });
-    expect(await screen.findByText('No plans match these filters')).toBeTruthy();
+    expect(await screen.findByText('No files match these filters')).toBeTruthy();
     expect(
       screen.getByText('“\u2068colour:red\u2069” isn’t a filter, so it’s searched as text.'),
     ).toBeTruthy();
@@ -185,18 +185,14 @@ describe('the filter lens', () => {
     expect(screen.getByRole('button', { name: 'Template, any' })).toBeTruthy();
   });
 
-  it('offers Opens in while every app shows, narrowing by the app an item opens in', async () => {
+  it('offers Opens in, in an app too, narrowing by the app an item opens in', async () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, { title: 'A plan', app: 'liveplanner' }),
         makeItem(2, { title: 'A canvas', app: 'livediagram' }),
       ],
     });
-    const { onLensSelected, unmount } = renderRouted(
-      index,
-      { kind: 'all' },
-      { filter: 'all', onFilterChange: () => {} },
-    );
+    const { onLensSelected } = renderRouted(index, { kind: 'all' });
     await waitFor(() => expect(titles()).toHaveLength(2));
     fireEvent.click(screen.getByRole('button', { name: 'Opens in, any' }));
     const listbox = await screen.findByRole('listbox', { name: 'Opens in' });
@@ -204,11 +200,6 @@ describe('the filter lens', () => {
     expect(onLensSelected).toHaveBeenCalledWith('OpensIn');
     await waitFor(() => expect(titles()).toEqual(['A canvas']));
     expect(lastList(index)).toMatchObject({ apps: ['livediagram'] });
-    unmount();
-    // Held to the host's own app, there is no Opens in chip.
-    renderRouted(index, { kind: 'all' }, { filter: 'app', onFilterChange: () => {} });
-    await screen.findByRole('button', { name: 'Edited, any' });
-    expect(screen.queryByRole('button', { name: 'Opens in, any' })).toBeNull();
   });
 
   it('announces how many are left once a changed lens has loaded', async () => {
@@ -224,12 +215,99 @@ describe('the filter lens', () => {
         await vi.advanceTimersByTimeAsync(500);
       });
       await waitFor(() =>
-        expect(screen.getAllByRole('status').some((s) => s.textContent === 'No plans match')).toBe(
+        expect(screen.getAllByRole('status').some((s) => s.textContent === 'No files match')).toBe(
           true,
         ),
       );
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+// One toolbar row (Work Tracker 1607): the chips at its left, the layout switch, Help and Create at its right.
+describe('the toolbar row', () => {
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+
+  const toolbar = () => document.querySelector<HTMLElement>('[data-pane-toolbar]');
+  const row = () => toolbar()!.firstElementChild as HTMLElement;
+
+  it('puts the chips on the left of the controls’ row, and setting or clearing a filter moves nothing', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1, { title: 'Fresh', updatedAt: Date.now() })],
+    });
+    renderRouted(index, { kind: 'all' });
+    await waitFor(() => expect(titles()).toHaveLength(1));
+    const chips = screen.getByRole('group', { name: 'Filters' });
+    const slot = chips.closest<HTMLElement>('[data-lens-slot]')!;
+    const controls = row().querySelector<HTMLElement>('[data-pane-controls]')!;
+    // Both in the one row, the chips first (left), the controls after them (right), the layout switch among them.
+    expect(slot.parentElement).toBe(row());
+    expect(controls.parentElement).toBe(row());
+    const children = [...row().children];
+    expect(children.indexOf(slot)).toBeLessThan(children.indexOf(controls));
+    expect(within(controls).getByRole('group', { name: 'View mode' })).toBeTruthy();
+    expect(
+      controls.querySelector('button[aria-haspopup="menu"], button[aria-label^="New"]'),
+    ).not.toBeNull();
+    // The chips take what is left and scroll in it; the controls never shrink, so a chip never runs under Create.
+    expect(slot.className).toContain('min-w-0');
+    expect(slot.className).toContain('flex-1');
+    expect(controls.className).toContain('shrink-0');
+    // My Work's page names the space, so there is no title line: the row is the whole header.
+    expect(document.querySelector('[data-pane-title]')).toBeNull();
+    // Below `sm` the chips take their own line under the controls, by width alone.
+    expect(slot.className).toContain('max-sm:basis-full');
+    expect(slot.className).toContain('max-sm:order-3');
+    expect(controls.className).toContain('max-sm:order-2');
+
+    const shape = () => [...row().children].map((child) => child.className);
+    const before = shape();
+    fireEvent.click(screen.getByRole('button', { name: 'Edited, any' }));
+    const listbox = await screen.findByRole('listbox', { name: 'Edited' });
+    fireEvent.click(within(listbox).getByRole('option', { name: /Last 7 days/ }));
+    expect(await screen.findByRole('button', { name: 'Edited: Last 7 days' })).toBeTruthy();
+    expect(shape()).toEqual(before);
+    fireEvent.mouseDown(document.body);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(await screen.findByRole('button', { name: 'Edited, any' })).toBeTruthy();
+    expect(shape()).toEqual(before);
+  });
+
+  it('keeps a folder’s title on its own line above the row', async () => {
+    const index = createFakeIndex({
+      folders: [folder('f1', 'Top')],
+      items: [makeItem(1, { title: 'Top plan', folderId: 'f1' })],
+    });
+    renderRouted(index, { kind: 'folder', id: 'f1' });
+    await waitFor(() => expect(titles()).toEqual(['Top plan']));
+    const title = document.querySelector<HTMLElement>('[data-pane-title]')!;
+    expect(within(title).getByRole('heading', { name: 'Top' })).toBeTruthy();
+    expect(title.parentElement).toBe(row());
+    expect(title.className).toContain('basis-full');
+    // On a phone the title shares the controls' line, the chips under both.
+    expect(title.className).toContain('max-sm:order-1');
+    expect(
+      within(row()).getByRole('group', { name: 'Filters' }).closest('[data-lens-slot]'),
+    ).not.toBeNull();
+  });
+
+  it('says the words it could not read under the row, not in it', async () => {
+    // The unread word is searched as text, so a title holding it still matches and the list isn't empty.
+    const index = createFakeIndex({ items: [makeItem(1, { title: 'Swatch colour:red' })] });
+    renderRouted(index, { kind: 'all', q: 'colour:red' });
+    await waitFor(() => expect(titles()).toEqual(['Swatch colour:red']));
+    const issues = document.querySelector<HTMLElement>('[data-lens-issues]')!;
+    expect(issues.textContent).toContain('colour:red');
+    expect(toolbar()!.contains(issues)).toBe(true);
+    expect(row().contains(issues)).toBe(false);
+  });
+
+  it('leaves a list with no chips (the Trash) its controls on the right, with no chip row', async () => {
+    const index = createFakeIndex({ items: [makeItem(1, { title: 'Gone', trashedAt: 1 })] });
+    renderRouted(index, { kind: 'trash' });
+    expect(await screen.findByText('Gone')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Filters' })).toBeNull();
+    expect(toolbar()).toBeNull();
   });
 });

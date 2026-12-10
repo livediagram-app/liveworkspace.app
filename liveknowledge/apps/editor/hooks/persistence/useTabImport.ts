@@ -40,18 +40,12 @@ export function remintTabElements<T extends Pick<Tab, 'elements'>>(tab: T): T {
 
 // The text formats open the paste panel; the file formats (docs/specs/020-import-export/office-import.md) the file panel.
 export type TextImportFormat = 'json' | 'markdown';
-export type FileImportFormat = 'word' | 'powerpoint';
+export type FileImportFormat = 'word';
 export type ImportFormat = TextImportFormat | FileImportFormat;
 
-/** Where a Word or PowerPoint import is up to, for the file panel's stage line. */
+/** Where a Word import is up to, for the file panel's stage line. */
 export type FileImportStage =
   { stage: 'reading' } | { stage: 'images'; done: number; total: number };
-
-/** A slide page's speaker notes and hidden flag, for the Slide Deck. */
-type ImportedSlides = (
-  tabId: string,
-  slides: { pageId: string; notes?: string; hidden?: true }[],
-) => void;
 
 type TabImportDeps = {
   tabs: Tab[];
@@ -70,8 +64,6 @@ type TabImportDeps = {
   // Whose gallery an import's images go to, and the open document (an Offline Mode one embeds them).
   ownerId: string;
   documentId: string | null;
-  // Hands an imported deck's speaker notes and hidden slides to the Slide Deck.
-  onSlidesImported?: ImportedSlides;
 };
 
 export function useTabImport({
@@ -86,7 +78,6 @@ export function useTabImport({
   noteImport,
   ownerId,
   documentId,
-  onSlidesImported,
 }: TabImportDeps) {
   // Replace the ACTIVE tab's content with an imported tab — its
   // elements + theme/background, keeping the tab's own id and name.
@@ -161,9 +152,9 @@ export function useTabImport({
     return importTextIntoActiveTab(format, picked.text, 'file');
   };
 
-  // Import a Word or PowerPoint FILE into the active tab (docs/specs/020-import-export/office-import.md): read in the
-  // browser by the lazily loaded reader, its images stored through the import image pipeline, then the same single
-  // undo step as every import. A deck's notes and hidden slides go to the Slide Deck. Never throws.
+  // Import a Word FILE into the active tab (docs/specs/020-import-export/office-import.md): read in the browser by the
+  // lazily loaded reader, its images stored through the import image pipeline, then the same single undo step as
+  // every import. Never throws.
   const importFileIntoActiveTab = async (
     format: FileImportFormat,
     file: File,
@@ -191,8 +182,7 @@ export function useTabImport({
       return { status: 'error', error: officeErrorMessage(result.failure, format, result.count) };
     }
     replaceActiveTabContent(result.tab);
-    if (result.slides) onSlidesImported?.(activeId, result.slides);
-    track('Tab', 'Imported', format === 'word' ? 'Word' : 'PowerPoint');
+    track('Tab', 'Imported', 'Word');
     return result.failures.length > 0
       ? { status: 'done', failures: result.failures }
       : { status: 'done' };

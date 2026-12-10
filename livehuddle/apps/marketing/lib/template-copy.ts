@@ -146,7 +146,7 @@ export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
   },
   'document-room': {
     useFor:
-      'Meeting round one file shown live on a big wall screen, with two rows of chairs facing it.',
+      'Meeting round one file shown live on a big wall screen, round a long table with chairs close round it.',
     usedBy: 'Teams reviewing a plan, a design or a report together.',
   },
   classroom: {

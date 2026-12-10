@@ -18,7 +18,7 @@ export const metadata = helpMetadata({
 >
 
 <AppNote app="livedesign">
-  The Map is for a canvas without pages. Every <AppName /> tab is laid out as pages, so the Map
+  The Map is for a canvas without pages. Every livedesign tab is laid out as pages, so the Map
   never shows: [Contents](/help/pages/working-with-pages/#contents) lists the pages instead, and the
   [zoom controls](/help/user-interface/zoom-controls/) frame the page nearest the middle.
   [Settings](/help/user-interface/settings/) still lists **Panels › Map**, but its rows have no
@@ -26,7 +26,7 @@ export const metadata = helpMetadata({
 </AppNote>
 
 <AppNote app="livedocuments">
-  Some canvas apps keep a zoomed-out **Map** of the whole canvas in a corner. <AppName /> doesn't show one: every tab is laid out in [pages](/help/pages/working-with-pages/), and the pages themselves are the overview.
+  Some canvas apps keep a zoomed-out **Map** of the whole canvas in a corner. livedocuments doesn't show one: every tab is laid out in [pages](/help/pages/working-with-pages/), and the pages themselves are the overview.
 
 **Finding your way round a tab.**
 
@@ -35,7 +35,7 @@ export const metadata = helpMetadata({
 - **Fit** in the bottom-right corner fits the page you are nearest. The [zoom controls](/help/user-interface/zoom-controls/) zoom in and out.
 - With nothing selected, the **arrow keys** move to the next or previous page.
 
-**The Map settings.** [Settings](/help/user-interface/settings/) still lists **Panels › Map** (**Enable Map**, **Dim Outside the View** and **Map Size**). Because a <AppName /> tab always has pages, the Map never shows and these rows have no effect.
+**The Map settings.** [Settings](/help/user-interface/settings/) still lists **Panels › Map** (**Enable Map**, **Dim Outside the View** and **Map Size**). Because a livedocuments tab always has pages, the Map never shows and these rows have no effect.
 
 </AppNote>
 
@@ -43,10 +43,8 @@ export const metadata = helpMetadata({
   Once a canvas holds a few elements, the **Map** in the bottom-left corner keeps the whole thing
   in view. It draws a zoomed-out miniature of every element in its real colours (labels left
   out), with a coloured rectangle marking the part of the canvas you're currently looking at, so you
-  always know where you are and what's off-screen.
+  always know where you are and what's off-screen. Arrows are drawn too.
 </AppNote>
-
-<AppNote app="livediagram">Arrows are drawn too.</AppNote>
 
 <Figure
   app="livediagram"
@@ -64,28 +62,17 @@ export const metadata = helpMetadata({
 
 The view box updates live as you pan and zoom by any means, so the Map doubles as a constant "you are here" indicator.
 
-</AppNote>
-
-<AppNote app="livediagram">
-  The shapes use their real outlines (a circle reads as a circle), and arrows show as connecting
+The shapes use their real outlines (a circle reads as a circle), and arrows show as connecting
   lines, so the overview is a faithful miniature rather than a grid of blocks.
-</AppNote>
 
-<AppNote app="livediagram">
-  Elements on a hidden [layer](/help/canvas/layers/) drop out of the Map too, so it always matches
-  the canvas.
-</AppNote>
+Elements on a hidden [layer](/help/canvas/layers/) drop out of the Map too, so it always matches
+the canvas.
 
-<AppNote app="livediagram">
-  **When it shows, and turning it off.** The Map appears once a tab has **four or more elements** to
+**When it shows, and turning it off.** The Map appears once a tab has **four or more elements** to
   map, and it sits in the bottom-left corner. It's a desktop convenience, so it stays hidden on
-  phones where the canvas is already edge-to-edge.
-</AppNote>
+  phones where the canvas is already edge-to-edge. It steps aside in [Zen mode](/help/tools/zen-mode/).
 
-<AppNote app="livediagram">It steps aside in [Zen mode](/help/tools/zen-mode/).</AppNote>
-
-<AppNote app="livediagram">
-  Like the other corner panels, it can be collapsed from its header or dragged to another corner (see [Panel Layout](/help/user-interface/panel-layout/)).
+Like the other corner panels, it can be collapsed from its header or dragged to another corner (see [Panel Layout](/help/user-interface/panel-layout/)).
 
 Its settings live in [Settings](/help/user-interface/settings/), under **Panels › Map**:
 

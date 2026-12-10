@@ -99,9 +99,11 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   the binding nothing is read or sent.
 
 - **The media service** ([media.md](../006-media/media.md#team-galleries)), with `INDEX_KEY_MEDIA`, on `POST
-/internal/item-teams { items: [{ app, id }] }` alone (at most 100): `{ items: [{ app, id, team }] }` for the items
+/internal/item-teams { items: [{ app, id }] }` (at most 100): `{ items: [{ app, id, team }] }` for the items
   the index holds, in the Trash or not, `team` null for a person's own. Its one-off move of pictures from before team
-  galleries asks it; nothing else is read or written.
+  galleries asks it. And on `POST /internal/embed-items { app, host, id }`: whether one file stands in an app's item's
+  own scope, before the service draws it for that app ([one-explorer-contracts.md](one-explorer-contracts.md), after
+  `embed-scopes`). Nothing else is read or written.
 
 - **The data export's service** ([data-export.md](../003-accounts/data-export.md#the-index)), with `INDEX_KEY_EXPORT`,
   acting for an account with `X-Index-App: export` and `X-Index-Person`, on `GET /items` alone (anything else answers
@@ -146,26 +148,26 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
 
 ## Secrets and settings
 
-| Name                          | What                                                                                                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `INDEX_KEY_<APP>`             | secret, per app (`LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`); the app's `INDEX_KEY`                                                                    |
-| `GRANT_SIGNING_KEY`           | secret: the private ES256 JWK, with its `kid`. Development makes one per isolate if unset                                                                               |
-| `MERGE_KEY`                   | secret: accounts' `INDEX_MERGE_KEY`                                                                                                                                     |
-| `INDEX_KEY_DRIVE`             | secret: the Drive mirror's `INDEX_KEY_DRIVE`, with which it acts for a person and sets their flag                                                                       |
-| `INDEX_KEY_EXPORT`            | secret: the data export service's `INDEX_KEY_EXPORT`, with which it lists a person's or a team's items                                                                  |
-| `INDEX_KEY_MEDIA`             | secret: the media service's `INDEX_KEY_MEDIA`, with which it asks which team each item placing a picture is (`POST /internal/item-teams`)                               |
-| `DRIVE_KEY_INDEX`             | secret: the Drive mirror's `DRIVE_KEY_INDEX`, carried by the change signal                                                                                              |
-| `DRIVE`                       | service binding to `liveworkspace-drive` (`-staging`); without it the index sends no change signal                                                                      |
-| `ACCOUNTS_URL`                | var: the accounts origin; tokens are checked as `${ACCOUNTS_URL}/api/auth`, grants issued as `${ACCOUNTS_URL}/api/index`                                                |
-| `INDEX_AUDIENCES`             | var: every app's API resource, comma-separated                                                                                                                          |
-| `APP_ORIGIN_<APP>`            | var: where each app's internal routes are                                                                                                                               |
-| `INDEX_ENABLED`               | var: `off` answers every route as missing                                                                                                                               |
-| `WEBHOOK_KEY`                 | secret: base64 of 32 random bytes, the AES-GCM key connections' URLs and signing secrets are sealed with; without it the webhooks routes answer 503 and nothing is sent |
-| `WEBHOOKS`                    | Durable Object binding to `WebhookDispatcher` (one instance), whose alarm sends connections' deliveries                                                                 |
-| `MIGRATION_LIMITER`           | rate limit binding: the migration's handoff, 60 a minute per person; absent (tests), not limited                                                                        |
-| `SHARE_GUESS_VISITOR_LIMITER` | rate limit binding: share-password guesses, 10 a minute per visitor's network; absent (tests), not limited                                                              |
-| `SHARE_GUESS_ITEM_LIMITER`    | rate limit binding: share-password guesses, 30 a minute per item from any network; absent (tests), not limited                                                          |
-| `WORKSPACE_PROXY_SECRET`      | secret: the one every app's router sends in `X-Liveworkspace-Proxy-Secret`; set, a named visitor's address counts only beside it. Unset, it is trusted as named         |
+| Name                          | What                                                                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `INDEX_KEY_<APP>`             | secret, per app (`LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`); the app's `INDEX_KEY`                                                                                                                             |
+| `GRANT_SIGNING_KEY`           | secret: the private ES256 JWK, with its `kid`. Development makes one per isolate if unset                                                                                                                                        |
+| `MERGE_KEY`                   | secret: accounts' `INDEX_MERGE_KEY`                                                                                                                                                                                              |
+| `INDEX_KEY_DRIVE`             | secret: the Drive mirror's `INDEX_KEY_DRIVE`, with which it acts for a person and sets their flag                                                                                                                                |
+| `INDEX_KEY_EXPORT`            | secret: the data export service's `INDEX_KEY_EXPORT`, with which it lists a person's or a team's items                                                                                                                           |
+| `INDEX_KEY_MEDIA`             | secret: the media service's `INDEX_KEY_MEDIA`, with which it asks which team each item placing a picture is (`POST /internal/item-teams`) and whether an embedded file stands in its host's scope (`POST /internal/embed-items`) |
+| `DRIVE_KEY_INDEX`             | secret: the Drive mirror's `DRIVE_KEY_INDEX`, carried by the change signal                                                                                                                                                       |
+| `DRIVE`                       | service binding to `liveworkspace-drive` (`-staging`); without it the index sends no change signal                                                                                                                               |
+| `ACCOUNTS_URL`                | var: the accounts origin; tokens are checked as `${ACCOUNTS_URL}/api/auth`, grants issued as `${ACCOUNTS_URL}/api/index`                                                                                                         |
+| `INDEX_AUDIENCES`             | var: every app's API resource, comma-separated                                                                                                                                                                                   |
+| `APP_ORIGIN_<APP>`            | var: where each app's internal routes are                                                                                                                                                                                        |
+| `INDEX_ENABLED`               | var: `off` answers every route as missing                                                                                                                                                                                        |
+| `WEBHOOK_KEY`                 | secret: base64 of 32 random bytes, the AES-GCM key connections' URLs and signing secrets are sealed with; without it the webhooks routes answer 503 and nothing is sent                                                          |
+| `WEBHOOKS`                    | Durable Object binding to `WebhookDispatcher` (one instance), whose alarm sends connections' deliveries                                                                                                                          |
+| `MIGRATION_LIMITER`           | rate limit binding: the migration's handoff, 60 a minute per person; absent (tests), not limited                                                                                                                                 |
+| `SHARE_GUESS_VISITOR_LIMITER` | rate limit binding: share-password guesses, 10 a minute per visitor's network; absent (tests), not limited                                                                                                                       |
+| `SHARE_GUESS_ITEM_LIMITER`    | rate limit binding: share-password guesses, 30 a minute per item from any network; absent (tests), not limited                                                                                                                   |
+| `WORKSPACE_PROXY_SECRET`      | secret: the one every app's router sends in `X-Liveworkspace-Proxy-Secret`; set, a named visitor's address counts only beside it. Unset, it is trusted as named                                                                  |
 
 Without `GRANT_SIGNING_KEY` outside development, `/jwks` and grants answer 503 `grants_unavailable`, and
 nothing can be made (there would be no grant to open it with).

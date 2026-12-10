@@ -216,8 +216,8 @@ export function LinkedCardGroup({
   statusNames: ReadonlyMap<string, string>;
   canAdd: boolean;
   onOpen: (itemId: string) => void;
-  // `start`: the template's values the new card starts from, when one was picked.
-  onAdd: (typeId: string, start?: ItemFields) => void;
+  // `start`: the template's values the new card starts from, when one was picked, and `template` its id.
+  onAdd: (typeId: string, start?: ItemFields, template?: string) => void;
   // Sets the picked card's field to the target (docs/specs/026-plan/item-types.md "Link Existing"); false: refused.
   onLinkExisting?: (cardId: string, moved: boolean) => Promise<boolean> | boolean;
   // "No cards link here as {Field} yet." under an empty section; false where the Linked Cards tab's own empty state
@@ -303,7 +303,7 @@ export function LinkedCardGroup({
           anchor={picking.anchor}
           types={[picking.type]}
           onClose={() => setPicking(null)}
-          onAdd={(card) => onAdd(card.type, card.fields)}
+          onAdd={(card) => onAdd(card.type, card.fields, card.template)}
         />
       ) : null}
       {linking && adds && target && onLinkExisting ? (

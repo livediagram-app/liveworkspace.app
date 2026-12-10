@@ -13,8 +13,9 @@ route's line, its room's count method, and what its editor hands the tool.
 
 ## The tool
 
-- **The row.** **Ask AI**, under **Find** after Search, with the sparkle glyph and the line "Ask a question, get an
-  answer from this canvas." (the app's own noun). It shows whenever an item is open. Signed out, it carries the
+- **The icon.** **Ask AI**, in Tools' dock after Search (the **Find** group, [Tools](../004-index/footer-tools-menu.md)
+  "The dock"), the sparkle glyph with no name under it: its name is the icon's name for a screen reader, and its hover
+  card gives that name over the line "Ask a question, get an answer from this canvas." (the app's own noun). It shows whenever an item is open. Signed out, it carries the
   **Sign In** badge.
 - **It opens inside Tools**, under the shared back bar ("Tools", the chip **Ask AI**), and Tools stays open while the
   person works on the canvas beside it (`keepOpen`), so going to a source leaves the chat where it was.
@@ -214,14 +215,14 @@ question is asked), how to go to a source, and its suggested questions.
 
 Asking reads the item and changes nothing, so every role that can open it may ask: **Editor**, **Participant** and
 **Viewer** alike, once signed in. With Pro on, an Editor's and a Participant's built-in questions spend the owner's
-AI credits; a Viewer is lent none and spends their own ("AI credits"). A guest and a visitor through a share link who is not signed in see the row badged
+AI credits; a Viewer is lent none and spends their own ("AI credits"). A guest and a visitor through a share link who is not signed in see the icon badged
 Sign In. What is sent is only what that person's editor holds, so a link confined to one tab asks about that tab
 alone.
 
 ## What it costs
 
-- **Nothing on load.** The Tools row is a small module of its own; the tool, the conversation and the popovers load
-  when the row is first opened. The account's AI keys are read once then, as for every source line.
+- **Nothing on load.** The Tools icon is a small module of its own; the tool, the conversation and the popovers load
+  when the icon is first opened. The account's AI keys are read once then, as for every source line.
 - **A question** loads the item's other tabs once (as opening Search does), walks its elements once, and sends at
   most 24,000 characters of passages. On the server: one accounts call for the key (unless built-in AI was chosen),
   one count on built-in AI, and one streamed model call. With Pro on, a built-in question adds the item's grant (the

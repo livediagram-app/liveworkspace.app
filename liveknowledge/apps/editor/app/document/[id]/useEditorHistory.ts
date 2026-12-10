@@ -18,6 +18,9 @@ export function useEditorHistory(opts: {
   // undo can't unlock the tab or roll it back past the lock (docs/specs/008-canvas/canvas-and-palette.md
   // "A locked tab pauses undo and redo").
   tabLocked: boolean;
+  // Under a lock, whether the newest step (to undo) or the one just undone (to redo) is the one step made while
+  // reading (lib/page-edit/read-step.ts): the read lens's lock pauses every other.
+  readStep?: { undo: boolean; redo: boolean };
   tickTabs: (updater: (tabs: Tab[]) => Tab[]) => void;
   undoHistory: () => void;
   redoHistory: () => void;
@@ -35,8 +38,8 @@ export function useEditorHistory(opts: {
   };
 }) {
   const { activeId, editsBlocked, tabLocked, tickTabs, undoHistory, redoHistory, set } = opts;
-  const canUndo = opts.canUndo && !tabLocked;
-  const canRedo = opts.canRedo && !tabLocked;
+  const canUndo = opts.canUndo && (!tabLocked || opts.readStep?.undo === true);
+  const canRedo = opts.canRedo && (!tabLocked || opts.readStep?.redo === true);
   const { setSelectedId, setEditingId, setFormatSourceId } = set;
 
   const tick = (mapElements: (els: Element[]) => Element[]) => {

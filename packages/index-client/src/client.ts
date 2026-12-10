@@ -102,6 +102,7 @@ import { enc, queryString, refusal, type Query } from './index-error';
 export { IndexError, queryString, retryAfterMsOf } from './index-error';
 export {
   createIndexAppClient,
+  type EmbedScope,
   type IndexAppClient,
   type IndexAppClientOptions,
 } from './app-client';

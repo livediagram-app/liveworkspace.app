@@ -3,14 +3,15 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, type Item } from '@liveplanner/items';
-import { AddCardButton } from './AddCardButton';
+import { AddCardPopover } from './AddCardPopover';
 import { ItemPanel } from './ItemPanel';
 import { planPalette } from './plan-palette';
 import { armFreshTitleKeys, takeFreshTitleKeys } from './fresh-title-keys';
 import type { NewCard } from './AddCardPopover';
 
 // docs/specs/026-plan/plan-board.md "A card just made opens at once" (Work Tracker 1233): typing that starts the
-// moment a card type is chosen in Add Card, before the new card's panel has opened, all lands in its title.
+// moment a card type is chosen in the Add a Card menu (a Gantt chart's Add Card), before the new card's panel has
+// opened, all lands in its title. A board cell's Add Card opens a title box instead (CardEntryBox.test.tsx).
 
 const viewport = vi.hoisted(() => ({ mobile: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
@@ -37,21 +38,30 @@ const cardOf = ({ type, fields }: NewCard): Item => ({
   updatedBy: PERSON,
 });
 
-// A cell's Add Card and the panel a card just made opens in, as the board wires them: choosing a type adds the card
-// and opens it fresh (openNewItem, which arms the typing ahead), the panel a render later.
+// An Add Card that opens the Add a Card menu (a Gantt chart's) and the panel a card just made opens in: choosing a type
+// adds the card and opens it fresh (openNewItem, which arms the typing ahead), the panel a render later.
 function Board({ onSave }: { onSave: (field: string, value: unknown) => void }) {
   const [made, setMade] = useState<Item | null>(null);
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState(false);
   const noop = () => {};
   return (
     <>
-      <AddCardButton
-        palette={planPalette('light', {})}
-        types={ITEM_TYPES}
-        onAdd={(card) => {
-          armFreshTitleKeys();
-          setMade(cardOf(card));
-        }}
-      />
+      <button ref={setButton} type="button" onClick={() => setOpen(true)}>
+        Add Card
+      </button>
+      {open ? (
+        <AddCardPopover
+          anchor={button}
+          types={ITEM_TYPES}
+          palette={planPalette('light', {})}
+          onClose={() => setOpen(false)}
+          onAdd={(card: NewCard) => {
+            armFreshTitleKeys();
+            setMade(cardOf(card));
+          }}
+        />
+      ) : null}
       {made ? (
         <ItemPanel
           item={made}

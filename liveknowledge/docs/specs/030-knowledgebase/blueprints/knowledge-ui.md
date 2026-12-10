@@ -488,6 +488,59 @@ No test draws the embed in the writing: `embed-insert.test.ts` holds the slash e
 its picker are the platform's own tested code. That a `video` element is taken into a zone like the other inserts
 has not been seen in a browser.
 
+## What a send made (built)
+
+Derived from [Links and embeds](../links-and-embeds.md) "What a send made" (Work Tracker 1619).
+
+- **Entry.** `hooks/editor/useSentEmbed.ts`, called by `useEditorArticles` with the active tab, `canEdit` (an Editor
+  or a Participant, `writesKnowledgebase`) and the commit the writing uses, registers the workbench's
+  `setSentEmbedEntry((flow, blockId, target) => addSentEmbed(...))` for the editor's life. The selection menu and the
+  page toolbar's Send to Plan and Send to Diagram pass `sentEmbedOf(flow, pick.lastBlockId)` as the send's `onSent`;
+  the dialogs call it once the send succeeds.
+- **addSentEmbed(deps, flow, blockId, target): boolean.** Refused (false, nothing written) with no article handle for
+  the flow, `!canEdit`, `articleLocked(tab, flow)` (a locked page; the read lens's own lock is no refusal, as for a
+  note while reading), no article, or no block `blockId` in it; skipped when `sentEmbedBelow(tab, flow, blockId,
+itemId)` (the block after it is a zone holding a live embed of the same item). Otherwise the element is
+  `withLiveEmbedChoice({ ...createVideo(0, 0, 'live'), ...liveEmbedPageSize(textWidth) }, { liveItem, liveName, liveTab })`,
+  its zone `zonePlanFor([el], [el], width, height)` (an object zone, aligned left), put in by the handle's
+  `insertZone({ ...spec, roomAbove: true }, { after: blockId })`, then one `commitTabs`: `withZoneLanded`, then
+  `withZonesSettled(tab, flow, res.zones)` (every later zone and its members to where the writing now holds them), the
+  continuous page `res.grown` px taller (`withArticlePageHeight`), and the element added and moved into the zone
+  (`withElementsIntoZone`). One commit is one undo step and one synced edit. Editing, the writer's next layout settles
+  the same places (a no-op); reading, `useArticles.onLayout` refuses under the lens lock, so the commit must carry them.
+- **insertZone's `{ after }`** (`article-editor-handle.ts`): the zone goes at the end of the top-level block with that
+  id (null when there is none), never taking an empty paragraph's place as a caret insert does. Every insert's result
+  also carries `zones` (each `.article-zone` measured as `article-measure.ts` does) and `grown` (the writing's last
+  line's foot after the insert less before it, canvas px).
+- **The narrow view** (`hooks/editor/sent-embed-stored.ts`, pure `withSentEmbedStored`): the view's lowering keeps
+  every stored zone's `at` and puts its elements back, so a settle measured in a narrow window never reaches the stored
+  page, and the new zone kept this window's place over the stored zones below (a send above an existing embed left that
+  embed's element where it was). When `isPageViewLens(activeTab)` and `commitStored` is given (useEditorDocument
+  `commitPastView`: the edit lens, no view lens; absent for a Participant, whose commits pass its guard), the one commit
+  writes in stored places: the embed sized for the stored column, its zone after the block at the drawn place moved by
+  the nearest earlier zone's stored-less-drawn offset, every later zone on the page and its members
+  (`zoneMemberIds`, `withElementsMoved`) moved down by `max(height + room, what keeps the first clear)` where room is
+  `grown` less the zone's drawn height (`zones[].height`), and the continuous page as much taller.
+- **`roomAbove`** (`ArticleZoneBlock.roomAbove?: true` in `@liveworkspace/article`, the schema's `roomAbove` attr and
+  the `article-zone-room-above` class): `margin-top: max(0.4 line, 44px)`, room for the embed's tools over its top edge.
+  Only a sent embed's zone has it, so no saved zone's layout moves.
+- **Undo while reading** (`lib/page-edit/read-step.ts`): `addSentEmbed` given `history { depth, branch }` and a tab
+  locked by the read lens calls `markReadStep(tabId, depth, branch)` (the commit raises both by one).
+  `useEditorUndoState` passes `readStep { undo: readStepUndoable(...), redo: readStepRedoable(...) }` to
+  `useEditorHistory`, which lets undo or redo through the lock only for that step: undo while it is the newest (depth
+  and branch match), redo once undone (depth one less, the same branch). Any newer step raises the branch and ends it.
+- **`sentEmbedBelow`** (`@liveknowledge/document` `article-sent-embed.ts`, pure): the block after `blockId` is a zone
+  standing where it was laid out (`zoneCanvasRect`) with a member (`zoneMemberIds`) whose `liveEmbedOf` names the item.
+- **Tests**: `article-sent-embed.test.ts` (next block a zone of the item, of another item, not a zone, the last block,
+  no such block), `useSentEmbed.test.ts` (a writer's embed in one commit under the block, the diagram's tab, a
+  Viewer's none, a locked page's none, no handle, a missing block, the second send of the same file, a zone that
+  could not be placed, a later embed and the page moved down by what the zone took, the read step marked only while
+  reading), `insert-zone-after.test.ts` (the handle's `{ after }` on a real view, the zones and growth measured, the
+  room-above class), `read-step.test.ts`, `useEditorHistory.test.tsx` (the read step through the lock), `sent-embed-stored.test.ts` (an
+  existing embed below moved with its zone and the page, the place by the zone above, a gone article or block), the workbench's dialogs
+  calling `onSent` on success only and the menu's rows passing the last block (`sent-embed-entry.test.ts`,
+  `article-selection-menu.test.ts`).
+
 ## Not built
 
 The Ask tab, the Insights tab, Settings > AI and Home (another change's), over the client above.

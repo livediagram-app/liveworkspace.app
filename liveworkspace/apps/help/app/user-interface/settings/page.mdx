@@ -19,22 +19,7 @@ export const metadata = helpMetadata({
 
 **Settings** opens from the **Settings** button (the sliders icon) in the [quick controls](/help/user-interface/quick-controls/) at the end of the bottom bar, in the editor and in the Explorer. It holds the preferences that are about _you_ rather than about any particular <Noun />, which is why there is one set of them and not one per <Noun />.
 
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle,liveknowledge,liveplanner">
-  Signed in, the dialog's header has a **
-  <AppName />
-  ** / **All** switch. **All** shows every setting your liveworkspace account keeps, in one list of
-  categories; **
-  <AppName />
-  ** shows only the ones that apply to <AppName />. Under **All**, to the left of each setting are
-  the logos of the apps it applies to, or the liveworkspace logo when it applies to every app, so
-  you can see when changing it here changes it in another app too; the **
-  <AppName />
-  ** side shows no logos, since everything there applies to <AppName />. Both list the categories
-  under three headings: **Account** (**Profile**, with **Name and Colour**, **Time Zone**, **Sign-in
-  Methods**, **Where You’re Signed In**, **Sign Out** and **Cloud Sync**, then **Notifications**,
-  **Privacy**, **Accessibility**, **Calls**, **AI** and **Your Data**), **Apps** (the app's own
-  categories) and **Developers** (**API Tokens**). A guest sees this app's settings only.
-</AppNote>
+Signed in, the dialog's header has a switch with two sides: the app's own name (<Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="livediagram in livediagram, and so on" />) and **All**. **All** shows every setting your liveworkspace account keeps, in one list of categories; the app's side shows only the ones that apply to that app. Under **All**, to the left of each setting are the logos of the apps it applies to, or the liveworkspace logo when it applies to every app, so you can see when changing it here changes it in another app too; the app's side shows no logos, since everything there applies to that app. Both list the categories under three headings: **Account** (**Profile**, with **Name and Colour**, **Time Zone**, **Sign-in Methods**, **Where You’re Signed In**, **Sign Out** and **Cloud Sync**, then **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI** and **Your Data**), **Apps** (the app's own categories) and **Developers** (**API Tokens**). A guest sees this app's settings only.
 
 The dialog lists its categories down the left, with a **Search settings** field above them, and shows one category at a time on the right. Type into the search to find a setting by name or by a word it is about ("transparency" finds **Panel Opacity**). On a phone, the list and the category take turns: tap a category to open it, and go back for the list.
 
@@ -63,54 +48,50 @@ The dialog lists its categories down the left, with a **Search settings** field 
   <SettingsDialogScene noun="space" />
 </Figure>
 
-<AppNote app="livedesign">
-  Only a guest sees **sub-categories**: Account holds Notifications, API Tokens and Your Data, which
-  are categories of their own once you sign in. Everything else in a category is in its sections, so
-  nothing is hidden behind another level. On a computer, click Account (or its arrow) to show them
-  beneath it, and again to fold them away. On a phone, tap Account and they are listed at the bottom
-  of its page.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livedocuments,livehuddle">
-  Only a guest sees **sub-categories**: Account holds Notifications and API Tokens, which are
-  categories of their own once you sign in. Everything else in a category is in its sections, so
-  nothing is hidden behind another level. On a computer, click Account (or its arrow) to show them
-  beneath it, and again to fold them away. On a phone, tap Account and they are listed at the bottom
-  of its page.
-</AppNote>
+Only a guest sees **sub-categories**: Account holds <Per livediagram="Notifications and API Tokens" liveplanner="Notifications, API Tokens and Your Data" livedocuments="Notifications and API Tokens" livedesign="Notifications, API Tokens and Your Data" livehuddle="Notifications and API Tokens" all="Notifications and API Tokens (and Your Data in liveplanner and livedesign)" />, which are <Per liveplanner="listed under headings of their own" all="categories of their own" /> once you sign in. Everything else in a category is in its sections, so nothing is hidden behind another level. On a computer, click Account (or its arrow) to show them beneath it, and again to fold them away. On a phone, tap Account and they are listed at the bottom of its page.
 
-<AppNote app="liveplanner">
-  Only a guest sees **sub-categories**: Account holds Notifications, API Tokens and Your Data, which
-  are listed under headings of their own once you sign in. Everything else in a category is in its
-  sections, so nothing is hidden behind another level. On a computer, click Account (or its arrow)
-  to show them beneath it, and again to fold them away. On a phone, tap Account and they are listed
-  at the bottom of its page.
-</AppNote>
+</NotFor>
 
 Each category groups its settings into cards, one card per section, with a short line under each setting saying what it does. A setting that only matters while another is on sits indented beneath it, and shows only while that switch is on.
 
-<AppNote app="livedocuments,livedesign">Under **Pages**:</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  **Editor.** Under **Canvas**:
-</AppNote>
+**Editor.** Under **Canvas**:
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">Under **Mouse**:</AppNote>
-
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle">
-  A panel's own options sit under its switch.
-</AppNote>
-
-<AppNote app="livedesign">
 - **Alignment Guides**: snap lines while you move or resize, so elements line up with their neighbours. On by default. See [Alignment Guides](/help/palette/alignment-guides/).
+
+<NotFor app="livehuddle">
+
 - **Auto-Attach Arrows**: when a move leaves an arrow running through a shape it connects, its end moves to the side facing the other end. On by default. See [Auto-Attach Arrows](/help/palette/auto-attach-arrows/).
-- **Element Indicators**: how an element shows that it has a link, a note, an action or comments. **Top** (the default) puts small icons near its top, **Footer** puts a labelled row along its bottom edge, and **Off** hides them. See [Element Indicators](/help/canvas/element-indicators/).
+- **Element Indicators**: how an element shows that it has <Per livedocuments="an action or comments" all="a link, a note, an action or comments" />. **Top** (the default) puts small icons near its top, **Footer** puts a labelled row along its bottom edge, and **Off** hides them. See [Element Indicators](/help/canvas/element-indicators/).
+
+</NotFor>
+
 - **When I Delete an Unused Image**: after you delete an image nothing else uses, **Ask Every Time** (the default) whether to delete it from storage too, **Always Delete** it or **Always Keep** it.
 
+Under **Mouse**:
+
+<NotFor app="livehuddle">
+
 - **Quick-Add on Hover**: opens an element's quick-add **+** menu when you hover it, instead of waiting for a click; the **+** buttons still only appear on the selected element. Off by default. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
+
+</NotFor>
+
 - **Middle-Mouse Pan**: hold the middle mouse button and drag to pan from anywhere, whatever tool is active. On by default; turn it off to leave the middle button to your browser.
 
+</NotFor>
+
+<ForApps app="livedocuments,livedesign">
+
+Under **Pages**:
+
 - **Contents**: where the list of pages sits on a computer, docked down the left (**Sidebar**) or tucked into its button (**Button**). A phone always has the button.
+
+</ForApps>
+
+<AppNote app="livedesign">
 
 Under **Logo Pages**:
 
@@ -121,13 +102,6 @@ Under **Logo Pages**:
 </AppNote>
 
 <AppNote app="livediagram">
-- **Alignment Guides**: snap lines while you move or resize, so elements line up with their neighbours. On by default. See [Alignment Guides](/help/palette/alignment-guides/).
-- **Auto-Attach Arrows**: when a move leaves an arrow running through a shape it connects, its end moves to the side facing the other end. On by default. See [Auto-Attach Arrows](/help/palette/auto-attach-arrows/).
-- **Element Indicators**: how an element shows that it has a link, a note, an action or comments. **Top** (the default) puts small icons near its top, **Footer** puts a labelled row along its bottom edge, and **Off** hides them. See [Element Indicators](/help/canvas/element-indicators/).
-- **When I Delete an Unused Image**: after you delete an image nothing else uses, **Ask Every Time** (the default) whether to delete it from storage too, **Always Delete** it or **Always Keep** it.
-
-- **Quick-Add on Hover**: opens an element's quick-add **+** menu when you hover it, instead of waiting for a click; the **+** buttons still only appear on the selected element. Off by default. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
-- **Middle-Mouse Pan**: hold the middle mouse button and drag to pan from anywhere, whatever tool is active. On by default; turn it off to leave the middle button to your browser.
 
 Under **Draw**:
 
@@ -142,125 +116,26 @@ Under **Draw**:
 </AppNote>
 
 <AppNote app="livedocuments">
-- **Alignment Guides**: snap lines while you move or resize, so elements line up with their neighbours. On by default. See [Alignment Guides](/help/palette/alignment-guides/).
-- **Auto-Attach Arrows**: when a move leaves an arrow running through a shape it connects, its end moves to the side facing the other end. On by default. See [Auto-Attach Arrows](/help/palette/auto-attach-arrows/).
-- **Element Indicators**: how an element shows that it has an action or comments. **Top** (the default) puts small icons near its top, **Footer** puts a labelled row along its bottom edge, and **Off** hides them. See [Element Indicators](/help/canvas/element-indicators/).
-- **When I Delete an Unused Image**: after you delete an image nothing else uses, **Ask Every Time** (the default) whether to delete it from storage too, **Always Delete** it or **Always Keep** it.
-
-- **Quick-Add on Hover**: opens an element's quick-add **+** menu when you hover it, instead of waiting for a click; the **+** buttons still only appear on the selected element. Off by default. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
-- **Middle-Mouse Pan**: hold the middle mouse button and drag to pan from anywhere, whatever tool is active. On by default; turn it off to leave the middle button to your browser.
-
-- **Contents**: where the list of pages sits on a computer, docked down the left (**Sidebar**) or tucked into its button (**Button**). A phone always has the button.
 
 **Presenting.** How [presenting](/help/selection-modes/slide-deck/presenting/) a deck behaves: **Transition** and its **Speed**, **Slide Size**, **Auto-Advance**, **Click to Advance**, **Loop the Deck**, **Show Position**, **Keep Controls Visible**, **Hide the Pointer**, **Show Elapsed Time** and **Show Slide Budget**.
 
 </AppNote>
 
-<AppNote app="livehuddle">
-- **Alignment Guides**: snap lines while you move or resize, so elements line up with their neighbours. On by default. See [Alignment Guides](/help/palette/alignment-guides/).
-- **When I Delete an Unused Image**: after you delete an image nothing else uses, **Ask Every Time** (the default) whether to delete it from storage too, **Always Delete** it or **Always Keep** it.
-
-- **Middle-Mouse Pan**: hold the middle mouse button and drag to pan from anywhere, whatever tool is active. On by default; turn it off to leave the middle button to your browser.
-
-</AppNote>
-
 ## Appearance
 
-<AppNote app="livedesign,livedocuments">
-  - **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's
-  own chrome, not a tab's [theme](/help/canvas/themes/), although a tab on the Default theme follows
-  it. The same control sits in the bottom bar. Saved on this device only (see below). See [Dark
-  Mode](/help/tools/dark-mode/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram">
-  - **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's
-  own chrome, not a diagram's [theme](/help/canvas/themes/), although a tab on the Default theme
-  follows it. The same control sits in the bottom bar. Saved on this device only (see below). See
-  [Dark Mode](/help/tools/dark-mode/).
-</AppNote>
+- **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's own chrome, not <Per livediagram="a diagram's" livehuddle="a board's" all="a tab's" /> <Per liveplanner={<a href="/help/user-interface/themes/">theme</a>} all={<a href="/help/canvas/themes/">theme</a>} />, although <Per liveplanner="every tab theme has a light and a dark half that follows it" all="a tab on the Default theme follows it" />. The same control sits <Per liveplanner="at the end of the tab bar" all="in the bottom bar" />. Saved on this device only (see below). See [<Per liveplanner="Appearance" all="Dark Mode" />](/help/tools/dark-mode/).
+- **Button Labels**: names the buttons along the bottom (<Per livediagram={<>such as <strong>Get Started</strong>, <strong>Tools</strong>, <strong>Settings</strong>, <strong>Layers</strong>, <strong>Style</strong> and <strong>Tidy</strong></>} liveplanner={<><strong>Get Started</strong>, <strong>Tools</strong>, <strong>Settings</strong> and the appearance switch in the bottom bar, and <strong>Trash</strong>, <strong>Types</strong>, <strong>Board</strong> and <strong>Style</strong> in the bottom-right corner</>} livedocuments={<>such as <strong>Tools</strong> and <strong>Settings</strong> in the bottom bar, and the buttons in the bottom-right corner</>} livehuddle={<>such as <strong>Get Started</strong>, <strong>Tools</strong> and <strong>Settings</strong> in the bottom bar</>} all={<>such as <strong>Get Started</strong>, <strong>Tools</strong> and <strong>Settings</strong></>} />) beside their icons, on a screen wide enough for them.<ForApps app="livedocuments"> The appearance switch is always an icon.</ForApps> On by default; turn it off for icons alone. A phone always shows icons alone.
+- **UI Scale**: makes the panels, <Per liveplanner="the menu button" all="the toolbar" /> and the buttons in the bottom-right corner<NotFor app="liveplanner"> (zoom, undo and redo<ForApps app="livediagram">, layers</ForApps>)</NotFor> bigger or smaller, from 80% to 120%, with 100% in the middle of the slider. <Per liveplanner="Your boards, sheets, dialogs and menus" all="The canvas, dialogs and menus" /> stay as they are, so it is not the same as your browser's zoom. Beneath it, **Panel Scale**, **Toolbar Scale** and **Corner Buttons Scale** size each of those on its own (**Toolbar Scale**<ForApps app="livediagram">, which also sizes Draw's dock and its flyouts,</ForApps> goes up to 140%); moving **UI Scale** again sets all three back to the same size. The chrome resizes as you drag. Desktop only: a phone always uses 100%.
+
+</NotFor>
 
 <AppNote app="livehuddle">
-  - **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's
-  own chrome, not a board's [theme](/help/canvas/themes/), although a tab on the Default theme
-  follows it. The same control sits in the bottom bar. Saved on this device only (see below). See
-  [Dark Mode](/help/tools/dark-mode/).
-</AppNote>
 
-<AppNote app="liveplanner">
-  - **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's
-  own chrome, not a tab's [theme](/help/user-interface/themes/), although every tab theme has a
-  light and a dark half that follows it. The same control sits at the end of the tab bar. Saved on
-  this device only (see below). See [Appearance](/help/tools/dark-mode/).
-</AppNote>
+- **Always Daylight** (under **Spaces**): keeps every Space in bright daylight instead of following your clock through morning, evening and night, even on a tab an Editor holds at one time of day in Space Settings. Off by default. Weather still comes and goes. See [3D View](/help/selection-modes/avatar-mode/3d-view/).
+- **Wildlife** (under **Spaces**): the birds, pigeons, butterflies and ducks out of doors in every Space. On by default; a Fish Tank keeps its fish either way. See [3D View](/help/selection-modes/avatar-mode/3d-view/#wildlife).
 
-<AppNote app="livedesign">
-  - **Button Labels**: names the buttons along the bottom (such as **Get Started**, **Tools** and
-  **Settings**) beside their icons, on a screen wide enough for them. On by default; turn it off for
-  icons alone. A phone always shows icons alone.
-</AppNote>
-
-<AppNote app="livediagram">
-  - **Button Labels**: names the buttons along the bottom (such as **Get Started**, **Tools**,
-  **Settings**, **Layers**, **Style** and **Tidy**) beside their icons, on a screen wide enough for
-  them. On by default; turn it off for icons alone. A phone always shows icons alone.
-</AppNote>
-
-<AppNote app="livedocuments">
-  - **Button Labels**: names the buttons along the bottom (such as **Tools** and **Settings** in the
-  bottom bar, and the buttons in the bottom-right corner) beside their icons, on a screen wide
-  enough for them. The appearance switch is always an icon. On by default; turn it off for icons
-  alone. A phone always shows icons alone.
-</AppNote>
-
-<AppNote app="livehuddle">
-  - **Button Labels**: names the buttons along the bottom (such as **Get Started**, **Tools** and
-  **Settings** in the bottom bar) beside their icons, on a screen wide enough for them. On by
-  default; turn it off for icons alone. A phone always shows icons alone.
-</AppNote>
-
-<AppNote app="liveplanner">
-  - **Button Labels**: names the buttons along the bottom (**Get Started**, **Tools**, **Settings**
-  and the appearance switch in the bottom bar, and **Trash**, **Types**, **Board** and **Style** in
-  the bottom-right corner) beside their icons, on a screen wide enough for them. On by default; turn
-  it off for icons alone. A phone always shows icons alone.
-</AppNote>
-
-<AppNote app="livedesign,livedocuments,livehuddle">
-  - **UI Scale**: makes the panels, the toolbar and the buttons in the bottom-right corner (zoom,
-  undo and redo) bigger or smaller, from 80% to 120%, with 100% in the middle of the slider. The
-  canvas, dialogs and menus stay as they are, so it is not the same as your browser's zoom. Beneath
-  it, **Panel Scale**, **Toolbar Scale** and **Corner Buttons Scale** size each of those on its own
-  (**Toolbar Scale** goes up to 140%); moving **UI Scale** again sets all three back to the same
-  size. The chrome resizes as you drag. Desktop only: a phone always uses 100%.
-</AppNote>
-
-<AppNote app="livediagram">
-  - **UI Scale**: makes the panels, the toolbar and the buttons in the bottom-right corner (zoom,
-  undo and redo, layers) bigger or smaller, from 80% to 120%, with 100% in the middle of the slider.
-  The canvas, dialogs and menus stay as they are, so it is not the same as your browser's zoom.
-  Beneath it, **Panel Scale**, **Toolbar Scale** and **Corner Buttons Scale** size each of those on
-  its own (**Toolbar Scale**, which also sizes Draw's dock and its flyouts, goes up to 140%); moving
-  **UI Scale** again sets all three back to the same size. The chrome resizes as you drag. Desktop
-  only: a phone always uses 100%.
-</AppNote>
-
-<AppNote app="livehuddle">
-  - **Always Daylight** (under **Spaces**): keeps every Space in bright daylight instead of
-  following your clock through morning, evening and night, even on a tab an Editor holds at one time of
-  day in Space Settings. Off by default. Weather still comes and goes. See [3D View](/help/selection-modes/avatar-mode/3d-view/).
-  - **Wildlife** (under **Spaces**): the birds, pigeons, butterflies and ducks out of doors in
-  every Space. On by default; a Fish Tank keeps its fish either way. See
-  [3D View](/help/selection-modes/avatar-mode/3d-view/#wildlife).
-</AppNote>
-
-<AppNote app="liveplanner">
-  - **UI Scale**: makes the panels, the menu button and the buttons in the bottom-right corner
-  bigger or smaller, from 80% to 120%, with 100% in the middle of the slider. Your boards, sheets,
-  dialogs and menus stay as they are, so it is not the same as your browser's zoom. Beneath it,
-  **Panel Scale**, **Toolbar Scale** (which goes up to 140%) and **Corner Buttons Scale** size each
-  of those on its own; moving **UI Scale** again sets all three back to the same size. The chrome
-  resizes as you drag. Desktop only: a phone always uses 100%.
 </AppNote>
 
 ## Keyboard
@@ -270,144 +145,85 @@ Under **Draw**:
 
 ## Panels
 
-<AppNote app="livedesign,livedocuments">
-  - **Panel Opacity**: fades every panel and the toolbar, from 30% to 100%, so the canvas shows
-  through (buttons and the Explorer stay opaque); a panel snaps back to fully opaque while you hover
-  or focus it. See [Panel Opacity](/help/palette/panel-opacity/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livehuddle">
-  - **Panel Opacity**: fades every panel and the toolbar, from 30% to 100% (100% by default), so the
-  canvas shows through (buttons and the Explorer stay opaque); a panel snaps back to fully opaque
-  while you hover or focus it. See [Panel Opacity](/help/palette/panel-opacity/).
-</AppNote>
+- **Panel Opacity**: fades <Per liveplanner="the panels" all="every panel and the toolbar" />, from 30% to 100%<ForApps app="livediagram,livehuddle"> (100% by default)</ForApps>, so <Per liveplanner="what is behind them" all="the canvas" /> shows through (buttons and the Explorer stay opaque); a panel snaps back to fully opaque while you hover or focus it.<NotFor app="liveplanner"> See [Panel Opacity](/help/palette/panel-opacity/).</NotFor>
 
-<AppNote app="liveplanner">
-  - **Panel Opacity**: fades the panels, from 30% to 100%, so what is behind them shows through
-  (buttons and the Explorer stay opaque); a panel snaps back to fully opaque while you hover or
-  focus it.
-</AppNote>
+</NotFor>
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  Below it, **Panels** has a section per panel, in the order below. Each starts with a switch that
-  turns its panel on or off; the panel's other settings show beneath it only while it is on.
-</AppNote>
+<ForApps app="livedesign,livediagram,livedocuments">
 
-<AppNote app="liveplanner">
-  Below it, the **Collaborate** section holds **Enable Collaborate Panel**: the list of a tab's comment threads and actions, behind a button in the bottom-right corner that only appears while the tab has a comment. With it off, comments still work where they were left. See [Comments](/help/collaboration/comments/).
+Below it, **Panels** has a section per panel, in the order below. Each starts with a switch that turns its panel on or off; the panel's other settings show beneath it only while it is on.
 
-On a Dashboard tab, where other people's cursors are drawn, the section also holds **Hide Participant Cursors**: it stops drawing their cursors and names on your screen, while their avatars and Follow stay. Saved on this device only.
+<ForApps app="livediagram">
 
-</AppNote>
+- **Layers**: **Enable Layers Panel**, then **Layer Thumbnails**, **Layer Element Counts** and **Preview Layer on Hover**. Turning the panel off also hides its button and the **Move to layer** choices in the element menu; your layers keep working. See [Layers](/help/canvas/layers/).
 
-<AppNote app="livedesign">
-  - **Quick Style**: **Enable Quick Style Sidebar**, the sidebar of common styles down the canvas's
-  left for a selected shape or arrow, or a marker in hand. With it off, every style is still in the
-  element's right-click menu. See [Quick Style](/help/canvas/quick-style-panel/). -
-  **Map**: **Enable Map**, **Dim Outside the View**, and **Map Size** (**Short**, **Medium** or
-  **Tall**). Desktop only. The Map is an overview for a canvas without pages, and every <AppName />{' '}
-  tab is made of pages, which [Contents](/help/pages/working-with-pages/) lists instead, so these
-  settings change nothing you see here. - **Collaborate**: **Enable Collaborate Panel**, the list of
-  a tab's comment threads and actions. It only appears while the tab has a comment or an action.
-  With it off, comments and actions still work from the elements. See
-  [Comments](/help/collaboration/comments/). Beneath it, **Hide Participant Cursors** stops drawing
-  other people's cursors and names on your screen; their avatars and Follow stay. Saved on this
-  device only.
-</AppNote>
+</ForApps>
 
-<AppNote app="livediagram">
-  - **Layers**: **Enable Layers Panel**, then **Layer Thumbnails**, **Layer Element Counts** and
-  **Preview Layer on Hover**. Turning the panel off also hides its button and the **Move to layer**
-  choices in the element menu; your layers keep working. See [Layers](/help/canvas/layers/). -
-  **Quick Style**: **Enable Quick Style Panel**, the panel of common styles that opens beside a
-  selected shape or arrow. With it off, every style is still in the element's right-click menu. See
-  [Quick Style Panel](/help/canvas/quick-style-panel/). - **Map**: **Enable Map** (the small
-  overview of the whole tab in the bottom-left corner, once a tab has a few elements), **Dim Outside
-  the View**, and **Map Size** (**Short**, **Medium** or **Tall**). Desktop only. See
-  [Map](/help/user-interface/minimap/). - **Collaborate**: **Enable Collaborate Panel**, the list of
-  a tab's comment threads and actions. It only appears while the tab has a comment or an action.
-  With it off, comments and actions still work from the elements. See
-  [Comments](/help/collaboration/comments/). Beside it, where the tab draws other people's cursors,
-  **Hide Participant Cursors** stops drawing their cursors and names on your screen; their avatars
-  and Follow stay. Saved on this device only.
-</AppNote>
+- **Quick Style**: **Enable Quick Style <Per livediagram="Panel" livedocuments="Bar" livedesign="Sidebar" />**, the <Per livediagram="panel of common styles that opens beside a selected shape or arrow" livedocuments="bar of common styles that appears above the page beside a selected shape or arrow" livedesign="sidebar of common styles down the canvas's left for a selected shape or arrow, or a marker in hand" all="panel, bar or sidebar of common styles beside a selected shape or arrow" />. With it off, every style is still in the element's right-click menu. See [<Per livediagram="Quick Style Panel" livedocuments="Quick Style Bar" livedesign="Quick Style" all="Quick Style" />](/help/canvas/quick-style-panel/).
+- **Map**: **Enable Map**<ForApps app="livediagram"> (the small overview of the whole tab in the bottom-left corner, once a tab has a few elements)</ForApps>, **Dim Outside the View**, and **Map Size** (**Short**, **Medium** or **Tall**). Desktop only.<ForApps app="livedesign,livedocuments"> The Map is an overview for a canvas without pages, and every <Per livedesign="livedesign" livedocuments="livedocuments" /> tab is made of pages, which [Contents](/help/pages/working-with-pages/#contents) lists instead, so these settings change nothing you see here.</ForApps><NotFor app="livedesign"> See [Map](/help/user-interface/minimap/).</NotFor>
+- **Collaborate**: **Enable Collaborate Panel**, the list of a tab's comment threads and actions. It only appears while the tab has a comment or an action. With it off, comments and actions still work from the elements. See [Comments](/help/collaboration/comments/). <Per livedesign="Beneath it," all="Beside it, where the tab draws other people's cursors," /> **Hide Participant Cursors** stops drawing <Per livedesign="other people's" all="their" /> cursors and names on your screen; their avatars and Follow stay. Saved on this device only.
 
-<AppNote app="livedocuments">
-  - **Quick Style**: **Enable Quick Style Bar**, the bar of common styles that appears above the
-  page beside a selected shape or arrow. With it off, every style is still in the element's
-  right-click menu. See [Quick Style Bar](/help/canvas/quick-style-panel/). - **Map**: **Enable
-  Map**, **Dim Outside the View** and **Map Size**. Every <AppName /> tab is laid out in pages,
-  which you find your way round with [Contents](/help/pages/working-with-pages/#contents), so the
-  Map never shows and these rows have no effect. See [Map](/help/user-interface/minimap/). -
-  **Collaborate**: **Enable Collaborate Panel**, the list of a tab's comment threads and actions. It
-  only appears while the tab has a comment or an action. With it off, comments and actions still
-  work from the elements. See [Comments](/help/collaboration/comments/). Beside it, where the tab
-  draws other people's cursors, **Hide Participant Cursors** stops drawing their cursors and names
-  on your screen; their avatars and Follow stay. Saved on this device only.
-</AppNote>
+</ForApps>
 
 <AppNote app="livehuddle">
-  Below it, **Panels** has one section, **Collaborate**:
+
+Below it, **Panels** has one section, **Collaborate**:
 
 - **Hide Participant Cursors**: stops drawing other people's cursors and names on your screen; their avatars and Follow stay. The same switch sits at the foot of the Collaborators window. Saved on this device only (see below).
 - **Audio Proximity Ring**: while you talk, a ring round your character shows where people can hear you. On by default; turning it off changes nothing else about your microphone or the call. See [Proximity Audio](/help/collaboration/proximity-audio/).
 
 </AppNote>
 
+<AppNote app="liveplanner">
+
+Below it, the **Collaborate** section holds **Enable Collaborate Panel**: the list of a tab's comment threads and actions, behind a button in the bottom-right corner that only appears while the tab has a comment. With it off, comments still work where they were left. See [Comments](/help/collaboration/comments/).
+
+On a Dashboard tab, where other people's cursors are drawn, the section also holds **Hide Participant Cursors**: it stops drawing their cursors and names on your screen, while their avatars and Follow stay. Saved on this device only.
+
+</AppNote>
+
 ## Accessibility
 
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle">
-  - **Reduce Motion**: turns off the decorative animations and transitions (panels, popovers, the
-  snap guides) so the interface appears instantly instead of sliding. Your device's own
-  reduce-motion setting is always respected; this lets you force it on even where the device doesn't
-  ask for it. See [Accessibility](/help/getting-started/accessibility/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="liveplanner">
-  - **Reduce Motion**: turns off the decorative animations and transitions (panels, popovers,
-  dialogs) so the interface appears instantly instead of sliding. Your device's own reduce-motion
-  setting is always respected; this lets you force it on even where the device doesn't ask for it.
-  See [Accessibility](/help/getting-started/accessibility/).
-</AppNote>
+- **Reduce Motion**: turns off the decorative animations and transitions (panels, popovers, <Per liveplanner="dialogs" all="the snap guides" />) so the interface appears instantly instead of sliding. Your device's own reduce-motion setting is always respected; this lets you force it on even where the device doesn't ask for it. See [Accessibility](/help/getting-started/accessibility/).
+
+</NotFor>
 
 ## Getting Started
 
-<AppNote app="livedesign">
-  The Pages tour has one tour for each kind of page: **Pages Tours** switches them all at once, with **Wireframe Tour**, **Logo Tour** and **Photo Tour** beneath it. Tours never start on their own: you start one from **Get Started** in the bar at the bottom of the editor, just left of **Tools**, which lists the tours on offer. A switch here turns itself off once you've started, finished or skipped that tour. Switch one back on and close Settings while you're in Pages, and the tour starts straight away. See [The Pages Tour](/help/pages/pages-tour/).
+<ForApps app="livedesign,livedocuments">
 
-Below them, **Show Me** is closed until you open it, and says how many are on. Some elements, such as the [Sankey Diagram](/help/palette/concept-graphics/sankey-diagram/), have a tour of their own: select one and **Get Started** offers its tour. **Show Me on Every Element** switches them all; beneath it, one switch per element (such as **Sankey Diagram**, **Timeline** and **Stack**) shows whether you've taken that one. Once you've taken one, it leaves the button until you switch it back on here.
+The Pages tour has one tour for each kind of page: **Pages Tours** switches them all at once, with <Per livedesign={<><strong>Wireframe Tour</strong>, <strong>Logo Tour</strong> and <strong>Photo Tour</strong></>} livedocuments={<><strong>Slides Tour</strong>, <strong>Infographic Tour</strong>, <strong>Article Tour</strong> and <strong>Flashcards Tour</strong></>} all="a tour for each kind of page" /> beneath it. Tours never start on their own: you start one from the **Get Started** button in the bar at the bottom of the editor, just left of **Tools**, <Per livedocuments="until you've taken every kind of page on the tab, when the button makes room for other tours" all="which lists the tours on offer" />. A switch here turns itself off once you've <Per livedesign="started, finished or skipped" all="finished or skipped" /> that tour. Switch one back on and close Settings while <Per livedocuments="a document is open" all="you're in Pages" />, and the tour starts straight away. See [The Pages Tour](/help/pages/pages-tour/).
 
-</AppNote>
+</ForApps>
 
 <AppNote app="livediagram">
-  Watch It Built has a section per mode, **Watch It Built in Diagram**, **Watch It Built in Draw** and **Watch It Built in Workshop**, each closed until you open it and saying how many of its topics are on. Inside is the mode's switch over all its topics, then a switch per topic. Tours never start on their own: each one starts from the **Get Started** button at the start of the controls at the right of the bottom bar, just left of **Tools**. A topic's switch turns itself off once you have watched it, and a mode's switch once you have watched all its topics. Switch one back on and close Settings to watch again: the topic list opens straight away if you are in that mode, or the button is there when you get to it. See [Watch It Built](/help/getting-started/diagram-tour/), [Watch It Built in Draw](/help/canvas/draw-mode/draw-tour/) and [Watch It Built in Workshop](/help/canvas/workshop-mode/workshop-tour/).
 
-Below them, **Show Me** is closed until you open it, and says how many are on. Some elements, such as the [Sankey Diagram](/help/palette/build/sankey-diagram/), have a tour of their own, on the same **Get Started** button while one is selected. **Show Me on Every Element** switches them all; beneath it, one switch per element that has a tour (**Sankey Diagram**, **Layer Stack**, **Pyramid**, **Funnel**, **Cycle**, **Hub and Spoke**, **Onion**, **Chevrons**, **Timeline**, **Mind Map**, **Flowchart**, **Org Chart**, **Sequence**, **Chart**, **Stack**, **Entity**, **Lane**, **Boundary** and **Diagram Key**) shows whether you have taken that one. Once you've taken one, it leaves the button until you switch it back on here.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-  The Pages tour has one tour for each kind of page: **Pages Tours** switches them all at once, with **Slides Tour**, **Infographic Tour**, **Article Tour** and **Flashcards Tour** beneath it. Tours never start on their own: you start one from the **Get Started** button in the bar at the bottom of the editor, just left of **Tools**, until you've taken every kind of page on the tab, when the button makes room for other tours. A switch here turns itself off once you've finished or skipped that tour. Switch one back on and close Settings while a <Noun /> is open, and the tour starts straight away. See [The Pages Tour](/help/pages/pages-tour/).
-
-Below them, **Show Me** is closed until you open it, and says how many are on. Some elements, such as the [Sankey Diagram](/help/palette/concept-graphics/sankey-diagram/), have a tour of their own: select one and the **Get Started** button at the bottom offers its tour. **Show Me on Every Element** switches them all; beneath it, one switch per element (such as **Sankey Diagram**, **Timeline** and **Stack**) shows whether you've taken that one. Once you've taken one, it leaves the button until you switch it back on here.
+Watch It Built has a section per mode, **Watch It Built in Diagram**, **Watch It Built in Draw** and **Watch It Built in Workshop**, each closed until you open it and saying how many of its topics are on. Inside is the mode's switch over all its topics, then a switch per topic. Tours never start on their own: each one starts from the **Get Started** button at the start of the controls at the right of the bottom bar, just left of **Tools**. A topic's switch turns itself off once you have watched it, and a mode's switch once you have watched all its topics. Switch one back on and close Settings to watch again: the topic list opens straight away if you are in that mode, or the button is there when you get to it. See [Watch It Built](/help/getting-started/diagram-tour/), [Watch It Built in Draw](/help/canvas/draw-mode/draw-tour/) and [Watch It Built in Workshop](/help/canvas/workshop-mode/workshop-tour/).
 
 </AppNote>
+
+<ForApps app="livedesign,livediagram,livedocuments">
+
+Below them, **Show Me** is closed until you open it, and says how many are on. Some elements, such as the <Per livediagram={<a href="/help/palette/build/sankey-diagram/">Sankey Diagram</a>} all={<a href="/help/palette/concept-graphics/sankey-diagram/">Sankey Diagram</a>} />, have a tour of their own: select one and the **Get Started** button offers its tour. **Show Me on Every Element** switches them all; beneath it, one switch per element <Per livediagram={<>that has a tour (<strong>Sankey Diagram</strong>, <strong>Layer Stack</strong>, <strong>Pyramid</strong>, <strong>Funnel</strong>, <strong>Cycle</strong>, <strong>Hub and Spoke</strong>, <strong>Onion</strong>, <strong>Chevrons</strong>, <strong>Timeline</strong>, <strong>Mind Map</strong>, <strong>Flowchart</strong>, <strong>Org Chart</strong>, <strong>Sequence</strong>, <strong>Chart</strong>, <strong>Stack</strong>, <strong>Entity</strong>, <strong>Lane</strong>, <strong>Boundary</strong> and <strong>Diagram Key</strong>)</>} all={<>(such as <strong>Sankey Diagram</strong>, <strong>Timeline</strong> and <strong>Stack</strong>)</>} /> shows whether you've taken that one. Once you've taken one, it leaves the button until you switch it back on here.
+
+</ForApps>
 
 <AppNote app="livehuddle">
-  **Receptionist's Welcome**: the Space's Receptionist welcomes you the first time you arrive on his Avatar Pad, and the switch turns itself off once he has. Switch it back on and close Settings to hear his welcome again, or ask him any time while you walk on his tab: press **Get Started** at the left of the [quick controls](/help/user-interface/quick-controls/) and choose **Ask Receptionist**. See [The Receptionist](/help/selection-modes/avatar-mode/avatar-tour/).
+
+**Receptionist's Welcome**: the Space's Receptionist welcomes you the first time you arrive on his Avatar Pad, and the switch turns itself off once he has. Switch it back on and close Settings to hear his welcome again, or ask him any time while you walk on his tab: press **Get Started** at the left of the [quick controls](/help/user-interface/quick-controls/) and choose **Ask Receptionist**. See [The Receptionist](/help/selection-modes/avatar-mode/avatar-tour/).
 
 Below them, **Show Me** is closed until you open it, and says how many are on. The Portal has a tour of its own, in the same **Get Started** list while one is selected, and its switch, **Portal**, shows whether you have taken it. Once you've taken it, it leaves the list until you switch it back on here.
 
 </AppNote>
 
 <AppNote app="liveplanner">
-  One switch per guided tour. **Plan Tours** switches the planning tours all at once, with **Boards
-  Tour**, **Card Types Tour**, **Board Setup Tour**, **Sheets Tour** and **Dashboards Tour** beneath
-  it, and **Forms Tour** sits on its own. Every tour starts from the **Get Started** button in the
-  bottom bar, just left of **Tools**, which offers it whenever the tour can run, until you've taken
-  it. A tour's switch turns itself off once you have finished or skipped it. Switch one back on and
-  close Settings to take that tour again: it starts straight away if you are where it belongs;
-  otherwise use the button when you get there. See [The Plan Tour](/help/plan/plan-tour/).
+
+One switch per guided tour. **Plan Tours** switches the planning tours all at once, with **Boards Tour**, **Card Types Tour**, **Board Setup Tour**, **Sheets Tour** and **Dashboards Tour** beneath it, and **Forms Tour** sits on its own. Every tour starts from the **Get Started** button in the bottom bar, just left of **Tools**, which offers it whenever the tour can run, until you've taken it. A tour's switch turns itself off once you have finished or skipped it. Switch one back on and close Settings to take that tour again: it starts straight away if you are where it belongs; otherwise use the button when you get there. See [The Plan Tour](/help/plan/plan-tour/).
+
 </AppNote>
 
 ## Explorer
@@ -416,273 +232,96 @@ Once called <Noun plural capital />.
 
 - **Automatically Open Explorer**: off by default. While it's on and you're signed in, opening the app takes you straight to your Explorer instead of the homepage. A link to the homepage from inside <AppName /> still shows it, and so does `/?home` on the app's address. It's one setting for every app: each other app picks up a change the next time you open its Explorer or an item in it.
 
-<AppNote app="livedesign,livedocuments">
-  - **Show Home Banner**: the greeting, status pills and large search at the top of Explorer Home.
-  Closing the banner turns it off; this brings it back.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livehuddle">
-  - **Show Home Banner**: the greeting, status pills and large search at the top of Explorer Home.
-  On by default; with it off, Home's search sits in the header, as on every other Explorer page.
-</AppNote>
+- **Show Home Banner**: the greeting, status pills and large search at the top of <Per liveplanner={<>the Explorer's <a href="/help/explorer/home/">Home</a></>} all="Explorer Home" />. <Per livedesign="Closing the banner turns it off; this brings it back." livedocuments="Closing the banner turns it off; this brings it back." all="On by default; with it off, Home's search sits in the header, as on every other Explorer page." /><ForApps app="liveplanner"> Closing the banner on Home turns this off too.</ForApps>
 
-<AppNote app="liveplanner">
-  - **Show Home Banner**: the greeting, status pills and large search at the top of the Explorer's
-  [Home](/help/explorer/home/). On by default. When it is off, Home's search sits in the header, as
-  on every other Explorer page; closing the banner on Home turns this off too.
-</AppNote>
+</NotFor>
 
-<AppNote app="livedesign">
-  - **Where New Designs Go**, under **Default Folders**: the folder new designs go to when you
-  create one without choosing a place, with **Change** and **Clear**. See [Default
-  Folders](/help/explorer/folders/default-folders/).
-</AppNote>
+<NotFor app="liveplanner,liveknowledge">
 
-<AppNote app="livediagram">
-  - **Default Folders**: the folder new diagrams, drawings and workshops each go to when you create
-  one without choosing a place, with **Change** and **Clear**. See [Default
-  Folders](/help/explorer/folders/default-folders/).
-</AppNote>
+- **Default Folders**<ForApps app="livedesign,livehuddle"> (**Where New <Per livedesign="Designs" livehuddle="Spaces" /> Go**)</ForApps>: the folder new <Per livediagram="diagrams, drawings and workshops each go" livedocuments="documents go" livedesign="designs go" livehuddle="Spaces go" all="files go" /> to when you create one without choosing a place, with **Change** and **Clear**. See [Default Folders](/help/explorer/folders/default-folders/).
 
-<AppNote app="livedocuments">
-  - **Default Folders**: the folder new documents go to when you create one without choosing a
-  place, with **Change** and **Clear**. See [Default
-  Folders](/help/explorer/folders/default-folders/).
-</AppNote>
-
-<AppNote app="livehuddle">
-  - **Default Folders**: **Where New Spaces Go**, the folder your new spaces go to when you create
-  one without choosing a place, with **Change** and **Clear**. See [Default
-  Folders](/help/explorer/folders/default-folders/).
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
-  - **Where New Plans Go**, under **Default Folders**: the folders new plans are saved in when you
-  make one without choosing a place, with a separate entry for Kanban and Retrospective plans. Each
-  entry has **Change** and **Clear**. See [Folders](/help/explorer/folders/).
+
+- **Where New Plans Go**, under **Default Folders**: the folders new plans are saved in when you make one without choosing a place, with a separate entry for Kanban and Retrospective plans. Each entry has **Change** and **Clear**. See [Folders](/help/explorer/folders/).
+
 </AppNote>
 
 ## Account
 
-<AppNote app="livedesign,livedocuments">
-  **Account** shows who you are (a guest, or your name and email when signed in), **Reset All
-  Settings** and **Delete Account**. **Reset All Settings** puts every setting back to its default
-  once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API
-  tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage
-  events. As a guest, it is this app's settings in this browser. Tours offer themselves again
-  afterwards. It holds two sub-categories:
-</AppNote>
+<NotFor app="liveknowledge">
+
+**Account** shows who you are (a guest, or your name and email when signed in), <Per livediagram={<><strong>Cloud Sync</strong> to <a href="/help/account-and-data/google-drive/">Google Drive</a> where the deployment offers it, <strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} livehuddle={<><strong>Cloud Sync</strong> to <a href="/help/account-and-data/google-drive/">Google Drive</a> where the deployment offers it, <strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} liveplanner={<>and under <strong>Danger Zone</strong>, <strong>Reset All Settings</strong> and <strong>Delete Account</strong>, which removes your liveplanner plans, folders and settings and signs you out, with no undo</>} all={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} />.
 
 <AppNote app="livediagram">
-  **Account** shows who you are (a guest, or your name and email when signed in), **Cloud Sync** to
-  [Google Drive](/help/account-and-data/google-drive/) where the deployment offers it, **Reset All
-  Settings** and **Delete Account**. When this browser still holds pages, boards or designs that
-  belong in livedocuments, liveplanner or livedesign, **Offline Pages and Boards** lists them until
-  you move them there. **Reset All Settings** puts every setting back to its default once you
-  confirm. Signed in, that is every setting in every liveworkspace app; your profile, API tokens,
-  connections and sign-ins stay as they are, and so does your choice about anonymous usage events.
-  As a guest, it is this app's settings in this browser. Tours offer themselves again afterwards. It
-  holds two sub-categories:
+
+When this browser still holds pages, boards or designs that belong in livedocuments, liveplanner or livedesign, **Offline Pages and Boards** lists them until you move them there.
+
 </AppNote>
+
+**Reset All Settings** puts every setting back to its default once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage events. As a guest, it is this app's settings in this browser. Tours offer themselves again afterwards.
 
 <AppNote app="livehuddle">
-  **Account** shows who you are (a guest, or your name and email when signed in), **Cloud Sync** to
-  [Google Drive](/help/account-and-data/google-drive/) where the deployment offers it, **Reset All
-  Settings** and **Delete Account**. **Reset All Settings** puts every setting back to its default
-  once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API
-  tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage
-  events. As a guest, it is this app's settings in this browser. Tours offer themselves again
-  afterwards. **Delete Account** permanently deletes your liveworkspace account and everything you
-  own in every liveworkspace app, then signs you out; a guest has no account to delete, so it offers
-  **Sign In** instead. For a guest it holds Notifications and API Tokens, below, and Your Data, a
-  prompt to sign in:
+
+**Delete Account** permanently deletes your liveworkspace account and everything you own in every liveworkspace app, then signs you out; a guest has no account to delete, so it offers **Sign In** instead.
+
 </AppNote>
 
-<AppNote app="liveplanner">
-  **Account** shows who you are (a guest, or your name and email when signed in), and under **Danger
-  Zone**, **Reset All Settings** and **Delete Account**, which removes your <AppName /> plans,
-  folders and settings and signs you out, with no undo. **Reset All Settings** puts every setting
-  back to its default once you confirm. Signed in, that is every setting in every liveworkspace app;
-  your profile, API tokens, connections and sign-ins stay as they are, and so does your choice about
-  anonymous usage events. As a guest, it is this app's settings in this browser. Tours offer
-  themselves again afterwards. It holds three sub-categories:
-</AppNote>
+<Per livehuddle="For a guest it holds Notifications and API Tokens, below, and Your Data, a prompt to sign in:" liveplanner="It holds three sub-categories:" all="It holds two sub-categories:" />
+
+</NotFor>
 
 ### Notifications
 
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle">
-  - **In-Editor Notifications**: the brief confirmation shown when you do something whose result
-  isn't on screen, like moving a <Noun /> to a folder or linking a tab. **Errors and warnings are
-  always shown**, whatever this is set to, so a failure is never silently swallowed. A notification
-  stays put while you point at it or tab into it, and Escape closes the one you are on. With it off,
-  brief confirmations no longer pop up, but they still go into the notification list under the bell
-  in the bottom bar.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="liveplanner">
-  - **In-Editor Notifications**: the brief confirmation shown when you do something whose result
-  isn't on screen, like moving a plan to a folder. **Errors and warnings are always shown**,
-  whatever this is set to, so a failure is never silently swallowed. A notification stays put while
-  you point at it or tab into it, and Escape closes the one you are on. With it off, brief
-  confirmations no longer pop up, but they still go into the notification list under the bell in the
-  bottom bar.
-</AppNote>
+- **In-Editor Notifications**: the brief confirmation shown when you do something whose result isn't on screen, like moving a <Noun /> to a folder<NotFor app="liveplanner"> or linking a tab</NotFor>. **Errors and warnings are always shown**, whatever this is set to, so a failure is never silently swallowed. A notification stays put while you point at it or tab into it, and Escape closes the one you are on. With it off, brief confirmations no longer pop up, but they still go into the notification list under the bell in the bottom bar.
+
+</NotFor>
 
 <AppNote app="livehuddle">
-  - **Join and Leave Sounds**: a soft chime when someone arrives in the space you have open, and a
-  softer one when they leave, even while the browser tab is in the background. On by default. See
-  [Live Presence](/help/collaboration/live-presence/). - **Desktop Notifications**: when someone
-  nudges you while the browser tab is in the background, your computer shows a notification. Your
-  browser asks for permission the first time you switch it on.
+
+- **Join and Leave Sounds**: a soft chime when someone arrives in the Space you have open, and a softer one when they leave, even while the browser tab is in the background. On by default. See [Live Presence](/help/collaboration/live-presence/).
+- **Desktop Notifications**: when someone nudges you while the browser tab is in the background, your computer shows a notification. Your browser asks for permission the first time you switch it on.
+
 </AppNote>
 
-<AppNote app="livedesign">
-  - **Email**: once signed in, one switch per email (in this order: someone comments on your work,
-  mentions you or assigns you an action, someone responds to a team invite, someone joins your
-  design, then tips and check-ins and milestones last). A guest sees a sign-in prompt instead. See
-  [Email Notifications](/help/account-and-data/email-notifications/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livedocuments">
-  - **Email**: once signed in, one switch per email (in this order: someone comments on your work,
-  mentions you or assigns you an action, someone responds to a team invite, someone joins your{' '}
-  <Noun />, then tips and check-ins and milestones last). A guest sees a sign-in prompt instead. See
-  [Email Notifications](/help/account-and-data/email-notifications/).
-</AppNote>
+- **Email**: once signed in, one switch per email (in this order: <NotFor app="livehuddle">someone comments on your work, mentions you or assigns you an action, </NotFor>someone responds to a team invite, someone joins your <Noun />, then <ForApps app="liveplanner">someone fills in your form, then </ForApps>tips and check-ins and milestones last). A guest sees a sign-in prompt instead. See [Email Notifications](/help/account-and-data/email-notifications/).
 
-<AppNote app="livehuddle">
-  - **Email**: once signed in, one switch per email (in this order: someone responds to a team
-  invite, someone joins your space, then tips and check-ins and milestones last). A guest sees a
-  sign-in prompt instead. See [Email Notifications](/help/account-and-data/email-notifications/).
-</AppNote>
-
-<AppNote app="liveplanner">
-  - **Email**: once signed in, one switch per email (in this order: someone comments on your work,
-  mentions you or assigns you an action, someone responds to a team invite, someone joins your plan,
-  then someone fills in your form, then tips and check-ins and milestones last). A guest sees a
-  sign-in prompt instead. See [Email Notifications](/help/account-and-data/email-notifications/).
-</AppNote>
+</NotFor>
 
 <AppNote app="livediagram">
-  - **Phone**: once signed in, **Turn On** sends this device a notification for a comment on your
-  work, a mention, an action assigned to you or a reply in your thread, with a switch for each. See
-  [Phone Notifications and Installing the App](/help/account-and-data/phone-notifications/).
+
+- **Phone**: once signed in, **Turn On** sends this device a notification for a comment on your work, a mention, an action assigned to you or a reply in your thread, with a switch for each. See [Phone Notifications and Installing the App](/help/account-and-data/phone-notifications/).
+
 </AppNote>
 
 ### API Tokens
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  - **API Tokens** is where you make, see and revoke the tokens your own scripts and connected AI
-  tools use to call <AppName /> as you, right here in Settings: name a token (switch on
-  **Read-only** if it only needs to look), copy its secret while it is shown (only once), and revoke
-  one with **Revoke**. The same tokens show in every liveworkspace app's Settings and on
-  liveworkspace.app. Below them, the workbenches paired with your tokens are listed, each with
-  **Unpair**. Signed-in only, and absent on a deployment without accounts. See [API
-  Tokens](/help/account-and-data/api-tokens/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livehuddle">
-  - **API Tokens** is where you make, see and revoke the tokens your own scripts use to call{' '}
-  <AppName /> as you, right here in Settings: name a token (switch on **Read-only** if it only needs
-  to look), copy its secret while it is shown (only once), and revoke one with **Revoke**. The same
-  tokens show in every liveworkspace app's Settings and on liveworkspace.app. Signed-in only, and
-  absent on a deployment without accounts. See [API Tokens](/help/account-and-data/api-tokens/).
-</AppNote>
+- **API Tokens** is where you make, see and revoke the tokens your own scripts<NotFor app="livehuddle"> and connected AI tools</NotFor> use to call <AppName /> as you, right here in Settings: name a token (switch on **Read-only** if it only needs to look), copy its secret while it is shown (only once), and revoke one with **Revoke**. <Per liveplanner="Tokens belong to your liveworkspace account, so one works in every liveworkspace app, and the same list shows in each one's Settings and on liveworkspace.app. Each expires six months after it is created." all="The same tokens show in every liveworkspace app's Settings and on liveworkspace.app." /> <Per liveplanner={<>Below them, <strong>Paired workbenches</strong> lists the developer tools your CLI sign-in has paired, each with <strong>Unpair</strong> (<a href="/help/developers/workbenches/">Workbenches</a>).</>} livehuddle="" all={<>Below them, the workbenches paired with your tokens are listed, each with <strong>Unpair</strong>.</>} /> Signed-in only, and absent on a deployment without accounts. See [API Tokens](/help/account-and-data/api-tokens/).
+
+</NotFor>
 
 <AppNote app="liveplanner">
-  - **API Tokens** is where you make, see and revoke the tokens your own scripts and connected AI
-  tools use to call <AppName /> as you, right here in Settings: name a token (switch on
-  **Read-only** if it only needs to look), copy its secret while it is shown (only once), and revoke
-  one with **Revoke**. Tokens belong to your liveworkspace account, so one works in every
-  liveworkspace app, and the same list shows in each one's Settings and on liveworkspace.app. Each
-  expires six months after it is created. Below them, **Paired workbenches** lists the developer
-  tools your CLI sign-in has paired, each with **Unpair**
-  ([Workbenches](/help/developers/workbenches/)). Signed-in only, and absent on a deployment without
-  accounts. See [API Tokens](/help/account-and-data/api-tokens/).
-</AppNote>
 
-<AppNote app="liveplanner">
-  **Your Data.**
+**Your Data.**
 
 - **Your Data** downloads everything you own in every app, or everything a team you run owns, as one zip. A guest sees a sign-in prompt here instead.
 
 </AppNote>
 
-<AppNote app="livedesign">
-  Signed in, the list has an **Account** heading over **Profile** (in Account's place),
-  Notifications, Privacy, Accessibility, **Calls** (where **Call** opens in every app), **AI** (your
-  own AI key, and your teams’, used by every app’s AI features, see [AI
-  Keys](/help/account-and-data/ai-keys/)) and **Your Data**, where you download everything you own,
-  and each team's you run, as one zip, and a **Developers** heading over API Tokens alone.
-  Connections, the Slack, Microsoft Teams and other addresses your rules post to, are set per
-  design, in **Automations…** under **Tools** in the editor's bottom bar (see
-  [Automations](/help/tools/automations/#connections)). With your profile are your **Time Zone**
-  (when the emails that can wait arrive; **Automatic** follows your browser), your **Sign-in
-  Methods** (**Email Code**, always on, and **Google**, which you can **Connect**) and **Where
-  You’re Signed In**, each browser you are signed in on, with **Sign Out** for one and **Sign Out
-  Others** for the rest. These are the same as in liveworkspace.app's Settings, right here.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram">
-  Signed in, the list has an **Account** heading over **Profile** (in Account's place),
-  Notifications, Privacy, Accessibility, **Calls** (where **Call** opens in every app), **AI** (your
-  own AI key, and your teams’, used by every app’s AI features, see [AI
-  Keys](/help/account-and-data/ai-keys/)) and **Your Data**, where you download everything you own,
-  and each team's you run, as one zip (see [Download Your
-  Data](/help/account-and-data/download-your-data/)), and a **Developers** heading over API Tokens
-  alone. Connections, the Slack, Microsoft Teams and other addresses your rules post to, are set per
-  canvas, in **Automations…** under **Tools** in the editor's bottom bar (see
-  [Automations](/help/tools/automations/#connections)). With your profile are your **Time Zone**
-  (when the emails that can wait arrive; **Automatic** follows your browser), your **Sign-in
-  Methods** (**Email Code**, always on, and **Google**, which you can **Connect**) and **Where
-  You’re Signed In**, each browser you are signed in on, with **Sign Out** for one and **Sign Out
-  Others** for the rest. These are the same as in liveworkspace.app's Settings, right here.
-</AppNote>
+Signed in, the list has an **Account** heading over **Profile** (in Account's place), Notifications, Privacy, Accessibility, **Calls** (where **Call** opens in every app), **AI** (your own AI key, and your teams’, used by every app’s AI features, see [AI Keys](/help/account-and-data/ai-keys/)) and **Your Data**, where you download everything you own, and each team's you run, as one zip<ForApps app="livediagram"> (see [Download Your Data](/help/account-and-data/download-your-data/))</ForApps>, and a **Developers** heading over API Tokens alone. Connections, the Slack, Microsoft Teams and other addresses your rules post to, are set per <Noun />, in **Automations…** under **Tools** in the editor's bottom bar (see <Per liveplanner={<a href="/help/plan/automations/">Automations</a>} all={<a href="/help/tools/automations/#connections">Automations</a>} />). With your profile are your **Time Zone** (when the emails that can wait arrive; **Automatic** follows your browser), your **Sign-in Methods** (**Email Code**, always on, and **Google**, which you can **Connect**) and **Where You’re Signed In**, each browser you are signed in on, with **Sign Out** for one and **Sign Out Others** for the rest. These are the same as in liveworkspace.app's Settings, right here.
 
-<AppNote app="livedocuments">
-  Signed in, the list has an **Account** heading over **Profile** (in Account's place),
-  Notifications, Privacy, Accessibility, **Calls** (where **Call** opens in every app), **AI** (your
-  own AI key, and your teams’, used by every app’s AI features, see [AI
-  Keys](/help/account-and-data/ai-keys/)) and **Your Data**, where you download everything you own,
-  and each team's you run, as one zip, and a **Developers** heading over API Tokens alone.
-  Connections, the Slack, Microsoft Teams and other addresses your rules post to, are set per
-  document, in **Automations…** under **Tools** in the editor's bottom bar (see
-  [Automations](/help/tools/automations/#connections)). With your profile are your **Time Zone**
-  (when the emails that can wait arrive; **Automatic** follows your browser), your **Sign-in
-  Methods** (**Email Code**, always on, and **Google**, which you can **Connect**) and **Where
-  You’re Signed In**, each browser you are signed in on, with **Sign Out** for one and **Sign Out
-  Others** for the rest. These are the same as in liveworkspace.app's Settings, right here.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Signed in, the list has an **Account** heading over **Profile** (in Account's place),
-  Notifications, Privacy, Accessibility, **Calls** (where **Call** opens in every app), **AI** (your
-  own AI key, and your teams’, used by every app’s AI features, see [AI
-  Keys](/help/account-and-data/ai-keys/)) and **Your Data**, where you download everything you own,
-  and each team's you run, as one zip, and a **Developers** heading over API Tokens alone.
-  Connections, the Slack, Microsoft Teams and other addresses your rules post to, are set per Space,
-  in **Automations…** under **Tools** in the editor's bottom bar (see
-  [Automations](/help/tools/automations/#connections)). With your profile are your **Time Zone**
-  (when the emails that can wait arrive; **Automatic** follows your browser), your **Sign-in
-  Methods** (**Email Code**, always on, and **Google**, which you can **Connect**) and **Where
-  You’re Signed In**, each browser you are signed in on, with **Sign Out** for one and **Sign Out
-  Others** for the rest. These are the same as in liveworkspace.app's Settings, right here.
-</AppNote>
-
-<AppNote app="liveplanner">
-  Signed in, the list has an **Account** heading over **Profile** (in Account's place),
-  Notifications, Privacy, Accessibility, **Calls** (where **Call** opens in every app), **AI** (your
-  own AI key, and your teams’, used by every app’s AI features, see [AI
-  Keys](/help/account-and-data/ai-keys/)) and **Your Data**, where you download everything you own,
-  and each team's you run, as one zip, and a **Developers** heading over API Tokens alone.
-  Connections, the Slack, Microsoft Teams and other addresses your rules post to, are set per plan,
-  in **Automations…** under **Tools** in the editor's bottom bar (see
-  [Automations](/help/plan/automations/)). With your profile are your **Time Zone** (when the emails
-  that can wait arrive; **Automatic** follows your browser), your **Sign-in Methods** (**Email
-  Code**, always on, and **Google**, which you can **Connect**) and **Where You’re Signed In**, each
-  browser you are signed in on, with **Sign Out** for one and **Sign Out Others** for the rest.
-  These are the same as in liveworkspace.app's Settings, right here.
-</AppNote>
+</NotFor>
 
 Anywhere Settings says something needs an account, it ends with a **Sign In** link that brings you back to where you were.
 
@@ -692,61 +331,26 @@ Anywhere Settings says something needs an account, it ends with a **Sign In** li
 
 ## Settings follow you, most of them
 
-<AppNote app="livedesign,livediagram,livehuddle">
-  Settings are **stored against your identity, not your browser**, and apply to every <Noun /> you
-  open on every device you sign in from. For a guest, "your identity" is the per-browser id, so the
-  preferences last as long as that browser does and [migrate with your <Noun plural />
-  ](/help/getting-started/guest-vs-account/) if you later sign up.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedocuments,liveplanner">
-  Settings are **stored against your identity, not your browser**, and apply to every <Noun /> you
-  open on every device you sign in from. For a guest, "your identity" is the [guest
-  identity](/help/account-and-data/guest-identity/) liveworkspace gives this browser, so the
-  preferences last as long as that does.
-</AppNote>
+Settings are **stored against your identity, not your browser**, and apply to every <Noun /> you open on every device you sign in from. For a guest, "your identity" is <Per livedocuments={<>the <a href="/help/account-and-data/guest-identity/">guest identity</a> liveworkspace gives this browser, so the preferences last as long as that does</>} liveplanner={<>the <a href="/help/account-and-data/guest-identity/">guest identity</a> liveworkspace gives this browser, so the preferences last as long as that does</>} all={<>the per-browser id, so the preferences last as long as that browser does and <a href="/help/getting-started/guest-vs-account/">migrate with your <Noun plural /></a> if you later sign up</>} />.
+
+</NotFor>
 
 A few things deliberately stay on the device you are using:
 
 - **Theme** (light, dark or system) in **Appearance**.
 - The **Keyboard Shortcuts** switch, so you can keep shortcuts on where you have a full keyboard and off where you don't.
-
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle,liveknowledge,liveplanner">
-  - **Hide Participant Cursors** in **Panels**.
-</AppNote>
-
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle">
-  - **Panel positions**: which corner each panel docks into.
-</AppNote>
-
+- **Hide Participant Cursors** in **Panels**.
 - **Explorer view**: List, Card or Details.
 
-<AppNote app="livedesign">
-  - **Tool settings**: the laser's pen and the spotlight.
+<NotFor app="liveplanner,liveknowledge">
 
-The canvas-behaviour toggles ([auto-attach arrows](/help/palette/auto-attach-arrows/), [alignment guides](/help/palette/alignment-guides/), [quick-add on hover](/help/palette/quick-add-on-hover/) and [panel opacity](/help/palette/panel-opacity/)) live here, under **Editor** and **Panels**, so every setting has one home.
+- **Panel positions**: which corner each panel docks into.
+- **Tool settings**: <Per livediagram="the eraser's brush, the laser's pen, the spotlight and Draw mode's pens" livedocuments="the laser's pen, the spotlight and the presenter's settings" livedesign="the laser's pen and the spotlight" livehuddle="the avatar" all="the editor's tools, such as the laser's pen and the spotlight" />.
 
-</AppNote>
+<ForApps app="livediagram">The **Presenting** settings follow your account like the rest. </ForApps>The canvas-behaviour toggles ([alignment guides](/help/palette/alignment-guides/)<NotFor app="livehuddle">, [auto-attach arrows](/help/palette/auto-attach-arrows/), [quick-add on hover](/help/palette/quick-add-on-hover/)</NotFor> and [panel opacity](/help/palette/panel-opacity/)) <ForApps app="livedocuments">used to sit in the palette's own gear menu. They now </ForApps>live here, under **Editor** and **Panels**, so every setting has one home.
 
-<AppNote app="livediagram">
-  - **Tool settings**: the eraser's brush, the laser's pen, the spotlight and Draw mode's pens.
-
-The **Presenting** settings follow your account like the rest. The canvas-behaviour toggles ([auto-attach arrows](/help/palette/auto-attach-arrows/), [alignment guides](/help/palette/alignment-guides/), [quick-add on hover](/help/palette/quick-add-on-hover/) and [panel opacity](/help/palette/panel-opacity/)) all live here, under **Editor** and **Panels**, so every setting has one home.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-  - **Tool settings**: the laser's pen, the spotlight and the presenter's settings.
-
-The canvas-behaviour toggles ([auto-attach arrows](/help/palette/auto-attach-arrows/), [alignment guides](/help/palette/alignment-guides/), [quick-add on hover](/help/palette/quick-add-on-hover/) and [panel opacity](/help/palette/panel-opacity/)) used to sit in the palette's own gear menu. They now live here, under **Editor** and **Panels**, so every setting has one home.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-  - **Tool settings**: the avatar.
-
-The canvas-behaviour toggles ([alignment guides](/help/palette/alignment-guides/) and [panel opacity](/help/palette/panel-opacity/)) all live here, under **Editor** and **Panels**, so every setting has one home.
-
-</AppNote>
+</NotFor>
 
 </ArticleLayout>

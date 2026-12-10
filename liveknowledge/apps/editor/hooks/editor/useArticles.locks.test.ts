@@ -126,7 +126,7 @@ describe('a locked page holds its article', () => {
     expect(tickTabs).not.toHaveBeenCalled();
   });
 
-  it('refuses the toolbar, zone bar, notes, moves, embeds and style', () => {
+  it('refuses the toolbar, zone bar, notes, moves, and embeds', () => {
     const { view, commitTabs, placeAt } = setup(tabWith(true));
     act(() => {
       view.insertObject('a', 'drawing');
@@ -135,7 +135,6 @@ describe('a locked page holds its article', () => {
       view.embed('a', ['x'], 'inline');
       view.addNote('a', 'comment');
       view.moveZone('a', 'z', { by: 1 });
-      view.setStyle('a', { look: 'bold' });
     });
     expect(handle.insertZone).not.toHaveBeenCalled();
     expect(handle.markNote).not.toHaveBeenCalled();

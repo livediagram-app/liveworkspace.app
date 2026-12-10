@@ -33,10 +33,15 @@ import { escapeHtml, type ZoneFigure } from '@liveknowledge/knowledge';
 import { servableImageIds } from '../db/image-grants';
 import { pageFlowOf } from '../knowledge/page-read';
 import type { DocumentEnv } from '../types';
+import {
+  embedCardHtml,
+  embedStandIn,
+  publishedMediaPath,
+  soleEmbed,
+  type EmbedLook,
+} from './published-embeds';
 
-/** A published picture's path: under its site, never naming the knowledgebase or its owner. */
-export const publishedMediaPath = (site: string, imageId: string): string =>
-  `/kb/${site}/media/${encodeURIComponent(imageId)}`;
+export { publishedMediaPath };
 
 // A zone of the page's saved writing, where it stood and what stands in it. A zone never laid out holds nothing.
 type ZoneAt = { rect: PageRect; members: Element[] };
@@ -88,10 +93,21 @@ export async function servablePictures(
   return servableImageIds(env, documentId, [...ids]);
 }
 
-/** A page's figures, cover and the pictures they place, as the site draws them (P31 to P33). */
-export type PageFigures = { figure: ZoneFigure; cover: string; media: Set<string> };
+/** A page's figures, cover and the pictures they place, as the site draws them (P31 to P33): the gallery pictures
+ *  (`media`) and its embeds' kept pictures (`embedPictures`, id to SVG, P43), filled in as the figures are drawn. */
+export type PageFigures = {
+  figure: ZoneFigure;
+  cover: string;
+  media: Set<string>;
+  embedPictures: Map<string, string>;
+};
 
-type Look = { site: string; style: KnowledgeStyle };
+/** The site's address and style, and how its embeds are drawn (P42, P43). */
+type Look = {
+  site: string;
+  style: KnowledgeStyle;
+  embeds?: Omit<EmbedLook, 'site'>;
+};
 
 const KIND_OF = (zone: ArticleZoneBlock, members: readonly Element[]): string =>
   zone.zone === 'drawing'
@@ -106,19 +122,45 @@ export function pageFigures(
   servable: ReadonlySet<string>,
 ): PageFigures {
   const media = new Set<string>();
+  // A mixed zone's embeds' pictures (P42), by their stand-ins' ids, and the kept pictures the page places (P43).
+  const standIns = new Map<string, string>();
+  const embedPictures = new Map<string, string>();
   const href = (id: string): string | undefined => {
+    const picture = standIns.get(id);
+    if (picture) return picture;
     if (!servable.has(id)) return undefined;
     media.add(id);
     return publishedMediaPath(look.site, id);
   };
   // In the knowledgebase's style, as its readers see the page (thumbnail.ts draws its preview the same way).
   let styled: Tab | null = null;
+  const embeds: EmbedLook = {
+    shown: look.embeds?.shown ?? new Map(),
+    pictures: look.embeds?.pictures ?? new Map(),
+    host: look.embeds?.host ?? 'www.liveknowledge.app',
+    site: look.site,
+  };
+  let embedsDrawn = 0;
   const figure: ZoneFigure = (zone) => {
     const at = objects.zones.get(zone.id);
     if (!at) return null;
-    styled ??= tabInKnowledgeStyle(objects.tab, look.style);
-    const ids = new Set(at.members.map((el) => el.id));
+    const wrap = zone.wrap === 'left' || zone.wrap === 'right' ? ` wrap-${zone.wrap}` : '';
+    const align = zone.align === 'left' || zone.align === 'right' ? zone.align : 'center';
     const { rect } = at;
+    // A zone holding one embed is its still card (P42): the public site frames nothing live.
+    const embed = soleEmbed(at.members);
+    if (embed) {
+      embedsDrawn += 1;
+      const card = embedCardHtml(embed, embeds, `emb${embedsDrawn}-`, embedPictures);
+      return `<figure class="zone zone-embed align-${align}${wrap}" style="max-width:${Math.round(rect.width)}px">${card}</figure>`;
+    }
+    styled ??= withStandIns(
+      tabInKnowledgeStyle(objects.tab, look.style),
+      embeds,
+      standIns,
+      embedPictures,
+    );
+    const ids = new Set(at.members.map((el) => el.id));
     const svg = renderElementsToSvg(styled, {
       // Framed to the zone, on no paper of its own: the page's ground shows through, and a drawing's ink is a light
       // page's (P31), so the dark appearance gives it a white card (publish-site-css.ts).
@@ -132,14 +174,23 @@ export function pageFigures(
       resolveIconArt: resolveIconExportArt,
       resolveStickerArt,
     });
-    const alt = imageAltTextOf(objects.tab.elements, ids);
+    const alt = imageAltTextOf(styled.elements, ids);
     const named = alt ? `role="img" aria-label="${escapeHtml(alt)}"` : 'aria-hidden="true"';
     const kind = KIND_OF(zone, at.members);
-    const wrap = zone.wrap === 'left' || zone.wrap === 'right' ? ` wrap-${zone.wrap}` : '';
-    const align = zone.align === 'left' || zone.align === 'right' ? zone.align : 'center';
     return `<figure class="zone zone-${kind} align-${align}${wrap}" style="max-width:${Math.round(rect.width)}px">${svg.replace('<svg ', `<svg ${named} `)}</figure>`;
   };
-  return { figure, cover: coverHtml(objects, look, href), media };
+  return { figure, cover: coverHtml(objects, look, href), media, embedPictures };
+}
+
+// A drawing's embeds as their stand-ins (P42): a picture shown whole, or its name and why.
+function withStandIns(
+  tab: Tab,
+  look: EmbedLook,
+  pictures: Map<string, string>,
+  used: Map<string, string>,
+): Tab {
+  const elements = tab.elements.map((el) => embedStandIn(el, look, pictures, used));
+  return elements.every((el, i) => el === tab.elements[i]) ? tab : { ...tab, elements };
 }
 
 // The cover band (P33): a picture the knowledgebase may serve, or a gradient in its style; nothing else.

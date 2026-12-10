@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { CHANGESET_REVEAL_MS, type ChangesetRoomOp } from '@livedocuments/api-schema';
+import type { ChangesetRoomOp } from '@livedocuments/api-schema';
 import type { Tab } from '@livedocuments/document';
 import { apiListChangesets, apiRevertChangeset } from '@/lib/api-client';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -7,13 +7,20 @@ import { track } from '@/lib/telemetry';
 import type { useToast } from '@/hooks/ui/useToast';
 import {
   createRevealStore,
+  type RevealBox,
   type RevealStore,
 } from '@liveworkspace/workbench/lib/changeset-reveals';
+import { revealAgentChangeset } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import {
+  catchUpToasts,
+  changesetLandedInView,
+  inRoomCatchUp,
+  pageHidden,
+} from '@liveworkspace/workbench/lib/changeset-unseen';
 import { admitChangesetOp, type ChangesetSeen } from '@liveworkspace/workbench/lib/changeset-seen';
 import {
   changesetToastCopy,
   coalesceChangesetToast,
-  touchedIdsOf,
   undoneCopy,
   type ChangesetToast,
 } from './changeset-toast';
@@ -23,7 +30,7 @@ import { foldRemoteOpIntoBaseline, type SaveBaselineRefs } from './save-baseline
 
 // What an editor does with a relayed changeset (docs/specs/024-agents/agent-changesets.md "In the
 // editor"; blueprint "The editor"): apply it as a peer's op would be applied, or re-read the tab when
-// the relay could not carry it; outline what it touched in its author's colour; and raise one toast
+// the relay could not carry it; reveal what it touched as a person's edit is; and raise one toast
 // per burst offering Show and Undo. Undo is a revert, never personal history: applyRemoteOp puts the
 // changeset into every undo / redo snapshot too, so Ctrl+Z never takes it back.
 
@@ -44,6 +51,10 @@ export function useChangesetFeed(opts: {
   refetchTabs: (scope: { tabIds: string[] }) => Promise<void>;
   // Brings the named elements of a tab into view (switching to the tab first when needed).
   revealInView: (tabId: string, ids: readonly string[]) => void;
+  // The tab in view: a changeset that lands on it while the page is visible gets no toast.
+  activeTabId: string | null;
+  // A live element's bounds on a tab, for the ghost of one the changeset removes; null when it is not there.
+  readBox: (tabId: string, elementId: string) => RevealBox | null;
   toast: ReturnType<typeof useToast>;
   // Whether this session may revert (the api's edit gate): a Viewer or Participant gets Show alone.
   canUndo: boolean;
@@ -61,6 +72,8 @@ export function useChangesetFeed(opts: {
     countAppliedOp,
     refetchTabs,
     revealInView,
+    activeTabId,
+    readBox,
     toast,
     canUndo,
   } = opts;
@@ -69,10 +82,10 @@ export function useChangesetFeed(opts: {
   // Changesets this editor is undoing: the reverts they relay back raise no toast of their own.
   const undoingRef = useRef(new Set<string>());
   // The latest props, for the toast's buttons, which outlive the render that made them.
-  const latest = useRef({ documentId, selfId, toast, revealInView, canUndo });
+  const latest = useRef({ documentId, selfId, toast, revealInView, canUndo, activeTabId });
   useEffect(() => {
-    latest.current = { documentId, selfId, toast, revealInView, canUndo };
-  }, [documentId, selfId, toast, revealInView, canUndo]);
+    latest.current = { documentId, selfId, toast, revealInView, canUndo, activeTabId };
+  }, [documentId, selfId, toast, revealInView, canUndo, activeTabId]);
 
   // Another document starts clean.
   useEffect(() => {
@@ -93,6 +106,9 @@ export function useChangesetFeed(opts: {
       // Applied as a peer's op, to the tabs on screen and to the save baseline alike
       // (docs/specs/012-collaboration/collab-race-hardening.md), in one batch with the seen revision
       // so a save never claims it before its content is on screen (useChangesetSeen).
+      // Shown as a person's edit is (liveworkspace/docs/specs/011-workbench/peer-activity.md "Whose changes"), read
+      // before it is applied so a removed element's ghost keeps its old bounds.
+      revealAgentChangeset(reveals, op, readBox);
       applyRemoteOp(remoteRoomOp(op));
       foldRemoteOpIntoBaseline(saveBaseline, op);
       countAppliedOp();
@@ -105,14 +121,18 @@ export function useChangesetFeed(opts: {
         });
         void refetchTabs({ tabIds: [op.tabId] });
       }
-      reveals.add({
-        changesetId: op.id,
-        tabId: op.tabId,
-        color: op.author.color,
-        ids: touchedIdsOf(op),
-        until: Date.now() + CHANGESET_REVEAL_MS,
-      });
       if (op.revertOf && undoingRef.current.has(op.revertOf)) return;
+      // Seen as it landed (the tab in view, the page visible, live): the highlight alone, no toast
+      // (agent-changesets.md "In the editor"). Decided once, here, per changeset.
+      if (
+        changesetLandedInView({
+          tabId: op.tabId,
+          activeTabId: latest.current.activeTabId,
+          hidden: pageHidden(),
+          catchUp: inRoomCatchUp(),
+        })
+      )
+        return;
       // A restore or a copy this editor's Version History made: its own toast already says so.
       if (isOwnVersionWrite(op)) return;
       const entry = coalesceChangesetToast(toastsRef.current, op, Date.now());
@@ -135,6 +155,7 @@ export function useChangesetFeed(opts: {
       noteSeen,
       refetchTabs,
       reveals,
+      readBox,
       sessionShareCodeRef,
     ],
   );
@@ -142,14 +163,32 @@ export function useChangesetFeed(opts: {
   // On joining the room: a changeset that landed between the tab load and the join was relayed
   // before this editor was there to hear it (a first join replays no log). The newest changesets
   // name any loaded tab this editor is behind on; those are re-read in place. Also covers a relay
-  // that never reached the room. Content only: what it brings is outlined and toasted by nothing.
+  // that never reached the room. What it brings is not revealed (it is already there), but it raises
+  // its author's toast, since nobody saw it land.
   const checkSinceLoad = useCallback(async () => {
     const { documentId: id, selfId: self } = latest.current;
     if (!id) return;
     try {
+      const listed = await apiListChangesets(self, id, sessionShareCodeRef.current);
       const newest = new Map<string, number>();
-      for (const c of await apiListChangesets(self, id, sessionShareCodeRef.current)) {
-        newest.set(c.tabId, Math.max(newest.get(c.tabId) ?? 0, c.rev));
+      for (const c of listed) newest.set(c.tabId, Math.max(newest.get(c.tabId) ?? 0, c.rev));
+      // Made since this page loaded and never seen landing: each author's toast, with Undo
+      // (agent-changesets.md "In the editor"), read before the re-read moves the seen revisions.
+      const missed = catchUpToasts(
+        listed.filter((c) => !isOwnVersionWrite({ ...c, summary: c.summary ?? undefined })),
+        (tabId, rev) =>
+          loadedTabIdsRef.current.has(tabId) && rev > (seenRef.current.get(tabId) ?? 0),
+        undoingRef.current,
+      );
+      for (const entry of missed) {
+        toastsRef.current.set(entry.key, entry);
+        toastActionsRef.current ??= changesetToastActions({
+          latest,
+          toastsRef,
+          undoingRef,
+          sessionShareCodeRef,
+        });
+        toastActionsRef.current.show(entry);
       }
       const behind = [...newest]
         .filter(
@@ -165,7 +204,13 @@ export function useChangesetFeed(opts: {
     }
   }, [sessionShareCodeRef, loadedTabIdsRef, seenRef, refetchTabs]);
 
-  return { receiveChangeset, checkSinceLoad, reveals };
+  // Brings a reveal's elements into view, for its off-screen chip (liveworkspace/docs/specs/011-workbench/peer-activity.md
+  // "Off screen").
+  const showReveal = useCallback(
+    (tabId: string, ids: readonly string[]) => latest.current.revealInView(tabId, ids),
+    [],
+  );
+  return { receiveChangeset, checkSinceLoad, reveals, showReveal };
 }
 
 type ToastRefs = {
@@ -175,6 +220,7 @@ type ToastRefs = {
     toast: ReturnType<typeof useToast>;
     revealInView: (tabId: string, ids: readonly string[]) => void;
     canUndo: boolean;
+    activeTabId: string | null;
   }>;
   toastsRef: MutableRefObject<Map<string, ChangesetToast>>;
   undoingRef: MutableRefObject<Set<string>>;
@@ -190,15 +236,20 @@ function changesetToastActions(refs: ToastRefs) {
       key: entry.key,
       message: changesetToastCopy(entry),
       actions: [
-        {
-          label: 'Show',
-          ariaLabel: `Show ${entry.name}'s changes`,
-          disabled: busy,
-          onSelect: () => {
-            track('Agent', 'Opened', 'Toast');
-            refs.latest.current.revealInView(entry.tabId, entry.touched);
-          },
-        },
+        // A catch-up toast does not know what it touched: nothing to bring into view.
+        ...(entry.touched.length === 0
+          ? []
+          : [
+              {
+                label: 'Show',
+                ariaLabel: `Show ${entry.name}'s changes`,
+                disabled: busy,
+                onSelect: () => {
+                  track('Agent', 'Opened', 'Toast');
+                  refs.latest.current.revealInView(entry.tabId, entry.touched);
+                },
+              },
+            ]),
         // The api refuses a revert to a session that can't edit: no button that can only fail.
         ...(refs.latest.current.canUndo
           ? [

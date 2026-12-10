@@ -78,6 +78,30 @@ describe('ToastProvider', () => {
     expect(states()).toEqual([['Moved “Roadmap” to the Trash.', 'seen']]);
   });
 
+  it('a toast’s own timeoutMs replaces the answer time', () => {
+    render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() =>
+      api.success('Moved “Roadmap” to Plans.', {
+        action: { label: 'Undo', onSelect: () => {} },
+        timeoutMs: 5_000,
+      }),
+    );
+    act(() => {
+      vi.advanceTimersByTime(4_999);
+    });
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    afterExit();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(states()).toEqual([['Moved “Roadmap” to Plans.', 'missed']]);
+  });
+
   it('a timed-out toast is listed as missed', () => {
     render(
       <ToastProvider>

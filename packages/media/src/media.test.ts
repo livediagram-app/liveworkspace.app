@@ -110,6 +110,34 @@ describe('createMediaClient', () => {
     expect(seen[0]!.headers.get('X-Media-App')).toBe('livedesign.app');
   });
 
+  it("asks for an embedded file's picture by the host and the file, and reads its version", async () => {
+    const seen: Request[] = [];
+    let status = 200;
+    const client = createMediaClient({
+      app: 'liveknowledge.app',
+      key: 'k',
+      url: 'http://localhost:8792/api/media',
+      fetch: async (input, init) => {
+        seen.push(new Request(input, init));
+        return new Response(status === 200 ? '<svg/>' : null, {
+          status,
+          headers: { 'X-Preview-Version': '120' },
+        });
+      },
+    });
+    expect(await client.embedPreview('kb 1', 'd1', 'dark')).toEqual({
+      svg: '<svg/>',
+      version: 120,
+    });
+    expect(seen[0]!.url).toBe(
+      'http://localhost:8792/api/media/app/embeds/kb%201/d1?appearance=dark',
+    );
+    status = 404;
+    expect(await client.embedPreview('kb1', 'd1', 'light')).toBeNull();
+    status = 503;
+    await expect(client.embedPreview('kb1', 'd1', 'light')).rejects.toThrow('503');
+  });
+
   it('hands back a refusal as it came, for the app to pass on', async () => {
     const client = createMediaClient({
       app: 'livediagram.app',
@@ -132,6 +160,38 @@ describe('createMediaClient', () => {
       ok: false,
       status: 403,
       body: { error: 'gallery_full', reason: 'count', limit: 100, current: 100 },
+    });
+  });
+
+  // Work Tracker 1632: an HTML page in front of the service answered a valid PNG's upload, and the client named it
+  // `invalid_body` at its own 4xx, which the app passed on as the caller's input refused.
+  it('makes an upload answer that is not JSON a 502 media_unreadable, never a refusal of the picture', async () => {
+    const client = createMediaClient({
+      app: 'livedocuments.app',
+      key: 'k',
+      fetch: async () =>
+        new Response('<html><title>405 Not Allowed</title></html>', {
+          status: 405,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+    });
+    const out = await client.upload({
+      owner: 'user_1',
+      bytes: new ArrayBuffer(4),
+      contentType: 'image/png',
+      byteSize: 4,
+      width: 1,
+      height: 1,
+    });
+    expect(out).toEqual({
+      ok: false,
+      status: 502,
+      body: {
+        error: 'media_unreadable',
+        status: 405,
+        contentType: 'text/html',
+        sample: '<html><title>405 Not Allowed</title></html>',
+      },
     });
   });
 

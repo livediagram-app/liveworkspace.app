@@ -16,11 +16,7 @@ The [telemetry dashboard](/telemetry) is a public page, headed **Telemetry, in t
 
 ## What the Numbers Are Made Of
 
-Every number on the dashboard is a count of small events, each made of just three fields: a category, an action and an optional preset type, such as `Element`, `Added`, `Square`. No event carries a user id, an IP address, a <Noun /> or anything you typed, so the dashboard can only ever show totals, never a person or a path through the product.
-
-<AppNote app="liveplanner">
-  In liveplanner the example type reads `Plan`, `Created`, `DashboardTab`.
-</AppNote>
+Every number on the dashboard is a count of small events, each made of just three fields: a category, an action and an optional preset type, such as <Per liveplanner={<><code>Plan</code>, <code>Created</code>, <code>DashboardTab</code></>} all={<><code>Element</code>, <code>Added</code>, <code>Square</code></>} />. No event carries a user id, an IP address, a <Noun /> or anything you typed, so the dashboard can only ever show totals, never a person or a path through the product.
 
 Events are deleted automatically after **60 days**. The dashboard's longest window is 30 days, so what you see is recent trend data rather than a permanent archive.
 
@@ -60,31 +56,7 @@ The dashboard is one page for every app, so its views are one component: pick an
 
 **All Apps** has the same shape, but the apps keep their own vocabularies, so it shows only what they share. Its **Dashboard** adds every app up in six cards, then gives each app a card under its logo that opens the app's own dashboard. Its Detail tabs are **Events by App** and **Visitors & Accounts** (each app set against the others), **Project Kits** (the kits liveworkspace.app starts), **Forum Checks** and the **Busiest Events**, added up across apps.
 
-<AppNote app="livediagram,livehuddle">
-  The people tab is **Facilitation**, and the Pages tab counts every <Noun /> as the one page
-  `/document`.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The people tab is **Discussion & Teams** (comments and teams), and the Pages tab counts every{' '}
-  <Noun /> as the one page `/document`.
-</AppNote>
-
-<AppNote app="liveknowledge">
-  There is no Modes tab. The people tab is **Discussion & Teams** (comments and teams), and the
-  Pages tab counts every <Noun /> as the one page `/document`.
-</AppNote>
-
-<AppNote app="livedesign">
-  The people tab is **Discussion & Teams** (comments and teams), and the Pages tab counts every{' '}
-  <Noun /> as the one page `/design`.
-</AppNote>
-
-<AppNote app="liveplanner">
-  There is no Modes tab. The people tab is **Facilitation** (comments, teams and timers), there is
-  an **Explorer** tab (Home, filters, share links and the Inbox), and the Pages tab counts every{' '}
-  <Noun /> as the one page `/project`.
-</AppNote>
+<Per liveplanner="There is no Modes tab. " liveknowledge="There is no Modes tab. " all="" />The people tab is <Per livediagram={<strong>Facilitation</strong>} livehuddle={<strong>Facilitation</strong>} liveplanner={<><strong>Facilitation</strong> (comments, teams and timers)</>} livedocuments={<><strong>Discussion & Teams</strong> (comments and teams)</>} livedesign={<><strong>Discussion & Teams</strong> (comments and teams)</>} liveknowledge={<><strong>Discussion & Teams</strong> (comments and teams)</>} all={<><strong>Facilitation</strong> or <strong>Discussion & Teams</strong>, by app</>} /><Per liveplanner={<>, there is an <strong>Explorer</strong> tab (Home, filters, share links and the Inbox)</>} all="" />, and the Pages tab counts every <Noun /> as the one page <Per livediagram="/document" livedocuments="/document" livehuddle="/document" liveknowledge="/document" livedesign="/design" liveplanner="/project" all="/document, /design or /project, by app" />.
 
 ## Timings and Core Web Vitals
 
@@ -92,13 +64,7 @@ Browsers never send an exact time, only the range a timing fell in (such as "und
 
 The **Timings** tab has one card each for **Load** (opening a <Noun />), **Warm Paint** (reopening a <Noun /> this browser has opened before, until its last seen copy is on screen), **Tab Switch**, **Save**, **Live Connect** and **Live Reconnect**. Each card leads with the **p75** (three timings in four were at least this quick), shows the **Median** and **p95** beside it, draws how many timings fell in each range, and plots each day's p75 across the last 30 days. A card with fewer than 20 timings in the window says it has too few to read a percentile, rather than showing a misleading number.
 
-Every app has both tabs, and the load card is named for what the app opens.
-
-<AppNote app="livediagram,livedocuments,livehuddle,liveknowledge">The load card reads **Document Load**.</AppNote>
-
-<AppNote app="livedesign">The load card reads **Design Load**.</AppNote>
-
-<AppNote app="liveplanner">The load card reads **Project Load**.</AppNote>
+Every app has both tabs, and the load card is named for what the app opens: **<Per livediagram="Document Load" livedocuments="Document Load" livehuddle="Document Load" liveknowledge="Document Load" livedesign="Design Load" liveplanner="Project Load" all="Document Load, Design Load or Project Load" />**.
 
 The **Web Vitals** tab gives one card per part of <AppName /> (Marketing, Live, Help, Dashboard and Community) with the 75th percentile of three measures, each rated **Good**, **Needs Work** or **Poor** against Google's thresholds:
 

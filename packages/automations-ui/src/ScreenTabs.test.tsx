@@ -53,6 +53,33 @@ describe('Automations screen tabs', () => {
     expect(box.parentElement!.className).not.toContain('items-end');
   });
 
+  it('centres each tab’s label in the bar, its underline on the bar’s bottom border (Work Tracker 1620)', () => {
+    render(<Screen />);
+    for (const tab of tabs()) {
+      const cls = tab.className.split(' ');
+      // A fixed height the label centres in, between equal top and bottom borders (the top one transparent), never
+      // the old uneven padding that left the labels riding high.
+      expect(cls).toEqual(
+        expect.arrayContaining([
+          'flex',
+          'h-10',
+          'items-center',
+          'border-y-2',
+          'border-transparent',
+          '-mb-px',
+        ]),
+      );
+      expect(cls.some((c) => /^p[tby]-/.test(c))).toBe(false);
+    }
+    // Only the open tab's bottom border is coloured, in both themes: no line over it in dark mode.
+    const open = screen.getByRole('tab', { name: 'Rules · 2' }).className;
+    expect(open).toContain('border-b-brand-600');
+    expect(open).toContain('dark:border-b-brand-400');
+    expect(open).not.toMatch(/(^| )(dark:)?border-brand-/);
+    // The list lays the tabs on the bar's foot, so the underline meets the bar's border whatever the meter measures.
+    expect(screen.getByRole('tablist').className).toContain('items-end');
+  });
+
   it('is one Tab stop, the open tab, which names the panel it controls', () => {
     render(<Screen />);
     expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);

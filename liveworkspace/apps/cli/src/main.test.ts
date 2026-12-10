@@ -55,6 +55,12 @@ describe('the one CLI', () => {
     ]);
   });
 
+  it('searches every app for find', async () => {
+    const { code, ran } = await suite(['find', 'auth']);
+    expect(code).toBe(0);
+    expect(ran.map((r) => r.app)).toEqual(['diagram', 'plan', 'doc', 'design', 'knowledge']);
+  });
+
   it("answers an app's exit code", async () => {
     expect((await suite(['plan', 'item', 'ls', 'x'], { plan: 3 })).code).toBe(3);
   });
@@ -69,9 +75,40 @@ describe('the one CLI', () => {
     }
   });
 
+  it("prints an app's help for help <app>, and help after the app's word", async () => {
+    expect((await suite(['help', 'diagram'])).ran).toEqual([{ app: 'diagram', words: ['--help'] }]);
+    expect((await suite(['help', 'kb', 'search'])).ran).toEqual([
+      { app: 'knowledge', words: ['search', '--help'] },
+    ]);
+    expect((await suite(['--help', 'plan'])).ran).toEqual([{ app: 'plan', words: ['--help'] }]);
+    const unknown = await suite(['help', 'nope']);
+    expect(unknown.out).toBe(topHelp());
+  });
+
+  it('finds the app after global flags and hands the flags on', async () => {
+    expect((await suite(['--json', 'diagram', 'document', 'ls'])).ran).toEqual([
+      { app: 'diagram', words: ['--json', 'document', 'ls'] },
+    ]);
+    expect((await suite(['--profile', 'work', 'plan', 'project', 'ls'])).ran).toEqual([
+      { app: 'plan', words: ['--profile', 'work', 'project', 'ls'] },
+    ]);
+    expect((await suite(['--json', 'auth', 'status'])).ran).toEqual([
+      { app: 'diagram', words: ['auth', '--json', 'status'] },
+    ]);
+    const bogus = await suite(['--json', 'bogus']);
+    expect(JSON.parse(bogus.err)).toMatchObject({
+      message: expect.stringContaining('bogus is not an app'),
+    });
+  });
+
+  it('ends with where the docs are', () => {
+    expect(topHelp().trimEnd().split('\n').at(-1)).toBe(`docs: ${SUITE.guide}`);
+  });
+
   it('lines up the start lines in one column', () => {
     const lines = topHelp().split('\n');
-    const start = lines.slice(lines.indexOf('start:') + 1).filter(Boolean);
+    const from = lines.indexOf('start:') + 1;
+    const start = lines.slice(from, lines.indexOf('', from));
     const columns = start.map(
       (line) => line.search(/\S {2,}\S/) + line.match(/\S {2,}/)![0].length,
     );

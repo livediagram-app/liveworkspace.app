@@ -1,13 +1,28 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createClient, RpcError, serve, type RpcAnswer } from './rpc';
+import {
+  createClient,
+  failureText,
+  NO_ANSWER,
+  RELOAD_EXTENSION,
+  RELOAD_PAGE,
+  RESEND_MS,
+  RpcError,
+  serve,
+  UPDATING,
+  type RpcAnswer,
+} from './rpc';
 
 const sender = {} as chrome.runtime.MessageSender;
 
-async function call(handlers: Parameters<typeof serve>[0], message: unknown) {
+async function call(
+  handlers: Parameters<typeof serve>[0],
+  message: unknown,
+  options?: Parameters<typeof serve>[1],
+) {
   let answer: RpcAnswer | undefined;
   let settle: () => void = () => undefined;
   const replied = new Promise<void>((r) => (settle = r));
-  const kept = serve(handlers)(message, sender, (a) => {
+  const kept = serve(handlers, options)(message, sender, (a) => {
     answer = a;
     settle();
   });
@@ -21,12 +36,35 @@ describe('serve', () => {
     expect(await call({}, null)).toEqual({ kept: false });
   });
 
-  it('answers an unknown call with a failure, and never reaches the prototype', async () => {
-    const { answer } = await call({}, { rpc: 'toString', arg: null });
-    expect(answer).toEqual({
-      ok: false,
-      error: { code: 'failed', message: 'Unknown call toString' },
-    });
+  it('answers an unknown call in plain words, naming no call, and never reaches the prototype', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { kept, answer } = await call({}, { rpc: 'toString', arg: null });
+    expect(kept).toBe(true);
+    expect(answer).toEqual({ ok: false, error: { code: 'failed', message: RELOAD_EXTENSION } });
+    expect(JSON.stringify(answer)).not.toMatch(/Unknown call|toString/);
+    // The name is kept for the console.
+    expect(warn.mock.calls[0]?.[0]).toContain('toString');
+    warn.mockRestore();
+  });
+
+  it('answers updating when the background restarts itself for an unknown call', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const onUnknown = vi.fn(async () => 'restarting' as const);
+    const { answer } = await call({}, { rpc: 'trash', arg: { id: 'a' } }, { onUnknown });
+    expect(onUnknown).toHaveBeenCalledWith('trash');
+    expect(answer).toEqual({ ok: false, error: { code: 'updating', message: UPDATING } });
+  });
+
+  it('answers the Extensions-page advice when the restart is held, or its check fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const held = await call({}, { rpc: 'trash' }, { onUnknown: async () => 'held' });
+    expect(held.answer).toMatchObject({ error: { code: 'failed', message: RELOAD_EXTENSION } });
+    const broken = await call(
+      {},
+      { rpc: 'trash' },
+      { onUnknown: () => Promise.reject(new Error('storage')) },
+    );
+    expect(broken.answer).toMatchObject({ error: { code: 'failed', message: RELOAD_EXTENSION } });
   });
 
   it('answers a handler’s value, passing the sender', async () => {
@@ -75,7 +113,61 @@ describe('createClient', () => {
       status: 401,
     });
     const silent = createClient<{ go: () => Promise<void> }>(async () => undefined);
-    await expect(silent.go()).rejects.toMatchObject({ code: 'failed' });
+    await expect(silent.go()).rejects.toMatchObject({ code: 'failed', message: NO_ANSWER });
+  });
+
+  it('sends once more after a short wait when nothing was listening', async () => {
+    const send = vi
+      .fn<() => Promise<RpcAnswer>>()
+      .mockRejectedValueOnce(
+        new Error('Could not establish connection. Receiving end does not exist.'),
+      )
+      .mockResolvedValueOnce({ ok: true, value: 'woke' });
+    const wait = vi.fn(async () => undefined);
+    const client = createClient<{ go: () => Promise<string> }>(send, { wait });
+    await expect(client.go()).resolves.toBe('woke');
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(wait).toHaveBeenCalledWith(RESEND_MS);
+  });
+
+  it('fails in plain words after a second miss, or any other send failure, without resending', async () => {
+    const asleep = new Error('Could not establish connection. Receiving end does not exist.');
+    const twice = vi.fn(() => Promise.reject(asleep));
+    const wait = vi.fn(async () => undefined);
+    await expect(
+      createClient<{ go: () => Promise<void> }>(twice, { wait }).go(),
+    ).rejects.toMatchObject({ code: 'failed', message: NO_ANSWER });
+    expect(twice).toHaveBeenCalledTimes(2);
+
+    const closed = vi.fn(() =>
+      Promise.reject(new Error('The message port closed before a response was received.')),
+    );
+    await expect(
+      createClient<{ go: () => Promise<void> }>(closed, { wait }).go(),
+    ).rejects.toMatchObject({ code: 'failed', message: NO_ANSWER });
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks a content script’s page to reload once the extension under it changed', async () => {
+    const client = createClient<{ go: () => Promise<void> }>(() =>
+      Promise.reject(new Error('Extension context invalidated.')),
+    );
+    await expect(client.go()).rejects.toMatchObject({ code: 'updating', message: RELOAD_PAGE });
+  });
+
+  it('waits on a real timer by default before resending', async () => {
+    vi.useFakeTimers();
+    try {
+      const send = vi
+        .fn<() => Promise<RpcAnswer>>()
+        .mockRejectedValueOnce(new Error('Receiving end does not exist.'))
+        .mockResolvedValueOnce({ ok: true, value: 1 });
+      const going = createClient<{ go: () => Promise<number> }>(send).go();
+      await vi.advanceTimersByTimeAsync(RESEND_MS);
+      await expect(going).resolves.toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('is not a thenable, so awaiting the client itself is safe', () => {
@@ -87,5 +179,19 @@ describe('createClient', () => {
   it('defaults to chrome.runtime.sendMessage', async () => {
     vi.mocked(chrome.runtime.sendMessage).mockResolvedValueOnce({ ok: true, value: 1 } as never);
     await expect(createClient<{ one: () => Promise<number> }>().one()).resolves.toBe(1);
+  });
+});
+
+describe('failureText', () => {
+  it('words sign-in and connection failures, and keeps any other message', () => {
+    expect(failureText(new RpcError('signed_out', 'x', 401), 'f')).toBe(
+      'Sign in to liveworkspace first.',
+    );
+    expect(failureText(new RpcError('offline', 'Failed to fetch'), 'f')).toBe(
+      'You look to be offline. Try again in a moment.',
+    );
+    expect(failureText(new RpcError('updating', UPDATING), 'f')).toBe(UPDATING);
+    expect(failureText(new Error(''), 'fallback')).toBe('fallback');
+    expect(failureText('plain', 'fallback')).toBe('fallback');
   });
 });

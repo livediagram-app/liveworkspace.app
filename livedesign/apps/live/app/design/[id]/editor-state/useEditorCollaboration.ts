@@ -1,4 +1,7 @@
 import { useModeDefaultTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaultTool';
+import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { elementBounds } from '@livedesign/design';
+import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
 import { usePhotoPresence } from '@/hooks/editor/usePhotoPresence';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -157,8 +160,15 @@ export function useEditorCollaboration({
   });
   // The toast's Show, set with the viewport (useEditorViewport): declared here, before the feed that calls it.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
+  // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
+  // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+  const readRevealBox = (tabId: string, id: string) => {
+    const tab = tabsRef.current.find((t) => t.id === tabId);
+    const el = tab?.elements.find((e) => e.id === id);
+    return tab && el ? elementBounds(el, tab.elements) : null;
+  };
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
-  // editor"): applied, outlined, toasted. See useChangesetFeed.
+  // editor"): applied, revealed as a person's edit is, toasted. See useChangesetFeed.
   const changesetFeed = useChangesetFeed({
     designId,
     selfId: selfParticipant.id,
@@ -173,6 +183,8 @@ export function useEditorCollaboration({
     refetchTabs: resyncFromServer,
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
+    readBox: readRevealBox,
+    activeTabId: activeId,
     toast,
     canUndo: canEdit,
   });
@@ -226,6 +238,13 @@ export function useEditorCollaboration({
     onSaveError: () => toast.error(COMPONENT_SAVE_FAILED),
   });
 
+  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
+  // the changeset outlines use.
+  const peerEdits = usePeerEditReveals({
+    store: changesetFeed.reveals,
+    readBox: readRevealBox,
+    isDragging: isPeerDragging,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -276,6 +295,8 @@ export function useEditorCollaboration({
     receiveDesignTrashed: () => designTrashed.setDesignTrashed(true),
     resyncFromServer,
     receiveChangeset: changesetFeed.receiveChangeset,
+    receivePeerEdit: peerEdits.receivePeerEdit,
+    receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-design/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
     receiveTabSaved: (tab, rev, digest) => {

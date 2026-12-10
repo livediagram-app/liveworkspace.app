@@ -115,6 +115,7 @@ function blockToNode(b: ArticleBlock): PMNode {
         align: b.align ?? 'center',
         width: b.width,
         height: b.height,
+        roomAbove: b.roomAbove === true,
         at: b.at ?? null,
       });
   }
@@ -250,6 +251,7 @@ function nodeToBlock(node: PMNode): ArticleBlock | undefined {
         align: ArticleZoneAlign;
         width: number;
         height: number;
+        roomAbove: boolean;
         at: ArticleZoneAt | null;
       };
       return {
@@ -260,6 +262,7 @@ function nodeToBlock(node: PMNode): ArticleBlock | undefined {
         ...(a.align !== 'center' ? { align: a.align } : {}),
         width: a.width,
         height: a.height,
+        ...(a.roomAbove ? { roomAbove: true as const } : {}),
         ...(a.at ? { at: a.at } : {}),
       };
     }

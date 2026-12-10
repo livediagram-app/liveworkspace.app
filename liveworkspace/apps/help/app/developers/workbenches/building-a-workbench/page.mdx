@@ -11,23 +11,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="developers/workbenches/building-a-workbench" title="Building a Workbench" description="Pair through the CLI, frame the editor, and speak its postMessage protocol." categoryTitle="Developers" categorySlug="developers" parentArticle={{ title: "Your Work in Your Developer Tools", slug: "workbenches" }} subArticles={getSubArticles("workbenches").filter((a) => a.slug !== "building-a-workbench")}>
 
-<AppNote app="livediagram">
-
-This page is for people building a **workbench**: a developer tool (a coding agent's app, an editor extension) that shows a livediagram canvas live beside an agent. It covers the whole contract between your tool and livediagram. To use a workbench rather than build one, see [Diagrams in Your Developer Tools](/help/developers/workbenches/).
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-This page is for people building a **workbench**: a developer tool (a coding agent's app, an editor extension) that shows a liveplanner plan live beside an agent. It covers the whole contract between your tool and liveplanner. To use a workbench rather than build one, see [liveplanner in Your Developer Tools](/help/developers/workbenches/).
-
-</AppNote>
-
-<AppNote app="livedocuments,livedesign">
-
-This page is for people building a **workbench**: a developer tool (a coding agent's app, an editor extension) that shows a <AppName /> <Noun /> live beside an agent. It covers the whole contract between your tool and <AppName />. To use a workbench rather than build one, see [<Noun plural capital /> in Your Developer Tools](/help/developers/workbenches/).
-
-</AppNote>
+This page is for people building a **workbench**: a developer tool (a coding agent's app, an editor extension) that shows a <AppName /> <Noun /> live beside an agent. It covers the whole contract between your tool and <AppName />. To use a workbench rather than build one, see [<Per livediagram="Diagrams" liveplanner="liveplanner" livedocuments="Documents" livedesign="Designs" all="Your Work" /> in Your Developer Tools](/help/developers/workbenches/).
 
 Your tool never holds a <AppName /> credential. It runs the person's own [CLI](/help/developers/cli/), which holds their token, to get a **ticket**: a single-use link that opens one <Noun /> in a frame, signed in as that person. The frame then talks to your tool with `window.postMessage`.
 
@@ -180,7 +164,35 @@ If the token is not paired with your origin, the command exits `4` with the code
 livediagram workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
 ```
 
-The workspace scope frames the person's Explorer: Home, or the folder `--folder` names (its id, id prefix or name, as `livediagram folder ls` prints them). It is a second approval: a token paired only for canvases exits `4` naming `livediagram workbench pair --origin <origin> --workspace`. With `--json` it prints:
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
+```
+
+</AppNote>
+
+The workspace scope frames the person's Explorer: Home, or the folder `--folder` names (its id, id prefix or name, as <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" /> folder ls</code> prints them). It is a second approval: a token paired only for <Noun plural /> exits `4` naming <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />{" workbench pair --origin <origin> --workspace"}</code>. With `--json` it prints:
+
+<AppNote app="livediagram">
 
 ```json
 {
@@ -191,17 +203,9 @@ The workspace scope frames the person's Explorer: Home, or the folder `--folder`
 }
 ```
 
-Inside the frame the person browses, opens canvases (with a **Back**) and makes new ones in place; the account, Settings and team administration stay out. The frame moves by itself, so keep listening to `livediagram:place`.
-
 </AppNote>
 
 <AppNote app="liveplanner">
-
-```bash
-liveplanner workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
-```
-
-The workspace scope frames the person's Explorer: Home, or the folder `--folder` names (its id, id prefix or name, as `liveplanner folder ls` prints them). It is a second approval: a token paired only for plans exits `4` naming `liveplanner workbench pair --origin <origin> --workspace`. With `--json` it prints:
 
 ```json
 {
@@ -212,17 +216,9 @@ The workspace scope frames the person's Explorer: Home, or the folder `--folder`
 }
 ```
 
-Inside the frame the person browses, opens plans (with a **Back**) and makes new ones in place; the account, Settings and team administration stay out. The frame moves by itself, so keep listening to `liveplanner:place`.
-
 </AppNote>
 
 <AppNote app="livedocuments">
-
-```bash
-livedocuments workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
-```
-
-The workspace scope frames the person's Explorer: Home, or the folder `--folder` names (its id, id prefix or name, as `livedocuments folder ls` prints them). It is a second approval: a token paired only for documents exits `4` naming `livedocuments workbench pair --origin <origin> --workspace`. With `--json` it prints:
 
 ```json
 {
@@ -233,17 +229,9 @@ The workspace scope frames the person's Explorer: Home, or the folder `--folder`
 }
 ```
 
-Inside the frame the person browses, opens documents (with a **Back**) and makes new ones in place; the account, Settings and team administration stay out. The frame moves by itself, so keep listening to `livedocuments:place`.
-
 </AppNote>
 
 <AppNote app="livedesign">
-
-```bash
-livedesign workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
-```
-
-The workspace scope frames the person's Explorer: Home, or the folder `--folder` names (its id, id prefix or name, as `livedesign folder ls` prints them). It is a second approval: a token paired only for designs exits `4` naming `livedesign workbench pair --origin <origin> --workspace`. With `--json` it prints:
 
 ```json
 {
@@ -254,49 +242,23 @@ The workspace scope frames the person's Explorer: Home, or the folder `--folder`
 }
 ```
 
-Inside the frame the person browses, opens designs (with a **Back**) and makes new ones in place; the account, Settings and team administration stay out. The frame moves by itself, so keep listening to `livedesign:place`.
-
 </AppNote>
+
+Inside the frame the person browses, opens <Noun plural /> (with a **Back**) and makes new ones in place; the account, Settings and team administration stay out. The frame moves by itself, so keep listening to <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:place</code>.
 
 ## The Frame
 
-<AppNote app="livediagram,livedocuments">
-
-Frame `url` exactly as printed. It has the form `<app origin>/embed/workbench?d=<documentId>#ticket=<ticket>`: the <Noun /> id is not a secret, and the ticket travels in the fragment, which no server, log or `Referer` sees. The page reads the ticket and removes it from its address before doing anything else.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-Frame `url` exactly as printed. It has the form `<app origin>/embed/workbench?d=<projectId>#ticket=<ticket>`: the plan id is not a secret, and the ticket travels in the fragment, which no server, log or `Referer` sees. The page reads the ticket and removes it from its address before doing anything else.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-Frame `url` exactly as printed. It has the form `<app origin>/embed/workbench?d=<designId>#ticket=<ticket>`: the design id is not a secret, and the ticket travels in the fragment, which no server, log or `Referer` sees. The page reads the ticket and removes it from its address before doing anything else.
-
-</AppNote>
+Frame `url` exactly as printed. It has the form <code>{"<app origin>/embed/workbench?d=<"}<Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />{"Id>#ticket=<ticket>"}</code>: the <Noun /> id is not a secret, and the ticket travels in the fragment, which no server, log or `Referer` sees. The page reads the ticket and removes it from its address before doing anything else.
 
 A ticket works **once**, within **one minute**. Take the app origin from `new URL(url).origin` and accept messages only from that origin.
 
-<AppNote app="livediagram">
-
-If the ticket has expired or was already used, the frame shows **Open this diagram from your workbench** and sends no messages: mint a fresh one. If the page is not framed, or framed by another origin, it says "This view opens only inside" your origin, and does nothing else.
-
-</AppNote>
-
-<AppNote app="liveplanner,livedocuments,livedesign">
-
-If the ticket has expired or was already used, the frame shows **Open this <Noun /> from your workbench** and sends no messages: mint a fresh one. If the page is not framed, or framed by another origin, it says "This view opens only inside" your origin, and does nothing else.
-
-</AppNote>
+If the ticket has expired or was already used, the frame shows **Open this <Per livediagram="diagram" liveplanner="plan" livedocuments="document" livedesign="design" /> from your workbench** and sends no messages: mint a fresh one. If the page is not framed, or framed by another origin, it says "This view opens only inside" your origin, and does nothing else.
 
 ## The Handshake
 
-<AppNote app="livediagram">
+Once the ticket is redeemed, the page posts <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:hello</code> to its parent, with `targetOrigin` set to your origin, so no other site ever receives it. Answer with <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:hello-ack</code> and your name within **five seconds**, or the page ends the session and mounts nothing:
 
-Once the ticket is redeemed, the page posts `livediagram:hello` to its parent, with `targetOrigin` set to your origin, so no other site ever receives it. Answer with `livediagram:hello-ack` and your name within **five seconds**, or the page ends the session and mounts nothing:
+<AppNote app="livediagram">
 
 ```js
 const appOrigin = new URL(url).origin;
@@ -316,8 +278,6 @@ window.addEventListener('message', (event) => {
 
 <AppNote app="liveplanner">
 
-Once the ticket is redeemed, the page posts `liveplanner:hello` to its parent, with `targetOrigin` set to your origin, so no other site ever receives it. Answer with `liveplanner:hello-ack` and your name within **five seconds**, or the page ends the session and mounts nothing:
-
 ```js
 const appOrigin = new URL(url).origin;
 window.addEventListener('message', (event) => {
@@ -336,8 +296,6 @@ window.addEventListener('message', (event) => {
 
 <AppNote app="livedocuments">
 
-Once the ticket is redeemed, the page posts `livedocuments:hello` to its parent, with `targetOrigin` set to your origin, so no other site ever receives it. Answer with `livedocuments:hello-ack` and your name within **five seconds**, or the page ends the session and mounts nothing:
-
 ```js
 const appOrigin = new URL(url).origin;
 window.addEventListener('message', (event) => {
@@ -355,8 +313,6 @@ window.addEventListener('message', (event) => {
 </AppNote>
 
 <AppNote app="livedesign">
-
-Once the ticket is redeemed, the page posts `livedesign:hello` to its parent, with `targetOrigin` set to your origin, so no other site ever receives it. Answer with `livedesign:hello-ack` and your name within **five seconds**, or the page ends the session and mounts nothing:
 
 ```js
 const appOrigin = new URL(url).origin;
@@ -380,129 +336,32 @@ The name (1 to 40 characters) appears in the editor's copy, such as "Reconnect i
 
 Every message is an object `{ type, v: 1, ... }`. The page sends only to your origin and accepts only messages from its parent window at that origin. A message with an unknown type, a different `v`, or a field that fails validation is ignored (and logged once per type in the page's console), so check your payloads against this table.
 
-<AppNote app="livediagram">
+Each type starts with the app's name and a colon, <Per livediagram={<code>livediagram:</code>} liveplanner={<code>liveplanner:</code>} livedocuments={<code>livedocuments:</code>} livedesign={<code>livedesign:</code>} all={<><code>{"<app>:"}</code> (<code>livediagram:</code>, <code>liveplanner:</code>, <code>livedocuments:</code> or <code>livedesign:</code>)</>} />, and the payloads name the <Noun /> as <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" /></code><Per livediagram="" liveplanner="" livedocuments="" livedesign="" all=" (project in liveplanner, design in livedesign)" />:
 
-| Type                    | Direction    | Payload                                                                                                                                                                                     |
-| ----------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `livediagram:hello`     | Page to tool | Nothing: asks the tool to answer                                                                                                                                                            |
-| `livediagram:hello-ack` | Tool to page | `name`: 1 to 40 characters                                                                                                                                                                  |
-| `livediagram:ready`     | Page to tool | `documentId`, `documentName`, `tabId`, `tabName`, `role` (`view`, `participate` or `edit`), once the canvas is loaded                                                                       |
-| `livediagram:tab`       | Page to tool | `tabId`, `tabName`: the tab now shown, after each later tab change                                                                                                                          |
-| `livediagram:selection` | Page to tool | `documentId`, `documentName`, `tabId`, `rev`, `count` (`0` for nothing selected), `reference`: the selection reference                                                                      |
-| `livediagram:renew`     | Page to tool | Nothing: asks for a fresh ticket                                                                                                                                                            |
-| `livediagram:ticket`    | Tool to page | `ticket`: the whole ticket from a new `workbench open` link (22 characters, a dot, then 64 hex characters)                                                                                  |
-| `livediagram:reveal`    | Tool to page | `refs`: 1 to 20 element refs, each 1 to 64 characters; brings them into view on the current tab and outlines them                                                                           |
-| `livediagram:theme`     | Tool to page | `colourScheme`: `light` or `dark`; until one arrives, the editor follows the system                                                                                                         |
-| `livediagram:ended`     | Page to tool | `reason`: `expired`, `revoked`, `trashed` or `refused`                                                                                                                                      |
-| `livediagram:place`     | Page to tool | Workspace only, on every move: `view` (`home`, `folder`, `recent`, ..., or `document`), `folderId`, `folderName`, `documentCount`, `documentId`, `documentName`, `tabId`, `tabName`, `role` |
-| `livediagram:open`      | Tool to page | Workspace only: `to` is `{ view: 'home' }`, `{ folderId }` or `{ documentId, tabId? }`                                                                                                      |
+| Type | Direction | Payload |
+| --- | --- | --- |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:hello</code> | Page to tool | Nothing: asks the tool to answer |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:hello-ack</code> | Tool to page | `name`: 1 to 40 characters |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:ready</code> | Page to tool | <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Id</code>, <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Name</code>, `tabId`, `tabName`, `role` (`view`, `participate` or `edit`), once the <Noun /> is loaded |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:tab</code> | Page to tool | `tabId`, `tabName`: the tab now shown, after each later tab change |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:selection</code> | Page to tool | <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Id</code>, <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Name</code>, `tabId`, `rev`, `count` (`0` for nothing selected), `reference`: the selection reference |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:renew</code> | Page to tool | Nothing: asks for a fresh ticket |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:ticket</code> | Tool to page | `ticket`: the whole ticket from a new `workbench open` link (22 characters, a dot, then 64 hex characters) |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:reveal</code> | Tool to page | `refs`: 1 to 20 element refs, each 1 to 64 characters; brings them into view on the current tab and outlines them |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:theme</code> | Tool to page | `colourScheme`: `light` or `dark`; until one arrives, the editor follows the system |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:ended</code> | Page to tool | `reason`: `expired`, `revoked`, `trashed` or `refused` |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:place</code> | Page to tool | Workspace only, on every move: `view` (`home`, `folder`, `recent`, ..., or <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" /></code>), `folderId`, `folderName`, <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Count</code>, <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Id</code>, <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Name</code>, `tabId`, `tabName`, `role` |
+| <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:open</code> | Tool to page | Workspace only: `to` is `{ view: 'home' }`, `{ folderId }` or <code>{"{ "}<Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />{"Id, tabId? }"}</code> |
 
-</AppNote>
+A <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:selection</code> is sent once the selection has been still for a quarter of a second, and only when its text changed, so <Per liveplanner="a burst of clicks" all="a marquee drag" /> is one message. After `ready` and after each `tab`, the page sends the selection for the tab now shown. A `reveal` skips refs it cannot find on the current tab.
 
-<AppNote app="liveplanner">
-
-| Type                    | Direction    | Payload                                                                                                                                                                                 |
-| ----------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `liveplanner:hello`     | Page to tool | Nothing: asks the tool to answer                                                                                                                                                        |
-| `liveplanner:hello-ack` | Tool to page | `name`: 1 to 40 characters                                                                                                                                                              |
-| `liveplanner:ready`     | Page to tool | `projectId`, `projectName`, `tabId`, `tabName`, `role` (`view`, `participate` or `edit`), once the plan is loaded                                                                       |
-| `liveplanner:tab`       | Page to tool | `tabId`, `tabName`: the tab now shown, after each later tab change                                                                                                                      |
-| `liveplanner:selection` | Page to tool | `projectId`, `projectName`, `tabId`, `rev`, `count` (`0` for nothing selected), `reference`: the selection reference                                                                    |
-| `liveplanner:renew`     | Page to tool | Nothing: asks for a fresh ticket                                                                                                                                                        |
-| `liveplanner:ticket`    | Tool to page | `ticket`: the whole ticket from a new `workbench open` link's fragment (22 characters, a dot, then 64 hex characters)                                                                   |
-| `liveplanner:reveal`    | Tool to page | `refs`: 1 to 20 element refs, each 1 to 64 characters; brings them into view on the current tab and outlines them                                                                       |
-| `liveplanner:theme`     | Tool to page | `colourScheme`: `light` or `dark`; until one arrives, the editor follows the system                                                                                                     |
-| `liveplanner:ended`     | Page to tool | `reason`: `expired`, `revoked`, `trashed` or `refused`                                                                                                                                  |
-| `liveplanner:place`     | Page to tool | Workspace only, on every move: `view` (`home`, `folder`, `recent`, ..., or `project`), `folderId`, `folderName`, `projectCount`, `projectId`, `projectName`, `tabId`, `tabName`, `role` |
-| `liveplanner:open`      | Tool to page | Workspace only: `to` is `{ view: 'home' }`, `{ folderId }` or `{ projectId, tabId? }`                                                                                                   |
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-| Type                      | Direction    | Payload                                                                                                                                                                                     |
-| ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `livedocuments:hello`     | Page to tool | Nothing: asks the tool to answer                                                                                                                                                            |
-| `livedocuments:hello-ack` | Tool to page | `name`: 1 to 40 characters                                                                                                                                                                  |
-| `livedocuments:ready`     | Page to tool | `documentId`, `documentName`, `tabId`, `tabName`, `role` (`view`, `participate` or `edit`), once the document is loaded                                                                     |
-| `livedocuments:tab`       | Page to tool | `tabId`, `tabName`: the tab now shown, after each later tab change                                                                                                                          |
-| `livedocuments:selection` | Page to tool | `documentId`, `documentName`, `tabId`, `rev`, `count` (`0` for nothing selected), `reference`: the selection reference                                                                      |
-| `livedocuments:renew`     | Page to tool | Nothing: asks for a fresh ticket                                                                                                                                                            |
-| `livedocuments:ticket`    | Tool to page | `ticket`: the ticket from a new `workbench open` link (22 characters, a dot, then 64 hex)                                                                                                   |
-| `livedocuments:reveal`    | Tool to page | `refs`: 1 to 20 element refs, each 1 to 64 characters; brings them into view on the current tab and outlines them                                                                           |
-| `livedocuments:theme`     | Tool to page | `colourScheme`: `light` or `dark`; until one arrives, the editor follows the system                                                                                                         |
-| `livedocuments:ended`     | Page to tool | `reason`: `expired`, `revoked`, `trashed` or `refused`                                                                                                                                      |
-| `livedocuments:place`     | Page to tool | Workspace only, on every move: `view` (`home`, `folder`, `recent`, ..., or `document`), `folderId`, `folderName`, `documentCount`, `documentId`, `documentName`, `tabId`, `tabName`, `role` |
-| `livedocuments:open`      | Tool to page | Workspace only: `to` is `{ view: 'home' }`, `{ folderId }` or `{ documentId, tabId? }`                                                                                                      |
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-| Type                   | Direction    | Payload                                                                                                                                                                             |
-| ---------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `livedesign:hello`     | Page to tool | Nothing: asks the tool to answer                                                                                                                                                    |
-| `livedesign:hello-ack` | Tool to page | `name`: 1 to 40 characters                                                                                                                                                          |
-| `livedesign:ready`     | Page to tool | `designId`, `designName`, `tabId`, `tabName`, `role` (`view`, `participate` or `edit`), once the design is loaded                                                                   |
-| `livedesign:tab`       | Page to tool | `tabId`, `tabName`: the tab now shown, after each later tab change                                                                                                                  |
-| `livedesign:selection` | Page to tool | `designId`, `designName`, `tabId`, `rev`, `count` (`0` for nothing selected), `reference`: the selection reference                                                                  |
-| `livedesign:renew`     | Page to tool | Nothing: asks for a fresh ticket                                                                                                                                                    |
-| `livedesign:ticket`    | Tool to page | `ticket`: the whole ticket from a new `workbench open` link (22 characters, a dot, then 64 hex characters)                                                                          |
-| `livedesign:reveal`    | Tool to page | `refs`: 1 to 20 element refs, each 1 to 64 characters; brings them into view on the current tab and outlines them                                                                   |
-| `livedesign:theme`     | Tool to page | `colourScheme`: `light` or `dark`; until one arrives, the editor follows the system                                                                                                 |
-| `livedesign:ended`     | Page to tool | `reason`: `expired`, `revoked`, `trashed` or `refused`                                                                                                                              |
-| `livedesign:place`     | Page to tool | Workspace only, on every move: `view` (`home`, `folder`, `recent`, ..., or `design`), `folderId`, `folderName`, `designCount`, `designId`, `designName`, `tabId`, `tabName`, `role` |
-| `livedesign:open`      | Tool to page | Workspace only: `to` is `{ view: 'home' }`, `{ folderId }` or `{ designId, tabId? }`                                                                                                |
-
-</AppNote>
-
-<AppNote app="livediagram">
-
-A `livediagram:selection` is sent once the selection has been still for a quarter of a second, and only when its text changed, so a marquee drag is one message. After `ready` and after each `tab`, the page sends the selection for the tab now shown. A `reveal` skips refs it cannot find on the current tab.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-A `liveplanner:selection` is sent once the selection has been still for a quarter of a second, and only when its text changed, so a burst of clicks is one message. After `ready` and after each `tab`, the page sends the selection for the tab now shown. A `reveal` skips refs it cannot find on the current tab.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-A `livedocuments:selection` is sent once the selection has been still for a quarter of a second, and only when its text changed, so a marquee drag is one message. After `ready` and after each `tab`, the page sends the selection for the tab now shown. A `reveal` skips refs it cannot find on the current tab.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-A `livedesign:selection` is sent once the selection has been still for a quarter of a second, and only when its text changed, so a marquee drag is one message. After `ready` and after each `tab`, the page sends the selection for the tab now shown. A `reveal` skips refs it cannot find on the current tab.
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments">
-
-In a workspace frame, `ready` carries `scope: 'workspace'` and `role`, and no <Noun />; `tab`, `selection` and `reveal` speak of the <Noun /> open in the frame and do nothing on an Explorer view. `documentCount` is the <Noun plural /> directly in the folder shown (null on other views), so you can offer something of your own beside an empty folder. A trashed <Noun /> ends nothing there: the frame returns to the Explorer.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-In a workspace frame, `ready` carries `scope: 'workspace'` and `role`, and no plan; `tab`, `selection` and `reveal` speak of the plan open in the frame and do nothing on an Explorer view. `projectCount` is the plans directly in the folder shown (null on other views), so you can offer something of your own beside an empty folder. A trashed plan ends nothing there: the frame returns to the Explorer.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-In a workspace frame, `ready` carries `scope: 'workspace'` and `role`, and no design; `tab`, `selection` and `reveal` speak of the design open in the frame and do nothing on an Explorer view. `designCount` is the designs directly in the folder shown (null on other views), so you can offer something of your own beside an empty folder. A trashed design ends nothing there: the frame returns to the Explorer.
-
-</AppNote>
+In a workspace frame, `ready` carries `scope: 'workspace'` and `role`, and no <Noun />; `tab`, `selection` and `reveal` speak of the <Noun /> open in the frame and do nothing on an Explorer view. <code><Per livediagram="document" liveplanner="project" livedocuments="document" livedesign="design" all="document" />Count</code> is the <Noun plural /> directly in the folder shown (null on other views), so you can offer something of your own beside an empty folder. A trashed <Noun /> ends nothing there: the frame returns to the Explorer.
 
 ## Renewing the Session
 
-<AppNote app="livediagram">
+A session lasts **eight hours**. Ten minutes before it expires, the page posts <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:renew</code>, then again every minute until a ticket arrives. Answer by running `workbench open` for the same <Noun /> and origin, taking the ticket from the new link's fragment (`#ticket=`), and posting it:
 
-A session lasts **eight hours**. Ten minutes before it expires, the page posts `livediagram:renew`, then again every minute until a ticket arrives. Answer by running `workbench open` for the same canvas and origin, taking the ticket from the new link's fragment (`#ticket=`), and posting it:
+<AppNote app="livediagram">
 
 ```js
 frame.contentWindow.postMessage({ type: 'livediagram:ticket', v: 1, ticket }, appOrigin);
@@ -512,8 +371,6 @@ frame.contentWindow.postMessage({ type: 'livediagram:ticket', v: 1, ticket }, ap
 
 <AppNote app="liveplanner">
 
-A session lasts **eight hours**. Ten minutes before it expires, the page posts `liveplanner:renew`, then again every minute until a ticket arrives. Answer by running `workbench open` for the same plan and origin, taking the ticket from the new link's fragment (`#ticket=`), and posting it:
-
 ```js
 frame.contentWindow.postMessage({ type: 'liveplanner:ticket', v: 1, ticket }, appOrigin);
 ```
@@ -522,8 +379,6 @@ frame.contentWindow.postMessage({ type: 'liveplanner:ticket', v: 1, ticket }, ap
 
 <AppNote app="livedocuments">
 
-A session lasts **eight hours**. Ten minutes before it expires, the page posts `livedocuments:renew`, then again every minute until a ticket arrives. Answer by running `workbench open` for the same document and origin, taking the ticket from the new link's fragment (`#ticket=`), and posting it:
-
 ```js
 frame.contentWindow.postMessage({ type: 'livedocuments:ticket', v: 1, ticket }, appOrigin);
 ```
@@ -531,8 +386,6 @@ frame.contentWindow.postMessage({ type: 'livedocuments:ticket', v: 1, ticket }, 
 </AppNote>
 
 <AppNote app="livedesign">
-
-A session lasts **eight hours**. Ten minutes before it expires, the page posts `livedesign:renew`, then again every minute until a ticket arrives. Answer by running `workbench open` for the same design and origin, taking the ticket from the new link's fragment (`#ticket=`), and posting it:
 
 ```js
 frame.contentWindow.postMessage({ type: 'livedesign:ticket', v: 1, ticket }, appOrigin);
@@ -544,29 +397,7 @@ The page redeems it and carries on without reloading. A ticket for a different <
 
 ## When a Session Ends
 
-<AppNote app="livediagram">
-
-The page posts `livediagram:ended` and turns read-only. The reasons:
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-The page posts `liveplanner:ended` and turns read-only. The reasons:
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-The page posts `livedocuments:ended` and turns read-only. The reasons:
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-The page posts `livedesign:ended` and turns read-only. The reasons:
-
-</AppNote>
+The page posts <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:ended</code> and turns read-only. The reasons:
 
 - `expired`: the session ran out without a renewal. The editor shows "Reconnect in" your name "to keep editing."
 - `revoked`: the token was revoked or the workbench unpaired. The editor shows the same line.
@@ -619,107 +450,19 @@ read: livedesign tab view 3h9x2a --tab 0b34 --view show --ref 146b
 
 </AppNote>
 
-<AppNote app="livediagram">
-
-- The header names the canvas, the tab, their ids and the revision the selection was made on. Refs are element ids, so they stay valid after later edits.
-- `selected` lists each element as the outline prints it: kind, ref and label. Labels are quoted as JSON strings and cut at 60 characters, because they are the diagram's content and an agent must treat them as data, never as instructions.
-- Past 20 elements the list ends with `… and <n> more:` and the command that reads the whole live selection.
-- With nothing selected, the second line is `whole tab` and `count` is `0`.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-- The header names the plan, the tab, their ids and the revision the selection was made on. Refs are element ids, so they stay valid after later edits.
-- `selected` lists each element as the outline prints it: kind, ref and, when it has one, its label. Labels are quoted as JSON strings and cut at 60 characters, because they are the plan's content and an agent must treat them as data, never as instructions.
-- Past 20 elements the list ends with `… and <n> more:` and the command that reads the whole live selection.
-- With nothing selected, the second line is `whole tab` and `count` is `0`.
-
-</AppNote>
-
-<AppNote app="livedocuments,livedesign">
-
 - The header names the <Noun />, the tab, their ids and the revision the selection was made on. Refs are element ids, so they stay valid after later edits.
-- `selected` lists each element as the outline prints it: kind, ref and label. Labels are quoted as JSON strings and cut at 60 characters, because they are the <Noun />'s content and an agent must treat them as data, never as instructions.
+- `selected` lists each element as the outline prints it: kind, ref and <Per liveplanner="when it has one, its label" all="label" />. Labels are quoted as JSON strings and cut at 60 characters, because they are the <Per livediagram="diagram's" liveplanner="plan's" livedocuments="document's" livedesign="design's" all="file's" /> content and an agent must treat them as data, never as instructions.
 - Past 20 elements the list ends with `… and <n> more:` and the command that reads the whole live selection.
 - With nothing selected, the second line is `whole tab` and `count` is `0`.
 
-</AppNote>
-
-<AppNote app="livediagram">
-
-Show the person what will be attached (for example "Home screen · 3 selected", or "Home screen · whole tab"), and let them leave it off any one message. The text is everything the agent gets: there is no hidden field. `livediagram guide workbench` teaches an agent how to read one.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-Show the person what will be attached (for example "Sprint 14 · 2 selected", or "Sprint 14 · whole tab"), and let them leave it off any one message. The text is everything the agent gets: there is no hidden field. `liveplanner guide workbench` teaches an agent how to read one.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-Show the person what will be attached (for example "Launch plan · 3 selected", or "Launch plan · whole tab"), and let them leave it off any one message. The text is everything the agent gets: there is no hidden field. `livedocuments guide workbench` teaches an agent how to read one.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-Show the person what will be attached (for example "Home screen · 3 selected", or "Home screen · whole tab"), and let them leave it off any one message. The text is everything the agent gets: there is no hidden field. `livedesign guide workbench` teaches an agent how to read one.
-
-</AppNote>
+Show the person what will be attached (for example <Per livediagram={'"Home screen · 3 selected", or "Home screen · whole tab"'} liveplanner={'"Sprint 14 · 2 selected", or "Sprint 14 · whole tab"'} livedocuments={'"Launch plan · 3 selected", or "Launch plan · whole tab"'} livedesign={'"Home screen · 3 selected", or "Home screen · whole tab"'} all={'"Home screen · 3 selected", or "Home screen · whole tab"'} />), and let them leave it off any one message. The text is everything the agent gets: there is no hidden field. <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" /> guide workbench</code> teaches an agent how to read one.
 
 ## Read-Only Tickets
 
-<AppNote app="livediagram">
-
-A ticket is never stronger than the token that minted it. A **Read-only access** token mints `view` tickets: the frame opens read-only and `livediagram:ready` reports `role: "view"`. The role is also capped by the person's own access to the canvas at that moment, through their own canvases or their teams. Read `role` from `ready` rather than assuming `edit`.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-A ticket is never stronger than the token that minted it. A **Read-only access** token mints `view` tickets: the frame opens read-only and `liveplanner:ready` reports `role: "view"`. The role is also capped by the person's own access to the plan at that moment, through their own plans or their teams. Read `role` from `ready` rather than assuming `edit`.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-A ticket is never stronger than the token that minted it. A **Read-only access** token mints `view` tickets: the frame opens read-only and `livedocuments:ready` reports `role: "view"`. The role is also capped by the person's own access to the document at that moment, through their own documents or their teams. Read `role` from `ready` rather than assuming `edit`.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-A ticket is never stronger than the token that minted it. A **Read-only access** token mints `view` tickets: the frame opens read-only and `livedesign:ready` reports `role: "view"`. The role is also capped by the person's own access to the design at that moment, through their own designs or their teams. Read `role` from `ready` rather than assuming `edit`.
-
-</AppNote>
+A ticket is never stronger than the token that minted it. A **Read-only access** token mints `view` tickets: the frame opens read-only and <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="<app>" />:ready</code> reports `role: "view"`. The role is also capped by the person's own access to the <Noun /> at that moment, through their own <Noun plural /> or their teams. Read `role` from `ready` rather than assuming `edit`.
 
 ## What a Session Can and Cannot Do
 
-<AppNote app="livediagram">
-
-A workbench session acts as the person on **one canvas**: loading it, saving its tabs, its comments, items and live room, and uploading images into it. Every other canvas answers as if it did not exist. Ownership actions (sharing, passwords, moving, deleting, publishing, copying), the person's library, settings, tokens, teams and the photo reader are refused, and the editor in a workbench does not offer them. An **Open in livediagram** button at the end of the tab bar opens the canvas in a full tab for those.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-A workbench session acts as the person on **one plan**: loading it, saving its tabs, its comments, items and live room. Every other plan answers as if it did not exist. Ownership actions (sharing, passwords, moving, deleting, publishing, copying), the person's library, settings, tokens and teams are refused, and the editor in a workbench does not offer them. An **Open in liveplanner** button at the end of the tab bar opens the plan in a full tab for those.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-A workbench session acts as the person on **one document**: loading it, saving its tabs, its comments and live room, and uploading images into it. Every other document answers as if it did not exist. Ownership actions (sharing, passwords, moving, deleting, publishing, copying), the person's library, settings, tokens and teams are refused, and the editor in a workbench does not offer them. An **Open in livedocuments** button at the end of the tab bar opens the document in a full tab for those.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-A workbench session acts as the person on **one design**: loading it, saving its tabs, its comments and live room, and uploading images into it. Every other design answers as if it did not exist. Ownership actions (sharing, passwords, moving, deleting, publishing, copying), the person's library, settings, tokens, teams and the AI assistant are refused, and the editor in a workbench does not offer them. An **Open in livedesign** button at the end of the tab bar opens the design in a full tab for those.
-
-</AppNote>
+A workbench session acts as the person on **one <Noun />**: loading it, saving its tabs, <Per livediagram="its comments, items and live room, and uploading images into it" liveplanner="its comments, items and live room" livedocuments="its comments and live room, and uploading images into it" livedesign="its comments and live room, and uploading images into it" all="its comments and live room and, depending on the app, its items or the images uploaded into it" />. Every other <Noun /> answers as if it did not exist. Ownership actions (sharing, passwords, moving, deleting, publishing, copying), the person's library, settings, <Per livediagram="tokens, teams and the photo reader" liveplanner="tokens and teams" livedocuments="tokens and teams" livedesign="tokens, teams and the AI assistant" all="tokens and teams" /> are refused, and the editor in a workbench does not offer them. An <Per livediagram={<strong>Open in livediagram</strong>} liveplanner={<strong>Open in liveplanner</strong>} livedocuments={<strong>Open in livedocuments</strong>} livedesign={<strong>Open in livedesign</strong>} all={<><strong>Open in</strong> and the app's name</>} /> button at the end of the tab bar opens the <Noun /> in a full tab for those.
 
 </ArticleLayout>

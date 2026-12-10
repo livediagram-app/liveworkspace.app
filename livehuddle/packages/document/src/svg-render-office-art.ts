@@ -170,7 +170,7 @@ export function avatarPadArt(el: Face, stroke: string): string {
 // FurnitureView draws: the drawing for its facing, mirrored for facing right, exactly as the canvas.
 export function furnitureArt(el: Face, seat: string, stroke: string): string {
   const art = isLongTable(el)
-    ? longTableArt(el.width, el.height, pieceFacing(el))
+    ? longTableArt(el.width, el.height, pieceFacing(el), el.openHead === true)
     : isSeatingShape(el.shape)
       ? FURNITURE_ART[el.shape]
       : el.shape === 'tree'

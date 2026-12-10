@@ -251,6 +251,8 @@ export function SendToPlanDialog({
         },
       );
       onClose();
+      // The plan, whole (a board is an element of it, not a tab), for the place the words came from to embed back.
+      request.onSent?.({ item: { app: 'liveplanner', itemId: plan.id }, name: plan.title });
     } catch (err) {
       workbench.track('UI', 'Refused', 'SendToPlan');
       setSending(false);

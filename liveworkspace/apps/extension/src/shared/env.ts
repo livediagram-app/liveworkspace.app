@@ -23,3 +23,7 @@ export const appOrigin = (app: AppName, environment: Environment = ENVIRONMENT) 
 /** The index's API, on liveworkspace.app (one-explorer-contracts.md). */
 export const indexBase = (environment: Environment = ENVIRONMENT) =>
   `${workspaceOrigin(environment)}/api/index`;
+
+/** The liveworkspace Explorer, where the logo leads from every page of the extension. */
+export const explorerUrl = (environment: Environment = ENVIRONMENT) =>
+  `${workspaceOrigin(environment)}/explorer`;

@@ -2,7 +2,8 @@
 
 // Publish Roadmap in the footer's Tools menu, in Collaborate (docs/specs/026-plan/public-roadmap.md "Where it lives";
 // liveworkspace/docs/specs/004-index/footer-tools-menu.md): there only with the door RoadmapHost sets for someone who
-// may publish, on a plan with a Plan board on any tab.
+// may publish, on a plan with a Plan board on any tab. Like Automations it closes Tools and opens its own dialog, too
+// wide for Tools: its settings sit beside a preview of the page.
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideMegaphone } from '@liveworkspace/icons/lucide';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
@@ -16,11 +17,11 @@ export function useRoadmapToolsItem(): ChromeToolsItem | null {
   return {
     id: 'roadmap',
     group: 'collaborate',
-    label: 'Publish Roadmap',
+    // The ellipsis: it opens its own wide dialog, outside Tools (owner, 2026-12-07, Work Tracker 1623).
+    label: 'Publish Roadmap…',
+    shortLabel: 'Roadmap',
     description: 'A public page of a board’s cards.',
     icon: <RoadmapIcon />,
-    // Its dialog opens inside Tools (footer-tools-menu.md "Opening a tool inside Tools").
-    inPlace: true,
     onSelect: () => door.open(),
   };
 }

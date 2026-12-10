@@ -125,11 +125,34 @@ describe('the settings', () => {
     ['voting not a boolean', { voting: 'yes' }],
     ['an unknown form', { formCode: 'nope' }],
     ['a form code that is not a string', { formCode: 7 }],
+    ['an intro that is not a string', { intro: 7 }],
+    ['a long intro', { intro: 'x'.repeat(281) }],
+    ['ideas in a column the board lacks', { ideas: { status: 'elsewhere' } }],
+    ['ideas with no column', { ideas: {} }],
+    ['ideas that are not an object', { ideas: 'backlog' }],
   ])('refuses %s', async (_, patch) => {
     const res = await w.as('owner', 'PUT', '/roadmaps/b1', { ...settingsOf(), ...patch });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'roadmap_invalid' });
     expect(await roadmapsOf(w.planEnv(), 'A')).toEqual([]);
+  });
+
+  it('refuses ideas on the page and a suggestion form at once', async () => {
+    const res = await w.as('owner', 'PUT', '/roadmaps/b1', {
+      ...settingsOf(),
+      ideas: { status: 'backlog' },
+      formCode: w.formCode,
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'roadmap_invalid' });
+  });
+
+  it('keeps an intro (trimmed, left out when empty) and ideas in any of the board columns', async () => {
+    const r = await w.publish({ intro: '  Tell us what to build  ', ideas: { status: 'todo' } });
+    expect(r).toMatchObject({ intro: 'Tell us what to build', ideas: { status: 'todo' } });
+    const plain = await w.publish({ intro: '   ' });
+    expect(plain).not.toHaveProperty('intro');
+    expect(plain.ideas).toBeNull();
   });
 
   it('takes no fields at all', async () => {

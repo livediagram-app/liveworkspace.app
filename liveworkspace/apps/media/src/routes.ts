@@ -63,6 +63,8 @@ import {
 import { deleteOwnerItems, mergeOwnerItems } from './library/store';
 import { ownLimits, proOn, uploadLimits } from './tier';
 import { handleOwnersUsage, isSubscriptionCaller } from './owners-usage';
+import { handleEmbedPreview } from './previews/embeds';
+import type { Defer } from './previews/store';
 
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MEDIA_ID_MAX;
@@ -156,6 +158,7 @@ export async function handleApp(
   env: Env,
   url: URL,
   path: string,
+  defer: Defer = (work) => void work,
 ): Promise<Response> {
   if (await isExportCaller(request, env)) return handleExportReads(request, env, url, path);
   // The subscription service's one read: what several owners hold, for a person's usage (media.md "With Pro on").
@@ -241,6 +244,13 @@ export async function handleApp(
 
   // DELETE /app/previews/<itemId>: an item purged; every preview kept of it goes (liveworkspace/docs/specs/006-media/previews.md
   // "Purging"). Only the calling app's: the key names the app, and the app names the folder.
+  // GET /app/embeds/<hostId>/<itemId>: a file the app's item embeds, drawn when it stands in that item's scope
+  // (previews/embeds.ts).
+  if (segments[0] === 'embeds' && segments.length === 3) {
+    const [, hostId, itemId] = segments;
+    if (!isId(hostId) || !isId(itemId)) return notFound();
+    return handleEmbedPreview(request, env, url, app, hostId, itemId, defer);
+  }
   if (segments[0] === 'previews' && segments.length === 2 && method === 'DELETE') {
     const itemId = segments[1];
     if (!isId(itemId)) return notFound();

@@ -533,6 +533,24 @@ describe('createIndexAppClient', () => {
     const other = createIndexAppClient({ app: 'livediagram', key: 'k', fetch: refused.doFetch });
     await expect(other.communityStates(posts)).rejects.toMatchObject({ status: 401 });
   });
+
+  it("asks which items stand in a host's scope, with the app's key, and throws a refusal", async () => {
+    const { seen, doFetch } = fakeFetch(() =>
+      Response.json({ items: [{ id: 'd1', updatedAt: 7 }] }),
+    );
+    const app = createIndexAppClient({ app: 'liveknowledge', key: 'k', fetch: doFetch });
+    expect(await app.embedScopes('kb 1', ['d1', 'd2'])).toEqual([{ id: 'd1', updatedAt: 7 }]);
+    expect(seen[0]).toMatchObject({
+      method: 'POST',
+      url: 'https://www.liveworkspace.app/api/index/app/items/kb%201/embed-scopes',
+      body: { ids: ['d1', 'd2'] },
+    });
+    expect(seen[0]!.headers.get('X-Index-App')).toBe('liveknowledge');
+
+    const refused = fakeFetch(() => Response.json({ error: 'wrong_app' }, { status: 403 }));
+    const other = createIndexAppClient({ app: 'liveknowledge', key: 'k', fetch: refused.doFetch });
+    await expect(other.embedScopes('kb1', ['d1'])).rejects.toMatchObject({ status: 403 });
+  });
 });
 
 describe('retryAfterMsOf', () => {

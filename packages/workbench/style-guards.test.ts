@@ -32,6 +32,9 @@ const CANVAS_STYLESHEETS = [
   'styles/auth-motion.css',
   // The Picker's reel: the spin is the element's whole moment (each product's 012-collaboration picker.md).
   'styles/picker-face.css',
+  // Peer activity's reveals and the presence stack's join pulse: one quiet cycle each, never a loop
+  // (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+  'styles/peer-activity.css',
 ];
 
 describe('workbench style guards', () => {

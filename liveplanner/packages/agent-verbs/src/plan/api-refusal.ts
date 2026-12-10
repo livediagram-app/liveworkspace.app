@@ -44,7 +44,7 @@ const BY_CODE: Readonly<Record<string, string>> = {
   type_invalid: 'that is not a card type id. list_items lists the card types.',
   title_required: 'an item needs a title.',
   field_required:
-    'a required custom field would be left empty: give it a value in fields, by name. list_items marks each ' +
+    'a required custom field would be left empty: give it a value, named as the field is. list_items marks each ' +
     'required field (required: true).',
   blocks_cycle:
     'those cards would block each other in a loop (A blocks B blocks A): leave one link out. list_items lists ' +

@@ -42,7 +42,7 @@ A sticky note is a small coloured card for a short piece of text: an idea, a que
 ## Adding one
 
 <Step n={1}>
-  Open the **Write** category on the palette strip, or press `N` to skip the palette.
+  Open the <Per livediagram={<strong>Text</strong>} all={<strong>Write</strong>} /> category on the palette strip, or press `N` to skip the palette.
 </Step>
 <Step n={2}>
   Pick **Note**, then tap the canvas to drop a note (200 &times; 200 by default, or the size of the
@@ -50,10 +50,15 @@ A sticky note is a small coloured card for a short piece of text: an idea, a que
 </Step>
 <Step n={3}>Double-click the note to type.</Step>
 
-<AppNote app="livediagram">
+<Figure
+  app="livediagram"
+  caption="The Text category with Note armed: the sticky note's row, with its N key on the right."
+>
+  <PaletteRows category="Write" label="Text" active="Note" />
+</Figure>
 
 <Figure
-  app="livedesign,livedocuments,liveplanner,all"
+  app="livedesign,livedocuments,livehuddle"
   caption="The Write category with Note armed: the sticky note's row, with its N key on the right."
 >
   <PaletteRows category="Write" active="Note" />
@@ -65,8 +70,6 @@ A sticky note is a small coloured card for a short piece of text: an idea, a que
 >
   <WriteRows />
 </Figure>
-
-</AppNote>
 
 ## Writing on a note
 
@@ -82,20 +85,7 @@ Its **Presets** are a pad of twelve note colours, each with a readable ink for i
 
 ## Working with them
 
-Stickies move, resize and lock like everything else. Scatter a wall of them for a brainstorm, select several at once to restyle or move them together, or group them so the cluster travels as one.
-
-<AppNote app="livediagram">
-  Stickies also layer like everything else, and a [frame](/help/palette/build/frames/) makes the
-  cluster travel as one.
-</AppNote>
-
-<AppNote app="livedesign">
-  A [frame](/help/palette/frames/) makes the cluster travel as one.
-</AppNote>
-
-<AppNote app="livedocuments">
-  A [stack](/help/palette/stacks/) makes the cluster travel as one.
-</AppNote>
+Stickies move, resize and lock like everything else. Scatter a wall of them for a brainstorm, select several at once to restyle or move them together, or group them so the cluster travels as one.<NotFor app="livehuddle"> <Per livediagram={<>Stickies also layer like everything else, and a <a href="/help/palette/build/frames/">frame</a></>} livedesign={<>A <a href="/help/palette/frames/">frame</a></>} livedocuments={<>A <a href="/help/palette/stacks/">stack</a></>} all="A frame" /> makes the cluster travel as one.</NotFor>
 
 <AppNote app="livehuddle">
   livehuddle has no sticky notes: it has no Write category, and a note already on a Space is gone

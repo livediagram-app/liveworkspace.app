@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GrantClaims } from '@liveworkspace/index-client';
 import {
   createItemGrant,
+  dropRefusedCreate,
   forgetPutAwayGrant,
   ITEM_GRANT_HEADER,
   ITEM_PUT_AWAY_HEADER,
@@ -382,5 +383,33 @@ describe('a put-away refusal', () => {
       trashed: true,
     });
     expect(standingOfGrant({ iat: 1, trashed: false })).toEqual({ iat: 1 });
+  });
+});
+
+describe('dropRefusedCreate', () => {
+  const caller = { kind: 'delegate', personId: 'user_a', teams: [] } as const;
+
+  it('purges the item for a 4xx, and leaves it for a success or a failure', async () => {
+    const before = answer;
+    answer = () => new Response(null, { status: 204 });
+    await dropRefusedCreate(service, ENV, caller, 'N', 422);
+    await dropRefusedCreate(service, ENV, caller, 'N', 201);
+    await dropRefusedCreate(service, ENV, caller, 'N', 503);
+    answer = before;
+    expect(calls.map((c) => [c.method, new URL(c.url).pathname, new URL(c.url).search])).toEqual([
+      ['DELETE', expect.stringMatching(/\/items\/N$/), '?permanent=true'],
+    ]);
+  });
+
+  it('logs a purge the index refuses, keeping the refusal the answer', async () => {
+    const before = answer;
+    answer = () => Response.json({ error: 'not_found' }, { status: 404 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(dropRefusedCreate(service, ENV, caller, 'N', 400)).resolves.toBeUndefined();
+    answer = before;
+    expect(warn).toHaveBeenCalledWith(
+      '[index] refused create not dropped',
+      expect.objectContaining({ itemId: 'N' }),
+    );
   });
 });

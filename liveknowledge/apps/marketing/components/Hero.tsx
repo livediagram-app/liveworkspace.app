@@ -5,6 +5,7 @@ import { HERO_HEADLINE, HERO_LEAD } from '@/lib/site-words';
 import { HeroImport } from './hero/HeroImport';
 import { HeroBackdrop } from './HeroBackdrop';
 import { HeroIllustration } from './HeroIllustration';
+import { HeroTourCard } from './HeroTourCard';
 
 // The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"): what liveknowledge is, the two ways
 // in, and its illustration. A band in the brand mark's lime (@liveknowledge/ui hero-band.css, shared with the help
@@ -74,9 +75,12 @@ export function Hero() {
           </div>
           {/* The drawing keeps its 6:5 box at every width, so nothing shifts as it paints, and rests while off
               screen (content-visibility). Capped so it never outgrows the copy, and the band stays short. */}
-          <div className="mx-auto aspect-[6/5] w-full max-w-md [content-visibility:auto] sm:max-w-lg lg:max-w-none">
+          <div className="relative mx-auto aspect-[6/5] w-full max-w-md [content-visibility:auto] sm:max-w-lg lg:max-w-none">
             <HeroIllustration className="h-full w-full" />
+            {/* The tour, a third card in the drawing (liveworkspace/docs/specs/006-media/tours.md). */}
+            <HeroTourCard placement="drawing" />
           </div>
+          <HeroTourCard placement="phone" />
         </div>
       </div>
     </section>

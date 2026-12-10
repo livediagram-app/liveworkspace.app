@@ -317,6 +317,25 @@ describe('PageTreeSheet', () => {
     expect(screen.getByRole('dialog', { name: 'Pages' })).toBeTruthy();
   });
 
+  it('closes the open page’s parent by its chevron, and opens a closed page as it is chosen (Work Tracker 1622)', () => {
+    const p = props({ activeId: 'b' });
+    render(<PageTreeSheet {...p} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
+    const sheet = screen.getByRole('dialog', { name: 'Pages' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Collapse Start Here' }));
+    expect(p.onSetOpen).toHaveBeenCalledWith('a', false);
+    // The sheet stays: a chevron chooses no page.
+    expect(screen.getByRole('dialog', { name: 'Pages' })).toBeTruthy();
+    cleanup();
+
+    const closed = props({ activeId: 'b', opened: new Set() });
+    render(<PageTreeSheet {...closed} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
+    fireEvent.click(screen.getByRole('treeitem', { name: 'Start Here' }));
+    expect(closed.onSetOpen).toHaveBeenCalledWith('a', true);
+    expect(closed.actions.onSelect).toHaveBeenCalledWith('a');
+  });
+
   it('closes when a page is chosen or added', () => {
     const p = props();
     render(<PageTreeSheet {...p} />);

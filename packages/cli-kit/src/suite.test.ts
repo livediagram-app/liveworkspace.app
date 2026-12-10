@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { parseConfig } from './config-file';
 import { resolveCredential, signInHint } from './credentials';
 import { debugLog } from './debug';
+import { suiteCacheDir } from './paths';
 import { envSetting, suiteProduct } from './product';
 import { resolveProfile } from './profiles';
-import { SUITE } from './suite';
+import { appGuidePage, guidePage, SUITE } from './suite';
 import { fakeIo, TOKEN } from './testing/fake-io';
 import { skipReason } from './update-check';
 
@@ -29,6 +30,9 @@ describe('an app inside the suite', () => {
   it("reads a setting by the suite's variable first, then the app's", () => {
     expect(envSetting({ LIVEWORKSPACE_X: 'a', LIVEDIAGRAM_X: 'b' }, DIAGRAM, 'X')).toBe('a');
     expect(envSetting({ LIVEDIAGRAM_X: 'b' }, DIAGRAM, 'X')).toBe('b');
+    // An empty variable is an unset one.
+    expect(envSetting({ LIVEWORKSPACE_X: '', LIVEDIAGRAM_X: 'b' }, DIAGRAM, 'X')).toBe('b');
+    expect(envSetting({ LIVEWORKSPACE_X: '' }, DIAGRAM, 'X')).toBeUndefined();
     expect(envSetting({}, DIAGRAM, 'X')).toBeUndefined();
   });
 
@@ -90,7 +94,33 @@ describe('an app inside the suite', () => {
   });
 
   it('offers the one sign-in fix, naming the suite token', () => {
-    expect(signInHint(DIAGRAM)).toBe('livediagram auth login, or set LIVEWORKSPACE_TOKEN');
-    expect(signInHint(PLANNER)).toBe('liveplanner auth login, or set LIVEWORKSPACE_TOKEN');
+    // One sign-in for every app: each app's hint names the suite's command.
+    expect(signInHint(DIAGRAM)).toBe('liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
+    expect(signInHint(PLANNER)).toBe('liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
+  });
+});
+
+describe('suiteCacheDir', () => {
+  it('is the suite’s folder under the cache home, every app sharing it', () => {
+    const product = { home: { name: 'liveworkspace' } } as never;
+    expect(suiteCacheDir(fakeIo(DIAGRAM, { env: {} }), product)).toMatch(
+      /\/\.cache\/liveworkspace$/,
+    );
+    expect(suiteCacheDir(fakeIo(DIAGRAM, { env: { XDG_CACHE_HOME: '/c' } }), product)).toBe(
+      '/c/liveworkspace',
+    );
+  });
+});
+
+describe('the CLI docs links', () => {
+  it('names the overview, a page under it, and each app’s own page', () => {
+    expect(guidePage()).toBe('https://www.liveworkspace.app/help/developers/cli/');
+    expect(guidePage('troubleshooting')).toBe(
+      'https://www.liveworkspace.app/help/developers/cli/troubleshooting/',
+    );
+    expect(appGuidePage('liveplanner')).toBe('https://www.liveplanner.app/help/developers/cli/');
+    expect(appGuidePage('liveknowledge')).toBe(
+      'https://www.liveknowledge.app/help/developers/liveknowledge-cli/',
+    );
   });
 });

@@ -51,6 +51,13 @@ Design, Space, Knowledgebase).
 | Open recent   | Home's Recent timeline      | the Explorer panel's Home, Recent                                                            | Recent                 | none                                    | the item opens                                                                                                           |
 | Copy link     | Share dialog                | Share dialog (the same one)                                                                  | Copy Link              | none                                    | the button says Copied                                                                                                   |
 
+**A link shown to copy** (a share pass, a published roadmap, a form's link, a calendar feed, a public walkthrough) is
+one control in every app, `CopyLinkField` (`@liveworkspace/ui`): the link read-only in a monospaced field, selected
+whole when focused, with **Copy Link** inside the field's end (a copy glyph and the words; the glyph alone, with the
+tooltip Copy Link, where the field is narrow). A press copies it, and the button turns into **Copied** with a check for
+a moment, announced to a screen reader. With no clipboard the link is selected to copy by hand (the Share dialog, which copies
+for its passes itself, says so in its toast instead). Work Tracker 1623 (owner, 2026-12-07).
+
 Where an app adds to these, it adds the same way in each: liveknowledge's page tree has Rename, Duplicate, Copy Link
 and Delete on a page's row (a page is its tab), and a tab's menu has Rename, Duplicate, Delete and Export in every
 editor.

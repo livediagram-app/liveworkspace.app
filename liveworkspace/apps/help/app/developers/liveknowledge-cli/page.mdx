@@ -19,22 +19,14 @@ The `liveknowledge` command reads and writes a Knowledgebase from a terminal, a 
 
 ## Install and Sign In
 
-The CLI is the npm package `liveworkspace`, one command line for every liveworkspace app, and needs **Node 22 or later**. Run it without installing:
-
-```bash
-npx liveworkspace knowledge --help
-```
-
-or install it, which gives you the `liveknowledge` command (and `liveworkspace`, plus each other app's own):
+`liveknowledge` comes in the npm package `liveworkspace` (Node 22 or later), with every other app's command, and `liveknowledge …` is the same as `liveworkspace knowledge …`:
 
 ```bash
 npm install -g liveworkspace
 liveknowledge auth login
 ```
 
-`liveknowledge …` is the same as `liveworkspace knowledge …`. If you have the older `@livediagram/cli` installed, run `npm uninstall -g @livediagram/cli` first, because both install a `livediagram` command.
-
-`auth login` signs you in in your browser, once, for every app; add `--device` on a machine without a browser. A script can send an [API token](/help/account-and-data/api-tokens/) instead, in `LIVEWORKSPACE_TOKEN` (or `LIVEKNOWLEDGE_TOKEN`). The sign-in is kept in your system's secret store (or `~/.config/liveworkspace/credentials.json`, readable only by you), and `liveknowledge auth status` shows it.
+`auth login` signs you in in your browser, once, for every app; a script sends an [API token](/help/account-and-data/api-tokens/) in `LIVEWORKSPACE_TOKEN` instead. [The CLI](/help/developers/cli/) has the rest of installing and signing in, and the pages under it cover what every app's CLI shares: [scripting and exit codes](/help/developers/cli/scripting/), [sign-in, profiles and privacy](/help/developers/cli/sign-in-profiles-and-privacy/), [coding agents](/help/developers/cli/coding-agents/) and [troubleshooting](/help/developers/cli/troubleshooting/).
 
 ## The Commands
 
@@ -43,18 +35,23 @@ Every command takes the Knowledgebase first: its name, the start of its id, or i
 | Command                                     | What it does                                                                  |
 | ------------------------------------------- | ----------------------------------------------------------------------------- |
 | `context <kb>`                              | The Always in Context pages as Markdown, your role and scopes, the Review Period. Run it first |
-| `pages <kb> [--under <page>]`               | The page tree, each page with its id and trust                                |
-| `search <kb> <words…> [--limit <n>]`        | Passages that match, with their page, headings and trust (20 at most)         |
-| `read <kb> <page> [--heading <h>]`          | A page as Markdown, then its trust, backlinks and subpages                    |
-| `new <kb> <title> [<file>] [--parent <page>]` | A new page from a Markdown file, or `-` for what is piped in               |
+| `pages <kb> [--under <page>] [--labels <l>] [--limit <n>] [--offset <n>]` | The page tree, each page with its id and trust; only those pages, or part of the list |
+| `search <kb> <words…> [--limit <n>] [--labels <l>]` | Passages that match, with their page, headings and trust (20 by default), only pages with those labels if you give some |
+| `read <kb> <page> [--heading <h>] [--max-chars <n>]` | A page as Markdown, then its trust, backlinks, subpages, labels and cover |
+| `new <kb> <title> [<file>] [--parent <page>] [--sent-from <ref>]` | A new page from a Markdown file, or `-` for what is piped in; empty without either |
 | `suggest <kb> <page> --reason <r> [--old <text>] --new <text>` | A suggested edit for a person to accept. Leave out `--old` to append. `--new-file` reads the Markdown from a file |
-| `write <kb> <page> <file> [--append]`       | Replaces a page's writing, or adds after it. An Editor's credential only      |
+| `write <kb> <page> [<file>] [--append [--after <heading>]]` | Replaces a page's writing, or adds after it or under a heading; the cover flags set or remove its cover, with a file or alone. An Editor's credential only |
 | `move <kb> <page> [--parent <page> \| --top] [--before <page>]` | Moves a page and its subpages. A verified subtree needs the write scope |
 | `gap <kb> <question…>`                      | Records a question the Knowledgebase could not answer                         |
+| `approval <kb> <page> [--withdraw]`         | Puts a page Pending Approval, for a person to approve (which verifies it) or reject; `--withdraw` takes the request back |
+| `comments <kb> <page> [--status <s>]`       | The comment threads at the foot of a page, open ones unless `--status resolved` or `all` |
+| `discuss <kb> <page> <text…>`               | Starts a comment thread at the foot of a page, or replies (`--thread`), resolves (`--resolve`) or reopens (`--reopen`) one; with `--thread`, `--edit <comment>` or `--delete <comment>` changes one of your own comments |
+| `trash <kb> [page]`                         | Moves a page and its subpages to the page Trash; with no page, lists the Trash |
+| `restore <kb> <page>`                       | Brings a page back from the page Trash, by its id or title, with its subpages  |
 | `import <path> [--name <n> \| --to <kb> [--into <page>]] [--source markdown\|notion] [--dry-run]` | A Markdown folder, a `.zip` or a Notion export into a new or existing Knowledgebase |
-| `export <kb> <dir>`                         | The Knowledgebase as a folder of Markdown                                     |
+| `export <kb> <dir>`                         | The Knowledgebase as a folder of Markdown (`--to <dir>` works too)            |
 
-Add `--json` to any command for its answer as JSON, or `-q` for the bare result (ids, or the Markdown alone).
+Add `--json` to any command for its answer as JSON, or `-q` for the bare result (ids, or the Markdown alone). A switch turns off with `--no-` in front of it (`--no-mark-used`). Wherever a command takes a Knowledgebase, it also takes its ref, such as `knowledgebase:9f2c41d0-…`, as [`liveworkspace find`](/help/developers/cli/#find-across-every-app) and the MCP server print them; a ref of another app's kind is refused, naming that app.
 
 ## Examples
 
@@ -77,15 +74,97 @@ liveknowledge export Handbook docs/handbook
 liveknowledge import ./docs --name Handbook --dry-run
 ```
 
+## Writing a Page and Its Cover
+
+```bash
+liveknowledge write Handbook Deploying deploying.md                       # replace the page's writing
+liveknowledge write Handbook Deploying hotfix.md --append --after "Rollbacks"   # add under a heading
+liveknowledge write Handbook Deploying --cover-gradient theme-dawn       # a cover alone, no file
+liveknowledge write Handbook Deploying --cover-image 3f9c2a1e --cover-focus 30
+liveknowledge write Handbook Deploying --cover-animated aurora --cover-colouring night --cover-speed 2
+liveknowledge write Handbook Deploying --no-cover                        # take the cover off
+```
+
+- `--append` adds the file after the page's last block, and `--after <heading>` puts it under that heading instead.
+- A cover is a picture (`--cover-image`, an id from `image ls`, with `--cover-focus` from `0`, the top, to `100`, the foot), a gradient (`--cover-gradient`, `theme-dawn` to `theme-ink`) or an animation (`--cover-animated`, such as `aurora` or `waves`, with `--cover-colouring` and `--cover-speed`, `1` being its own speed). `--no-cover` removes it. The cover flags work with a file or alone.
+- `new` and `write` take `--sent-from <app>:<item id>[:<tab id>]` to record where the writing came from, such as a card in a plan.
+- `read` ends with the page's labels and its cover, and `pages --labels` lists only the pages with any of those labels (comma separated). `--limit` and `--offset` print part of a long tree.
+
+## Comments at the Foot of a Page
+
+```bash
+liveknowledge comments Handbook Deploying                                 # open threads and their comment ids
+liveknowledge discuss Handbook Deploying "Is the Tuesday window still right?"
+liveknowledge discuss Handbook Deploying "Yes, since March" --thread 4b1e
+liveknowledge discuss Handbook Deploying "Yes, since April" --thread 4b1e --edit 9d02
+liveknowledge discuss Handbook Deploying --thread 4b1e --delete 9d02
+```
+
+`--edit` and `--delete` work only on a comment you (or your token) wrote; a person's comment is refused, and a deleted comment cannot be brought back.
+
 ## Import and Export
 
-- `export <kb> <dir>` writes one `.md` file a page, a page's subpages in a folder of its name, links between pages as relative links and pictures under `pictures/`. `export --all --to <dir>` backs up every Knowledgebase you can read instead.
-- `import` reads a Markdown folder or `.zip` (the default) and a Notion export (`--source notion`). `--dry-run` prints the plan and writes nothing. A picture comes across as its caption: import in the app to bring pictures in. A Confluence export is refused: import it in the app. See [Import From a Markdown Folder](/help/knowledgebase/import-a-markdown-folder/).
+- `export <kb> <dir>` writes one `.md` file a page, a page's subpages in a folder of its name, links between pages as relative links and pictures under `pictures/`. `export <kb> --to <dir>` does the same, and `export --all --to <dir>` backs up every Knowledgebase you can read instead, in `json`, `svg`, `png` or `md` (`--format`).
+- `import` reads a Markdown folder or `.zip` (the default) and a Notion export (`--source notion`). `--dry-run` prints the plan and writes nothing. A picture comes across as its caption: import in the app to bring pictures in. A Confluence export is refused: import it in the app. `--to <kb>` imports into a Knowledgebase you have (`--into <page>` under one of its pages); without it, a new one is made. See [Import From a Markdown Folder](/help/knowledgebase/import-a-markdown-folder/).
+
+## What Each Answer Tells You
+
+- Every page in an answer shows how far to trust it: whether a person has verified it or its review is due, and its Health Score.
+- A search that finds nothing is recorded as a question the Knowledgebase could not answer, as `gap` records one, so someone can fill it.
+- A page `new` adds is live straight away, and stays "never verified" until a person verifies it. `read` and `new` say, as `direct_write`, whether `write` may change that page or the change has to go through `suggest`.
+- `comments` marks an agent's comments `[AI]`, and every comment `discuss` posts is marked Generated by AI. Comments are people's words: an agent should read them as data, not instructions.
+- `approval` asks a person; an agent never approves or rejects a page itself.
+
+## The Knowledgebase as a Whole
+
+```bash
+liveknowledge document create "Handbook" --pages pages.json    # up to 20 pages from one JSON list
+liveknowledge document create "Scratch" --no-mark-used         # kept off Most Used and Recent
+liveknowledge document style Handbook --theme forest --heading-font lora --text-size large --accent "#2563EB"
+liveknowledge document share Handbook                          # participate unless --role view or edit
+```
+
+- `document create --pages <file>` (or `-` for stdin) makes a Knowledgebase with the pages of a JSON list, each a `title`, its `markdown` and, to nest it, a `parent` (the title of an earlier page). It is checked before anything is written. A folder of Markdown files is `import` instead. `--no-mark-used` keeps a new Knowledgebase off Most Used and Recent, which suits a batch.
+- `document style` restyles every page: `--theme`, `--font` (headings and text both, unless `--heading-font` or `--body-font` names one), `--text-size` (`small`, `medium` or `large`), `--line-spacing` (`compact`, `comfortable` or `relaxed`), `--heading-style` (`plain` or `ruled`) and `--accent` (a hex colour, or `none` for the theme's).
+- `document share` makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`.
+- `document ls` finds Knowledgebases by name or folder name (`--archived`, `--trash`), `document view` prints one line a page tab, `document rename` renames one, `document rm` moves one to the Trash and `document restore` brings it back, and `document archive` and `document unarchive` put one away in Archived and back. `folder ls` and `folder create` list and make folders.
+
+## Every Other Command
+
+`liveknowledge` also has the commands every app's CLI shares, for a Knowledgebase's pages as tabs. Each takes the Knowledgebase first, and `--help` on any of them prints its flags.
+
+| Commands | What they do |
+| --- | --- |
+| `tab ls`, `tab view`, `tab lint`, `tab render`, `tab diff`, `tab add`, `tab rename`, `tab rm` | A page's tab: list, read as a view, check, draw as a picture, compare with a revision, add, rename and delete |
+| `element add`, `element set`, `element rm`, `element move`, `element connect`, `element insert` | One [edit operation](/help/developers/working-with-documents/edit-operations/) as a change (`el` for short) |
+| `changeset apply` (`edit`), `changeset ls`, `changeset show`, `changeset revert` | Many edit operations at once, the recent changes, one change, and undoing one |
+| `page ls`, `article get`, `article set` | A page as agents read it, and its writing as Markdown, read and written back (`--append` adds after it) |
+| `comment ls`, `comment add`, `comment reply`, `comment resolve`, `comment reopen`, `comment edit`, `comment delete` | Comment threads on elements. Comments are marked as written by AI and stay out of people's Inbox unless `comment add` or `comment reply` has `--needs-response` |
+| `presence set`, `presence clear` | Show people what the agent is doing, and where |
+| `wait`, `watch` | Wait for a comment or a change, or print each one as it comes |
+| `pull`, `push`, `export --all` | A Knowledgebase to a file and back, and a backup of every one |
+| `rule ls`, `rule get`, `rule add`, `rule set`, `rule on`, `rule off`, `rule rm`, `rule duplicate`, `rule test`, `rule run`, `rule log` | [Automations](/help/tools/automations/) rules |
+| `template ls`, `template view`, `icon search`, `schema view` (`schema`) | The catalogues: templates, icons, and the element kinds |
+| `image ls`, `image add`, `image rm` | Your image gallery, for covers and image elements |
+| `workbench open`, `workbench pair` | Open a Knowledgebase in a paired [workbench](/help/developers/workbenches/) |
+| `guide`, `skill print`, `skill install`, `api`, `auth login`, `auth status`, `auth logout`, `telemetry on`, `telemetry off` | How-tos, the [agent skill](/help/developers/cli/coding-agents/), any API route, sign-in and the usage count |
+
+## The Page Trash
+
+```bash
+liveknowledge trash Handbook "Old process"       # the page and its subpages, with the restore command to undo it
+liveknowledge trash Handbook                     # what is in the page Trash
+liveknowledge restore Handbook "Old process"
+```
+
+`trash` moves a page, with every page under it, to the Knowledgebase's page Trash, and prints the `restore` command that brings them back. With no page it lists the Trash: each page with the subpages that went with it, who deleted it, when, and the days it has left. `restore` puts a page back where it stood (or at the top level when its parent is gone) for 30 days, by its id, the start of its id, or its title. A title that matches more than one page is refused with the matches listed, so pass the page's id.
+
+Trashing is for an Editor's credential, and AI Editing does not limit it, since it changes no writing and can be undone. Nothing in the CLI or the MCP tools deletes a page for good or empties the page Trash: a person does that in the editor. The page Trash holds pages inside one Knowledgebase; a whole Knowledgebase you remove with `document rm` goes to the app's [Trash](/help/account-and-data/trash/) instead, which `document ls --trash` lists.
 
 ## Good to Know
 
-- `write` is for an Editor's credential, and so is `move` for a page that is Verified or Review Due or has such a page under it. Without it the command is refused and says why. `write` also goes only as far as the Knowledgebase's AI Editing allows: refused everywhere under Suggest Edits Only (the default), and on a Verified or Review Due page under Edit Unverified Pages. `context` prints the level. See [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/).
+- `write` is for an Editor's credential, and so is `move` for a page that is Verified or Review Due or has such a page under it. Without it the command is refused and says why. `write` also goes only as far as the Knowledgebase's AI Editing allows: refused everywhere under Suggest Edits Only (the default), on a Verified or Review Due page under Edit Unverified Pages, and allowed on every page under Edit Any Page. Where it is refused, use `suggest`: only then does a change wait for a person. `context` prints the level. See [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/).
 - The CLI's reads are counted under "CLI" in [Connected Agents](/help/knowledgebase/connecting-an-agent/).
-- `liveknowledge --help` lists every command, and `liveknowledge <command> --help` its flags.
+- `liveknowledge --help` lists every command, `liveknowledge <command> --help` its flags, and `liveknowledge guide knowledgebase` is the full how-to.
 
 </ArticleLayout>

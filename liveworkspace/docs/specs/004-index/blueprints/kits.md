@@ -18,7 +18,7 @@ the repository root.
 | `liveworkspace/apps/site/components/kits/`                      | the kit screen: the picker, the setup, the run's states                   |
 | `packages/telemetry/src/platform-events.ts`                     | `PLATFORM_OWN_TELEMETRY_EVENTS`: the kit events and their tokens          |
 | `liveworkspace/apps/site/app/telemetry/_all/ProjectKits.tsx`    | the All apps view's Project Kits chart                                    |
-| `packages/explorer/src/hero/WorkKinds.tsx`                      | Home's **Start a Project** link under All Apps                            |
+| `packages/explorer/src/hero/WorkKinds.tsx`                      | Home's **Start a Project** bar under All Apps' tiles                      |
 
 ## The run on the wire
 

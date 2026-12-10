@@ -26,7 +26,7 @@ Nothing else sits in the bar (owner, 2026-11-04: one row, not two). What it used
 elsewhere: editing text is a double-click; Duplicate is Cmd/Ctrl+D; Stack Front and Stack Back are the **Layer**
 category's; Lock is Cmd/Ctrl+Shift+L (and a multi-selection's toolbar). **Add Link**, **Add Note** and **Clear Styles** are retired from the menu: an element's
 existing link and note still work (a click on a linked element follows it, and a note still shows), and Clear Styles
-is gone from liveknowledge altogether ([Quick Style bar](quick-style-panel.md) "No Clear Styles").
+is gone from liveknowledge altogether.
 
 There are no **Collaborate** or **Resources** categories: the quick bar is the menu's one place for Assign Action and
 Add Comment.

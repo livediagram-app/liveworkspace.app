@@ -12,6 +12,8 @@ import {
   quickNarrows,
 } from '@liveplanner/items';
 import { percentDone } from '@liveplanner/plan-art';
+import { HoverCard } from '@liveplanner/ui';
+import { completionWords } from './widget-hints';
 import { BoardFilterField } from './BoardFilterField';
 import { SavedFilterChips } from './SavedFilterChips';
 import { CompactBoardFilter } from './CompactBoardFilter';
@@ -116,33 +118,41 @@ export function BoardWidgetView({
         );
       }
       const pct = percentDone(projection.doneCount, projection.total);
+      // In words (board-widgets.md "Widgets speak plainly"): "4 of 12 done", the percent and what counts as done in
+      // its hover card.
+      const words = completionWords(
+        projection.doneCount,
+        projection.total,
+        pct,
+        doneColumnsOf(setup).map((c) => c.name),
+      );
       return (
-        <span
-          className={`${WIDGET_PILL} pl-1.5`}
-          style={pill}
-          role="img"
-          aria-label={`${pct}% done, ${projection.doneCount} of ${projection.total}`}
-        >
-          {/* A ring filled to the share done. */}
+        <HoverCard title={words.title} description={words.hint} pressWithText>
           <span
-            aria-hidden
-            className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full"
-            style={{
-              background: `conic-gradient(${DONE_GREEN} ${pct * 3.6}deg, ${palette.border} 0deg)`,
-            }}
+            className={`${WIDGET_PILL} pl-1.5`}
+            style={pill}
+            role="img"
+            aria-label={words.spoken}
           >
+            {/* A ring filled to the share done. */}
             <span
-              className="h-[11px] w-[11px] rounded-full"
-              style={{ backgroundColor: palette.surface }}
-            />
+              aria-hidden
+              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full"
+              style={{
+                background: `conic-gradient(${DONE_GREEN} ${pct * 3.6}deg, ${palette.border} 0deg)`,
+              }}
+            >
+              <span
+                className="h-[11px] w-[11px] rounded-full"
+                style={{ backgroundColor: palette.surface }}
+              />
+            </span>
+            <strong className="font-semibold tabular-nums" style={{ color: palette.text }}>
+              {projection.doneCount}
+            </strong>
+            <span>of {projection.total} done</span>
           </span>
-          <strong className="font-semibold tabular-nums" style={{ color: palette.text }}>
-            {pct}%
-          </strong>
-          <span>
-            done · {projection.doneCount}/{projection.total}
-          </span>
-        </span>
+        </HoverCard>
       );
     }
     case 'filter': {

@@ -3,8 +3,8 @@
 // The footer's Tools popover (liveworkspace/docs/specs/004-index/footer-tools-menu.md; blueprint FM1 to FM4): one
 // button, right of Get Started in every editor's ChromeControls, opening a popover of the tools that work on the whole item
 // (Automations, Suggest, Snapshots, History) where each used to be a button of its own. It wears the dialog hero
-// header (the tools hung on a pegboard), then one row per tool: its glyph on a plate in the hero's tokens, its name,
-// one line on what it does, its count, a chevron. Drawn only while it holds a tool; its rows are worked out from state
+// header (the tools hung on a pegboard), then a home screen, as a phone's: an icon per tool, four a row, its name
+// under it and its count on its corner, Find's tools (Search, Ask AI) first. Drawn only while it holds a tool; its rows are worked out from state
 // each tool already holds, so opening it fetches nothing. A row opens its tool inside the popover (ToolsView, "Opening a
 // tool inside Tools"; blueprint FM6), the band naming it, its back button leading back to the list; Search and Version History close it.
 
@@ -20,15 +20,12 @@ import {
 } from 'react';
 import {
   DialogCloseButton,
-  Glyph,
-  Tooltip,
-  lucideGlyph,
+  HoverCard,
   closeDialogSlot,
   openDialogSlot,
   setDialogSlotNode,
   useDialogSlot,
 } from '@liveworkspace/ui';
-import { lucideCloudUpload, lucideLogIn } from '@liveworkspace/icons/lucide';
 import { HERO_TOKEN_STYLE } from '@liveworkspace/ui/dialog-hero';
 import { CHROME_BTN, CHROME_BTN_LABELLED, ChromeLabel } from './chrome-button';
 import { PopoverOrSheet } from '../primitives/PopoverOrSheet';
@@ -39,7 +36,7 @@ import {
   useToolsDoorItems,
   useToolsViewRequest,
 } from './tools-door';
-import { TOOLS_HEIGHT_PX, ToolsHeader, ToolsView, toolsRoomCap } from './ToolsView';
+import { TOOLS_HEIGHT_PX, TOOLS_TITLE, ToolsHeader, ToolsView, toolsRoomCap } from './ToolsView';
 import { AnimatedHeightBox } from '../primitives/AnimatedHeightBox';
 
 /** The popover's sections, in the order they show; a section with no tool in it is left out. */
@@ -58,6 +55,9 @@ export type ChromeToolsItem = {
   id: string;
   group: ChromeToolsGroup;
   label: string;
+  /** The name under its icon where `label` will not fit there ("Calendar" for Subscribe to Calendar). Without it the
+   *  icon shows `label` less a closing ellipsis. */
+  shortLabel?: string;
   // The one line under its name: short enough for one line at 480px, truncated past it.
   description: string;
   icon: ReactNode;
@@ -73,8 +73,9 @@ export type ChromeToolsItem = {
   stepAside?: boolean;
   /** The tool's own view, drawn inside Tools (pressing the row calls this, not `onSelect`). */
   view?: (ctx: ToolViewContext) => ReactNode;
-  /** What it needs before it works, as badges beside its name in order: "Sign In" for a tool that needs an account,
-   *  "Sync Plan" (the app's own noun) for one that needs the item saved to the server. A press opens that tool's gate. */
+  /** What it needs before it works, in order: "Sign In" for a tool that needs an account, "Sync Plan" (the app's own
+   *  noun) for one that needs the item saved to the server. Not drawn on its icon (Thomas, 2026-12-09): a press opens
+   *  the tool, whose gate or view says what is missing. */
   badges?: readonly string[];
   /** A mark at the row's end (Automations' on-count, Suggest's waiting count). */
   aside?: ReactNode;
@@ -100,6 +101,9 @@ const modalOpen = () =>
   !!document.querySelector('[data-dialog-panel]') ||
   !!document.activeElement?.closest('[data-keeps-escape]');
 
+// An ask to open Tools at a tool that waited too long (its tool never published) is dropped.
+const requestStale = (ask: ToolsViewRequest) => Date.now() - ask.at > TOOLS_REQUEST_TTL_MS;
+
 // The tools glyph: a toolbox, its handle and its lid's line.
 export function ToolsGlyph({ size = 14 }: { size?: number }) {
   return (
@@ -121,59 +125,19 @@ export function ToolsGlyph({ size = 14 }: { size?: number }) {
   );
 }
 
-// A tool's row: its glyph on a plate in the hero's tokens, its name and line, then its count or a chevron that steps
-// right under the pointer. The plate deepens and the row takes the band's paper, so the list reads as the header's.
-const ROW =
-  'group relative flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5 text-left outline-none transition-colors duration-micro hover:bg-[var(--hero-paper)] focus-visible:bg-[var(--hero-paper)] focus-visible:ring-2 focus-visible:ring-brand-400/50 motion-reduce:transition-none';
-const PLATE =
-  'flex size-10 shrink-0 items-center justify-center rounded-[11px] bg-[var(--hero-soft)] text-[var(--hero-accent)] shadow-[inset_0_0_0_1px_var(--hero-faint)] transition-colors duration-micro group-hover:bg-[var(--hero-wash)] group-hover:shadow-[inset_0_0_0_1px_var(--hero-line)] group-focus-visible:bg-[var(--hero-wash)] [&_svg]:size-[18px]';
+// The home screen's icons a row (footer-tools-menu.md "What it holds"): up and down step this far.
+export const TOOLS_COLUMNS = 4;
 
-// What a tool needs first (Sign In, Sync Plan): a quiet pill beside its name, in the row's own ink.
-// A badge is an icon, not its words (owner, 2026-11-23): the words widened every row they sat on. The words stay as
-// the badge's name, for a screen reader and the tooltip.
-const BADGE =
-  'flex size-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700';
+// A tool's icon: its glyph, white, on a rounded square in the brand's 700 (600 in dark), lifting under the pointer, its name under it.
+const TILE =
+  'group relative flex w-full min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-0 pb-1 pt-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
+const ICON =
+  'relative flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white dark:bg-brand-600 shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] transition-transform duration-micro group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 [&_svg]:size-6';
+const NAME = 'line-clamp-2 w-full text-xs leading-4 text-slate-700 dark:text-slate-300';
 
-const SignInBadgeIcon = lucideGlyph(lucideLogIn, 12);
-const SyncBadgeIcon = lucideGlyph(lucideCloudUpload, 12);
-
-// "Sign In" is a door; "Sync <Item>" (the app's own noun) is a cloud to send it to. A badge with other words keeps them.
-function ToolBadge({ badge }: { badge: string }) {
-  const icon =
-    badge === 'Sign In' ? (
-      <SignInBadgeIcon />
-    ) : badge.startsWith('Sync ') ? (
-      <SyncBadgeIcon />
-    ) : null;
-  if (!icon)
-    return (
-      <span
-        data-tools-badge=""
-        className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-semibold leading-4 text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
-      >
-        <span className="text-optical-line">{badge}</span>
-      </span>
-    );
-  return (
-    <Tooltip label={badge}>
-      <span data-tools-badge="" role="img" aria-label={badge} className={BADGE}>
-        {icon}
-      </span>
-    </Tooltip>
-  );
-}
-
-function Chevron() {
-  return (
-    <Glyph
-      size={14}
-      weight={1.75}
-      className="shrink-0 text-slate-500 transition-transform duration-micro group-hover:translate-x-0.5 group-hover:text-[var(--hero-accent)] motion-reduce:transition-none dark:text-slate-400"
-    >
-      <path d="m6 3.5 4.5 4.5L6 12.5" />
-    </Glyph>
-  );
-}
+/** The name under a tool's icon: its short name, else its name less the ellipsis that says it opens outside Tools. */
+export const toolShortLabel = (item: Pick<ChromeToolsItem, 'label' | 'shortLabel'>) =>
+  item.shortLabel ?? item.label.replace(/…$/, '');
 
 export function ChromeToolsMenu({
   items,
@@ -326,7 +290,7 @@ export function ChromeToolsMenu({
   );
   useEffect(() => {
     if (!asked) return;
-    if (Date.now() - asked.at > TOOLS_REQUEST_TTL_MS) {
+    if (requestStale(asked)) {
       takeToolsView(asked);
       return;
     }
@@ -355,19 +319,69 @@ export function ChromeToolsMenu({
   ].join(', ');
   // Amber outranks the brand: a paused rule is a fault, suggestions waiting are only news.
   const dot = attention.some((i) => i.attention === 'amber') ? 'amber' : 'brand';
-  // Up and down walk the rows, Home and End go to the ends.
+  // The icons as a grid: left and right one icon, up and down a row, Home and End to the ends.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const cards = [
       ...(grid.current?.querySelectorAll<HTMLButtonElement>('[data-tools-item]') ?? []),
     ];
     const at = cards.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
-    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-    const to = e.key === 'Home' ? 0 : e.key === 'End' ? cards.length - 1 : at + step;
-    if ((step === 0 && e.key !== 'Home' && e.key !== 'End') || to < 0 || to >= cards.length) return;
+    const to =
+      e.key === 'ArrowLeft'
+        ? at - 1
+        : e.key === 'ArrowRight'
+          ? at + 1
+          : e.key === 'ArrowUp'
+            ? at - TOOLS_COLUMNS
+            : e.key === 'ArrowDown'
+              ? at + TOOLS_COLUMNS
+              : e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? cards.length - 1
+                  : -1;
+    if (to < 0 || to >= cards.length) return;
     e.preventDefault();
     cards[to]?.focus();
   };
+  const press = (item: ChromeToolsItem) => {
+    if (item.inPlace || item.view) {
+      openTool(item, anchor);
+      return;
+    }
+    setOpen(false);
+    item.onSelect(anchor);
+  };
+  // One icon, its short name under it, its hover card adding its full name and line.
+  const icon = (item: ChromeToolsItem) => (
+    <HoverCard key={item.id} title={item.label} description={item.description} block pressWithText>
+      <button
+        type="button"
+        data-tools-item={item.id}
+        data-tools-group={item.group}
+        aria-label={item.label}
+        className={TILE}
+        onClick={() => press(item)}
+      >
+        <span className={ICON}>
+          <span aria-hidden className="flex">
+            {item.icon}
+          </span>
+          {item.aside ? (
+            <span
+              data-tools-aside=""
+              className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
+            >
+              {item.aside}
+            </span>
+          ) : null}
+        </span>
+        <span className={NAME}>{toolShortLabel(item)}</span>
+      </button>
+    </HoverCard>
+  );
+  // Every tool, in the groups' order (Find first), so each group stays together without a heading.
+  const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));
   // One width for the list and every tool inside it, so stepping in and out never moves the popover's sides.
   const width = TOOLS_WIDTH_PX;
   // Escape steps back a level (the tool's dialog asked first), then closes from the list.
@@ -430,9 +444,12 @@ export function ChromeToolsMenu({
               // One height in every app (owner, 2026-11-23): the height liveplanner's list, the longest, stretches to,
               // so Tools is as tall with two tools as with eight, unless the screen is shorter. A phone's drawer keeps
               // its own floor and its 85% cap.
-              className="relative flex max-h-[inherit] min-h-[min(500px,calc(100dvh-2rem))] flex-1 flex-col [border-radius:inherit] [color-scheme:light] dark:[color-scheme:dark]"
+              // The home screen is its icons' height (Thomas, 2026-12-09); a tool takes that one height.
+              className={`relative flex max-h-[inherit] flex-1 flex-col [border-radius:inherit] [color-scheme:light] dark:[color-scheme:dark] ${
+                view ? 'min-h-[min(500px,calc(100dvh-2rem))]' : ''
+              }`}
               style={
-                sheet
+                sheet || !view
                   ? HERO_TOKEN_STYLE
                   : {
                       ...HERO_TOKEN_STYLE,
@@ -478,74 +495,22 @@ export function ChromeToolsMenu({
                     {active.view?.({ back: toList, close: shut, sheet })}
                   </ToolsView>
                 ) : (
-                  <>
+                  <div
+                    ref={grid}
+                    onKeyDown={onKeyDown}
+                    data-tools-home=""
+                    // A drawer scrolls the home screen past its room.
+                    className={`flex flex-col ${sheet ? 'min-h-0 overflow-y-auto overscroll-contain' : ''}`}
+                  >
                     <div
-                      ref={grid}
-                      onKeyDown={onKeyDown}
-                      // Group headings read as sections, so the list ends on more room than a plain menu; a drawer scrolls it.
-                      className={`flex flex-col gap-2 px-2 pb-3.5 pt-2 ${sheet ? 'min-h-0 overflow-y-auto overscroll-contain' : ''}`}
+                      role="group"
+                      aria-label={TOOLS_TITLE}
+                      data-tools-grid=""
+                      className="grid grid-cols-4 gap-x-1 gap-y-4 px-3 pb-4 pt-5"
                     >
-                      {TOOL_GROUPS.map((g) => {
-                        const items = shown.filter((i) => i.group === g.id);
-                        if (!items.length) return null;
-                        const headingId = `${titleId}-${g.id}`;
-                        return (
-                          <div
-                            key={g.id}
-                            role="group"
-                            aria-labelledby={headingId}
-                            data-tools-group={g.id}
-                          >
-                            <h3
-                              id={headingId}
-                              className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
-                            >
-                              {g.title}
-                            </h3>
-                            <div className="flex flex-col gap-0.5">
-                              {items.map((item) => (
-                                <button
-                                  key={item.id}
-                                  type="button"
-                                  data-tools-item={item.id}
-                                  className={ROW}
-                                  onClick={() => {
-                                    if (item.inPlace || item.view) {
-                                      openTool(item, anchor);
-                                      return;
-                                    }
-                                    setOpen(false);
-                                    item.onSelect(anchor);
-                                  }}
-                                >
-                                  <span aria-hidden className={PLATE}>
-                                    {item.icon}
-                                  </span>
-                                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                    <span className="flex min-w-0 items-center gap-2">
-                                      <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                        {item.label}
-                                      </span>
-                                      {item.badges?.map((badge) => (
-                                        <ToolBadge key={badge} badge={badge} />
-                                      ))}
-                                    </span>
-                                    <span className="truncate text-xs leading-snug text-slate-500 dark:text-slate-400">
-                                      {item.description}
-                                    </span>
-                                  </span>
-                                  {item.aside ? (
-                                    <span className="flex shrink-0 items-center">{item.aside}</span>
-                                  ) : null}
-                                  <Chevron />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
+                      {gridded.map((item) => icon(item))}
                     </div>
-                  </>
+                  </div>
                 )}
               </AnimatedHeightBox>
               {/* The close in the band's top right, on the list and on a tool alike: the 44px circle centres on the

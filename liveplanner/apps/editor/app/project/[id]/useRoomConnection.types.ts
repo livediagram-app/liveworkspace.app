@@ -14,8 +14,9 @@ import type {
 } from '@liveplanner/api-schema';
 import type { Participant } from '@/lib/identity';
 import type { connectRoom } from '@/lib/api-client';
-import type { CursorPos } from './presence-coalescer';
+import type { CursorPos } from '@liveworkspace/workbench/lib/presence-coalescer';
 import type { RemoteSelection } from '@/lib/presence-rows';
+import type { RemoteViewport } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import type { SaveBaselineRefs } from './save-baseline';
 import type { OwnElementWrites } from './own-element-writes';
 
@@ -77,6 +78,19 @@ export type RoomConnectionOptions = {
   setRemoteSelections: Dispatch<SetStateAction<Map<string, RemoteSelection>>>;
   setRemoteCursors: Dispatch<SetStateAction<Map<string, CursorPos>>>;
   setRemoteTabFocus: Dispatch<SetStateAction<Map<string, string>>>;
+  // Each peer's last view (docs/specs/012-collaboration/follow-me-viewport.md), in a store only a follow reads.
+  setRemoteViewports?: Dispatch<SetStateAction<Map<string, RemoteViewport>>>;
+  // Who follows us, as the room tells this socket alone.
+  setFollowerIds?: Dispatch<SetStateAction<readonly string[]>>;
+  // The card lock (docs/specs/012-collaboration/README.md "The card lock"): an Editor freed our hold on a card.
+  receiveCardReleased?: (msg: { itemId: string; by: string }) => void;
+  // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation to look somewhere.
+  receiveFocusHere?: (
+    from: string,
+    tabId: string,
+    at: { x: number; y: number },
+    target: string | undefined,
+  ) => void;
   setProjectName: Dispatch<SetStateAction<string>>;
   setSelfParticipant: Dispatch<SetStateAction<Participant>>;
   // The project went to the Trash (docs/specs/013-workspace/trash.md): the
@@ -90,6 +104,14 @@ export type RoomConnectionOptions = {
   // An agent's changeset (docs/specs/024-agents/agent-changesets.md "In the editor"), relayed by the
   // worker; useChangesetFeed decides what to do with it.
   receiveChangeset: (op: ChangesetRoomOp) => void;
+  // A person's edit, before it is applied, for its reveal where it lands
+  // (liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands").
+  receivePeerEdit?: (from: string, op: unknown) => void;
+  // Every roster, for the reveal's name and colour; our own row is left out by `selfId`.
+  receivePeers?: (
+    participants: readonly { id: string; name: string; color: string }[],
+    selfId: string,
+  ) => void;
   // A peer's save landed (docs/specs/006-project/delta-saves.md "A peer's save moves the base copy"): the tab as
   // the autosave's baseline holds it, and the revision and digest the save announced. Absent, nothing is taken.
   receiveTabSaved?: (tab: Tab, rev: number, digest: string) => void;
@@ -105,7 +127,7 @@ export type RoomConnectionOptions = {
   // A peer's hands on a Plan card (docs/specs/026-plan/plan-board.md). Presence.
   receivePlanPresence: (
     from: string,
-    op: { tabId: string; itemId: string | null; state?: 'drag' | 'view' },
+    op: { tabId: string; itemId: string | null; state?: 'drag' | 'view' | 'edit' },
   ) => void;
   // Sheet writes the api made (docs/specs/029-sheets/sheet-store.md "Live for everyone"). System-only.
   receiveSheets: (op: SheetsRoomOp) => void;

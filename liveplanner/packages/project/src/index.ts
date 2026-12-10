@@ -440,6 +440,7 @@ export * from './element-refs';
 export * from './containment';
 export * from '@liveworkspace/model-core/style-keys';
 export * from './plan-palette';
+export * from './card-preview';
 export * from './plan-presets';
 export * from './dashboard';
 export * from './dashboard-cards';

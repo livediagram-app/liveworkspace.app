@@ -5,6 +5,7 @@ import { defineVerb } from '../define';
 import { ARCHIVED_READ_MAX } from '@liveworkspace/agent-verbs/verbs/archive';
 import { listAllDocuments, searchDocuments, type FoundDocument } from '../find-documents';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
+import { readTrash } from '@liveworkspace/agent-verbs/trash';
 import { columns, day, documentOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
 const listedDocument = z.object({
@@ -13,6 +14,8 @@ const listedDocument = z.object({
   name: z.string(),
   library: z.string(),
   updated: z.string(),
+  // In the Trash: how long until it is purged.
+  purges: z.string().optional(),
 });
 type ListedDocument = z.infer<typeof listedDocument>;
 
@@ -42,7 +45,14 @@ function documentListText({
 }): string[] {
   return [
     ...(documents.length === 0 ? [query ? `no documents match "${query}"` : 'no documents'] : []),
-    ...columns(documents.map((d) => [d.ref, JSON.stringify(d.name), d.library, d.updated])),
+    ...columns(
+      documents.map((d) => [
+        d.ref,
+        JSON.stringify(d.name),
+        d.library,
+        d.purges ? `deleted ${d.updated} · purged in ${d.purges}` : d.updated,
+      ]),
+    ),
     ...(more > 0 ? [moreLine(documents.length, more, LIST_MAX_LIMIT, 'narrow with a query')] : []),
   ];
 }
@@ -51,10 +61,13 @@ export const documentLs = defineVerb({
   id: 'document.ls',
   summary: 'Documents in the personal library and joined teams, newest first',
   description:
-    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name contains it.',
+    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name, or whose folder’s name, holds each of its words.',
   behaviour: 'read',
   input: z.object({
-    query: z.string().optional().describe('Keep documents whose name contains this'),
+    query: z
+      .string()
+      .optional()
+      .describe('Keep documents whose name, or whose folder’s name, holds each word of this'),
     limit: z.coerce
       .number()
       .int()
@@ -63,6 +76,12 @@ export const documentLs = defineVerb({
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
     archived: z.boolean().optional().describe('List your Archived documents instead'),
+    trash: z
+      .boolean()
+      .optional()
+      .describe(
+        'List the Trash instead: newest deleted first, each until it is purged (liveknowledge document restore brings one back)',
+      ),
   }),
   output: z.object({
     documents: z.array(listedDocument),
@@ -70,14 +89,33 @@ export const documentLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'documents',
-  run: async (ctx, { query, limit, archived }) => {
-    // Archived files are in no live library: the index lists them, one page.
-    const all = archived
-      ? await searchDocuments(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
-      : await listAllDocuments(ctx.api);
-    const refs = shortestUniquePrefixes(all.map((d) => d.id));
-    const q = query?.toLowerCase();
-    const kept = q ? all.filter((d) => d.name.toLowerCase().includes(q)) : all;
+  run: async (ctx, { query, limit, archived, trash }) => {
+    if (trash) {
+      const trashed = await readTrash(ctx.api, ctx.now());
+      const trashRefs = shortestUniquePrefixes(trashed.map((d) => d.id));
+      const q = query?.toLowerCase();
+      const kept = q ? trashed.filter((d) => d.name.toLowerCase().includes(q)) : trashed;
+      return {
+        documents: kept.slice(0, limit).map((d) => ({
+          ref: trashRefs.get(d.id)!,
+          id: d.id,
+          name: d.name,
+          library: d.library,
+          updated: day(d.trashedAt),
+          purges: d.purgesIn,
+        })),
+        more: Math.max(0, kept.length - limit),
+        ...(query ? { query } : {}),
+      };
+    }
+    // Archived files are in no live library: the index lists them, one page. A query is find_documents' search at
+    // the index, each word in the name or the folder's name; with none, the sweep reads every library.
+    const kept = archived
+      ? await searchDocuments(ctx.api, query, ARCHIVED_READ_MAX, { archived: true })
+      : query?.trim()
+        ? await searchDocuments(ctx.api, query, LIST_MAX_LIMIT)
+        : await listAllDocuments(ctx.api);
+    const refs = shortestUniquePrefixes(kept.map((d) => d.id));
     return {
       documents: documentRows(kept.slice(0, limit), refs),
       more: Math.max(0, kept.length - limit),
@@ -88,7 +126,7 @@ export const documentLs = defineVerb({
   quiet: ({ documents }) => documents.map((d) => d.ref),
   cli: {
     positionals: ['query'],
-    examples: ['liveknowledge document ls', 'liveknowledge document ls launch --limit 5'],
+    examples: ['liveknowledge document ls', 'liveknowledge document ls launch --limit 5 --trash'],
     prints: 'one document a line: ref, name, library, last saved',
   },
 });

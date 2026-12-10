@@ -10,3 +10,6 @@ export * from './rule-tools';
 export * from './view-tool';
 export * from './export-history-import';
 export * from '../verbs/mcp-tools';
+// What the MCP's style_document and tidy share with the CLI's `tab style` and --tidy.
+export * from '../tab-style';
+export * from '../untangle';

@@ -89,7 +89,7 @@ The room stamps every **mutation** op with a monotonic `seq` inside an `epoch`
 and rebroadcasts
 `{ op, seq, epoch }`. Because every mutation passes through one single-threaded
 DO that assigns a total order, all peers converge. Ephemeral presence ops
-(cursor / select / laser / tab-focus) stay unordered.
+(cursor / select / tab-focus) stay unordered.
 
 **Which an op is has one definition.** `PRESENCE_OP_KINDS`,
 `MUTATION_OP_KINDS` and `SYSTEM_OP_KINDS` live in `@liveknowledge/api-schema`

@@ -173,7 +173,7 @@ name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
 
 | Route                   | Request                    | Answers                                                                                                                                                                      |
 | ----------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET config`            | token optional             | `{ enabled, connected, clientId, pickerKey, appId }`; all off when not configured                                                                                            |
+| `GET config`            | token optional             | `{ enabled, connected, clientId }`; all off when not configured                                                                                                              |
 | `GET connection`        |                            | `DriveConnectionAnswer`: `{ connected: false }` or `{ connected, status, rootFolderName, connectedAt, lastSyncedAt, syncing, progress, items, notices, pendingSwitchUntil }` |
 | `DELETE connection`     |                            | `204`                                                                                                                                                                        |
 | `POST state`            | `{ returnTo? }`            | `{ state, redirectUri, authUrl }`                                                                                                                                            |
@@ -328,30 +328,29 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 | `TOKEN_MAX` (`channel-token.ts`)               | 256              | channel tokens                         |
 | `RETURN_MAX` (`consent.ts`)                    | 2048             | `returnTo`                             |
 
-| Setting            | Production                                                                                                                                                     | Staging                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Name               | `liveworkspace-drive`                                                                                                                                          | `liveworkspace-drive-staging`          |
-| Route              | `www.liveworkspace.app/api/drive*`, `liveworkspace.app/api/drive*`                                                                                             | `staging.liveworkspace.app/api/drive*` |
-| `ENVIRONMENT`      | `production`                                                                                                                                                   | `staging`                              |
-| `GOOGLE_CLIENT_ID` | one OAuth client for both                                                                                                                                      | the same                               |
-| `DRIVE_PUBLIC_URL` | `https://liveworkspace.app` (kept bare: it is stamped on every mirrored file and root folder)                                                                  | `https://staging.liveworkspace.app`    |
-| `ACCOUNTS_URL`     | `https://www.liveworkspace.app`                                                                                                                                | `https://staging.liveworkspace.app`    |
-| `INDEX_AUDIENCES`  | the five apps' `/api` origins                                                                                                                                  | their staging origins                  |
-| `APP_ORIGIN_<APP>` | `https://www.livediagram.app`, `https://www.liveplanner.app`, `https://www.livedocuments.app`, `https://www.livedesign.app`, `https://www.livehuddle.app`      | their staging origins                  |
-| Service `INDEX`    | `liveworkspace-index`                                                                                                                                          | `liveworkspace-index-staging`          |
-| Durable Object     | `DRIVE_MIRROR` → `DriveMirror`                                                                                                                                 | the same                               |
-| `[limits] cpu_ms`  | 120000                                                                                                                                                         | (top level)                            |
-| Secrets            | `GOOGLE_CLIENT_SECRET`, `GOOGLE_PICKER_KEY`, `GOOGLE_APP_ID`, `DRIVE_TOKEN_KEY`, `INDEX_KEY_DRIVE`, `DRIVE_KEY_INDEX`, `DRIVE_KEY_ACCOUNTS`, `DRIVE_KEY_<APP>` | the same                               |
+| Setting            | Production                                                                                                                                                | Staging                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Name               | `liveworkspace-drive`                                                                                                                                     | `liveworkspace-drive-staging`          |
+| Route              | `www.liveworkspace.app/api/drive*`, `liveworkspace.app/api/drive*`                                                                                        | `staging.liveworkspace.app/api/drive*` |
+| `ENVIRONMENT`      | `production`                                                                                                                                              | `staging`                              |
+| `GOOGLE_CLIENT_ID` | one OAuth client for both                                                                                                                                 | the same                               |
+| `DRIVE_PUBLIC_URL` | `https://liveworkspace.app` (kept bare: it is stamped on every mirrored file and root folder)                                                             | `https://staging.liveworkspace.app`    |
+| `ACCOUNTS_URL`     | `https://www.liveworkspace.app`                                                                                                                           | `https://staging.liveworkspace.app`    |
+| `INDEX_AUDIENCES`  | the five apps' `/api` origins                                                                                                                             | their staging origins                  |
+| `APP_ORIGIN_<APP>` | `https://www.livediagram.app`, `https://www.liveplanner.app`, `https://www.livedocuments.app`, `https://www.livedesign.app`, `https://www.livehuddle.app` | their staging origins                  |
+| Service `INDEX`    | `liveworkspace-index`                                                                                                                                     | `liveworkspace-index-staging`          |
+| Durable Object     | `DRIVE_MIRROR` → `DriveMirror`                                                                                                                            | the same                               |
+| `[limits] cpu_ms`  | 120000                                                                                                                                                    | (top level)                            |
+| Secrets            | `GOOGLE_CLIENT_SECRET`, `DRIVE_TOKEN_KEY`, `INDEX_KEY_DRIVE`, `DRIVE_KEY_INDEX`, `DRIVE_KEY_ACCOUNTS`, `DRIVE_KEY_<APP>`                                  | the same                               |
 
 Locally (`.dev.vars.example`): `ENVIRONMENT=development`, `localhost:3000` for liveworkspace, the index on
 `localhost:8793`, the five routers on 3100 to 3500, `dev-…` keys; the Google values blank (Drive off).
 
 ## Assets and external resources
 
-Google OAuth and the Drive v3 API; the Picker (browser, `GOOGLE_PICKER_KEY`, `GOOGLE_APP_ID`);
+Google OAuth and the Drive v3 API;
 `@liveworkspace/render-png` for thumbnails; the `INDEX` binding and the apps' doors.
 
 ## Defaults ledger
 
 - `DRV1`: the staging Worker inherits the top-level `[limits] cpu_ms`; wrangler does not repeat it per environment.
-- `DRV2`: Google's `GOOGLE_APP_ID` and Picker key are optional; without them the config answer carries `null`.

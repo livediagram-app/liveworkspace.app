@@ -4,6 +4,10 @@ import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing
 import type { Env } from '../types';
 import { reportSignIn } from './session-telemetry';
 
+const firstTouch = new Request('https://example.test/api/auth/callback', {
+  headers: { Cookie: `lw_first_touch=${encodeURIComponent('s=producthunt&c=launch')}` },
+});
+
 // Session·SignedUp / SignedIn are counted server-side (docs/specs/017-telemetry/telemetry.md), once per
 // completed sign-in, from the /api/auth/callback. liveworkspace keeps which accounts this app has seen
 // (recordSighting). These pin the rule: a new account is SignedUp and never also SignedIn; a known one
@@ -23,7 +27,21 @@ describe('reportSignIn (docs/specs/017-telemetry/telemetry.md sign-up / sign-in 
   it('counts a new account as SignedUp only', async () => {
     const { env, sent } = setUp();
     expect(await reportSignIn(env, 'user_abc')).toBe('SignedUp');
-    expect(counted(sent)).toEqual([['Session', 'SignedUp', null]]);
+    expect(counted(sent)).toEqual([
+      ['Session', 'SignedUp', null],
+      ['Session', 'Attributed', 'Unknown'],
+    ]);
+  });
+
+  // Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md): the channel of the first touch
+  // the callback's request carries, in the same batch, and never the cookie's own words.
+  it('sends the channel of the first touch with a sign-up', async () => {
+    const { env, sent } = setUp();
+    expect(await reportSignIn(env, 'user_abc', firstTouch)).toBe('SignedUp');
+    expect(counted(sent)).toEqual([
+      ['Session', 'SignedUp', null],
+      ['Session', 'Attributed', 'ProductHunt'],
+    ]);
   });
 
   it('counts a known account as SignedIn', async () => {

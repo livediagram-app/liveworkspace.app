@@ -1,8 +1,8 @@
-// PowerPoint and Word export, tab to file (docs/specs/020-import-export/office-export.md; the blueprint's
+// Word export, tab to file (docs/specs/020-import-export/office-export.md; the blueprint's
 // "exportOfficeFile"). The one entry the Export dialog imports, lazily, so the writers stay out of the editor's first
 // bundle. Never throws: every failure comes back named.
 
-import { themeAccent, type Deck, type LaidOutPage, type Tab } from '@liveknowledge/document';
+import { themeAccent, type LaidOutPage, type Tab } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { ImageExportOpts } from '../export-tab';
 import { articleHandleOf } from '../article/article-editor-store';
@@ -10,19 +10,15 @@ import { getTheme } from '../themes';
 import { buildDocx } from './docx-build';
 import { DOCX_MIME, writeDocx } from './docx-write';
 import { DrawRefused, pageDrawer } from './page-drawer';
-import { buildDeck } from './pptx-build';
-import { PPTX_MIME, writePptx } from '@liveworkspace/office-files/pptx-write';
 import { ExportCancelled, type ExportProgress } from '@liveworkspace/office-files/progress';
 
-type OfficeExportFormat = 'pptx' | 'docx';
+type OfficeExportFormat = 'docx';
 export type OfficeExportFailure = 'draw' | 'gone' | 'failed';
 
 type OfficeExportInput = {
   format: OfficeExportFormat;
   tab: Tab;
   pages: readonly LaidOutPage[];
-  /** The Slide Deck, for each page's notes and hidden flag. */
-  deck?: Deck;
   /** The document's name, the file's title. */
   title: string;
   images?: ImageExportOpts['images'];
@@ -53,22 +49,16 @@ export async function exportOfficeFile(
   const started = performance.now();
   try {
     const drawer = await pageDrawer(input.tab, input);
-    let blob: Blob;
-    if (input.format === 'pptx') {
-      const deck = await buildDeck(input, drawer, progress);
-      blob = new Blob([writePptx(deck)], { type: PPTX_MIME });
-    } else {
-      const doc = await buildDocx(
-        {
-          ...input,
-          themeAccent: themeAccent(getTheme(input.tab.theme, 'light')),
-          headingPages: articleHeadingPages,
-        },
-        drawer,
-        progress,
-      );
-      blob = new Blob([writeDocx(doc)], { type: DOCX_MIME });
-    }
+    const doc = await buildDocx(
+      {
+        ...input,
+        themeAccent: themeAccent(getTheme(input.tab.theme, 'light')),
+        headingPages: articleHeadingPages,
+      },
+      drawer,
+      progress,
+    );
+    const blob = new Blob([writeDocx(doc)], { type: DOCX_MIME });
     debugLog('[office-export]', 'made', {
       format: input.format,
       pages: input.pages.length,

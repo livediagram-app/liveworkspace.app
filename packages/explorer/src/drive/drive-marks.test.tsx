@@ -13,8 +13,6 @@ const CONFIG: DriveConfigAnswer = {
   enabled: true,
   connected: true,
   clientId: 'c',
-  pickerKey: null,
-  appId: null,
 };
 const CONNECTION: DriveConnectionAnswer = {
   connected: true,

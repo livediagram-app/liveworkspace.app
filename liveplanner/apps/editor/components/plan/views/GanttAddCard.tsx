@@ -96,7 +96,7 @@ export function GanttAddCard({
           types={types}
           palette={palette}
           onClose={() => setAnchor(null)}
-          onAdd={({ type, fields }) => {
+          onAdd={({ type, fields, template }) => {
             const id = newItemId();
             void plan.addItem({
               id,
@@ -104,6 +104,9 @@ export function GanttAddCard({
               fields: { ...fields, ...ganttNewCardDates(new Date(), dates) },
               status: newCardStatus(typeIn(plan.types, type), plan.statusNames),
               after: null,
+              // A blank card closed untouched goes again; one from a template keeps what it was given
+              // (docs/specs/026-plan/plan-board.md "A card just made opens at once").
+              ...(template ? { template } : { draft: true }),
             });
             setAnchor(null);
             plan.openNewItem(id);

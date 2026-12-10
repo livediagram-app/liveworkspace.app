@@ -1,6 +1,7 @@
 // The one help centre's Worker, its logic (liveworkspace/docs/specs/017-help/blueprints/help-centre.md "The Worker"):
 // which scope a request is for, and what it answers. A module of its own so it is tested without a Worker runtime;
 // src/worker.ts is the entry and exports only its default handler.
+import { isPagePath } from '@liveworkspace/agent-markdown/negotiate';
 import {
   INERT_PARSE_POLICY,
   MARKUP_POLICY,
@@ -93,7 +94,8 @@ export type Answer = { kind: 'redirect'; location: string } | { kind: 'asset'; p
 /**
  * What the Worker answers for `pathname` in `scope`: a 308 for a moved path (on the same address, the router puts
  * `/help` back on a relative Location for an app; liveworkspace.app keeps the prefix), a 308 to the canonical
- * address for an article or category that does not apply to the scope, else the scope's file.
+ * address for an article or category that does not apply to the scope, a 308 on the same address to a page's path
+ * with its trailing slash, else the scope's file.
  */
 export function answer(
   manifest: HelpManifest,
@@ -114,7 +116,15 @@ export function answer(
     const base = staging ? origin.replace(/^https:\/\/(?:www\.)?/, 'https://staging.') : origin;
     return { kind: 'redirect', location: `${base}/help/${route}/${search}` };
   }
+  if (needsSlash(path)) return { kind: 'redirect', location: `${prefix}${path}/${search}` };
   return { kind: 'asset', path: `/${scope}${path}` };
+}
+
+/** Whether `path` is a page asked for without its trailing slash (`/tabs/using-tabs`): every page ends in `/`
+ *  (help-centre.md "The trailing slash"). A file (`/_next/static/x.js`, `/favicon.ico`) and anything under `/_next/`
+ *  are served as they are. Two string checks, no regex: it runs on every help request. */
+function needsSlash(path: string): boolean {
+  return !path.endsWith('/') && !path.startsWith('/_next/') && isPagePath(path);
 }
 
 /** The headers every help response carries, as each product's help sent them from its _headers file. */

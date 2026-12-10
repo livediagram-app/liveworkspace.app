@@ -12,8 +12,9 @@ export const FIRST_LOAD_BUDGETS: Readonly<Record<string, number>> = {
   // "Next 16.5 raises / to 216 KiB").
   'index.html': 216,
   // The Explorer, where most people land once signed in: 371.1 KiB measured (2026-11-12, Work Item 341); 382.3 KiB
-  // with Home's Add Widget (2026-12-02, site.md "Add Widget raises /explorer to 384 KiB"); 384.4 KiB on Next 16.5.
-  'explorer.html': 388,
+  // with Home's Add Widget (2026-12-02, site.md "Add Widget raises /explorer to 384 KiB"); 384.4 KiB on Next 16.5;
+  // 388.2 KiB with the header's lazy Product and Support menus (2026-12-08, site.md "The Explorer's header menus").
+  'explorer.html': 390,
 };
 
 type FirstLoad = { page: string; scripts: number; gzipBytes: number };

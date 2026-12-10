@@ -31,6 +31,9 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', 'C'], label: 'Copy Selection' },
       { keys: ['⌘', 'V'], label: 'Paste (offset copy)' },
       { keys: ['⌘', 'D'], label: 'Duplicate Selection' },
+      // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step").
+      { keys: ['Tab'], label: 'Next Step from a Shape (along the flow)' },
+      { keys: ['⌘', '→'], label: 'Next Step on That Side (any arrow key)' },
       { keys: ['⌘', '⇧', 'L'], label: 'Lock  /  Unlock Selection' },
       { keys: ['⌘', 'A'], label: 'Select All' },
       { keys: ['Del', '/  ⌫'], label: 'Delete Selection' },

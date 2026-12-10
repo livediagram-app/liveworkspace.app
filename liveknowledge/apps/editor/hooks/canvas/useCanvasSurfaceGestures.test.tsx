@@ -72,14 +72,6 @@ describe('canvas background context menu', () => {
     result.current.onContextMenuPointerUp(up(0));
     expect(onCanvasContextMenu).toHaveBeenCalledTimes(1);
   });
-
-  it.each(['spotlight'])('never opens in the %s tool', (tool) => {
-    const { result, onCanvasContextMenu } = setup(tool);
-    result.current.onContextMenu(ctx(0));
-    result.current.onContextMenu(ctx(2));
-    result.current.onContextMenuPointerUp(up(2));
-    expect(onCanvasContextMenu).not.toHaveBeenCalled();
-  });
 });
 
 // docs/specs/008-canvas/canvas-and-palette.md "Selection": right-clicking the empty canvas
@@ -122,14 +114,6 @@ describe('a right-click on the empty canvas', () => {
     const { result, calls } = setup('select', { readOnly: true });
     result.current.onContextMenu(ctx(0));
     expect(calls).toEqual(['deselect']);
-  });
-
-  it.each(['spotlight'])('keeps the selection in the %s tool', (tool) => {
-    const { result, onDeselect } = setup(tool);
-    result.current.onContextMenu(ctx(0));
-    result.current.onContextMenu(ctx(2));
-    result.current.onContextMenuPointerUp(up(2));
-    expect(onDeselect).not.toHaveBeenCalled();
   });
 });
 
@@ -325,13 +309,6 @@ describe('a double press on the bare canvas', () => {
     child.press('touch');
     child.dblSurface(document.createElement('div'));
     expect(child.onCanvasDoubleClick).not.toHaveBeenCalled();
-
-    for (const tool of ['spotlight']) {
-      const inert = dblSetup(tool);
-      inert.press('touch');
-      inert.dblSurface();
-      expect(inert.onCanvasDoubleClick).not.toHaveBeenCalled();
-    }
   });
 
   it("says a finger's double-tap was a finger's, at the tapped canvas point", () => {

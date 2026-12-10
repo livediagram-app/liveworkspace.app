@@ -187,7 +187,7 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   pasted. A paste of
   canvas elements (copied from a canvas) lands as a drawing zone holding them. A whole Word
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
-  ([Word and PowerPoint import](../020-import-export/office-import.md)).
+  ([Word import](../020-import-export/office-import.md)).
 - **Links**: ⌘K or the toolbar opens a small field under the selection (address, then Enter).
   Hovering a link with a mouse or pen shows its address with **Open**, **Edit** and **Remove**; ⌘-press opens it in
   a new tab. A finger never opens the card by hovering (a tap's echo is no hover): in a reader's view a tap follows
@@ -596,8 +596,7 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
 ## Article style
 
 Set from **Style** and **Text** in the page's title bar, beside its cog, each opening a popover
-anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts and
-Background do; **Background** sits beside them (`PageArticleButtons`, `PageBackgroundButton`). The
+anchored to its button (a bottom sheet on a phone), as the page's Background does; **Background** sits beside them (`PageArticleButtons`, `PageBackgroundButton`). The
 cog's panel keeps only **Page** (size and orientation) and the page's actions, so the title bar
 carries what is changed often and the cog what is set once. The page toolbar's **Style** command
 opens the Style popover of the page it is on. A locked page shows none of the three. **Style** holds Looks, Accent, Headings in the
@@ -656,8 +655,8 @@ article, the same on each page but for the fields in them. They are part of the 
 - **Page Numbers with a footer**: with Page Numbers on, the number is drawn in the footer's centre
   while the footer's Centre field is empty; a Centre field of its own takes the number's place (with
   `{page}` in it to keep the number).
-- They are a view, never elements, and never edited on the page. Exports (PDF, PNG, SVG) and
-  presenting draw them; a Word document has them as its own header and footer, the page number and
+- They are a view, never elements, and never edited on the page. Exports (PDF, PNG, SVG) draw
+  them; a Word document has them as its own header and footer, the page number and
   page count as Word fields, Different First Page as Word's own.
 - A look keeps them, as it keeps the margins and page numbers.
 
@@ -684,10 +683,6 @@ ink").
 
 - **Reordering, duplicating, deleting** an article page act on its whole article
   ([Pages](pages-mode.md) "Page actions").
-- **Slides**: any page of an article can be added as a page slide; it shows that page as it is
-  now, the writing on it included.
-- **Present**: an article page presents like any page, its writing drawn, no toolbar, no caret,
-  from any mode (a page slide presenting outside Pages shows its writing too).
 - **Export**: PDF, PNG and SVG draw an article page's writing exactly as on screen (text as real
   text in SVG output; rasterised in PNG; in PDF, vector letters over real text that selects,
   searches and reads aloud in reading order, its headings, paragraphs, quotes, lists and tables tagged,
@@ -698,11 +693,10 @@ ink").
   each link in the text to its address. **Word** writes the article as an editable `.docx`, its
   headings as Word styles, its tables as Word tables, its contents as a Word table of contents,
   its header and footer as Word's, its footnotes as Word footnotes, and its zones as images
-  ([PowerPoint and Word export](../020-import-export/office-export.md)).
+  ([Word export](../020-import-export/office-export.md)).
   **Markdown** (an agent's
   read) writes a table as a pipe table and a contents block as `[TOC]`
   ([Pages for agents](../024-agents/pages-for-agents.md)).
-- **The Map** shows each page's text as soft grey lines.
 - **Viewers** (a view role, a locked tab) read the writing and cannot change it; no caret, no
   toolbar, no zone bar. **A locked page** makes its whole article read the same way for everyone
   ([Pages](pages-mode.md) "Locking a page"), from any of its pages: no caret, no

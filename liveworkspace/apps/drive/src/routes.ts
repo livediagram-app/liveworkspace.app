@@ -82,8 +82,6 @@ async function config(request: Request, env: Env, deps: RouteDeps): Promise<Resp
       enabled: false,
       connected: false,
       clientId: null,
-      pickerKey: null,
-      appId: null,
     };
     return json(off, { headers });
   }
@@ -96,8 +94,6 @@ async function config(request: Request, env: Env, deps: RouteDeps): Promise<Resp
     enabled: true,
     connected,
     clientId: setting(env.GOOGLE_CLIENT_ID) ?? null,
-    pickerKey: setting(env.GOOGLE_PICKER_KEY) ?? null,
-    appId: setting(env.GOOGLE_APP_ID) ?? null,
   };
   return json(answer, { headers });
 }

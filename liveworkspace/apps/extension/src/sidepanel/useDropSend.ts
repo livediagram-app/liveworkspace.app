@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Place, SendResult } from '../shared/places';
 import type { ItemView } from '../shared/types';
-import { RpcError } from '../shared/rpc';
+import { failureText, RpcError } from '../shared/rpc';
 import { rpc } from '../ui/rpc';
 import { hasContent, KIND_OF_APP, payloadOf, readDrop, readImage } from './drop';
 import { readPageInfo } from './page';
@@ -68,7 +68,7 @@ export function useDropSend(onSent: (sent: Sent) => void) {
         const result = await rpc.send({ place, payload });
         onSent({ result, place });
       } catch (error) {
-        onSent({ error: error instanceof Error ? error.message : 'It didn’t send' });
+        onSent({ error: failureText(error, 'It didn’t send') });
       } finally {
         setSending(null);
       }

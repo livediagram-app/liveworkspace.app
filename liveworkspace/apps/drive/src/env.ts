@@ -10,8 +10,6 @@ export interface Env {
   // The OAuth client (a var) and its secret, the Picker's key and app id (liveworkspace/docs/specs/005-drive/drive.md "Configuration").
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
-  GOOGLE_PICKER_KEY?: string;
-  GOOGLE_APP_ID?: string;
   // Tests only: Google's OAuth and Drive from one fake host.
   GOOGLE_BASE_URL?: string;
   // base64 of 32 bytes: seals refresh tokens; the state and channel keys are derived from it.

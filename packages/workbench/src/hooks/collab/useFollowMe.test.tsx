@@ -170,6 +170,18 @@ describe('useFollowMe', () => {
     expect(renders).toBe(following + 1);
     expect(viewport.get()).toEqual({ zoom: 2, offset: { x: 50, y: 0 } });
   });
+  it('ends a follow when the person followed turns out to follow you (both pressed at once)', () => {
+    const { hook, args } = setup({ nameOf: () => 'Alex' });
+    act(() => hook.result.current.startFollowing('p1'));
+    expect(hook.result.current.followingId).toBe('p1');
+    hook.rerender({ ...args, followerIds: ['p1'], nameOf: () => 'Alex' });
+    expect(hook.result.current.followingId).toBeNull();
+    expect(args.onNotice).toHaveBeenCalledTimes(1);
+    expect(args.onNotice).toHaveBeenCalledWith(
+      "Alex is following you, so you can't follow them back.",
+    );
+  });
+
   it("switches to the followed peer's tab, waits for a peer with no viewport yet, and names an unnamed follower", () => {
     const onTab = setup({
       remoteViewports: peers([['p1', { tabId: 'tab2', pan: { x: 1, y: 2 }, zoom: 1 }]]),

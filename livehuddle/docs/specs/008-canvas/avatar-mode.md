@@ -709,13 +709,14 @@ the pointer).
     Tracker 1427) the seat's view holds the Screen and you together, clear of the palette strip above and the Call dock
     below, at the closest zoom that fits both, never closer than that step and never below 60% (when even 60% cannot
     hold both, the Screen wins, its top at the top of the view). So a meeting table's seat zooms in when the room's
-    Screen still fits, and out only as far as it must; a seat at the back of a Document Room still sees the file.
+    Screen still fits, and out only as far as it must; a seat down the side or at the foot of a Document Room's table still sees the file.
   - **The way out.** Standing up after the way in started eases back from wherever the view is (partway in, or fully
     in) to the zoom you had when you sat down, centred on you, over the same ease. The way out follows you as you walk
     off (its end is wherever you are on each frame), so it never fights the walking camera, and it never snaps, never
     frames the Screen, and never re-mounts the view. Sitting again while it runs picks the view up from there.
   - **Your own zoom wins**: zooming by hand while seated (before the way in, or after it) leaves the view to you, no
-    way in and no way back. Moving seat to seat keeps the zoom you had before the first.
+    way in and no way back. Moving seat to seat keeps the zoom you had before the first, and each new seat (another
+    piece, or another seat at the same table) settles and frames its own view from that zoom (Work Tracker 1608).
   - **Other cameras win too**, and the seat camera skips: a table game's seat (its own camera, the Ping-Pong Table's
     and the Chess Table's), and following someone
     ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). A seat you stand in (a Podium, a Treadmill, a

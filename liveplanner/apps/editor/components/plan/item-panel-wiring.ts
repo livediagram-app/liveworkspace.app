@@ -23,6 +23,7 @@ import { newCardStatus } from './new-card-status';
 import { liveTrail } from './item-trail';
 import { toggleFlag } from './item-flag';
 import { linkExistingCard } from './link-existing';
+import { offerField } from './offer-field';
 import type { PlanContextValue } from './PlanContext';
 import type { ItemPanelProps } from './ItemPanel';
 import { track } from '@/lib/telemetry';
@@ -105,7 +106,7 @@ export function itemPanelProps(
     onOpenItem: (id, via) => ctx.openItem(id, via),
     trail: reads.trail,
     linkedGroups: reads.linkedGroups,
-    onAddLinked: (group, typeId, start) => {
+    onAddLinked: (group, typeId, start, template) => {
       // A new card of that type, already linked here, in its type's Default State, else the first status its type
       // uses; opened next. A template's values (`start`) under the link.
       const type = typeIn(ctx.types, typeId);
@@ -121,6 +122,7 @@ export function itemPanelProps(
         status,
         after: null,
         id,
+        ...(template ? { template } : {}),
       });
       ctx.openNewItem(id, 'ChildCard');
       track('Plan', 'Added', 'LinkedCard');
@@ -148,5 +150,7 @@ export function itemPanelProps(
       closeItem();
       ctx.editType({ id: item.type });
     },
+    // Card types are an Editor's (plan-board.md "A built-in value its type doesn't offer").
+    ...(ctx.canEdit ? { onOfferField: (field) => offerField(ctx, item.type, field) } : {}),
   };
 }

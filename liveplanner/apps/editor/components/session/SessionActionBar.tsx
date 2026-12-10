@@ -11,11 +11,8 @@ import { isFlagged, type Item, type SessionKindId, type SessionOutcome } from '@
 import { SESSION_KINDS, type SessionDecision } from '@liveplanner/project';
 import { lucideUndo2 } from '@liveworkspace/icons/lucide';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { FillActionButton } from './FillActionButton';
-import { SessionBarTools } from './SessionBarTools';
 import { BAR_SHELL, PHONE_HIDDEN, compact, secondary } from './session-bar-styles';
-import { useClaimSessionBarTools } from './session-bar-tools';
 import { OUTCOME_LOOKS } from './session-kinds';
 import type { SessionTimebox } from './useSessionTimebox';
 
@@ -102,10 +99,6 @@ export function SessionActionBar({
   onUndo: () => void;
 }) {
   const shell = BAR_SHELL;
-  // AI and Style leave the cluster for the bar while it is on screen ("The action bar"); a phone puts them on the
-  // "Moves to" line.
-  useClaimSessionBarTools();
-  const phone = useIsMobileViewport();
   if (decision) {
     const look = OUTCOME_LOOKS[decision.outcome];
     return (
@@ -131,7 +124,6 @@ export function SessionActionBar({
             Undo Outcome
           </button>
         ) : null}
-        <SessionBarTools />
       </div>
     );
   }
@@ -141,7 +133,6 @@ export function SessionActionBar({
         <span role="status" className="min-w-0 text-[13px] text-slate-600 dark:text-slate-300">
           {holderName ? `${holderName} is running this session` : 'Nobody is running this session'}
         </span>
-        <SessionBarTools />
       </div>
     );
   }
@@ -174,8 +165,7 @@ export function SessionActionBar({
         );
       })}
       {extra}
-      {/* The "Moves to" line: between the outcomes and the fill button, or a row of its own above them on a phone,
-          ending there in the tab's tools. */}
+      {/* The "Moves to" line: between the outcomes and the fill button, or a row of its own above them on a phone. */}
       <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:order-first max-sm:basis-full">
         <span className="min-w-0 flex-1 truncate px-2 text-[13px] text-slate-500 max-sm:px-0 max-sm:text-[12px] dark:text-slate-400">
           {targetName ? (
@@ -195,7 +185,6 @@ export function SessionActionBar({
             </>
           )}
         </span>
-        {phone ? <SessionBarTools placement="line" /> : null}
       </div>
       {timebox ? (
         <span
@@ -225,7 +214,6 @@ export function SessionActionBar({
         shortcut={completes.key}
         onConfirm={() => onDecide(kind.completes)}
       />
-      {phone ? null : <SessionBarTools />}
     </div>
   );
 }

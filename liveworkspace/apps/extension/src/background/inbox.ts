@@ -11,13 +11,18 @@ import {
   type InboxResponse,
 } from '@liveworkspace/index-client';
 import { APP_ITEMS, isAppName, type AppName } from '@liveworkspace/sites';
-import { itemUrl } from '../shared/apps';
-import { appOrigin } from '../shared/env';
+import { appHasInbox } from '@liveworkspace/explorer/inbox-apps';
+import { appOrigin, workspaceOrigin } from '../shared/env';
 import type { InboxRowView, InboxView } from '../shared/types';
 import { fromIndex, type Api } from './api';
 import type { Auth } from './auth';
 
 export const INBOX_ROWS = 20;
+
+/** Where a row opens: the Explorer's Inbox with that message chosen (the `?at=` arrival, inbox-notices.md), on the
+ *  row's app's address, or liveworkspace.app's for an app with no Inbox, whose Explorer lists every app's. */
+export const inboxRowUrl = (app: AppName, key: string) =>
+  `${appHasInbox(app) ? appOrigin(app) : workspaceOrigin()}/explorer/inbox?at=${encodeURIComponent(key)}`;
 
 export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowView[] {
   const rows: InboxRowView[] = [];
@@ -39,7 +44,7 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
       quote: t.latestText || null,
       at: t.latestAt,
       unread: !(viewer && t.latestAuthorId === viewer) && unread(key, t.latestAt),
-      url: `${itemUrl(t.app, t.itemId)}#t=${encodeURIComponent(t.tabId)}`,
+      url: inboxRowUrl(t.app, key),
       canReply: true,
       live: false,
     });
@@ -61,15 +66,16 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
       quote: a.description || null,
       at: a.updatedAt,
       unread: unread(key, a.updatedAt),
-      url: `${itemUrl(a.app, a.itemId)}#t=${encodeURIComponent(a.tabId)}`,
+      url: inboxRowUrl(a.app, key),
       canReply: false,
       live: false,
     });
   }
   for (const c of data.calls ?? []) {
     if (!isAppName(c.app)) continue;
+    const key = callKey(c);
     rows.push({
-      key: callKey(c),
+      key,
       kind: 'call',
       app: c.app,
       itemId: c.itemId,
@@ -82,7 +88,7 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
       quote: null,
       at: c.at,
       unread: c.live,
-      url: itemUrl(c.app, c.itemId),
+      url: inboxRowUrl(c.app, key),
       canReply: false,
       live: c.live,
     });

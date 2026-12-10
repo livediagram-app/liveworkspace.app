@@ -66,6 +66,8 @@ export type ToastEntry = {
   full?: boolean;
   // The highlight look (ToastActionSpec `highlight`).
   highlight?: boolean;
+  // How long it stays up, in place of its tone's or the answer time (ToastOptions `timeoutMs`).
+  timeoutMs?: number;
 };
 
 /** How long a toast that times out stays up, by tone (the spec's "Tones" table). */
@@ -91,12 +93,13 @@ export function toastAnswers(entry: Pick<ToastEntry, 'offer' | 'actions'>): bool
   return entry.offer !== undefined || (entry.actions?.length ?? 0) > 0;
 }
 
-/** How long a toast stays up: its tone's time, the longer answer time for one with buttons, or null (no timeout) for
- *  a standing toast. */
+/** How long a toast stays up: its own time when it has one, else its tone's time, the longer answer time for one with
+ *  buttons, or null (no timeout) for a standing toast. */
 export function toastTimeout(
-  entry: Pick<ToastEntry, 'offer' | 'actions' | 'tone' | 'sticky'>,
+  entry: Pick<ToastEntry, 'offer' | 'actions' | 'tone' | 'sticky' | 'timeoutMs'>,
 ): number | null {
   if (entry.sticky) return null;
+  if (entry.timeoutMs !== undefined) return entry.timeoutMs;
   return toastAnswers(entry) ? TOAST_ANSWER_TIMEOUT_MS : TOAST_TIMEOUT_MS[entry.tone];
 }
 
@@ -130,6 +133,7 @@ export function pushToast(
     actions?: ToastAction[];
     sticky?: boolean;
     onDismiss?: () => void;
+    timeoutMs?: number;
   },
   id: number,
 ): ToastEntry[] {

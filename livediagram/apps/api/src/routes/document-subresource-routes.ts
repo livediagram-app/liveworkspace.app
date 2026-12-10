@@ -21,6 +21,7 @@ import { handleAutomationRoutes } from './automation-routes';
 import { handleCommentRoutes } from './comment-routes';
 import { handleActionRoutes } from './action-routes';
 import { handleAgentPresenceRoute } from './agent-presence-routes';
+import { handleAiDrawRoutes } from './ai-draw';
 import { handleTabRender } from './tab-render-route';
 import { handleKnowledgeSummary } from './knowledge-summary-route';
 import {
@@ -51,6 +52,9 @@ export async function handleDocumentSubresources(
   // Agent changesets (docs/specs/024-agents/agent-changesets.md).
   const changesets = await handleChangesetRoutes(ctx);
   if (changesets) return changesets;
+  // Draw with AI (docs/specs/024-agents/ai-drawing.md): a draft planned, then written as a changeset.
+  const aiDraw = await handleAiDrawRoutes(ctx);
+  if (aiDraw) return aiDraw;
   // /api/documents/<id>/tabs/<tabId>/qa — a Q&A board action (docs/specs/012-collaboration/qa-board.md).
   const qa = await handleQaBoardRoute(ctx);
   if (qa) return qa;

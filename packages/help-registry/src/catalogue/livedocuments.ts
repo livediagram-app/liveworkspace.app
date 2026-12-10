@@ -235,6 +235,18 @@ export const articles: Article[] = [
     apps: ['livedocuments'],
   },
   {
+    slug: 'livedocuments-commands',
+    title: 'livedocuments CLI Commands',
+    description:
+      "What only livedocuments' CLI does: articles as Markdown, and slides, infographics and flashcards as pages.",
+    keywords:
+      'cli article markdown page slide slides infographic flashcard page designs layout background locked changes render one slide version history restore export formats',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livedocuments'],
+  },
+  {
     slug: 'slide-builds',
     title: 'Builds',
     description: "Reveal a slide's points one click at a time while you present.",

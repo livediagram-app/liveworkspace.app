@@ -190,6 +190,32 @@ describe('armLoadWatchdog', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  // "Time the page was away" (Work Tracker 1624): the watchdog counts only time in view.
+  it('does not time out a load while the page is hidden, and gives it time once shown', () => {
+    const target = new EventTarget();
+    const doc = {
+      visibilityState: 'visible' as DocumentVisibilityState,
+      addEventListener: target.addEventListener.bind(target),
+      removeEventListener: target.removeEventListener.bind(target),
+    };
+    const hide = (state: DocumentVisibilityState) => {
+      doc.visibilityState = state;
+      target.dispatchEvent(new Event('visibilitychange'));
+    };
+    const onTimedOut = vi.fn();
+    const warn = vi.fn();
+    const w = lp.armLoadWatchdog(onTimedOut, deps({ warn, doc, online: () => false }));
+    vi.advanceTimersByTime(5_000);
+    hide('hidden');
+    vi.advanceTimersByTime(10 * LOAD_TIMEOUT_MS);
+    hide('visible');
+    vi.advanceTimersByTime(5_000);
+    // The load lands a few seconds after the page is back: no timeout, no late load.
+    expect(w.finish()).toBe(false);
+    expect(onTimedOut).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('notifies subscribers of step changes', () => {
     const fn = vi.fn();
     const off = lp.subscribeLoadProgress(fn);

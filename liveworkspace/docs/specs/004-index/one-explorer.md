@@ -40,7 +40,7 @@ historical class name, `DocumentRoom`, which the migration from the historical l
         ▲ register / rename / move     │ grant
         │                              ▼
    livediagram.app   liveplanner.app   livedocuments.app   livedesign.app
-   the Explorer link opens liveworkspace.app/explorer?from=<app>, filtered to this app or All
+   the Explorer link opens liveworkspace.app/explorer?from=<app>, listing every app's items
    one Durable Object per item: tabs, elements, change log, presence
 ```
 
@@ -87,16 +87,17 @@ That first visit costs one redirect, once per browser per app. Opening an item w
 for the index API. The page is built once, by liveworkspace.app, and shown at liveworkspace.app/explorer and
 at each app's own `/explorer` (see [The Explorer on each app's address](#the-explorer-on-each-apps-address)).
 The page wears the colours of the app the person came from, its header shows the
-liveworkspace logo and then that app's logo (which leads back), and the header's **scope toggle**, beside the account
-menu, shows "this app's items" or "All Apps" (Work Tracker 1571). It is the one place the scope changes: no pane,
-toolbar or Library page draws a switch of its own. Switching re-scopes every view in place, and the choice holds from
-page to page of the Explorer (site.md "Which app"). Reached on liveworkspace.app from no app (its account menu's
-**Explorer**, say), it is in no app and shows every app's items, with no scope toggle at all (there is no app to narrow
-to, so no "liveplanner | All Apps" switch names one the person never chose), and a first run there greets the person to liveworkspace ("Welcome to
+liveworkspace logo and then that app's logo (which leads back). **Every view lists every app's items**, on every
+app's address, on liveworkspace.app and in the editors' Explorer panels: there is no app filter, no "this app's
+items" scope and no switch between scopes anywhere (Thomas dropped it: an Explorer that showed only one app's kinds
+read as a separate Explorer per app). The app the person came from sets the page's colours, the header's second
+logo, Home's backdrop and what New makes; it never narrows a list. Reached on liveworkspace.app from no app (its
+account menu's **Explorer**, say), it is in no app (the site header's Product and Support menus stand where the app's
+logo would, site.md "The Explorer", The header), and a first run there greets the person to liveworkspace ("Welcome to
 liveworkspace."), never to the app whose starts it shows. While the app's welcome is still loading it reads
 "Welcome.", never a gap where the name goes. Opening an item goes to its app. The page is described in [site.md](../010-site/site.md#the-explorer-explorer).
 
-Under All Apps each row, card and History entry wears its **app's mark**: the app's logo, the Living Prism, drawn at
+Each row, card and History entry wears its **app's mark**: the app's logo, the Living Prism, drawn at
 rest in the app's accent with each face at its own opacity (`BrandGlyph` from `@liveworkspace/brand`), never a
 letter. Its title and a screen-reader label say "<Kind> in <app>". It is a stateless drawing with no gradients or
 motion, so a list of thousands pays for paths only. Wherever the Explorer names another app (the Details view's Type
@@ -123,9 +124,9 @@ many there are (`aria-rowcount`: every row while the list is whole, -1 while mor
 screen changes: the roles sit on the same grid of boxes.
 
 Creating is aware of where the person came from: New from liveplanner makes a Plan, from livediagram a
-Canvas, and so on. On liveworkspace.app in no app, where the list shows every app, New (the hero's and the pane's
+Canvas, and so on. On liveworkspace.app in no app, New (the hero's and the pane's
 Create) is a menu of every app's kind, each with its logo and its app's name; New Folder sits beside them where the
-view takes one. Words about the person's whole collection follow the list: under All Apps they are **files** ("12
+view takes one. Words about the person's whole collection follow the list, which holds every app's: they are **files** ("12
 files", "Keep your files safe"), and the hero asks "what are you working on today?"; words about one item keep its
 app's kind. In no app, where New offers every app's kind, the Explorer's own sentences say **files** too (the
 Default Folders dialog, Use as Default, a folder's Delete words), never the kind of the app New would make by default;
@@ -138,6 +139,17 @@ registers it in the index in one step, then opens it.
 
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
 app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone.
+
+#### New Project in every New menu
+
+Every New and Create menu the Explorer opens, in every app's Explorer and on liveworkspace.app (the hero's New, the
+pane header's Create, an empty folder's New), ends with **New Project**: a whole project, a file in each app, made and
+connected at once by liveworkspace's Start a Project (`/kits`, [../010-site/site.md](../010-site/site.md) "Start a
+Project"). It is not a tile like the rest but one card the menu's full width under them (`NewProjectItem`): ringed in a
+kit's apps' colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, those apps' logos
+stacked as its icon, **New Project** over "A file in every app, connected", and an arrow in a dark disc. Pointed at or
+focused, the wash deepens, the logos part a little and the arrow steps on (still under reduced motion, but for the
+wash). It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu, offers none.
 
 #### The way back
 
@@ -179,7 +191,7 @@ share):
 - **Home's hero** runs the pane's width: its words on the left, the tiles under its Help and close at the right
   edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide), and its stamps
   (livediagram's title block, livehuddle's LIVE · 5 HERE) to its bottom right corner, with the tiles. From 100rem
-  the tiles' column widens to 44rem (an app's four stand in one row, All Apps' six stay three over three, wider), so
+  the tiles' column widens to 44rem (an app's four stand in one row, no app's six stay three over three, wider), so
   the band between the words and the tiles is not left empty; the tiles' names stay at their small size in every
   column.
 
@@ -218,34 +230,47 @@ timeline and rail of 2026-11-24):
 
 Home's hero shows **what the app makes**: four small pictures, one per kind of work, each drawn in its app's brand
 colour with its name under it (`WorkKinds` in `@liveworkspace/explorer`, fed per app from its `WORK_KINDS`; the
-pictures are `@liveworkspace/ui/work-art`, the same miniatures every help centre draws a product's work with). Filtered
-to an app it shows that app's four. Under All Apps it shows one per app, five tiles, that app's first kind in that
-app's colour, named by the app's kind (Canvas, Plan, Document, Design, Space). Every app's set has the same layout,
-size and spacing: from `lg` up the tiles stand two by two in the hero's right column; below `lg` they sit under the
-search field, four across, a phone included (smaller there, so the hero stays short), inside the page's 16 px gutter.
-All's five keep the same tile: below `lg` one row of five (so the hero is no taller than an app's, and no tile wraps to
-a row of its own), a tighter 4 px gap and 11 px names below `sm` so the longest, Document, holds one line on a 390 px
-phone; from `lg` three over two in the right column, the two centred under the three, each tile the same size. The same set shows on a first run, in the welcome's hero.
+pictures are `@liveworkspace/ui/work-art`, the same miniatures every help centre draws a product's work with). They
+follow the app the person came from, as New does, though the list holds every app's items: in an app, that app's
+four. In no app it shows one per app, that app's first kind in that app's colour, named by the app's kind (Canvas,
+Plan, Document, Design, Space, Knowledgebase). Every app's set has the same layout, size and spacing: from `lg` up
+the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
+phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
+tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three
+over three, each tile the same size. The same set shows on a first run, in the welcome's hero.
 
-Each tile starts that kind of work: it is a link to the app's own New route with the template that makes it
-(`/new?template=<template>`, the address the app's welcome uses), on the app's address (the host's `templateHref`;
-without one, the host app's own `/new` on the same origin and another app's on that app's site). Hover lifts its edge
+A bar sits under the tiles, in an app and in no app, the grid's full width and 44 px tall, far shorter than a tile:
+**Start a Project**, to liveworkspace's `/kits` ([../010-site/site.md](../010-site/site.md) "Start a Project"). Its
+icon is a kit's apps' marks stacked (liveplanner, livediagram, livedocuments, livehuddle), then its name over the line
+"A file in every app, connected", as in the New menus (`NewProjectItem`), and a chevron. It
+wears the tiles' border and surface, the host's accent on hover.
+
+Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
+link to the app's own New route with the start's category (`/new?category=<id>`, after `mode=<mode>` where the kind's
+start is another mode's than the app's first), on the app's address (the host's `startHref`; without one, the host
+app's own `/new` on the same origin and another app's on that app's site). `/new` then shows the editor's start on that
+category over the editor's header and ground, with nothing made: the person picks a template or the blank there, and
+only then is the item made, as `/new` makes a blank, and the pick made on its first tab by its own start, exactly as a
+pick there would be (`StartFirst` and `handStartChoice` in `@liveworkspace/workbench/components/start/start-first`).
+Back, or the start's × where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
+the editor. A link that already says what to make (`?template=`, `?blank=1`, `?start=blank`, liveknowledge's
+`?structure=`) is made at once, as before. Hover lifts its edge
 in the app's colour over `duration-micro`. The pictures are static SVG drawn in the page's light or dark look; nothing
 is fetched to draw them. They took the place of each app's fan of template previews (`heroArt`, from the apps' hero
-manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing under
-All Apps.
+manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing
+in no app.
 
-| App           | Its kinds, and the template each starts                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| livediagram   | Flowchart (`flowchart`), Mind Map (`mindmap`), Whiteboard (`whiteboard`), Workshop (`blank-session`)                             |
-| liveplanner   | Board (`kanban`), Sheet (`blank-spreadsheet`), Dashboard (`project-planner`, whose Overview tab is one), Form (`blank-form`)     |
-| livedocuments | Article (`blank-article`), Slide Deck (`blank-slide-deck`), Infographic (`blank-infographic`), Poster (`event-poster`)           |
-| livedesign    | Logo (`blank-logo`), App Wireframe (`blank-wireframe-phone`), Web Wireframe (`blank-wireframe-browser`), Photo (`photo-edit`)    |
-| livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`), Coworking Space (`coworking-space`), All-Hands Hall (`all-hands-hall`) |
-| liveknowledge | Company Wiki, Team Handbook, Engineering Handbook, Runbooks: knowledgebase structures (`/new?structure=<id>`, 2026-11-21)        |
+| App           | Its kinds, and the start category each opens (`/new?category=`)                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| livediagram   | Flowchart (Processes), Mind Map (Brainstorming), Whiteboard (Draw mode's Recommended), Workshop (Workshop mode's Recommended) |
+| liveplanner   | Board (Boards), Sheet (Spreadsheets), Dashboard (Dashboards), Form (Forms)                                                    |
+| livedocuments | Article, Slide Deck and Infographic (Blank Pages), Poster (Events)                                                            |
+| livedesign    | Logo, App Wireframe and Web Wireframe (Blank Pages), Photo (Photos)                                                           |
+| livehuddle    | Virtual Office, Team Pod and Coworking Space (Office), All-Hands Hall (Events)                                                |
+| liveknowledge | Company Wiki and Team Handbook (Company), Engineering Handbook and Runbooks (Engineering)                                     |
 
 liveknowledge's kinds are pages a knowledgebase is often started from, each a template the fork carries from
-livedocuments and each drawn as the article miniature until it has pictures of its own. Under All Apps the set is one
+livedocuments and each drawn as the article miniature until it has pictures of its own. In no app the set is one
 tile per listed app, six today, laid three over three at every width.
 
 livehuddle's kinds are its four Spaces, in Popular's order: with Blank Space they are its whole catalogue
@@ -259,15 +284,15 @@ through to a Blank Space.
 #### Each app's backdrop, on Home's hero
 
 The hero's words, pills, search and tiles are the same in every app; the **backdrop** behind them tells the apps apart
-(`HeroBackdrop` in `@liveworkspace/explorer`). It follows the app the list is filtered to: under All Apps, and on
-liveworkspace.app in no app, the hero keeps the dotted band. Which backdrop is whose, the heading's face and the
+(`HeroBackdrop` in `@liveworkspace/explorer`). It follows the app the person came from, though the list holds every
+app's items; on liveworkspace.app in no app the hero keeps the dotted band. Which backdrop is whose, the heading's face and the
 textures' measures are one theme (`@liveworkspace/explorer/hero-theme`, `APP_BACKDROP`), which every editor's start
 header reads too ([The start header](#the-start-header-wears-the-same-theme)).
 
 | App           | Backdrop                                                                                                                                                                                                                                                                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | liveplanner   | **Board lanes**: four lanes run the band's full height, alternate ones a shade deeper, named at the foot from `md` with their counts ("TO DO · 4", "DOING · 2/3", "REVIEW · 1", "DONE · 12"); in the gap between the words and the tiles a card is mid-drag, tilted, over the dashed slot it will drop into. Picked in October 2026. |
-| All Apps      | **Dots**: the brand-tinted band with a dot every 22 px, and a soft brand glow in dark. Also no app's.                                                                                                                                                                                                                                |
+| No app        | **Dots**: the brand-tinted band with a dot every 22 px, and a soft brand glow in dark.                                                                                                                                                                                                                                               |
 | livediagram   | **Blueprint**: engineering paper, a fine 24 px grid with a heavier line every five squares, crop marks in the band's corners, a dimension line in the gap between the words and the tiles, and a drawing's title block ("HOME · SHEET 1 OF 1", "1:1") in the bottom right. Navy in dark.                                             |
 | livedocuments | **Typesetter**: warm paper with an 8 px baseline grid, the heading set in serif, and a large pilcrow (¶) behind the tiles' edge.                                                                                                                                                                                                     |
 | livedesign    | **Shape kit**: a few bold primitives placed like a composition in progress: a circle (selected, with handles) and a square turned on its corner in the gap, a triangle beside the pills, a quarter disc in the bottom left and a ring in the bottom right.                                                                           |
@@ -288,7 +313,7 @@ same measures (the huddle's rings at half their pitch, to fit), the corner piece
 circle, the round table), with a title mark before the title holding the motif as one glyph and the title in the
 hero's face (`startHeadingFace`: serif for the Typesetter). It reads the theme, never the hero's art: the hero paints
 in the brand ramp under the chrome's light or dark class, the start header in the start palette (the app's own
-light or dark colours, never the tab's theme). The All Apps dots are no app's, so no start header shows
+light or dark colours, never the tab's theme). The no-app dots are no app's, so no start header shows
 them.
 
 Dialogs that are an app's main screens (Automations, Share) wear the same band as a header of their own, in the brand
@@ -301,10 +326,13 @@ two fixed panels, then four widgets the person arranges. The same in every app's
 the editors' panel keeps its own Home ("The editors' panel's Home" below), and a first run shows its starting points
 in its place, as it does for the rest.
 
-**Each item shows once**, in the top-most section that wants it: Continue, then Pinned, then the movable widgets in
-the person's order (the main column top to bottom, then the side column's). Pinned always keeps what is pinned, so
-Continue's runner-ups skip pinned items, and Recent, Live Now and Most Used leave out whatever a section above them
-shows, each filling to its size from the next items in its own order. The Inbox lists messages, not items, and is
+**Each item shows once**, in the first section that claims it: Continue, then Pinned, then **Live Now wherever it
+sits**, then the other movable widgets in the person's order (the main column top to bottom, then the side column's).
+Pinned always keeps what is pinned, so Continue's runner-ups skip pinned items. Live Now is the one widget about right
+now, so it claims before Recent and Most Used: an item edited in the past hour that the person also opened lately shows
+in Live Now ("Sam edited 4 min ago"), not in Recent. Recent and Most Used then leave out whatever Continue, Pinned or
+a widget claiming before them shows, and each widget fills to its size from the next items in its own order (one
+Live Now has no room for falls to Recent). The Inbox lists messages, not items, and is
 not part of it. The rule is one pure function (`homeDashboard`, `home/dashboard.ts`), run once per change of its
 inputs, never per render; a CPU-time guard keeps it linear.
 
@@ -319,7 +347,8 @@ The top row's left panel: the one thing the person was last on.
   height; on the right its kind and app ("Canvas · livediagram", the app's mark before it), its name, where it lives
   ("Design Team"), when it was opened or made ("Opened 12 minutes ago"), and who is in it now: the people in its
   live call ("Priya and Sam are here", their faces over the preview's corner), or else who edited it last when that
-  was someone else, from Live Now's read ("Edited by Priya 5 minutes ago"). **Continue** opens it. The tab the person
+  was someone else or an agent, from Live Now's read ("Edited by Priya 5 minutes ago", her face; "Edited by Claude
+  Code for you 2 minutes ago"), named as Live Now's rows name them (below). **Continue** opens it. The tab the person
   was on is not kept anywhere per person today, so Continue opens the item as any open does (its editor's own last
   tab in that browser), and the card says nothing about a tab. Its ⋯ menu is the item's.
 - **Before that.** Up to three runner-ups under it on a pane at least 72rem wide, the next items by the same rule
@@ -364,15 +393,15 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   beside Recent keeps the height of its full list (`home/rows.ts`) whatever it is left with, so Recent's size never
   depends on what the lists above it took (Recent fits to its height, and they fill after it).
 
-- **Recent.** What the person opened or made lately and no section above shows, newest first, up to 24. It takes
+- **Recent.** What the person opened or made lately and no section claiming before it shows (Live Now's included),
+  newest first, up to 24. It takes
   only the items it has room to show, so the widgets after it get the rest.
   - Wide: app filter chips (All, then one chip per app with items here, each the app's prism mark and its logotype,
     "live" in the app's colour, with how many as the shared count pill, `CountBadge`: neutral, brand on the chosen
     chip, in both looks) over a grid of preview cards (the card grid's columns), showing only
     the whole rows that fit the panel's height. Each card is the item's preview, its name, "Opened 2 hours ago · My
     Work", its ⋯ menu and a pin button. The chosen chip is kept in this browser.
-  - Narrow: rows (thumbnail, name, when and where, pin button), and the filter as a compact row of app marks.
-  - Under one app's filter (not All Apps) the chips are left out: every item is that app's.
+  - Narrow: rows (thumbnail, name, when and where, pin button), and the chips as a compact row of app marks.
   - **See All** at the heading's right opens the Recent view.
 - **Inbox.** The person's Inbox, newest first, from the Explorer's one Inbox read (no request of its own).
   - Narrow: the newest four, one line each: the sender's avatar with a small badge for the kind (a mention, a reply,
@@ -385,11 +414,24 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   the heading says (**Past Hour**). There is no window to choose.
   - Each row: thumbnail, name (the app's mark before it), and who: the people in its call now ("Sam, Jo and Alex in
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
-  - Narrow: a list. Wide: a two-column grid.
-  - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). With none left
-    after the sections above, its empty panel (below).
+  - Narrow: a list. Wide: a two-column grid. In the desktop side column the who-line takes up to two lines, every
+    row as tall so the column never jumps; on a phone and in one column it stays one line. Its full text shows on
+    hover.
+  - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). It leaves out only
+    what Continue and Pinned show (they carry their own Live mark), and takes its rows before Recent and Most Used do,
+    wherever it sits. With none left after Continue and Pinned, its empty panel (below).
+  - Every save counts, whoever made it: an app pushes its summary (moving the item's `updatedAt`) and an `edited`
+    event from the same outbox on every write, a person's in the editor and an AI agent's through MCP or the CLI
+    alike, so Live Now reads what agents change too. An agent's edit names the agent and the person whose token it
+    wrote with, as History does ("Claude Code for you edited 2 min ago", "Claude Code for Sam edited 6 min ago"):
+    the row reads the agent from its newest `edited` event's detail, never the person alone.
+  - The editor's name: the index keeps only the editor's id (apps send none), so the Explorer names them from its
+    one people store, the same that names History's events and the Owner column: the editors' ids missing a name go
+    in one batched request (at most `PEOPLE_MAX` a request, none twice, kept for the page), and each row, Continue's
+    "Edited by" line and the Live mark name them with their face once it answers ("Bob Ito edited 3 min ago",
+    "Claude Code for Bob Ito edited 2 min ago"). Until then, or with no accounts reader, a row says "Someone".
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
-    link, never another person's); the app filter applies.
+    link, never another person's), from every app.
 - **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
   (`DayChart`, as before: 14 squares, today on the right, filled in the item's app colour against the busiest day
   across the list) and how often ("31 opens").
@@ -416,7 +458,7 @@ set to show, whatever the sections above already hold, and takes nothing from th
   person's teams) and changed with **Change Folder** at its heading. The heading is the folder's name with its
   team or My Work, and **Open** opens the folder. A person may add several, each its own folder (at most four).
   - Its items, last changed first, from one items read of the folder (`GET /items?folder=`), its subfolders as a
-    quiet line under them ("3 folders inside"). The app filter applies.
+    quiet line under them ("3 folders inside"), every app's.
   - Wide: preview cards in a grid (thumbnail, name, when it changed), up to eight. Narrow: rows (thumbnail, name,
     when it changed), up to five.
   - Empty: an open folder, **This folder is empty**, "New items saved here show up on Home." with **Open Folder**.
@@ -521,7 +563,7 @@ container), never the window's, so it is composed on a wide screen rather than s
 When every section is empty (nothing to continue, no pins, nothing for Recent, Live Now or Most Used, and an
 empty Inbox), Home draws none of their headings and shows one calm empty
 state for the whole view under the hero (or the page header): the clock glyph, "No plans yet", "The plans you make,
-open or have shared with you gather here.", and **New Plan** (each app's kind; under All Apps the app picker's New),
+open or have shared with you gather here.", and **New Plan** (the host app's kind; in no app the app picker's New),
 which makes one where the header's New does. It waits for every read: while any is out, each section shows its
 placeholders, so the empty state never flashes in before a section that has something. A failed read is not
 "nothing": Recent says "Couldn’t load Home." with **Try again**, as above. A first run
@@ -537,21 +579,8 @@ the title, so the title and its pill keep the row's width rather than being sque
 
 #### A place that is empty here but not elsewhere
 
-Filtered to one app, a folder (or My Work, a team) holding only other apps' items would read as empty,
-and someone might delete it thinking so. It never does:
-
-- **The place itself.** Once the app's own list comes back empty, the Explorer asks the place's first page across
-  every app (one request, `useOtherApps`). If other apps keep anything there, the page shows, in place of "This
-  folder is empty", a fan of up to three of those items' own cards, each edged in its app's colour and named,
-  "This folder isn't empty", what it holds ("3 plans and 1 document", "at least …" when there is more than a
-  page), a chip per app, **Show All Apps** (switches the filter) and **New <Kind>**. The editors' Explorer panel
-  shows the same, sized for the pane.
-- **Its card.** A folder card whose preview has none of the app's items is asked again across every app, in one
-  request for all such cards on screen. With any, its mosaic shows those items faded under "N in other apps";
-  the panel's folder card reads "N in other apps".
-
-Deleting a folder never deletes what is in it (its folders and items move up a level), so this is about not
-misleading, not about loss.
+As every list holds every app's items, a folder holding another app's items never reads as empty, and
+deleting a folder never deletes what is in it (its folders and items move up a level).
 
 #### What a folder holds, at a glance
 
@@ -559,8 +588,7 @@ A folder's tile says what is inside without opening it (Work Tracker 1517), the 
 and in the editors' Explorer panel, all drawn by one shared part (`explorer/FolderInside.tsx`):
 
 - **App badges.** At the bottom right of a folder card's picture, a small row of overlapping round app logos, like an
-  avatar stack: one for every app with at least one item anywhere inside the folder, its subfolders included, and
-  whatever app the Explorer is filtered to. The host app's logo comes first, then the others by how many items they
+  avatar stack: one for every app with at least one item anywhere inside the folder, its subfolders included. The host app's logo comes first, then the others by how many items they
   have. Up to three logos, then a "+N" chip. Each logo is the app's prism in its accent on a white (dark: slate)
   disc with a thin ring the colour of the card behind it, 20 px on a card, 16 px on the panel's cards, and 16 px
   just after the name (and its count) in a list or Details row, never pushed off into the next column.
@@ -569,7 +597,7 @@ and in the editors' Explorer panel, all drawn by one shared part (`explorer/Fold
   and a subfolder's tile in a parent's mosaic.
 - **Empty means empty.** A folder with nothing in it at all (no item of any app, no subfolder) shows a muted,
   outlined folder and a quiet "Empty" in place of its mosaic (the panel's card: the same, its count reading
-  "Empty"). A folder holding only other apps' items is never shown as empty (above).
+  "Empty").
 - **Detail on demand.** Hovering the badges (a hover card, as every hint), focusing them or a long press on a touch
   screen names what is inside: "3 diagrams, 1 document and 2 folders" (each app's own kind; "at least" once the
   count reaches the cap). The badges carry the same words as their accessible name, so a screen reader hears them.
@@ -683,10 +711,10 @@ between them, the same on every space and in every app's Explorer:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
   (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so every old link
   lands on the same pictures. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
-  Tracker 1572): images are the platform's, kept by the media service for every app, so an app whose own API keeps no
-  `imagesPath` (liveplanner) reads them through the first app that does (`galleryAppOf` in
-  `@liveworkspace/explorer`'s `library/http.ts`), and a space with none shows the Gallery's empty state, never a
-  missing tab. The Gallery lists a space's images the same from every app's Explorer and under either scope (an image
+  Tracker 1572): images are the platform's, kept by the media service for every app, and every app's API keeps the
+  whole gallery (`imagesPath`, [media.md](../006-media/media.md#team-galleries)), so each app's Explorer reads its own
+  API with the person's token for that app, never another app's (Work Tracker 1612: a token minted for one app is
+  refused by another's API), and a space with none shows the Gallery's empty state, never a missing tab. The Gallery lists a space's images the same from every app's Explorer (an image
   belongs to its space, not to an app); the Show chips narrow it to one app's uses. Shapes and Walkthroughs show where
   the host keeps them; Offline has no Assets tab. Opening Assets from the tabs goes to the kind last picked in this browser
   (`liveworkspace:explorer-assets`), else the first. The switch is a `radiogroup` of three segments, each its glyph,
@@ -710,6 +738,11 @@ between them, the same on every space and in every app's Explorer:
   with the Pro badge while the person has Pro, and one line, "Only you, unless you share it". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
   team's folder always was.
+- **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
+  layout switch, Help and Create on the right (Work Tracker 1607), as every list's toolbar is
+  ([explorer-filters.md](../../../liveplanner/docs/specs/013-workspace/explorer-filters.md#the-chip-row)); a view
+  that draws no chips (Assets, the Trash) keeps its controls on the right of the row. Below `sm` the chips take a
+  line of their own under the controls. The row keeps its height while the chips' code loads.
 - **The sidebar** keeps the space's row lit on every tab, and while the space is folded too. A space's row has a
   chevron only while it has folders.
 - **The phone**: the tabs scroll sideways under the header; the switch spans the width as three equal segments.
@@ -1391,15 +1424,13 @@ are as on every view.
   that scrolls sideways rather than wrapping, which set the
   lens's Opens in (`opens-in:plan`, so the Filter field and the address agree; the counts show once the list is
   loaded whole and stay while a chip narrows it, and the chips hide while only one kind is there); **Sort** (Last
-  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu). Which apps'
-  items it lists is the header's scope toggle.
+  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu). It lists every
+  app's items.
   On a phone the toolbar is one calm row at every width from 320px up, nothing wrapping (Work Tracker 1516): at the
   left **Sort** as an icon button that opens a
   sheet of the orders with the current one ticked, wearing a small accent dot while an order other than Last Changed
   is on; and at the right **New**, the one filled button, its chevron opening the Create menu. Both are 36px
-  tall (44px to a thumb) with one corner radius, left aligned with the cards below. The scope is the header's
-  toggle, whose phone form is the **scope chip** (the current scope's logo, its name and a chevron, opening a bottom
-  sheet of the two scopes with the current one ticked). Help leaves the row: on a phone it is the **Help**
+  tall (44px to a thumb) with one corner radius, left aligned with the cards below. Help leaves the row: on a phone it is the **Help**
   row of the team's ⋯ menu, beside Invite People. The kind chips, when there are two kinds or more, sit on their
   own row under it, scrolling sideways. From `sm` up the toolbar is as above, unchanged.
 - **Usage** (owner, 2026-11-25; with Pro on, for everyone in the team): the team's usage against its limits, the
@@ -1434,6 +1465,12 @@ shows none.
 to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `quoted` and `isolated` in the package): a
 right-to-left name, or one holding a bidi override, stays inside its own run and never turns the words after it
 around.
+
+**Toasts with Undo are short.** The Explorer's confirmations with an Undo ("Moved “Plan” to Roadmaps.", "Moved
+“Plan” to the Trash.", a drag's move), and its one other toast with a button (a drop's Open), stay up 5 seconds
+(`EXPLORER_UNDO_TOAST_MS`), not the shared 10 for a toast with buttons, so a run of moves or deletes never piles up over the list (the owner, Work Tracker 1628). Hovering,
+focusing or hiding the page pauses them as every toast; a plain confirmation ("“Plan” restored.") times out by its
+tone, 4 seconds. A missed Undo is still a Restore in the Trash ([Toasts](../016-notifications/toasts.md) "Timing").
 
 **Focus when a row leaves.** When the row keyboard focus was on leaves the list (deleted, moved to another folder or
 team, restored or deleted for good from the Trash, dismissed from Shared With Me), focus goes to the same control on
@@ -1595,8 +1632,8 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
 - The index is the source of truth for everything but content.
 - Access is checked offline with short-lived grants signed by liveworkspace.
 - Guests have one identity across every app.
-- The Explorer UI is one package, shown once on liveworkspace.app/explorer, filtered to the app the
-  person came from or All, and New creates that app's kind. Each app keeps the floating panel.
+- The Explorer UI is one package, shown once on liveworkspace.app/explorer, listing every app's items
+  in the colours of the app the person came from, and New creates that app's kind. Each app keeps the floating panel.
 - Search covers the index only. The event log, comments, actions and the Inbox are centralised.
 - Teams are made, run and answered in the Explorer, wherever it shows, and nowhere else.
 - The Drive mirror covers every app.

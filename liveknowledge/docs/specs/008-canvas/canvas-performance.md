@@ -60,11 +60,11 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   border-image computed from its recipe ([Canvas and palette](canvas-and-palette.md) "Sticky notes
   read as paper"); it takes no pointer, so a click or a drop beside a note reaches the board. A filter a person chooses for one element (an element shadow, the Sketch finish)
   stays a filter.
-- **Nothing in canvas space blurs what is behind it.** Chrome drawn in the canvas world (a page's
-  title bar, an empty page's Choose a Layout invite) wears no backdrop filter: it sits under the
-  element layer, and Safari then repainted every element above it on each frame of a drag, about
-  110 ms a frame at an iPad's size with 20 pages and 2,000 elements (measured in livedesign, which
-  shares the title bar: a one-element drag went from 3.4 s of frames over 50 ms to 0.1 s without it). Such a card is near-opaque instead
+- **Nothing in canvas space blurs what is behind it.** Chrome drawn in the canvas world (a card
+  that sits on the page) wears no backdrop filter: it sits under the element layer, and Safari then
+  repainted every element above it on each frame of a drag, about 110 ms a frame at an iPad's size
+  with 2,000 elements (measured in livedesign: a one-element drag went from 3.4 s of frames over
+  50 ms to 0.1 s without it). Such a card is near-opaque instead
   (`bg-white/95`), which looks the same.
 - **A masked arrow paints its own box.** An arrow that breaks round a box or a label draws through a mask
   ([Arrow route-behind](arrow-route-behind.md)), and the mask's region is the box round the arrow's own path (its
@@ -75,8 +75,7 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   cannot read keeps the vast region.
 - **A pan or zoom renders the canvas, not the editor.** The view (pan offset and zoom) is held in
   one viewport store per editor, not as the editor's render state. A wheel tick, a pinch frame, a
-  pan or a glide renders what shows the view (the canvas and its counter-scaled parts, the zoom
-  controls, the Map's view box) and nothing else: the editor root, the panels and the chrome do not
+  pan or a glide renders what shows the view (the canvas and its counter-scaled parts) and nothing else: the editor root, the panels and the chrome do not
   render for it. Handlers read the view from the store when they run. A touch pinch, whose events can
   outrun the display, changes the view at most once a frame, and measures the canvas once, as it
   starts.
@@ -85,13 +84,6 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   editor's render state. A viewport from a peer you are not following renders nothing; one from the
   peer you follow renders the follow, which moves your view. Before, each one rendered the whole
   editor, so a room of thirty people scrolling rendered it hundreds of times a second.
-- **A peer's laser renders the trails, not the editor.** Peers' laser trails (a frame of samples at
-  a time while someone points) are held in a store, not as the editor's render state. A frame of a
-  peer's trail renders the laser overlay alone; the editor root, the canvas layer and the chrome do
-  not render for it. Before, each frame rendered the whole editor while anyone pointed.
-  The overlay's fade runs a frame loop only while a trail still shows: once every trail has faded,
-  it draws one last frame and stops, until a new sample arrives. A trail stays in the list after the
-  pointer stops, and a loop keyed to the list alone rendered sixty times a second until its owner left.
 - **A gesture frame never reads layout after writing it.** Chrome that follows a selection (the
   floating toolbar, the selection popover) is **hidden while a selection is being moved or
   resized** and placed again when the gesture ends; elsewhere it positions from canvas geometry
@@ -116,22 +108,6 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   never the rest of the page, and the toolbars do not measure themselves again while the canvas redraws. Only the
   elements whose colours the pick changes draw again: one the pick leaves as it was (a hand-picked colour, a sticky)
   keeps its view as it is.
-- **The Map redraws its content when a gesture ends**, not on every frame of it. During a drag,
-  pan or stroke it keeps its last drawing and moves only its viewport rectangle; a remote edit
-  redraws it at most once every 250 ms. Opening a board draws the board first; the Map's picture
-  follows in a later render.
-- **The Map is one image.** It draws the board as a picture, not as a second copy of the board's
-  elements in the page, which every style pass, layout, hit test and collection would otherwise
-  walk. The lit window and the dimmed surround sit on a layer of their own above the picture, so a
-  pan moves the window without repainting the picture: Safari draws an SVG picture again in full
-  each time anything over it repaints. The Map's body is the one every editor shares
-  (`MinimapMap`, `@liveworkspace/workbench`).
-- **The Map draws what changed.** The picture is rebuilt when the board settles, from parts carried
-  over from the last build: each box's markup by its element, and each arrow's by the same rule as
-  the layer's arrow geometry. A part is drawn again when what it is inked for changes too: the page
-  it is on, and for a chart what it sits on. The pages themselves are drawn afresh each build. A
-  drop draws the boxes it changed and the arrows it reached, not the whole board again. A seeded
-  test checks that the carried-over picture equals one built afresh.
 - **Questions about neighbours ask a spatial index.** Anything that asks, for each element, which
   other elements are near it (arrows passing behind boxes) queries one shared index of element
   bounds, updated for the elements that changed, so its per-frame cost follows the neighbourhood,
@@ -231,8 +207,8 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   select-all and a remote change of the local selection re-render, anywhere in the editor, only what
   shows the selection: the element views whose selected state changed, the selection chrome
   (toolbars, popover, resize box, handles and anchors), and the panels that describe the selection
-  (Quick Style, the slide deck, an open context menu). The editor root, the canvas, the element
-  layer and the Map do not re-render for it. Handlers read the selection from the store when they
+  (an open context menu). The editor root, the canvas and the element
+  layer do not re-render for it. Handlers read the selection from the store when they
   run; effects that follow it (presence, scrolling a selection into view, the screen-reader
   announcement, dropping hidden elements from it) subscribe to the store.
 - **Derived layouts are computed once per change.** Arrow labels, ink projection and theme
@@ -241,41 +217,19 @@ A gesture's cost scales with what it changes and what is on screen, never with t
 - **A render that changes no element hands on the same board.** A pan, a zoom or a marquee frame
   re-renders the editor without touching an element; every display projection of the board (stock
   colours, hidden layers) then returns the same array it returned before, so nothing derived from
-  the board (the Map, the arrow frames, the endpoint spread) recomputes.
+  the board (the arrow frames, the endpoint spread) recomputes.
 - **An update that changes nothing renders nothing.** Settling the tab without changing it (an
   article laying itself out after a keystroke, which finds its pages, zones and margin notes where
   they were) hands the editor back the very history it had (`withPresent`,
   `@liveworkspace/workbench/lib/remote-op-log`, shared by every editor's history), so React renders
   nothing for it. A new
-  history object for an unchanged tab re-rendered the whole editor, every page's title bar among it,
-  on every key typed into a long article.
+  history object for an unchanged tab re-rendered the whole editor on every key typed into a long article.
 - **A key typed in an article does not redraw its list markers and placeholders.** They are
   worked out from the whole article (a list's numbers run on through it), so they are kept from one
   change to the next and only moved with the text, unless the change could alter one: a block added,
   removed or restyled, a block emptied or filled, a table edited, or the caret moving into or out of
   an empty block. Working them out on every key and every caret move cost about 2 ms a key on a
   50-page article on a laptop.
-- **Chrome on every page draws no backdrop filter.** What every page wears (its title bar) is a
-  plain card: Safari runs a backdrop filter again whenever anything behind it repaints, so a
-  hundred title bars' blur ran on every keystroke of a 100-page article, about 60 ms a key in WebKit
-  at iPad size. Chrome that shows once (a popover, a dialog) may blur.
-- **A render of the pages re-renders only the pages it changed.** Each page's sheet and chrome (its
-  label, title bar and invite) renders from what that page shows alone, and the editor's actions
-  reach it through handles that keep their identity; so a pause in typing, a pan or a panel opening
-  re-renders the pages that changed (none, or the one written on), not every page's title bar.
-- **Pictures of every page redraw only the pages that changed.** The Contents pictures and the Map
-  read an article's writing (its lines as soft bars) once for every page, in one pass over the
-  article's lines, never once per page; a page whose own elements, lines of writing and article
-  style are as they were keeps its picture, so a pause in typing redraws the page written on (and
-  those its new line pushed along), not the hundred.
-- **A page's picture redraws the parts that changed.** A Contents picture is drawn part by part: the
-  sheet, its writing, and each element, in paint order. A drop on a page of a thousand elements draws
-  the box it moved again (each box's markup is carried over by its element while nothing it reads
-  changed) and re-sets in the page only the parts whose markup changed, so the browser parses,
-  restyles and lays out those, not the page's thousand. Setting the whole picture again after each
-  drop on the reference board cost a task of about 40 ms to build and parse it and a frame of about
-  55 ms to restyle and lay out its 4,000 nodes. The parts drawn together are the picture drawn whole.
-
 - **Typing in a long label stays light.** A keystroke in a label's editor does work for the change, not
   for the length of the text: in a 100,000-character text box it stays under 100 ms in a production build. The
   browser lays a label out line by line in its own direction (`unicode-bidi: plaintext`, canvas-and-palette.md
@@ -310,8 +264,7 @@ Taken up only when the rules above leave the budget unmet; each is a change to t
 
 - **Counts, not timings, pin the structural rules** deterministically. In the unit suite: an
   editor render that changes nothing renders no element view, a zoom renders only counter-scaled
-  parts, a one-element move renders only it and the arrows whose geometry it changed, and the Map
-  holds its drawing through a gesture. In a real browser, in the end-to-end suite: a still board
+  parts, and a one-element move renders only it and the arrows whose geometry it changed. In a real browser, in the end-to-end suite: a still board
   with a selection showing asks for no animation frames.
 - **A performance probe** (`pnpm perf:canvas`) builds the reference board, runs each gesture at the
   reference speed and prints the budget table with pass or fail per row. It also runs by hand,

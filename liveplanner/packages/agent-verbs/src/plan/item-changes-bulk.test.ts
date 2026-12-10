@@ -117,6 +117,31 @@ describe('adding many cards in one change_items', () => {
     expect(result.touched.map((i) => i.key)).toEqual([2, 3, 4]);
   });
 
+  it('puts a card naming no column where the editor would, so it shows on a board added later (WI-1630)', async () => {
+    const { api: a, seen } = api();
+    await applyItemChanges(a, D, [add('Loose')], await readPlanState(a, D));
+    expect((seen[0]!.body as Body).place).toEqual({ status: 'todo~x' });
+    // A status in its fields is the api's to place.
+    const second = api();
+    const named = add('Named', { fields: { status: 'Done' } });
+    await applyItemChanges(second.api, D, [named], await readPlanState(second.api, D));
+    expect((second.seen[0]!.body as Body).place).toBeUndefined();
+  });
+
+  it('puts a card in the first column of a board added later that lacks its Default State (WI-1630)', async () => {
+    const { api: a, seen } = api();
+    const state = await readPlanState(a, D);
+    state.plan = {
+      ...state.plan,
+      statuses: [
+        { status: 'open~x', name: 'Open' },
+        { status: 'closed~x', name: 'Closed' },
+      ],
+    };
+    await applyItemChanges(a, D, [add('Loose')], state);
+    expect((seen[0]!.body as Body).place).toEqual({ status: 'open~x' });
+  });
+
   it('writes one new card by the card route, as ever', async () => {
     const { api: a, seen } = api();
     const result = await applyItemChanges(a, D, [add('Only')], await readPlanState(a, D));

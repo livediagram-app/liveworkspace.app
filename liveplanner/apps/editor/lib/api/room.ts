@@ -5,6 +5,7 @@
 // (eventually) any other client share one definition. `RoomHandlers`
 // below is the client-side callback shape only — not on the wire —
 // so it stays here next to the connect helper.
+import { duringRoomCatchUp } from '@liveworkspace/workbench/lib/changeset-unseen';
 import {
   ACCESS_CHANGED_CLOSE,
   PROJECT_TRASHED_CLOSE,
@@ -39,6 +40,12 @@ export type RoomHandlers = {
   // The collab key the room pinned on this session (docs/specs/013-workspace/share-roles.md "The collab key"),
   // sent to this socket alone after each hello: our answers and reactions are recorded under it.
   onCollabKey?: (key: string) => void;
+  // Who follows this session, by presence id (docs/specs/012-collaboration/follow-me-viewport.md "Wire"), sent to
+  // this socket alone each time the list changes; emptied as each socket opens, its presence id being new.
+  onFollowers?: (ids: string[]) => void;
+  // An Editor freed this session's hold on a card (docs/specs/012-collaboration/README.md "The card lock"), to this
+  // socket alone: `by` is their presence id.
+  onCardReleased?: (msg: { itemId: string; by: string }) => void;
   // Cards this plan sent to another plan changed (liveworkspace/docs/specs/004-index/send-to-plan.md "The chip").
   onSourceChanged?: (msg: {
     app: string;
@@ -288,6 +295,8 @@ export function connectRoom(
         );
       }
       opened = true;
+      // A new socket is a new presence id: nobody follows it yet.
+      handlers.onFollowers?.([]);
       // A new socket is a session the room knows nothing about: our selection (which holds elements
       // from an agent, docs/specs/024-agents/agent-changesets.md "Held elements") and our tab are
       // said again, including when they were set before this socket first opened.
@@ -334,6 +343,14 @@ export function connectRoom(
             if (msg.seq > lastSeq) lastSeq = msg.seq;
           }
           if (msg.ref !== undefined) awaitingRef.get(msg.ref)?.(true);
+        } else if (msg.kind === 'followers') {
+          if (Array.isArray(msg.ids)) {
+            handlers.onFollowers?.(msg.ids.filter((id): id is string => typeof id === 'string'));
+          }
+        } else if (msg.kind === 'card-released') {
+          if (typeof msg.itemId === 'string' && typeof msg.by === 'string') {
+            handlers.onCardReleased?.({ itemId: msg.itemId, by: msg.by });
+          }
         } else if (msg.kind === 'collab-key') {
           // A key of the wrong shape is no key of ours: the one we hold stays.
           if (isCollabKey(msg.key)) handlers.onCollabKey?.(msg.key);
@@ -358,7 +375,10 @@ export function connectRoom(
             lastSeq = msg.seq;
             handlers.onResync?.();
           } else {
-            for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
+            // Late, not live: a changeset in it raises its toast (agent-changesets.md "In the editor").
+            duringRoomCatchUp(() => {
+              for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
+            });
             lastEpoch = msg.epoch;
             if (msg.seq > lastSeq) lastSeq = msg.seq;
           }
@@ -505,7 +525,11 @@ export function connectRoom(
     const msg: RoomOutgoing =
       raw.kind === 'op' ? { ...raw, op: opForTheWire(raw.op) as RoomOp } : raw;
     // State, not events: only the latest of each counts, so it is kept to say again on the next socket.
-    if (msg.kind === 'op' && (msg.op.kind === 'select' || msg.op.kind === 'tab-focus')) {
+    // Who we follow is state too (follow-me-viewport.md "Who follows whom"): a new socket hears it again after hello.
+    if (
+      msg.kind === 'op' &&
+      (msg.op.kind === 'select' || msg.op.kind === 'tab-focus' || msg.op.kind === 'follow')
+    ) {
       lastSaid.set(msg.op.kind, msg);
     }
     if (ws && isOpen()) ws.send(JSON.stringify(msg));

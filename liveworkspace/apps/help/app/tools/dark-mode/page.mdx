@@ -31,34 +31,22 @@ export const metadata = helpMetadata({
 - **In Settings:** the **Appearance** category has a **Theme** row with all three settings side by side, if you would rather pick one directly than cycle.
 - **On the website, this help centre and the telemetry dashboard:** a small sun / moon / monitor button on a rail at the right-hand edge of the page. It only shows on wide screens, where there is room beside the content; on a narrower screen the page follows your saved choice, or your device.
 
-<AppNote app="livediagram">
-  The button is the last one in the cluster, just after **Settings** and the notification bell.
-</AppNote>
+<NotFor app="livedocuments,liveknowledge">
 
-<AppNote app="livehuddle">
-  The button is the last one in the cluster, just after **Tools**, **Settings** and the
-  notification bell.
-</AppNote>
+The button is the last one in the cluster, just after <ForApps app="livedesign,liveplanner,livehuddle">**Tools**, </ForApps>**Settings** and the notification bell.<ForApps app="livedesign,liveplanner"> It is an icon only.</ForApps>
 
-<AppNote app="livedesign">
-  The button is the last one in the cluster, just after **Tools**, **Settings** and the
-  notification bell. It is an icon only.
-</AppNote>
-
-<AppNote app="liveplanner">
-  The button sits at the end of the cluster, after **Tools**, **Settings** and the notification
-  bell. It is an icon only.
-</AppNote>
+</NotFor>
 
 <AppNote app="livedocuments">
-  The button is the last of the [quick controls](/help/user-interface/quick-controls/) at the
-  right-hand end of the tab bar, after **Tools**, **Settings** and the notification bell. Inside a
-  workspace workbench the button is not shown, because the workbench sets the look.
+
+The button is the last of the [quick controls](/help/user-interface/quick-controls/) at the right-hand end of the tab bar, after **Tools**, **Settings** and the notification bell. Inside a workspace workbench the button is not shown, because the workbench sets the look.
+
 </AppNote>
 
 <AppNote app="liveknowledge">
-  The cluster is the footer bar's. The button follows **Settings** and the notification list. It is
-  an icon only.
+
+The cluster is the footer bar's. The button follows **Settings** and the notification list. It is an icon only.
+
 </AppNote>
 
 <Figure app="livediagram,all" caption="The Appearance button on the tab bar steps through Light, Dark and System, one setting per click.">
@@ -95,47 +83,46 @@ The distinction worth holding on to is _who_ each setting belongs to.
 
 Appearance belongs to **you and this browser**. It recolours the editor's interface (its bars, panels, and the backdrop around your work) and it is never saved into the <Noun />, so nobody you share with is affected by it.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign,livehuddle">
-  A theme belongs to **the tab**: it is stored on the tab, and everyone who opens that tab sees it.
-</AppNote>
+<NotFor app="liveknowledge">
+
+A theme belongs to **the tab**: it is stored on the tab, and everyone who opens that tab sees it. A <Per liveplanner={<a href="/help/user-interface/themes/">theme</a>} all={<a href="/help/canvas/themes/">theme</a>} /> sets <Per liveplanner="the colours of the tab's board, sheet, dashboard or form, and appearance recolours the tab bar, the corner cards, panels and buttons, and the background behind your work" all="the backdrop and the colours of your elements" />.
+
+</NotFor>
 
 <AppNote app="liveknowledge">
-  A Knowledgebase's [style](/help/knowledgebase/knowledgebase-style/) belongs to **the Knowledgebase**: it is stored on it, and everyone who opens it sees it. Appearance never changes it.
-</AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  A [theme](/help/canvas/themes/) sets the backdrop and the colours of your elements.
-</AppNote>
+A Knowledgebase's [style](/help/knowledgebase/knowledgebase-style/) belongs to **the Knowledgebase**: it is stored on it, and everyone who opens it sees it. Appearance never changes it.
 
-<AppNote app="liveplanner">
-  In liveplanner a [theme](/help/user-interface/themes/) sets the colours of the tab's board, sheet,
-  dashboard or form, and appearance recolours the tab bar, the corner cards, panels and buttons, and
-  the background behind your work.
 </AppNote>
 
 ## Every Theme Follows You
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign,livehuddle">
+<NotFor app="liveknowledge">
+
 Every theme has a light half and a dark half, and your appearance decides which one you see. Work in Dark and a tab on **Default** is drawn in deep slate; switch to Light and the same tab is light again. Any other theme does the same: a pastel tab turns into deep, muted versions of its own hues in Dark, and a dark one turns pale in Light, keeping its colours recognisable either way. Both halves keep text and lines easy to read.
-</AppNote>
 
-<AppNote app="livediagram,livedesign,livedocuments,livehuddle">
-  On the canvas, **Default** in Dark is a deep blue-slate canvas with slate-grey elements; switch to
-  Light and the same tab is off-white with the familiar blue ones.
-</AppNote>
+</NotFor>
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign,livehuddle">
+<NotFor app="liveplanner,liveknowledge">
+
+On the canvas, **Default** in Dark is a deep blue-slate canvas with slate-grey elements; switch to Light and the same tab is off-white with the familiar blue ones.
+
+</NotFor>
+
+<NotFor app="liveknowledge">
+
 Nothing is written to the <Noun /> when you switch: the tab is not edited, and there is nothing to save. A colleague reading the same tab in light chrome sees the light half at the same moment you are looking at the dark one. A colour someone picked by hand is drawn as it is, for everyone.
 
 So no tab ever needs a particular appearance, and the editor never asks you to switch.
-</AppNote>
+
+</NotFor>
 
 <AppNote app="liveknowledge">
-  Every theme a Knowledgebase can wear has a light half and a dark half, and your appearance decides which one you see, so the same style reads light or dark as you choose.
-</AppNote>
 
-<AppNote app="liveknowledge">
-  Nothing is written to the Knowledgebase when you switch: no page is edited, and there is nothing to save. A colleague reading the same page in light chrome sees it light at the same moment you are looking at it dark.
+Every theme a Knowledgebase can wear has a light half and a dark half, and your appearance decides which one you see, so the same style reads light or dark as you choose.
+
+Nothing is written to the Knowledgebase when you switch: no page is edited, and there is nothing to save. A colleague reading the same page in light chrome sees it light at the same moment you are looking at it dark.
+
 </AppNote>
 
 ## Your Choice Sticks

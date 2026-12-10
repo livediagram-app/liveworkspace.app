@@ -84,6 +84,8 @@ const ITEM_REFETCH_DEBOUNCE_MS = 400;
 export type PlanItemsStatus = 'loading' | 'ready' | 'error';
 
 export type PlanItems = {
+  // Whether a write to this item is on its way to the api (the card lock's hold until its change lands).
+  isWriting: (itemId: string) => boolean;
   store: ItemStoreState;
   items: ReadonlyMap<string, Item>;
   status: PlanItemsStatus;
@@ -113,6 +115,9 @@ export type PlanItems = {
   // Who is asking for which project, and through which share link (an Image field's uploads and reads, docs/specs/
   // 026-plan/item-types.md "Image fields"); null until the project is known.
   scope?: ItemsScope | null;
+  // Takes an undo step out of the timeline as if it was never made (a new card closed untouched, docs/specs/026-plan/
+  // plan-board.md "A card just made opens at once"). Absent where there is no timeline.
+  dropUndo?: (step: ItemUndoStep) => void;
 };
 
 // The project's item store in the editor (docs/specs/026-plan/items.md, blueprint item-store.md
@@ -207,7 +212,11 @@ function withThreads(
 }
 
 // A write's options: `onUndo` takes its undo step instead of the timeline (to make it one with another's).
-export type WriteOptions = { onUndo?: (step: ItemUndoStep) => void };
+// `onStep` is told the step the timeline takes, so it can be taken out again (dropUndo).
+export type WriteOptions = {
+  onUndo?: (step: ItemUndoStep) => void;
+  onStep?: (step: ItemUndoStep) => void;
+};
 
 export function usePlanItems(opts: {
   projectId: string | null;
@@ -219,6 +228,7 @@ export function usePlanItems(opts: {
   shareCode: string | null;
   tabScope: string | null;
   pushUndo: (step: ItemUndoStep) => void;
+  dropUndo?: (step: ItemUndoStep) => void;
   onError: (message: string) => void;
   // The comment threads a card is on, as the editor holds them: an undo of the card's delete carries them, so the
   // card goes back on them (docs/specs/026-plan/items.md "Cards coming and going").
@@ -242,6 +252,7 @@ export function usePlanItems(opts: {
   // Handed over fresh each render: read at call time, so `send` and `write` keep their identity.
   const callbacks = useLatest({
     pushUndo: opts.pushUndo,
+    dropUndo: opts.dropUndo,
     onError: opts.onError,
     threadsOf: opts.threadsOf,
     onOwnWrite: opts.onOwnWrite,
@@ -626,7 +637,10 @@ export function usePlanItems(opts: {
         redo: () => void send(asUndoWrite(redo)),
       };
       if (opts?.onUndo) opts.onUndo(step);
-      else callbacks.current.pushUndo(step);
+      else {
+        callbacks.current.pushUndo(step);
+        opts?.onStep?.(step);
+      }
       return result.ok;
     },
     [send, callbacks, practise],
@@ -671,6 +685,11 @@ export function usePlanItems(opts: {
 
   const items = useMemo(() => new Map(store.items.map((i) => [i.id, i])), [store.items]);
 
+  const dropUndo = useCallback(
+    (step: ItemUndoStep) => callbacks.current.dropUndo?.(step),
+    [callbacks],
+  );
+
   const capturePractice = useCallback((match: PracticeCapture | null) => {
     captureRef.current = match;
   }, []);
@@ -679,13 +698,24 @@ export function usePlanItems(opts: {
     [],
   );
 
+  // Whether a write to this item is on its way to the api: the card lock keeps a card held until its change lands
+  // (docs/specs/012-collaboration/README.md "The card lock"). Read when asked, never on a render.
+  const isWriting = useCallback((itemId: string) => {
+    for (const w of inFlightRef.current.values()) {
+      if (itemIdsOfWrite(w).includes(itemId)) return true;
+    }
+    return false;
+  }, []);
+
   return {
+    isWriting,
     store,
     items,
     status,
     self,
     write,
     writeQuiet,
+    dropUndo,
     receive,
     refetch,
     ownerId,

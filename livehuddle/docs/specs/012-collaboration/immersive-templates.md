@@ -205,11 +205,11 @@ Riverside Town and the Company Campus after the change.
 
 ### Document Room
 
-A light touch: the wall screen stays the hero.
+A light touch round the wall screen and the table (Work Tracker 1608): the screen stays the hero.
 
-- A **Small Diagram Board** on a side wall for notes, a **Clock** on the other side wall near the front, two **Floor
-  Lamps** in the back corners and a **Bordered Rug** under the front rows.
-- **Lit by**: two Floor Lamps.
+- A **Bordered Rug** under the Long Table, four **plants** (beside the screen and in the front corners), a **Drinks
+  Cabinet** as the sideboard and two large portrait **Posters** on the side walls, none on a seat or before the screen.
+- **Lit by**: two Floor Lamps in the back corners.
 
 ## Campus
 

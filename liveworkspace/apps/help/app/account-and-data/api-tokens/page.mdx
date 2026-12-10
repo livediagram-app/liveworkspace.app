@@ -10,19 +10,13 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/api-tokens" title="API Tokens" description="Call the API from your own scripts with a revocable token. A signed-in-only feature for advanced users." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-An API token lets your own scripts and integrations talk to the <AppName /> API as you, outside the editor. Tokens belong to your liveworkspace account, so one token works with the API of every liveworkspace app, <AppName /> included. A token carries your account's **full read and write access** unless you make it read-only, so treat it like a password.
+An API token lets your own scripts and integrations talk to the <AppName /> API as you, outside the editor. Tokens belong to your liveworkspace account, so one token works with the API of every liveworkspace app<Per livediagram=", livediagram included" liveplanner=", liveplanner included" livedocuments=", livedocuments included" livedesign=", livedesign included" livehuddle=", livehuddle included" liveknowledge=", liveknowledge included" all="" />. A token carries your account's **full read and write access** unless you make it read-only, so treat it like a password.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-  Until 27 December 2026, the same token also works with liveworkspace's one MCP server, for every
-  app; from then on an AI tool connects by signing in. To connect an AI tool like Claude rather than
-  write your own script, see [Connect an AI Tool (MCP)](/help/account-and-data/connect-ai-mcp/): it
-  creates one of these tokens for you and keeps it with liveworkspace.
-  So does [the <AppName /> CLI](/help/developers/cli/) when you sign in with{' '}
-  <code>
-    <AppName /> auth login
-  </code>
-  .
-</AppNote>
+<ForApps app="livediagram,liveplanner,livedocuments,livedesign">
+
+Until 27 December 2026, the same token also works with liveworkspace's one MCP server, for every app; from then on an AI tool connects by signing in. To connect an AI tool like Claude rather than write your own script, see [Connect an AI Tool (MCP)](/help/account-and-data/connect-ai-mcp/): it creates one of these tokens for you and keeps it with liveworkspace. So does [the <AppName /> CLI](/help/developers/cli/sign-in-profiles-and-privacy/) when you sign in with <code><AppName /> auth login</code>.
+
+</ForApps>
 
 ## You need an account
 
@@ -43,7 +37,7 @@ Name the token, tick **Read only** if it only needs to look, and choose **Make T
 
 ## Using a token
 
-Send the token as a **bearer header** to the API, which lives under `/api` on your <AppName /> host (<code>https://www.<AppName />.app/api</code> on the hosted service). Here is a call that lists your work:
+Send the token as a **bearer header** to the API, which lives under `/api` on your <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="app's" /> host (<Per livediagram={<code>https://www.livediagram.app/api</code>} liveplanner={<code>https://www.liveplanner.app/api</code>} livedocuments={<code>https://www.livedocuments.app/api</code>} livedesign={<code>https://www.livedesign.app/api</code>} livehuddle={<code>https://www.livehuddle.app/api</code>} liveknowledge={<code>https://www.liveknowledge.app/api</code>} all={<>such as <code>https://www.livediagram.app/api</code></>} /> on the hosted service). Here is a call that lists your work:
 
 <AppNote app="livediagram">
 
@@ -109,25 +103,15 @@ Every request authenticated this way acts as your account, with the same read an
 
 For what you can call and how, see the [Developers](/help/developers/api-overview/) section: [Authentication](/help/developers/authentication/), worked examples, and [errors and rate limits](/help/developers/errors-and-rate-limits/). The full machine-readable reference is published at `/api/openapi.json`.
 
-<AppNote app="livediagram,livedocuments,livehuddle">
-  The worked examples are in [Working with Documents](/help/developers/working-with-documents/).
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="liveplanner">
-  The worked examples are in [Working with Projects](/help/developers/working-with-projects/).
-</AppNote>
+The worked examples are in <Per livediagram={<a href="/help/developers/working-with-documents/">Working with Documents</a>} liveplanner={<a href="/help/developers/working-with-projects/">Working with Projects</a>} livedocuments={<a href="/help/developers/working-with-documents/">Working with Documents</a>} livedesign={<a href="/help/developers/working-with-designs/">Working with Designs</a>} livehuddle={<a href="/help/developers/working-with-documents/">Working with Documents</a>} all={<a href="/help/developers/working-with-documents/">Working with Documents</a>} />.
 
-<AppNote app="livedesign">
-  The worked examples are in [Working with Designs](/help/developers/working-with-designs/).
-</AppNote>
+</NotFor>
 
 ## Viewing and revoking tokens
 
-Your tokens are listed in the same place (**Settings**, **Developers**, **API Tokens**, in any liveworkspace app or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)), with when each was created, last used and expires. Revoke one there. <AppName /> stops accepting it within a minute. Deleting your account also removes all of your tokens, along with the rest of your data.
-
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-  Any workbench pairing made with the token ends within a few minutes.
-</AppNote>
+Your tokens are listed in the same place (**Settings**, **Developers**, **API Tokens**, in any liveworkspace app or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)), with when each was created, last used and expires. Revoke one there. <AppName /> stops accepting it within a minute. Deleting your account also removes all of your tokens, along with the rest of your data.<ForApps app="livediagram,liveplanner,livedocuments,livedesign"> Any workbench pairing made with the token ends within a few minutes.</ForApps>
 
 <Tip>
   Keep tokens out of source control and shared logs. If one might have leaked, revoke it and create

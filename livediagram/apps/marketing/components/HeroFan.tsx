@@ -4,7 +4,7 @@ import { ctaHref } from '@livediagram/api-schema';
 import { TemplatePreview } from '@livediagram/template-previews';
 import { templateCreateHref, type TemplateKind } from '@livediagram/templates';
 import { PREFERS_REDUCED_MOTION, Tooltip, useMediaQuery } from '@livediagram/ui';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   HERO_FAN_FULL_MIN_PX,
   HERO_FAN_OPENING,
@@ -52,11 +52,18 @@ const TAPE = ['3deg', '-4deg', '2deg', '-3deg', '4deg', '-2deg', '3deg'];
 const FLICK = ['-18deg', '-16deg', '-12deg', '12deg', '12deg', '16deg', '18deg'];
 // The order the slots swap in, by how many show: the middle first, then out to the sides, never two
 // neighbours running. A slot out of sight is never swapped, so nothing changes where nobody looks.
-const ORDER_FULL = [3, 1, 5, 0, 4, 2, 6];
-const ORDER_WIDE = [3, 1, 4, 2, 5];
-const ORDER_PHONE = [3, 2, 4];
+// The middle slot is the tour's (TOUR_SLOT, liveworkspace/docs/specs/006-media/tours.md): no order swaps it.
+const TOUR_SLOT = 3;
+// The tour's card stands level and a little proud of the row, so more of its poster shows over the band's foot;
+// hovering or focusing it lifts it the same half rem more as a template card lifts.
+const TOUR_POSE =
+  'transition-transform duration-micro ease-out motion-reduce:transition-none [transform:translateY(-0.5rem)] sm:[transform:translateY(-2rem)] hover:[transform:translateY(-1rem)] sm:hover:[transform:translateY(-2.5rem)] has-[:focus-visible]:[transform:translateY(-1rem)] sm:has-[:focus-visible]:[transform:translateY(-2.5rem)]';
+const ORDER_FULL = [1, 5, 0, 4, 2, 6];
+const ORDER_WIDE = [1, 4, 2, 5];
+const ORDER_PHONE = [2, 4];
 
-export function HeroFan() {
+/** `tour`: the tour's card (HeroTourCard), drawn on the server, so the fan's script carries none of it. */
+export function HeroFan({ tour }: { tour: ReactNode }) {
   const [slots, setSlots] = useState<TemplateKind[]>(() => [...HERO_FAN_OPENING]);
   // Whether the shuffled hand has been dealt (the static opening hand shows until it is), and whether
   // its cards are still springing in (until the first swap).
@@ -183,6 +190,17 @@ export function HeroFan() {
       className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 overflow-x-clip px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
     >
       {slots.map((kind, i) => {
+        // The tour's card holds still through swaps and shuffles; it springs in only with the first hand.
+        if (i === TOUR_SLOT)
+          return (
+            <div
+              key="tour"
+              className={`shrink-0 ${TOUR_POSE}`}
+              style={{ '--hero-flick': FLICK[i] } as CSSProperties}
+            >
+              <div className={firstDeal ? 'hero-fan-in' : ''}>{tour}</div>
+            </div>
+          );
         const t = heroTemplate(kind);
         const motion =
           shuffling === 'out' || leaving === i

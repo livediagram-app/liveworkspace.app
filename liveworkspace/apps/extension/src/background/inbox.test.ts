@@ -54,7 +54,10 @@ describe('inboxRows', () => {
       canReply: true,
       unread: true,
     });
-    expect(rows[0]?.url).toMatch(/d1#t=tab1$/);
+    // A row opens the app's Inbox with that message chosen, never the file.
+    expect(rows[0]?.url).toBe(
+      `https://www.livediagram.app/explorer/inbox?at=${encodeURIComponent(rows[0]!.key)}`,
+    );
   });
 
   it('leaves out resolved threads and unknown apps, and reads the viewer’s own reply as read', () => {

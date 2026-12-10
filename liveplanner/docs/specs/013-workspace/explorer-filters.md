@@ -28,8 +28,8 @@ An **aggregate view** lists items from every place at once: **Recent**, **Shared
 and **Search results**. Only aggregate views have no scope to narrow by, so only they show the **Space**
 chip and apply the `space:` token. My Work, a folder and a team are **scoped views**.
 
-Which apps' items a list holds is the header's **scope toggle** (one-explorer.md "The Explorer is built once"),
-not a dimension of the lens.
+Every list holds every app's items (one-explorer.md "The Explorer is built once"); which app is not a dimension
+of the lens.
 
 ## Views
 
@@ -52,7 +52,10 @@ not a dimension of the lens.
 
 ## The chip row
 
-Every list view shows one row of chips under its page header and breadcrumb:
+Every list view shows its chips at the head of the pane's toolbar: one row, the chips on the left and the layout switch,
+Help and Create on the right (owner 2026-12-06, Work Tracker 1607: the chips on a row of their own under the controls
+looked broken). A view with a title (a folder, Recent, Search) keeps the title on its own line above that row. Until
+the chips' code is in, their part of the row keeps its height, so nothing moves when they draw:
 
 - One chip per dimension, in dimension order (Opens in while every app shows, Template, Made by AI, Edited, People), then **Space** on aggregate views
   only. Template shows only when the host names template families (`lensTemplates`).
@@ -61,7 +64,11 @@ Every list view shows one row of chips under its page header and breadcrumb:
   a click outside or the chip again closes it, focus returning to the chip.
 - Under the row, every reported issue reads as one line, its word named (the messages of the
   [Token grammar](#token-grammar)).
-- On a phone the row scrolls sideways in one line, with no scrollbar under it (the chip cut at the edge shows there is more).
+- Below `sm` (a phone, or a window under 640 px) the chips take a line of their own under the controls (a titled
+  view's title and controls sharing the line above), and scroll sideways in it with no scrollbar under it (the chip
+  cut at the edge shows there is more). From `sm` up they share the row, scrolling sideways in their part of it when
+  the pane is too narrow for them all; the controls never shrink, so a chip never runs under Create. Which of the two
+  shows depends on the width alone, never on what is set, so the row never jumps as a filter is set or cleared.
 
 ## Dimensions
 

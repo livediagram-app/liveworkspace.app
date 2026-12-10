@@ -1,4 +1,7 @@
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
+import { elementBounds } from '@liveknowledge/document';
+import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
 import { useEditorMode } from '@/hooks/editor/useEditorMode';
@@ -22,7 +25,6 @@ import { useArticleCaretBroadcast } from '@/hooks/collab/useArticleCaretBroadcas
 import { useArticleHoldBroadcast } from '@/hooks/collab/useArticleHoldBroadcast';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorSelection } from './useEditorSelection';
-import type { EditorTools } from './useEditorTools';
 import type { EditorSession } from './useEditorSession';
 import type { EditorPersistence } from './useEditorPersistence';
 import type { Tab } from '@liveknowledge/document';
@@ -51,20 +53,18 @@ const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
 
 // The room: in-place resync, the agent changeset feed, the selection-lock release, the WebSocket room and presence
 // broadcast, the lazy per-tab load, teams and comment mentions, the active tab, comment reactions, the editor mode,
-// the outbound cursor / laser / drag / caret broadcasts, and the stranded-active-tab repair.
+// the outbound cursor / drag / caret broadcasts, and the stranded-active-tab repair.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
 // before it.
 export function useEditorCollaboration({
   documentSlice,
   selectionSlice,
-  toolsSlice,
   sessionSlice,
   persistenceSlice,
 }: {
   documentSlice: EditorDocument;
   selectionSlice: EditorSelection;
-  toolsSlice: EditorTools;
   sessionSlice: EditorSession;
   persistenceSlice: EditorPersistence;
 }) {
@@ -89,7 +89,6 @@ export function useEditorCollaboration({
     setEditingId,
     setMultiSelectedIds,
   } = selectionSlice;
-  const { canvasTool } = toolsSlice;
   const {
     selfParticipant,
     setSelfParticipant,
@@ -110,7 +109,6 @@ export function useEditorCollaboration({
     setRemoteTabFocus,
     setRemoteSelections,
     setRemoteCursors,
-    setRemoteLaserTrails,
     setRemoteViewports,
     setFollowerIds,
     followingRef,
@@ -153,8 +151,15 @@ export function useEditorCollaboration({
   });
   // The toast's Show, set with the viewport (useEditorViewport): declared here, before the feed that calls it.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
+  // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
+  // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
+  const readRevealBox = (tabId: string, id: string) => {
+    const tab = tabsRef.current.find((t) => t.id === tabId);
+    const el = tab?.elements.find((e) => e.id === id);
+    return tab && el ? elementBounds(el, tab.elements) : null;
+  };
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
-  // editor"): applied, outlined, toasted. See useChangesetFeed.
+  // editor"): applied, revealed as a person's edit is, toasted. See useChangesetFeed.
   const changesetFeed = useChangesetFeed({
     documentId,
     selfId: selfParticipant.id,
@@ -169,6 +174,8 @@ export function useEditorCollaboration({
     refetchTabs: resyncFromServer,
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
+    readBox: readRevealBox,
+    activeTabId: activeId,
     toast,
     canUndo: canEdit,
   });
@@ -205,6 +212,13 @@ export function useEditorCollaboration({
     [setSelectedId, setEditingId, setMultiSelectedIds, toast],
   );
 
+  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
+  // the changeset outlines use.
+  const peerEdits = usePeerEditReveals({
+    store: changesetFeed.reveals,
+    readBox: readRevealBox,
+    isDragging: isPeerDragging,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     hydrated,
@@ -244,7 +258,6 @@ export function useEditorCollaboration({
     setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
-    setRemoteLaserTrails,
     setRemoteViewports,
     setDocumentName,
     setSelfParticipant,
@@ -254,6 +267,8 @@ export function useEditorCollaboration({
     receiveDocumentTrashed: () => documentTrashed.setDocumentTrashed(true),
     resyncFromServer,
     receiveChangeset: changesetFeed.receiveChangeset,
+    receivePeerEdit: peerEdits.receivePeerEdit,
+    receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
     receiveTabSaved: (tab, rev, digest) => {
@@ -383,20 +398,15 @@ export function useEditorCollaboration({
   // The tool the editor starts with is Select, on a phone too: a knowledgebase page has no hand tool
   // (docs/specs/030-knowledgebase/page-surface.md "No zoom and no panning").
 
-  // Outbound realtime broadcasters (cursor + laser) and the local
-  // laser-trail buffer live in useEditorBroadcast. Same throttle,
-  // same gates, same trail-clears-on-tool-change behaviour as
-  // before, just out of the page file.
-  const { broadcastCursor, broadcastLaser, broadcastViewport, localLaserTrail } =
-    useEditorBroadcast({
-      roomRef,
-      hydrated,
-      documentId,
-      documentShareable,
-      documentTeamId,
-      activeId,
-      canvasTool,
-    });
+  // Outbound realtime broadcasters (cursor, viewport) live in useEditorBroadcast.
+  const { broadcastCursor, broadcastViewport } = useEditorBroadcast({
+    roomRef,
+    hydrated,
+    documentId,
+    documentShareable,
+    documentTeamId,
+    activeId,
+  });
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
@@ -455,9 +465,7 @@ export function useEditorCollaboration({
     refreshLivePoster,
     setTagColour,
     broadcastCursor,
-    broadcastLaser,
     broadcastViewport,
-    localLaserTrail,
   };
 }
 

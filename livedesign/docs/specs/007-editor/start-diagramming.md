@@ -142,6 +142,14 @@ A new tab opens on its start (`newTabOpening` in `apps/live/lib/new-tab-seed.ts`
 An **explicit blank** opens with its start already closed (`closeStartForBlank`): a design made by Start Blank's
 `/new?blank=1`, a blank's `/new?template=` link, or the public sites' Start Blank (`/new?start=blank`).
 
+**Never mid-session over a tab list that was taken away.** A start is for a new design, or one opened empty.
+When the room's tab list (a `design-meta` op, or the list a resync re-reads) keeps none of the tabs this editor had
+saved and brings new ones in their place (a design whose only tab was a connected tab, whose file went to the
+Trash, given an empty "Tab 1", [Connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#when-the-file-goes-to-the-trash)),
+the new tabs' starts are closed for this session only (`closeStartsOnReplacedTabs`,
+`packages/workbench/src/components/start/replaced-tab-starts.ts`): the palette tray offers Show Templates as after a
+×, and opening it again offers the start as on any empty design. A list that keeps any saved tab closes nothing.
+
 ## Bringing it back
 
 The × starts from a blank canvas: the start stays closed on that tab, for this person in this browser

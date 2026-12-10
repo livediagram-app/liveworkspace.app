@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import type { TabSummary } from '@livediagram/api-schema';
 
 // tools.ts reaches the resvg renderer through ./image-result, which plain node cannot load (tools.test.ts).
 vi.mock('./image-result', () => ({
@@ -9,7 +8,6 @@ vi.mock('./image-result', () => ({
 }));
 
 import { registerTools } from './tools';
-import { restyledLine, targetTabs, withLook } from './style-tool';
 
 // style_document (docs/specs/015-api/mcp-server.md §4.9f): one `style` changeset a tab.
 
@@ -187,34 +185,5 @@ describe('style_document', () => {
     expect(answer.content[0]!.text).toBe(
       'Tab "Detail": tab_locked: the tab is locked Restyled tab "Flow": theme forest.',
     );
-  });
-});
-
-describe('targetTabs and restyledLine', () => {
-  it('finds a tab by its name too, and refuses a document with no tabs of its own', () => {
-    const tabs = DOC.tabs.map((t) => ({ ...t, documentId: 'd1', updatedAt: 1 })) as TabSummary[];
-    expect(targetTabs(tabs, 'Detail')).toEqual([tabs[1]]);
-    expect(targetTabs([tabs[2]!], undefined)).toBe('That document has no tabs to restyle.');
-  });
-
-  it('says each field given, in order', () => {
-    expect(restyledLine('Flow', { font: 'inter', theme: 'forest' })).toBe(
-      'Restyled tab "Flow": theme forest, font inter.',
-    );
-  });
-});
-
-describe('withLook', () => {
-  it('leaves a hand-drawn look’s font to its finish, and keeps a font given', async () => {
-    const none = async () => [];
-    expect(await withLook({}, 'workshop', none, 'Retro')).toEqual({
-      theme: 'sand',
-      finish: 'marker',
-    });
-    expect(await withLook({ font: 'caveat' }, 'workshop', none, 'Retro')).toEqual({
-      theme: 'sand',
-      finish: 'marker',
-      font: 'caveat',
-    });
   });
 });

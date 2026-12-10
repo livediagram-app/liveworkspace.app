@@ -204,6 +204,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | Ask AI in any app's Tools (built-in)                   | 1                    | 24,000 characters of passages read, 2,000 written   |
 | Send to Knowledge Base: a selection's summary          | 1                    | 12,000 characters of items read, 1,500 written      |
 | livedocuments: Describe a Page (built-in)              | 1                    | three asks at most, 2,000 tokens written each       |
+| livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 
 - **Said before, in the words the operation's own screen uses:** "Uses 2 AI credits" beside the button that starts
   it, "Each run of this step uses 1 AI credit." in a step's panel, and for a photo, "Read 60 notes with AI · Uses 3
@@ -216,7 +217,9 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
   its credit is spent after the model answers, so a failed summary costs nothing, and a month used up meanwhile
   refuses the summary rather than lend it ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)).
   livedocuments' Describe a Page is paid the same way, after its words are in hand
-  ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)).
+  ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)), and so is
+  livediagram's Draw with AI, once a draft has passed its quality gate
+  ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
 - **Ask AI** (owner's open choice, decided 2026-11-23 in Work Tracker 1391; the owner may overturn it) costs 1
   credit, as liveknowledge's Ask does: on built-in AI the model writes at most 2,000 tokens (`BUILT_IN_MAX_TOKENS`
   caps Ask's 8,000, which is room for a key's model, and a key spends no credits), and it reads at most 24,000

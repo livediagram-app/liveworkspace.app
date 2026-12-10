@@ -135,7 +135,7 @@ async function applySets(client, sets, mask) {
 function report(log, { partial, waiting }) {
   for (const s of partial)
     log(
-      `::warning title=Service key::${label(s)}: only some holders have it. Run Rotate service keys to give every holder a fresh value.`,
+      `::warning title=Service key::${label(s)}: only some holders have it. Run Rotate Service Keys to give every holder a fresh value.`,
     );
   for (const s of waiting)
     log(
@@ -177,12 +177,12 @@ export async function topUp({ client, log, mask, planned = null, summary }) {
   for (const s of plan.filled) log(`[service-keys] set ${label(s)}`);
   if (plan.filled.length === 0) log('[service-keys] every internal key is set: nothing to do.');
   summary?.(
-    `### Service keys\n\n${plan.filled.length ? plan.filled.map((s) => `- Set ${s.id}: ${s.holders.map((h) => `${h.worker} \`${h.name}\``).join(', ')}`).join('\n') : 'Every internal key was already set.'}\n${plan.partial.map((s) => `- Only some holders have ${s.id}: run Rotate service keys.`).join('\n')}\n`,
+    `### Service keys\n\n${plan.filled.length ? plan.filled.map((s) => `- Set ${s.id}: ${s.holders.map((h) => `${h.worker} \`${h.name}\``).join(', ')}`).join('\n') : 'Every internal key was already set.'}\n${plan.partial.map((s) => `- Only some holders have ${s.id}: run Rotate Service Keys.`).join('\n')}\n`,
   );
   if (failed.length) {
     const pairs = plan.filled.filter((s) => s.holders.some((h) => failed.includes(h.worker)));
     log(
-      `::error title=Service keys::Could not set secrets on ${failed.join(', ')}. Pairs now only partly set: ${pairs.map((s) => s.id).join(', ')}. Run Rotate service keys for this environment to fix them.`,
+      `::error title=Service keys::Could not set secrets on ${failed.join(', ')}. Pairs now only partly set: ${pairs.map((s) => s.id).join(', ')}. Run Rotate Service Keys for this environment to fix them.`,
     );
     return 1;
   }
@@ -287,7 +287,7 @@ export async function rotate({ client, log, mask, summary }) {
   const values = Object.fromEntries(chosen.map((s) => [s.id, generate(s)]));
   for (const v of Object.values(values)) for (const x of Object.values(v)) mask(x);
   const phases = rotationPhases(chosen, values);
-  const lines = [`### Rotate service keys\n`];
+  const lines = [`### Rotate Service Keys\n`];
   for (const [i, phase] of phases.entries()) {
     log(`[service-keys] phase ${i + 1}: ${PHASE_NAMES[i]} (${phase.size} Workers)`);
     lines.push(`- Phase ${i + 1}, ${PHASE_NAMES[i]}: ${[...phase.keys()].join(', ')}`);
@@ -299,7 +299,7 @@ export async function rotate({ client, log, mask, summary }) {
           ? `A re-run answers 401 between these pairs until its phase 2 reaches them: ${midway.map((s) => s.id).join(', ')}.`
           : 'A re-run is safe.'
       }`;
-      log(`::error title=Rotate service keys::${message}`);
+      log(`::error title=Rotate Service Keys::${message}`);
       summary?.(`${lines.join('\n')}\n\n**${message}**\n`);
       return 1;
     }

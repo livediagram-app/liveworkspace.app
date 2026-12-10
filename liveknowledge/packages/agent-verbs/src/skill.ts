@@ -28,7 +28,8 @@ export function renderSkill(): string {
     '',
     '# liveknowledge',
     '',
-    'Sign in with LIVEKNOWLEDGE_TOKEN (an lwt_ API token), or `liveknowledge auth login`. The CLI never prompts.',
+    'Sign in with LIVEWORKSPACE_TOKEN (an lwt_ API token, for every app), or `liveworkspace auth login`. The CLI never prompts.',
+    "Not installed? `npm i -g liveworkspace` (Node 22 or later) installs `liveknowledge` and the other apps' commands, or run one without installing: `npx -p liveworkspace liveknowledge --help`.",
     '',
     'Start:',
     '',
@@ -51,6 +52,8 @@ export function renderSkill(): string {
     '',
     'stdout is data and stderr is hints; --json gives JSON; exit 0 is done, 1 rejected, 2 usage,',
     '3 not found, 4 auth, 5 conflict, 6 rate limited, 7 network or server.',
+    '',
+    'Every command and flag: https://www.liveknowledge.app/help/developers/liveknowledge-cli/',
     '',
   ].join('\n');
 }

@@ -19,23 +19,7 @@ export const metadata = helpMetadata({
   categorySlug="tips-and-tricks"
 >
 
-<AppNote app="livedesign,livedocuments">
-  Most pages repeat themselves: the same card three times, a row of identical steps, one styled box
-  that wants to become five. <AppName /> gives you several ways to duplicate, and the fastest one
-  places the copy in a single gesture.
-</AppNote>
-
-<AppNote app="livediagram">
-  Most diagrams repeat themselves: the same card three times, a row of identical steps, one styled
-  box that wants to become five. <AppName /> gives you several ways to duplicate, and the fastest
-  one places the copy in a single gesture.
-</AppNote>
-
-<AppNote app="livehuddle">
-  A Space repeats itself: the same desk three times, a row of identical chairs, one styled room that
-  wants to become five. <AppName /> gives you several ways to duplicate, and the fastest one places
-  the copy in a single gesture.
-</AppNote>
+<Per livediagram="Most diagrams repeat themselves" livedocuments="Most pages repeat themselves" livedesign="Most pages repeat themselves" livehuddle="A Space repeats itself" all="Most work repeats itself" />: the same <Per livehuddle="desk" all="card" /> three times, a row of identical <Per livehuddle="chairs" all="steps" />, one styled <Per livehuddle="room" all="box" /> that wants to become five. <AppName /> gives you several ways to duplicate, and the fastest one places the copy in a single gesture.
 
 ## The Duplicate action
 
@@ -46,23 +30,17 @@ Select an element (or [several](/help/canvas/selecting-and-grouping/multi-select
   element on touch, use **Duplicate** on the **+** beside it.
 </AppNote>
 
-Duplicates are complete copies: styling, text and size all come along.
-
-<AppNote app="livedesign,livediagram,livedocuments">
-  Arrows connecting elements inside the duplicated set stay wired up within the copy.
-</AppNote>
+Duplicates are complete copies: styling, text and size all come along.<NotFor app="livehuddle"> Arrows connecting elements inside the duplicated set stay wired up within the copy.</NotFor>
 
 ## Copy and paste
 
 **⌘C** then **⌘V** does the classic version, pasting an offset copy. It goes further than Duplicate in one way: it uses your system clipboard, so you can copy elements on one tab and paste them onto another, into another <Noun />, or into a second window. **⌘X** cuts, removing the originals straight away. See [Copy and Paste](/help/tips-and-tricks/copy-and-paste/).
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  **Duplicate to the side.** To grow a flow one step at a time, select a shape and click one of the
-  **+** buttons on its sides, then pick **Duplicate**: a copy lands beside it on that side, spaced
-  to match its neighbours, and is selected so you can keep going. It isn't connected; to join them,
-  use the same ring's **Arrow**. See [Adding Shapes and
-  Arrows](/help/getting-started/adding-shapes-and-arrows/).
-</AppNote>
+<NotFor app="livehuddle">
+
+**Duplicate to the side.** To grow a flow one step at a time, select a shape and click one of the **+** buttons on its sides, then pick **Duplicate**: a copy lands beside it on that side, spaced to match its neighbours, and is selected so you can keep going. It isn't connected; to join them, use the same ring's **Arrow**. See [Adding Shapes and Arrows](/help/getting-started/adding-shapes-and-arrows/).
+
+</NotFor>
 
 ## Shift-drag: duplicate and place in one gesture
 
@@ -105,27 +83,16 @@ A few details worth knowing:
 - **Change your mind mid-drag**: release Shift while still dragging and the ghost dissolves, turning the gesture back into a plain move. Press Shift again to re-summon the copy. You can also start a plain drag and press Shift partway through.
 - **Dropping it back where it started** makes no copy.
 
-<AppNote app="livedesign,livedocuments">
-  - **Connections are copied sensibly**: an arrow linking the dragged set to the rest of the page is
-  duplicated too, so the copy arrives wired the same way the original is.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram">
-  - **Connections are copied sensibly**: an arrow linking the dragged set to the rest of the canvas
-  is duplicated too, so the copy arrives wired the same way the original is.
-</AppNote>
+- **Connections are copied sensibly**: an arrow linking the dragged set to the rest of the <Per livediagram="canvas" livedocuments="page" livedesign="page" /> is duplicated too, so the copy arrives wired the same way the original is.
+
+</NotFor>
 
 - **One undo step**: a single undo removes the whole gesture, copy and move together. Escape cancels it entirely.
 - Shift keeps its other jobs: Shift-clicking an unselected element still adds it to the selection, and Shift while resizing still constrains proportions. Pressing Shift down on an element only changes the selection; the copy comes from Shift held during a drag.
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  - It works on shapes, notes and other boxed elements. A lone arrow can't be Shift-dragged into a
-  copy; use `⌘D` for that.
-</AppNote>
-
-<AppNote app="livehuddle">
-  - It works on shapes, notes and every other element you can move.
-</AppNote>
+- It works on shapes, notes and <Per livehuddle="every other element you can move" all="other boxed elements" />.<NotFor app="livehuddle"> A lone arrow can't be Shift-dragged into a copy; use `⌘D` for that.</NotFor>
 
 <Tip>
   Building a row or grid of identical elements? Style the first one completely, then Shift-drag

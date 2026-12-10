@@ -47,7 +47,8 @@ import {
 import { documentArchive, documentUnarchive } from './verbs/archive';
 import { tabLint, tabLs, tabView } from './verbs/tab';
 import { tabFolder } from './verbs/tab-folder';
-import { pagesVerbs } from './verbs/pages';
+import { pagesVerbs, tabStyle } from './verbs/pages';
+import { versionLs, versionRestore } from './verbs/version';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
 import { ruleVerbs } from './rules';
@@ -69,6 +70,7 @@ export const VERBS: readonly Verb[] = [
   tabDiff,
   tabAdd,
   tabRename,
+  tabStyle,
   tabFolder,
   tabRm,
   ...elementVerbs,
@@ -77,6 +79,8 @@ export const VERBS: readonly Verb[] = [
   changesetLs,
   changesetShow,
   changesetRevert,
+  versionLs,
+  versionRestore,
   commentLs,
   commentAdd,
   commentReply,
@@ -126,6 +130,7 @@ export const RESOURCES: readonly { name: string; alias?: string; summary: string
   { name: 'page', summary: 'Pages: slides, infographics' },
   { name: 'article', summary: 'Articles as Markdown' },
   { name: 'changeset', summary: 'Changesets: what changed, by whom, and undoing one' },
+  { name: 'version', summary: "Versions: a tab's earlier content, and restoring one" },
   { name: 'comment', summary: 'Comment threads' },
   { name: 'presence', summary: 'What the agent is doing, shown on a tab' },
   { name: 'rule', summary: 'Automations rules: list, change, test and run them' },

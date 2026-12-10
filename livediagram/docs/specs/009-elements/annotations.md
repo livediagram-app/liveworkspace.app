@@ -28,7 +28,7 @@ and `note` is the plain-text mirror.
 
 ## Adding one
 
-- The palette's **Write** category has an **Annotation** button. Clicking
+- The palette's **Text** category has an **Annotation** button. Clicking
   it drops a new annotation at the viewport centre, selects it, and is one
   undoable commit. This is the **only** palette tile that places
   instantly: every other one arms the tap-or-drag draw gesture ([Canvas and palette](../008-canvas/canvas-and-palette.md)

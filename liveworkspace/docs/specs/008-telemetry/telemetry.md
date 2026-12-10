@@ -36,6 +36,24 @@ livedocuments', livedesign's, livehuddle's and liveknowledge's), and only stores
 itself is one copy (`@liveworkspace/telemetry` `telemetryEventCheck`): each api-schema binds it to its categories,
 actions and its page-view, call-to-action and timing checks.
 
+### Counting errors
+
+The `Error` category holds more than failures, so its total is never an error count (Work Tracker 1624: a weekly
+report that summed it read liveplanner's errors as rising from 21 to 80, when 45 of the 80 were warnings from pages
+that had been away mid-load and 4 were recoveries). Every app splits it by action:
+
+| Action    | What it is                                                                                          | A hard failure?            |
+| --------- | --------------------------------------------------------------------------------------------------- | -------------------------- |
+| `Api`     | A request a caller saw fail (`Http*`, `Network.*`, `Auth.NoSessionToken`), and a server's own crash | Yes                        |
+| `Client`  | An uncaught exception, rejection or area that failed to render                                      | Yes, but for the two below |
+| `Client`  | `RealtimeResync` and `StaleChunkReload`: the editor recovering by itself                            | No: recoveries             |
+| `Warning` | A degradation the person was carried through (a slow load, a token ask that gave up)                | No: warnings               |
+
+A report of errors counts the hard failures only: `Error·Api` (without the server crashes,
+`Internal.<Method>.<Route>`, which repeat the `Http500` their callers saw) and `Error·Client` without the
+recoveries. That is the Exceptions headline on each app's dashboard (Failed Requests and Client Exceptions), and the
+rule `apps/site/app/telemetry/_shared/error-kinds.ts` reads. Warnings and recoveries are reported apart.
+
 ## Sending events
 
 `POST https://www.liveworkspace.app/api/telemetry/events` with a JSON body:
@@ -148,7 +166,8 @@ the app's to report, so each change is counted once.
   others' `Document`).
 - **Its own events.** Besides the Explorer's, liveworkspace.app sends a few of its own, never in an app's name:
   the project kits' and a token minted on its OAuth pages: an AI tool connected through the one MCP's consent page
-  (`Token·Created·MCP`) or an app's CLI signed in there or on `/oauth/device` (`Token·Created·Cli`); both in `PLATFORM_OWN_TELEMETRY_EVENTS` in `packages/telemetry/src/platform-events.ts`), and the All
+  (`Token·Created·MCP`) or an app's CLI signed in there or on `/oauth/device` (`Token·Created·Cli`), and the front
+  door's tour (`Intro·*`, [tours.md](../006-media/tours.md#telemetry)); all in `PLATFORM_OWN_TELEMETRY_EVENTS` in `packages/telemetry/src/platform-events.ts`), and the All
   Apps help's at www.liveworkspace.app/help (`isPlatformHelpTelemetryEvent` there: `Help·View`, `Help·Helpful` and
   `Help·Unhelpful` by article id, `Help·Searched` by outcome, `Help·Changed·Scope.<scope>` for the app switch,
   [017-help](../017-help/help-centre.md) "Telemetry"), which the ingest takes only for `liveworkspace.app` and only
@@ -189,7 +208,9 @@ its tabs, catalogues and explanations. Picking an app on the page updates the li
   visitors and sign-ups, its 30-day line in its accent, and **Open Dashboard**, which picks the app. Its Detail tabs
   are **Events by App** and **Visitors & Accounts** (Apps Compared, its own section below), **Project Kits**
   (liveworkspace.app's own kit events, [../004-index/kits.md](../004-index/kits.md) "Telemetry": Started, Retried,
-  Completed and Removed a day, every kit together, with each window's totals), **Connections** (liveworkspace.app's
+  Completed and Removed a day, every kit together, with each window's totals), **Front Door Tour** (liveworkspace.app's
+  own `Intro` events, [../006-media/tours.md](../006-media/tours.md#telemetry): opened, started, watched to the end and
+  failed, with each window's totals, and opened against started and ended against closed early a day), **Connections** (liveworkspace.app's
   own token events, [021-mcp](../021-mcp/mcp.md) "The app MCPs fold in": AI Tools Connected, `Token·Created·MCP` from
   the one MCP's consent page, and CLI Sign-ins, `Token·Created·Cli` from there or `/oauth/device`, each window's totals
   and both a day; the rows the apps sent in their own names before the fold add in, so the lines carry on, while each
@@ -356,6 +377,103 @@ keyboard focus, and a phone needed a long press on a sliver of the chart.
   Total 165."); a chart that carries a table of its days keeps it.
 - **Look.** The tooltip is the design system's hover-card surface (white with a slate border, the dark chrome's
   slate 800 in dark mode), the crosshair a slate hairline, every label in Title Case, the counts tabular figures.
+
+## Where sign-ups come from
+
+Each app's sign-ups are counted by the channel that first brought the browser to that app: Product Hunt, a
+comparison page, a shared item, a connector directory and the rest. It is **first touch**: the
+first landing is kept and never overwritten by a later visit, and it is counted once, when the app's api counts the
+sign-up. It stays inside what an event is: the dashboard sees a channel token from a closed list, never the raw
+campaign, source or address, and no identity.
+
+```
+packages/attribution                     @liveworkspace/attribution: the cookie, the boot script, the channels
+<app>/apps/marketing/app/layout.tsx      the capture on each product's marketing pages
+<app>/apps/editor/app/layout.tsx         the capture on each editor's pages: share links, embeds, /join, /new
+liveworkspace/apps/site/app/layout.tsx   the capture on liveworkspace.app, which carries it to the apps
+<app>/apps/api/src/auth/session-telemetry.ts   the count, beside Session·SignedUp
+```
+
+**What is kept.** On a browser's first landing on a page that captures, one inline script in the head (before the
+silent sign-in's, so a bounce never loses the address) reads:
+
+| Field      | From                                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`   | `utm_source`                                                                                                                                                                                |
+| `medium`   | `utm_medium`                                                                                                                                                                                |
+| `campaign` | `utm_campaign`                                                                                                                                                                              |
+| `ref`      | `ref`                                                                                                                                                                                       |
+| `referrer` | `document.referrer`'s host, only when it is another site's (the page's own host leaves it empty)                                                                                            |
+| `landing`  | what the page is: `share` (a share link, `?s=`, or a `/<kind>/shared` path), `embed`, `comparison` (`/alternatives`, `/compare`), `invite` (`/join`), `template` (`/templates`), else empty |
+
+Each value is lower-cased, anything outside `a-z 0-9 . _ -` becomes `-`, and it is cut at 64 characters. They are
+kept in one first-party cookie, `lw_first_touch` (path `/`, 90 days, SameSite=Lax, Secure on https, not HttpOnly
+since the page writes it), scoped to the app's registrable domain (`www.livediagram.app` writes it for
+`livediagram.app`, so bare and `www.` share it; a dev port's `localhost` keeps it to the host). A landing with nothing to say is still kept (as `d=1`), so it counts as `Direct`. A browser that has
+the cookie is never written again, so a later visit with other parameters changes nothing. A cookie rather than
+storage, because the one moment that reads it is the app's own api at `/api/auth/callback`, on the same address.
+
+**Only where telemetry may count.** The capture follows the same consent as every event: nothing is kept when the
+browser asks sites not to track (Global Privacy Control, or Do Not Track `1`), when the app's own preferences in
+this browser have telemetry off (`telemetryEnabled: false` under the app's preferences key, the key its editor
+and public sites read), in a frame (an embed on another site captures nothing, since a cookie there would be a
+third-party one), for a crawler or an automated browser, or when the build's telemetry is off
+(`NEXT_PUBLIC_TELEMETRY_ENABLED`). A person who later turns telemetry off keeps no new first touch; the cookie
+they have is read only for the one anonymous count below, and the server sends nothing at all when the api's
+own telemetry is off.
+
+**Across the apps.** Each app is its own site (livediagram.app, liveplanner.app and the rest share no parent
+domain), so no cookie can follow a person from one to another, and the sign-in pages served on an app's
+address never pass the app's own cookies to the accounts Worker ([accounts.md](../003-accounts/accounts.md#signing-in-on-the-apps-own-address)).
+So the first touch travels in the link instead: on a page that captures, a click on a link to another of
+liveworkspace's sites (any of `@liveworkspace/sites`' ids, bare or under a subdomain; any `localhost` port in
+development) adds `lw_ft=<the kept first touch>` to it, unless it already has one, it is a tagged link that speaks for
+itself (with `utm_source` or `ref` of its own), or the browser has none to carry. The page that opens adopts it as its own first touch when it has none, and takes `lw_ft` out of its
+address (`history.replaceState`) so a copied link doesn't pass it on. That is how a visitor who lands on
+liveworkspace.app from Product Hunt, signs up there and then opens livediagram from the apps list counts as a
+Product Hunt sign-up in livediagram. A landing on an app straight from another of the sites, with nothing
+carried, is `CrossApp`.
+
+**The count.** When the app's api counts a `Session·SignedUp` (an account the app has never seen finishing sign-in,
+clicked or silent, as above), it reads the `lw_first_touch` cookie the callback request carries and sends
+`Session·Attributed·<Channel>` in the same batch. `Session·SignedUp` itself is unchanged, so every count of
+sign-ups stays as it was, and every sign-up has exactly one `Session·Attributed`, so the channels add up to the
+sign-ups. Both are server-only events (`SERVER_EMITTED_EVENT_PAIRS`): a browser batch can't send them. A sign-in
+of an account the app already knows sends no channel. The cookie is left to expire: it is read only at a sign-up.
+
+**The channels.** `signupChannelOf` reduces a first touch to one token, the first rule that matches:
+
+| Channel       | When                                                                                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProductHunt` | the source is Product Hunt (`producthunt`, `product-hunt`, `ph`), or the referrer is `producthunt.com`                                                                                                                |
+| `Directory`   | `utm_medium=directory`, or a source naming a connector or software directory (an MCP registry, Smithery, Glama, PulseMCP, the Chrome Web Store, AlternativeTo, G2, Capterra, SaaSHub, a `directory` or `marketplace`) |
+| `Email`       | `utm_medium` `email` or `newsletter`, or a source of either                                                                                                                                                           |
+| `Paid`        | `utm_medium` `cpc`, `ppc`, `paid`, `paid-social` or `display`                                                                                                                                                         |
+| `Social`      | a source or referrer that is a social site (X and `t.co`, LinkedIn, Reddit, Facebook, Instagram, YouTube, Hacker News, Bluesky, Mastodon, Threads, TikTok)                                                            |
+| `AI`          | a source or referrer that is an AI assistant (ChatGPT, Claude, Perplexity, Gemini, Copilot)                                                                                                                           |
+| `Search`      | a source or referrer that is a search engine (Google, Bing, DuckDuckGo, Ecosia, Yahoo, Brave, Kagi, Yandex, Baidu)                                                                                                    |
+| `Campaign`    | any other `utm_source` or `ref`                                                                                                                                                                                       |
+| `Share`       | landed on a share link                                                                                                                                                                                                |
+| `Embed`       | landed on an embed (opened in a tab of its own)                                                                                                                                                                       |
+| `Comparison`  | landed on a comparison page                                                                                                                                                                                           |
+| `Invite`      | landed on a team's `/join`                                                                                                                                                                                            |
+| `Template`    | landed on a template page                                                                                                                                                                                             |
+| `CrossApp`    | the referrer is another of liveworkspace's sites                                                                                                                                                                      |
+| `Referral`    | any other referrer                                                                                                                                                                                                    |
+| `Direct`      | a first touch with none of the above                                                                                                                                                                                  |
+| `Unknown`     | no first touch at all: telemetry was off or the browser asked not to be tracked when it landed, or it signed up from a page that doesn't capture                                                                      |
+
+A tagged link wins over where it landed (a launch post's link to a marketing page is `ProductHunt`), and where it landed
+wins over the referrer (a comparison page found through Google is `Comparison`, a share link pasted in a chat
+`Share`). The rules are the package's, tested once (`packages/attribution`), and the list is closed, so a new
+channel is a change there and in the dashboard's members.
+
+**On the dashboard.** All Apps' Visitors & Accounts tab has **Sign-Ups by Source** under its table: for the window
+above, every app added up, each channel's sign-ups, its share of them and
+its change against the span before, largest first, with the Total; a channel with none in both spans is left out.
+Each app's **Pages** tab (where its landing pages and calls to action are) opens with a **Sign-Ups by Source**
+stack: one member a channel. Both read the day counts the summary already reads (`Session·Attributed·*` rows), so nothing is added
+to the service, its query or its tables.
 
 ## Retention
 

@@ -32,6 +32,7 @@ import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { PlanCardsClusterStrip } from '@/components/canvas/PlanCardsClusterStrip';
 import { PlanAiButton } from '@/components/plan-ai/PlanAiButton';
+import { usePublishSessionCluster, useSessionFootHeight } from '@/components/session/session-foot';
 import { useTabShowsCards } from '@/hooks/sheets/card-table-sheets';
 import {
   SessionClusterStrip,
@@ -41,7 +42,6 @@ import {
 import { usePublishCardTypesTaken } from '@/hooks/plan/card-types-taken';
 import { usePlanVoting } from '@/hooks/plan/usePlanVoting';
 import { useCanvasCovered, usePlanTabKind } from '@/hooks/plan/plan-cover-store';
-import { useSessionBarToolsWiring } from '@/components/session/useSessionBarToolsWiring';
 
 // How far the bottom-right cluster moves in and up over a covering board or Sheet: the cover's padding (12 px) and a
 // little more in, and past the element's bottom scrollbar up.
@@ -217,15 +217,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // cluster moves inside its frame.
   const canvasCovered = useCanvasCovered();
   const tabPlanKind = usePlanTabKind();
-  // A Session tab's action bar takes AI and Style while it is on screen, and Undo Last there stands for Undo and
-  // Redo (docs/specs/026-plan/session-tabs.md "The action bar").
+  // A Session tab offers neither AI nor Style, and Undo Last in its bar stands for Undo and Redo
+  // (docs/specs/026-plan/session-tabs.md "The action bar").
   const onSessionTab = tabPlanKind === 'session';
-  const toolsInBar = useSessionBarToolsWiring({
-    on: onSessionTab && !zenMode,
-    aiOpen: activeDockPanel === 'plan-ai',
-    onAi: (button) => handleDockButtonClick('plan-ai', button, true),
-    onStyle: onOpenCanvasTheme,
-  });
   // A Board tab's board, for the cluster's Configure (plan-board.md "Configure").
   const configurableBoard = useConfigurableBoard();
   // Configure's screen (docs/specs/026-plan/plan-board.md "Configure"), over the board it sets up.
@@ -242,11 +236,20 @@ export function CanvasChrome(props: CanvasChromeProps) {
     tabPlanKind !== 'dashboard' &&
     tabPlanKind !== 'form' &&
     tabPlanKind !== 'session';
-  const clusterInset = elementCovers
-    ? COVERED_CLUSTER_INSET
-    : canvasCovered && tabPlanKind === 'form' && !isMobile
-      ? FORM_CLUSTER_INSET
-      : NO_CLUSTER_INSET;
+  // Over a Session tab's foot off a phone, the cluster sits just above it, never on the action bar ("The action bar"):
+  // the foot ends 12px above the cluster's 16px corner offset (the canvas frame), so its height plus 4 leaves an 8px gap.
+  // Its own height goes back to the card, whose Details column then ends above it.
+  const sessionFoot = useSessionFootHeight();
+  const overSessionFoot = onSessionTab && sessionFoot > 0 && !isMobile;
+  const clusterRef = useRef<HTMLDivElement>(null);
+  usePublishSessionCluster(clusterRef, overSessionFoot);
+  const clusterInset = overSessionFoot
+    ? { x: 0, y: sessionFoot + 4 }
+    : elementCovers
+      ? COVERED_CLUSTER_INSET
+      : canvasCovered && tabPlanKind === 'form' && !isMobile
+        ? FORM_CLUSTER_INSET
+        : NO_CLUSTER_INSET;
   // Plan's Timer and Vote, only for a board made for voting (or a session running), never on a Dashboard.
   const planVoting = usePlanVoting(elements, !!props.tabVote || !!props.sessionTools?.timer);
   const stripTools = sessionStripTools(planVoting);
@@ -256,7 +259,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const tabShowsCards = useTabShowsCards(elements);
   // Beside the Session strip on a phone the AI button joins the folded Plan strip's menu, so a voting board's cluster
   // stays one row (docs/specs/026-plan/plan-ai.md "The button"). Only an editor has that menu (Card Types).
-  const aiFolds = planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !toolsInBar;
+  const aiFolds = planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !onSessionTab;
   // The card types the tab's boards take, so the palette greys out a card tile none would take (plan-mode.md).
   usePublishCardTypesTaken(elements);
   // Panel elements + their wiring live in useCanvasChromePanels.
@@ -397,6 +400,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
         above them (docs/specs/007-editor/editor-app.md). */}
       <div
+        ref={clusterRef}
         // Zen keeps the zoom controls as its one way back out.
         data-zoom-cluster=""
         data-region="controls"
@@ -469,7 +473,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
             ) : null}
             {/* The AI button (docs/specs/026-plan/plan-ai.md "The button"): left of the Plan strip, on a Board,
               Sheet, Form or Dashboard tab. */}
-            {!zenMode && tabPlanKind && !aiFolds && !toolsInBar ? (
+            {!zenMode && tabPlanKind && !aiFolds && !onSessionTab ? (
               <PlanAiButton
                 open={activeDockPanel === 'plan-ai'}
                 onToggle={(button) => handleDockButtonClick('plan-ai', button, true)}
@@ -527,7 +531,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
               pass no handler), one strip in every mode: see LayersThemeStrip. */}
             {!zenMode ? (
               <LayersThemeStrip
-                onOpenTheme={toolsInBar ? undefined : onOpenCanvasTheme}
+                onOpenTheme={onSessionTab ? undefined : onOpenCanvasTheme}
                 onConfigure={
                   configurableBoard
                     ? () => {

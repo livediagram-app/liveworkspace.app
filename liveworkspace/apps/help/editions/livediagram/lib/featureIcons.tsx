@@ -340,6 +340,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3 9h18M9 21V9" />
     </Glyph>
   ),
+  // Words becoming a diagram: two lines of a prompt, an arrow, and a box with a sparkle on it.
+  'draw-with-ai': (
+    <Glyph>
+      <path d="M3 5h7M3 9h5" />
+      <path d="M11 12l3 3-3 3" />
+      <rect x="15" y="11" width="6" height="8" rx="1" />
+      <path d="M18 3v4M16 5h4" />
+    </Glyph>
+  ),
   'event-storming-boards': (
     <Glyph>
       <rect x="2.5" y="4" width="8" height="8" rx="1" transform="rotate(-4 6.5 8)" />

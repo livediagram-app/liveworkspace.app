@@ -117,3 +117,6 @@ export { lazyPanel, type LazyPanel } from '@liveworkspace/ui/lazy-panel';
 // Everything above is this product's own. The design system every liveworkspace app shares (buttons,
 // fields, dialogs, menus, hints, the optical primitives and the hooks they use) is @liveworkspace/ui.
 export * from '@liveworkspace/ui';
+
+// The landing page tour's events (liveworkspace/docs/specs/006-media/tours.md "Telemetry").
+export { INTRO_TELEMETRY } from './intro-telemetry';

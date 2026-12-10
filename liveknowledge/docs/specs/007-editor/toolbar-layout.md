@@ -11,14 +11,14 @@ someone is on, each opening a flyout of its tiles:
  ☰ ⬡|✎   ┌────────────────────────────────────────────────────────────────────────┐
  │        │ [↖ ▾] │ Shapes Write │ Concepts Components │ Icons Media … │ [🔍] │
  ▼        └────────────────────────────────────────────────────────────────────────┘
- Explorer            (Undo/Redo, Slides, Contents, zoom: the bottom-right cluster)
+ Explorer            (Undo/Redo, zoom: the bottom-right cluster)
 ```
 
 - **Top left, before the strip: the menu button**, in a card of its own. On a phone that card sits at the far left of the strip's row, the strip beside it (below). In a workspace
   workbench frame, which has no Explorer button, the card holds **Back** instead
   ([Workbench embeds](../013-workspace/workbench-embeds.md#what-renders)).
 - **Left: the selection mode.** The canvas-tool picker (Select / Hand /
-  Format / Laser / Spotlight / Zen, [Tile grids for the palette dropdowns](../004-interface-design/dropdown-tile-grid.md))
+  Format / Zen, [Tile grids for the palette dropdowns](../004-interface-design/dropdown-tile-grid.md))
   as a compact icon trigger, opening the banded tile grid.
 - **Then the category bar** ("The category bar"). Its tiles are the Palette's tiles (`palette-tile-defs`, arranged
   by the page kind's palette layout, [Pages](pages-mode.md) "The palette's kind"), rendered by the shared
@@ -42,12 +42,8 @@ under the pointer as a category is switched.
 - **No Popular.** With every category one press away, a pick from across them adds nothing, so no layout has one.
 - **No Build.** The bar has no Build category: the
   Stack sits in Components and the Timeline and Table in Data and Concepts.
-- **The bars**, by page kind (`palette-layouts.ts`):
-
-  | Page kind            | Bar                                                        |
-  | -------------------- | ---------------------------------------------------------- |
-  | Infographic (Design) | Shapes, Write · Concepts, Components · Icons, Media · Data |
-  | Slide                | Write, Shapes, Media · Data, Concepts, Components · Icons  |
+- **One bar** (`PALETTE_LAYOUT`, `palette-layouts.ts`): Shapes, Write, Concepts (with the Sankey) and Icons (with
+  the stickers). There is no bar per page kind.
 
 - **Names fit or go.** The bar shows its names while the strip, named, fits the room the centred strip may take
   (the editor's width less the top-left menu card, measured, on both sides); otherwise the glyphs alone
@@ -252,9 +248,9 @@ The Explorer's header has its own **⋯** menu: New Document and Open Explorer, 
 (**Share** and **Export**), then the app's rows (Search, Settings and the like). It has no Webhooks row: what is left
 of a webhook is a connection, on the Connections tab inside [Automations](../013-workspace/automations.md).
 
-Collaborate, Slides and Contents open as **popovers over their bottom-row
-buttons** ([Editor app](editor-app.md)): they are not corner panels. Every
-other panel (AI, the minimap and the tool panels) docks in its corner
+Collaborate opens as a **popover over its bottom-row
+button** ([Editor app](editor-app.md)): they are not corner panels. Every
+other panel (AI and the tool panels) docks in its corner
 ([Panel docking](panel-docking.md)). The popovers render outside
 the corner layer, since a popover positions against the canvas and a corner stack would move it.
 A popover opening up from a bottom-row button grows no higher than 8 px under a
@@ -320,7 +316,6 @@ panels in their corners, the bottom-row popovers over their buttons. What change
   short for the Explorer to be any use. The strip starts at the left gutter in the menu card's
   place, still swiping. Turning the phone upright brings the button back ([A phone held
   sideways](editor-app.md#a-phone-held-sideways)).
-- The minimap stays off ([Minimap](../008-canvas/minimap.md)).
 
 ## Layout details
 
@@ -401,7 +396,7 @@ panels in their corners, the bottom-row popovers over their buttons. What change
   (`useStripCrowdsCorners`, re-checked as panels dock and the window
   resizes), the top corner stacks start below the strip, 68px down, exactly
   as they always do on a phone. Otherwise they keep their inset. Without it
-  a docked panel (the Laser panel, say) sat under the strip's right end and
+  a docked panel (the Format panel, say) sat under the strip's right end and
   could not be reached.
 - **Undo / Redo stay where they are**, in the bottom-right dock.
 - **A phone's toolbar items keep their size** (`PHONE_TOOLBAR_ITEMS`): 36px, the bottom-right

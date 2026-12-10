@@ -205,6 +205,13 @@ export const COLLABORATE_SETTINGS = settingsStack(
       'Hide Participant Cursors',
       'Other people\u2019s cursors hidden or shown, for this device.',
     ),
+    toggle(
+      'UI',
+      'HighlightPeerChangesOn',
+      'HighlightPeerChangesOff',
+      'Highlight Others\u2019 Changes',
+      'Other people\u2019s and agents\u2019 changes highlighted where they land, or not.',
+    ),
   ],
 );
 

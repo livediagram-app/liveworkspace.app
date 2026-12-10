@@ -461,8 +461,10 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
     Trash or Archived. An app acting for a person sees its own app's pins only.
   - `live`: Live Now, `[{item, editedAt, editor, call}]`, the live items in the person's own space and each team's
     (never a link's, never Archived), in `app` when asked, whose `updatedAt` is within the last M minutes, the latest
-    first, at most `LIVE_NOW_MAX` (12). `editor` is the actor of the item's newest `edited` event (`{id, name}`, id null
-    once their account is closed), or null with none. Each scope walks `items_live_app` (`items_live`) newest first
+    first, at most `LIVE_NOW_MAX` (12). `editor` is the actor of the item's newest `edited` event (`{id, name, agent?}`, id
+    null once their account is closed; `agent` the agent that wrote for them through MCP or the CLI, read from that
+    event's detail, left out for a person's own edit), or null with none. `name` is the one the app sent with the
+    event, null when it sent none (the Explorer names the id from its people store). Each scope walks `items_live_app` (`items_live`) newest first
     and stops at 12; the scopes go in as one `json_each` parameter.
   - `calls`: `{[itemId]: {people, names, link}}` for every item in the answer (the page, `mostUsed`, `newest`, the
     pins and Live Now) with a live call about it or in it (a call's Space): as `GET /items/:id/calls` answers it,
@@ -1155,6 +1157,20 @@ its team when it has one, else its owner.
 `{scopes: [{id, team, owner}]}` for those of the ids that are items of the calling app, in the Trash or not; an id
 it does not know, or another app's, is left out. Read only.
 
+`POST /app/items/:id/embed-scopes` takes `{ids}` (1 to 100 item ids of any app, `ITEM_SCOPES_MAX`) with the app's key,
+`:id` an item of the calling app (another app's is 403 `wrong_app`, an unknown one 404), and answers
+`{items: [{id, updatedAt}]}`: those of the ids that stand in `:id`'s own scope, out of the Trash: the same team when
+`:id` is a team's, else a personal item of the same owner, each with its last change. Nothing else of them is told (no
+owner, team or app), and an id it does not know is left out, as is `:id` itself. Read only. It is how a published
+knowledgebase decides which embedded files' pictures its public pages may show, and when a shown one changed
+([live-embeds.md "Snapshots"](live-embeds.md#snapshots-exports-copies-and-community)).
+
+The media service asks the same rule for one file before it draws that file's picture for the host's app
+([previews.md "An embedded file's picture"](../006-media/previews.md#an-embedded-files-picture)):
+`POST /internal/embed-items {app, host, id}` with its `INDEX_KEY_MEDIA` answers
+`{item: {id, app, title, updatedAt, empty}}` when `id` stands in `host`'s scope and `host` is `app`'s, and `404`
+otherwise (no such host or item, another app's host, or out of scope: all the same). Read only.
+
 ## The migration's handoff
 
 For a browser's Local only documents from the old livediagram.app ([docs/migration.md](../../../../docs/migration.md)
@@ -1419,8 +1435,10 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   the index once the choice has rested 200 ms and kept, at most 64; an editor's thumbnail draws another app's item
   with no picture as the neutral box with that app's mark, `OtherAppThumbnail` from
   `@liveworkspace/explorer/other-app-thumbnail`, never its own app's empty sketch, as the Explorer page's preview
-  shows its icon), then the thread, the action's note or the
-  form's responses, and a reply field where Reply is offered.
+  shows its icon); for a Plan card's row (a card's thread, a card assigned to the reader) the card itself in that
+  frame, drawn from the row at once and filled in by the host's `InboxActions.loadCard`, the item's thumbnail when
+  the card can't be read ([inbox-reading.md "The picture"](inbox-reading.md#the-picture-the-card-itself-not-its-board));
+  then the thread, the action's note or the form's responses, and a reply field where Reply is offered.
 - **The header's own doors.** An app may add quiet glyph buttons to the Inbox's header, beside the filter, through
   the host's `InboxHost.headerActions` (`{ id, label, icon, onClick }`, each a header icon button named by its label
   and tooltip): in the editor's panel in the panel's header row, on the page in the pane header. liveplanner's

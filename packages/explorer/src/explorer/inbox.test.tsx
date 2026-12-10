@@ -306,13 +306,13 @@ describe('the filter dropdown', () => {
     expect(filterSelect().value).toBe('all');
   });
 
-  // Work Tracker 1404: the Inbox is every app's whatever the Explorer's app filter, which its header leaves out.
-  it('lists every app’s rows with the app filter on this app, and draws no app filter', async () => {
+  // Work Tracker 1404: the Inbox is every app's, as every list in the Explorer is.
+  it('lists every app’s rows in an app, and draws no app filter', async () => {
     const index = everyKind();
     index.inbox.threads.push(
       thread({ app: 'livediagram', itemId: 'canvas-1', elementId: 'x', itemTitle: 'Canvas' }),
     );
-    renderInbox(index, { filter: 'app' });
+    renderInbox(index);
     await screen.findByRole('listbox');
     expect(index.calls.filter((c) => c.method === 'inbox').map((c) => c.args[0])).toEqual([{}]);
     expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
@@ -889,7 +889,7 @@ describe('reading', () => {
         {...over}
       />
     );
-    view.rerender(at({ inbox: { onTelemetry: second }, filter: 'all', onFilterChange: vi.fn() }));
+    view.rerender(at({ inbox: { onTelemetry: second }, viewerId: 'user_me' }));
     expect(opened(first)).toHaveLength(1);
     expect(opened(second)).toHaveLength(0);
     view.rerender(at({ inbox: { onTelemetry: second }, view: { kind: 'trash' } }));

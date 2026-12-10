@@ -178,7 +178,7 @@ describe('a board in a Dashboard slot', () => {
       presetSetup('kanban').columns.length,
     );
     expect(screen.getByText('Write the plan')).toBeTruthy();
-    expect(screen.getAllByLabelText(/of a WIP limit of 3/).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/of 3 max/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('1 card')).toBeTruthy();
     // Add Card is each column head's +, not a row under the cards.
     expect(screen.getByRole('button', { name: 'Add a card to To Do' })).toBeTruthy();
@@ -199,21 +199,32 @@ describe('a board in a Dashboard slot', () => {
     ).toBe(true);
   });
 
-  it('adds a card from a column head, at the foot of that column, opened to be named', () => {
+  it('adds a card from a column head through its title box, at the foot of that column (Work Tracker 1642)', async () => {
     const value = plan();
     draw({ dashboard: true, value });
     fireEvent.click(screen.getByRole('button', { name: 'Add a card to To Do' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Task/ }));
+    const box = await screen.findByRole('textbox', { name: 'Card title in To Do' });
+    expect(document.activeElement).toBe(box);
+    fireEvent.change(box, { target: { value: 'From the slot' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
     expect(value.addItem).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'task', status: 'todo', after: 'i1' }),
+      expect.objectContaining({
+        type: 'task',
+        status: 'todo',
+        after: 'i1',
+        fields: expect.objectContaining({ title: 'From the slot' }),
+      }),
     );
-    expect(value.openNewItem).toHaveBeenCalled();
-    // Pressed again while open, the + closes its menu.
+    // Added, not opened: the box stays for the next.
+    expect(value.openNewItem).not.toHaveBeenCalled();
+    expect(value.openItem).not.toHaveBeenCalled();
+    // Another column's + moves the box there, lit while it is open.
     const plus = screen.getByRole('button', { name: 'Add a card to Backlog' });
+    fireEvent.pointerDown(plus);
     fireEvent.click(plus);
     expect(plus.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(plus);
-    expect(plus.getAttribute('aria-expanded')).toBe('false');
+    expect(await screen.findByRole('textbox', { name: 'Card title in Backlog' })).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Card title in To Do' })).toBeNull();
   });
 
   it('opens a card on a click, for every role', () => {

@@ -16,14 +16,15 @@ describe('the Library on liveworkspace.app', () => {
     const pages = ['gallery', 'spaces', 'walkthroughs'];
     expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual(pages);
     expect(Object.keys(libraryHosts('livedocuments')).sort()).toEqual(pages);
-    // Images are in every app (Work Tracker 1572): liveplanner, whose API keeps none, reads them through another's.
+    // Images are in every app (Work Tracker 1572), each read from its own API (Work Tracker 1612: liveplanner's read
+    // livediagram's, which refused liveplanner's token).
     expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual(pages);
     expect(libraryHosts('livediagram').gallery).toBe(libraryHosts('livediagram').gallery);
     const fetch = vi.fn(async () => Response.json({ images: [] }));
     vi.stubGlobal('fetch', fetch);
     await libraryHosts('liveplanner').gallery!.list();
     const [url] = fetch.mock.calls[0] as unknown as [string];
-    expect(url).toMatch(/livediagram.*\/api\/images$/);
+    expect(url).toMatch(/liveplanner.*\/api\/images$/);
     vi.unstubAllGlobals();
   });
 

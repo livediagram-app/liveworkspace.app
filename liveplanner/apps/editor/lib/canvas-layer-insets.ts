@@ -190,7 +190,13 @@ export function phoneRow(
 
 // Where a maximised or tab-filling element sits: its insets, and its header band when there is room for one, or the
 // row it shares with the menu on a phone (either way the top inset is then 0: the header holds the top row).
-export type CanvasLayout = { insets: LayerInsets; band: HeaderBand | null; row?: PhoneRow | null };
+// `banner`: a top-centre banner is showing, and the top inset clears it as well as the top row.
+export type CanvasLayout = {
+  insets: LayerInsets;
+  band: HeaderBand | null;
+  row?: PhoneRow | null;
+  banner?: boolean;
+};
 export const NO_LAYOUT: CanvasLayout = { insets: NO_INSETS, band: null };
 
 const STRIP_SELECTOR = '[data-toolbar-palette]:not(.hidden)';
@@ -283,7 +289,7 @@ export function measureCanvasChrome(
     if (withBand) memo.banded = false;
     const height = area.bottom - area.top;
     const top = Math.round(Math.min(Math.max(insets.top, banners), height * MAX_INSET_SHARE));
-    return { insets: { ...insets, top }, band: null };
+    return { insets: { ...insets, top }, band: null, banner: true };
   }
   if (!withBand) return { insets, band: null };
   const phoneView = typeof window !== 'undefined' && window.innerWidth <= PHONE_VIEW_MAX_PX;
@@ -315,6 +321,7 @@ export function sameLayout(a: CanvasLayout, b: CanvasLayout): boolean {
   const ra = a.row ?? null;
   const rb = b.row ?? null;
   return (
+    !!a.banner === !!b.banner &&
     sameInsets(a.insets, b.insets) &&
     (a.band === b.band ||
       (!!a.band &&

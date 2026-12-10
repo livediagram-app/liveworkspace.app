@@ -2,6 +2,8 @@ import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction 
 import type { Tab } from '@livehuddle/document';
 import { apiLoadDocument, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
+import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
+import { startClosedKeys } from '@/components/start/start-closed-key';
 import { rebaseLocalEdits } from './rebase-local-edits';
 import {
   applyTabList,
@@ -108,6 +110,8 @@ export function useRoomResync(opts: {
           // by the meta path, not the content fetch.
           return next ? { ...next, folder: t.folder, folderColor: t.folderColor } : t;
         });
+      // A list that took every saved tab away opens no start over the session, as the op's (room-op-receive.ts).
+      if (list) closeStartsOnReplacedTabs(savedTabs, list.tabs, startClosedKeys);
       // The list first, as a peer's `document-meta` op is applied (useRoomConnection): a tab added or deleted here
       // and not saved yet stays as it is here.
       applyRemoteTabs((prev) =>

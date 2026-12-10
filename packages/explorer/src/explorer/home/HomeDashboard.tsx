@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { Button } from '@liveworkspace/ui';
 import { addedWidgetOf, type HomeLayout, type HomeWidgetId } from '@liveworkspace/index-client';
+import { useNamedEditors } from '../../data/names';
 import type { ShownItem } from '../../data/overlay';
 import { useItemList } from '../../data/useItemList';
 import { homeOpenedLoader } from '../../data/viewLists';
@@ -44,7 +45,7 @@ import {
   stepWidget,
 } from './dashboard';
 import { DashPanel } from './DashPanel';
-import type { LiveInfo } from './HomeItem';
+import { editorWords, type LiveInfo } from './HomeItem';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from './home-icons';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
@@ -141,8 +142,7 @@ function usePaneWidth<T extends HTMLElement>() {
 }
 
 export function HomeDashboard() {
-  const { client, app, filter, overlay, epoch, onHome, viewerId, folders, inboxHost } =
-    useExplorer();
+  const { client, app, overlay, epoch, onHome, viewerId, folders, inboxHost } = useExplorer();
   const { ref, width } = usePaneWidth<HTMLDivElement>();
   useEffect(() => {
     void loadContinue();
@@ -156,15 +156,14 @@ export function HomeDashboard() {
   const single = width < SINGLE_BELOW;
   const phone = width < PHONE_BELOW;
   const beforeMax = width >= BEFORE_FROM ? HOME_BEFORE_MAX : 0;
-  const showApp = filter === 'all';
 
   // Home's one read: Recent's page carries Most Used, New and the dashboard (`dash`) in the same request.
   const recentLoad = useMemo(
-    () => homeOpenedLoader(client, app, filter, undefined, undefined, HOME_READ_MORE),
-    [client, app, filter],
+    () => homeOpenedLoader(client, undefined, undefined, HOME_READ_MORE),
+    [client],
   );
   const recent = useItemList({
-    key: `home-recent:${filter}`,
+    key: 'home-recent',
     load: recentLoad,
     overlay,
     belongs: notHidden,
@@ -172,6 +171,8 @@ export function HomeDashboard() {
   });
   const made = useHomeNew();
   const dash = useHomeDash();
+  // Live Now's editors by name: the index keeps only their ids (one-explorer.md "Live Now").
+  const liveRows = useNamedEditors(dash.live);
   const layoutState = useHomeLayout(dash.layout, dash.answered);
   const { live: local } = useThisBrowserItems();
   const pinsStore = usePins();
@@ -214,7 +215,8 @@ export function HomeDashboard() {
   );
   const nameOf = (id: HomeWidgetId) => widgetName(id, folderName);
 
-  // Recent takes only what it shows, so Most Used and Live Now below it still fill: the widget says how many fit.
+  // Recent takes only what it shows, so Most Used below it still fills: the widget says how many fit. Live Now claims
+  // before both (dashboard.ts claimOrder).
   const [recentFit, setRecentFit] = useState<number | null>(null);
   const fitChanges = useRef(0);
   const onRecentFit = useCallback((n: number) => {
@@ -248,7 +250,7 @@ export function HomeDashboard() {
     return homeDashboard({
       activity: activityOf<ShownItem | (typeof local)[number]>(opened, madeShown),
       pins,
-      live: dash.live,
+      live: liveRows,
       used: used.sort((a, b) => (b.useOpens ?? b.useDays ?? 0) - (a.useOpens ?? a.useDays ?? 0)),
       layout,
       beforeMax,
@@ -262,7 +264,7 @@ export function HomeDashboard() {
     made.error,
     made.shown,
     pins,
-    dash.live,
+    liveRows,
     layout,
     beforeMax,
     recentFit,
@@ -270,20 +272,22 @@ export function HomeDashboard() {
     usedMax,
   ]);
 
-  // The red Live mark: a live call, or an edit by someone else in the past hour.
+  // The red Live mark: a live call, or an edit in the past hour by someone else or by an agent (the person's own too).
+  const calls = dash.calls;
   const liveOf = useMemo(() => {
-    const edited = new Map(
-      dash.live
-        .filter((l) => l.editor && l.editor.id !== viewerId)
-        .map((l) => [l.item.id, l] as const),
-    );
+    const edited = new Map<string, LiveInfo>();
+    for (const l of liveRows) {
+      if (!l.editor) continue;
+      const { who, face, mine } = editorWords(l.editor, viewerId);
+      if (mine && !l.editor.agent) continue;
+      edited.set(l.item.id, { kind: 'edited', name: who, face, at: l.editedAt });
+    }
     return (id: string): LiveInfo | null => {
-      const call = dash.calls[id];
+      const call = calls[id];
       if (call && call.people > 0) return { kind: 'call', ...call };
-      const l = edited.get(id);
-      return l ? { kind: 'edited', name: l.editor?.name ?? null, at: l.editedAt } : null;
+      return edited.get(id) ?? null;
     };
-  }, [dash.live, dash.calls, viewerId]);
+  }, [liveRows, calls, viewerId]);
 
   const loading = recent.loading || made.loading;
   const failed = !recent.loading && Boolean(recent.error);
@@ -424,7 +428,6 @@ export function HomeDashboard() {
             recent={parts.recent}
             look={look}
             elastic={two && last}
-            showApp={showApp}
             editBar={editBar}
             loading={loading}
             liveOf={liveOf}
@@ -447,9 +450,9 @@ export function HomeDashboard() {
             live={parts.live}
             loading={dash.loading}
             look={look}
-            showApp={showApp}
             viewerId={viewerId}
             steady={steady}
+            twoLine={look === 'narrow' && !phone}
             editBar={editBar}
             className={`h-full ${ring}`}
           />
@@ -462,7 +465,6 @@ export function HomeDashboard() {
             used={parts.used}
             loading={loading}
             look={look}
-            showApp={showApp}
             steady={steady}
             editBar={editBar}
             onPick={onHome ? pickFrom('MostUsed') : undefined}
@@ -552,7 +554,6 @@ export function HomeDashboard() {
                   failed={dash.error && pins.length === 0}
                   onRetry={dash.retry}
                   liveOf={liveOf}
-                  showApp={showApp}
                   small={phone}
                   draggable={!single}
                   suggest={

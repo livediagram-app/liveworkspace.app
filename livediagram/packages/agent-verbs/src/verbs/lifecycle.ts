@@ -2,6 +2,7 @@
 // document is compiled by POST /api/documents and a new tab is a `replace` changeset on a new tab id (CLI58,
 // CLI75), so the CLI never writes a tab whole; names change through their own routes.
 
+import { firstTabTheme } from '@liveworkspace/agent-verbs/tab-theme';
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
@@ -19,13 +20,15 @@ import { answerText, submitChangeset, writeFlags, type WriteFlags } from '../wri
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
 import { documentOf } from './shared';
+import { askedLook, dressed, drawFlags, elementsTab, laidOut, lookFlags, lookOf } from './new-tab';
+import { tabsOfFile } from './new-tabs-file';
 
 const docArg = z.string().describe('A name, id prefix or livediagram URL');
 const sourceFlags = {
   file: z
     .string()
     .optional()
-    .describe('A graph, Mermaid, PlantUML or elements file to fill it from, or - for stdin'),
+    .describe('A graph, Mermaid, PlantUML or elements file, or - for stdin'),
   template: z.string().optional().describe('A template kind to build it from'),
 };
 
@@ -86,7 +89,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints its ref, name and link.',
+    'Creates a document with one tab from -f (a graph, Mermaid, PlantUML or elements) or --template, empty without either, or with several from --tabs. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
@@ -95,20 +98,53 @@ export const documentCreate = defineVerb({
       .optional()
       .describe('The first tab\u2019s name; the document\u2019s name by default'),
     ...sourceFlags,
+    tabs: z
+      .string()
+      .optional()
+      .describe('A JSON file of tabs, each { name, graph | mermaid | elements | template }'),
+    ...lookFlags,
+    ...drawFlags,
   }),
   output: lineOutput,
   run: async (ctx, input) => {
     const id = ctx.newId();
-    const source = await replaceSourceOf(
-      ctx,
-      input,
-      `livediagram document create ${JSON.stringify(input.name)}, then livediagram edit`,
-    );
-    const { theme: _t, layout: _l, name: _n, ...tabSource } = source;
-    const tab = { id: ctx.newId(), name: input.tab ?? input.name, ...tabSource };
+    const hint = `livediagram document create ${JSON.stringify(input.name)}, then livediagram edit`;
+    if (
+      input.tabs !== undefined &&
+      (input.file !== undefined || input.template !== undefined || input.tab !== undefined)
+    )
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: 'give --tabs, or --tab with -f or --template, not both',
+        hint,
+      });
+    // One tab from -f or --template, or several from --tabs, each as create_document takes it.
+    const single = input.tabs === undefined ? await replaceSourceOf(ctx, input, hint) : undefined;
+    const given = single
+      ? [{ name: input.tab ?? single.name ?? input.name, body: single, own: false }]
+      : await tabsOfFile(ctx, input.tabs!);
+    // A `{ replace }` file's own look and layout count, the flags winning.
+    const asked = askedLook(input, single);
+    const look = lookOf(ctx, asked, given);
+    const seeded = given.map(({ name, body, own }) => {
+      const tabId = ctx.newId();
+      const chosen = body.template !== undefined ? look.template : look.drawn;
+      // A tab of --tabs that names its theme keeps it, as create_document's do.
+      const theme = own && body.theme ? body.theme : chosen.theme;
+      const ready = dressed(laidOut(ctx, body, input, name), {
+        ...chosen,
+        ...(theme ? { theme } : {}),
+      });
+      // Elements asked to be laid out or dressed are compiled here; the api seeds the rest as they come.
+      if (ready.elements && (ready.layout || ready.theme || ready.finish || ready.font))
+        return elementsTab(tabId, name, ready);
+      const { layout: _l, name: _n, ...seed } = ready;
+      return { id: tabId, name, ...seed };
+    });
     const { document } = await ctx.api.json<DocumentResponse>('/documents', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab] }),
+      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: seeded }),
     });
     const tabs = document.tabs.length;
     return {
@@ -122,7 +158,7 @@ export const documentCreate = defineVerb({
     positionals: ['name'],
     flags: { file: { short: 'f' } },
     examples: [
-      'livediagram document create "Shop" -f arch.json',
+      'livediagram document create "Shop" -f arch.json --style auto',
       'livediagram document create "Retro" --template start-stop-continue',
     ],
     prints: '+ document <ref> "<name>" · <n> tabs · <link>',
@@ -269,7 +305,7 @@ export const documentRestore = defineVerb({
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
         ),
-        hint: 'livediagram api GET /trash',
+        hint: 'livediagram document ls --trash',
       });
     const [doc] = matches;
     await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });
@@ -291,7 +327,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    'Adds a tab as one changeset, filled from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
@@ -302,9 +338,14 @@ export const tabAdd = defineVerb({
       .min(1)
       .max(TAB_FOLDER_NAME_MAX)
       .optional()
-      .describe('A tab folder to put it in: an existing name joins it, a new name starts one'),
+      .describe('A tab folder to file it in, started if new'),
     ...sourceFlags,
-    ...writeFlags,
+    ...lookFlags,
+    ...drawFlags,
+    // A new tab has no revision to base on, so no --base or --strict.
+    dryRun: writeFlags.dryRun,
+    summary: writeFlags.summary,
+    waitHeld: writeFlags.waitHeld,
   }),
   output: z.object({
     text: z.string(),
@@ -318,6 +359,23 @@ export const tabAdd = defineVerb({
       input,
       `livediagram tab add ${JSON.stringify(input.doc)} ${JSON.stringify(input.name)}, then livediagram edit`,
     );
+    const asked = askedLook(input, source);
+    // No theme or look named: the document's own, so the tab matches the others.
+    const theme =
+      asked.theme === undefined && asked.style === undefined
+        ? await firstTabTheme(
+            ctx.api,
+            `/documents/${encodeURIComponent(document.id)}`,
+            document.tabs,
+          )
+        : undefined;
+    const look = lookOf(ctx, theme ? { ...asked, theme } : asked, [
+      { name: input.name, body: source },
+    ]);
+    const body = dressed(
+      laidOut(ctx, source, input, input.name),
+      source.template !== undefined ? look.template : look.drawn,
+    );
     const target = {
       documentId: document.id,
       tabId: ctx.newId(),
@@ -328,7 +386,7 @@ export const tabAdd = defineVerb({
     const response = await submitChangeset(
       ctx,
       target,
-      { replace: { ...source, name: input.name } },
+      { replace: { ...body, name: input.name } },
       { ...(input as WriteFlags), base: 0 },
     );
     // Reverting the changeset takes the tab's elements back but leaves the tab, so the footer names what removes it.
@@ -357,8 +415,7 @@ export const tabAdd = defineVerb({
       'livediagram tab add "Auth flow" Details -f detail.mmd',
       'livediagram tab add 3f9c Risks --template swot',
     ],
-    prints:
-      '+ tab <id> "<name>", the result lines, then the revision, lint verdict and the tab rm that undoes it',
+    prints: '+ tab <id> "<name>", the result lines, then the tab rm that undoes it',
   },
 });
 

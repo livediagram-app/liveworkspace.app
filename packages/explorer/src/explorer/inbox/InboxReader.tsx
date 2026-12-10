@@ -22,10 +22,10 @@ import {
   useRef,
   useState,
 } from 'react';
-import { APP_KINDS, levelAtLeast } from '@liveworkspace/index-client';
+import { APP_KINDS, cardNumber, levelAtLeast } from '@liveworkspace/index-client';
 import { BackBar, Button, Tooltip, isComposingKey } from '@liveworkspace/ui';
 import { HeaderIconButton } from '../../ui/HeaderIconButton';
-import type { InboxComment, InboxVerb } from '../../types';
+import type { InboxCardPreview, InboxComment, InboxVerb } from '../../types';
 import {
   CheckIcon,
   EyeIcon,
@@ -43,6 +43,7 @@ import { useExplorer } from '../context';
 import { ThisBrowserPill } from '../ThisBrowser';
 import { entryFacts } from './InboxRows';
 import { BoundedCache, itemCache, useSettledRead } from './paneData';
+import { InboxCardFace } from './InboxCardPreview';
 import { firstName, type InboxEntry } from './sections';
 import { entryPlace, entryTarget, offeredVerbs } from './inbox-entry-place';
 import { Body, Byline } from './InboxReaderBody';
@@ -74,6 +75,17 @@ function threadCache(host: object): BoundedCache<InboxComment[] | null> {
   if (!c) {
     c = new BoundedCache();
     threadCaches.set(host, c);
+  }
+  return c;
+}
+
+// The cards read for the pane's picture, per host (inbox-reading.md "The picture").
+const cardCaches = new WeakMap<object, BoundedCache<InboxCardPreview | null>>();
+function cardCache(host: object): BoundedCache<InboxCardPreview | null> {
+  let c = cardCaches.get(host);
+  if (!c) {
+    c = new BoundedCache();
+    cardCaches.set(host, c);
   }
   return c;
 }
@@ -170,6 +182,19 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
     threadKey,
     actions ? threadCache(actions) : new BoundedCache(),
     target && loadThread ? (signal) => loadThread(target, signal) : null,
+  );
+
+  // A Plan card's row draws the card itself in the picture's frame (inbox-reading.md "The picture"): the card's own
+  // id, or the row's element on a row from before card threads.
+  const loadCard = actions?.loadCard;
+  const rowCard =
+    (entry.kind === 'Card' || entry.kind === 'CardThread') && !f.local ? entry.row.card : null;
+  const cardId = rowCard ? (rowCard.id ?? target?.elementId ?? null) : null;
+  const cardKey = cardId && loadCard && target ? `${entry.row.itemId}:${cardId}` : null;
+  const cardPreview = useSettledRead(
+    cardKey,
+    actions ? cardCache(actions) : new BoundedCache(),
+    target && cardId && loadCard ? (signal) => loadCard(target, cardId, signal) : null,
   );
 
   // An access request's verbs, the index's own (./AccessRequestPane).
@@ -427,7 +452,40 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           again, or open it in {site.name}.
         </p>
       ) : null}
-      {thumb ? (
+      {cardKey && rowCard ? (
+        <figure className="m-0">
+          {cardPreview === null && thumb ? (
+            <div
+              data-inbox-card-frame="thumb"
+              data-inbox-thumb=""
+              className={`${onBack ? 'h-52' : 'h-60'} overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 [&>*]:size-full`}
+            >
+              {thumb}
+            </div>
+          ) : (
+            <div
+              data-inbox-card-frame="card"
+              className={`${onBack ? 'h-52 p-3' : 'h-60 p-4'} flex items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800`}
+            >
+              <InboxCardFace
+                basics={{
+                  ref: cardNumber(rowCard),
+                  title: rowCard.title || 'Card',
+                  typeLabel: rowCard.typeLabel || 'Card',
+                  column: rowCard.column ?? null,
+                }}
+                preview={cardPreview}
+                glyph={inboxHost?.cardGlyph?.(rowCard.type)}
+                compact={Boolean(onBack)}
+              />
+            </div>
+          )}
+          <figcaption className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {f.item}
+            {f.where.length ? `, ${f.where.join(' › ')}` : ''}
+          </figcaption>
+        </figure>
+      ) : thumb ? (
         <figure className="m-0">
           <div
             data-inbox-thumb=""

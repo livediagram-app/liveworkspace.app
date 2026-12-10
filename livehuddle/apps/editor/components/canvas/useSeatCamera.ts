@@ -42,6 +42,8 @@ export function useSeatCamera(input: {
   active: boolean;
   // The seat you sit in (null standing, or in a seat you stand in).
   seatedOn: string | null;
+  // Which of its seats (your seat claim's index): moving to another seat of the same table frames that seat.
+  seatIndex?: number | null;
   poseStore: StateStore<AvatarPose>;
   elements: readonly Element[];
   mainRef: Ref<HTMLElement>;
@@ -58,12 +60,14 @@ export function useSeatCamera(input: {
   const homeRef = useRef<number | null>(null);
   // The seat camera moved the view off `homeRef` and has not yet put it back.
   const movedRef = useRef(false);
-  // The way in, once it started: the zoom it aims at, and `landed` once there (a zoom read before then is its own).
-  const inRef = useRef<{ set: number; landed: boolean } | null>(null);
+  // The way in, once it started: the zoom it aims at, `landed` once there (a zoom read before then is its own), and the
+  // seat it framed.
+  const inRef = useRef<{ set: number; landed: boolean; seat: string } | null>(null);
   const stopRef = useRef<() => void>(() => {});
   useEffect(() => () => stopRef.current(), []);
 
   const { active, seatedOn } = input;
+  const seatIndex = input.seatIndex ?? null;
   useEffect(() => {
     const l = latest.current;
     const set = (v: ViewPose) => {
@@ -114,9 +118,12 @@ export function useSeatCamera(input: {
     }
     // Sitting down again while a way out runs stops it where it is: the next way in starts from that view.
     if (movedRef.current && !inRef.current) stopRef.current();
-    // Seat to seat keeps the zoom from before the first, and a way in already run.
+    // Seat to seat keeps the zoom from before the first. The seat a way in already framed keeps it; another seat (of
+    // another piece, or of the same table) settles and frames its own view from there (Work Tracker 1608).
     if (homeRef.current === null) homeRef.current = l.viewportZoom;
-    if (inRef.current) return;
+    const seatKey = `${seatedOn}#${seatIndex ?? 0}`;
+    if (inRef.current?.seat === seatKey) return;
+    inRef.current = null;
     const sat = l.viewportZoom;
     const timer = window.setTimeout(() => {
       const now = latest.current;
@@ -141,7 +148,7 @@ export function useSeatCamera(input: {
         home,
       );
       if (!to) return;
-      const eased = { set: to.zoom, landed: false };
+      const eased = { set: to.zoom, landed: false, seat: seatKey };
       inRef.current = eased;
       movedRef.current = true;
       stopRef.current();
@@ -155,5 +162,5 @@ export function useSeatCamera(input: {
       );
     }, SEAT_CAMERA.settleMs);
     return () => window.clearTimeout(timer);
-  }, [active, seatedOn, latest]);
+  }, [active, seatedOn, seatIndex, latest]);
 }

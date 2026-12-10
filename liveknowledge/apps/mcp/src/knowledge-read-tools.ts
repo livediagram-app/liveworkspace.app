@@ -31,6 +31,7 @@ import {
   aiEditingFieldsOf,
 } from '@liveknowledge/agent-verbs';
 import { knowledgeApi } from './knowledge-client';
+import { changeNext } from './change-next';
 import { pageRowNamed } from './page-named';
 import { registerTool } from './tool-annotations';
 import { textResult } from './tool-helpers';
@@ -151,11 +152,12 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
       ...(page.icon ? { icon: page.icon } : {}),
       ...(page.labels ? { labels: page.labels } : {}),
       ...trustFieldsOf(page.trust),
+      direct_write: page.aiWrite === true,
       next:
         (page.leftOut > 0
           ? `${page.leftOut} characters of this page were left out: read_page again with heading (one of headings) for a section, or max_chars ${page.chars} for all of it. `
           : '') +
-        'suggest_edit proposes a change to this page; report_gap records a question it does not answer.',
+        `${changeNext(page.aiWrite === true, 'this page')} report_gap records a question it does not answer.`,
     });
   });
 
@@ -167,7 +169,7 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
     );
     return textResult({
       recorded: true as const,
-      next: 'Tell the user the knowledgebase does not cover this, and that the team has been told. create_page drafts the missing page if the user gives you the answer.',
+      next: 'Tell the user the knowledgebase does not cover this, and that the team has been told. create_page adds the missing page if the user gives you the answer.',
     });
   });
 }

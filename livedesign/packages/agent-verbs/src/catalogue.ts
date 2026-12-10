@@ -47,6 +47,7 @@ import {
 import { designArchive, designUnarchive } from './verbs/archive';
 import { tabLint, tabLs, tabView } from './verbs/tab';
 import { tabFolder } from './verbs/tab-folder';
+import { tabStyle } from './verbs/tab-style';
 import { pagesVerbs } from './verbs/pages';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
@@ -70,6 +71,7 @@ export const VERBS: readonly Verb[] = [
   tabDiff,
   tabAdd,
   tabRename,
+  tabStyle,
   tabFolder,
   tabRm,
   ...elementVerbs,

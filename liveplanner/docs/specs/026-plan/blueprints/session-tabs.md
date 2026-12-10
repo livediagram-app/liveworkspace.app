@@ -163,7 +163,7 @@ Files under `apps/editor/components/session/`: `SessionPage` (layout, lazy-loade
 `SessionSidebar`, `SessionProgress`, `SessionCard` (embeds `ItemPanelEmbedded`, wired by the board panel's own
 `components/plan/item-panel-wiring.ts`), `SessionActionBar`, `FillActionButton`, `SessionFacilitatorChip`,
 `SessionComplete`, `SessionSetupDialog` (+ `session-setup.ts`, pure, and `SessionHeroArt`), `SessionStartHost`
-(Start Planning's dialog), `session-kinds.tsx` (per-kind looks), `session-chime.ts`, `useSessionRun.ts` (the room's
+(Start Planning's dialog, passing `renames` while the tab keeps its default name), `session-kinds.tsx` (per-kind looks), `session-chime.ts`, `useSessionRun.ts` (the room's
 card and outcomes), `useSessionFacilitator.ts` (the baton), `useSessionTimebox.ts` (the clock and chime) and
 `useSessionKeys.ts` (each outcome's key, J, K). `session-kind-parts.ts` names which parts a kind's tally adds;
 Sprint Planning's live in `planning/`: `PlanningTally` (the meter under the progress bar), `EstimateStrip` (the chips
@@ -180,18 +180,32 @@ Link chips), `FeedbackStrip` (the text box, Add Feedback, the count), `FollowUpD
 `review-feedback.ts`, `useReviewRun.ts` (feedback, presenter and follow-up writes) and `useReviewParts.tsx`, which
 composes them for `SessionPage` (the demo and feedback strips, Follow-up and its dialog, the N key, a row's presenter
 `PersonDisc` aside, a decided card's follow-up count and the Session Complete summary).
+The set-up dialog's parts live in `setup/`. `SessionSetupDialog` is the workbench `Dialog` (`size="3xl"`,
+`phoneSheet="tall"`, a steady `sm:h-[min(53.25rem,calc(100dvh-2rem))]`) holding `HeroDialogHeader` (its subtitle the
+kind's `setupLine`, or its shorter `setupShort` below `sm`; in Session Settings from `settingsLine`), the shared `DialogTabs` (Set-up and Queue, below `sm` only), the set-up pane
+(scrolling) and the queue pane (`QueuePane`, a `complementary` region beside it from `lg`, the Queue tab's panel on a
+phone, hidden between), `QueueBar` (between `sm` and `lg`: a disclosure button over the set-up's foot opening
+`QueueList` in place) and a footer (its line, a secondary Cancel and the primary `Button`, stacked on a phone). The
+groups: `SetupGroup` (a `section` headed by an `h3` with its lucide glyph: Cards `lucideLayers`, Order
+`lucideArrowUpDown`, People Order `lucideListOrdered`, Outcomes `lucideRoute`, Limits `lucideTimer`; its hint; and
+the **Changed** tag), `StageChecklist` (native tick boxes in a bordered two-column grid, a count on each row, a dot on
+a changed one, an error outline and `role="alert"` line with nothing ticked), `OrderGroup` (`SortRow`: a
+`grid-cols-[4.5rem_minmax(0,1fr)_9.5rem]` of label, field `Select` and direction `Select`), `OutcomesGroup`
+(`TargetRow` per type, Bug Triage's rows labelled by outcome; the Next Stage option names `nextStageHint`'s stage),
+`LimitsGroup` (Capacity from `planning/CapacityPart`'s `CapacityRow`, then the Timebox chips and Other field),
+`QueuePane` and `QueueList` (rows drawn by `SessionRowFace`, the face `SessionRow` shares; a kind's pill; Stand-up's
+grouped under each person's name), `QueueEmpty` (the no-match art, words and the Add stage button) and the pure
+`setup-edits.ts` (`withSort`, `withTarget`, `withCapacity`, `withTimebox`, `toggled`) and `setup-words.ts`
+(`changedGroups`, `stageChanged`, `fullestStage`, `nextStageHint`, `queuePoints`, `footerLine`, `settingsLine`,
+`orderWords`). Review's set-up parts are `DoneRangePart` and `PresenterPart`, Stand-up's `PeopleOrderPart` a radio
+list.
 `SessionActionBar` takes `extra` (Sprint Review's Follow-up button) and a kind that stays reads "Stays in".
-The tab's tools in the bar: `session-bar-tools.ts` is a module store (`createListeners`, read through
-`useSyncExternalStore`): `CanvasChrome` publishes on a Session tab, outside Zen, whether AI and Style are offered and
-whether AI's panel is open (`publishSessionBarTools`, notifying only on a change; the press handlers are kept beside
-it without a notify), and every action bar claims the tools while mounted (`useClaimSessionBarTools`, a count).
-While claimed, the cluster leaves out `PlanAiButton` and `LayersThemeStrip`'s Style (and never folds AI into the
-Plan strip's menu); on any Session tab it leaves out `UndoRedoClusterStrip`. `SessionBarTools` draws the two
-buttons (`compact` like Skip, `data-dock-button` on its group so a second AI press closes the panel through the
-toggle, `data-tour-id` `plan-ai` and `canvas-theme` so the style popover finds its brush) after a hairline at the
-bar's right end, or, on a phone (`useIsMobileViewport`), as 40 by 32 px icon buttons at the end of the "Moves to"
-line (`SessionBarTools placement="line"`). `BAR_CLEAR` (`xl:pr-[13rem]`) keeps the bar and the strips above it clear
-of the cluster's Zoom at `xl`. `UndoLastChip`'s spans use `text-optical-line` (padding, not a trim, so `truncate`
+On a Session tab `CanvasChrome` leaves out `PlanAiButton`, `LayersThemeStrip`'s Style and `UndoRedoClusterStrip`.
+`SessionFoot` (`session-foot.tsx`) wraps the strips and the action bar at the card's foot and publishes its height
+(a module store, `useSessionFootHeight`); off a phone `CanvasChrome` lifts the cluster by it, so the bar runs the full
+width at the window's foot, 8px clear of it. `CanvasChrome` publishes the cluster's height back
+(`usePublishSessionCluster`, read by `useSessionClusterHeight`), and `SessionCard` gives `ItemPanelEmbedded` a
+`detailsInset` of that plus 16px, so the Details column ends above the cluster. On a phone `SessionFrame`'s bottom padding stops the page above the cluster. `UndoLastChip`'s spans use `text-optical-line` (padding, not a trim, so `truncate`
 keeps the label's ascenders and descenders).
 Stand-up's live in `standup/`: `StandupPage` (drawn by `SessionPage` for a Stand-up, in the shared `SessionFrame` and
 `SessionHeader`), `useStandupRun.ts` (the grouped queue, the room's person, Done, Blocked, Stage and Undo Last),
@@ -226,16 +240,27 @@ a `region` named "Demo", its thumbnails links named for their picture. The Close
 Escape cancels), its chips `aria-pressed`; Undo Last names its decision ("Undo Closed BUG-33") with
 `aria-keyshortcuts="U"`.
 
+The set-up dialog: each group a `section` labelled by its `h3`; the Changed tag reads "Changed"; the checklist a
+`group` named by its heading (Stages, Intake Stages, Done Stages, In-flight Stages), each row a labelled checkbox; the
+nothing-picked line `role="alert"`; the queue pane an `aside` named "Queue Preview" whose list is an `ol`; the phone's
+tabs the shared `DialogTabs` (`tablist`, arrow keys); the tablet bar a button with `aria-expanded`; People Order a
+`radiogroup` named "People order"; the footer line a `status`; a main button that cannot act is `aria-disabled`
+(focusable, it says why in the footer line), never removed.
+
 ## Performance and limits
 
 The queue is one pass over the items plus a sort of at most 500 cards, memoised on the items map, types, set-up and
-decisions. The timebox ticks once a second only while a timebox is on. The page's code loads only for a Session tab.
+decisions. The set-up dialog runs the same `sessionQueue` once per change (and once for the set-up it opened on, in
+Session Settings, for "N of them new"), lists at most `SETUP_QUEUE_PREVIEW_MAX` rows, and draws its queue in one
+place at a time (the pane, the bar's list or the phone tab). The timebox ticks once a second only while a timebox is on. The page's code loads only for a Session tab.
 
 ## Observability
 
 `[session] outcome.recorded` (with `undone`) on the api route (a refusal answers its code); `[changeset] session-tab` on a refused changeset; telemetry `Plan · Created · SessionTab`,
 `Plan · Changed · SessionSetup`, `Plan · Used · Session{Refined,Skipped,Flagged,Committed,Accepted,Closed,Reviewed,Undone,FollowUp}`;
-`[session] feedback.failed` and `[session] follow-up.failed` when a write is refused (a toast says why).
+`[session] feedback.failed` and `[session] follow-up.failed` when a write is refused (a toast says why);
+`Plan · Used · SessionStartAnyway` and `Plan · Used · SessionStageAdded` from the set-up dialog (the Session Set-up
+chart, `PLAN_SESSION_SETUP` in the site's liveplanner telemetry catalogue).
 
 ## Testing
 
@@ -274,7 +299,10 @@ decisions. The timebox ticks once a second only while a timebox is on. The page'
   `SessionPage.planning.test.tsx` (Commit moves the card and records it, C key, Skip, inline estimate, tally),
   `FillActionButton.test.tsx` (fill, tick, reduced motion), `SessionPage.test.tsx` (queue, run, keys, peek,
   phone queue, settings, roles), `session-parts.test.tsx` (action bar, sidebar, progress, complete, chip and keys per
-  role), `SessionSetupDialog.test.tsx`, `useSessionRun`, `useSessionFacilitator`, `useSessionTimebox` and
+  role), `SessionSetupDialog.test.tsx` (groups, checklist, order rows, outcomes and the Next Stage hint, limits, the live
+  queue redrawn as picks change, Start Anyway and its event, nothing picked, no card types, Settings' Changed tags,
+  decided-first queue and Save Changes), `apps/editor/components/session/setup/setup-words.test.ts` (changed groups, fullest stage, the Next Stage hint,
+  points, footer and settings lines), `useSessionRun`, `useSessionFacilitator`, `useSessionTimebox` and
   `useSessionTabActions` tests, `session-setup.test.ts`, `item-panel-wiring.test.tsx`,
   `StartPlanning.session.test.tsx`.
 
@@ -297,6 +325,7 @@ decisions. The timebox ticks once a second only while a timebox is on. The page'
 | `FOLLOW_UP_TITLE_MAX`       | 200            | A follow-up's title, under the card's 500    |
 | `REVIEW_RANGE_DEFAULT_DAYS` | 14             | No earlier review: the last two weeks        |
 | `UNASSIGNED_KEY`            | `'unassigned'` | Never a person id (24 hex, `n-`, `ai-`)      |
+| `SETUP_QUEUE_PREVIEW_MAX`   | 50             | Rows the set-up's queue pane lists (D174)    |
 
 ## Defaults ledger
 

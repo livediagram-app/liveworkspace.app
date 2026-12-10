@@ -1,16 +1,17 @@
 // The selection menu in an article's writing (liveworkspace/docs/specs/004-index/send-to-plan.md "The selection
-// menu", Work Tracker 1462), its ProseMirror side: a right-click on the words picked opens it at the pointer, and on a
-// touch screen it docks to the screen's edge once a long press's words hold still, clear of the browser's own callout
-// (which no mobile browser lets a page replace). Where the app notes words (liveknowledge's Comment and Add Action), a
-// mouse's or a pen's press that picks them opens it too, as it lets go (Work Tracker 1597). SendToPlanHost draws it
-// (SelectionMenu.tsx).
+// menu", Work Tracker 1462), its ProseMirror side: a right-click on the words picked opens it at the pointer, the menu
+// key under them, and on a touch screen it docks to the screen's edge once a long press's words hold still, clear of
+// the browser's own callout (which no mobile browser lets a page replace). Picking words opens nothing by itself, so
+// copying them is left alone (Work Tracker 1621). SendToPlanHost draws it (SelectionMenu.tsx).
 import { PRESS_HOLD_MS } from '../send-to-plan/press-hold';
 import { canSendHere } from '../send-to-plan/send-to-plan-entry';
 import { canSendDiagramHere } from '../send-to-diagram/send-to-diagram-entry';
 import {
+  endBlockOf,
   sendArticleWords,
   sendArticleWordsToDiagram,
   type ArticlePick,
+  type PickDoc,
 } from '../send-to-plan/article-send-dom';
 import { pasteClipboard, runClipboardCommand, writeClipboardText } from './selection-clipboard';
 import { canNoteHere, selectionNoteVerb, selectionNoteWhyNot } from './selection-note-entry';
@@ -30,16 +31,7 @@ type PMTr = { deleteSelection(): PMTr };
 export type SelectionView = {
   readonly dom: HTMLElement;
   readonly isDestroyed: boolean;
-  readonly state: {
-    readonly doc: {
-      readonly content: { readonly size: number };
-      resolve(pos: number): {
-        readonly depth: number;
-        node(depth: number): { readonly attrs: { readonly [attr: string]: unknown } };
-      };
-    };
-    readonly tr: PMTr;
-  };
+  readonly state: { readonly doc: PickDoc; readonly tr: PMTr };
   posAtDOM(node: Node, offset: number): number;
   dispatch(tr: PMTr): void;
   focus(): void;
@@ -58,8 +50,6 @@ export const DOCK_ROOM_PX = 260;
 const MENU_WIDTH_PX = 224;
 // Slack round the words' boxes for a right-click on their edge.
 const HIT_SLOP_PX = 2;
-/** The gap between the words' last line and the menu a press that picked them opens. */
-export const PICK_GAP_PX = 6;
 
 /** The words picked in the writing as the browser holds them: the send's pick, their range and their text. */
 export type LivePick = { pick: ArticlePick; range: Range; text: string };
@@ -76,17 +66,17 @@ export function livePick(view: SelectionView): LivePick | null {
   const $at = view.state.doc.resolve(Math.min(at, view.state.doc.content.size));
   const blockId = $at.depth > 0 ? $at.node(1).attrs.id : null;
   if (!text.trim() || typeof blockId !== 'string' || !blockId) return null;
-  return { pick: { blockId, text: text.trim() }, range, text };
-}
-
-/**
- * Where the menu a press that picked the words opens: under their last line, at the x the press let go (held to that
- * line, so a drag past the words' end still opens it at them).
- */
-export function pickSpot(range: Range, x: number): MenuPoint {
-  const lines = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
-  const last = lines[lines.length - 1] ?? range.getBoundingClientRect();
-  return { x: Math.min(Math.max(x, last.left), last.right), y: last.bottom + PICK_GAP_PX };
+  // The block the words end in: what a send of them made is embedded under it (sent-embed-entry.ts).
+  const lastBlockId = endBlockOf(
+    view.state.doc,
+    view.posAtDOM(range.endContainer, range.endOffset),
+    blockId,
+  );
+  return {
+    pick: { blockId, text: text.trim(), ...(lastBlockId !== blockId ? { lastBlockId } : {}) },
+    range,
+    text,
+  };
 }
 
 /** Whether a point is on the words (any of their line boxes, give or take a hair). */
@@ -201,9 +191,6 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
   // When a press on the menu began: a tap on a row clears the words before its click lands, and the menu stays for it.
   let menuPressAt = Number.NEGATIVE_INFINITY;
   let open: number | null = null;
-  // Whether the open menu is the one a press that picked the words opened (a scroll lets it go).
-  let quiet = false;
-  let frame = 0;
   let settle: ReturnType<typeof setTimeout> | null = null;
   // When a row last put a note on the words: picking them again for it (restore) is no new pick, so a touch's menu
   // doesn't dock again over the thread or the Assign Action dialog it opened.
@@ -217,7 +204,6 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
   };
   const show = (ask: Omit<SelectionMenuAsk, 'anchor' | 'actions'>, live: LivePick) => {
     open = openSelectionMenu({ ...ask, anchor: view.dom, actions: actionsFor(live) });
-    quiet = !!ask.quiet;
   };
   const cancelSettle = () => {
     if (settle !== null) clearTimeout(settle);
@@ -256,12 +242,15 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
           }
         : null;
     const sends = canSendHere();
+    // The writing's article (data-article-flow), where what a send made is embedded back.
+    const flow = view.dom.dataset.articleFlow;
     return {
       cut: writable ? clip('cut') : null,
       copy: clip('copy'),
       paste: writable ? () => void pasteClipboard(view) : null,
-      sendToPlan: sends ? () => sendArticleWords(pick) : null,
-      sendToDiagram: sends && canSendDiagramHere() ? () => sendArticleWordsToDiagram(pick) : null,
+      sendToPlan: sends ? () => sendArticleWords(pick, flow) : null,
+      sendToDiagram:
+        sends && canSendDiagramHere() ? () => sendArticleWordsToDiagram(pick, { flow }) : null,
       comment: noted(selectionNoteVerb(view.dom, 'comment')),
       addAction: noted(selectionNoteVerb(view.dom, 'action')),
       noteWhy: selectionNoteWhyNot(view.dom),
@@ -272,35 +261,8 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
     pointer = e.pointerType || 'mouse';
     if (inMenu(e.target)) menuPressAt = Date.now();
     // A mouse's press anywhere else lets the menu go (a press in the writing too, which the menu counts as its
-    // trigger's): a new pick opens it again as it lets go, a right-click as its menu opens.
+    // trigger's). Picking words opens nothing: a right-click opens it again (Work Tracker 1621).
     else if (pointer !== 'touch') close();
-  };
-
-  // A mouse's or a pen's press that picked words lets go: where the app may note them, the menu opens under them, the
-  // next frame (once a double or triple click's words have settled), leaving focus where it is.
-  const onPointerUp = (e: PointerEvent) => {
-    if ((e.pointerType || 'mouse') === 'touch' || e.button !== 0 || inMenu(e.target)) return;
-    const x = e.clientX;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (!canNoteHere(view.dom)) return;
-      const live = livePick(view);
-      if (!live) return;
-      cancelSettle();
-      show(
-        { at: pickSpot(live.range, x), placement: 'below-start', docked: false, quiet: true },
-        live,
-      );
-    });
-  };
-
-  // A scroll that moves the words takes them from under the menu a pick opened: the page's, or a box the writing
-  // scrolls in. A side panel's scroll (the page tree, Page Info) leaves the words, and the menu, where they are.
-  const onScroll = (e: Event) => {
-    if (open === null || !quiet) return;
-    // The page itself (the document, the window) is no element.
-    const t = e.target;
-    if (!(t instanceof Element) || t.contains(view.dom)) close();
   };
 
   const onContextMenu = (e: MouseEvent) => {
@@ -361,21 +323,15 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
   // writing's id stale, so the words going later close nothing. A show sets it again after its own change.
   const onMenu = () => {
     open = null;
-    quiet = false;
   };
 
   document.addEventListener('pointerdown', onPointerDown, true);
-  document.addEventListener('pointerup', onPointerUp, true);
-  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
   document.addEventListener('selectionchange', onSelection);
   view.dom.addEventListener('contextmenu', onContextMenu);
   document.addEventListener('contextmenu', onKeyMenu, true);
   const stopMenu = onSelectionMenuChange(onMenu);
   return () => {
     document.removeEventListener('pointerdown', onPointerDown, true);
-    document.removeEventListener('pointerup', onPointerUp, true);
-    window.removeEventListener('scroll', onScroll, { capture: true });
-    cancelAnimationFrame(frame);
     document.removeEventListener('selectionchange', onSelection);
     view.dom.removeEventListener('contextmenu', onContextMenu);
     document.removeEventListener('contextmenu', onKeyMenu, true);

@@ -28,7 +28,8 @@ export function renderSkill(): string {
     '',
     '# livedocuments',
     '',
-    'Sign in with LIVEDOCUMENTS_TOKEN (an lwt_ API token), or `livedocuments auth login`. The CLI never prompts.',
+    'Sign in with LIVEWORKSPACE_TOKEN (an lwt_ API token, for every app), or `liveworkspace auth login`. The CLI never prompts.',
+    "Not installed? `npm i -g liveworkspace` (Node 22 or later) installs `livedocuments` and the other apps' commands, or run one without installing: `npx -p liveworkspace livedocuments --help`.",
     '',
     'Start:',
     '',
@@ -47,6 +48,8 @@ export function renderSkill(): string {
     '',
     'stdout is data and stderr is hints; --json gives JSON; exit 0 is done, 1 rejected, 2 usage,',
     '3 not found, 4 auth, 5 conflict, 6 rate limited, 7 network or server.',
+    '',
+    'Every command and flag: https://www.livedocuments.app/help/developers/cli/',
     '',
   ].join('\n');
 }

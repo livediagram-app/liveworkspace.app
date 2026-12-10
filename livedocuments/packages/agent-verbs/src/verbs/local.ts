@@ -349,12 +349,18 @@ export const tabRender = defineVerb({
   id: 'tab.render',
   summary: 'A picture of a tab, as PNG or SVG',
   description:
-    'Writes a tab as the shared renderer draws it, to --png or --svg (one of them), at scale 1. Prints the path, its size in pixels and in KB.',
+    'Writes a tab as the shared renderer draws it, to --png or --svg (one of them), at scale 1; with --page, one page or slide of it alone. Prints the path, its size in pixels and in KB.',
   behaviour: 'read',
   local: true,
   input: z.object({
     doc: z.string().describe('A name, id prefix or livedocuments URL'),
     tab: z.string().optional().describe('A tab name or id prefix; the first tab when omitted'),
+    page: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .optional()
+      .describe('One page or slide of the tab alone, counted from 1'),
     ...pictureFlags,
   }),
   output: pictureOutput,
@@ -363,7 +369,7 @@ export const tabRender = defineVerb({
     positionals: ['doc'],
     examples: [
       'livedocuments tab render "Shop" --png shop.png',
-      'livedocuments tab render 3f9c --tab Flow --svg flow.svg',
+      'livedocuments tab render 3f9c --tab Deck --page 2 --svg slide-2.svg',
     ],
     prints: '<path>  <width>×<height> · <n> KB',
   },

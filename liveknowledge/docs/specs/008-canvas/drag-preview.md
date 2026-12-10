@@ -17,8 +17,7 @@ a drag's cost to what it moves, whatever the size of the board
   not the canvas, and not the layer that holds the elements, only each previewed element itself,
   and not even that for what only moves ("Moves ride an offset").
 - **Everything derived from the board stays as it was** while the preview lasts: the element index,
-  the element grid, the arrow labels of arrows the drag does not touch, the Map (which already holds
-  its drawing through a gesture, [Minimap](minimap.md)), the selection chrome (already hidden while
+  the element grid, the arrow labels of arrows the drag does not touch, the selection chrome (already hidden while
   the selection moves). Alignment guides and snapping read the document, which is the board
   without the dragged elements' movement, as they do today.
 - **On release the preview becomes the document in one change**: one undo step, one autosave,
@@ -102,8 +101,7 @@ elements' layer instead.
 - **The layer always has a box of its own**, the canvas's, whether or not it carries a move: picking
   the move up and putting it down changes only its transform, so it lays out none of the elements
   again. The box takes no press of its own: a press between the elements reaches the canvas, and
-  the canvas's cursor shows there, as before; the elements take presses as they always did, and
-  none while the canvas is inert (Spotlight).
+  the canvas's cursor shows there, as before; the elements take presses as they always did.
 - **What does not share it is held where it should be**: an element that does not move, an arrow
   that re-routes, a stack's child, or one riding another offset (a collaborator's) is shifted back
   by the difference, so it is drawn exactly where it was drawn before.

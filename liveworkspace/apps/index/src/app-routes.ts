@@ -6,6 +6,7 @@ import { isKnowledgeSourceApp, SUMMARY_MAX_BYTES, type App } from '@liveworkspac
 import { callerApp } from './auth';
 import { handleCommunityStates } from './community-states';
 import { handleItemScopes } from './item-scopes';
+import { handleEmbedScopes } from './embed-scopes';
 import { calendarFeedByToken } from './calendar-feeds';
 import { handleAppConnection } from './connection-doors';
 import { handleSheetChanged } from './sheet-sources';
@@ -109,6 +110,11 @@ export async function handleApp(
   }
   if (segments.length === 4 && segments[3] === 'plan-sends') {
     return handleAgentPlanSends(request, env, app, segments[2]);
+  }
+  // /app/items/:id/embed-scopes: which items stand in this item's scope, for a published knowledgebase's embeds
+  // (embed-scopes.ts).
+  if (segments.length === 4 && segments[3] === 'embed-scopes') {
+    return handleEmbedScopes(request, env, app, segments[2]);
   }
   // /app/items/:id/plan-diagrams: liveplanner's live diagrams whose graph changed (plan-diagrams.ts).
   if (segments.length === 4 && segments[3] === 'plan-diagrams') {

@@ -19,6 +19,7 @@ import {
   detailsGlyphOf,
   tabGlyphOf,
   isArchived,
+  isBuiltInFieldId,
   isFlagged,
   itemTitle,
   ITEM_TITLE_MAX,
@@ -26,6 +27,7 @@ import {
   tabsOf,
   typeIn,
   type Item,
+  type ItemFieldId,
   type ItemFields,
   type ItemFieldValue,
   type ItemPatch,
@@ -53,6 +55,7 @@ import { useAutomationHistory } from '@/components/automations/set-by-automation
 import { SetByAutomationChip } from '@/components/automations/SetByAutomationChip';
 import { LinkedCardsTab, linkedCardCount } from './LinkedCardsTab';
 import { HiddenValuesTab } from './HiddenValuesTab';
+import { UnofferedFieldNote } from './UnofferedFieldNote';
 import { BlockedBySections } from './BlockedBy';
 import { LinkedActionBanner } from './LinkedActionBanner';
 import type { PlanContextValue } from './PlanContext';
@@ -120,6 +123,9 @@ export type ItemPanelProps = {
   onClose: () => void;
   // Edit Card Type in the ⋯ menu: closes the panel and opens the card's type in the type editor.
   onEditType?: (() => void) | undefined;
+  // Add to {Type} under a built-in value the card's type doesn't offer (plan-board.md "A built-in value its type doesn't
+  // offer"): turns the field on for the type. Absent (a Participant, a Viewer), the row says so without it.
+  onOfferField?: ((field: ItemFieldId) => void) | undefined;
   // Copy Card Link in the ⋯ menu (docs/specs/026-plan/plan-board.md "Its address"); absent, no row.
   onCopyLink?: (() => void) | undefined;
   // The cards opened before this one from inside the panel, ending on it (docs/specs/026-plan/plan-board.md
@@ -128,8 +134,8 @@ export type ItemPanelProps = {
   // The cards linking here through a Card field, a group per field (docs/specs/026-plan/item-types.md "Card fields").
   linkedGroups?: readonly LinkedGroup[];
   // Make a new card of `typeId` already linked here through the group's field.
-  // `start`: a card template's values, when New {Type} started the card from one.
-  onAddLinked?: (group: LinkedGroup, typeId: string, start?: ItemFields) => void;
+  // `start`: a card template's values, when New {Type} started the card from one, and `template` its id.
+  onAddLinked?: (group: LinkedGroup, typeId: string, start?: ItemFields, template?: string) => void;
   // Link an existing card here through the group's field (docs/specs/026-plan/item-types.md "Link Existing"):
   // sets that card's field to this one; false: refused. `moved`: it linked to another card before.
   onLinkExisting?: (group: LinkedGroup, cardId: string, moved: boolean) => Promise<boolean>;
@@ -220,7 +226,11 @@ export function ItemPanel(props: ItemPanelProps) {
 // "The card"): the same content, with no close and no maximise, and the title never taking focus as the card changes
 // under someone's keys. The page around it sizes it.
 export function ItemPanelEmbedded(
-  props: Omit<ItemPanelProps, 'onClose' | 'maximised' | 'onMaximise'> & { onClose?: () => void },
+  props: Omit<ItemPanelProps, 'onClose' | 'maximised' | 'onMaximise'> & {
+    onClose?: () => void;
+    // Room in px kept under the Details column, for what floats over the page's corner (a Session tab's cluster).
+    detailsInset?: number;
+  },
 ) {
   const { item } = props;
   useEffect(() => markResponseOpened(item), [item]);
@@ -252,6 +262,7 @@ function ItemPanelContent({
   onArchive,
   onClose,
   onEditType,
+  onOfferField,
   onCopyLink,
   trail,
   linkedGroups = NO_GROUPS,
@@ -264,7 +275,8 @@ function ItemPanelContent({
   onMaximise,
   statusTypes = NO_STATUS_TYPES,
   embedded = false,
-}: ItemPanelProps & { embedded?: boolean }) {
+  detailsInset = 0,
+}: ItemPanelProps & { embedded?: boolean; detailsInset?: number }) {
   const linkedPlace = linkedActions?.placeOf(item) ?? null;
   // A practice card of the Boards tour (plan-tour.md "Practice cards"): saved nowhere, so no menu and no comments.
   const practice = item.key === PRACTICE_KEY;
@@ -385,7 +397,8 @@ function ItemPanelContent({
     ) : null;
 
   const header = (
-    <div className="flex min-h-12 min-w-0 items-center gap-2 px-4 py-2 sm:px-6">
+    // Its right end keeps clear of whatever the page lays over it (`--item-head-end`: a Session page's corner card).
+    <div className="flex min-h-12 min-w-0 items-center gap-2 py-2 pl-4 pr-4 sm:pl-6 sm:pr-[var(--item-head-end,1.5rem)]">
       {/* The current card: its type picker and number, the trail's end (not a link). */}
       <ItemTypePill
         type={type}
@@ -470,6 +483,12 @@ function ItemPanelContent({
         <ItemFieldEditor f={f} ctx={ctx} />
       )}
       {setByAutomation.has(f) ? <SetByAutomationChip /> : null}
+      {offered.has(f) || !isBuiltInFieldId(f) ? null : (
+        <UnofferedFieldNote
+          typeLabel={type.label}
+          onAdd={onOfferField && !practice ? () => onOfferField(f) : undefined}
+        />
+      )}
     </ItemDetailsRow>
   );
 
@@ -576,6 +595,7 @@ function ItemPanelContent({
         {mobile ? null : (
           <aside
             aria-label={detailsLabelOf(type)}
+            style={detailsInset ? { marginBottom: detailsInset } : undefined}
             className={`m-3 ml-0 flex shrink-0 flex-col ${maximised ? 'w-96 px-5 2xl:w-[28rem]' : 'w-80 px-4'} overflow-y-auto rounded-xl bg-slate-50 py-4 ring-1 ring-slate-200/70 dark:bg-slate-800/40 dark:ring-slate-700/60`}
           >
             <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">

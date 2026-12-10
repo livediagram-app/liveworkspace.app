@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Profiler, type ComponentProps, type ReactNode } from 'react';
+import { Profiler, type ReactNode } from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import type { Tab } from '@liveknowledge/document';
@@ -37,12 +37,6 @@ vi.mock('@/hooks/ui/useToast', () => ({
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="opened" /> }));
 // The hosts' own engines stand down: what is counted is whether the host renders at all.
 vi.mock('@/components/tour/TourStage', () => ({ TourStage: () => null }));
-vi.mock('@/hooks/canvas/useQuickStyle', () => ({
-  useQuickStyle: () => {
-    hit('QuickStyleHost');
-    return { view: null };
-  },
-}));
 vi.mock('@/hooks/editor/useFindReplace', () => ({
   useFindReplace: () => {
     hit('FindHost');
@@ -72,17 +66,6 @@ vi.mock('@liveworkspace/workbench/components/chrome/NewVersionPrompt', () => ({
     return null;
   },
 }));
-vi.mock('@liveworkspace/workbench/components/canvas/PageTitleBar', async (original) => {
-  const real =
-    await original<typeof import('@liveworkspace/workbench/components/canvas/PageTitleBar')>();
-  return {
-    ...real,
-    PageTitleBar: () => {
-      hit('PageSheetTitleBar');
-      return null;
-    },
-  };
-});
 vi.mock('@liveknowledge/ui', async (original) => {
   const real = await original<typeof import('@liveknowledge/ui')>();
   return {
@@ -126,14 +109,12 @@ const { EditorAnchoredPopovers } = await import('@/components/panels/EditorAncho
 const { EditorElementDialogs } = await import('@/components/dialogs/EditorElementDialogs');
 const { EditorContextMenuHost } = await import('@/components/palette/EditorContextMenuHost');
 const { EditorStartPanels } = await import('@/components/start/EditorStartPanels');
-const { QuickStyleHost } = await import('@/components/canvas/QuickStyleHost');
 const { EditorFindHost } = await import('@/components/find/FindHost');
 const { KnowledgeToursHost } = await import('@/components/tour/KnowledgeToursHost');
 const { ModifierHint } =
   await import('@liveworkspace/workbench/components/chrome/ModifierHintBanner');
 const { EditorNewVersionPrompt } = await import('@/components/chrome/NewVersionPrompt');
 const { LandscapeBarsHandle } = await import('@/components/chrome/LandscapeBars');
-const { PageSheetTitleBar } = await import('@/components/canvas/PageSheetTitleBar');
 const { useCanvasChromeProps } = await import('@/components/canvas/canvas-chrome-props');
 const { createSelectionStore } = await import('@liveworkspace/workbench/lib/selection-store');
 const { SelectionStoreProvider } =
@@ -401,7 +382,6 @@ const selection = createSelectionStore();
 function ViewChrome({ value }: { value: EditorContextValue }) {
   return (
     <SelectionStoreProvider store={selection}>
-      <QuickStyleHost hidden={false} />
       <EditorFindHost openerRef={opener} canvasMainRef={canvasMain} />
       {TOURS}
       <ModifierHint
@@ -432,7 +412,6 @@ describe('the rest of the chrome (Work Tracker 907)', () => {
         'LandscapeBarsHandle',
         'ModifierHint',
         'NewVersionPrompt',
-        'QuickStyleHost',
       ].sort(),
     );
     for (const k of ids) chromeRenders[k] = 0;
@@ -467,7 +446,6 @@ describe('the rest of the chrome (Work Tracker 907)', () => {
         </Page>,
       );
     });
-    expect(chromeRenders.QuickStyleHost).toBeGreaterThan(0);
     expect(chromeRenders.FindHost).toBeGreaterThan(0);
     expect(chromeRenders.KnowledgeToursHost).toBe(0);
   });
@@ -495,8 +473,6 @@ describe('the canvas chrome and the page title bar (Work Tracker 907)', () => {
       pagesMode: {
         pages: pagesList,
         focusPage: () => {},
-        edit: { addPage: () => {} },
-        arrangement: { stacked: true, toggle: () => {} },
         articles: { flows: articles },
       },
     }) as never;
@@ -504,17 +480,15 @@ describe('the canvas chrome and the page title bar (Work Tracker 907)', () => {
     return <Chrome {...useCanvasChromeProps(props)} />;
   }
 
-  it('hands the chrome nothing new on a typing commit, and its writing through the store', () => {
+  it('hands the chrome nothing new on a typing commit', () => {
     chromeBox.renders = 0;
     const { rerender } = render(<CanvasHost props={canvasProps({ 'card-1': { blocks: [] } })} />);
     expect(chromeBox.renders).toBe(1);
     expect(chromeBox.last).not.toHaveProperty('chartPalette');
     expect(chromeBox.last).not.toHaveProperty('previewDrawnArrow');
-    const writing = chromeBox.last!.writing as { get: () => { flows: object } };
     for (let i = 0; i < 5; i++) {
       const flows = { 'card-1': { blocks: [{ id: `b${i}` }] } };
       rerender(<CanvasHost props={canvasProps(flows)} />);
-      expect(writing.get().flows).toBe(flows);
     }
     expect(chromeBox.renders).toBe(1);
     expect(chromeBox.last!.pagesMode).not.toHaveProperty('articles');
@@ -528,52 +502,6 @@ describe('the canvas chrome and the page title bar (Work Tracker 907)', () => {
     expect(chromeBox.last!.pagesMode).toBeUndefined();
     rerender(<CanvasHost props={{ documentName: 'Talk', elements, pagesMode: null } as never} />);
     expect(chromeBox.last!.pagesMode).toBeNull();
-  });
-
-  it("skips the page title bar while only its article's writing changes", () => {
-    const page = { id: 'card-1', flow: 'card-1', kind: 'article', index: 0, locked: false };
-    const act0 = new Proxy({}, { get: () => () => {} });
-    const presets: never[] = [];
-    const bar = (style: object) => (
-      <PageSheetTitleBar
-        {...({
-          page,
-          zoom: 1,
-          mobile: true,
-          labelled: false,
-          appearanceLabelled: false,
-          locked: false,
-          pageButtons: false,
-          articleButtons: true,
-          styleButton: false,
-          notesButton: false,
-          tidyButton: false,
-          tabStyle: false,
-          hasArticle: true,
-          storedArticleStyle: style,
-          themeAccent: '#000',
-          themePresets: presets,
-          deck: undefined,
-          tidyEdit: undefined,
-          applyReach: 0,
-          open: false,
-          styleRequest: 0,
-          textRequest: 0,
-          layoutsRequest: 0,
-          backgroundRequest: 0,
-          shownName: undefined,
-          many: false,
-          act: act0,
-        } as unknown as ComponentProps<typeof PageSheetTitleBar>)}
-      />
-    );
-    const { rerender } = render(bar({ margins: 'narrow' }));
-    chromeRenders.PageSheetTitleBar = 0;
-    // A typing commit parses the article afresh: an equal style, a new object.
-    for (let i = 0; i < 3; i++) rerender(bar({ margins: 'narrow' }));
-    expect(chromeRenders.PageSheetTitleBar).toBe(0);
-    rerender(bar({ margins: 'wide' }));
-    expect(chromeRenders.PageSheetTitleBar).toBe(1);
   });
 });
 

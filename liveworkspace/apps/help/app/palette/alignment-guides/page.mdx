@@ -23,47 +23,27 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("alignment-guides")}
 >
 
-Alignment Guides is a switch, and it is on by default. You will find it in [Settings](/help/user-interface/settings/), under **Editor**. It is your own preference: it applies to every <Noun /> you open, follows you to other devices when you are signed in, and changes nothing for anyone else.
+Alignment Guides is a switch, and it is on by default. You will find it in [Settings](/help/user-interface/settings/), under **Editor**. It is your own preference: it applies to every <Noun /> you open, follows you to other devices when you are signed in, and changes nothing for anyone else.<ForApps app="livedesign,livedocuments"> The switch, with its description under it, is in the **Canvas** section of **Editor**.</ForApps>
 
-<AppNote app="livedesign">
-  The switch is in the **Canvas** section of **Editor**.
-
-<Figure caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
-  <SettingsEditorPane noun="design" highlight="guides" />
-</Figure>
-</AppNote>
-
-<AppNote app="livediagram">
-
-<Figure caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
+<Figure app="livediagram,all" caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
   <SettingsEditorPane noun="canvas" highlight="guides" />
 </Figure>
 
-</AppNote>
-
-<AppNote app="livedocuments">
-
-<Figure caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
+<Figure app="livedocuments" caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
   <SettingsEditorPane noun="document" highlight="guides" />
 </Figure>
 
-</AppNote>
-
-<AppNote app="livehuddle">
-
-<Figure caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
-  <SettingsEditorPane noun="space" highlight="guides" />
+<Figure app="livedesign" caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
+  <SettingsEditorPane noun="design" highlight="guides" />
 </Figure>
 
-</AppNote>
+<Figure app="livehuddle" caption="Settings open on Editor, with Alignment Guides highlighted and switched on.">
+  <SettingsEditorPane noun="space" highlight="guides" />
+</Figure>
 
 ## What it does
 
 As you drag or resize an element, it [snaps](/help/canvas/snapping/) into line when an edge or centre comes within a few pixels of a neighbour's, or settles at an equal gap between two others. With Alignment Guides on, a faint dashed line marks each match that is in effect, and a short coloured span marks a matched gap, so you can see why the element jumped. Under the switch the description reads: "Snap lines while you move or resize, so elements line up with their neighbours."
-
-<AppNote app="livedocuments">
-  In **Settings**, the description sits under the switch in the **Canvas** section.
-</AppNote>
 
 <Figure app="livediagram,liveplanner,all" caption="Dragging B next to A snaps their top edges together; the dashed guide shows the alignment.">
   <SnappingGuides />
@@ -81,10 +61,11 @@ As you drag or resize an element, it [snaps](/help/canvas/snapping/) into line w
   <HuddleSnappingGuides />
 </Figure>
 
-<AppNote app="livediagram,livedesign,livedocuments">
-  The same guides show while you drag an arrow's endpoint or bend, so a connector can line up with
-  the shapes around it.
-</AppNote>
+<NotFor app="livehuddle">
+
+The same guides show while you drag an arrow's endpoint or bend, so a connector can line up with the shapes around it.
+
+</NotFor>
 
 ## Turning it off
 

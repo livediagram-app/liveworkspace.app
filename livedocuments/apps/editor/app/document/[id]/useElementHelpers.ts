@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { keptOnPage } from '@/lib/draw-commit';
 import {
   takesTypedLabel,
   isBoxed,
@@ -115,7 +116,7 @@ export function useElementHelpers(opts: {
       patternColor: activeTab.patternColor,
       theme: activeTab.theme,
     });
-    const el: T = style({
+    const made: T = style({
       ...base,
       ...colours,
       x: centre.x - width / 2,
@@ -125,6 +126,8 @@ export function useElementHelpers(opts: {
       // Seed the tab's default text size onto the new element (docs/specs/004-interface-design/fonts.md).
       ...(activeTab.defaultTextSize ? textSizeFields(base.type, activeTab.defaultTextSize) : {}),
     });
+    // A text dropped by a page's edge stays on the page, never hanging off it where the page clip hides it.
+    const el: T = made.type === 'text' ? keptOnPage(made, activeTab, centre) : made;
     // Single commit that both adds the element and marks the template
     // picker as dismissed for this tab (if it was still showing).
     // Append (not prepend) so new elements land at the FRONT of the

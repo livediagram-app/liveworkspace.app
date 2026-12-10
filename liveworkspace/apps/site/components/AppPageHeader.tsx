@@ -3,9 +3,9 @@
 // The header of a liveworkspace page shown for an app (liveworkspace/docs/specs/010-site/site.md "The Explorer", The
 // header; "The Community", The header): the liveworkspace logo with the site switcher, then, for a page shown for an
 // app, a slanted hairline and that app's logo, which leads back to it (on a phone, the app's logo alone). A middle slot
-// (the Explorer's search box), and on the right an end slot (the Explorer's scope toggle) and the account control, as the site's own header has them: the same
-// height, border and frosted bar. The Explorer and the Community page both wear it, so `liveworkspace | app` reads the
-// same on each.
+// (the Explorer's search box), and on the right the site header's menus where the page has them (the Explorer in no
+// app) and the account control, as the site's own header has them: the same height, border and frosted bar. The
+// Explorer and the Community page both wear it, so `liveworkspace | app` reads the same on each.
 //
 // On an app's own address (lib/explorer/page-app.ts) the page is the app's: the liveworkspace logo leads to
 // liveworkspace.app, the app's logo to the app's home on this address, and the account control is the app's session.
@@ -27,7 +27,7 @@ const noChange = () => () => {};
 export function AppPageHeader({
   app,
   center = null,
-  end = null,
+  menus = null,
   hrefFor = null,
   settings = null,
   subscribed = false,
@@ -38,8 +38,8 @@ export function AppPageHeader({
   app: AppName | null;
   // What sits in the middle (the Explorer's search box), if anything.
   center?: ReactNode;
-  // What stands just before the account control (the Explorer's scope toggle), if anything.
-  end?: ReactNode;
+  // The site header's Product and Support menus (HeaderMenus), first on the right: the Explorer in no app has them.
+  menus?: ReactNode;
   // Each site's row in the switcher: this page on that site. Null leads each to its home.
   hrefFor?: ((site: Site) => string) | null;
   // The page's own Settings panel, for whoever has settings here (null: the control's own, or none).
@@ -58,10 +58,12 @@ export function AppPageHeader({
   return (
     <header
       {...{ [`data-${marker}-header`]: '' }}
+      // With the menus there is less room: the search box keeps to its square up to `lg` (SearchField's bar).
+      data-compact-search={menus ? '' : undefined}
       className="sticky top-0 z-40 h-16 shrink-0 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80"
     >
       <div
-        className={`flex h-full items-center gap-3 px-4 sm:gap-4 sm:px-6 ${wide ? 'w-full' : 'mx-auto max-w-7xl'}`}
+        className={`flex h-full items-center px-4 sm:gap-4 sm:px-6 ${menus ? 'gap-2' : 'gap-3'} ${wide ? 'w-full' : 'mx-auto max-w-7xl'}`}
       >
         <div className="flex min-w-0 shrink-0 items-center">
           {/* On a phone, with an app's logo beside it, only the app's shows: there is little room. */}
@@ -99,11 +101,16 @@ export function AppPageHeader({
             </>
           ) : null}
         </div>
-        <div className="flex min-w-0 flex-1 justify-center">
+        {/* Below 375px, beside the menus, the search square leaves the header (the bottom bar's Search stays), and
+            so does its empty slot's gap: the row is then the site header's own, logo, menus and account. */}
+        <div className={`flex min-w-0 flex-1 justify-center ${menus ? 'max-[374px]:hidden' : ''}`}>
           {center ? <div className="w-full max-w-md">{center}</div> : null}
         </div>
-        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
-          {end}
+        <div
+          className={`ml-auto flex min-w-0 shrink-0 items-center ${menus ? 'gap-0.5 sm:gap-1' : 'gap-2 sm:gap-3'}`}
+        >
+          {/* As the site's header sets them: its words and the gap to the account control. */}
+          {menus ? <div className="text-sm font-medium">{menus}</div> : null}
           {host ? (
             <AppAccountControl settings={settings} />
           ) : (

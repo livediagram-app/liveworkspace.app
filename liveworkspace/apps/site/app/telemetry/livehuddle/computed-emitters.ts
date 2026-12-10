@@ -13,6 +13,7 @@
 // computed site with no entry, an entry with no site, or a value no chart
 // counts.
 
+import { SIGNUP_CHANNELS } from '@liveworkspace/attribution';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { platformComputedEmitters } from '../platform-emitters';
@@ -243,6 +244,9 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: UI_SCALE_PARTS,
   },
   // The Explorer on liveworkspace.app, in this app's name: its closed token lists (../platform-emitters.ts).
+  // Where a sign-up came from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the
+  // channel of the browser's first touch, one of the closed list in @liveworkspace/attribution.
+  'apps/api/src/auth/session-telemetry.ts Session·Attributed': { values: SIGNUP_CHANNELS },
   ...platformComputedEmitters(isValidTelemetryEvent),
   // Someone's first time in through a link, by its level (@liveworkspace/index-app JOINED_TELEMETRY_TYPE, the
   // same table as the api schema's).
@@ -392,7 +396,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'DocumentLoad.<ErrorName>',
   },
   'apps/editor/components/providers/ErrorTelemetryBoot.tsx Error·Warning': {
-    values: ['OfflineStore.Unavailable', 'SessionToken.TimedOut'],
+    values: ['OfflineStore.Unavailable', 'SessionToken.TimedOut', 'SessionToken.Unreachable'],
   },
   'apps/editor/components/providers/ErrorTelemetryBoot.tsx Error·Api': {
     values: API_ERRORS,

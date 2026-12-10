@@ -9,6 +9,8 @@
 // Durable Object expects per docs/specs/015-api/api.md; faster sends would just be
 // dropped on the wire.
 
+import type { PlanCursorSpace } from '@/lib/plan-cursors';
+import type { CursorAnchor } from '@/lib/content-cursor';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { RoomOutgoing } from '@liveplanner/api-schema';
 
@@ -43,13 +45,20 @@ type EditorBroadcastDeps = {
   // render-only gate would leave the coordinates on the wire. The
   // matching render gate lives in usePresenceRows.
   cursorsHidden: boolean;
+  // Where the active tab's cursors live (lib/plan-cursors.ts): a position from any other space is not sent, so the
+  // canvas under a Board never speaks for the Board's page.
+  cursorSpace: PlanCursorSpace;
 };
+
+/** A position to send: canvas coords, or on a Board or Sheet tab its page's content with the card under it. */
+type SentCursor = { x: number; y: number; anchor?: CursorAnchor };
 
 type EditorBroadcastApi = {
   // Send the local cursor position (canvas-coords) to the room.
   // Pass `null` when the pointer leaves the canvas so peers can
   // hide the indicator.
-  broadcastCursor: (pos: { x: number; y: number } | null) => void;
+  // `space`: who is sending, the canvas (the default) or a Board's or Sheet's page (lib/content-cursor.ts).
+  broadcastCursor: (pos: SentCursor | null, space?: PlanCursorSpace) => void;
 };
 
 export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastApi {
@@ -57,7 +66,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   const lastCursorSentRef = useRef(0);
   // The cursor position a throttle window held back, sent when the window ends: the last move of a quick drag or
   // flick lands inside one, and dropping it left peers seeing the cursor parked short of where it stopped.
-  const pendingCursorRef = useRef<{ x: number; y: number } | null>(null);
+  const pendingCursorRef = useRef<SentCursor | null>(null);
   const cursorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -86,15 +95,21 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     });
   }, [cursorsHidden, roomRef, activeId]);
 
-  const broadcastCursor = (pos: { x: number; y: number } | null) => {
-    if (deps.cursorsHidden) return;
+  const broadcastCursor = (pos: SentCursor | null, space: PlanCursorSpace = 'canvas') => {
+    if (deps.cursorsHidden || space !== deps.cursorSpace) return;
     if (!deps.hydrated || !deps.projectId || (!deps.projectShareable && !deps.projectTeamId))
       return;
-    const send = (at: { x: number; y: number } | null) => {
+    const send = (at: SentCursor | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({
         kind: 'op',
-        op: { kind: 'cursor', tabId: deps.activeId, x: at?.x ?? null, y: at?.y ?? null },
+        op: {
+          kind: 'cursor',
+          tabId: deps.activeId,
+          x: at?.x ?? null,
+          y: at?.y ?? null,
+          ...(at?.anchor ? { anchor: at.anchor } : {}),
+        },
       });
     };
     const wait = BROADCAST_THROTTLE_MS - (performance.now() - lastCursorSentRef.current);

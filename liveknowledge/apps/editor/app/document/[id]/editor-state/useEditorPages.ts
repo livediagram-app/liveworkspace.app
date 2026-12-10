@@ -68,8 +68,6 @@ export function useEditorPages({
     viewportOffsetRef,
     canvasMainRef,
     scrollIntoView,
-    presenting,
-    stackedRef,
     collabDeepLink,
     frameFirstPageRef,
   } = viewportSlice;
@@ -98,9 +96,8 @@ export function useEditorPages({
     frameFirstPageRef,
     documentId: documentId ?? undefined,
     viewport,
-    snapSuspended: () => presenting || followingRef.current !== null,
+    snapSuspended: () => followingRef.current !== null,
   });
-  useAssignRef(stackedRef, !!pagesMode.cardStage);
   // What a locked page holds is inert, as on a locked layer.
   const pageLockedIds = usePageLockedIds(activeTab.elements, pagesMode.pages);
   const canvasInertIds = pageLockedIds;
@@ -253,7 +250,7 @@ export function useEditorPages({
     activeTab,
     pages: pagesMode.pages,
     can: participant.can,
-    standsAside: presenting || embedMode,
+    standsAside: embedMode,
     canvasMainRef,
     getView: () => ({ zoom: zoomRef.current, offset: viewportOffsetRef.current }),
     focusPage: pagesMode.focusPage,

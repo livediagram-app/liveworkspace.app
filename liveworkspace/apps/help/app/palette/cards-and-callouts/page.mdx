@@ -25,7 +25,7 @@ export const metadata = helpMetadata({
 A **Card** is a single node with slots: a title, a muted meta line, a body, an icon and a row of tags. Use it wherever a node has more to say than its name: a service with what it runs on, a persona with their role, a feature with its status.
 
 <AppNote app="livediagram">
-  In Diagram and Workshop mode it sits in the palette's **Layout** category ([Build
+  In Diagram and Workshop mode it sits in the palette's **Containers** category ([Build
   Elements](/help/palette/build/)).
 </AppNote>
 
@@ -33,18 +33,11 @@ A **Card** is a single node with slots: a title, a muted meta line, a body, an i
   It sits in the palette's [Components](/help/palette/components/) category.
 </AppNote>
 
-<AppNote app="livedesign">
-  It is also in **Elements** on a wireframe page. Its tile opens six presets to start from:
-  **Service** (an icon, a title and meta line, a body and tags), **Compact** (an icon with a title
-  and meta line on one row), **Panel** (a header band with a badge), **Person** (an initial, a name
-  and role), **Accent** (a coloured edge) and **Callout**. Each is an ordinary card, so you can
-  switch any slot on or off afterwards.
-</AppNote>
+<NotFor app="livediagram">
 
-<AppNote app="livedocuments">
-  The Card tile also opens a few presets to start from: **Service**, **Compact**, **Panel**,
-  **Person**, **Accent** and **Callout**.
-</AppNote>
+<ForApps app="livedesign">It is also in **Elements** on a wireframe page. </ForApps>Its tile opens six presets to start from: **Service** (an icon, a title and meta line, a body and tags), **Compact** (an icon with a title and meta line on one row), **Panel** (a header band with a badge), **Person** (an initial, a name and role), **Accent** (a coloured edge) and **Callout**. Each is an ordinary card, so you can switch any slot on or off afterwards.
+
+</NotFor>
 
 A new card shows every slot filled in, so you can see what each one is and switch off the ones you don't need.
 
@@ -70,17 +63,11 @@ Everything else is an ordinary element: resize it and the text re-wraps, recolou
 
 ## Callouts are cards
 
-The **Callout** tile places a card with a badge, a heading and a body: a soft note box for a tip or a warning. It is a card underneath, so you can add tags or a meta line to it like any other.
-
-<AppNote app="livediagram">The tile is in Diagram mode's **Write** category.</AppNote>
+The **Callout** tile places a card with a badge, a heading and a body: a soft note box for a tip or a warning. It is a card underneath, so you can add tags or a meta line to it like any other.<ForApps app="livediagram"> The tile is in Diagram mode's **Write** category.</ForApps>
 
 ## Accent edge
 
-Any card, rectangle or stadium can carry an **accent edge**: a coloured strip down its left side, or across its top or bottom. Use it to colour-code them by team or status without filling the whole box.
-
-<AppNote app="livediagram">A mind-map node can carry one too.</AppNote>
-
-<AppNote app="livedesign,livedocuments">The rectangle is the **Square** shape there.</AppNote>
+Any card, rectangle or stadium can carry an **accent edge**: a coloured strip down its left side, or across its top or bottom. Use it to colour-code them by team or status without filling the whole box.<ForApps app="livediagram"> A mind-map node can carry one too.</ForApps><ForApps app="livedesign,livedocuments"> In <Per livedocuments="livedocuments" livedesign="livedesign" />, the rectangle is the **Square** shape.</ForApps>
 
 <Figure caption="An accent edge on the left, the top and the bottom.">
   <AccentEdges />

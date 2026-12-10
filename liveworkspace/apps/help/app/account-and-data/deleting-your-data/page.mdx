@@ -14,7 +14,7 @@ You own your <Noun plural />, and removing one is straightforward. It helps to k
 
 ## Deleting One Item
 
-You can delete a <Noun /> from the [Explorer](/explorer/recent) or from the editor. Open the <Noun />'s **⋯** menu (on its row or card, or in the Current <Noun capital /> section of the Explorer panel) and choose **Delete <Noun capital />**. It goes straight away, without a question, because nothing is lost yet: a notification naming the <Noun /> ("Moved “Roadmap” to the Trash.") appears with **Undo**, which puts it back where it was. It stays for about ten seconds, longer while your pointer is over it; after that the <Noun /> is still in the Trash. Deleting the <Noun /> you have open takes you to the Explorer, where the same **Undo** appears.
+You can delete a <Noun /> from the [Explorer](/explorer/recent) or from the editor. Open the <Noun />'s **⋯** menu (on its row or card, or in the Current <Noun capital /> section of the Explorer panel) and choose **Delete <Noun capital />**. It goes straight away, without a question, because nothing is lost yet: a notification naming the <Noun /> ("Moved “Roadmap” to the Trash.") appears with **Undo**, which puts it back where it was. It stays for about five seconds, longer while your pointer is over it; after that the <Noun /> is still in the Trash. Deleting the <Noun /> you have open takes you to the Explorer, where the same **Undo** appears.
 
 Deleting a <Noun /> moves it to the [Trash](/help/account-and-data/trash/), where it waits for 7 days on Free or 30 days on Pro before it is removed for good, along with the content that belongs only to it, such as its <TabWord plural />. While it waits, its share links stop working and it disappears from your lists, and you can restore it with everything it had. To remove it straight away, delete it permanently from the Trash.
 
@@ -34,7 +34,7 @@ When you are signed in, open **Settings**, choose **Profile** (under **Account**
   Once](/help/account-and-data/exporting-documents/#downloading-everything-at-once)).
 </AppNote>
 
-Deleting your account is not only about <AppName />: it closes your liveworkspace account, which every liveworkspace app shares. It removes from the server, straight away:
+Deleting your account is not only about <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="one app" />: it closes your liveworkspace account, which every liveworkspace app shares. It removes from the server, straight away:
 
 - every <Noun /> you own, including anything already in the Trash, with its <TabWord plural /> and share links;
 - your folders, images and preferences;
@@ -43,36 +43,18 @@ Deleting your account is not only about <AppName />: it closes your liveworkspac
 - your [Google Drive](/help/account-and-data/google-drive/) connection (liveworkspace's access is revoked at Google, and the files already in your Drive stay yours);
 - your liveworkspace account itself, and with it **everything you own in every other liveworkspace app**: your canvases, plans, documents, designs, spaces and knowledgebases in livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge, the Trash included, deleted for good the same way.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-  A <Noun />
-  's comments are removed with it, in the Trash and from the server.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livehuddle">Your shape libraries are deleted too.</AppNote>
+<ForApps app="livediagram,liveplanner,livedocuments,livedesign">A <Noun />'s comments are removed with it, in the Trash and from the server.</ForApps><ForApps app="livediagram,livehuddle"> Your shape libraries are deleted too.</ForApps><ForApps app="livedocuments"> Every image you uploaded, in any liveworkspace app, goes with it, and so do your [workbench](/help/developers/workbenches/) pairings and sessions, which closes any workbench you had open.</ForApps><ForApps app="livehuddle"> Deleting your API tokens stops any script using them at once.</ForApps>
 
-<AppNote app="livedocuments">
-  Every image you uploaded, in any liveworkspace app, goes with it, and so do your
-  [workbench](/help/developers/workbenches/) pairings and sessions, which closes any workbench you
-  had open.
-</AppNote>
-
-<AppNote app="livehuddle">Deleting your API tokens stops any script using them at once.</AppNote>
+</NotFor>
 
 <Noun plural capital /> in a [team's](/help/collaboration/teams/) shared library are not deleted
 with you: they pass to a remaining member, so the team keeps its work. A team you were the last
 member of is deleted, and its <Noun plural />, which are all yours by then, are deleted with your
-account. If email is set up, you get a short confirmation once it is done.
-
-<AppNote app="livedocuments,liveplanner">
-  Closing the account also takes you out of every [team](/help/collaboration/teams/) you were in.
-</AppNote>
+account. If email is set up, you get a short confirmation once it is done.<ForApps app="liveplanner,livedocuments"> Closing the account also takes you out of every [team](/help/collaboration/teams/) you were in.</ForApps>
 
 Your <AppName /> data goes first, then the account. If closing the account fails, <AppName /> says so and you stay signed in, so choosing **Delete Account** again finishes it (with the same code while it lasts, or a new one). [Offline <Noun plural />](/help/privacy-and-security/offline-mode/) were never on the server, so they stay in this browser until you clear its storage.
-
-<AppNote app="liveplanner">
-  Plans kept **Offline** were never on the server, so they stay in this browser until you clear its
-  storage.
-</AppNote>
 
 ## How your data is scoped
 
@@ -86,8 +68,7 @@ Where your data lives depends on how you are identified:
   server are owned by your [guest identity](/help/account-and-data/guest-identity/), which
   liveworkspace gives this one browser. Clearing the browser's site data for liveworkspace.app and{' '}
   <code>
-    <AppName />
-    .app
+    <Per livedocuments="livedocuments.app" liveplanner="liveplanner.app" />
   </code>{' '}
   removes the browser's link to your guest content.
 </AppNote>

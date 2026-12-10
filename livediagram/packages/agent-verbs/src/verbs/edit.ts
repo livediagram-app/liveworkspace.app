@@ -10,6 +10,7 @@ import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define'
 import { classifySource, sayPlantUml } from '../source-kind';
 import { answerText, submitChangeset, writeFlags } from '../write';
 import { tabOf } from './shared';
+import { drawFlags, laidOut } from './new-tab';
 
 const docArg = z.string().describe('A name, id prefix or livediagram URL');
 const tabFlag = z
@@ -46,6 +47,7 @@ export const changesetApply = defineVerb({
     doc: docArg,
     tab: tabFlag,
     file: z.string().describe('The file to send, or - for stdin'),
+    ...drawFlags,
     ...writeFlags,
   }),
   output: writeOutput,
@@ -62,8 +64,18 @@ export const changesetApply = defineVerb({
         hint: 'expected edit operations, a graph, Mermaid, PlantUML or elements: livediagram guide edit',
       });
     sayPlantUml(ctx, source, named, 'livediagram guide edit');
+    const replace = source.body.replace;
+    if (!replace && (input.tidy || input.layout))
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: `--${input.tidy ? 'tidy' : 'layout'} redraws a whole tab, and ${named} holds edit operations`,
+        hint: 'give a graph, Mermaid, PlantUML or elements: livediagram guide edit',
+      });
     const target = await targetOf(ctx, input.doc, input.tab);
-    return outputOf(await submitChangeset(ctx, target, source.body, input));
+    // A replace laid out as asked; with --tidy, drawn again when that clearly crosses less.
+    const body = replace ? { replace: laidOut(ctx, replace, input, target.tabName) } : source.body;
+    return outputOf(await submitChangeset(ctx, target, body, input));
   },
   text: ({ text }) => [text],
   quiet: ({ changeset }) => (changeset ? [changeset.id] : []),
@@ -72,7 +84,7 @@ export const changesetApply = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'livediagram edit "Auth flow" -f ops.txt',
-      'livediagram changeset apply 3f9c -f - --dry-run < arch.json',
+      'livediagram changeset apply 3f9c -f arch.json --tidy',
     ],
     prints: 'one result line per element, then the revision, lint verdict and revert command',
   },

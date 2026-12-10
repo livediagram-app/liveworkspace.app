@@ -7,6 +7,7 @@ import type { EditorViewport } from './useEditorViewport';
 import type { EditorSession } from './useEditorSession';
 import { useEditorKnowledgeStyle } from './useEditorKnowledgeStyle';
 import { styleOfferedOf } from '@/lib/knowledge-style/style-offered';
+import { readStepRedoable, readStepUndoable } from '@/lib/page-edit/read-step';
 
 // Undo and redo (../useEditorHistory): the handlers over the document history, gated like every other edit.
 //
@@ -60,6 +61,10 @@ export function useEditorUndoState({
     canUndo: canHistoryUndo,
     canRedo: canHistoryRedo,
     tabLocked: activeTabLocked,
+    readStep: {
+      undo: readStepUndoable(activeId, documentSlice.historyDepth, documentSlice.historyBranch),
+      redo: readStepRedoable(activeId, documentSlice.historyDepth, documentSlice.historyBranch),
+    },
     tickTabs,
     undoHistory,
     redoHistory,

@@ -10,7 +10,6 @@ import { ImageExportPanel } from './ImageExportPanel';
 import {
   articleLeftOutNote,
   articleTabMarkdown,
-  type Deck,
   type LaidOutPage,
   type Tab,
   tabWindowNames,
@@ -73,7 +72,6 @@ const EXPORT_LABEL: Record<Exclude<Format, 'print'>, string> = {
   png: 'PNG',
   svg: 'SVG',
   pdf: 'PDF',
-  pptx: 'PagesPPTX',
   docx: 'PagesDOCX',
 };
 
@@ -95,7 +93,7 @@ const PAGES_EXPORT_LABEL: Record<ImageFormat, string> = {
   pdf: 'PagesPDFPages',
 };
 
-// The PowerPoint and Word panel and its writers, loaded only when that card opens
+// The Word panel and its writers, loaded only when that card opens
 // (docs/specs/020-import-export/office-export.md "Performance").
 const OfficeExportPanel = lazy(() => import('./office/OfficeExportPanel'));
 
@@ -126,9 +124,6 @@ type ExportTabDialogProps = {
   pages?: LaidOutPage[];
   // The document's tabs, for the name a stored tab window's frame shows (docs/specs/009-elements/tab-window.md).
   documentTabs?: readonly Tab[];
-  // The Slide Deck, for the PowerPoint export's speaker notes and hidden slides
-  // (docs/specs/020-import-export/office-export.md).
-  deck?: Deck;
   markdownFolder?: MarkdownFolderExport;
 };
 
@@ -147,7 +142,6 @@ export function ExportTabDialog({
   imageContext,
   pages,
   documentTabs,
-  deck,
   markdownFolder,
 }: ExportTabDialogProps) {
   const titleId = useId();
@@ -165,7 +159,7 @@ export function ExportTabDialog({
   // Print's Current Page or Whole Document (docs/specs/020-import-export/print.md "The panel").
   const [printScope, setPrintScope] = useState<PrintScope>('page');
   const cards = pages
-    ? // PowerPoint for a deck and Word for an article, neither for any other kind.
+    ? // Word for an article, none for any other kind.
       PAGES_FORMATS.filter(
         (kind) =>
           (!isOfficeFormat(kind) || kind === officeFormat) &&
@@ -177,7 +171,7 @@ export function ExportTabDialog({
         const card = CARDS.find((c) => c.kind === kind)!;
         return { ...card, description: PAGES_CARD_COPY[kind] ?? card.description };
       })
-    : // A selection has no pages, so no Print, PowerPoint, Word or Markdown Folder.
+    : // A selection has no pages, so no Print, Word or Markdown Folder.
       CARDS.filter(
         (c) => c.kind !== 'print' && c.kind !== 'markdown-folder' && !isOfficeFormat(c.kind),
       );
@@ -245,7 +239,7 @@ export function ExportTabDialog({
     [active, printScope, tab, pages, page, documentTabs],
   );
 
-  // The PowerPoint and Word preview: the first page, as the image formats draw it.
+  // The Word preview: the first page, as the image formats draw it.
   const firstPage = pages?.[0];
   const officePreview = useMemo(
     () =>
@@ -423,7 +417,6 @@ export function ExportTabDialog({
             format={active}
             tab={tab}
             pages={pages}
-            {...(deck ? { deck } : {})}
             title={documentName || 'document'}
             baseName={baseName}
             render={officeRender}

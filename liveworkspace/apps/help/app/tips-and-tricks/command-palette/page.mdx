@@ -13,25 +13,11 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tips-and-tricks/command-palette" title="The Palette" description="Pick tools and drop new elements onto the canvas from the palette strip across the top of the editor, or run commands from the keyboard." categoryTitle="Tips and Tricks" categorySlug="tips-and-tricks">
 
-<AppNote app="livedocuments,livedesign">
-  **The two dropdowns.** The logo and the **menu button** sit just left of the strip. The strip
-  itself starts with the selection mode, then the categories:
-</AppNote>
+<NotFor app="liveplanner">
 
-<AppNote app="livedesign,livedocuments">
-  The palette is the strip across the top of the editor. It holds the canvas tools and every
-  category of thing you can add to a page, so it is your main launchpad while you build.
-</AppNote>
+The palette is the strip across the top of the <Per livedocuments="editor" livedesign="editor" all="canvas" />. It holds the <Per livehuddle="Edit | Walk toggle" all="canvas tools" /> and every category of thing you can add to <Per livediagram="a canvas" livedocuments="a page" livedesign="a page" livehuddle="a Space" all="the canvas" />, so it is your main launchpad while you build.
 
-<AppNote app="livediagram">
-  The palette is the strip across the top of the canvas. It holds the canvas tools and every
-  category of thing you can add to a <Noun />, so it is your main launchpad while you build.
-</AppNote>
-
-<AppNote app="livehuddle">
-  The palette is the strip across the top of the canvas. It holds the Edit | Walk toggle and every
-  category of thing you can add to a <Noun />, so it is your main launchpad while you build.
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
   **Run commands with ⌘K.** You don't need to remember where every button lives. Press `⌘K` (Ctrl+K on Windows and Linux) in any plan, type a few letters of what you want, and pick it. The same box finds plans, tabs, settings and help, and runs commands too.
@@ -56,40 +42,45 @@ See [The Command Palette](/help/search-panel/the-search-panel/command-palette/) 
 
 </AppNote>
 
+<NotFor app="liveplanner">
+
+**<Per livehuddle="Along the strip" all="The two dropdowns" />.** The logo and the **menu button** sit just left of the strip<ForApps app="livediagram"> (a tab's mode is chosen on its start while it is empty; see [Editor Modes](/help/canvas/editor-modes/))</ForApps>. The strip itself starts with the <Per livehuddle="Edit | Walk toggle" all="selection mode" />, then the categories:
+
+</NotFor>
+
+<NotFor app="livediagram,liveplanner,livehuddle">
+
+- On the left, the **selection mode** (what your pointer does), shown as a grid in three groups. **Edit**: **Select** (`V`), **Hand** (`H`)<ForApps app="livedesign">, **Eraser** (`E`)</ForApps> and the [Format](/help/tips-and-tricks/format-painter/) painter. **Present**: **Laser** (`K`) and **Spotlight**. **Preview**: **Zen** (`Z`). Spotlight is desktop only, and most of these stay greyed out until the canvas has something on it. See [Selection Modes](/help/selection-modes/).
+- Then the **categories**, by name. Rest the pointer on one, or click it, and its elements open in a panel underneath, in named groups; click one to add it or drag it onto a page. On <Per livedesign="a blank page" livedocuments="an infographic page" /> they are <ForApps app="livedesign">**Popular**, </ForApps>**Shapes**, **Write** (<Per livedesign="text, sticky notes and pointer notes" livedocuments="the text styles, from Title to Quote, then sticky notes and pointer notes" all="text, sticky notes and pointer notes" />), **Concepts** (concept graphics, the Timeline and the Sankey), **Components** (the Hero, Header, Banner, Stack, cards, callouts, stats and more, with the device frames in its **Devices** row), **Icons** (the icons, and the stickers on its Stickers side), **Media** (<Per livedesign="images and embeds" livedocuments="images, embeds and the Link Card" all="images and embeds" />) and **Data** (charts, meters and the Table).
+
+</NotFor>
+
 <AppNote app="livedesign">
-- On the left, the **selection mode** (what your pointer does), shown as a grid in three groups. **Edit**: **Select** (`V`), **Hand** (`H`), **Eraser** (`E`) and the [Format](/help/tips-and-tricks/format-painter/) painter. **Present**: **Laser** (`K`) and **Spotlight**. **Preview**: **Zen** (`Z`). Spotlight is desktop only, and most of these stay greyed out until the canvas has something on it. See [Selection Modes](/help/selection-modes/).
-- Then the **categories**, by name. Rest the pointer on one, or click it, and its elements open in a panel underneath, in named groups; click one to add it or drag it onto a page. On a blank page they are **Popular**, **Shapes**, **Write** (text, sticky notes and pointer notes), **Concepts** (concept graphics, the Timeline and the Sankey), **Components** (the Hero, Header, Banner, Stack, cards, callouts, stats and more, with the device frames in its **Devices** row), **Icons** (the icons, and the stickers on its Stickers side), **Media** (images and embeds) and **Data** (charts, meters and the Table).
-
-A wireframe and a logo page each have their own arrangement, offering what that kind of page is made of: a wireframe page leads with **Components** and **Elements**, the parts of a screen, and a logo page with **Draw**, which holds the Polygon. On a photo page the strip holds the photo tools.
-
-**Search** (the magnifier, or `S`) finds any element by name. Beside it, **Library** opens the shapes and components you and your teams saved, ready to place in any <Noun />. See [where each one lives](/help/palette/tools/).
-
+  A wireframe and a logo page each have their own arrangement, offering what that kind of page is made of: a wireframe page leads with **Components** and **Elements**, the parts of a screen, and a logo page with **Draw**, which holds the Polygon. On a photo page the strip holds the photo tools.
 </AppNote>
 
 <AppNote app="livedocuments">
-- On the left, the **selection mode** (what your pointer does), shown as a grid in three groups. **Edit**: **Select** (`V`), **Hand** (`H`) and the [Format](/help/tips-and-tricks/format-painter/) painter. **Present**: **Laser** (`K`) and **Spotlight**. **Preview**: **Zen** (`Z`). Spotlight is desktop only, and most of these stay greyed out until the canvas has something on it. See [Selection Modes](/help/selection-modes/).
-- Then the **categories**, by name. Rest the pointer on one, or click it, and its elements open in a panel underneath, in named groups; click one to add it or drag it onto a page. On an infographic page they are **Shapes**, **Write** (the text styles, from Title to Quote, then sticky notes and pointer notes), **Concepts** (concept graphics, the Timeline and the Sankey), **Components** (the Hero, Header, Banner, Stack, cards, callouts, stats and more, with the device frames in its **Devices** row), **Icons** (the icons, and the stickers on its Stickers side), **Media** (images, embeds and the Link Card) and **Data** (charts, meters and the Table).
-
-A slide has its own arrangement, offering what a slide is made of. On an article page the strip holds the article's formatting.
-
-**Search** (the magnifier, or `S`) finds any element by name. Beside it, **Library** opens the shapes and components you and your teams saved. See [where each one lives](/help/palette/tools/).
-
+  A slide has its own arrangement, offering what a slide is made of. On an article page the strip holds the article's formatting.
 </AppNote>
 
+<NotFor app="livediagram,liveplanner,livehuddle">
+
+**Search** (the magnifier, or `S`) finds any element by name. Beside it, **Library** opens the shapes and components you and your teams saved<ForApps app="livedesign">, ready to place in any <Noun /></ForApps>. See [where each one lives](/help/palette/tools/).
+
+</NotFor>
+
 <AppNote app="livediagram">
-  **The two dropdowns.** The logo and the **menu button** sit just left of the strip (a tab's mode is chosen on its start while it is empty; see [Editor Modes](/help/canvas/editor-modes/)). The strip itself starts with the selection mode, then the categories:
 
 - On the left, the **selection mode** (what your pointer does), shown as a grid in three groups. **Edit**: **Select** (`V`), **Hand** (`H`), **Eraser** (`E`) and the [Format](/help/tips-and-tricks/format-painter/) painter. **Present**: **Laser** (`K`) and **Spotlight**. **Preview**: **Magnifier** (`M`), **Isometric** (`I`) and **Zen** (`Z`). Spotlight is desktop only, and everything after Hand except Zen stays greyed out until the canvas has something on it. The [Slide Deck](/help/selection-modes/slide-deck/) isn't here: it lives in **Tools** in the bottom bar. See [Selection Modes](/help/selection-modes/).
-- Then the **categories**, by name. Rest the pointer on one, or click it, and its elements open in a panel underneath, in named groups; click one to add it or drag it onto the canvas. In Diagram mode they are **Shapes**, **Write** (text, notes and comments), **Draw** (the pens and arrows), **Concepts** (opening with a Diagrams group of mind maps, flowcharts, org charts and sequence diagrams, then the concept graphics), **Layout** (lanes, frames, tables, cards and badges, then images and avatars), **Icons** and **Tech** (full-colour technology marks), plus **Library**, last, once you have [imported a shape library](/help/explorer/shape-libraries/).
+- Then the **categories**, by name. Rest the pointer on one, or click it, and its elements open in a panel underneath, in named groups; click one to add it or drag it onto the canvas. In Diagram mode they are **Shapes**, **Text** (text, notes and comments), **Pen** (the pens and arrows), **Diagrams** (opening with a Structures group of mind maps, flowcharts, org charts and sequence diagrams, then the concept graphics), **Containers** (lanes, frames, tables, cards and badges, then images and avatars), **Icons** and **Tech** (full-colour technology marks), plus **Library**, last, once you have [imported a shape library](/help/explorer/shape-libraries/).
 
-  [Workshop mode](/help/canvas/workshop-mode/) has no Concepts or Tech: after **Layout** come **Ask** and **Session** (the tools to time, record, react, switch modes and move around), the interactive elements for workshops, then Icons (with the **Stickers** on its Stickers side) and **Data**.
+  [Workshop mode](/help/canvas/workshop-mode/) has no Diagrams or Tech: after **Containers** come **Ask** and **Session** (the tools to time, record, react, switch modes and move around), the interactive elements for workshops, then Icons (with the **Stickers** on its Stickers side) and **Data**.
 
 **Search** (the magnifier, or `S`) finds any element by name. Each mode has its own set: Workshop adds **Stickers**, the **Data** charts and its session kit. An [Event Storming board](/help/canvas/event-storming-boards/) opens on its notation and has no Search. See [where each one lives](/help/palette/tools/).
 
 </AppNote>
 
 <AppNote app="livehuddle">
-  **Along the strip.** The logo and the **menu button** sit just left of the strip. The strip itself starts with the Edit | Walk toggle, then the categories:
 
 - On the left, the **Edit | Walk toggle**: **Edit** (`E`) to select and build, **Walk** (`W`) to walk the Space as your character in [Avatar mode](/help/selection-modes/avatar-mode/). See [Edit and Walk](/help/selection-modes/select/).
 - Then the **categories**, by name. Rest the pointer on one, or click it, and its elements open in a panel underneath, in named groups; click one to add it or drag it onto the canvas. They are the pieces a Space is built from: **Rooms**, **Office**, **Home**, **Gym**, **Bar**, **Garden**, **Venues**, **Fun** and **Meet**, and last, set apart, **Travel** (portals, the Avatar Pad and the other pieces that take people somewhere).
@@ -111,26 +102,19 @@ A slide has its own arrangement, offering what a slide is made of. On an article
   <LivehuddleCommandPalette />
 </Figure>
 
-<AppNote app="livedesign,livedocuments">
-  **Adding elements.** Pick a tile and it arms a **tap-or-drag** gesture: click a page to drop the element at its natural size, or drag on the page to size it as you place it. You can also drag a tile straight onto a page.
+<NotFor app="liveplanner">
 
-If a boxed element is already selected when you click to drop another, the new one inherits its width and height, so you can chain similarly-sized elements quickly. (A circle or diamond takes a square the size of the larger side.)
+**Adding elements.** Pick a tile and it arms a **tap-or-drag** gesture: click <Per livedocuments="a page" livedesign="a page" all="the canvas" /> to drop the element at its natural size, or drag on <Per livedocuments="the page" livedesign="the page" all="the canvas" /> to size it as you place it. You can also drag a tile straight onto <Per livedocuments="a page" livedesign="a page" all="the canvas" />.<ForApps app="livediagram"> An annotation is the exception: it drops at the centre of the visible canvas, ready to move.</ForApps>
 
-</AppNote>
+If a boxed element is already selected when you click to drop another, the new one inherits its width and height, so you can chain similarly-sized <Per livediagram="nodes" livehuddle="notes" all="elements" /> quickly.
 
-<AppNote app="livediagram">
-  **Adding elements.** Pick a tile and it arms a **tap-or-drag** gesture: click the canvas to drop the element at its natural size, or drag on the canvas to size it as you place it. You can also drag a tile straight onto the canvas. An annotation is the exception: it drops at the centre of the visible canvas, ready to move.
+</NotFor>
 
-If a boxed element is already selected when you click to drop another, the new one inherits its width and height, so you can chain similarly-sized nodes quickly. (A circle or diamond takes a square the size of the larger side, and a selected frame or lane never passes its size on.)
+<ForApps app="livediagram,livedocuments,livedesign">
 
-</AppNote>
+A circle or diamond takes a square the size of the larger side<NotFor app="livedocuments,livedesign">, and a selected frame or lane never passes its size on</NotFor>.
 
-<AppNote app="livehuddle">
-  **Adding elements.** Pick a tile and it arms a **tap-or-drag** gesture: click the canvas to drop the element at its natural size, or drag on the canvas to size it as you place it. You can also drag a tile straight onto the canvas.
-
-If a boxed element is already selected when you click to drop another, the new one inherits its width and height, so you can chain similarly-sized notes quickly.
-
-</AppNote>
+</ForApps>
 
 <AppNote app="livedesign,livediagram">
   A tile with a keyboard shortcut shows its key in the corner on the strip; in the More and Search
@@ -143,35 +127,12 @@ If a boxed element is already selected when you click to drop another, the new o
   [Keyboard Shortcuts](/help/tips-and-tricks/keyboard-shortcuts/).
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
-  **More about the strip.** The strip stays pinned to the top of the canvas on every device; on a
-  phone its categories swipe sideways. It steps aside in Zen mode and on a view-only link. See
-  [Toolbar Layout](/help/palette/toolbar-layout/) for the categories, Search and the order of the
-  tiles, and [Panel Layout](/help/user-interface/panel-layout/) for where everything else sits.
-</AppNote>
+<NotFor app="liveplanner">
 
-<AppNote app="livedocuments">
-  A Participant adds nothing here, so a Participant link has no strip either.
-</AppNote>
+**More about the strip.** The strip stays pinned to the top of the canvas on every device; on a phone its categories swipe sideways. It steps aside<ForApps app="livediagram"> in [Draw mode](/help/canvas/draw-mode/), where a dock takes its place,</ForApps><ForApps app="livediagram,livedocuments,livedesign"> in Zen mode, and</ForApps> on a view-only link.<ForApps app="livedocuments"> A Participant adds nothing here, so a Participant link has no strip either.</ForApps> See [Toolbar Layout](/help/palette/toolbar-layout/) for the categories, Search and the order of the tiles, and [Panel Layout](/help/user-interface/panel-layout/) for where everything else sits.
 
-<AppNote app="livediagram">
-  **More about the strip.** The strip stays pinned to the top of the canvas on every device; on a
-  phone its categories swipe sideways. It steps aside in [Draw mode](/help/canvas/draw-mode/), where
-  a dock takes its place, in Zen mode, and on a view-only link. See [Toolbar
-  Layout](/help/palette/toolbar-layout/) for the categories, Search and the order of the tiles, and
-  [Panel Layout](/help/user-interface/panel-layout/) for where everything else sits.
-</AppNote>
+Looking for commands rather than elements? `⌘K` opens search with its actions; see [the Command Palette](/help/search-panel/the-search-panel/command-palette/).
 
-<AppNote app="livehuddle">
-  **More about the strip.** The strip stays pinned to the top of the canvas on every device; on a
-  phone its categories swipe sideways. It steps aside on a view-only link. See [Toolbar
-  Layout](/help/palette/toolbar-layout/) for the categories, Search and the order of the tiles, and
-  [Panel Layout](/help/user-interface/panel-layout/) for where everything else sits.
-</AppNote>
-
-<AppNote app="livedesign,livediagram,livedocuments,livehuddle">
-  Looking for commands rather than elements? `⌘K` opens search with its actions; see [the Command
-  Palette](/help/search-panel/the-search-panel/command-palette/).
-</AppNote>
+</NotFor>
 
 </ArticleLayout>

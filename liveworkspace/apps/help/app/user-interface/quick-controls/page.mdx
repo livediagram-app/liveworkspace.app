@@ -32,21 +32,11 @@ export const metadata = helpMetadata({
   whatever you are doing in the Knowledgebase.
 </ForApps>
 
-<AppNote app="livedesign,livediagram">
-  They stay put while the rest of the interface comes and goes with your selection.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedocuments,livehuddle">
-  They stay put while the rest of the interface comes and goes with your selection, and a matching
-  cluster appears at the bottom of the full-page [Explorer](/help/explorer/explorer-page/), so the
-  two screens don't hide their controls in different places.
-</AppNote>
+They stay put <Per liveplanner="whichever tab you are on" all="while the rest of the interface comes and goes with your selection" /><ForApps app="livedocuments,livehuddle,liveplanner">, and a matching cluster appears at the bottom of the full-page [Explorer](/help/explorer/explorer-page/), so the two screens don't hide their controls in different places</ForApps>.
 
-<AppNote app="liveplanner">
-  They stay put whichever tab you are on, and a matching cluster appears at the bottom of the
-  full-page [Explorer](/help/explorer/explorer-page/), so the two screens don't hide their controls
-  in different places.
-</AppNote>
+</NotFor>
 
 <Figure
   app="livedesign"
@@ -72,25 +62,11 @@ export const metadata = helpMetadata({
 
 ## What lives here
 
-<AppNote app="liveknowledge">
-  - **Get Started**: the six short tours of liveknowledge, each a few steps on the real controls.
-  - **Tools**: the Knowledgebase's tools, among them **Automations…** and its **History**.
-  - **Appearance**: the button at the very end, which steps through Light, Dark and System ([Appearance](/help/tools/dark-mode/)).
+<NotFor app="liveknowledge">
 
-Settings and the notification list, below, are the same as in every app. On a phone, **More** holds the buttons the row has no room for.
+<Per livehuddle={<>Three controls, left to right, with <strong>Get Started</strong> ahead of them while there is something to show you:</>} liveplanner="Three controls, left to right:" all="Left to right:" />
 
-</AppNote>
-
-<AppNote app="livedesign,livedocuments">Left to right:</AppNote>
-
-<AppNote app="livediagram">From left to right:</AppNote>
-
-<AppNote app="livehuddle">
-  Three controls, left to right, with **Get Started** ahead of them while there is something to show
-  you:
-</AppNote>
-
-<AppNote app="liveplanner">Three controls, left to right:</AppNote>
+</NotFor>
 
 <AppNote app="livedesign">
   - **Get Started**: shown while a guided tour is on offer, such as the tour of the kind of page you are on, or of a complex element you have selected. Press it to pick a tour and start it. Once you have taken a tour it leaves the button; **Getting Started** in [Settings](/help/user-interface/settings/#getting-started) offers it again.
@@ -107,26 +83,17 @@ Settings and the notification list, below, are the same as in every app. On a ph
 </AppNote>
 
 <AppNote app="livediagram">
-  - **Get Started**, first in the cluster, only while a guided tour is on offer for your mode or the
-  selected element (Watch It Built for the mode, a Sankey tour on a selected Sankey Diagram, and so
-  on). Press it to see the tours on offer, and pick one to start it. See [Watch It
-  Built](/help/getting-started/diagram-tour/). - **Tools**: one menu for the tools that work on the
-  whole <Noun />, grouped under **Find**, **Automate**, **Collaborate** and **Versioning**.
-  **Search…** is always first: it opens the [search panel](/help/search-panel/) to jump to any{' '}
-  <Noun />, tab, or element, to drop something onto the canvas, or to run a command (`⌘K`, or
-  Ctrl+K, opens it from the keyboard too). The rest appear when they apply, such as **Ask AI**
-  (right after Search: ask a question and get an answer from this <Noun />
-  ), **Slide Deck** (on a computer), **Automations…** (under **Automate**, see
-  [Automations](/help/tools/automations/)), **Walkthroughs**, **Meetings** (the calls about this{' '}
-  <Noun />) and **History**. Most tools open inside the menu, with a back bar to the list.
+
+- **Get Started**, first in the cluster, only while a guided tour is on offer for your mode or the selected element (Watch It Built for the mode, a Sankey tour on a selected Sankey Diagram, and so on). Press it to see the tours on offer, and pick one to start it. See [Watch It Built](/help/getting-started/diagram-tour/).
+- **Tools**: one menu for the tools that work on the whole <Noun />, grouped under **Find**, **Automate**, **Collaborate** and **Versioning**. **Search…** is always first: it opens the [search panel](/help/search-panel/) to jump to any <Noun />, tab, or element, to drop something onto the canvas, or to run a command (`⌘K`, or Ctrl+K, opens it from the keyboard too). The rest appear when they apply, such as **Ask AI** (right after Search: ask a question and get an answer from this <Noun />), **Slide Deck** (on a computer), **Automations…** (under **Automate**, see [Automations](/help/tools/automations/)), **Walkthroughs**, **Meetings** (the calls about this <Noun />) and **History**. Most tools open inside the menu, with a back bar to the list.
+
 </AppNote>
 
 <AppNote app="livedocuments">
-  - **Get Started**, only while a tour is on offer: press it for the tours on offer, such as the
-  Pages tour or the tour of the element you have selected, and pick one to start it. See [The Pages
-  Tour](/help/pages/pages-tour/). - **Tools**: one button that opens a panel of the tools that work
-  on the whole <Noun />, grouped under headings. Press a row to open that tool inside the panel, and
-  the back bar to return to the list.
+
+- **Get Started**, only while a tour is on offer: press it for the tours on offer, such as the Pages tour or the tour of the element you have selected, and pick one to start it. See [The Pages Tour](/help/pages/pages-tour/).
+- **Tools**: one button that opens a panel of the tools that work on the whole <Noun />, grouped under headings. Press a row to open that tool inside the panel, and the back bar to return to the list.
+
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -141,79 +108,44 @@ Settings and the notification list, below, are the same as in every app. On a ph
 </AppNote>
 
 <AppNote app="liveplanner">
-  - **Tools**: one button (a toolbox) that opens a popover of the tools that work on the whole{' '}
-  <Noun />. See **Tools** below.
-</AppNote>
 
-- **Settings**: the [Settings dialog](/help/user-interface/settings/): the preferences that follow you between devices, plus the **Keyboard** category with <NotFor app="liveknowledge">the full [shortcut reference](/help/tips-and-tricks/keyboard-shortcuts/)</NotFor><ForApps app="liveknowledge">the full shortcut reference</ForApps> and the switch that turns shortcuts off.
-- **Notifications**: the bell, just right of Settings, with no label. Notices slide into it as they leave, and a dot on it means one left before you saw it. Press it to open **Notifications**, a read-only list of every notice you received, newest first, with how long ago. **Clear** empties it. The list is kept in this browser for each <Noun /> (the last 50), and the full-page Explorer's bar has its own bell and list. On a phone the <Noun />'s bar leaves out the bell and the appearance button to give the tabs room: notices fade where they are as they leave, and the light or dark look is in **Settings › Appearance**.
-
-<AppNote app="livedesign">
-  - **Appearance**: click to step the [interface between Light, Dark, and
-  System](/help/tools/dark-mode/) (System follows your device). Hover it to see which is in force.
-  This is the app's own chrome, not the tab's theme, which lives behind the **Theme & Canvas**
-  button in the bottom-right corner.
-</AppNote>
-
-<AppNote app="livediagram">
-  - **Appearance**: click to step the [interface between Light, Dark, and
-  System](/help/tools/dark-mode/) (System follows your device). It shows the setting in force as an
-  icon, and hovering it names it. This is the app's own chrome, not the diagram's theme, which lives
-  behind the **Theme & Canvas** button in the bottom-right corner.
-</AppNote>
-
-<AppNote app="livedocuments">
-  - **Appearance**: click to step the [interface between Light, Dark, and
-  System](/help/tools/dark-mode/) (System follows your device). This is the app's own chrome, not
-  the tab's theme, which lives behind the **Style** button on each page's title bar.
-</AppNote>
-
-<AppNote app="livehuddle">
-  - **Appearance**: click to step the [interface between Light, Dark, and
-  System](/help/tools/dark-mode/) (System follows your device). Its icon shows the mode in force,
-  and hovering it names it. This is the app's own chrome, not the Space's look.
-</AppNote>
-
-<AppNote app="liveplanner">
-  - **Appearance**: click to step the [interface between Light, Dark, and System](/help/tools/dark-mode/) (System follows your device). This is the app's own chrome, not the tab's [theme](/help/user-interface/themes/), which lives behind the **Style** button in the bottom-right corner.
+- **Tools**: one button (a toolbox) that opens a popover of the tools that work on the whole <Noun />. See **Tools** below.
 
 While a guided tour is on offer, a **Get Started** button sits just before Tools. It starts the tour, or lists every tour on offer with its length when there is more than one. See [The Plan Tour](/help/plan/plan-tour/).
 
 </AppNote>
 
-<AppNote app="livedesign">
-  On a computer, Get Started, Tools and Settings show their names beside their icons (turn **Button Labels** off under **Appearance** in Settings for icons alone), and hovering a control shows what it does. On a phone the bar is tight, so the controls are icons only.
+<AppNote app="liveknowledge">
+  - **Get Started**: the six short tours of liveknowledge, each a few steps on the real controls.
+  - **Tools**: the Knowledgebase's tools, among them **Automations…** and its **History**.
+  - **Appearance**: the button at the very end, which steps through Light, Dark and System ([Appearance](/help/tools/dark-mode/)).
+
+Settings and the notification list, below, are the same as in every app. On a phone, **More** holds the buttons the row has no room for.
+
+</AppNote>
+
+- **Settings**: the [Settings dialog](/help/user-interface/settings/): the preferences that follow you between devices, plus the **Keyboard** category with <NotFor app="liveknowledge">the full [shortcut reference](/help/tips-and-tricks/keyboard-shortcuts/)</NotFor><ForApps app="liveknowledge">the full shortcut reference</ForApps> and the switch that turns shortcuts off.
+- **Notifications**: the bell, just right of Settings, with no label. Notices slide into it as they leave, and a dot on it means one left before you saw it. Press it to open **Notifications**, a read-only list of every notice you received, newest first, with how long ago. **Clear** empties it. The list is kept in this browser for each <Noun /> (the last 50), and the full-page Explorer's bar has its own bell and list. On a phone the <Noun />'s bar leaves out the bell and the appearance button to give the tabs room: notices fade where they are as they leave, and the light or dark look is in **Settings › Appearance**.
+
+<NotFor app="liveknowledge">
+
+- **Appearance**: click to step the [interface between Light, Dark, and System](/help/tools/dark-mode/) (System follows your device).<Per livedesign=" Hover it to see which is in force." livediagram=" It shows the setting in force as an icon, and hovering it names it." livehuddle=" Its icon shows the mode in force, and hovering it names it." all="" /> This is the app's own chrome, not <Per livedesign={<>the tab's theme, which lives behind the <strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livediagram={<>the diagram's theme, which lives behind the <strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedocuments={<>the tab's theme, which lives behind the <strong>Style</strong> button on each page's title bar</>} livehuddle="the Space's look" liveplanner={<>the tab's <a href="/help/user-interface/themes/">theme</a>, which lives behind the <strong>Style</strong> button in the bottom-right corner</>} all="the theme of your work" />.
+
+On a computer, <Per liveplanner="each control in the editor's bar shows its name beside the icon" all="Get Started, Tools and Settings show their names beside their icons" /> (turn **Button Labels** off in Settings<ForApps app="livedesign,livedocuments,livehuddle">, under **Appearance**,</ForApps> for icons alone)<NotFor app="livehuddle">, and hovering a control shows what it does</NotFor>.<ForApps app="livedocuments"> The appearance switch is always an icon, showing the mode in force: a sun, a moon or a monitor.</ForApps> On a phone the bar is tight, so the controls are icons only<ForApps app="livehuddle">, and Get Started and Tools open as sheets from the bottom of the screen</ForApps>.<ForApps app="livedocuments"> Inside a workspace workbench the appearance switch is not shown, because the workbench sets the look.</ForApps>
+
+</NotFor>
+
+<ForApps app="livedesign,livediagram">
 
 The full-page [Explorer](/help/explorer/explorer-page/) has its own bar at the bottom, with **Search**, **Settings** and the appearance switch.
 
-</AppNote>
+</ForApps>
 
-<AppNote app="livediagram">
-  The full-page Explorer's bottom bar has its own **Search**, **Settings** and **Appearance**.
+<ForApps app="livedocuments,livehuddle">
 
-On a computer, Get Started, Tools and Settings show their names beside their icons (turn this off with **Button Labels** in Settings), and hovering a control shows what it does. On a phone the bar is tight, so the controls are icons only.
+The Explorer's cluster <Per livedocuments="also carries" livehuddle={<>holds Tools with <strong>Search…</strong> alone, and</>} all="carries" /> a link to <Per livedocuments="livedocuments" livehuddle="livehuddle" all="the app" />'s source on GitHub, on a computer.
 
-</AppNote>
-
-<AppNote app="livedocuments">
-  On a computer **Get Started**, **Tools** and **Settings** show their names beside their icons (turn this off with **Button Labels** in Settings, under **Appearance**), and hovering a control shows what it does. The appearance switch is always an icon, showing the mode in force: a sun, a moon or a monitor. On a phone the bar is tight, so every control is an icon only. Inside a workspace workbench the appearance switch is not shown, because the workbench sets the look.
-
-The Explorer's cluster also carries a link to <AppName />'s source on GitHub, on a computer.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-  The Explorer's cluster holds Tools with **Search…** alone, and a link to <AppName />'s source on GitHub, on a computer.
-
-On a computer, Get Started, Tools and Settings show their names beside their icons (switch **Button Labels** off in **Settings › Appearance** for icons alone). On a phone the bar is tight, so the controls are icons only, and Get Started and Tools open as sheets from the bottom of the screen.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-  On a computer each control in the editor's bar shows its name beside the icon, unless **Button
-  Labels** is off in Settings, and hovering one shows what it does. On a phone the bar is tight, so
-  the controls are icons only.
-</AppNote>
+</ForApps>
 
 <AppNote app="livedocuments">
   **What Tools holds.** Tools only lists what applies to this <Noun /> and to you:
@@ -241,7 +173,7 @@ Most tools open inside the popover, the header taking the tool's name and a back
 
 On a phone, Tools (and Get Started) opens as a sheet across the foot of the screen instead of a popover.
 
-**Tools that need an account or a synced plan.** A tool that needs you signed in, or needs the plan saved to <AppName />, still shows in Tools so you can find it. Small badges beside its name say what it needs first: **Sign In**, then **Sync Plan** for a plan kept Offline. Pressing it opens a short step in its place: **Sign In** takes you to sign in and brings you back with the tool open, and **Sync Plan** saves the plan to <AppName /> and carries straight on to the tool. Automations, Email to Board, Subscribe to Calendar and History work this way. A tool your role can't use stays out of the list.
+**Tools that need an account or a synced plan.** A tool that needs you signed in, or needs the plan saved to liveplanner, still shows in Tools so you can find it. Small badges beside its name say what it needs first: **Sign In**, then **Sync Plan** for a plan kept Offline. Pressing it opens a short step in its place: **Sign In** takes you to sign in and brings you back with the tool open, and **Sync Plan** saves the plan to liveplanner and carries straight on to the tool. Automations, Email to Board, Subscribe to Calendar and History work this way. A tool your role can't use stays out of the list.
 
 <Figure caption="Signed out, the tools that need an account wear a Sign In badge.">
   <ToolsMenuFigure
@@ -259,21 +191,10 @@ Search is always there, so a Viewer's Tools holds at least that. The Explorer's 
 
 </AppNote>
 
-<AppNote app="livedesign,livehuddle">
-  Because they are fixed in the corner rather than tied to a selection, the quick controls are the
-  dependable starting point when you are not sure where an action lives: search finds both things
-  and commands.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livediagram,livedocuments">
-  Because they are fixed in the corner rather than tied to a selection, the quick controls are the
-  dependable starting point when you are not sure where an action lives: Search, in Tools, finds
-  both things and commands.
-</AppNote>
+Because they are <Per liveplanner="always in the same place" all="fixed in the corner rather than tied to a selection" />, the quick controls are the dependable starting point when you are not sure where an action lives: <Per livediagram="Search, in Tools," livedocuments="Search, in Tools," all="search" /> finds both things and commands.
 
-<AppNote app="liveplanner">
-  Because they are always in the same place, the quick controls are the dependable starting point
-  when you are not sure where an action lives: search finds both things and commands.
-</AppNote>
+</NotFor>
 
 </ArticleLayout>

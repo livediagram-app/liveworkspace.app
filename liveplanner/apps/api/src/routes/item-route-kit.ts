@@ -308,14 +308,22 @@ export function relay(
   upserts: Item[],
   removed: string[],
   rev: number,
+  // Whose write it was (the caller's owner key): named on the op as `by`, so the people watching see whose change it
+  // was (liveworkspace/docs/specs/011-workbench/peer-activity.md "Off the canvas"). Looked up after the answer.
+  owner?: string,
 ) {
   ctx.waitUntil?.(
-    relayItems(ctx.env, projectId, {
-      kind: 'items',
-      upserts: upserts.map(withoutLegacyThread),
-      removed,
-      rev,
-    }),
+    (async () => {
+      const by = owner ? await writer(ctx, owner).catch(() => undefined) : undefined;
+      await relayItems(ctx.env, projectId, {
+        kind: 'items',
+        upserts: upserts.map(withoutLegacyThread),
+        removed,
+        rev,
+        ...(by ? { by } : {}),
+        ...(by && ctx.token ? { agent: true as const } : {}),
+      });
+    })(),
   );
 }
 

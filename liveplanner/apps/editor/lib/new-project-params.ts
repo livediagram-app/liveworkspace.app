@@ -1,4 +1,5 @@
 import { templateKindOf, type TemplateKind } from '@liveplanner/templates';
+import { startFirstCategory } from '@liveworkspace/workbench/components/start/start-first';
 
 // What a /new URL asks for (docs/specs/007-editor/new-project-route.md): `/new` makes a blank project at once and
 // opens it on Start Planning; `?template=<kind>` (built by the templates package's templateCreateHref) makes that
@@ -43,4 +44,13 @@ export function placementParamsFromSearch(search: string): { folderId?: string; 
   const folderId = params.get('folder') || undefined;
   const teamId = params.get('team') || undefined;
   return { ...(folderId ? { folderId } : {}), ...(teamId ? { teamId } : {}) };
+}
+
+/**
+ * The Start Planning category a `/new?category=<id>` link opens on before anything is made
+ * (docs/specs/007-editor/new-project-route.md "Start first"), or null. A template in the same link wins: it is made at
+ * once, as asked.
+ */
+export function newProjectStartFirst(search: string): string | null {
+  return newProjectKind(search) ? null : startFirstCategory(search);
 }

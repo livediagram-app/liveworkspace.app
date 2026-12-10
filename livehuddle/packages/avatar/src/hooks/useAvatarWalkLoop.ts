@@ -161,8 +161,12 @@ export function useAvatarWalkLoop({
           arrived?.();
         }
       }
-      const dx = next.x - from.x;
-      const dy = next.y - from.y;
+      // An arrival above can put the feet somewhere of its own (a seat changed on the piece you sit on, a step
+      // aside, a portal): it has set the pose and told the room, so this frame's step is stale and writes nothing
+      // over it (Work Tracker 1608: the last step's way turned a sitter off their new seat).
+      const placed = posRef.current !== from;
+      const dx = placed ? 0 : next.x - from.x;
+      const dy = placed ? 0 : next.y - from.y;
       const moved = Math.hypot(dx, dy);
       // This frame's changes to what is drawn, written to the pose store once at the end: a frame that changes
       // nothing notifies nobody, so an idle character renders nothing.
@@ -237,8 +241,8 @@ export function useAvatarWalkLoop({
       ) {
         const live = reactionRef.current;
         onPresence?.({
-          x: next.x,
-          y: next.y,
+          x: placed ? posRef.current!.x : next.x,
+          y: placed ? posRef.current!.y : next.y,
           facing: facingRef.current,
           config,
           walking: moved > 0,

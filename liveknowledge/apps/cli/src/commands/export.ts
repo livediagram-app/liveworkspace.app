@@ -164,7 +164,9 @@ export async function exportAll(
 ): Promise<{ paths: string[]; documents: number; exit: number }> {
   // One knowledgebase as a folder of Markdown (knowledge-export.ts); `--all` is every one, as --format says.
   if (!input.all) {
-    if (input.doc === undefined || input.dir === undefined)
+    // `--to` names the folder too, as it does for --all.
+    const dir = input.dir ?? input.to;
+    if (input.doc === undefined || dir === undefined)
       throw new CliError({
         exit: EXIT.usage,
         code: 'usage',
@@ -172,7 +174,7 @@ export async function exportAll(
         hint: 'liveknowledge export <knowledgebase> <dir>',
       });
     const { exportKnowledgebase } = await import('./knowledge-export');
-    return exportKnowledgebase(io, ctx, { doc: input.doc, dir: input.dir });
+    return exportKnowledgebase(io, ctx, { doc: input.doc, dir });
   }
   const to = input.to ?? input.doc;
   if (to === undefined)

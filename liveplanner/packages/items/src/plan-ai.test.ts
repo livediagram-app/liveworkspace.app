@@ -135,6 +135,22 @@ describe('readPlanAi', () => {
     });
     expect(planAiOpsFor('form', 'participate')).toEqual([]);
     expect(planAiOpsFor('sheet', 'edit')).toContain('chart');
+    // A field goes on the card type first: an Editor's alone (Work Tracker 1616).
+    expect(planAiOpsFor('board', 'edit')).toContain('add_field');
+    expect(planAiOpsFor('board', 'participate')).not.toContain('add_field');
+    const field = [{ op: 'add_field', type: 'Task', name: 'Priority' }];
+    expect(readPlanAi({ reply: 'Done', changes: field }, ASK)).toEqual({
+      draft: { reply: 'Done', changes: field, dropped: 0 },
+    });
+  });
+
+  it('tells the AI a card holds only its type’s fields, and to add a field to the type first', () => {
+    const system = planAiRequest(ASK).messages[0]!.content;
+    expect(system).toContain('A card holds only the fields its type lists');
+    expect(system).toContain('"op":"add_field"');
+    expect(planAiRequest({ ...ASK, role: 'participate' }).messages[0]!.content).toContain(
+      'never add a field to a card type',
+    );
   });
 
   it('keeps at most the bound of changes', () => {

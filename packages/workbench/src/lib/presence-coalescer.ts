@@ -2,7 +2,14 @@ import type { Dispatch, SetStateAction } from 'react';
 import { trimLaserBuffer, type LaserPoint } from './laser-buffer';
 import type { LaserConfig } from './laser-config';
 
-export type CursorPos = { tabId: string; x: number; y: number } | null;
+// `anchor`: where an editor whose page is not a canvas places it (liveplanner's Board and Sheet tabs: a card or
+// column and a point within it, docs/specs/012-collaboration/README.md there); carried untouched.
+export type CursorPos = {
+  tabId: string;
+  x: number;
+  y: number;
+  anchor?: { id: string; fx: number; fy: number };
+} | null;
 // The pen (docs/specs/008-canvas/laser-panel.md) rides along with the samples so peers render the
 // sender's laser rather than their own default.
 export type LaserTrail = { tabId: string; points: LaserPoint[]; config?: LaserConfig };
@@ -38,7 +45,8 @@ export function createPresenceCoalescer({
   setRemoteLaserTrails,
 }: {
   setRemoteCursors: Dispatch<SetStateAction<Map<string, CursorPos>>>;
-  setRemoteLaserTrails: Dispatch<SetStateAction<Map<string, LaserTrail>>>;
+  // Absent in an editor with no laser (liveknowledge): its trails are never kept.
+  setRemoteLaserTrails?: Dispatch<SetStateAction<Map<string, LaserTrail>>>;
 }): PresenceCoalescer {
   const pendingCursors = new Map<string, CursorPos>();
   const pendingLasers = new Map<string, LaserTrail>();
@@ -58,7 +66,7 @@ export function createPresenceCoalescer({
     if (pendingLasers.size > 0) {
       const trails = new Map(pendingLasers);
       pendingLasers.clear();
-      setRemoteLaserTrails((prev) => {
+      setRemoteLaserTrails?.((prev) => {
         const next = new Map(prev);
         for (const [id, incoming] of trails) {
           const existing = next.get(id);

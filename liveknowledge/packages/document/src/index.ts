@@ -6,6 +6,7 @@
 export type { Anchor, ArrowEnds, ArrowElement, Endpoint } from './arrow-types';
 export type { ShapeKind } from './shape-kind';
 export { SHAPE_GEOMETRY_KINDS } from './shape-kind';
+export { liveEmbedOf, type LiveEmbedOf } from './live-embed-of';
 export { ALL_ANCHORS } from './arrow-types';
 
 export {
@@ -163,6 +164,7 @@ export * from './page-meta-row';
 export * from './article-notes';
 export * from './article-note-anchors';
 export * from './article-intake';
+export * from './article-sent-embed';
 export * from '@liveworkspace/article/article-markdown';
 export * from '@liveworkspace/article/article-markdown-io';
 export * from './article-readability';

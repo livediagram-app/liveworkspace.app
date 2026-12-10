@@ -27,42 +27,13 @@ The elements go on your **operating system's clipboard**, not a private one insi
 - paste into a **second browser window** you have the editor open in,
 - copy, reload the page, and paste what you copied before the reload.
 
-<AppNote app="livedesign,livedocuments">
-  A very large copy (over 2,000 elements, or about 4 MB) is too big for the system clipboard: it
-  pastes only in the window you copied it in, and a message says so.
-</AppNote>
+A very large copy (over 2,000 elements<NotFor app="livehuddle">, or about 4 MB of data</NotFor>) is too big for the system clipboard: it pastes only in the window you copied it in, and a message says so.
 
-<AppNote app="livehuddle">
-  A very large copy (over 2,000 elements) is too big for the system clipboard: it pastes only in the
-  window you copied it in, and a message says so.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram">
-  A very large copy (over 2,000 elements, or about 4 MB of data) is too big for the system
-  clipboard: it pastes only in the window you copied it in, and a message says so.
-</AppNote>
+A copy carries the elements' styling, their labels, their links and notes, and any arrows you selected along with them (a marquee picks up the arrows inside it; Shift-click them to include them by hand). Pasted on the same tab, the arrows between the copied elements come along even if you didn't select them. It deliberately leaves behind what belongs to the original's conversation: [comments](/help/collaboration/comments/)<ForApps app="livediagram">, votes or poll answers,</ForApps> and [assigned actions](/help/collaboration/assigned-actions/). Ids are re-minted on arrival and pinned arrows are re-wired to the copies, so pasting into a <Noun /> that already holds the originals gives you a genuinely separate set rather than two names for one thing.
 
-<AppNote app="livedesign,livedocuments">
-  A copy carries the elements' styling, their labels, their links and notes, and any arrows you
-  selected along with them (a marquee picks up the arrows inside it; Shift-click them to include
-  them by hand). Pasted on the same tab, the arrows between the copied elements come along even if
-  you didn't select them. It deliberately leaves behind what belongs to the original's conversation:
-  [comments](/help/collaboration/comments/), and [assigned
-  actions](/help/collaboration/assigned-actions/). Ids are re-minted on arrival and pinned arrows
-  are re-wired to the copies, so pasting into a <Noun /> that already holds the originals gives you
-  a genuinely separate set rather than two names for one thing.
-</AppNote>
-
-<AppNote app="livediagram">
-  A copy carries the elements' styling, their labels, their links and notes, and any arrows you
-  selected along with them (a marquee picks up the arrows inside it; Shift-click them to include
-  them by hand). Pasted on the same tab, the arrows between the copied elements come along even if
-  you didn't select them. It deliberately leaves behind what belongs to the original's conversation:
-  [comments](/help/collaboration/comments/), [assigned
-  actions](/help/collaboration/assigned-actions/), and votes or poll answers. Ids are re-minted on
-  arrival and pinned arrows are re-wired to the copies, so pasting into a <Noun /> that already
-  holds the originals gives you a genuinely separate set rather than two names for one thing.
-</AppNote>
+</NotFor>
 
 <AppNote app="livehuddle">
   A copy carries the elements' styling and their labels, so a room of named desks arrives with every
@@ -78,36 +49,27 @@ Without a keyboard, **Paste** is also the first row under the icon toolbar when 
 
 **Cut is copy plus delete**: the originals go as soon as you cut, and an undo puts them back where they were.
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  Locked elements stay where they are: a cut leaves them in place and doesn't copy them, while a
-  plain copy takes them.
-</AppNote>
+<NotFor app="livehuddle">
+
+Locked elements stay where they are: a cut leaves them in place and doesn't copy them, while a plain copy takes them.
+
+</NotFor>
 
 Copy, cut and paste are for editors. On a view-only or Participant [share link](/help/collaboration/sharing/) they do nothing, and a paste onto a tab you cannot edit does nothing either.
 
 ## Pasting a screenshot
 
-<AppNote app="livedesign,livedocuments">
-  If what you have on the clipboard is an **image** (a screenshot, or an image copied from a web
-  page) rather than elements, `⌘V` drops it on the page as an [image
-  element](/help/palette/tools/images/) and uploads it to your gallery. In a [<Noun /> kept
-  Offline](/help/privacy-and-security/offline-mode/) it is embedded locally instead, so no copy
-  leaves your machine.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram">
-  If what you have on the clipboard is an **image** (a screenshot, or an image copied from a web
-  page) rather than elements, `⌘V` drops it on the canvas as an [image
-  element](/help/palette/tools/images/) and uploads it to your gallery. In a [canvas kept
-  Offline](/help/privacy-and-security/offline-mode/) it is embedded locally instead, so no copy
-  leaves your machine.
-</AppNote>
+If what you have on the clipboard is an **image** (a screenshot, or an image copied from a web page) rather than elements, `⌘V` drops it on the <Per livediagram="canvas" livedesign="page" livedocuments="page" all="canvas" /> as an [image element](/help/palette/tools/images/) and uploads it to your gallery. In a [<Noun /> kept Offline](/help/privacy-and-security/offline-mode/) it is embedded locally instead, so no copy leaves your machine.
+
+</NotFor>
 
 <AppNote app="livehuddle">
   If what you have on the clipboard is a **picture** (a screenshot, or an image copied from a web
   page) rather than elements, `⌘V` uploads it to your image gallery and adds it as an image in the
   middle of the screen. Dropping an image file on the canvas does the same where you let go. Any
-  other file is turned away with "The canvas takes pictures, not other files.", except a <AppName />{' '}
+  other file is turned away with "The canvas takes pictures, not other files.", except a livehuddle
   export dropped on the canvas, which points you at **Import** in the tab menu.
 </AppNote>
 
@@ -115,7 +77,7 @@ Anything else on the clipboard is left alone. Pasting ordinary text into a label
 
 <AppNote app="livediagram">
   Copied from [Excalidraw](/help/tabs/import-tabs/)? An Excalidraw copy (or a `.excalidraw` file)
-  pastes as a scene of <AppName /> elements, in one undo step.
+  pastes as a scene of livediagram elements, in one undo step.
 </AppNote>
 
 ## When you just want another one
@@ -125,20 +87,8 @@ For a copy of what you already have, on the same tab, two things are quicker tha
 - **`⌘D`** duplicates the selection, offset from the original.
 - **Shift and drag** a selection drops a copy where you release it and leaves the originals put. See [Duplicating Elements](/help/tips-and-tricks/duplicating-elements/).
 
-<AppNote app="livedesign,livediagram,livedocuments">
-  <Tip>
-    Building the same cluster on several tabs? Build it once, copy it, and paste it into each. It is
-    the fastest route to a set of tabs that genuinely match, and every copy is independent
-    afterwards.
-  </Tip>
-</AppNote>
-
-<AppNote app="livehuddle">
-  <Tip>
-    Setting up the same corner on several tabs, such as an agenda heading and its notes? Build it
-    once, copy it, and paste it into each. It is the fastest route to a set of tabs that genuinely
-    match, and every copy is independent afterwards.
-  </Tip>
-</AppNote>
+<Tip>
+  <Per livehuddle="Setting up the same corner on several tabs, such as an agenda heading and its notes?" all="Building the same cluster on several tabs?" /> Build it once, copy it, and paste it into each. It is the fastest route to a set of tabs that genuinely match, and every copy is independent afterwards.
+</Tip>
 
 </ArticleLayout>

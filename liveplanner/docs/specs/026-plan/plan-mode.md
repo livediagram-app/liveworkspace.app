@@ -278,7 +278,8 @@ board, so it opens on **Start Planning**.
 
 - Everyone in the room sees item changes as they happen, in order (items' [Live for everyone](items.md#live-for-everyone)).
 - Presence shows on cards: a card someone is dragging or has open carries their colour ring and first name, sent
-  as an ephemeral `plan-presence` room op that is never stored.
+  as an ephemeral `plan-presence` room op that is never stored. One being edited or dragged is locked to everyone
+  else, with a padlock on the tag, until its change lands ([The card lock](../012-collaboration/README.md#the-card-lock)).
 - **A late joiner sees cards already held.** The room keeps no holds, so each person holding a card says it again
   when a new person appears in the room's presence list, and when their own connection rejoins (the room gives a
   rejoined connection a new presence id, which carries no hold until it is said). Nobody else sends anything: a
@@ -288,11 +289,11 @@ board, so it opens on **Start Planning**.
 - Facilitation on a board (hide writing and reveal) lives in the board's set-up, and voting is the tab's session
   vote on the cards, so a retro needs nothing
   beyond the board and the tab's Vote.
-- **No participant cursors on any tab but a Dashboard**: a Board tab, a Sheet tab, or any other tab shows no one
-  else's cursor: the board or Sheet covers the canvas a cursor would point at, and
-  presence there is the avatars and each card's editing ring. A Dashboard (a Visualisation tab included) shows them,
-  as a diagram does (`planHidesCursors`). So the Hide Participant Cursors switch shows only on a Dashboard; on any
-  other tab it is absent from Settings, the Collaborators modal and search, its stored value kept
+- **Participant cursors on a Dashboard, a Board and a Sheet**: a Dashboard (a Visualisation tab included) shows them
+  on the canvas, as a diagram does; a Board or Sheet tab shows them on its page, on the same card or cell for everyone
+  ([Cursors on board and sheet tabs](../012-collaboration/README.md#cursors-on-board-and-sheet-tabs),
+  `planCursorSpace`). Any other tab shows no one else's cursor. So the Hide Participant Cursors switch shows on those
+  three; on any other tab it is absent from Settings, the Collaborators modal and search, its stored value kept
   ([Collaborator enhancements](../012-collaboration/collaborator-enhancements.md#2-hide-participant-cursors)).
 
 ### Nothing attached to Plan items

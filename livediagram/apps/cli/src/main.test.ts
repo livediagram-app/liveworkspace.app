@@ -147,7 +147,7 @@ describe('run', () => {
       code: 4,
       err: expect.stringContaining('not signed in to https://www.livediagram.app'),
     });
-    expect(none.err).toContain('hint: livediagram auth login, or set LIVEWORKSPACE_TOKEN');
+    expect(none.err).toContain('hint: liveworkspace auth login, or set LIVEWORKSPACE_TOKEN');
     const guestOnly = fakeIo({
       env: { LIVEDIAGRAM_TOKEN: TOKEN },
       routes: [() => Response.json({ aiEnabled: false })],

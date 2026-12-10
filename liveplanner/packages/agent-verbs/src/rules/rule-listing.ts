@@ -143,12 +143,15 @@ export const runResultWords = (run: Pick<AutomationRun, 'result' | 'reason'>): s
 type Found =
   { ok: true; rule: AutomationListedRule } | { ok: false; code: string; message: string };
 
-/** The rule `ref` names: its id, else its exact name (case and outer spaces aside). */
+/** The rule `ref` names: its id, else its exact name (case and outer spaces aside), else the start of its id when
+ *  four characters or more and no other rule's id starts so. */
 export function resolveRule(ref: string, rules: readonly AutomationListedRule[]): Found {
   const want = ref.trim();
+  const prefixed = want.length >= 4 ? rules.filter((r) => r.id.startsWith(want.toLowerCase())) : [];
   const found =
     rules.find((r) => r.id === want) ??
-    rules.find((r) => r.name.toLowerCase() === want.toLowerCase());
+    rules.find((r) => r.name.toLowerCase() === want.toLowerCase()) ??
+    (prefixed.length === 1 ? prefixed[0] : undefined);
   if (found) return { ok: true, rule: found };
   const listed = rules
     .slice(0, 10)

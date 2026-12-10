@@ -527,7 +527,7 @@ app name them from one place. The service makes these calls, and where an item o
 
 ## Configuration
 
-- On the service: `GOOGLE_CLIENT_ID` (var), `GOOGLE_CLIENT_SECRET`, `GOOGLE_PICKER_KEY`, `DRIVE_TOKEN_KEY` (base64 of
+- On the service: `GOOGLE_CLIENT_ID` (var), `GOOGLE_CLIENT_SECRET`, `DRIVE_TOKEN_KEY` (base64 of
   32 random bytes), `DRIVE_KEY_<APP>` for each app, `DRIVE_KEY_INDEX`, `DRIVE_KEY_ACCOUNTS`, `INDEX_KEY_DRIVE`.
   Without the client id and secret every route but `config` answers `503 drive_not_configured` and `config` says
   `enabled: false`.

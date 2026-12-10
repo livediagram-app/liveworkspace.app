@@ -23,8 +23,9 @@ import type { AccessLevel } from '@liveplanner/api-schema';
 
 // The Collaborators modal (docs/specs/012-collaboration/collaborator-enhancements.md): everyone in the project, grouped by
 // the tab they are on, opened by clicking any avatar in a tab's presence
-// stack. Each other tab gets a Go to Tab. The person whose avatar was
-// clicked is highlighted and scrolled into view.
+// stack. Each other tab gets a Go to Tab, each other person a Follow
+// (docs/specs/012-collaboration/follow-me-viewport.md). The person whose avatar was clicked is highlighted and
+// scrolled into view.
 
 type CollaboratorsDialogProps = {
   participantsByTab: Map<string, Participant[]>;
@@ -34,6 +35,10 @@ type CollaboratorsDialogProps = {
   selfRole: AccessLevel;
   // Whose avatar opened the modal; highlighted. Null from a "+N" badge.
   focusId: string | null;
+  // Follow (docs/specs/012-collaboration/follow-me-viewport.md): who we follow now, and starting or stopping it.
+  followingId?: string | null;
+  onFollow?: (participantId: string) => void;
+  onStopFollowing?: () => void;
   onGoToTab: (tabId: string) => void;
   onClose: () => void;
 };
@@ -47,6 +52,9 @@ export function CollaboratorsDialog({
   selfId,
   selfRole,
   focusId,
+  followingId = null,
+  onFollow,
+  onStopFollowing,
   onGoToTab,
   onClose,
 }: CollaboratorsDialogProps) {
@@ -116,6 +124,7 @@ export function CollaboratorsDialog({
             <ul className="flex flex-col">
               {group.participants.map((p) => {
                 const isSelf = p.id === selfId;
+                const following = followingId === p.id;
                 return (
                   <li
                     key={p.id}
@@ -130,7 +139,7 @@ export function CollaboratorsDialog({
                         <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
                           {p.name}
                         </span>
-                        {participantBadges(p, selfId, selfRole).map((b) => (
+                        {participantBadges(p, selfId, selfRole, followingId).map((b) => (
                           <Chip
                             key={b}
                             className="bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -143,6 +152,20 @@ export function CollaboratorsDialog({
                         {collaboratorRowDetail(p, isSelf, now)}
                       </p>
                     </div>
+                    {/* Follow, for anyone but you (an agent's row has no view to follow). Open to every role: it
+                        changes nothing in the plan. */}
+                    {isSelf || p.agent || !onFollow ? null : (
+                      <Button
+                        variant={following ? 'primary' : 'secondary'}
+                        size="xs"
+                        className="shrink-0"
+                        aria-pressed={following}
+                        aria-label={following ? `Stop following ${p.name}` : `Follow ${p.name}`}
+                        onClick={() => (following ? onStopFollowing?.() : onFollow(p.id))}
+                      >
+                        {following ? 'Stop Following' : 'Follow'}
+                      </Button>
+                    )}
                   </li>
                 );
               })}

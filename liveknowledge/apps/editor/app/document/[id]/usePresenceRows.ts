@@ -1,11 +1,10 @@
 // Derived presence rows for the editor render, lifted out of
 // useEditorState. Wraps the pure builders in lib/presence-rows with
 // the memoisation + the live state they join over (usePresenceState
-// values, the local laser trail, the active tab). Pure derivation:
+// values, the active tab). Pure derivation:
 // no handlers, no setters, nothing here mutates state.
 
 import { useCallback, useMemo } from 'react';
-import { mapStore, type ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import {
   useLocalBesideTab,
   useRemoteBesideTabs,
@@ -14,21 +13,14 @@ import type { Tab } from '@liveknowledge/document';
 import { useOwnPicture } from '@/lib/own-picture';
 import type { Participant } from '@/lib/identity';
 import type { PresenceClock } from './usePresenceState';
-import type { LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
-import type { LaserConfig } from '@/lib/laser-config';
 import type { AgentPresence } from '@liveknowledge/api-schema';
 import { buildAgentFocusByElement, foldAgentPresence } from '@/lib/agent-presence-rows';
 import {
-  buildLaserTrailRows,
   buildParticipantsByTab,
   buildRemoteCursorRows,
   buildRemoteSelectionsByElement,
   type RemoteSelection,
 } from '@/lib/presence-rows';
-
-// Stable empty stand-in for the remote laser map while cursors are hidden,
-// so the memo below doesn't rebuild on every render from a fresh literal.
-const EMPTY_LASER_TRAILS: Map<string, { tabId: string; points: LaserPoint[] }> = new Map();
 
 type PresenceRowsDeps = {
   documentShareable: boolean;
@@ -44,15 +36,6 @@ type PresenceRowsDeps = {
   remoteTabFocus: Map<string, string>;
   remoteCursors: Map<string, { tabId: string; x: number; y: number } | null>;
   remoteSelections: Map<string, RemoteSelection>;
-  // Peers' trails, in a store: joined into the rows below for the laser overlay alone to read.
-  remoteLaserTrails: ReadableStore<Map<string, { tabId: string; points: LaserPoint[] }>>;
-  localLaserTrail: LaserPoint[];
-  // The local participant's laser pen (docs/specs/008-canvas/laser-panel.md).
-  selfLaserConfig?: LaserConfig;
-  // True while presenting (docs/specs/012-collaboration/presentation-mode.md), inbound only: peer cursors and
-  // peer laser trails are withheld from the render. Our own laser trail still shows, and presence / selection
-  // badges are untouched — the selection lock needs to keep naming who holds an element.
-  cursorsHidden: boolean;
 };
 
 export function usePresenceRows(deps: PresenceRowsDeps) {
@@ -68,12 +51,6 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     remoteTabFocus,
     remoteCursors,
     remoteSelections,
-    remoteLaserTrails,
-    localLaserTrail,
-    // Our own pen (docs/specs/008-canvas/laser-panel.md): peers' arrive with their samples, ours is read
-    // from state so our trail never lags a change we just made.
-    selfLaserConfig,
-    cursorsHidden,
   } = deps;
 
   // Per-element remote-selection map. Looks up each participant id
@@ -138,42 +115,8 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
   // op payload. Filter to the active tab so cursors of teammates
   // looking at a different tab don't bleed onto this one.
   const remoteCursorRows = useMemo(
-    () =>
-      cursorsHidden
-        ? []
-        : buildRemoteCursorRows(remoteCursors, livePresenceById, selfParticipant.id, activeId),
-    [cursorsHidden, remoteCursors, livePresenceById, selfParticipant.id, activeId],
-  );
-  // Laser trails for the LaserOverlay: local first, then any peers
-  // whose latest sample is on the active tab and whose participant
-  // entry is still live. The overlay handles fade + cleanup; we just
-  // assemble per-tab visibility here.
-  // A store, read by the laser overlay alone: a peer's trail moving renders the overlay, never this hook's owner.
-  const laserTrailRows = useMemo(
-    () =>
-      mapStore(remoteLaserTrails, (remote) =>
-        buildLaserTrailRows({
-          localLaserTrail,
-          // Peers' trails drop out with their cursors; ours stays, so the
-          // laser still works as a pointer on our own screen.
-          remoteLaserTrails: cursorsHidden ? EMPTY_LASER_TRAILS : remote,
-          livePresenceById,
-          selfId: selfParticipant.id,
-          selfColor: selfParticipant.color,
-          activeId,
-          selfLaserConfig,
-        }),
-      ),
-    [
-      cursorsHidden,
-      localLaserTrail,
-      remoteLaserTrails,
-      livePresenceById,
-      selfParticipant.id,
-      selfParticipant.color,
-      activeId,
-      selfLaserConfig,
-    ],
+    () => buildRemoteCursorRows(remoteCursors, livePresenceById, selfParticipant.id, activeId),
+    [remoteCursors, livePresenceById, selfParticipant.id, activeId],
   );
   const remoteSelectionsByElement = useMemo(
     () =>
@@ -212,7 +155,6 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     livePresenceById,
     participantsByTab,
     remoteCursorRows,
-    laserTrailRows,
     remoteSelectionsByElement,
     agentFocusByElement,
     lockedByOther,

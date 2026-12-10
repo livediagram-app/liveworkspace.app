@@ -23,6 +23,7 @@ import {
   ADD_RELATED_ENTITY_OPTION,
   MIND_CHILD_OPTION,
   MIND_SIBLING_OPTION,
+  NEXT_STEP_OPTION,
   OPTIONS,
 } from './quick-connect-options';
 import { useHoverCloseTimer } from '@liveworkspace/workbench/hooks/ui/useHoverCloseTimer';
@@ -36,8 +37,8 @@ const RING_CLOSE_DELAY_MS = 160;
 
 // Quick add + connect (docs/specs/008-canvas/canvas-and-palette.md). One of these floats on each edge of the
 // selected element. The plus is a click *trigger*: clicking it unfolds a
-// single connected menu strip of five quick actions out of the plus —
-// Duplicate / Arrow / Square / Pencil / Text — each acting on this edge.
+// single connected menu strip of quick actions out of the plus —
+// Next Step (on a shape or sticky note) / Duplicate / Arrow / Pencil / Text — each acting on this edge.
 // Clicking the plus again (now an ×) or anywhere outside closes it. Open
 // state is owned by the parent (Canvas) so only one ring opens at a time
 // and the selection toolbar can hide while it's open.
@@ -92,6 +93,9 @@ type QuickConnectRingProps = {
   // An entity (docs/specs/009-elements/entity.md "Growing a model"): Add Related Entity on this side, and
   // Add Field when this is the bottom ring.
   entity?: { onAddRelated: () => void; onAddField?: () => void };
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): set on a shape or sticky note that takes one,
+  // which puts Next Step first on its ring, ahead of Duplicate.
+  onNextStep?: () => void;
 };
 
 // The plus trigger stays in the shared floating-control family (matching
@@ -178,6 +182,7 @@ export function QuickConnectRing({
   growing = 'mind',
   onAddTableColumn,
   entity,
+  onNextStep,
 }: QuickConnectRingProps) {
   // The table variant slims to Arrow + this side's structural add (Add Row
   // below, Add Column on the right — docs/specs/008-canvas/canvas-and-palette.md): Duplicate / Pencil / Text
@@ -211,7 +216,9 @@ export function QuickConnectRing({
                   : [MIND_CHILD_OPTION, MIND_SIBLING_OPTION]),
                 ...OPTIONS.filter((o) => o.kind === 'duplicate'),
               ]
-            : OPTIONS;
+            : onNextStep
+              ? [NEXT_STEP_OPTION, ...OPTIONS]
+              : OPTIONS;
   // `rendered` keeps the options mounted through the exit transition;
   // `active` drives the per-option fade/scale (off → on for enter, on →
   // off for exit).
@@ -430,6 +437,7 @@ export function QuickConnectRing({
                       else if (option.kind === 'add-web-row') webRow?.onAdd();
                       else if (option.kind === 'add-row') onAddTableRow?.();
                       else if (option.kind === 'entity-related') entity?.onAddRelated();
+                      else if (option.kind === 'next-step') onNextStep?.();
                       else if (option.kind === 'entity-field') entity?.onAddField?.();
                       else if (option.kind === 'add-column') onAddTableColumn?.();
                       else if (option.kind === 'mind-child' || option.kind === 'flowchart-next')

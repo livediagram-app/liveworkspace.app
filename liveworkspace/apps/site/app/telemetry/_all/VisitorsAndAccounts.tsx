@@ -27,6 +27,7 @@ import {
   type Comparison,
 } from './apps-compared';
 import { SeriesChart } from './SeriesChart';
+import { signupsBySource } from './signups-by-source';
 import { Swatch } from '../_shared/chart-hover/Swatch';
 import { emphasisProps, useEmphasisStore } from '../_shared/chart-hover/emphasis';
 import { CARD, TABLE_CELL, TABLE_HEAD, TOTAL_ROW } from './styles';
@@ -166,6 +167,7 @@ export function VisitorsAndAccounts({
           </div>
 
           <AudienceTable comparison={comparison} active={active} />
+          <SourcesTable summary={summary} active={active} against={against} />
         </>
       )}
 
@@ -189,6 +191,13 @@ export function VisitorsAndAccounts({
             A sign-up is an account this app has never seen finishing sign-in (an account made on
             another app counts as new here). A sign-in is any other finished sign-in, never a token
             refresh. The Total adds the apps, so one person joining two apps is two sign-ups.
+          </li>
+          <li>
+            Sign-Ups by Source counts each sign-up once, by the channel that first brought the
+            browser to the app: a tagged link (a launch post, a newsletter, a directory), the page
+            it landed on (a shared link, a comparison page), or the site that sent it. Not Known is
+            a browser that kept no first touch, as when telemetry was off, so the channels add up to
+            the sign-ups.
           </li>
           <li>
             A browser that has turned telemetry off, or asks sites not to track, sends no visits;
@@ -395,5 +404,85 @@ function AudienceRow({ row, total = false }: { row: ComparedRow; total?: boolean
       <td className={TABLE_CELL}>{n.signIns.toLocaleString('en-GB')}</td>
       <td className={TABLE_CELL}>{formatPer100(row.signUpsPerNewVisitor)}</td>
     </tr>
+  );
+}
+
+// Sign-Ups by Source (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): every app
+// added up in the window, against the span before. Left out until a sign-up has been attributed.
+function SourcesTable({
+  summary,
+  active,
+  against,
+}: {
+  summary: TelemetrySummary;
+  active: TelemetryWindowKey;
+  against: string | null;
+}) {
+  const { rows, total } = useMemo(() => signupsBySource(summary, active), [summary, active]);
+  if (rows.length === 0) return null;
+  const heads = ['Sign-Ups', 'Share', 'Change'];
+  return (
+    <div className="mt-6">
+      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        Sign-Ups by Source
+      </h4>
+      <div className="relative mt-2 overflow-x-auto">
+        <table className="w-full min-w-[28rem] text-sm">
+          <caption className="sr-only">
+            Sign-ups by source, every app added up, in the {windowLabel(active).toLowerCase()}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className={`${TABLE_HEAD} text-left`}>
+                Source
+              </th>
+              {heads.map((h) => (
+                <th key={h} scope="col" className={TABLE_HEAD}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {rows.map((r) => (
+              <tr key={r.channel}>
+                <th scope="row" className={`${TABLE_CELL} font-normal`}>
+                  <span className="flex">{r.title}</span>
+                </th>
+                <td className={TABLE_CELL}>{r.now.toLocaleString('en-GB')}</td>
+                <td className={TABLE_CELL}>{formatShare(r.share)}</td>
+                <td className={TABLE_CELL}>
+                  {against ? (
+                    <span className="inline-flex justify-end">
+                      <TrendBadge now={r.now} before={r.before} against={against} />
+                    </span>
+                  ) : (
+                    '–'
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className={TOTAL_ROW}>
+              <th scope="row" className={`${TABLE_CELL} font-normal`}>
+                <span className="flex">Total</span>
+              </th>
+              <td className={TABLE_CELL}>{total.now.toLocaleString('en-GB')}</td>
+              <td className={TABLE_CELL}>{formatShare(total.now > 0 ? 1 : null)}</td>
+              <td className={TABLE_CELL}>
+                {against ? (
+                  <span className="inline-flex justify-end">
+                    <TrendBadge now={total.now} before={total.before} against={against} />
+                  </span>
+                ) : (
+                  '–'
+                )}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
   );
 }

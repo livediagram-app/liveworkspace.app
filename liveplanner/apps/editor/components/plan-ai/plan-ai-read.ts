@@ -11,8 +11,10 @@ import {
   itemStatus,
   itemTitle,
   PLAN_AI_TAB_MAX,
+  typeFieldLabel,
   typeIn,
   type Item,
+  type ItemFieldId,
   type ItemTypeDef,
   type PlanBoardSetup,
 } from '@liveplanner/items';
@@ -76,13 +78,19 @@ const BUILT_IN_SHOWN: readonly [string, string][] = [
   ['estimate', 'Estimate'],
 ];
 
+// A type and the fields its cards have (Work Tracker 1616): the built-in ones it offers, then its custom fields with
+// their kinds, so the AI never gives a card a field its type lacks without adding it first.
 function typeLine(type: ItemTypeDef): string {
-  const fields = (type.custom ?? []).map((f) =>
+  const builtIn = [['description', 'Description'] as const, ...BUILT_IN_SHOWN]
+    .filter(([key]) => type.fields.includes(key))
+    .map(([key, label]) => typeFieldLabel(type, key as ItemFieldId, label));
+  const custom = (type.custom ?? []).map((f) =>
     f.options?.length
       ? `${f.label} (${f.kind}: ${f.options.join(', ')})`
       : `${f.label} (${f.kind})`,
   );
-  return `- ${type.label}${fields.length ? `: ${fields.join('; ')}` : ''}`;
+  const fields = [...builtIn, ...custom];
+  return `- ${type.label}: ${fields.length ? fields.join('; ') : 'only a title'}`;
 }
 
 function cardLine(
@@ -118,8 +126,7 @@ export function readBoard(input: {
   const head = [
     `Board "${setup.title}"`,
     `Columns, left to right: ${setup.columns.map((c) => c.name).join(', ') || 'none'}`,
-    'Card types it takes, each with its own fields (every card also has Title, Description, Assignee, Priority, ' +
-      'Start, Due and Labels):',
+    'Card types it takes, each with the fields its cards have (every card has a Title):',
     ...(taken.length ? taken.map(typeLine) : ['- none yet']),
   ];
   const byStatus = new Map<string, Item[]>();

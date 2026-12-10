@@ -32,6 +32,11 @@ an Inbox row does (lib/collab-deep-link.ts). The words are what the person sees,
 Clicking a chip opens the card in liveplanner in a new browser tab; a chip never takes the canvas's selection, drag or
 keys.
 
+## What it leaves on the page
+
+A send from a page's writing (the selection menu, the page toolbar) that succeeds embeds the plan under the words'
+last paragraph, for a person who may change the page ([Links and embeds "What a send made"](../030-knowledgebase/links-and-embeds.md#what-a-send-made), Work Tracker 1619).
+
 ## Who sees it
 
 | Role                             | Entry                                                                                       | Chips |

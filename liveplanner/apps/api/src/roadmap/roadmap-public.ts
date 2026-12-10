@@ -4,12 +4,18 @@
 //
 //   GET  /api/roadmaps/:planId/:code[?browser=]    the roadmap, as the room keeps it since the plan's last write
 //   POST /api/roadmaps/:planId/:code/votes         { card, browser, up, website }: an upvote given or taken back
+//   GET  /api/roadmaps/:planId/:code/cards/:cardId  one card for the idea view[?browser=]
+//   POST /api/roadmaps/:planId/:code/ideas         an idea suggested on the page (roadmap-ideas.ts)
+//   GET  /api/roadmaps/:planId/:code/ideas         ?browser=: Your Ideas (roadmap-ideas.ts)
 import {
   ROADMAP_BROWSER_PATTERN,
   ROADMAP_CODE_PATTERN,
+  onRoadmap,
+  publicCardViewOf,
+  publicRoadmapOf,
   type RoadmapVoteResponse,
 } from '@liveplanner/api-schema';
-import { formLook } from '@liveplanner/project';
+import { formLook, themePalette } from '@liveplanner/project';
 import {
   ITEM_WRITE_RETRIES,
   hasPublicVote,
@@ -21,7 +27,6 @@ import {
 import {
   fieldsGrowth,
   getFormLink,
-  getTab,
   listItems,
   planFullFor,
   readItems,
@@ -31,13 +36,7 @@ import { readFormTab } from '../forms/form-tab';
 import type { PlanRouteContext } from '../routes/context';
 import { itemBusy, itemRetryPause, planFull, relay } from '../routes/item-route-kit';
 import { publicAnswer, publicRefusal, roadmapMissed } from './roadmap-answer';
-import {
-  boardOnTab,
-  formStatusesOf,
-  landsOnRoadmap,
-  planTypesOf,
-  publishable,
-} from './roadmap-boards';
+import { formStatusesOf, landsOnRoadmap, planTypesOf, roadmapBoardNow } from './roadmap-boards';
 import { publicVoterId } from './roadmap-code';
 import {
   giveBackRoadmapVote,
@@ -47,7 +46,7 @@ import {
 } from './roadmap-store';
 import { roadmapServes } from './roadmap-gauge';
 import { pageFor, shownOf, type BuiltRoadmap } from './roadmap-memo';
-import { onRoadmap, publicRoadmapOf } from './roadmap-view';
+import { myIdeas, sendIdea } from './roadmap-ideas';
 
 // How many votes one roadmap takes an hour from everyone, as a form's responses (forms.md "Abuse and limits").
 // Safe range 100..2000.
@@ -56,11 +55,8 @@ const CARD_ID_MAX = 200;
 const PLAN_ID = /^[A-Za-z0-9_-]{1,200}$/;
 
 // The board a roadmap shows, as its tab holds it now; null once it is gone or can no longer be published.
-async function boardOf(ctx: PlanRouteContext, planId: string, roadmap: RoadmapRow) {
-  const tab = await getTab(ctx.env, planId, roadmap.tabId);
-  const setup = tab ? boardOnTab(tab.elements, roadmap.boardId) : null;
-  return tab && setup && publishable(setup) ? { tab, setup } : null;
-}
+const boardOf = (ctx: PlanRouteContext, planId: string, roadmap: RoadmapRow) =>
+  roadmapBoardNow(ctx.env, planId, roadmap);
 
 // The suggestion form's page, while its link is live and its cards land in a column the roadmap does not show.
 async function suggestPathOf(
@@ -69,7 +65,8 @@ async function suggestPathOf(
   roadmap: RoadmapRow,
 ): Promise<string | null> {
   const code = roadmap.settings.formCode;
-  if (!code) return null;
+  // A roadmap taking ideas on the page sends none to a form.
+  if (!code || roadmap.settings.ideas) return null;
   const link = await getFormLink(ctx.env, code);
   if (!link || link.project_id !== planId || link.suspended_at !== null || link.deleted_at !== null)
     return null;
@@ -101,6 +98,7 @@ async function build(
     items,
     types,
     look: formLook(board.tab),
+    palette: themePalette(board.tab),
     voter: null,
     suggestPath,
   });
@@ -211,23 +209,78 @@ async function writeVote(
   return { kind: 'refused', response: itemBusy() };
 }
 
-/** `/api/roadmaps/:planId/:code[/votes]`, as no one. */
+// One card for the idea view, read from the plan's tables (never kept): its description whole and its column.
+async function cardView(
+  ctx: PlanRouteContext,
+  planId: string,
+  roadmap: RoadmapRow,
+  cardId: string,
+): Promise<Response> {
+  const board = await boardOf(ctx, planId, roadmap);
+  if (!board) return roadmapMissed('no_board');
+  const browser = browserOf(ctx.url.searchParams.get('browser'));
+  const [types, [item], voter] = await Promise.all([
+    planTypesOf(ctx.env, planId),
+    readItems(ctx.env, planId, [cardId]),
+    browser ? publicVoterId(planId, browser) : Promise.resolve(null),
+  ]);
+  const view = item
+    ? publicCardViewOf({
+        settings: roadmap.settings,
+        setup: board.setup,
+        item,
+        types,
+        voter,
+        palette: themePalette(board.tab),
+      })
+    : null;
+  return view ? publicAnswer(view) : publicRefusal('card_not_found', 404);
+}
+
+// The door a path names after the code, with the method it takes: the read, a vote, a card, the ideas.
+type Door =
+  { kind: 'read' } | { kind: 'vote' } | { kind: 'card'; cardId: string } | { kind: 'ideas' };
+
+function doorOf(rest: readonly string[]): Door | null {
+  const [door, id, ...more] = rest;
+  if (door === undefined) return { kind: 'read' };
+  if (door === 'votes' && id === undefined) return { kind: 'vote' };
+  if (door === 'ideas' && id === undefined) return { kind: 'ideas' };
+  if (door === 'cards' && id && id.length <= CARD_ID_MAX && more.length === 0)
+    return { kind: 'card', cardId: id };
+  return null;
+}
+
+const methodFits = (door: Door, method: string): boolean =>
+  door.kind === 'vote'
+    ? method === 'POST'
+    : door.kind === 'ideas'
+      ? method === 'GET' || method === 'POST'
+      : method === 'GET';
+
+/** `/api/roadmaps/:planId/:code[/votes | /cards/:cardId | /ideas]`, as no one. */
 export async function answerRoadmap(ctx: PlanRouteContext): Promise<Response> {
   const { segments, request } = ctx;
-  const [, , planId = '', code = '', door, ...rest] = segments;
-  const isVote = door === 'votes';
-  if (
-    !PLAN_ID.test(planId) ||
-    !ROADMAP_CODE_PATTERN.test(code) ||
-    rest.length > 0 ||
-    (door !== undefined && !isVote)
-  )
+  const [, , planId = '', code = '', ...rest] = segments;
+  const door = doorOf(rest);
+  if (!PLAN_ID.test(planId) || !ROADMAP_CODE_PATTERN.test(code) || !door)
     return roadmapMissed('malformed');
-  if (request.method !== (isVote ? 'POST' : 'GET')) return publicRefusal('method_not_allowed', 405);
+  if (!methodFits(door, request.method)) return publicRefusal('method_not_allowed', 405);
   const roadmap = await roadmapByCode(ctx.env, planId, code);
   if (!roadmap) return roadmapMissed('unknown_code');
   // With Pro on, a roadmap answers only while it holds a counted place of its owner's Public Roadmaps (spec "Tiers"):
   // one whose place was given back or refused is the same not-found as any other miss. One mark read, no call.
   if (!roadmapServes(ctx.env.TIER, roadmap)) return roadmapMissed('uncounted');
-  return isVote ? vote(ctx, planId, roadmap) : read(ctx, planId, roadmap);
+  switch (door.kind) {
+    case 'vote':
+      return vote(ctx, planId, roadmap);
+    case 'card':
+      return cardView(ctx, planId, roadmap, door.cardId);
+    case 'ideas':
+      return request.method === 'POST'
+        ? sendIdea(ctx, planId, roadmap)
+        : myIdeas(ctx, planId, roadmap);
+    default:
+      return read(ctx, planId, roadmap);
+  }
 }

@@ -15,9 +15,9 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   update_design: 'changeset apply',
   share_design: 'design share',
   rename_design: 'design rename',
-  style_design: 'page set',
+  style_design: 'tab style',
   delete_design: 'design rm',
-  list_trash: 'api GET /trash',
+  list_trash: 'design ls --trash',
   restore_design: 'design restore',
   archive_design: 'design archive',
   unarchive_design: 'design unarchive',
@@ -30,12 +30,28 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   upload_image: 'image add',
   delete_image: 'image rm',
   change_pages: 'page set',
-  change_components: 'component make',
+  // Most of what change_components does (a main's name, elements, archive) is `component set`; `component make` and
+  // `element detach` do the rest.
+  change_components: 'component set',
 };
+
+// read_design with a view: the views with commands of their own name those, the rest `tab view --view`.
+const COMMAND_OF_VIEW: Readonly<Record<string, string>> = {
+  components: 'component ls',
+  pages: 'page ls',
+  overview: 'design view',
+};
+const READ_VIEW = /\bread_design (?:with )?view "(\w+)"/g;
 
 const TOOL_WORD = new RegExp(`\\b(${Object.keys(COMMAND_OF_TOOL).join('|')})\\b`, 'g');
 
-/** `text` with each MCP tool it names written as the CLI command: "add_tab" → "livedesign tab add". */
+/** `text` with each MCP tool it names written as the CLI command: "add_tab" → "livedesign tab add", and
+ *  `read_design view "components"` → "livedesign component ls". */
 export function inCliWords(text: string): string {
-  return text.replace(TOOL_WORD, (tool) => `livedesign ${COMMAND_OF_TOOL[tool]}`);
+  return text
+    .replace(
+      READ_VIEW,
+      (_, view: string) => `livedesign ${COMMAND_OF_VIEW[view] ?? `tab view --view ${view}`}`,
+    )
+    .replace(TOOL_WORD, (tool) => `livedesign ${COMMAND_OF_TOOL[tool]}`);
 }

@@ -52,7 +52,7 @@ export {
   viewOfLocalItem,
   type ItemViewer,
 } from './item-view';
-export { kindWords, heroWords, type AppFilter, type HeroWords, type Words } from './words';
+export { kindWords, heroWords, type HeroWords, type Words } from './words';
 export type { LensOption, LensTelemetryType } from './lens';
 export type { FolderShown, NavigateOptions } from './explorer/context';
 export type { HelpHref } from './explorer/context';
@@ -68,6 +68,7 @@ export type {
   RenderItemMark,
   RenderThumbnail,
   InboxActions,
+  InboxCardPreview,
   InboxComment,
   InboxHost,
   InboxHeaderAction,
@@ -111,8 +112,14 @@ export type {
 export type { SidebarLink } from './explorer/host';
 export { useThisBrowserList, type ThisBrowserHost } from './explorer/ThisBrowser';
 export type { ThisBrowserItem } from './this-browser';
-export { WorkKinds, defaultTemplateHref, type TemplateHref } from './hero/WorkKinds';
-export { WORK_KINDS, workTiles, type WorkKind, type WorkTile } from './hero/work-kinds';
+export { WorkKinds, defaultStartHref, type StartHref } from './hero/WorkKinds';
+export {
+  WORK_KINDS,
+  workKindQuery,
+  workTiles,
+  type WorkKind,
+  type WorkTile,
+} from './hero/work-kinds';
 export {
   createExplorerAccounts,
   AccountsError,

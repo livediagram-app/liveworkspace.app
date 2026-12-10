@@ -1,8 +1,8 @@
 // Pages mode's pages (docs/specs/007-editor/pages-mode.md): the shared hook
 // (@liveworkspace/workbench/hooks/editor/usePagesMode: the row, framing a page, the rest snap, the page you were last
 // on, a page just added coming into view) bound to this editor's pages through its kit, with what is its own added to
-// the view: the theme's backgrounds and accent, and the edits to the pages (page-edits).
-import { useMemo, useState, type RefObject } from 'react';
+// the view: the knowledgebase's accent and the style its writing is drawn with.
+import { type RefObject } from 'react';
 import {
   articleMarginPx,
   articlesOf,
@@ -12,12 +12,9 @@ import {
   pagesOf,
   layOutPages,
   pageKindOf,
-  tabArrangesPages,
   withContentOnAPage,
   type ArticleStyle,
-  type Element,
   type LaidOutPage,
-  type NoteCard,
   type Page,
   type Tab,
 } from '@liveknowledge/document';
@@ -25,15 +22,10 @@ import { besideSideInsets, computeFitBelow } from '@liveworkspace/workbench/lib/
 import { computeReadingFrame } from '@/lib/reading-frame';
 import { sideChromeInsets } from '@/lib/side-chrome-insets';
 import { topStripInset } from '@/lib/top-strip-inset';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
-import { getTheme } from '@/lib/themes';
-import { themeBackgroundPresets, type ThemeBackgroundPreset } from '@/lib/page-paint';
 import { knowledgeThemeAccent } from '@/lib/knowledge-style/knowledge-accent';
 import { useKnowledgeStyle } from '@/lib/knowledge-style/knowledge-style-store';
 import type { ArticlesView } from './useArticles';
-import { pageEdits, type PageEdits } from './page-edits';
-import type { PageLayoutId } from '@liveknowledge/templates';
 import type { ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import {
@@ -41,25 +33,17 @@ import {
   type PagesModeKit,
   type PagesModeMeasure,
 } from '@liveworkspace/workbench/hooks/editor/usePagesMode';
-import { lastPageKey } from '@/lib/last-page';
-import { currentPageIdNow, setCurrentPageKind } from '@/lib/current-page-kind';
-import { useLastPage } from './useLastPage';
-import { textHasCaretIn, usePageSnap } from './usePageSnap';
+import { lastPageKey } from '@liveworkspace/workbench/lib/last-page';
+import { setCurrentPageKind } from '@/lib/current-page-kind';
+import { useLastPage } from '@liveworkspace/workbench/hooks/editor/useLastPage';
+import { textHasCaretIn, usePageSnap } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { pageViewportOf } from '@/lib/page-surface/page-viewport-store';
 import { getActiveArticle } from '@/lib/article/article-editor-store';
-import {
-  cardInFrontOf,
-  cardStageOf,
-  stacksPages,
-  type CardStack,
-  type CardStage,
-} from '@/lib/flashcard-stack';
-import { flipCard, pictureCard, type CardPicture } from '@/lib/flashcard-flip';
 
 // What this editor hands the shared pages (@liveworkspace/workbench/hooks/editor/usePagesMode): its page model, how it
 // measures the canvas and frames a page (an article page read for writing on a phone, a continuous page always read),
-// its snap and last-page hooks, and its stacks of infographic pages.
-const KIT: PagesModeKit<Tab, Page, LaidOutPage, PagesModeMeasure, CardStage, CardPicture> = {
+// and its snap and last-page hooks.
+const KIT: PagesModeKit<Tab, Page, LaidOutPage, PagesModeMeasure> = {
   pagesOf,
   layOutPages,
   setCurrentPage: (page) => setCurrentPageKind(pageKindOf(page), page.id),
@@ -103,10 +87,7 @@ const KIT: PagesModeKit<Tab, Page, LaidOutPage, PagesModeMeasure, CardStage, Car
   withContentOnAPage,
   putOnAPageSaid: () => 'Put onto a page that fits it. Undo takes the page away.',
   trackPutOnAPage: () => track('Tab', 'Changed', 'PageFitToContent'),
-  stack: { stacksPages, cardInFrontOf, cardStageOf, pictureCard, flipCard },
 };
-
-export type { PageEdits };
 
 export type PagesModeView = {
   pages: LaidOutPage[];
@@ -128,8 +109,6 @@ export type PagesModeView = {
   // its glide under way): the caret's reveal holds off then, as the frame brings the page's writing into view and a
   // reveal begun from where the view was would pull it back short (pages-mode.md "A new page comes into view").
   framing?: () => boolean;
-  // Backgrounds drawn from the tab's theme, offered first in the page panel.
-  themeBackgrounds: ThemeBackgroundPreset[];
   // The tab theme's accent: a document's accent unless it picked one of its own.
   themeAccent: string;
   // The style every page's writing is drawn with (page-surface.md "Knowledgebase Style"): the knowledgebase's own,
@@ -137,44 +116,6 @@ export type PagesModeView = {
   articleStyle: ArticleStyle;
   // The articles' writing on the pages (useArticles), composed in by the editor.
   articles?: ArticlesView | null;
-  // The tab's default face, for what the pages draw themselves (a layout preview).
-  tabFont?: string;
-  // The tab's elements, for the content a previewed layout carries over from its page.
-  elements?: Element[];
-  // A layout previewed on a page while its tile is hovered: the page's own content is hidden
-  // under it (the clip leaves the page out) so the preview never mixes with it.
-  layoutPreview: { pageId: string; layout: PageLayoutId } | null;
-  setLayoutPreview: (preview: { pageId: string; layout: PageLayoutId } | null) => void;
-  // Absent where the viewer may not change the pages (a view role, a locked tab).
-  edit?: PageEdits;
-  // A page's place in the slide deck (Contents' page-row-slides, PageNotesButton), composed in by the editor; absent
-  // where the deck cannot be changed.
-  deck?: PageDeckControls;
-  // A page slide presenting: the surround is blacked out round the sheet, as a projector shows it.
-  letterbox?: boolean;
-  // A stack (a tab of infographic pages, stacked): the page in front, for the world layers to draw alone
-  // (flashcardStage, docs/specs/007-editor/pages-mode.md "Stacked infographics").
-  cardStage?: CardStage;
-  // Set by flashcardStage on the view the world layers draw: the card in front's place in the stack.
-  cardStack?: CardStack;
-  // How the tab's pages stand, where they may stand either way (pages-mode.md "Stacked or side by side": every kind
-  // but an article): `stacked` as shown; `toggle` (an Editor's, on a tab not locked) switches it for the tab.
-  arrangement?: { stacked: boolean; toggle?: () => void };
-};
-
-export type PageDeckControls = {
-  // The deck's slide of this page (on this tab), if it has one.
-  slideOf: (
-    pageId: string,
-  ) => { id: string; hidden: boolean; noteCards: readonly NoteCard[] } | undefined;
-  add: (pageId: string) => void;
-  toggleHidden: (slideId: string) => void;
-  // The slide's speaker notes as note cards, as the title bar's Notes writes them (none removes them).
-  setNoteCards: (slideId: string, cards: readonly NoteCard[]) => void;
-  // Saves the cards' waiting deck now, as the writing leaves the screen (speaker-note-cards.md "Saving").
-  flushNotes: () => void;
-  // Presents from this slide (Present From Here, docs/specs/007-editor/pages-mode.md "Slides").
-  present: (slideId: string) => void;
 };
 
 export function usePagesMode(deps: {
@@ -202,27 +143,10 @@ export function usePagesMode(deps: {
   // The view is not this person's to snap onto a page: following someone, or presenting.
   snapSuspended?: () => boolean;
 }): PagesModeView {
-  const { activeTab, canEdit, commitTabs } = deps;
-  const tabId = activeTab.id;
   const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.documentId });
-  const { pages, cardStage, cardId } = core;
-  const [layoutPreview, setLayoutPreview] = useState<PagesModeView['layoutPreview']>(null);
+  const { pages } = core;
   // The knowledgebase's theme, not a tab's (page-surface.md "Knowledgebase Style").
   const knowledgeStyle = useKnowledgeStyle(deps.documentId);
-  const theme = getTheme(knowledgeStyle.theme);
-  // Worked out once per theme, so the pages' sheets (CanvasPageSheet) keep their props while it holds.
-  const themeBackgrounds = useMemo(() => themeBackgroundPresets(theme), [theme]);
-  // Stacked or side by side, for the whole tab (pages-mode.md "Stacked or side by side"): one edit, so one undo puts it
-  // back, and it syncs as any tab setting does. The page in view stays the page in view: the page in front stays where
-  // the row has it, and a stack that appears brings the page in view to the front (the shared pages).
-  const toggleArrangement = () => {
-    const stack = !cardStage;
-    commitTabs((ts) =>
-      ts.map((t) => (t.id === tabId ? { ...t, pageArrangement: stack ? 'stack' : 'row' } : t)),
-    );
-    track('Tab', 'Changed', stack ? 'PagesStacked' : 'PagesSideBySide');
-    debugLog('[page] arrangement', { tabId, stack });
-  };
   const shared = {
     pages,
     focusPage: core.focusPage,
@@ -230,42 +154,9 @@ export function usePagesMode(deps: {
     readPage: core.readPage,
     panFrom: core.panFrom,
     framing: core.framing,
-    themeBackgrounds,
     // The writing's accent: the theme's (lime for the product's own), or the one someone picked.
     themeAccent: knowledgeThemeAccent(knowledgeStyle.theme),
     articleStyle: knowledgeArticleStyle(knowledgeStyle),
-    tabFont: activeTab.font,
-    elements: activeTab.elements,
-    layoutPreview,
-    setLayoutPreview,
-    ...(cardStage ? { cardStage } : {}),
-    ...(tabArrangesPages(pages)
-      ? {
-          arrangement: {
-            stacked: !!cardStage,
-            ...(canEdit && activeTab.locked !== true ? { toggle: toggleArrangement } : {}),
-          },
-        }
-      : {}),
   };
-  if (!canEdit || activeTab.locked === true) return shared;
-  return {
-    ...shared,
-    edit: pageEdits({
-      tabId,
-      tab: activeTab,
-      current: core.current,
-      elements: activeTab.elements,
-      layers: activeTab.layers,
-      commitTabs,
-      onGoTo: core.goToPage,
-      onArticleCreated: deps.onArticleCreated,
-      onLayoutPlaced: deps.clearSelection,
-      mayEdit: core.mayEdit,
-      toastInfo: deps.toastInfo,
-      theme,
-      // A new page goes right after the page someone is on (pages-mode.md "Adding a page").
-      currentPage: () => cardId ?? currentPageIdNow(),
-    }),
-  };
+  return shared;
 }

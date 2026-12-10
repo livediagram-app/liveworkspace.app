@@ -3,12 +3,10 @@
 // A public link's popover: Public Link on or off, the link while it is on, and Copy Link, beside its anchor (a drawer
 // on a phone). A walkthrough's Share uses it, in the editor and in the Explorer's library.
 
-import { useEffect, useId, useState } from 'react';
-import { Button } from './Button';
-import { CheckIcon, CopyIcon } from './icons/actions';
+import { useId, useState } from 'react';
+import { CopyLinkField } from './CopyLinkField';
 import { ResponsivePopover } from './ResponsivePopover';
 import { SwitchRow } from './Switch';
-import { TextInput } from './TextInput';
 
 export function PublicLinkPopover({
   open,
@@ -32,12 +30,6 @@ export function PublicLinkPopover({
   const titleId = useId();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
   const toggle = (on: boolean) => {
     setBusy(true);
     setProblem(null);
@@ -68,32 +60,7 @@ export function PublicLinkPopover({
             Public Link
           </span>
         </SwitchRow>
-        {url ? (
-          <div className="flex items-center gap-2">
-            <TextInput
-              aria-label="Public link"
-              readOnly
-              value={url}
-              onFocus={(e) => e.currentTarget.select()}
-              className="min-w-0 flex-1 text-[12px]"
-            />
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                void navigator.clipboard?.writeText(url).then(
-                  () => setCopied(true),
-                  () => setProblem("The link couldn't be copied. Select it and copy it instead."),
-                )
-              }
-            >
-              <span className="inline-flex items-center gap-1.5">
-                {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-                {copied ? 'Copied' : 'Copy Link'}
-              </span>
-            </Button>
-          </div>
-        ) : null}
+        {url ? <CopyLinkField value={url} linkLabel="Public link" /> : null}
         {problem ? (
           <p role="alert" className="text-[12px] text-rose-600 dark:text-rose-300">
             {problem}

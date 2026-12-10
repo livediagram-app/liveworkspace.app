@@ -38,12 +38,14 @@ function commands(): { words: string[]; flags: string[]; source: string }[] {
   });
 }
 
+// A switch also takes its `--no-` form (`--no-mark-used`).
 const flagsOf = (verb: Verb) => {
   const renamed = verb.cli?.flags ?? {};
   return new Set(
-    fieldsOf(verb.input).map((f) =>
-      renamed[f.key]?.name ? `--${renamed[f.key]!.name}` : flagOf(f.key),
-    ),
+    fieldsOf(verb.input).flatMap((f) => {
+      const flag = renamed[f.key]?.name ? `--${renamed[f.key]!.name}` : flagOf(f.key);
+      return f.kind === 'boolean' ? [flag, `--no-${flag.slice(2)}`] : [flag];
+    }),
   );
 };
 

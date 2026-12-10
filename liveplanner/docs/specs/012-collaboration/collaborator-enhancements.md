@@ -29,8 +29,10 @@ obvious question it asks: "tell me about this person".
 - Each group heading shows the tab's accent dot and name, **You're Here** on
   your current tab, and a **Go to Tab** button on every other tab. Going to a
   tab closes the modal.
+- Every row but your own (and an agent's) has a **Follow** button, **Stop Following** on the person you follow
+  ([Follow-me viewport](follow-me-viewport.md)); starting a follow closes the modal.
 - Each row shows the avatar, the name, badges (**You**, **Editor** / **Viewer**
-  when the role is known), and the
+  when the role is known, **Following** on the person you follow, **2 Following You** on your own), and the
   status line: the presence word plus how long ago they were last active, the
   same text the avatar hover card uses.
 - **One person, one entry.** The room mints an id per connection, so the same
@@ -103,7 +105,7 @@ person who just wants to read or work without the movement had no way to turn th
 - **Only where cursors are drawn.** The switch shows, in Settings and in the Collaborators modal, only while
   the tab you are on draws other people's cursors. Where none are drawn it is absent from both, and from search
   (the Settings dialog's and the editor's), since there it could change nothing. The stored value is untouched:
-  back on a tab that draws cursors, the switch is there again as you left it. In liveplanner only a Dashboard tab draws them ([Plan mode](../026-plan/plan-mode.md) "Collaboration", `planHidesCursors`): on a Board, Sheet or Form tab, or a tab with no Plan kind, the switch is absent.
+  back on a tab that draws cursors, the switch is there again as you left it. In liveplanner a Dashboard, Board or Sheet tab draws them ([Plan mode](../026-plan/plan-mode.md) "Collaboration", `planCursorSpace`): on a Form tab, or a tab with no Plan kind, the switch is absent.
 
 ### Implementation notes
 

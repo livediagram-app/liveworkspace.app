@@ -261,7 +261,8 @@ State, per document, in `useChangesetSeen` (held by `useEditorRealtime`) and `us
 `checkSinceLoad` reads `apiListChangesets` (the newest `CHANGESET_LIST_DEFAULT`) and re-reads, through the resync
 with `tabIds`, every loaded tab whose newest changeset revision is above `seenRef`. A first join replays no room log,
 so a changeset relayed between the tab load and the join, or one whose relay failed, reaches the screen this way,
-without an outline or a toast. A failed read logs `[changeset] join-check-failed` and changes nothing.
+without a reveal; the changesets it found past `seenRef` raise one toast per author (`catchUpToasts`, Undo
+alone, since what they touched is not known). A failed read logs `[changeset] join-check-failed` and changes nothing.
 
 `admitChangesetOp(seen, op)` decides, in order:
 
@@ -624,9 +625,17 @@ document's object from its alarm once a day (`MAINTENANCE_EVERY_MS`); parts foll
 
 ## Presentation and UX
 
-- Outline: each touched element still on the active tab gets a rounded rectangle 4 px outside `elementBounds`,
-  2 px stroke in the author's colour, drawn in canvas space by `ChangesetRevealOverlay` above the elements and below
-  the selection chrome, for `CHANGESET_REVEAL_MS` from arrival. Elements removed by the changeset show no outline.
+- Reveal: the changeset is shown as a person's edit (liveworkspace/docs/specs/011-workbench/peer-activity.md):
+  `revealAgentChangeset` (`@liveworkspace/workbench/hooks/collab/usePeerEditReveals`) reads its element ops before
+  they apply (`changesetRevealItemsOf`: add is added, update is changed, remove is removed with its old bounds as a
+  ghost, reorder nothing; `touched` as changed when the relay carried no ops) and adds them to the reveal store under
+  the author's name and colour, one reveal per agent and tab. `ChangesetRevealOverlay` draws them as it draws a
+  person's: fade-in, ring and name tag, one pulse, or a dashed ghost, and the off-screen chip. Off by Highlight
+  Others' Changes.
+- Toast or not (`@liveworkspace/workbench/lib/changeset-unseen`): `changesetLandedInView` decides once per changeset,
+  as `receiveChangeset` takes it. Seen (its tab is the active tab, `document.visibilityState` is not `hidden`, and
+  it did not come in the room's `catchup` replay, which runs inside `duringRoomCatchUp`) gets the reveal alone;
+  anything else also raises the toast.
 - Toast copy: `{name} changed {n} element` / `{n} elements`, followed by `: {summary}` when the latest changeset in
   it has one. Buttons **Show** and **Undo**; Undo only while the session's `canEdit` holds (`canUndo`, read
   when the toast is drawn), Show alone otherwise. After Undo: "Undid {name}'s change", or
@@ -634,7 +643,7 @@ document's object from its alarm once a day (`MAINTENANCE_EVERY_MS`); parts foll
   on failure an error toast "Could not undo {name}'s change".
 - Name and colour are the author's: "Webber changed 3 elements" reads the same for Webber and for his agent.
 - No toast on a skipped op; a refetched op toasts as soon as the refetch lands. With "Show notifications" off there
-  is no toast; the outline still shows.
+  is no toast; the reveal still shows.
 - The summary shows in the toast, the list route and `changeset ls`; the editor has no changeset history surface.
 - Loading: Undo disables both buttons until the revert answers. Empty: no state; a toast exists only for a change.
 
@@ -731,7 +740,7 @@ type `frontDoorOf(request)`: `Mcp`, `Cli`, `Api` or, for the toast's Undo, `Edit
 | Revertable while the record exists                                                                                                                 | `db/changesets.test.ts` sweep with cascade; `changesets.test.ts` "404 after the sweep"                                                                                                                           |
 | Anyone with edit may revert                                                                                                                        | `changesets.test.ts` "team member reverts", "viewer refused"                                                                                                                                                     |
 | Applies as a peer's and folds into the baseline                                                                                                    | `room-op-apply.test.ts` case `changeset`; `save-baseline.test.ts`                                                                                                                                                |
-| Outline for 2000 ms; reduced motion                                                                                                                | `ChangesetRevealOverlay.test.tsx` (fake timers, both motion modes)                                                                                                                                               |
+| Outline for 1500 ms; reduced motion                                                                                                                | `ChangesetRevealOverlay.test.tsx` (fake timers, both motion modes)                                                                                                                                               |
 | Toast copy, Show, Undo newest first, coalescing per token, no timeout                                                                              | `changeset-toast.test.ts`; `useChangesetFeed.test.tsx`; `useToast.test.tsx` "action toast stays"                                                                                                                 |
 | Toast silenced by "Show notifications"                                                                                                             | `useToast.test.tsx` "action toast respects the preference"                                                                                                                                                       |
 | MCP tools submit changesets; ops with a base and `rev`; rename route                                                                               | `apps/mcp/src/tools.test.ts`; `apps/mcp/src/changeset-client.test.ts`                                                                                                                                            |
@@ -760,7 +769,7 @@ In `packages/api-schema/src/changesets.ts` (CS35):
 | `CHANGESET_RELAY_MAX_BYTES`      | 196,608                | Spec (192 KiB, under the 256 KiB frame)              | 64 KiB to 224 KiB |
 | `CHANGESET_MERGE_WINDOW_MS`      | 600,000                | Spec (10 minutes)                                    | 5 to 60 minutes   |
 | `CHANGESET_RETENTION_DAYS`       | 30                     | Spec (matches `TRASH_RETENTION_DAYS`)                | 7 to 90           |
-| `CHANGESET_REVEAL_MS`            | 2,000                  | Spec                                                 | 1,000 to 5,000    |
+| `CHANGESET_REVEAL_MS`            | 1,500                  | Spec                                                 | 1,000 to 5,000    |
 | `CHANGESET_TOAST_COALESCE_MS`    | 10,000                 | Spec                                                 | 2,000 to 60,000   |
 | `CHANGESET_SUMMARY_MAX`          | 80                     | Spec                                                 | 40 to 200         |
 | `CHANGESET_PART_MAX_BYTES`       | 1,991,808              | `MAX_TAB_BYTES`: one row per part (CS43)             | fixed by SQLite   |

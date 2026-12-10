@@ -49,7 +49,7 @@ Next renders the root not-found slot inside the layout, so its code is part of e
 ### A surface that is not on screen loads when it is
 
 A dialog, panel or view that renders only behind an open flag or a tab is loaded with
-`next/dynamic` (`ssr: false`), the way the editor's presentation overlay is.
+`next/dynamic` (`ssr: false`).
 The Explorer's Settings and move picker load this way. Where switching to one must stay instant, its code is
 fetched once the page is idle.
 
@@ -61,7 +61,7 @@ fetched once the page is idle.
 - **Content a board may draw on open**: the pages and their writing, and tables. Fetched as the editor mounts (`prefetchWhenIdle`), alongside the document
   request, so a document that has one finds its code already in, while the first load does not carry it.
 - **Surfaces someone opens**: the Explorer popover (mounted from its first opening on,
-  then kept, so its state survives), search, the quick style panel, the tool panels and presenting. Fetched once the opened document has rendered and the page is idle.
+  then kept, so its state survives), search and the tool panels. Fetched once the opened document has rendered and the page is idle.
 - **At the press**: a template's canvas overrides load with its builders when one is applied.
 - **ProseMirror comes with the first article.** The article editor and the writing caps plugin load with the
   pages; what the editor sets as it mounts (where the caps' notice goes) sits in its own module
@@ -69,9 +69,6 @@ fetched once the page is idle.
   every document's first load: 973 KiB gzipped, 941 KiB with the notice apart and the Lucide glyphs a module each
   (measured 2026-11-09; the lighter pages, which carry no ProseMirror, dropped 11 KiB from the glyphs alone).
   The lazy-load test walks the page's static imports and fails if any reaches a `prosemirror-*` module.
-- **What waits for on-demand code.** Starting a deck waits for the presentation overlay's code (with
-  the deck's unvisited tabs), and the overlay draws in the first slide's commit, so the deck's keys
-  listen from its first frame.
 - A panel whose code cannot load (offline behind the load-error card) draws nothing rather than
   throwing into the screen around it.
 - `apps/editor/app/document/[id]/document-lazy-load.test.ts` fails if any of these become static

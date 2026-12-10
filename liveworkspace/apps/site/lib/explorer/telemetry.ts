@@ -65,15 +65,15 @@ function senderOfApp(app: AppName): TelemetrySender {
   return APP_ITEMS[app].site;
 }
 
-/** Who the page's events count for: the app it is filtered to, or liveworkspace.app for All Apps (on liveworkspace.app). */
-export function setExplorerSender(app: AppName, filter: 'app' | 'all') {
+/** Who the page's events count for: the app the person came from, or liveworkspace.app in no app (on liveworkspace.app). */
+export function setExplorerSender(app: AppName | null) {
   // On an app's own address every event is that app's: the service takes a page's events only for its own origin.
   const host = pageApp();
   if (host) {
     sender = senderOfApp(host);
     return;
   }
-  sender = filter === 'app' ? senderOfApp(app) : PLATFORM_TELEMETRY_APP;
+  sender = app ? senderOfApp(app) : PLATFORM_TELEMETRY_APP;
 }
 
 /** The browser asks sites not to track. */
@@ -300,6 +300,30 @@ export function trackMcpTokenCreated(type: 'MCP' | 'Cli' = 'MCP') {
   if (pageApp()) return;
   send(PLATFORM_TELEMETRY_APP, 'Token', 'Created', type);
 }
+
+/** The front door's tour (liveworkspace/docs/specs/006-media/tours.md "Telemetry"), in liveworkspace.app's own name; on
+ *  an app's own address nothing is sent, as for kits. The shared player says when, this says what. */
+export const INTRO_TELEMETRY = {
+  opened: (from: 'card' | 'chapter') => {
+    if (!pageApp())
+      send(PLATFORM_TELEMETRY_APP, 'Intro', 'Opened', from === 'chapter' ? 'Chapter' : 'Card');
+  },
+  played: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Played');
+  },
+  chapter: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Selected', 'Chapter');
+  },
+  ended: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Ended');
+  },
+  closed: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Closed');
+  },
+  refused: () => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Refused');
+  },
+};
 
 export function trackKit(action: KitTelemetryAction, type: KitTelemetryType) {
   if (pageApp()) return;

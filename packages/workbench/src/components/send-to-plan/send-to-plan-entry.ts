@@ -12,6 +12,7 @@ import {
   type PlanSendPlace,
 } from '@liveworkspace/index-client';
 import { sendSourceId } from './send-store';
+import type { OnSent } from './sent-embed-entry';
 
 /** What is being sent, for the picker's words: a sticky, a shape, some words, a thread, an action, a tab's stickies,
  *  an Ask AI answer. */
@@ -31,6 +32,8 @@ export type SendRequest = {
   noun: SendNoun;
   // How many there were before PLAN_SEND_CARDS_MAX cut them (a tab's Send All).
   cut?: number;
+  // Told the plan once the cards are made (an article's writing embeds it back, sent-embed-entry.ts).
+  onSent?: OnSent;
 };
 
 const listeners = new Set<(request: SendRequest) => void>();
@@ -126,6 +129,8 @@ export function sendFromHere(
   }[],
   // Another tab than the one shown (a tab menu's Send All).
   onTab?: string,
+  // Told the plan once the cards are made.
+  onSent?: OnSent,
 ): void {
   const itemId = sendSourceId();
   if (!here || !itemId) return;
@@ -133,6 +138,7 @@ export function sendFromHere(
   const tabId = onTab ?? here.tabId;
   openSendToPlan({
     noun,
+    ...(onSent ? { onSent } : {}),
     places: of.map((o) =>
       sendPlace({
         app,

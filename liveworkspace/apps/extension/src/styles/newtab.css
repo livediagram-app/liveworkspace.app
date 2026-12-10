@@ -1,0 +1,11 @@
+/* The new tab's stylesheet: base.css's look plus the new tab's hero (extension.md "New tab"), the Explorer's backdrops
+   and its What you can make pictures, each in its own app's colours. */
+@import 'tailwindcss';
+@import './look.css';
+@import '@liveworkspace/explorer/work-art.css';
+@source '../';
+@source '../../../../../packages/brand/src';
+@source '../../../../../packages/ui/src/icons';
+@source '../../../../../packages/ui/src/Switch.tsx';
+@source '../../../../../packages/explorer/src/hero';
+@source '../../../../../packages/ui/src/work-art*.tsx';

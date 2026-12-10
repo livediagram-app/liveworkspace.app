@@ -13,6 +13,8 @@ import type { AgentProduct } from './product';
 // `ChangesetConflict` are these, and more).
 export type ChangesetAnswer = {
   warnings: string[];
+  // The result lines as text, where each warning tied to an element is already explained.
+  text?: string;
   changeset?: { rebasedOver: number } | null;
 };
 type HeldElement = { id: string; by: { name: string } };
@@ -82,6 +84,20 @@ const bodyOf = (err: ApiError): Record<string, unknown> => {
     return {};
   }
 };
+
+// The warnings worth a line of their own: no_base says what it means and what to do; a warning the result text
+// already explains (`! colour_overrides_theme dot fill …`) is not said twice.
+export function warningLines(cli: string, answer: ChangesetAnswer): string[] {
+  return answer.warnings.flatMap((warning) =>
+    warning === 'no_base'
+      ? [
+          `warning: written without a read of the tab, so no change made since was checked; read it first (${cli} tab view) to have one caught`,
+        ]
+      : answer.text?.includes(warning)
+        ? []
+        : [`warning: ${warning}`],
+  );
+}
 
 export type WriteBinding<Tab> = {
   product: Pick<AgentProduct, 'cli' | 'collection'>;
@@ -188,7 +204,12 @@ export function createWrite<Tab>({
         await ctx.sleep(HELD_RETRY_INTERVAL_MS);
       }
     }
-    for (const warning of response.warnings) ctx.notice(`warning: ${warning}`);
+    // A write the verb sends without a base on purpose (a restyle reads nothing it could overwrite) is not warned of it.
+    const warned =
+      flags.base === null
+        ? { ...response, warnings: response.warnings.filter((w) => w !== 'no_base') }
+        : response;
+    for (const line of warningLines(cli, warned)) ctx.notice(line);
     if (response.changeset && response.changeset.rebasedOver === 0)
       await recordCopy(ctx, target.fileId, target.tabId);
     return response;

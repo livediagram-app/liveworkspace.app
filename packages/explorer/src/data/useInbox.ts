@@ -1,7 +1,7 @@
 'use client';
 
 // The Inbox (GET /inbox): open actions and cards assigned to or by the person, unresolved threads they are in, and
-// forms with responses they haven't seen, across every app: always every app's, whatever the Explorer's app filter
+// forms with responses they haven't seen, across every app, as every list in the Explorer is
 // (one-explorer-contracts.md "Inbox", Work Tracker 1404). One request, shared by the sidebar's count, the rail's and
 // the Inbox view. Beside it, the host's
 // own rows (items only this browser holds), marked `local`, read again alone when the host says they changed

@@ -20,7 +20,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("quick-add-on-hover")}
 >
 
-When you select an element, a **+** button appears on each of its sides. Clicking one opens the quick-add menu, a strip of actions for that side: **Duplicate** (copy the element to that side, connected), **Arrow** (drag out an arrow) and **Text** (add a label beside it, with no connector). Quick-Add on Hover changes how that menu opens, so you can reach it without a click.
+When you select an element, a **+** button appears on each of its sides. Clicking one opens the quick-add menu, a strip of actions for that side: <ForApps app="livediagram">**Next Step** (a copy of a shape on that side, joined to it by an arrow), </ForApps>**Duplicate** (copy the element to that side, with no arrow), **Arrow** (drag out an arrow) and **Text** (add a label beside it, with no connector).<NotFor app="livedocuments"> The menu also has a **Pencil** action, to sketch freehand.</NotFor> Quick-Add on Hover changes how that menu opens, so you can reach it without a click.
 
 Some elements put their own actions on the **+**.
 
@@ -38,10 +38,6 @@ Some elements put their own actions on the **+**.
 <AppNote app="livedocuments">
   A stat row offers **Add Stat**, a table **Add Row** and **Add Column**, and a timeline **Add
   Milestone**.
-</AppNote>
-
-<AppNote app="livediagram,livedesign">
-  The menu also has a **Pencil** action, to sketch freehand.
 </AppNote>
 
 ## What it does

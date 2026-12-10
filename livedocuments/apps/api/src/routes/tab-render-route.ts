@@ -19,8 +19,18 @@ export async function handleTabRender(ctx: DocumentRouteContext): Promise<Respon
   if (!doc) return missingDocument(ctx, documentId);
   if (!(await gateRead(ctx, documentId, doc.ownerId, doc.teamId, tabId)))
     return deniedOnTab(ctx, doc);
-  const svg = await renderTabSvg(ctx.env, documentId, tabId);
+  // ?page=<n> (1-based) draws one page of a Pages tab alone; any other value is no page.
+  const pageParam = new URL(request.url).searchParams.get('page');
+  const page =
+    pageParam === null ? undefined : /^[1-9][0-9]{0,3}$/.test(pageParam) ? Number(pageParam) : 0;
+  const svg = await renderTabSvg(ctx.env, documentId, tabId, page);
   if (svg === null) return notFound();
-  console.info('[render] tab', { documentId, tabId, bytes: svg.length, agent: ctx.token !== null });
+  console.info('[render] tab', {
+    documentId,
+    tabId,
+    page,
+    bytes: svg.length,
+    agent: ctx.token !== null,
+  });
   return svgImage(svg, NO_STORE);
 }

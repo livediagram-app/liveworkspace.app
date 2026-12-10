@@ -92,7 +92,7 @@ describe('a category opening closes the strip’s other popovers', () => {
     expect(searchPopover()).not.toBeNull();
     expect(field.value).toBe('pie');
     // Resting on one is the deliberate hover: its flyout replaces Search.
-    restOn('Layout');
+    restOn('Containers');
     expect(flyout()).not.toBeNull();
     expect(searchPopover()).toBeNull();
   });
@@ -123,7 +123,7 @@ describe('a category opening closes the strip’s other popovers', () => {
     expect(searchPopover()).toBeNull();
     fireEvent.click(button('Selection mode'));
     expect(selectionMenu()).not.toBeNull();
-    fireEvent.focus(button('Draw'));
+    fireEvent.focus(button('Pen'));
     expect(selectionMenu()).toBeNull();
   });
 });

@@ -370,3 +370,84 @@ describe('a tool inside Tools', () => {
     }
   });
 });
+
+// footer-tools-menu.md "What it holds": the home screen, every tool in one grid of icons, Find's first.
+describe('the home screen', () => {
+  const tool = (id: string, group: ChromeToolsItem['group'], label: string, extra = {}) =>
+    ({
+      id,
+      group,
+      label,
+      description: `${label} line.`,
+      icon: glyph,
+      onSelect: vi.fn(),
+      ...extra,
+    }) as ChromeToolsItem;
+  const items = [
+    tool('search', 'find', 'Search…'),
+    tool('ask', 'find', 'Ask AI'),
+    tool('history', 'versions', 'History'),
+    tool('auto', 'automate', 'Automations…'),
+    tool('cal', 'collaborate', 'Subscribe to Calendar', { shortLabel: 'Calendar' }),
+    tool('meet', 'collaborate', 'Meetings'),
+    tool('walk', 'collaborate', 'Walkthroughs'),
+    tool('road', 'collaborate', 'Publish Roadmap…', { badges: ['Sign In'] }),
+  ];
+  const ids = (sel: string) =>
+    [...document.querySelectorAll(`${sel} [data-tools-item]`)].map((n) =>
+      n.getAttribute('data-tools-item'),
+    );
+
+  it('lays every tool out in one grid in the groups’ order, named short and in full', () => {
+    render(<ChromeToolsMenu items={items} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    expect(document.querySelector('[data-tools-dock]')).toBeNull();
+    expect(ids('[data-tools-grid]')).toEqual([
+      'search',
+      'ask',
+      'auto',
+      'cal',
+      'meet',
+      'walk',
+      'road',
+      'history',
+    ]);
+    const cal = document.querySelector('[data-tools-item="cal"]')!;
+    expect(cal.textContent).toBe('Calendar');
+    expect(cal.getAttribute('aria-label')).toBe('Subscribe to Calendar');
+    expect(document.querySelector('[data-tools-item="auto"]')!.textContent).toBe('Automations');
+    // What a tool needs first is not drawn on its icon nor in its name: opening it says so.
+    const road = document.querySelector('[data-tools-item="road"]')!;
+    expect(road.getAttribute('aria-label')).toBe('Publish Roadmap…');
+    expect(road.querySelector('[data-tools-badge]')).toBeNull();
+    // Find's tools are named under their icons like the rest.
+    expect(document.querySelector('[data-tools-item="search"]')!.textContent).toBe('Search');
+  });
+
+  it('walks the icons as a grid', () => {
+    render(<ChromeToolsMenu items={items} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    const at = (id: string) => document.querySelector<HTMLElement>(`[data-tools-item="${id}"]`)!;
+    const key = (k: string) => fireEvent.keyDown(document.activeElement!, { key: k });
+    const focused = () => document.activeElement?.getAttribute('data-tools-item');
+    at('auto').focus();
+    key('ArrowRight');
+    expect(focused()).toBe('cal');
+    key('ArrowDown');
+    expect(focused()).toBe('history');
+    key('ArrowDown');
+    expect(focused()).toBe('history');
+    key('ArrowUp');
+    expect(focused()).toBe('cal');
+    key('End');
+    expect(focused()).toBe('history');
+    key('Home');
+    expect(focused()).toBe('search');
+  });
+
+  it('shows Find alone as a grid of one', () => {
+    render(<ChromeToolsMenu items={[tool('search', 'find', 'Search…')]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+    expect(ids('[data-tools-grid]')).toEqual(['search']);
+  });
+});

@@ -22,20 +22,18 @@ export const metadata = helpMetadata({
 
 These are the elements that do something when somebody presses them or the room uses them. The part below for your app says which and where they live.
 
-<AppNote app="livediagram,livehuddle">**Changing one**</AppNote>
+**Changing one**
 
-<AppNote app="livediagram,livehuddle">
-  This page is the map. Each element has its own short article, so you can link somebody straight to
-  the one they need.
-</AppNote>
+This page is the map. Each element has its own short article, so you can link somebody straight to the one they need.
 
-<AppNote app="livediagram,livehuddle">**Working with them**</AppNote>
+**Working with them**
 
-<AppNote app="livediagram,livehuddle">**Where to find them**</AppNote>
+**Where to find them**
 
-<AppNote app="livediagram,livehuddle">**What the categories contain**</AppNote>
+**What the categories contain**
 
 <AppNote app="livediagram">
+
 The **Collaborate** elements are every element whose content arrives at _runtime_. Everywhere else in the palette you are placing a picture; here you are placing something that does a job when somebody presses it, or collects an answer from everybody in the room.
 
 The Collaborate elements are in [Workshop mode](/help/canvas/workshop-mode/)'s palette, after Layout on the palette strip: **Ask** on its own, and **Session**, which lists **Tools**, **Record**, **React**, **Selection Mode** and **Navigate** down its side with a search across all of them. Session reopens on the group you last had open.
@@ -44,9 +42,27 @@ The Collaborate elements are in [Workshop mode](/help/canvas/workshop-mode/)'s p
   <DiagramCollaborateCategories />
 </Figure>
 
-Diagram mode keeps only the **Comment panel** and the **Action panel**, in its **Write** category. **Draw** offers none of them. From any mode, the [element search](/help/palette/toolbar-layout/) still finds and places every one.
+Diagram mode keeps only the **Comment panel** and the **Action panel**, in its **Text** category. **Pen** offers none of them. From any mode, the [element search](/help/palette/toolbar-layout/) still finds and places every one.
 
-In each category, every element is a row with its name and a one-line description of what it does, because a glyph cannot say what a Picker picks or what a Bring Focus button asks of the room.
+</AppNote>
+
+<AppNote app="livehuddle">
+
+The **meeting elements** are the ones that do something when somebody presses them or walks onto them. Here you are placing a seat, a doorway, a room, or a button that sends people somewhere.
+
+The meeting elements fill the palette strip: **Rooms**, **Office**, **Home**, **Gym**, **Bar**, **Garden** and **Venues**, a thin line, then **Fun**, **Meet** and **Travel**.
+
+<Figure caption="The meeting categories on the strip, with Travel open.">
+  <HuddleMeetingCategories />
+</Figure>
+
+The strip's [element search](/help/palette/toolbar-layout/) finds and places every one too.
+
+</AppNote>
+
+In each category, every element is a row with its name and a one-line description of what it does, because a glyph cannot say <Per livediagram="what a Picker picks or what a Bring Focus button asks of the room" livehuddle="where a Portal goes or what a pad does when you step on it" all="what an element does when somebody presses it" />.
+
+<AppNote app="livediagram">
 
 The six groups, room-first:
 
@@ -63,32 +79,9 @@ They are grouped by what the element does with the room rather than by what it l
 
 **On the strip**, **Ask** has a place of its own, since putting a question to the room is the session's main act, and the other five are groups inside **Session**, listed down its side with one search across them all.
 
-Most elements here carry a **…** in their top corner, which opens that element's own menu beside it. It is the same menu a right-click gives you, in the place you are already looking. Bring Focus, the Reveal zone and the Comment and Action panels have no **…**: their faces already say what they do, so right-click them for their settings instead.
-
-A few draw a richer **…** of their own, with the settings you change mid-session right in it: a Timer's length, a dot vote's dots, a poll's question, a Done check's reset. Those end with **All Settings…**, which takes you to the full menu.
-
-Each behaves like any other element once placed: select, restyle, and move it freely. A click presses it and a drag moves it, so you can arrange a row of them without setting one off. They keep working while you are in a selection mode that makes the rest of the canvas read-only (Spotlight, Magnifier or Isometric), which is the point of a control bar made of them.
-
-On a Participant or Viewer link, the elements that run the session (Session buttons, Bring Focus, Pickers and the presses that run a round) are inactive. Selection Mode buttons still switch your own tool. A Participant can also fire Reaction pads, answer the cards, and answer a poll somebody with edit access has started; a Viewer only watches.
-
-<Tip>
-  Put a row of these along the top of a canvas and it carries its own running order: a Timer for the
-  writing block, a Reveal zone over the answers, and a Picker for who goes next.
-</Tip>
 </AppNote>
 
 <AppNote app="livehuddle">
-The **meeting elements** are the ones that do something when somebody presses them or walks onto them. Here you are placing a seat, a doorway, a room, or a button that sends people somewhere.
-
-The meeting elements fill the palette strip: **Rooms**, **Office**, **Home**, **Gym**, **Bar**, **Garden** and **Venues**, a thin line, then **Fun**, **Meet** and **Travel**.
-
-<Figure caption="The meeting categories on the strip, with Travel open.">
-  <HuddleMeetingCategories />
-</Figure>
-
-The strip's [element search](/help/palette/toolbar-layout/) finds and places every one too.
-
-In each category, every element is a row with its name and a one-line description of what it does, because a glyph cannot say where a Portal goes or what a pad does when you step on it.
 
 - **Rooms**: what a floor is laid out with: rooms, the Room Builder, walls, corridors, doors and windows, then the [Fence](/help/palette/fences/) and rugs.
 - **Office**: desks, pods, equipment and a breakout corner: the [Chair, Desk and Sofa](/help/palette/chairs/), and the [Virtual Office](/help/palette/virtual-office/)'s tables, pods, shelves and office kit.
@@ -103,9 +96,38 @@ In each category, every element is a row with its name and a one-line descriptio
 
 They are grouped by the question you are answering as you build a Space: how the floor is laid out, where people sit, what makes it feel like a place, and how people get somewhere. That is why the Portal sits beside the Avatar Pad: each takes somebody somewhere (another tab, or the way in). The Spaces templates arrive on an Avatar Pad; a **Walk In** button on a Space made before the pads is an [Avatar Button](/help/palette/behaviour/mode-buttons/), which still works though the palette no longer offers one.
 
-A few elements here, the Portal, the Timer and the Stopwatch, carry a **…** in their top corner, which opens that element's own menu beside it. It is the same menu a right-click gives you, in the place you are already looking. Everything else, the furniture included, has no **…**: right-click it for its settings instead.
+</AppNote>
 
-Each behaves like any other element once placed: select and move it freely. A click presses it and a drag moves it, so you can arrange a row of them without setting one off. They keep working while you walk, when the rest of the canvas is read-only, so you can walk onto or press them mid-walk.
+<Per livediagram="Most elements here" livehuddle="A few elements here, the Portal, the Timer and the Stopwatch," all="Many elements here" /> carry a **…** in their top corner, which opens that element's own menu beside it. It is the same menu a right-click gives you, in the place you are already looking.
+
+<AppNote app="livediagram">
+
+Bring Focus, the Reveal zone and the Comment and Action panels have no **…**: their faces already say what they do, so right-click them for their settings instead.
+
+A few draw a richer **…** of their own, with the settings you change mid-session right in it: a Timer's length, a dot vote's dots, a poll's question, a Done check's reset. Those end with **All Settings…**, which takes you to the full menu.
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+Everything else, the furniture included, has no **…**: right-click it for its settings instead.
+
+</AppNote>
+
+Each behaves like any other element once placed: select<ForApps app="livediagram">, restyle,</ForApps> and move it freely. A click presses it and a drag moves it, so you can arrange a row of them without setting one off. <Per livediagram="They keep working while you are in a selection mode that makes the rest of the canvas read-only (Spotlight, Magnifier or Isometric), which is the point of a control bar made of them." livehuddle="They keep working while you walk, when the rest of the canvas is read-only, so you can walk onto or press them mid-walk." all="They keep working while the rest of the canvas is read-only." />
+
+<AppNote app="livediagram">
+
+On a Participant or Viewer link, the elements that run the session (Session buttons, Bring Focus, Pickers and the presses that run a round) are inactive. Selection Mode buttons still switch your own tool. A Participant can also fire Reaction pads, answer the cards, and answer a poll somebody with edit access has started; a Viewer only watches.
+
+<Tip>
+  Put a row of these along the top of a canvas and it carries its own running order: a Timer for the
+  writing block, a Reveal zone over the answers, and a Picker for who goes next.
+</Tip>
+
+</AppNote>
+
+<AppNote app="livehuddle">
 
 Participants and Viewers are always walking, so a stored Avatar Button does nothing for them.
 
@@ -113,6 +135,7 @@ Participants and Viewers are always walking, so a stored Avatar Button does noth
   Put an Avatar Pad at a Space's entrance and the Space carries its own welcome: people arrive there
   and walk in to sit down without opening a menu.
 </Tip>
+
 </AppNote>
 
 </ArticleLayout>

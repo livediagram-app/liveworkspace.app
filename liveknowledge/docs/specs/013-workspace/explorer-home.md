@@ -1,6 +1,6 @@
 # Explorer Home
 
-`/explorer` and `/explorer/home` render the shared Explorer's Home view: the hero, then a dashboard ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue** (the item you last opened or made, large) and **Pinned** (up to six pins, from Pin to Home in any item's menu) side by side, then four movable widgets, **Recent**, **Inbox**, **Live Now** and **Most Used**, arranged with **Edit Layout**, where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge** (none shown until added) and saved to your account (a guest's, to this browser). Each item shows once. Home has no timeline, no New section, no Spaces panel and no Shared With You Recently, read from the index.
+`/explorer` and `/explorer/home` render the shared Explorer's Home view: the hero, then a dashboard ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue** (the item you last opened or made, large) and **Pinned** (up to six pins, from Pin to Home in any item's menu) side by side, then four movable widgets, **Recent**, **Inbox**, **Live Now** and **Most Used**, arranged with **Edit Layout**, where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge** (none shown until added) and saved to your account (a guest's, to this browser). Each item shows once, Live Now claiming before Recent and Most Used, so an item edited in the past hour (by a teammate or an AI agent) shows in Live Now even when you opened it lately. Home has no timeline, no New section, no Spaces panel and no Shared With You Recently, read from the index.
 
 ## The hero
 
@@ -31,10 +31,12 @@ liveknowledge' welcome manifest (`packages/templates/welcome.json`, the template
 loaded once, only then, in a chunk of its own (`liveworkspace/apps/site/lib/explorer/welcome.ts` on the Explorer page, `loadWelcome` in
 `apps/editor/app/embed/workbench/ExplorerHost.tsx` in a workbench frame).
 
-Beside the field (from `lg` up) or under it, the hero shows **what liveknowledge makes**: an **Article**, a
-**Slide Deck**, an **Infographic** and a **Poster**, each a small picture in liveknowledge' amber with its name, laid
-out as every app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero"). Each starts one (`/new?template=` `blank-article`, `blank-slide-deck`,
-`blank-infographic`, `event-poster`). **Nothing is fetched** to draw them.
+Beside the field (from `lg` up) or under it, the hero shows **what liveknowledge makes**: a **Company Wiki**, a
+**Team Handbook**, an **Engineering Handbook** and **Runbooks**, each a small picture with its name, laid out as every
+app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on
+Home's hero"; `packages/explorer/src/hero/work-kinds.tsx`). Each opens the start on the group holding it, with nothing made until a pick
+(`/new?category=team` for the first two, `?category=engineering` for the others; [New document
+route](../007-editor/new-document-route.md) "Start first", Work Tracker 1617). **Nothing is fetched** to draw them.
 
 **It comes and goes with Home.** Leaving Home for another Explorer page folds the hero away (its height to nothing as
 it fades), and the page under it slides up; returning to Home unfolds it again, over the `long` motion token

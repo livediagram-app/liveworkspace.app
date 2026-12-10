@@ -22,7 +22,7 @@ build on a system colour well or a custom colour editor used outside the picker.
 ## Why
 
 The editor grew about twenty colour pickers, one per feature. They offered different colours (five copies of
-the same Tailwind set, a pastel set, a laser set, the theme's ramps), drew swatches at five sizes and four
+the same Tailwind set, a pastel set, the theme's ramps), drew swatches at five sizes and four
 selection styles, showed "no colour" five different ways, and let you pick a colour of your own in some
 places but not others (a bare system colour well, an in-app editor, or nothing at all). Moving between them
 felt inconsistent and janky.
@@ -31,10 +31,9 @@ felt inconsistent and janky.
 
 A picker shows up to three groups, always in this order, each under a small heading:
 
-1. **Theme Palette**, in every picker in the editor, whatever the surface (an element, a page background, an article, the laser): the active tab's theme colours, as the
+1. **Theme Palette**, in every picker in the editor, whatever the surface (an element, a page background, an article): the active tab's theme colours, as the
    theme derives them ([Canvas and palette](../008-canvas/canvas-and-palette.md#colours)), each named by a
-   colour word, never two alike ("Blue", "Light blue", "Deep blue"). A Quick Style row's More colours shows the
-   row's own colours here instead ([Quick Style Panel](../008-canvas/quick-style-panel.md#colours)). Outside
+   colour word, never two alike ("Blue", "Light blue", "Deep blue"). Outside
    the editor (the Explorer) there is no active tab, so no group.
 2. **Standard Colours**: the **standard colours**, the same ten everywhere, in this order:
 
@@ -50,7 +49,7 @@ A picker shows up to three groups, always in this order, each under a small head
    | Blue        | Blue      |
    | Violet      | Violet    |
    | Pink        | Pink      |
-   - The **strong tone** is for lines, text, accents, the laser and chart slices. It is the stock set of named
+   - The **strong tone** is for lines, text, accents and chart slices. It is the stock set of named
      colours (`penColour`) plus Grey: each colour is tuned for the surface it is drawn on, darker on light paper and lighter on dark, so
      it is at least 4.5:1 on that surface.
    - The **soft tone** is for backgrounds, fills and highlights: the same hues as washes, pale on light paper
@@ -62,7 +61,7 @@ A picker shows up to three groups, always in this order, each under a small head
 
 **Leading options** go first in the first group: **no colour** where a surface can have none (No ... colour,
 None, No colour, Default colour, No highlight, Paper), and the surface's own named defaults (the article's
-Accent, the article style's Theme, the laser's Your colour).
+Accent, the article style's Theme).
 
 ## Custom colours
 
@@ -84,8 +83,7 @@ colour editor keeps the colour with the tab it was picked on (newest first, at m
   new to the list, such as one just picked with **Add a custom colour**, joins at the front. The order is worked out afresh each
   time the picker opens.
 
-Quick Style's per-theme
-slot overrides are unchanged: they replace a theme colour, they are not Custom colours.
+A theme's per-slot overrides are unchanged: they replace a theme colour, they are not Custom colours.
 
 ## Picking a colour of your own
 
@@ -95,18 +93,16 @@ one, and **Use**. Use (or Enter in the hex field) applies the colour and keeps i
 
 - Where a line or text has to read on both appearances (the element menu's line and text rows), the editor warns
   when a colour is under 3:1 on either and offers a readable version beside the warning. Elsewhere it does not.
-- Quick Style's custom swatch popover holds the same editor
-  ([Quick Style Panel](../008-canvas/quick-style-panel.md#custom-swatches)).
+- The swatch override popover (`SwatchOverridePopover`, shared from `packages/workbench`) holds the same editor.
 - There is **no system colour well** anywhere in the editor; the custom colour editor is the only one.
 
 ## Reading on its ground
 
-Text is made to be read: a slide, a poster, an infographic or a social carousel goes out into the world. So every
+Text is made to be read: a knowledgebase page is shared, published and read by the whole team. So every
 picker that colours text says when a colour would be hard to read where that text sits, and offers one that
 reads. It is a **hint, never a block**: any colour can still be picked.
 
-- **Where it shows**: the element menu's **Text** row (one element or several), the Quick Style bar's Text
-  colour **More colours**, the rich-text toolbar's **Text colour** (the selected words, judged where their
+- **Where it shows**: the element menu's **Text** row (one element or several), the rich-text toolbar's **Text colour** (the selected words, judged where their
   element sits), and a table cell menu's **Text** row (the selected cells).
 - **What it is judged against**: what the words sit on. A box's own fill (a shape, a sticky note); else the
   topmost filled box under the text; else the page's background: a solid colour, every colour a gradient runs
@@ -155,7 +151,6 @@ exactly as it did:
   `penTextColour`), as Ink already is, and drawn in its version for the canvas. An
   element with no name field (a table, a note's border) stores the colour's light-paper hex. A fill stores
   its `#rrggbb`; a theme colour stores what it stored before.
-- The laser stores a standard colour by name, Your colour as `presence`, or a custom `#rrggbb`.
 - Off the canvas (pages, articles, charts, themes), a standard colour stores its
   `#rrggbb` for light paper.
 
@@ -192,20 +187,17 @@ pick commits it, once, for undo.
 
 ## Skins
 
-| Skin              | What it is                                                                                  | Used by                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inline**        | The picker drawn in place, inside a flyout, panel or popover                                | Page background, article toolbar Colour, article Accent                                                                                  |
-| **Row**           | A labelled row (the colour in force on its right) opening the picker in a popover beside it | Element, selection and table cell menu colour rows (the menu is 224px, narrower than the picker), the Laser Panel's Colour               |
-| **Swatch button** | A small swatch-only trigger opening the picker in a popover                                 | Rich-text label colour, gradient From and To, chart slice and legend colours, canvas and pattern colours, Quick Style's **More colours** |
+| Skin              | What it is                                                                                  | Used by                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Inline**        | The picker drawn in place, inside a flyout, panel or popover                                | Page background, article toolbar Colour, article Accent                                                  |
+| **Row**           | A labelled row (the colour in force on its right) opening the picker in a popover beside it | Element, selection and table cell menu colour rows (the menu is 224px, narrower than the picker)         |
+| **Swatch button** | A small swatch-only trigger opening the picker in a popover                                 | Rich-text label colour, gradient From and To, chart slice and legend colours, canvas and pattern colours |
 
-## Quick Style
+## The more-colours glyph
 
-The [Quick Style Panel](../008-canvas/quick-style-panel.md) keeps its compact rows: a theme row's seven and
-Ink. Each row draws the one swatch, follows the
-one keyboard model, and ends with **More colours**, a swatch button opening the full picker (the row's own
-colours as its Theme Palette, the standard colours, Custom colours). Its glyph is four dots of the standard
-colours (Red, Orange, Green, Blue) in a dashed square (`MoreColoursGlyph`): every trigger that opens the full
-picker from a quick row wears it, as does the picker's own **Add a custom colour**; none is a +.
+The glyph for more colours is four dots of the standard colours (Red, Orange, Green, Blue) in a dashed square
+(`MoreColoursGlyph`): the picker's own **Add a custom colour** wears it, and so does any trigger that opens the full
+picker from a compact row; none is a +.
 
 ## Not colour pickers
 

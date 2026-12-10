@@ -122,6 +122,7 @@ describe('commonCatalogue', () => {
       ['mapDimOutside', 'Map', 'showMinimap'],
       ['mapSize', 'Map', 'showMinimap'],
       ['collaboratePanelEnabled', 'Collaborate', null],
+      ['highlightPeerChanges', 'Collaborate', null],
     ]);
   });
 

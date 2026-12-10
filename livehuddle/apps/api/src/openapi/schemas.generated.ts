@@ -5219,6 +5219,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "opacity": {
         "type": "number"
       },
+      "openHead": {
+        "type": "boolean"
+      },
       "padding": {
         "$ref": "#/components/schemas/Padding"
       },
@@ -6606,6 +6609,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "Reverted",
       "SignedIn",
       "SignedUp",
+      "Attributed",
       "SignedOut",
       "Started",
       "Ended",
@@ -6637,6 +6641,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "TelemetryCategory": {
     "enum": [
+      "Intro",
       "Document",
       "Element",
       "Tab",

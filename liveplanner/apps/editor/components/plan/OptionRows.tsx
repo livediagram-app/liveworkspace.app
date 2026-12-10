@@ -26,6 +26,10 @@ export type OptionRow = {
   disabled?: boolean;
   // A spoken name when the label alone would not say what pressing it does ("Add To Do").
   ariaLabel?: string;
+  // Read after the name by assistive tech (a card type's purpose in Add a Card), when `ariaLabel` hides the detail.
+  ariaDescription?: string;
+  // The second line wraps to two lines rather than being cut short (a sentence, not a list of names).
+  wrapDetail?: boolean;
   // Indented under the row before it (a card template under its type, in Add a Card).
   inset?: boolean;
 };
@@ -131,6 +135,7 @@ export function OptionRows({
             tabIndex={inMenu ? -1 : r.id === tabStop ? 0 : -1}
             data-option={r.id}
             aria-label={r.ariaLabel}
+            aria-description={r.ariaDescription}
             className={`${ROW} ${r.inset ? 'pl-7' : ''} ${on ? ON : palette ? OFF_BOARD : OFF_MENU}`}
             style={
               palette
@@ -151,7 +156,7 @@ export function OptionRows({
               <span className={`truncate ${on ? 'font-semibold' : 'font-medium'}`}>{r.label}</span>
               {r.detail ? (
                 <span
-                  className={`truncate text-[11px] ${palette ? '' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`${r.wrapDetail ? 'line-clamp-2' : 'truncate'} text-[11px] ${palette ? '' : 'text-slate-500 dark:text-slate-400'}`}
                   style={palette ? { color: palette.muted } : undefined}
                 >
                   {r.detail}

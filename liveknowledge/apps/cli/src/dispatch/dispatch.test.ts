@@ -111,6 +111,20 @@ describe('parseVerbArgs', () => {
     });
     expect(parseVerbArgs(verb('auth.login'), ['--with-token'])).toEqual({ withToken: true });
     expect(parseVerbArgs(verb('document.ls'), [])).toEqual({ limit: 20 });
+    // A cover-only write, and a create kept off Most Used and Recent.
+    expect(parseVerbArgs(verb('write'), ['H', 'Deploys', '--no-cover'])).toEqual({
+      doc: 'H',
+      page: 'Deploys',
+      noCover: true,
+    });
+    expect(
+      parseVerbArgs(verb('document.create'), ['H', '--pages', 'p.json', '--no-mark-used']),
+    ).toEqual({ name: 'H', pages: 'p.json', markUsed: false });
+    expect(parseVerbArgs(verb('document.share'), ['H'])).toEqual({
+      doc: 'H',
+      role: 'participate',
+      expiry: 'never',
+    });
   });
 
   it('refuses an unknown flag, an extra word, a missing argument and a bad value', () => {

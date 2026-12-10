@@ -1,4 +1,4 @@
-// The Rotate service keys action against a fake wrangler (liveworkspace/docs/specs/001-platform-scope/blueprints/
+// The Rotate Service Keys action against a fake wrangler (liveworkspace/docs/specs/001-platform-scope/blueprints/
 // service-keys.md "Testing"): after every single Worker update of every phase, each sender's key is one every receiver
 // of that pair accepts, so no call between services is refused while a rotation runs.
 
@@ -119,7 +119,7 @@ describe('rotate', () => {
     const out = lines.join('\n');
     assert.match(
       out,
-      /::error title=Rotate service keys::Stopped in phase 2 at index\. Everything still works\./,
+      /::error title=Rotate Service Keys::Stopped in phase 2 at index\. Everything still works\./,
     );
     assert.match(out, /index-livediagram/);
     assert.deepEqual(refusals(account), []);

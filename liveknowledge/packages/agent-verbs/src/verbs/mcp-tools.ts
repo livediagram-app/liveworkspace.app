@@ -41,8 +41,14 @@ import {
   getContextShape,
   listPagesOutput,
   listPagesShape,
+  listPageTrashOutput,
+  listPageTrashShape,
   movePageOutput,
   movePageShape,
+  restorePageOutput,
+  restorePageShape,
+  trashPageOutput,
+  trashPageShape,
   readPageOutput,
   readPageShape,
   reportGapOutput,
@@ -137,10 +143,11 @@ export const mcpCreatePage = mcpTool('create_page', {
   behaviour: 'write',
   title: 'Create a page',
   description:
-    'Add a new page to a knowledgebase from Markdown, under a parent page or at the top level. The page is ' +
-    'never verified: it is a draft until a person verifies it. [[Title]] links to the page of that title. Needs ' +
-    'the suggest scope, for an Editor’s connection. search_pages first, so a page that exists is edited ' +
-    '(suggest_edit) rather than made twice.',
+    'Add a new page to a knowledgebase from Markdown, under a parent page or at the top level. The page is live ' +
+    'at once; its verification status is never-verified until a person verifies it. [[Title]] links to the page ' +
+    'of that title. Needs the suggest scope, for an Editor’s connection. search_pages first, so a page that ' +
+    'exists is changed rather than made twice: with write_page where the answer’s direct_write (and get_context’s ' +
+    'ai_editing_allows) says AI Editing lets this connection, otherwise with suggest_edit.',
   inputSchema: createPageShape,
   outputSchema: createPageOutput,
 });
@@ -190,11 +197,48 @@ export const mcpMovePage = mcpTool('move_page', {
   description:
     'Move a page, with the pages under it, to another parent or to the top level, in front of a named sibling ' +
     'or last. Links to the page keep working and no writing changes. With the suggest scope it moves a page ' +
-    'when the page and every page under it are never-verified (the drafts create_page makes); a verified or ' +
+    'when the page and every page under it are never-verified (the pages create_page makes); a verified or ' +
     'review-due page, or one with such a page under it, needs the write scope (an Editor’s connection). A page never moves under itself ' +
     'or one of its own subpages.',
   inputSchema: movePageShape,
   outputSchema: movePageOutput,
+});
+
+// The page Trash for agents (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The page Trash", "Agents"): a
+// page and its subpages in, the Trash listed, a page back. Never Delete Forever or Empty Trash: those are a person's.
+export const mcpTrashPage = mcpTool('trash_page', {
+  behaviour: 'destructive',
+  title: 'Move a page to the Trash',
+  description:
+    'Move a page, with every page under it, to the knowledgebase’s page Trash, as Delete in the editor does. ' +
+    'Name it by id or title; a title several pages share is refused, naming each page’s id. The answer says how ' +
+    `many pages moved; they stay restorable for ${PAGE_TRASH_DAYS} days with restore_page (list_page_trash lists ` +
+    'them). Nothing is deleted for good. Only for an Editor’s connection; a knowledgebase keeps at least one ' +
+    'page, and a locked page is a person’s to unlock first. Confirm with the user first.',
+  inputSchema: trashPageShape,
+  outputSchema: trashPageOutput,
+});
+
+export const mcpListPageTrash = mcpTool('list_page_trash', {
+  behaviour: 'read',
+  title: 'List the page Trash',
+  description:
+    'The pages in a knowledgebase’s page Trash, newest first: each page moved there with the pages that went ' +
+    'with it, who moved it and when, and the days before it goes for good. restore_page brings one back. Only ' +
+    'for an Editor’s connection.',
+  inputSchema: listPageTrashShape,
+  outputSchema: listPageTrashOutput,
+});
+
+export const mcpRestorePage = mcpTool('restore_page', {
+  behaviour: 'write',
+  title: 'Restore a page from the Trash',
+  description:
+    'Bring a page in the page Trash back, with the pages that went with it, to where it stood: under its old ' +
+    'parent at its old place, or at the top level when that parent is gone. Name it by id or title, as ' +
+    'list_page_trash shows it. Only for an Editor’s connection.',
+  inputSchema: restorePageShape,
+  outputSchema: restorePageOutput,
 });
 
 // Approval and the comments at a page's foot (docs/specs/030-knowledgebase/approval.md, page-comments.md "Agents").
@@ -296,9 +340,9 @@ export const mcpDeleteDocument = mcpTool('delete_document', {
   description:
     'Delete a knowledgebase by moving it to the Trash, where it can be restored for ' +
     `${TRASH_DAYS_PHRASE} (with restore_document, or from the Explorer's Trash) before ` +
-    "it is purged. With page, move just one of its pages to the knowledgebase's page Trash, where a " +
-    `person can restore it in the editor for ${PAGE_TRASH_DAYS} days; an agent cannot list or restore ` +
-    'that Trash. Confirm with the user first. A knowledgebase must keep at least one page.',
+    "it is purged. With page, move that page and every page under it to the knowledgebase's page Trash, as " +
+    `trash_page does, restorable for ${PAGE_TRASH_DAYS} days (list_page_trash, restore_page). Confirm with the ` +
+    'user first. A knowledgebase must keep at least one page.',
   inputSchema: deleteDocumentShape,
   outputSchema: deleteDocumentOutput,
 });
@@ -348,6 +392,9 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpSuggestEdit,
   mcpWritePage,
   mcpMovePage,
+  mcpTrashPage,
+  mcpListPageTrash,
+  mcpRestorePage,
   mcpRequestApproval,
   mcpListPageComments,
   mcpChangePageComments,

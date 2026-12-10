@@ -39,6 +39,22 @@ describe('ProjectLoading', () => {
     expect(track).toHaveBeenCalledWith('Error', 'Warning', 'ProjectLoad.Slow');
   });
 
+  // docs/specs/007-editor/load-recovery.md "Time the page was away" (Work Tracker 1624).
+  it('does not count time the page was hidden as a slow load', () => {
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    render(<ProjectLoading stage="opening" />);
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(track).not.toHaveBeenCalled();
+    state.mockReturnValue('visible');
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(track).toHaveBeenCalledWith('Error', 'Warning', 'ProjectLoad.Slow');
+  });
+
   it('does not report the creating stage as a slow load', () => {
     render(<ProjectLoading stage="creating" />);
     act(() => {

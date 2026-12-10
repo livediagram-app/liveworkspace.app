@@ -2,6 +2,7 @@
 // walkthroughs.md "The service's routes"), for `createMediaClient().walkthroughs`. Answers that aren't a success come
 // back as `{ ok: false, status, body }`, which the door passes on.
 
+import { readMediaAnswer, type MediaAnswer } from './answer';
 import type {
   Walkthrough,
   WalkthroughEvents,
@@ -12,9 +13,7 @@ import { MEDIA_ITEM_OWNER_HEADER } from './wire';
 
 export const WALKTHROUGHS_PATH = '/walkthroughs';
 
-export type WalkthroughResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; status: number; body: { error: string } & Record<string, unknown> };
+export type WalkthroughResult<T> = MediaAnswer<T>;
 
 export type WalkthroughListResponse = {
   walkthroughs: { walkthrough: Walkthrough; owner: string }[];
@@ -61,10 +60,8 @@ export function fixedLength(
 }
 
 export function walkthroughCalls(call: WalkthroughCall) {
-  const json = async <T>(res: Response): Promise<WalkthroughResult<T>> => {
-    const body = (await res.json().catch(() => ({ error: 'invalid_body' }))) as never;
-    return res.ok ? { ok: true, value: body as T } : { ok: false, status: res.status, body };
-  };
+  // An answer that does not read as JSON is a 502 `media_unreadable` (./answer.ts), which the door logs.
+  const json = readMediaAnswer;
   const at = (id: string, rest = '') => `${WALKTHROUGHS_PATH}/${encodeURIComponent(id)}${rest}`;
   return {
     /** An item's ready walkthroughs, newest first, each with whose it is. With `recorder`, and Pro on at the service,

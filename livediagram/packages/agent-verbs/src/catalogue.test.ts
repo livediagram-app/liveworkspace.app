@@ -119,6 +119,7 @@ describe('the catalogue', () => {
       'tab.diff',
       'tab.add',
       'tab.rename',
+      'tab.style',
       'tab.folder',
       'tab.rm',
     ]);

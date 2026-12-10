@@ -7,6 +7,7 @@ import { AGENT_HEADERS } from '../changesets/front-door';
 import { tabKindOf } from '@liveplanner/project';
 import {
   createItemGrant,
+  dropRefusedCreate,
   itemSourceOf,
   itemTabsOf,
   itemTabsRequest,
@@ -89,6 +90,8 @@ async function forwardToPlan(ctx: RouteContext): Promise<Response> {
   const { request, segments } = ctx;
   let planId = segments[2] ?? '';
   let grant: Awaited<ReturnType<typeof resolvePlanGrant>>;
+  // Whether the index made the item for this create, to purge it when the room refuses the create.
+  let madeNow = false;
   let renamedTo: string | null = null;
   // Where the index filed an API client's create, for its answer.
   let filed: { folderId: string | null; teamId: string | null } | null = null;
@@ -127,6 +130,7 @@ async function forwardToPlan(ctx: RouteContext): Promise<Response> {
       if (made instanceof Response) return made;
       grant = made?.grant ?? null;
       // The index made the item now: a making (an id it already held is a re-commit, which is none).
+      madeNow = Boolean(made?.item);
       if (made?.item) {
         filed = { folderId: made.item.folderId, teamId: made.item.teamId };
         const making = readMarkUsed(read.markUsed);
@@ -144,6 +148,8 @@ async function forwardToPlan(ctx: RouteContext): Promise<Response> {
   }
   if (grant instanceof Response) return grant;
   const res = await planRoom(ctx.env, planId).route(request, identityOf({ ...ctx, grant }));
+  if (madeNow)
+    await dropRefusedCreate(indexService, ctx.env, grantCallerOf(ctx), planId, res.status);
   // A grant the room refused as put away is dropped, so the next call asks the index (Work Tracker 1323).
   forgetPutAwayGrant(indexService, request, grantCallerOf(ctx), planId, res);
   // Making it is a use for the caller, recorded at the index beside the create as the editor records its own; never

@@ -3,11 +3,13 @@
 // back as `{ ok: false, status, body }` rather than throwing, because most of them (a full gallery, an
 // unsupported file) are answers the app passes on to its editor as they are.
 
+import { readMediaAnswer, type MediaAnswer } from './answer';
 import type { MediaApp } from './apps';
 import { LIBRARY_PATH } from './library';
 import { libraryCalls } from './library-client';
 import { unusedImageIdsParam, type MediaUnusedResponse } from './unused';
 import { walkthroughCalls } from './walkthrough-client';
+import { PREVIEW_VERSION_HEADER, type PreviewAppearance } from './previews';
 import {
   IMAGE_HEIGHT_HEADER,
   IMAGE_NAME_HEADER,
@@ -29,9 +31,9 @@ import {
   type MediaUsageResponse,
 } from './wire';
 
-export type MediaResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; status: number; body: { error: string } & Record<string, unknown> };
+// An answer that does not read as JSON comes back as a 502 `media_unreadable` (./answer.ts), never as the caller's
+// input refused.
+export type MediaResult<T> = MediaAnswer<T>;
 
 export type MediaUpload = {
   owner: string;
@@ -71,10 +73,7 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     headers.set(MEDIA_APP_HEADER, app);
     return doFetch(`${base}/app${path}${query}`, { ...init, headers });
   };
-  const json = async <T>(res: Response): Promise<MediaResult<T>> => {
-    const body = (await res.json().catch(() => ({ error: 'invalid_body' }))) as never;
-    return res.ok ? { ok: true, value: body as T } : { ok: false, status: res.status, body };
-  };
+  const json = readMediaAnswer;
   const send = (method: string, value: unknown): RequestInit => ({
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -165,6 +164,31 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       json<{ deleted: number }>(
         await call(`/previews/${encodeURIComponent(itemId)}`, { method: 'DELETE' }),
       ),
+
+    /** A file this app's item `hostId` embeds, drawn as SVG (previews.md "An embedded file's picture"): with the
+     *  index's `updatedAt` it is fresh for, or null when the file is outside the item's scope or has nothing to draw.
+     *  Throws when the service, the index or the file's app could not be asked. */
+    embedPreview: async (
+      hostId: string,
+      itemId: string,
+      appearance: PreviewAppearance,
+    ): Promise<{ svg: string; version: number } | null> => {
+      const res = await call(
+        `/embeds/${encodeURIComponent(hostId)}/${encodeURIComponent(itemId)}`,
+        {},
+        { appearance },
+      );
+      if (res.status === 404) {
+        await res.body?.cancel();
+        return null;
+      }
+      if (!res.ok) {
+        await res.body?.cancel();
+        throw new Error(`media: GET embed preview answered ${res.status}`);
+      }
+      const version = Number(res.headers.get(PREVIEW_VERSION_HEADER));
+      return { svg: await res.text(), version: Number.isFinite(version) ? version : 0 };
+    },
 
     /** An account deleted: delete every image it uploaded, in every app. */
     forgetOwner: async (owner: string) =>

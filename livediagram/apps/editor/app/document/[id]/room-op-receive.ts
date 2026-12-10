@@ -10,6 +10,8 @@ import { keepUnsavedTabChanges } from './meta-keep-local';
 import { peerModeSwitchOf } from '@/lib/peer-mode-switch';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { isSupersededByOwnWrite } from './own-element-writes';
+import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
+import { startClosedKeys } from '@/components/start/start-closed-key';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
@@ -84,6 +86,9 @@ export function receiveRoomOp(
     if (op.kind === 'el' && !loadedTabIdsRef.current.has(op.tabId)) return;
     if (op.kind === 'tab') markTabLoaded(op.tabId);
     // A dragger's real change has arrived: their live preview has done its job.
+    // A person's edit is revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), read
+    // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
+    opts.receivePeerEdit?.(from, op);
     endPeerDragPreview(from);
     // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
     // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element
@@ -95,6 +100,10 @@ export function receiveRoomOp(
     // A peer's tab list keeps what this editor has not saved yet: a tab added here, one deleted here
     // (keepUnsavedTabChanges), judged against the baseline as it was before the list arrived.
     const savedBefore = saveBaseline.tabs.current;
+    // A list that took every saved tab away (a connected tab whose file went to the Trash, leaving an empty Tab 1)
+    // opens no start over the session (start-diagramming.md "When it shows").
+    if (op.kind === 'document-meta')
+      closeStartsOnReplacedTabs(savedBefore, op.tabs, startClosedKeys);
     // The undo snapshots take the op later, when one is restored (historyApplyRemoteOp): the pending idea
     // posts are read once, when the present takes it, so a snapshot gets the answer the present got.
     let pending: readonly string[] | undefined;

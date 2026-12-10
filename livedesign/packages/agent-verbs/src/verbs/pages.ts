@@ -8,12 +8,10 @@ import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define'
 import { changePages, pagesTabOf, type PagesDone, type PagesRefused } from '../pages/pages-calls';
 import { resolveTab } from '../addressing';
 import { designOf, tabPath } from './shared';
+import { changePagesShape } from '../mcp/pages-schema';
 
 const docArg = z.string().describe('A name, id prefix or livedesign URL');
-const tabFlag = z
-  .string()
-  .optional()
-  .describe('A tab name or id prefix; the first tab when omitted');
+const tabFlag = z.string().optional().describe('A tab name or id prefix; the first by default');
 const LS_HINT = 'list the pages with: livedesign page ls <doc>';
 const CHANGES_HINT = 'see the changes with: livedesign help page set';
 
@@ -88,34 +86,33 @@ export const pageLs = defineVerb({
   },
 });
 
-const sizeArg = z
-  .string()
-  .optional()
-  .describe(`A page size id: ${PAGE_SIZE_IDS.join(', ')}`);
+const sizeArg = z.string().optional().describe(PAGE_SIZE_IDS.join(', '));
 
 export const pageSet = defineVerb({
   id: 'page.set',
   summary: "Change a tab's pages",
   description:
-    'Adds, changes, lays out, moves, duplicates or deletes pages, as one edit: --changes takes a JSON list (a file, or - for stdin) of up to 50, or the flags make one.',
+    'One edit to pages: the flags make one change, --changes a JSON list of up to 50 as change_pages takes them: add, set, layout, move, duplicate, apply_background_to_all, delete, or model {page, parts, plate, surface} (3D). E.g. [{"op":"set","page":1,"locked":true}]',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
     tab: tabFlag,
-    changes: z.string().optional().describe('A JSON file of page changes, or - for stdin'),
+    changes: z.string().optional().describe('A JSON file, or - for stdin'),
     add: z
       .enum(['logo', 'wireframe', 'photo', 'model'])
       .optional()
-      .describe("Add a page of this kind, the tab's own (every page of a tab is one kind)"),
-    page: z.string().optional().describe('The page to change: its id, place or name'),
+      .describe("Add a page of the tab's kind"),
+    page: z.string().optional().describe('Its id, place or name'),
     name: z.string().optional().describe('Name the page'),
     size: sizeArg,
     orientation: z.enum(['portrait', 'landscape']).optional().describe('Turn the page'),
-    layout: z.string().optional().describe('Lay the page out (a layout id from page ls)'),
-    move: z.coerce.number().int().min(1).optional().describe('Move the page to this place'),
+    layout: z.string().optional().describe('A layout id from page ls'),
+    move: z.coerce.number().int().min(1).optional().describe('Move it to this place'),
     duplicate: z.boolean().optional().describe('Copy the page'),
-    backgroundToAll: z.boolean().optional().describe('Its background onto every page of its kind'),
-    delete: z.boolean().optional().describe('Delete the page and what is on it'),
+    background: z.string().optional().describe('A hex colour, or paper'),
+    locked: z.boolean().optional().describe('Lock it (--no-locked unlocks)'),
+    backgroundToAll: z.boolean().optional().describe("Its background to its kind's pages"),
+    delete: z.boolean().optional().describe('Delete the page'),
   }),
   output: doneOutput,
   run: async (ctx, input) => {
@@ -143,7 +140,7 @@ export const pageSet = defineVerb({
       'livedesign page set "Brand kit" --add logo --layout logo-icon-above',
       'livedesign page set 3f9c --changes changes.json',
     ],
-    prints: 'what changed, then each page: place, kind, size, rectangle, name',
+    prints: 'what changed, then a line per page',
   },
 });
 
@@ -167,14 +164,30 @@ async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange
       message: `--changes holds 1 to ${PAGE_CHANGES_MAX} page changes`,
       hint: CHANGES_HINT,
     });
-  // The api reads each one strictly and names the one it refuses.
-  return list as PageChange[];
+  // Checked by change_pages' own schema, so a mistake is named by the change and field it is in; the api then reads
+  // each one strictly too.
+  const checked = changePagesShape.changes.safeParse(list);
+  if (!checked.success)
+    throw new VerbRefusal({
+      status: 400,
+      code: 'invalid_value',
+      message: checked.error.issues
+        .map((i) => {
+          const [at, ...field] = i.path;
+          return `change ${Number(at) + 1}${field.length ? ` ${field.join('.')}` : ''}: ${i.message}`;
+        })
+        .join('; '),
+      hint: CHANGES_HINT,
+    });
+  return checked.data as PageChange[];
 }
 
 type ChangeFlags = {
   add?: 'logo' | 'wireframe' | 'photo' | 'model';
   page?: string;
   name?: string;
+  background?: string;
+  locked?: boolean;
   size?: string;
   orientation?: 'portrait' | 'landscape';
   layout?: string;
@@ -195,6 +208,9 @@ function flagsNamed(flags: ChangeFlags): string[] {
     ['--name', flags.name],
     ['--size', flags.size],
     ['--orientation', flags.orientation],
+    ['--background', flags.background],
+    // --no-locked is a change too.
+    ['--locked', flags.locked === undefined ? undefined : true],
     ['--layout', flags.layout],
     ['--move', flags.move],
     ['--duplicate', flags.duplicate],
@@ -214,16 +230,25 @@ function changesNamed(flags: ChangeFlags, fields: object): string[] {
     ['--move', flags.move !== undefined],
     // An add lays its page out and names, sizes and turns it; a page given also takes them as one change.
     ['--layout', !flags.add && flags.layout],
-    ['--name, --size or --orientation', !flags.add && Object.keys(fields).length > 0],
+    [
+      '--name, --size, --orientation, --background or --locked',
+      !flags.add && Object.keys(fields).length > 0,
+    ],
   ];
   return named.filter(([, v]) => Boolean(v)).map(([n]) => n);
 }
+
+// --background's words as change_pages takes them: paper, or a solid colour.
+const backgroundOf = (value: string) =>
+  value.toLowerCase() === 'paper' ? { paper: true as const } : { color: value };
 
 function changeFrom(flags: ChangeFlags): PageChange {
   const fields = {
     ...(flags.name !== undefined ? { name: flags.name } : {}),
     ...(flags.size ? { size: flags.size as PageSizeId } : {}),
     ...(flags.orientation ? { orientation: flags.orientation } : {}),
+    ...(flags.background !== undefined ? { background: backgroundOf(flags.background) } : {}),
+    ...(flags.locked !== undefined ? { locked: flags.locked } : {}),
   };
   const several = changesNamed(flags, fields);
   if (several.length > 1)
@@ -234,6 +259,8 @@ function changeFrom(flags: ChangeFlags): PageChange {
     throw usage(
       '--add takes no --page: the new page goes at the end (place it with --changes and "at")',
     );
+  if (flags.add && flags.locked !== undefined)
+    throw usage('--add takes no --locked: a new page is unlocked; lock it with --page after');
   if (flags.add)
     return {
       op: 'add',

@@ -154,7 +154,7 @@ forms do" and "The gradients offered should be related to the knowledgebases the
   theme's own, or the one picked) and the theme's next colours. Seven are light (Theme Dawn, Mist, Glow, Haze,
   Sorbet, Pastel, Bloom) and seven bold and deep (Theme Bright, Vivid, Aurora, Ember, Dusk, Twilight, Ink), so a
   cover suits a light page and a dark one. Drawn at one angle, with no pattern.
-- **An animated** cover is one of the moving backgrounds a slide and a form's cover offer (Aurora, Mesh, Waves,
+- **An animated** cover is one of the moving backgrounds (the platform's page motion, shared with a form's cover) (Aurora, Mesh, Waves,
   Starfield and the rest), drawn over its gradient in one of the theme's six **colourings** (Theme Deep, Night,
   Vivid, Bright, Soft, Mist), at a **speed** (25% to 300%, its own pace by default). Colours of one's own are not
   offered: a cover keeps the theme's.

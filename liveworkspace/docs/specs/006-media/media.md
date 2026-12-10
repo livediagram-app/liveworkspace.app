@@ -110,9 +110,16 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   `GET /api/images/usage?team=<id>`, `DELETE /api/images/<id>?team=<id>` (admins). `GET /api/images?d=<item>` answers,
   beside the caller's own `images`, `team: { id, name, images }` when the item is a team's the caller is in, for the
   editor's picker ("In the editors", below). `@liveworkspace/media`'s `team-gallery.ts` holds the shared rules
-  (`teamGalleryOwner`, `uploadGalleryOf`).
+  (`teamGalleryOwner`, `uploadGalleryOf`), and `@liveworkspace/api-kit`'s `image-gallery.ts` the list, the usage and
+  the delete themselves, which every app's api answers through, so no app's drifts (Work Tracker 1612).
+- **Every app's api keeps the whole gallery**, liveplanner's included, and its Explorer reads its own api, with the
+  person's own token for that app: never another app's, whose api would refuse a token minted for this one (Work
+  Tracker 1612: liveplanner's Gallery read livediagram's api and always said "Couldn't load your gallery").
 - **liveplanner** keeps its Image fields' pictures in their uploader's gallery: a plan records each picture it was
   given (its own grants), so everyone who may read the plan already sees it, and its picker lists the person's own.
+  Only the Explorer's explicit `?team=<id>` uploads to a team's gallery there; a plan's upload (`?p=`) never does.
+  Its gallery routes answer the person themself only: an API token and a workbench session are refused (`403`), as
+  its picker always was, since no liveplanner tool reads or deletes the gallery.
 - **A team deleted** takes its gallery with it ([libraries.md](libraries.md#account-and-guest-lifecycle)). A member
   leaving, or being removed, moves nothing: the pictures they added stay the team's.
 - **In the editors.** An image picker opened on a team's item shows the team's pictures first, under the team's
@@ -122,10 +129,18 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
 
 ## The API
 
-Every route is under `/api/media/app` and is for an app's own Worker, never a browser. Each request names
+Every route is under `/api/media/app` and is for an app's own Worker, never a browser. Two public reads sit beside them, with no key: a shared walkthrough's ([walkthroughs.md](walkthroughs.md)) and a tour's video ([tours.md](tours.md#the-route)). Each request names
 the app in `X-Media-App` and carries that app's key as `Authorization: Bearer <key>`, checked in constant
 time; a key speaks only for its own app. Answers are JSON except the bytes; errors are `{ "error" }`.
 `@liveworkspace/media`'s `createMediaClient` wraps each route.
+
+**An answer that is not the service's.** A JSON answer is the service's own. One the client cannot read as JSON (an
+HTML error page from whatever answered the URL, an empty body) is never passed on as a refusal of the caller's
+input: `createMediaClient` (and its walkthrough calls) make it `502 { error: "media_unreadable", status, contentType,
+sample }` (a 5xx keeps its own status rather than 502), the status it came with, its `Content-Type` and its first 200 characters. Every app treats it as it treats a
+5xx: logged as `[images] media service answered` with that body, and answered `503 images_unavailable`, so an editor
+shows its fixed copy and an agent hears that the image store did not take the picture, not that the picture was wrong
+(Work Tracker 1632).
 
 | Route                                 | What it does                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |

@@ -1,10 +1,12 @@
 // The reading frame (docs/specs/007-editor/article-pages.md "Getting around"): livedocuments' own view
 // on top of the shared viewport maths (@liveworkspace/workbench/lib/viewport.ts).
 import type { Rect } from '@livedocuments/document';
+import { SNAP_EDGE_ROOM } from '@liveworkspace/workbench/lib/page-snap';
 import type { Offset, ViewportSize } from '@liveworkspace/workbench/lib/viewport';
 
-// Screen px left clear above an article page for its page toolbar and title bar, and either side.
-export const READING_TOP_ROOM = 104;
+// Screen px left clear above an article page for its page toolbar and title bar, and either side. The top room is the
+// page snap's edge room, so an article page read on a phone never moves when the finger lets go.
+export const READING_TOP_ROOM = SNAP_EDGE_ROOM;
 const READING_SIDE_ROOM = 32;
 
 /**

@@ -8,9 +8,14 @@
 
 import { useMemo } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
-import { APPS, FOLDER_PREVIEW_COUNT_CAP, type App, type Folder } from '@liveworkspace/index-client';
+import {
+  APPS,
+  FOLDER_PREVIEW_COUNT_CAP,
+  type App,
+  type Folder,
+  type FolderPreview,
+} from '@liveworkspace/index-client';
 import { HoverCard } from '@liveworkspace/ui';
-import type { ShownFolderPreview } from '../data/useFolderPreviews';
 import { FolderOutlineIcon, FolderSolidIcon, FolderLayersIcon } from '../ui/icons';
 import { kindWords, siteOf } from '../words';
 import { useExplorer } from './context';
@@ -33,7 +38,7 @@ export type FolderInsideCounts = {
 
 /** What a folder holds, from its preview and its subfolders. */
 export function folderInside(
-  preview: ShownFolderPreview | undefined,
+  preview: FolderPreview | undefined,
   folders: number,
   host: App,
 ): FolderInsideCounts {
@@ -47,10 +52,8 @@ export function folderInside(
             Number(b === host) - Number(a === host) || m - n || APPS.indexOf(a) - APPS.indexOf(b),
         )
     : [];
-  // An index from before `apps` says only what is directly inside: what the filter shows, and the other apps' own.
-  const items = preview.apps
-    ? apps.reduce((sum, [, n]) => sum + n, 0)
-    : preview.itemCount + (preview.elsewhere?.itemCount ?? 0);
+  // An index from before `apps` says only what is directly inside.
+  const items = preview.apps ? apps.reduce((sum, [, n]) => sum + n, 0) : preview.itemCount;
   return {
     apps,
     items,
@@ -61,7 +64,7 @@ export function folderInside(
 }
 
 /** What this folder holds, its subfolders from the folders already loaded, the host's logo first. */
-export function useFolderInside(folder: Folder, preview: ShownFolderPreview | undefined) {
+export function useFolderInside(folder: Folder, preview: FolderPreview | undefined) {
   const { folders, app } = useExplorer();
   const sub = folders.childrenOf(folder.id, folder.teamId).length;
   return useMemo(() => folderInside(preview, sub, app), [preview, sub, app]);

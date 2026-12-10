@@ -70,7 +70,7 @@ Doors by level (server):
 | Door                                                                                                        | Needs                             |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Reads (document, tabs, images, comment threads, the Timeline); share resolve; make a copy                   | view                              |
-| Room: presence (cursor, select, laser, follow, focus); never `reaction`                                     | view                              |
+| Room: presence (cursor, select, follow, focus); never `reaction`                                            | view                              |
 | Comments: add, reply, resolve, reopen, delete own                                                           | participate (`deniedParticipate`) |
 | Room: `reaction`                                                                                            | participate                       |
 | Room: `el` `update` through the participant content rule                                                    | participate                       |

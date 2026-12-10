@@ -4,14 +4,18 @@
 // is dragging or reading, sent as an ephemeral `plan-presence` room op and drawn as a ring in their
 // colour. Peers who leave take their ring with them. The room keeps no holds, so a holder says its card
 // again when someone new joins and when its own connection rejoins (docs/specs/026-plan/plan-mode.md
-// "Collaboration"): a late joiner sees cards already held, and a person holding nothing stays silent.
+// "Collaboration"): a late joiner sees cards already held, and a person holding nothing stays silent. A card held to
+// edit or drag is locked to everyone else (lib/card-lock.ts), and an Editor may free it (`release`).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RoomOp } from '@liveplanner/api-schema';
 import type { PlanCardPresence } from '@/components/plan/PlanContext';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { cardLocksOf, holdLocks, type CardHoldState } from '@/lib/card-lock';
 
 type Peer = { id: string; name: string; color: string };
-type Hold = { tabId: string; itemId: string; state: 'drag' | 'view' };
+type Hold = { tabId: string; itemId: string; state: CardHoldState };
+
+const RANK: Record<CardHoldState, number> = { view: 0, edit: 1, drag: 2 };
 
 export function usePlanPresence(opts: {
   activeTabId: string;
@@ -32,11 +36,16 @@ export function usePlanPresence(opts: {
   const told = useRef<ReadonlySet<string>>(new Set());
 
   const receive = useCallback(
-    (from: string, op: { tabId: string; itemId: string | null; state?: 'drag' | 'view' }) => {
+    (from: string, op: { tabId: string; itemId: string | null; state?: CardHoldState }) => {
       setHolds((prev) => {
         const next = new Map(prev);
         if (op.itemId)
-          next.set(from, { tabId: op.tabId, itemId: op.itemId, state: op.state ?? 'view' });
+          next.set(from, {
+            tabId: op.tabId,
+            itemId: op.itemId,
+            // A state this build does not know is a read: it locks nothing.
+            state: op.state === 'drag' || op.state === 'edit' ? op.state : 'view',
+          });
         else next.delete(from);
         return next;
       });
@@ -45,7 +54,7 @@ export function usePlanPresence(opts: {
   );
 
   const publish = useCallback(
-    (itemId: string | null, state: 'drag' | 'view') => {
+    (itemId: string | null, state: CardHoldState) => {
       if (!itemId && !holding.current) return;
       const key = `${activeTabId}|${itemId}|${state}`;
       if (key === lastSent.current) return;
@@ -82,14 +91,28 @@ export function usePlanPresence(opts: {
     for (const peer of peers) {
       const hold = holds.get(peer.id);
       if (!hold || hold.tabId !== activeTabId) continue;
-      // A drag outranks a read when two people hold one card.
+      // A drag outranks an edit, and an edit a read, when two people hold one card.
       const have = byItem.get(hold.itemId);
-      if (!have || hold.state === 'drag') {
-        byItem.set(hold.itemId, { name: peer.name, color: peer.color, state: hold.state });
+      if (!have || RANK[hold.state] > RANK[have.state]) {
+        byItem.set(hold.itemId, {
+          name: peer.name,
+          color: peer.color,
+          state: hold.state,
+          ...(holdLocks(hold.state) ? { locked: true } : {}),
+        });
       }
     }
     return byItem;
   }, [holds, peers, activeTabId]);
 
-  return { presence, receive, publish, reannounce };
+  // The cards locked to us on this tab, with who holds each (LockedElementMenu's list).
+  const locks = useMemo(() => cardLocksOf(holds, peers, activeTabId), [holds, peers, activeTabId]);
+
+  // Free someone's hold on a card: the room checks it is an Editor's and tells the holder alone.
+  const release = useCallback(
+    (holder: string, itemId: string) => send.current({ kind: 'card-release', itemId, holder }),
+    [send],
+  );
+
+  return { presence, locks, receive, publish, reannounce, release };
 }

@@ -19,27 +19,11 @@ export const metadata = helpMetadata({
 
 The [Community](/community/) is a gallery of <Noun plural /> people have shared. You don't need an account to browse it, like a <Noun /> or make your own copy.
 
-<AppNote app="livediagram">
-  The gallery holds architecture diagrams, retrospectives, roadmaps, wireframes, sketches and more.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">
-  The gallery holds logos, websites, app screens, photo edits and more, filed under the same
-  categories as the templates.
-</AppNote>
+The gallery holds <Per livediagram="architecture diagrams, retrospectives, roadmaps, wireframes, sketches" liveplanner="sprint boards, budgets, event plans, sign-up forms, hiring pipelines, retros" livedocuments="reports, slide decks, infographics, guides, proposals, newsletters" livedesign="logos, websites, app screens, photo edits" livehuddle="virtual offices, team pods, meeting rooms, campuses" all="diagrams, plans, documents, designs, Spaces" /> and more<ForApps app="livedesign">, filed under the same categories as the templates</ForApps>.
 
-<AppNote app="livedocuments">
-  The gallery holds reports, slide decks, infographics, guides, proposals, newsletters and more.
-</AppNote>
-
-<AppNote app="livehuddle">
-  The gallery holds virtual offices, team pods, meeting rooms, campuses and more.
-</AppNote>
-
-<AppNote app="liveplanner">
-  The gallery holds sprint boards, budgets, event plans, sign-up forms, hiring pipelines, retros and
-  more.
-</AppNote>
+</NotFor>
 
 ## Searching
 
@@ -140,23 +124,11 @@ A <Noun /> taken out of the Community after reports shows here marked **Hidden**
 
 Open a card to see the post's page: a live preview, the author's description and its tags. **Open <Noun capital />** shows it full screen. <Noun plural capital /> in the Community are always read-only.
 
-<AppNote app="livediagram">
-  The preview can be panned, zoomed and paged through. Comments are private.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="livedesign">
-  The preview can be panned and paged through. Comments are private.
-</AppNote>
+The preview can be <Per livediagram="panned, zoomed and paged through" liveplanner="looked through tab by tab" livedocuments="scrolled and paged through" livedesign="panned and paged through" livehuddle="panned, zoomed and paged through" all="looked through" />.<ForApps app="livediagram,liveplanner,livedocuments,livedesign"> <Per liveplanner="Comments, votes and assignees are" all="Comments are" /> private.</ForApps>
 
-<AppNote app="livedocuments">
-  The preview can be scrolled and paged through. Comments are private.
-</AppNote>
-
-<AppNote app="livehuddle">The preview can be panned, zoomed and paged through.</AppNote>
-
-<AppNote app="liveplanner">
-  The preview can be looked through tab by tab. Comments, votes and assignees are private.
-</AppNote>
+</NotFor>
 
 ## Liking a Post
 
@@ -164,11 +136,7 @@ Choose the heart on a card or on a post's page to show the author you liked it. 
 
 ## Making Your Own Copy
 
-Choose **Make a Copy** on a post's page, or in the bar across the top of an open <Noun />. A copy of the whole <Noun /> opens in the editor as your own <Noun />, named after the post you chose. Change anything you like; the original never changes. Each person who copies a <Noun /> counts once towards its copy count. You don't need an account: as a guest the copy belongs to this browser's guest identity, and it moves into your account if you [sign up](/help/getting-started/guest-vs-account/) later.
-
-<AppNote app="livediagram,livehuddle">The copy has every tab.</AppNote>
-
-<AppNote app="livedocuments,livedesign">The copy has every tab and page.</AppNote>
+Choose **Make a Copy** on a post's page, or in the bar across the top of an open <Noun />. A copy of the whole <Noun /> opens in the editor as your own <Noun />, named after the post you chose. Change anything you like; the original never changes. Each person who copies a <Noun /> counts once towards its copy count. You don't need an account: as a guest the copy belongs to this browser's guest identity, and it moves into your account if you [sign up](/help/getting-started/guest-vs-account/) later.<NotFor app="liveplanner,liveknowledge"> The copy has every tab<ForApps app="livedocuments,livedesign"> and page</ForApps>.</NotFor>
 
 A post's page also lists **More Like This**: other <Noun plural /> in the same category to look at next.
 

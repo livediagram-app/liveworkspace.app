@@ -1,14 +1,13 @@
 'use client';
 
-// Set Up Sprint Review's own parts (docs/specs/026-plan/session-tabs.md "Sprint Review"): the Done Range (chips for
-// since the last review, 7, 14 and 30 days and all time, then From and To dates) and the Presenter (the assignee, or
-// none). The range is kept as dates, so a running session's queue holds still.
+// Set Up Sprint Review's own parts (docs/specs/026-plan/session-tabs.md "Sprint Review"): the Done Range in the set-up's
+// Cards and the Presenter in its Outcomes. The range is kept as dates, so a running session's queue holds still.
 import { useState } from 'react';
 import { DAY_MS, doneRangeFrom, type ReviewRangePreset } from '@liveplanner/items';
 import type { SessionSetup } from '@liveplanner/project';
 import { ChoicePills } from '@/components/primitives/ChoicePills';
 
-const HEADING = 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
+const LABEL = 'text-[13px] font-semibold text-slate-700 dark:text-slate-200';
 const DATE =
   'h-8 rounded-md border border-slate-200 bg-white px-2 text-[13px] tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:[color-scheme:dark]';
 // A chip reads pressed while the range starts within this of its date (the dialog's own clock moved on meanwhile).
@@ -47,14 +46,13 @@ export function withRange(
   };
 }
 
-export function ReviewSetupParts({
-  id,
+// The Done Range, under the Done Stages in the set-up's Cards: chips for since the last review, 7, 14 and 30 days and
+// all time, then From and To dates.
+export function DoneRangePart({
   setup,
   lastReviewAt,
   onChange,
 }: {
-  // The dialog's id, the headings' ids built from it.
-  id: string;
   setup: SessionSetup;
   // When the plan's last Sprint Review decided a card, or null (no Since Last Review chip).
   lastReviewAt: number | null;
@@ -72,78 +70,80 @@ export function ReviewSetupParts({
     return Math.abs(from - setup.since) < NEAR_MS;
   };
   return (
-    <>
-      <section className="flex flex-col gap-2" aria-labelledby={`${id}-range`}>
-        <h3 id={`${id}-range`} className={HEADING}>
-          Done Range
-        </h3>
-        <ChoicePills
-          label="Done range"
-          data="session-range"
-          pills={chips}
-          pressed={pressed}
-          onPick={(preset) =>
-            onChange((s) =>
-              withRange(
-                s,
-                doneRangeFrom(preset as ReviewRangePreset, now, lastReviewAt),
-                undefined,
-              ),
-            )
-          }
-        />
-        <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600 dark:text-slate-300">
-          <label className="inline-flex items-center gap-1.5">
-            From
-            <input
-              type="date"
-              className={DATE}
-              value={dateValue(setup.since)}
-              onChange={(e) => onChange((s) => withRange(s, dayStart(e.target.value), s.until))}
-            />
-          </label>
-          <label className="inline-flex items-center gap-1.5">
-            To
-            <input
-              type="date"
-              className={DATE}
-              value={dateValue(setup.until)}
-              onChange={(e) => {
-                const start = dayStart(e.target.value);
-                onChange((s) =>
-                  withRange(s, s.since, start === undefined ? undefined : start + DAY_MS - 1),
-                );
-              }}
-            />
-          </label>
-          <span className="text-[12px] text-slate-500 dark:text-slate-400">
-            By when each card entered its stage.
-          </span>
-        </div>
-      </section>
-      <section className="flex flex-col gap-2" aria-labelledby={`${id}-presenter`}>
-        <h3 id={`${id}-presenter`} className={HEADING}>
-          Presenter
-        </h3>
-        <ChoicePills
-          label="Presenter"
-          data="session-presenter"
-          pills={[
-            { id: 'assignee', label: 'Assignee' },
-            { id: 'none', label: 'None' },
-          ]}
-          pressed={(p) => (p === 'none') === (setup.presenter === 'none')}
-          onPick={(p) =>
-            onChange((s) => {
-              const { presenter: _p, ...rest } = s;
-              return p === 'none' ? { ...rest, presenter: 'none' } : rest;
-            })
-          }
-        />
-        <p className="text-[12px] text-slate-500 dark:text-slate-400">
-          Each card’s assignee presents it; the facilitator can name someone else for a card.
-        </p>
-      </section>
-    </>
+    <div className="flex flex-col gap-2" data-session-done-range="">
+      <p className={LABEL}>Done Range</p>
+      <ChoicePills
+        label="Done Range"
+        data="session-range"
+        pills={chips}
+        pressed={pressed}
+        onPick={(preset) =>
+          onChange((s) =>
+            withRange(s, doneRangeFrom(preset as ReviewRangePreset, now, lastReviewAt), undefined),
+          )
+        }
+      />
+      <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600 dark:text-slate-300">
+        <label className="inline-flex items-center gap-1.5">
+          From
+          <input
+            type="date"
+            className={DATE}
+            value={dateValue(setup.since)}
+            onChange={(e) => onChange((s) => withRange(s, dayStart(e.target.value), s.until))}
+          />
+        </label>
+        <label className="inline-flex items-center gap-1.5">
+          To
+          <input
+            type="date"
+            className={DATE}
+            value={dateValue(setup.until)}
+            onChange={(e) => {
+              const start = dayStart(e.target.value);
+              onChange((s) =>
+                withRange(s, s.since, start === undefined ? undefined : start + DAY_MS - 1),
+              );
+            }}
+          />
+        </label>
+        <span className="text-[12px] text-slate-500 dark:text-slate-400">
+          By when each card entered its stage.
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// The Presenter, in the set-up's Outcomes: the assignee, or none.
+export function PresenterPart({
+  setup,
+  onChange,
+}: {
+  setup: SessionSetup;
+  onChange: (change: (s: SessionSetup) => SessionSetup) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2" data-session-presenter="">
+      <p className={LABEL}>Presenter</p>
+      <ChoicePills
+        label="Presenter"
+        data="session-presenter"
+        pills={[
+          { id: 'assignee', label: 'Assignee' },
+          { id: 'none', label: 'None' },
+        ]}
+        pressed={(p) => (p === 'none') === (setup.presenter === 'none')}
+        onPick={(p) =>
+          onChange((s) => {
+            const { presenter: _p, ...rest } = s;
+            return p === 'none' ? { ...rest, presenter: 'none' } : rest;
+          })
+        }
+      />
+      <p className="text-[12px] text-slate-500 dark:text-slate-400">
+        Each card’s assignee presents it; the facilitator can name someone else for a card.
+      </p>
+    </div>
   );
 }

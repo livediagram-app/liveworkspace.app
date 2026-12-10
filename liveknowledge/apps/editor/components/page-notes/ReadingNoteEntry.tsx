@@ -2,8 +2,9 @@
 
 // Comment and Add Action on words picked while reading (docs/specs/030-knowledgebase/page-comments.md "Comments on the
 // writing", Work Tracker 1484, 1597): an Editor or a Participant gets them as rows of the one selection menu, grouped
-// with Send to Plan, registered here (setSelectionNoteEntry); the menu opens by itself as a mouse's press that picked
-// the words lets go, on a right-click, and docked on a touch screen (@liveworkspace/workbench article-selection-menu).
+// with Send to Plan, registered here (setSelectionNoteEntry); the menu opens on a right-click, the menu key, and docked
+// on a touch screen's long press, never by the pick itself (Work Tracker 1621; @liveworkspace/workbench
+// article-selection-menu).
 // ⌘⌥M and ⌘⌥A do the same without it. Listens only for the two keys, and only while this session may note; nothing
 // runs as the writing is typed in. Draws nothing.
 import { useEffect } from 'react';

@@ -259,4 +259,71 @@ describe('createInboxActions', () => {
     );
     expect(sent).toEqual([{ elementId: `s1:${CELL}`, text: 'Hi' }]);
   });
+
+  // The pane's picture of a Plan card (inbox-reading.md "The picture").
+  describe('loadCard', () => {
+    const preview = {
+      preview: {
+        ref: 'WI-7',
+        title: 'Fix it',
+        type: { id: 'wi', label: 'Work Item', color: '#7c3aed' },
+      },
+    };
+    const card = target({
+      kind: 'CardThread',
+      app: 'liveplanner',
+      itemId: 'p 1',
+      elementId: 'th-1',
+    });
+    const answering = (status: number, body: unknown = preview) => {
+      const paths: string[] = [];
+      const api: InboxApi = vi.fn<InboxApi>(async (path) => {
+        paths.push(path);
+        return new Response(status === 200 ? JSON.stringify(body) : null, { status });
+      });
+      return { api, paths };
+    };
+
+    it('reads the card from liveplanner’s preview route', async () => {
+      const { api, paths } = answering(200);
+      const actions = createInboxActions({ api: () => api });
+      expect(await actions.loadCard!(card, 'card 7', SIGNAL)).toMatchObject({
+        ref: 'WI-7',
+        title: 'Fix it',
+        type: { label: 'Work Item', color: '#7c3aed' },
+      });
+      expect(await actions.loadCard!({ ...card, kind: 'Card' }, 'c8', SIGNAL)).not.toBeNull();
+      expect(paths).toEqual([
+        '/projects/p%201/items/card%207/preview',
+        '/projects/p%201/items/c8/preview',
+      ]);
+    });
+
+    it('answers null for a card gone or out of reach, and throws on anything else', async () => {
+      for (const status of [403, 404, 410]) {
+        const { api } = answering(status);
+        const actions = createInboxActions({ api: () => api });
+        expect(await actions.loadCard!(card, 'c', SIGNAL)).toBeNull();
+      }
+      const { api } = answering(500);
+      const actions = createInboxActions({ api: () => api });
+      await expect(actions.loadCard!(card, 'c', SIGNAL)).rejects.toThrow('500');
+    });
+
+    it('asks nothing for a local row, another app’s row, a plain thread or a page with no api', async () => {
+      const { api, paths } = answering(200);
+      const actions = createInboxActions({ api: () => api });
+      expect(await actions.loadCard!({ ...card, local: true }, 'c', SIGNAL)).toBeNull();
+      expect(await actions.loadCard!({ ...card, app: 'livediagram' }, 'c', SIGNAL)).toBeNull();
+      expect(await actions.loadCard!({ ...card, kind: 'Thread' }, 'c', SIGNAL)).toBeNull();
+      expect(await createInboxActions({}).loadCard!(card, 'c', SIGNAL)).toBeNull();
+      expect(paths).toEqual([]);
+    });
+
+    it('answers null for an answer that holds no card', async () => {
+      const { api } = answering(200, { nope: true });
+      const actions = createInboxActions({ api: () => api });
+      expect(await actions.loadCard!(card, 'c', SIGNAL)).toBeNull();
+    });
+  });
 });

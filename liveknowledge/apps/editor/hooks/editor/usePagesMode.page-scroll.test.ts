@@ -8,7 +8,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Tab } from '@liveknowledge/document';
 import { createPageViewportStore } from '@/lib/page-surface/page-viewport-store';
-import { VIEW_REST_MS } from './usePageSnap';
+import { VIEW_REST_MS } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { usePagesMode } from './usePagesMode';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

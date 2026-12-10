@@ -39,7 +39,10 @@ import {
   followingShifts,
   withTypeChangeFields,
   withDefaultStatuses,
+  newCardStatusOf,
   ITEM_BULK_MAX,
+  builtInsNotOffered,
+  notOfferedWords,
   type BlockingChange,
   type CardTemplate,
   type Item,
@@ -266,6 +269,15 @@ export async function applyItemChanges(
   // (docs/specs/026-plan/plan-agents.md "Clearing a field").
   const fieldsFor = (input: Readonly<Record<string, unknown>>, type: ItemTypeDef) => {
     const { fields, clear = [] } = must(resolveFields(input, type, naming()));
+    // A built-in field the type doesn't offer is never stored on the card (plan-agents.md "Naming things as people
+    // do", Work Tracker 1616): the type, its Filter and its sort could not see it.
+    const unoffered = builtInsNotOffered(fields, type);
+    if (unoffered.length)
+      throw new Stop(
+        'field_unknown',
+        `${notOfferedWords(type, unoffered)}. Add ${unoffered.length === 1 ? 'it' : 'them'} to the type first with ` +
+          `change_card_types: {"op":"set","type":${JSON.stringify(type.label)},"addFields":${JSON.stringify(unoffered)}}.`,
+      );
     const calculated = calculatedWritten([type], { type: type.id, fields: fields as ItemFields });
     if (calculated) {
       // calculatedWritten names only a field the type has.
@@ -389,6 +401,9 @@ export async function applyItemChanges(
     };
   };
   const prepareAdd = async (c: Extract<ItemChange, { op: 'add' }>): Promise<PreparedAdd> => {
+    // A column it cannot find is said before any question of type, which naming the column may answer.
+    const column = c.status && !c.type ? resolveStatus(c.status, state.plan.statuses) : null;
+    if (column && !column.ok) throw new Stop(column.code, column.message);
     const type = typeOfAdd(c);
     if (typeof type === 'string') throw new Stop('type_unknown', type);
     writing = type;
@@ -406,7 +421,13 @@ export async function applyItemChanges(
     const title =
       c.title ??
       (typeof fields['title'] === 'string' && fields['title'] ? fields['title'] : type.newTitle);
-    const status = c.status ? must(resolveStatus(c.status, state.plan.statuses)).status : undefined;
+    // No column named: its type's Default State, else the first column the boards show of the statuses it uses, as
+    // the editor's New {Type} places it, so a card added after its board was made still shows on it (Work Tracker 1630).
+    const status = c.status
+      ? must(resolveStatus(c.status, state.plan.statuses)).status
+      : 'status' in fields
+        ? undefined
+        : newCardStatusOf(type, new Map(state.plan.statuses.map((s) => [s.status, s.name])));
     const missing = missingRequiredFields(type, fields as ItemFields);
     if (missing.length) throw requiredStop(type, missing);
     loopStop(items, types, {

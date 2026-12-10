@@ -14,6 +14,7 @@ import {
 } from './verbs/comment';
 import { presenceClear, presenceSet } from './verbs/presence';
 import { documentLs, documentView } from './verbs/document';
+import { documentStyle } from './verbs/document-style';
 import {
   apiCall,
   authLogin,
@@ -50,6 +51,7 @@ import { tabLint, tabLs, tabView } from './verbs/tab';
 import { pagesVerbs } from './verbs/pages';
 import { knowledgeVerbs } from './verbs/knowledge';
 import { pageFeedbackVerbs } from './verbs/page-feedback';
+import { pageTrashVerbs } from './verbs/page-trash';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
 import { ruleVerbs } from './rules';
@@ -59,11 +61,13 @@ export const VERBS: readonly Verb[] = [
   ...knowledgeVerbs,
   // Approval and a page's comments (verbs/page-feedback.ts).
   ...pageFeedbackVerbs,
+  ...pageTrashVerbs,
   documentLs,
   documentView,
   documentCreate,
   documentRename,
   documentShare,
+  documentStyle,
   documentRm,
   documentRestore,
   documentArchive,
@@ -158,6 +162,8 @@ export const TOP_LEVEL = [
   'write',
   'move',
   'gap',
+  'trash',
+  'restore',
   'approval',
   'comments',
   'discuss',

@@ -2,16 +2,29 @@ import {
   APP_ORDER,
   appList,
   SCOPE_WORDS,
-  scopeName,
   type AppId,
   type HelpScope,
 } from '@liveworkspace/help-registry';
+import type { ReactNode } from 'react';
 import { capital as capitalise } from '../art/noun';
 import { AppMarkRow, rowOrder } from './AppMarks';
+import { LensWord, wordList } from './Lens';
 
 // The words shared copy reads per scope (liveworkspace/docs/specs/017-help/help-centre.md "The work's name"), and the
 // article header's Applies To row. Bound to the help centre's scope by createUseMdxComponents, so an article writes
-// `<Noun />` and `<AppName />` with no import.
+// `<Noun />`, `<AppName />`, `<Cli />` and `<Per>` with no import. Under All Apps each carries every app's word, for
+// the lens to choose from (help-centre.md "One app at a time under All Apps"), the shared one showing under All.
+
+/** Each app's word, and the shared one, as `pick` makes it from the scope's words. */
+function wordsOf(pick: (scope: HelpScope) => string): {
+  words: Partial<Record<AppId, string>>;
+  shared: string;
+} {
+  return {
+    words: Object.fromEntries(APP_ORDER.map((app) => [app, pick(app)])),
+    shared: pick('all'),
+  };
+}
 
 /** The scope's word for the work: canvas, plan, document, design or Space, and "file" under All Apps. */
 export function Noun({
@@ -23,9 +36,11 @@ export function Noun({
   plural?: boolean;
   capital?: boolean;
 }) {
-  const words = SCOPE_WORDS[scope];
-  const word = plural ? words.nouns : words.noun;
-  return <>{capital ? capitalise(word) : word}</>;
+  const pick = (s: HelpScope) => {
+    const word = plural ? SCOPE_WORDS[s].nouns : SCOPE_WORDS[s].noun;
+    return capital ? capitalise(word) : word;
+  };
+  return <LensWord scope={scope} {...wordsOf(pick)} />;
 }
 
 /** The scope's word for one part of the work: "tab" everywhere but liveknowledge, whose interface never says tab and
@@ -39,8 +54,11 @@ export function TabWord({
   plural?: boolean;
   capital?: boolean;
 }) {
-  const word = `${scope === 'liveknowledge' ? 'page' : 'tab'}${plural ? 's' : ''}`;
-  return <>{capital ? capitalise(word) : word}</>;
+  const pick = (s: HelpScope) => {
+    const word = `${s === 'liveknowledge' ? 'page' : 'tab'}${plural ? 's' : ''}`;
+    return capital ? capitalise(word) : word;
+  };
+  return <LensWord scope={scope} {...wordsOf(pick)} />;
 }
 
 /** The Explorer's switch to every app's items: "All" in an app, "All Apps" on liveworkspace.app (the All Apps help). */
@@ -48,9 +66,48 @@ export function AllLabel({ scope }: { scope: HelpScope }) {
   return <>{scope === 'all' ? 'All Apps' : 'All'}</>;
 }
 
-/** The scope's app's name, lower case like its logo; "every app" under All Apps. */
+/** The scope's app's name, lower case like its logo; liveworkspace under All Apps. */
 export function AppName({ scope }: { scope: HelpScope }) {
-  return <>{scopeName(scope)}</>;
+  return <LensWord scope={scope} {...wordsOf((s) => SCOPE_WORDS[s].name)} />;
+}
+
+/** The scope's app's command line, as code: `livediagram`; `liveworkspace`, every app's at once, under All Apps. */
+export function Cli({ scope }: { scope: HelpScope }) {
+  const { words, shared } = wordsOf((s) => SCOPE_WORDS[s].cli);
+  const code = (word: string) => <code>{word}</code>;
+  return (
+    <LensWord
+      scope={scope}
+      words={Object.fromEntries(Object.entries(words).map(([app, w]) => [app, code(w)]))}
+      shared={code(shared)}
+    />
+  );
+}
+
+/** What `<Per>` takes: a word or phrase per app, and the shared one. */
+export type PerProps = Partial<Record<AppId, ReactNode>> & {
+  /** The shared word, for All Apps and an app with no word of its own. Without it, All Apps reads the apps' words
+   *  as a list. */
+  all?: ReactNode;
+  /** The list's last joining word: "or" (the default) or "and". */
+  join?: 'or' | 'and';
+};
+
+/**
+ * A word or phrase that differs per app, written once in shared copy: `finding <Per livediagram="canvases"
+ * liveplanner="plans" />`. The scope's word in an app's help, else `all`; under All Apps `all`, or the apps' words
+ * as a list when there is no `all` ("canvases or plans"), each app's through its lens.
+ */
+export function Per({ scope, all, join = 'or', ...props }: PerProps & { scope: HelpScope }) {
+  const words: Partial<Record<AppId, ReactNode>> = {};
+  for (const app of APP_ORDER) if (props[app] !== undefined) words[app] = props[app];
+  const listed = Object.values(words).every((w) => typeof w === 'string')
+    ? wordList(Object.values(words) as string[], join)
+    : undefined;
+  const shared = all ?? listed;
+  if (shared === undefined)
+    throw new Error('[help] <Per> with a word that is not text needs all="…" for All Apps');
+  return <LensWord scope={scope} words={words} shared={shared} />;
 }
 
 /** The line under the Applies To row: "Every liveworkspace app", or the apps by name. */

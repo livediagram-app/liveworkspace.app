@@ -86,6 +86,7 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     rule: 'who may speak from a stage (edit or take-part)',
   },
   flag('stageCameras'),
+  flag('openHead'),
   flag('receptionistLeft'),
   {
     field: 'variant',

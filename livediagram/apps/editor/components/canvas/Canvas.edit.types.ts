@@ -41,6 +41,9 @@ export type CanvasEditProps = {
   // Entities (docs/specs/009-elements/entity.md): fields saved in place, relationships drawn from a field,
   // the ring's Add Field / Add Related Entity and the arrow toolbar's Cardinality. Omitted in read-only.
   entityActions?: import('@/hooks/canvas/useEntityActions').EntityActions;
+  // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): the ring's first option on a shape or sticky
+  // note, and Tab in its label editor. Omitted in read-only.
+  nextStep?: import('@/hooks/canvas/useNextStep').NextStepActions;
   // The Page masthead (docs/specs/009-elements/page-element.md): its heading and subtitle are their own
   // fields, so they commit through here rather than the label editor.
   // Mind map (docs/specs/009-elements/mind-node.md): grows the next node from the label editor.

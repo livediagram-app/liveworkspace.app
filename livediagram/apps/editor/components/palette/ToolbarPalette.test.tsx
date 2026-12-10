@@ -105,8 +105,16 @@ describe('ToolbarPalette', () => {
     expect(screen.getByRole('button', { name: 'Selection mode' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Search elements' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Palette category' })).toBeNull();
-    // No Popular, Write and Draw apart, Build spread over Concepts and Layout, every name one word.
-    expect(barNames()).toEqual(['Shapes', 'Write', 'Draw', 'Concepts', 'Layout', 'Icons', 'Tech']);
+    // No Popular, Text and Pen apart, Build spread over Diagrams and Containers, every name says what is inside.
+    expect(barNames()).toEqual([
+      'Shapes',
+      'Text',
+      'Pen',
+      'Diagrams',
+      'Containers',
+      'Icons',
+      'Tech',
+    ]);
     // No tiles of their own on the strip: they are in the flyouts.
     expect(within(strip()).queryByRole('button', { name: 'Add Square' })).toBeNull();
   });
@@ -185,9 +193,9 @@ describe('ToolbarPalette', () => {
     show({ mode: 'workshop' });
     expect(barNames()).toEqual([
       'Shapes',
-      'Write',
-      'Draw',
-      'Layout',
+      'Text',
+      'Pen',
+      'Containers',
       'Ask',
       'Session',
       'Icons',

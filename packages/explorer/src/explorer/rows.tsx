@@ -5,10 +5,9 @@
 // changed, and the context's callbacks are stable, so a rename or a star re-renders one row, not the list.
 
 import { memo, useCallback, useMemo } from 'react';
-import type { Folder } from '@liveworkspace/index-client';
-import type { ShownFolderPreview } from '../data/useFolderPreviews';
+import type { Folder, FolderPreview } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
-import { Chip, CountBadge, Tooltip } from '@liveworkspace/ui';
+import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -23,7 +22,7 @@ import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/dra
 import { FolderSolidIcon, ItemIcon } from '../ui/icons';
 import { AppMark, ArchivedBadge, FolderChip, MadeByAiBadge, VisibilityBadge } from './badges';
 import { useExplorer } from './context';
-import { elsewhereLabel, FolderMosaic } from './FolderMosaic';
+import { FolderMosaic } from './FolderMosaic';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { FolderMenu, ItemMenu } from './menus';
 import { useExtras } from './extras';
@@ -43,8 +42,6 @@ export const rowGrid = (showOwner: boolean) => (showOwner ? ROW_GRID_OWNER : ROW
 const ROW = 'group items-center gap-2 px-4 transition hover:bg-slate-50 dark:hover:bg-slate-700';
 
 export type RowOptions = {
-  // The app's mark beside the name (the All filter).
-  showApp: boolean;
   // The location chip (Recent, Search: lists that span places).
   showFolder: boolean;
   // The Owner column, and the owner line on a card (Recent, Search): You, the team, or Shared with you.
@@ -150,7 +147,7 @@ export const ItemRow = memo(function ItemRow({
       {...drag}
     >
       <span className="flex min-w-0 items-center gap-2">
-        {options.showApp ? <AppMark app={item.app} /> : null}
+        <AppMark app={item.app} />
         <RowThumb item={item} />
         {renderItemMark?.(item, 'title')}
         {renaming ? (
@@ -234,26 +231,14 @@ export function useFolderBits(folder: Folder) {
 export function FolderCount({
   subfolders,
   items,
-  elsewhere,
   className,
 }: {
   subfolders: number;
   items: number | undefined;
-  // With none of this app's items, how many other apps' it holds: said, so the folder never reads as empty.
-  elsewhere?: number;
   className?: string;
 }) {
   const { words } = useExplorer();
   const count = subfolders + (items ?? 0);
-  if (count === 0 && elsewhere)
-    return (
-      <Chip
-        data-folder-elsewhere={elsewhere}
-        className={`bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300 ${className ?? ''}`}
-      >
-        {elsewhereLabel(elsewhere)}
-      </Chip>
-    );
   if (count === 0) return null;
   const label = folderCountLabel(subfolders, items, words);
   return (
@@ -272,7 +257,6 @@ export const FolderRow = memo(function FolderRow({
   folder,
   renaming,
   itemCount,
-  elsewhere,
   preview,
   showOwner = false,
 }: {
@@ -282,10 +266,8 @@ export const FolderRow = memo(function FolderRow({
   showOwner?: boolean;
   // How many items it holds, once the previews have said.
   itemCount?: number;
-  // With none of this app's, how many other apps' items it holds.
-  elsewhere?: number;
   // What is inside, for its glyph and app badges (one-explorer.md "What a folder holds, at a glance").
-  preview?: ShownFolderPreview;
+  preview?: FolderPreview;
 }) {
   const bits = useFolderBits(folder);
   const inside = useFolderInside(folder, preview);
@@ -311,12 +293,7 @@ export const FolderRow = memo(function FolderRow({
         </span>
       )}
       <DefaultFolderMarker folderId={folder.id} />
-      <FolderCount
-        subfolders={bits.childCount}
-        items={itemCount}
-        elsewhere={elsewhere}
-        className="ml-1"
-      />
+      <FolderCount subfolders={bits.childCount} items={itemCount} className="ml-1" />
       <FolderAppBadges inside={inside} size="row" className="ml-1 shrink-0" />
     </>
   );
@@ -394,11 +371,9 @@ export const ItemCard = memo(function ItemCard({
       )}
       <div className="flex flex-1 flex-col gap-1.5 p-2.5">
         <div className="flex items-start gap-1">
-          {options.showApp ? (
-            <span className="mt-0.5">
-              <AppMark app={item.app} />
-            </span>
-          ) : null}
+          <span className="mt-0.5">
+            <AppMark app={item.app} />
+          </span>
           {renaming ? (
             <InlineRenameInput
               initial={item.title}
@@ -468,7 +443,7 @@ export const FolderCard = memo(function FolderCard({
   folder: Folder;
   renaming: boolean;
   // What is inside, once the index has said (useFolderPreviews); the plain glyph until then.
-  preview?: ShownFolderPreview;
+  preview?: FolderPreview;
 }) {
   const bits = useFolderBits(folder);
   const { folders } = useExplorer();

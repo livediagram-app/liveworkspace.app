@@ -12,6 +12,7 @@ export * from './tracker-import';
 export * from './brought-types';
 export * from './change-board';
 export * from './dashboard-input';
+export * from './project-dashboard';
 export * from './card-threads';
 export * from './assistant-caller';
 export * from './hand-back';

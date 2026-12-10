@@ -17,7 +17,7 @@ You need a <AppName /> account: connecting an AI tool is a signed-in-only featur
 
 ## The Address
 
-There is one address for every liveworkspace app, <AppName /> included:
+There is one address for every liveworkspace app:
 
 ```text
 https://mcp.liveworkspace.app/mcp
@@ -70,10 +70,6 @@ claude mcp add --transport http NAME ADDRESS
 ```
 
 Then, in a Claude Code session, run `/mcp`, choose `liveworkspace`, and authenticate: your browser opens the liveworkspace approval page. Add `--scope user` to the `claude mcp add` command to make it available in every project rather than only the current one.
-
-<AppNote app="liveplanner">
-  `--scope user` makes it available in every project on your computer.
-</AppNote>
 
 For coding agents working in a repository, the [<AppName /> CLI](/help/developers/cli/) is an alternative to the MCP server: both use the same API and the same kind of token.
 

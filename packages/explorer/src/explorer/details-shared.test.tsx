@@ -156,7 +156,7 @@ describe('the Details table', () => {
     });
     page(index, { kind: 'all' });
     await screen.findByText('Zebra');
-    const table = screen.getByRole('table', { name: 'Folders and plans' });
+    const table = screen.getByRole('table', { name: 'Folders and files' });
     const rows = within(table).getAllByRole('row');
     // The header row, then the folder, then the two items, each saying where it stands.
     expect(rows.map((r) => r.getAttribute('aria-rowindex'))).toEqual(['1', '2', '3', '4']);
@@ -174,7 +174,7 @@ describe('the Details table', () => {
   it('widens its data columns from 72rem and stops at 88rem in a very wide pane', async () => {
     page(createFakeIndex({ items: [makeItem(1)] }), { kind: 'all' });
     await screen.findByText('Item 1');
-    const table = screen.getByRole('table', { name: 'Folders and plans' });
+    const table = screen.getByRole('table', { name: 'Folders and files' });
     expect(table.className.split(' ')).toContain('@[100rem]:max-w-[88rem]');
     const header = within(table).getAllByRole('row')[0]!;
     expect(header.className).toContain(

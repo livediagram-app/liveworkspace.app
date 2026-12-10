@@ -117,7 +117,9 @@ describe('writing from the CLI', () => {
     expect(await cli(io, ['edit', 'Auth flow', '-f', '-', '--dry-run'])).toEqual({
       code: 0,
       out: 'dry run · rev 5 · lint clean · nothing written\n',
-      err: 'warning: no_base\n',
+      err: expect.stringMatching(
+        /^warning: written without a read of the tab, .* tab view\) to have one caught\n$/,
+      ),
     });
   });
 
@@ -212,5 +214,76 @@ describe('creating from the CLI', () => {
     expect(result.out).toBe(
       `+ design ${body!.id.slice(0, 8)} "Shop" · 1 tab · https://www.livedesign.app/design/${body!.id}\n`,
     );
+  });
+
+  it('sends requireSignIn false for --no-require-sign-in, and nothing about it when not given', async () => {
+    const { route } = host();
+    const shared: unknown[] = [];
+    const share: Route = async (request, url) => {
+      if (url.pathname !== `/api/designs/${DOC}/share`) return route(request, url);
+      shared.push(JSON.parse(await request.text()));
+      return Response.json({ link: { code: 'abc', role: 'view', expiresAt: null } });
+    };
+    const io = session(share);
+    expect((await cli(io, ['design', 'share', 'Auth flow', '--no-require-sign-in'])).code).toBe(0);
+    await cli(io, ['design', 'share', 'Auth flow', '--require-sign-in']);
+    await cli(io, ['design', 'share', 'Auth flow']);
+    expect(shared).toEqual([
+      { role: 'participate', expiry: 'never', requireSignIn: false },
+      { role: 'participate', expiry: 'never', requireSignIn: true },
+      { role: 'participate', expiry: 'never' },
+    ]);
+  });
+
+  it('sends --theme, --finish and --layout with a new tab, and --no-locked as a set change', async () => {
+    const { state, route } = host();
+    const pages: unknown[] = [];
+    const more: Route = async (request, url) => {
+      if (url.pathname === `/api/designs/${DOC}/tabs/main/pages`) {
+        pages.push(JSON.parse(await request.text()));
+        return Response.json({ tab: { rev: 6 }, lines: ['Unlocked page 1.'], pages: [] });
+      }
+      if (url.pathname.endsWith('/changesets') && url.pathname !== `${TAB}/changesets`) {
+        state.requests.push(JSON.parse(await request.text()) as ChangesetRequest);
+        return Response.json({
+          dryRun: false,
+          changeset: { id: 'cs_2', tabId: 'x', rev: 1, previousRev: 0, rebasedOver: 0 },
+          results: [],
+          text: `rev 0→1 · cs_2 · lint clean · revert: livedesign changeset revert ${DOC} cs_2`,
+          warnings: [],
+          lint: null,
+        });
+      }
+      // The new tab, read back after its write.
+      if (url.pathname.startsWith(`/api/designs/${DOC}/tabs/`) && !url.pathname.startsWith(TAB))
+        return new Response(JSON.stringify({ tab: { id: 'x', name: 'Board', elements: [] } }), {
+          headers: { ETag: 'W/"1"' },
+        });
+      return route(request, url);
+    };
+    const io = session(more);
+    const added = await cli(io, [
+      'tab',
+      'add',
+      'Auth flow',
+      'Board',
+      '--theme',
+      'ocean',
+      '--finish',
+      'sketch',
+      '--layout',
+      'preserve',
+    ]);
+    expect(added).toMatchObject({ err: '', code: 0 });
+    expect(state.requests[0]!.replace).toEqual({
+      elements: [],
+      theme: 'ocean',
+      finish: 'sketch',
+      layout: 'preserve',
+      name: 'Board',
+    });
+    const unlocked = await cli(io, ['page', 'set', 'Auth flow', '--page', '1', '--no-locked']);
+    expect(unlocked.code).toBe(0);
+    expect(pages).toEqual([{ pages: [{ op: 'set', page: 1, locked: false }] }]);
   });
 });

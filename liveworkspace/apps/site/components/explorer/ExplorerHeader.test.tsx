@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The Explorer's header (liveworkspace/docs/specs/010-site/site.md "The Explorer", The header): in no app it carries
+// the site header's Product and Support menus, from a chunk of their own; opened for an app, or on an app's own
+// address, it carries neither (Work Tracker 1631).
+
+const page = vi.hoisted(() => ({ app: null as string | null }));
+const loads = vi.hoisted(() => ({ menus: 0 }));
+vi.mock('@/lib/explorer/page-app', async (original) => ({
+  ...(await original<typeof import('@/lib/explorer/page-app')>()),
+  pageApp: () => page.app,
+}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/explorer',
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('@/components/AccountControl', () => ({ AccountControl: () => null }));
+vi.mock('@/components/explorer/AppAccountControl', () => ({ AppAccountControl: () => null }));
+vi.mock('@/components/HeaderMenus', async (original) => {
+  loads.menus += 1;
+  return original();
+});
+
+beforeEach(() => {
+  page.app = null;
+});
+afterEach(cleanup);
+
+const load = async () => (await import('./ExplorerHeader')).ExplorerHeader;
+
+describe('ExplorerHeader', () => {
+  it('shows the Product and Support menus in no app, fetched as the module loads', async () => {
+    vi.resetModules();
+    loads.menus = 0;
+    const ExplorerHeader = await load();
+    // On liveworkspace.app's own address the menus' chunk is asked for before the header draws.
+    await vi.waitFor(() => expect(loads.menus).toBe(1));
+    const { container } = render(<ExplorerHeader app={null} search={null} />);
+    const product = await screen.findByRole('button', { name: 'Product' });
+    expect(product.getAttribute('aria-haspopup')).toBe('menu');
+    expect(screen.getByRole('button', { name: 'Support' })).toBeTruthy();
+    // The search box keeps to its square up to `lg` beside them.
+    expect(container.querySelector('header')!.hasAttribute('data-compact-search')).toBe(true);
+    // The same menus as the site's header: a press opens Product's rows.
+    fireEvent.click(product);
+    const menu = await screen.findByRole('menu', { name: 'Product' });
+    const rows = [...menu.querySelectorAll('[role=menuitem]')];
+    expect(rows.map((row) => row.getAttribute('href'))).toContain('/compare');
+  });
+
+  it('shows neither menu when the Explorer is opened for an app', async () => {
+    const ExplorerHeader = await load();
+    const { container } = render(<ExplorerHeader app="liveplanner" search={null} />);
+    await screen.findByRole('banner');
+    expect(screen.queryByRole('button', { name: 'Product' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Support' })).toBeNull();
+    expect(container.querySelector('[data-header-menu]')).toBeNull();
+    expect(container.querySelector('header')!.hasAttribute('data-compact-search')).toBe(false);
+  });
+
+  it('fetches nothing for them on an app’s own address', async () => {
+    vi.resetModules();
+    loads.menus = 0;
+    page.app = 'livediagram';
+    const ExplorerHeader = await load();
+    render(<ExplorerHeader app="livediagram" search={null} />);
+    expect(await screen.findByLabelText('Back to livediagram')).toBeTruthy();
+    expect(loads.menus).toBe(0);
+    expect(screen.queryByRole('button', { name: 'Product' })).toBeNull();
+  });
+});

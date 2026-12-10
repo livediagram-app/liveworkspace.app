@@ -1,6 +1,14 @@
 // A public roadmap's page talking to the api (docs/specs/026-plan/public-roadmap.md "How it answers"): plain fetches,
 // no identity and no editor modules, so the page stays small. Every failure comes back as a value the page can say.
-import type { PublicRoadmap, RoadmapVoteResponse } from '@liveplanner/api-schema';
+import type {
+  PublicRoadmap,
+  PublicRoadmapCardView,
+  RoadmapErrorBody,
+  RoadmapIdeaResponse,
+  RoadmapMyIdea,
+  RoadmapMyIdeasResponse,
+  RoadmapVoteResponse,
+} from '@liveplanner/api-schema';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 
 const roadmapUrl = (planId: string, code: string, door = '') =>
@@ -81,5 +89,90 @@ export async function sendRoadmapVote(
     return { kind: 'failed' };
   } catch {
     return { kind: 'failed' };
+  }
+}
+
+export type CardLoad =
+  | { kind: 'ok'; view: PublicRoadmapCardView }
+  // Not on the roadmap (moved to a hidden column, archived, gone), or the roadmap itself went.
+  | { kind: 'gone' }
+  | { kind: 'error' };
+
+/** One card for the idea view, its description whole (public-roadmap.md "The idea view"). */
+export async function loadRoadmapCard(
+  planId: string,
+  code: string,
+  cardId: string,
+  browser: string,
+  fetcher: typeof fetch = fetch,
+): Promise<CardLoad> {
+  try {
+    const res = await fetcher(
+      `${roadmapUrl(planId, code, `cards/${encodeURIComponent(cardId)}`)}?browser=${encodeURIComponent(browser)}`,
+      { cache: 'no-store' },
+    );
+    if (res.status === 404) return { kind: 'gone' };
+    if (!res.ok) return { kind: 'error' };
+    return { kind: 'ok', view: (await res.json()) as PublicRoadmapCardView };
+  } catch {
+    return { kind: 'error' };
+  }
+}
+
+export type IdeaResult =
+  | { kind: 'ok'; idea: RoadmapIdeaResponse }
+  | { kind: 'invalid' }
+  // This browser's or this network's limit.
+  | { kind: 'limit' }
+  // The roadmap's own hourly limit, from everyone.
+  | { kind: 'busy' }
+  // The roadmap no longer takes ideas on the page (or went).
+  | { kind: 'closed' }
+  | { kind: 'failed' };
+
+/** A visitor's idea (public-roadmap.md "Suggest an Idea on the page"). */
+export async function sendRoadmapIdea(
+  planId: string,
+  code: string,
+  body: { title: string; details: string; browser: string },
+  fetcher: typeof fetch = fetch,
+): Promise<IdeaResult> {
+  try {
+    const res = await fetcher(roadmapUrl(planId, code, 'ideas'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // The hidden field a person never fills.
+      body: JSON.stringify({ ...body, website: '' }),
+    });
+    if (res.ok) return { kind: 'ok', idea: (await res.json()) as RoadmapIdeaResponse };
+    // 413: a body past the api's cap, which only a title or details over their limits could make.
+    if (res.status === 400 || res.status === 413) return { kind: 'invalid' };
+    if (res.status === 404) return { kind: 'closed' };
+    if (res.status === 429) {
+      const body = (await res.json().catch(() => null)) as RoadmapErrorBody | null;
+      return { kind: body?.error === 'roadmap_ideas_busy' ? 'busy' : 'limit' };
+    }
+    return { kind: 'failed' };
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+/** Your Ideas: the ideas this browser suggested, or null when they could not be read. */
+export async function loadMyIdeas(
+  planId: string,
+  code: string,
+  browser: string,
+  fetcher: typeof fetch = fetch,
+): Promise<RoadmapMyIdea[] | null> {
+  try {
+    const res = await fetcher(
+      `${roadmapUrl(planId, code, 'ideas')}?browser=${encodeURIComponent(browser)}`,
+      { cache: 'no-store' },
+    );
+    if (!res.ok) return null;
+    return ((await res.json()) as RoadmapMyIdeasResponse).ideas;
+  } catch {
+    return null;
   }
 }

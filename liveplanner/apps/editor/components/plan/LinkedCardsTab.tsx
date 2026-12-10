@@ -37,7 +37,7 @@ export function LinkedCardsTab({
   canAdd: boolean;
   onOpen: (itemId: string) => void;
   // `start`: a card template's values, when New {Type} started the card from one.
-  onAdd: (group: LinkedGroup, typeId: string, start?: ItemFields) => void;
+  onAdd: (group: LinkedGroup, typeId: string, start?: ItemFields, template?: string) => void;
   onLinkExisting?:
     ((group: LinkedGroup, cardId: string, moved: boolean) => Promise<boolean>) | undefined;
 }) {

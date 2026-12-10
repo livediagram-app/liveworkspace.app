@@ -16,6 +16,7 @@ import {
   type TelemetryCategory,
 } from '@livediagram/api-schema';
 import { noun, type TelemetryAppConfig } from '../_shared/app';
+import { SIGN_UPS_BY_SOURCE } from '../_shared/signup-sources';
 import { communityGroups } from '../_shared/community-groups';
 import { createCtaFunnel } from '../_shared/cta-funnel';
 import { MAKE_PLAN_CARDS } from '../_shared/diagrams-and-plans-metrics';
@@ -125,6 +126,7 @@ import {
 import { isNonThemePick, PALETTE_TYPE_ALIASES, SELECTION_MODES } from './palette-types';
 import { isRetiredEvent } from './retired-events';
 import { tourStepLabel, tourStepRows } from './tour-steps';
+import { INTRO_VIDEO } from '../_shared/intro-video';
 
 const NOUN = noun('document');
 
@@ -156,6 +158,8 @@ const CATEGORY_COLORS: Record<Exclude<TelemetryCategory, RetiredCategory>, strin
   // Deep green, the funnel's colour: apart from Element's emerald and the
   // lime of Comment and Action.
   Cta: '#15803d',
+  // Fuchsia, a play button: the landing page's intro video, apart from Cta's green.
+  Intro: '#c026d3',
   // Indigo-violet: the landing view, apart from Activity's amber.
   Home: '#4f46e5',
   // Amber, so the inbox reads apart from Home's indigo beside it.
@@ -376,7 +380,12 @@ export const LIVEDIAGRAM: TelemetryAppConfig = {
     intro: 'API tokens and agent changes, beside the MCP and CLI on the Dashboard',
     groups: [{ title: 'Connections', metrics: [API_TOKEN_ACTIVITY, AGENT_CHANGESETS] }],
   },
-  pages: [{ title: 'Calls to action', metrics: [CALLS_TO_ACTION] }],
+  pages: [
+    // Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md): the channel each came through.
+    { title: 'Sign-ups by source', metrics: [SIGN_UPS_BY_SOURCE] },
+    { title: 'Calls to action', metrics: [CALLS_TO_ACTION] },
+    { title: 'Intro video', metrics: [INTRO_VIDEO] },
+  ],
   help: {
     groups: [
       {

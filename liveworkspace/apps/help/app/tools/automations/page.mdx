@@ -235,26 +235,26 @@ Every app has these:
 - **Someone Joined**: a person opens the <Noun /> through a share link for the first time.
 - **Access Requested**: someone asks for access to the <Noun />.
 
-<AppNote app="livediagram,livedocuments,livedesign,liveknowledge">
-  With comments, there are also **Comment Added** (a new thread or a reply), **Thread Resolved**,
-  **All Threads Resolved** (the last open thread on a tab is resolved), **Action Assigned** and
-  **Action Done**. A rule's own comments start nothing. These are heard when the <Noun /> next
-  settles its comments, within about a minute.
-</AppNote>
+<NotFor app="livehuddle">
+
+With comments, there are also **Comment Added** (a new thread or a reply), **Thread Resolved**, **All Threads Resolved** (the last open thread on a tab is resolved), **Action Assigned** and **Action Done**. A rule's own comments start nothing. These are heard when the <Noun /> next settles its comments, within about a minute.
+
+</NotFor>
 
 <AppNote app="livediagram">
-  - **Poll Ended**: a facilitator ends a [live poll](/help/collaboration/session-tools/polls/). It
-  carries the question and the tally, never who answered what. - **Question Asked**: someone adds a
-  note to a Q&A board. Notes are anonymous to the rule, as on the board. - **Agent Made Changes**:
-  an AI agent or a script changes the canvas through the MCP server, the command line or the API. It
-  runs once per change, with the token's name as who did it.
+
+- **Poll Ended**: a facilitator ends a [live poll](/help/collaboration/session-tools/polls/). It carries the question and the tally, never who answered what.
+- **Question Asked**: someone adds a note to a Q&A board. Notes are anonymous to the rule, as on the board.
+- **Agent Made Changes**: an AI agent or a script changes the canvas through the MCP server, the command line or the API. It runs once per change, with the token's name as who did it.
+
 </AppNote>
 
 <AppNote app="livedocuments">
-  - **Version Named**: someone names a version of a tab in [Version
-  History](/help/tabs/version-history/). - **Version Restored**: someone restores a tab to an
-  earlier version. - **Agent Made Changes**: an AI agent or a script changes pages or writes an
-  article.
+
+- **Version Named**: someone names a version of a tab in [Version History](/help/tabs/version-history/).
+- **Version Restored**: someone restores a tab to an earlier version.
+- **Agent Made Changes**: an AI agent or a script changes pages or writes an article.
+
 </AppNote>
 
 <AppNote app="liveknowledge">
@@ -272,10 +272,10 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 </AppNote>
 
 <AppNote app="livedesign">
-  - **Component Changed**: a main component of the design's library is changed, on any component or
-  one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the
-  component's name. - **Agent Made Changes**: an AI agent or a script changes the canvas, its pages
-  or a component.
+
+- **Component Changed**: a main component of the design's library is changed, on any component or one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the component's name.
+- **Agent Made Changes**: an AI agent or a script changes the canvas, its pages or a component.
+
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -306,11 +306,7 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 - **Wait**: holds the rest of the rule for 1 hour to 30 days. The run shows as **Waiting** in the Audit Trail until then.
 - **If / Else**: runs one list of steps when its conditions hold, another when they don't.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle,liveknowledge">
-  **Add a <TabWord capital /> from a Template** adds a <TabWord /> made from a template you pick,
-  named by the rule, last in order, as **New <TabWord capital />
-  ** makes it. Everyone with the <Noun /> open sees it arrive.
-</AppNote>
+**Add a <TabWord capital /> from a Template** adds a <TabWord /> made from a template you pick, named by the rule, last in order, as **New <TabWord capital />** makes it. Everyone with the <Noun /> open sees it arrive.
 
 <AppNote app="livediagram">
   A canvas that already holds 200 tabs fails that step, so a rule on a schedule never adds tabs for
@@ -318,10 +314,10 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 </AppNote>
 
 <AppNote app="livedocuments">
-  - **Name This Version** names the current content of a tab (the run's tab, or one you pick). A tab
-  already holding its 25 named versions fails the step. - **Restore a Version** puts a tab you pick
-  back to one of its named versions, as Restore does, so it can be undone there. Unlike Revert to
-  Snapshot it touches one tab, so steps may follow it.
+
+- **Name This Version** names the current content of a tab (the run's tab, or one you pick). A tab already holding its 25 named versions fails the step.
+- **Restore a Version** puts a tab you pick back to one of its named versions, as Restore does, so it can be undone there. Unlike Revert to Snapshot it touches one tab, so steps may follow it.
+
 </AppNote>
 
 <AppNote app="liveknowledge">
@@ -500,13 +496,16 @@ A copy of the <Noun /> (**Duplicate** in the Explorer), and the <Noun />'s expor
 
 ## Agents and the Command Line
 
-<AppNote app="livediagram,livedocuments,livedesign">
-  An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/), works your rules as you would: `list_plan_rules` reads them and their recent runs, and `change_plan_rules` adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
+<NotFor app="livehuddle,liveknowledge">
 
-</AppNote>
+An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/making-changes/#automations-rules), works your rules as you would: `list_plan_rules` reads them and their recent runs, and `change_plan_rules` adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
 
-<AppNote app="livehuddle">
-  livehuddle has no MCP server or command line, so rules are made in the editor.
-</AppNote>
+</NotFor>
+
+<ForApps app="livehuddle">
+
+livehuddle has no MCP server or command line, so rules are made in the editor.
+
+</ForApps>
 
 </ArticleLayout>

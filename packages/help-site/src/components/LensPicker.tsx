@@ -1,0 +1,110 @@
+'use client';
+
+import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { appList, inAppOrder, type AppId } from '@liveworkspace/help-registry';
+import { AppMark } from './AppMarks';
+import { LENS_ATTR, LENS_KEY } from './Lens';
+
+// The lens's control (liveworkspace/docs/specs/017-help/help-centre.md "One app at a time under All Apps"): the picker
+// in an article's header under All Apps. It sets one thing, the `data-lens` on <html>, and keeps it for the next
+// article; the page's styles do the rest.
+
+const EVENT = 'help-lens';
+
+function readLens(): AppId | null {
+  return (document.documentElement.getAttribute(LENS_ATTR) as AppId | null) ?? null;
+}
+
+/** Chooses an app for every article (null: All), now and on the next page. */
+export function setLens(app: AppId | null): void {
+  const html = document.documentElement;
+  if (app) html.setAttribute(LENS_ATTR, app);
+  else html.removeAttribute(LENS_ATTR);
+  try {
+    if (app) localStorage.setItem(LENS_KEY, app);
+    else localStorage.removeItem(LENS_KEY);
+  } catch {
+    // Storage refused (a private window): the choice holds for this page.
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener(EVENT, onChange);
+  return () => window.removeEventListener(EVENT, onChange);
+}
+
+/** The chosen app, kept in step with every control on the page. */
+function useLens(): AppId | null {
+  return useSyncExternalStore(subscribe, readLens, () => null);
+}
+
+const PILL =
+  'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400';
+const PILL_OFF =
+  'border-transparent text-(--hero-muted) hover:border-slate-300 hover:text-slate-900 dark:hover:border-slate-600 dark:hover:text-slate-100';
+const PILL_ON =
+  'border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100';
+
+/**
+ * The Applies To row as a picker, for an article for several apps under All Apps: All and each app, the chosen one
+ * pressed. On a page reached without a reload (the boot script ran for the first page only) it applies the kept
+ * choice itself, before paint.
+ */
+export function LensPicker({ apps }: { apps: readonly AppId[] }) {
+  const ordered = inAppOrder(apps);
+  const lens = useLens();
+  const key = ordered.join(',');
+  useLayoutEffect(() => {
+    const applies = key.split(',');
+    let kept: string | null;
+    try {
+      kept = localStorage.getItem(LENS_KEY);
+    } catch {
+      // Storage refused (a private window): no kept choice.
+      kept = null;
+    }
+    const html = document.documentElement;
+    if (kept && applies.includes(kept)) html.setAttribute(LENS_ATTR, kept);
+    else html.removeAttribute(LENS_ATTR);
+    window.dispatchEvent(new Event(EVENT));
+    // Leaving the article: the next page sets its own.
+    return () => html.removeAttribute(LENS_ATTR);
+  }, [key]);
+  const shown = lens && ordered.includes(lens) ? lens : null;
+  return (
+    <div data-lens-picker="" className="flex flex-col items-start gap-1.5 md:items-end">
+      <p
+        id="lens-picker-label"
+        className="text-[11px] font-semibold uppercase tracking-widest text-(--hero-muted)"
+      >
+        Applies To
+      </p>
+      <div role="group" aria-labelledby="lens-picker-label" className="flex flex-wrap gap-1">
+        <button
+          type="button"
+          aria-pressed={shown === null}
+          onClick={() => setLens(null)}
+          className={`${PILL} ${shown === null ? PILL_ON : PILL_OFF}`}
+        >
+          All
+        </button>
+        {ordered.map((app) => (
+          <button
+            key={app}
+            type="button"
+            aria-pressed={shown === app}
+            aria-label={`Show the ${app} version`}
+            onClick={() => setLens(app)}
+            className={`${PILL} px-1.5 ${shown === app ? PILL_ON : PILL_OFF}`}
+          >
+            <AppMark app={app} size={18} />
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-(--hero-muted)" aria-live="polite">
+        {shown ? `Showing ${shown}` : appList(ordered)}
+      </p>
+    </div>
+  );
+}

@@ -381,6 +381,9 @@ export * from './tab-style-transforms';
 export * from '@liveworkspace/element-model/theme-presets';
 // When to use each theme, finish and typeface, and whole looks by kind of diagram (docs/specs/011-theme/style-guide.md).
 export * from './style-guide';
+// The look an agent leaves out, picked from the diagram, and a new tab's look resolved from what the call names.
+export * from './look-picker';
+export * from './tab-look';
 
 // Human-readable name for an element's kind ('Square', 'Table', 'Icon', ...),
 // used by selection captions and any surface that names what's selected.
@@ -543,3 +546,6 @@ export {
   type LabelsOffLinesOptions,
 } from './labels-off-lines';
 export { loopSelfEdges } from './graph-self-loops';
+// The graph look's detour search, for a pass that reroutes lines after the layout (the api's Draw with AI).
+export { anchorsInUse, bestRoute, isBackdrop, through } from './graph-look-routes';
+export { ROUTER_BUDGET, runsOf, type RouterBudget, type Run } from './orthogonal-router';

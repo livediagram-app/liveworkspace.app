@@ -4,7 +4,7 @@
 // Cut, Copy and Paste, then one group of what to do with the words: Comment and Add Action where the app notes words,
 // Send to Plan and Send to Diagram, for the words picked in an article's writing. Drawn by the editor's SendToPlanHost
 // from the one open request (selection-menu-store), on the shared PortalMenu: at the pointer for a right-click, under
-// the words from the keyboard or from the press that picked them, docked to the screen's edge on a touch screen.
+// the words from the keyboard, docked to the screen's edge on a touch screen.
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import {
   lucideCircleCheck,
@@ -58,9 +58,8 @@ export function SelectionMenuHost() {
 
 export function SelectionMenu({ request }: { request: SelectionMenuRequest }) {
   const { actions, docked } = request;
-  // Docked, or opened by the press that picked the words: focus stays where it is (moving it could clear the words a
-  // touch picked, and would take ⌘C and the note keys from words a mouse just picked).
-  const still = docked || !!request.quiet;
+  // Docked, focus stays where it is (moving it could clear the words a touch picked).
+  const still = docked;
   const close = () => closeSelectionMenu(request.id);
   const then = (fn: () => void) => () => {
     close();

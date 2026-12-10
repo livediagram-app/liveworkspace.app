@@ -2,9 +2,10 @@
 
 ## What
 
-A **Video** element in the palette's **Media** category ([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)): a
-16:9 card that shows a YouTube video's poster frame and plays it inline when
-pressed.
+A **Video** element: a 16:9 card that shows a YouTube video's poster frame and plays it inline when pressed.
+liveknowledge's palette has no Media category ([Palette top-level categories and
+bands](../010-palette/palette-top-level-categories.md)); the writing embeds a video through the slash menu's **Embed
+File** block, and a Video element arrives in a livedocuments JSON import.
 
 ## The element
 

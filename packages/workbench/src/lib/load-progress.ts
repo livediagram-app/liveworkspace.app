@@ -9,6 +9,7 @@
 import { getOnline } from './online-status';
 import { claimReloadIn } from './reload-guard';
 import { createListeners } from './listeners';
+import { startVisibleTimer, type VisibilityDoc } from './visible-timer';
 
 /** The steps every editor's load shares; each adds the step that loads its own item. */
 export type SharedLoadStep = 'identity' | 'participant' | 'share' | 'first-tab' | 'done';
@@ -34,6 +35,8 @@ export type LoadWatchdogDeps = {
   reload?: () => void;
   warn?: (type: string) => void;
   online?: () => boolean;
+  /** Whether the page is in view (visible-timer.ts); null counts it as always in view. */
+  doc?: VisibilityDoc | null;
 };
 
 /** An editor's side: the step that loads its item, its PascalCase token, the telemetry name its warnings go under
@@ -120,31 +123,36 @@ export function createLoadProgress<OwnStep extends string>(product: LoadProgress
     let fired = false;
     let finished = false;
     let reloadTimer: ReturnType<typeof setTimeout> | null = null;
-    // `finish` clears this timer, so it only ever fires for a load still running.
-    const timer = setTimeout(() => {
-      fired = true;
-      const step = progress.step;
-      set({ timedOut: true });
-      console.warn(`[load] timed out after ${LOAD_TIMEOUT_MS} ms at step ${step ?? 'unknown'}`);
-      warn(`${product.telemetry}.TimedOut.${loadStepToken(step)}`);
-      // Offline, a reload only swaps in the browser's own error page: go to the load-error screen,
-      // which reloads by itself once the connection is back (load-recovery.md "Offline").
-      if ((deps.online ?? getOnline)() && claimAutoReload(deps)) {
-        warn(`${product.telemetry}.AutoReload`);
-        set({ healing: true });
-        reloadTimer = setTimeout(
-          deps.reload ?? (() => window.location.reload()),
-          AUTO_RELOAD_DELAY_MS,
-        );
-        return;
-      }
-      onTimedOut();
-    }, LOAD_TIMEOUT_MS);
+    // `finish` cancels this timer, so it only ever fires for a load still running. It counts only the time the page
+    // was in view and running (visible-timer.ts): a load the page was away for is not a load that hung.
+    const timer = startVisibleTimer(
+      LOAD_TIMEOUT_MS,
+      () => {
+        fired = true;
+        const step = progress.step;
+        set({ timedOut: true });
+        console.warn(`[load] timed out after ${LOAD_TIMEOUT_MS} ms at step ${step ?? 'unknown'}`);
+        warn(`${product.telemetry}.TimedOut.${loadStepToken(step)}`);
+        // Offline, a reload only swaps in the browser's own error page: go to the load-error screen,
+        // which reloads by itself once the connection is back (load-recovery.md "Offline").
+        if ((deps.online ?? getOnline)() && claimAutoReload(deps)) {
+          warn(`${product.telemetry}.AutoReload`);
+          set({ healing: true });
+          reloadTimer = setTimeout(
+            deps.reload ?? (() => window.location.reload()),
+            AUTO_RELOAD_DELAY_MS,
+          );
+          return;
+        }
+        onTimedOut();
+      },
+      { now, ...(deps.doc !== undefined ? { doc: deps.doc } : {}) },
+    );
     return {
       finish: () => {
         if (finished) return false;
         finished = true;
-        clearTimeout(timer);
+        timer.cancel();
         // The step stays where the load reached: a failed load's diagnostics name it (the success path sets 'done').
         if (!fired) return false;
         console.warn('[load] finished after its watchdog');

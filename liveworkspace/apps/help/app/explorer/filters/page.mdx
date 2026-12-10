@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="explorer/filters" title="Search and Filter" description="Narrow any list in the Explorer with a few words, a chip, or a typed filter, and share the result as a link." categoryTitle="Explorer" categorySlug="explorer">
 
-Every list of <Noun plural /> in the [Explorer](/explorer) can be narrowed. Pick a **filter chip** under the page title, or open the search panel (click the box that reads “Search your work”, or press **Ctrl+K**, **⌘K** on a Mac), type a few words and pick **Filter This List by** them under the results. Both edit the same search, so a filter you type lights its chip.
+Every list of <Noun plural /> in the [Explorer](/explorer) can be narrowed. Pick a **filter chip** at the left of the list's toolbar, beside the layout buttons and **Create** (on a phone, on a line of their own under them), or open the search panel (click the box that reads “Search your work”, or press **Ctrl+K**, **⌘K** on a Mac), type a few words and pick **Filter This List by** them under the results. Both edit the same search, so a filter you type lights its chip.
 
 Words match a <Noun />'s name or the name of the folder it is in, ignoring capitals. With several words, a <Noun /> has to match all of them. Accents count, so "cafe" does not find "Café".
 
@@ -19,30 +19,27 @@ Words match a <Noun />'s name or the name of the folder it is in, ignoring capit
 - **My Work, a folder and a team.** The search stays inside the place you are in, and reaches into every folder below it: the list shows each matching <Noun /> once, with the folder it lives in beside its name. Folders step aside while a search is set and come back when you clear it.
 - **Recent, Shared With Me and Search results** gather <Noun plural /> from everywhere, so they add a **Space** chip: My Work, Shared With Me, or one of your teams.
 - **Offline** narrows its own list in this browser. It offers no **Made by AI** chip, since a <Noun /> kept only here records no maker.
-- **Home, Inbox, Archived and Trash** have no list of <Noun plural /> to narrow. There the search panel's **All Results for** your words opens **Search results**, every <Noun /> you can open, narrowed by what you typed.
-
-<AppNote app="livehuddle">
-  livehuddle has no Inbox, so the lists with nothing to narrow are Home, Archived and the Trash.
-</AppNote>
+- **Home, Inbox, Archived and Trash** have no list of <Noun plural /> to narrow. There the search panel's **All Results for** your words opens **Search results**, every <Noun /> you can open, narrowed by what you typed.<ForApps app="livehuddle"> livehuddle has no Inbox, so the lists with nothing to narrow are Home, Archived and the Trash.</ForApps>
 
 ## The chips
 
 | Chip       | Keeps <Noun plural /> that                                                               |
 | ---------- | ---------------------------------------------------------------------------------------- |
-| Opens in   | Open in the apps you pick (on <AllLabel /> only)                                             |
+| Opens in   | Open in the apps you pick                                                                |
 | Made by AI | An AI tool made for you; they also carry a **Made by AI** badge wherever they are listed |
 | Edited     | Were last edited today, in the last 7, 30 days or 12 months, or this year                |
 | People     | You own (Me), or someone else owns (Others)                                              |
 | Space      | Live in My Work, are shared with you, or are in a team (gathered lists only)             |
 
-<AppNote app="liveplanner">
-  liveplanner has one more chip, **Template**: it keeps plans that were made from a Retrospective or
-  Kanban template.
-</AppNote>
+<ForApps app="liveplanner">
+
+liveplanner has one more chip, **Template**: it keeps plans that were made from a Retrospective or Kanban template.
+
+</ForApps>
 
 Click a chip to open its list and tick values; **Any** at the top unsets it. **Made by AI** has only one value, so it is a simple on/off toggle. A chip can hold several values: picking Me and Others under People keeps both. Different chips narrow together: Made by AI and Edited keeps what an AI tool made for you that was edited in the last 7 days. **Clear** at the end of the row empties the search.
 
-While the switch at the top right of the page is on **<AllLabel />**, showing every app's items, the **Opens in** chip narrows them to the apps you pick; on **<AppName />**, showing <AppName />'s own, it is not offered.
+Every page shows every app's items, so the **Opens in** chip is always offered: it narrows a list to the apps you pick.
 
 ## Typing filters
 
@@ -53,14 +50,13 @@ The search panel takes filters as words too, the way the chips write them, and *
 - `edited:7d` keeps what you edited in the last 7 days; `today`, `30d`, `12m` and `this-year` work too.
 - `people:me` or `people:others`, and `space:mine` or `space:shared`, work the same way; for a team, pick it on the **Space** chip.
 
-<AppNote app="liveplanner">`template:retrospective,kanban` keeps both template families.</AppNote>
+<ForApps app="liveplanner">
 
-A word that looks like a filter but isn't one, such as `colour:red` or `edited:yesterday`, is searched as plain text, and the Explorer says so under the chips, so a typo never hides <Noun plural /> silently. A **Space** filter typed on My Work, a folder or a team does nothing there, because the place you are in already sets the space; the note under the chips says so. The search reads at most 512 characters.
+`template:retrospective,kanban` keeps both template families.
 
-<AppNote app="livediagram,livehuddle,livedocuments">
-  `template:retrospective` is searched as plain text too, since there is no Template filter in these
-  apps.
-</AppNote>
+</ForApps>
+
+A word that looks like a filter but isn't one, such as `colour:red` or `edited:yesterday`, is searched as plain text, and the Explorer says so under the toolbar, so a typo never hides <Noun plural /> silently. A **Space** filter typed on My Work, a folder or a team does nothing there, because the place you are in already sets the space; the note under the toolbar says so. The search reads at most 512 characters.<ForApps app="livediagram,livedocuments,livehuddle"> `template:retrospective` is searched as plain text too, since there is no Template filter in <Per livediagram="livediagram" livedocuments="livedocuments" livehuddle="livehuddle" join="and" />.</ForApps>
 
 When the filters leave nothing, the list says so and offers **Clear Filters**. A screen reader hears how many <Noun plural /> are left once the list has loaded; while more pages are still to come, it says "or more".
 

@@ -1,10 +1,14 @@
-// What the Explorer's toasts do: an answer (Undo) stays ten seconds, its clock stopped while hovered; deleting the
+// What the Explorer's toasts do: an answer (Undo) stays five seconds, its clock stopped while hovered; deleting the
 // folder on screen leaves for its space's root.
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Folder } from '@liveworkspace/index-client';
-import { TOAST_EXIT_HOLD_MS } from '@liveworkspace/ui/toast';
-import { TOAST_ANSWER_MS, ToastProvider, useToast } from '../ui/Toasts';
+import {
+  TOAST_ANSWER_TIMEOUT_MS,
+  TOAST_EXIT_HOLD_MS,
+  TOAST_TIMEOUT_MS,
+} from '@liveworkspace/ui/toast';
+import { EXPLORER_UNDO_TOAST_MS, ToastProvider, useToast } from '../ui/Toasts';
 import { afterFolderDelete } from './OpenDialog';
 
 function Shows({ action }: { action: boolean }) {
@@ -24,7 +28,13 @@ function Shows({ action }: { action: boolean }) {
 afterEach(() => vi.useRealTimers());
 
 describe('toasts', () => {
-  it('keeps an Undo up for TOAST_ANSWER_MS, paused while hovered', () => {
+  it('keeps an Undo up five seconds, half the shared answer time, longer than a plain toast', () => {
+    expect(EXPLORER_UNDO_TOAST_MS).toBe(5_000);
+    expect(EXPLORER_UNDO_TOAST_MS).toBeLessThan(TOAST_ANSWER_TIMEOUT_MS);
+    expect(EXPLORER_UNDO_TOAST_MS).toBeGreaterThan(TOAST_TIMEOUT_MS.success);
+  });
+
+  it('lets an Undo go after five seconds, unanswered', () => {
     vi.useFakeTimers();
     render(
       <ToastProvider>
@@ -32,14 +42,28 @@ describe('toasts', () => {
       </ToastProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'go' }));
-    act(() => void vi.advanceTimersByTime(6000));
+    act(() => void vi.advanceTimersByTime(EXPLORER_UNDO_TOAST_MS - 1));
+    expect(screen.queryByRole('status')).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(1 + TOAST_EXIT_HOLD_MS));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps an Undo up for EXPLORER_UNDO_TOAST_MS, paused while hovered', () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider>
+        <Shows action />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'go' }));
+    act(() => void vi.advanceTimersByTime(3000));
     const toast = screen.getByRole('status');
     expect(toast.textContent).toContain('deleted');
     fireEvent.pointerEnter(toast);
     act(() => void vi.advanceTimersByTime(60_000));
     expect(screen.queryByRole('status')).toBeTruthy();
     fireEvent.pointerLeave(toast);
-    act(() => void vi.advanceTimersByTime(TOAST_ANSWER_MS - 6000 - 1));
+    act(() => void vi.advanceTimersByTime(EXPLORER_UNDO_TOAST_MS - 3000 - 1));
     expect(screen.queryByRole('status')).toBeTruthy();
     // It leaves, and is gone once its exit has played.
     act(() => void vi.advanceTimersByTime(2 + TOAST_EXIT_HOLD_MS));
@@ -66,11 +90,11 @@ describe('toasts', () => {
     act(() => void vi.advanceTimersByTime(60_000));
     expect(screen.queryByRole('status')).toBeTruthy();
     fireEvent.pointerLeave(toast);
-    act(() => void vi.advanceTimersByTime(TOAST_ANSWER_MS + 1 + TOAST_EXIT_HOLD_MS));
+    act(() => void vi.advanceTimersByTime(EXPLORER_UNDO_TOAST_MS + 1 + TOAST_EXIT_HOLD_MS));
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('lets a plain toast go after five seconds', () => {
+  it('lets a plain toast go after its tone time, four seconds', () => {
     vi.useFakeTimers();
     render(
       <ToastProvider>
@@ -78,7 +102,9 @@ describe('toasts', () => {
       </ToastProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'go' }));
-    act(() => void vi.advanceTimersByTime(5001));
+    act(() => void vi.advanceTimersByTime(TOAST_TIMEOUT_MS.info - 1));
+    expect(screen.queryByRole('status')).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(1 + TOAST_EXIT_HOLD_MS));
     expect(screen.queryByRole('status')).toBeNull();
   });
 });

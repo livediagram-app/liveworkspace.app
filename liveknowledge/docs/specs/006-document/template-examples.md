@@ -11,7 +11,7 @@ for a canvas (Work Tracker 1181). The engineering detail, shared by livediagram,
 - **Example content** (cleared): a sticky note's text; a checklist's rows and ticks (the rows stay, empty and
   unticked); a table's body cells (its header row and header column stay); a chart's numbers (its slice and series
   names stay).
-- **Sample copy** (cleared): a text box's body copy and sample sentences, the words a page is filled with: a slide's
+- **Sample copy** (cleared): a text box's body copy and sample sentences, the words a page is filled with: a
   subtitle and bullet lines, a poster's strapline, a résumé's job lines, a recipe's steps. Body copy is text that is
   not bold, carries no wordmark type, draws at a body size (48 px or less) and holds two or more words. An emptied
   text shows a faint "Text" prompt to an Editor ([Text element](../008-canvas/canvas-and-palette.md#text-element)),

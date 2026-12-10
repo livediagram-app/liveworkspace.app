@@ -14,4 +14,4 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: livediagram-app/livediagram.app/livediagram/apps/cli/github-action@main
+      - uses: livediagram-app/liveworkspace.app/livediagram/apps/cli/github-action@main

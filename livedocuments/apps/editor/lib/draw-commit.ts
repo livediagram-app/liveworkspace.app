@@ -229,6 +229,34 @@ export function chartDropOn(
   return page ? chartDropInBox(kind, page.kind, pageContentBox(page), x, y) : null;
 }
 
+/** A box kept on the page a canvas point lies on (docs/specs/008-canvas/canvas-and-palette.md "Text element"): moved
+ *  the least that brings it inside the page's margins, or inside the page itself when it is wider or taller than the
+ *  margins leave; its start edge in when even the page is too small. Unchanged off a page or on a tab with none. */
+export function keptOnPage<T extends { x: number; y: number; width: number; height: number }>(
+  box: T,
+  tab: Pick<Tab, 'pages' | 'pageOrientation'> | undefined,
+  at: { x: number; y: number },
+): T {
+  if (!tab?.pages) return box;
+  const page = pageAt(layOutPages(pagesOf(tab)), at);
+  if (!page) return box;
+  const content = pageContentBox(page);
+  const axis = (
+    start: number,
+    size: number,
+    from: number,
+    room: number,
+    page0: number,
+    pageRoom: number,
+  ) => {
+    const [lo, span] = size <= room ? [from, room] : [page0, pageRoom];
+    return Math.max(lo, Math.min(start, lo + span - size));
+  };
+  const x = axis(box.x, box.width, content.x, content.width, page.rect.x, page.rect.width);
+  const y = axis(box.y, box.height, content.y, content.height, page.rect.y, page.rect.height);
+  return x === box.x && y === box.y ? box : { ...box, x, y };
+}
+
 /** A new text in a style (docs/specs/008-canvas/canvas-and-palette.md "Text styles"), centred on a canvas point,
  *  left aligned; on a slide (`slide`, its rect), 80% of its width and centred across it, wrapping there. */
 export function presetTextAt(
@@ -286,13 +314,11 @@ export function buildDrawnBoxed(
 ) {
   // A text style is its own size and alignment, whatever is selected and whatever the tab's text size.
   if (intent.type === 'text') {
-    const text = buildDrawnText(
-      intent.preset,
-      startX,
-      startY,
-      endX,
-      endY,
-      slideAt(activeTab, startX, startY),
+    // Kept on the page it is put on, never hanging off its edge where the page clip hides it.
+    const text = keptOnPage(
+      buildDrawnText(intent.preset, startX, startY, endX, endY, slideAt(activeTab, startX, startY)),
+      activeTab,
+      { x: startX, y: startY },
     );
     return {
       ...text,

@@ -217,7 +217,7 @@ describe('the row and the pane', () => {
   it('offers a space’s levels, Participant first by default', async () => {
     const index = createFakeIndex();
     index.inbox.accessRequests!.push(request({ app: 'livehuddle', itemTitle: '' }));
-    renderInbox(index, { filter: 'all' });
+    renderInbox(index);
     fireEvent.click(await screen.findByRole('button', { name: 'Choose the level to share at' }));
     const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
     expect(items.map((i) => i.getAttribute('data-inbox-access-level'))).toEqual([

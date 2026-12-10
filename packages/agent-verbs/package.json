@@ -32,6 +32,8 @@
     "./rules": "./src/rules/index.ts",
     "./tab-folders": "./src/tab-folders.ts",
     "./testing/fake-api": "./src/testing/fake-api.ts",
+    "./tab-theme": "./src/tab-theme.ts",
+    "./trash": "./src/trash.ts",
     "./testing/memory-copies": "./src/testing/memory-copies.ts",
     "./verbs/archive": "./src/verbs/archive.ts",
     "./verbs/comment-change": "./src/verbs/comment-change.ts",

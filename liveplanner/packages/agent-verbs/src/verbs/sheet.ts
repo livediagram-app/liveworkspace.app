@@ -9,8 +9,11 @@ import { addSheet } from '../sheets/add-sheet';
 import { changeSheet } from '../sheets/change-sheet';
 import { listSheets } from '../sheets/sheet-listing';
 import { readSheet } from '../sheets/read-sheet';
+import { cellsCsv } from '../sheets/cells-csv';
 import type { SheetChange } from '../sheets/sheet-change-build';
-import { columns, projectOf } from './shared';
+import { changeSheetShape } from '../mcp/sheet-schema';
+import { designArg } from '../mcp/sheet-schema-args';
+import { columns, jsonFileOf, projectOf } from './shared';
 
 const projectArg = z.string().describe('A name, id prefix or liveplanner URL');
 const sheetArg = z.string().describe('The sheet, by title or id');
@@ -35,8 +38,17 @@ async function changeVia(
 ): Promise<z.infer<typeof changeOutput>> {
   const project = await projectOf(ctx, projectRef);
   const result = await changeSheet(ctx.api, project.id, { sheet, changes }, 'cli');
-  // Each verb sends one change, so a refusal means nothing went through.
-  if (result.refusal) throw refusal(result.refusal.code, result.refusal.message);
+  // A refusal stops the rest; the changes before it went through, and say so.
+  if (result.refusal)
+    throw new VerbRefusal({
+      status: result.refusal.code === 'sheet_not_found' ? 404 : 400,
+      code: result.refusal.code,
+      message: result.refusal.message,
+      lines: result.applied.length
+        ? ['applied before it:', ...result.applied.map((l) => `  ${l}`)]
+        : [],
+      hint: LS_HINT,
+    });
   return { sheetId: result.sheetId, title: result.title, applied: result.applied, rev: result.rev };
 }
 
@@ -91,10 +103,18 @@ export const sheetGet = defineVerb({
     project: projectArg,
     sheet: sheetArg,
     range: z.string().optional().describe('A cell or range in A1 form, like A1:D20'),
+    csv: z
+      .boolean()
+      .optional()
+      .describe(
+        'Print the range as CSV instead: every row, the values as shown (what sheet add --csv reads)',
+      ),
   }),
   output: z.object({
     title: z.string(),
     range: z.string(),
+    // The range as CSV, under --csv.
+    csv: z.string().optional(),
     cells: z.array(
       z.object({
         at: z.string(),
@@ -117,26 +137,31 @@ export const sheetGet = defineVerb({
       range: read.range,
       cells: read.cells,
       ...(read.note ? { note: read.note } : {}),
+      ...(input.csv ? { csv: cellsCsv(read.range, read.cells) } : {}),
     };
   },
-  text: ({ cells, note }) => [
-    ...columns(
-      cells.map((c) => [
-        c.at,
-        c.input.startsWith('=') || !c.input ? `${c.input}  → ${c.display}` : c.input,
-      ]),
-    ),
-    ...(note ? [note] : []),
-  ],
+  text: ({ cells, note, csv }) =>
+    csv !== undefined
+      ? csv.split('\r\n').slice(0, -1)
+      : [
+          ...columns(
+            cells.map((c) => [
+              c.at,
+              c.input.startsWith('=') || !c.input ? `${c.input}  → ${c.display}` : c.input,
+            ]),
+          ),
+          ...(note ? [note] : []),
+        ],
   quiet: ({ cells }) => cells.map((c) => c.display),
   listKey: 'cells',
   cli: {
     positionals: ['project', 'sheet', 'range'],
     examples: [
       'liveplanner sheet get "Budget 2027" Costs',
-      'liveplanner sheet get 3f9c Costs B2:D40',
+      'liveplanner sheet get 3f9c Costs B2:D40 --csv > costs.csv',
     ],
-    prints: '<cell>  <input>, and → <value> after a formula, one cell a line',
+    prints:
+      '<cell>  <input>, and → <value> after a formula, one cell a line; under --csv, the rows as CSV',
   },
 });
 
@@ -192,6 +217,10 @@ export const sheetAdd = defineVerb({
       .describe('The tab id, a tab in Plan; the first tab with a sheet, else the first tab'),
     title: z.string().optional().describe('The title (made unique on the tab)'),
     csv: z.string().optional().describe('A CSV file to fill it from, or - for stdin'),
+    design: z
+      .string()
+      .optional()
+      .describe('Or a JSON file of a design (heading, blocks), laid out as a template is'),
   }),
   output: z.object({
     tabId: z.string(),
@@ -199,8 +228,26 @@ export const sheetAdd = defineVerb({
     elementId: z.string(),
     title: z.string(),
     filled: z.string().nullable(),
+    laidOut: z.string().optional(),
   }),
   run: async (ctx, input) => {
+    if (input.csv !== undefined && input.design !== undefined)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message: 'give --csv or --design, not both',
+        hint: 'liveplanner sheet add <project> --design design.json',
+      });
+    const design =
+      input.design !== undefined
+        ? await jsonFileOf(
+            ctx,
+            input.design,
+            designArg,
+            'the file is not a sheet design',
+            'for example: {"heading":"Budget","blocks":[{"kind":"table","head":["Item","Cost"],"rows":[["Rent",1200]]}]}',
+          )
+        : undefined;
     const project = await projectOf(ctx, input.project);
     const csv = input.csv !== undefined ? await ctx.readInput(input.csv) : undefined;
     const result = await addSheet(
@@ -210,23 +257,67 @@ export const sheetAdd = defineVerb({
         ...(input.tab ? { tabId: input.tab } : {}),
         ...(input.title ? { title: input.title } : {}),
         ...(csv !== undefined ? { csv } : {}),
+        ...(design ? { design } : {}),
       },
       'cli',
     );
     if (!result.ok) throw refusal(result.code, result.message);
     if (result.truncated) ctx.notice('the CSV was cut at 10,000 rows or 200 columns');
-    const { tabId, sheetId, elementId, title, filled } = result;
-    return { tabId, sheetId, elementId, title, filled };
+    const { tabId, sheetId, elementId, title, filled, laidOut } = result;
+    return { tabId, sheetId, elementId, title, filled, ...(laidOut ? { laidOut } : {}) };
   },
-  text: ({ title, filled }) => [`+ sheet ${JSON.stringify(title)}${filled ? `: ${filled}` : ''}`],
+  text: ({ title, filled, laidOut }) => [
+    `+ sheet ${JSON.stringify(title)}${filled ? `: ${filled}` : ''}`,
+    ...(laidOut ? [laidOut] : []),
+  ],
   quiet: ({ sheetId }) => [sheetId],
   cli: {
     positionals: ['project'],
     examples: [
-      'liveplanner sheet add "Budget 2027" --title Costs',
       'liveplanner sheet add 3f9c --tab tab-one --csv costs.csv',
+      'liveplanner sheet add "Budget 2027" --title Costs --design costs.json',
     ],
     prints: '+ sheet "<title>": <range filled>',
+  },
+});
+
+// Any of change_sheet's changes from a file, in order: design, clear, format, border, merge, resize, sort, freeze,
+// filter, validation, conditional formats and charts beside the cells and the rows and columns the verbs above set.
+export const sheetApply = defineVerb({
+  id: 'sheet.apply',
+  summary: 'Change a sheet from a file',
+  description:
+    'Applies sheet changes from a JSON file (or stdin, with -f -), in order, each seeing the sheet as the ones ' +
+    'before it left it: set, design, clear, format, border, merge, unmerge, resize, rename, sort, freeze, filter, ' +
+    'validate (a dropdown or checkbox too), conditional_format, chart, insert_rows, insert_cols, delete_rows and ' +
+    'delete_cols, with their clear_ ops. Each names its cells by A1 ("at" or "range"). A refused change stops the rest.',
+  behaviour: 'destructive',
+  input: z.object({
+    project: projectArg,
+    sheet: sheetArg,
+    file: z.string().describe('The JSON file of changes, or - for stdin'),
+  }),
+  output: changeOutput,
+  run: async (ctx, input) => {
+    const changes = await jsonFileOf(
+      ctx,
+      input.file,
+      changeSheetShape.changes,
+      'the file is not a list of sheet changes',
+      'for example: [{"op":"format","range":"A1:D1","format":{"bold":true}},{"op":"freeze","rows":1}]',
+    );
+    return changeVia(ctx, input.project, input.sheet, changes);
+  },
+  text: changeText,
+  quiet: ({ sheetId }) => [sheetId],
+  cli: {
+    positionals: ['project', 'sheet'],
+    flags: { file: { short: 'f' } },
+    examples: [
+      'liveplanner sheet apply "Budget 2027" Costs -f changes.json',
+      'echo \'[{"op":"freeze","rows":1}]\' | liveplanner sheet apply 3f9c Costs -f -',
+    ],
+    prints: '~ sheet "<title>": <what changed>, one change a line',
   },
 });
 
@@ -337,4 +428,5 @@ export const sheetVerbs: readonly Verb[] = [
   sheetInsertCols,
   sheetRmRows,
   sheetRmCols,
+  sheetApply,
 ] as Verb[];

@@ -64,7 +64,7 @@ Back), and to the level above when the page was opened fresh with nothing behind
 - The help centre's and marketing pages' site breadcrumb (home, then the section, then the page), a page trail with
   its structured data (`BreadcrumbTrail`, [One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)).
 - The editor chrome's **Back**, which leaves the document for the page that opened it: a toolbar button.
-- Step controls: a setup wizard's footer **Back**, a tour's **Back**, a presentation's previous slide.
+- Step controls: a setup wizard's footer **Back**, a tour's **Back**.
 
 ## Share roles
 

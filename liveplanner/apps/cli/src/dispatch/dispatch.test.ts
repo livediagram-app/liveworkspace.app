@@ -234,3 +234,14 @@ describe('repeated flags', () => {
     });
   });
 });
+
+describe('switches turned off', () => {
+  it('read --no-<flag> as false, so a share link can let guests in again', () => {
+    expect(
+      parseVerbArgs(verb('project.share'), ['Auth flow', '--no-require-sign-in']),
+    ).toMatchObject({ project: 'Auth flow', requireSignIn: false });
+    expect(
+      parseVerbArgs(verb('project.create'), ['Batch', '--template', 'kanban', '--no-mark-used']),
+    ).toMatchObject({ name: 'Batch', template: 'kanban', markUsed: false });
+  });
+});

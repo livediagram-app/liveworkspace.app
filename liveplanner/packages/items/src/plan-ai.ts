@@ -36,7 +36,8 @@ export const PLAN_AI_BODY_MAX = 64 * 1024;
 
 /** The changes each kind takes (spec "What it may change"), in the agent tools' own op names. */
 export const PLAN_AI_OPS: Readonly<Record<PlanAiKind, readonly string[]>> = {
-  board: ['add', 'set', 'move', 'delete'],
+  // add_field: change_card_types' field add, so a field goes on the card type before its values (Work Tracker 1616).
+  board: ['add', 'set', 'move', 'delete', 'add_field'],
   sheet: [
     'set',
     'clear',
@@ -152,12 +153,17 @@ const KIND_TASK: Readonly<Record<PlanAiKind, string>> = {
   board:
     'The tab is a board of cards in columns. Changes, each one object: ' +
     '{"op":"add","title":"...","type":"<card type name>","status":"<column name>","fields":{"<field name>":value}} ' +
-    "makes a card (type and status optional; fields by the names the tab lists: Description, Assignee (a person's " +
-    'name), Priority (low, medium, high, urgent), Due and Start (YYYY-MM-DD), Labels (a list), and each custom ' +
-    'field); {"op":"set","item":"#12","fields":{...},"clear":["<field name>"]} changes a card; ' +
+    'makes a card (type and status optional; fields by the names the tab lists for its type: Description, Assignee ' +
+    "(a person's name), Priority (low, medium, high, urgent), Due and Start (YYYY-MM-DD), Labels (a list), and its " +
+    'custom fields); {"op":"set","item":"#12","fields":{...},"clear":["<field name>"]} changes a card; ' +
     '{"op":"move","item":"#12","status":"<column name>"} moves one; {"op":"delete","item":"#12"} puts one in the ' +
-    'Trash. Name cards by their number as the tab writes it ("#12", "BUG-3"), and columns, types and fields by the ' +
-    'names the tab lists. "Move everything in X to Y" is a move for each card in X.',
+    'Trash. A card holds only the fields its type lists: to give cards a field their type lacks, first ' +
+    '{"op":"add_field","type":"<card type name>","name":"<field name>","kind":"<kind>","options":["..."]} adds it to ' +
+    'the type (leave out type to add it to every type the board takes; a built-in name, Priority, Due, Start, ' +
+    'Labels, Assignee, Estimate or Description, turns that field on and needs no kind; otherwise kind is text, ' +
+    'longtext, number, choice with its options, multichoice, date, checkbox, person or link), then set the values. ' +
+    'Name cards by their number as the tab writes it ("#12", "BUG-3"), and columns, types and fields by the names ' +
+    'the tab lists. "Move everything in X to Y" is a move for each card in X.',
   sheet:
     'The tab is a spreadsheet; its cells are listed as A1 references with what was typed in them (a formula as ' +
     'written, like =SUM(B2:B6)). Rows are numbers from 1, columns letters. Changes, each one object, as a ' +
@@ -208,7 +214,7 @@ const KIND_TASK: Readonly<Record<PlanAiKind, string>> = {
 const ROLE_RULE: Readonly<Record<PlanAiRole, string>> = {
   edit: 'The person may change this tab.',
   participate:
-    'The person may change only some things here: on a board, add, change and move cards (never delete); on a sheet, ' +
+    'The person may change only some things here: on a board, add, change and move cards (never delete, and never add a field to a card type); on a sheet, ' +
     'only set, clear and format cells. For anything else, say in "reply" that only an Editor can, and change nothing.',
   view:
     'The person may only view this tab: never answer changes. If they ask for one, say in "reply" that they can view ' +

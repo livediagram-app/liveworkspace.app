@@ -177,7 +177,6 @@ export function attachDragListeners({
           guidesOn: depsRef.current.alignmentGuidesRef.current ?? true,
           pageSnapBoxes: depsRef.current.pageSnapBoxes ?? undefined,
           ...(depsRef.current.pagesMode ? { pages: depsRef.current.pagesMode } : {}),
-          keepOn: depsRef.current.stackFront ?? null,
         });
         scheduleGuides(move.guides, move.distGuides);
         tick((els) => {

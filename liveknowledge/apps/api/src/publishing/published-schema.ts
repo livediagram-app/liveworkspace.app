@@ -94,3 +94,38 @@ export function publishedMediaSchemaStep(exec: Exec): void {
     exec("ALTER TABLE published_pages ADD COLUMN cover TEXT NOT NULL DEFAULT ''");
   for (const statement of MEDIA) exec(statement);
 }
+
+/** The schema step that redraws every published page once (document-schema.ts V49; blueprint P42, Work Tracker 1609):
+ *  a page published before embeds were drawn as cards keeps its sliced snapshot until it is drawn again, so each is
+ *  marked, and the site's next read draws it. Adds no table; a room with nothing published marks nothing. */
+export function publishedEmbedsRedrawStep(exec: Exec): void {
+  exec('INSERT OR IGNORE INTO published_dirty (tab) SELECT tab FROM published_pages');
+}
+
+// An embedded file's picture (blueprint P43, Work Tracker 1609): each page's embeds' kept pictures, served under the
+// site (`published_embed_pictures`), and the version each embedded file was drawn at (`published_embeds`), which the
+// site's reads check against the index now and then (embed-freshness.ts). Every published page is drawn again once,
+// so its embeds show their files' own pictures.
+const EMBED_PICTURES = [
+  `CREATE TABLE IF NOT EXISTS published_embed_pictures (
+    image TEXT NOT NULL, tab TEXT NOT NULL, svg TEXT NOT NULL, PRIMARY KEY (image, tab)
+  )`,
+  'CREATE INDEX IF NOT EXISTS published_embed_pictures_tab ON published_embed_pictures (tab)',
+  `CREATE TABLE IF NOT EXISTS published_embeds (
+    tab TEXT NOT NULL, item TEXT NOT NULL, version INTEGER NOT NULL, PRIMARY KEY (tab, item)
+  )`,
+  'INSERT OR IGNORE INTO published_dirty (tab) SELECT tab FROM published_pages',
+];
+
+/** The schema step for embedded files' pictures (document-schema.ts V50), after V49. Asks before the ALTER, as V45
+ *  does, so it runs again harmlessly. */
+export function publishedEmbedPicturesStep(exec: ReadExec): void {
+  const have = new Set(
+    exec('PRAGMA table_info(published_site)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (!have.has('embeds_checked_at'))
+    exec('ALTER TABLE published_site ADD COLUMN embeds_checked_at INTEGER NOT NULL DEFAULT 0');
+  for (const statement of EMBED_PICTURES) exec(statement);
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChangesetSummary, LintReport } from '@livediagram/api-schema';
-import { contextOf, DOC_A, DOC_C, fakeApi, library, tabsOfA } from '../testing/fake-api';
+import { contextOf, DOC_A, DOC_B, DOC_C, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { changesetLs, changesetRevert, changesetShow } from './changeset';
 import { documentLs, documentView } from './document';
 import { columns } from './shared';
@@ -35,8 +35,60 @@ describe('document ls', () => {
     expect(api.calls).not.toContain('/documents');
   });
 
+  it('lists the Trash with --trash: newest deleted first, each with its days left', async () => {
+    const DAY = 86_400_000;
+    const ctx = contextOf(
+      fakeApi({
+        '/trash': {
+          trash: [
+            {
+              id: DOC_A,
+              name: 'Old flow',
+              teamId: null,
+              teamName: null,
+              trashedAt: Date.UTC(2026, 9, 1),
+              purgeAt: Date.UTC(2026, 9, 1) + 30 * DAY,
+              reason: 'deleted',
+            },
+            {
+              id: DOC_C,
+              name: 'Team map',
+              teamId: 't1',
+              teamName: 'Platform',
+              trashedAt: Date.UTC(2026, 9, 3),
+              purgeAt: Date.UTC(2026, 9, 3) + 30 * DAY,
+              reason: 'deleted',
+            },
+          ],
+        },
+      }),
+    );
+    const trashed = await documentLs.run!(ctx, documentLs.input.parse({ trash: true }));
+    expect(trashed.documents.map((d) => [d.name, d.library, d.updated])).toEqual([
+      ['Team map', 'Platform', '2026-10-03'],
+      ['Old flow', 'personal', '2026-10-01'],
+    ]);
+    const lines = documentLs.text!(trashed);
+    expect(lines[0]).toMatch(
+      /^bbbb {2}"Team map" {2}Platform {2}deleted 2026-10-03 · purged in .+$/,
+    );
+    const one = await documentLs.run!(ctx, documentLs.input.parse({ trash: true, query: 'old' }));
+    expect(one.documents.map((d) => d.name)).toEqual(['Old flow']);
+  });
+
   it('lists newest first with refs, and narrows by a query', async () => {
-    const ctx = contextOf(fakeApi(library));
+    // The index matches a word in the name or the folder's name, as find_documents does: Shop is in an Auth folder.
+    const ctx = contextOf(
+      fakeApi({
+        ...library,
+        '/documents?team=all&limit=200&q=AUTH': {
+          documents: [
+            { id: DOC_B, name: 'Auth flow v2', savedAt: Date.UTC(2026, 9, 3), ownerId: 'u' },
+            { id: DOC_C, name: 'Shop', savedAt: Date.UTC(2026, 9, 2), ownerId: 'u' },
+          ],
+        },
+      }),
+    );
     const all = await documentLs.run!(ctx, documentLs.input.parse({}));
     expect(all.documents.map((d) => [d.ref, d.name, d.updated])).toEqual([
       ['aaaa2', 'Auth flow v2', '2026-10-03'],
@@ -52,6 +104,11 @@ describe('document ls', () => {
     const some = await documentLs.run!(ctx, documentLs.input.parse({ query: 'AUTH', limit: '1' }));
     expect(some).toMatchObject({ more: 1, query: 'AUTH' });
     expect(documentLs.text!(some).at(-1)).toBe('… 1 more; --limit 2, or narrow with a query');
+    const both = await documentLs.run!(ctx, documentLs.input.parse({ query: ' AUTH ' }));
+    expect(both.documents.map((d) => [d.ref, d.name])).toEqual([
+      ['aaaa2', 'Auth flow v2'],
+      ['bbbb', 'Shop'],
+    ]);
     // Past the flag's maximum, the line suggests narrowing, never a --limit the flag would refuse.
     expect(documentLs.text!({ documents: [], more: 250 }).at(-1)).toBe(
       '… 250 more; narrow with a query (--limit goes up to 200)',

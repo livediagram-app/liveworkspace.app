@@ -36,6 +36,7 @@ const blocks: ArticleBlock[] = [
     height: 120,
     at: { page: 'p1', x: 96, y: 300 },
   },
+  { id: 'z2', type: 'zone', zone: 'object', width: 200, height: 150, roomAbove: true },
   { id: 'e', type: 'paragraph', runs: [] },
 ];
 

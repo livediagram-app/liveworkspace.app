@@ -612,6 +612,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode designs.",
   'Error|Warning|SessionToken.TimedOut':
     "A signed-in browser's session did not hand out a token within 10 seconds, so the request gave up instead of waiting forever.",
+  'Error|Warning|SessionToken.Unreachable':
+    'A signed-in browser had no token to send because its last ask for one got no answer it could read (the service unreachable, or the network not back yet), not because the session ended.',
   'Facilitator|Changed|Unlocked':
     'Someone freed an element a peer had locked by selecting it, so someone else could work on it.',
   'Folder|Created|': 'A new folder was created in the design explorer.',
@@ -1416,6 +1418,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone turned off Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors show on their screen again.",
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
+  'UI|Toggled|HighlightPeerChangesOff':
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits land without the outline and name tag on their screen.",
+  'UI|Toggled|HighlightPeerChangesOn':
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
@@ -1775,6 +1781,13 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Draw|Changed': "Someone changed a marker's colour or width, or the Fill tool's colour.",
   'Draw|Toggled':
     'Someone flipped the stroke they were drawing between ink and a shape, or picked up the Fill tool.',
+  'Intro|Opened':
+    'Someone pressed to watch the intro video, from its card in the landing hero (Card) or a chapter (Chapter).',
+  'Intro|Played': 'The intro video began playing after someone opened it.',
+  'Intro|Selected': 'Someone jumped to a chapter of the intro video in its player.',
+  'Intro|Ended': 'Someone watched the intro video through to its last frame.',
+  'Intro|Closed': 'Someone shut the intro video after it started and before it ended.',
+  'Intro|Refused': 'The intro video could not play (offline, or its file missing).',
   'Cta|Opened':
     'Someone followed a call to action on a public page (the landing page, a feature or comparison page, the help centre) and reached the New Design page.',
   'Cta|Created':
@@ -1918,6 +1931,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedIn': 'A visitor just signed in to their account.',
   'Session|SignedOut': 'A visitor just signed out.',
   'Session|SignedUp': 'A visitor just created an account.',
+  'Session|Attributed':
+    'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this design as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",

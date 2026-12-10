@@ -48,36 +48,11 @@ Session tools make a shared <Noun /> interactive for live sessions. They sync to
 Where the tools sit depends on the app.
 
 <AppNote app="livediagram">
-  The tools live in the bottom-right cluster of buttons: **Timer**, **Vote**, and **Poll** sit together in one strip, right after Undo and Redo, and they stay there in Zen. [Workshop mode](/help/canvas/workshop-mode/) has all three, and so does an [Event Storming board](/help/canvas/event-storming-boards/); Diagram and Draw mode have none, even while a tool runs, so switch to Workshop to run a session.
-
-Each button opens its tool in a popover above it. While a tool is idle its button is just an icon, and pressing it opens the set-up. Once it is going the button shows what is happening: the **Timer** shows its clock, the **Vote** button shows how many dots you have left, and a green dot marks a running poll once you have answered it (or if you started it). Visitors on a Participant or Viewer pass see the **Timer** and **Vote** buttons only while those tools are running; a Participant gets the **Poll** button once they have answered, and a Viewer never gets it.
-
-On a desktop, a running vote's or poll's popover stays open while you work on the canvas: only pressing its button again puts it away, and it closes by itself when the activity ends. The timer's popover, and any set-up popover, closes as soon as you click elsewhere: the clock stays on the **Timer** button.
-
-While someone else is facilitating, the set-up, and a running timer's controls, say who at the top and are greyed out.
-
-The timer and the vote are scoped to a single tab, so different tabs can run different activities, and they ride the same live sync as everything else on the canvas. That means people who join late or reload simply see what is happening now: a timer mid-countdown, or the votes cast so far, with nothing to set up again. **Polls are the exception**: they are never saved to the canvas, and vanish completely when you end one. While a poll runs, anyone who joins late or reloads is still asked.
-
-- **Timer** time-boxes an activity, as a countdown or a stopwatch counting up from zero (one runs at a time), shown on its button in the bottom-right cluster. See [The Timer](/help/collaboration/session-tools/timer/).
-- **Dot-voting** lets each participant spend a budget of dots on the elements they care about, with live tallies and a results reveal. See [Dot Voting](/help/collaboration/session-tools/voting/).
-- **Polls** ask everyone a question (yes/no, a rating, a choice, a person in the room, or free text) and tally the answers live, saving nothing unless you keep the results as a chart. See [Polls](/help/collaboration/session-tools/polls/).
-
-You can also put a timer, a vote or a poll **on the canvas** as a [session button](/help/palette/behaviour/session-buttons/), so a template can carry its own running order.
-
+  The tools live in the bottom-right cluster of buttons: **Timer**, **Vote**, and **Poll** sit together in one strip, right after Undo and Redo. [Workshop mode](/help/canvas/workshop-mode/) has all three, and so does an [Event Storming board](/help/canvas/event-storming-boards/); Diagram and Draw mode have none, even while a tool runs, so switch to Workshop to run a session.
 </AppNote>
 
 <AppNote app="liveplanner">
   The tools live in the bottom-right cluster: **Timer** and **Vote** sit together in one strip, right after Undo and Redo and before the Trash and Card Types. They show on a tab whose board is made for voting, one that takes a card type with a **Votes** field, such as the Retro board of the **Team Retro** template (its Notes and Ideas), or any board whose card types you have given Votes. See [Card Types](/help/plan/card-types/). They never show on a Dashboard tab, and a timer or vote already running keeps its button so it can be seen and stopped.
-
-Each button opens its tool in a popover above it. While a tool is idle its button is just an icon, and pressing it opens the set-up. Once it is going the button shows what is happening: the **Timer** shows its clock, and the **Vote** button shows how many dots you have left. Visitors on a Participant or Viewer link see the buttons only while those tools are running. The strip stays in [Zen mode](/help/tools/zen-mode/), so a facilitator can still run the session there.
-
-On a desktop, a running vote's popover stays open while you work on the board: only pressing its button again puts it away, and it closes by itself when the vote ends. The timer's popover, and any set-up popover, closes as soon as you click elsewhere: the clock stays on the **Timer** button.
-
-The timer and the vote are scoped to a single tab, so different tabs can run different activities, and they ride the same live sync as everything else in the plan. That means people who join late or reload simply see what is happening now: a timer mid-countdown, or the votes cast so far, with nothing to set up again.
-
-- **Timer** time-boxes an activity, as a countdown or a stopwatch counting up from zero (one runs at a time), shown on its button in the bottom-right cluster. See [The Timer](/help/collaboration/session-tools/timer/).
-- **Dot-voting** lets each participant spend a budget of dots on the cards they care about, with live tallies and a results reveal. See [Dot Voting](/help/collaboration/session-tools/voting/).
-
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -85,30 +60,58 @@ The timer and the vote are scoped to a single tab, so different tabs can run dif
   it. See [Timer and Stopwatch](/help/collaboration/session-tools/timer/).
 </AppNote>
 
+<NotFor app="livehuddle">
+
+The strip stays in [Zen mode](/help/tools/zen-mode/), so a facilitator can still run the session there.
+
+Each button opens its tool in a popover above it. While a tool is idle its button is just an icon, and pressing it opens the set-up. Once it is going the button shows what is happening: the **Timer** shows its clock, and the **Vote** button shows how many dots you have left.<ForApps app="livediagram"> A green dot marks a running poll once you have answered it (or if you started it).</ForApps> Visitors on a Participant or Viewer <Per livediagram="pass" liveplanner="link" /> see the **Timer** and **Vote** buttons only while those tools are running.<ForApps app="livediagram"> A Participant gets the **Poll** button once they have answered, and a Viewer never gets it.</ForApps>
+
+On a desktop, a running <Per livediagram="vote's or poll's" liveplanner="vote's" all="vote's or poll's" /> popover stays open while you work on the <Per livediagram="canvas" liveplanner="board" />: only pressing its button again puts it away, and it closes by itself when the <Per livediagram="activity" liveplanner="vote" all="activity" /> ends. The timer's popover, and any set-up popover, closes as soon as you click elsewhere: the clock stays on the **Timer** button.
+
+</NotFor>
+
+<ForApps app="livediagram">
+
+While someone else is facilitating, the set-up, and a running timer's controls, say who at the top and are greyed out.
+
+</ForApps>
+
+<NotFor app="livehuddle">
+
+The timer and the vote are scoped to a single tab, so different tabs can run different activities, and they ride the same live sync as everything else <Per livediagram="on the canvas" liveplanner="in the plan" all="in the file" />. That means people who join late or reload simply see what is happening now: a timer mid-countdown, or the votes cast so far, with nothing to set up again.<ForApps app="livediagram"> **Polls are the exception**: they are never saved to the canvas, and vanish completely when you end one. While a poll runs, anyone who joins late or reloads is still asked.</ForApps>
+
+- **Timer** time-boxes an activity, as a countdown or a stopwatch counting up from zero (one runs at a time), shown on its button in the bottom-right cluster. See [The Timer](/help/collaboration/session-tools/timer/).
+- **Dot-voting** lets each participant spend a budget of dots on the <Per livediagram="elements" liveplanner="cards" /> they care about, with live tallies and a results reveal. See [Dot Voting](/help/collaboration/session-tools/voting/).
+
+</NotFor>
+
+<ForApps app="livediagram">
+
+- **Polls** ask everyone a question (yes/no, a rating, a choice, a person in the room, or free text) and tally the answers live, saving nothing unless you keep the results as a chart. See [Polls](/help/collaboration/session-tools/polls/).
+
+You can also put a timer, a vote or a poll **on the canvas** as a [session button](/help/palette/behaviour/session-buttons/), so a template can carry its own running order.
+
+</ForApps>
+
 ## Who Can Do What
 
 Session tools follow the <Noun />'s roles automatically. Editors run the controls and take part. Viewers can still watch: they see the timer ticking, but they cannot control the session.
 
-<AppNote app="livediagram,liveplanner">
-  What a viewer actually sees during a vote also depends on its privacy settings: with **Hide
-  running counts** on, nobody sees anyone else's dots until the results are revealed.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram">
-  Anyone with an **Editor** pass (and the owner, and team members) can run the controls and take part: starting the timer, casting votes. Visitors on a **Participant** pass take part but never run anything: they cast dots and answer estimates, temperature checks, the Done check, quizzes and the idea box, while starting, revealing and clearing stay with editors. Visitors on a **Viewer** pass can still watch, they see the timer ticking and the tallies, but they cannot control the session or cast a dot, and they only get a tool's button in the bottom-right cluster while it is running (never the Poll button). Typically the facilitator holds an Editor pass, the team shares a Participant pass, and observers follow a Viewer pass.
+What a viewer actually sees during a vote also depends on its privacy settings: with **Hide running counts** on, nobody sees anyone else's dots until the results are revealed.
 
-**A vote is narrower still.** Anyone who can take part (an Editor or a Participant) can cast dots, but only the person who _started_ the vote (or the facilitator) can end it, reveal the results, clear it, or drive the results walkthrough. Ending a vote can't be undone, so it isn't something a participant should be able to do by accident. See [Dot Voting](/help/collaboration/session-tools/voting/).
+Anyone with an **Editor** <Per livediagram="pass" liveplanner="link" /> (and the owner, and team members) can run the controls and take part: starting the timer, casting votes. Visitors on a **Participant** <Per livediagram="pass" liveplanner="link" /> take part but never run anything: they cast dots<ForApps app="livediagram"> and answer estimates, temperature checks, the Done check, quizzes and the idea box</ForApps>, while starting, revealing and clearing stay with editors. Visitors on a **Viewer** <Per livediagram="pass" liveplanner="link" /> can still watch, they see the timer ticking and the tallies, but they cannot control the session or cast a dot, and they only get a tool's button in the bottom-right cluster while it is running<ForApps app="livediagram"> (never the Poll button)</ForApps>. Typically <Per livediagram="the facilitator" liveplanner="whoever runs the session" all="whoever runs the session" /> holds an Editor <Per livediagram="pass" liveplanner="link" />, the team shares a Participant <Per livediagram="pass" liveplanner="link" />, and observers follow a Viewer <Per livediagram="pass" liveplanner="link" />.
+
+**A vote is narrower still.** Anyone who can take part (an Editor or a Participant) can cast dots, but only the person who _started_ the vote<ForApps app="livediagram"> (or the facilitator)</ForApps> can end it, reveal the results, clear it, or drive the results walkthrough. Ending a vote can't be undone, so it isn't something a participant should be able to do by accident. See [Dot Voting](/help/collaboration/session-tools/voting/).
+
+</NotFor>
+
+<ForApps app="livediagram">
 
 **Polls follow the same rule**: Participants and editors are asked and can answer; a Viewer isn't asked and sees neither the question nor the results. To hear back from an audience, share a Participant pass. Starting and ending a poll still needs edit access.
 
-</AppNote>
-
-<AppNote app="liveplanner">
-  Anyone with an **Editor** link (and the owner, and team members) can run the controls and take part: starting the timer, casting votes. Visitors on a **Participant** link take part but never run anything: they cast dots, while starting, revealing and clearing stay with editors. Visitors on a **Viewer** link can still watch, they see the timer ticking and the tallies, but they cannot control the session or cast a dot, and they only get a tool's button in the bottom-right cluster while it is running. Typically whoever runs the session holds an Editor link, the team shares a Participant link, and observers follow a Viewer link.
-
-**A vote is narrower still.** Anyone who can take part (an Editor or a Participant) can cast dots, but only the person who _started_ the vote can end it, reveal the results, clear it, or drive the results walkthrough. Ending a vote can't be undone, so it isn't something a participant should be able to do by accident. See [Dot Voting](/help/collaboration/session-tools/voting/).
-
-</AppNote>
+</ForApps>
 
 <AppNote app="livehuddle">
   Anyone with an **Editor** or **Participant** pass can run a Timer or Stopwatch, so whoever is
@@ -117,24 +120,9 @@ Session tools follow the <Noun />'s roles automatically. Editors run the control
 
 ## What Does and Does Not Get Recorded
 
-None of the tools adds to Undo: starting a timer is not the kind of thing you would want to Ctrl+Z. A <Noun /> kept Offline has no live room to share them with.
+None of the tools adds to <Per livediagram={<a href="/help/canvas/undo/">Undo</a>} liveplanner={<a href="/help/user-interface/undo/">Undo</a>} livehuddle={<a href="/help/canvas/undo/">Undo</a>} all="Undo" />: starting a timer is not the kind of thing you would want to Ctrl+Z.<NotFor app="livehuddle"> Placing a dot<ForApps app="livediagram"> or answering a poll</ForApps> is not added to Undo either.</NotFor><ForApps app="livehuddle"> Starting, pausing and resetting don't go on it.</ForApps><ForApps app="liveplanner"> When a vote ends, each card keeps the dots it gathered as its **Votes**.</ForApps>
 
-<AppNote app="livediagram">
-  Placing a dot or answering a poll is not added to [Undo](/help/canvas/undo/) either. See [Offline
-  mode](/help/privacy-and-security/offline-mode/) for a canvas kept Offline.
-</AppNote>
-
-<AppNote app="liveplanner">
-  Placing a dot is not added to [Undo](/help/user-interface/undo/) either. When a vote ends, each
-  card keeps the dots it gathered as its **Votes**. See [Offline
-  mode](/help/privacy-and-security/offline-mode/) for a plan kept Offline.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Starting, pausing and resetting don't go on [Undo](/help/canvas/undo/). A [Space kept
-  Offline](/help/privacy-and-security/offline-mode/) has no live room to share them with, but its
-  pieces still run for you.
-</AppNote>
+A <Noun /> kept [Offline](/help/privacy-and-security/offline-mode/) has no live room to share them with<ForApps app="livehuddle">, but its pieces still run for you</ForApps>.
 
 <AppNote app="livediagram,liveplanner">
   <Tip>

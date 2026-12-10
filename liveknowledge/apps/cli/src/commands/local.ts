@@ -24,6 +24,8 @@ import { inputReader } from '@liveworkspace/cli-kit/input';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
+import { envTokenVariable } from '@liveworkspace/cli-kit/credentials';
+import { PRODUCT } from '../product';
 
 export function guideOf(topic: string | undefined): { text: string } {
   const width = Math.max(...GUIDE_TOPIC_NAMES.map((t) => t.length)) + 2;
@@ -216,8 +218,8 @@ export async function logout(
     throw new CliError({
       exit: EXIT.usage,
       code: 'usage',
-      message: "LIVEKNOWLEDGE_TOKEN is set; it is not the CLI's to revoke",
-      hint: 'unset LIVEKNOWLEDGE_TOKEN, or revoke the token in Settings › API Tokens',
+      message: `${envTokenVariable(io, PRODUCT)} is set; it is not the CLI's to revoke`,
+      hint: `unset ${envTokenVariable(io, PRODUCT)}, or revoke the token in Settings › API Tokens`,
     });
   const res = await api.fetch('/tokens/current', { method: 'DELETE' });
   if (!res.ok && res.status !== 401 && res.status !== 404)

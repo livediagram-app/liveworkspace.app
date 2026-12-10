@@ -1,6 +1,6 @@
 // What each app makes, as Home's hero pictures it (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's
-// hero"): four kinds of work per app, each its name, the template that starts one (the app's New route takes it as
-// `/new?template=<template>`, the address its welcome uses) and its picture, drawn from the shared miniatures every
+// hero"): four kinds of work per app, each its name, the category of the app's start that holds it (the app's New route
+// opens its start there before anything is made, `/new?category=<id>`) and its picture, drawn from the shared miniatures every
 // help centre draws a product's work with. One table for every app, so every app's set is laid out alike.
 
 import { type App } from '@liveworkspace/index-client';
@@ -36,11 +36,11 @@ export type WorkKind = {
   id: string;
   /** "Flowchart": the tile's name. */
   label: string;
-  /** The app's template that starts one (`/new?template=`): an existing template, never a route of its own. */
-  template: string;
-  /** The New route's query name for it: `template` unless the app starts this kind another way (liveknowledge's
-   *  knowledgebase structures, `/new?structure=`). */
-  param?: 'structure';
+  /** The category of the app's start that holds it (`/new?category=`): the start opens there before anything is made,
+   *  so the person picks a template or a blank (one-explorer.md "What you can make, on Home's hero"). */
+  category: string;
+  /** The editor mode whose start holds it (`/new?mode=`), where the app has modes and it is not the first. */
+  mode?: string;
   /** Its picture, drawn into the box a tile hands it. */
   draw: (box: WorkBox) => ReactNode;
 };
@@ -53,20 +53,22 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     {
       id: 'flowchart',
       label: 'Flowchart',
-      template: 'flowchart',
+      category: 'processes',
       draw: (b) => <MiniFlowchart {...b} />,
     },
-    { id: 'mind-map', label: 'Mind Map', template: 'mindmap', draw: (b) => <MiniMindMap {...b} /> },
+    { id: 'mind-map', label: 'Mind Map', category: 'ideas', draw: (b) => <MiniMindMap {...b} /> },
     {
       id: 'whiteboard',
       label: 'Whiteboard',
-      template: 'whiteboard',
+      mode: 'draw',
+      category: 'recommended',
       draw: (b) => <MiniWhiteboard {...b} />,
     },
     {
       id: 'workshop',
       label: 'Workshop',
-      template: 'blank-session',
+      mode: 'workshop',
+      category: 'recommended',
       draw: (b) => <MiniWorkshop {...b} />,
     },
   ],
@@ -74,26 +76,25 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     {
       id: 'board',
       label: 'Board',
-      template: 'kanban',
+      category: 'boards',
       draw: (b) => <MiniBoard {...b} header={false} />,
     },
     {
       id: 'sheet',
       label: 'Sheet',
-      template: 'blank-spreadsheet',
+      category: 'sheets',
       draw: (b) => <MiniSheet {...b} />,
     },
-    // No blank dashboard exists; the Project Planner's Overview tab is one.
     {
       id: 'dashboard',
       label: 'Dashboard',
-      template: 'project-planner',
+      category: 'dashboards',
       draw: (b) => <MiniDashboard {...b} />,
     },
     {
       id: 'form',
       label: 'Form',
-      template: 'blank-form',
+      category: 'forms',
       draw: (b) => <MiniForm {...fitBox(b, 1)} />,
     },
   ],
@@ -101,38 +102,38 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     {
       id: 'article',
       label: 'Article',
-      template: 'blank-article',
+      category: 'blank-pages',
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
     {
       id: 'slide-deck',
       label: 'Slide Deck',
-      template: 'blank-slide-deck',
+      category: 'blank-pages',
       draw: (b) => <MiniSlide {...b} />,
     },
     {
       id: 'infographic',
       label: 'Infographic',
-      template: 'blank-infographic',
+      category: 'blank-pages',
       draw: (b) => <MiniInfographic {...b} />,
     },
-    { id: 'poster', label: 'Poster', template: 'event-poster', draw: (b) => <MiniPoster {...b} /> },
+    { id: 'poster', label: 'Poster', category: 'events', draw: (b) => <MiniPoster {...b} /> },
   ],
   livedesign: [
-    { id: 'logo', label: 'Logo', template: 'blank-logo', draw: (b) => <MiniLogo {...b} /> },
+    { id: 'logo', label: 'Logo', category: 'blank-pages', draw: (b) => <MiniLogo {...b} /> },
     {
       id: 'app-wireframe',
       label: 'App Wireframe',
-      template: 'blank-wireframe-phone',
+      category: 'blank-pages',
       draw: (b) => <MiniWireframe {...fitBox(b, 0.5)} />,
     },
     {
       id: 'web-wireframe',
       label: 'Web Wireframe',
-      template: 'blank-wireframe-browser',
+      category: 'blank-pages',
       draw: (b) => <MiniWebsite {...b} />,
     },
-    { id: 'photo', label: 'Photo', template: 'photo-edit', draw: (b) => <MiniPhoto {...b} /> },
+    { id: 'photo', label: 'Photo', category: 'photos', draw: (b) => <MiniPhoto {...b} /> },
   ],
   // Its Spaces, in Popular's order: with Blank Space (the hero's New Space) they are its whole catalogue
   // (livehuddle/docs/specs/007-editor/templates-by-mode.md).
@@ -140,57 +141,53 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     {
       id: 'virtual-office',
       label: 'Virtual Office',
-      template: 'virtual-office',
+      category: 'office',
       draw: (b) => <MiniVirtualOffice {...b} />,
     },
     {
       id: 'team-pod',
       label: 'Team Pod',
-      template: 'team-pod',
+      category: 'office',
       draw: (b) => <MiniTeamPod {...b} />,
     },
     {
       id: 'coworking-space',
       label: 'Coworking Space',
-      template: 'coworking-space',
+      category: 'office',
       draw: (b) => <MiniCoworking {...b} />,
     },
     {
       id: 'all-hands-hall',
       label: 'All-Hands Hall',
-      template: 'all-hands-hall',
+      category: 'events',
       draw: (b) => <MiniAllHands {...b} />,
     },
   ],
-  // Knowledgebases, each a structure its start builds whole (`/new?structure=`; liveknowledge's
+  // Knowledgebases, each a structure its start builds whole (liveknowledge's
   // docs/specs/016-platform/platform-registration.md "Explorer").
   liveknowledge: [
     {
       id: 'company-knowledgebase',
       label: 'Company Wiki',
-      template: 'company-knowledgebase',
-      param: 'structure',
+      category: 'team',
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
     {
       id: 'team-handbook',
       label: 'Team Handbook',
-      template: 'team-handbook',
-      param: 'structure',
+      category: 'team',
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
     {
       id: 'engineering-handbook',
       label: 'Engineering Handbook',
-      template: 'engineering-handbook',
-      param: 'structure',
+      category: 'engineering',
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
     {
       id: 'runbooks',
       label: 'Runbooks',
-      template: 'runbooks',
-      param: 'structure',
+      category: 'engineering',
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
   ],
@@ -199,7 +196,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
 /** One tile of the hero's set: an app's kind of work. */
 export type WorkTile = { app: App; kind: WorkKind; label: string };
 
-/** The tiles the hero shows: the app's kinds, or under All one per listed app (its first kind, named by the app's kind:
+/** The tiles the hero shows: the app's kinds, or in no app one per listed app (its first kind, named by the app's kind:
  *  Canvas, Plan, Document, Design, Space). */
 export function workTiles(app: App, all: boolean): WorkTile[] {
   if (!all) return WORK_KINDS[app].map((kind) => ({ app, kind, label: kind.label }));
@@ -207,4 +204,12 @@ export function workTiles(app: App, all: boolean): WorkTile[] {
     const kind = WORK_KINDS[a][0];
     return kind ? [{ app: a, kind, label: kindWords(a).one }] : [];
   });
+}
+
+/** A kind's New route query: its start's category, after its mode where it names one. */
+export function workKindQuery(kind: WorkKind): string {
+  const params = new URLSearchParams();
+  if (kind.mode) params.set('mode', kind.mode);
+  params.set('category', kind.category);
+  return params.toString();
 }

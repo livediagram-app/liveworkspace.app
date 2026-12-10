@@ -1,9 +1,9 @@
 'use client';
 
-// The lens under a list's header (liveplanner/docs/specs/013-workspace/explorer-filters.md "The chip row",
-// "States"): one chip per dimension, each writing its token into the one lens string; Clear; the reported words;
-// and what a filtered list says when nothing matches. Its own chunk (lazy-lens.tsx): a list draws it once its code is
-// in; the live region that says how many are left is LensAnnouncer.tsx, in the first load.
+// The lens at the head of a list's toolbar row (liveplanner/docs/specs/013-workspace/explorer-filters.md "The chip
+// row", "States"): one chip per dimension, each writing its token into the one lens string; Clear; and what a filtered
+// list says when nothing matches. Its own chunk (lazy-lens.tsx): a list draws it once its code is in (the reported
+// words, LensIssues.tsx, are in the first load, under the row); the live region that says how many are left is LensAnnouncer.tsx, in the first load.
 
 import {
   useCallback,
@@ -16,7 +16,6 @@ import {
 } from 'react';
 import {
   chooseChipValue,
-  issueMessage,
   LENS_TELEMETRY_TYPES,
   lensChips,
   type LensChip,
@@ -32,6 +31,7 @@ import { ChevronDownIcon, MenuLandmark, Portal } from '@liveworkspace/ui';
 import { withLens } from '../views';
 import type { Words } from '../words';
 import { useExplorer } from './context';
+import { LensIssues } from './LensIssues';
 import { useLensContext } from './SearchField';
 
 // optical-edges pulls the trailing chevron in by its own blank margin, so the padding is measured to its ink and the
@@ -44,45 +44,42 @@ const CHIP_SET =
   'bg-brand-50 text-brand-800 ring-brand-400 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-100 dark:ring-brand-400/60 dark:hover:bg-brand-500/25';
 
 /** The chip row for the list on screen, reading and writing its `?q=`. */
-export function LensBar({ parsed, showIssues }: { parsed: ParsedLens; showIssues: boolean }) {
-  const { view, navigate, onLensSelected, kind } = useExplorer();
+export function LensBar({ parsed }: { parsed: ParsedLens }) {
+  const { view, navigate, onLensSelected } = useExplorer();
   const context = useLensContext();
   const q = 'q' in view ? (view.q ?? '') : '';
   const chips = lensChips(parsed, context);
   const active = q.trim() !== '';
   const write = (next: string) => navigate(withLens(view, next), { replace: true });
   return (
-    <div className="mb-3">
-      <div
-        role="group"
-        aria-label="Filters"
-        className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    <div
+      role="group"
+      aria-label="Filters"
+      className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {chips.map((chip) => {
+        const choose = (dimension: LensDimension, value: string | null) => {
+          if (value !== null && !chip.values.includes(value)) {
+            onLensSelected?.(LENS_TELEMETRY_TYPES[dimension]);
+          }
+          write(chooseChipValue(q, dimension, value, context));
+        };
+        return chip.control === 'toggle' ? (
+          <ToggleChip key={chip.dimension} chip={chip} onChoose={choose} />
+        ) : (
+          <MultipleChip key={chip.dimension} chip={chip} onChoose={choose} />
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => write('')}
+        // Always laid out, so showing it moves nothing.
+        className={`${active ? '' : 'invisible '}ml-1 inline-flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-300 dark:hover:text-white`}
+        aria-hidden={!active}
+        tabIndex={active ? undefined : -1}
       >
-        {chips.map((chip) => {
-          const choose = (dimension: LensDimension, value: string | null) => {
-            if (value !== null && !chip.values.includes(value)) {
-              onLensSelected?.(LENS_TELEMETRY_TYPES[dimension]);
-            }
-            write(chooseChipValue(q, dimension, value, context));
-          };
-          return chip.control === 'toggle' ? (
-            <ToggleChip key={chip.dimension} chip={chip} onChoose={choose} />
-          ) : (
-            <MultipleChip key={chip.dimension} chip={chip} onChoose={choose} />
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => write('')}
-          // Always laid out, so showing it moves nothing.
-          className={`${active ? '' : 'invisible '}ml-1 inline-flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-300 dark:hover:text-white`}
-          aria-hidden={!active}
-          tabIndex={active ? undefined : -1}
-        >
-          Clear
-        </button>
-      </div>
-      {showIssues ? <LensIssues issues={parsed.issues} words={kind} /> : null}
+        Clear
+      </button>
     </div>
   );
 }
@@ -318,20 +315,6 @@ function ChipListbox({
 }
 
 /** Each reported word, as one line: never silent, never dropped. */
-export function LensIssues({ issues, words }: { issues: readonly LensIssue[]; words: Words }) {
-  if (issues.length === 0) return null;
-  return (
-    <ul
-      data-lens-issues=""
-      className="mt-2 flex flex-col gap-0.5 text-xs text-amber-800 dark:text-amber-200"
-    >
-      {issues.map((issue) => (
-        <li key={`${issue.reason}:${issue.start}`}>{issueMessage(issue, words)}</li>
-      ))}
-    </ul>
-  );
-}
-
 /** The lens matched nothing in a list that holds items. */
 export function FilteredEmpty({
   issues,

@@ -34,6 +34,15 @@ Every route is under `/api/documents/{id}`, where `{id}` is the Knowledgebase's 
 | `POST pages/{tabId}/move`               | Move a page and its subpages                                 | `move_knowledge_page`    |
 | `GET pages/{tabId}/backlinks`           | Linked From                                                  |                |
 
+**The page Trash**
+
+| Route                                   | Does                                                         | MCP tool       |
+| --------------------------------------- | ------------------------------------------------------------ | -------------- |
+| `POST trash/{tabId}`                    | Move a page and every page under it to the Trash             | `trash_knowledge_page`      |
+| `GET trash`                             | The pages in the Trash, newest first                         | `list_knowledge_page_trash` |
+| `POST trash/{tabId}/restore`            | Bring a page back with its subpages                          | `restore_knowledge_page`    |
+| `DELETE trash/{tabId}`, `DELETE trash`  | Delete Forever one page, or Empty Trash (an Editor in person) |                |
+
 **Trust**
 
 | Route                                   | Does                                                         |
@@ -71,7 +80,8 @@ Every route is under `/api/documents/{id}`, where `{id}` is the Knowledgebase's 
 
 - Every page and passage answer carries the trust fields described in [The liveknowledge MCP Tools](/help/developers/liveknowledge-mcp-tools/#the-trust-fields).
 - Roles are checked on the server for every route. A token acts with its person's role, narrowed by its scopes: without `write` it acts as a Participant at most, and a read-only token as a Viewer.
-- Some actions take an Editor in person, never a token: emailing the owners, and allowing a connection to write.
+- Some actions take an Editor in person, never a token: emailing the owners, allowing a connection to write, and removing a page from the Trash for good.
+- `GET pages/{tabId}` and `POST pages` answer `aiWrite`: whether `PUT pages/{tabId}` changes that page for this caller now, under the Knowledgebase's AI Editing.
 - Ask, Insights' model calls and Describe to Set Up run on built-in AI (Cloudflare Workers AI, with daily limits), or on the team's own AI key once one is saved. `GET ai` answers `builtIn`: whether this server has built-in AI.
 
 </ArticleLayout>

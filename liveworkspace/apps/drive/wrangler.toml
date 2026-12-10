@@ -28,8 +28,6 @@ globs = ["**/*.ttf", "**/*.otf"]
 # Secrets (wrangler secret put):
 #   GOOGLE_CLIENT_SECRET   the OAuth client's secret. Without it (or GOOGLE_CLIENT_ID, or a valid DRIVE_TOKEN_KEY)
 #                          the deployment offers no Drive: every route but /api/drive/config answers 503.
-#   GOOGLE_PICKER_KEY      the Picker's API key, handed to the browser by /api/drive/config.
-#   GOOGLE_APP_ID          optional: the Cloud project number, the Picker's app id.
 #   DRIVE_TOKEN_KEY        base64 of 32 random bytes: seals refresh tokens (AES-GCM); the consent state and the push
 #                          channel tokens are signed with keys derived from it (HKDF), never with it.
 #   DRIVE_KEY_LIVEDIAGRAM, DRIVE_KEY_LIVEPLANNER, DRIVE_KEY_LIVEDOCUMENTS, DRIVE_KEY_LIVEDESIGN,

@@ -76,7 +76,7 @@ describe('the words a send from the writing takes', () => {
     expect(articleSendPick(caretIn('t1'))).toEqual({ blockId: 't1', text: 'Send the invites' });
   });
 
-  it('takes the words picked, across blocks too, naming the block they start in', () => {
+  it('takes the words picked, across blocks too, naming the block they start and end in', () => {
     const s = EditorState.create({ doc: blocksToDoc(BLOCKS) });
     const from = startOf(s, 'p1') + 9;
     const picked = s.apply(s.tr.setSelection(TextSelection.create(s.doc, from, from + 7)));
@@ -84,7 +84,18 @@ describe('the words a send from the writing takes', () => {
     const across = s.apply(
       s.tr.setSelection(TextSelection.create(s.doc, from, startOf(s, 'l1') + 4)),
     );
-    expect(articleSendPick(across)).toEqual({ blockId: 'p1', text: 'release notes\nBook' });
+    expect(articleSendPick(across)).toEqual({
+      blockId: 'p1',
+      text: 'release notes\nBook',
+      lastBlockId: 'l1',
+    });
+    // Up to the very start of the next block (a triple-click's reach): the words end in the block before it.
+    const toNext = s.apply(s.tr.setSelection(TextSelection.create(s.doc, from, startOf(s, 'l1'))));
+    expect(articleSendPick(toNext)).toEqual({ blockId: 'p1', text: 'release notes' });
+    const third = s.apply(
+      s.tr.setSelection(TextSelection.create(s.doc, from, startOf(s, 't1') + 4)),
+    );
+    expect(articleSendPick(third)?.lastBlockId).toBe('t1');
   });
 
   it('takes nothing from an empty block, a whole block picked, or a block with no id', () => {

@@ -349,8 +349,11 @@ Where each is set, so a setting lives with what it changes, never in one central
   rename. Outside Plan mode, or to someone who may only view, a double-click does what it did before.
 - **Move handle**: while a board is selected, a grip before its title shows where to take hold of it: the
   header (and the empty part of its widget row) moves the board; columns and cards do not.
-- **Columns**: name, count, and the WIP limit as `3 / 4`. Over the limit, the count turns to a warning colour and
-  the column header says so; it never refuses a card.
+- **Columns**: name, count, and the WIP limit as `3 / 4`, never a bare ratio: its hover card (a long press on touch)
+  reads "3 of 4 max" over "This column's work limit (WIP limit): the most cards it should hold at once, so work is
+  finished before more starts." and its accessible name says the same in words (Work Tracker 1644). Over the limit,
+  the hover card reads "5 of 4 max, over the limit". Over the limit, the count turns to a warning colour and
+  the column header says so, "Over work limit"; it never refuses a card.
 - **Column width**: a column is one slot wide, or two or three (its cog's **Width**); the slots share the board's
   width, so a wide column suits a busy stage.
 - **Column heads stand clear of the board's header**: 12 px of the board's surface sits between the header and the
@@ -408,7 +411,8 @@ Where each is set, so a setting lives with what it changes, never in one central
   - **Minimal**: the title (two lines at most) and nothing else, but a session vote's stepper during a vote.
   - **Detailed** (the default): a header of the **type chip** (its glyph and name on a tint of its colour), the
     number on its type's colour, the item's own colour dot (when it has one) and, at the end, the **priority** as signal bars with its name (Low one bar, Medium two, High three,
-    Urgent three in its red); the title (three lines); the project it sits under; two lines of its description;
+    Urgent three in its red); the title (three lines); the project it sits under; two lines of its description,
+    as plain words with its Markdown marks dropped and links reduced to their text (the same run the Inbox card shows);
     custom fields shown on cards, as name and value; up to four **label chips** (each in its label's colour, the
     same as in the card panel, "+2" for the rest); then a footer of **pills**: the start date ("From 1 Oct"), the
     due date, the estimate, checklist progress ("2/5", green when complete), comments and votes, with the
@@ -537,16 +541,56 @@ In Plan mode:
 - **Drag a card off the board** onto the canvas to leave a Plan card there; the item stays on the board too.
   **Drag a Plan card onto a board** to move its item to the end of the column it lands on; the Plan card goes
   away.
-- **Add a card**: each cell ends in a quiet **+ Add Card** ("Add Your First Card" on an empty board). It opens
-  the **Add a Card** menu (the shared anchored menu with an option list under a small "Add a Card" heading; a bottom
-  sheet titled "Add a Card" on a phone), in the board's own colours (the tab's theme: its column colour, border and
-  text, as the cells it opens from): a row per card type the board shows, each drawn as the header's chips draw
-  it (a small card in its colour with its glyph, [Card type chips](#card-type-chips)), its name, and under it "N
-  fields" (and "N custom"), spoken by its name alone; choosing one adds a card of it ("New task"...) at the end of the cell, in the cell's row
-  (taking the row's field). Under a type that holds [card templates](item-types.md#the-add-card-picker), each template
-  is a row of its own, indented, and choosing one adds the card filled in from it, in the same place. Arrow keys move between the rows as in every menu; Escape, a press anywhere
-  else (the canvas included, mouse, pen or touch) or a wheel or trackpad pan outside it closes it. There is no typed title: the new card opens at once in its panel with its title selected, so
-  typing names it (see **Open an item**).
+- <a id="card-entry"></a>**Add a card** (Work Tracker 1642): each cell ends in a quiet **+ Add Card** ("Add Your First
+  Card" on an empty board; a slot column's + in its head). A press on it, the board's **N** key or a
+  [card type chip](#card-type-chips)'s click opens a **title box** in its place at the foot of the cell, the caret
+  already in it, so the first key typed lands in the title. Typing in a row of cards works as Trello's, Asana's and
+  Linear's do: type, Enter, type the next, Escape to stop.
+  - **Look**: the box is a card's shape in the board's colours (its card colour, border and corners), a stripe of the
+    chosen type's colour down its left edge and "Card title" as its placeholder. Under the title, at the left, a
+    small **type chip** (the type's small card and its name, as the header's chips draw it; in a box narrower than
+    13rem, as a slot board's column draws it, only the small card, the name kept as its accessible name and as the title
+    of its hover card, "Switch the type, or start from a card template, before adding.", or for the plain label "The
+    type this board adds."); at the right an
+    **Open** button (an expand glyph, its hover card "Open in Full" over "Add it and open the whole card.
+    Shift+Enter.") and an **Add** button in the board's ink.
+  - **The default type** is the column's: the first type the board takes (in the project's order) whose Default
+    State is the column's status, else the first that uses the column's status, else the board's first type. A
+    chip's click starts with its own type. The box keeps the type picked while it stays open.
+  - **The type chip** switches the type before saving: it opens the **Add a Card** menu (below) hung from it, headed
+    "Card Type"; picking a type switches the box to it, picking a card template switches it to that type with the
+    template, the chip then naming both ("Bug · Crash"). On a board that takes one type and it has no templates the
+    chip is a plain label, not a button (there is nothing to pick). A card's type is still changed afterwards in its
+    panel, as ever.
+  - **Enter** (or **Add**) with a title adds the card at the end of the cell, in the cell's row (taking the row's
+    field), with that title and the picked template's values, and leaves the box open and empty in the same cell
+    with the caret in it, for the next title: typing five titles each followed by Enter makes five cards, in that
+    order. The card is not opened. Each is one card made: one undo step, one Card Created for automations, announced
+    ("Task added to To Do").
+  - **Shift+Enter** (or **Open**) with a title adds the card the same way, closes the box and opens the card in its
+    panel for more detail. With the box empty neither does anything (Open is disabled).
+  - **Escape** closes the box, dropping what is typed, and focus goes back to the Add Card button. **A press
+    anywhere else** closes it too, adding the card first when a title is typed, so nothing typed is lost.
+  - **An empty box makes no card.** A title of only spaces is empty. Add Card never leaves a blank "New task" card on
+    the board.
+  - The title is one line (a pasted line break becomes a space), up to the title's limit.
+  - **On a phone** the box works the same: the keyboard's return key adds the card and keeps the box (and the
+    keyboard) up for the next; the type chip's menu is the bottom sheet.
+  - Every cell takes it: a swimlane's cell (its row's field), a column over its work limit (the card is added and
+    its count turns amber, as any card does), a sorted board (the card lands where the sort puts it), a slot board.
+  - Only for someone who may add cards, an Editor or a Participant (the share roles' card rule); a Viewer sees no
+    Add Card.
+- **The Add a Card menu** (the title box's type chip, a card type chip with templates, a Gantt chart's **Add
+  Card**): the shared anchored menu with an option list under a small heading ("Card Type" from the title box, "Add
+  a Card" elsewhere; a bottom sheet on a phone), in the board's own colours (the tab's theme: its column colour,
+  border and text, as the cells it opens from): a row per card type the board shows, each drawn as the header's
+  chips draw it (a small card in its colour with its glyph, [Card type chips](#card-type-chips)), its name, and under
+  it [what the type is for](item-types.md#type-purpose) ("A piece of work with an owner and a due date"), never how
+  many fields it holds. Under a type that holds [card templates](item-types.md#the-add-card-picker), each template is
+  a row of its own, indented. Arrow keys move between the rows as in every menu; Escape, a press anywhere else (the
+  canvas included, mouse, pen or touch) or a wheel or trackpad pan outside it closes it. From a Gantt chart's Add
+  Card a choice adds the card and opens it in its panel, its title selected, so typing names it (see **Open an
+  item**).
 - <a id="card-type-chips"></a>**Card type chips**: the board's header holds, right after its title, a **chip per
   card type the board takes** (its Add Card types, in the project's order), so a card is one press or one drag away
   from the top of the page. Each chip is a small card drawn in its type's colour (a stripe of it down its left edge,
@@ -560,11 +604,12 @@ In Plan mode:
   until there is room again. Which they are is worked out from the room the header has after the title, never from
   their own width, so they never flip back and forth as they change. Each chip has a hover card, **Add a Task** (its type's name)
   over "Click to add one, or drag it onto the board.", and its accessible name is "Add a Task".
-  - **A click** (or Enter or Space on a focused chip) adds a card of the type at the end of the column of the type's
-    starting status (its Default State, as New {Type} uses) when the board has one, else the board's first column,
-    in the first row (taking that row's field), and opens it in its panel to be named, exactly as Add Card does.
-    For a type with [card templates](item-types.md#the-add-card-picker), the press opens the Add a Card menu hung from
-    the chip with that type alone (blank first, then its templates), and the card goes to that same place. The chip's
+  - **A click** (or Enter or Space on a focused chip) opens the [title box](#card-entry) of the type at the foot of the
+    column of the type's starting status (its Default State, as New {Type} uses) when the board has one, else the
+    board's first column, in the first row (taking that row's field), the column expanded first if collapsed and
+    brought into view, exactly as that cell's Add Card does but with the chip's type. For a type with
+    [card templates](item-types.md#the-add-card-picker), the press opens the Add a Card menu hung from the chip with
+    that type alone (blank first, then its templates), and the choice opens the same title box with it. The chip's
     hover card then reads "Click to start one from a template, or drag it onto the board."
   - **A drag** carries a card of the type: a small card in its colour and glyph, reading its new-card title ("New
     task"), follows the pointer, and over a board the cell under it opens the same placeholder a dragged card does
@@ -595,15 +640,27 @@ In Plan mode:
   it puts the caret at the end of its **title**; on a phone focus rests on the panel itself, so no keyboard rises.
   The type picker never takes the first focus. Tab moves on through the controls. **Cmd/Ctrl+Z** and redo work
   while it is open, outside its text fields ([Keyboard shortcuts](../008-canvas/canvas-and-palette.md#keyboard-shortcuts)).
-  - **A card just made opens at once**: one this person adds with **Add Card**, places from the palette into a
-    column, or makes with **New {Type}** in a card's Linked as sections opens in its panel, its
+  - **A card just made opens at once**: one this person drags from a card type chip or places from the palette into
+    a column, adds from a Gantt chart's **Add Card**, or makes with **New {Type}** in a card's Linked as sections
+    opens in its panel, its
     title ("New task") selected on a desktop so typing replaces it. Typing may start the moment the card is
     chosen, before its panel has opened: every character typed in between is kept and becomes the start of the
     title, in order (a Backspace takes the last one back), and none of it reaches the board's shortcuts. A keyboard
     composing text (an IME) or a shortcut with Ctrl, Cmd or Alt is left alone, and a phone, where the title takes no
     focus, holds nothing back. A card made by someone else, brought back by
-    undo or redo, duplicated, or made by a template or an agent is not opened. The card stays where it was
+    undo or redo, duplicated, or made by a template or an agent is not opened, nor is one added from the
+    [title box](#card-entry) with Enter (Shift+Enter opens it with the title typed). The card stays where it was
     placed.
+  - **Closed untouched, it was never added** (Work Tracker 1642): a blank card made by a chip drag, a palette drop
+    or a Gantt chart's **Add Card** whose panel closes (or another card opens) while it is still untouched is
+    removed, and its making is taken out of the undo history, so neither undo nor redo brings it back: as if it
+    had never been added. Untouched means nobody has written to it since it was made: no title typed, no field
+    changed, by this person, a collaborator, an agent or a rule. A card with a title typed, or one anyone else
+    changed while it was open, stays. A card from a card template keeps what the template gave it and stays, as
+    does one made with **New {Type}** (it is already linked where it was asked for). Card Created has already
+    happened by then: its rules ran and it was counted (`Plan` · `Added` · the type), so the removal is counted
+    too, `Plan` · `Removed` · `UntouchedCard`, the matching discard. The removal is a quiet delete, not a step of
+    its own.
   - **Look**: a thin band of the card type's colour across the panel's top edge (lifted on the dark chrome as
     the type stripes are), then a slim header with no rule under it, then the title, large (22 px, semibold),
     a click away from editing. A long title wraps, up to **three lines**, then scrolls within them; a short one takes one
@@ -778,6 +835,13 @@ In Plan mode:
   - **Details panel** on the right: the fields in no tab, as label and value rows (Status first, as a coloured
     picker), then **Created by** and **Last edited by** (each with when), each with the person's disc (initials on
     their colour) beside their name.
+  - **A built-in value its type doesn't offer** (a Priority an agent or Plan AI wrote before Work Tracker 1616 made them
+    add the field first, or one kept from a type the card had before) is a Details row too, after the type's own. Under
+    its value a muted line says "Not a {Type} field" ("Not an Action field" before a vowel), and for an Editor a small
+    text button beside it, **Add to {Type}**, turns that built-in field on for the card type (one card type write, one
+    undo step, as Card Types' Add Field does). Nothing on any card is moved or rewritten: every card of the type keeps
+    the value it holds under that field, and they all show in the type's fields, the Filter widget, sort and swimlanes
+    at once. A Participant and a Viewer see the line without the button.
   - **On a phone** it is a sheet of one column, as tall as a sheet goes (85% of the screen): the title, then a tab bar whose first tab is
     **Details** (the side panel's fields), then the type's tabs.
 - **Vote**: during the tab's session vote each card the board shows has the vote's stepper in its corner; the
@@ -853,7 +917,7 @@ dragged, on a desktop (a mouse, pen or trackpad).
 With focus on a card: arrow keys move focus between cards; Enter opens the item; **Shift+Left/Right** moves the
 card to the previous or next column; **Shift+Up/Down** moves it within the column (on a sorted board it moves nothing
 and says why); Delete moves it to the
-Trash, focus going on to the next card in its cell (else the one before; a cell left empty hands it to the nearest card on the board, the next in reading order, else the one before); **N** opens the Add a Card menu for the card's cell; the context-menu key opens the card's menu. Every move is announced ("#12 moved to In Progress,
+Trash, focus going on to the next card in its cell (else the one before; a cell left empty hands it to the nearest card on the board, the next in reading order, else the one before); **N** opens the [title box](#card-entry) in the card's cell; the context-menu key opens the card's menu. Every move is announced ("#12 moved to In Progress,
 position 2 of 4").
 
 **Shift+Space** adds the focused card to the selection or takes it out ([Several cards at once](#several-cards-at-once)).

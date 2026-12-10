@@ -22,6 +22,7 @@ import {
   PUSH_ROWS,
   readAccountToggle,
   DATA_EXPORT_CATEGORY,
+  EXTENSION_CATEGORY,
   type AccountToggle,
 } from '@liveworkspace/settings/account';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
@@ -67,6 +68,9 @@ export interface AccountSection {
   // account. A host without an account (a guest, a workbench, a self-hosted editor) hands none.
   renderTokens?: () => ReactNode;
   renderDataExport?: () => ReactNode;
+  // Settings › Browser Extension (liveworkspace/docs/specs/010-site/site.md "Settings"): the extension signposted,
+  // with Add to Chrome and its help article, drawn here (accountPanels) for a signed-in account.
+  renderExtension?: () => ReactNode;
   // The Subscription category (liveworkspace/docs/specs/019-subscription/subscription.md "What people see"): how it
   // reaches the subscription service, for a signed-in account. Listed only with Pro on in the build; a host without
   // an account, or one that hands none, lists no such category.
@@ -128,6 +132,7 @@ export const ACCOUNT_CATEGORY_IDS = [
   'calls',
   'ai',
   'data',
+  'extension',
   'tokens',
 ] as const satisfies readonly SettingsTileId[];
 // The ones the rail lists under Developers rather than Account.
@@ -140,8 +145,8 @@ export function accountCategoryTile(id: AccountCategoryId): ReactNode {
 }
 
 /** The account's categories, by their own ids (the panel prefixes them `account:`), in the order they are listed:
- *  Profile, Subscription (with Pro on), Notifications, Privacy, Accessibility, Calls (with a host that lists Spaces), AI and Your Data (the rail’s
- *  Account), then API Tokens (its Developers). */
+ *  Profile, Subscription (with Pro on), Notifications, Privacy, Accessibility, Calls (with a host that lists Spaces), AI, Your Data and
+ *  Browser Extension (the rail’s Account), then API Tokens (its Developers). */
 export function accountCategories(section: AccountSection): SettingsCategory[] {
   const {
     all,
@@ -150,6 +155,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
     renderCalls,
     renderTokens,
     renderDataExport,
+    renderExtension,
     emails = true,
   } = section;
   const toggle = (rows: readonly AccountToggle[], heading?: string) =>
@@ -264,6 +270,24 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
       label: DATA_EXPORT_CATEGORY.label,
       icon: accountCategoryTile('data'),
       rows: [data],
+    });
+  }
+  if (renderExtension) {
+    categories.push({
+      id: 'extension',
+      label: EXTENSION_CATEGORY.label,
+      icon: accountCategoryTile('extension'),
+      rows: [
+        {
+          kind: 'custom',
+          key: 'browserExtension',
+          label: EXTENSION_CATEGORY.label,
+          description: EXTENSION_CATEGORY.description,
+          keywords: EXTENSION_CATEGORY.keywords,
+          section: EXTENSION_CATEGORY.label,
+          render: renderExtension,
+        },
+      ],
     });
   }
   const tokens: SettingsRow | null = renderTokens

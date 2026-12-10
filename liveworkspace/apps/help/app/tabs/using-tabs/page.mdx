@@ -25,13 +25,11 @@ export const metadata = helpMetadata({
 
 A <Noun /> is a collection of **tabs**. A new <Noun /> usually starts with one tab, and you add more whenever a piece of work deserves its own space. The tab bar sits along the bottom of the editor, and the active tab fills the area above it.
 
-<AppNote app="livediagram,livehuddle">
-  A <Noun /> is not a single page: each tab has its own elements, layout, theme, and background.
-</AppNote>
+<NotFor app="liveplanner">
 
-<AppNote app="livedocuments,livedesign">
-  Each tab has its own pages, elements, layout, theme, and background.
-</AppNote>
+<ForApps app="livediagram,livehuddle">A <Noun /> is not a single page. </ForApps>Each tab has its own <Per livedocuments="pages, elements" livedesign="pages, elements" all="elements" />, layout, theme, and background.
+
+</NotFor>
 
 <AppNote app="liveplanner">
   Each tab holds exactly one thing: a **Board** of cards in columns, a **Sheet** of cells and
@@ -106,17 +104,13 @@ Press the **+** button at the end of the tab bar, or run **Create New Tab** from
 
 - is named `Tab 2`, `Tab 3` and so on, after the number of tabs in the <Noun />;
 - takes the theme, background and font of the tab you were on, so it matches the work around it;
-- starts on its own start, so you can begin from a template or close it to keep the tab blank.
+- starts on its own start<ForApps app="livedocuments,livedesign"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
 
 <AppNote app="livediagram">
   It opens in the same mode as the tab you were on: made from a Workshop tab it is a Workshop tab,
   and from a Draw tab a Draw tab. It starts on that mode's own start, such as **Start Drawing** or
   **Start a Workshop**.
 </AppNote>
-
-<AppNote app="livedesign">It starts on **Start Designing**.</AppNote>
-
-<AppNote app="livedocuments">It starts on **Start Making Pages**.</AppNote>
 
 <AppNote app="livehuddle">
   It starts on **Start a Space**, with an [Avatar Pad](/help/palette/avatar-pads/) where people
@@ -138,11 +132,11 @@ Tabs start with default names like `Tab 1` and `Tab 2`, and you can rename any o
 - **Double-click** the active tab's name to edit it inline. Enter or clicking away saves, Escape cancels, and an empty name keeps the old one.
 - **Rename** in the tab menu (and **Rename Tab** in the command palette) opens the same editor.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  **Auto-rename on first edit:** while a tab still has its default name, editing the label of its
-  first element renames the tab to match. This only happens once, so later edits leave a renamed tab
-  alone.
-</AppNote>
+<NotFor app="liveplanner">
+
+**Auto-rename on first edit:** while a tab still has its default name, editing the label of its first element renames the tab to match. This only happens once, so later edits leave a renamed tab alone.
+
+</NotFor>
 
 Tab names are capped at **60 characters**. Runs of spaces and line breaks collapse to one, and anything longer is cut at the last whole word with an ellipsis, so a paragraph typed into a sticky can't turn into an unreadable tab.
 
@@ -158,10 +152,11 @@ Drag a tab up off the bar to the **right edge** of the screen instead, and it op
 
 Click the **⋯** button on the active tab, or right-click any tab (which switches to it first), to open its menu. On a phone it opens as a sheet from the bottom of the screen.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  Right-clicking an empty spot on the <Noun /> opens the same menu, with **Paste** moved to a row of
-  its own at the top.
-</AppNote>
+<NotFor app="liveplanner">
+
+Right-clicking an empty spot on the <Noun /> opens the same menu, with **Paste** moved to a row of its own at the top.
+
+</NotFor>
 
 Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** (greyed out until you have copied something), **Side by Side** (on a large enough window; **Close Side by Side** while two tabs are open), **Lock Tab** and **Delete**. Below them, everything else is a full-width row, in groups split by a line:
 
@@ -171,11 +166,6 @@ Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** 
 <AppNote app="livediagram">
   When the open tab has a shape with words on it, a **Make Plan Cards** row sits above **Clear**
   ([Make Plan Cards](/help/collaboration/make-plan-cards/)).
-</AppNote>
-
-<AppNote app="liveplanner">
-  A Board tab also has **View As Diagram** above **Clear** ([View As
-  Diagram](/help/collaboration/view-as-diagram/)).
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -196,25 +186,21 @@ Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** 
   There is no row for adding the tab to another plan: a tab belongs to one plan (see below).
   **Import…** opens the [Import dialog](/help/tabs/import-tabs/): a CSV into a Board or Sheet tab, a
   tab's JSON, or a board from Trello, Asana, Jira or Linear. **Clear** empties the tab after a
-  confirmation (Undo brings it back).
+  confirmation (Undo brings it back). A Board tab also has **View As Diagram** above **Clear**
+  ([View As Diagram](/help/collaboration/view-as-diagram/)).
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  To tidy a tab's layout, search for **Auto Layout** or **Auto-align** in the [command
-  palette](/help/search-panel/the-search-panel/command-palette/). See [Cleaning Up a
-  Tab](/help/tabs/tab-cleanup/).
-</AppNote>
+<NotFor app="liveplanner">
 
-<AppNote app="livediagram">
-  In Diagram mode you can also press **Tidy** in the bottom-right corner. The [session
-  tools](/help/collaboration/session-tools/) (timer, vote and poll) are not in this menu: they have
-  their own buttons in the bottom bar.
-</AppNote>
+To tidy a tab's layout, search for **Auto Layout** or **Auto-align** in the [command palette](/help/search-panel/the-search-panel/command-palette/). See [Cleaning Up a Tab](/help/tabs/tab-cleanup/).<ForApps app="livediagram"> In Diagram mode you can also press **Tidy** in the bottom-right corner.</ForApps>
 
-<AppNote app="livehuddle">
-  The [session tools](/help/collaboration/session-tools/) are not in this menu: a Timer or Stopwatch
-  is a piece you place in a room.
-</AppNote>
+</NotFor>
+
+<ForApps app="livediagram,livehuddle">
+
+The [session tools](/help/collaboration/session-tools/)<ForApps app="livediagram"> (timer, vote and poll)</ForApps> are not in this menu<Per livediagram=": they have their own buttons in the bottom bar" livehuddle=": a Timer or Stopwatch is a piece you place in a room" all="" />.
+
+</ForApps>
 
 <AppNote app="livediagram">
   <Figure caption="The tab menu: quick actions along the top, then full-width rows for folders and canvases, and content.">
@@ -254,17 +240,17 @@ Choose **Delete** in the tab menu. The tab goes straight away, and **Undo** brin
 - Links on other tabs that pointed at the deleted tab are removed with it.
 - If the tab is also in another <Noun />, it is only removed from this one.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-  A [locked tab](/help/tabs/locking-tabs/) can't be deleted until you unlock it.
-</AppNote>
+<NotFor app="livehuddle">
+
+A [locked tab](/help/tabs/locking-tabs/) can't be deleted until you unlock it.
+
+</NotFor>
 
 <AppNote app="liveplanner">
   Delete asks first only when it does something Undo can't take back: a [form](/help/plan/forms/)'s
   tab deletes the form's link with it, and a board or sheet that forms send their responses to stops
   them taking responses. Links on other tabs are not mentioned in liveplanner.
-</AppNote>
 
-<AppNote app="liveplanner">
   **Tabs in more than one plan.** A tab belongs to one plan. Tabs used to be addable to another plan
   from the tab menu, but a plan's tabs show its cards, and a card is kept in the plan it came from,
   so a tab carried into another plan couldn't take its cards with it. Tabs that were already shared
@@ -292,29 +278,29 @@ Each tab also carries its own menu of actions, covered in their own guides:
 - **[Connected Files](/help/tabs/connected-files/)** adds a tab that opens a file from any liveworkspace app: a plan, a document, a design or another <Noun />.
 - **[Importing](/help/tabs/import-tabs/)** and **[Exporting](/help/tabs/export-tabs/)** move a tab's contents in and out as a file.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  **[Cleaning Up a Tab](/help/tabs/tab-cleanup/)** tidies a tab's layout in one click.
-</AppNote>
+<NotFor app="liveplanner">
 
-<AppNote app="livediagram,livedesign">
-  **[Linking Across Tabs](/help/tabs/linking-tabs/)** turns any element into a jump point to another
-  tab.
-</AppNote>
+**[Cleaning Up a Tab](/help/tabs/tab-cleanup/)** tidies a tab's layout in one click.
 
-<AppNote app="livediagram,livedocuments,livehuddle">
-  **[Add a Tab to Another <Noun capital />
-  ](/help/tabs/add-to-document/)** shares a tab into a different <Noun />: it is the same tab in
-  both places, not a copy, so edits appear everywhere it lives.
-</AppNote>
+</NotFor>
 
-<AppNote app="livedesign">
-  **[Add a Tab to Another Design](/help/tabs/add-to-design/)** shares a tab into a different design:
-  it is the same tab in both places, not a copy, so edits appear everywhere it lives.
-</AppNote>
+<ForApps app="livediagram,livedesign">
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-  **[Locking a Tab](/help/tabs/locking-tabs/)** makes a whole tab read-only.
-</AppNote>
+**[Linking Across Tabs](/help/tabs/linking-tabs/)** turns any element into a jump point to another tab.
+
+</ForApps>
+
+<NotFor app="liveplanner">
+
+**<Per livedesign={<a href="/help/tabs/add-to-design/">Add a Tab to Another Design</a>} all={<a href="/help/tabs/add-to-document/">Add a Tab to Another <Noun capital /></a>} />** shares a tab into a different <Noun />: it is the same tab in both places, not a copy, so edits appear everywhere it lives.
+
+</NotFor>
+
+<NotFor app="livehuddle">
+
+**[Locking a Tab](/help/tabs/locking-tabs/)** makes a whole tab read-only.
+
+</NotFor>
 
 <Tip>
   A shared reference tab such as a glossary can live in more than one <Noun /> at once with Add to

@@ -241,9 +241,9 @@ describe('<ExplorerPanel>', () => {
     expect(screen.queryByRole('heading', { name: 'Most Used' })).toBeNull();
   });
 
-  it('says No plans yet once, under no heading, with nothing opened at all', async () => {
+  it('says No files yet once, under no heading, with nothing opened at all', async () => {
     renderPanel(createFakeIndex({ items: [] }));
-    expect(await screen.findByText('No plans yet')).toBeTruthy();
+    expect(await screen.findByText('No files yet')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Recent' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Most Used' })).toBeNull();
   });
@@ -493,16 +493,20 @@ describe('<ExplorerPanel>', () => {
     });
   });
 
-  // AA for its small text: the unpressed option sits on the group's slate-100, where slate-500 read 4.3:1.
-  it("reads the app filter's unpressed option at AA on its slate-100 group", () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    const group = screen.getByRole('group', { name: 'Show' });
-    expect(group.className.split(' ')).toContain('bg-slate-100');
-    for (const option of within(group).getAllByRole('button')) {
-      if (option.getAttribute('aria-pressed') === 'true') continue;
-      expect(option.className.split(' ')).not.toContain('text-slate-500');
-      expect(option.className.split(' ')).toContain('text-slate-600');
-    }
+  // Owner, 2026-12-09: no app filter. The panel lists every app's items, each with its mark, and draws no toggle.
+  it('lists every app’s items in My Work, each with its mark, and draws no app filter', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' })],
+    });
+    renderPanel(index);
+    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
+    expect(await screen.findByText('Item 1')).toBeTruthy();
+    expect(await screen.findByText('Flow')).toBeTruthy();
+    for (const c of index.calls.filter((c) => c.method === 'listItems'))
+      expect(c.args[0]).not.toHaveProperty('app');
+    expect(document.querySelector('[data-app-mark="livediagram"]')).toBeTruthy();
+    expect(document.querySelector('[data-app-mark="liveplanner"]')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
   });
 
   it('has no Open Page: every section stays in the panel', () => {
@@ -624,7 +628,6 @@ describe("the panel's Offline", () => {
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'l1' }));
     // Never a link out of the editor: the Explorer page is not asked for.
     expect(onOpenExplorer).not.toHaveBeenCalled();
-    // Offline holds only this app's items: no app filter.
     expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
   });
 
@@ -1016,13 +1019,13 @@ describe("the panel's Offline", () => {
     expect(remove).not.toHaveBeenCalled();
   });
 
-  it('never says No plans yet while this browser keeps opened ones, and leaves the open one out', async () => {
+  it('never says No files yet while this browser keeps opened ones, and leaves the open one out', async () => {
     renderPanel(createFakeIndex({ items: [] }), {
       thisBrowser: host({ items: [local('l1', 'Kept here', { lastOpenedAt: 2_000 })] }),
     });
     const grid = await screen.findByRole('list', { name: 'Recent' });
     expect(within(grid).getByText('Kept here')).toBeTruthy();
-    expect(screen.queryByText('No plans yet')).toBeNull();
+    expect(screen.queryByText('No files yet')).toBeNull();
     cleanup();
     // The open one is the only one: nothing else, as for the index's.
     renderPanel(createFakeIndex({ items: [] }), {
@@ -1030,7 +1033,7 @@ describe("the panel's Offline", () => {
       currentId: 'l1',
     });
     expect(await screen.findByText('Nothing else yet')).toBeTruthy();
-    expect(screen.getByText('The other plans you open will gather here.')).toBeTruthy();
+    expect(screen.getByText('The other files you open will gather here.')).toBeTruthy();
   });
 });
 
@@ -1072,8 +1075,8 @@ describe('<ExplorerPanel> Inbox filter', () => {
     expect(select.value).toBe('waiting');
   });
 
-  // Work Tracker 1404 (owner, 2026-11-24): the Inbox lists every app's rows whatever the app filter, each with the
-  // logo of the app it opens, has no app filter of its own, and the rail's badge counts what it lists.
+  // Work Tracker 1404 (owner, 2026-11-24): the Inbox lists every app's rows, each with the logo of the app it opens,
+  // and the rail's badge counts what it lists.
   it("lists every app's rows under This App, each with its app's logo, and counts them all", async () => {
     const index = createFakeIndex({ items: [] });
     const mine = (app: 'liveplanner' | 'livediagram' | 'livedocuments', id: string) => ({
@@ -1103,9 +1106,7 @@ describe('<ExplorerPanel> Inbox filter', () => {
       mine('livediagram', 'a2'),
       mine('livedocuments', 'a3'),
     );
-    renderPanel(index, { viewerId: 'user_me', filter: 'app' });
-    // The app filter is on This App, as the other sections show it.
-    expect(screen.getByRole('group', { name: 'Show' })).toBeTruthy();
+    renderPanel(index, { viewerId: 'user_me' });
     fireEvent.click(await within(rail()).findByRole('button', { name: 'Inbox (3)' }));
     const list = await screen.findByRole('listbox', { name: /^Inbox/ });
     const rows = await within(list).findAllByRole('option');
@@ -1113,7 +1114,7 @@ describe('<ExplorerPanel> Inbox filter', () => {
     expect(
       rows.map((r) => r.querySelector('[data-app-mark]')?.getAttribute('data-app-mark')).sort(),
     ).toEqual(['livediagram', 'livedocuments', 'liveplanner']);
-    // The read named no app, and the Inbox draws no app filter.
+    // The read named no app, and nothing draws an app filter.
     const asked = index.calls.filter((c) => c.method === 'inbox');
     expect(asked.length).toBeGreaterThan(0);
     for (const c of asked) expect(c.args[0]).toEqual({});

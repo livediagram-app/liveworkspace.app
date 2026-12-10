@@ -18,7 +18,9 @@ import { track } from '@/lib/telemetry';
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => false,
 }));
-vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({ useCanvasLayerInsets: () => ({}) }));
+vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({
+  useCanvasLayerInsets: () => ({ insets: { top: 0, bottom: 0, left: 0, right: 0 }, band: null }),
+}));
 vi.mock('@/components/plan/CanvasCover', () => ({
   CanvasCover: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -309,7 +311,7 @@ describe('SessionPage: Sprint Review', () => {
   it('Session Settings offers the Done Range and Presenter', () => {
     mount({ mayEdit: true });
     fireEvent.click(screen.getByRole('button', { name: 'Session Settings' }));
-    expect(screen.getByRole('group', { name: 'Done range' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Done Range' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Presenter' })).toBeTruthy();
   });
 

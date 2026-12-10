@@ -1,4 +1,5 @@
 import { STORAGE_KEY as USER_PREFERENCES_STORAGE_KEY } from '@/lib/user-preferences';
+import { firstTouchBootScript } from '@liveworkspace/attribution';
 import { silentSignInBootScript, silentCookiesForHint } from '@liveworkspace/auth-client/silent';
 import { SIGNED_IN_HINT_COOKIE } from '@livedesign/api-schema';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -74,3 +75,13 @@ export const SILENT_SIGN_IN_BOOT_SCRIPT = trustedConstant(
     skipPaths: SILENT_SIGN_IN_SKIP_PATHS,
   }),
 );
+
+// Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): a browser's
+// first landing here (a share link, an embed opened in its own tab, /join, /new) kept in its first-touch cookie, under
+// the same consent as telemetry. Before the silent sign-in, which can bounce the page away from its address. Empty
+// when the build's telemetry is off.
+const FIRST_TOUCH = firstTouchBootScript({
+  enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
+  preferencesKey: USER_PREFERENCES_STORAGE_KEY,
+});
+export const FIRST_TOUCH_BOOT_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;

@@ -251,7 +251,7 @@ function FurnitureDrawingView({
   const planH = across && plan ? element.width : element.height;
   // A Long Table (office.md "Long Table") is drawn for its box at its facing.
   const art = isLongTable(element)
-    ? longTableArt(planW, planH, facing)
+    ? longTableArt(planW, planH, facing, element.openHead === true)
     : seating
       ? FURNITURE_ART[kind]
       : // A Tree draws its species (office.md "Tree species").

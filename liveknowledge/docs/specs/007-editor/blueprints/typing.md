@@ -10,8 +10,7 @@ unchanged here; where a line names a card, read an article.
 
 ## Performance and limits
 
-- An article whose writing is not mounted has no `ArticleEditorHandle`: `pageWriting` (exports) and `pageWritingBars` (slide
-  thumbnails, Contents, the Map) fall back to `estimateArticle`'s ops for its page (`estimatedPageOps`,
+- An article whose writing is not mounted has no `ArticleEditorHandle`: `pageWriting` (exports) falls back to `estimateArticle`'s ops for its page (`estimatedPageOps`,
   `lib/article/article-estimate-cache.ts`, cached per writing object and flow), the bars drawn one per estimated line;
   in the browser the estimate takes a measure (`canvasTextMeasure`, `lib/article/canvas-text-measure.ts`: an
   `OffscreenCanvas` (else a page canvas) 2D context's `measureText` in the block's CSS font, widths kept per font and
@@ -83,8 +82,7 @@ unchanged here; where a line names a card, read an article.
   - `EditorViewHeader` (memo) and `EditorViewFooter` (`withStableEventProps`) in `editor-view-bars.tsx`: the header
     from slices; the tab bar's `tabs` compared by `sameTabsForBar` (a tab whose only change is its
     `elements` or `articles` is the same tab to the bar).
-  - The hosts are made once at module scope in `EditorView.tsx` (`TAB_DIALOGS`, `COLLABORATORS`, `PRESENTATION`,
-    `MODALS`, `TOURS`, `START_PANELS`), so the view's render passes them over. `EditorTabDialogs`, `CollaboratorsHost`,
+  - The hosts are made once at module scope in `EditorView.tsx` (`TAB_DIALOGS`, `COLLABORATORS`, `MODALS`), so the view's render passes them over. `EditorTabDialogs`, `CollaboratorsHost`,
     `EditorModals`, `EditorAnchoredPopovers` and `EditorElementDialogs` read only whether one of theirs is open and
     mount their `Open…` body (which reads EditorContext) only then; `EditorContextMenuHost` reads the menu's mode and
     `isReadOnly`; `EditorStartPanels` reads the tab's id, name, whether it has content and `templateStartShownOf`.
@@ -106,8 +104,8 @@ unchanged here; where a line names a card, read an article.
     - `QuickStyleHost` and `EditorFindHost` read their `deps` from the store (`useEditorChromeLatest`), compared by
       `sameDepsButWriting`: the same handlers by name, the same data, the active tab the same but for its writing.
       Find, while open, renders for every change, as its matches read the writing. The hook says `'use no memo'`:
-      compiled, the React Compiler kept its first `store.get()` and the Quick Style bar never showed (the
-      `quick-style-panel` smoke specs catch it; unit tests run uncompiled).
+      compiled, the React Compiler kept its first `store.get()` and a fork toolbar never showed (Work Tracker 946;
+      unit tests run uncompiled).
     - `ModifierHint` is memoised, `LandscapeBarsHandle` sits behind `withStableEventProps`, and the editor's
       `NewVersionPrompt` is made once (`EditorNewVersionPrompt`), asking the store whether edits are unsaved.
   - Still rendering on a typing commit, each reading the document: the canvas (`CanvasView`, its pages and each

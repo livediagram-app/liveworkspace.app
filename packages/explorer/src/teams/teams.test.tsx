@@ -590,11 +590,11 @@ describe('a team’s view', () => {
     expect(
       within(linkCard()).getByRole<HTMLInputElement>('textbox', { name: 'Join link' }).value,
     ).toBe('https://liveworkspace.app/join?token=abc');
-    fireEvent.click(within(linkCard()).getByRole('button', { name: 'Copy' }));
+    fireEvent.click(within(linkCard()).getByRole('button', { name: 'Copy Link' }));
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith('https://liveworkspace.app/join?token=abc'),
     );
-    expect(await screen.findByText('Link copied.')).toBeTruthy();
+    expect(await screen.findByText('Link copied')).toBeTruthy();
     // The header's Copy Link copies the same link.
     fireEvent.click(screen.getByRole('button', { name: 'Copy Link' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));

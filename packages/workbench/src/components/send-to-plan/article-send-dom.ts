@@ -10,6 +10,7 @@ import type { PlanSend } from '@liveworkspace/index-client';
 import { parseInert } from '@liveworkspace/trusted-types';
 import { sendFromHere } from './send-to-plan-entry';
 import { sendWordsToDiagram } from '../send-to-diagram/send-to-diagram-entry';
+import { sentEmbedOf } from './sent-embed-entry';
 import { chipWords, openSentCard } from './SentChip';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -107,19 +108,72 @@ export function sentChipDom(sends: readonly PlanSend[]): HTMLButtonElement {
   return button;
 }
 
-/** What an article send names: the block the words are in (its id, the link's place) and the words. */
-export type ArticlePick = { blockId: string; text: string };
+/** What an article send names: the block the words start in (its id, the link's place), the words, and the block
+ *  they end in (where what the send made is embedded back, sent-embed-entry.ts; the start's when absent). */
+export type ArticlePick = { blockId: string; text: string; lastBlockId?: string };
 
-/** Opens the picker for the words picked in an article (or its block's when none are); nothing without words. */
-export function sendArticleWords(pick: ArticlePick | null): void {
-  if (!pick || !pick.text.trim()) return;
-  sendFromHere('text', 'words', [{ elementId: pick.blockId, text: pick.text }]);
+/** A writing's document, as the end of the words is read in it. */
+export type PickDoc = {
+  readonly content: { readonly size: number };
+  resolve(pos: number): {
+    readonly depth: number;
+    readonly parentOffset: number;
+    node(depth: number): { readonly attrs: { readonly [attr: string]: unknown } };
+  };
+};
+
+// The furthest a walk back from a block's start looks for the block before it: past the opening of the block's nested
+// list, its item and its paragraph, and the boundary between the two.
+const END_WALK_MAX = 8;
+
+const blockIdAt = (doc: PickDoc, pos: number): string | null => {
+  const $p = doc.resolve(Math.max(0, Math.min(pos, doc.content.size)));
+  const id = $p.depth > 0 ? $p.node(1).attrs.id : null;
+  return typeof id === 'string' && id ? id : null;
+};
+
+/**
+ * The top-level block words picked from `startId` end in, their end at `to`: words that end before the first
+ * character of a later block (a triple-click reaches the next block's start) end in the block before it.
+ */
+export function endBlockOf(doc: PickDoc, to: number, startId: string): string {
+  const at = Math.max(0, Math.min(to, doc.content.size));
+  const endId = blockIdAt(doc, at);
+  if (!endId || endId === startId || doc.resolve(at).parentOffset > 0) return endId ?? startId;
+  for (let pos = at - 1, steps = 0; pos >= 0 && steps < END_WALK_MAX; pos--, steps++) {
+    const id = blockIdAt(doc, pos);
+    if (id && id !== endId) return id;
+  }
+  return endId;
 }
 
-/** Send to Diagram's picker for the words picked (liveworkspace/docs/specs/004-index/send-to-diagram.md). */
-export function sendArticleWordsToDiagram(pick: ArticlePick | null, label?: string): void {
+/** Opens the picker for the words picked in an article (or its block's when none are); nothing without words. In a
+ *  writing whose app embeds what a send made (`flow`), the send's file goes under the words' last block. */
+export function sendArticleWords(pick: ArticlePick | null, flow?: string): void {
   if (!pick || !pick.text.trim()) return;
-  sendWordsToDiagram({ elementId: pick.blockId, text: pick.text, ...(label ? { label } : {}) });
+  sendFromHere(
+    'text',
+    'words',
+    [{ elementId: pick.blockId, text: pick.text }],
+    undefined,
+    sentEmbedOf(flow, pick.lastBlockId ?? pick.blockId),
+  );
+}
+
+/** Send to Diagram's picker for the words picked (liveworkspace/docs/specs/004-index/send-to-diagram.md), named after
+ *  `label` when given, embedded back as sendArticleWords' is. */
+export function sendArticleWordsToDiagram(
+  pick: ArticlePick | null,
+  { label, flow }: { label?: string; flow?: string } = {},
+): void {
+  if (!pick || !pick.text.trim()) return;
+  const onSent = sentEmbedOf(flow, pick.lastBlockId ?? pick.blockId);
+  sendWordsToDiagram({
+    elementId: pick.blockId,
+    text: pick.text,
+    ...(label ? { label } : {}),
+    ...(onSent ? { onSent } : {}),
+  });
 }
 
 let markCount = 0;

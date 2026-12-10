@@ -320,7 +320,7 @@ export const exportAll = defineVerb({
       .describe('The knowledgebase: a name, id prefix or liveknowledge URL'),
     dir: z.string().optional().describe('The folder to write its Markdown to'),
     all: z.boolean().optional().describe('Every knowledgebase, as --format says'),
-    to: z.string().optional().describe('With --all: the directory to write to'),
+    to: z.string().optional().describe('The directory to write to (the same as <dir>)'),
     format: z
       .string()
       .default('json')

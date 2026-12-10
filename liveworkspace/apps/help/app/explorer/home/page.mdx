@@ -11,55 +11,34 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="explorer/home" title="Home" description="What you were last on, your pins, and widgets you arrange, on one page." categoryTitle="Explorer" categorySlug="explorer">
 
-**Home** is the page the [Explorer](/explorer) opens on, and the first row of its sidebar. It answers the question you bring back with you, on one screen: **what was I working on?**
+**Home** is the page the [Explorer](/explorer) opens on, and the first row of its sidebar. It answers the question you bring back with you, on one screen: **what was I working on?**<NotFor app="livehuddle"> The [Inbox](/help/explorer/activity/) sits right below it in the sidebar.</NotFor>
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign,liveknowledge">
-  The [Inbox](/help/explorer/activity/) sits right below it in the sidebar.
-</AppNote>
+Home opens with a greeting across the top of the page. Under it, two pills say how many <Noun plural /> you have across My Work and your teams and whether anything waits in your **Inbox**; click one to go there.<ForApps app="liveplanner"> A pill shows once its count has arrived, so it never says "0 plans" while your plans are loading.</ForApps> The search field sits right there in the greeting, with **New <Noun capital />** inside it, so the first screen always offers a way to find something or start something. **Start a Project**, under **What you can make**, opens liveworkspace.app, where one press makes a whole project's files across the apps (a canvas and a plan, say) in a new folder, each one connected to the others.
 
-Home opens with a greeting across the top of the page. Under it, two pills say how many <Noun plural /> you have across My Work and your teams and whether anything waits in your **Inbox**; click one to go there. The search field sits right there in the greeting, with **New <Noun capital />** inside it, so the first screen always offers a way to find something or start something. With **<AllLabel />** chosen, the tiles come from every app, and **Start a Project** beside their heading opens liveworkspace.app, where one press makes a whole project's files across the apps (a canvas and a plan, say) in a new folder, each one connected to the others.
+<NotFor app="livedesign,livehuddle,liveknowledge">
 
-<AppNote app="livediagram">
-  Beside the search field on a wide screen (below it on a smaller one), tiles for a **Flowchart**, a
-  **Mind Map**, a **Whiteboard** and a **Workshop** each start a new canvas from that template.
-</AppNote>
+Beside the search field on a wide screen (below it on a smaller one), tiles for <Per livediagram={<>a <strong>Flowchart</strong>, a <strong>Mind Map</strong>, a <strong>Whiteboard</strong> and a <strong>Workshop</strong></>} liveplanner={<>a <strong>Board</strong>, a <strong>Sheet</strong>, a <strong>Dashboard</strong> and a <strong>Form</strong></>} livedocuments={<>an <strong>Article</strong>, a <strong>Slide Deck</strong>, an <strong>Infographic</strong> and a <strong>Poster</strong></>} all="each kind of work" /> each open <Per livediagram="the templates for that kind of canvas" liveplanner={<><strong>Start Planning</strong> on that kind</>} livedocuments="the templates for that kind of document" all="the templates for that kind" />, so you can pick <Per liveplanner="a template" all="one" /> or start blank. Nothing is made until you pick, and Back returns you to Home.<ForApps app="liveplanner"> On a wide screen a Board, a Sheet, a Dashboard and a Form fan out beside the search field: a glimpse of what a plan can hold.</ForApps>
 
-<AppNote app="livedocuments">
-  Beside it on a wide screen (below it on a smaller one), tiles for an **Article**, a **Slide
-  Deck**, an **Infographic** and a **Poster** each start a new document from that template.
-</AppNote>
+</NotFor>
 
-<AppNote app="livedesign">
-  Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,
-  **Logo**, **App Wireframe**, **Web Wireframe** and **Photo**: click one to start that kind of
-  design. With **
-  <AllLabel />
-  ** chosen, it shows one tile per app instead, with **Start a Project** to begin a project across
-  the apps.
-</AppNote>
-
-<AppNote app="liveknowledge">
-  Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,
-  **Company Wiki**, **Team Handbook**, **Engineering Handbook** and **Runbooks**: click one to start
-  a knowledgebase built to that structure.
+<AppNote app="livedesign,liveknowledge">
+  Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,{' '}
+  <Per
+    livedesign={<><strong>Logo</strong>, <strong>App Wireframe</strong>, <strong>Web Wireframe</strong> and <strong>Photo</strong>: click one to see the templates for that kind of design</>}
+    liveknowledge={<><strong>Company Wiki</strong>, <strong>Team Handbook</strong>, <strong>Engineering Handbook</strong> and <strong>Runbooks</strong>: click one to see the structures for that kind of knowledgebase</>}
+    all=""
+  />{' '}
+  and pick one or start blank. Nothing is made until you pick.
 </AppNote>
 
 <AppNote app="livehuddle">
   Home shows one pill (how many spaces you have across My Work and your teams) rather than two,
   since livehuddle has no Inbox. **What you can make** offers a Virtual Office, a Team Pod, a
-  Coworking Space and an All-Hands Hall, each a click away from a new space laid out that way.
-  Switch the Explorer to **
-  <AllLabel />
-  ** and **What you can make** shows a kind of work from each app, with **Start a Project** beside
-  its heading: pick a project kit and a single click makes everything the project needs, such as a
+  Coworking Space and an All-Hands Hall: click one to see the spaces of that kind and pick one or
+  start blank. Nothing is made until you pick.
+  **Start a Project** under **What you can make** offers project kits: pick a kit and a single click makes everything the project needs, such as a
   space, a plan, a diagram and a document, together in a new folder and each linked to the others.
-  See [This App or All Apps](/help/explorer/explorer-page/#this-app-or-all-apps).
-</AppNote>
-
-<AppNote app="liveplanner">
-  A pill shows once its count has arrived, so it never says "0 plans" while your plans are loading.
-  On a wide screen a Board, a Sheet, a Dashboard and a Form fan out beside the search field: a
-  glimpse of what a plan can hold.
+  See [Every App's Work](/help/explorer/explorer-page/#every-app-s-work).
 </AppNote>
 
 Prefer a plainer Home? Press the **×** (**Hide Home Banner**) beside **Help** in the greeting's corner to hide it. Home then opens with its title and the search field in the header, like every other page, and stays that way on your other devices. Turn it back on in **Settings > Explorer** with **Show Home Banner**.
@@ -68,35 +47,15 @@ Rather skip the homepage? Turn on **Automatically Open Explorer** in **Settings 
 
 Your first visit looks different. With nothing made yet, Home welcomes you and offers ways to start instead: the search field looks through the templates, **Start Blank** makes an empty <Noun /> at once, and below it sit the blanks under **Start Blank** and the **Popular Templates**, each one click from a new <Noun />, with **Browse All Templates**. As a guest, **Already Have Work?** offers **Sign In**, so if you have used <AppName /> before your <Noun plural /> come back. On a wide screen the blanks stand in a column of their own beside the **Popular Templates**, so the page fills the width without stretching anything. Once you have a <Noun />, Home shows your work instead.
 
-<AppNote app="livedocuments">
-  The blanks under **Start Blank** are an Illustration, a Slide Deck, an Article, an Infographic and
-  Flashcards.
-</AppNote>
+<NotFor app="livediagram,liveknowledge">
 
-<AppNote app="liveplanner">
-  The blanks under **Start Blank** are a Plan, a Spreadsheet and a Form.
-</AppNote>
+<Per liveplanner={<>The blanks under <strong>Start Blank</strong> are a Plan, a Spreadsheet and a Form</>} livedocuments={<>The blanks under <strong>Start Blank</strong> are an Illustration, a Slide Deck, an Article, an Infographic and Flashcards</>} livedesign={<>The blanks under <strong>Start Blank</strong> are a logo, and phone, tablet, website and laptop wireframes</>} livehuddle="Below the search field sit a blank and the most popular templates, each one click from a new Space" all={<>Each app has its own blanks under <strong>Start Blank</strong></>} />.
 
-<AppNote app="livedesign">
-  **Start Blank** offers the blanks (a logo, and phone, tablet, website and laptop wireframes), and
-  below it sit the most popular templates. If you have used livedesign before and see nothing,
-  **Sign In** brings your designs back.
-</AppNote>
-
-<AppNote app="liveplanner">
-  **Start Blank** offers a Blank Plan, a Blank Spreadsheet and a Blank Form, and below it sit the
-  most popular templates. If you have used liveplanner before and see nothing, **Sign In** brings
-  your plans back.
-</AppNote>
-
-<AppNote app="livehuddle">
-  Below the search field sit a blank and the most popular templates, each one click from a new
-  space. If you have used livehuddle before and see nothing, **Sign In** brings your spaces back.
-</AppNote>
+</NotFor>
 
 Below the greeting, Home is a dashboard. Across the top, **Continue** on the left holds the <Noun /> you were last on, and **Pinned** on the right holds up to six you keep close. Under them sit four widgets you can arrange: **Recent**, **Inbox**, **Live Now** and **Most Used**. Once there is room they stand in two columns, a wider main column and a narrower side column, ending level at the bottom. On a tablet, a phone or in a narrow window it is one column: Continue, Pinned, then the widgets in your order.
 
-A <Noun /> is never shown twice. It appears in the top-most place that wants it, Continue first, then Pinned, then the widgets from the top of the main column down and then the side column, and the next <Noun /> takes its place further down.
+A <Noun /> is never shown twice. It appears in the first place that claims it: Continue, then Pinned, then **Live Now** wherever you put it, then the other widgets from the top of the main column down and then the side column, and the next <Noun /> takes its place further down. So a <Noun /> someone edited in the past hour shows in Live Now, with who edited it, even when you opened it lately.
 
 With nothing made, opened or pinned yet, Home shows one message in their place, "The <Noun plural /> you make, open or have shared with you gather here.", with **New <Noun capital />** to make your first.
 
@@ -129,17 +88,21 @@ On a wide screen, the next three sit in a row under it, each a click away. A pin
 
 **Recent** shows what you opened or made lately, newest first, as preview cards in the main column or as rows in the side column. Each card says when you opened or made it and where it lives ("Opened 2 hours ago · My Work"). One an AI tool made for you wears **Made by AI** after its name. Recent fills the room it has and leaves the rest for the widgets after it.
 
-With **<AllLabel />** chosen, chips over the cards filter Recent to one app; your choice is kept in this browser. **See All**, at the right of Recent's heading, opens [Recent](/help/explorer/recent/): every <Noun /> you opened lately, newest first, with the same filters as the rest of the Explorer.
+When your recent items come from more than one app, chips over the cards filter Recent to one app; your choice is kept in this browser. **See All**, at the right of Recent's heading, opens [Recent](/help/explorer/recent/): every <Noun /> you opened lately, newest first, with the same filters as the rest of the Explorer.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign,liveknowledge">
+<NotFor app="livehuddle">
 
 ## Inbox
 
 The **Inbox** widget shows your newest messages: mentions, replies, access requests and actions. Its heading says how many are new, and **Open Inbox** opens the [Inbox](/help/explorer/activity/). Click a message to open the Inbox at it.
 
-</AppNote>
+</NotFor>
 
-<AppNote app="livehuddle">livehuddle has no Inbox, so Home has no Inbox widget.</AppNote>
+<ForApps app="livehuddle">
+
+livehuddle has no Inbox, so Home has no Inbox widget.
+
+</ForApps>
 
 ## Live Now
 
@@ -178,13 +141,7 @@ Home works without an account, like the rest of <AppName />.
 The **History** item in a <Noun />'s menu opens everything that has happened to that <Noun />: created, commented on, shared, filed. History covers the **last 30 days**; anything older is no longer listed.
 
 <Tip>
-  To step back your own recent edits on a <Noun />, use Undo in the editor.
+  To step back your own recent edits on a <Noun />, use Undo in the editor.<NotFor app="liveknowledge"> See <Per liveplanner={<a href="/help/user-interface/undo/">Undo</a>} all={<a href="/help/canvas/undo/">Undo</a>} />.</NotFor>
 </Tip>
-
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  See [Undo](/help/canvas/undo/).
-</AppNote>
-
-<AppNote app="liveplanner">See [Undo](/help/user-interface/undo/).</AppNote>
 
 </ArticleLayout>

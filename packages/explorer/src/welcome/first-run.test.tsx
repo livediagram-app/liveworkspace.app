@@ -84,11 +84,12 @@ describe('Home’s first run', () => {
     expect(onFirstRun).toHaveBeenCalled();
     fireEvent.click(start);
     expect(onSelected).toHaveBeenCalledWith('Welcome.Blank');
-    // One small question for the answer, in this app, asked beside Most Used and Recent's read (data/homeReads.ts).
+    // One small question for the answer, across every app, asked beside Most Used and Recent's read (data/homeReads.ts).
     const probe = index.calls.find(
       (c) => c.method === 'listItems' && (c.args[0] as { any?: boolean }).any === true,
     );
-    expect(probe?.args[0]).toMatchObject({ view: 'recent', any: true, app: 'liveplanner' });
+    expect(probe?.args[0]).toMatchObject({ view: 'recent', any: true });
+    expect(probe?.args[0]).not.toHaveProperty('app');
     expect(index.count('listItems')).toBe(1);
   });
 

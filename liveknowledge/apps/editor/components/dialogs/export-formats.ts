@@ -12,7 +12,6 @@ export const PAGES_FORMATS: readonly Format[] = [
   'print',
   'png',
   'svg',
-  // No PowerPoint: liveknowledge has no slides (docs/specs/002-project-scope/not-in-liveknowledge.md).
   'docx',
   'markdown',
   // The whole knowledgebase, for a session that reads all of it (docs/specs/020-import-export/knowledgebase-export.md).
@@ -42,7 +41,7 @@ export type Format =
 export type TextFormat = 'file' | 'markdown';
 export type ImageFormat = 'png' | 'svg' | 'pdf';
 export const isTextFormat = (f: Format): f is TextFormat => f === 'file' || f === 'markdown';
-export const isOfficeFormat = (f: Format | null): f is OfficeFormat => f === 'pptx' || f === 'docx';
+export const isOfficeFormat = (f: Format | null): f is OfficeFormat => f === 'docx';
 
 // Grid card copy, in display order: text formats first, then image formats.
 export const CARDS: { kind: Format; title: string; description: string }[] = [
@@ -85,8 +84,7 @@ export const CARDS: { kind: Format; title: string; description: string }[] = [
     description:
       'Every page as a Markdown file in one .zip, folders following the page tree, pictures beside them. For Confluence, Notion or a Git repository.',
   },
-  // A slide tab's or an article tab's only (docs/specs/020-import-export/office-export.md "Where it is offered").
-  { kind: 'pptx', ...OFFICE_CARDS.pptx },
+  // An article tab's only (docs/specs/020-import-export/office-export.md "Where it is offered").
   { kind: 'docx', ...OFFICE_CARDS.docx },
 ];
 

@@ -39,7 +39,6 @@ describe('importOfficeFile', () => {
     expect(pagesOf(result.tab)[0]!.kind).toBe('article');
     expect(Object.keys(articlesOf(result.tab))).toHaveLength(1);
     expect(result.tab.elements).toHaveLength(1);
-    expect(result.slides).toBeUndefined();
     expect(result.failures.map((f) => f.title)).toEqual([
       'Footnotes',
       'Comments',
@@ -57,22 +56,6 @@ describe('importOfficeFile', () => {
   it('imports a Google Docs download', async () => {
     const result = await importOfficeFile(asBlob(await googleDocsSampleDocx()), 'word', deps());
     expect(result.ok && result.failures).toEqual([]);
-  });
-
-  it('imports a PowerPoint deck as slide pages with the deck details', async () => {
-    const result = await importOfficeFile(
-      asBlob(await powerPointSampleDeck()),
-      'powerpoint',
-      deps(),
-    );
-    if (!result.ok) throw new Error(result.failure);
-    expect(pagesOf(result.tab).map((pg) => pg.kind)).toEqual(['slide', 'slide', 'slide']);
-    expect(result.slides).toHaveLength(3);
-    expect(result.slides!.map((s) => [!!s.notes, !!s.hidden])).toEqual([
-      [true, false],
-      [true, false],
-      [false, true],
-    ]);
   });
 
   it('makes no session for a file without pictures', async () => {
@@ -98,7 +81,7 @@ describe('importOfficeFile', () => {
   });
 
   it('names the failures of a wrong, broken or older file', async () => {
-    expect(await importOfficeFile(asBlob(await wordSampleDocx()), 'powerpoint', deps())).toEqual({
+    expect(await importOfficeFile(asBlob(await powerPointSampleDeck()), 'word', deps())).toEqual({
       ok: false,
       failure: 'wrong-format',
     });
@@ -123,7 +106,7 @@ describe('importOfficeFile', () => {
       throw new OfficeImportError('too-many-slides', 140);
     };
     const failing = { size: 10, arrayBuffer: throwing } as unknown as Blob;
-    expect(await importOfficeFile(failing, 'powerpoint', deps())).toEqual({
+    expect(await importOfficeFile(failing, 'word', deps())).toEqual({
       ok: false,
       failure: 'too-many-slides',
       count: 140,
@@ -150,7 +133,7 @@ describe('importOfficeFile', () => {
 });
 
 describe('officeErrorMessage', () => {
-  it('has a message for every failure, worded for each format', () => {
+  it('has a message for every failure', () => {
     const failures: OfficeImportFailure[] = [
       'too-large',
       'legacy',
@@ -163,17 +146,13 @@ describe('officeErrorMessage', () => {
     ];
     for (const f of failures) {
       expect(officeErrorMessage(f, 'word', 7)).toMatch(/\.$/);
-      expect(officeErrorMessage(f, 'powerpoint')).toMatch(/\.$/);
     }
-    expect(officeErrorMessage('too-many-slides', 'powerpoint', 140)).toBe(
-      'This deck has 140 slides; a tab holds at most 100.',
-    );
     expect(officeErrorMessage('too-many-blocks', 'word', 6200)).toBe(
       'This document makes 6,200 blocks; an article holds at most 5,000.',
     );
-    expect(officeErrorMessage('legacy', 'powerpoint')).toContain('.ppt');
-    expect(officeErrorMessage('wrong-format', 'powerpoint')).toBe(
-      'This is a Word file. Go back and choose Word to import it.',
+    expect(officeErrorMessage('legacy', 'word')).toContain('.doc');
+    expect(officeErrorMessage('wrong-format', 'word')).toBe(
+      'This is a PowerPoint file. Import takes Word documents (.docx).',
     );
   });
 });

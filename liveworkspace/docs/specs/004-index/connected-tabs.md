@@ -323,7 +323,9 @@ A connected tab follows its file in and out of the Trash, in every host, both wa
   unused while the file is in the Trash (a file in the Trash opens for no one). A host whose open tab it was lands on
   its first tab, as when anyone removes the open tab: never a blank view, and nothing opens by itself, so no reload
   loops. A host whose only tab it was is given an empty tab first (named as any first tab, "Tab 1"), so it is never
-  left with none.
+  left with none. An editor with the host open keeps that Tab 1 quiet: its start screen stays closed for the session,
+  the palette tray's Show Templates offering it, since a start is for a new or freshly opened canvas
+  (`closeStartsOnReplacedTabs` in `packages/workbench`).
 - **Back out of the Trash.** Restoring the target puts its connected tab back in every host still holding its
   connection, at the end of the tab bar, loose, named after the file, still connected: no Connect Again. It opens as
   before: through its pass, if the pass is still there, else offering Connect Again. A restore never makes a pass or

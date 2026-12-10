@@ -22,7 +22,7 @@ import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@/lib/article/article-pdf-tags';
 import { pressedPos } from '@/lib/article/article-press-pos';
-import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
+import { snapshotWriting } from '@/lib/article/article-snapshot';
 
 // What the writing is laid out over, as ArticleEditor's props hold it.
 type WritingLayout = {
@@ -132,7 +132,6 @@ export function createArticleHandle({
   committed,
   idle,
   lastLocal,
-  barsCache,
   flush,
   undoRedo,
   noteRoots,
@@ -142,7 +141,6 @@ export function createArticleHandle({
   committed: MutableRefObject<ArticleFlow>;
   idle: MutableRefObject<number | null>;
   lastLocal: MutableRefObject<number>;
-  barsCache: MutableRefObject<{ ink: string; ops: ArticleDrawOp[] } | null>;
   flush: () => void;
   // An undo or redo asked for from the writing.
   undoRedo: (which: 'undo' | 'redo') => void;
@@ -218,12 +216,27 @@ export function createArticleHandle({
   };
   // Where a zone now in the writing landed, the writing taken as written: the host writes these
   // blocks, the zone placed, in one edit.
-  const landedOf = (id: string) => {
-    const { frame, root, z } = scale();
+  // `bottom` is where the writing's last line ended before the change (writingBottom), for how much it grew.
+  const landedOf = (id: string, bottom?: number) => {
+    const s = scale();
+    const { frame, root, z } = s;
     const el = view.dom.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(id)}"]`);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     const place = pagePlaceOf(frame, { x: (r.left - root.left) / z, y: (r.top - root.top) / z });
+    // Every zone where it lies now, measured as the layout pass measures them (article-measure.ts).
+    const zones: { id: string; index: number; x: number; y: number; height: number }[] = [];
+    view.dom.querySelectorAll<HTMLElement>('.article-zone').forEach((zone) => {
+      const b = zone.getBoundingClientRect();
+      const at = pagePlaceOf(frame, { x: (b.left - root.left) / z, y: (b.top - root.top) / z });
+      zones.push({
+        id: zone.dataset.blockId ?? '',
+        index: at.index,
+        x: Math.round(at.x * 2) / 2,
+        y: Math.round(at.y * 2) / 2,
+        height: b.height / z,
+      });
+    });
     const blocks = takeBlocks();
     lastLocal.current = Date.now();
     return {
@@ -232,7 +245,17 @@ export function createArticleHandle({
       index: place.index,
       x: Math.round(place.x * 2) / 2,
       y: Math.round(place.y * 2) / 2,
+      zones,
+      grown: bottom === undefined ? 0 : Math.max(0, writingBottom(s) - bottom),
     };
+  };
+  // The foot of the writing's last line, from the writing's top, canvas px (as article-measure.ts reads it).
+  const writingBottom = ({ root, z }: ReturnType<typeof scale>) => {
+    let bottom = 0;
+    for (const child of Array.from(view.dom.children))
+      for (const r of Array.from(child.getClientRects()))
+        if (r.width !== 0 || r.height !== 0) bottom = Math.max(bottom, (r.bottom - root.top) / z);
+    return bottom;
   };
 
   return {
@@ -370,7 +393,15 @@ export function createArticleHandle({
         const $p = doc.resolve(Math.min(at, doc.content.size));
         return $p.depth >= 1 ? { start: $p.before(1), end: $p.after(1) } : null;
       };
-      if (near) {
+      if (near && 'after' in near) {
+        // Under a block by id (a send's words, embedded back): its end, or nothing without it.
+        let end = -1;
+        doc.forEach((n, pos) => {
+          if (n.attrs.id === near.after) end = pos + n.nodeSize;
+        });
+        if (end < 0) return null;
+        at = end;
+      } else if (near) {
         const found = boundaryNear(near, null);
         if (found) at = found.pos;
       } else {
@@ -384,20 +415,21 @@ export function createArticleHandle({
         return n?.type === articleSchema.nodes.paragraph && n.content.size === 0 ? n : null;
       };
       let replaceTo = at;
-      if (caretBlock && view.state.selection.empty) {
+      if (caretBlock && view.state.selection.empty && !(near && 'after' in near)) {
         const n = emptyAt(caretBlock.start);
         if (n && (caretBlock.end === at || caretBlock.start === at)) {
           at = caretBlock.start;
           replaceTo = caretBlock.end;
         }
       }
+      const bottom = writingBottom(scale());
       const tr = view.state.tr.replaceWith(at, replaceTo, node);
       // Always somewhere to write after it; the caret goes there, so writing carries on below.
       if (at + node.nodeSize >= tr.doc.content.size)
         tr.insert(tr.doc.content.size, articleSchema.nodes.paragraph.create());
       tr.setSelection(TextSelection.near(tr.doc.resolve(at + node.nodeSize + 1)));
       view.dispatch(tr);
-      return landedOf(id);
+      return landedOf(id, bottom);
     },
     snapshot: () => {
       const s = scale();
@@ -410,14 +442,6 @@ export function createArticleHandle({
         for (const op of snapshotWriting(box, toCanvas(s), s.z, tags))
           if (op.k !== 'text' || op.y <= foot) ops.push(op);
       }
-      return ops;
-    },
-    bars: (ink: string) => {
-      // One walk of the writing per layout, whoever asks (the Map, every slide thumbnail).
-      if (barsCache.current?.ink === ink) return barsCache.current.ops;
-      const s = scale();
-      const ops = snapshotBars(view.dom, toCanvas(s), s.z, ink);
-      barsCache.current = { ink, ops };
       return ops;
     },
     focusAt: (clientX: number, clientY: number) => {

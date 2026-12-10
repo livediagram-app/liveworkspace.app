@@ -309,6 +309,67 @@ describe('useAvatarWalk seats', () => {
     );
   });
 
+  // Work Tracker 1608: the arrival seats you inside the walk's last frame, and that frame's own step (its position
+  // and the way it was walking) must never land on top of the seat's.
+  it.each([
+    ['a side seat to the foot', 2, 10],
+    ['the foot to a side seat', 10, 0],
+    ['one side seat to the one across', 1, 7],
+  ])('changing seats at one table, %s, seats you on the new seat facing its way', (_, from, to) => {
+    const table = {
+      id: 'table',
+      type: 'shape',
+      shape: 'meeting-table',
+      x: 100,
+      y: 60,
+      width: 168,
+      height: 420,
+      variant: LONG_TABLE_VARIANT,
+      chairFacing: 'e' as const,
+      openHead: true,
+    };
+    const seats = seatPoints({ ...table, shape: 'meeting-table' });
+    expect(seats).toHaveLength(11);
+    const box = { current: null as ReturnType<typeof useAvatarWalk> | null };
+    // The canvas's own answer to arriving on a seat (useCanvasAvatar onWalkIntoChair): sit on the seat pressed.
+    const onWalkIntoChair = vi.fn(() => {
+      const seat = seats[to]!;
+      box.current!.sitOn('table', seat, seat.facing, to);
+    });
+    const floor = { ...rug, width: 800, height: 800 };
+    const { result } = setup([floor, table], { onWalkIntoChair });
+    box.current = result.current;
+    const start = seats[from]!;
+    act(() => result.current.sitOn('table', start, start.facing, from));
+    const goal = seats[to]!;
+    act(() => result.current.walkTo({ x: goal.x, y: goal.y }));
+    act(() => {
+      vi.advanceTimersByTime(4_000);
+    });
+    expect(onWalkIntoChair).toHaveBeenCalledTimes(1);
+    expect(result.current.seatedOn).toBe('table');
+    expect(result.current.seatClaim?.index).toBe(to);
+    const pose = result.current.poseStore.get();
+    expect(pose.facing).toBe(goal.facing);
+    expect(pose.walking).toBe(false);
+    expect(result.current.readPos()).toMatchObject({ x: goal.x, y: goal.y });
+  });
+
+  it('changing cushions on a sofa seats you facing out of it, not the way you walked', () => {
+    const box = { current: null as ReturnType<typeof useAvatarWalk> | null };
+    const onWalkIntoChair = vi.fn(() => box.current!.sitOn('sofa', right!, 'down', 1));
+    const { result } = setup([rug, sofa], { onWalkIntoChair });
+    box.current = result.current;
+    act(() => result.current.sitOn('sofa', left!, 'down', 0));
+    act(() => result.current.walkTo(right!));
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    expect(result.current.seatedOn).toBe('sofa');
+    expect(result.current.poseStore.get().facing).toBe('down');
+    expect(result.current.poseStore.get().walking).toBe(false);
+  });
+
   it('a walk onto a one-seat piece you sit on keeps you in it, wherever on it', () => {
     const chair = {
       id: 'chair',

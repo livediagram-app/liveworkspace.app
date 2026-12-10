@@ -1195,6 +1195,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "type": "string"
       },
+      "roomAbove": {
+        "const": true,
+        "type": "boolean"
+      },
       "type": {
         "const": "zone",
         "type": "string"
@@ -3753,6 +3757,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "`trust`: a new page is `never-verified`, or `off` where verification is off; absent from an older api.",
     "properties": {
+      "aiWrite": {
+        "description": "Whether `write_page` rewrites the new page for this caller now (as `KnowledgePageRead.aiWrite`).",
+        "type": "boolean"
+      },
       "page": {
         "additionalProperties": false,
         "properties": {
@@ -6955,6 +6963,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "`GET .../pages/<tab>`: one page as Markdown, its page links by their current titles. `heading` and `maxChars` narrow it; `leftOut` counts the characters not sent and `headings` lists the page's sections.",
     "properties": {
+      "aiWrite": {
+        "description": "Whether `write_page` (`PUT .../pages/<tab>`) rewrites this page for this caller now: an Editor in person, or a token holding `write` that the knowledgebase's AI Editing reaches the page with (ai-editing.md \"For agents\"). Absent from an older api, read as false.",
+        "type": "boolean"
+      },
       "backlinks": {
         "items": {
           "$ref": "#/components/schemas/KnowledgePageRef"
@@ -14334,6 +14346,34 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "wrap"
     ],
     "type": "string"
+  },
+  "TrashPagesResponse": {
+    "additionalProperties": false,
+    "description": "`POST .../trash/<page>`: a live page and every page under it moved to the Trash. `trashed` holds the page ids that went, the page first; `subpages` counts the pages under it.",
+    "properties": {
+      "page": {
+        "type": "string"
+      },
+      "subpages": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string"
+      },
+      "trashed": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "page",
+      "title",
+      "trashed",
+      "subpages"
+    ],
+    "type": "object"
   },
   "TrashReason": {
     "enum": [

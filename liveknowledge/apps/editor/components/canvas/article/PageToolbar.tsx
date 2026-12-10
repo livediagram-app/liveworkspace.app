@@ -402,7 +402,7 @@ export function PageToolbar({
             description="Make a card in liveplanner from the words picked, or this paragraph or item."
             disabled={!articleSendPick(handle.state())}
             why="Put the caret in some words first."
-            onPress={() => sendArticleWords(sendPress.pick())}
+            onPress={() => sendArticleWords(sendPress.pick(), handle.flow)}
           >
             <SendToPlanMenuIcon size={16} />
           </Button>
@@ -412,7 +412,7 @@ export function PageToolbar({
               description="AI draws the words picked, or this paragraph or item, as a diagram in livediagram."
               disabled={!articleSendPick(handle.state())}
               why="Put the caret in some words first."
-              onPress={() => sendArticleWordsToDiagram(sendPress.pick())}
+              onPress={() => sendArticleWordsToDiagram(sendPress.pick(), { flow: handle.flow })}
             >
               <SendToDiagramIcon size={16} />
             </Button>

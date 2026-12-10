@@ -1250,6 +1250,15 @@ export const PLAN_ROADMAPS_UNPUBLISHED = chart(
   { types: ['Roadmap'], rising: 'neutral' },
 );
 
+// Ideas visitors suggested on a public roadmap page (the api's own count). Never the idea, the roadmap or the visitor.
+export const PLAN_ROADMAP_IDEAS = chart(
+  'Plan',
+  'Sent',
+  'Roadmap Ideas Suggested',
+  'A visitor sent Suggest an Idea on a public roadmap page: a card made on the board.',
+  { types: ['Idea'] },
+);
+
 // Email to Board (docs/specs/026-plan/email-to-board.md "Telemetry", in the liveplanner folder): addresses turned on,
 // re-addressed, their senders changed, copied and turned off, and the cards mail made (the api's own count). Its
 // dialog opening is a Dialogs & Panels chart (features.ts). Never a plan, a board, an address or a sender.
@@ -1394,6 +1403,16 @@ export const PLAN_SESSION_OUTCOMES = chart(
       'SessionFollowUp',
     ],
   },
+);
+
+// A session's set-up (docs/specs/026-plan/session-tabs.md "Making one", in the liveplanner folder): a session started
+// with no card matching yet, and a stage added from the queue's empty state.
+export const PLAN_SESSION_SETUP = chart(
+  'Plan',
+  'Used',
+  'Session Set-up',
+  'Start Anyway pressed on a Set Up dialog whose queue is empty, starting a session that fills as cards arrive; and a stage added from the empty queue (Add Backlog and the like).',
+  { types: ['SessionStartAnyway', 'SessionStageAdded'] },
 );
 
 export const PLAN_REVEALED = chart(
@@ -1804,6 +1823,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_ROADMAPS_CHANGED,
   PLAN_ROADMAPS_COPIED,
   PLAN_ROADMAPS_UNPUBLISHED,
+  PLAN_ROADMAP_IDEAS,
   PLAN_EMAIL_INTAKES_ON,
   PLAN_EMAIL_INTAKES_READDRESSED,
   PLAN_EMAIL_INTAKE_SENDERS,
@@ -1825,6 +1845,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_CARD_TYPES_DETACHED,
   PLAN_REVEALED,
   PLAN_SESSION_OUTCOMES,
+  PLAN_SESSION_SETUP,
   PLAN_CSV_IMPORTED,
   PLAN_CSV_EXPORTED,
 ];

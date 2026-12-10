@@ -47,17 +47,13 @@ Both also work from the keyboard while an element is selected (Ctrl in place of 
 - **Cmd+Shift+]** brings the selection to the front.
 - **Cmd+Shift+[** sends it to the back.
 
-The menu stays open after each one, so you can adjust several elements in a row without reopening it. Layer changes are a single undoable step.
+The menu stays open after each one, so you can adjust several elements in a row without reopening it. Layer changes are a single undoable step.<NotFor app="livehuddle"> Both are in the search palette too (**Cmd+K**): type **front** or **back**.</NotFor>
 
-<AppNote app="livediagram,livedocuments,livedesign">
-  Both are in the search palette too (**Cmd+K**): type **front** or **back**.
-</AppNote>
+<ForApps app="livediagram">
 
-<AppNote app="livediagram">
-  Notes on an [event storming board](/help/canvas/event-storming-boards/) have no Layer category.
-  Their menu has **Bring to Front** and **Send to Back** rows instead, which restack the note within
-  its own layer and close the menu.
-</AppNote>
+Notes on an [event storming board](/help/canvas/event-storming-boards/) have no Layer category. Their menu has **Bring to Front** and **Send to Back** rows instead, which restack the note within its own layer and close the menu.
+
+</ForApps>
 
 <AppNote app="livediagram,livedesign">
   **Restacking within a layer.** The selection's floating toolbar has its own **Bring to Front** and
@@ -75,35 +71,9 @@ The menu stays open after each one, so you can adjust several elements in a row 
 
 ## Fading an Element with Opacity
 
-The same Layer category holds an **Opacity** slider, from 0 to 100%. Drag it to make an element semi-transparent so whatever sits behind it stays partly visible. It's useful for a background watermark or a "ghosted" element you want present but quiet.
+The same Layer category holds an **Opacity** slider, from 0 to 100%. Drag it to make an element semi-transparent so whatever sits behind it stays partly visible. It's useful for a background watermark or a "ghosted" element you want present but quiet.<NotFor app="livehuddle"> <Per livediagram="A frame that shouldn't compete with its contents" livedesign="A panel that shouldn't compete with what sits on it" livedocuments="A panel that shouldn't compete with what sits on it" all="A frame or panel that shouldn't compete with what sits on it" /> is another good use.</NotFor>
 
-<AppNote app="livediagram">
-  A frame that shouldn't compete with its contents is another good use.
-</AppNote>
-
-<AppNote app="livedesign,livedocuments">
-  A panel that shouldn't compete with what sits on it is another good use.
-</AppNote>
-
-Opacity is a cosmetic property, so the [format painter](/help/selection-modes/format-painter/) copies it along with colours and borders, and it carries through to PNG and SVG exports.
-
-<AppNote app="livediagram">
-  A layer has an opacity of its own too, which multiplies with each element's: see [Hiding, Locking, and Dimming Layers](/help/canvas/layers-visibility-and-locking/#layer-opacity).
-
-Exports are covered in [Exporting Diagrams](/help/account-and-data/exporting-diagrams/).
-
-</AppNote>
-
-<AppNote app="livedesign">
-  A tab's layers can carry an opacity of their own too, which multiplies with each element's: see [Layers](/help/canvas/layers/).
-
-Exports are covered in [Exporting Designs](/help/account-and-data/exporting-designs/).
-
-</AppNote>
-
-<AppNote app="livedocuments">
-  Exports are covered in [Exporting Documents](/help/account-and-data/exporting-documents/).
-</AppNote>
+Opacity is a cosmetic property, so the [format painter](/help/selection-modes/format-painter/) copies it along with colours and borders, and it carries through to PNG and SVG exports.<ForApps app="livediagram,livedesign"> A tab's layers can carry an opacity of their own too, which multiplies with each element's: see <Per livediagram={<a href="/help/canvas/layers-visibility-and-locking/#layer-opacity">Hiding, Locking, and Dimming Layers</a>} livedesign={<a href="/help/canvas/layers/">Layers</a>} all={<a href="/help/canvas/layers/">Layers</a>} />.</ForApps><NotFor app="livehuddle"> Exports are covered in <Per livediagram={<a href="/help/account-and-data/exporting-diagrams/">Exporting Diagrams</a>} livedocuments={<a href="/help/account-and-data/exporting-documents/">Exporting Documents</a>} livedesign={<a href="/help/account-and-data/exporting-designs/">Exporting Designs</a>} all={<><a href="/help/account-and-data/exporting-diagrams/">Exporting Diagrams</a>, <a href="/help/account-and-data/exporting-documents/">Exporting Documents</a> and <a href="/help/account-and-data/exporting-designs/">Exporting Designs</a></>} />.</NotFor>
 
 <Tip>
   Layer order and opacity both appear in the multi-select menu too, so you can push a whole group of

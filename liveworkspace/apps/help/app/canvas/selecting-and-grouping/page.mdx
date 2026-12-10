@@ -22,23 +22,17 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("selecting-and-grouping")}
 >
 
-Elements rarely come together one at a time. Once a few elements are on the canvas you will want to move several at once and make a row of them line up. <AppName /> gives you the tools for exactly that: selecting many elements<AppNote app="livediagram,livedesign,livedocuments"> and the format painter</AppNote>. None of them need a sign-in, so you can [open a <Noun />](/new) and try them straight away.
+Elements rarely come together one at a time. Once a few elements are on the canvas you will want to move several at once and make a row of them line up. <AppName /> gives you the tools for exactly that: selecting many elements<NotFor app="livehuddle"> and the format painter</NotFor>. None of them need a sign-in, so you can [open a <Noun />](/new) and try them straight away.
 
-<AppNote app="livediagram">
-  You will also want to keep related pieces together, so livediagram adds frames.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livedesign,livedocuments">
-  You will also want to keep related pieces together, so it adds components.
-</AppNote>
+You will also want to keep related pieces together, so <Per livediagram="livediagram adds frames" livedesign="it adds components" livedocuments="it adds components" all="the apps add frames or components" />.
+
+</NotFor>
 
 ## Selecting More Than One
 
-The quickest way to grab several elements is the marquee: drag across an empty patch of canvas and a selection rectangle picks up every element that sits entirely inside it. You can also build a selection click by click with Shift, or press `Cmd` / `Ctrl` + `A` to select everything on the tab. Either way, the selection becomes a single thing you can move, copy or restyle in one go. See [Marquee and Multi-Select](/help/canvas/selecting-and-grouping/multi-select/) for every way to gather a selection.
-
-<AppNote app="livediagram,livedesign,livedocuments">
-  The selection can be locked in one go too.
-</AppNote>
+The quickest way to grab several elements is the marquee: drag across an empty patch of canvas and a selection rectangle picks up every element that sits entirely inside it. You can also build a selection click by click with Shift, or press `Cmd` / `Ctrl` + `A` to select everything on the tab. Either way, the selection becomes a single thing you can move, copy or restyle in one go. See [Marquee and Multi-Select](/help/canvas/selecting-and-grouping/multi-select/) for every way to gather a selection.<NotFor app="livehuddle"> The selection can be locked in one go too.</NotFor>
 
 <Figure app="livediagram"
   caption="Drag a marquee across empty canvas to gather every fully enclosed element into one selection."
@@ -58,23 +52,13 @@ The quickest way to grab several elements is the marquee: drag across an empty p
   <HuddleMultiSelect />
 </Figure>
 
-<AppNote app="livediagram">
-  **Keeping elements together.** A selection scatters as soon as you click away. When some elements
-  should keep travelling together, draw a [frame](/help/palette/build/frames/) around them: moving
-  the frame carries everything inside it. And when the thing you are building is really one object,
-  such as a banner, a KPI row or a website header, reach for a
-  [component](/help/palette/components/), which is a single element rather than pieces you have to
-  hold together.
-</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livedesign,livedocuments">
-  **Keeping elements together.** A selection scatters as soon as you click away. When the thing you
-  are building is really one object, such as a banner, a KPI row or a website header, reach for a
-  [component](/help/palette/components/), which is a single element rather than pieces you have to
-  hold together.
-</AppNote>
+**Keeping elements together.** A selection scatters as soon as you click away. When the thing you are building is really one object, such as a banner, a KPI row or a website header, reach for a [component](/help/palette/components/), which is a single element rather than pieces you have to hold together.<ForApps app="livediagram"> When some elements should keep travelling together, draw a [frame](/help/palette/build/frames/) around them: moving the frame carries everything inside it.</ForApps>
 
-<AppNote app="livediagram,livedesign,livedocuments">
+</NotFor>
+
+<NotFor app="livehuddle">
 
 ## Copying a Look
 
@@ -99,6 +83,6 @@ Once you have styled one element just right, the [format painter](/help/selectio
   shape in the row in turn to brush it on.
 </Tip>
 
-</AppNote>
+</NotFor>
 
 </ArticleLayout>

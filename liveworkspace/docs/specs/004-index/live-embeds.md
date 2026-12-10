@@ -152,15 +152,16 @@ Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`),
 
 ## What a reader sees
 
-| The reader                                          | Shown                                                                                                             |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Can open the target, the element on screen          | The target live, read-only, in its app's frame                                                                    |
-| Can open it, the element off screen or over the cap | The snapshot, with the target's app logo and name                                                                 |
-| The page is itself framed                           | The snapshot, with the name and Open ([The frame](#the-frame))                                                    |
-| Cannot open it (no access, or signed out)           | The snapshot unreadable, "You don't have access to <name>.", **Open in <App>**; signed in, **Request Access** too |
-| The target is in the Trash, or gone                 | "This file is no longer there." (an Editor: "Double-click to choose another")                                     |
-| Offline, or the ticket could not be had             | The snapshot, "<name> could not be shown just now.", **Try Again**                                                |
-| A Community copy, or a Community visitor            | The snapshot alone, with no app or item named and no way to open it                                               |
+| The reader                                          | Shown                                                                                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Can open the target, the element on screen          | The target live, read-only, in its app's frame                                                                     |
+| Can open it, the element off screen or over the cap | The snapshot, with the target's app logo and name                                                                  |
+| The page is itself framed                           | The snapshot, with the name and Open ([The frame](#the-frame))                                                     |
+| Cannot open it (no access, or signed out)           | The snapshot unreadable, "You don't have access to <name>.", **Open in <App>**; signed in, **Request Access** too  |
+| The target is in the Trash, or gone                 | "This file is no longer there." (an Editor: "Double-click to choose another")                                      |
+| Offline, or the ticket could not be had             | The snapshot, "<name> could not be shown just now.", **Try Again**                                                 |
+| A Community copy, or a Community visitor            | The snapshot alone, with no app or item named and no way to open it                                                |
+| A published knowledgebase's visitor (signed out)    | A card: the app logo, the name and **Open in <App>**; the picture only for a file in the knowledgebase's own hands |
 
 Embeds are read-only for everyone, whatever the role chosen and whatever the reader's own level (owner decision,
 Work Tracker 1375: extend them read-only, never edit in place). A reader who can edit the target works on it through
@@ -260,6 +261,14 @@ workbench) shows its snapshot and Open only, so two files embedding each other n
   link: it is not secret, and it opens nothing for a reader without their own access.
 - **Community copies and Community visitors** get the snapshot without the link: `liveItem` is dropped
   (`redactElementsForCommunity`), so a stranger is told of no other item, and nothing can open it.
+- **A published knowledgebase** (liveknowledge's [Publish to the
+  Web](../../../../liveknowledge/docs/specs/030-knowledgebase/publishing.md#embedded-files-on-the-public-site)) draws
+  each embed as a still card, as its pages run no script: the app logo, the name and **Open in <App>**, and a picture
+  only when the file is in the knowledgebase's own scope (the same team, or the same owner's personal files), asked of
+  the index with `POST /app/items/:id/embed-scopes`; any other file shows "Only people with access can see this
+  <kind>." in its place. The picture is the file's own vector preview, light and dark, drawn by the media service for
+  the knowledgebase ([previews.md "An embedded file's picture"](../006-media/previews.md#an-embedded-files-picture))
+  and served under the site; the element's snapshot picture stands in only when there is none.
 - **Agents** read the element as it is stored (the link and the name; the link is no secret) and cannot make one:
   choosing a file is the editor's, where the person's own access is at hand.
 - **No pass code lands anywhere.** No share code is stored on the element, in a snapshot, in an export, in a copy, in a

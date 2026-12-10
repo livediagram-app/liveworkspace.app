@@ -46,6 +46,8 @@ describe('a palette card placed in a column', () => {
     planBoardTarget('b1')!.addCard('task', { status, laneKey: '', beforeId: null });
     const made = vi.mocked(plan.addItem).mock.calls[0]![0];
     expect(made.id).toBeTruthy();
+    // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
+    expect(made.draft).toBe(true);
     expect(plan.openNewItem).toHaveBeenCalledWith(made.id);
     expect(plan.openItem).not.toHaveBeenCalled();
     hook.unmount();

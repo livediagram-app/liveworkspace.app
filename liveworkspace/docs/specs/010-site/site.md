@@ -38,14 +38,18 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 
 - **Product**: Our Apps (`/#apps`), Pricing (with Pro on), Comparison (`/compare`) and Community (`/community`,
   every app's posts).
-- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Status (`/status`),
-  Telemetry (`/telemetry`) and GitHub Repository (the public repository, "Our open source code"; owner, 2026-12-06).
+- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Build with CLI (`/cli`),
+  Web Extension (`/extension`), Status (`/status`), Telemetry (`/telemetry`) and GitHub Repository (the public
+  repository, "Our open source code"; owner, 2026-12-06). The three ways to reach every app from outside its tab sit
+  together, in this order (owner, 2026-12-07).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
 load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, where an open menu spans the
-screen under the bar so it never runs off the edge. The
+screen under the bar so it never runs off the edge; wider, a menu hangs from its button's right edge, as both stand at
+the bar's right. The Explorer's header carries the same two menus when it is
+liveworkspace's own, in no app ([The Explorer](#the-explorer-explorer), The header). The
 Appearance toggle is never in the header: it is on the rail. The sign-in pages served under an app's own
 address wear that app's logo in place of the wordmark, linking to the app's home, with that app highlighted in the
 switcher (`HeaderLogo`), so the person stays in the app they came from; the page's first render, before it knows its
@@ -123,32 +127,32 @@ length.
 The glue between the apps: what liveworkspace is, each app in its own colours, how a piece of work
 moves between them, and the one account that joins them.
 
-1. **Hero**: "Everything your team makes, live in one workspace", then two short paragraphs, never one block:
-   the first names each app in its accent and what it is for (sketch, plan, write it up, make it look right, talk
-   it through, keep what you learn), the second says one account opens them all and every link opens straight into the work. Under the
-   calls to action, three ticked promises: Open source, No sign-up needed (Free to start, signed in), No
-   trackers or ads. Two calls to action: **Create your free account** (`/sign-up`, back here after) and **Explore
-   the apps**. Signed in, they are hidden. Beside it, the platform's prism
-   with the apps' logos round it at the points of a hexagon, each joined to it by a line in its accent, read
-   clockwise in the
-   order work moves through them, and someone at work in each, drawn as that app shows them: a cursor in
-   livediagram, livedocuments and livedesign, a ring and name on the card they hold in liveplanner (whose boards and
-   sheets draw no cursors), a character in livehuddle (a small capture of a real character in the 3D Space, Ana
-   cheering, head and shoulders in a square tile ringed in her presence colour, her name in a tag like the cursors', light or dark with the appearance, `components/landing/Character.tsx`) and a cursor
-   in liveknowledge. The six sit round the hub as a
-   hexagon, clockwise from the top in the shared order. Each app there is a link to its
-   site that lifts and rings in its accent on hover, and holds still while pointed at. On phones (below
-   `sm`) the picture is left out and the hero is its own phone layout, centred: the first paragraph gives way to
-   one short line ("Six real-time apps that work as one."), then the second paragraph, the calls to action stacked
-   at the full width and the promises, so the way in sits on the first screen; under them, a grid of the apps, two
-   across, each a tile washed in its accent with its prism, its name and what it is for ("Sketch the idea"), linking
-   its site. **Height:** from `sm`
+1. **Hero** (Thomas picked Option 1, "Quiet Orbit", of the hero's redesign review): "Everything your team makes,
+   live in one workspace", then one sentence, never a paragraph naming the apps: "Six real-time apps on one free
+   account. Every link opens straight into the work, with everyone already in it." (the count in words from the
+   listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
+   here after) and **Explore the apps**; signed in, they are hidden. Under them, one row: three ticked promises
+   (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
+   tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in two minutes", that leads down
+   to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
+   `TourTrigger` and `TourPoster`): dark in both themes, as a screen frames a video, the poster from
+   `public/tour-poster.webp` large on the left, and beside it "See liveworkspace in two minutes", a line and the
+   chapters in two columns, each opening the tour at its start. Beside the words (under them below `lg`), **the
+   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and the six apps' prisms
+   on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
+   each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
+   its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
+   or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
+   ring as cursors (Ada by livediagram, Jo by liveknowledge); no cards, no characters, nothing held. **Phones**
+   (below `sm`): the hero is centred, the calls to action stacked at the full width, and the orbit stays, smaller,
+   under the promises, its names smaller, with no cursors and no hover labels; it is the phone's list of the apps.
+   The orbit carries no tour. **Height:** from `sm`
    it fills the first screen under the 64px header, capped at 72rem and never shorter than its content, the words
    and the prism centred in it (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`,
    the header's height handed over as `--hero-tall-header`); a phone keeps its content's height. **Paint:** the
    soft glow of each app's colour behind the prism is a radial gradient that fades out on its own, never a CSS
-   `filter` blur, and nothing over the art (the app cards, the badge and the calls to action) uses `backdrop-filter`;
-   the cards are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
+   `filter` blur, and nothing over the art (the app tiles and the calls to action) uses `backdrop-filter`;
+   the tiles are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
    when iPad Safari repaints under a touch (a long press, a press-and-drag scroll, a link's lift), and the colours
    broke there. A gradient paints the same in every layer. The legal pages' title glows follow the same rule, and
    `hero-paint-guard.test.ts` holds both.
@@ -247,7 +251,7 @@ moves between them, and the one account that joins them.
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
    headline balances its lines, so no word is left alone on the last one.
 6. **Footer**: Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
-   comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI and Status)
+   comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Build with CLI, Web Extension and Status)
    and Legal (the
    privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
    security policy on GitHub (`SECURITY_POLICY_URL`,
@@ -257,6 +261,53 @@ moves between them, and the one account that joins them.
 The illustrations are drawn in the page (HTML and SVG with the apps' own logos), not images. Their
 ambient motion (the current along the lines, drifting cursors and characters, a hearing ring's ripple, the cards settling) is in
 `app/landing-motion.css`, paced as content, and stops for reduced motion.
+
+### Build with CLI (`/cli`) and Web Extension (`/extension`)
+
+The CLI and the browser extension ([extension.md](../024-extension/extension.md)), the two ways besides
+[Build with AI](#build-with-ai-ai) to reach every app from outside its tab, each on a page of its own (owner,
+2026-12-07: "I don't like Extension and CLI being the same page, split them into two"). Both are listed, after Build
+with AI, in the header's Support menu (a row current on its own page), the footer and the sitemap, and answer
+Markdown to an agent like the site's other static pages ([Markdown for agents](markdown-for-agents.md)). Each one's
+metadata names the page and the site (`Build with CLI · liveworkspace`, `Web Extension · liveworkspace`), with its
+own Open Graph block and canonical. The pages are public, outside any item, so Editor, Participant and Viewer do not
+apply: what the CLI or the extension may do is the signed-in account's business.
+
+The two pages share one shape (`components/tool-page/`): a hero (eyebrow, headline, lede, two buttons, what it
+needs, and a drawing), how to start, what it does, what it may read, and **More Ways In**, two cards to the other
+two pages of the three, so a reader who came to the wrong one is one click from the right one.
+
+**Build with CLI (`/cli`)**
+
+- **Hero:** "Build with CLI", "Every app, from your terminal", one npm package with a command for each app; Read the
+  CLI Guide (`/help/developers/cli/`) and Get Started (to the steps); Node 22 or later, free; a drawing of a terminal.
+- **Get started:** three steps (install, sign in once, read and change), each a copyable command.
+- **What it does:** four features (coding agents, one sign-in, files, scripts).
+- **Your account:** it asks you to approve it, can be read-only, and shows in Settings, Developers, API Tokens, where
+  you can revoke it.
+- **More Ways In:** Web Extension and Build with AI.
+
+**Web Extension (`/extension`)**
+
+- **Hero:** "Web Extension", "Every app, beside every tab", the lede; Add to Chrome (the store listing,
+  `EXTENSION_STORE_URL`, or the help article until it is published) and Read the Guide; the browsers it works in,
+  free; a drawing of the popup.
+- **Get started:** three steps (add it, sign in to liveworkspace in that browser, press Alt L on any page).
+- **What it does:** six features (search from any tab, Capture, the side panel, share with a right-click, live links,
+  calls).
+- **Your account:** it uses the browser's sign-in and never keeps it on disk; it reads a page only when you use it
+  there, or every page only with Live Links on.
+- **More Ways In:** Build with CLI and Build with AI.
+
+The drawings are HTML and SVG in the page (`components/tool-page/PopupArt.tsx` and `TerminalArt.tsx`), still and
+decorative.
+
+**The old address.** Both used to be one page, Extension and CLI at `/tools` (2026-12-06). `/tools` and `/tools/`
+redirect permanently to `/extension` (`public/_redirects`, pinned by `lib/tools-redirect.test.ts`), so links already
+shared keep landing. A redirect never sees the address's `#section`, but the browser keeps it, so the old
+`/tools#cli` arrives as `/extension#cli`, and the Web Extension page sends that one on to `/cli` as it loads
+(`CliHashRedirect`, a `location.replace`, so Back skips it). Without script, `#cli` lands on the page's More Ways In
+card for Build with CLI.
 
 ### Privacy and terms (`/privacy`, `/terms`)
 
@@ -560,23 +611,22 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark) and opens filtered to its items, with **All Apps** one click away. The switch is the
-  header's **scope toggle**, beside the account control, and nowhere else on the page (Work Tracker 1571): it reads the
-  app's own name ("livediagram") and **All Apps**, each with its logo: the app's prism in its accent, and
-  liveworkspace's own for All Apps (the apps' Explorer panels do the same). From `lg` it is the two-segment switch
-  (`AppScopeToggle`), one click either way; below `lg`, where the header has no room for both names, it is one chip
-  (the current scope's logo, its name and a chevron; the name truncates before anything wraps) that opens a sheet of
-  the two, the current one ticked. Switching re-scopes the page in place, every view at once (Home, My Work, Shared
-  With Me, Recent, a team's page, a space's Assets and Trash), and the choice holds as the person moves between the
-  Explorer's pages, and through a reload, for that app in that tab (`sessionStorage`). Someone who came straight here (the
-  account menu's **Explorer**, a bookmark, a page of this site) is in no app: they see every app's items, Home and
-  Recent included, in liveworkspace's own colours. The last app used here (kept in this browser) only picks what
-  **New** makes and whose welcome and hero Home shows; it no longer filters the lists. In no app there is no scope
-  toggle at all: liveworkspace.app shows every app already.
+  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. It
+  never narrows a list: every view lists every app's items, wherever the Explorer opens, and there is no switch
+  between this app's items and all of them ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
+  Someone who came straight here (the account menu's **Explorer**, a bookmark, a page of this site) is in no app,
+  in liveworkspace's own colours. The last app used here (kept in this browser) only picks whose welcome Home shows.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
-  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 400px wide it is its search glyph alone in a square, and under 360px it leaves the header to the bottom bar's Search), the scope toggle
-  ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
+  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
+  site header's **Product** and **Support** menus ([The header](#the-header)): the same buttons, rows and keys, their
+  open menu still its own chunk fetched as a pointer or focus reaches a button. The buttons themselves load in a chunk
+  of their own too, asked for as the page loads on liveworkspace.app's own address, so the Explorer's first load
+  grows by the lazy wrapper alone. They are liveworkspace's own, so the Explorer opened for an app (its logo in that
+  place) or on an app's own address shows neither. Beside them the header has less room, so the search box is
+  its glyph square up to `lg` (1024px), not only under `sm`: the 256px box ran under the menus from 640 to 1023px.
+  Under 375px the square leaves the header to the bottom bar's Search, and the row is the site header's own: logo,
+  the two menus as close together as there, and the account control. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
@@ -618,11 +668,12 @@ built once here. It is shown here and, through each switched-on app's router, at
 - **First run.** An empty Home shows the app's welcome and starts, from that app's templates manifest
   (`@<app>/templates/welcome.json`, loaded only when Home is empty).
 - **What you can make.** Home's hero pictures the kinds of work the filtered app makes (one per app under All
-  Apps), drawn by the Explorer itself from `@liveworkspace/ui/work-art`, so nothing is loaded for them. Each starts
-  its template in its app: the page hands the Explorer `templateHref` (`lib/explorer/host.ts`), the app's own
-  `/new?template=` ([one-explorer.md](../004-index/one-explorer.md) "What you can make, on Home's hero").
-  Under All Apps the heading carries **Start a Project** on its right, to this site's `/kits` (below): one press
-  makes a whole project across the apps.
+  Apps), drawn by the Explorer itself from `@liveworkspace/ui/work-art`, so nothing is loaded for them. Each opens
+  its app's start on its category, before anything is made: the page hands the Explorer `startHref`
+  (`lib/explorer/host.ts`), the app's own `/new?category=` ([one-explorer.md](../004-index/one-explorer.md) "What you
+  can make, on Home's hero").
+  Under All Apps a short bar runs the tiles' full width under them, **Start a Project**, to this site's `/kits`
+  (below): one press makes a whole project across the apps.
 - **Previews.** Every app's items have one, from liveworkspace's previews on the page's own origin
   (`/api/previews/items/<id>?v=<updatedAt>`, [previews.md](../006-media/previews.md)), asked with the person's workspace token
   and the item's share code. They are asked for only as a card nears the screen or a row is pointed at, at most
@@ -763,13 +814,20 @@ its apps, in a new folder, every one connected to every other both ways. The pag
 Explorer does.
 
 - **The header and frame** are the site's (the header, the footer), the page's words under the header: "Start a
-  Project", then "One click makes every file your project needs, in every app, in a new folder, each one connected
-  to the others."
-- **The kits.** One card per kit of the catalogue, in its order: its title, its line, and its parts as rows, each the
-  part's app logo (its Living Prism) and the part's name over the app's name. The cards are one radio group
-  ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent; arrow keys
-  move between them. The first kit is chosen as the page opens. Two columns from `md`, one on a phone.
-- **The setup**, under the cards, in place (no dialog): **Project Name** (the chosen kit's title as its placeholder,
+  Project", then "Pick a kit. Every file it needs is made in its own app, in a new folder, each one connected to the
+  others."
+- **The kits** are poster cards, one per kit of the catalogue, in its order. Each card opens with a picture of its
+  files (`KitFileArt`): a small first look at each part (a board for liveplanner, boxes and arrows for livediagram, a
+  page for livedocuments, a wireframe for livedesign, a room for livehuddle) in its app's colours, fanned out over a
+  wash of those colours. Under it: the kit's title with a tick, its line, and a foot of the parts' app logos (their
+  Living Prisms) and how many files ("4 files"); the parts' names are read out with the card. The cards are one
+  radio group ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent;
+  arrow keys move between them. The first kit is chosen as the page opens. Four across from `lg`, two by two from
+  `sm`, and on a phone a row that swipes, each card snapping to the centre, with dots under it marking the chosen
+  kit.
+- **The setup** is one bar docked under the cards, in place (no dialog). From `lg` it is one row: what the chosen kit
+  makes (its parts' logos, its title, "4 files, 12 connections"), then the name, the role and Create, the fields'
+  labels read out rather than shown; narrower, the fields stack with their labels. **Project Name** (the chosen kit's title as its placeholder,
   used when left empty, at most `KIT_NAME_MAX`), **Role** as the three-way switch Connect File draws (Editor,
   Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page because
   it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part in,
@@ -778,7 +836,8 @@ Explorer does.
   files ("Create 4 Files" on a phone).
 - **Signed out (or a guest).** The kits and the setup show as they are, and Create Project is **Sign In to Create**,
   which signs in and comes back here (`signInHref`). Until the session is known, the button waits, disabled.
-- **The run.** Create replaces the setup with the run's card, in place: one row per part, its logo, its name and its
+- **The run.** Create turns the docked bar into the run's card, in place: one tile per part (a column on a phone, two
+  across from `sm`, four from `lg`), its logo, its name and its
   state (a spinner while making; a tick once made, with **Open**; a cross when it could not be made, saying so),
   then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
@@ -801,7 +860,7 @@ Explorer is ([007-community](../007-community/community.md) "One page for every 
 are `app/community/`, `components/community/` and `lib/community/`.
 
 - **Which posts.** On an app's address, that app's posts, with **All Apps** a click away: the switch beside the
-  search reads the app's own name and **All Apps**, each with its logo, the Explorer's switch
+  search reads the app's own name and **All Apps**, each with its logo
   (`@liveworkspace/ui` `AppScopeToggle`). It starts on the app every time the page opens. On liveworkspace.app (the
   footer's **Community**) every app's posts, with no switch. My Shares is the app's, on its address only.
 - **The header.** The Explorer's (`components/AppPageHeader.tsx`, shared): the liveworkspace logo with the site
@@ -909,13 +968,14 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   a click (until 8 November 2026 the account's categories sat under an **Account** heading that was a single-open
   accordion, with Notifications, API Tokens, Webhooks and Your Data nested under Profile, and the rest under a rule).
   On a phone each label sits over its own card of rows. In order:
-  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI** and **Your Data**;
+  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI**, **Your Data** and
+  **Browser Extension**;
   **Apps**: the merged categories (one **Editor**, **Presenting**, **Appearance**, **Keyboard**, **Panels**, one
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
   **Developers**: **API Tokens** alone. A label none of whose categories are listed (on the app's side,
   say) is left out with them. Each account category is top-level with its own coloured tile
   (`SettingsCategoryTile`: Profile teal, Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
-  Data slate, AI fuchsia, API Tokens violet; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
+  Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette
   `PRESENCE_COLOURS`, plus Automatic; leaving the name empty shows the name they signed up with),
@@ -932,7 +992,15 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   `packages/settings-ui/src/account-panels/tokens/`, its own chunk fetched when the category is first shown),
   and **Your Data** (downloading everything the
   person owns, or a team they run owns, as one zip, `account-panels/data-export/`, its own chunk,
-  [data-export.md](../003-accounts/data-export.md#settings)). The switches are plain data in
+  [data-export.md](../003-accounts/data-export.md#settings)). **Browser Extension** signposts the extension for Chrome, Brave
+  and Edge ([extension.md](../024-extension/extension.md)): a drawing of a browser with the extension's side panel
+  and command bar, one line on what it does (the command bar on Alt L, capture to a card, the side panel, Live
+  links and the new tab), **Add to Chrome**, and **Learn More**, the help article
+  (`/help/supported-devices/browser-extension` on liveworkspace.app). Add to Chrome opens the Chrome Web Store
+  listing in a new tab; until the listing is published (`EXTENSION_STORE_URL` in
+  `account-panels/extension/extension-links.ts` is null) it opens the help article, which says how to install it.
+  It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app; the
+  panel does not try to tell whether the extension is already installed. The switches are plain data in
   `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
   something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
   - **How the categories merge** (`mergeAppCategories`, `packages/settings-ui/src/merge-categories.ts`). The
@@ -1242,7 +1310,9 @@ pressable again, and so does coming Back to a page the browser kept.
 ## Behaviour
 
 - No analytics. The one cookie is the accounts session, set by the accounts API when someone
-  signs in. Served under an app's address, the sign-in pages leave only short-lived `lw_flow.`
+  signs in, beside the first touch (`lw_first_touch`), which the page keeps on a first landing only as telemetry's
+  consent allows and carries to an app on a click to it, so the app can count where its sign-ups came from
+  ([telemetry.md](../008-telemetry/telemetry.md#where-sign-ups-come-from)). Served under an app's address, the sign-in pages leave only short-lived `lw_flow.`
   cookies there, on `/api/workspace/auth`, which the hand-off clears. Every page asks the
   accounts API whether someone is signed in; the dashboard, the Explorer and the
   Settings panel also call their APIs. All of it is on this origin, but for Status, which also checks each

@@ -5,11 +5,11 @@ import type { Tab } from '@liveknowledge/document';
 import type { AgentPresence, ChangesetRoomOp } from '@liveknowledge/api-schema';
 import type { Participant } from '@/lib/identity';
 import type { connectRoom } from '@/lib/api-client';
-import type { CursorPos, LaserTrail } from '@liveworkspace/workbench/lib/presence-coalescer';
+import type { CursorPos } from '@liveworkspace/workbench/lib/presence-coalescer';
 import type { RemoteSelection } from '@/lib/presence-rows';
 import type { SaveBaselineRefs } from './save-baseline';
 import type { OwnElementWrites } from './own-element-writes';
-import type { RemoteViewport } from '@/hooks/collab/useFollowMe';
+import type { RemoteViewport } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 
 // What useRoomConnection takes, split out of useRoomConnection.ts: the document and who we are, the page's state
 // the room drives, and the handlers each kind of message reaches.
@@ -70,7 +70,6 @@ export type RoomConnectionOptions = {
   setRemoteSelections: Dispatch<SetStateAction<Map<string, RemoteSelection>>>;
   setRemoteCursors: Dispatch<SetStateAction<Map<string, CursorPos>>>;
   setRemoteTabFocus: Dispatch<SetStateAction<Map<string, string>>>;
-  setRemoteLaserTrails: Dispatch<SetStateAction<Map<string, LaserTrail>>>;
   // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): where each peer is looking, latest sample each.
   // Only read while somebody is being followed; kept for everyone because the
   // op is unsolicited (see the RoomOp comment).
@@ -97,6 +96,14 @@ export type RoomConnectionOptions = {
   // An agent's changeset (docs/specs/024-agents/agent-changesets.md "In the editor"), relayed by the
   // worker; useChangesetFeed decides what to do with it.
   receiveChangeset: (op: ChangesetRoomOp) => void;
+  // A person's edit, before it is applied, for its reveal where it lands
+  // (liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands").
+  receivePeerEdit?: (from: string, op: unknown) => void;
+  // Every roster, for the reveal's name and colour; our own row is left out by `selfId`.
+  receivePeers?: (
+    participants: readonly { id: string; name: string; color: string }[],
+    selfId: string,
+  ) => void;
   // A peer's save landed (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"): the tab as
   // the autosave's baseline holds it, and the revision and digest the save announced. Absent, nothing is taken.
   receiveTabSaved?: (tab: Tab, rev: number, digest: string) => void;

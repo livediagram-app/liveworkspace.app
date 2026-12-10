@@ -30,10 +30,14 @@ import {
   ROW_CONTROLS_HIDDEN,
   ROW_CONTROLS_SHOWN,
   ROW_CURRENT,
-  ROW_INSET,
+  ROW_ICON_GAP,
+  ROW_ICON_SIZE,
+  ROW_ICON_SLOT,
   ROW_NEST,
   ROW_REST,
   ROW_TOUCH_BUTTON,
+  rowGutter,
+  rowIndent,
 } from './page-tree-row-styles';
 import {
   PAGE_TREE_INDENT,
@@ -104,7 +108,7 @@ function PageTreeRowView({
   const name = outOfScope ? 'Not Shared' : (live ?? row.name) || 'Untitled Page';
   // A touch row shows its + and ... only where they are in reach of what was tapped: the open page, or an open menu.
   const touchShown = touch && (current || menuOpen);
-  const indent = ROW_INSET + (row.level - 1) * PAGE_TREE_INDENT;
+  const indent = rowIndent(row.level);
   const hasSubpages = row.subpages > 0;
   const icon = outOfScope ? undefined : pageIconOfKey(row.icon);
   const control = touch ? ROW_TOUCH_BUTTON : 'h-6 w-6';
@@ -180,7 +184,8 @@ function PageTreeRowView({
           tabIndex={-1}
           data-row-action="toggle"
           aria-label={`${row.open ? 'Collapse' : 'Expand'} ${name}`}
-          className={`${ROW_BUTTON} ${touch ? 'h-11 w-7' : 'h-5 w-5'}`}
+          data-row-gutter=""
+          className={`${ROW_BUTTON} ${touch ? 'h-11' : 'h-5'} ${rowGutter(touch)}`}
         >
           <ChevronIcon
             className={`motion-safe:transition-transform motion-safe:duration-micro ${
@@ -189,12 +194,12 @@ function PageTreeRowView({
           />
         </button>
       ) : (
-        <span aria-hidden className={`shrink-0 ${touch ? 'w-7' : 'w-5'}`} />
+        <span aria-hidden data-row-gutter="" className={`shrink-0 ${rowGutter(touch)}`} />
       )}
       {icon ? (
-        <PageIconGlyph icon={icon} size={16} className="mr-1.5" />
+        <PageIconGlyph icon={icon} size={ROW_ICON_SIZE} className={ROW_ICON_GAP} />
       ) : row.iconSlot ? (
-        <span aria-hidden className="mr-1.5 w-4 shrink-0" />
+        <span aria-hidden data-row-icon-slot="" className={ROW_ICON_SLOT} />
       ) : null}
       {editing ? (
         <NameEditor

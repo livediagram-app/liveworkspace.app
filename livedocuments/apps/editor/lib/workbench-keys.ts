@@ -36,6 +36,10 @@ export const FORMAT_CONFIG_KEY = 'livedocuments:v2:format-config';
 /** The localStorage key of the Spotlight panel's configuration (docs/specs/008-canvas/spotlight-panel.md). */
 export const SPOTLIGHT_CONFIG_KEY = 'livedocuments:v2:spotlight-config';
 
+/** The localStorage key of the page each person was last on, per tab (docs/specs/007-editor/pages-mode.md "Back to the page
+ *  you were on"), kept under the mode's old name (Illustrate) so nobody loses the page they were on. */
+export const LAST_PAGE_STORAGE_KEY = 'livedocuments:v2:last-illustrate-page';
+
 /** The localStorage key of the Hide Participant Cursors switch (docs/specs/012-collaboration/collaborator-enhancements.md). */
 export const HIDE_CURSORS_KEY = 'livedocuments:v2:hide-cursors';
 

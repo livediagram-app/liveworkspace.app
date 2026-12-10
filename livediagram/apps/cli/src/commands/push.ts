@@ -16,6 +16,7 @@ import type { Tab } from '@livediagram/document';
 import type { CliIo } from '../io';
 import { mirrorFileText } from '../link/mirror-file';
 import { CliError, formatError } from '../output/cli-error';
+import { PRODUCT } from '../product';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '../output/failure-of';
 import { parsePullFile, pullFileText, tabHashes, type PullFile } from '../sync/pull-file';
@@ -129,5 +130,11 @@ export async function pushFile(
   const text =
     file.livediagramSync.pulledAt === undefined ? mirrorFileText(file) : pullFileText(file);
   if (landed) await io.files.write(input.file, text);
+  // A stale tab changed on the host since the pull: say how to bring the file up to date (pull.ts refuses to
+  // overwrite unpushed changes unless --force).
+  if (exit === EXIT.conflict)
+    io.stderr(
+      `hint: see the host's version beside yours: ${PRODUCT.name} pull ${documentId} --to <another folder>; redo your edits on it, or drop them: ${PRODUCT.name} pull ${documentId} --force\n`,
+    );
   return { lines, exit };
 }

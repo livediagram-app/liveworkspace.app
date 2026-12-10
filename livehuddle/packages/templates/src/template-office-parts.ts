@@ -29,6 +29,8 @@ export type OfficePiece = {
   h?: number;
   // A stage's Show Cameras (docs/specs/012-collaboration/meeting-rooms-and-stage.md "The stage's way in").
   stageCameras?: boolean;
+  // A Long Table with no chair at its head (docs/specs/009-elements/office.md "An open head").
+  openHead?: boolean;
   // A piece's label: an Elevator's name (docs/specs/009-elements/elevator.md "Names").
   label?: string;
   // A piece's type (a rug's, a Long Table's: docs/specs/009-elements/office.md "Rug types"), its size the type's own
@@ -76,6 +78,7 @@ function placePiece(p: OfficePiece, x: number, y: number): Element {
   const sized = {
     ...base,
     ...(p.stageCameras ? { stageCameras: true } : {}),
+    ...(p.openHead ? { openHead: true } : {}),
     ...(p.label ? { label: p.label } : {}),
     ...(p.notes ? { noticeNotes: pinnedNotes(p.notes) } : {}),
     ...sizeOf(p, base),

@@ -44,6 +44,8 @@ export function splitGlobals(argv: readonly string[]): { globals: Globals; words
     } else if (word === '-q' || word === '--quiet') globals.mode.quiet = true;
     else if (word === '-h' || word === '--help') globals.help = true;
     else if (word === '--version') globals.version = true;
+    // `help <command…>` is `<command…> --help`, as the hints and many CLIs word it.
+    else if (word === 'help' && words.length === 0) globals.help = true;
     else words.push(word);
   }
   return { globals, words };

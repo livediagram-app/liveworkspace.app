@@ -1,7 +1,7 @@
 # Element animations
 
 An element can carry a looping or play-once **animation** to show flow, signal status, reveal content or draw the
-room's eye during a presentation. Each kind of element animates in ways that suit what it is: words type and ripple,
+reader's eye. Each kind of element animates in ways that suit what it is: words type and ripple,
 shapes pulse and bounce, sticky notes flutter, drawings draw themselves on, photos pan and develop, tables cascade
 row by row. The element context menu offers only the animations that fit what is selected.
 
@@ -40,7 +40,7 @@ Nine of the Shape set's values move or fade the element as a whole: **Blink**, *
 **Bounce**, **Wobble**, **Shake**, **Jelly**, **Float** and **Swing**. They are its **motions**, and they suit any
 silhouette, so an element whose own set animates inside it takes them too: sticky notes, drawings, images and
 videos, tables, charts, Sankey diagrams, progress, ratings and concept graphics. Its menu shows a
-**Shape** section beside its own, offering the motions alone; a photo on a slide can bounce. The Shape set's
+**Shape** section beside its own, offering the motions alone; a photo can bounce. The Shape set's
 other values (Pulse, Glow, Trace, Gradient, Shimmer, Highlight) light or trace a shape's own outline and fill, so
 they stay with the Shape set's members.
 
@@ -273,19 +273,11 @@ to appear.
 
 ## Builds
 
-A **build** brings an element onto a presented slide at a step of the talk rather than with the slide: one click at a
-time. It is presenting's, specified in [Presentation mode](../012-collaboration/presentation-mode.md) "Builds"; this
-spec owns only where it is set and what it stores.
-
-- **Where it is set**: the Animation row's **Build** section, after every set's section, for an element on one of the
-  open tab's slides (never an arrow, which follows its ends). Its tiles are None, **Appear**, **Fade** and **Rise**,
-  live miniatures like every animation tile, then an **Order** row of the slide's steps.
-- **What it stores**: `build?: { order: number; effect: 'appear' | 'fade' | 'rise' }` on every boxed element but a
-  margin note. Cosmetic and lenient like the animation fields: an unknown effect reads as Appear, an order that is not
-  a whole number from 1 reads as no build.
-- **It composes**: a build decides WHEN an element arrives on a presented slide; the element's own animations still
-  play once it is there, a play-once reveal as it arrives. The editor, thumbnails and exports show the element as if
-  it had no build.
+A **build** (an element brought onto a presented slide at a step of the talk) came with the fork's presenting and is
+not offered: a knowledgebase page has no slides and nothing presents
+([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)). The model keeps the stored field
+(`build?: { order, effect }`, lenient like the animation fields) for documents that carry one; the editor shows such
+an element as if it had no build.
 
 ## Telemetry
 
@@ -295,9 +287,6 @@ their existing types.
 
 ## Non-goals
 
-- Animations triggered by clicks or scrolling. Every animation runs from the stored fields alone. A **build**
-  (Builds above) is the one thing a presentation step triggers, and it decides when an element arrives, not how it
-  moves once there. The other exception is the stat row's count-up, which plays as its slide is presented and only then
-  ([Stat row](../009-elements/stat-row.md) "Count-up when presented"); it is the stat row's own, not a set.
+- Animations triggered by clicks or scrolling. Every animation runs from the stored fields alone.
 - Choosing a different animation per letter, word, row or cell.
-- Sequencing animations across elements (one after another), outside a presented slide's builds.
+- Sequencing animations across elements (one after another).

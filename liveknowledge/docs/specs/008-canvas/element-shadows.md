@@ -69,9 +69,7 @@ Headless SVG export (`renderElementsToSvg` + the in-app export): one
 block (deterministic id via `shadowFilterId`, so elements sharing a shadow
 share a def), referenced from the element's `<g filter="url(#…)">`.
 `feDropShadow.stdDeviation` is `blur / 2` (the CSS blur radius ≈ 2σ
-equivalence), so exports match the canvas. Text takes the same filter, which follows its glyphs. In a PowerPoint export a
-shadowed text box stays a native text box, its runs carrying an `outerShdw`
-effect; other shadowed elements are drawn as pictures. Snapshots ([Document previews](../006-document/document-snapshots.md)), embeds
+equivalence), so exports match the canvas. Text takes the same filter, which follows its glyphs. Snapshots ([Document previews](../006-document/document-snapshots.md)), embeds
 ([Read-only embeds (`/embed`)](../013-workspace/embeds.md)), and MCP renders inherit parity for free.
 
 ## Interactions with existing style machinery

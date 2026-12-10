@@ -81,6 +81,13 @@ export interface RouteSpec {
 // are the ONLY hand-written shapes; the payloads they reference come from the
 // generated component schemas.
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+// A team's gallery, for a member (liveworkspace/docs/specs/006-media/media.md "Team galleries").
+const teamGalleryQuery = {
+  name: 'team',
+  required: false,
+  description: "A team's gallery instead of the caller's own, for a member; 404 otherwise.",
+};
+
 // With subscriptions on, what the caller's pictures use of their Image Storage, on the list of their images
 // (liveworkspace/docs/specs/006-media/media.md "With Pro on"); left out with them off.
 const imageStorage = {
@@ -895,7 +902,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'roadmaps',
     tag: 'Roadmaps',
     summary:
-      "A published board as a public roadmap: its chosen columns in the board's order, each card with only the allowlisted fields its owner chose (title always; description, number, card type, labels, start and due when chosen; its vote total when voting is on). Never people, comments, custom fields or other columns. ?browser=<key> marks that browser's own votes. Never cached; every unknown, unpublished, trashed or deleted roadmap answers the same 404. Limited per network.",
+      "A published board as a public roadmap: its title and intro, whether it takes ideas on the page, its chosen columns in the board's order with their colours, each card with only the allowlisted fields its owner chose (title always; a summary of the description, number, card type and its colour, labels, start and due when chosen; its vote total when voting is on). Never people, comments, custom fields or other columns. ?browser=<key> marks that browser's own votes. Never cached; every unknown, unpublished, trashed or deleted roadmap answers the same 404. Limited per network.",
     auth: 'public',
     statuses: [200, 404, 405, 429],
   },
@@ -908,6 +915,36 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       "Give ({ card, browser, up: true }) or take back an upvote on a card of a public roadmap: one per browser key per card, kept in the card's Votes. Answers the card's count and whether this browser votes for it. 404 for a card not on the roadmap or with voting off; 409 when the card holds the most voters; 429 past 500 votes an hour to the roadmap or the per-network limit.",
     auth: 'public',
     statuses: [200, 201, 400, 404, 405, 409, 429],
+  },
+  {
+    method: 'GET',
+    path: '/roadmaps/{projectId}/{code}/cards/{cardId}',
+    segment: 'roadmaps',
+    tag: 'Roadmaps',
+    summary:
+      "One card of a public roadmap, for its idea view: the same allowlisted fields with the description whole (up to 10,000 characters), and its column's name and colour. ?browser=<key> marks that browser's vote. 404 card_not_found for a card not on the roadmap. Never cached; limited per network.",
+    auth: 'public',
+    statuses: [200, 404, 405, 429],
+  },
+  {
+    method: 'POST',
+    path: '/roadmaps/{projectId}/{code}/ideas',
+    segment: 'roadmaps',
+    tag: 'Roadmaps',
+    summary:
+      "Suggest an idea on a public roadmap that takes ideas on its page ({ title, details, browser }): made into a card in the roadmap's Ideas column, by the roadmap, carrying this browser's vote. Answers its id, title and whether it shows on the roadmap now. 400 for a title under 3 or over 120 characters or details over 2,000; 404 on a roadmap not taking ideas; 429 past 5 ideas an hour from one browser, 50 an hour to the roadmap, or the per-network limit.",
+    auth: 'public',
+    statuses: [201, 400, 404, 405, 429],
+  },
+  {
+    method: 'GET',
+    path: '/roadmaps/{projectId}/{code}/ideas',
+    segment: 'roadmaps',
+    tag: 'Roadmaps',
+    summary:
+      'Your Ideas: the ideas ?browser=<key> suggested on this roadmap, newest first (at most 50), each with where it is now: shown (its column, colour and votes), in review (a column the roadmap does not show) or closed (archived). Never cached; limited per network.',
+    auth: 'public',
+    statuses: [200, 404, 405, 429],
   },
   {
     method: 'GET',
@@ -1523,6 +1560,19 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/projects/{id}/items/{itemId}/preview',
+    segment: 'projects',
+    tag: 'Items',
+    summary:
+      "A card as the Inbox draws it: its number, title and type, and what its type's Detailed face shows of its priority, description (the opening 200 characters), custom fields (at most four, as text), labels and assignee. Anyone who may read the card may read it; a card in the Trash or archived is not found.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    query: [ITEM_TAB_QUERY],
+    responseSchema: 'ItemPreviewResponse',
+    statuses: [200, 401, 403, 404, 410],
+  },
+  {
+    method: 'GET',
     path: '/projects/{id}/flow',
     segment: 'projects',
     tag: 'Items',
@@ -2094,7 +2144,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 404, 503],
   },
 
-  // ---- Images (docs/specs/026-plan/item-types.md "Image fields") ----
+  // ---- Images (docs/specs/026-plan/item-types.md "Image fields"; the Explorer's Image Gallery, Work Tracker 1612) ----
   {
     method: 'POST',
     path: '/images',
@@ -2110,6 +2160,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         required: false,
         description:
           "The plan the picture is for; left out (an offline plan), it only goes into the caller's gallery.",
+      },
+      {
+        name: 'team',
+        required: false,
+        description:
+          "Instead of p: the team whose gallery the picture goes into (the Explorer's team Gallery), for a member; 404 otherwise.",
       },
     ],
     requestSchema: { type: 'string', format: 'binary' },
@@ -2130,6 +2186,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           required: ['id', 'contentType', 'byteSize', 'width', 'height', 'createdAt'],
         },
         deduped: { type: 'boolean' },
+        // With ?team=: the team the picture went to.
+        team: {
+          type: 'object',
+          properties: { id: { type: 'string' }, name: { type: 'string' } },
+          required: ['id', 'name'],
+        },
       },
       required: ['image', 'deduped'],
     },
@@ -2177,8 +2239,9 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "The caller's own gallery, every app's pictures, newest first (a form's picture picker's Your Images). Never for a token or a workbench session.",
+      "The caller's own gallery, every app's pictures, newest first (a form's picture picker's Your Images, and the Explorer's Image Gallery), or with team a team's for a member, with space saying whether they are its admin. Never for a token or a workbench session.",
     auth: 'guest-or-clerk',
+    query: [teamGalleryQuery],
     responseSchema: {
       type: 'object',
       properties: {
@@ -2199,10 +2262,61 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           },
         },
         storage: imageStorage,
+        // With ?team=: the team gallery, and whether the caller is its admin (who alone deletes).
+        space: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+            admin: { type: 'boolean' },
+          },
+          required: ['id', 'name', 'admin'],
+        },
       },
       required: ['images'],
     },
-    statuses: [200, 400, 403, 503],
+    statuses: [200, 400, 403, 404, 503],
+  },
+  {
+    method: 'GET',
+    path: '/images/usage',
+    segment: 'images',
+    tag: 'Images',
+    summary:
+      "The Image Gallery's Used in: each of the gallery's pictures to the items, in every app, that place it (the caller's own, or for a team's gallery every item they can open), named through the index in batches. Never for a token or a workbench session.",
+    auth: 'guest-or-clerk',
+    query: [teamGalleryQuery],
+    responseSchema: {
+      type: 'object',
+      properties: {
+        // Image id to the items placing it; an image placed nowhere is absent.
+        usage: {
+          type: 'object',
+          additionalProperties: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                name: { type: 'string' },
+                app: { type: 'string' },
+                // In the owner's Trash: still a use.
+                trashed: { type: 'boolean' },
+              },
+              required: ['id', 'name', 'app'],
+            },
+          },
+        },
+        // Images whose items could not be checked (past 5,000, or a failed lookup): never unused.
+        unchecked: { type: 'array', items: { type: 'string' } },
+        // Images a Library item holds: used, though no item places them.
+        library: { type: 'array', items: { type: 'string' } },
+        // The media service or the index was unreachable: nothing was checked.
+        unknown: { type: 'boolean' },
+      },
+      required: ['usage', 'unchecked'],
+    },
+    statuses: [200, 400, 403, 404, 503],
   },
   {
     method: 'POST',
@@ -2232,6 +2346,22 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     query: [{ name: 'p', required: false, description: 'The plan whose card shows the picture.' }],
     responseSchema: { type: 'string', format: 'binary' },
     statuses: [200, 404, 503],
+  },
+  {
+    method: 'DELETE',
+    path: '/images/{id}',
+    segment: 'images',
+    tag: 'Images',
+    summary:
+      "Delete a picture from the caller's gallery, or with team from a team's, by its admins alone (403 admin_only for a member). Cards that hold it show a broken picture. Never for a token or a workbench session.",
+    auth: 'guest-or-clerk',
+    query: [teamGalleryQuery],
+    responseSchema: {
+      type: 'object',
+      properties: { ok: { type: 'boolean' } },
+      required: ['ok'],
+    },
+    statuses: [200, 400, 403, 404, 503],
   },
 
   // ---- Walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md) ----

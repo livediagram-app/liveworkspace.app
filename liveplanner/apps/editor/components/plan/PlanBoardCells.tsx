@@ -28,6 +28,7 @@ import { usePlanCard } from './PlanCardContext';
 import { PersonDisc } from './PersonDisc';
 import { ColourDot } from './ColourSwatches';
 import { PlanCardFace } from './PlanCardFace';
+import { CardPeerMark } from './CardPeerMark';
 import { PracticeMarks } from './PracticeMarks';
 import { useCardFileDrop } from './card-file-drop';
 import { UploadRing, uploadingWords } from './UploadRing';
@@ -249,6 +250,7 @@ export const PlanBoardCard = memo(function PlanBoardCard({
           );
         }}
       >
+        <CardPeerMark id={item.id} />
         <PlanCardFace
           item={item}
           palette={palette}

@@ -13,6 +13,12 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'Write', command: 'write', what: 'writing a page directly' },
   { type: 'Move', command: 'move', what: 'moving a page in the tree' },
   {
+    type: 'Trash',
+    command: 'trash',
+    what: 'moving a page to the page Trash, or listing the Trash',
+  },
+  { type: 'Restore', command: 'restore', what: 'bringing a page back from the page Trash' },
+  {
     type: 'Approval',
     command: 'approval',
     what: 'asking for a page to be approved, or taking the request back',
@@ -61,6 +67,7 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'TabDiff', command: 'tab diff', what: 'comparing a tab with an earlier read' },
   { type: 'TabAdd', command: 'tab add', what: 'adding a tab' },
   { type: 'TabRename', command: 'tab rename', what: 'renaming a tab' },
+  { type: 'DocumentStyle', command: 'document style', what: 'restyling a knowledgebase' },
   { type: 'TabRm', command: 'tab rm', what: 'deleting a tab' },
   { type: 'ElementAdd', command: 'element add', what: 'adding an element' },
   { type: 'ElementSet', command: 'element set', what: 'changing elements' },

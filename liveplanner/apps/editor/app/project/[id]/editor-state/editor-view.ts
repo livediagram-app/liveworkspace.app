@@ -70,6 +70,8 @@ export function buildEditorView(slices: {
     workbench: env.workbench,
     // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
     changesetReveals: persistenceSlice.changesetFeed.reveals,
+    // Brings a reveal's elements into view, for the overlay's off-screen chip.
+    showReveal: persistenceSlice.changesetFeed.showReveal,
     // What the agents present name in focus on the active tab, for the focus rings.
     agentFocusByElement: commentsSlice.agentFocusByElement,
     plan: planSlice.plan,
@@ -263,6 +265,10 @@ export function buildEditorView(slices: {
     // Bring an element into view (the Collaborate panel's jump to a card).
     scrollIntoView: viewportSlice.scrollIntoView,
     livePresence: collaborationSlice.livePresence,
+    // Follow (docs/specs/012-collaboration/follow-me-viewport.md): who we follow, how many follow us.
+    followMe: viewportSlice.followMe,
+    // Bring Focus (docs/specs/012-collaboration/bring-focus.md): a peer's invitation on this screen.
+    focusInvite: viewportSlice.focusInvite,
     loadAllTabs: planDataSlice.loadAllTabs,
     loadedTabIds: projectSlice.loadedTabIds,
     // The warm-painted tab, and the bodies of the tabs a Dashboard first tab shows as the copy kept them (offline-mode.md
@@ -519,6 +525,8 @@ export function buildEditorView(slices: {
     toggleLockSelected: styleSlice.toggleLockSelected,
     toggleTextStyleSelected: styleSlice.toggleTextStyleSelected,
     undo: tabsSlice.undo,
+    // Where the undo timeline stands, for a Plan AI turn's own Undo (useItemUndo).
+    undoMark: projectSlice.itemUndo.mark,
     unresolveThread: collaborationSlice.unresolveThread,
     userPreferences: collaborationSlice.userPreferences,
     // The server copy merged in (or failed to arrive): a once-ever offer (the tours) waits for it, so a

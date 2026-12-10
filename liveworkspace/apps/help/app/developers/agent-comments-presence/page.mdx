@@ -16,89 +16,57 @@ export const metadata = helpMetadata({
   categorySlug="developers"
 >
 
+<NotFor app="livehuddle">
+
+Comments are how people and agents talk <Per livediagram="on the canvas" liveplanner="in a plan" livedocuments="in a document" livedesign="in a design" all="in a file" /> when nobody is chatting. An agent holding an [API token](/help/account-and-data/api-tokens/) reads, adds to, resolves and reopens comment threads through the same endpoints the editor uses, and can show the people on a tab what it is doing while it works. Everything it writes appears under the name and colour of the person who owns the token, never as a new person.
+
+</NotFor>
+
 <AppNote app="livehuddle">
 
 An agent holding an [API token](/help/account-and-data/api-tokens/) can show the people on a tab what it is doing while it works, under the name and colour of the person who owns the token, never as a new person. livehuddle has no comments: in a Space you say it to the person, in the call or in a speech bubble. A space made before that may still hold comment threads, and an agent can read them, but nothing writes to them any more.
 
 </AppNote>
 
-<AppNote app="livediagram">
-
-Comments are how people and agents talk on the canvas when nobody is chatting. An agent holding an [API token](/help/account-and-data/api-tokens/) reads, adds to, resolves and reopens comment threads through the same endpoints the editor uses, and can show the people on a tab what it is doing while it works. Everything it writes appears under the name and colour of the person who owns the token, never as a new person.
-
-</AppNote>
-
-<AppNote app="liveplanner,livedocuments,livedesign">
-
-Comments are how people and agents talk in a <Noun /> when nobody is chatting. An agent holding an [API token](/help/account-and-data/api-tokens/) reads, adds to, resolves and reopens comment threads through the same endpoints the editor uses, and can show the people on a tab what it is doing while it works. Everything it writes appears under the name and colour of the person who owns the token, never as a new person.
-
-</AppNote>
-
-<AppNote app="livediagram">
-
-The examples use the [CLI](/help/developers/cli/) and `curl`. Paths are relative to `https://www.livediagram.app/api`, and the `curl` examples assume your token is in `$TOKEN`.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-The examples use the [CLI](/help/developers/cli/) and `curl`. Paths are relative to `https://www.liveplanner.app/api`, and the `curl` examples assume your token is in `$TOKEN`.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-The examples use the [CLI](/help/developers/cli/) and `curl`. Paths are relative to `https://www.livedocuments.app/api`, and the `curl` examples assume your token is in `$TOKEN`.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-The examples use the [CLI](/help/developers/cli/) and `curl`. Paths are relative to `https://www.livedesign.app/api`, and the `curl` examples assume your token is in `$TOKEN`.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-Paths are relative to `https://www.livehuddle.app/api`, and the `curl` examples assume your token is in `$TOKEN`.
-
-</AppNote>
+<NotFor app="livehuddle">The examples use the [CLI](/help/developers/cli/) and `curl`. </NotFor>Paths are relative to <Per livediagram={<code>https://www.livediagram.app/api</code>} liveplanner={<code>https://www.liveplanner.app/api</code>} livedocuments={<code>https://www.livedocuments.app/api</code>} livedesign={<code>https://www.livedesign.app/api</code>} livehuddle={<code>https://www.livehuddle.app/api</code>} all={<>each app's own address (<code>https://www.livediagram.app/api</code> and so on)</>} />, and the `curl` examples assume your token is in `$TOKEN`.
 
 ## Who Can Do What
 
 What an agent may do follows its token, through the same gates as a share link:
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="livehuddle">
 
 - A **full-access token** on a <Noun /> you can comment on adds, replies, resolves, reopens and shows presence. Commenting needs the access a **Participant** or **Editor** has; someone who can only view reads the threads.
 - A **read-only token** lists threads but writes nothing: no comments and no presence.
-- Presence is for API tokens only. A signed-in browser session already shows itself in the editor, so the presence endpoints answer it `403 presence_requires_token`.
 
-</AppNote>
+</NotFor>
 
 <AppNote app="livehuddle">
 
 - A **full-access token** on a space you can take part in shows presence and lists threads.
 - A **read-only token** lists threads but shows no presence.
+
+</AppNote>
+
 - Presence is for API tokens only. A signed-in browser session already shows itself in the editor, so the presence endpoints answer it `403 presence_requires_token`.
 
-</AppNote>
+<AppNote app="livehuddle">
 
-<AppNote app="liveplanner">
+**Comment Writes Answer 410**
 
-A comment an agent writes records the token's id for the audit trail, and shows your name with a **Generated by AI** mark.
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign">
-
-A comment an agent writes records the token's id for the audit trail, and the people reading it see your name with **Generated by AI** above the comment, in the editor and in the new-comment email. The mark is set by the server for every comment an API token posts; nobody can add it to, or remove it from, a comment by hand.
+Adding a comment, replying, resolving, reopening and deleting one (`POST …/tabs/$TAB/comments`, `…/comments/$COMMENT/reply`, `…/resolve`, `…/reopen` and `DELETE …/comments/$COMMENT`) all answer `410 comments_gone`, and the threads stay exactly as they were. Listing them keeps working.
 
 </AppNote>
+
+<NotFor app="livehuddle">
+
+A comment an agent writes records the token's id for the audit trail, and shows your name with a **Generated by AI** mark<ForApps app="livediagram,livedocuments,livedesign"> above the comment, in the editor and in the new-comment email. The mark is set by the server for every comment an API token posts; nobody can add it to, or remove it from, a comment by hand</ForApps>.
+
+</NotFor>
 
 ## List the Threads
 
-Read the whole conversation without reading a tab:
+Read the whole conversation without reading a tab<NotFor app="livehuddle"> with the CLI</NotFor>:
 
 <AppNote app="livediagram">
 
@@ -135,6 +103,12 @@ livedesign comment ls "Shop" --status all     # resolved ones too
 ```
 
 </AppNote>
+
+<NotFor app="livehuddle">
+
+Or over the API:
+
+</NotFor>
 
 <AppNote app="livediagram">
 
@@ -181,17 +155,7 @@ curl "https://www.livehuddle.app/api/documents/$DOC/comments?status=open" \
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-
-`status` is `open` (the default), `resolved` or `all`; anything else is `400 invalid_status`. The answer lists every thread across the <Noun />'s tabs, in tab order and then outline order, with the element's **ref** and label so you can act on it straight away:
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-`status` is `open` (the default), `resolved` or `all`; anything else is `400 invalid_status`. The answer lists every thread across the plan's tabs, in tab order and then outline order, with the element's **ref** and label so you can act on it straight away. A thread is on an element (a board, a sheet) or, on a Sheet, on one of its cells:
-
-</AppNote>
+`status` is `open` (the default), `resolved` or `all`; anything else is `400 invalid_status`. The answer lists every thread across the <Noun />'s tabs, in tab order and then outline order, with the element's **ref** and label so you can act on it straight away<ForApps app="liveplanner">. A thread is on an element (a board, a sheet) or, on a Sheet, on one of its cells</ForApps>:
 
 <AppNote app="livediagram,livedocuments,livedesign,livehuddle">
 
@@ -249,47 +213,15 @@ curl "https://www.livehuddle.app/api/documents/$DOC/comments?status=open" \
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livehuddle">
+To read one tab's threads as text, ask for its comments view: <Per livediagram={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} liveplanner={<code>GET /projects/$DOC/tabs/$TAB?view=comments</code>} livedocuments={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} livedesign={<code>GET /designs/$DOC/tabs/$TAB?view=comments</code>} livehuddle={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} all={<><code>GET /documents/$DOC/tabs/$TAB?view=comments</code> (<code>/projects/</code> in liveplanner, <code>/designs/</code> in livedesign)</>} /> (add `all=1` for resolved ones).
 
-To read one tab's threads as text, ask for its comments view: `GET /documents/$DOC/tabs/$TAB?view=comments` (add `all=1` for resolved ones).
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-To read one tab's threads as text, ask for its comments view: `GET /projects/$DOC/tabs/$TAB?view=comments` (add `all=1` for resolved ones).
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-To read one tab's threads as text, ask for its comments view: `GET /designs/$DOC/tabs/$TAB?view=comments` (add `all=1` for resolved ones).
-
-</AppNote>
-
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="livehuddle">
 
 **Reply, Resolve and Reopen**
 
-</AppNote>
+In the CLI, a thread is named by its element's ref, from any <Per livediagram={<a href="/help/developers/working-with-documents/#read-a-tab-as-text">view</a>} liveplanner={<a href="/help/developers/working-with-projects/#read-a-tab-as-text">view</a>} livedocuments={<a href="/help/developers/working-with-documents/#read-a-tab-as-text">view</a>} livedesign={<a href="/help/developers/working-with-designs/#read-a-tab-as-text">view</a>} all={<a href="/help/developers/working-with-documents/#read-a-tab-as-text">view</a>} />:
 
-<AppNote app="livediagram,livedocuments">
-
-In the CLI, a thread is named by its element's ref, from any [view](/help/developers/working-with-documents/#read-a-tab-as-text):
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-In the CLI, a thread is named by its element's ref, from any [view](/help/developers/working-with-projects/#read-a-tab-as-text):
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-In the CLI, a thread is named by its element's ref, from any [view](/help/developers/working-with-designs/#read-a-tab-as-text):
-
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
 
@@ -343,17 +275,17 @@ livedesign comment delete "Shop" n2 3f9c1a2b
 
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<ForApps app="livediagram,livedocuments,livedesign">
 
 Add `--tab Flow` when the element is not on the first tab. `reply`, `resolve` and `reopen` on an element with no thread are refused, with the `comment add` command to start one. `comment ls` prints each comment's id (its first eight characters) and marks one an agent wrote `[AI]` and an edited one `(edited)`; `edit` and `delete` take that id or four or more characters of it, and change only comments an agent wrote, so a person's are refused before any call.
 
-</AppNote>
+</ForApps>
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="livehuddle">
 
 Over the API, a thread is named by **any comment in it**, so take a comment id from the listing:
 
-</AppNote>
+</NotFor>
 
 <AppNote app="livediagram">
 
@@ -443,6 +375,16 @@ curl -X POST https://www.livedesign.app/api/designs/$DOC/tabs/$TAB/comments/$COM
 
 </AppNote>
 
+<ForApps app="livediagram,livedocuments,livedesign">
+
+- Adding and replying answer `201` with the new `comment`. A comment is at most 2,000 characters, and a thread holds up to 500 comments; past that, adding answers `409 thread_full`. A reply to a resolved thread reopens it, as it does in the editor.
+- Resolving and reopening answer `204`. Resolving a resolved thread, or reopening an open one, changes nothing.
+- `PUT …/comments/$COMMENT` with `{ "text": "…" }` changes a comment you wrote and marks it **Edited**; `DELETE …/comments/$COMMENT` deletes one. A token changes only comments an agent wrote (marked `ai`): one you typed yourself answers `403 not_ai_comment`. Removing someone else's is left to the editor.
+- Through the [MCP server](/help/account-and-data/connect-ai-mcp/) the same work is <Per livediagram={<><code>list_diagram_threads</code> and <code>change_diagram_threads</code></>} livedocuments={<><code>list_doc_threads</code> and <code>change_doc_threads</code></>} livedesign={<><code>list_design_threads</code> and <code>change_design_threads</code></>} all={<>each app's <code>list_…_threads</code> and <code>change_…_threads</code></>} />, naming each thread by its element's ref.
+- Arrows cannot carry a thread; every boxed element can.
+
+</ForApps>
+
 <AppNote app="liveplanner">
 
 - Adding and replying answer `201` with the new `comment`. A comment is at most 2,000 characters, and a reply to a resolved thread reopens it, as it does in the editor.
@@ -453,57 +395,15 @@ curl -X POST https://www.livedesign.app/api/designs/$DOC/tabs/$TAB/comments/$COM
 
 </AppNote>
 
-<AppNote app="livediagram">
-
-- Adding and replying answer `201` with the new `comment`. A comment is at most 2,000 characters, and a thread holds up to 500 comments; past that, adding answers `409 thread_full`. A reply to a resolved thread reopens it, as it does in the editor.
-- Resolving and reopening answer `204`. Resolving a resolved thread, or reopening an open one, changes nothing.
-- `PUT …/comments/$COMMENT` with `{ "text": "…" }` changes a comment you wrote and marks it **Edited**; `DELETE …/comments/$COMMENT` deletes one. A token changes only comments an agent wrote (marked `ai`): one you typed yourself answers `403 not_ai_comment`. Removing someone else's is left to the editor.
-- Through the [MCP server](/help/account-and-data/connect-ai-mcp/) the same work is `list_diagram_threads` and `change_diagram_threads`, naming each thread by its element's ref.
-- Arrows cannot carry a thread; every boxed element can.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-- Adding and replying answer `201` with the new `comment`. A comment is at most 2,000 characters, and a reply to a resolved thread reopens it, as it does in the editor. A thread holds up to 500 comments; past that, adding answers `409 thread_full`.
-- Resolving and reopening answer `204`. Resolving a resolved thread, or reopening an open one, changes nothing.
-- `PUT …/comments/$COMMENT` with `{ "text": "…" }` changes a comment you wrote and marks it **Edited**; `DELETE …/comments/$COMMENT` deletes one. A token changes only comments an agent wrote (marked `ai`): one you typed yourself answers `403 not_ai_comment`. Removing someone else's is left to the editor.
-- Through the [MCP server](/help/account-and-data/connect-ai-mcp/) the same work is `list_doc_threads` and `change_doc_threads`, naming each thread by its element's ref.
-- Arrows cannot carry a thread; every boxed element can.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-- Adding and replying answer `201` with the new `comment`. A comment is at most 2,000 characters, and a thread holds at most 500 (`409 thread_full`). A reply to a resolved thread reopens it, as it does in the editor.
-- Resolving and reopening answer `204`. Resolving a resolved thread, or reopening an open one, changes nothing.
-- `PUT …/comments/$COMMENT` with `{ "text": "…" }` changes a comment you wrote and marks it **Edited**; `DELETE …/comments/$COMMENT` deletes one. A token changes only comments an agent wrote (marked `ai`): one you typed yourself answers `403 not_ai_comment`. Removing someone else's is left to the editor.
-- Through the [MCP server](/help/account-and-data/connect-ai-mcp/) the same work is `list_design_threads` and `change_design_threads`, naming each thread by its element's ref.
-- Arrows cannot carry a thread; every boxed element can.
-
-</AppNote>
-
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="livehuddle">
 
 Everyone with the <Noun /> open sees each change arrive at once, exactly as if you had typed it. See [Comments](/help/collaboration/comments/) for how threads look in the editor.
 
-</AppNote>
+</NotFor>
 
 <AppNote app="liveplanner">
 
 **Comment Threads on Plan Cards**
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-**Comment Writes Answer 410**
-
-Adding a comment, replying, resolving, reopening and deleting one (`POST …/tabs/$TAB/comments`, `…/comments/$COMMENT/reply`, `…/resolve`, `…/reopen` and `DELETE …/comments/$COMMENT`) all answer `410 comments_gone`, and the threads stay exactly as they were. Listing them keeps working.
-
-</AppNote>
-
-<AppNote app="liveplanner">
 
 A Plan card (an **item**) holds any number of comment threads, each with an id (`th-…`), a title, its comments and open or resolved. One thread can be on several cards, in this plan and others.
 
@@ -544,17 +444,7 @@ Each write answers `{ "thread": …, "commentId": … }` with the thread as stor
 
 ## Show What Your Agent Is Doing
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-
-An agent at work can appear on a tab with a short **status line** ("Adding the payment flow") and a **focus**: the elements it is looking at.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-An agent at work can appear on a tab with a short **status line** ("Triaging new requests") and a **focus**: the elements it is looking at, such as a board or a sheet.
-
-</AppNote>
+An agent at work can appear on a tab with a short **status line** (<Per liveplanner={'"Triaging new requests"'} all={'"Adding the payment flow"'} />) and a **focus**: the elements it is looking at<ForApps app="liveplanner">, such as a board or a sheet</ForApps>.
 
 <AppNote app="livediagram">
 
@@ -595,6 +485,12 @@ livedesign presence clear "Shop"
 ```
 
 </AppNote>
+
+<NotFor app="livehuddle">
+
+Over the API:
+
+</NotFor>
 
 <AppNote app="livediagram">
 
@@ -646,6 +542,8 @@ curl -X PUT https://www.livehuddle.app/api/documents/$DOC/tabs/$TAB/presence \
 
 </AppNote>
 
+It answers:
+
 <AppNote app="livediagram,livedocuments,livedesign,livehuddle">
 
 ```json
@@ -676,25 +574,11 @@ curl -X PUT https://www.livehuddle.app/api/documents/$DOC/tabs/$TAB/presence \
 
 </AppNote>
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
-
-| Field    | Takes                                                                                                                                    |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `status` | Up to 80 characters, no control characters. Leave it out for presence with no status line.                                               |
-| `focus`  | Up to 20 elements, by ref, id prefix or id. The answer gives their full ids.                                                             |
-| `ttl`    | How long it stays, in **milliseconds** over the API: 1,000 to 120,000, 30,000 when left out. The CLI's `--ttl` is in seconds (1 to 120). |
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-| Field    | Takes                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------ |
+| Field    | Takes |
+| -------- | ----- |
 | `status` | Up to 80 characters, no control characters. Leave it out for presence with no status line. |
-| `focus`  | Up to 20 elements, by ref, id prefix or id. The answer gives their full ids.               |
-| `ttl`    | How long it stays, in **milliseconds**: 1,000 to 120,000, 30,000 when left out.            |
-
-</AppNote>
+| `focus`  | Up to 20 elements, by ref, id prefix or id. The answer gives their full ids. |
+| `ttl`    | How long it stays, in **milliseconds**<NotFor app="livehuddle"> over the API</NotFor>: 1,000 to 120,000, 30,000 when left out.<NotFor app="livehuddle"> The CLI's `--ttl` is in seconds (1 to 120).</NotFor> |
 
 Setting presence again replaces both the status and the focus. `DELETE` on the same path takes it off at once and answers `204` whether or not it was there.
 
@@ -708,60 +592,20 @@ Refusals name what was wrong: `400` with `status_too_long`, `invalid_status`, `t
 
 Presence shows in the editor as an avatar of its own, named after its owner ("Webber's Agent"), in the owner's colour and marked with a small star instead of initials. Everyone on the <Noun /> sees it, the owner included, beside the owner's own avatar when they are on the same tab:
 
-<AppNote app="livediagram">
-
 - **The status line** appears in the agent's hover card, on its row in Collaborators, and in what a screen reader announces. It never shows as text in the tab bar. Without one, the hover card says "Working on this tab".
 - **The focus** is outlined with a thin ring in the owner's colour. It never locks anything: people keep working on those elements.
-- An agent is listed in Collaborators under its tab, but it is not counted as a person, cannot be followed, and never holds the facilitator role or counts in a session's head count.
-- Two of your tokens on one tab show as one avatar, with the status set last. A private canvas's presence stack, otherwise hidden, shows while your agent is on it.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-- **The status line** appears in the agent's hover card, on its row in Collaborators, and in what a screen reader announces. It never shows as text in the tab bar. Without one, the hover card says "Working on this tab".
-- **The focus** is outlined with a thin ring in the owner's colour. It never locks anything: people keep working on those elements.
-- An agent is listed in Collaborators under its tab, but it is not counted as a person or in a session's head count.
-- Two of your tokens on one tab show as one avatar, with the status set last. A private plan's presence stack, otherwise hidden, shows while your agent is on it.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-- **The status line** appears in the agent's hover card, on its row in Collaborators, and in what a screen reader announces. It never shows as text in the tab bar. Without one, the hover card says "Working on this tab".
-- **The focus** is outlined with a thin ring in the owner's colour. It never locks anything: people keep working on those elements.
-- An agent is listed in Collaborators under its tab, but it is not counted as a person and cannot be followed.
-- Two of your tokens on one tab show as one avatar, with the status set last. A private document's presence stack, otherwise hidden, shows while your agent is on it.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-- **The status line** appears in the agent's hover card, on its row in Collaborators, and in what a screen reader announces. It never shows as text in the tab bar. Without one, the hover card says "Working on this tab".
-- **The focus** is outlined with a thin ring in the owner's colour. It never locks anything: people keep working on those elements.
-- An agent is listed in Collaborators under its tab, but it is not counted as a person and cannot be followed.
-- Two of your tokens on one tab show as one avatar, with the status set last. A private design's presence stack, otherwise hidden, shows while your agent is on it.
-
-</AppNote>
-
-<AppNote app="livehuddle">
-
-- **The status line** appears in the agent's hover card, on its row in Collaborators, and in what a screen reader announces. It never shows as text in the tab bar. Without one, the hover card says "Working on this tab".
-- **The focus** is outlined with a thin ring in the owner's colour. It never locks anything: people keep working on those elements.
-- An agent is listed in Collaborators under its tab, but it is not counted as a person, cannot be followed, and never holds the facilitator role or counts in a meeting's head count.
-- Two of your tokens on one tab show as one avatar, with the status set last. A private space's presence stack, otherwise hidden, shows while your agent is on it.
-
-</AppNote>
+- An agent is listed in Collaborators under its tab, but it is not counted as a person<Per livediagram=", cannot be followed, and never holds the facilitator role or counts in a session's head count" liveplanner=" or in a session's head count" livedocuments=" and cannot be followed" livedesign=" and cannot be followed" livehuddle=", cannot be followed, and never holds the facilitator role or counts in a meeting's head count" all="" />.
+- Two of your tokens on one tab show as one avatar, with the status set last. A private <Noun />'s presence stack, otherwise hidden, shows while your agent is on it.
 
 [Live Presence](/help/collaboration/live-presence/#agents-at-work) has what this looks like for the people working beside your agent.
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="livehuddle">
 
 **Waiting for People**
 
 To answer comments as they arrive, let the CLI wait for the next one rather than polling:
 
-</AppNote>
+</NotFor>
 
 <AppNote app="livediagram">
 
@@ -795,10 +639,10 @@ livedesign wait "Shop" --for comment --timeout 600
 
 </AppNote>
 
-<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+<NotFor app="livehuddle">
 
 It prints the comment and exits, so an agent can read it, reply and wait again. Agents cannot be @mentioned; they read new comments as they arrive or on their next read.
 
-</AppNote>
+</NotFor>
 
 </ArticleLayout>

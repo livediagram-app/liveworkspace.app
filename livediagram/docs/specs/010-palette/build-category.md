@@ -9,7 +9,7 @@ lay a diagram _out_ with, as opposed to the ones you draw _on_ it:
 | **Flowchart** | (new)                                |
 | **Lane**      | Draw (Tools)                         |
 | **Frame**     | Draw (Tools)                         |
-| **Timeline**  | Components (since moved to Concepts) |
+| **Timeline**  | Components (since moved to Diagrams) |
 | **Table**     | Data                                 |
 | **Sankey**    | (new; since moved to Concepts)       |
 
@@ -17,29 +17,30 @@ The **Sankey** ([Sankey diagram](../009-elements/sankey.md)) joined later and si
 element that lays itself out from data rather than holding work you place in it; it is here because a
 Sankey is a structure you choose for a whole picture (how much moves where), the same moment as choosing
 lanes or a timeline. It is in Diagram, and left out of Workshop,
-where a session does not stop to chart a flow. It has since **moved to Concepts**
+where a session does not stop to chart a flow. It has since **moved to Diagrams**
 ([Editor modes](../007-editor/editor-modes.md#the-palette-per-mode)): on the category bar a flow drawn as wide as
 what it carries reads as an idea laid out, beside the funnel and the cycle, more than as a structure you build in.
 
-The **Timeline** has **moved to Concepts** too: it is a concept graphic now
+The **Timeline** has **moved to Diagrams** too: it is a concept graphic now
 ([Concept graphics](../009-elements/concept-graphics.md) "Timeline"), milestones laid out as one idea beside the
-chevrons and the cycle, in Diagram. Workshop, which has no Concepts, keeps it in its Layout.
+chevrons and the cycle, in Diagram. Workshop, which has no Diagrams category, keeps it in its Containers.
 
 The **Flowchart** ([The flowchart](../009-elements/flowchart.md)) joined later, beside the Mind Node: it
 drops a Start that grows into a chart from the keyboard and lays itself out. Like the Mind Node it is
 in Diagram mode.
 
-## In Diagram: Concepts and Layout
+## In Diagram: Diagrams and Containers
 
 Diagram mode spreads Build over two categories ([Editor modes](../007-editor/editor-modes.md#the-palette-per-mode)).
-It had a **Diagrams** category of its own until 2026-11-19 (owner), when its tiles moved where they read best:
-**Concepts** opens with a **Diagrams** group (Mind node, Org chart, Flowchart, Sequence: the structures you type
-into) before the concept graphics, and **Layout** takes the rest: **Containers** (Lane, Frame, Stack, Boundary,
+It had a **Diagrams** category of its own until 2026-11-19 (owner), when its tiles moved where they read best, into
+two categories first named **Concepts** and **Layout**; since Work Tracker 1641 they are named **Diagrams** and **Containers**,
+so each says what is inside. **Diagrams** opens with a **Structures** group (Mind node, Org chart, Flowchart, Sequence: the structures you type
+into) before the concept graphics, and **Containers** takes the rest: **Grouping** (Lane, Frame, Stack, Boundary,
 Table), **Parts** (Diagram key, Card, Badge, Step number, then **Infrastructure**: one tile
-whose popover offers the C4 tiles below and the Entity, as the Card's offers its presets), then **Pictures**, then **Files**: **Embed File** (`media:embed-live`, Work Tracker 1375), a file from any of our apps shown live and read-only ([Live embeds](../013-workspace/embeds.md#live-embeds)), which leaves the strip's search-only embeds for Layout. Tile ids are unchanged. Workshop offers its own **Layout** (no Table, C4 tiles or Entity),
+whose popover offers the C4 tiles below and the Entity, as the Card's offers its presets), then **Pictures**, then **Files**: **Embed File** (`media:embed-live`, Work Tracker 1375), a file from any of our apps shown live and read-only ([Live embeds](../013-workspace/embeds.md#live-embeds)), which leaves the strip's search-only embeds for Containers. Tile ids are unchanged. Workshop offers its own **Containers** (no Table, C4 tiles or Entity),
 with the Timeline after the Boundary.
 
-**The C4 model** sits in the popover of Layout's **Infrastructure** tile (in Parts, after the Step number), with the
+**The C4 model** sits in the popover of Containers' **Infrastructure** tile (in Parts, after the Step number), with the
 Entity last; Search finds each tile on its own ([Templates](../008-canvas/canvas-and-palette.md),
 the C4 levels): six tiles, each an ordinary element dressed in C4's palette so a level can be drawn by hand or a
 template's level grown. **Person** (a deep-blue card with the person glyph, "Person" as its meta line), **Software
@@ -50,7 +51,7 @@ System** (mid blue, "Software system"), **Container** (the container blue, its m
 by the one variant path every placement takes (tap, drag, drop); each keeps its C4 fill and its ink under every
 theme (`themeLockFill`, `themeLockText`; each ink at least 4.5:1 on its fill) and its own colours after the tab's theme and remembered style dress it, as the Warning badge keeps
 its rose. Search finds them by "c4", "container", "component", "structurizr", "software system" and "person". The
-C4 boundary is the Boundary tile's C4 style (Layout). Tile ids `diagrams:c4-person` and on; the group is titled
+C4 boundary is the Boundary tile's C4 style (Containers). Tile ids `diagrams:c4-person` and on; the group is titled
 by its first tile.
 
 ## No mode offers Build

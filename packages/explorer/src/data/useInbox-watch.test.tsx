@@ -48,7 +48,7 @@ describe('useInbox and the watch', () => {
     stop();
   });
 
-  // Work Tracker 1404: the Inbox is every app's, whatever the Explorer's app filter, so its read names no app.
+  // Work Tracker 1404: the Inbox is every app's, so its read names no app.
   it('reads every app’s rows, naming no app', async () => {
     const index = createFakeIndex();
     index.inbox.threads.push(thread('a'), thread('elsewhere', 'livediagram'));

@@ -204,7 +204,7 @@ glyph-per-module split (#1525) saved 2.8 KiB. `/explorer` is below its baseline 
 panels moved out of its first load. The page's HTML (51.7 KiB gzipped on `/`) is not part of this budget.
 
 The site's `build` ends with `scripts/first-load-budget.ts` (`lib/first-load/budget.ts`): it sums the same numbers
-from `out/` and fails the build when `/` passes 216 KiB or `/explorer` 388 KiB. `app/first-load-lazy.test.ts` keeps
+from `out/` and fails the build when `/` passes 216 KiB or `/explorer` 390 KiB. `app/first-load-lazy.test.ts` keeps
 the error files' imports light and the check in the build.
 
 **The root error boundary reads light or dark off the page it replaces (2026-11-14, Work Tracker 772).**
@@ -273,6 +273,18 @@ Next 16.4.6 to 16.5.0 changes no site code. Measured from production builds of m
 Next's own runtime (its React and router chunks and Turbopack's runtime) and 0.7 KiB is Turbopack 16.5 splitting one
 shared chunk of 20.7 KiB in two. Neither is site code to make lazy, so the budgets move by the same few KiB of room
 they had: 216 and 388 KiB.
+
+**The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
+Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
+component). Imported statically, the two buttons took `/explorer` from 396,914 bytes (387.6 KiB, 23 scripts) on main
+to 398,734 (389.4 KiB, 24 scripts): their menu button, glyph and the account menu's palette came into the first load
+and the bundler split one more script. So the Explorer's header loads them as a `lazyPanel` of their own
+(`components/explorer/ExplorerHeader.tsx`), fetched as the module loads on liveworkspace.app's own address and never
+on an app's, and their open menu stays the further chunk it is on every page (`HeaderMenuSurface.tsx`). Measured the
+same way, with the header's room rules (the search square up to `lg` beside them) and the menus' right-edge
+alignment: 397,485 bytes (388.2 KiB), the same 23 scripts, 571 bytes over main: the lazy wrapper, its import and the
+header's class switches, 173 bytes past a budget main had kept 398 bytes under; `/` measured 219,442 bytes against main's 219,566. The budget is 390 KiB; the next addition to the
+Explorer's first load needs its own saving.
 
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
@@ -383,6 +395,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/account/settings`         | `liveworkspace/apps/site/app/account/settings/page.tsx`         |                                                                                                                                                                             |
 | `/account/tokens`           | `liveworkspace/apps/site/app/account/tokens/page.tsx`           |                                                                                                                                                                             |
 | `/ai`                       | `liveworkspace/apps/site/app/ai/page.tsx`                       | Build with AI: the shared BuildWithAi bound to the one MCP (lib/ai.ts), with its cross-app art and app cards (components/ai/).                                              |
+| `/cli`                      | `liveworkspace/apps/site/app/cli/page.tsx`                      | Build with CLI: the CLI's install, steps and features, in the shared tool-page shape (components/tool-page/).                                                               |
 | `/community`                | `liveworkspace/apps/site/app/community/page.tsx`                | The Community, every app's posts; each app's router serves it at its own `/community`.                                                                                      |
 | `/community/post`           | `liveworkspace/apps/site/app/community/post/page.tsx`           | A post's shell; its head is filled by the post's app's router.                                                                                                              |
 | `/compare`                  | `liveworkspace/apps/site/app/compare/page.tsx`                  |                                                                                                                                                                             |
@@ -412,6 +425,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/explorer/timeline`        | `liveworkspace/apps/site/app/explorer/timeline/page.tsx`        | A retired Explorer address, kept so links already out there land somewhere real: ExplorerShell (the layout) replaces it with Home (lib/explorer/host.ts).                   |
 | `/explorer/trash`           | `liveworkspace/apps/site/app/explorer/trash/page.tsx`           |                                                                                                                                                                             |
 | `/explorer/unsorted`        | `liveworkspace/apps/site/app/explorer/unsorted/page.tsx`        | A retired Explorer address, kept so links already out there land somewhere real: ExplorerShell (the layout) replaces it with My Work, whose root lists what is in no folde… |
+| `/extension`                | `liveworkspace/apps/site/app/extension/page.tsx`                | Web Extension: the browser extension's install, steps and features, in the shared tool-page shape (components/tool-page/); sends the old `/tools#cli` on to `/cli`.         |
 | `/join/decline`             | `liveworkspace/apps/site/app/join/decline/page.tsx`             |                                                                                                                                                                             |
 | `/join`                     | `liveworkspace/apps/site/app/join/page.tsx`                     |                                                                                                                                                                             |
 | `/kits`                     | `liveworkspace/apps/site/app/kits/page.tsx`                     | Start a Project: the kits, the setup and a run (components/kits/, [kits.md](../../004-index/kits.md)).                                                                      |
@@ -508,6 +522,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `packages/settings-ui/src/account-model.tsx`                     | The Settings panel's Account section (liveworkspace/docs/specs/010-site/site.md "Settings"): what belongs to the person in every app rather than to one, built once here and shown in the…                                                                               |
 | `packages/settings-ui/src/account-panels/account-ui.tsx`         | The account panels' buttons, field, card and error note, as liveworkspace.app's join, decline, Drive and pairing pages use them too                                                                                                                                      |
 | `packages/settings-ui/src/account-panels/data-export/`           | Settings › Your Data, in every app's Settings and liveworkspace.app's: `DataExportPanel`, `ExportRow`, `data-export-copy`                                                                                                                                                |
+| `packages/settings-ui/src/account-panels/extension/`             | Settings › Browser Extension, in every app's Settings and liveworkspace.app's: `ExtensionPanel`, `extension-links` (`EXTENSION_STORE_URL`)                                                                                                                               |
 | `packages/settings-ui/src/account-panels/errors.ts`              | The accounts API's refusals in words, as every account panel and liveworkspace.app's own account pages say them                                                                                                                                                          |
 | `packages/settings-ui/src/account-panels/host.tsx`               | What the account panels reach their services with (AccountPanelsHost): the account API's request and the index client                                                                                                                                                    |
 | `packages/settings-ui/src/account-panels/lazy.tsx`               | accountPanels: API Tokens and Your Data drawn in place, each panel its own chunk fetched when its category first shows                                                                                                                                                   |
@@ -570,7 +585,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `account`     | 4     |
 | `drive`       | 5     |
 | `explorer`    | 6     |
-| `kits`        | 5     |
+| `kits`        | 6     |
 | `landing`     | 10    |
 | `settings`    | 7     |
 | `status`      | 5     |
@@ -871,6 +886,7 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 - `liveworkspace/apps/site/lib/status/probe.test.ts`
 - `liveworkspace/apps/site/lib/teams-redirects.test.ts`
 - `liveworkspace/apps/site/lib/teams.test.ts`
+- `liveworkspace/apps/site/lib/tools-redirect.test.ts`
 - `liveworkspace/apps/site/motion-budget.test.ts`
 - `liveworkspace/apps/site/optical-guard.test.ts`
 - `liveworkspace/apps/site/touch-target-guard.test.ts`
@@ -894,6 +910,7 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 - `packages/settings-ui/src/account-model.test.tsx`
 - `packages/settings-ui/src/account-panels/account-panels.test.tsx`
 - `packages/settings-ui/src/account-panels/data-export/data-export-panel.test.tsx`
+- `packages/settings-ui/src/account-panels/extension/extension-panel.test.tsx`
 - `packages/settings-ui/src/account-panels/tokens/tokens-panel.test.tsx`
 - `packages/settings-ui/src/connections/connections.test.tsx`
 - `packages/settings-ui/src/bind.test.ts`

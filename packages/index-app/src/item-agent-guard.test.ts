@@ -63,6 +63,23 @@ describe("every app's write path names its agent", () => {
   });
 });
 
+// A create the index files before its room refuses it would sit in the person's lists, empty: every file that makes
+// an API client's item (createItemGrant) also drops it when the room refuses (dropRefusedCreate).
+describe("every app's create undoes a refused one", () => {
+  it('calls dropRefusedCreate wherever it calls createItemGrant', () => {
+    const missing: string[] = [];
+    for (const file of apis.flatMap((dir) => sources(dir))) {
+      const text = readFileSync(file, 'utf8');
+      if (
+        callsOf(text, 'createItemGrant').length > 0 &&
+        callsOf(text, 'dropRefusedCreate').length === 0
+      )
+        missing.push(file.slice(ROOT.length + 1));
+    }
+    expect(missing).toEqual([]);
+  });
+});
+
 // inbox-reading.md "AI comments": an agent's changeset can carry a new comment (a whole-tab replace), so every app's
 // changeset route hands the submit the stamp a comment route puts on one.
 describe("every app's changeset marks an agent's comments", () => {

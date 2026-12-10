@@ -178,8 +178,8 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   holds a swipe at its end, and a box that cannot scroll must never carry it. `PageTree.test.tsx` holds both.
 - **Collapsed** (`readTreeCollapsed`, per browser): a rail `PAGE_TREE_RAIL_WIDTH` (48) wide under the menu box,
   which keeps its own card, with Show Pages and, for an Editor, New Page.
-- **Rows.** `visiblePageRows(tabs, opened, activeId)` once per change of the list, of what is opened or of the
-  current page; 20 px a level (`PAGE_TREE_INDENT`); 32 px tall, 44 px on a touch screen. A row is `role="treeitem"`
+- **Rows.** `visiblePageRows(tabs, opened, only)` once per change of the list, of what is opened or of the
+  label filter; 20 px a level (`PAGE_TREE_INDENT`); 32 px tall, 44 px on a touch screen. A row is `role="treeitem"`
   with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (a page with subpages) and `aria-current` (the
   current page, in `brand-100` with `brand-900` text: 10.1:1). One row is the Tab stop (roving tabindex): the last one
   focused, else the current page.
@@ -245,8 +245,19 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   top-level pages showing (Work Tracker 1486), but for the first page (`firstPageOf`: the first top-level page in
   tree order, a connected row skipped), open by default so its subpages show (Work Tracker 1489). `useOpenedPages`
   shows `openedWithFirst(stored, first)`; closing the first page stores `!<page id>` (`closedMark`, `withPageOpen`) in
-  the same list, so it stays closed for that reader, and opening it again drops the mark. The current page's ancestors are open whatever is stored, which is how
-  a page opened by its link (`#t=<page>`) shows where it is. The older `v2:page-tree-closed` record (open until
+  the same list, so it stays closed for that reader, and opening it again drops the mark. Opening a page shows its
+  direct subpages only: `withPageOpen(stored, id, true, first, below)` drops every page under it (`below`,
+  `pageSubtreeIds` less the page) from the set, so grandchildren start closed whatever was stored (Work Tracker 1622).
+- **The open page is revealed once** (`useOpenedPages(documentId, first, pages, activeId)`), never forced: a reader
+  may close the open page's parent or any ancestor and it stays closed. The hook keeps a reveal key, the open page's
+  id and its ancestors' ids (`revealKeyOf`); when the key changes it adds the ancestors to the set
+  (`withParentsOpened`), which is how a page opened by its link (`#t=<page>`), search or the breadcrumb shows where it
+  is. When the open page itself changed from an earlier one (a navigation, not the first page a knowledgebase loads
+  on, nor the ancestors arriving with the list), the page is opened one level too (`withPageOpen` with its `below`).
+  A render, a sync or a typing commit that leaves the key as it was reveals nothing, so a branch just closed stays
+  closed; a collaborator moving the open page under another page changes the key and reveals it again. The revealed
+  set is written to storage like any other open. A press on a closed row with subpages (or Enter on it) opens it
+  through `onSetOpen` as it selects the page, so pressing the open page's own row opens it again after a close. The older `v2:page-tree-closed` record (open until
   closed) is not read: its meaning was the reverse, and every tree simply starts closed once.
 - **What a person makes or moves shows where it went.** `openParentsOf(documentId, pages, ids)` (`lib/page-tree-open.ts`)
   adds every page above `ids` to the stored set and tells the open tree (`subscribeOpenedPages`, heard by
@@ -342,7 +353,7 @@ there is no New Page or knowledgebase rename. Tested a role at a time in `PageTr
    regenerated). Kept on purpose: "Word document" (a `.docx` is one), the flowchart shape named Document, telemetry
    types (`Document`, `Tab`), the settings category id `documents` and its `/documents` alias, and keywords that
    still match "document" in the command search. Left: the start panel's Blank Pages line (it names slides and
-   infographics, which liveknowledge has none of), the unreachable presenting chrome, the shared dialogs in
+   infographics, which liveknowledge has none of), the shared dialogs in
    `packages/` that take no noun, the end-to-end specs, marketing and the help articles.
 2. **Nothing is verified in a browser.** Unit and component tests only: the sidebar's look, the menu box joined
    above it, the rail, the drag's insertion line, the phone button's place and the breadcrumb's place in the title
@@ -377,7 +388,8 @@ as every tab is, with `parent` placing it.
 - **Editor**: `lib/knowledge/connected-row-store.ts` asks the index where each row leads (`openConnection`, at most 4
   at once, once a connection per session, one store per knowledgebase for the last 8). `components/page-tree/`
   `ConnectedTreeRow.tsx` (the `<a target="_blank" rel="noopener">` row, the app's logo, the arrow-out mark, Can't
-  Open), `ConnectedRowMenu.tsx` (Open, Copy Link, Connect Again, the moves, Remove from Sidebar), `connected-rows.ts`
+  Open; its geometry is the page row's, from `page-tree-row-styles.ts`: `rowIndent`, the `rowGutter` chevron gutter
+  and the `ROW_ICON_SLOT` its logo stands in, so the two kinds of row cannot drift apart), `ConnectedRowMenu.tsx` (Open, Copy Link, Connect Again, the moves, Remove from Sidebar), `connected-rows.ts`
   (the tree's `connected` prop, the Can't Open words), `useConnectedRows.tsx` (the store, the verbs, the names that
   follow the files, the Connect File dialog), `AddToSidebar.tsx` (the foot's New Page and Add to Sidebar menu) and
   Connect File Here in `PageTreeRowMenu.tsx`. `components/connect/ConnectFileDialog.tsx` wraps the shared
@@ -437,13 +449,24 @@ DEFAULT '', trashed_by_name TEXT NOT NULL DEFAULT '')`, `page_trash_at` on `tras
 | Route (under `/api/documents/<id>/`) | Who                                  | Answers                                                                               |
 | ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------- |
 | `DELETE tabs/<page>`                 | a Writer (`gateWrite`), a token too  | 204; the page is in the Trash                                                         |
+| `POST trash/<page>`                  | a Writer of the whole knowledgebase  | `TrashPagesResponse`; 409 `page_unknown`, `last_tab`, `page_locked`                   |
 | `GET trash`                          | a Writer of the whole knowledgebase  | `{ pages: TrashedPage[] }`, newest root first; a subpage is a root's `subpages` entry |
 | `POST trash/<page>/restore`          | a Writer of the whole knowledgebase  | `{ restored: string[], topLevel: boolean }`; 404 `not_in_trash`; 409 `page_limit`     |
 | `DELETE trash/<page>`                | an Editor of the whole knowledgebase | 204; 404 `not_in_trash`                                                               |
 | `DELETE trash`                       | an Editor of the whole knowledgebase | 204                                                                                   |
 
-A token (an agent) is refused `403 trash_is_a_persons` on the four Trash routes; a link confined to one page, a
-Viewer and a Community visitor `403 forbidden`. A Trash row's `subpages` are the names of the trashed pages under it,
+A token (an agent) is refused `403 trash_is_a_persons` on Delete Forever and Empty Trash alone; an Editor's token
+moves a page in, lists and restores (`writesPages`, so a Participant's token is `403 forbidden`), and a link confined to
+one page, a Viewer and a Community visitor are `403 forbidden` on every one.
+
+`POST trash/<page>` (`trashPageTree` in `routes/page-trash-move.ts`): the page by id or title (`pageNamed` over the
+pages, never a connected row: `409 page_unknown` with `pageUnknownBody`, which names every page sharing a title); its
+subtree from the stored tree (`readStoredPages`, `pageSubtreeIds`); `409 last_tab` when the subtree holds every page;
+`409 page_locked` when a page in it has `$.locked`; then each tab of the subtree, deepest first, through
+`removeTabToTrash` (the tab DELETE's own body: `asTabWriter` `tab_removed`, `trashPage`, or `deleteTabRow` for a
+connected row or a shared tab), one `noteWatched` `deleted` for the trashed pages, and `relayDocumentTree`.
+Answers `{ page, title, trashed, subpages }`, `subpages` the count under the page. A subtree is at most the
+knowledgebase's 500 pages, so the worst case is 500 small batches in the room's own SQLite. A Trash row's `subpages` are the names of the trashed pages under it,
 in tree order. A trashed page whose parent is also trashed is never a root; a connected row in the Trash is never
 listed.
 

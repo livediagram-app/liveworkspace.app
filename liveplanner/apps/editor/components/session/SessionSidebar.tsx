@@ -63,7 +63,6 @@ export function SessionRow({
   onOpen: (itemId: string) => void;
   onKey: (e: KeyboardEvent<HTMLElement>, itemId: string) => void;
 }) {
-  const look = outcome ? OUTCOME_LOOKS[outcome] : null;
   return (
     <li
       role="option"
@@ -81,6 +80,45 @@ export function SessionRow({
             : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/50'
       } ${outcome && !isCurrent ? 'opacity-60' : ''}`}
     >
+      <SessionRowFace
+        item={item}
+        place={place}
+        refText={refText}
+        colour={colour}
+        outcome={outcome}
+        lit={isCurrent}
+        sub={sub}
+        aside={aside}
+      />
+    </li>
+  );
+}
+
+// A queued card's face, inside whatever row holds it (the sidebar's option, the set-up's queue preview): its type's
+// colour as an edge, its place (or its outcome's glyph once decided), its number and title, and a kind's mark.
+export function SessionRowFace({
+  item,
+  place,
+  refText,
+  colour,
+  outcome,
+  lit = false,
+  sub,
+  aside,
+}: {
+  item: Item;
+  place: number;
+  refText: string;
+  colour: string;
+  outcome: SessionOutcome | undefined;
+  // The room's card: its place on the accent.
+  lit?: boolean;
+  sub?: string | undefined;
+  aside?: ReactNode;
+}) {
+  const look = outcome ? OUTCOME_LOOKS[outcome] : null;
+  return (
+    <>
       <span
         aria-hidden
         className="absolute inset-y-2 left-0 w-[3px] rounded-full"
@@ -88,7 +126,7 @@ export function SessionRow({
       />
       <span
         className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums ${
-          isCurrent && !look
+          lit && !look
             ? 'bg-brand-700 text-white dark:bg-brand-600'
             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
         }`}
@@ -113,7 +151,7 @@ export function SessionRow({
         </span>
       </span>
       {aside}
-    </li>
+    </>
   );
 }
 

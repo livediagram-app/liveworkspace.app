@@ -10,6 +10,7 @@ import {
 } from '@liveworkspace/index-client';
 import { sendSourceId } from '../send-to-plan/send-store';
 import { sendHere } from '../send-to-plan/send-to-plan-entry';
+import type { OnSent } from '../send-to-plan/sent-embed-entry';
 
 /** The words to draw and where they sit. */
 export type DiagramSendRequest = {
@@ -18,6 +19,8 @@ export type DiagramSendRequest = {
   elementId: string | null;
   // The place's name (a page's title), for the diagram's name and its caption.
   label: string;
+  // Told the diagram once it is drawn (an article's writing embeds it back, sent-embed-entry.ts).
+  onSent?: OnSent;
 };
 
 /** What the app's api answers for a draft: the graph, or throws an Error whose message the dialog shows. */
@@ -47,6 +50,7 @@ export function sendWordsToDiagram(input: {
   label?: string;
   // Another tab than the one shown.
   onTab?: string;
+  onSent?: OnSent;
 }): void {
   const here = sendHere();
   const words = input.text.trim().slice(0, DIAGRAM_SEND_WORDS_MAX);
@@ -56,6 +60,7 @@ export function sendWordsToDiagram(input: {
     tabId: input.onTab ?? here.tabId,
     elementId: input.elementId,
     label: (input.label ?? '').trim().slice(0, DIAGRAM_SEND_LABEL_MAX),
+    ...(input.onSent ? { onSent: input.onSent } : {}),
   };
   for (const l of [...listeners]) l(request);
 }

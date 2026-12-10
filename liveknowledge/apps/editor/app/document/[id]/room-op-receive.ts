@@ -2,7 +2,6 @@ import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { parseArticleCaret, parseArticleHold } from '@liveknowledge/api-schema';
 import type { RoomHandlers } from '@/lib/api-client';
-import { parseLaserConfig } from '@/lib/laser-config';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
@@ -89,6 +88,9 @@ export function receiveRoomOp(
     if (op.kind === 'el' && !loadedTabIdsRef.current.has(op.tabId)) return;
     if (op.kind === 'tab') markTabLoaded(op.tabId);
     // A dragger's real change has arrived: their live preview has done its job.
+    // A person's edit is revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), read
+    // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
+    opts.receivePeerEdit?.(from, op);
     endPeerDragPreview(from);
     // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
     // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element
@@ -146,15 +148,9 @@ export function receiveRoomOp(
     const hold = parseArticleHold(op);
     if (hold) receiveArticleHold(from, hold);
   } else if (op.kind === 'laser') {
-    // Same coalescing as cursors; points accumulate in the buffer
-    // and land in one Map commit per frame.
-    presence.laser(from, {
-      tabId: op.tabId,
-      point: { x: op.x, y: op.y, t: performance.now() },
-      // The sender's pen (docs/specs/008-canvas/laser-panel.md), parsed field by field so a token
-      // from a newer client costs that field and not the trail.
-      config: op.look ? parseLaserConfig(op.look) : undefined,
-    });
+    // Ignored. The laser is gone (docs/specs/008-canvas/laser-panel.md), but an editor loaded before that change can
+    // still send one until it reloads. The kind stays classified as presence in the schema, so the room never logs it
+    // as a mutation; here it is dropped on arrival.
   } else if (op.kind === 'drag-preview') {
     // A collaborator mid-drag (docs/specs/008-canvas/drag-preview.md): drawn, never written.
     receivePeerDragPreview(from, op, (id) => roleByPresenceRef.current.get(id));

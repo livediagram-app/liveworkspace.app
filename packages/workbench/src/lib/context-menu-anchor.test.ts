@@ -10,7 +10,7 @@
 // clamp-to-viewport.test.ts).
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { editMenuAnchor, elementMenuAnchor } from './context-menu-anchor';
+import { editMenuAnchor, elementMenuAnchor, MENU_BELOW_MIN_ROOM } from './context-menu-anchor';
 
 const MENU_WIDTH = 224;
 const GAP = 8;
@@ -53,6 +53,40 @@ describe('elementMenuAnchor', () => {
   it('never places the menu past the right viewport edge', () => {
     const out = elementMenuAnchor({ left: 100, right: 300, top: 50 });
     expect(out.x + MENU_WIDTH + GAP).toBeLessThanOrEqual(VW);
+  });
+
+  // Work Tracker 1655: a slide's title across the window leaves no room beside it, so the menu opens under it rather
+  // than over the selection.
+  describe('when neither side has room', () => {
+    const VH = 900;
+    beforeEach(() => {
+      (globalThis as unknown as { window: { innerWidth: number; innerHeight: number } }).window = {
+        innerWidth: VW,
+        innerHeight: VH,
+      };
+    });
+
+    it('opens under the element, at its left edge, when the window leaves room below', () => {
+      const out = elementMenuAnchor({ left: 120, right: VW - 120, top: 100, bottom: 260 });
+      expect(out).toEqual({ x: 120, y: 260 + GAP });
+    });
+
+    it('keeps the menu inside the window when the element starts off its left edge', () => {
+      const out = elementMenuAnchor({ left: -50, right: VW + 50, top: 100, bottom: 260 });
+      expect(out).toEqual({ x: GAP, y: 260 + GAP });
+    });
+
+    it('takes the left side only when the menu fits there whole', () => {
+      // 200 px of room on the left is less than the menu: under it, not half over it.
+      const out = elementMenuAnchor({ left: 200, right: VW - 100, top: 100, bottom: 300 });
+      expect(out).toEqual({ x: 200, y: 300 + GAP });
+    });
+
+    it('overlaps, clamped into the window, only with no room below either', () => {
+      const bottom = VH - MENU_BELOW_MIN_ROOM; // GAP short of the room it needs
+      const out = elementMenuAnchor({ left: 40, right: VW - 40, top: 100, bottom });
+      expect(out).toEqual({ x: GAP, y: 100 });
+    });
   });
 });
 

@@ -139,14 +139,20 @@ export type Found<T> = { ok: true; value: T } | { ok: false; code: string; messa
 // How many of a list a refusal names.
 const NAMED_MAX = 10;
 
-/** The one of `list` that `ref` names: its id, else its exact name (case and outer spaces aside). */
+/** The one of `list` that `ref` names: its id, else its exact name (case and outer spaces aside), else the start of
+ *  its id when four characters or more and no other id starts so (the short ids a CLI prints). */
 export function findNamed<T extends { id: string; name: string }>(
   ref: string,
   list: readonly T[],
 ): T | undefined {
   const want = ref.trim();
   const lower = want.toLowerCase();
-  return list.find((x) => x.id === want) ?? list.find((x) => x.name.toLowerCase() === lower);
+  const prefixed = want.length >= 4 ? list.filter((x) => x.id.startsWith(lower)) : [];
+  return (
+    list.find((x) => x.id === want) ??
+    list.find((x) => x.name.toLowerCase() === lower) ??
+    (prefixed.length === 1 ? prefixed[0] : undefined)
+  );
 }
 
 /** `list`'s first few as a refusal names them: `id "Name"; …`. */

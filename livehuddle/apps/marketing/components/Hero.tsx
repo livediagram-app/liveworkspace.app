@@ -1,6 +1,7 @@
 import { ctaHref } from '@livehuddle/api-schema';
 import { ChevronRightIcon } from '@livehuddle/ui';
 import { HeroSpaceBackRow, HeroSpacePhone, HeroSpaceStage } from './HeroSpaceStage';
+import { HeroTourScreen } from './HeroTourScreen';
 
 // The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"), and the hero is a Space: a band in
 // the brand mark's colours (@livehuddle/ui hero-band.css, shared with the help centre) whose dot grid is the floor,
@@ -58,6 +59,7 @@ export function Hero() {
           <a href="/#templates" className={SECONDARY}>
             Browse Templates
           </a>
+          <HeroTourScreen />
         </div>
         {/* The floor under the calls to action, where the wide stage's table and walkers are. */}
         <div aria-hidden className={`max-sm:hidden ${FLOOR_ROOM}`} />

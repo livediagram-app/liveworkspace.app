@@ -123,6 +123,12 @@ acts for, never a scope).
   role alone (an Editor's full connection holds `write`), so `ai_editing` and `ai_editing_allows` say how far it may
   change pages. The server's instructions and `write_page`'s description say the setting decides how far
   `write_page` reaches and that get_context names it.
+- **Answers follow it** (owner 2026-12-07, Work Tracker 1625): `create_page` and `read_page` answer whether
+  `write_page` takes the page now (the api's `aiWrite`), and their `next` names `write_page` where it does and
+  `suggest_edit` where it does not. Under Edit Unverified Pages and Edit Any Page, a page an agent made or wrote is
+  live at once and nothing waits for a person, so no answer tells the agent to say a change needs review; a page's
+  verification status is named as such, never as a draft. Under Suggest Edits Only, `suggest_edit`'s answer says the
+  suggestion waits for an Editor to accept it.
 - No tool or command sets it.
 
 ## Telemetry

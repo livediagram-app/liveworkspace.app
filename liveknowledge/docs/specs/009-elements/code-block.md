@@ -1,6 +1,11 @@
 # Code block
 
-A monospace, syntax-highlighted code snippet element in the palette's **Components** category ([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). The audience is technical (developer slides, how-to articles, API explainers, the MCP server); without it, people fake snippets with text elements.
+A monospace, syntax-highlighted code snippet element. The audience is technical (how-to articles, API explainers, the
+MCP server); without it, people fake snippets with text elements.
+
+**In liveknowledge** (Work Tracker 1596): the code block element is not offered. The palette holds four categories (Shapes, Write,
+Concepts, Icons; [Palette top-level categories](../010-palette/palette-top-level-categories.md)) and none carries it.
+One still draws and edits as this spec says when it arrives in a livedocuments JSON import. Code in the writing is the **Code** paragraph style (the slash menu).
 
 ## Model: a data shape, not a new element kind
 
@@ -61,7 +66,7 @@ columns as the monospace face draws them: a character takes one, a wide one
 
 ## Plumbing checklist (per the data-shape route)
 
-`SHAPE_KINDS` + bounded field validation in `validate.ts`, colour defaults in `colors.ts`, kind label ("Code Block", title-cased by `elementKindLabel`), palette tile `tools:code-block` (Components category, favouritable, no letter shortcut), quick-connect excluded, the OpenAPI regen (`pnpm --filter @liveknowledge/api gen:openapi`), the MCP schema prose (built from `SHAPE_KINDS`, so no hand list), the AI-generate prompt vocabulary (excluded: the AI shouldn't emit code blocks unprompted), and the telemetry dashboard's TOOLS label set.
+`SHAPE_KINDS` + bounded field validation in `validate.ts`, colour defaults in `colors.ts`, kind label ("Code Block", title-cased by `elementKindLabel`), palette tile `tools:code-block` (not in liveknowledge's palette), quick-connect excluded, the OpenAPI regen (`pnpm --filter @liveknowledge/api gen:openapi`), the MCP schema prose (built from `SHAPE_KINDS`, so no hand list), the AI-generate prompt vocabulary (excluded: the AI shouldn't emit code blocks unprompted), and the telemetry dashboard's TOOLS label set.
 
 ## Telemetry
 

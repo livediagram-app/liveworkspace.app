@@ -33,7 +33,8 @@ The bell is drawn by each editor's `components/chrome/ChromeControls.tsx` (after
 - **Toast**: one entry (`ToastEntry`). **Tone**: `ToastTone = 'info' | 'success' | 'warning' | 'error'`.
 - **Plain**, **action** and **offer** toasts as in the spec. A toast **has answers** when it is an offer, or has at
   least one action (`toastAnswers(entry)`). **Standing**: `sticky: true`; `toastTimeout(entry)` is `null` for it,
-  `TOAST_ANSWER_TIMEOUT_MS` for one with answers, else `TOAST_TIMEOUT_MS[tone]`.
+  its own `timeoutMs` when it has one (a plain toast's `ToastOptions.timeoutMs`: the Explorer's Undo toasts,
+  `EXPLORER_UNDO_TOAST_MS`), else `TOAST_ANSWER_TIMEOUT_MS` for one with answers, else `TOAST_TIMEOUT_MS[tone]`.
 - **Record**: one entry of the notification list (`ToastRecord`: `id`, `tone`, `message`, `at`, `state`, `key?`).
   **State**: `live` (on screen), `missed` (left unseen), `seen`. **Scope**: the list a record is in.
 - **Bell**: the footer button, found by `[data-toast-bell]`.
@@ -175,6 +176,7 @@ dark:ring-slate-900`.
 | `TOAST_TIMEOUT_MS.warning` | 6000  | Longer copy, needs reading                   | 5000 to 8000  |
 | `TOAST_TIMEOUT_MS.error`   | 6000  | Same                                         | 5000 to 8000  |
 | `TOAST_ANSWER_TIMEOUT_MS`  | 10000 | Time to reach for Undo, never for good       | 8000 to 15000 |
+| `EXPLORER_UNDO_TOAST_MS`   | 5000  | A run of moves never piles up over the list  | 4000 to 8000  |
 | `TOAST_LIMIT`              | 3     | A burst of deletes never covers the screen   | 3 to 5        |
 | `TOAST_EXIT_HOLD_MS`       | 150   | The `micro` token `toast-out` runs at        | = `micro`     |
 | `TOAST_COLLAPSE_MS`        | 250   | The `long` token, the chrome ceiling         | = `long`      |

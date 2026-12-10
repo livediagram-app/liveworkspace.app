@@ -49,8 +49,6 @@ function ExplorerPanelHarness({ walkthroughs }: { walkthroughs: WalkthroughsHost
       app="livediagram"
       client={client()}
       view={{ kind: 'walkthroughs' }}
-      filter="all"
-      setFilter={vi.fn()}
       onNavigate={vi.fn()}
       itemHref={(i) => `/d/${i.id}`}
       onCreate={vi.fn()}

@@ -23,18 +23,12 @@ export const metadata = helpMetadata({
 
 A label can be more than one line of plain text: a heading over a few bullet points, one word in bold, a warning in red. There are two places to format it. While you edit a label, a small **editing toolbar** floats above the element and formats the words you select. For the label as a whole (its font, size, alignment and padding) use the **Text** section of the element's right-click menu, under **Appearance**.
 
-Formatting works on the labels of shapes, text elements and sticky notes. A Viewer sees the formatting but can't change it.
-
-<AppNote app="livediagram,livedesign,livedocuments">
-  Arrow captions and table cells keep to whole-label formatting.
-</AppNote>
+Formatting works on the labels of shapes, text elements and sticky notes. A Viewer sees the formatting but can't change it. Arrow captions and table cells keep to whole-label formatting.
 
 <AppNote app="livediagram,livedesign">
   A Participant can write on labels and format their words with the editing toolbar, but the
   right-click menu's **Text** settings are an Editor's.
 </AppNote>
-
-
 
 <AppNote app="livedocuments">
   Editors format everything here. A Participant, who may edit the words already on a page, formats
@@ -90,7 +84,7 @@ Clicking the toolbar never loses your selection, so you can make a word bold and
 
 ## The Text Section of the Menu
 
-Right-click the element, open **Appearance**, then **Text**. It appears once the element has a label, or while you are typing one: when you start editing a shape or a text element on a computer, the menu opens beside it by itself, so these settings are one click away. (Sticky notes don't open it, so writing notes stays quick; right-click one to reach it.)
+Right-click the element, open **Appearance**, then **Text**. <ForApps app="livedocuments">It appears once the element has a label. While you type, only the editing toolbar shows, so the menu never covers the slide or page you are writing on: press `Escape` to finish typing (the element stays selected), then right-click it for these settings.</ForApps><ForApps app="livediagram,livedesign,liveplanner,livehuddle,liveknowledge">It appears once the element has a label, or while you are typing one: when you start editing a shape or a text element on a computer, the menu opens beside it by itself, so these settings are one click away. (Sticky notes don't open it, so writing notes stays quick; right-click one to reach it.)</ForApps>
 
 <AppNote app="livediagram,livedesign">
   You can also press **⋯** on its selection toolbar.
@@ -106,6 +100,17 @@ Each part is a collapsible section, and hovering an option previews it on the el
 - **Alignment**: the same 3 x 3 grid as the toolbar's, here too so you can find it without editing.
 - **Markers** (shapes only): a small status mark beside the label.
 
+<AppNote app="livediagram,livedesign">
+  The **Text Size** slider runs from 6 to 48 pixels.
+</AppNote>
+
+<AppNote app="livedocuments">
+  The **Text Size** slider sets any size from 24 to 72 pixels on a text or a shape (6 to 48 on a
+  note or an arrow's caption).
+</AppNote>
+
+These apply to the whole label. Words you formatted on the toolbar keep their own style on top: a word you coloured keeps its colour when you change the label's colour under **Appearance**, and a bold word stays bold whatever font you pick.
+
 <AppNote app="livedesign">
   There are two more sections. **Text Style** (text elements only) lists the Write styles, from
   Title to Caption, which set the size and weight the sections here fine-tune. **Wordmark** (a text
@@ -117,17 +122,6 @@ Each part is a collapsible section, and hovering an option previews it on the el
   On a lane whose title runs down its side, the **Upright Title** switch below the Alignment grid
   turns the title to read bottom to top.
 </AppNote>
-
-<AppNote app="livediagram,livedesign">
-  The **Text Size** slider runs from 6 to 48 pixels.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The **Text Size** slider sets any size from 24 to 72 pixels on a text or a shape (6 to 48 on a
-  note or an arrow's caption).
-</AppNote>
-
-These apply to the whole label. Words you formatted on the toolbar keep their own style on top: a word you coloured keeps its colour when you change the label's colour under **Appearance**, and a bold word stays bold whatever font you pick.
 
 Select several elements and the multi-selection menu's **Text** row applies each setting to every selected element that has a label.
 

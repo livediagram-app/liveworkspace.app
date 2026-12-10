@@ -5,7 +5,7 @@
 // (`prefillSearch`, read back on the form page by `readPrefill`). An answer the form's checks would refuse is left out.
 // Other options are not offered: an address never carries typed text.
 import { useId, useMemo, type CSSProperties } from 'react';
-import { Button, useCopiedFlash } from '@liveplanner/ui';
+import { Button, CopyLinkField } from '@liveplanner/ui';
 import {
   prefillSearch,
   promptOf,
@@ -33,7 +33,6 @@ export function SharePrefillPanel({
   picks: PrefillPicks;
   onPicks: (next: PrefillPicks) => void;
 }) {
-  const { copied, flash } = useCopiedFlash(1800);
   const questions = useMemo(
     () => form.sections.flatMap((s) => s.questions.map(({ other: _other, ...q }) => q)),
     [form],
@@ -71,31 +70,24 @@ export function SharePrefillPanel({
           />
         ))}
       </div>
-      <div className="flex flex-wrap items-stretch gap-2">
-        <input
-          readOnly
-          aria-label="Pre-filled link"
+      <div className="flex items-center gap-2">
+        <CopyLinkField
           value={link}
-          onFocus={(e) => e.target.select()}
-          className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[12px] text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          linkLabel="Pre-filled link"
+          copiedMessage="Pre-filled link copied"
+          disabled={!search}
+          onCopied={() => track('Form', 'Shared', 'Prefilled')}
+          className="flex-1"
         />
         <Button
-          size="sm"
-          disabled={!search}
-          onClick={() => {
-            track('Form', 'Shared', 'Prefilled');
-            void navigator.clipboard?.writeText(link).then(() => flash());
-          }}
+          variant="secondary"
+          className="h-10 shrink-0"
+          disabled={!any}
+          onClick={() => onPicks({})}
         >
-          {copied ? 'Copied' : 'Copy Pre-filled Link'}
-        </Button>
-        <Button size="sm" variant="secondary" disabled={!any} onClick={() => onPicks({})}>
           Clear
         </Button>
       </div>
-      <span role="status" className="sr-only">
-        {copied ? 'Pre-filled link copied' : ''}
-      </span>
       {!search ? (
         <p className="text-[12px] text-slate-500 dark:text-slate-400">
           Pick answers above to fill them in for whoever opens the link.

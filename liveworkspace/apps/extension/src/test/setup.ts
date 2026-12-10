@@ -42,6 +42,8 @@ function area(name: string, changed: ReturnType<typeof event>) {
 }
 
 export function resetChrome() {
+  // Kept answers (ui/hooks useLoad cache) never cross tests.
+  globalThis.localStorage?.clear();
   const changed = event();
   const chromeStub = {
     runtime: {
@@ -53,6 +55,7 @@ export function resetChrome() {
       onStartup: event(),
       connect: vi.fn(),
       openOptionsPage: vi.fn(),
+      reload: vi.fn(),
       getURL: (p: string) => `chrome-extension://test-extension/${p}`,
       lastError: undefined,
     },
@@ -67,11 +70,17 @@ export function resetChrome() {
       query: vi.fn(async () => []),
       sendMessage: vi.fn(),
       captureVisibleTab: vi.fn(),
+      getCurrent: vi.fn(async () => ({ id: 31 })),
+      remove: vi.fn(async () => undefined),
+      onUpdated: event(),
+      onActivated: event(),
     },
     windows: {
       create: vi.fn(async (o: object) => ({ id: 77, ...o })),
       getLastFocused: vi.fn(async () => ({ left: 0, top: 0, width: 1400 })),
+      getCurrent: vi.fn(async () => ({ id: 5 })),
       onRemoved: event(),
+      onFocusChanged: event(),
     },
     sidePanel: {
       open: vi.fn(async () => undefined),

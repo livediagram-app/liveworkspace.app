@@ -2,7 +2,7 @@
 
 ## What
 
-A **Page** in the palette's **Write** category: a large, paper-proportioned
+A **Page** in the palette's **Text** category: a large, paper-proportioned
 element you write into with the rich-text editor, for the prose a diagram
 needs but a label can't hold: a brief, a decision record, the notes a
 workshop board is built around.

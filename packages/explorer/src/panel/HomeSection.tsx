@@ -47,15 +47,15 @@ export function HomeSection({
   currentId: string | null;
   onOpenExplorer?: (view: ExplorerView) => void;
 }) {
-  const { client, app, filter, overlay, epoch, words, returns } = useExplorer();
+  const { client, overlay, epoch, words, returns } = useExplorer();
   // Most used then recent (one request): enough recent ones to fill Recent alone, plus one, so a person with no most
   // used yet, or leaving out the open item, still sees two full rows.
   const load = useMemo(
-    () => jumpBackInLoader(client, app, filter, PANEL_USED_ASKED, PANEL_RECENT_EXTRA),
-    [client, app, filter],
+    () => jumpBackInLoader(client, PANEL_USED_ASKED, PANEL_RECENT_EXTRA),
+    [client],
   );
   const list = useItemList({
-    key: `panel-home:${filter}`,
+    key: 'panel-home',
     load,
     overlay,
     belongs: notHidden,

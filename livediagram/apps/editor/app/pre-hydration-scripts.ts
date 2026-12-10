@@ -1,4 +1,5 @@
 import { STORAGE_KEY as USER_PREFERENCES_STORAGE_KEY } from '@/lib/user-preferences';
+import { firstTouchBootScript } from '@liveworkspace/attribution';
 import { silentSignInBootScript, silentCookiesForHint } from '@liveworkspace/auth-client/silent';
 import { SIGNED_IN_HINT_COOKIE } from '@livediagram/api-schema';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -73,4 +74,25 @@ export const SHARE_PASSWORD_STORAGE_PREFIX = 'livediagram:share-password:';
 const THIS_BROWSER_KEY = thisBrowserKey('livediagram');
 export const DOCUMENT_GRANT_BOOT_SCRIPT = trustedConstant(
   `try{var m=location.pathname.match(/^\\/document\\/([^/]+)\\/?$/);if(m&&m[1]!=='placeholder'&&m[1]!=='shared'&&!/(?:^|; )${SIGNED_IN_HINT_COOKIE}=1/.test(document.cookie)){var t=localStorage.getItem('${GUEST_TOKEN_STORAGE_KEY}');var s=new URLSearchParams(location.search).get('s');if(t||s){var h={};if(t)h.Authorization='Bearer '+t;if(s){h['X-Share-Code']=s;var pw=localStorage.getItem('${SHARE_PASSWORD_STORAGE_PREFIX}'+s);if(pw)h['X-Share-Password']=pw}var id=decodeURIComponent(m[1]);var k=localStorage.getItem('${THIS_BROWSER_KEY}');if(!(k&&(JSON.parse(k).items||[]).some(function(i){return i&&i.id===id})))window.__ldiaGrant={id:id,share:s||'',p:fetch('${API_BASE}/index/items/'+encodeURIComponent(id)+'/grant',{method:'POST',headers:h}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}}}catch(e){}`,
+);
+
+// Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): a browser's
+// first landing here (a share link, an embed opened in its own tab, /join, /new) kept in its first-touch cookie, under
+// the same consent as telemetry. Before the silent sign-in, which can bounce the page away from its address. Empty
+// when the build's telemetry is off.
+const FIRST_TOUCH = firstTouchBootScript({
+  enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
+  preferencesKey: USER_PREFERENCES_STORAGE_KEY,
+});
+export const FIRST_TOUCH_BOOT_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
+
+// The session's first ask, sent while the editor's code loads (docs/specs/014-identity/auth-and-guest-access.md "Sign-in
+// is always on"): a signed-in warm open paints the account's last seen copy only once the session has named the account
+// (docs/specs/006-document/offline-mode.md "The warm open"), so on a document's address with the hint the one
+// POST /api/auth/token goes out as the page starts rather than after the accounts bridge's code has loaded. The promise
+// is left on `window.__ldiaToken` for lib/early-token-ask.ts takeEarlyTokenAsk to adopt; its own catch keeps a failed
+// ask from reading as an unhandled rejection, while the bridge still sees it fail. The layout leaves it out of a build
+// signed in by the e2e bridge, which asks the api nothing.
+export const TOKEN_ASK_BOOT_SCRIPT = trustedConstant(
+  `try{if(/^\\/document\\//.test(location.pathname)&&/(?:^|;\\s*)${SIGNED_IN_HINT_COOKIE}=1(?:;|$)/.test(document.cookie)){var p=fetch('${API_BASE}/auth/token',{method:'POST',credentials:'same-origin',cache:'no-store'});p.catch(function(){});window.__ldiaToken=p}}catch(e){}`,
 );

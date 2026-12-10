@@ -58,6 +58,8 @@ export type ToastOptions = {
   important?: boolean;
   // Closed by the person (the close button or Escape).
   onDismiss?: () => void;
+  // How long it stays up, in place of its tone's or the answer time (the Explorer's shorter Undo toasts).
+  timeoutMs?: number;
 };
 
 export type ToastApi = {
@@ -193,7 +195,15 @@ function ToastRoot({ children, quiet = neverQuiet, historyScope }: ToastProvider
         ownId.current = id;
         return pushToast(
           prev,
-          { message, tone, offer, actions, sticky: options.sticky, onDismiss: options.onDismiss },
+          {
+            message,
+            tone,
+            offer,
+            actions,
+            sticky: options.sticky,
+            onDismiss: options.onDismiss,
+            timeoutMs: options.timeoutMs,
+          },
           id,
         );
       });

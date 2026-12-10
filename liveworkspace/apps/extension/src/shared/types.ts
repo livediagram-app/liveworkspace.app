@@ -52,3 +52,13 @@ export type LiveCall = {
   names: string[];
   link: string;
 };
+
+/** One line of an item's History in the side panel: who, what, any words it carried (a comment, the old name). */
+export type ActivityView = {
+  id: string;
+  who: string;
+  self: boolean;
+  what: string;
+  text: string | null;
+  at: number;
+};

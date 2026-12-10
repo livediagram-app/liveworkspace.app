@@ -20,6 +20,8 @@ const rpc = vi.hoisted(() => ({
   joinCall: vi.fn(async () => undefined),
   capture: vi.fn(async () => true),
   openInPanel: vi.fn(async () => undefined),
+  trash: vi.fn(async () => undefined),
+  restore: vi.fn(async () => undefined),
 }));
 vi.mock('../ui/rpc', () => ({ rpc }));
 
@@ -89,21 +91,31 @@ afterEach(cleanup);
 
 describe('Popup', () => {
   it('shows one way forward when signed out', async () => {
-    rpc.session.mockResolvedValueOnce({ signedIn: false });
+    rpc.session
+      .mockResolvedValueOnce({ signedIn: false })
+      .mockResolvedValueOnce({ signedIn: false });
     render(<Popup />);
     fireEvent.click(await screen.findByRole('button', { name: 'Sign In' }));
     expect(rpc.signIn).toHaveBeenCalled();
   });
 
-  it('shows Jump Back In with previews, Live Now and the Inbox', async () => {
+  it('shows Jump Back In with previews, Live Now beside it, and the Inbox count on its tab', async () => {
     render(<Popup />);
     expect(await screen.findByText('Diagram a')).toBeTruthy();
     expect(screen.getByText('Q1 Launch')).toBeTruthy();
     expect(screen.getByText('Sam edited it lately')).toBeTruthy();
     expect(screen.getByText('1 live now')).toBeTruthy();
     expect(await screen.findByText('Studio')).toBeTruthy();
-    expect(await screen.findByText('Priya Shah')).toBeTruthy();
+    expect(await screen.findByLabelText('1 unread')).toBeTruthy();
+    expect(screen.queryByText('Priya Shah')).toBeNull();
     expect(screen.getAllByRole('img', { name: /Preview of/ }).length).toBeGreaterThan(0);
+  });
+
+  it('leaves Live Now out while no call is on', async () => {
+    rpc.home.mockResolvedValueOnce({ recent: [item('a')], pins: [], live: [], editing: 0 });
+    render(<Popup />);
+    expect(await screen.findByText('Diagram a')).toBeTruthy();
+    expect(screen.queryByRole('complementary', { name: 'Live now' })).toBeNull();
   });
 
   it('opens an item and closes', async () => {
@@ -111,6 +123,19 @@ describe('Popup', () => {
     fireEvent.click(await screen.findByText('Diagram a'));
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.livediagram.app/d/a' });
     expect(close).toHaveBeenCalled();
+  });
+
+  it('moves an item to the Trash from its menu, and Undo brings it back', async () => {
+    render(<Popup />);
+    fireEvent.contextMenu(await screen.findByText('Diagram a'), { clientX: 20, clientY: 20 });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' }));
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash' })));
+    expect(rpc.trash).toHaveBeenCalledWith({ id: 'a' });
+    // Only the menu's own heading still names it.
+    expect(screen.getAllByText('Diagram a')).toHaveLength(1);
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Undo' })));
+    expect(rpc.restore).toHaveBeenCalledWith({ id: 'a' });
+    expect(screen.getAllByText('Diagram a')).toHaveLength(2);
   });
 
   it('joins a call in its small window', async () => {
@@ -147,34 +172,59 @@ describe('Popup', () => {
     expect(await screen.findByText('Nothing matches “zzz”.')).toBeTruthy();
   });
 
-  it('switches to Starred and Shared With Me, with their empty states', async () => {
+  it('switches to Pinned and Shared With Me, with their empty states', async () => {
     render(<Popup />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Starred' }));
-    expect(await screen.findByText('Star items in the Explorer and they show here.')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Pinned' }));
+    expect(await screen.findByText('Pin items in the Explorer and they show here.')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Shared With Me' }));
     expect(await screen.findByText('Nothing shared with you yet.')).toBeTruthy();
   });
 
-  it('filters by team and makes new items in it', async () => {
+  it('offers My Space first, then teams, then Everything, and makes new items in the one chosen', async () => {
     render(<Popup />);
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Team' }), {
-      target: { value: 't1' },
-    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Showing Everything' }));
+    const options = screen.getAllByRole('option').map((o) => o.textContent);
+    expect(options).toEqual(['My Space', 'DEDesign', 'Everything']);
+    fireEvent.click(screen.getByRole('option', { name: /Design/ }));
     await waitFor(() => expect(rpc.home).toHaveBeenLastCalledWith({ team: 't1' }));
-    fireEvent.click(screen.getByRole('button', { name: /^New .* in liveplanner$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /New File/ }));
+    expect(screen.getByText('In Design')).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: /liveplanner/ }));
     expect(rpc.newItem).toHaveBeenCalledWith({ app: 'liveplanner', team: 't1' });
   });
 
-  it('starts Capture and opens the side panel', async () => {
+  it('shows My Space alone, and makes new items there without a team', async () => {
+    rpc.pins.mockResolvedValueOnce([item('mine', { teamId: null }), item('theirs')]);
+    render(<Popup />);
+    const button = await screen.findByRole('button', { name: 'Showing Everything' });
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Home' });
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' });
+    await waitFor(() => expect(rpc.home).toHaveBeenLastCalledWith({ team: 'personal' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pinned' }));
+    expect(await screen.findByText('Diagram mine')).toBeTruthy();
+    expect(screen.queryByText('Diagram theirs')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /New File/ }));
+    const menu = screen.getByRole('menu');
+    fireEvent.keyDown(menu.querySelector('[tabindex="-1"]') as HTMLElement, { key: 'ArrowRight' });
+    fireEvent.keyDown(menu.querySelector('[tabindex="-1"]') as HTMLElement, { key: 'Enter' });
+    expect(rpc.newItem).toHaveBeenCalledWith({ app: expect.any(String), team: null });
+  });
+
+  it('starts Capture, and opens the side panel itself, inside the click', async () => {
     render(<Popup />);
     fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Open Side Panel' }));
-    await waitFor(() => expect(rpc.openInPanel).toHaveBeenCalledWith({}));
     expect(rpc.capture).toHaveBeenCalled();
+    await waitFor(() => expect(chrome.windows.getCurrent).toHaveBeenCalled());
+    await act(async () => undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Side Panel' }));
+    expect(chrome.sidePanel.open).toHaveBeenCalledWith({ windowId: 5 });
+    expect(rpc.openInPanel).not.toHaveBeenCalled();
   });
 
   it('replies to a thread in place, and marks all read', async () => {
     render(<Popup />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Inbox/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Reply' }));
     const field = screen.getByRole('textbox', { name: 'Reply to Priya Shah' });
     fireEvent.change(field, { target: { value: 'On it' } });
@@ -190,6 +240,7 @@ describe('Popup', () => {
   it('says when a reply did not send', async () => {
     rpc.reply.mockRejectedValueOnce(new Error('no'));
     render(<Popup />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Inbox/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Reply' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hi' } });
     await act(async () => {
@@ -205,9 +256,10 @@ describe('Popup', () => {
     await waitFor(() => expect(rpc.home).toHaveBeenCalledTimes(2));
   });
 
-  it('opens an Inbox row, marking it read', async () => {
+  it('says the Inbox is caught up, with no count on its tab', async () => {
     rpc.inbox.mockResolvedValueOnce({ count: 0, rows: [] });
     render(<Popup />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Inbox' }));
     expect(await screen.findByText('You’re all caught up.')).toBeTruthy();
   });
 });

@@ -137,6 +137,12 @@ describe('resolveRule', () => {
     expect(resolveRule(' done STAMP ', rules)).toMatchObject({ ok: true, rule: { id: 'r1' } });
   });
 
+  it('names a rule by the start of its id, four characters or more, when no other id starts so', () => {
+    const long = [listed({ id: '2e631c37-d13a' }), listed({ id: '2e63ffff-0000', name: 'Other' })];
+    expect(resolveRule('2e631c', long)).toMatchObject({ ok: true, rule: { id: '2e631c37-d13a' } });
+    expect(resolveRule('2e63', long)).toMatchObject({ ok: false });
+  });
+
   it('refuses a name matching none with the rules there are', () => {
     expect(resolveRule('Nope', rules)).toEqual({
       ok: false,

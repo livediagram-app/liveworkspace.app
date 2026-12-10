@@ -7,6 +7,7 @@ import {
   ChartGlyph,
   ConnectGlyph,
   KitGlyph,
+  PlayGlyph,
   PersonGlyph,
   RankGlyph,
   ShieldGlyph,
@@ -25,6 +26,7 @@ const LOADERS = {
   events: () => import('./_all/EventsByApp').then((m) => m.EventsByApp),
   visitors: () => import('./_all/VisitorsAndAccounts').then((m) => m.VisitorsAndAccounts),
   kits: () => import('./_all/ProjectKits').then((m) => m.ProjectKits),
+  tour: () => import('./_all/FrontDoorTour').then((m) => m.FrontDoorTour),
   agents: () => import('./_all/AgentSignIns').then((m) => m.AgentSignIns),
   forum: () => import('./_all/ForumChecks').then((m) => m.ForumChecks),
 };
@@ -32,6 +34,7 @@ const LOADERS = {
 const EventsByApp = dynamic(LOADERS.events, { ssr: false });
 const VisitorsAndAccounts = dynamic(LOADERS.visitors, { ssr: false });
 const ProjectKits = dynamic(LOADERS.kits, { ssr: false });
+const FrontDoorTour = dynamic(LOADERS.tour, { ssr: false });
 const AgentSignIns = dynamic(LOADERS.agents, { ssr: false });
 const ForumChecks = dynamic(LOADERS.forum, { ssr: false });
 
@@ -51,12 +54,14 @@ function prefetchTabs(): () => void {
 const TOP_EVENTS = 25;
 
 // All Apps' views, laid out as an app's are: the Dashboard, then a Detail tab an area.
-type AllView = 'dashboard' | 'events-by-app' | 'visitors' | 'kits' | 'agents' | 'forum' | 'busiest';
+type AllView =
+  'dashboard' | 'events-by-app' | 'visitors' | 'kits' | 'tour' | 'agents' | 'forum' | 'busiest';
 const VIEWS: { key: AllView; label: string; icon: ReactNode }[] = [
   { key: 'dashboard', label: 'Dashboard', icon: <SparkGlyph /> },
   { key: 'events-by-app', label: 'Events by App', icon: <ChartGlyph /> },
   { key: 'visitors', label: 'Visitors & Accounts', icon: <PersonGlyph /> },
   { key: 'kits', label: 'Project Kits', icon: <KitGlyph /> },
+  { key: 'tour', label: 'Front Door Tour', icon: <PlayGlyph /> },
   { key: 'agents', label: 'Connections', icon: <ConnectGlyph /> },
   { key: 'forum', label: 'Forum Checks', icon: <ShieldGlyph /> },
   { key: 'busiest', label: 'Busiest Events', icon: <RankGlyph /> },
@@ -138,6 +143,8 @@ export function AllApps({
         </>
       ) : view === 'kits' ? (
         <ProjectKits summary={summary} active={active} />
+      ) : view === 'tour' ? (
+        <FrontDoorTour summary={summary} active={active} />
       ) : view === 'agents' ? (
         <AgentSignIns summary={summary} active={active} />
       ) : view === 'forum' ? (

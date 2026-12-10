@@ -139,7 +139,7 @@ export const formAdd = defineVerb({
   id: 'form.add',
   summary: 'Add a form',
   description:
-    'Adds a Form tab from a starter (bug-report, feedback, feature-request, rsvp, job-application, contact) or from add_form input in a JSON file (or stdin); without a plan, makes one of its own.',
+    'Adds a Form tab from a starter (bug-report, feedback, feature-request, rsvp, job-application, contact) or from a JSON file (or stdin) of the form: questions, sections, where responses go; without a plan, makes one of its own.',
   behaviour: 'write',
   input: z.object({
     project: z.string().optional().describe('The plan; a new one when omitted'),
@@ -151,9 +151,7 @@ export const formAdd = defineVerb({
     from: z
       .string()
       .optional()
-      .describe(
-        'A JSON file of add_form input (questions, sections, respondsTo...), or - for stdin',
-      ),
+      .describe('A JSON file of the form (questions, sections, respondsTo...), or - for stdin'),
   }),
   output: readingOutput,
   run: async (ctx, input) => {
@@ -190,7 +188,7 @@ export const formChange = defineVerb({
   id: 'form.change',
   summary: 'Change a form',
   description:
-    "Applies change_form's changes from a JSON file (or stdin), in order, as one write: questions, sections and their rules, the heading and cover, settings, where responses go, and the card fields and sheet columns filled in automatically.",
+    'Applies a JSON file (or stdin) of form changes, in order, as one write: questions, sections and their rules, the heading and cover, settings, where responses go, and the card fields and sheet columns filled in automatically.',
   behaviour: 'destructive',
   input: z.object({
     project: projectArg,

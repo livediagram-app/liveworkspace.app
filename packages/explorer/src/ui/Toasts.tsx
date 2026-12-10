@@ -2,7 +2,8 @@
 
 // The Explorer's toasts: the one shared toast (@liveworkspace/ui/toast, liveworkspace/docs/specs/016-notifications/
 // toasts.md), with the Explorer's short API kept for its callers: what a change did, a refusal said in words, and Undo
-// for a move to the Trash. Every toast can be closed, and one with an action (Undo) stays TOAST_ANSWER_MS.
+// for a move to the Trash. Every toast can be closed, and one with an action (Undo) stays EXPLORER_UNDO_TOAST_MS,
+// shorter than the shared answer time (toasts.md "Timing"): moves and deletes come in runs.
 //
 // One stack per page: inside an editor (the Explorer panel) this provider hands its toasts to the editor's, so they
 // share its stack, its notification list and its In-Editor Notifications setting. On its own page
@@ -10,7 +11,6 @@
 
 import { useMemo, type ReactNode } from 'react';
 import {
-  TOAST_ANSWER_TIMEOUT_MS,
   ToastProvider as SharedToastProvider,
   useToast as useSharedToast,
   type ToastTone,
@@ -26,7 +26,9 @@ export type ToastApi = {
   error: (text: string) => void;
 };
 
-export const TOAST_ANSWER_MS = TOAST_ANSWER_TIMEOUT_MS;
+/** How long an Explorer toast with an action (Undo) stays up: half the shared answer time, so a run of moves or deletes
+ *  never piles up over the list (Work Tracker 1628). Hovering, focusing or hiding the page still pauses it. */
+export const EXPLORER_UNDO_TOAST_MS = 5_000;
 
 /** The Explorer's notification list, one for all its pages. */
 const explorerScope = () => 'explorer';
@@ -37,9 +39,10 @@ export function useToast(): ToastApi {
     () => ({
       show: (text, options = {}) =>
         toast[options.tone ?? 'info'](text, {
-          action: options.action
-            ? { label: options.action.label, onSelect: options.action.run }
-            : undefined,
+          ...(options.action && {
+            action: { label: options.action.label, onSelect: options.action.run },
+            timeoutMs: EXPLORER_UNDO_TOAST_MS,
+          }),
         }),
       error: (text) => toast.error(text),
     }),

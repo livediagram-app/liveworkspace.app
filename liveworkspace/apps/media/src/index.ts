@@ -9,13 +9,15 @@
 import { serviceKeysHandler } from '@liveworkspace/api-kit/service-keys';
 import { API_PATH, PREVIEWS_PATH, UNUSED_IMAGE_AGE_MS } from './config';
 import { mediaEnabled, type Env } from './env';
-import { json, notFound } from './http';
+import { json, notFound, unavailable } from './http';
 import { sweepUnusedImages } from './retention';
 import { handleSharedWalkthrough, sweepPendingWalkthroughs } from './walkthroughs';
+import { handleTour } from './tours';
 import { sweepDeletedTeams } from './library/deleted-teams';
 import { moveTeamPictures } from './team-move';
 
 const SHARED_WALKTHROUGHS_PATH = '/walkthroughs/shared';
+const TOURS_PATH = '/tours';
 import { handlePreviews } from './previews/routes';
 import { handleApp } from './routes';
 import { under } from '@liveworkspace/index-app/worker-http';
@@ -46,6 +48,8 @@ const routeLabel = createApiRouteLabel(
     'media',
     'share',
     'shared',
+    'tours',
+    'embeds',
   ]),
 );
 
@@ -72,8 +76,14 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
     }
     return handleSharedWalkthrough(request, env, env.MEDIA, segments);
   }
+  // An app's tour (liveworkspace/docs/specs/006-media/tours.md "The route"): its landing hero plays it, no key.
+  if (mediaEnabled(env) && under(path, TOURS_PATH)) {
+    if (!env.MEDIA) return unavailable();
+    return handleTour(request, env.MEDIA, path.slice(TOURS_PATH.length + 1));
+  }
   if (!mediaEnabled(env) || !under(path, '/app')) return notFound();
-  return handleApp(request, env, url, path.slice('/app'.length));
+  const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
+  return handleApp(request, env, url, path.slice('/app'.length), defer);
 }
 
 const worker = {

@@ -142,4 +142,13 @@ describe('toastAnswers / toastTimeout', () => {
     expect(TOAST_TIMEOUT_MS).toEqual({ info: 4000, success: 4000, warning: 6000, error: 6000 });
     expect(TOAST_ANSWER_TIMEOUT_MS).toBe(10_000);
   });
+
+  it('uses a toast’s own timeoutMs over its answer or tone time, never for a standing toast', () => {
+    expect(toastTimeout({ tone: 'success', actions: [undo], timeoutMs: 5_000 })).toBe(5_000);
+    expect(toastTimeout({ tone: 'info', timeoutMs: 2_000 })).toBe(2_000);
+    expect(toastTimeout({ tone: 'info', sticky: true, timeoutMs: 5_000 })).toBeNull();
+    expect(pushToast([], { message: 'm', tone: 'info', timeoutMs: 5_000 }, 1)[0]!.timeoutMs).toBe(
+      5_000,
+    );
+  });
 });

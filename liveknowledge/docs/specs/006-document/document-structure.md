@@ -38,7 +38,7 @@ Activating a tab/element/document link is a navigation action; a `url` link open
 
 ### Use cases
 
-- **Drill-down.** A summary slide's "Results" box links to the tab holding the full report, and clicking it dives into detail.
+- **Drill-down.** A summary page's "Results" box links to the tab holding the full report, and clicking it dives into detail.
 - **Cross-references.** A step in an infographic links to the article page that explains it, without duplicating the content.
 
 ## Data model

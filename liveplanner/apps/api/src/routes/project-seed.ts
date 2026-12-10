@@ -100,7 +100,9 @@ export function compileSeededTabs(tabs: readonly unknown[], projectId: string): 
         () => crypto.randomUUID(),
         typeof raw.theme === 'string' ? raw.theme : undefined,
       );
-      out.push(...followers);
+      // A finish asked of the seeded tab is every tab its template makes (docs/specs/008-canvas/finish.md).
+      const finish = typeof raw.finish === 'string' ? { finish: raw.finish } : {};
+      out.push(...followers.map((f) => ({ ...f, ...finish })));
       for (const f of followers) templateElements.push(...f.elements);
     }
     if (index === 0)

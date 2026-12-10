@@ -6,7 +6,6 @@ import { useMemo } from 'react';
 import { useFontEpoch } from '@liveworkspace/workbench/components/canvas/useFontEpoch';
 import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
 import { useArrowLabelLayouts } from '@liveworkspace/workbench/hooks/canvas/useArrowLabelLayouts';
-import { flashcardStage } from '@/lib/flashcard-stack';
 import { articlePlusBlocked } from '@/lib/article-plus-blocked';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 
@@ -59,7 +58,7 @@ export function useCanvasSelectionInput({
   const articlePages = pagesMode?.pages;
   // A stack draws its page in front alone (docs/specs/007-editor/pages-mode.md
   // "Stacked infographics"); the chrome, the snap and the Contents keep the whole row.
-  const staged = useMemo(() => (pagesMode ? flashcardStage(pagesMode) : undefined), [pagesMode]);
+  const staged = pagesMode ?? undefined;
   const plusBlocked = useMemo(
     () => articlePlusBlocked(articlePages, elements),
     [articlePages, elements],

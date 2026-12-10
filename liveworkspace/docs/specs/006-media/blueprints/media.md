@@ -21,6 +21,7 @@ Scope, by file:
 | `liveworkspace/apps/media/src/previews/routes.ts`             | `handlePreviews`: the item preview and the three share doors                                                                                                                                                                              |
 | `liveworkspace/apps/media/src/previews/access.ts`             | `reachItem`, `reachLink`: the index decides who sees a preview                                                                                                                                                                            |
 | `liveworkspace/apps/media/src/previews/store.ts`              | Bucket keys, freshness, `drawing`, `svgText`, `deleteItemPreviews`                                                                                                                                                                        |
+| `liveworkspace/apps/media/src/previews/embeds.ts`             | `handleEmbedPreview`: an embedded file's picture for the app whose item embeds it (`GET /app/embeds/:hostId/:itemId`), after the index's `POST /internal/embed-items`                                                                     |
 | `liveworkspace/apps/media/src/previews/door.ts`               | `callDoor`: the app's export door, `DOOR_TIMEOUT_MS`                                                                                                                                                                                      |
 | `liveworkspace/apps/media/src/previews/share-card.ts`         | `shareCardSvg`: fit a drawing on the 1200 x 630 card                                                                                                                                                                                      |
 | `liveworkspace/apps/media/src/previews/share-card-png.ts`     | `shareCardPng`: resvg, imported on first use                                                                                                                                                                                              |
@@ -94,6 +95,13 @@ true }`, logged `[media] released`. None: `getImage` says why, `200 { released: 
 - **An owner** (`DELETE /app/owners/:owner`): `DELETE … RETURNING id`, then R2 deletes in pages of 1000.
 - **An item's previews** (`DELETE /app/previews/:itemId`): every object under `previews/<caller's app>/<itemId>/`,
   listed and deleted page by page; `200 { deleted }`.
+- **An embedded file's picture** (`GET /app/embeds/:hostId/:itemId?appearance=light|dark`, previews.md "An embedded
+  file's picture"): both ids `isId`, else `404`; `appearance` light, dark or absent, else `400 invalid_appearance`;
+  then `POST <INDEX_URL>/internal/embed-items { app: <caller's index app>, host, id }` with `INDEX_KEY_MEDIA`
+  (through `INDEX`, else `fetch`, 5 s): `404` → `404`; anything else not `200`, a throw, no key or a body without the
+  item → `503 previews_unavailable`; an `empty` item → `404`. Else `drawing` (the item's first tab, no code, the
+  appearance), as the Explorer's preview: `svg` → `200 image/svg+xml`, `private, no-store`, `X-Preview-Version:
+<updatedAt>`; `unavailable` → `503`; `empty` or `missing` → `404`. Any method but `GET` is `404`.
 
 ### Guest merge (`mergeOwner`)
 
@@ -202,6 +210,21 @@ who acts for it, with `@liveworkspace/media`'s `team-gallery.ts`:
 | `DELETE /api/images/<id>?team=<id>`   | an admin                                  | `{ ok: true }`; `403 admin_only` for a member; `404` for anyone else                                   |
 | `GET /api/images/<id>`                | the owner, or a member of the owning team | the bytes (no `?d=` needed)                                                                            |
 
+Every app's api, liveplanner's included, answers the list, the usage and the delete through one door,
+`@liveworkspace/api-kit`'s `image-gallery.ts` (Work Tracker 1612), binding only what is its own: who the caller is
+(`own`, the media owner; `person`, for whose items count in the usage), `?team=` (null for a workbench session), the
+caller's teams (`createTeamAccess`), the index lookup, and the editor picker's item grant (`?d=`, none on
+liveplanner). Each answers `{ status, body }`, or `unavailable` (no service key, the service's `401` or `5xx`):
+
+| Function                                                       | What it answers                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `galleryListAnswer({ media, caller, pickerItem?, onListed? })` | `{ images, storage?, team?, space? }`: `space: { id, name, admin }` for `?team=`, so the Explorer offers Delete to admins alone; `404` for a team the caller is not in                                                                                                                                      |
+| `galleryUsageAnswer({ media, caller, index, everyItem? })`     | `galleryUsage` over the service's references, the caller's own items kept (`everyItem`: every item they can open, livedesign's rule; a team's: every item the index shows); the index (`index()`, one batched lookup) asked only when a picture is placed; `usageUnknown()` when the service or index fails |
+| `galleryDeleteAnswer({ media, caller, imageId, onRemoved? })`  | `{ ok: true }`; `403 admin_only` for a team's member; `404` for anyone else                                                                                                                                                                                                                                 |
+
+Each app's Explorer reads its own api (`imagesPath` is set for every app in `@liveworkspace/sites`; a test fails if
+one is null), so `@liveworkspace/explorer` never sends one app's token to another app's api.
+
 Placement (`packages/index-app/src/image-grants.ts`): `servableImageIds` serves `team:<T>`'s picture in an item whose
 `teamId` is `T`; `entitled` counts a `team:<T>` picture when an editor since the last push is one of `T`'s joined
 members; `grantOwn` grants one to a member of `T`. Each team's members are read once per isolate per
@@ -298,22 +321,23 @@ R2 (`MEDIA`, `liveworkspace-media`): image bytes at `<uuid>` (`customMetadata { 
 
 ## Errors and edge cases
 
-| Case                                    | Behaviour                                                                                     |
-| --------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `MEDIA_ENABLED` `false`/`0`/`off`       | every route `404`; the cron does nothing                                                      |
-| No bucket                               | media `503 media_unavailable`; previews `503`; sweep returns 0                                |
-| The same bytes twice (any app)          | the one image, `deduped: true`                                                                |
-| Two uploads race the caps               | the insert re-checks atomically; the loser's bytes deleted                                    |
-| A row insert throws                     | the bytes deleted, the error rethrown                                                         |
-| R2 delete fails after the row went      | logged; bytes stay unreferenced                                                               |
-| Two or more keyed apps not complete     | the sweep pauses                                                                              |
-| One keyed app not complete              | only that app's claimed, unplaced images can go                                               |
-| A copy's own report hasn't landed       | its source's unconfirmed reference keeps the picture (release `unconfirmed`, sweep counts it) |
-| A source's word after its copy reported | not recorded: the copy's own set stands                                                       |
-| A reference gap looks like mass unuse   | the tripwire: one page, oldest first, logged as an error                                      |
-| The app cannot draw (timeout, error)    | a stale private picture, else `503`                                                           |
-| No door configured for an app           | its items have no previews (`app_not_configured`)                                             |
-| Share password                          | the share doors answer `404` (an `<img>` can't send one)                                      |
+| Case                                    | Behaviour                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `MEDIA_ENABLED` `false`/`0`/`off`       | every route `404`; the cron does nothing                                                                              |
+| No bucket                               | media `503 media_unavailable`; previews `503`; sweep returns 0                                                        |
+| The same bytes twice (any app)          | the one image, `deduped: true`                                                                                        |
+| Two uploads race the caps               | the insert re-checks atomically; the loser's bytes deleted                                                            |
+| A row insert throws                     | the bytes deleted, the error rethrown                                                                                 |
+| R2 delete fails after the row went      | logged; bytes stay unreferenced                                                                                       |
+| Two or more keyed apps not complete     | the sweep pauses                                                                                                      |
+| One keyed app not complete              | only that app's claimed, unplaced images can go                                                                       |
+| A copy's own report hasn't landed       | its source's unconfirmed reference keeps the picture (release `unconfirmed`, sweep counts it)                         |
+| A source's word after its copy reported | not recorded: the copy's own set stands                                                                               |
+| A reference gap looks like mass unuse   | the tripwire: one page, oldest first, logged as an error                                                              |
+| The app cannot draw (timeout, error)    | a stale private picture, else `503`                                                                                   |
+| No door configured for an app           | its items have no previews (`app_not_configured`)                                                                     |
+| Share password                          | the share doors answer `404` (an `<img>` can't send one)                                                              |
+| An answer the client can't read as JSON | `createMediaClient`: `502 media_unreadable { status, contentType, sample }` (a 5xx keeps its status); apps log, `503` |
 
 ## Security and trust
 
@@ -337,28 +361,29 @@ index read per request (5 s), the app's door only on a miss (15 s), stores after
 
 ## Observability
 
-| Level   | Line                                                                 | Where                |
-| ------- | -------------------------------------------------------------------- | -------------------- |
-| `log`   | `[media] stored { app, id, bytes }`                                  | `routes.ts`          |
-| `log`   | `[media] deleted { app, id }`                                        | `routes.ts`          |
-| `log`   | `[media] released { app, id }`                                       | `release.ts`         |
-| `log`   | `[media] release kept { app, id, reason }`                           | `release.ts`         |
-| `error` | `[media] R2 delete failed after a release`                           | `release.ts`         |
-| `log`   | `[media] merged a guest { app, moved, kept }`                        | `routes.ts`          |
-| `log`   | `[media] forgot an owner { app, deleted }`                           | `routes.ts`          |
-| `error` | `[media] R2 delete failed after the row went`                        | `routes.ts`          |
-| `error` | `[media] R2 delete failed for a deleted owner`                       | `routes.ts`          |
-| `log`   | `[media] sweep: deleted <n> images older than <iso>`                 | `index.ts`           |
-| `log`   | `[media] sweep paused: not every app has reported its documents yet` | `retention.ts`       |
-| `log`   | `[media] sweep kept <n> images awaiting a document's own report`     | `retention.ts`       |
-| `error` | `[media] sweep tripwire: <u> of <o> old images unplaced; …`          | `retention.ts`       |
-| `error` | `[media] sweep: R2 delete failed`                                    | `retention.ts`       |
-| `warn`  | `[previews] index unreachable`                                       | `previews/access.ts` |
-| `warn`  | `[previews] export door failed { app, itemId, reason }`              | `previews/store.ts`  |
-| `warn`  | `[previews] write failed { key }`                                    | `previews/store.ts`  |
-| `warn`  | `[previews] share card failed { itemId }`                            | `previews/routes.ts` |
-| `warn`  | `[previews] card write failed { key }`                               | `previews/routes.ts` |
-| `warn`  | `[previews] appearance refused { itemId, appearance }`               | `previews/routes.ts` |
+| Level   | Line                                                                   | Where                |
+| ------- | ---------------------------------------------------------------------- | -------------------- |
+| `log`   | `[media] stored { app, id, bytes }`                                    | `routes.ts`          |
+| `log`   | `[media] deleted { app, id }`                                          | `routes.ts`          |
+| `log`   | `[media] released { app, id }`                                         | `release.ts`         |
+| `log`   | `[media] release kept { app, id, reason }`                             | `release.ts`         |
+| `error` | `[media] R2 delete failed after a release`                             | `release.ts`         |
+| `log`   | `[media] merged a guest { app, moved, kept }`                          | `routes.ts`          |
+| `log`   | `[media] forgot an owner { app, deleted }`                             | `routes.ts`          |
+| `error` | `[media] R2 delete failed after the row went`                          | `routes.ts`          |
+| `error` | `[media] R2 delete failed for a deleted owner`                         | `routes.ts`          |
+| `log`   | `[media] sweep: deleted <n> images older than <iso>`                   | `index.ts`           |
+| `log`   | `[media] sweep paused: not every app has reported its documents yet`   | `retention.ts`       |
+| `log`   | `[media] sweep kept <n> images awaiting a document's own report`       | `retention.ts`       |
+| `error` | `[media] sweep tripwire: <u> of <o> old images unplaced; …`            | `retention.ts`       |
+| `error` | `[media] sweep: R2 delete failed`                                      | `retention.ts`       |
+| `warn`  | `[previews] index unreachable`                                         | `previews/access.ts` |
+| `warn`  | `[previews] export door failed { app, itemId, reason }`                | `previews/store.ts`  |
+| `warn`  | `[previews] write failed { key }`                                      | `previews/store.ts`  |
+| `warn`  | `[previews] share card failed { itemId }`                              | `previews/routes.ts` |
+| `warn`  | `[previews] card write failed { key }`                                 | `previews/routes.ts` |
+| `warn`  | `[previews] appearance refused { itemId, appearance }`                 | `previews/routes.ts` |
+| `warn`  | `[previews] embed index unreachable`, `embed index refused { status }` | `previews/embeds.ts` |
 
 ## Testing
 
@@ -368,6 +393,7 @@ index read per request (5 s), the app's door only on a miss (15 s), stores after
 | `apps/media/src/release.test.ts`             | a claimed, unreferenced image goes with its bytes; kept for another document's claim, another app's, an unclaimed upload, another document's or the Library's reference, the document's own reference, a copy's unconfirmed one (until its own report lands); missing; key auth; a bad document                                                                                                                                      |
 | `apps/media/src/retention.test.ts`           | waits for every keyed app; a claimed image waits only for the other apps; an unconfirmed reference keeps an image, logged and counted; an unclaimed one, and a claim whose document never reported, survive; keeps young and placed images; the tripwire page; no bucket; the tripwire bounds                                                                                                                                        |
 | `apps/media/src/jpeg-strip.test.ts`          | no SOI unchanged; clean JPEG unchanged; APP0 to APP15 and COM dropped but ICC profile chunks and Adobe kept; Exif Orientation written back alone (both byte orders, first Exif only, nothing for 1 or a broken Exif); a real phone photo keeps profile and orientation and loses camera, GPS, XMP and comment; SOS and scan copied verbatim; segments between scans walked; nothing after EOI kept; RST kept; truncated input throws |
+| `apps/media/src/previews/embeds.test.ts`     | an embedded file in its host's scope drawn in the asked appearance with its version, by its own app, stored and not drawn again; out of scope and empty as missing, undrawn; the index down as 503; a bad appearance, another key and method refused                                                                                                                                                                                 |
 | `apps/media/src/previews/previews.test.ts`   | draw on a miss then serve fresh; the caller's own credentials, no access as missing; redraw after a change; empty items; one-tab links; stale on failure, 503 without; no door; public links asked each time; share image caching and tabs; unknown codes ask no app; one card per drawing and the brand card; the card's name; purge per app; an appearance drawn and stored on its own key, passed to the door, a bad one refused  |
 | `apps/media/src/previews/share-card.test.ts` | fit wide and tall, aspect kept, upscale cap, nested viewBox, the drawing's paint, white fallback, prolog and size-only roots, null with no sized root                                                                                                                                                                                                                                                                                |
 | `packages/media/src/media.test.ts`           | every app site listed; SVG never accepted; sniffing; guest hashing; the client's headers and refusals                                                                                                                                                                                                                                                                                                                                |

@@ -44,7 +44,7 @@ describe('mcpListing', () => {
       version: '1.2.3',
       websiteUrl: 'https://www.liveexample.app',
       iconUrl: 'https://www.liveexample.app/liveexample-icon-512.png',
-      documentationUrl: 'https://www.liveexample.app/help/account-and-data/connect-ai-mcp',
+      documentationUrl: 'https://www.liveexample.app/help/account-and-data/connect-ai-mcp/',
       remoteUrl: 'https://mcp.liveexample.app/mcp',
     });
   });

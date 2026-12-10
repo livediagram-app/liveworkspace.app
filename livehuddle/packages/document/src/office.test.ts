@@ -263,6 +263,14 @@ describe('the stage', () => {
     expect(isValidElement({ ...stage, stageCameras: 'yes' })).toBe(false);
   });
 
+  // office.md "An open head" (Work Tracker 1608): a flag, and nothing else.
+  it("keeps a Long Table's open head as a flag", () => {
+    const table = { ...createShape('meeting-table', 0, 0), variant: 'long' };
+    expect(isValidElement({ ...table, openHead: true })).toBe(true);
+    expect(isValidElement({ ...table, openHead: false })).toBe(true);
+    expect(isValidElement({ ...table, openHead: 'yes' })).toBe(false);
+  });
+
   it('is drawn at its own size: a top laid in boards, a nosing, a stained front face and a plate on it', () => {
     const parts = stageParts(360, 140);
     expect(parts[0]).toMatchObject({ tag: 'rect', role: 'panel', x: 0, y: 0, w: 360 });

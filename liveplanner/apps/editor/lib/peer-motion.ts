@@ -2,6 +2,7 @@
 // collaborator moving renders what shows them, not the editor"; blueprint: peer-motion-store.md). The presence
 // coalescer writes them once a frame; the cursor layer subscribes. The editor root never reads them, so a frame of
 // movement renders neither the root nor the chrome under its context.
+import type { PlanCursorSpace } from './plan-cursors';
 import { createStateStore, type StateStore } from '@liveworkspace/workbench/lib/state-store';
 import type { Participant } from '@/lib/identity';
 
@@ -26,4 +27,6 @@ export type PeerRowsSource = {
   selfId: string;
   activeId: string;
   cursorsHidden: boolean;
+  // Where the active tab's cursors live (lib/plan-cursors.ts): the canvas draws them, or the Board's or Sheet's page.
+  cursorSpace: PlanCursorSpace;
 };

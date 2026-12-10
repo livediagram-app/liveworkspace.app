@@ -292,6 +292,16 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
   'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
+  'UI|Opened|AiDraw': 'Someone opened Draw with AI in Tools.',
+  'UI|Used|AiDrawCreate': 'Someone asked Draw with AI to draw on an empty tab.',
+  'UI|Used|AiDrawEdit': 'Someone asked Draw with AI to change what is on a tab.',
+  'UI|Applied|AiDrawAccept': 'Someone accepted a Draw with AI preview, writing it to the canvas.',
+  'UI|Applied|AiDrawDirect': 'A small Draw with AI edit was written to the canvas at once.',
+  'UI|Declined|AiDraw': 'Someone discarded a Draw with AI preview; nothing was written.',
+  'UI|Undone|AiDraw': 'Someone took back a Draw with AI change with its Undo.',
+  'UI|Ran|AiDraw': 'The api asked the model once for a Draw with AI turn.',
+  'UI|Refused|AiDrawUnclean':
+    'The quality gate refused a Draw with AI result after repair, so nothing was shown.',
   'UI|Opened|Automations': 'Someone opened the Automations screen from the Tools menu.',
   'UI|Opened|AutomationsOffline':
     'Someone opened Automations on a canvas kept Offline, which asks them to sync it first.',
@@ -765,6 +775,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode documents.",
   'Error|Warning|SessionToken.TimedOut':
     "A signed-in browser's session did not hand out a token within 10 seconds, so the request gave up instead of waiting forever.",
+  'Error|Warning|SessionToken.Unreachable':
+    'A signed-in browser had no token to send because its last ask for one got no answer it could read (the service unreachable, or the network not back yet), not because the session ended.',
   'Error|Warning|AiQuota.BrowserReader':
     "Someone imported sticky notes from a photo of a wall, and livediagram's free hosted quota for reading the handwriting had run out, so it fell back to the slower job of reading it in the visitor's own browser.",
   'Facilitator|Changed|Granted':
@@ -2020,6 +2032,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone turned off Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors show on their screen again.",
   'UI|Toggled|HideCursorsOn':
     "Someone turned on Hide Participant Cursors, in Settings > Collaborate or the Collaborators window, so other people's cursors stop showing on their screen.",
+  'UI|Toggled|HighlightPeerChangesOff':
+    "Someone turned off Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits land without the outline and name tag on their screen.",
+  'UI|Toggled|HighlightPeerChangesOn':
+    "Someone turned on Highlight Others' Changes in Settings > Collaborate, so other people's and agents' edits show an outline and name tag where they land.",
   'UI|Toggled|ShortcutsOff': 'Someone turned off keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|ShortcutsOn': 'Someone turned on keyboard shortcuts, in Settings > Keyboard.',
   'UI|Toggled|SkipLocationStepOff':
@@ -2652,6 +2668,13 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     "Someone changed a whiteboard pen's colour or width, the Fill tool's colour, the eraser mode, the board background or its pinned shapes.",
   'Draw|Toggled':
     'Someone switched shape recognition on a whiteboard on or off, or flipped the stroke they were drawing between ink and a shape.',
+  'Intro|Opened':
+    'Someone pressed to watch the intro video, from its card in the landing hero (Card) or a chapter (Chapter).',
+  'Intro|Played': 'The intro video began playing after someone opened it.',
+  'Intro|Selected': 'Someone jumped to a chapter of the intro video in its player.',
+  'Intro|Ended': 'Someone watched the intro video through to its last frame.',
+  'Intro|Closed': 'Someone shut the intro video after it started and before it ended.',
+  'Intro|Refused': 'The intro video could not play (offline, or its file missing).',
   'Cta|Opened':
     'Someone followed a call to action on a public page (the landing page, a feature or comparison page, the help centre) and reached the New Document page.',
   'Cta|Created':
@@ -2830,6 +2853,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedIn': 'A visitor just signed in to their account.',
   'Session|SignedOut': 'A visitor just signed out.',
   'Session|SignedUp': 'A visitor just created an account.',
+  'Session|Attributed':
+    'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this diagram as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",
@@ -2970,6 +2995,9 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'UI|Used':
     'Someone used a wizard-skipping entry point into a new document, or accepted an offer.',
   'UI|Declined': 'Someone turned down an offer the editor made them.',
+  'UI|Applied': 'Something an AI feature proposed was written to the canvas.',
+  'UI|Undone': 'Someone took back what an AI feature changed on the canvas.',
+  'UI|Ran': 'The api asked a model once for an AI feature.',
   'UI|View': 'The welcome tour advanced to (or back to) a particular stage.',
 };
 

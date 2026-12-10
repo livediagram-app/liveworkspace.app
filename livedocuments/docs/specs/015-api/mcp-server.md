@@ -357,6 +357,13 @@ element's `imageId` takes. The shared code is `@liveworkspace/agent-verbs`'s `pa
   it takes, not valid base64, a URL it will not fetch (each reason below), and a full gallery, with how full it is:
   "The image gallery is full: it holds 100 of its 100 images. Remove pictures it no longer needs with delete_image
   (list_images lists them), then upload again." (or, by bytes, "it holds 99.2 MB of its 100.0 MB").
+  Every other refusal the upload can meet after the picture passed its checks here is in words too, naming the
+  picture as checked ("a PNG, 1 by 1, 70 bytes") so the assistant knows its input was fine: the image store
+  unavailable or not answering (`images_unavailable`, which is also what an answer the media service could not read
+  becomes: [liveworkspace media "The API"](../../../../liveworkspace/docs/specs/006-media/media.md#the-api)), a
+  racing upload (`upload_conflict`: make the same call again), a damaged JPEG (`malformed_jpeg`), a size or type the
+  store refused (`invalid_dimensions`, `unsupported_type`). Any other api refusal names its code and HTTP status and
+  says the picture passed every check here; never a bare code (Work Tracker 1632).
 - **Fetching a URL.** `@liveworkspace/api-kit`'s `fetchPublicBytes` (`public-fetch.ts`), the server-side fetch of a
   URL someone else chose: https on port 443 only, with no user name or password; a literal address is judged as it
   stands and a name is resolved (DNS over HTTPS, A and AAAA) and refused when any answer is private, loopback,

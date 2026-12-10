@@ -38,8 +38,8 @@ describe('help', () => {
   it("shows a verb's usage, flags, examples and what it prints", () => {
     const view = verbHelp(VERBS.find((v) => v.id === 'tab.view')!);
     expect(view).toContain('Usage: liveplanner tab view <project> [flags]');
-    expect(view).toContain('  --budget <n>  Fit the view to about this many tokens');
-    expect(view).toContain('  --style  outline: add style attributes');
+    expect(view).toMatch(/^ {2}--budget <n> +Fit the view to about this many tokens/m);
+    expect(view).toMatch(/^ {2}--style +outline: add style attributes/m);
     expect(view).toContain('  --view <outline|comments|show|find>');
     expect(view).toContain('Prints: the view as the api serves it');
     expect(verbHelp(VERBS.find((v) => v.id === 'guide')!)).toContain(

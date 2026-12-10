@@ -41,13 +41,13 @@ Banned synonyms: "logo wall" (the layout is a strip), "brand bar".
   `stackPicturesGreyscale(elements, stack)` (every held image has `greyscale`). Pressing commits
   `withStackPicturesGreyscale(elements, stackId, !checked)` through `ops.commitTab` with telemetry
   `ImageGreyscale`; it sets or deletes `greyscale` on each held image and returns the same array when nothing moved.
-- Slide layout `slide-logos`: eyebrow, title, lead, then `createLogoStrip` over the content box's width at a logo
+- Slide layout `slide-logos` (package data liveknowledge lists in no picker): eyebrow, title, lead, then `createLogoStrip` over the content box's width at a logo
   height of `u * 12`, six logos, centred in the lower half; the layout's own colours are none (themed by
   `themedForTab`).
 
 ## Interfaces and contracts
 
-No new wire field: a strip is a stack and images. The palette tile is `{ type: 'component', kind: 'logo-strip' }`.
+No new wire field: a strip is a stack and images. The tile is `{ type: 'component', kind: 'logo-strip' }`, in the shared tile definitions; liveknowledge's palette has no Media category, so it shows no tile.
 
 ## Data and persistence
 

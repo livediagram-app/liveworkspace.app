@@ -12,20 +12,19 @@ export const metadata = helpMetadata({
 
 The full-page [Explorer](/explorer) is your library: a sidebar on the left to move around, and the page you picked on the right, with its folders and items. Opening `/explorer` takes you to **Home**. (For the compact version inside the editor, see the [Explorer panel](/help/explorer/explorer-panel/).)
 
-The Explorer is shared by every liveworkspace app. It lives once, on liveworkspace.app, and opens at <AppName />'s own `/explorer` too, so a folder can hold work from several apps side by side: a canvas from livediagram beside a document from livedocuments, a design from livedesign and a knowledgebase from liveknowledge. Its header shows the liveworkspace logo and then <AppName />'s; click <AppName />'s to go back to <AppName />. Your folders, sharing and Trash are the same whichever app you open it from.
+The Explorer is shared by every liveworkspace app. It lives once, on liveworkspace.app, and opens at each app's own `/explorer` too, so a folder can hold work from several apps side by side: a canvas from livediagram beside a document from livedocuments, a design from livedesign and a knowledgebase from liveknowledge. Its header shows the liveworkspace logo and then the app's own; click the app's logo to go back to the app. Your folders, sharing and Trash are the same whichever app you open it from.
 
-## This App or All Apps
+## Every App's Work
 
-At the top right of every page, beside your account menu, a two-way switch chooses what every page shows:
+Every page of the Explorer shows your work from every app, wherever you open it: <Per livediagram="livediagram's" liveplanner="liveplanner's" livedocuments="livedocuments's" livedesign="livedesign's" livehuddle="livehuddle's" liveknowledge="liveknowledge's" all="an app's" /> own <Noun plural /> sit beside everything you make in the other apps. Each row and card carries its app's logo, and the lists say "files", since they hold more than one kind. To narrow a list to some apps, use the **Opens in** filter ([Search and Filter](/help/explorer/filters/)). Opening an item from another app takes you to that app's site to open it.
 
-- **<AppName />** shows only <AppName />'s <Noun plural />.
-- **<AllLabel />** shows every item from every app. Each row then carries its app's name, and the lists say "files" rather than "<Noun plural />".
+Opened from <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="an app" />, the Explorer wears its colours, shows its logo beside liveworkspace's, and **New** makes a <Noun />.
 
-Coming from <AppName />, the Explorer opens on **<AppName />**, and your choice holds as you move from page to page. On a narrow screen the switch is one button showing the current choice: tap it to pick the other. Opening an item from another app takes you to that app's site to open it.
+Opened straight on liveworkspace.app, from no app, the Explorer has no app's logo. In its place, beside your account menu, sit the **Product** and **Support** menus that liveworkspace.app's other pages have, so the apps, help, status and the rest are a click away without leaving the Explorer.
 
 ## Making things
 
-**New <Noun capital />** sits in the page header wherever a new <Noun /> has an obvious home: Recent and search results put it in My Work, outside any folder, and on Home it sits inside the search field. On My Work and inside a folder, the button becomes **Create**, offering **New <Noun capital />** and **New Folder** (**New Subfolder** inside a folder); on a team's Files tab the same two sit under a button named **New**. New always makes a <Noun /> here, whichever filter is on; to make something in another app, open the Explorer from that app.
+**New <Noun capital />** sits in the page header wherever a new <Noun /> has an obvious home: Recent and search results put it in My Work, outside any folder, and on Home it sits inside the search field. On My Work and inside a folder, the button becomes **Create**, offering **New <Noun capital />** and **New Folder** (**New Subfolder** inside a folder); on a team's Files tab the same two sit under a button named **New**. New always makes a <Noun /> here; to make something in another app, open the Explorer from that app.
 
 <AppNote app="livediagram">
   To bring in a board from Microsoft Whiteboard, Excalidraw or draw.io, make a canvas and choose
@@ -37,31 +36,20 @@ Coming from <AppName />, the Explorer opens on **<AppName />**, and your choice 
   files](/help/explorer/drawio-import/)).
 </AppNote>
 
-Pages that are not a place an item lives (the Inbox, Shared With Me and the Trash) have no New button.
-
-<AppNote app="livehuddle">
-  livehuddle has no Inbox, so its pages without a New button are Shared With Me and the Trash.
-</AppNote>
+Pages that are not a place an item lives (<NotFor app="livehuddle">the Inbox, </NotFor>Shared With Me and the Trash) have no New button.
 
 ## Overview
 
 - **Home** is what the Explorer opens on ([Home](/help/explorer/home/)): the <Noun plural /> you use most, what was shared with you recently.
 - **Shared With Me** gathers every item other people have [shared with you](/help/explorer/shared-with-you/) through a link, kept apart from your own library, with how many there are.
 
-<AppNote app="livehuddle">There is no **Inbox** row in livehuddle.</AppNote>
+<NotFor app="livehuddle">
 
-<AppNote app="livediagram,livedocuments,livedesign,liveknowledge">
-  **Inbox**, between Home and Shared With Me, lists the [actions and comment
-  threads](/help/explorer/activity/) waiting on you, with a reading pane to reply, resolve or mark
-  done in place, and a badge counting the open actions assigned to you and the threads that ask
-  something of you.
-</AppNote>
+**Inbox**, between Home and Shared With Me, lists the [<Per liveplanner="actions, cards, form responses and comment threads" all="actions and comment threads" />](/help/explorer/activity/) waiting on you, with a reading pane to reply<Per liveplanner=" or resolve" all=", resolve or mark done" /> in place, and a badge counting the open <Per liveplanner="actions and cards assigned to you" all="actions assigned to you and the threads that ask something of you" />.
 
-<AppNote app="liveplanner">
-  **Inbox**, between Home and Shared With Me, lists the [actions, cards, form responses and comment
-  threads](/help/explorer/activity/) waiting on you, with a reading pane to reply or resolve in
-  place, and a badge counting the open actions and cards assigned to you.
-</AppNote>
+</NotFor>
+
+<ForApps app="livehuddle">There is no **Inbox** row in livehuddle.</ForApps>
 
 ## Spaces
 
@@ -76,13 +64,11 @@ Pages that are not a place an item lives (the Inbox, Shared With Me and the Tras
 - **Invites** appears while a team invitation waits for you.
 - **New Team**, the **+** at the right of the Spaces heading when you are signed in, makes a team in place ([Teams](/help/collaboration/teams/)). If you are not signed in, a **Sign In to Use Teams** card sits under Spaces instead.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
-  See [Default Folders](/help/explorer/folders/default-folders/) for **Use as Default for…**.
-</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="liveplanner">
-  **Use as Default for…** is explained in [Folders](/help/explorer/folders/).
-</AppNote>
+See <Per liveplanner={<a href="/help/explorer/folders/">Folders</a>} all={<a href="/help/explorer/folders/default-folders/">Default Folders</a>} /> for **Use as Default for…**.
+
+</NotFor>
 
 ## More
 
@@ -107,20 +93,23 @@ a space the sidebar shows only its folders: everything else the space keeps is a
 
 The kinds under **Assets**:
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle,liveknowledge">
-  **Images**: in My Work, every image you have uploaded; in a team, the team's pictures, which every member sees and
-  adds to ([Image Gallery](/help/explorer/image-gallery/)).
-</AppNote>
+<NotFor app="liveplanner">
 
-<AppNote app="livediagram,livedocuments,livedesign,liveknowledge">
-  **Shapes**: what you or the team saved with Save to Library, by folder. In My Work, the shape libraries you imported
-  from draw.io follow ([Shape Libraries](/help/explorer/shape-libraries/)).
-</AppNote>
+**Images**: in My Work, every image you have uploaded; in a team, the team's pictures, which every member sees and adds to ([Image Gallery](/help/explorer/image-gallery/)).
 
-<AppNote app="livediagram,livedesign,livedocuments,liveplanner,liveknowledge">
-  **Walkthroughs**: the [walkthroughs](/help/collaboration/walkthroughs/) recorded on the space's items, to play,
-  share or delete your own.
-</AppNote>
+</NotFor>
+
+<NotFor app="liveplanner,livehuddle">
+
+**Shapes**: what you or the team saved with Save to Library, by folder. In My Work, the shape libraries you imported from draw.io follow ([Shape Libraries](/help/explorer/shape-libraries/)).
+
+</NotFor>
+
+<NotFor app="livehuddle">
+
+**Walkthroughs**: the [walkthroughs](/help/collaboration/walkthroughs/) recorded on the space's items, to play, share or delete your own.
+
+</NotFor>
 
 Which rows you expand is remembered in this browser. A space (My Work, each team, Offline) opens or folds only when you open or fold it yourself, with its arrow or the **Right** and **Left** keys, and stays as you left it on your next visit; a space you have never opened starts folded, and a space with no folders has no arrow. Opening a page never opens or folds a space. The row of the space whose page you are on stays highlighted on every one of its tabs, and while you are in a folder inside a folded space, so you can always tell where you are. Inside an open space, opening a folder opens every folder down to it. This only ever opens rows, so a folder you fold stays folded until you go to another page.
 
@@ -132,7 +121,7 @@ The sidebar is a single stop when you press Tab. Then the **arrow keys** move up
 
 Every way to search opens the same search panel: the search box at the top of the page (on Home, the big one in the banner), **Search** on the bar at the foot of the page, or **Ctrl+K** (**⌘K** on a Mac). Click or tap a search box, or press Enter or start typing once Tab reaches it, and the panel opens with what you typed, ready for more. It finds your items, folders and teams by their names, and <AppName />'s help articles and settings too. Search does not look inside an item's content.
 
-Under the results, **All Results for** your words opens a **Search results** page listing every match, and on a list (My Work, a folder, a team, Recent, Shared With Me) **Filter This List by** your words narrows the list you are on. The chips under each list's title, and typed filters like `made-by:ai` or `edited:7d`, narrow it further: [Search and Filter <Noun plural capital />](/help/explorer/filters/) covers them.
+Under the results, **All Results for** your words opens a **Search results** page listing every match, and on a list (My Work, a folder, a team, Recent, Shared With Me) **Filter This List by** your words narrows the list you are on. The chips at the left of each list's toolbar, and typed filters like `made-by:ai` or `edited:7d`, narrow it further: [Search and Filter <Noun plural capital />](/help/explorer/filters/) covers them.
 
 ## List, Card and Details
 
@@ -150,9 +139,11 @@ You won't see it when you are already in that folder, or for an item someone sha
 
 The Slack, Microsoft Teams and other addresses a <Noun /> posts to are its **connections**, kept with its automation rules rather than on this menu: open the <Noun />, then **Tools**, then **Automations…**, and its **Connections** tab.
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">See [Automations](/help/tools/automations/#connections).</AppNote>
+<NotFor app="liveknowledge">
 
-<AppNote app="liveplanner">See [Automations](/help/plan/automations/).</AppNote>
+See <Per liveplanner={<a href="/help/plan/automations/">Automations</a>} all={<a href="/help/tools/automations/#connections">Automations</a>} />.
+
+</NotFor>
 
 **Duplicate** makes a copy named after the original with "(copy)" on the end, every <TabWord /> included, and puts it in your library.
 
@@ -164,9 +155,7 @@ An archived <Noun /> is hidden from every list except **Archived** and search re
 
 - its share links, for good, so people who had them lose access;
 - its place in a team, so teammates no longer see it;
-- its spot in Recent and Home, and its threads and actions in the Inbox.
-
-<AppNote app="livehuddle">The Inbox part does not apply: livehuddle has no Inbox.</AppNote>
+- its spot in Recent and Home<NotFor app="livehuddle">, and its threads and actions in the Inbox</NotFor>.
 
 To work on it again, choose **Change Folder** from its menu (or from the card the editor shows) and pick a folder, My Work or a team. **Archived** is listed under your spaces in Change Folder too. The <Noun /> comes back with no links, so share it again if you need to.
 

@@ -21,6 +21,7 @@ import {
 import { retrySilentSignIn } from '@liveworkspace/auth-client/silent';
 import { useEffect } from 'react';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
+import { noteTokenAnswer } from '@liveworkspace/workbench/lib/api/token-answer-note';
 import { forgetRecentDiagrams } from '@/lib/recent-diagrams-snapshot';
 import { lastSeenCopies } from '@/lib/last-seen';
 import { readSignedInHint } from '@/lib/signed-in-hint';
@@ -58,6 +59,8 @@ let lastAnswer: TokenAnswer<Session> = { kind: 'signed-out' };
 async function requestSession(): Promise<Session | null> {
   const answer = await askToken<SessionUser>(API_BASE);
   lastAnswer = answer;
+  // For the api client, when it has no token to send (token-answer-note.ts).
+  noteTokenAnswer(answer.kind);
   return answer.kind === 'signed-in' ? answer.session : null;
 }
 

@@ -1,48 +1,73 @@
 'use client';
 
-// Set Up Refinement, Sprint Planning and Bug Triage (docs/specs/026-plan/session-tabs.md "Making one", "Sprint
-// Planning", "Bug Triage"): a centred dialog with an illustrated header in parts: Card Types, Stages (Bug Triage's
-// Intake Stages, with each one's cards counted), Order (a board's Sort Cards choices), When Refined, Committed or
-// Accepted (per type: Next Stage or one of its stages), a kind with a closing outcome's When Closed (per type: Close
-// Stage or one of its stages), a kind with a tally's Capacity (planning/CapacityPart) and Timebox. It previews the queue as it fills. Start Session makes the tab a
-// Session tab; opened from Session Settings it saves the set-up in place.
+// Set Up a session, and Session Settings (docs/specs/026-plan/session-tabs.md "Making one" and each kind's): a wide
+// centred dialog with an illustrated header, the set-up on the left in four groups (Cards, Order or Stand-up's People
+// Order, Outcomes, Limits) and the real queue on the right, redrawn as each choice changes. Below 1024 px the queue
+// folds into a bar at the set-up's foot; on a phone the sheet switches between Set-up and Queue tabs. Start Session
+// makes the tab a Session tab (Start Anyway, said so, when no card matches yet); opened from Session Settings it marks
+// each changed group, leads the queue with the decided cards and saves in place.
 import { useId, useMemo, useState } from 'react';
 import {
-  BOARD_SORT_DIRS,
-  boardSortFieldsOf,
-  boardSortLabel,
-  personKeyOf,
+  boardOrder,
+  itemAssignee,
   sessionQueue,
-  typeStatusesOf,
-  withBoardSortPick,
-  type BoardSortLevel,
+  standupPeople,
+  standupSeed,
+  type Item,
   type SessionKindId,
 } from '@liveplanner/items';
-import {
-  SESSION_KINDS,
-  SESSION_TIMEBOX_MAX_MS,
-  SESSION_TIMEBOX_MIN_MS,
-  type SessionSetup,
-} from '@liveplanner/project';
-import { Select, ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
+import { SESSION_KINDS, type SessionDecision, type SessionSetup } from '@liveplanner/project';
+import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { DialogTabs } from '@liveworkspace/workbench/components/dialogs/DialogTabs';
+import { cardRefIn } from '@/components/plan/card-ref';
+import { PersonDisc } from '@/components/plan/PersonDisc';
 import { ChoicePills } from '@/components/primitives/ChoicePills';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { PlanContextValue } from '@/components/plan/PlanContext';
-import { cardsWord, stageCounts, stagesFor } from './session-setup';
+import { track } from '@/lib/telemetry';
+import { rangeWords, stageCounts, stagesFor } from './session-setup';
 import { SESSION_KIND_LOOKS } from './session-kinds';
 import { sessionHeroArt } from './SessionHeroArt';
-import { CapacityPart, NoEstimateNote } from './planning/CapacityPart';
-import { ReviewSetupParts } from './review/ReviewSetupParts';
+import { NoEstimateNote } from './planning/CapacityPart';
+import { EstimatePill } from './planning/EstimateStrip';
+import { DoneRangePart, PresenterPart } from './review/ReviewSetupParts';
 import { PeopleOrderPart } from './standup/PeopleOrderPart';
+import { PriorityPill } from './triage/PriorityPill';
+import { LimitsGroup } from './setup/LimitsGroup';
+import { OrderGroup } from './setup/OrderGroup';
+import { OutcomesGroup } from './setup/OutcomesGroup';
+import {
+  QueueBar,
+  QueueEmpty,
+  QueueList,
+  QueuePane,
+  type QueueHead,
+  type QueueRows,
+} from './setup/QueueParts';
+import { SETUP_HINT, SetupGroup } from './setup/SetupGroup';
+import { StageChecklist } from './setup/StageChecklist';
+import { toggled } from './setup/setup-edits';
+import {
+  changedGroups,
+  countWord,
+  fullestStage,
+  orList,
+  orderWords,
+  queuePoints,
+  saveLine,
+  settingsLine,
+  stageChanged,
+  startLine,
+} from './setup/setup-words';
 
-const MINUTE = 60_000;
-const TIMEBOX_CHIPS = [2, 3, 5, 10] as const;
-const NEXT = '';
-const NONE = '';
-const HEADING = 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
-const HINT = 'text-[12px] text-slate-500 dark:text-slate-400';
+const ALERT = 'text-[12px] font-semibold text-red-700 dark:text-red-400';
+const PEOPLE_ORDER_WORDS = {
+  board: 'Board Order',
+  alphabetical: 'Alphabetical',
+  shuffled: 'Shuffled Daily',
+} as const;
 
 export function SessionSetupDialog({
   sessionKind,
@@ -50,32 +75,43 @@ export function SessionSetupDialog({
   plan,
   settings,
   lastReviewAt = null,
+  decided,
+  renames = false,
+  tabId = '',
   onDone,
   onClose,
 }: {
   sessionKind: SessionKindId;
   initial: SessionSetup;
-  plan: Pick<PlanContextValue, 'items' | 'types' | 'statusNames'>;
+  plan: Pick<PlanContextValue, 'items' | 'types' | 'statusNames' | 'statusPhases'>;
   // Opened from Session Settings: saves in place rather than starting.
   settings: boolean;
   // Sprint Review: when another review session last decided a card (its Since Last Review chip), or null.
   lastReviewAt?: number | null;
+  // Session Settings: what the session has decided, so the queue leads with those cards.
+  decided?: Readonly<Record<string, SessionDecision>> | undefined;
+  // Set Up: the tab still has its default name, so Start Session names it for the kind.
+  renames?: boolean;
+  // The tab, seeding Stand-up's Shuffled Daily as the session will.
+  tabId?: string;
   onDone: (setup: SessionSetup) => void;
   onClose: () => void;
 }) {
   const titleId = useId();
   const look = SESSION_KIND_LOOKS[sessionKind];
-  const tallies = SESSION_KINDS[sessionKind].tally === 'estimate';
-  const closes = !!SESSION_KINDS[sessionKind].closes;
+  const kind = SESSION_KINDS[sessionKind];
+  const tallies = kind.tally === 'estimate';
   // Sprint Review: Reviewed moves nothing (no When part), and it reads finished work in a done range.
-  const stays = !!SESSION_KINDS[sessionKind].stays;
-  const archived = !!SESSION_KINDS[sessionKind].archived;
+  const stays = !!kind.stays;
+  const archived = !!kind.archived;
   // Stand-up: grouped by person, so People Order stands in for Order and the timebox is per person.
-  const byPerson = SESSION_KINDS[sessionKind].grouping === 'person';
-  const per = byPerson ? 'person' : 'card';
+  const byPerson = kind.grouping === 'person';
   const { items, types, statusNames } = plan;
   const planStatuses = useMemo(() => [...statusNames.keys()], [statusNames]);
   const [setup, setSetup] = useState<SessionSetup>(initial);
+  const [tab, setTab] = useState<'setup' | 'queue'>('setup');
+  const [barOpen, setBarOpen] = useState(false);
+  const [now] = useState(() => Date.now());
   const picked = types.filter((t) => setup.typeIds.includes(t.id));
   const stages = stagesFor(setup.typeIds, types, planStatuses);
   const counts = useMemo(
@@ -84,346 +120,354 @@ export function SessionSetupDialog({
   );
   const nameOf = (s: string) => statusNames.get(s) ?? s;
   const queue = useMemo(
-    () => sessionQueue({ items: items.values(), types, pick: { ...setup, archived } }),
-    [items, types, setup, archived],
+    () => sessionQueue({ items: items.values(), types, pick: { ...setup, archived }, decided }),
+    [items, types, setup, archived, decided],
   );
-  const fields = boardSortFieldsOf(picked);
-  const [first, second] = setup.sortBy ?? [];
-  const sortPick = (level: 0 | 1, field: string) =>
-    setSetup((s) => {
-      const sortBy = withBoardSortPick(s.sortBy, level, {
-        field: field === NONE ? null : field,
-        kind: fields.find((f) => f.id === field)?.kind,
-      });
-      return withSort(s, sortBy);
-    });
-  const dirPick = (level: 0 | 1, dir: 'asc' | 'desc') =>
-    setSetup((s) => withSort(s, withBoardSortPick(s.sortBy, level, { dir })));
-  const toggle = (list: readonly string[], id: string) =>
-    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-  const pickType = (id: string) =>
-    setSetup((s) => {
-      const typeIds = toggle(s.typeIds, id);
-      // A stage no picked type uses any more leaves the set-up with it.
-      const offered = new Set(stagesFor(typeIds, types, planStatuses));
-      return { ...s, typeIds, statuses: s.statuses.filter((x) => offered.has(x)) };
-    });
-  const minutes = setup.timeboxMs ? Math.round(setup.timeboxMs / MINUTE) : 0;
+  // Session Settings: the cards the set-up it opened on had still to go, for "N of them new".
+  const wasToGo = useMemo(
+    () =>
+      settings
+        ? new Set(
+            sessionQueue({
+              items: items.values(),
+              types,
+              pick: { ...initial, archived },
+              decided,
+            }).toGo.map((i) => i.id),
+          )
+        : null,
+    [settings, items, types, initial, archived, decided],
+  );
+  const people = useMemo(
+    () =>
+      byPerson
+        ? standupPeople(boardOrder([...queue.decided, ...queue.toGo], planStatuses), {
+            order: setup.personOrder,
+            seed: standupSeed(tabId, now),
+          })
+        : undefined,
+    [byPerson, queue, planStatuses, setup.personOrder, tabId, now],
+  );
+  const changed = settings ? changedGroups(initial, setup) : new Set<string>();
+  const hasTypes = types.length > 0;
   const ready = setup.typeIds.length > 0 && setup.statuses.length > 0;
-  const people = byPerson ? new Set(queue.toGo.map(personKeyOf)).size : 0;
-  const sortWords = byPerson
-    ? `, ${people} ${people === 1 ? 'person' : 'people'}`
-    : first
-      ? `, ${fields.find((f) => f.id === first.field)?.label ?? first.field} ${boardSortLabel(fields.find((f) => f.id === first.field)?.kind, first.dir).toLowerCase()}`
-      : ', in board order';
+  const toGo = queue.toGo.length;
+  const refOf = cardRefIn(types);
+  const tickedNames = setup.statuses.map(nameOf);
+  const add = fullestStage(stages, setup.statuses, counts);
+  const minutes = setup.timeboxMs ? Math.round(setup.timeboxMs / 60_000) : 0;
+
+  // The queue's head and lines.
+  const { points, unestimated } = queuePoints(queue.toGo);
+  const lineParts = byPerson
+    ? [`${countWord(toGo, 'card', 'cards')}, ${PEOPLE_ORDER_WORDS[setup.personOrder ?? 'board']}.`]
+    : [`${orderWords(setup.sortBy, types)}.`];
+  const range = archived ? rangeWords(setup) : '';
+  if (range) lineParts.push(`Finished ${range}.`);
+  if (tallies && unestimated)
+    lineParts.push(`${countWord(unestimated, 'card has', 'cards have')} no estimate.`);
+  const head: QueueHead = {
+    count: byPerson ? (people?.length ?? 0) : toGo,
+    noun: byPerson ? ['person', 'people'] : ['card', 'cards'],
+    points: tallies
+      ? [points, setup.capacity ? `of ${setup.capacity} points` : 'points']
+      : undefined,
+    line: ready ? lineParts.join(' ') : '',
+    decided: queue.decided.length,
+  };
+  const rows: QueueRows = {
+    decided: queue.decided,
+    toGo: queue.toGo,
+    outcomeOf: (id) => decided?.[id]?.outcome,
+    people,
+  };
+  const more = `Cards moved into ${orList(tickedNames)} later join at the end.`;
+  const pill = tallies
+    ? (item: Item) => <EstimatePill item={item} />
+    : sessionKind === 'triage'
+      ? (item: Item) => <PriorityPill item={item} />
+      : archived && setup.presenter !== 'none'
+        ? (item: Item) => {
+            const who = itemAssignee(item);
+            return who ? <PersonDisc person={who} label={`Presented by ${who.name}`} /> : null;
+          }
+        : undefined;
+  const addStage = add
+    ? {
+        label: `Add ${nameOf(add.stage)}`,
+        onAdd: () => {
+          track('Plan', 'Used', 'SessionStageAdded');
+          setSetup((s) => ({ ...s, statuses: [...s.statuses, add.stage] }));
+        },
+      }
+    : undefined;
+  const empty = !hasTypes ? (
+    <QueueEmpty title="Nothing to queue yet" line="A session runs on a board’s cards." />
+  ) : !ready ? (
+    <QueueEmpty title="Nothing queued yet" line="Pick a card type and a stage to see the cards." />
+  ) : !toGo && !queue.decided.length ? (
+    <QueueEmpty
+      title={`No cards in ${orList(tickedNames)} yet`}
+      line={`${settings ? 'Cards' : 'Start anyway and cards'} moved into ${orList(tickedNames)} join as they arrive${
+        add ? `, or add ${nameOf(add.stage)}’s ${add.count}.` : '.'
+      }`}
+      add={addStage}
+    />
+  ) : null;
+  const list = <QueueList rows={rows} types={types} aside={pill} more={more} />;
+
+  // The footer and its button.
+  const fresh = wasToGo ? queue.toGo.filter((i) => !wasToGo.has(i.id)).length : 0;
+  const line = settings
+    ? ready
+      ? saveLine(changed.size, toGo)
+      : 'No cards queued'
+    : startLine({
+        ready,
+        hasTypes,
+        toGo,
+        firstRef: queue.toGo[0] ? refOf(queue.toGo[0]) : null,
+        kindLabel: kind.label,
+        renames,
+        capped: queue.capped,
+        people: people
+          ? {
+              count: people.length,
+              unassigned: people.some((p) => p.person === null),
+              minutes,
+            }
+          : undefined,
+      });
+  const can = hasTypes && ready && (!settings || changed.size > 0);
+  const startAnyway = !settings && ready && !toGo;
+  const press = () => {
+    if (!can) return;
+    if (startAnyway) track('Plan', 'Used', 'SessionStartAnyway');
+    onDone(setup);
+  };
+  const countLabel = countWord(head.count, head.noun[0], head.noun[1]);
+  const barLine = settings
+    ? `${toGo} to go${fresh ? `, ${fresh} of them new` : ''}`
+    : `${countLabel}${byPerson ? '' : `, ${orderWords(setup.sortBy, types)}`}`;
+
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="lg" phoneSheet>
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      size="3xl"
+      phoneSheet="tall"
+      className="max-h-[calc(100dvh-2rem)] overflow-hidden sm:h-[min(53.25rem,calc(100dvh-2rem))]"
+    >
       <HeroDialogHeader
         art={sessionHeroArt}
         titleId={titleId}
         title={settings ? 'Session Settings' : look.setupTitle}
-        subtitle={look.setupLine}
+        subtitle={
+          settings ? (
+            settingsLine(kind.label, queue.decided.length, queue.decided.length + toGo)
+          ) : (
+            <>
+              <span className="max-sm:hidden">{look.setupLine}</span>
+              <span className="sm:hidden">{look.setupShort}</span>
+            </>
+          )
+        }
         actions={<HelpArticleLink article="planSessionSetup" size="md" />}
         onClose={onClose}
       />
-      <div className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
-        <section className="flex flex-col gap-2" aria-labelledby={`${titleId}-types`}>
-          <h3 id={`${titleId}-types`} className={HEADING}>
-            Card Types
-          </h3>
-          {types.length ? null : (
-            <p className={HINT}>
-              This plan has no card types yet. Add a board with cards first, then refine them here.
-            </p>
-          )}
-          <ChoicePills
-            label="Card types"
-            data="session-types"
-            pills={types.map((t) => ({
-              id: t.id,
-              label: t.label,
-              icon: <span className="size-2.5 rounded-full" style={{ backgroundColor: t.color }} />,
-            }))}
-            pressed={(id) => setup.typeIds.includes(id)}
-            onPick={pickType}
-          />
-          {tallies ? <NoEstimateNote picked={picked} /> : null}
-        </section>
-        <section className="flex flex-col gap-2" aria-labelledby={`${titleId}-stages`}>
-          <h3 id={`${titleId}-stages`} className={HEADING}>
-            {look.stagesHeading}
-          </h3>
-          {stages.length ? (
-            <ChoicePills
-              label="Stages"
-              data="session-stages"
-              pills={stages.map((s) => ({
-                id: s,
-                label: nameOf(s),
-                aside: (
-                  <span className="ml-0.5 tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
-                    {counts.get(s) ?? 0}
-                  </span>
-                ),
-              }))}
-              pressed={(id) => setup.statuses.includes(id)}
-              onPick={(id) => setSetup((s) => ({ ...s, statuses: toggle(s.statuses, id) }))}
-            />
-          ) : (
-            <p className={HINT}>Pick a card type to see its stages.</p>
-          )}
-        </section>
-        {byPerson ? <PeopleOrderPart id={titleId} setup={setup} onChange={setSetup} /> : null}
-        {byPerson ? null : (
-          <section className="flex flex-col gap-2" aria-labelledby={`${titleId}-order`}>
-            <h3 id={`${titleId}-order`} className={HEADING}>
-              Order
-            </h3>
-            <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 max-sm:grid-cols-[auto_1fr]">
-              <SortRow
-                label="Sort By"
-                level={first}
-                fields={fields}
-                onField={(f) => sortPick(0, f)}
-                onDir={(d) => dirPick(0, d)}
-              />
-              {first ? (
-                <SortRow
-                  label="Then By"
-                  level={second}
-                  fields={fields.filter((f) => f.id !== first.field)}
-                  onField={(f) => sortPick(1, f)}
-                  onDir={(d) => dirPick(1, d)}
+      <div className="sm:hidden">
+        <DialogTabs
+          tabs={['setup', 'queue'] as const}
+          labels={{ setup: 'Set-up', queue: `Queue · ${countLabel}` }}
+          value={tab}
+          onChange={setTab}
+          idPrefix={titleId}
+          ariaLabel="Set-up or Queue"
+        />
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_23.75rem]">
+        <div
+          id={`${titleId}-panel-setup`}
+          className={`scrollbar-slim flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 ${
+            tab === 'setup' ? '' : 'max-sm:hidden'
+          }`}
+        >
+          <SetupGroup
+            id={`${titleId}-cards`}
+            glyph="cards"
+            title="Cards"
+            changed={changed.has('cards')}
+          >
+            {hasTypes ? (
+              <>
+                <ChoicePills
+                  label="Card types"
+                  data="session-types"
+                  pills={types.map((t) => ({
+                    id: t.id,
+                    label: t.label,
+                    icon: (
+                      <span
+                        className="size-2.5 rounded-full"
+                        style={{ backgroundColor: t.color }}
+                      />
+                    ),
+                  }))}
+                  pressed={(id) => setup.typeIds.includes(id)}
+                  onPick={(id) =>
+                    setSetup((s) => {
+                      const typeIds = toggled(s.typeIds, id);
+                      // A stage no picked type uses any more leaves the set-up with it.
+                      const offered = new Set(stagesFor(typeIds, types, planStatuses));
+                      return { ...s, typeIds, statuses: s.statuses.filter((x) => offered.has(x)) };
+                    })
+                  }
+                />
+                {tallies ? <NoEstimateNote picked={picked} /> : null}
+                {stages.length ? (
+                  <StageChecklist
+                    label={look.stagesHeading}
+                    stages={stages}
+                    nameOf={nameOf}
+                    counts={counts}
+                    ticked={(s) => setup.statuses.includes(s)}
+                    changed={(s) => settings && stageChanged(initial, setup, s)}
+                    invalid={!setup.statuses.length}
+                    onToggle={(s) => setSetup((x) => ({ ...x, statuses: toggled(x.statuses, s) }))}
+                  />
+                ) : null}
+                {!setup.typeIds.length ? (
+                  <p role="alert" className={ALERT}>
+                    Pick at least one card type to fill the queue.
+                  </p>
+                ) : !setup.statuses.length ? (
+                  <p role="alert" className={ALERT}>
+                    Pick at least one stage to fill the queue.
+                  </p>
+                ) : null}
+                {archived ? (
+                  <DoneRangePart setup={setup} lastReviewAt={lastReviewAt} onChange={setSetup} />
+                ) : null}
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-600">
+                <p className="text-[14px] font-bold text-slate-900 dark:text-slate-50">
+                  This plan has no cards to walk through
+                </p>
+                <p className={SETUP_HINT}>
+                  A session runs on a board’s cards. Add a board first, then come back to Sessions.
+                </p>
+                <Button variant="secondary" size="sm" onClick={onClose}>
+                  Add a Board
+                </Button>
+              </div>
+            )}
+          </SetupGroup>
+          {hasTypes ? (
+            <>
+              {byPerson ? (
+                <PeopleOrderPart
+                  id={`${titleId}-people`}
+                  setup={setup}
+                  changed={changed.has('order')}
+                  onChange={setSetup}
+                />
+              ) : (
+                <OrderGroup
+                  id={`${titleId}-order`}
+                  setup={setup}
+                  picked={picked}
+                  changed={changed.has('order')}
+                  onChange={setSetup}
+                />
+              )}
+              {archived ? (
+                <SetupGroup
+                  id={`${titleId}-outcomes`}
+                  glyph="outcomes"
+                  title="Outcomes"
+                  changed={changed.has('outcomes')}
+                >
+                  <PresenterPart setup={setup} onChange={setSetup} />
+                </SetupGroup>
+              ) : picked.length && !stays ? (
+                <OutcomesGroup
+                  id={`${titleId}-outcomes`}
+                  setup={setup}
+                  picked={picked}
+                  types={types}
+                  planStatuses={planStatuses}
+                  info={{
+                    names: statusNames,
+                    phases: plan.statusPhases,
+                    pass: look.passStages,
+                  }}
+                  targetHeading={look.targetHeading}
+                  closeHeading={kind.closes ? look.closeHeading : undefined}
+                  changed={changed.has('outcomes')}
+                  onChange={setSetup}
                 />
               ) : null}
-            </div>
-          </section>
-        )}
-        {archived ? (
-          <ReviewSetupParts
-            id={titleId}
-            setup={setup}
-            lastReviewAt={lastReviewAt}
-            onChange={setSetup}
-          />
-        ) : null}
-        {picked.length && !stays ? (
-          <section className="flex flex-col gap-2" aria-labelledby={`${titleId}-target`}>
-            <h3 id={`${titleId}-target`} className={HEADING}>
-              {look.targetHeading}
-            </h3>
-            <div className="grid grid-cols-[minmax(0,auto)_auto_1fr] items-center gap-x-3 gap-y-2">
-              {picked.map((t) => (
-                <TargetRow
-                  key={t.id}
-                  label={t.label}
-                  colour={t.color}
-                  stages={typeStatusesOf(t, planStatuses)}
-                  nameOf={nameOf}
-                  value={setup.targets?.[t.id] ?? NEXT}
-                  onPick={(stage) => setSetup((s) => withTarget(s, t.id, stage))}
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
-        {picked.length && closes ? (
-          <section className="flex flex-col gap-2" aria-labelledby={`${titleId}-close`}>
-            <h3 id={`${titleId}-close`} className={HEADING}>
-              {look.closeHeading}
-            </h3>
-            <div className="grid grid-cols-[minmax(0,auto)_auto_1fr] items-center gap-x-3 gap-y-2">
-              {picked.map((t) => (
-                <TargetRow
-                  key={t.id}
-                  label={t.label}
-                  colour={t.color}
-                  stages={typeStatusesOf(t, planStatuses)}
-                  nameOf={nameOf}
-                  value={setup.closeTargets?.[t.id] ?? NEXT}
-                  first="Close Stage"
-                  closing
-                  onPick={(stage) => setSetup((s) => withTarget(s, t.id, stage, 'closeTargets'))}
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
-        {tallies ? (
-          <CapacityPart
-            id={titleId}
-            capacity={setup.capacity}
-            onChange={(capacity) => setSetup((s) => withCapacity(s, capacity))}
-          />
-        ) : null}
-        <section className="flex flex-col gap-2" aria-labelledby={`${titleId}-timebox`}>
-          <h3 id={`${titleId}-timebox`} className={HEADING}>
-            Timebox
-          </h3>
-          <div className="flex flex-wrap items-center gap-2">
-            <ChoicePills
-              label={`Timebox per ${per}`}
-              data="session-timebox"
-              pills={[
-                { id: '0', label: 'Off' },
-                ...TIMEBOX_CHIPS.map((m) => ({ id: String(m), label: `${m} min` })),
-              ]}
-              pressed={(id) => Number(id) === minutes}
-              onPick={(id) => setSetup((s) => withTimebox(s, Number(id)))}
-            />
-            <label className="inline-flex items-center gap-1.5 text-[13px] text-slate-600 dark:text-slate-300">
-              <input
-                type="number"
-                min={SESSION_TIMEBOX_MIN_MS / MINUTE}
-                max={SESSION_TIMEBOX_MAX_MS / MINUTE}
-                value={minutes || ''}
-                placeholder="Other"
-                onChange={(e) => setSetup((s) => withTimebox(s, Number(e.target.value)))}
-                className="h-8 w-16 rounded-md border border-slate-200 bg-white px-2 text-[13px] tabular-nums dark:border-slate-700 dark:bg-slate-900"
+              <LimitsGroup
+                id={`${titleId}-limits`}
+                setup={setup}
+                per={byPerson ? 'person' : 'card'}
+                tallies={tallies}
+                changed={changed.has('limits')}
+                onChange={setSetup}
               />
-              min per {per}
-            </label>
-          </div>
-        </section>
-      </div>
-      <ToolFooter>
-        <p className={`${HINT} mr-auto self-center`} role="status" data-session-preview="">
-          {ready
-            ? `${cardsWord(queue.toGo.length)}${queue.capped ? ' (the first ones)' : ''}${sortWords}`
-            : 'Pick at least one card type and one stage'}
-        </p>
-        <ToolFooterButton disabled={!ready} onClick={() => onDone(setup)}>
-          {settings ? 'Save' : 'Start Session'}
-        </ToolFooterButton>
-      </ToolFooter>
-    </Dialog>
-  );
-}
-
-function withSort(s: SessionSetup, sortBy: BoardSortLevel[]): SessionSetup {
-  const { sortBy: _was, ...rest } = s;
-  return sortBy.length ? { ...rest, sortBy } : rest;
-}
-
-// One type's target named (or back to its default) in `key`: where the completing outcome, or the closing one, moves
-// its cards.
-function withTarget(
-  s: SessionSetup,
-  typeId: string,
-  stage: string,
-  key: 'targets' | 'closeTargets' = 'targets',
-): SessionSetup {
-  const { [typeId]: _was, ...others } = s[key] ?? {};
-  const targets = stage === NEXT ? others : { ...others, [typeId]: stage };
-  const { [key]: _t, ...rest } = s;
-  return Object.keys(targets).length ? { ...rest, [key]: targets } : rest;
-}
-
-function withCapacity(s: SessionSetup, capacity: number | undefined): SessionSetup {
-  const { capacity: _was, ...rest } = s;
-  return capacity ? { ...rest, capacity } : rest;
-}
-
-function withTimebox(s: SessionSetup, minutes: number): SessionSetup {
-  const { timeboxMs: _was, ...rest } = s;
-  // Off, a cleared field or anything not a number.
-  if (!(minutes > 0)) return rest;
-  const ms = Math.min(SESSION_TIMEBOX_MAX_MS, Math.max(SESSION_TIMEBOX_MIN_MS, minutes * MINUTE));
-  return { ...rest, timeboxMs: ms };
-}
-
-function SortRow({
-  label,
-  level,
-  fields,
-  onField,
-  onDir,
-}: {
-  label: string;
-  level: BoardSortLevel | undefined;
-  fields: readonly { id: string; label: string; kind: Parameters<typeof boardSortLabel>[0] }[];
-  onField: (field: string) => void;
-  onDir: (dir: 'asc' | 'desc') => void;
-}) {
-  const kind = fields.find((f) => f.id === level?.field)?.kind;
-  return (
-    <>
-      <span className="text-[13px] text-slate-600 dark:text-slate-300">{label}</span>
-      <Select
-        aria-label={label}
-        value={level?.field ?? NONE}
-        onChange={(e) => onField(e.target.value)}
-        selectClassName="text-[13px]"
-      >
-        <option value={NONE}>None (board order)</option>
-        {fields.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.label}
-          </option>
-        ))}
-      </Select>
-      {level ? (
-        <Select
-          aria-label={`${label} direction`}
-          value={level.dir}
-          onChange={(e) => onDir(e.target.value as 'asc' | 'desc')}
-          selectClassName="text-[13px]"
-          className="max-sm:col-start-2"
+            </>
+          ) : null}
+        </div>
+        <aside
+          aria-label="Queue Preview"
+          id={`${titleId}-panel-queue`}
+          className={`scrollbar-slim flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-slate-50 px-4 py-4 sm:max-lg:hidden lg:border-l lg:border-slate-200 lg:px-5 lg:py-5 dark:bg-slate-950/40 lg:dark:border-slate-800 ${
+            tab === 'queue' ? '' : 'max-sm:hidden'
+          }`}
         >
-          {BOARD_SORT_DIRS.map((d) => (
-            <option key={d} value={d}>
-              {boardSortLabel(kind, d)}
-            </option>
-          ))}
-        </Select>
-      ) : (
-        <span className="max-sm:hidden" />
-      )}
-    </>
-  );
-}
-
-function TargetRow({
-  label,
-  colour,
-  stages,
-  nameOf,
-  value,
-  first = 'Next Stage',
-  closing = false,
-  onPick,
-}: {
-  label: string;
-  colour: string;
-  stages: readonly string[];
-  nameOf: (s: string) => string;
-  value: string;
-  // The default choice's name: Next Stage, or a closing outcome's Close Stage.
-  first?: string;
-  // Where a closing outcome moves the type's cards, so its picker is named apart.
-  closing?: boolean;
-  onPick: (stage: string) => void;
-}) {
-  return (
-    <>
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-slate-700 dark:text-slate-200">
-        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colour }} />
-        <span className="truncate">{label}</span>
-      </span>
-      <span className="text-[13px] text-slate-500 dark:text-slate-400">Moves to</span>
-      <Select
-        aria-label={`${label} cards move to${closing ? ' when closed' : ''}`}
-        value={value}
-        onChange={(e) => onPick(e.target.value)}
-        selectClassName="text-[13px]"
-      >
-        <option value={NEXT}>{first}</option>
-        {stages.map((s) => (
-          <option key={s} value={s}>
-            {nameOf(s)}
-          </option>
-        ))}
-      </Select>
-    </>
+          <QueuePane head={head} settings={settings} empty={empty} counted={hasTypes && ready}>
+            {list}
+          </QueuePane>
+        </aside>
+      </div>
+      {hasTypes && ready ? (
+        <div className="hidden px-6 pb-3 pt-1 sm:max-lg:block">
+          <QueueBar
+            open={barOpen}
+            onToggle={() => setBarOpen((o) => !o)}
+            decided={settings ? queue.decided.length : 0}
+            line={barLine}
+            refs={queue.toGo.slice(0, 3).map(refOf).join(', ')}
+            listId={`${titleId}-bar-list`}
+          >
+            {empty ?? list}
+          </QueueBar>
+        </div>
+      ) : null}
+      <div className="flex shrink-0 items-center gap-2.5 border-t border-slate-200 px-6 py-3.5 dark:border-slate-800 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:px-4 max-sm:pb-4 max-sm:pt-3">
+        <p
+          role="status"
+          data-session-preview=""
+          className="mr-auto min-w-0 text-[13px] text-slate-500 dark:text-slate-400"
+        >
+          {line}
+        </p>
+        <Button variant="secondary" size="md" onClick={onClose} className="max-sm:hidden">
+          Cancel
+        </Button>
+        <Button
+          variant="primary"
+          size="md"
+          aria-disabled={can ? undefined : true}
+          onClick={press}
+          className="max-sm:h-12 max-sm:text-[15px]"
+          data-session-start=""
+        >
+          {settings ? 'Save Changes' : startAnyway ? 'Start Anyway' : 'Start Session'}
+        </Button>
+      </div>
+    </Dialog>
   );
 }

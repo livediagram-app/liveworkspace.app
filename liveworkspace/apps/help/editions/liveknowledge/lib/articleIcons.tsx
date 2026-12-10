@@ -110,6 +110,47 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideSquareCode} />
     </Glyph>
   ),
+  // A terminal prompt in a window: the CLI every app shares.
+  cli: (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M6.5 9.5l3 2.5-3 2.5" />
+      <path d="M12 15h5" />
+    </Glyph>
+  ),
+  // A terminal with a sparkle: the CLI in a coding agent's hands.
+  'coding-agents': (
+    <Glyph>
+      <rect x="2.5" y="5" width="15" height="14" rx="2" />
+      <path d="M6 10l2.5 2L6 14M10.5 15h3" />
+      <path d="M19.5 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+    </Glyph>
+  ),
+  // Braces around a zero: scripts read the output and the exit code.
+  scripting: (
+    <Glyph>
+      <path d="M8 4H6.5A1.5 1.5 0 0 0 5 5.5V10l-2 2 2 2v4.5A1.5 1.5 0 0 0 6.5 20H8" />
+      <path d="M16 4h1.5A1.5 1.5 0 0 1 19 5.5V10l2 2-2 2v4.5a1.5 1.5 0 0 1-1.5 1.5H16" />
+      <ellipse cx="12" cy="12" rx="2" ry="3" />
+    </Glyph>
+  ),
+  // A key beside a terminal: signing the CLI in and keeping the token safe.
+  'sign-in-profiles-and-privacy': (
+    <Glyph>
+      <rect x="2.5" y="4" width="13" height="11" rx="2" />
+      <path d="M5.5 8l2 1.5-2 1.5" />
+      <circle cx="16" cy="16" r="2.5" />
+      <path d="M18 17.5l3.5 3.5M20 19.5l1-1" />
+    </Glyph>
+  ),
+  // A terminal with a warning sign: what an error means and how to fix it.
+  troubleshooting: (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M12 8.5l4 7H8z" />
+      <path d="M12 11.5v1.5M12 14.5h.01" />
+    </Glyph>
+  ),
   // A terminal prompt.
   'liveknowledge-cli': (
     <Glyph>

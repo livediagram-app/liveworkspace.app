@@ -103,6 +103,12 @@ export const deleteDocumentOutput = {
     .describe('Whether the knowledgebase ("document") or one of its pages was deleted.'),
   documentId,
   page: pageId.optional().describe('The deleted page id (page deletes).'),
+  pages: z
+    .number()
+    .optional()
+    .describe(
+      'How many pages went to the page Trash: the page and every page under it (page deletes).',
+    ),
   trashed: z
     .boolean()
     .optional()

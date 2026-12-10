@@ -1,4 +1,4 @@
-name: Deploy (reusable)
+name: Deploy (Reusable)
 
 # Deploys one environment (docs/ci.md "Deploys"), called by deploy-staging.yml and
 # deploy-production.yml. Only the Workers a change reaches are built and deployed: the plan compares

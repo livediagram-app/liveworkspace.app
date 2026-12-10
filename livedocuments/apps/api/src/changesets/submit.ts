@@ -20,7 +20,12 @@ import { rewriteCommentAuthors } from '../comments';
 import { lastChangesetRev } from '../db';
 import { capStoredName } from '../names';
 import { personTagFor } from '../person-tag';
-import { readRoomSelections, relayPages, type RoomSelection } from '../room-client';
+import {
+  readRoomSelections,
+  relayPages,
+  withArticleWriter,
+  type RoomSelection,
+} from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { afterChangeset } from './after';
 import { checkBase, type BaseOutcome } from './plans';
@@ -63,6 +68,9 @@ type Where = { documentId: string; tabId: string };
 export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
   const { env, document, tabId, request } = args;
   const where: Where = { documentId: document.id, tabId };
+  // An agent's article ops name it, so its paragraphs take the margin bar (peer-activity.md "Off the canvas").
+  const writtenBy = (ops: ReturnType<typeof pagesRoomOps>) =>
+    args.tokenId ? withArticleWriter(ops, args.author) : ops;
   if (tabId.length > TAB_ID_MAX) {
     return refusal(422, 'invalid_value', `a tab id holds at most ${TAB_ID_MAX} characters`);
   }
@@ -162,7 +170,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       }
       if (w.kind === 'too_large')
         return refusal(413, 'too_large', 'the changeset or the tab it leaves is over the cap');
-      await relayPages(env, document.id, fieldOps, '[changeset]');
+      await relayPages(env, document.id, writtenBy(fieldOps), '[changeset]');
       changesetLog('info', '[changeset] tab-fields', { ...where, rev: w.rev });
       return answer({
         dryRun: false,
@@ -187,7 +195,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         lint: null,
       });
     }
-    if (fieldOps.length > 0) await relayPages(env, document.id, fieldOps, '[changeset]');
+    if (fieldOps.length > 0) await relayPages(env, document.id, writtenBy(fieldOps), '[changeset]');
     changesetLog('info', '[changeset] applied', {
       ...where,
       changesetId: outcome.written.id,

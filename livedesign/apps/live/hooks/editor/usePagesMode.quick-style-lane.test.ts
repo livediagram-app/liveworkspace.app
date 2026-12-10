@@ -9,7 +9,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livedesign/design';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
-import { VIEW_REST_MS } from './usePageSnap';
+import { VIEW_REST_MS } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
 import { LANDING_CHECK_MS, LANDING_SETTLE_MS, usePagesMode } from './usePagesMode';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

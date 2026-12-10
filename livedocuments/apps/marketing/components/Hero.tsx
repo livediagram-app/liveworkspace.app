@@ -1,5 +1,6 @@
 import { HeroConnectors } from './HeroConnectors';
 import { HeroFan } from './HeroFan';
+import { HeroTourCard } from './HeroTourCard';
 import { HeroSearch } from './HeroSearch';
 import { HeroVerb } from './HeroVerb';
 
@@ -48,7 +49,7 @@ export function Hero() {
         </p>
         <HeroSearch />
       </div>
-      <HeroFan />
+      <HeroFan tour={<HeroTourCard />} />
     </section>
   );
 }

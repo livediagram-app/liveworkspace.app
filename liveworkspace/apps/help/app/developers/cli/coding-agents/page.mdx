@@ -1,0 +1,159 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Using the CLI with a Coding Agent',
+  description:
+    'Install the CLI skill so Claude Code or another coding agent knows when to use it, give the agent its own token, and let it work beside you.',
+  path: '/help/developers/cli/coding-agents/',
+});
+
+<ArticleLayout
+  path="developers/cli/coding-agents"
+  title="Using the CLI with a Coding Agent"
+  description="The agent skill, the built-in guides, a token of its own, and working beside you."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+The CLI is built for coding agents first. Help and output stay within fixed size limits, so an agent reads more only when it asks for more; every error says what was wrong, which values would work and one command that fixes it; and every write prints the command that undoes it.
+
+## Give Your Agent the Skill
+
+```bash
+liveworkspace skill install --to ~/.claude/skills
+```
+
+This writes a short skill file for each app (`<dir>/livediagram/SKILL.md` and so on) that tells a coding agent when to reach for the CLI and where its guides are. Without `--to`, `skill install` writes nothing: it exits 2 and lists the usual skills folders instead (`~/.claude/skills` for Claude Code in every project, `./.claude/skills` for this project, or `./.agents/skills` for the open Agent Skills layout).
+
+<AppNote app="livediagram">
+
+```bash
+livediagram skill install --to ~/.claude/skills   # just livediagram's skill
+livediagram skill print > SKILL.md                # the same file, to stdout
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner skill install --to ~/.claude/skills   # just liveplanner's skill
+liveplanner skill print > SKILL.md                # the same file, to stdout
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments skill install --to ~/.claude/skills   # just livedocuments' skill
+livedocuments skill print > SKILL.md                # the same file, to stdout
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign skill install --to ~/.claude/skills   # just livedesign's skill
+livedesign skill print > SKILL.md                # the same file, to stdout
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+liveknowledge skill install --to ~/.claude/skills   # just liveknowledge's skill
+liveknowledge skill print > SKILL.md                # the same file, to stdout
+```
+
+</AppNote>
+
+An app's own `skill install` writes only that app's skill, overwriting only that skill. `skill print` writes the same file to stdout, to read first or for agents that keep their skills somewhere else.
+
+## Help and Guides
+
+`--help` works at every level: the app's resources, a resource's verbs, then one command's usage, flags and examples. The longer how-tos are under `guide`, which lists its topics when you run it alone.
+
+<AppNote app="livediagram">
+
+```bash
+livediagram --help              # the resources and four starting commands
+livediagram tab --help          # a resource's verbs
+livediagram tab view --help     # usage, flags and examples
+livediagram guide edit          # topics: build, edit, views, comments, rules, collaborate, workbench
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner --help              # the resources and four starting commands
+liveplanner item --help         # a resource's verbs
+liveplanner item add --help     # usage, flags and examples
+liveplanner guide edit          # topics: build, edit, views, comments, collaborate, workbench
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments --help            # the resources and four starting commands
+livedocuments tab --help        # a resource's verbs
+livedocuments tab view --help   # usage, flags and examples
+livedocuments guide edit        # topics: build, edit, views, comments, rules, collaborate, workbench
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign --help               # the resources and four starting commands
+livedesign tab --help           # a resource's verbs
+livedesign tab view --help      # usage, flags and examples
+livedesign guide edit           # topics: build, edit, views, comments, rules, collaborate, workbench
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+liveknowledge --help                # the commands and three starting ones
+liveknowledge search --help         # one command's usage, flags and examples
+liveknowledge guide knowledgebase   # how to read, suggest and write
+```
+
+</AppNote>
+
+## A Token of Its Own
+
+Give an agent its own [API token](/help/account-and-data/api-tokens/) from **Settings**, **Developers**, **API Tokens** and set it as `LIVEWORKSPACE_TOKEN`, which every app reads. Make it read-only if the agent only needs to read. The token is yours, so the agent's work shows under your name, and its comments are marked as written by AI.
+
+## Working Beside People
+
+<NotFor app="liveknowledge">
+
+An agent with the CLI can work in a <Noun /> while you have it open:
+
+- leave comments and replies, marked as written by AI, and wait for your answer with `wait <name> --for comment`;
+- show you what it is doing and where, with `presence set <name> --status "Redrawing the auth flow"`;
+- work on what you have selected in the editor, with the `selected` selector, when you work in a [workbench](/help/developers/workbenches/) (`workbench pair` approves one once, and `workbench open <name> --origin <address>` makes a single-use link that opens a <Noun /> in it);
+- undo any of its own changes, with the command each write prints ([Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/)).
+
+[Comments, Presence and Waiting in the CLI](/help/developers/cli/comments-and-waiting/) covers this in full.
+
+</NotFor>
+
+<AppNote app="liveknowledge">
+
+An agent reads a Knowledgebase's Always in Context pages first (`liveknowledge context`), suggests edits for a person to accept, and writes directly only as far as the Knowledgebase's AI Editing allows: see [What Agents Can Do](/help/knowledgebase/what-agents-can-do/) and [The liveknowledge CLI](/help/developers/liveknowledge-cli/).
+
+</AppNote>
+
+</ArticleLayout>

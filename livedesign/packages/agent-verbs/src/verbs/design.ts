@@ -5,6 +5,7 @@ import { defineVerb } from '../define';
 import { ARCHIVED_READ_MAX } from '@liveworkspace/agent-verbs/verbs/archive';
 import { listAllDesigns, searchDesigns, type FoundDesign } from '../find-designs';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
+import { readTrash } from '@liveworkspace/agent-verbs/trash';
 import { columns, day, designOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
 const listedDesign = z.object({
@@ -13,6 +14,8 @@ const listedDesign = z.object({
   name: z.string(),
   library: z.string(),
   updated: z.string(),
+  // In the Trash: how long until it is purged.
+  purges: z.string().optional(),
 });
 type ListedDesign = z.infer<typeof listedDesign>;
 
@@ -42,7 +45,14 @@ function designListText({
 }): string[] {
   return [
     ...(designs.length === 0 ? [query ? `no designs match "${query}"` : 'no designs'] : []),
-    ...columns(designs.map((d) => [d.ref, JSON.stringify(d.name), d.library, d.updated])),
+    ...columns(
+      designs.map((d) => [
+        d.ref,
+        JSON.stringify(d.name),
+        d.library,
+        d.purges ? `deleted ${d.updated} · purged in ${d.purges}` : d.updated,
+      ]),
+    ),
     ...(more > 0 ? [moreLine(designs.length, more, LIST_MAX_LIMIT, 'narrow with a query')] : []),
   ];
 }
@@ -51,10 +61,13 @@ export const designLs = defineVerb({
   id: 'design.ls',
   summary: 'Designs in the personal library and joined teams, newest first',
   description:
-    'Lists the designs the token can reach: the personal library and every joined team, newest saved first. A query keeps the designs whose name contains it.',
+    "Lists the designs the token can reach: the personal library and every joined team, newest saved first. A query keeps the designs whose name, or whose folder's name, holds each of its words.",
   behaviour: 'read',
   input: z.object({
-    query: z.string().optional().describe('Keep designs whose name contains this'),
+    query: z
+      .string()
+      .optional()
+      .describe("Keep designs whose name or folder's name holds these words"),
     limit: z.coerce
       .number()
       .int()
@@ -63,6 +76,12 @@ export const designLs = defineVerb({
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
     archived: z.boolean().optional().describe('List your Archived designs instead'),
+    trash: z
+      .boolean()
+      .optional()
+      .describe(
+        'List the Trash instead: newest deleted first, each until it is purged (livedesign design restore brings one back)',
+      ),
   }),
   output: z.object({
     designs: z.array(listedDesign),
@@ -70,17 +89,41 @@ export const designLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'designs',
-  run: async (ctx, { query, limit, archived }) => {
-    // Archived files are in no live library: the index lists them, one page.
-    const all = archived
-      ? await searchDesigns(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
-      : await listAllDesigns(ctx.api);
-    const refs = shortestUniquePrefixes(all.map((d) => d.id));
-    const q = query?.toLowerCase();
-    const kept = q ? all.filter((d) => d.name.toLowerCase().includes(q)) : all;
+  run: async (ctx, { query, limit, archived, trash }) => {
+    if (trash) {
+      const trashed = await readTrash(ctx.api, ctx.now());
+      const trashRefs = shortestUniquePrefixes(trashed.map((d) => d.id));
+      const q = query?.toLowerCase();
+      const kept = q ? trashed.filter((d) => d.name.toLowerCase().includes(q)) : trashed;
+      return {
+        designs: kept.slice(0, limit).map((d) => ({
+          ref: trashRefs.get(d.id)!,
+          id: d.id,
+          name: d.name,
+          library: d.library,
+          updated: day(d.trashedAt),
+          purges: d.purgesIn,
+        })),
+        more: Math.max(0, kept.length - limit),
+        ...(query ? { query } : {}),
+      };
+    }
+    // A query matches a design's name or its folder's, each word, as find_designs does: the index searches. Archived
+    // files are in no live library: the index lists them, one page. Refs stay unique among every design listed.
+    const q = query?.trim() || undefined;
+    const [all, kept] = await Promise.all([
+      archived ? [] : listAllDesigns(ctx.api),
+      archived || q
+        ? searchDesigns(ctx.api, q, archived ? ARCHIVED_READ_MAX : LIST_MAX_LIMIT, {
+            ...(archived ? { archived: true } : {}),
+          })
+        : null,
+    ]);
+    const found = kept ?? all;
+    const refs = shortestUniquePrefixes([...new Set([...all, ...found].map((d) => d.id))]);
     return {
-      designs: designRows(kept.slice(0, limit), refs),
-      more: Math.max(0, kept.length - limit),
+      designs: designRows(found.slice(0, limit), refs),
+      more: Math.max(0, found.length - limit),
       ...(query ? { query } : {}),
     };
   },
@@ -88,7 +131,7 @@ export const designLs = defineVerb({
   quiet: ({ designs }) => designs.map((d) => d.ref),
   cli: {
     positionals: ['query'],
-    examples: ['livedesign design ls', 'livedesign design ls auth --limit 5'],
+    examples: ['livedesign design ls', 'livedesign design ls auth --limit 5 --trash'],
     prints: 'one design a line: ref, name, library, last saved',
   },
 });
