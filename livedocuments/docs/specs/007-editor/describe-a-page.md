@@ -83,7 +83,9 @@ it everywhere the feature shows:
 ## A guest
 
 - **The badge.** A guest Editor's button wears the shared **Sign In** badge (`SignInBadge`, `@liveworkspace/ui`): a
-  small door glyph in a white-ringed disc on the button's bottom right corner, as Tools' rows once wore theirs. Its
+  small door glyph in a white-ringed disc on the button's bottom right corner, as Tools' rows once wore theirs. It
+  sits beside the button in a wrapper, not inside it, so the sparkle stays the button's one centred glyph (the optical
+  audit). Its
   name and tooltip say it: "Describe a Slide with AI: Sign In". The start's Describe It tiles wear the word as their
   badge ([describe-a-document.md](./describe-a-document.md) "Where it starts").
 - **Pressing it** opens the gate every tool that needs an account opens (the workbench's `SyncGateDialog` with this

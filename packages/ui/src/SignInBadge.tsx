@@ -2,7 +2,9 @@
 // docs/specs/007-editor/describe-a-page.md "A guest"; Work Tracker 1652). A small door glyph in a white-ringed disc,
 // set on the control's bottom right corner, as the Tools menu's rows once wore it (the same disc, glyph and ring),
 // one component for every app that badges an AI button for a guest. Decoration only: the control's own name says
-// "Sign In" (its aria-label and tooltip), so the badge is hidden from a screen reader. The control is `relative`.
+// "Sign In" (its aria-label and tooltip), so the badge is hidden from a screen reader. A `relative` wrapper round
+// the control holds it, beside the control rather than in it, so the control's own glyph stays its one centred glyph
+// (optical-alignment.md).
 import { lucideLogIn } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from './icons/lucide-glyph';
 

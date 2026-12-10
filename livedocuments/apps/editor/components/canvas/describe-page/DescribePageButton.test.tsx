@@ -158,7 +158,9 @@ describe('DescribePageButton', () => {
       </SignedIn>,
     );
     const button = screen.getByRole('button', { name: 'Describe a Slide with AI: Sign In' });
-    expect(button.querySelector('[data-sign-in-badge]')).toBeTruthy();
+    // Beside the button, not in it: the sparkle stays the button's one centred glyph.
+    expect(button.querySelector('[data-sign-in-badge]')).toBeNull();
+    expect(button.closest('span.relative')!.querySelector('[data-sign-in-badge]')).toBeTruthy();
     // A guest's press is never stopped by the page edits it cannot use yet.
     expect(button.hasAttribute('disabled')).toBe(false);
     fireEvent.click(button);

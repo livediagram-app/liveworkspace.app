@@ -27,7 +27,7 @@ const DescribeSignInGate = dynamic(
 
 // The cog's own square beside it (ContentsOptions), so the foot reads as one row of controls.
 const SQUARE =
-  'relative flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border transition focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40';
+  'flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border transition focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40';
 const REST =
   'border-slate-200 bg-white text-brand-700 hover:border-brand-300 hover:bg-brand-50 active:bg-brand-100 dark:border-slate-700 dark:bg-slate-900 dark:text-brand-300 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100 dark:active:bg-brand-500/30';
 const OPEN =
@@ -59,23 +59,27 @@ export function DescribePageButton({
       : `${words.title} with AI`;
   return (
     <>
-      <Tooltip label={label}>
-        <button
-          type="button"
-          aria-label={full ? `${words.title}: ${label}` : label}
-          aria-haspopup="dialog"
-          data-describe-page-button=""
-          disabled={full || (!guest && !view.edit?.addDraftedPage)}
-          onClick={() => {
-            if (!guest) track('UI', 'Opened', 'DescribePage');
-            setOpen(kind);
-          }}
-          className={`${SQUARE} ${open ? OPEN : REST}`}
-        >
-          <SparkleIcon size={16} aria-hidden />
-          {guest ? <SignInBadge /> : null}
-        </button>
-      </Tooltip>
+      {/* The badge sits beside the button, not in it, so the sparkle stays the button's one glyph and centred
+          (optical-alignment.md); the wrapper holds the corner the badge is drawn on. */}
+      <span className="relative flex shrink-0">
+        <Tooltip label={label}>
+          <button
+            type="button"
+            aria-label={full ? `${words.title}: ${label}` : label}
+            aria-haspopup="dialog"
+            data-describe-page-button=""
+            disabled={full || (!guest && !view.edit?.addDraftedPage)}
+            onClick={() => {
+              if (!guest) track('UI', 'Opened', 'DescribePage');
+              setOpen(kind);
+            }}
+            className={`${SQUARE} ${open ? OPEN : REST}`}
+          >
+            <SparkleIcon size={16} aria-hidden />
+          </button>
+        </Tooltip>
+        {guest ? <SignInBadge /> : null}
+      </span>
       {open && guest ? (
         <DescribeSignInGate
           kind={open}
