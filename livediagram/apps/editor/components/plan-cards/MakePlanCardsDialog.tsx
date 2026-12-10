@@ -138,8 +138,13 @@ export function MakePlanCardsDialog({
   const [creating, setCreating] = useState(false);
   const [making, setMaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Connect as tabs (connected-tabs.md "Linked from a Send to"): this diagram and the plan, once the cards are made.
-  const linkTabs = useLinkTabs({ sourceId: source.itemId, targetId: plan?.id ?? null, client });
+  // Add as a connected tab (connected-tabs.md "Linked from a Send to"): this diagram and the plan, once the cards are made.
+  const linkTabs = useLinkTabs({
+    sourceId: source.itemId,
+    targetId: plan?.id ?? null,
+    client,
+    remember: 'plan',
+  });
 
   useEffect(() => {
     track('UI', 'Opened', 'MakePlanCards');

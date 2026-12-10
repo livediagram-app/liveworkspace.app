@@ -88,9 +88,10 @@ export function ViewAsDiagramDialog({
   const [name, setName] = useState(() => `${setup.title || 'Board'} diagram`.slice(0, NAME_MAX));
   const [drawing, setDrawing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Connect as tabs (connected-tabs.md "Linked from a Send to"): the diagram gets a tab back to this plan, paired with
-  // the plan's own connected tab to it, so either side's Remove takes both.
-  const linkTabs = useLinkTabs({ sourceId: planId, targetId: null, client });
+  // Add as a connected tab (connected-tabs.md "Linked from a Send to"): the diagram gets a tab back to this plan, paired
+  // with the plan's own connected tab to it, so either side's Remove takes both. The plan's tab is made either way, so
+  // the switch is the tab back: no Both ways.
+  const linkTabs = useLinkTabs({ sourceId: planId, targetId: null, client, offerBoth: false });
 
   useEffect(() => {
     track('UI', 'Opened', 'ViewAsDiagram');

@@ -1,7 +1,9 @@
-// Connect as tabs' words (connected-tabs.md "Linked from a Send to"): the row for every way two files stand, and
-// what is said after a link that left a file without its tab.
+// Add as a connected tab's words (connected-tabs.md "Linked from a Send to"): the row for every way two files stand,
+// with Both ways on and off, and what is said after a link that left a file without the tab it asked for.
 import { describe, expect, it } from 'vitest';
 import {
+  bothWaysLine,
+  bothWaysOffered,
   linkTabsCopy,
   linkTabsView,
   linkedTabsNotice,
@@ -21,6 +23,26 @@ describe('linkTabsView and linkTabsCopy', () => {
       );
     }
     expect(linkTabsCopy(ready('can', 'can'), names).line).toContain('each get a tab');
+    expect(linkTabsCopy(ready('can', 'can'), names).title).toBe('Add as a connected tab');
+  });
+
+  it('says only the source gets a tab with Both ways off, and offers Both ways only where each may take one', () => {
+    expect(linkTabsCopy({ kind: 'new' }, names, false).line).toBe(
+      'Retro gets a tab that opens Untitled.',
+    );
+    expect(bothWaysLine({ source: 'Retro', target: 'Deck' })).toBe(
+      'Deck gets a tab back to Retro.',
+    );
+    for (const kind of ['new', 'loading', 'failed'] as const)
+      expect(bothWaysOffered({ kind })).toBe(true);
+    expect(bothWaysOffered(ready('can', 'can'))).toBe(true);
+    for (const [a, b] of [
+      ['cannot', 'can'],
+      ['can', 'cannot'],
+      ['connected', 'can'],
+      ['can', 'connected'],
+    ] as const)
+      expect(bothWaysOffered(ready(a, b))).toBe(false);
   });
 
   it('says which side alone gets a tab', () => {
@@ -74,6 +96,23 @@ describe('linkedTabsNotice', () => {
     expect(linkedTabsNotice({ source: 'made', target: 'unreached' }, n)?.message).toBe(
       'Connected one way: Sprint could not be reached just now.',
     );
+  });
+
+  it('says only what the source got one way, the destination never asked', () => {
+    expect(linkedTabsNotice({ source: 'made', target: 'skipped' }, n)).toBeNull();
+    expect(linkedTabsNotice({ source: 'connected', target: 'skipped' }, n)).toBeNull();
+    expect(linkedTabsNotice({ source: 'cannot', target: 'skipped' }, n)).toEqual({
+      tone: 'info',
+      message: 'Not connected: you can’t change Retro’s tabs.',
+    });
+    expect(linkedTabsNotice({ source: 'full', target: 'skipped' }, n)).toEqual({
+      tone: 'warning',
+      message: 'Not connected: Retro holds as many connected tabs as it may.',
+    });
+    expect(linkedTabsNotice({ source: 'unreached', target: 'skipped' }, n)).toEqual({
+      tone: 'warning',
+      message: 'Retro could not be given its tab just now.',
+    });
   });
 
   it('says when neither did', () => {

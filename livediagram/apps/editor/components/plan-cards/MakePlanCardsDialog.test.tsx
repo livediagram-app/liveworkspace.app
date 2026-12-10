@@ -272,14 +272,14 @@ describe('MakePlanCardsDialog', () => {
   });
 });
 
-// Connect as tabs (connected-tabs.md "Linked from a Send to").
+// Add as a connected tab (connected-tabs.md "Linked from a Send to").
 describe('connect as tabs', () => {
   it('links the diagram and the plan once the cards are made, and not when switched off', async () => {
     const c = client();
     const onClose = vi.fn();
     open(c, { onClose });
     fireEvent.click(await screen.findByRole('button', { name: /Launch/ }));
-    const row = await screen.findByRole('switch', { name: 'Connect as tabs' });
+    const row = await screen.findByRole('switch', { name: 'Add as a connected tab' });
     await waitFor(() => expect(c.linkedTabs).toHaveBeenCalledWith('D', 'P', expect.anything()));
     expect(row.textContent).toContain('Roadmap and Launch each get a tab that opens the other.');
     await waitFor(() => expect(makeButton().hasAttribute('disabled')).toBe(false));
@@ -292,7 +292,7 @@ describe('connect as tabs', () => {
     const closed = vi.fn();
     open(off, { onClose: closed });
     fireEvent.click(await screen.findByRole('button', { name: /Launch/ }));
-    fireEvent.click(await screen.findByRole('switch', { name: 'Connect as tabs' }));
+    fireEvent.click(await screen.findByRole('switch', { name: 'Add as a connected tab' }));
     await waitFor(() => expect(makeButton().hasAttribute('disabled')).toBe(false));
     fireEvent.click(makeButton());
     await waitFor(() => expect(closed).toHaveBeenCalled());

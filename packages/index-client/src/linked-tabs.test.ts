@@ -22,7 +22,8 @@ describe('linked tabs', () => {
   it('holds a tab when made or already there', () => {
     expect(linkedTabHeld('made')).toBe(true);
     expect(linkedTabHeld('connected')).toBe(true);
-    for (const o of ['cannot', 'full', 'unreached', 'skipped'] as const) expect(linkedTabHeld(o)).toBe(false);
+    for (const o of ['cannot', 'full', 'unreached', 'skipped'] as const)
+      expect(linkedTabHeld(o)).toBe(false);
   });
 
   it("names the app's removal door", () => {

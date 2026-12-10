@@ -165,7 +165,7 @@ describe('SendToPlanDialog', () => {
     expect((c.sendToPlan.mock.calls[0]![1] as { cards: unknown[] }).cards).toHaveLength(2);
   });
 
-  it("makes an answer's items one card each, every title editable, with no Connect as tabs", async () => {
+  it("makes an answer's items one card each, every title editable, with no Add as a connected tab", async () => {
     const c = client({ sendToPlan: vi.fn().mockResolvedValue({ sends: [made()] }) });
     const items = ['Book the venue', 'Send the invites\n- by email'].map((text) =>
       sendPlace({ app: 'livediagram', itemId: 'D', kind: 'text', tabId: null, text }),
@@ -195,7 +195,7 @@ describe('SendToPlanDialog', () => {
         false,
       ),
     );
-    expect(screen.queryByRole('switch', { name: 'Connect as tabs' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Add as a connected tab' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Send to Plan' }));
     await waitFor(() => expect(c.sendToPlan).toHaveBeenCalled());
     const { cards } = c.sendToPlan.mock.calls[0]![1] as {
@@ -528,11 +528,11 @@ describe('SendToPlanDialog, the edges', () => {
   });
 });
 
-// Connect as tabs (connected-tabs.md "Linked from a Send to").
+// Add as a connected tab (connected-tabs.md "Linked from a Send to").
 describe('connect as tabs', () => {
   const pickSprint = async () => {
     fireEvent.click(await screen.findByRole('button', { name: /Sprint/ }));
-    return screen.findByRole('switch', { name: 'Connect as tabs' });
+    return screen.findByRole('switch', { name: 'Add as a connected tab' });
   };
 
   it('is on by default and links the source and the plan once the cards are made', async () => {
@@ -558,7 +558,7 @@ describe('connect as tabs', () => {
     open(c, undefined, onClose);
     fireEvent.click(await screen.findByRole('button', { name: /Sprint/ }));
     expect(await screen.findByText('Connected as tabs')).toBeTruthy();
-    expect(screen.queryByRole('switch', { name: 'Connect as tabs' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Add as a connected tab' })).toBeNull();
     await waitFor(() =>
       expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Send to Plan' }).disabled).toBe(
         false,
@@ -601,6 +601,10 @@ describe('connect as tabs', () => {
     await waitFor(() =>
       expect(row.textContent).toContain('Only Sprint gets a tab: you can’t change Retro’s tabs.'),
     );
+    // Only the plan may take a tab: off until the person turns it on (Work Tracker 1677).
+    expect(row.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(row);
+    await waitFor(() => expect(row.getAttribute('aria-checked')).toBe('true'));
     fireEvent.click(screen.getByRole('button', { name: 'Send to Plan' }));
     await waitFor(() =>
       expect(toast.info).toHaveBeenCalledWith(
