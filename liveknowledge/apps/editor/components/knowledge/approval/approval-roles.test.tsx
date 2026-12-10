@@ -199,7 +199,7 @@ describe('Page Health’s Approval panel', () => {
     expect(name!.className).toContain('truncate');
     expect(when!.className).toContain('shrink-0');
     expect(when!.textContent).toBe(' 3 hours ago');
-    expect(line.getAttribute('title')).toBe('Requested by Priya Shah, 3 hours ago');
+    expect(line.textContent).toBe('Requested by Priya Shah, 3 hours ago');
   });
 
   it('offers Cancel on the request form alone, never beside a pending page’s actions', () => {

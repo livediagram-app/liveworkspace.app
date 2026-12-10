@@ -120,10 +120,7 @@ export function ApprovalPanel({
           {asked ? (
             oneLine ? (
               // One line (owner 2026-11-22): a long name is cut short, never the time after it.
-              <p
-                title={`Requested by ${asked.by}, ${asked.when}`}
-                className="mt-0.5 flex min-w-0 text-[13px] leading-5 text-slate-600 dark:text-slate-400"
-              >
+              <p className="mt-0.5 flex min-w-0 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
                 <span className="truncate">Requested by {asked.by},</span>
                 <span className="shrink-0 whitespace-pre"> {asked.when}</span>
               </p>
