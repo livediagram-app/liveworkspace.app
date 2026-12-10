@@ -603,8 +603,16 @@ export type AppEvent = {
   actorName?: string | null;
   // The agent that wrote for the person, when one did (Work Tracker 1381): its own event, named in History.
   agent?: ItemAgent | null;
+  // A `setting_changed`'s own (setting-change.ts, Work Tracker 1657): the app's key for it (its event is
+  // `sc:<item>:<key>`) and what changed. Neither rides an `edited`.
+  key?: string;
+  setting?: ItemSettingChange;
   at: number;
 };
+
+/** A setting of an item changed: its name and the values it went to and from, in the app's words ("AI Editing",
+ *  "Edit Any Page", "Suggest Edits Only"), each at most ITEM_SETTING_TEXT_MAX. */
+export type ItemSettingChange = { name: string; to: string; from: string };
 
 /** An agent writing for its person: its name (its client's, else its token's) and the door it came through. */
 export type ItemAgent = { name: string; via: ItemAgentVia };

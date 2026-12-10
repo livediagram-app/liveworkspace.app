@@ -15,7 +15,7 @@
 // Kinds: `summary` (key ''), `tab` (key: the tab id), `edit` (key: `<person>@<time>`, one per person), `card_moved`
 // (key: a plan card's move as JSON, for webhooks: liveworkspace/docs/specs/004-index/webhooks.md "What it sends"),
 // `connection_left` (key: a connected tab's connection id and tab id as JSON, connected-tabs.ts: the index removes
-// that connection).
+// that connection), `setting_changed` (key: one setting change as JSON, sent beside the edits as its event).
 
 import {
   APP_EVENTS_MAX,
@@ -30,6 +30,8 @@ import {
   COLLAB_TEXT_MAX,
   INDEX_BODY_MAX_BYTES,
   IndexError,
+  isItemSettingKey,
+  parseItemSettingChange,
   type AppEvent,
   type CardMove,
   type CollabActionInput,
@@ -38,6 +40,7 @@ import {
   type CollabThreadInput,
   type IndexAppClient,
   type ItemAgent,
+  type ItemSettingChange,
   type ItemSummary,
   parseItemAgent,
 } from '@liveworkspace/index-client';
@@ -186,6 +189,71 @@ export function editedOf(key: string): AppEvent | null {
   // A key whose agent part does not read is the person's: their edit is never lost over a name.
   if (!actorId) return null;
   return { type: 'edited', actorId, ...(agent ? { agent } : {}), at: time };
+}
+
+// ---------- A setting changed --------------------------------------------------------------------------------
+
+// A setting of the item changed (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "The event log", Work
+// Tracker 1657: liveknowledge's AI Editing): one key per change, written in the batch that changes it
+// (settingChangeStatement), and sent with the edits as a `setting_changed` event. The key is the event as JSON, its
+// own `key` keeping a resend on the same event in the index.
+export const SETTING_CHANGED_KIND = 'setting_changed';
+
+export type SettingChangeRecord = {
+  key: string;
+  actorId: string;
+  actorName?: string | null;
+  agent?: ItemAgent | null;
+  setting: ItemSettingChange;
+  at: number;
+};
+
+export function settingChangeKeyOf(change: SettingChangeRecord): string {
+  const setting = parseItemSettingChange(change.setting);
+  if (!isItemSettingKey(change.key) || !setting || !change.actorId)
+    throw new TypeError('A setting change needs a key, its words and who made it.');
+  return JSON.stringify({
+    key: change.key,
+    actorId: change.actorId,
+    ...(change.actorName ? { actorName: change.actorName } : {}),
+    ...(change.agent ? { agent: change.agent } : {}),
+    setting,
+    at: change.at,
+  });
+}
+
+/** The event a key holds, or null for one that doesn't parse (the key is done). */
+export function settingChangeOf(key: string): AppEvent | null {
+  try {
+    const m = JSON.parse(key) as Partial<SettingChangeRecord> | null;
+    if (!m || !isItemSettingKey(m.key) || typeof m.actorId !== 'string' || !m.actorId) return null;
+    const setting = parseItemSettingChange(m.setting);
+    if (!setting || typeof m.at !== 'number') return null;
+    const agent = parseItemAgent(m.agent);
+    return {
+      type: 'setting_changed',
+      key: m.key,
+      actorId: m.actorId,
+      ...(typeof m.actorName === 'string' && m.actorName ? { actorName: m.actorName } : {}),
+      ...(agent ? { agent } : {}),
+      setting,
+      at: m.at,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The statement writing a change's key into a room's outbox, for the batch that changes the setting. */
+export function settingChangeStatement(
+  db: Pick<D1Database, 'prepare'>,
+  outbox: { table: string; itemColumn: string },
+  itemId: string,
+  change: SettingChangeRecord,
+): D1PreparedStatement {
+  return db
+    .prepare(`INSERT INTO ${outbox.table} (${outbox.itemColumn}, kind, key) VALUES (?, ?, ?)`)
+    .bind(itemId, SETTING_CHANGED_KIND, settingChangeKeyOf(change));
 }
 
 // ---------- Card moves ---------------------------------------------------------------------------------------
@@ -458,9 +526,10 @@ export async function drainIndexOutbox(
       .map((r) => r.key)
       .slice(0, DRAIN_TABS),
   );
+  // Edits and setting changes share one events push, at most APP_EVENTS_MAX together.
   const editors = new Set(
     rows
-      .filter((r) => r.kind === 'edit')
+      .filter((r) => r.kind === 'edit' || r.kind === SETTING_CHANGED_KIND)
       .slice(0, APP_EVENTS_MAX)
       .map((r) => r.id),
   );
@@ -473,7 +542,7 @@ export async function drainIndexOutbox(
   const pending = rows.filter(
     (r) =>
       (r.kind !== 'tab' || tabs.has(r.key)) &&
-      (r.kind !== 'edit' || editors.has(r.id)) &&
+      ((r.kind !== 'edit' && r.kind !== SETTING_CHANGED_KIND) || editors.has(r.id)) &&
       (r.kind !== CARD_MOVED_KIND || moved.has(r.id)),
   );
   const done: number[] = [];
@@ -509,6 +578,10 @@ export async function drainIndexOutbox(
       push([row.id], () => client!.pushSummary(itemId, summary, updatedAt));
     } else if (row.kind === 'edit') {
       const event = editedOf(row.key);
+      if (event) edits.push({ id: row.id, event });
+      else done.push(row.id);
+    } else if (row.kind === SETTING_CHANGED_KIND) {
+      const event = settingChangeOf(row.key);
       if (event) edits.push({ id: row.id, event });
       else done.push(row.id);
     } else if (row.kind === CARD_MOVED_KIND) {
