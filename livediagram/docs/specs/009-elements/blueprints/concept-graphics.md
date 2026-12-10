@@ -18,7 +18,7 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | `apps/editor/components/canvas/ConceptRowBar.tsx`                                                      | `ChevronStageControls` (hover zones, bars) and `ConceptRowBar`               |
 | `../packages/workbench/src/hooks/ui/useGraceHover.ts`                                                  | The hovered stage, cleared `HOVER_GRACE_MS` after the pointer leaves         |
 | `../packages/workbench/src/lib/move-row.ts`                                                            | `moveRow`, shared by the Rows editor and the stage bar                       |
-| `apps/editor/components/palette/palette-categories.tsx`, `palette-tile-defs.tsx`, `palette-layouts.ts` | The Concepts category                                                        |
+| `apps/editor/components/palette/palette-categories.tsx`, `palette-tile-defs.tsx`, `palette-layouts.ts` | The Diagrams category (was Concepts)                                         |
 
 ## Domain and naming
 
@@ -203,7 +203,7 @@ element is still.
   (`ElementAnimationTiles.tsx` `ConceptAnimTiles`: None, Build, Pulse, Flow on a Cycle; Speed; Repeat); a concept
   graphic takes no Shape set (`animation-membership.ts` `hasOwnBodySet`).
 - Ring: Add Layer / Add Tier / Add Step / Add Satellite / Add Ring / Add Stage / Add Milestone.
-- Palette **Concepts** category (Structure band, rows with blurbs): Layer Stack, Pyramid, Funnel, Cycle, Hub, Onion,
+- Palette **Diagrams** category (was Concepts) (Structure band, rows with blurbs): Layer Stack, Pyramid, Funnel, Cycle, Hub, Onion,
   Chevrons, Timeline (the Timeline's tile keeps its old id, `tools:timeline`, so a pinned layout keeps it).
 
 ## Accessibility

@@ -42,7 +42,7 @@ A sticky note is a small coloured card for a short piece of text: an idea, a que
 ## Adding one
 
 <Step n={1}>
-  Open the **Write** category on the palette strip, or press `N` to skip the palette.
+  Open the <Per livediagram={<strong>Text</strong>} all={<strong>Write</strong>} /> category on the palette strip, or press `N` to skip the palette.
 </Step>
 <Step n={2}>
   Pick **Note**, then tap the canvas to drop a note (200 &times; 200 by default, or the size of the
@@ -51,7 +51,14 @@ A sticky note is a small coloured card for a short piece of text: an idea, a que
 <Step n={3}>Double-click the note to type.</Step>
 
 <Figure
-  app="all"
+  app="livediagram"
+  caption="The Text category with Note armed: the sticky note's row, with its N key on the right."
+>
+  <PaletteRows category="Write" label="Text" active="Note" />
+</Figure>
+
+<Figure
+  app="livedesign,livedocuments,livehuddle"
   caption="The Write category with Note armed: the sticky note's row, with its N key on the right."
 >
   <PaletteRows category="Write" active="Note" />

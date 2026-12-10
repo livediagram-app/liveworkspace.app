@@ -24,8 +24,8 @@ export const CHAPTERS: readonly Chapter[] = [
     name: 'Stickies',
     shortName: 'Notes',
     ms: 8500,
-    say: 'Open Write in the palette and drag out a sticky for each idea.',
-    sayTouch: 'Tap Write in the palette and drag out a sticky for each idea.',
+    say: 'Open Text in the palette and drag out a sticky for each idea.',
+    sayTouch: 'Tap Text in the palette and drag out a sticky for each idea.',
   },
   {
     id: 'stickies-write',
@@ -53,13 +53,13 @@ export const DEMO_IDS = {
 
 export const NOTES = ['Ship sooner', 'More demos', 'Pair up'] as const;
 
-// The tiles, by their buttons' labels: Write's Sticky Note (palette-tile-defs.tsx tools:sticky) and two of Stickers'
+// The tiles, by their buttons' labels: Text's Sticky Note (palette-tile-defs.tsx tools:sticky) and two of Stickers'
 // Reactions (sticker-catalog.ts emoji-thumbs-up, emoji-heart).
 const TILES = { note: 'Add Sticky Note', thumbs: 'Thumbs up', heart: 'Red heart' } as const;
 
-// Stickies: each one opens Write and carries its tile out (Write closes as the carry leaves it).
+// Stickies: each one opens Text and carries its tile out (Text closes as the carry leaves it).
 export const ADD = [0, 1, 2].map((i) => {
-  // 700 ms from each drop to the next press on Write, so the way back to the palette is never a leap.
+  // 700 ms from each drop to the next press on Text, so the way back to the palette is never a leap.
   const open = 800 + i * 2500;
   return { open, carry: [open + 900, open + 1800] as const };
 });

@@ -1,4 +1,4 @@
-// Scenes for the palette's Popular, Write, Stickers and Technology articles: the palette body
+// Scenes for the palette's Popular, Text, Stickers and Technology articles: the palette body
 // (as More opens it) showing each category. Tile captions are the real ones (palette-tile-defs `caption`, or
 // the label less "Add"), Popular's twelve come from palette-layouts, the sticker badges from
 // packages/icons/src/sticker-catalog.ts, and the technology marks from tech-icon-catalog.ts.
@@ -10,7 +10,7 @@ import { Flyout } from './palette-flyout';
 
 // Each category's strip item and its flyout's tagline (palette/category-flyout-groups.ts).
 const CATEGORY: Record<string, { item: StripItem; blurb: string }> = {
-  Write: { item: 'write', blurb: 'Words on the canvas: text, notes and comments.' },
+  Text: { item: 'write', blurb: 'Words on the canvas: text, notes and comments.' },
   Icons: { item: 'icons', blurb: 'Single-colour glyphs for any idea.' },
   Tech: { item: 'tech', blurb: 'Cloud and infrastructure marks for architecture.' },
 };
@@ -83,7 +83,7 @@ export function WriteRows() {
   ];
   return (
     <Scene w={420} h={290} bg="plain">
-      <PaletteFrame category="Write" h={270}>
+      <PaletteFrame category="Text" h={270}>
         {rows.map((r, i) => {
           const ry = 80 + i * 40;
           return (

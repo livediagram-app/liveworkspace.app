@@ -24,7 +24,7 @@ on screen to explain it.
 Making it two tools puts the answer where the decision is: the tile you clicked
 IS the setting. Nothing is remembered, so nothing can surprise you.
 
-It also costs nothing in reach. Both live in the Draw category
+It also costs nothing in reach. Both live in the Pen category
 ([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)), one click from the category
 picker, so picking the other pen is the same reach as a toggle would be.
 

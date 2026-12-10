@@ -12,7 +12,7 @@ export type Prim =
   | { t: 'rect'; x: number; y: number; w: number; h: number; rx?: number }
   | { t: string; [k: string]: unknown };
 
-// Shapes, Concepts and Layout draw in an 18-unit box, the rest in lucide's 24.
+// Shapes, Diagrams and Containers draw in an 18-unit box, the rest in lucide's 24.
 const SHAPES: readonly Prim[] = [
   { t: 'path', d: 'M9 2 12.3 7.4 5.7 7.4Z' },
   { t: 'circle', cx: 5.2, cy: 12.8, r: 2.8 },
@@ -66,10 +66,10 @@ export const STRIP_GLYPHS: Record<StripItem, { prims: readonly Prim[]; units: nu
 /** The category's name, for a flyout's header and a label under the strip. */
 export const STRIP_NAMES: Record<StripItem, string> = {
   shapes: 'Shapes',
-  write: 'Write',
-  draw: 'Draw',
-  concepts: 'Concepts',
-  layout: 'Layout',
+  write: 'Text',
+  draw: 'Pen',
+  concepts: 'Diagrams',
+  layout: 'Containers',
   icons: 'Icons',
   tech: 'Tech',
   library: 'Library',

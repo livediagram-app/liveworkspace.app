@@ -156,7 +156,7 @@ describe('palette layouts', () => {
         .find((c) => c.id === id)!
         .tiles!.map((t) => t.id);
     const write = paletteCategoriesFor('workshop').find((c) => c.id === 'write')!;
-    expect(write.label).toBe('Write');
+    expect(write.label).toBe('Text');
     expect(tilesOf('write')).toEqual([
       'tools:text',
       'tools:sticky',

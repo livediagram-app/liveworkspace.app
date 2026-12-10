@@ -166,13 +166,13 @@ no animation.
 
 ## Palette
 
-A new category, **Concepts**, in the Structure band: **Layer Stack**, **Pyramid**, **Funnel**, **Cycle**, **Hub and
+A new category, **Concepts** (named **Diagrams** since Work Tracker 1641, when it took in the structures that grow as you type), in the Structure band: **Layer Stack**, **Pyramid**, **Funnel**, **Cycle**, **Hub and
 Spoke**, **Onion**, **Chevrons**. The Funnel
 tile places a Pyramid with the Funnel variant (the variant is the decision, so it gets its own tile). The
 **Sankey** ([Sankey diagram](sankey.md)) joins them last, in Diagram: a flow drawn as wide as what it
 carries explains an idea the way a funnel or a cycle does.
 
-| Mode     | Concepts |
+| Mode     | Diagrams |
 | -------- | -------- |
 | Diagram  | yes      |
 | Workshop | no       |

@@ -32,8 +32,7 @@ describe('the category bar', () => {
     expect([...CATEGORY_BAR_MODES].sort()).toEqual(['diagram', 'workshop']);
   });
 
-  it('names every category in one word', () => {
-    expect(barLabel('write', 'Write & Build')).toBe('Write');
+  it('names every category by what is inside, a layout’s longer name giving way', () => {
     expect(barLabel('my-shapes', 'My shapes')).toBe('Library');
     expect(barLabel('shapes', 'Shapes')).toBe('Shapes');
   });
@@ -67,7 +66,7 @@ describe('a flyout’s layout', () => {
 });
 
 describe('a flyout’s groups', () => {
-  it('heads Shapes, Draw, Layout, Data and Components by the tile that starts each group', () => {
+  it('heads Shapes, Pen, Containers, Data and Components by the tile that starts each group', () => {
     expect(flyoutGroups('shapes', tiles('diagram', 'shapes')).map((g) => g.title)).toEqual([
       'Basics',
       'Flowchart',
@@ -86,7 +85,7 @@ describe('a flyout’s groups', () => {
       'Connectors',
     ]);
     expect(flyoutGroups('layout', tiles('diagram', 'layout')).map((g) => g.title)).toEqual([
-      'Containers',
+      'Grouping',
       'Parts',
       'Pictures',
       'Files',

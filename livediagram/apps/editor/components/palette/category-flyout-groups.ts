@@ -9,10 +9,9 @@ import type { EditorMode } from '@livediagram/document';
 /** The modes whose strip is a category bar: Diagram and Workshop (Draw's strip is its pens). */
 export const CATEGORY_BAR_MODES: ReadonlySet<EditorMode> = new Set(['diagram', 'workshop']);
 
-// The bar names every category in one word, so a name never wraps or crowds its neighbours: a layout's longer
-// name gives way to its short one here (the flyout's header uses the same, so the two never disagree).
+// The bar names every category in as few words as says what is inside, so a name never wraps or crowds its
+// neighbours: a layout's longer name gives way to its short one here (the flyout's header uses the same, so the two never disagree).
 const BAR_LABELS: Readonly<Record<string, string>> = {
-  write: 'Write',
   'my-shapes': 'Library',
 };
 
@@ -54,11 +53,11 @@ const TAGLINES: Readonly<Record<string, string>> = {
   shapes: 'The basics, the flowchart vocabulary, BPMN and more.',
   'my-shapes': 'Saved shapes, yours and your teams’, in every app.',
   write: 'Words on the canvas: text, notes and comments.',
-  draw: 'Sketch, outline and connect by hand.',
+  draw: 'Sketch, outline and connect by hand with a pen.',
   build: 'Structures that grow as you type.',
   diagrams: 'Structures that grow as you type, and the C4 model.',
-  layout: 'Lanes, frames and the parts that label a diagram.',
-  concepts: 'Structures that grow as you type, and ideas laid out as one element.',
+  layout: 'Lanes, frames, tables and the parts that label a diagram.',
+  concepts: 'Mind maps, flowcharts, pyramids, funnels and more, each one element.',
   technology: 'Cloud and infrastructure marks for architecture.',
   media: 'Pictures and people.',
   data: 'Charts and meters that read at a glance.',
@@ -93,8 +92,8 @@ const GROUP_NAMES: Readonly<Record<string, string>> = {
   'shapes:cylinder': 'Flowchart',
   'shapes:cloud': 'More Shapes',
   'bpmn:start-event': 'BPMN',
-  'tools:page': 'Text',
-  'tools:text': 'Text',
+  'tools:page': 'Words',
+  'tools:text': 'Words',
   'tools:sticky': 'Notes',
   'tools:pencil': 'Pens',
   // Logo's Draw (palette-layouts PAGES_LOGO): the Pen first, then each person's markers as a group.
@@ -102,11 +101,11 @@ const GROUP_NAMES: Readonly<Record<string, string>> = {
   'draw:marker-main': 'Markers',
   'tools:polygon': 'Outlines',
   'tools:arrow': 'Connectors',
-  'tools:mind-node': 'Diagrams',
+  'tools:mind-node': 'Structures',
   'concepts:layer-stack': 'Layers',
   'concepts:funnel': 'Process',
   'concepts:cycle': 'Relationships',
-  'tools:lane': 'Containers',
+  'tools:lane': 'Grouping',
   'tools:diagram-key': 'Parts',
   'collab:comment-pin': 'Comments',
   'tools:table': 'Tables',

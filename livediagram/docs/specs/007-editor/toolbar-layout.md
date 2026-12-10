@@ -11,7 +11,7 @@ Excalidraw's tool bar works. In Diagram and Workshop the strip is the **category
 
 ```
  ☰ ⬡|✎   ┌──────────────────────────────────────────────────────────────────────┐
- │        │ [↖ ▾] │ Shapes Write Draw │ Concepts Layout │ Icons … │ [🔍] │            Diagram, Workshop
+ │        │ [↖ ▾] │ Shapes Text Pen │ Diagrams Containers │ Icons … │ [🔍] │            Diagram, Workshop
  ▼        └──────────────────────────────────────────────────────────────────────┘
  Explorer            (Undo/Redo, Layers, zoom: the bottom-right cluster)
 ```
@@ -41,32 +41,34 @@ under the pointer as a category is switched.
 - **One button per category**, its glyph and its name (13 px, medium), in the mode's layout order
   ([Editor modes](editor-modes.md#the-palette-per-mode)), a hairline divider between the bands (Common, Structure,
   Decorate, Dynamic, Collaborate). No hover card: resting on a button opens its flyout, which names it.
-- **Names are one word**, never more: a layout's longer name gives way on the bar (`barLabel`): My shapes reads
-  **Library**.
+- **Names say what is inside** (Work Tracker 1641; [Names that say what is inside](../010-palette/palette-top-level-categories.md#names-that-say-what-is-inside)),
+  as few words as that takes, and none appears twice on screen, among the categories or beside the mode switch: a layout's
+  longer name gives way on the bar (`barLabel`): My shapes reads **Library**.
 - **No Popular.** With every category one press away, a pick from across them adds nothing. The layouts keep their
   Popular entry; the bar leaves it out (`barCategoriesFor`).
-- **Write and Draw are two categories**, each its own button, where both are offered (Diagram, Workshop). One button
-  named Draw would hold more words and comments than strokes, so its name would not say what was inside. Write holds the
-  words and the notes about the canvas; Draw holds only what is made by a stroke or a drag: the pens, Polygon, Arrow
-  and Line.
-- **Diagram spreads Build over Concepts and Layout** (owner, 2026-11-19; a **Diagrams** category held the builders
-  until then): **Concepts** opens with a **Diagrams** group, the structures that grow as you type (Mind node, Org
-  chart, Flowchart, Sequence), before the concept graphics in three groups (Layers, Process, Relationships); **Layout** holds what arranges and labels them:
-  **Containers** (Lane, Frame, Stack, Boundary, Table), **Parts** (Diagram key, Card, Badge, Step number, then
+- **Text and Pen are two categories**, each its own button, where both are offered (Diagram, Workshop). One button
+  named Pen would hold more words and comments than strokes, so its name would not say what was inside. Text holds the
+  words and the notes about the canvas; Pen holds only what is made by a stroke or a drag: the pens, Polygon, Arrow
+  and Line. It is not called Draw, which is a mode of the switch beside the strip ([Editor modes](editor-modes.md)).
+- **Diagram spreads Build over Diagrams and Containers** (owner, 2026-11-19; a **Diagrams** category held the builders
+  until then, and the two were named **Concepts** and **Layout** until Work Tracker 1641): **Diagrams** opens with a
+  **Structures** group, the diagrams that grow as you type (Mind node, Org
+  chart, Flowchart, Sequence), before the concept graphics in three groups (Layers, Process, Relationships); **Containers** holds what arranges and labels them:
+  **Grouping** (Lane, Frame, Stack, Boundary, Table), **Parts** (Diagram key, Card, Badge, Step number, then
   **Infrastructure**, a tile whose popover offers the C4 tiles and Entity) and **Pictures**. Fifteen tiles under one name mixed what you
-  build with what you build it in. Workshop offers the same **Layout**: a board is laid out in frames and
+  build with what you build it in. Workshop offers the same **Containers**: a board is laid out in frames and
   lanes as a diagram is.
 - **Session** (Workshop): the Collaborate categories Tools, Record, React, Selection Mode and Navigate gathered
   into one category, browsed as Icons is (the two-pane browse, below), searchable across all of them. **Ask** keeps
   its own button beside it: putting a question to the room is the session's main act, not one of its tools.
 - **The bars:**
 
-  | Mode     | Bar                                                        |
-  | -------- | ---------------------------------------------------------- |
-  | Diagram  | Shapes, Write, Draw · Concepts, Layout · Icons, Tech       |
-  | Workshop | Shapes, Write, Draw · Layout · Ask, Session · Icons · Data |
+  | Mode     | Bar                                                          |
+  | -------- | ------------------------------------------------------------ |
+  | Diagram  | Shapes, Text, Pen · Diagrams, Containers · Icons, Tech       |
+  | Workshop | Shapes, Text, Pen · Containers · Ask, Session · Icons · Data |
 
-  Media is not a category of its own in either mode: its Image and Avatar close Layout, side by side as one **Pictures** group
+  Media is not a category of its own in either mode: its Image and Avatar close Containers, side by side as one **Pictures** group
   after its Containers and Parts (owner, 2026-11-16; one group since 2026-11-19). The Library is not on the bar either: it is the icon button
   beside Search ([Libraries](../../../../liveworkspace/docs/specs/006-media/libraries.md)).
 
@@ -123,7 +125,7 @@ scrolling when long:
   as a `CountBadge` ([Counts are badges](../004-interface-design/counts.md)).
 - **Its tiles in named groups**, each a small heading with a hairline, the groups where the category's fixed
   dividers fall ("The strip's order and dividers"), named by the tile that starts each (`Basics`, `Flowchart`, `More
-Shapes`; `Pens`, `Outlines`, `Connectors`; `Diagrams`, `Layout and Parts`; `Charts`, `Meters`; `Desktop`,
+Shapes`; `Pens`, `Outlines`, `Connectors`; `Structures`, `Grouping`, `Parts`; `Charts`, `Meters`; `Desktop`,
   `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
 - **Optional groups** (owner, 2026-11-18; Flowchart joined 2026-11-19): a notation group a specialist wants and most
@@ -320,18 +322,18 @@ every add.
 - **Shapes**: the basics (Square, Circle, Diamond) | the flowchart shapes (Cylinder to Stadium), an optional group closed until opened |
   the rest (Cloud to Bubble), also optional; Diagram's adds **BPMN** (Start Event to Association,
   [BPMN](../009-elements/bpmn.md)) as a fourth group, an optional one, closed until opened ("Optional groups").
-- **Write**: Page, Text | Note, Annotation; Diagram's adds Pointer note to the notes (the Callout is a Card preset
+- **Text**: Page, Text | Note, Annotation; Diagram's adds Pointer note to the notes (the Callout is a Card preset
   since 2026-11-19, owner), then Comment,
   Action as a third group, **Comments**.
-- **Draw**: Freehand, Shape Pen | Polygon | Arrow, Line.
+- **Pen**: Freehand, Shape Pen | Polygon | Arrow, Line.
 - **Build**: Mind node, Table | Lane, Frame, Timeline.
-- **Concepts** (Diagram): Mind node, Org chart, Flowchart, Sequence | Layer stack, Pyramid, Onion | Funnel,
-  Chevrons, Timeline, Sankey | Cycle, Hub and spoke, headed **Diagrams**, **Layers**, **Process** and
+- **Diagrams** (Diagram; Concepts until Work Tracker 1641): Mind node, Org chart, Flowchart, Sequence | Layer stack, Pyramid, Onion | Funnel,
+  Chevrons, Timeline, Sankey | Cycle, Hub and spoke, headed **Structures**, **Layers**, **Process** and
   **Relationships** in the flyout (owner, 2026-11-19).
-- **Layout** (Diagram): Lane, Frame, Stack, Boundary, Table | Diagram key, Card, Badge, Step number,
-  Infrastructure (popover: the C4 tiles, Entity) | Image, Avatar, headed **Containers**, **Parts** and **Pictures** in the flyout.
+- **Containers** (Diagram; Layout until Work Tracker 1641): Lane, Frame, Stack, Boundary, Table | Diagram key, Card, Badge, Step number,
+  Infrastructure (popover: the C4 tiles, Entity) | Image, Avatar, headed **Grouping**, **Parts** and **Pictures** in the flyout.
 - **Components**: the cards (Code, Checklist, Entity) | the website blocks.
-- **Media** (search only now: its Image and Avatar sit in Layout's Pictures group): Image | the embeds | Avatar.
+- **Media** (search only now: its Image and Avatar sit in Containers' Pictures group): Image | the embeds | Avatar.
 - **Data**: the charts (Pie, Bar, Line, Legend) | the meters (Progress, Donut, Rating).
 - **Behaviour**: the Selection Mode buttons | everything else.
 - **Event Storming**: the notation | Hotspot.
