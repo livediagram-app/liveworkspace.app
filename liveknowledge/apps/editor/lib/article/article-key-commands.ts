@@ -28,7 +28,8 @@ const splitAs = splitBlockAs((node, atEnd) => {
     type: PARAGRAPH,
     attrs: {
       id: '',
-      style: atEnd && heading ? 'body' : style,
+      // The Title is one box (editing.md "The Title and the writing"): what Enter splits off it is writing.
+      style: style === 'title' || (atEnd && heading) ? 'body' : style,
       align: textAttr(node.attrs, 'align'),
     },
   };
@@ -76,6 +77,17 @@ export const enter: Command = (state, dispatch) => {
       return true;
     }
   }
+  // Enter at the start of a named Title goes to the writing, as Tab does: splitting there would leave the page
+  // unnamed and move its name into the writing.
+  if (
+    empty &&
+    node.type === PARAGRAPH &&
+    node.attrs.style === 'title' &&
+    pos === 0 &&
+    $from.parentOffset === 0 &&
+    node.content.size > 0
+  )
+    return tabFromTitle(state, dispatch);
   if (empty && node.content.size === 0) {
     if (node.type === LIST) return shiftLevel(-1)(state, dispatch);
     if (node.type === PARAGRAPH && node.attrs.style === 'quote')
