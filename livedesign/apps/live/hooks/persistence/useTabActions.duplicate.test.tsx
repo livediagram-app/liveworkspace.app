@@ -40,7 +40,7 @@ describe('duplicating a tab', () => {
     expect([...name]).toHaveLength(NAME_MAX_LENGTH);
     const copy = duplicate({ id: 't1', name, elements: [] });
     expect([...copy.name].length).toBeLessThanOrEqual(NAME_MAX_LENGTH);
-    expect(copy.name.endsWith('…')).toBe(true);
+    expect(copy.name.endsWith('… copy')).toBe(true);
   });
 
   it("keeps an attached badge on its host's copy", () => {
