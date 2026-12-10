@@ -12,9 +12,9 @@ import { AiTextMenu } from './AiTextMenu';
 import type { AiTextSurface } from './ai-text-surface';
 import { useAiTextAction } from './useAiTextAction';
 
-/** The width the panel takes: the menu's, a card's (an article's shows the words, so wider). */
+/** The width the panel takes: the menu's, a card's (wide enough for its four buttons on one line). */
 export const AI_TEXT_MENU_WIDTH = 264;
-export const AI_TEXT_CARD_WIDTH = { inPlace: 320, inCard: 360 } as const;
+export const AI_TEXT_CARD_WIDTH = 360;
 
 export function AiTextPanel<P>({
   surface,
@@ -44,11 +44,7 @@ export function AiTextPanel<P>({
   return (
     <div
       style={{
-        width: fluid
-          ? '100%'
-          : surface.inPlace
-            ? AI_TEXT_CARD_WIDTH.inPlace
-            : AI_TEXT_CARD_WIDTH.inCard,
+        width: fluid ? '100%' : AI_TEXT_CARD_WIDTH,
         maxWidth: 'calc(100vw - 16px)',
       }}
     >

@@ -131,8 +131,8 @@ no new dependency).
 
 The AI button: `h-9` (page toolbar) or `h-8` (label toolbar), the sparkle and "AI", the toolbar's rest, hover,
 pressed and focus looks. The menu: 264 px wide, the prompt field (h-9, rounded), rows as the toolbar's menus
-(`MenuRow` look), a ▸ row opening its pane with Back, the source line under a hairline. The card: 320 px (a label)
-or 360 px (an article), a title line ("AI Suggestion", the action's name), the new words (an article's or a note
+(`MenuRow` look), a ▸ row opening its pane with Back, the source line under a hairline. The card: 360 px (its four
+buttons on one line), a title line ("AI Suggestion", the action's name), the new words (an article's or a note
 card's) in a scroll box up to 240 px, the overflow note, then Discard, Try Again and Accept (primary) at its foot;
 "Writing…" with a spinner and Cancel while it works; the refusal in its fixed words with Try Again.
 

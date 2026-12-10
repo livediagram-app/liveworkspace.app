@@ -96,8 +96,11 @@ export function useLabelSuggestion({
       paint(shown);
       editable(false);
       mark(start, start + length);
+      // The editor grows with its words; the box it sits in (its session wrapper) is the element's.
       const el = editorRef.current;
-      return { overflows: !!el && el.scrollHeight > el.clientHeight + 1 };
+      const over = (n: HTMLElement | null | undefined) =>
+        !!n && n.scrollHeight > n.clientHeight + 1;
+      return { overflows: over(el) || over(el?.parentElement) };
     },
     showOriginal: (on) => {
       const p = previewRef.current;

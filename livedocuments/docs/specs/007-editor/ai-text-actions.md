@@ -31,8 +31,9 @@ One **AI** button, the sparkle and the word, on the bar that formats the selecte
 ## The menu
 
 A menu hung under the button, as the bar's other menus are (kept inside the screen on a phone); on a slide's or a page's
-label it hangs on the side of the bar away from the words, so the card never covers the suggestion; on a note card it
-opens inside the card, under its header:
+label it hangs on the side of the bar away from the words, so the card never covers the suggestion (the menu, taller,
+drops under the bar when it would run under the editor's top bar); on a note card it opens inside the card, under its
+header:
 
 1. **A free prompt** at its top: a field, "Tell AI what to do…", up to 300 characters, Enter sends it.
 2. **Rewrite**: the same meaning, said better.

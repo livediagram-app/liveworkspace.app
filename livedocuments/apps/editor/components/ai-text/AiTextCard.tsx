@@ -12,9 +12,9 @@ import { AI_TEXT_WORDS, choiceLabel } from './ai-text-words';
 import type { AiTextState } from './useAiTextAction';
 
 const QUIET =
-  'inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-slate-800';
+  'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-slate-800';
 const PRIMARY =
-  'inline-flex h-8 cursor-pointer items-center justify-center rounded-md bg-brand-700 px-3 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-brand-600 dark:hover:bg-brand-500';
+  'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-brand-700 px-3 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-brand-600 dark:hover:bg-brand-500';
 
 const keepPress = (e: React.MouseEvent) => e.preventDefault();
 
