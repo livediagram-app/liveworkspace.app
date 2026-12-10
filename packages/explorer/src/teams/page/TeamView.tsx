@@ -8,7 +8,7 @@
 // which owns the lists and loads the log's code only when it is opened.
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { useAssetKinds, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
+import { useAssetKinds, useFilesCount, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
 import type { SpaceTab } from '../../explorer/space-tabs/space';
 import { HoverCard, PictureDisc } from '@liveworkspace/ui';
@@ -84,6 +84,7 @@ export function TeamView({
     (tab === 'brand' && !brand)
       ? DEFAULT_TEAM_TAB
       : tab;
+  const files = useFilesCount(space, shown, filesCount);
   const go = (next: SpaceTab) => {
     if (next !== shown && !onTab(next)) goSpaceTab(next);
   };
@@ -116,7 +117,7 @@ export function TeamView({
           ...(actions.admin ? (['audit'] as const) : []),
         ]}
         current={shown}
-        counts={{ files: filesCount, people: details.members.length }}
+        counts={{ files, people: details.members.length }}
         onTab={go}
       />
       <div role="tabpanel" aria-labelledby={`space-tab-${shown}`} id={`space-panel-${shown}`}>

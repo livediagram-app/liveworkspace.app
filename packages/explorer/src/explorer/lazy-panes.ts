@@ -59,6 +59,13 @@ export const DetailsView = lazyPanel(
   { fallback: SkeletonRows },
 );
 
+/** My Work's Usage tab (`/explorer/usage`, Work Tracker 1633): the usage list stays out of the first load. */
+export const MyWorkUsage = lazyPanel(
+  'my-work-usage',
+  () => import('./space-tabs/MyWorkUsage').then((m) => m.MyWorkUsage),
+  { fallback: SkeletonRows },
+);
+
 /** The phone's sidebar drawer, opened from the sections bar: only a phone's tap draws it. */
 export const SectionsDrawer = lazyPanel('sections-drawer', () =>
   import('./SectionsDrawer').then((m) => m.SectionsDrawer),
@@ -76,6 +83,7 @@ const PANES = [
   ArchivedIntro,
   DetailsView,
   SectionsDrawer,
+  MyWorkUsage,
   SpaceHead,
   LensBar,
   FilteredEmpty,

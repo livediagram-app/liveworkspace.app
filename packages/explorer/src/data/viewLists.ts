@@ -95,6 +95,7 @@ export function viewList(
     case 'shape-libraries':
     case 'walkthroughs':
     case 'offline':
+    case 'usage':
       return null;
     case 'all':
       // With a lens: every item of mine, at any depth.

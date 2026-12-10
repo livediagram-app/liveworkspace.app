@@ -98,6 +98,12 @@ describe('Offline, Details and the lens’s chips', () => {
     // The Trash's view and Archived's band (Work Tracker 1492) pushed /explorer over its budget as static imports.
     expect(importsOf('explorer/TrashPane')).toEqual([]);
     expect(importsOf('explorer/ShelfIntro')).toEqual([join(src, 'explorer/TrashPane.tsx')]);
+    // My Work's Usage tab and the usage card (Work Tracker 1633): only the two Usage tabs' own chunks draw the card.
+    expect(importsOf('explorer/space-tabs/MyWorkUsage')).toEqual([]);
+    expect(importsOf('explorer/space-tabs/UsageCard').sort()).toEqual([
+      join(src, 'explorer/space-tabs/MyWorkUsage.tsx'),
+      join(src, 'teams/page/TeamUsage.tsx'),
+    ]);
   });
 
   it('each loads from its own chunk', () => {
@@ -106,6 +112,7 @@ describe('Offline, Details and the lens’s chips', () => {
     expect(read('lazy-panes.ts')).toContain("import('./ThisBrowserPane')");
     expect(read('lazy-panes.ts')).toContain("import('./TrashPane')");
     expect(read('lazy-panes.ts')).toContain("import('./ShelfIntro')");
+    expect(read('lazy-panes.ts')).toContain("import('./space-tabs/MyWorkUsage')");
   });
 
   it('the guard sees a static import', () => {
