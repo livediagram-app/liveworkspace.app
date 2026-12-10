@@ -208,7 +208,12 @@ export function BrandCard() {
               setApplied(null);
               door.undo();
             }}
-            className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold underline-offset-2 hover:underline"
+            // A real button, outlined in the kit's dark ink as drawn, not a bare word under the switch.
+            className="cursor-pointer rounded-lg border px-3 py-2 text-sm font-semibold transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              borderColor: `color-mix(in srgb, ${inks.dark} 25%, transparent)`,
+              outlineColor: inks.primary,
+            }}
           >
             Undo
           </button>

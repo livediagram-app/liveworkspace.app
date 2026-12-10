@@ -139,7 +139,7 @@ export function BrandKitView({
             </div>
             {team ? (
               <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                Admins edit · everyone uses
+                <span className="text-optical-line">Admins edit · everyone uses</span>
               </span>
             ) : null}
           </div>

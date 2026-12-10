@@ -373,13 +373,14 @@ function ColourTile({
           </option>
         ))}
       </Select>
-      <div className="flex items-center gap-1">
+      {/* Wraps on a narrow tile (a phone's two columns), so the hex keeps all seven characters. */}
+      <div className="flex flex-wrap items-center gap-1">
         <label htmlFor={hexId} className="sr-only">
           {`${colour.name || 'Colour'} hex`}
         </label>
         <input
           id={hexId}
-          className={`${INPUT} min-w-0 flex-1 px-2 py-1 font-mono text-xs uppercase`}
+          className={`${INPUT} min-w-[5rem] flex-1 px-2 py-1 font-mono text-xs uppercase`}
           value={typed}
           aria-invalid={bad || undefined}
           spellCheck={false}
