@@ -48,17 +48,29 @@ first: what the Explorer's welcome and the marketing gallery lead with.
 
 ## The project's name
 
-- A template picked on Start Planning names the **project** after itself too, as /new names a project after the
-  template it is made from: "Untitled Kanban Board", a blank naming what it makes, no template "Untitled project"
-  (`untitledNameForTemplate`).
-- Only while the project still has a default name: one of those untitled names (`isDefaultProjectName`, any
-  template's, or the legacy "Untitled diagram"). A name someone gave it, or the first element's label the editor
-  named it after ([Name length](../006-project/name-length.md)), is kept.
+A new plan is named after what it is, so plans can be told apart in the Explorer at a glance (Work Tracker 1645): never
+"Untitled" in front of a template's name, and never the same default name twice in a row.
+
+- **A template names it after itself**, on /new, in a workspace frame's create in place and when picked on Start
+  Planning: "Kanban Board", "Hiring Pipeline", "Sprint Board", a blank naming what it makes ("Spreadsheet", not "Blank
+  Spreadsheet"), no template or Blank "Untitled plan" (`defaultNameForTemplate`).
+- **A blank plan takes a name from its first board or card**: a board, sheet, form, dashboard or visualisation picked
+  for its first tab on Start Planning names it after the title that tab takes ("Bug Tracker", "Gantt Chart"), read
+  once the tab has changed (`usePlanStartProjectName`); otherwise the first card given a title in the session names it
+  after that title ("Launch the site", cut to the [name length](../006-project/name-length.md),
+  `useFirstCardProjectName`). The first element's label still names a blank canvas plan, as livediagram names a tab
+  after its first label.
+- **Numbered, never twice the same.** A default name already worn by a recent plan of this browser's (one it named in
+  the last 30 days, `recent-plan-names.ts`, or one of its Offline plans) gets the next free number: "Sprint Board",
+  then "Sprint Board 2", "Untitled plan 2". The plan being named never counts against itself.
+- **Only while the plan still has a default name**: "Untitled plan" (numbered or not), a template's name (numbered or
+  not), the "Untitled <template>" names plans were given before (`isDefaultProjectName`), or the legacy "Untitled
+  project" and "Untitled diagram". A name someone gave it, or the first element's label the editor named it after, is
+  kept. A name typed in the editor's rename is marked as the person's in this browser (`markNamedByPerson`), so it is
+  never replaced even when it reads like a default one ("Sprint Board").
 - Only for the project's **first** tab: a template filling a later tab names that tab, not the project.
-- **Start Planning's own picks name it too**: a board preset, a sheet start, a form, a dashboard layout or a
-  visualisation picked for the first tab names a still-untitled project after the title that tab takes ("Untitled
-  Bug Tracker", "Untitled Gantt Chart"), read once the tab has changed (`usePlanStartProjectName`). Only a change seen in the
-  session counts (opening a project on a Plan tab is not a start), only for someone who can edit, and a name the
-  start gave the project itself (a template's) is kept.
+- Start Planning's picks and the first card name it only from a change seen in the session (opening a project on a
+  Plan tab, or with cards, is not a start), only for someone who can edit, and a name the start gave the project
+  itself (a template's) is kept.
 - It is the project's name like any other: saved with it, shown in the header and the Explorer at once, and changed
   by renaming. No telemetry: it is not a person's rename.
