@@ -61,12 +61,12 @@ function Tile({
   onPick: (alt: boolean) => void;
 }) {
   return (
-    <HoverCard title={adjustmentName(id)} description={ADJUST_LINES[id]}>
+    <HoverCard block title={adjustmentName(id)} description={ADJUST_LINES[id]}>
       <button
         type="button"
         aria-label={adjustmentName(id)}
         onClick={(e) => onPick(e.altKey)}
-        className="group flex min-w-0 flex-col gap-1.5 rounded-xl p-1 text-left ring-1 ring-transparent transition hover:bg-slate-50 hover:ring-slate-200 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800/70 dark:hover:ring-slate-700"
+        className="group flex w-full min-w-0 flex-col gap-1.5 rounded-xl p-1 text-left ring-1 ring-transparent transition hover:bg-slate-50 hover:ring-slate-200 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800/70 dark:hover:ring-slate-700"
       >
         <span
           aria-hidden
@@ -100,7 +100,9 @@ function Tiles({ photo, previews }: { photo: PhotoEditorView; previews: AdjustPr
     <div className="flex flex-col gap-3 px-3 pb-2" data-photo-adjust="">
       {ADJUST_SECTIONS.map((section) => (
         <FlyoutSection key={section.title} title={section.title}>
-          <div className="grid grid-cols-3 gap-1.5">
+          {/* minmax(0, 1fr): a long name (Brightness/Contrast) truncates in its own third rather than widening
+              its column, so every tile in the grid is the same size. */}
+          <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-1.5">
             {section.ids
               .filter((id) => LAYER_ADJUSTMENT_IDS.includes(id))
               .map((id) => (
