@@ -13,6 +13,7 @@
 // inline version used). The page owns the open/closed state + the
 // handlers; this component only decides which items to show.
 
+import { SendToMenuRow } from '@liveworkspace/workbench/components/send-to/SendToMenuRow';
 import {
   onMouseHover,
   useRevertOnUnmount,
@@ -380,6 +381,11 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             icon={<ResourcesMenuGlyph />}
             onOpen={() => props.onOpenResources(target.id)}
           />
+        ) : null}
+        {/* Send To (liveworkspace/docs/specs/004-index/send-to.md "Where it is"): a plan, a knowledge base, a slide
+            deck or an infographic, in the collaboration group right after Resources. */}
+        {showCollaborateGroup && isBoxed(target) ? (
+          <SendToMenuRow ask={() => ({ elements: [target] })} onClose={onClose} />
         ) : null}
       </ContextMenu>
     );

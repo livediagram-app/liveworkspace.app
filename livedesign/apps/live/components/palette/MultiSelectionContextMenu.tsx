@@ -1,3 +1,4 @@
+import { SendToMenuRow } from '@liveworkspace/workbench/components/send-to/SendToMenuRow';
 import { lucidePackage } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livedesign/ui';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
@@ -538,6 +539,9 @@ export function MultiSelectionContextMenu({
           </>
         );
       })()}
+      {/* Send To (liveworkspace/docs/specs/004-index/send-to.md "Where it is"): the selection menu's last row, in a group
+          of its own. */}
+      <SendToMenuRow ask={() => ({ elements: props.selectionElements })} onClose={onClose} group />
     </ContextMenu>
   );
 }

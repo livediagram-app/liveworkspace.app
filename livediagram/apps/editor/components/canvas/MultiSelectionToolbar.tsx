@@ -1,10 +1,8 @@
 import type { Element } from '@livediagram/document';
 import { SparkleIcon } from '@liveworkspace/ui';
-import { SelectionSendToPlanButton } from '@/components/plan-cards/SelectionSendToPlanButton';
-import { SendToKnowledgeButton } from '@liveworkspace/workbench/components/send-to-knowledge/SendToKnowledgeButton';
-import { canSendKnowledgeHere } from '@liveworkspace/workbench/components/send-to-knowledge/send-to-knowledge-entry';
-import { canSendElements } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
-import { captureSelected } from '@/lib/knowledge-send';
+import { SendToButton } from '@liveworkspace/workbench/components/send-to/SendToButton';
+import { canSendToHere } from '@liveworkspace/workbench/components/send-to/send-to-entry';
+import { sendToAsk } from '@/lib/send-to-ask';
 import {
   DuplicateIcon,
   EllipsisIcon,
@@ -22,8 +20,8 @@ import {
 } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
 
 type MultiSelectionToolbarProps = {
-  // A read-only session's (Participant, Viewer) toolbar: only the sends, as its single popover holds
-  // (docs/specs/013-workspace/make-plan-cards.md "Who sees what"). Nothing that edits, locks or deletes.
+  // A read-only session's (Participant, Viewer) toolbar: only Send To, as its single popover holds
+  // (liveworkspace/docs/specs/004-index/send-to.md "Where it is"). Nothing that edits, locks or deletes.
   readOnly?: boolean;
   // True when EVERY member is locked. The Lock button reads as Unlock only then, since a click unlocks only a
   // fully locked selection (anything unlocked, and it locks them all). Delete protects locked members and
@@ -49,9 +47,8 @@ type MultiSelectionToolbarProps = {
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
 };
 
-/** Whether the toolbar has anything to offer: always for an editing session; read-only, only while a send applies. */
-export const multiToolbarActs = (readOnly: boolean, selected: readonly Element[]): boolean =>
-  !readOnly || canSendElements(selected) || canSendKnowledgeHere();
+/** Whether the toolbar has anything to offer: always for an editing session; read-only, only while Send To is. */
+export const multiToolbarActs = (readOnly: boolean): boolean => !readOnly || canSendToHere();
 
 // The marquee multi-selection action buttons. Rendered bare (no shell) so the
 // caller can host them in a FloatingToolbar that floats over the selection
@@ -74,15 +71,7 @@ export function MultiSelectionToolbar({
   // alone leaves a stray divider when the funnel button self-hides.
   const filterable = !!onFilter && buildFilterGroups(selectedElements).length >= 2;
   if (readOnly)
-    return (
-      <>
-        <SelectionSendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
-        <SendToKnowledgeButton
-          capture={() => captureSelected(selectedElements.map((el) => el.id))}
-          className={TOOLBAR_BTN}
-        />
-      </>
-    );
+    return <SendToButton ask={() => sendToAsk(selectedElements)} className={TOOLBAR_BTN} />;
   return (
     <>
       {onOpenContextMenu ? (
@@ -153,11 +142,6 @@ export function MultiSelectionToolbar({
           </button>
         </HoverCard>
       ) : null}
-      <SelectionSendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
-      <SendToKnowledgeButton
-        capture={() => captureSelected(selectedElements.map((el) => el.id))}
-        className={TOOLBAR_BTN}
-      />
       <HoverCard title="Export" description="Export just these elements.">
         <button
           type="button"

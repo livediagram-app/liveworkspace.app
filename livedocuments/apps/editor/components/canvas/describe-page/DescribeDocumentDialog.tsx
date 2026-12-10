@@ -90,6 +90,8 @@ export function DescribeDocumentDialog({
   showLook,
   room,
   switcher = null,
+  prompt: opening = '',
+  auto = false,
   onClose,
 }: {
   kind: DocumentDraftKind;
@@ -99,11 +101,14 @@ export function DescribeDocumentDialog({
   // How many more pages the tab holds: a longer outline cannot be built.
   room: number;
   switcher?: ReactNode;
+  // The words it opens with (another app's Send To); and `auto`, Make Outline then Build without a press.
+  prompt?: string;
+  auto?: boolean;
   onClose: () => void;
 }) {
   const words = DESCRIBE_DOCUMENT_WORDS[kind];
   const [step, setStep] = useState<Step>('describe');
-  const [text, setText] = useState('');
+  const [text, setText] = useState(opening);
   const [pages, setPages] = useState<number | null>(null);
   const [audience, setAudience] = useState('');
   const [tone, setTone] = useState<DocumentDraftTone>('auto');
@@ -253,6 +258,21 @@ export function DescribeDocumentDialog({
     if (step === 'build') return;
     close();
   };
+
+  // A send runs without a press (describe-a-document.md "Another app's Send To"): Make Outline as it opens, then Build
+  // once, as soon as the outline is in. A refusal or a Cancel leaves it on the step it reached, as a press would.
+  const autoBuild = useRef(auto);
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- a send's run, asked once from outside
+    if (auto) void makeOutline();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the open, once
+  }, []);
+  useEffect(() => {
+    if (!autoBuild.current || step !== 'outline' || !outline) return;
+    autoBuild.current = false;
+    void runBuild();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, when the outline is in
+  }, [step, outline]);
 
   const built = outline ? builtOutline(outline) : null;
   const rows = built ? built.rows.length : 0;

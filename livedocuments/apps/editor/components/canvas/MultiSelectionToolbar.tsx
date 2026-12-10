@@ -1,5 +1,5 @@
 import type { Element } from '@livedocuments/document';
-import { SendToPlanButton } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanButton';
+import { SendToButton } from '@liveworkspace/workbench/components/send-to/SendToButton';
 import {
   DuplicateIcon,
   EllipsisIcon,
@@ -112,7 +112,11 @@ export function MultiSelectionToolbar({
           decide whether these elements can still be touched, and locking is
           what makes the Delete beside it refuse. A divider between them read
           as Lock belonging with Export, which it does not. */}
-      <SendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
+      {/* Send To (liveworkspace/docs/specs/004-index/send-to.md "Where it is"): a read-only session's way to another
+          app, the one without the element menu; an Editor's is that menu's Send To. */}
+      {onOpenContextMenu ? null : (
+        <SendToButton ask={() => ({ elements: selectedElements })} className={TOOLBAR_BTN} />
+      )}
       <HoverCard title="Export" description="Export just these elements.">
         <button
           type="button"

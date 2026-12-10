@@ -10,6 +10,7 @@ import { drainAssistantNotices, handleAssistantRevoked } from './assistant-notic
 import { handleAccessRequests } from './access-requests';
 import { handleApproval } from './approvals';
 import { handleNewPlanForSend, handlePlanSends } from './plan-sends';
+import { handleDocumentSends } from './document-sends';
 import { handlePlanDiagramRoutes } from './plan-diagrams';
 import { handleDiagramSends, readDiagramSends } from './diagram-sends';
 import { handleKnowledgeSends, readKnowledgeSends } from './knowledge-sends';
@@ -95,6 +96,8 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   kits: handleKits,
   // Send to Plan's New Plan (plan-sends.ts).
   'plan-sends': handleNewPlanForSend,
+  // Send to Slide Deck and Infographic's new document (document-sends.ts).
+  'document-sends': handleDocumentSends,
   // Send to Diagram's new diagram (diagram-sends.ts).
   'diagram-sends': handleDiagramSends,
   // Send to Knowledge Base's section (knowledge-sends.ts).
@@ -263,6 +266,7 @@ const routeLabel = createApiRouteLabel(
     'access-requests',
     'decline',
     'plan-sends',
+    'document-sends',
     'knowledge-sends',
     'sections',
     'outline',

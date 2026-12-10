@@ -22,6 +22,7 @@ import {
   lucideStarHalf,
   lucideUsers,
   lucideSend,
+  lucideShare2,
 } from '@liveworkspace/icons/lucide';
 import { Prims, Glyph as UiGlyph } from '@livedocuments/ui';
 import type { ReactNode } from 'react';
@@ -290,6 +291,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   comments: (
     <Glyph>
       <path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-6.4A8 8 0 1121 12z" />
+    </Glyph>
+  ),
+  // One selection branching to several apps: Send To (liveworkspace/docs/specs/004-index/send-to.md).
+  'send-to': (
+    <Glyph>
+      <Prims prims={lucideShare2} />
     </Glyph>
   ),
   // A card going off to a plan: Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md).

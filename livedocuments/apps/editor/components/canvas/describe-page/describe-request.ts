@@ -1,14 +1,33 @@
 // The one ask to open Describe from outside Contents (docs/specs/007-editor/describe-a-document.md "Where it starts";
 // describe-a-page.md "A guest"): a start tile's, made as its blank page lands, or a guest's sign-in coming back
 // (`?describe=page|document&describePage=<id>`), read from the address once and taken out of it so a refresh does
-// not open it again. DescribeRequestHost takes it and draws the dialog. A tiny store, so the start (which unmounts as
-// its page lands) and the host never meet.
+// not open it again; or another app's Send To (`#send=<outline>`, liveworkspace/docs/specs/004-index/send-to.md), read
+// and taken out the same way. DescribeRequestHost takes it and draws the dialog. A tiny store, so the start (which
+// unmounts as its page lands) and the host never meet.
 import { useSyncExternalStore } from 'react';
 import type { PageKind } from '@livedocuments/document';
+import {
+  readDocumentSendFragment,
+  withoutDocumentSend,
+  type DocumentSendKind,
+} from '@liveworkspace/index-client';
 
 export type DescribeScope = 'page' | 'document';
-// `kind`: a start tile's, whose blank page of that kind is landing; the ask waits for it.
-export type DescribeAsk = { scope: DescribeScope; pageId?: string; kind?: PageKind };
+// `kind`: a start tile's or a send's, whose blank page of that kind is landing; the ask waits for it.
+// `prompt` and `auto`: a send's words, and the dialog runs Make Outline then Build without a press.
+export type DescribeAsk = {
+  scope: DescribeScope;
+  pageId?: string;
+  kind?: PageKind;
+  prompt?: string;
+  auto?: boolean;
+};
+
+// The page a send's document holds: a deck's slide, an infographic's own.
+const SEND_PAGE_KIND: Record<DocumentSendKind, PageKind> = {
+  slides: 'slide',
+  infographic: 'infographic',
+};
 
 export const DESCRIBE_PARAM = 'describe';
 export const DESCRIBE_PAGE_PARAM = 'describePage';
@@ -77,13 +96,22 @@ export function describeSignInHref(
   return signIn(`${location.pathname}?${search.toString()}${location.hash}`);
 }
 
+/** A send's ask in an address's fragment (describe-a-document.md "Another app's Send To"), or null. */
+export function sendAskIn(hash: string): DescribeAsk | null {
+  const send = readDocumentSendFragment(hash);
+  if (!send) return null;
+  return { scope: 'document', kind: SEND_PAGE_KIND[send.kind], prompt: send.prompt, auto: true };
+}
+
 /** Reads the address's ask, once, into the store, and takes it out of the address. */
 export function adoptDescribeAskFromAddress(): void {
-  const ask = describeAskIn(window.location.search);
-  if (!ask) return;
+  // A send's fragment goes whether or not it reads, so a refresh never asks again.
+  const ask = sendAskIn(window.location.hash) ?? describeAskIn(window.location.search);
+  const cleaned = withoutDocumentSend(window.location.href);
   // null, not history.state: Next copies its own state across, and skips a change handed its own back.
-  window.history.replaceState(null, '', withoutDescribeAsk(window.location.href));
-  requestDescribe(ask);
+  if (ask) window.history.replaceState(null, '', withoutDescribeAsk(cleaned));
+  else if (cleaned !== window.location.href) window.history.replaceState(null, '', cleaned);
+  if (ask) requestDescribe(ask);
 }
 
 /** For tests: nothing waiting. */

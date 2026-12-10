@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 import {
-  canSendElements,
-  sendElements,
-} from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
+  canSendToHere,
+  openSendTo,
+} from '@liveworkspace/workbench/components/send-to/send-to-entry';
 import { useCommentBadges } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
 import { useViewportOf } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
@@ -189,10 +189,11 @@ export function CanvasSelectionToolbars({
                 ? () => onOpenComments(selected.id)
                 : undefined
             }
-            // Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): a read-only session's way in; an Editor's is the element menu.
-            onSendToPlan={
-              readOnly && selected && canSendElements([selected])
-                ? () => sendElements([selected])
+            // Send To (liveworkspace/docs/specs/004-index/send-to.md): a read-only session's way to a plan, a deck or
+            // an infographic; an Editor's is the element menu.
+            onSendTo={
+              readOnly && selected && canSendToHere()
+                ? () => openSendTo({ elements: [selected] })
                 : undefined
             }
             commentsReadOnly={!props.takePart}

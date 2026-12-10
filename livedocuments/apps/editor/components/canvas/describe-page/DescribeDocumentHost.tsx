@@ -50,6 +50,8 @@ export function DescribeDocumentHost({
   switcher,
   blank,
   after,
+  prompt,
+  auto = false,
   onClose,
   onMade,
 }: {
@@ -60,6 +62,9 @@ export function DescribeDocumentHost({
   blank: boolean;
   // The page the pages go after, when the opener names it (a sign-in's return).
   after?: string;
+  // Another app's Send To: the words to open with, and whether to run Make Outline then Build without a press.
+  prompt?: string;
+  auto?: boolean;
   onClose: () => void;
   onMade?: () => void;
 }) {
@@ -149,6 +154,7 @@ export function DescribeDocumentHost({
       room={roomFor(kind, view.pages.length, blank)}
       switcher={switcher}
       onClose={onClose}
+      {...(prompt ? { prompt, auto } : {})}
     />
   );
 }

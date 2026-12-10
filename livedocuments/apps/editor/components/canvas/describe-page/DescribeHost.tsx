@@ -53,6 +53,8 @@ export function DescribeHost({
   scope: asked,
   pageId,
   fromStart = false,
+  prompt,
+  auto = false,
   onClose,
   onMade,
 }: {
@@ -64,8 +66,11 @@ export function DescribeHost({
   scope?: DescribeScope;
   // The page here when the opener left (a sign-in's return): the pages go after it.
   pageId?: string;
-  // Opened by a start tile, which counted the open itself.
+  // Opened by a start tile or another app's Send To, which counted the open itself.
   fromStart?: boolean;
+  // Another app's Send To: the words the dialog opens with, and whether it runs without a press.
+  prompt?: string;
+  auto?: boolean;
   onClose: () => void;
   onMade?: () => void;
 }) {
@@ -95,6 +100,7 @@ export function DescribeHost({
         switcher={switcher}
         blank={tabIsBlank(view, kind)}
         onClose={onClose}
+        {...(prompt ? { prompt, auto } : {})}
         {...(pageId ? { after: pageId } : {})}
         {...(onMade ? { onMade } : {})}
       />
