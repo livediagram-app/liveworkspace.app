@@ -6,10 +6,11 @@ livediagram's own.
 
 ## What it sends
 
-- **A sticky or a shape with text**: the element menu's **Resources** category, **Send to Plan** ("A card in one of
-  your plans"), below Add Note; for a Participant or a Viewer, whose session has no element menu, a **Send to Plan**
-  button on the selection toolbar beside Comments. The words are the element's label.
-- **A selection of several**: the selection's toolbar, **Send to Plan**. With two or more shapes or stickies with words
+- **A sticky or a shape with text**: the element menu's **Send To** row, its **Plan** tile ([Send To](../../../../liveworkspace/docs/specs/004-index/send-to.md)); for a
+  Participant or a Viewer, whose session has no element menu, the **Send To** button on the selection toolbar beside
+  Comments. The words are the element's label.
+- **A selection of several**: the selection menu's **Send To** (for a Participant or a Viewer, the multi-selection
+  toolbar's **Send To** button), its **Plan** tile. With two or more shapes or stickies with words
   it opens [Make Plan Cards](make-plan-cards.md)' preview read from the selection (arrows become Blocked By, lanes and
   dates count, earlier cards update), which offers One Card Each or One Card with a Checklist (Work Tracker 1594): one
   entry, not two. A selection with fewer (one shape beside a text or an arrow, words only in texts and arrows) opens the
@@ -33,9 +34,9 @@ keys.
 
 | Role                             | Entry                                                              | Chips |
 | -------------------------------- | ------------------------------------------------------------------ | ----- |
-| Editor                           | Element menu (Resources), the selection toolbar, a thread's header | Yes   |
-| Participant                      | Selection toolbar, a thread's header                               | Yes   |
-| Viewer                           | Selection toolbar, a thread's header                               | Yes   |
+| Editor                           | Send To in the element menu and the selection menu, a thread's header | Yes   |
+| Participant                      | Send To on the selection toolbars, a thread's header                  | Yes   |
+| Viewer                           | Send To on the selection toolbars, a thread's header                  | Yes   |
 | Guest, Offline, embed, Community | None (the platform's "Who may send")                               | No    |
 
 A send needs only read access here: what decides is the person's Edit on the plan they pick, which the picker and the

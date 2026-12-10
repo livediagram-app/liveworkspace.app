@@ -6,10 +6,10 @@ section, the chips' rules and the limits are the platform's; this file says only
 
 ## What it sends
 
-- **A selection of several**: the selection's toolbar, **Send to Knowledge Base** right after Send to Plan.
-- **One element**: the selection toolbar's **Send to Knowledge Base** beside Send to Plan (every role), and the element
-  menu's **Resources** category, right after Send to Plan, for an Editor: its tile is titled **Knowledge Base**, short
-  enough to fit whole.
+- **A selection of several**: the **Knowledge Base** tile of [Send To](../../../../liveworkspace/docs/specs/004-index/send-to.md),
+  from the selection menu (an Editor) or the multi-selection toolbar's **Send To** button (a Participant or a Viewer).
+- **One element**: the same tile, from the element menu's **Send To** row (an Editor) or the selection toolbar's
+  **Send To** button (a Participant or a Viewer).
 - A selection with nothing in it to document (no words, no frame, no arrow) still sends: its picture and the list of
   what it holds ("A rectangle", "An arrow").
 
@@ -56,9 +56,9 @@ reader who can open the knowledgebase sees it.
 
 | Role                             | Entry                                                | Chips |
 | -------------------------------- | ---------------------------------------------------- | ----- |
-| Editor                           | The selection toolbars, the element menu (Resources) | Yes   |
-| Participant                      | The selection toolbars                               | Yes   |
-| Viewer                           | The selection toolbars                               | Yes   |
+| Editor                           | Send To in the element menu and the selection menu   | Yes   |
+| Participant                      | Send To on the selection toolbars                    | Yes   |
+| Viewer                           | Send To on the selection toolbars                    | Yes   |
 | Guest, Offline, embed, Community | None (the platform's "Who may send")                 | No    |
 
 A send needs only read access here: what decides is the person's Edit on the knowledgebase they pick, which the

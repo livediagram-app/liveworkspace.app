@@ -30,6 +30,14 @@ talk's points are what a deck's speaker notes hold.
   two-way switch under its title: **One Slide** (One Page, One Section) and **Whole Deck** (Whole Infographic, Whole
   Article). It opens on the whole document when the tab holds only its one blank page, else on one page. A
   flashcard tab has no switch.
+- **Another app's Send To.** A canvas selection sent to a Slide Deck or an Infographic from another app
+  ([send-to.md](../../../../liveworkspace/docs/specs/004-index/send-to.md)) arrives as a new document of the
+  person's own on its one blank page, its address fragment (`#send=`) holding the selection's outline. The editor
+  reads the fragment once, takes it out of the address, and opens this dialog on the whole document with the outline
+  as its words; it then runs without a press: Make Outline, then Build as soon as the outline is in. The Build step
+  is the progress, and its Cancel stops the build as always (back to the Outline, the pages made so far kept). A
+  fragment that does not read (an old version, a kind this tab is not, no words) opens nothing. The same rules
+  hold: an Editor signed in, so a guest who opens the link gets the sign-in gate.
 
 ## Who
 
