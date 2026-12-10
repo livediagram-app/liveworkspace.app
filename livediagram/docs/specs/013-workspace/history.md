@@ -103,6 +103,12 @@ at a time with `itemHistory(itemId, { limit, cursor })`.
   ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "In History"). A day's heading counts
   them ("4 events · 1 snapshot"); a filter chip leaves them out, **All** brings them back; snapshots on an item with no
   events yet show in place of the empty state.
+- **Changes on the rail, and Compare** (Work Tracker 1637, [Compare versions](compare-versions.md)). The canvas's
+  changes (the newest agent and AI changesets, [Agent changesets](../024-agents/agent-changesets.md)) are pinned on the
+  rail at their time too, in the AI sparkle's disc: "AI Change" over the credit ("Claude for Ana"), the summary, the
+  tab's name and what it did ("3 added · 1 changed"), with **Compare**. Each snapshot's row has **Compare** beside
+  Revert. Compare opens Compare Versions on that tab, from that point to now, over History; closing it comes back
+  here.
 
 ## 4. Connections and the Audit Log
 

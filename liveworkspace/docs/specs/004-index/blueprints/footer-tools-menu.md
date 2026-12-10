@@ -81,7 +81,8 @@ row were pressed. The liveplanner hosts ask it on a sign-in return (`useAskedOpe
 FM8. Retired (owner, 2026-11-17): Clear Example Content left Tools; the palette's example tray alone offers it.
 
 FM9. History with Snapshots in it (owner, 2026-11-17). `useItemToolsRows({ app, history, signedIn, offline,
-snapshots })`,
+snapshots, usePins })`, `usePins` an optional hook the app hands for more pins on the timeline (livediagram's changes,
+Work Tracker 1637: each `{ key, at, render, counts: 'event' }`, counted among a day's events, not its snapshots),
 `snapshots` being the app's `useHistorySnapshotsHost()` (`{ useExtras, Alone }` or null; blueprint
 SN22), and Version History read from `useItemVersions()` (published by livedocuments' `useVersionHistoryInTools`).
 `historyMode({ timeline, snapshots, gated, versions })` picks, in order: `timeline` (a history host and not gated),

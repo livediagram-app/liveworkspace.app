@@ -89,7 +89,8 @@ fitted by `--budget`. Nothing selected, or a selection that could not be read, i
 it. The api serves it; a pulled file has no live selection.
 
 `diff` is computed by the CLI: it keeps the last tab it read of each document and tab, with its revision, and
-compares that copy with the current tab. The api serves no diff.
+compares that copy with the current tab. The api serves no diff. Its model, `tabChanges(before, after)`, is shared:
+the editor's [Compare versions](../013-workspace/compare-versions.md) draws the same entries on the canvas.
 
 ## Budgets
 
