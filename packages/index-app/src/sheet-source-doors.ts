@@ -7,14 +7,18 @@
 //   POST /api/internal/items/:id/source-changed   {app, itemId, sheetIds} → 202
 //   GET  /api/internal/items/:id/plan-data        → {boards, metrics, filters} (live-data.md)
 //   POST /api/internal/items/:id/plan-data        {kind: board | metric, …, watcher?} → the read
+//   POST /api/internal/items/:id/plan-records     {kind: rows | cards, …, watcher?} → the records (plan-records.md)
 
 import {
   readPlanDataAsk,
+  readPlanRecordsAsk,
   readSheetRangeAsk,
   readSourceChange,
   type PlanDataAsk,
   type PlanDataDoorListing,
   type PlanDataDoorRead,
+  type PlanRecordsAsk,
+  type PlanRecordsDoorRead,
   type SheetListing,
   type SheetRangeAsk,
   type SheetRangeDoorRead,
@@ -32,6 +36,8 @@ export type SheetRangeResult =
 export type PlanDataListResult =
   { status: 'ok'; listing: PlanDataDoorListing } | { status: 'not_found' };
 export type PlanDataResult = { status: 'ok'; read: PlanDataDoorRead } | { status: 'not_found' };
+export type PlanRecordsResult =
+  { status: 'ok'; read: PlanRecordsDoorRead } | { status: 'not_found' };
 
 export type SheetSourceHandlers = {
   // A source app's sheets, for a picker.
@@ -46,11 +52,24 @@ export type SheetSourceHandlers = {
   // now, and (`watcher`) a watch on the plan's cards. Reads only the counts.
   planDataList?: (itemId: string) => Promise<PlanDataListResult>;
   planData?: (itemId: string, ask: PlanDataAsk, watcher: string | null) => Promise<PlanDataResult>;
+  // Plan records (plan-records.md): one Sheet's rows or one Board's cards now, and (`watcher`) a watch on that Sheet or
+  // on the plan's cards. Reads only the records' values.
+  planRecords?: (
+    itemId: string,
+    ask: PlanRecordsAsk,
+    watcher: string | null,
+  ) => Promise<PlanRecordsResult>;
   // A reader app: a sheet its item draws from changed. Tells the item's open sessions; stores nothing.
   sourceChanged?: (itemId: string, change: SourceChange) => Promise<unknown>;
 };
 
-const SHEET_DOORS = new Set(['sheets', 'sheet-range', 'source-changed', 'plan-data']);
+const SHEET_DOORS = new Set([
+  'sheets',
+  'sheet-range',
+  'source-changed',
+  'plan-data',
+  'plan-records',
+]);
 
 // Whether `rest` (after `/api/internal/items/`) names one of these doors.
 export const isSheetSourceDoor = (rest: readonly string[]): boolean =>
@@ -87,6 +106,14 @@ export async function answerSheetSourceDoor(
     if (!ask) return json({ error: 'invalid_source' }, 400);
     const watcher = validId(body?.['watcher']) ? body['watcher'] : null;
     const result = await handlers.planData(id, ask, watcher);
+    return result.status === 'ok' ? json(result.read) : notFound();
+  }
+  if (door === 'plan-records' && request.method === 'POST' && handlers.planRecords) {
+    const body = await bodyOf(request);
+    const ask = readPlanRecordsAsk(body);
+    if (!ask) return json({ error: 'invalid_source' }, 400);
+    const watcher = validId(body?.['watcher']) ? body['watcher'] : null;
+    const result = await handlers.planRecords(id, ask, watcher);
     return result.status === 'ok' ? json(result.read) : notFound();
   }
   if (door === 'source-changed' && request.method === 'POST' && handlers.sourceChanged) {

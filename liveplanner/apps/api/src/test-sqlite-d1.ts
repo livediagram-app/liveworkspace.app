@@ -249,6 +249,25 @@ function testPlanRooms(
       }
       return result;
     },
+    // A shape following a Sheet row or a Board card (plan-room.ts planRecords), its watch kept likewise.
+    planRecords: async (
+      planId: string,
+      ask: import('@liveworkspace/index-client').PlanRecordsAsk,
+      watcher: string | null,
+    ) => {
+      const result = await (
+        await import('./plan-room/plan-records-source')
+      ).readPlanRecords(env, planId, ask);
+      if (result.status === 'ok' && watcher) {
+        const { SheetWatches } = await import('./plan-room/sheet-watchers');
+        new SheetWatches(nodeItemSql(sql), () => null).watch(
+          planId,
+          ask.kind === 'rows' ? ask.sheetId : 'cards',
+          watcher,
+        );
+      }
+      return result;
+    },
     hasTab: async (planId: string, tabId: string) =>
       (await import('./db/tabs')).planHasTab(env, planId, tabId),
     item: async (planId: string, itemId: string) =>

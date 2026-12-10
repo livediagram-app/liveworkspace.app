@@ -92,6 +92,8 @@ export function handleInternalItems(
       // A chart or table counting the plan's cards or showing a Dashboard metric (live-data.md), in the plan's room.
       planDataList: (id) => planRoom(env, id).planDataList(),
       planData: (id, ask, watcher) => planRoom(env, id).planData(ask, watcher),
+      // A shape in another app following a Sheet row or a Board card (plan-records.md), in the plan's room.
+      planRecords: (id, ask, watcher) => planRoom(env, id).planRecords(ask, watcher),
       // A new plan from a Drive file, as its owner's (routes/internal-file.ts).
       import: (input) => importProjectFileFor(env, input),
       // A new item from one of this app's templates, a project kit's part (internal-template.ts).

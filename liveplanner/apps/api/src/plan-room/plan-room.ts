@@ -115,6 +115,7 @@ import {
   listSheets,
   planData,
   planDataList,
+  planRecords,
   readSheetRange,
   roomSheetWatches,
   roomSentCards,
@@ -124,6 +125,7 @@ import {
 } from './plan-room-doors';
 import type {
   PlanDataAsk,
+  PlanRecordsAsk,
   PlanDiagramDoorCall,
   PlanSendDoorCall,
   SourceChange,
@@ -423,6 +425,12 @@ export class PlanRoom extends DurableObject<Env> {
 
   planData(planId: string, ask: PlanDataAsk, watcher: string | null) {
     return planData(this, planId, ask, watcher);
+  }
+
+  // A shape in another app following a Sheet row or a Board card (liveworkspace/docs/specs/004-index/plan-records.md),
+  // watching that Sheet or the plan's cards (plan-records-source.ts).
+  planRecords(planId: string, ask: PlanRecordsAsk, watcher: string | null) {
+    return planRecords(this, planId, ask, watcher);
   }
 
   // A new plan from a Drive file (routes/internal-file.ts read it): its content lands as a copy's does, and it

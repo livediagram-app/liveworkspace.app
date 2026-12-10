@@ -47,10 +47,16 @@ import type { PlanRoom } from './plan-room';
 import type {
   PlanDataListResult,
   PlanDataResult,
+  PlanRecordsResult,
   SheetListResult,
   SheetRangeResult,
 } from '@liveworkspace/index-app';
-import { PLAN_DATA_CARDS, type PlanDataAsk, type SheetRangeAsk } from '@liveworkspace/index-client';
+import {
+  PLAN_DATA_CARDS,
+  type PlanDataAsk,
+  type PlanRecordsAsk,
+  type SheetRangeAsk,
+} from '@liveworkspace/index-client';
 import { indexAppClient } from '../index-service';
 import { SheetWatches } from './sheet-watchers';
 import { SentCards } from './sent-cards';
@@ -62,6 +68,7 @@ import { planTabs } from '../routes/plan-route';
 import { readAutomationPlan } from './automations/automation-plan';
 import { listPlanSheets, readPlanSheetRange } from './sheet-source';
 import { listPlanData, readPlanData } from './plan-data-source';
+import { readPlanRecords } from './plan-records-source';
 
 export type { SheetRangeAsk };
 import { ensureSchema, noteWrite } from './plan-room-content';
@@ -523,6 +530,23 @@ export async function planData(
   room.bindPlan(planId);
   const result = await readPlanData(room.requireEnv(), planId, ask);
   if (result.status === 'ok' && watcher) room.sheetWatches.watch(planId, PLAN_DATA_CARDS, watcher);
+  return result;
+}
+
+// A shape in another app following one of this plan's Sheet rows or Board cards (liveworkspace/docs/specs/004-index/
+// plan-records.md): the Sheet's rows or the Board's cards, with a watch on that Sheet, or on the plan's cards, for the
+// item that asked (plan-records-source.ts).
+export async function planRecords(
+  room: PlanRoom,
+  planId: string,
+  ask: PlanRecordsAsk,
+  watcher: string | null,
+): Promise<PlanRecordsResult> {
+  if (room.holdsNothing()) return { status: 'not_found' };
+  room.bindPlan(planId);
+  const result = await readPlanRecords(room.requireEnv(), planId, ask);
+  if (result.status === 'ok' && watcher)
+    room.sheetWatches.watch(planId, ask.kind === 'rows' ? ask.sheetId : PLAN_DATA_CARDS, watcher);
   return result;
 }
 

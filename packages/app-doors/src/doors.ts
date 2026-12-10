@@ -1,13 +1,14 @@
 // The calls liveworkspace's services make on each app's internal doors, built once (liveworkspace/docs/specs/005-drive/
 // drive.md "Contracts > The apps", liveworkspace/docs/specs/003-accounts/data-export.md "The apps"): an item's
 // whole-item file, a tab drawn as SVG, its boards and sheets as CSV, its comment threads, a new item from a file, and
-// where an item opens, an item's indexable text (knowledge-sources.md), and a sheet source's sheets and one range of one (sheet-sources.md), and a plan's board counts and metrics (live-data.md). Each caller hands in its own origins and keys (the Drive mirror its DRIVE_KEY_<APP>, the data
+// where an item opens, an item's indexable text (knowledge-sources.md), and a sheet source's sheets and one range of one (sheet-sources.md), and a plan's board counts and metrics (live-data.md), and its rows and cards (plan-records.md). Each caller hands in its own origins and keys (the Drive mirror its DRIVE_KEY_<APP>, the data
 // export its DATA_EXPORT_KEY_<APP>), so one client serves both and each key opens only what the app lets it.
 
 import { etagVersion, type ExportTable, type ExportThread } from '@liveworkspace/index-app';
 import {
   isPlanDataDoorListing,
   isPlanDataDoorRead,
+  isPlanRecordsDoorRead,
   isSheetListing,
   isSheetRangeDoorRead,
   isKnowledgeText,
@@ -16,6 +17,8 @@ import {
   type PlanDataAsk,
   type PlanDataDoorListing,
   type PlanDataDoorRead,
+  type PlanRecordsAsk,
+  type PlanRecordsDoorRead,
   type SheetListing,
   type SheetRangeAsk,
   type SheetRangeDoorRead,
@@ -57,6 +60,12 @@ export interface AppDoors {
     itemId: string,
     ask: PlanDataAsk & { watcher?: string | null },
   ): Promise<PlanDataDoorRead>;
+  // Plan records (plan-records.md), on the same key: one Sheet's rows or one Board's cards now. Refusals as above.
+  readPlanRecords(
+    app: App,
+    itemId: string,
+    ask: PlanRecordsAsk & { watcher?: string | null },
+  ): Promise<PlanRecordsDoorRead>;
   // Knowledge sources (liveworkspace/docs/specs/004-index/knowledge-sources.md), on the app's own index key: the item's
   // indexable text under the door's caps, or null for an item the app does not have (404). Anything else, an answer
   // past the caps included, is a DoorError.
@@ -265,6 +274,27 @@ export function createAppDoors(
       }
       const read: unknown = await res.json().catch(() => null);
       if (!isPlanDataDoorRead(read)) throw new DoorError(200, `${caller}: malformed plan-data`);
+      return read;
+    },
+
+    async readPlanRecords(app, itemId, { watcher, ...ask }) {
+      const { origin, key } = door(app);
+      const res = await doFetch(
+        `${origin}/api/internal/items/${encodeURIComponent(itemId)}/plan-records`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(watcher ? { ...ask, watcher } : ask),
+          signal: AbortSignal.timeout(timeoutMs),
+        },
+      );
+      if (res.status !== 200) {
+        await res.body?.cancel();
+        throw new DoorError(res.status, `${caller}: plan-records ${res.status}`);
+      }
+      const read: unknown = await res.json().catch(() => null);
+      if (!isPlanRecordsDoorRead(read))
+        throw new DoorError(200, `${caller}: malformed plan-records`);
       return read;
     },
 
