@@ -616,11 +616,14 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. It
-  never narrows a list: every view lists every app's items, wherever the Explorer opens, and there is no switch
-  between this app's items and all of them ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
+  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. The
+  page opens on every app's items, every time, wherever the Explorer opens; the header's **Which apps** switch, just
+  before the account control, narrows every list to that app's items and back (Work Tracker 1671, one-explorer.md
+  "Which apps"). The choice lasts while the person moves between the Explorer's pages and is never kept: a reload or
+  a new tab opens on **All Apps** again. Below `lg` each side of the switch is its logo alone, so it fits a phone's
+  header ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
   Someone who came straight here (the account menu's **Explorer**, a bookmark, a page of this site) is in no app,
-  in liveworkspace's own colours. The last app used here (kept in this browser) only picks whose welcome Home shows.
+  in liveworkspace's own colours, with no Which apps switch (there is no app to narrow to). The last app used here (kept in this browser) only picks whose welcome Home shows.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
   logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
