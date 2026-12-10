@@ -31,10 +31,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   ellipsis (**Automations**, **Search**). Its full name is the icon's name for a screen reader, and a hover card
   (hover or keyboard focus, a long press on touch) gives that name over the tool's one line. An icon lifts 2 px under
   the pointer (none under reduced motion).
-- **The dock.** The **Find** group (Search, then Ask AI) sits apart in a dock at the foot: a rounded strip in the
-  band's soft, ringed in its line, its icons without names (their hover cards name them). An app without either has
-  no dock, and a home screen of Find alone is the dock alone.
-- **The grid.** Every other tool fills the grid above the dock, in the groups' order (**Automate**: Automations, then
+- **The grid.** Every tool fills one grid, named under its icon, with no dock (Thomas, 2026-12-09: a dock of two
+  icons took room and looked unlike the rest), in the groups' order (**Find**: Search, then Ask AI; **Automate**: Automations, then
   liveplanner's Email to Board; **Collaborate**: livediagram's Slide Deck, Walkthroughs, liveplanner's Publish
   Roadmap and Subscribe to Calendar, then Meetings; **Versioning**: History, with Snapshots and livedocuments'
   Version History inside it). There are no headings: the order keeps each group together. Clear Example Content is not
@@ -44,7 +42,7 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   Sync <Item>: "Always there", below) is not drawn on its icon (Thomas, 2026-12-09: the badges cluttered the icons):
   opening the tool says what is missing.
 - **Keys.** Opening Tools focuses the first icon. The arrow keys move through the icons as a grid (left and right one
-  icon, up and down a row, down from the last row into the dock), Home and End go to the first and last, Tab moves
+  icon, up and down a row), Home and End go to the first and last, Tab moves
   through them.
 - **Height.** The home screen is as tall as its icons; a tool opened from it takes Tools' one height (Sizes, below),
   the popover easing between them.

@@ -85,3 +85,14 @@ const FIRST_TOUCH = firstTouchBootScript({
   preferencesKey: USER_PREFERENCES_STORAGE_KEY,
 });
 export const FIRST_TOUCH_BOOT_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
+
+// The session's first ask, sent while the editor's code loads (docs/specs/014-identity/auth-and-guest-access.md "Sign-in
+// is always on"): a signed-in warm open paints the account's last seen copy only once the session has named the account
+// (docs/specs/006-document/offline-mode.md "The warm open"), so on a document's address with the hint the one
+// POST /api/auth/token goes out as the page starts rather than after the accounts bridge's code has loaded. The promise
+// is left on `window.__ldiaToken` for lib/early-token-ask.ts takeEarlyTokenAsk to adopt; its own catch keeps a failed
+// ask from reading as an unhandled rejection, while the bridge still sees it fail. The layout leaves it out of a build
+// signed in by the e2e bridge, which asks the api nothing.
+export const TOKEN_ASK_BOOT_SCRIPT = trustedConstant(
+  `try{if(/^\\/document\\//.test(location.pathname)&&/(?:^|;\\s*)${SIGNED_IN_HINT_COOKIE}=1(?:;|$)/.test(document.cookie)){var p=fetch('${API_BASE}/auth/token',{method:'POST',credentials:'same-origin',cache:'no-store'});p.catch(function(){});window.__ldiaToken=p}}catch(e){}`,
+);
