@@ -5,9 +5,9 @@
 // and its finds, a listbox the field's arrow keys move through (Enter opens one). Loaded on the first switch to Ask AI.
 import { useMemo } from 'react';
 import { SparkleIcon } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { AnswerText } from '../ui/AnswerText';
 import { NUMBER_CHIP } from '../ui/CitationChip';
-import { AlertIcon } from '../ui/ask-icons';
 import type { SearchAsk } from './use-search-ask';
 
 const NOTE = 'px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400';
@@ -37,16 +37,11 @@ export function SearchAskAnswer({ ask, dense }: { ask: SearchAsk; dense: boolean
     );
   if (turn.status === 'failed')
     return (
-      <p
-        role="alert"
-        data-search-ask-failed=""
-        className="m-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
-      >
-        <span aria-hidden className="mt-px shrink-0">
-          <AlertIcon />
-        </span>
-        {turn.message}
-      </p>
+      <div data-search-ask-failed="" className="m-3">
+        <Callout tone="warning" role="alert">
+          {turn.message}
+        </Callout>
+      </div>
     );
   const row = dense ? 'py-1.5 text-xs' : 'min-h-8 py-1.5 text-sm';
   const byNumber = (number: number) => turn.found.findIndex((f) => f.number === number);
