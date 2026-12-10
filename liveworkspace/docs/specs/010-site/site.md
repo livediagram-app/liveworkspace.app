@@ -1020,6 +1020,13 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     click the puzzle piece at the right of the toolbar, then the pin beside liveworkspace, drawn as the toolbar with
     its extensions menu open, the two places numbered (our own drawing, not Google's pixels), and **Learn More**.
     No install button.
+    Below them, when the installed copy says it can (`features` includes `settings`), **Extension Settings**: the
+    settings it lets a page change, one grouped card of the shared Settings rows built from the schema it sends
+    (a switch for a toggle, a segmented choice for a choice), so nothing in the panel names them. Each change is
+    shown at once, sent to the extension, and its answer kept; a refusal or no answer puts the old value back
+    with a short error. The panel reads them each time it opens, so a change made in the extension shows then. A
+    line under the card says Live links and the shortcuts stay in the extension's own Settings. An older
+    extension, or a read that fails, shows no settings section and no error.
     It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app. The switches are plain data in
     `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
     something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
