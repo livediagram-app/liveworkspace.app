@@ -5,25 +5,25 @@ relative to the repository root.
 
 Scope, by file:
 
-| File                                                           | Role                                                                                              |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `packages/settings/src/brand-kit.ts`                           | `BrandKit`, the roles, the limits, `parseBrandKit`, `isEmptyBrandKit`, `brandKitOwner`, the scopes |
-| `liveworkspace/apps/accounts/src/brand-kit.ts`                 | `readBrandKit`, `saveBrandKitStatements`, `deleteBrandKitStatement`, `brandKitRoutes`             |
-| `liveworkspace/apps/accounts/src/settings.ts`                  | `resetSettings` leaves the `brand-kit` scopes                                                     |
-| `liveworkspace/apps/accounts/src/teams/manage.ts`              | `deleteTeamRows` takes the team's kit                                                             |
-| `liveworkspace/apps/accounts/src/account-api/bearer-door.ts`, `signed-in.ts` | the routes on both doors                                                            |
-| `packages/settings-ui/src/brand-kit/`                          | `BrandKitEditor`, `useBrandKitDraft`, `fitLogo`, `BrandKitPanel` (Settings › Brand Kit)           |
-| `packages/explorer/src/teams/page/TeamBrandTab.tsx`            | The team page's Brand tab                                                                         |
+| File                                                                         | Role                                                                                               |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `packages/settings/src/brand-kit.ts`                                         | `BrandKit`, the roles, the limits, `parseBrandKit`, `isEmptyBrandKit`, `brandKitOwner`, the scopes |
+| `liveworkspace/apps/accounts/src/brand-kit.ts`                               | `readBrandKit`, `saveBrandKitStatements`, `deleteBrandKitStatement`, `brandKitRoutes`              |
+| `liveworkspace/apps/accounts/src/settings.ts`                                | `resetSettings` leaves the `brand-kit` scopes                                                      |
+| `liveworkspace/apps/accounts/src/teams/manage.ts`                            | `deleteTeamRows` takes the team's kit                                                              |
+| `liveworkspace/apps/accounts/src/account-api/bearer-door.ts`, `signed-in.ts` | the routes on both doors                                                                           |
+| `packages/settings-ui/src/brand-kit/`                                        | `BrandKitEditor`, `useBrandKitDraft`, `fitLogo`, `BrandKitPanel` (Settings › Brand Kit)            |
+| `packages/explorer/src/teams/page/TeamBrandTab.tsx`                          | The team page's Brand tab                                                                          |
 
 ## Domain and naming
 
-| Term          | Identifier                         | Meaning                                                                  |
-| ------------- | ---------------------------------- | ------------------------------------------------------------------------ |
-| Kit           | `BrandKit`                         | `{ name, logos: { light, dark }, colours, fonts: { heading, body }, startBranded }` |
-| Colour        | `BrandColour`                      | `{ name, hex, role }`                                                    |
-| Role          | `BrandRole`                        | `primary`, `accent`, `highlight`, `light`, `dark`, `other`               |
-| Owner         | `brandKitOwner(kind, id)`          | `user_…` for a person, `team:<id>` for a team                            |
-| Scopes        | `BRAND_KIT_SCOPE`, `BRAND_LOGO_SCOPES` | `brand-kit`, `brand-kit-logo-light`, `brand-kit-logo-dark`           |
+| Term   | Identifier                             | Meaning                                                                             |
+| ------ | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| Kit    | `BrandKit`                             | `{ name, logos: { light, dark }, colours, fonts: { heading, body }, startBranded }` |
+| Colour | `BrandColour`                          | `{ name, hex, role }`                                                               |
+| Role   | `BrandRole`                            | `primary`, `accent`, `highlight`, `light`, `dark`, `other`                          |
+| Owner  | `brandKitOwner(kind, id)`              | `user_…` for a person, `team:<id>` for a team                                       |
+| Scopes | `BRAND_KIT_SCOPE`, `BRAND_LOGO_SCOPES` | `brand-kit`, `brand-kit-logo-light`, `brand-kit-logo-dark`                          |
 
 ## Behaviour and state
 
@@ -85,11 +85,11 @@ member).
 
 ## Constants and configuration
 
-| Constant               | Value  | Why                                                          |
-| ---------------------- | ------ | ------------------------------------------------------------ |
-| `BRAND_KIT_NAME_MAX`   | 60     | a long company name                                          |
-| `BRAND_COLOUR_NAME_MAX`| 24     | a swatch's caption                                           |
-| `BRAND_COLOURS_MAX`    | 10     | a brand's palette, two rows of five                          |
-| `BRAND_LOGO_MAX_CHARS` | 15 000 | under the row's 16 KB with its JSON                          |
-| `BRAND_KIT_BODY_MAX`   | 49 152 | two logos, the kit and its JSON, with room                   |
-| `LOGO_BOX`             | 480×240 | a logo's largest drawn size on a page, at 2x                 |
+| Constant                | Value   | Why                                          |
+| ----------------------- | ------- | -------------------------------------------- |
+| `BRAND_KIT_NAME_MAX`    | 60      | a long company name                          |
+| `BRAND_COLOUR_NAME_MAX` | 24      | a swatch's caption                           |
+| `BRAND_COLOURS_MAX`     | 10      | a brand's palette, two rows of five          |
+| `BRAND_LOGO_MAX_CHARS`  | 15 000  | under the row's 16 KB with its JSON          |
+| `BRAND_KIT_BODY_MAX`    | 49 152  | two logos, the kit and its JSON, with room   |
+| `LOGO_BOX`              | 480×240 | a logo's largest drawn size on a page, at 2x |

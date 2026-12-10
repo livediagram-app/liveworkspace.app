@@ -8,13 +8,13 @@ it ([livedocuments brand-kit.md](../../../../livedocuments/docs/specs/011-theme/
 
 ## What a kit holds
 
-| Part          | What it is                                                                                                                                   | Limits                                                                                     |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Name          | What the kit is called where it is offered ("Northwind Studio"). Empty, a team's kit is called by the team's name and a person's "My Kit".  | Up to 60 characters, trimmed                                                               |
-| Logos         | One for light pages and one for dark pages, each optional                                                                                    | A PNG, WebP or JPEG picture inline (`data:image/…;base64,`), at most 15 000 characters each |
-| Colours       | Named colours, each with a **role**: Primary, Accent, Highlight, Light Ground, Dark Ground or Other                                          | Up to 10; a name up to 24 characters; `#rrggbb`                                            |
-| Fonts         | A heading face and a body face, each one of the shared typefaces (`@liveworkspace/model-core/fonts`)                                         | Font ids only: uploading a font is a later step (licences and loading)                    |
-| Start branded | A team's switch: **Start new team documents branded**. A person's kit has none                                                               | On or off, off by default                                                                  |
+| Part          | What it is                                                                                                                                 | Limits                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Name          | What the kit is called where it is offered ("Northwind Studio"). Empty, a team's kit is called by the team's name and a person's "My Kit". | Up to 60 characters, trimmed                                                                |
+| Logos         | One for light pages and one for dark pages, each optional                                                                                  | A PNG, WebP or JPEG picture inline (`data:image/…;base64,`), at most 15 000 characters each |
+| Colours       | Named colours, each with a **role**: Primary, Accent, Highlight, Light Ground, Dark Ground or Other                                        | Up to 10; a name up to 24 characters; `#rrggbb`                                             |
+| Fonts         | A heading face and a body face, each one of the shared typefaces (`@liveworkspace/model-core/fonts`)                                       | Font ids only: uploading a font is a later step (licences and loading)                      |
+| Start branded | A team's switch: **Start new team documents branded**. A person's kit has none                                                             | On or off, off by default                                                                   |
 
 The kit's shape, its limits and the one reader both sides run (`parseBrandKit`) are `@liveworkspace/settings/brand-kit`.
 A stored kit read back through it keeps what is valid and drops the rest (a colour with a bad hex, a sixth Primary is
@@ -28,10 +28,10 @@ upload when it is applied ([livedocuments brand-kit.md](../../../../livedocument
 
 ## Who may do what
 
-| Kit           | Read                          | Change or remove     |
-| ------------- | ----------------------------- | -------------------- |
-| A person's    | that person, in any app       | that person          |
-| A team's      | every joined member           | the team's admins    |
+| Kit        | Read                    | Change or remove  |
+| ---------- | ----------------------- | ----------------- |
+| A person's | that person, in any app | that person       |
+| A team's   | every joined member     | the team's admins |
 
 A guest has no kit and is offered none. An API token or workspace token reaches neither (the account doors refuse
 them before these routes, as for AI keys).
@@ -41,12 +41,12 @@ them before these routes, as for AI keys).
 In accounts' `settings` table, which already holds a JSON object per owner and scope, so no new table and no
 migration: the kit is three rows of its owner, under scopes no app's settings use.
 
-| Owner (`owner_id`)  | Scope                  | What the row holds                                 |
-| ------------------- | ---------------------- | -------------------------------------------------- |
-| `user_…`            | `brand-kit`            | the kit without its logos                          |
-| `user_…`            | `brand-kit-logo-light` | `{ "url": "data:image/…" }`, absent with no logo   |
-| `user_…`            | `brand-kit-logo-dark`  | the same, for dark pages                           |
-| `team:<teamId>`     | the same three         | a team's kit                                       |
+| Owner (`owner_id`) | Scope                  | What the row holds                               |
+| ------------------ | ---------------------- | ------------------------------------------------ |
+| `user_…`           | `brand-kit`            | the kit without its logos                        |
+| `user_…`           | `brand-kit-logo-light` | `{ "url": "data:image/…" }`, absent with no logo |
+| `user_…`           | `brand-kit-logo-dark`  | the same, for dark pages                         |
+| `team:<teamId>`    | the same three         | a team's kit                                     |
 
 Each row stays under the table's 16 KB check. A save writes the three rows in one batch, so a kit never shows half
 saved. A team's rows go in the batch that deletes the team; a person's go when their account closes (every row of
@@ -58,13 +58,13 @@ the `brand-kit` scopes alone.
 On both doors (the session on liveworkspace.app, an account's bearer through an app's router as
 `/api/workspace/account/…`):
 
-| Route                                       | Who            | Answer                                                                                               |
-| ------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
-| `GET /api/account/brand-kit`                | the person     | `{ kit: BrandKit \| null, canEdit: true }`                                                            |
-| `PUT /api/account/brand-kit { kit }`        | the person     | the saved kit as read back; `400 brand_kit_invalid` for a body that is no kit; `413 brand_kit_too_large` |
-| `DELETE /api/account/brand-kit`             | the person     | `{ kit: null }`                                                                                      |
-| `GET /api/account/teams/:id/brand-kit`      | a member       | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                          |
-| `PUT` and `DELETE` the same                 | an admin       | as the person's; `403 admin_only` for a member                                                       |
+| Route                                  | Who        | Answer                                                                                                   |
+| -------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/brand-kit`           | the person | `{ kit: BrandKit \| null, canEdit: true }`                                                               |
+| `PUT /api/account/brand-kit { kit }`   | the person | the saved kit as read back; `400 brand_kit_invalid` for a body that is no kit; `413 brand_kit_too_large` |
+| `DELETE /api/account/brand-kit`        | the person | `{ kit: null }`                                                                                          |
+| `GET /api/account/teams/:id/brand-kit` | a member   | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                              |
+| `PUT` and `DELETE` the same            | an admin   | as the person's; `403 admin_only` for a member                                                           |
 
 A body over 48 KB is refused before it is read (`413 brand_kit_too_large`). A kit with nothing in it (no logo, no
 colour, the default faces, no name) saves as no kit.
