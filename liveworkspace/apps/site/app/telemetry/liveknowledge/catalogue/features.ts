@@ -559,6 +559,8 @@ OPENED_HOMES.push(
 );
 // Send to Knowledge Base's: its code is shared, and its Sent From chip shows on a page (_shared/send-to-knowledge-metrics.ts).
 OPENED_HOMES.push((t) => t === 'SendToKnowledge' || t === 'SentKnowledge');
+// Send To's too (_shared/send-to-metrics.ts).
+OPENED_HOMES.push((t) => t === 'SendTo' || t === 'SendToDocument');
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).
 OPENED_HOMES.push(isSuggestionType);
 OPENED_HOMES.push((t) => t === 'ItemCall' || t === 'Meetings' || t === 'MeetingSummary');

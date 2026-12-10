@@ -1,0 +1,61 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Send To',
+  description:
+    'Take what you selected to a plan, a knowledgebase, or a new slide deck or infographic that AI drafts from it.',
+  path: '/help/collaboration/send-to/',
+});
+
+<ArticleLayout path="collaboration/send-to" title="Send To" description="Take what you selected to a plan, a knowledgebase, or a new slide deck or infographic that AI drafts from it." categoryTitle="Collaboration" categorySlug="collaboration" subArticles={getSubArticles("send-to")}>
+
+**Send To** is the one place to take what you selected somewhere else. It opens a dialog with four choices: **Plan**, **Knowledge Base**, **Slide Deck** and **Infographic**. What you selected stays as it is here.
+
+## Opening Send To
+
+- **One element**: right-click it (long-press on a touch screen, or **Shift+F10** with the keyboard) and choose **Send To**, right after **Resources**.
+- **Several at once**: select them, press **More** on the selection's toolbar and choose **Send To**, the menu's last row.
+- **On a link that can't edit** (a Participant or a Viewer): select what you want and press the **Send To** button on the selection's toolbar.
+
+In the dialog, press a choice, or move between them with the arrow keys and press **Enter**. On a phone the dialog slides up from the bottom of the screen.
+
+## The four choices
+
+- **Plan** opens [Send to Plan](/help/collaboration/send-to-plan/)'s picker, to make cards in one of your liveplanner plans.<ForApps app="livediagram"> With two or more shapes or stickies selected, it opens the [Make Plan Cards](/help/collaboration/make-plan-cards/) preview instead.</ForApps>
+- **Knowledge Base** opens [Send to Knowledge Base](/help/collaboration/send-to-knowledge-base/), where AI writes what you picked up on a page in your team's knowledgebase. It is offered in livediagram.
+- **Slide Deck** and **Infographic** have AI draft a new deck or infographic in livedocuments from what you selected (below).
+
+A choice you can't use right now stays in its place, greyed, and says why: you're offline, you need to sign in, nothing selected has words, or it isn't offered in this app yet.
+
+## A slide deck or an infographic
+
+<Step n={1}>
+  Choose **Slide Deck** or **Infographic**. The dialog shows exactly what goes to AI: the words on
+  what you selected, as an outline, frames with what is inside them, and the arrows between them. No
+  pictures, colours or positions are sent. A very large selection is cut, and the dialog says so.
+</Step>
+
+<Step n={2}>
+  Change the **Name** if you like. It starts as this item's name with "Deck" or "Infographic" after
+  it. The line above the button says about how much AI it uses.
+</Step>
+
+<Step n={3}>
+  Press **Make Deck** (or **Make Infographic**). A new one of your own opens in livedocuments in a
+  new browser tab, and AI starts drafting it at once: first an outline, then each page, with a bar
+  showing how far it has got. Press **Cancel** there to stop; the pages made so far are kept.
+</Step>
+
+The dialog ends with **Open Deck** (or **Open Infographic**) in case your browser held the new tab back. It goes in the same folder as this item when the item is yours and in no team, otherwise at the top of your **My Work**. Nobody else can see it until you share it.
+
+## Who can send
+
+Reading the item is enough to send from it: an Editor, a Participant and a Viewer get the same four choices. You need to be signed in. Where it goes decides the rest: to send to a plan or a knowledgebase you need to be able to edit it, and a new deck or infographic is always your own. Send To isn't offered in an embed or on Community.
+
+## AI credits
+
+Making the empty deck or infographic costs nothing. Drafting runs in livedocuments, as when you [describe one yourself](/help/pages/describe-a-document/): the outline and each page are one of your built-in AI questions for the day, or with subscriptions on, 1 AI credit each. Your own AI key spends none.
+
+</ArticleLayout>

@@ -194,6 +194,11 @@ describe('a deck or an infographic', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByRole('dialog', { name: 'Send To' })).toBeTruthy();
+    // Escape goes back from the step too, rather than closing.
+    fireEvent.click(tile('Infographic'));
+    await screen.findByRole('dialog', { name: 'Send to Infographic' });
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(await screen.findByRole('dialog', { name: 'Send To' })).toBeTruthy();
   });
 
   it('makes the document, opens it drafting, and ends on its link', async () => {

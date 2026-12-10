@@ -27,6 +27,25 @@ export const articles: Article[] = [
     byApp: { livediagram: { group: 'Working Together' } },
   },
   {
+    slug: 'send-to',
+    title: 'Send To',
+    description:
+      'Take what you selected to a plan, a knowledgebase, or a new slide deck or infographic that AI drafts.',
+    keywords:
+      'send to share move copy selection element menu plan knowledge base knowledgebase slide deck presentation slides infographic ai draft new document livedocuments',
+    category: 'Collaboration',
+    categorySlug: 'collaboration',
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge'],
+    byApp: {
+      livediagram: { group: 'Other Apps' },
+      // A knowledgebase's help names no decks: what it sends there is a new livedocuments document.
+      liveknowledge: {
+        description:
+          'Take what you selected to a plan, or to a new livedocuments document that AI drafts from it.',
+      },
+    },
+  },
+  {
     slug: 'send-to-plan',
     title: 'Send to Plan',
     description:

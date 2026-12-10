@@ -81,7 +81,7 @@ bottom, then left to right):
 
 - A heading: the source's title.
 - Each element with words, a bullet with its label (rich text read as plain words) and, when it has one, its note
-  after a dash. A frame or lane is a bullet of its own, and the elements inside it are its sub-bullets.
+  after a colon. A frame or lane is a bullet of its own, and the elements inside it are its sub-bullets.
 - The arrows between selected elements, after the items, under "Connections": "A → B", with the arrow's label.
 - At most `DOCUMENT_SEND_WORDS_MAX` (8,000) characters: a longer outline is cut at a line, and the step says the
   selection was too long to send whole.
@@ -97,8 +97,8 @@ Choosing Slide Deck or Infographic turns the dialog to its step, under a back ba
 - **What's sent**: the outline, quoted, at most six lines with a fade, its count ("6 items, 2 arrows").
 - **Name**: the new document's, "<source title> Deck" or "<source title> Infographic" by default, editable, at most
   120 characters.
-- **What it costs**, in the source line's words, above the buttons: on built-in AI "Uses about N of your 30 built-in AI
-  questions a day", with Pro on "Uses about N AI credits", N being one for the outline and one a page (the page count
+- **What it costs**, in the source line's words, above the buttons: on built-in AI "Uses about N of your built-in AI
+  questions for today.", with Pro on "Uses about N AI credits.", N being one for the outline and one a page (the page count
   the AI chooses, so "about"); nothing on a key. The AI source line beside it, as every AI feature shows.
 - **Make Deck** (Make Infographic), with the sparkle.
 
@@ -137,7 +137,8 @@ built-in AI, each step (the outline, each page) one of the day's built-in questi
 - The tiles are buttons in a group named "Destinations", reached by Tab, moved between by the arrow keys; Enter and
   Space choose. A greyed tile stays focusable and is announced with its reason (`aria-disabled`, its line its
   description). Escape closes the dialog, or goes back from a step.
-- The menu row is "Send To…", the toolbar button "Send selected elements to another app".
+- The menu row is "Send To", with the mark every menu row that opens a dialog carries (as Resources), and it is
+  announced as opening a dialog; the toolbar button is "Send selected elements to another app".
 - On a phone the dialog is a bottom sheet, the tiles one column, every target at least 44 px.
 
 ## Telemetry

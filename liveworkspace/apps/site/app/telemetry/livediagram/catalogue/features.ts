@@ -910,6 +910,8 @@ OPENED_HOMES.push(PALETTE_GROUPS_OPENED.typeIn!);
 OPENED_HOMES.push((t) => t === 'SendToPlan' || t === 'SentCard' || t === 'SendToDiagram');
 // Send to Knowledge Base's too (_shared/send-to-knowledge-metrics.ts).
 OPENED_HOMES.push((t) => t === 'SendToKnowledge' || t === 'SentKnowledge');
+// Send To's too (_shared/send-to-metrics.ts).
+OPENED_HOMES.push((t) => t === 'SendTo' || t === 'SendToDocument');
 // Diagrams and Plans' too (_shared/diagrams-and-plans-metrics.ts).
 OPENED_HOMES.push((t) => t !== null && DIAGRAMS_AND_PLANS_OPENED.has(t));
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).

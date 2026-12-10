@@ -33,6 +33,7 @@ import {
   lucideSend,
   lucideWorkflow,
   lucideFileInput,
+  lucideShare2,
 } from '@liveworkspace/icons/lucide';
 import { Prims, Glyph as UiGlyph } from '@livediagram/ui';
 import type { ReactNode } from 'react';
@@ -414,6 +415,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   'send-to-knowledge-base': (
     <Glyph>
       <Prims prims={lucideFileInput} />
+    </Glyph>
+  ),
+  // One selection branching to several apps: Send To (liveworkspace/docs/specs/004-index/send-to.md).
+  'send-to': (
+    <Glyph>
+      <Prims prims={lucideShare2} />
     </Glyph>
   ),
   // A card going off to a plan: Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md).

@@ -45,7 +45,7 @@ export function elementsSelection(elements: readonly SendToElement[]): Knowledge
 const itemLine = (item: KnowledgeSendItem): string => {
   const label = oneLine(item.label);
   const note = item.note ? oneLine(item.note) : '';
-  if (label && note) return `${label} — ${note}`;
+  if (label && note) return `${label}: ${note}`;
   return label || note;
 };
 

@@ -166,7 +166,8 @@ export function SendToDocumentStep({
   return (
     <Dialog
       open
-      onClose={onClose}
+      // Escape goes back to the tiles from the step, and closes once the document is made.
+      onClose={made ? onClose : onBack}
       // Nothing closes it while the document is being made: Cancel stops that first.
       beforeClose={() => !busy}
       titleId={titleId}

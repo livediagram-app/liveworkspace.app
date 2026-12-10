@@ -47,7 +47,7 @@ describe('the name', () => {
 
 describe('the fragment', () => {
   it('carries the kind and the words, any script, there and back', () => {
-    const prompt = '# Launch — plan\n- Café ☕ “quotes” 日本語\n- A → B';
+    const prompt = '# Launch: plan ½\n- Café ☕ “quotes” 日本語\n- A → B';
     const fragment = documentSendFragment({ kind: 'infographic', prompt });
     expect(fragment.startsWith('send=')).toBe(true);
     expect(fragment).not.toMatch(/[+/=]$/);
