@@ -68,6 +68,13 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
   then goes to the page, and puts the caret in a new article. On a phone `PageContentsPanel` hands `onClose` to
   `ContentsAddPage` as `onDescribed`, through `DescribePageButton` to `DescribePageHost`'s `onMade`, called once the
   page lands, so the sheet closes over the new page.
+- **The brand kit** (`lib/brand-kit/draft-brand.ts`): before the page lands `DescribePageHost` asks
+  `draftBrand({ tab, teamId, titleSlide: false })` (the dialog's open has already started the kits' read when the
+  tab's theme is a kit's): `wornKit` (`template-brand.ts`) over the document's offered kits, null on a tab wearing
+  none. `addDraftedPage(draft, engine, after, brand)` runs `withDraftBranded(before, made, brand, { flow })` on the
+  page it made and on the page made again on a peer's newer tab, so both carry the kit's faces
+  (`withBrandFacesOn`, `apply-brand-kit.ts`: a new text drawn at `BRAND_HEADING_MIN_PX` or more the heading face,
+  the rest the body face, the new article's style both faces and the accent).
 - **The engine** (`@livedocuments/edit-operations/pages`) is imported when the dialog opens, never with the editor.
 - **Contents**: `usePageContents().expectAdded()` (packages/workbench) marks the page as here once it arrives, as Add
   Page does.
@@ -87,6 +94,8 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
   (cards mapped back to their slots, an empty half and a repeated number dropped, stat rows spread, trend layouts
   offered only for a trend) and the route's roles, refusals, retries and answers.
 - `apps/editor/hooks/editor/page-draft-edit.test.ts`: every kind made, after the page here, on a peer's newer tab, and
-  each refusal.
+  each refusal; `page-draft-edits.test.ts`: the kit carried by the edit and by its rebuild on a peer's tab.
+- `apps/editor/lib/brand-kit/draft-brand.test.ts`: which kit a draft takes, the faces on new texts and articles only,
+  a deck's title slide's logo, and no kit as before.
 - `apps/editor/components/canvas/describe-page/*.test.tsx`, `lib/api/page-drafts.test.ts`: the button's roles and
   kinds, the host's request and toast, the dialog's busy, slow, refusal, failure and cancel states.
