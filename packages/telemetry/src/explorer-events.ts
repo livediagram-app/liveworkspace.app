@@ -29,7 +29,18 @@ const SHARE_TYPES = [
 export const TEAM_ITEM_TYPES = ['Project', 'Design', 'Document'] as const;
 
 // The picks from Home's lists, which an editor's workbench frame reports through the Explorer's onHome prop.
-export const HOME_FRAME_PICKS = ['MostUsed', 'Recent', 'SeeMore'] as const;
+export const HOME_FRAME_PICKS = [
+  'MostUsed',
+  'Recent',
+  'SeeMore',
+  // A pick from a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard").
+  'Dashboard.Recent',
+  'Dashboard.Images',
+  'Dashboard.People',
+  'Dashboard.Activity',
+  'Dashboard.Stat',
+  'Dashboard.Heading',
+] as const;
 
 export const EXPLORER_TELEMETRY_EVENTS = {
   // Home: the first run's welcome, and a card opened from Most Used or Recent or See More followed to the Recent

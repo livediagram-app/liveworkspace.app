@@ -22,4 +22,11 @@ export const HOME_PICK_TYPES = [
   'JumpBackIn.MostUsed',
   'JumpBackIn.Recent',
   'JumpBackIn.SeeMore',
+  // A space's Dashboard (Work Tracker 1673): a row, a picture, a person, an item in Activity, a stat or a heading's link.
+  'Dashboard.Recent',
+  'Dashboard.Images',
+  'Dashboard.People',
+  'Dashboard.Activity',
+  'Dashboard.Stat',
+  'Dashboard.Heading',
 ] as const;
