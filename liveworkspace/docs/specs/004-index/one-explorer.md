@@ -606,6 +606,10 @@ container), never the window's, so it is composed on a wide screen rather than s
   right Popular Templates, four across over two rows. A template's picture keeps the card's proportions (2:1) as
   the card widens, so the drawing grows with it rather than sitting small in a wide band.
 - The sections are written in reading order at every width; only the grid places them.
+- **In no app** (liveworkspace.app's own Home) Start Blank takes one blank from each app, none whose name two apps
+  share, and Popular Templates takes the apps' popular starts in turn, eight in all, skipping one whose name an
+  earlier card already shows (livedocuments' and liveknowledge's Project Brief): the cards don't say which app they
+  open in, so two of one name would read as the same template.
 
 #### Nothing on Home
 
