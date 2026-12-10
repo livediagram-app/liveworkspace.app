@@ -159,11 +159,11 @@ describe('LogoKitPanel', () => {
     setCurrentPageKind('logo', 'logo2');
     open();
     fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
-    expect((screen.getByLabelText('Page to export') as HTMLSelectElement).value).toBe('1');
+    expect(screen.getByLabelText<HTMLSelectElement>('Page to export').value).toBe('1');
     setCurrentPageKind(null);
     cleanup();
     open();
     fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
-    expect((screen.getByLabelText('Page to export') as HTMLSelectElement).value).toBe('0');
+    expect(screen.getByLabelText<HTMLSelectElement>('Page to export').value).toBe('0');
   });
 });
