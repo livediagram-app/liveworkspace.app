@@ -70,6 +70,25 @@ export const aiEditUnverifies = (
   settings: Pick<KnowledgeSettings, 'aiEditing' | 'aiEditUnverifies'>,
 ): boolean => aiEditingOf(settings) === 'any' && settings.aiEditUnverifies === true;
 
+/** Each level as a person reads it (ai-editing.md "What it is"). */
+export const AI_EDITING_NAMES: Readonly<Record<AiEditing, string>> = {
+  suggest: 'Suggest Edits Only',
+  unverified: 'Edit Unverified Pages',
+  any: 'Edit Any Page',
+};
+
+/** The option shown under Edit Any Page. */
+export const AI_EDIT_UNVERIFIES_NAME = 'Remove Verification When AI Edits';
+
+/** The setting in words, for History ("Edit Any Page, Remove Verification When AI Edits"): the level, and the
+ *  switch only where it is in effect. */
+export const aiEditingWords = (
+  settings: Pick<KnowledgeSettings, 'aiEditing' | 'aiEditUnverifies'>,
+): string =>
+  aiEditUnverifies(settings)
+    ? `${AI_EDITING_NAMES.any}, ${AI_EDIT_UNVERIFIES_NAME}`
+    : AI_EDITING_NAMES[aiEditingOf(settings)];
+
 /** The settings as stored: nothing for the defaults with no labels, so a knowledgebase that never chose keeps no row
  *  of it. */
 export function storedKnowledgeSettings(settings: KnowledgeSettings): string | null {

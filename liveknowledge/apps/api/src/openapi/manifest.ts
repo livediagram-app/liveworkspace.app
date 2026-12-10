@@ -624,7 +624,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Set the knowledgebase's Review Period, its AI Editing, or both; send only the fields to change. Editor only (in person, or an Editor's full token for `reviewEvery`). `aiEditing` and `aiEditUnverifies` are an Editor's in person: a token or a workbench session is refused 403 `needs_a_person`. Every page's state, due date and the counts follow at once: they are worked out when read, so one row is written however many pages there are. `never` makes no page Review Due and sends no review email.",
+      "Set the knowledgebase's Review Period, its AI Editing, or both; send only the fields to change. Editor only, in person or through an Editor's full token (the `write` scope). An agent sets `aiEditing` and `aiEditUnverifies` only when its person asks: a token acting for a Participant or a Viewer is refused 403 `ai_editing_needs_editor`, an Editor's read-only token 403 `ai_editing_needs_write`, and a workbench session 403 `needs_a_person`. A change of AI Editing is recorded in the knowledgebase's History (`setting_changed`), naming the agent for its person. The answer carries `was`, the settings before the change. Every page's state, due date and the counts follow at once: they are worked out when read, so one row is written however many pages there are. `never` makes no page Review Due and sends no review email.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: 'KnowledgeSettingsRequest',
