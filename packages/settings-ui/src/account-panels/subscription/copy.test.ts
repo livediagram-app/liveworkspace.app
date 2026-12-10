@@ -34,4 +34,18 @@ describe('lapsedChanges', () => {
     const limits = { ...old.limits, trashDays: undefined as unknown as number };
     expect(what(lapsedChanges({ ...old, limits }, 'pro'), 'trash')).toBeUndefined();
   });
+
+  // Work Tracker 1666.
+  it('says calendar links are paused, nothing deleted, while the tier has no calendar feeds', () => {
+    const changes = lapsedChanges(summary(ME, 'free'), 'pro');
+    expect(changes.find((change) => change.key === 'calendar')).toEqual({
+      key: 'calendar',
+      name: 'Subscribe to Calendar',
+      what: 'Calendar links show no cards until Pro is back. Every link stays, with its options.',
+      state: 'Paused',
+      waiting: false,
+    });
+    const pro = summary(ME, 'pro');
+    expect(what(lapsedChanges(pro, 'pro'), 'calendar')).toBeUndefined();
+  });
 });
