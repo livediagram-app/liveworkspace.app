@@ -172,6 +172,18 @@ describe('document create --pages', () => {
     );
     expect(single.text).toContain(' · 1 page · ');
     expect(one.seen[0]!.body).not.toHaveProperty('markUsed');
+    // --ai-editing with --pages carries the level on the create (ai-editing.md "Who sets it").
+    const leveled = answering();
+    await documentCreate.run!(
+      contextOf(
+        fakeApi({ '/documents': leveled.route, '/documents/new-1/pages': leveled.route }),
+        [],
+        [],
+        { readInput: async () => '[{"title":"Only"}]' },
+      ),
+      { name: 'Handbook', pages: 'p.json', aiEditing: 'any' },
+    );
+    expect(leveled.seen[0]!.body).toMatchObject({ knowledgeSettings: { aiEditing: 'any' } });
   });
 
   it('sends --no-mark-used with a one-tab create too', async () => {

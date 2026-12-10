@@ -121,6 +121,12 @@ describe('liveknowledge ai-editing', () => {
     expect(aiEditingSet.text!(out)[0]).toBe(
       '~ AI Editing: suggest -> any (unverifies a rewritten page)',
     );
+    expect(aiEditingSet.text!({ ...out, ai_edit_unverifies: false })[0]).toBe(
+      '~ AI Editing: suggest -> any',
+    );
+    expect(aiEditingSet.text!({ ...out, changed: false, ai_editing: 'suggest' })[0]).toBe(
+      '= AI Editing already suggest',
+    );
   });
 
   it('carries the api’s refusal as it is', async () => {
