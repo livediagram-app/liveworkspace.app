@@ -143,6 +143,11 @@ products, whose images never carry the field, draw every picture on white as bef
 a transparent PNG uploaded as it is included: the white is what it was made on, and telling a transparent upload apart
 would mean decoding every picture before drawing it.
 
+A brand kit's logo (the `brand-logo-<page id>` image Apply Brand Kit and an AI draft place on a deck's title slide,
+[brand-kit.md](../011-theme/brand-kit.md) "The logo") has no white under it, on screen or in any export: its
+transparency shows the slide, so a kit's dark-pages logo on a dark title slide is not set on a white plate
+(`isBrandLogo`, `@livedocuments/document`).
+
 ### Shown at the size they are seen
 
 A picture is kept whole in the gallery, and exports draw the original, but the editor shows a copy

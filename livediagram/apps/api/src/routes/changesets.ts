@@ -3,6 +3,7 @@
 //   POST /api/documents/<id>/tabs/<tabId>/changesets          submit (`?dryRun=1` plans only)
 //   GET  /api/documents/<id>/changesets[?tab=&limit=]         the history, newest first
 //   GET  /api/documents/<id>/changesets/<changesetId>         one, with its result lines
+//   GET  /api/documents/<id>/changesets/<changesetId>/before  its tab as its revert would leave it, written nowhere
 //   POST /api/documents/<id>/changesets/<changesetId>/revert  its inverse, as a new changeset
 
 import { AGENT_HEADERS } from '../changesets/front-door';
@@ -10,6 +11,7 @@ import { agentCommentStampOf, itemAgentOf } from '@liveworkspace/index-app';
 import {
   CHANGESET_LIST_DEFAULT,
   CHANGESET_LIST_MAX,
+  type ChangesetBeforeResponse,
   type ChangesetConflict,
   type ChangesetSummary,
   type ResultLine,
@@ -25,7 +27,8 @@ import { agentPresenceStamps } from '@liveworkspace/api-kit/agent-presence-stamp
 import { frontDoorOf } from '../changesets/front-door';
 import { engineLog } from '../changesets/log';
 import { parseChangesetRequest } from '../changesets/request';
-import { revertChangeset } from '../changesets/revert';
+import { revertChangeset, tabBeforeChangeset } from '../changesets/revert';
+import { tabForReader } from './tab-for-reader';
 import { submitChangeset, type SubmitResult } from '../changesets/submit';
 import type { Author } from '../changesets/write';
 import type { DocumentDTO } from '../types';
@@ -60,7 +63,12 @@ export async function handleChangesetRoutes(ctx: DocumentRouteContext): Promise<
     segments[3] === 'changesets' &&
     segments[5] === 'revert' &&
     request.method === 'POST';
-  if (!submit && !list && !one && !revert) return null;
+  const before =
+    segments.length === 6 &&
+    segments[3] === 'changesets' &&
+    segments[5] === 'before' &&
+    request.method === 'GET';
+  if (!submit && !list && !one && !revert && !before) return null;
 
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
@@ -71,6 +79,7 @@ export async function handleChangesetRoutes(ctx: DocumentRouteContext): Promise<
   const record = await getChangeset(ctx.env, id, segments[4]!);
   if (!record) return notFound();
   if (one) return handleOne(ctx, document, record, owner);
+  if (before) return handleBefore(ctx, document, record, owner);
   return handleRevert(ctx, document, record, owner);
 }
 
@@ -146,6 +155,29 @@ async function handleOne(
     ? (JSON.parse(part) as { results: ResultLine[]; text: string })
     : { results: [], text: '' };
   return json({ changeset: summaryOf(record, owner), results, text });
+}
+
+// Compare Versions' "Before a change" (docs/specs/013-workspace/compare-versions.md, CV9): a read, so the read gate on
+// the changeset's tab, a tab-scoped link only for its own tab's (missing otherwise, as handleOne answers), the tab
+// redacted as the tab read redacts it for this reader.
+async function handleBefore(
+  ctx: DocumentRouteContext,
+  document: DocumentDTO,
+  record: ChangesetRecord,
+  owner: string,
+): Promise<Response> {
+  if (!(await gateRead(ctx, document.id, document.ownerId, document.teamId, record.tabId))) {
+    return notFound();
+  }
+  const grant = grantOn(ctx, document.id);
+  const before = await tabBeforeChangeset(ctx.env, document.id, record);
+  if (!grant || !before) return notFound();
+  const body: ChangesetBeforeResponse = {
+    changeset: summaryOf(record, owner),
+    tab: tabForReader(before.tab, { owner, documentOwnerId: document.ownerId, grant }),
+    kept: before.kept,
+  };
+  return json(body);
 }
 
 async function handleRevert(

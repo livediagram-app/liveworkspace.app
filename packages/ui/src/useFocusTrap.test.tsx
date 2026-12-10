@@ -67,6 +67,15 @@ describe('useFocusTrap', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('leaves a Tab a control inside already took for itself (the search panel’s Ask AI mode)', () => {
+    render(<Page />);
+    fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+    const first = screen.getByRole('button', { name: 'First' });
+    first.addEventListener('keydown', (e) => e.preventDefault());
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(first);
+  });
+
   it('wraps past a last control taken out of the Tab order (tabindex -1)', () => {
     function Roving() {
       const ref = useRef<HTMLDivElement>(null);

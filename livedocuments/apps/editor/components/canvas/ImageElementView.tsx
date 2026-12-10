@@ -10,6 +10,7 @@ import {
   imageIsShaped,
   imageLayout,
   imageMaskPath,
+  isBrandLogo,
   isImageMask,
   type ImageElement,
 } from '@livedocuments/document';
@@ -143,8 +144,10 @@ function ImageElementViewImpl({
   const [pictureX, pictureY, pictureW, pictureH] = pictureRect
     ? [pictureRect.x, pictureRect.y, pictureRect.width, pictureRect.height]
     : [0, 0, boxW, boxH];
-  // A cut-out has no white at all, frame or bands: the page shows through it (remove-background.md).
-  const backed = imageHasBacking(element);
+  // A cut-out has no white at all, frame or bands: the page shows through it (remove-background.md). Nor has a brand
+  // kit's logo, so its transparency shows the slide (images.md "The white under a picture"): a dark-pages logo on a
+  // dark title slide is never set on a white plate.
+  const backed = imageHasBacking(element) && !isBrandLogo(element);
   const backingStyle = useMemo(
     () =>
       backed
@@ -154,7 +157,7 @@ function ImageElementViewImpl({
             width: pictureW,
             height: pictureH,
           })
-        : null,
+        : { frame: {}, bands: null },
     [backed, boxW, boxH, pictureX, pictureY, pictureW, pictureH],
   );
 

@@ -40,22 +40,17 @@ export function readCreditsUsed(refusal: Record<string, unknown> | null): AskCre
   };
 }
 
-/** Asks as `accountId` through the editor's own api transport. The promise answers the `done` event, or an `error`
- *  event for a refusal, a failed model call or a stream cut short. It rejects only when `signal` aborts it. */
-export const askSender =
-  (accountId: string): AskSend =>
+/** How a question reaches an Ask route: the request's body (JSON) to POST, answered by the route's response. */
+export type AskPost = (body: string, signal: AbortSignal) => Promise<Response>;
+
+/** Asks through `post`. The promise answers the `done` event, or an `error` event for a refusal, a failed model call
+ *  or a stream cut short. It rejects only when `signal` aborts it. */
+export const askSenderVia =
+  (post: AskPost): AskSend =>
   async (body, { onDelta, signal }) => {
     let res: Response;
     try {
-      res = await workbench.api.fetch(`${API_BASE}/${ASK_PATH}`, {
-        method: 'POST',
-        headers: {
-          ...((await workbench.api.headers(accountId, { body: true })) as Record<string, string>),
-          Accept: 'text/event-stream',
-        },
-        body: JSON.stringify(body),
-        signal,
-      });
+      res = await post(JSON.stringify(body), signal);
     } catch (error) {
       if (signal.aborted) throw error;
       return failure('network', ASK_FAILED);
@@ -83,3 +78,17 @@ export const askSender =
     }
     return failure('other', ASK_CUT_SHORT);
   };
+
+/** Asks as `accountId` through the editor's own api transport. */
+export const askSender = (accountId: string): AskSend =>
+  askSenderVia(async (body, signal) =>
+    workbench.api.fetch(`${API_BASE}/${ASK_PATH}`, {
+      method: 'POST',
+      headers: {
+        ...((await workbench.api.headers(accountId, { body: true })) as Record<string, string>),
+        Accept: 'text/event-stream',
+      },
+      body,
+      signal,
+    }),
+  );

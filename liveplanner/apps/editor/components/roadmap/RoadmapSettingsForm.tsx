@@ -6,7 +6,7 @@
 // decides what a change does: the settings to publish with, or a save that keeps the link. The title is handed up
 // when the field is left (or Enter), so typing does not save on every key.
 import { isComposingKey } from '@liveworkspace/ui';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   ROADMAP_FIELDS,
   ROADMAP_FIELD_LABELS,
@@ -108,15 +108,21 @@ export function RoadmapSettingsForm({
   const introId = useId();
   const formId = useId();
   const landId = useId();
+  // What is typed is the field's own until it is handed up. A title or intro that changes outside it (a failed save
+  // going back, a re-read) replaces it as the form renders: an effect ran only after the first key typed into a field
+  // just drawn, and put the old text back over it (Work Tracker 1661).
+  const savedIntro = settings.intro ?? '';
   const [title, setTitle] = useState(settings.title);
-  // oxlint-disable-next-line react/set-state-in-effect -- the field follows a title that changed outside it (a failed save going back)
-  useEffect(() => setTitle(settings.title), [settings.title]);
-  const [intro, setIntro] = useState(settings.intro ?? '');
-  // oxlint-disable-next-line react/set-state-in-effect -- the field follows an intro that changed outside it (a failed save going back)
-  useEffect(() => setIntro(settings.intro ?? ''), [settings.intro]);
+  const [intro, setIntro] = useState(savedIntro);
+  const [given, setGiven] = useState({ title: settings.title, intro: savedIntro });
+  if (given.title !== settings.title || given.intro !== savedIntro) {
+    if (given.title !== settings.title) setTitle(settings.title);
+    if (given.intro !== savedIntro) setIntro(savedIntro);
+    setGiven({ title: settings.title, intro: savedIntro });
+  }
   const commitIntro = () => {
     const next = intro.trim();
-    if (next !== (settings.intro ?? '')) onChange({ ...settings, intro: next });
+    if (next !== savedIntro) onChange({ ...settings, intro: next });
   };
   const ideas = settings.ideas ?? null;
   const landing = ideas ? board.columns.find((c) => c.status === ideas.status) : undefined;

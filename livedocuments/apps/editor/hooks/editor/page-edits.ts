@@ -60,8 +60,7 @@ import { newSlideLayoutFor, withNewSlideLayout, type NewSlideLayout } from './ne
 
 export type { CardSplitState } from './page-split-edits';
 import type { PageEdits } from './page-edits-type';
-import { withDraftedPage, type DraftEngine } from './page-draft-edit';
-import type { PageDraft } from '@livedocuments/api-schema';
+import { pageDraftEdits } from './page-draft-edits';
 export type { PageEdits } from './page-edits-type';
 
 // This editor's page model, as the shared page edits read it.
@@ -341,31 +340,19 @@ export function pageEdits({
     onLayoutPlaced,
   });
 
-  // Describe a Page (docs/specs/007-editor/describe-a-page.md "The dialog"): the drafted page made as Add Page makes the
-  // next one, laid out and written through the agents' engine, one edit. False when it could not land (a lock, the
-  // page limit, the tab's kind changed while it was drafted).
-  const addDraftedPage = (draft: PageDraft, engine: DraftEngine, after?: string): boolean => {
-    if (!takesEdits()) return false;
-    const opts = {
-      sourceId: current.at(-1)?.id,
-      after: after ?? currentPage() ?? undefined,
-      themed: (t: Tab, id: string) => themed(t, id) ?? t,
-    };
-    const made = withDraftedPage(tab, draft, engine, opts);
-    if (!made) {
-      debugLog('[page] described page refused', { tabId, kind: draft.kind });
-      return false;
-    }
-    track('Tab', 'Changed', 'PageDescribed');
-    commitTab((t) =>
-      t === tab ? made.tab : (withDraftedPage(t, draft, engine, opts)?.tab ?? null),
-    );
-    onLayoutPlaced();
-    onGoTo(made.pageId);
-    if (made.flow) onArticleCreated?.(made.flow);
-    debugLog('[page] described page added', { tabId, kind: draft.kind });
-    return true;
-  };
+  // Describe a Page's page and Describe a Document's pages (page-draft-edits.ts), each one edit.
+  const { addDraftedPage, addDraftedDocument } = pageDraftEdits({
+    tabId,
+    tab,
+    current,
+    commitTab,
+    takesEdits,
+    currentPage,
+    themed,
+    onLayoutPlaced,
+    onGoTo,
+    onArticleCreated,
+  });
 
   const { tidyPage, canTidy, previewTidy } = pageTidyEdits({
     tabId,
@@ -404,6 +391,7 @@ export function pageEdits({
     addPage: room ? addPage : undefined,
     addPageLike: room ? addPageLike : undefined,
     addDraftedPage: room ? addDraftedPage : undefined,
+    addDraftedDocument,
     insertPageLike: room ? insertPageLike : undefined,
     choosePageKind,
     duplicatePage: room ? duplicatePage : undefined,

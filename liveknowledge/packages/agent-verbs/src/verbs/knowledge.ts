@@ -66,7 +66,7 @@ export async function knowledgebaseOf(ctx: VerbContext, doc: string): Promise<st
 }
 
 // The AI Editing sentence names the MCP's tools; on the command line, text and --json alike, it names the commands.
-const aiEditingInCliWords = <T extends { ai_editing_allows: string }>(f: T): T => ({
+export const aiEditingInCliWords = <T extends { ai_editing_allows: string }>(f: T): T => ({
   ...f,
   ai_editing_allows: f.ai_editing_allows
     .replace(/\bsuggest_edit\b/g, 'liveknowledge suggest')

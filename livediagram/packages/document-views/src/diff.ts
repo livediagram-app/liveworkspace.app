@@ -253,19 +253,90 @@ function removedLine(model: ViewModel, el: Element): string {
   return `- ${elementLine(model, el)}`;
 }
 
-function diffEntry(
+/** One field that changed on an element kept between two reads: the CLI diff's own field name (`label`, `moved`,
+ *  `resized`, `restyled`, `note`, …), its printed words, and its values. */
+export type TabFieldChange = { field: string; text: string; before: unknown; after: unknown };
+
+/** One element added (`+`), removed (`-`) or changed (`~`) between two reads of a tab, by id, with its printed line. */
+export type TabChange = {
+  op: DiffChange['op'];
+  id: string;
+  ref: string;
+  kind: string;
+  label: string | null;
+  line: string;
+  changes: TabFieldChange[];
+};
+
+function tabChange(
   model: ViewModel,
   el: Element,
   op: DiffChange['op'],
-  changes: DiffChange['changes'] = [],
-): DiffChange {
+  line: string,
+  changes: TabFieldChange[] = [],
+): TabChange {
   return {
     op,
+    id: el.id,
     ref: model.refs.refOf(el.id),
     kind: model.kindOf(el),
     label: textField(el, 'label'),
+    line,
     changes,
   };
+}
+
+function compareTabs(
+  beforeTab: Tab,
+  afterTab: Tab,
+  context: { since?: number; rev?: number; tabIds?: readonly string[] },
+): { changes: TabChange[]; after: ViewModel } {
+  const viewContext: ViewContext = { tabIds: context.tabIds };
+  const before = buildViewModel(beforeTab, { ...viewContext, rev: context.since ?? 0 });
+  const after = buildViewModel(afterTab, { ...viewContext, rev: context.rev ?? 0 });
+  const beforeById = new Map(before.printed.map((el) => [el.id, el]));
+  const afterIds = new Set(after.printed.map((el) => el.id));
+
+  const out: TabChange[] = [];
+  for (const el of before.printed) {
+    if (afterIds.has(el.id)) continue;
+    out.push(tabChange(before, el, '-', removedLine(before, el)));
+  }
+  for (const el of after.printed) {
+    const was = beforeById.get(el.id);
+    if (was === undefined) {
+      out.push(tabChange(after, el, '+', addedLine(after, el)));
+      continue;
+    }
+    const changes = changesOf(before, after, was, el);
+    if (changes.length === 0) continue;
+    out.push(
+      tabChange(
+        after,
+        el,
+        '~',
+        `~ ${after.kindOf(el)} ${after.refs.refOf(el.id)} ${changes.map((c) => c.text).join(' · ')}`,
+        changes.map(({ field, text, before: b, after: a }) => ({
+          field,
+          text,
+          before: b,
+          after: a,
+        })),
+      ),
+    );
+  }
+  return { changes: out, after };
+}
+
+/** What changed between two versions of a tab, element by element (docs/specs/024-agents/document-views.md "diff"):
+ *  removals in the earlier version's order, then additions and changes in the later one's. The model `tab diff`
+ *  prints and the editor's Compare Versions draws (docs/specs/013-workspace/compare-versions.md "One diff"). */
+export function tabChanges(
+  beforeTab: Tab,
+  afterTab: Tab,
+  context: { tabIds?: readonly string[] } = {},
+): TabChange[] {
+  return compareTabs(beforeTab, afterTab, context).changes;
 }
 
 export function diffView(
@@ -274,41 +345,15 @@ export function diffView(
   context: DiffContext,
   options: DiffOptions = {},
 ): ViewResult<DiffView> {
-  const viewContext: ViewContext = { tabIds: context.tabIds };
-  const before = buildViewModel(beforeTab, { ...viewContext, rev: context.since });
-  const after = buildViewModel(afterTab, { ...viewContext, rev: context.rev });
-  const beforeById = new Map(before.printed.map((el) => [el.id, el]));
-  const afterIds = new Set(after.printed.map((el) => el.id));
-
-  const lines: ViewLine[] = [];
-  const entries: DiffChange[] = [];
-  for (const el of before.printed) {
-    if (afterIds.has(el.id)) continue;
-    lines.push({ text: removedLine(before, el), noun: CHANGE });
-    entries.push(diffEntry(before, el, '-'));
-  }
-  for (const el of after.printed) {
-    const was = beforeById.get(el.id);
-    if (was === undefined) {
-      lines.push({ text: addedLine(after, el), noun: CHANGE });
-      entries.push(diffEntry(after, el, '+'));
-      continue;
-    }
-    const changes = changesOf(before, after, was, el);
-    if (changes.length === 0) continue;
-    lines.push({
-      text: `~ ${after.kindOf(el)} ${after.refs.refOf(el.id)} ${changes.map((c) => c.text).join(' · ')}`,
-      noun: CHANGE,
-    });
-    entries.push(
-      diffEntry(
-        after,
-        el,
-        '~',
-        changes.map(({ field, before: b, after: a }) => ({ field, before: b, after: a })),
-      ),
-    );
-  }
+  const { changes, after } = compareTabs(beforeTab, afterTab, context);
+  const lines: ViewLine[] = changes.map((c) => ({ text: c.line, noun: CHANGE }));
+  const entries: DiffChange[] = changes.map((c) => ({
+    op: c.op,
+    ref: c.ref,
+    kind: c.kind,
+    label: c.label,
+    changes: c.changes.map(({ field, before: b, after: a }) => ({ field, before: b, after: a })),
+  }));
 
   const facts = after.facts;
   const header = `tab ${facts.tab.ref} ${jsonString(facts.tab.name)} · since rev ${context.since} · rev ${context.rev} · ${plural(entries.length, 'change', 'changes')}`;

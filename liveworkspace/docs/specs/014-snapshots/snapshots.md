@@ -237,6 +237,10 @@ On the timeline:
   on the brand's wash in place of the event's disc, a small "Snapshot" label over it, then the same row as below
   (name or time, who took it, how long ago, its size, the `Before revert` and `Kept by a Rule` badges), with **Revert** (asked first, in the shared confirm popover beside it) and **Delete** (at once, no
   question; owner, 2026-11-17). A day's heading counts its snapshots beside its events ("4 events · 1 snapshot").
+- **Compare**, beside Revert, where the app offers it (its door's `compare`; livediagram, Work Tracker 1637): it opens
+  the app's own compare view on the snapshot against the item as it is now
+  ([livediagram's Compare versions](../../../../livediagram/docs/specs/013-workspace/compare-versions.md)). It reads
+  the snapshot with `GET …/snapshots/<snapshotId>` and changes nothing. The list on its own shows it on each row too.
 - History has no filter (owner, 2026-11-17): every event and snapshot shows, newest first. Its summary is four
   tiles: Created, Last Changed and Events, each a glyph on a soft tinted disc with the value over its name, and
   People, the faces of those involved alone (up to five, then +N; names on hover). Two by two in Tools, four across
@@ -281,12 +285,13 @@ routes and telemetry names are unchanged: History draws the same list from the s
 
 Under each app's item route (`/api/projects/<id>`, `/api/documents/<id>`, `/api/designs/<id>`):
 
-| Method and path                          | Does                                | Answers                                                 |
-| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------- |
-| `GET    …/snapshots`                     | Lists them, newest first, no bodies | 200 `{ snapshots, kept }` (`retention` with Pro on)     |
-| `POST   …/snapshots` `{ name? }`         | Takes one of the item now           | 201 `{ snapshot }`, 413 `snapshot_too_large`            |
-| `DELETE …/snapshots/<snapshotId>`        | Deletes one                         | 204, 404, 409 `snapshot_kept`                           |
-| `POST   …/snapshots/<snapshotId>/revert` | Reverts to one (steps above)        | 200 `{ reverted }`, 404, 413, 422 `snapshot_unreadable` |
+| Method and path                          | Does                                | Answers                                                  |
+| ---------------------------------------- | ----------------------------------- | -------------------------------------------------------- |
+| `GET    …/snapshots`                     | Lists them, newest first, no bodies | 200 `{ snapshots, kept }` (`retention` with Pro on)      |
+| `GET    …/snapshots/<snapshotId>`        | Reads one, its file whole           | 200 `{ snapshot, text }`, 404, 422 `snapshot_unreadable` |
+| `POST   …/snapshots` `{ name? }`         | Takes one of the item now           | 201 `{ snapshot }`, 413 `snapshot_too_large`             |
+| `DELETE …/snapshots/<snapshotId>`        | Deletes one                         | 204, 404, 409 `snapshot_kept`                            |
+| `POST   …/snapshots/<snapshotId>/revert` | Reverts to one (steps above)        | 200 `{ reverted }`, 404, 413, 422 `snapshot_unreadable`  |
 
 Each refuses a token (403) and answers 404 to anyone else who may not use snapshots.
 

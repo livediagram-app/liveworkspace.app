@@ -2,16 +2,17 @@
 
 // Start Planning names the project as every other start does (docs/specs/007-editor/templates-by-mode.md "The
 // project's name"): a board, sheet, form, dashboard or visualisation picked for the project's first tab names a
-// project still on a default name after the title that tab takes ("Untitled Bug Tracker"). Those starts name the tab
+// project still on a default name after the title that tab takes ("Bug Tracker"). Those starts name the tab
 // inside the tab's own change (plan-tabs.md "Names"), so this reads the result: the first tab, loaded and not yet a
 // Plan tab, becoming one in this session. A start that named the project itself (a template, through
 // useTemplateFlow) is left alone, and a name someone gave the project is kept.
 import { useEffect, useRef } from 'react';
-import { isDefaultTabName, isPlanTabKind, type Tab } from '@liveplanner/project';
+import { isDefaultTabName, isPlanTabKind, truncateName, type Tab } from '@liveplanner/project';
 
-/** The project's name after a Plan start that gave its first tab `tabName`. */
-export function untitledNameForPlanStart(tabName: string): string {
-  return `Untitled ${tabName.trim()}`;
+/** The project's name after a Plan start that gave its first tab `tabName`: the tab's own title, never "Untitled"
+ *  before it (the default naming numbers it past a recent plan's). */
+export function nameForPlanStart(tabName: string): string {
+  return truncateName(tabName);
 }
 
 type Seen = { id: string; planned: boolean; loaded: boolean; name: string };
@@ -45,7 +46,7 @@ export function usePlanStartProjectName({
     if (prev.name !== projectName || isDefaultTabName(tabName)) return;
     void import('@/lib/template-builders').then(({ isDefaultProjectName }) => {
       if (!isDefaultProjectName(projectName)) return;
-      const named = untitledNameForPlanStart(tabName);
+      const named = nameForPlanStart(tabName);
       if (named !== projectName) nameProject(named);
     });
     // oxlint-disable-next-line react/exhaustive-deps -- nameProject is the editor's own setter, remade each render; the change it reacts to is the tab's

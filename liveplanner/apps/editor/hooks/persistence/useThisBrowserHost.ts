@@ -6,6 +6,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useAppNavigation } from '@liveworkspace/workbench/hooks/navigation/useAppNavigation';
 import { removeThisBrowserItem } from '@liveworkspace/workbench/lib/this-browser-remove';
 import { offlineDeleteProject } from '@/lib/offline/offline-store';
+import { drawOfflinePreview } from '@/lib/offline/offline-preview-keeper';
 import { markProjectDeleted } from '@/lib/project-tombstones';
 import { useOfflineConversions } from './useOfflineConversion';
 
@@ -28,6 +29,9 @@ export function useThisBrowserHost(
       itemHref: (item) => `/project/${encodeURIComponent(item.id)}`,
       helpHref: '/help/privacy-and-security/offline-mode/',
       open: (item) => router.push(`/project/${encodeURIComponent(item.id)}`),
+      // Each plan's preview, drawn here from the stored plan when its card finds none kept, or an older one
+      // (docs/specs/013-workspace/explorer-home.md "Previews").
+      drawPreview: (item) => drawOfflinePreview(item.id),
       ...(signedIn
         ? {
             sync: (item) =>

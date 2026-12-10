@@ -9,6 +9,8 @@ type DescribePageWords = {
   title: string;
   // "Make Slide": the dialog's button.
   make: string;
+  // What it does, as a guest's sign-in gate says it (describe-a-page.md "A guest").
+  explain: string;
   placeholder: string;
   examples: readonly DescribeExample[];
   // The toast once it is made, by the layout's name where it has one.
@@ -19,6 +21,8 @@ export const DESCRIBE_PAGE_WORDS: Record<PageKind, DescribePageWords> = {
   slide: {
     title: 'Describe a Slide',
     make: 'Make Slide',
+    explain:
+      'AI makes a slide from your words: say what it is about, and it picks a layout and writes it in.',
     placeholder:
       'A slide called Q3 Results: revenue up 12%, three new customers, and what we do next.',
     examples: [
@@ -40,6 +44,8 @@ export const DESCRIBE_PAGE_WORDS: Record<PageKind, DescribePageWords> = {
   infographic: {
     title: 'Describe a Page',
     make: 'Make Page',
+    explain:
+      'AI makes an infographic page from your words: say what it is about, and it picks a layout and writes it in.',
     placeholder:
       'A page on how to recycle at the office: what goes in each bin, and three tips to waste less.',
     examples: [
@@ -61,6 +67,8 @@ export const DESCRIBE_PAGE_WORDS: Record<PageKind, DescribePageWords> = {
   article: {
     title: 'Describe an Article',
     make: 'Make Article',
+    explain:
+      'AI writes an article from your words: say what it is about, and it writes its title and its sections.',
     placeholder:
       'An article for the team on our move to a four-day week: why, how it works, and what changes.',
     examples: [
@@ -82,6 +90,8 @@ export const DESCRIBE_PAGE_WORDS: Record<PageKind, DescribePageWords> = {
   flashcard: {
     title: 'Describe a Card',
     make: 'Make Card',
+    explain:
+      'AI writes a card from your words: say what it is about, and it writes the card for you.',
     placeholder:
       'A card to open my talk on remote work: a question for the room and the one idea I want them to keep.',
     examples: [

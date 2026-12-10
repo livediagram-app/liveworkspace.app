@@ -382,3 +382,77 @@ Feed//EN`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME:<name> · livep
 - Body: `typeIds` null or 1 to 50 distinct ids of the plan's types, else 400 `calendar_feed_invalid`.
 - Dialog: What It Shows leads with **Card Types**, the shared `FilterChip` (`@liveworkspace/explorer`), first option
   All Card Types.
+
+## Part 4: Pro's (Work Tracker 1666, owner 2026-12-10)
+
+Derived from the spec's "Tiers". With Pro off nothing below runs: `tierOn` answers null, `personFeedsTier` null.
+
+### Domain and naming
+
+| Term            | Identifier                                                              |
+| --------------- | ----------------------------------------------------------------------- |
+| calendar feeds  | `calendarFeeds` in `Limits` (`@liveworkspace/subscription` tiers.ts)    |
+| paused feed     | a feed whose owner's `calendarFeeds` is false; answered by `pausedRead` |
+| the Pro refusal | 403 `calendar_feed_needs_pro`, `CalendarFeedNeedsPro`                   |
+| the Pro panel   | `CalendarFeedPro` (editor)                                              |
+
+### Files
+
+- `packages/subscription/src/tiers.ts`: `calendarFeeds: boolean`, Free `false`, Pro and Pro for Teams `true`.
+  `rows.ts`: the Publishing row **Subscribe to Calendar** (liveplanner), unit `included` ("Included" / "Not
+  included"). `client.ts` `limitFrom` already takes a boolean and fills one the service did not send from this
+  build's tier.
+- `packages/subscription-ui`: `limit-art.tsx` reuses `calendarFeedArt`; `UsageList` treats `false` as not included
+  (Part of Pro); `ProBadge` gains `round` for the mark on a corner.
+- `apps/api/src/calendar/feed-tier.ts`: `planFeedsIncluded(tier)`, `planFeedsIncludedNow(tier)` (one `recheck` on a
+  no), `personFeedsTier(env, personId, fresh?)`, `pausedRead(name)`.
+- `apps/api/src/calendar/feed-room.ts`: the room's `events` call answers `pausedRead(plan name)` while the room's
+  tier says no; null for a plan with no row, as before.
+- `apps/api/src/routes/calendar-feed-routes.ts`: `GET` adds `included`, `owner`, `guest`; `POST` refused first.
+- `apps/api/src/routes/my-work-calendar-feed-routes.ts`: the same from `personFeedsTier` (a no read again fresh).
+- `apps/api/src/routes/my-work-feed-route.ts`: after the token's person, `personFeedsTier`; a no answers
+  `myWorkEventsOf([], base, now, true)` before teams or cards are read.
+- `packages/api-schema/src/calendar-feed.ts`: `CalendarFeedTier`, `CalendarFeedNeedsPro`, the new error.
+- Editor: `calendar-feed-pro.ts` (words, `needsProOf`, `CalendarFeedNeedsProError`), `calendar-feed-included.ts`
+  (`planFeedOwner`, `feedsIncludedIn`), `CalendarFeedPro.tsx`, the client's `proRefused`, the dialog's panel and
+  paused line, `CalendarFeedHost`'s `owner` and the door's `pro`, the Tools item's `aside` and line.
+
+### Behaviour and state
+
+- The plan's feed follows the room's `ItemTier` (`itemPayer`: the team for a team's plan, else the owner; a guest's
+  plan `GUEST_LIMITS`, false; a plan nobody owns the legacy `true`). The My Work feed follows `p:<personId>`.
+- `POST` (make or Reset Link): no → 403 with `{ error, limit: 'calendarFeeds', included: false, owner | guest }`,
+  nothing written. `PUT` and `DELETE` never ask.
+- Fetch: a no answers 200 with `pausedRead`: the same headers, ETag and 304 as any answer, `events: []`, the
+  calendar's name kept. The feed's row and token are untouched, so a yes answers in full on the next fetch.
+- Editor: the panel shows while `proOn()` and the read's `included === false`, once the owner view has settled; a
+  refused Make sets `included: false` and shows no error. `useTierReread` reads the feed again after an upgrade.
+- Tools: `feedsIncludedIn(useSubscription(), planFeedOwner(teamId, accountUserId)) === false` with `proOn()` sets
+  the door's `pro`, drawn as the round outline mark in the icon's corner and "Part of Pro." in its line.
+
+### Security and trust
+
+- The tier is read on the server from the subscription service; a body's `tier`, `included` or `owner` is ignored.
+- A paused answer reveals nothing a working one would not: the calendar's name, which the link's holder had.
+
+### Performance and limits
+
+- One entitlement read a fetch at most, cached 60 seconds per isolate (the client) or per room (the tier); the
+  paused My Work fetch skips accounts and the index entirely, so a Free person's feed costs less than before.
+- The Tools mark reads the subscription summary the provider already holds: no request.
+
+### Observability
+
+- `[calendar-feed] refused { reason: 'tier' }` on a refused make; `[calendar-feed] paused { reason: 'tier' }` on a
+  paused answer. Never a token or an owner.
+
+### Testing
+
+- `packages/subscription`: `tiers.test.ts`, `rows.test.ts`, `client.test.ts` (a service that sends no
+  `calendarFeeds`).
+- `packages/subscription-ui`: `ProBadge.test.tsx` (round), `usage-scope-line.test.tsx` (Part of Pro, Included).
+- api: `routes/calendar-feed-tier.test.ts` (Pro off; Free refused; Pro and Pro for Teams made; a team's plan follows
+  the team; a guest's plan; a make straight after an upgrade; paused, kept, changed, restored; a gone plan),
+  `routes/my-work-calendar-feed.test.ts` ("the My Work feed with Pro on").
+- Editor: `CalendarFeedPro.test.tsx` (owner, member, paused, refused Make, My Work, Pro, Pro off, the Tools mark),
+  `calendar-feed-pro.test.ts`, `calendar-feed-client.test.ts` (the 403).

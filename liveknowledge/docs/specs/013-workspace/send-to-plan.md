@@ -8,8 +8,9 @@ liveknowledge's own.
 
 - **Picked words**: while a page's text is edited, the text toolbar's **Send to Plan**: a TODO, a list item, a
   checklist item, a paragraph, or the whole text when nothing is picked.
-- **A block of text**: the element menu's **Resources** category, **Send to Plan**; for a Participant or a Viewer, a
-  **Send to Plan** button on the selection toolbar.
+- **A block of text**: the element menu's **Send To** row, its **Plan** tile ([Send To](../../../../liveworkspace/docs/specs/004-index/send-to.md)).
+- **A selection of several**: the selection menu's **Send To** (for a Participant or a Viewer, the multi-selection
+  toolbar's **Send To** button), its **Plan** tile.
 - **An element's thread**: the thread's header, **Send to Plan** beside Resolve; **a page's thread**: its card's
   **Send to Plan**. The words are the thread's first comment.
 - **Words in a page's writing**: the page toolbar's **Send to Plan**, after Assign Action: the words picked (a
@@ -39,12 +40,12 @@ last paragraph, for a person who may change the page ([Links and embeds "What a 
 
 ## Who sees it
 
-| Role                             | Entry                                                                                       | Chips |
-| -------------------------------- | ------------------------------------------------------------------------------------------- | ----- |
-| Editor                           | Text toolbar, page toolbar, element menu (Resources), a thread's header, the selection menu | Yes   |
-| Participant                      | Page toolbar, selection toolbar, a thread's header, the selection menu                      | Yes   |
-| Viewer                           | The selection menu in the writing, selection toolbar, a thread's header                     | Yes   |
-| Guest, Offline, embed, Community | None (the platform's "Who may send")                                                        | No    |
+| Role                             | Entry                                                                                                                 | Chips |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----- |
+| Editor                           | Text toolbar, page toolbar, Send To in the element menu and the selection menu, a thread's header, the selection menu | Yes   |
+| Participant                      | Page toolbar, Send To on the multi-selection toolbar, a thread's header, the selection menu                           | Yes   |
+| Viewer                           | The selection menu in the writing, Send To on the multi-selection toolbar, a thread's header                          | Yes   |
+| Guest, Offline, embed, Community | None (the platform's "Who may send")                                                                                  | No    |
 
 A send needs only read access here: what decides is the person's Edit on the plan they pick, which the picker and the
 index check. A chip shows only to a reader who can open its plan.

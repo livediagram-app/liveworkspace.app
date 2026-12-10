@@ -24,6 +24,7 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 | `src/background/overlay.ts`                                       | `showOverlay(tab, command)`: injects `content/overlay.js` once per page (`activeTab` + `scripting`), then sends the command                                                                                                                                                    |
 | `src/background/destinations.ts`                                  | where Capture, Clip, Make a Card and side panel drops land: `places()` and `save()` with Undo, per kind (below)                                                                                                                                                                |
 | `src/background/ask.ts`                                           | Ask over the `ask` port: the page's passages, the workspace's matches, livedocuments' `/api/ask` streamed back                                                                                                                                                                 |
+| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello` from `trustedOrigins()` (the sites' origins) only                                                                                                                                          |
 | `src/background/links.ts`                                         | Live links: registering the content script when `<all_urls>` is granted, the badge and hover-card reads (`LIVE_TTL_MS`, `BADGE_IDS_MAX`)                                                                                                                                       |
 | `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                                                                                                                                             |
 | `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                                                                                                                                                      |
@@ -39,6 +40,8 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
   `http://127.0.0.1/*` in a development build, named "liveworkspace (local)".
 - `optional_host_permissions`: `<all_urls>`, asked for only when Live links is turned on and given back when it is turned
   off.
+- `externally_connectable.matches`: the same sites as `host_permissions`, so only their pages can send the
+  extension a message (extension.md "Talking to the sites").
 - No `cookies`, `tabs`, `history` or `declarativeNetRequest`. `manifest.test.ts` holds the list.
 - Commands: `_execute_action` (Alt Shift L), `command-bar` (Alt L), `capture` (Alt Shift S).
 
@@ -73,6 +76,10 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 - The client sends a call once more, 250 ms later, when the browser says nothing is listening ("Receiving end does
   not exist": the background was starting or restarting); any other send failure, and a second miss, is `failed`
   with a plain message. `failureText(error, fallback)` (`src/shared/rpc.ts`) is the one way a page words a failure.
+- liveworkspace's own pages send `hello` with `chrome.runtime.sendMessage(EXTENSION_ID, …)`; `serveExternal`
+  (`src/background/external.ts`) answers `{ type: 'hello', version }` when the sender's origin is one of the sites'
+  and the message is an `ExtensionRequest` (`@liveworkspace/sites/extension`), and stays silent otherwise. The page
+  side is `detectExtension` in `packages/settings-ui/src/account-panels/extension/extension-detect.ts`.
 - Ask streams over a port named `ask`; the side panel and the command bar open it, the background closes it when the
   answer ends.
 
@@ -110,7 +117,6 @@ embeds have ([workbench.md "Live embed tickets"](../../011-workbench/workbench.m
 
 - A workspace-wide Ask route: Ask uses livedocuments' `/api/ask` with the workspace's search matches as passages.
 - Ticking a due card off from the new tab: each opens its card.
-- Publishing to the Chrome Web Store (the owner's listing).
 
 ## Tests
 

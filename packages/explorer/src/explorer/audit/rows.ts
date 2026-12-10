@@ -11,6 +11,7 @@ import {
   type TeamAuditPerson,
   type WebhookKind,
 } from '@liveworkspace/index-client';
+import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { quoted } from '../../quoted';
 import { SHARE_LEVEL_WORDS } from '../../library/share-levels';
 
@@ -93,6 +94,13 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
       return { who, action: 'requested changes to', target: title };
     case 'approval_cancelled':
       return { who, action: 'cancelled the approval request on', target: title };
+    case 'setting_changed':
+      // An agent's change names the agent for its person, "Claude for Ann Lee" (Work Tracker 1657).
+      return {
+        who: detail.agent ? agentForPerson(detail.agent, who) : who,
+        action: `changed ${detail.setting?.trim() || 'a setting'} on`,
+        target: title,
+      };
     case 'webhook_added':
       return { who, action: 'added the connection', target: detail.host ?? title };
     case 'webhook_removed':
@@ -139,6 +147,8 @@ export function auditDetail(event: TeamAuditEvent): string | null {
       return detail.complete ? 'Approved by everyone' : null;
     case 'approval_cancelled':
       return detail.replaced ? 'Asked again' : null;
+    case 'setting_changed':
+      return detail.to ? `To ${detail.to}${detail.from ? `, was ${detail.from}` : ''}` : null;
     case 'webhook_added':
     case 'webhook_removed':
       return isWebhookKind(detail.kind) ? WEBHOOK_KIND_WORDS[detail.kind] : null;
@@ -157,12 +167,15 @@ const ITEM_KINDS: readonly TeamAuditEventType[] = TEAM_AUDIT_EVENT_TYPES.filter(
 /** The Event filter's groups, in the order the list offers them. The middle one is named in the host app's word for
  *  its items (`useExplorer().kind.many`: "Designs" on livedesign, "Plans" on liveplanner). */
 /** The pill on an Audit Log row: what part of the team the event touched. */
-type AuditPill = 'Members' | 'Sharing' | 'Files' | 'Approvals' | 'Connections' | 'AI Key';
+type AuditPill =
+  'Members' | 'Sharing' | 'Files' | 'Approvals' | 'Connections' | 'AI Key' | 'Settings';
 
 export function auditPill(type: TeamAuditEventType): AuditPill {
   switch (type) {
     case 'team_ai_key_changed':
       return 'AI Key';
+    case 'setting_changed':
+      return 'Settings';
     case 'shared':
     case 'unshared':
       return 'Sharing';

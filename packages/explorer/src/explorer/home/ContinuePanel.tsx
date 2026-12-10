@@ -17,7 +17,7 @@ import { kindWords, siteOf } from '../../words';
 import { AppMark } from '../badges';
 import { useThisBrowserDrag } from '../../drag/drag';
 import { useExplorer } from '../context';
-import { LocalPreview } from '../LocalPreview';
+import { LocalItemPreview } from '../LocalItemPreview';
 import { useThisBrowserItems } from '../ThisBrowser';
 import { activityKind, type Activity } from './dashboard';
 import { DashPanel } from './DashPanel';
@@ -229,7 +229,7 @@ function LocalContinueCard({
         aria-label={title}
         className={`relative block ${compact ? 'h-32' : 'min-h-44'} overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 ${FOCUS_RING}`}
       >
-        <LocalPreview app={app} iconSize={36} className="absolute inset-0" />
+        <LocalItemPreview item={item} iconSize={36} className="absolute inset-0" />
       </a>
       <div className="flex min-w-0 flex-col justify-center gap-1.5 py-1">
         <span className={`flex items-center gap-1.5 text-[12.5px] font-semibold ${MUTED}`}>
@@ -254,7 +254,6 @@ function LocalContinueCard({
 function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: number | null }) {
   const { Link, itemHref } = useExplorer();
   const { host } = useThisBrowserItems();
-  const { app } = useExplorer();
   const item = activity.item;
   const title = item.title || 'Untitled';
   const index = isIndexItem(item);
@@ -264,7 +263,7 @@ function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: numb
         {index ? (
           <HomePreview item={item} className="h-full w-full" />
         ) : (
-          <LocalPreview app={app} iconSize={14} className="h-full w-full" />
+          <LocalItemPreview item={item} iconSize={14} className="h-full w-full" />
         )}
       </span>
       <span className="flex min-w-0 flex-col">

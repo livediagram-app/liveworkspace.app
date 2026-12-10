@@ -9,6 +9,7 @@ import { ASK_PENDING_KEY, ASK_PORT, serveAsk, type AskContext, type PendingAsk }
 import { createAuth } from './auth';
 import { createCalls } from './calls';
 import { createDestinations } from './destinations';
+import { serveExternal } from './external';
 import { createInbox } from './inbox';
 import { createItems, previewStore } from './items';
 import { createLinks, syncLinks } from './links';
@@ -143,6 +144,8 @@ export const handlers = {
 export type Handlers = typeof handlers;
 
 chrome.runtime.onMessage.addListener(serve(handlers, { onUnknown: createReloadForUnknown() }));
+// liveworkspace's own pages asking whether it is installed (external.ts).
+chrome.runtime.onMessageExternal.addListener(serveExternal(chrome.runtime.getManifest().version));
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name === ASK_PORT) serveAsk(api, port);
 });

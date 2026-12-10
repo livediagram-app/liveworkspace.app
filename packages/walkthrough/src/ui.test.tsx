@@ -179,12 +179,8 @@ async function openWalkthroughs() {
   return screen.getByRole('dialog', { name: 'Tools, Walkthroughs' });
 }
 
-// The line a Tools icon's hover card gives it, read from the hidden copy the icon is described by.
-const described = (el: Element | null) =>
-  (el?.getAttribute('aria-describedby') ?? '')
-    .split(' ')
-    .map((id) => (id ? (document.getElementById(id)?.textContent ?? '') : ''))
-    .join(' ');
+// A tool's line, which the Tools band shows once the tool is open (its icon has no hover card).
+const bandLine = () => document.querySelector('[data-dialog-hero-subtitle]')?.textContent ?? '';
 
 describe('the Walkthroughs row in Tools', () => {
   it('is not there for someone with nothing to play and nothing to record, nor is an empty Tools', async () => {
@@ -204,8 +200,9 @@ describe('the Walkthroughs row in Tools', () => {
       '[data-tools-group="collaborate"][data-tools-item="walkthroughs"]',
     );
     expect(row?.textContent).toContain('Walkthroughs');
-    expect(described(row)).toContain('Play a recorded talk-through.');
     expect(row?.querySelector('[data-tools-aside]')?.textContent).toContain('1');
+    fireEvent.click(row!);
+    expect(bandLine()).toContain('Play a recorded talk-through.');
   });
 
   it('counts the walkthroughs and lists them, with who and when', async () => {
@@ -220,10 +217,8 @@ describe('the Walkthroughs row in Tools', () => {
   it('shows an Editor the empty state and Record Walkthrough, whose set-up opens in Tools', async () => {
     render(<Harness server={{ list: [], canRecord: true, requests: [] }} />);
     fireEvent.click(await screen.findByRole('button', { name: /^Tools/ }));
-    expect(described(document.querySelector('[data-tools-item="walkthroughs"]'))).toContain(
-      'Record yourself talking through it.',
-    );
     fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="walkthroughs"]')!);
+    expect(bandLine()).toContain('Record yourself talking through it.');
     expect(screen.getByText('No walkthroughs yet')).toBeTruthy();
     fireEvent.click(screen.getByText('Record Walkthrough'));
     expect(await screen.findByRole('region', { name: 'Record a Walkthrough' })).toBeTruthy();

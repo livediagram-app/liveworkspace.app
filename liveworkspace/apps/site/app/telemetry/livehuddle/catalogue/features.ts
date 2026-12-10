@@ -682,6 +682,8 @@ export const CANVAS_CONTROLS_TWEAKED = chart(
 OPENED_HOMES.push((t) => t === 'SendToPlan' || t === 'SentCard' || t === 'SendToDiagram');
 // Send to Knowledge Base's code is shared too (_shared/send-to-knowledge-metrics.ts).
 OPENED_HOMES.push((t) => t === 'SendToKnowledge');
+// Send To's too (_shared/send-to-metrics.ts).
+OPENED_HOMES.push((t) => t === 'SendTo' || t === 'SendToDocument');
 OPENED_HOMES.push((t) => t === 'CallItem');
 
 export const LOOK_AND_FEEL: MetricStack = {

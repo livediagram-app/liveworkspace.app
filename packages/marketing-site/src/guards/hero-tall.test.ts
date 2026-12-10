@@ -44,8 +44,15 @@ describe('the landing heroes fill the first screen', () => {
   it('caps the height and leaves the phone alone', () => {
     const sheet = read('packages/marketing-site/src/css/hero-tall.css');
     expect(sheet).toContain('@media (min-width: 40rem)');
-    expect(sheet).toContain(
-      'min(100svh - var(--hero-tall-header, 72px), var(--hero-tall-cap, 72rem))',
+    expect(sheet.replace(/\s+/g, ' ')).toContain(
+      'min( 100svh - var(--hero-tall-header, 72px) - var(--hero-tall-peek, 0px), var(--hero-tall-cap, 72rem) )',
+    );
+  });
+
+  // The site's quieter hero holds back room for the tour band under it (site.md "The front door", Height).
+  it('lets the site hold back a peek of the next section', () => {
+    expect(read('liveworkspace/apps/site/app/page.tsx')).toMatch(
+      /<section className="[^"]*\bhero-tall\b[^"]*\[--hero-tall-peek:9rem\]/,
     );
   });
 });

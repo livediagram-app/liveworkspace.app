@@ -26,7 +26,7 @@ import {
 } from '../limits';
 import { readPassages } from '../passages';
 import { askRequest, readTurns } from '../request';
-import type { AskEvent, AskRefusalCode, AskSource } from '../wire';
+import { ASK_NOT_SET_UP, type AskEvent, type AskRefusalCode, type AskSource } from '../wire';
 import {
   ASK_CREDITS_WORDS,
   askDayCap,
@@ -68,7 +68,8 @@ export const ASK_WORDS = {
   badBody: 'The question could not be read. Ask again.',
   nothingToRead: (itemWord: string) =>
     `This ${itemWord} has no text to answer from yet. Add some and ask again.`,
-  notSetUp: "Built-in AI isn't set up on this server. Add your own AI key in Settings to ask.",
+  nothingToFind: 'Nothing to look through for that. Try other words.',
+  notSetUp: ASK_NOT_SET_UP,
   limit: `You have used today's ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in questions. Try again tomorrow, or use your own AI key.`,
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   ceiling: ASK_CREDITS_WORDS.ceiling,
@@ -126,9 +127,15 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
   if (!question) return refuse(400, 'ask_invalid', ASK_WORDS.noQuestion);
   if (question.length > ASK_MAX_QUESTION_CHARS)
     return refuse(400, 'ask_invalid', ASK_WORDS.tooLong);
+  // A question from Search (ask.md "Ask from Search"): the finder's instructions, and no earlier turns.
+  const purpose = body.purpose === 'find' ? 'find' : 'item';
   const passages = readPassages(body.passages);
   if (passages.length === 0)
-    return refuse(422, 'ask_nothing_to_read', ASK_WORDS.nothingToRead(itemWord));
+    return refuse(
+      422,
+      'ask_nothing_to_read',
+      purpose === 'find' ? ASK_WORDS.nothingToFind : ASK_WORDS.nothingToRead(itemWord),
+    );
   const teamId =
     typeof body.teamId === 'string' && body.teamId !== '' && body.teamId.length <= ASK_MAX_ID_CHARS
       ? body.teamId
@@ -175,8 +182,8 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
   }
 
   const { provider } = caller;
-  const turns = readTurns(body.turns);
-  const modelRequest = askRequest({ itemWord, question, passages, turns });
+  const turns = purpose === 'find' ? [] : readTurns(body.turns);
+  const modelRequest = askRequest({ itemWord, question, passages, turns, purpose });
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -208,6 +215,7 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
           passages: passages.length,
           cited: sources.length,
           turns: turns.length,
+          purpose,
           provider,
           model: reply.model,
           tookMs: clock() - started,

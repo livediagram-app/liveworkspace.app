@@ -62,7 +62,7 @@ Web](publishing.md)): its "public site", never its "Public".
 - A tree is never a cycle: one read from storage is cut at its first page, which keeps the rest of it as its
   subpages. Reading is forgiving and every edit is checked: a move, an indent or an add that would break a limit
   is refused and changes nothing.
-- The tree is the left sidebar, replacing the tab bar: 264 px wide up to a 1,439 px window, stepping up to 272, 296
+- The tree is the Pages view of the left sidebar, beside For You and Recent ([The sidebar's views](sidebar-views.md)), replacing the tab bar: 264 px wide up to a 1,439 px window, stepping up to 272, 296
   and 320 px from 1,440, 1,520 and 1,600 px, and resizable by dragging its right edge (double-click resets; the width
   is kept per browser), the shared rule in
   [Sidebar width](../../../../liveworkspace/docs/specs/011-workbench/sidebar-width.md). A title still cut off shows
@@ -144,7 +144,7 @@ Web](publishing.md)): its "public site", never its "Public".
   Verify, Require Reading and Always in Context are [Verification](verification.md)'s,
   [Required Reading](required-reading.md)'s and [Insights](insights.md)'s, and an Editor's.
 - A row shows a Review Due pill at its right when its page is due; no Verified tick (owner 2026-11-21). The state is part of the row's name for a screen reader.
-- **Search** stands at the sidebar's head, under the knowledgebase's name ([Search and Ask](search-and-ask.md)).
+- **Search** stands at the sidebar's head, beside the knowledgebase's name ([Search and Ask](search-and-ask.md); [The sidebar's views](sidebar-views.md) "The switch").
 - **Duplicate** copies the page beside it, under the same parent, without its subpages.
 - **Copy Link** copies the page's address: the knowledgebase's, with the page in its fragment (`#t=<page>`).
 - **Delete** moves the page and its subpages to the knowledgebase's [Trash](#the-page-trash) at once, and

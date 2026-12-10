@@ -12,6 +12,14 @@ import type {
 } from '@liveplanner/api-schema';
 import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkVoid } from '@/lib/api/core';
 import type { CalendarFeedScope } from './calendar-feed-gate';
+import { needsProOf } from './calendar-feed-pro';
+
+// A Make the api refused on a tier without calendar feeds throws CalendarFeedNeedsProError, for the dialog's panel.
+async function proRefused(res: Response): Promise<Response> {
+  const refused = await needsProOf(res);
+  if (refused) throw refused;
+  return res;
+}
 
 const url = (scope: CalendarFeedScope) =>
   `${API_BASE}/projects/${encodeURIComponent(scope.projectId)}/calendar-feed`;
@@ -33,13 +41,14 @@ export async function readCalendarFeed(scope: CalendarFeedScope): Promise<Calend
   return expectOk<CalendarFeedResponse>(await call(scope, 'GET'), 'read calendar feed');
 }
 
-/** Make the feed, or Reset Link over an existing one: the link's path, this once. */
+/** Make the feed, or Reset Link over an existing one: the link's path, this once. Throws CalendarFeedNeedsProError
+ *  on a tier without calendar feeds (Pro on). */
 export async function issueCalendarFeed(
   scope: CalendarFeedScope,
   options: CalendarFeedOptions,
 ): Promise<CalendarFeedIssueResponse> {
   return expectOk<CalendarFeedIssueResponse>(
-    await call(scope, 'POST', options),
+    await proRefused(await call(scope, 'POST', options)),
     'make calendar feed',
   );
 }
@@ -78,7 +87,7 @@ export async function issueMyWorkCalendarFeed(
   ownerId: string,
 ): Promise<MyWorkCalendarFeedIssueResponse> {
   return expectOk<MyWorkCalendarFeedIssueResponse>(
-    await myWork(ownerId, 'POST'),
+    await proRefused(await myWork(ownerId, 'POST')),
     'make my work feed',
   );
 }

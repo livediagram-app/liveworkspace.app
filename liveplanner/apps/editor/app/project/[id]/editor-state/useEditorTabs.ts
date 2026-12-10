@@ -17,6 +17,8 @@ import { createTab } from '../editor-page-helpers';
 import { useEditorHistory } from '../useEditorHistory';
 import { useTemplateFlow } from '../useTemplateFlow';
 import { usePlanStartProjectName } from '../usePlanStartProjectName';
+import { useFirstCardProjectName } from '../useFirstCardProjectName';
+import { giveDefaultName, isNamedByPerson, markNamedByPerson } from '@/lib/recent-plan-names';
 import { useElementHelpers } from '../useElementHelpers';
 import type { EditorEnvSlice } from './useEditorEnv';
 import type { EditorSelectionSlice } from './useEditorSelection';
@@ -277,10 +279,19 @@ export function useEditorTabs(
   };
 
   // Name the open project: its own name, and its row in the Explorer panel's in-memory list, which would otherwise
-  // show the old name until a reload (autosave persists the name). Shared by the header's rename and a template naming
-  // a still-untitled project after itself.
+  // show the old name until a reload (autosave persists the name). The person's rename (the Explorer's current card):
+  // theirs from now on, so no default ever replaces it (docs/specs/007-editor/templates-by-mode.md "The project's
+  // name").
   const nameProject = (name: string) => {
+    if (projectId) markNamedByPerson(projectId);
     setProjectName(name);
+  };
+  // A default name for a still-untitled project (a template, a Plan start, its first card): numbered past a recent
+  // plan's ("Sprint Board 2"), and never over a name the person typed.
+  const nameProjectByDefault = (base: string) => {
+    if (projectId && isNamedByPerson(projectId)) return;
+    const named = giveDefaultName(base, Date.now(), projectName);
+    if (named !== projectName) setProjectName(named);
   };
 
   // A Plan start on the first tab names a still-untitled project after what it made (usePlanStartProjectName).
@@ -288,7 +299,15 @@ export function useEditorTabs(
     firstTab: tabs[0],
     firstTabLoaded: tabs[0] ? loadedTabIds.has(tabs[0].id) : false,
     projectName,
-    nameProject,
+    nameProject: nameProjectByDefault,
+    canEdit,
+  });
+  // A blank plan's first card names it, when nothing else has (useFirstCardProjectName).
+  useFirstCardProjectName({
+    items: planItems.items,
+    ready: planItems.status === 'ready',
+    projectName,
+    nameProject: nameProjectByDefault,
     canEdit,
   });
 
@@ -301,7 +320,7 @@ export function useEditorTabs(
     tabs,
     selfParticipant,
     projectName,
-    nameProject,
+    nameProject: nameProjectByDefault,
     getViewportCenter,
     commitTabs,
     confirmName,

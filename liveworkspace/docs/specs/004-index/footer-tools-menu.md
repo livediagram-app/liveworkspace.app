@@ -24,12 +24,12 @@ header](./dialog-hero-header.md) (art `tools`: the tools hung on a pegboard), ti
 your experience." (the title and line stop 7.5rem from the right, clear of the art), its close in the panel's top right, centred on the band's row like a hero header's close. Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
 home screen like on a phone"; option A, Springboard, of the five drawn):
 
-- **Icons, four a row.** Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
+- **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
   editor's accent, so a themed tab's too), a faint inner shadow at its foot, and its name centred under it (12 px,
   one line, at most two where a name will not fit, cut past that). Under the icon goes the tool's short name where it
   has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name less a closing
-  ellipsis (**Automations**, **Search**). Its full name is the icon's name for a screen reader, and a hover card
-  (hover or keyboard focus, a long press on touch) gives that name over the tool's one line. An icon lifts 2 px under
+  ellipsis (**Automations**, **Search**). Its full name and its one line are the icon's name and description for a screen reader. An icon has no hover card or
+  tooltip (Thomas, 2026-12-10): the name under it says what it is, and the tool, once opened, says the rest. An icon lifts 2 px under
   the pointer (none under reduced motion).
 - **The grid.** Every tool fills one grid, named under its icon, with no dock (Thomas, 2026-12-09: a dock of two
   icons took room and looked unlike the rest), in the groups' order (**Find**: Search, then Ask AI; **Automate**: Automations, then
@@ -63,6 +63,10 @@ Which tools each app offers:
   is still seen with the menu shut, and the button's name says so ("Tools, a rule is paused").
 - **Walkthroughs** keeps the count of recorded walkthroughs on its icon's corner (none at 0). It never puts a dot on Tools:
   a walkthrough is there to play when wanted, not news.
+- **Subscribe to Calendar** (liveplanner), with Pro on, wears the round Pro mark (the outline mark as a circle) on its
+  icon's corner while the plan's owner is on Free, as the person's own subscription read already holds it, and its
+  line ends "Part of Pro." A press opens it, whose dialog offers the upgrade (Work Tracker 1666,
+  [calendar-feed.md](../../../../liveplanner/docs/specs/026-plan/calendar-feed.md) "Tiers").
 - Pressing an icon opens its tool **inside Tools** (below), sending the same telemetry the button did. **Search**,
   liveplanner's **Automations** (owner, 2026-11-17) and liveplanner's **Publish Roadmap** (owner, 2026-12-07: its
   settings sit beside a preview of the page, wider than Tools) are the exceptions: each closes Tools and opens its own

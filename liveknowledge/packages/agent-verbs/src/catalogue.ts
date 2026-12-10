@@ -52,6 +52,7 @@ import { pagesVerbs } from './verbs/pages';
 import { knowledgeVerbs } from './verbs/knowledge';
 import { pageFeedbackVerbs } from './verbs/page-feedback';
 import { pageTrashVerbs } from './verbs/page-trash';
+import { aiEditingVerbs } from './verbs/ai-editing';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
 import { ruleVerbs } from './rules';
@@ -62,6 +63,8 @@ export const VERBS: readonly Verb[] = [
   // Approval and a page's comments (verbs/page-feedback.ts).
   ...pageFeedbackVerbs,
   ...pageTrashVerbs,
+  // AI Editing, on the person's request (verbs/ai-editing.ts).
+  ...aiEditingVerbs,
   documentLs,
   documentView,
   documentCreate,
@@ -167,6 +170,7 @@ export const TOP_LEVEL = [
   'approval',
   'comments',
   'discuss',
+  'ai-editing',
   'import',
   'export',
   'guide',

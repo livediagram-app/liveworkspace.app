@@ -7,6 +7,7 @@ import {
   SNAPSHOT_FENCED_HEADER,
   SNAPSHOT_GENERATION_HEADER,
   type SnapshotListResponse,
+  type SnapshotReadResponse,
   type SnapshotRevertResponse,
   type SnapshotSummary,
   type SnapshotTakeResponse,
@@ -125,9 +126,11 @@ export type SnapshotsApi = {
   take: (name: string) => Promise<SnapshotSummary>;
   remove: (id: string) => Promise<void>;
   revert: (id: string) => Promise<SnapshotRevertResponse['reverted']>;
+  /** SN46: one snapshot whole, for an app's compare view. */
+  read: (id: string) => Promise<SnapshotReadResponse>;
 };
 
-/** SN21: the four calls. */
+/** SN21, SN46: the five calls. */
 export function snapshotsApi(deps: SnapshotsApiDeps): SnapshotsApi {
   const base = `${deps.itemUrl}/snapshots`;
   async function call(path: string, method: string, body?: unknown): Promise<Response> {
@@ -152,5 +155,7 @@ export function snapshotsApi(deps: SnapshotsApiDeps): SnapshotsApi {
           await call(`/${encodeURIComponent(id)}/revert`, 'POST', {})
         ).json()) as SnapshotRevertResponse
       ).reverted,
+    read: async (id) =>
+      (await (await call(`/${encodeURIComponent(id)}`, 'GET')).json()) as SnapshotReadResponse,
   };
 }

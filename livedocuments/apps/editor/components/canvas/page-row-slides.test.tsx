@@ -20,6 +20,7 @@ const deck = (slide?: { hidden: boolean }) =>
     toggleHidden: vi.fn(),
     setNoteCards: vi.fn(),
     flushNotes: vi.fn(),
+    adoptNotes: vi.fn(),
     present: vi.fn(),
   }) satisfies PageDeckControls;
 const labels = (actions: ReturnType<typeof pageRowSlides>) => actions.map((a) => a.label);

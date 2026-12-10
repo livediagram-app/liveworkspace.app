@@ -2,7 +2,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@liveplanner/project';
-import { untitledNameForPlanStart, usePlanStartProjectName } from './usePlanStartProjectName';
+import { nameForPlanStart, usePlanStartProjectName } from './usePlanStartProjectName';
 
 // docs/specs/007-editor/templates-by-mode.md "The project's name": a Plan start on the first tab names a project
 // still on a default name after the title its tab takes.
@@ -47,7 +47,7 @@ describe('usePlanStartProjectName', () => {
       projectName: 'Untitled Plan',
       canEdit: true,
     });
-    await waitFor(() => expect(nameProject).toHaveBeenCalledWith('Untitled Bug Tracker'), {
+    await waitFor(() => expect(nameProject).toHaveBeenCalledWith('Bug Tracker'), {
       timeout: 15_000,
     });
   });
@@ -112,6 +112,6 @@ describe('usePlanStartProjectName', () => {
   });
 
   it('names after the tab’s title, trimmed', () => {
-    expect(untitledNameForPlanStart(' Gantt Chart ')).toBe('Untitled Gantt Chart');
+    expect(nameForPlanStart(' Gantt Chart ')).toBe('Gantt Chart');
   });
 });

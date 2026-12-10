@@ -6,11 +6,16 @@
 //   GET    whether the person has one and when its link was made (never the link)
 //   POST   make it, or Reset Link over an existing one; answers the link's path once
 //   DELETE Turn Off
+//
+// With Pro on, calendar feeds are Pro's (calendar-feed.md "Tiers"): the person's own tier says whether they may make
+// one (POST, 403 `calendar_feed_needs_pro` without), and GET says so. DELETE never asks.
 import type {
+  CalendarFeedNeedsPro,
   MyWorkCalendarFeedIssueResponse,
   MyWorkCalendarFeedResponse,
 } from '@liveplanner/api-schema';
 import type { IndexClient } from '@liveworkspace/index-client';
+import { CALENDAR_FEEDS_LIMIT, personFeedsTier, type PersonFeedsTier } from '../calendar/feed-tier';
 import { feedTokenHash, newFeedToken } from '../calendar/feed-token';
 import { indexFor } from '../index-service';
 import { json, methodNotAllowed, noContent, notFound } from '../responses';
@@ -26,14 +31,30 @@ function refuse(status: number, error: string, reason: string): Response {
   return answer({ error }, status);
 }
 
-type Door = (index: IndexClient) => Promise<Response>;
+type Door = (index: IndexClient, tier: () => Promise<PersonFeedsTier>) => Promise<Response>;
 
-const read: Door = async (index) => {
-  const body: MyWorkCalendarFeedResponse = { feed: (await index.calendarFeed()).feed };
+const read: Door = async (index, tier) => {
+  const [{ feed }, said] = await Promise.all([index.calendarFeed(), tier()]);
+  const body: MyWorkCalendarFeedResponse = {
+    ...(said ? { included: said.included, owner: said.owner } : {}),
+    feed,
+  };
   return answer(body);
 };
 
-const issue: Door = async (index) => {
+const issue: Door = async (index, tier) => {
+  // Made (or reset) only on a tier with calendar feeds, Pro on: nothing is made otherwise.
+  const said = await tier();
+  if (said && !said.included) {
+    console.info('[calendar-feed] refused', { reason: 'tier' });
+    const body: CalendarFeedNeedsPro = {
+      included: false,
+      owner: said.owner,
+      error: 'calendar_feed_needs_pro',
+      limit: CALENDAR_FEEDS_LIMIT,
+    };
+    return answer(body, 403);
+  }
   const reset = (await index.calendarFeed()).feed !== null;
   const token = newFeedToken();
   const { feed } = await index.putCalendarFeed(await feedTokenHash(token));
@@ -65,8 +86,13 @@ export async function handleMyWorkCalendarFeedRoutes(ctx: RouteContext): Promise
   // The index acts for the person with this app's key; no teams, as the feed's own row needs none.
   const index = indexFor(ctx.env, { kind: 'delegate', personId: person, teams: [] });
   if (!index) return refuse(503, 'calendar_feed_unavailable', 'unavailable');
+  // The person's own tier, read again past the client's memory when it says no: they may have just upgraded.
+  const tier = async () => {
+    const said = await personFeedsTier(ctx.env, person);
+    return said && !said.included ? personFeedsTier(ctx.env, person, true) : said;
+  };
   try {
-    return await door(index);
+    return await door(index, tier);
   } catch (error) {
     console.warn('[calendar-feed] index_failed', { error: String(error) });
     return refuse(503, 'calendar_feed_unavailable', 'unavailable');

@@ -1,6 +1,7 @@
 import { FORM_TEMPLATES, type FormTemplateKind } from './form-templates';
 import { titleCase } from '@liveplanner/api-schema';
 import { UNTITLED_PROJECT_NAME, isUntitledProjectName } from './legacy-untitled';
+import { nameAndNumber } from './numbered-names';
 
 export type TemplateKind =
   | 'blank'
@@ -332,27 +333,40 @@ export function templateCreateHref(kind: TemplateKind): string {
   return `/new?template=${encodeURIComponent(kind)}`;
 }
 
-// Default name for a freshly-created project: "Untitled <Template Title>" in
-// title case so a templated project is recognisable in the Explorer (e.g.
-// "Untitled Kanban Board"), while a blank one (or no template) keeps the plain
-// "Untitled plan" (UNTITLED_PROJECT_NAME, legacy-untitled.ts).
-
-export function untitledNameForTemplate(kind: TemplateKind | null): string {
-  if (!kind || kind === 'blank') return UNTITLED_PROJECT_NAME;
-  // A blank names what it makes ("Untitled Spreadsheet"), not the card ("Blank Spreadsheet").
-  const title = TEMPLATES.find((t) => t.kind === kind)?.title.replace(/^Blank /, '');
-  return title ? `Untitled ${titleCase(title)}` : UNTITLED_PROJECT_NAME;
+// Default name for a freshly-created project (docs/specs/007-editor/templates-by-mode.md "The project's name"): its
+// template's title in title case, so a templated plan is recognisable in the Explorer at a glance ("Kanban Board",
+// "Hiring Pipeline"), a blank naming what it makes ("Spreadsheet", not "Blank Spreadsheet"); no template, or Blank,
+// "Untitled plan" (UNTITLED_PROJECT_NAME, legacy-untitled.ts) until its first board or card names it. Never "Untitled"
+// before a template's name (Work Tracker 1645). The caller numbers it against recent plans (numbered-names.ts).
+export function defaultNameForTemplate(kind: TemplateKind | null): string {
+  const title = templateTitleOf(kind);
+  return title ?? UNTITLED_PROJECT_NAME;
 }
 
-// Every name a project is given before anyone names it: each template's untitled name, plus "Untitled plan" and
-// its legacy spelling. Built once, at first use.
-let DEFAULT_NAMES: ReadonlySet<string> | null = null;
+function templateTitleOf(kind: TemplateKind | null): string | null {
+  if (!kind || kind === 'blank') return null;
+  const title = TEMPLATES.find((t) => t.kind === kind)?.title.replace(/^Blank /, '');
+  return title ? titleCase(title) : null;
+}
+
+// Every name a project is given before anyone names it: each template's name (numbered or not), and the "Untitled
+// <template>" names projects were given before (never numbered). Built once, at first use.
+let TEMPLATE_NAMES: ReadonlySet<string> | null = null;
+let LEGACY_TEMPLATE_NAMES: ReadonlySet<string> | null = null;
 
 /**
  * Whether a project still has a default name (docs/specs/007-editor/templates-by-mode.md "The project's name"), so a
- * template picked on its first tab may name it after itself. A name someone gave it is never default.
+ * template, Start Planning or its first card may name it: "Untitled plan" and its legacy spellings, a template's name
+ * ("Sprint Board", "Sprint Board 2"), or the "Untitled Sprint Board" names were before. A name someone gave it that
+ * reads like none of these is never default; one that does is kept by its "named by the person" mark in the editor.
  */
 export function isDefaultProjectName(name: string): boolean {
-  DEFAULT_NAMES ??= new Set(TEMPLATES.map((t) => untitledNameForTemplate(t.kind)));
-  return isUntitledProjectName(name) || DEFAULT_NAMES.has(name);
+  TEMPLATE_NAMES ??= new Set(
+    TEMPLATES.map((t) => templateTitleOf(t.kind)).filter((n): n is string => n !== null),
+  );
+  LEGACY_TEMPLATE_NAMES ??= new Set([...TEMPLATE_NAMES].map((n) => `Untitled ${n}`));
+  if (isUntitledProjectName(name) || TEMPLATE_NAMES.has(name) || LEGACY_TEMPLATE_NAMES.has(name))
+    return true;
+  const [base, n] = nameAndNumber(name);
+  return n > 1 && TEMPLATE_NAMES.has(base);
 }

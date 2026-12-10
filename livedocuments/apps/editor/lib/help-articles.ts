@@ -96,6 +96,9 @@ export const HELP_ARTICLES = {
   infographicLayouts: 'pages/infographic-layouts',
   articlePages: 'pages/articles',
   flashcards: 'pages/flashcards',
+  // Describe a Page and Describe a Document's dialogs, and their guest gate.
+  describeAPage: 'pages/describe-a-page',
+  describeADocument: 'pages/describe-a-document',
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
@@ -333,6 +336,14 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   flashcards: {
     title: 'Learn about flashcards',
     description: 'Writing cards to speak from, the stack, flipping and splitting a long card.',
+  },
+  describeAPage: {
+    title: 'Learn about Describe a Page',
+    description: 'How AI makes the next page from your words, and who can use it.',
+  },
+  describeADocument: {
+    title: 'Learn about Describe a Document',
+    description: 'How AI makes a whole deck, article or infographic from your words or notes.',
   },
   livePresence: {
     title: 'Learn about live presence',

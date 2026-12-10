@@ -78,6 +78,11 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
   mcpTool('ListPageTrash', 'List Page Trash', 'Listing what is in the page Trash.'),
   mcpTool('RestorePage', 'Restore Page', 'Putting a page back from the page Trash.'),
   mcpTool(
+    'SetAiEditing',
+    'Set AI Editing',
+    'Setting what agents may change in a knowledgebase, when its person asks.',
+  ),
+  mcpTool(
     'RequestApproval',
     'Request Approval',
     'Asking for a page to be approved by a person on the team, or taking the request back.',

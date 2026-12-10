@@ -36,7 +36,7 @@ FM3. The popover: `AnchoredPopover` (`pointer`, `align="end"`, name "Tools", 480
 `label`, description `description`): a 52 px `bg-brand-700 dark:bg-brand-600` square, the item's `icon` white at 24 px, its `aside` on
 the top right corner, its short name under it (its `badges` are not drawn: its gate or view says them). A press on an `inPlace` or `view`
 icon opens its view (FM6), any other closes the popover, then calls `onSelect(toolsButton)`. Keys: left and right one
-icon, up and down `TOOLS_COLUMNS` (4), Home and End to the ends. The list sets no
+icon, up and down `TOOLS_COLUMNS` (3), Home and End to the ends. The list sets no
 height of its own; a tool's view takes `TOOLS_HEIGHT_PX` (FM6).
 
 FM4. The Automations card's aside is the on-count badge (`data-automations-count`), amber with a paused rule; a
@@ -81,7 +81,8 @@ row were pressed. The liveplanner hosts ask it on a sign-in return (`useAskedOpe
 FM8. Retired (owner, 2026-11-17): Clear Example Content left Tools; the palette's example tray alone offers it.
 
 FM9. History with Snapshots in it (owner, 2026-11-17). `useItemToolsRows({ app, history, signedIn, offline,
-snapshots })`,
+snapshots, usePins })`, `usePins` an optional hook the app hands for more pins on the timeline (livediagram's changes,
+Work Tracker 1637: each `{ key, at, render, counts: 'event' }`, counted among a day's events, not its snapshots),
 `snapshots` being the app's `useHistorySnapshotsHost()` (`{ useExtras, Alone }` or null; blueprint
 SN22), and Version History read from `useItemVersions()` (published by livedocuments' `useVersionHistoryInTools`).
 `historyMode({ timeline, snapshots, gated, versions })` picks, in order: `timeline` (a history host and not gated),

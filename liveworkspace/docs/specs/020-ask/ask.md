@@ -110,7 +110,8 @@ Offline can be asked about for the same reason.
 ## The route
 
 `POST /api/ask` on each app's api, the same in every app (`serveAsk`): `{ question, passages, turns?, teamId?, ai?,
-itemId? }`. `itemId` is the open item, read only to learn who pays AI credits with Pro on ("AI credits").
+itemId?, purpose? }`. `itemId` is the open item, read only to learn who pays AI credits with Pro on ("AI credits").
+`purpose: 'find'` is a question from Search ("Ask from Search"): the finder's instructions, and no earlier turns.
 
 - **For a signed-in account only** (`403 ask_needs_account` otherwise): a guest or a link visitor would spend built-in
   AI for strangers.
@@ -210,6 +211,61 @@ question is asked), how to go to a source, and its suggested questions.
 | livedocuments | every tab's elements                                                  | its tab, the element selected      |
 | livedesign    | every tab's elements                                                  | its tab, the element selected      |
 | livehuddle    | every tab's elements                                                  | its tab, the element selected      |
+
+## Ask from Search
+
+Owner, 2026-12-09 (Work Tracker 1646): "I want it to allow me to Ask AI etc, so I can type to find something or press
+tab to ask the AI there and it can find what I want for me." The universal search panel (every editor's Search:
+Cmd or Ctrl K, Tools > Search…, the field at the head of liveknowledge's page tree; and the Explorer's on
+liveworkspace.app) has an **Ask AI** mode in its one field. The mode is the shared `@liveworkspace/ask/search-ask`;
+each panel hands it a door (what the AI may look through, and how it asks).
+
+- **Typing searches as before.** Nothing goes to an AI as the words change, and plain search loads none of the answer's
+  code: the answer's view and the request's client load on the first switch to Ask AI.
+- **The Ask AI row.** With words typed, the first row of the results is **Ask AI: “<words>”**, the sparkle at its
+  left and a **Tab** keycap at its right (no keycap on a touch screen). The highlight still starts on the first search
+  result, so Enter opens it as it always did; ArrowUp from the first result reaches the row, and with no results the
+  row is the highlight. Enter or a click on the row asks.
+- **Tab** with words typed asks: the field turns to Ask AI with the words kept, an **Ask AI** chip in the brand's
+  colours in place of the search glyph, its placeholder **Ask AI to find…**, and the words are sent. With the field
+  empty, or no AI here, Tab moves the focus as it always did. In Ask AI, **Tab or Shift Tab** goes back to search with
+  the words kept; Shift Tab in search leaves the field as it always did, so a keyboard is never trapped. **Escape**
+  closes the panel in either. Each switch is announced: "Ask AI. Enter asks, Tab goes back to search." and "Search."
+- **In Ask AI**, Enter sends the words when they are new (changed since the last question, or that one failed);
+  otherwise it opens the highlighted find. The answer streams in the results' place ("Looking…" until its first
+  words), then shows formatted with its citation chips, which AI answered under it. Under that, **Found**: what it
+  cited, in the order cited, each row its number, its name and its kind ("Canvas", "Folder", "Help Article"). The first
+  is highlighted, the arrow keys move, Enter or a click opens it as the same result in search would (and closes the
+  panel), and a chip opens its find too. An answer that cites nothing has no Found. A failure shows its fixed words in
+  a warning line. Sending again stops an answer still on its way.
+- **On a touch screen** an **Ask AI** toggle beside the field does what Tab does (pressed while in Ask AI); the
+  keyboard's Enter key reads Send in Ask AI.
+- **What the AI may look through is only what this panel's search could show this person.** The question's content
+  words (`contentWords`, the longest first, at most `FIND_WORDS_MAX`, 4) are each searched the way plain search does:
+  the host's own lists (its items, folders, teams, tabs and elements, actions, help and settings; never the palette's
+  adds) and the index's `search` view, one request a word of at most `FIND_ITEMS_PER_WORD` (8) items, through the same
+  permission checks. The whole question is matched against the host's lists first. The union, de-duplicated, at most
+  `FIND_CANDIDATES_MAX` (60), goes as passages (each its kind, its name and where it is). Nothing found means nothing
+  is sent: "Nothing to look through for “<words>”. Try other words."
+- **The route** is the app's own `POST /api/ask`, with `purpose: 'find'`: the same account rule, choice of AI,
+  built-in allowance and AI credits as any question. It names no item, so with Pro on the asker's own credits pay
+  (`askPayer` with no item). The model's instructions are the finder's: say which passages are what the person is
+  looking for, best first, citing each by number, why in a few words, say so in one sentence when none fits, and write
+  no links. Earlier turns are not sent: each question stands alone.
+- **No AI here**: the row says why and cannot be chosen, and Tab moves the focus as before. Signed out: **Sign in to
+  ask AI.** Offline: **Ask AI needs a connection.** A server that refused for want of any AI (`ask_unavailable`)
+  gives its own words, kept for the rest of the panel's life. A limit (`ask_built_in_limit`, `ai_credits_used`,
+  `ask_by_others_limit`) shows its words where the answer would be.
+- **liveknowledge** asks its own Ask ([search-and-ask.md](../../../../liveknowledge/docs/specs/030-knowledgebase/search-and-ask.md)
+  "Ask from Search"): the knowledgebase's conversation answers with its cited passages, Found lists their pages, and
+  **Open in Ask** under the answer shows the Ask view, where the same conversation goes on.
+- **The Explorer** on liveworkspace.app asks the Ask route of the page's own app, else livedocuments' (as the
+  extension does), with the workspace token; signed in only. liveknowledge has no such route (its Ask is each
+  knowledgebase's), so its Explorer asks livedocuments' too.
+- **Share roles**: as asking anywhere: every role that can open the panel, signed in. What can be found is what the
+  person can open.
+- **Telemetry**: none of its own yet. The panel's `Search Opened` and `Search Searched` still count it, and a find
+  opened sends the same `Search Selected <Kind>` its result in search sends.
 
 ## Share roles
 

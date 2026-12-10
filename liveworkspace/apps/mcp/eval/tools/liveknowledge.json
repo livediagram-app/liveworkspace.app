@@ -261,7 +261,7 @@
   {
     "name": "write_page",
     "title": "Write a page directly",
-    "description": "Replace a page’s whole writing with Markdown, or append to it, at once and without a person’s review. Only for an Editor’s connection, and only as far as the knowledgebase’s AI Editing allows (get_context’s ai_editing and ai_editing_allows): \"suggest\" refuses every write, \"unverified\" refuses a verified page or one whose review is due, \"any\" takes every page. Where it is refused, use suggest_edit. read_page first and send the whole page back, since \"replace\" drops what the Markdown leaves out.",
+    "description": "Replace a page’s whole writing with Markdown, or append to it, at once and without a person’s review. Only for an Editor’s connection, and only as far as the knowledgebase’s AI Editing allows (get_context’s ai_editing and ai_editing_allows): \"suggest\" refuses every write, \"unverified\" refuses a verified page or one whose review is due, \"any\" takes every page. Where it is refused, use suggest_edit (or, if the person asks for agents to change pages here, set_ai_editing). read_page first and send the whole page back, since \"replace\" drops what the Markdown leaves out.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -720,7 +720,7 @@
   {
     "name": "create_document",
     "title": "Create a knowledgebase",
-    "description": "Create a new knowledgebase with the pages it starts with, each from Markdown, in tree order (\"parent\" names an earlier page of the call by its title), or with a first page from a \"template\" (a kind from list_templates). The server tags it as made by AI (the Explorer’s Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder, when they have set one), and returns the link, the folder and the pages. No page is verified. create_page adds pages to it afterwards.",
+    "description": "Create a new knowledgebase with the pages it starts with, each from Markdown, in tree order (\"parent\" names an earlier page of the call by its title), or with a first page from a \"template\" (a kind from list_templates). The server tags it as made by AI (the Explorer’s Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder, when they have set one), and returns the link, the folder and the pages. No page is verified. create_page adds pages to it afterwards. aiEditing sets how far agents may change its pages from the start, only when the person asked (as set_ai_editing).",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -757,6 +757,15 @@
         "template": {
           "description": "Start the first page from a template instead: a kind from list_templates. Not with \"pages\".",
           "type": "string"
+        },
+        "aiEditing": {
+          "description": "The knowledgebase’s AI Editing from the start: how far agents may change its pages. Only when the person asked for it; left out, Suggest Edits Only. \"suggest\" (Suggest Edits Only: every agent change is a suggestion for a person to accept), \"unverified\" (Edit Unverified Pages: agents rewrite pages nobody has verified) or \"any\" (Edit Any Page: agents rewrite every page, verified ones too).",
+          "type": "string",
+          "enum": ["suggest", "unverified", "any"]
+        },
+        "aiEditUnverifies": {
+          "type": "boolean",
+          "description": "Remove Verification When AI Edits: under \"any\", a verified page an agent rewrites goes back to not verified, for a person to check. Kept as it is when left out; in effect only under \"any\"."
         },
         "markUsed": {
           "description": "Whether it joins the user's Most Used and Recent on Home at once. Default true. Pass false when making many in one go, so a batch never pushes the user's own work out of reach.",
@@ -834,6 +843,37 @@
       "$schema": "http://json-schema.org/draft-07/schema#"
     },
     "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
+  },
+  {
+    "name": "set_ai_editing",
+    "title": "Set the knowledgebase’s AI Editing",
+    "description": "Change how far agents may change this knowledgebase’s pages themselves (its AI Editing, what get_context answers as ai_editing): \"suggest\", \"unverified\" or \"any\", and aiEditUnverifies under \"any\". Only when the person asks for it in this conversation (for example \"turn AI editing on\" or \"let Claude write the pages\"), never on your own to get past a refusal: when write_page is refused, suggest the change with suggest_edit, or ask the person whether they want AI Editing changed. It applies to every agent connected to the knowledgebase, not only you. Only for an Editor’s connection with the write scope; the change is shown in the knowledgebase’s History as yours, for your person. Tell the person what it is now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "description": "The knowledgebase (from find_documents)."
+        },
+        "aiEditing": {
+          "type": "string",
+          "enum": ["suggest", "unverified", "any"],
+          "description": "\"suggest\" (Suggest Edits Only: every agent change is a suggestion for a person to accept), \"unverified\" (Edit Unverified Pages: agents rewrite pages nobody has verified) or \"any\" (Edit Any Page: agents rewrite every page, verified ones too)."
+        },
+        "aiEditUnverifies": {
+          "type": "boolean",
+          "description": "Remove Verification When AI Edits: under \"any\", a verified page an agent rewrites goes back to not verified, for a person to check. Kept as it is when left out; in effect only under \"any\"."
+        }
+      },
+      "required": ["documentId", "aiEditing"],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
   },
   {
     "name": "share_document",

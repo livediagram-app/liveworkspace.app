@@ -206,6 +206,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   // Send to Plan refused by the index or the plan.
   'UI·Refused',
   'UI·Removed',
+  // A change reverted from Compare Versions (docs/specs/013-workspace/compare-versions.md "Telemetry").
+  'UI·Reverted',
   'UI·Searched',
   'UI·Selected',
   'UI·Started',

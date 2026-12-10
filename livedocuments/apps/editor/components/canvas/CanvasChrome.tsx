@@ -42,6 +42,7 @@ import { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import { PanelSnapSlot } from '@liveworkspace/workbench/components/canvas/PanelSnapSlot';
 import { useRenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import { useCanvasChromePanels } from './useCanvasChromePanels';
+import { DescribeRequestHost } from './describe-page/DescribeRequestHost';
 import { usePaletteDragGuides } from '@/hooks/canvas/usePaletteDragGuides';
 import { PANEL_CORNERS, PANEL_IDS, cornerBottomInset, type PanelCorner } from '@/lib/panel-layout';
 import { atLeastInset } from '@livedocuments/ui';
@@ -371,6 +372,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
         style={{ left: contentsDocked && !isMobile ? contentsWidth * panelScale : 0 }}
       />
       {contentsPopoverEl}
+      {/* Describe asked for from outside Contents: a start tile, a guest's sign-in coming back. */}
+      {props.pagesMode ? <DescribeRequestHost view={props.pagesMode} /> : null}
       {paletteShown ? (
         <ToolbarPalette
           // Hidden, not unmounted, while the chrome is away (zen),

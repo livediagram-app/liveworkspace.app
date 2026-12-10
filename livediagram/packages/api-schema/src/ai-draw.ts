@@ -33,6 +33,8 @@ export const AI_DRAW_BUILT_IN_TIMEOUT_MS = 30_000;
 export const AI_DRAW_BODY_MAX = 32 * 1024;
 /** The longest words a reply shows. */
 export const AI_DRAW_REPLY_MAX = 600;
+/** The longest title a create names the canvas and tab with (docs/specs/024-agents/ai-drawing.md "Naming"). */
+export const AI_DRAW_TITLE_MAX = 40;
 /** The Changes box's lines before "and n more changes". */
 export const AI_DRAW_LINES_MAX = 12;
 /** The agent's name a written draft is credited to, beside the person. */
@@ -73,6 +75,8 @@ export type AiDrawDraft = {
   large: boolean;
   /** The result's lint, for the turn's "checked" line. */
   lint: Pick<LintReport, 'counts' | 'measures'>;
+  /** A create's short name for what it drew: what names a still-default canvas and tab once written. */
+  title?: string;
 };
 
 /** A plan's answer: a draft, or (`draft` null) the AI's words when there was nothing to change. */

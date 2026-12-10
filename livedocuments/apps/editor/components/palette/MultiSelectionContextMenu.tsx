@@ -1,3 +1,4 @@
+import { SendToMenuRow } from '@liveworkspace/workbench/components/send-to/SendToMenuRow';
 import {
   arrowheadShapeOf,
   arrowheadSizeOf,
@@ -487,6 +488,9 @@ export function MultiSelectionContextMenu({
           </>
         );
       })()}
+      {/* Send To (liveworkspace/docs/specs/004-index/send-to.md "Where it is"): the selection menu's last row, in a group
+          of its own. */}
+      <SendToMenuRow ask={() => ({ elements: props.selectionElements })} onClose={onClose} group />
     </ContextMenu>
   );
 }

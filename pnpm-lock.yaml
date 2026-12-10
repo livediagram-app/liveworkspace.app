@@ -2727,6 +2727,9 @@ importers:
       '@livedocuments/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
+      '@livedocuments/diagram-lint':
+        specifier: workspace:*
+        version: link:../../packages/diagram-lint
       '@livedocuments/document':
         specifier: workspace:*
         version: link:../../packages/document
@@ -7917,6 +7920,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/ask':
+        specifier: workspace:*
+        version: link:../../../packages/ask
       '@liveworkspace/attribution':
         specifier: workspace:*
         version: link:../../../packages/attribution

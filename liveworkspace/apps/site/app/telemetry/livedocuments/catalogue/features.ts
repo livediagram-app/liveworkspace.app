@@ -714,6 +714,46 @@ export const PAGES_DESCRIBED = chart(
   { types: ['PageDescribed'] },
 );
 
+export const DESCRIBE_DOCUMENT_OPENED = opened(
+  'Describe a Document Opened',
+  "Describe opened on a whole deck, article or infographic: from the dialog's switch, or a Describe It tile on the start.",
+  (t) => t === 'DescribeDocument' || t === 'DescribeDocumentStart',
+);
+
+export const DOCUMENTS_DESCRIBED = chart(
+  'Tab',
+  'Changed',
+  'Documents Made by AI',
+  'A whole deck, article or infographic AI made from a description in Describe a Document, added to the tab.',
+  { types: ['DocumentDescribed'] },
+);
+
+// AI on selected text (livedocuments docs/specs/007-editor/ai-text-actions.md "Telemetry"): the AI menu opened on a
+// formatting bar, and each suggestion accepted, by the action asked for.
+export const AI_TEXT_MENU_OPENED = opened(
+  'AI on Selected Text Opened',
+  'The AI button on a formatting bar pressed (an article, a slide or page label, or a note card).',
+  (t) => t === 'AiTextMenu',
+);
+
+export const AI_TEXT_ACCEPTED = chart(
+  'Element',
+  'Changed',
+  'AI Suggestions Accepted',
+  'A suggestion from AI on selected text accepted, by its action: Rewrite, Shorten, Expand, Fix, Tone, Translate or a request of their own.',
+  {
+    types: [
+      'AiTextRewrite',
+      'AiTextShorten',
+      'AiTextExpand',
+      'AiTextFix',
+      'AiTextTone',
+      'AiTextTranslate',
+      'AiTextPrompt',
+    ],
+  },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -796,6 +836,8 @@ OPENED_HOMES.push(
 );
 // Send to Knowledge Base's code is shared too (_shared/send-to-knowledge-metrics.ts).
 OPENED_HOMES.push((t) => t === 'SendToKnowledge');
+// Send To's too (_shared/send-to-metrics.ts).
+OPENED_HOMES.push((t) => t === 'SendTo' || t === 'SendToDocument');
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).
 OPENED_HOMES.push(isSuggestionType);
 OPENED_HOMES.push((t) => t === 'ItemCall' || t === 'Meetings' || t === 'MeetingSummary');
@@ -822,6 +864,10 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     DESCRIBE_PAGE_OPENED,
     PAGES_DESCRIBED,
+    DESCRIBE_DOCUMENT_OPENED,
+    DOCUMENTS_DESCRIBED,
+    AI_TEXT_MENU_OPENED,
+    AI_TEXT_ACCEPTED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

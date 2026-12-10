@@ -28,6 +28,7 @@ import { changeLines } from './lines';
 import { emptyFrameOf, placeGraph } from './place';
 import { rerouteOperations } from './reroute';
 import { readAiDrawReply } from './reader';
+import { drawingTitle } from './title';
 
 /** One ask of the model: its text, or null when the provider failed (refused, timed out, errored). */
 export type AiDrawAsker = (request: ModelRequest) => Promise<string | null>;
@@ -141,6 +142,8 @@ export async function planAiDraw(input: AiDrawPlanInput, ask: AiDrawAsker): Prom
     }
     const mode: AiDrawDraft['mode'] = 'graph' in answer ? 'create' : 'edit';
     const counts = countsOf(tried.applied);
+    // A create's name for what it drew, from this same answer (ai-drawing.md "Naming"); an edit names nothing.
+    const title = 'graph' in answer ? drawingTitle(answer, tried.applied.elementOps) : undefined;
     const changes = counts.added + counts.changed + counts.removed;
     const draft: AiDrawDraft = {
       mode,
@@ -162,6 +165,7 @@ export async function planAiDraw(input: AiDrawPlanInput, ask: AiDrawAsker): Prom
       preview: tried.applied.tab.elements,
       large: mode === 'create' || changes >= AI_DRAW_PREVIEW_MIN_CHANGES,
       lint: { counts: tried.lint.counts, measures: tried.lint.measures },
+      ...(title ? { title } : {}),
     };
     return { ok: true, draft, asks, repaired: tried.repaired || asks > 1, ops: tried.ops };
   }

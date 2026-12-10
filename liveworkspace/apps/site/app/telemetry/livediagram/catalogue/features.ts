@@ -757,6 +757,22 @@ export const AI_DRAW_REFUSED = chart(
   { types: ['AiDrawUnclean'] },
 );
 
+// Compare Versions (livediagram docs/specs/013-workspace/compare-versions.md "Telemetry"): a view opened, from History,
+// a snapshot or Search, and a change reverted from it. Never which points, which tab or what changed.
+export const COMPARE_VERSIONS_OPENED = opened(
+  'Compare Versions Opened',
+  'Compare Versions opened on a tab, from History, a snapshot or Search.',
+  (t) => t === 'CompareVersions',
+);
+
+export const COMPARE_VERSIONS_REVERTED = chart(
+  'UI',
+  'Reverted',
+  'Changes Reverted from Compare Versions',
+  'An agent’s change reverted with Revert This Change in Compare Versions.',
+  { types: ['CompareVersions'] },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -894,6 +910,8 @@ OPENED_HOMES.push(PALETTE_GROUPS_OPENED.typeIn!);
 OPENED_HOMES.push((t) => t === 'SendToPlan' || t === 'SentCard' || t === 'SendToDiagram');
 // Send to Knowledge Base's too (_shared/send-to-knowledge-metrics.ts).
 OPENED_HOMES.push((t) => t === 'SendToKnowledge' || t === 'SentKnowledge');
+// Send To's too (_shared/send-to-metrics.ts).
+OPENED_HOMES.push((t) => t === 'SendTo' || t === 'SendToDocument');
 // Diagrams and Plans' too (_shared/diagrams-and-plans-metrics.ts).
 OPENED_HOMES.push((t) => t !== null && DIAGRAMS_AND_PLANS_OPENED.has(t));
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).
@@ -927,6 +945,8 @@ export const PANELS_OPENED: MetricStack = {
     AI_DRAW_UNDONE,
     AI_DRAW_ASKS,
     AI_DRAW_REFUSED,
+    COMPARE_VERSIONS_OPENED,
+    COMPARE_VERSIONS_REVERTED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

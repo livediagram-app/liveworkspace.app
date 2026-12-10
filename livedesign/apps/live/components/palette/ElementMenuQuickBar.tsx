@@ -5,7 +5,6 @@
 // Assign Action, Add Comment, Add Link and Add Note at the left (an element that has one says so, tinted, and the
 // button reads View / Edit); Clear Styles alone at the right, apart from them, as it changes the element's look rather
 // than attaching to it. Each button closes the menu as it runs, as the tiles it replaces did.
-import { elementSendItem } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import {
   elementResourceOptions,
   appLinkModes,
@@ -52,10 +51,7 @@ export function quickBarItems(
     linkPanel: props.linkPanel,
     tabs: props.tabs,
   });
-  // Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): a card for it in liveplanner, while this session
-  // may send.
-  const send = elementSendItem(target);
-  if (send) options.push(send);
+  // Send to Plan is Send To's (liveworkspace/docs/specs/004-index/send-to.md), the menu's own row after Resources.
   return options;
 }
 

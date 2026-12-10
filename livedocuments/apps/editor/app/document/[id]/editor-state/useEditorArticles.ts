@@ -112,6 +112,7 @@ export function useEditorArticles({
     setSlideNoteCards,
     flushDeckSave,
     start: startDeck,
+    adoptImportedSlides,
   } = slideDeck;
   // The verbs are new on every render (a typing commit among them), so the controls call the newest through a ref and
   // change only with the deck, the tab and the role (docs/specs/007-editor/blueprints/flashcards.md "Performance and
@@ -122,6 +123,7 @@ export function useEditorArticles({
     setSlideNoteCards,
     flushDeckSave,
     start: startDeck,
+    adoptImportedSlides,
   });
   const pageDeck = useMemo(
     () =>
@@ -131,6 +133,7 @@ export function useEditorArticles({
         setSlideNoteCards: (slideId, cards) => deckVerbs.current.setSlideNoteCards(slideId, cards),
         flushDeckSave: () => deckVerbs.current.flushDeckSave(),
         start: (fromSlideId) => deckVerbs.current.start(fromSlideId),
+        adoptSlideDetails: (details) => deckVerbs.current.adoptImportedSlides(activeId, details),
       }),
     [currentDeck, activeId, isReadOnly, deckVerbs],
   );

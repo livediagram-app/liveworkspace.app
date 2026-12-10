@@ -193,17 +193,42 @@ describe('fileSlug', () => {
 });
 
 describe('auditPill', () => {
-  it('puts every kind under one of the six pills', () => {
+  it('puts every kind under one of the seven pills', () => {
     const pills = new Set(TEAM_AUDIT_EVENT_TYPES.map(auditPill));
     expect([...pills].sort()).toEqual(
-      ['AI Key', 'Approvals', 'Connections', 'Files', 'Members', 'Sharing'].sort(),
+      ['AI Key', 'Approvals', 'Connections', 'Files', 'Members', 'Settings', 'Sharing'].sort(),
     );
+    expect(auditPill('setting_changed')).toBe('Settings');
     expect(auditPill('team_joined')).toBe('Members');
     expect(auditPill('unshared')).toBe('Sharing');
     expect(auditPill('deleted')).toBe('Files');
     expect(auditPill('approval_cancelled')).toBe('Approvals');
     expect(auditPill('webhook_removed')).toBe('Connections');
     expect(auditPill('team_ai_key_changed')).toBe('AI Key');
+  });
+});
+
+describe('a setting changed (Work Tracker 1657)', () => {
+  const changed = { setting: 'AI Editing', to: 'Edit Any Page', from: 'Suggest Edits Only' };
+
+  it('names the setting and the document, and an agent for its person', () => {
+    expect(says('setting_changed', { detail: changed })).toBe(
+      'Ann Lee changed AI Editing on Roadmap',
+    );
+    expect(says('setting_changed', { detail: { ...changed, agent: 'Claude', via: 'mcp' } })).toBe(
+      'Claude for Ann Lee changed AI Editing on Roadmap',
+    );
+    expect(says('setting_changed', { detail: {} })).toBe('Ann Lee changed a setting on Roadmap');
+  });
+
+  it('says what it went to and from beside the label', () => {
+    expect(auditDetail(ev('setting_changed', { detail: changed }))).toBe(
+      'To Edit Any Page, was Suggest Edits Only',
+    );
+    expect(auditDetail(ev('setting_changed', { detail: { to: 'Edit Any Page' } }))).toBe(
+      'To Edit Any Page',
+    );
+    expect(auditDetail(ev('setting_changed', { detail: {} }))).toBeNull();
   });
 });
 

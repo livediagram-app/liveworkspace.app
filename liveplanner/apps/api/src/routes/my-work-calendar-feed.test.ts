@@ -74,6 +74,8 @@ import type { CalendarCard } from '@liveworkspace/index-client';
 import worker from '../index';
 import { feedTokenHash } from '../calendar/feed-token';
 import { ACCOUNTS_ON, INDEX_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
+import { forgetEntitlementsForTests } from '@liveworkspace/subscription';
+import { fakeSubscription } from '../plan-room/tier/test-tier';
 import type { Env } from '../types';
 import type { RouteContext } from './context';
 import { handleMyWorkCalendarFeedRoutes } from './my-work-calendar-feed-routes';
@@ -105,11 +107,16 @@ afterEach(() => {
 
 type Who = 'account' | 'token' | 'workbench' | 'guest' | 'nobody';
 
-function ctxAs(who: Who, method: string, path = '/api/my-work/calendar-feed'): RouteContext {
+function ctxAs(
+  who: Who,
+  method: string,
+  path = '/api/my-work/calendar-feed',
+  e: Env = env,
+): RouteContext {
   const owner = who === 'nobody' ? null : who === 'guest' ? 'guest_1' : ADA;
   return {
     request: new Request(`https://api.test${path}`, { method }),
-    env,
+    env: e,
     segments: path.split('/').filter(Boolean),
     accountUserId: who === 'account' || who === 'token' ? ADA : null,
     token: who === 'token' ? { id: 'tok_1' } : null,
@@ -121,8 +128,8 @@ function ctxAs(who: Who, method: string, path = '/api/my-work/calendar-feed'): R
 const manage = (who: Who, method: string, path?: string) =>
   handleMyWorkCalendarFeedRoutes(ctxAs(who, method, path));
 
-const fetchFeed = (path: string, init: RequestInit = {}) =>
-  worker.fetch(new Request(`https://api.test${path}`, init), env, {
+const fetchFeed = (path: string, init: RequestInit = {}, e: Env = env) =>
+  worker.fetch(new Request(`https://api.test${path}`, init), e, {
     waitUntil: () => {},
     passThroughOnException: () => {},
   } as unknown as ExecutionContext);
@@ -281,5 +288,77 @@ describe('GET /api/calendar/my-work/:token.ics', () => {
     const path = await make();
     expect((await fetchFeed(path, { method: 'POST' })).status).toBe(405);
     expect((await fetchFeed('/api/calendar/my-work/nope.ics')).status).toBe(404);
+  });
+});
+
+// Calendar feeds are Pro's (docs/specs/026-plan/calendar-feed.md "Tiers"): the My Work feed follows the person's own
+// tier, decided on the server. On Free nothing is made, and a feed made on Pro answers paused (its name, no events,
+// nothing else read) until they have Pro again.
+describe('the My Work feed with Pro on', () => {
+  const ME = `p:${ADA}`;
+  const proWorld = (tier: 'free' | 'pro') => {
+    // Nothing one test's client remembered of the person reaches the next.
+    forgetEntitlementsForTests();
+    const fake = fakeSubscription({ [ME]: tier });
+    const e = { ...env, PRO_ENABLED: 'true', SUBSCRIPTION_KEY: 'key', SUBSCRIPTION: fake.fetcher };
+    return { fake, e: e as Env };
+  };
+  const manageIn = (e: Env, method: string) =>
+    handleMyWorkCalendarFeedRoutes(ctxAs('account', method, undefined, e));
+
+  it('refuses a Free person’s feed, says so on GET, and makes nothing', async () => {
+    const { e } = proWorld('free');
+    expect(await (await manageIn(e, 'GET')).json()).toEqual({
+      included: false,
+      owner: ME,
+      feed: null,
+    });
+    const refused = await manageIn(e, 'POST');
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({
+      error: 'calendar_feed_needs_pro',
+      limit: 'calendarFeeds',
+      included: false,
+      owner: ME,
+    });
+    expect(store.feeds.size).toBe(0);
+    expect((await manageIn(e, 'DELETE')).status).toBe(204);
+  });
+
+  it('makes a Pro person’s feed, pauses it on Free without reading their cards, and restores it with Pro', async () => {
+    const { fake, e } = proWorld('pro');
+    expect(await (await manageIn(e, 'GET')).json()).toMatchObject({ included: true, owner: ME });
+    const made = await manageIn(e, 'POST');
+    expect(made.status).toBe(201);
+    const path = (await made.json<MyWorkCalendarFeedIssueResponse>()).path;
+    store.cards = [dated()];
+    const full = await fetchFeed(path, {}, e);
+    expect(full.status).toBe(200);
+    expect(await full.text()).toContain('SUMMARY:#1 Launch');
+
+    fake.set(ME, 'free');
+    store.asked = [];
+    const paused = await fetchFeed(path, {}, e);
+    expect(paused.status).toBe(200);
+    expect(paused.headers.get('Content-Type')).toBe('text/calendar; charset=utf-8');
+    const body = await paused.text();
+    expect(body).toContain('X-WR-CALNAME:My Work · liveplanner');
+    expect(body).not.toContain('BEGIN:VEVENT');
+    // Nothing else was read: not their teams, not their cards.
+    expect(store.asked).toEqual([]);
+    expect(store.feeds.size).toBe(1);
+
+    fake.set(ME, 'pro');
+    expect(await (await fetchFeed(path, {}, e)).text()).toContain('SUMMARY:#1 Launch');
+  });
+
+  it('makes the feed straight after an upgrade: a refusal reads the person’s tier afresh first', async () => {
+    const { fake, e } = proWorld('free');
+    expect((await (await manageIn(e, 'GET')).json<MyWorkCalendarFeedResponse>()).included).toBe(
+      false,
+    );
+    // Straight in the fake, so the client's memory still says Free: the route asks again before refusing.
+    fake.tiers.set(ME, 'pro');
+    expect((await manageIn(e, 'POST')).status).toBe(201);
   });
 });

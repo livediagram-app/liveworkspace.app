@@ -189,7 +189,13 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
   (each changed since) and writes nothing.
 - The history is `GET /api/documents/:id/changesets`, one changeset's `GET`, the CLI's `changeset ls` and
   `changeset show`, and the MCP's `list_changes`; the MCP reverts with `revert_change`
-  ([Export, history and import for agents](mcp-export-history-import.md)). The editor has no history surface.
+  ([Export, history and import for agents](mcp-export-history-import.md)). In the editor, the changes are pinned on
+  History's rail, each with **Compare** ([Compare versions](../013-workspace/compare-versions.md)), whose Revert This
+  Change is this revert.
+- `GET /api/documents/:id/changesets/:changesetId/before` answers the changeset's tab as its revert would leave it,
+  written nowhere (`{ changeset, tab, kept }`, `planRevert` on the stored tab, redacted as a tab read is): Compare
+  Versions' "Before a change". It is a read: anyone who may read the tab may ask, a tab-scoped link only for its own
+  tab's changesets (404 otherwise).
 
 ## In the editor
 

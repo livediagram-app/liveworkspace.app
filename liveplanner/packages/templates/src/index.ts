@@ -10,6 +10,7 @@ export { templateKeywords } from './template-keywords';
 export { templateMatchesQuery, templateQueryWords } from './template-search';
 export { POPULAR_TEMPLATE_KINDS } from './popular';
 export { isUntitledProjectName, UNTITLED_PROJECT_NAME } from './legacy-untitled';
+export { nameAndNumber, numberedName } from './numbered-names';
 export { buildTemplate, templateTabs, type TemplateTabDef } from './build-template';
 export { templateFamilyOf } from './template-families';
 // The kinds alone, import-free: asking whether a kind is a Plan template carries no catalogue.

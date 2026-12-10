@@ -704,6 +704,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'compare-versions',
+    title: 'Compare Versions',
+    description:
+      'Two versions of a tab drawn as one picture, every change marked and listed: before an AI change, a snapshot, or now.',
+    keywords:
+      'compare versions diff difference differences what changed changes before after history snapshot ai change agent claude revert undo added removed moved resized relabelled restyled visual side by side version history timeline',
+    category: 'Collaboration',
+    categorySlug: 'collaboration',
+    apps: ['livediagram'],
+    group: 'Working Together',
+  },
+  {
     slug: 'make-plan-cards',
     title: 'Make Plan Cards',
     description:

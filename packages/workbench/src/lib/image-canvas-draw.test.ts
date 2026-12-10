@@ -53,6 +53,14 @@ describe('drawPictureOnCanvas', () => {
     expect(k2.at(-1)![0]).toBe('restore');
   });
 
+  it('paints no white with backing off (a brand kit’s logo), only the picture', () => {
+    const { ctx, calls, state } = recorder();
+    drawPictureOnCanvas(ctx, pic(), img(100, 100), 'contain', 0, { backing: false });
+    expect(calls.some((c) => c[0] === 'fillRect')).toBe(false);
+    expect(state.fillStyle).toBe('');
+    expect(drawn(calls).slice(2)).toEqual([60, 20, 100, 100]);
+  });
+
   it('clips a masked picture to its path, covering it', () => {
     const paths: string[] = [];
     vi.stubGlobal(

@@ -6,12 +6,16 @@
 // Reset Link and Turn Off, each behind a confirm. The options sit under every state: in Off they are what the link
 // is made with; once a feed exists a change saves at once and keeps the link. The privacy note is always there.
 // The same dialog serves the My Work feed ("The My Work feed"): the person's own cards across plans, with no options.
+// With Pro on and the owner's tier without calendar feeds ("Tiers"), the Pro panel stands above the state: Make is
+// refused by the api, and a feed made before is paused.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type {
   CalendarFeedType,
   CalendarFeedOptions,
   CalendarFeedSettings,
+  CalendarFeedTier,
 } from '@liveplanner/api-schema';
+import { proOn } from '@liveworkspace/subscription-ui';
 import { Button, ConfirmPopover } from '@liveplanner/ui';
 import { SkeletonRows } from '@liveworkspace/ui';
 import { MEDIUM_DATE } from '@liveworkspace/ui/date-format';
@@ -22,6 +26,8 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { API_BASE } from '@/lib/api/core';
 import { track } from '@/lib/telemetry';
+import { usePlanTier } from '@/components/tier/plan-tier';
+import { useTierReread } from '@/components/tier/use-tier-reread';
 import {
   changeCalendarFeed,
   issueCalendarFeed,
@@ -36,6 +42,8 @@ import { feedUrlOf } from './calendar-feed-links';
 import { calendarFeedHeroArt } from './CalendarFeedHeroArt';
 import { CalendarFeedLink } from './CalendarFeedLink';
 import { CalendarFeedOptionsSection } from './CalendarFeedOptions';
+import { CalendarFeedNeedsProError } from './calendar-feed-pro';
+import { CalendarFeedPro } from './CalendarFeedPro';
 import { Callout } from '@liveworkspace/ui/callout';
 
 // The Off state's line, per kind of feed.
@@ -61,17 +69,20 @@ const optionsOf = (feed: CalendarFeedSettings): CalendarFeedOptions => ({
 export type CalendarFeedTarget =
   { kind: 'plan'; scope: CalendarFeedScope } | { kind: 'my-work'; ownerId: string };
 
-type Loaded = { feed: CalendarFeedSettings | null; types: CalendarFeedType[] };
+// With Pro on, `included` and `owner` say whether the owner's tier has calendar feeds, and whose it is.
+type Loaded = CalendarFeedTier & { feed: CalendarFeedSettings | null; types: CalendarFeedType[] };
 
 // The My Work feed as the dialog holds it: no options of its own, so the defaults stand in.
-const myWorkLoaded = (feed: { createdAt: number } | null): Loaded => ({
+const myWorkLoaded = (feed: { createdAt: number } | null, tier: CalendarFeedTier = {}): Loaded => ({
+  ...tier,
   feed: feed ? { ...DEFAULT_FEED_OPTIONS, createdAt: feed.createdAt } : null,
   types: [],
 });
 
 async function readFeed(target: CalendarFeedTarget): Promise<Loaded> {
   if (target.kind === 'plan') return readCalendarFeed(target.scope);
-  return myWorkLoaded((await readMyWorkCalendarFeed(target.ownerId)).feed);
+  const { feed, ...tier } = await readMyWorkCalendarFeed(target.ownerId);
+  return myWorkLoaded(feed, tier);
 }
 
 async function issueFeed(
@@ -121,10 +132,15 @@ export function CalendarFeedDialog({
       setReadFailed(true);
     }
   }, [target]);
+  // A fetch from the api: its state lands after the await, never synchronously.
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- a fetch from the api: its state lands after the await, never synchronously
     void read();
   }, [read]);
+  // With Pro on (spec "Tiers"): the owner the api named, and the feed read again when their tier changes or the window
+  // is looked at again, so the Pro panel goes by itself after an upgrade.
+  const tier = usePlanTier(data?.owner);
+  useTierReread(tier, () => void read());
+  const needsPro = proOn() && data?.included === false;
 
   const state = !data ? null : data.feed === null ? 'off' : madeUrl ? 'made' : 'on';
   // In the commit that shows the new state, not a passive effect after it: a passive effect runs in a later task, by
@@ -151,8 +167,11 @@ export function CalendarFeedDialog({
       focusNext.current = 'copy';
       setData((d) => (d ? { ...d, feed: made.feed } : d));
       setMadeUrl(feedUrlOf(made.path, API_BASE, window.location.href));
-    } catch {
-      setSaveFailed(true);
+    } catch (error) {
+      // The owner's tier has no calendar feeds after all: the panel says so, and nothing failed.
+      if (error instanceof CalendarFeedNeedsProError)
+        setData((d) => (d ? { ...d, included: false, owner: error.owner ?? d.owner } : d));
+      else setSaveFailed(true);
     }
     setBusy(false);
   }
@@ -226,6 +245,9 @@ export function CalendarFeedDialog({
           )
         ) : (
           <>
+            {needsPro && tier.settled ? (
+              <CalendarFeedPro tier={tier} paused={state === 'on'} myWork={myWork} />
+            ) : null}
             {state === 'off' ? (
               // The tool's explainer (footer-tools-menu.md "Explainers"): no link yet.
               <ToolExplainer
@@ -245,7 +267,8 @@ export function CalendarFeedDialog({
             ) : null}
             {state === 'on' && data?.feed ? (
               <p className="text-sm text-slate-700 dark:text-slate-200">
-                Your calendar link is on. Made {MEDIUM_DATE.format(data.feed.createdAt)}.
+                Your calendar link is {needsPro ? 'paused' : 'on'}. Made{' '}
+                {MEDIUM_DATE.format(data.feed.createdAt)}.
               </p>
             ) : null}
             {myWork ? null : (

@@ -88,6 +88,8 @@ Again**. When a write fails, the dialog stays as it was and says "Couldn't save.
 - **Title**: the page's heading, the board's title to begin with (1 to 80 characters).
 - **Intro**: an optional line under the title saying what the page is for ("Tell us what to build next. Vote for
   what matters to you."), up to 280 characters, empty to begin with.
+  Title and Intro are handed on when the field is left (or Enter); until then what is typed is the field's own, kept
+  through a read again and from the moment the field appears (Work Tracker 1661).
   Columns, Card Types and Fields are each a collapsed section (owner, 2026-11-17), and only one opens at a time, so
   the page stays short. Closed, a section's head shows its name, what is on as a line of names ("Needs Info, Confirmed,
   Won't Fix +1") and a count ("4/5"); open, a hint, **All** and **None**, and a card of rows, each a glyph, its name and
@@ -409,7 +411,9 @@ list's `usage`, or a refused Publish's own numbers; a plan with no roadmap out g
 owner and the owning team read it from their own subscription), shows a panel above the settings, **Publish This Board as a
 Roadmap**. Publish Roadmap stays on: the numbers may be from before an upgrade, so a press asks the api, which
 answers with the limit when it still holds. The list is read again when the owner's tier changes and when the
-window is looked at again, so the panel goes by itself after an upgrade, with no reload.
+window is looked at again, so the panel goes by itself after an upgrade, with no reload. A read again moves nothing
+the person has chosen or typed (Work Tracker 1661): the tab and board stay as picked (opened from a board's Roadmap
+pill, the dialog goes to that board's tab on its first read alone), and a Title or Intro being typed keeps every key.
 
 In a guest's plan, held to Free's none, the panel is a single note in its place: "Public roadmaps come with Pro. Sign
 in to keep this plan as your own." with **Sign In**. No offer.

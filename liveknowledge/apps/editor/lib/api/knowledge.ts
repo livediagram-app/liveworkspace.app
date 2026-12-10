@@ -3,6 +3,8 @@
 // and Settings > AI are built over. Each is one request through the shared funnel (identity, the index's grant, the
 // release signal, the failure report); the Ask stream is knowledge-ask.ts.
 import type {
+  ActivityResponse,
+  ForYouResponse,
   KnowledgeSources,
   KnowledgeSourcesChange,
   KnowledgeAiProvider,
@@ -379,4 +381,33 @@ export async function apiDismissKnowledgeConflict(
 ): Promise<void> {
   const url = knowledgeUrl(documentId, `conflicts/${encodeURIComponent(id)}/dismiss`);
   await expectOkVoid(await write(who, url, 'POST'), 'dismiss conflict');
+}
+
+/** For You's room-only parts for the caller (sidebar-views.md "The api"): Required Reading asked of them, watched
+ *  pages others changed, an Editor's suggested edits, an Editor's or Participant's unanswered questions. */
+export function apiForYou(
+  who: KnowledgeCaller,
+  documentId: string,
+  signal?: AbortSignal,
+): Promise<ForYouResponse> {
+  return read<ForYouResponse>(who, knowledgeUrl(documentId, 'for-you'), 'read for you', signal);
+}
+
+/** Recent's activity log, newest first: `limit` rows older than `before` (ms), and whether more exist. */
+export function apiActivity(
+  who: KnowledgeCaller,
+  documentId: string,
+  { before, limit }: { before?: number; limit?: number } = {},
+  signal?: AbortSignal,
+): Promise<ActivityResponse> {
+  const query = new URLSearchParams();
+  if (before !== undefined) query.set('before', String(before));
+  if (limit !== undefined) query.set('limit', String(limit));
+  const suffix = query.size > 0 ? `?${query}` : '';
+  return read<ActivityResponse>(
+    who,
+    knowledgeUrl(documentId, `activity${suffix}`),
+    'read activity',
+    signal,
+  );
 }

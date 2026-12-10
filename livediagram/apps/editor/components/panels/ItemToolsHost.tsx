@@ -10,6 +10,7 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { getSessionSharePassword } from '@/lib/api-client';
 import { itemHref, useTokenTeams } from '@/lib/explorer-host';
+import { useChangePins } from '@/components/compare/useChangePins';
 
 // History for the open item in the footer's Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md), mounted
 // with the editor so it is there before the Explorer panel ever opens. Signed out, it shows and asks for a sign-in;
@@ -36,6 +37,8 @@ export function ItemToolsHost({
   const snapshots = useHistorySnapshotsHost();
   return useItemToolsRows({
     snapshots,
+    // An agent's changes pinned on History's rail, each with Compare (compare-versions.md).
+    usePins: useChangePins,
     app: 'livediagram',
     signedIn: !!isSignedIn,
     offline,

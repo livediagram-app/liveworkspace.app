@@ -5,8 +5,13 @@
 // without it.
 import { createContext, useContext } from 'react';
 
-// `badges`: what it needs first (Sign In, Sync Plan) while a press opens its gate.
-export type CalendarFeedDoor = { open: () => void; badges?: readonly string[] | undefined };
+// `badges`: what it needs first (Sign In, Sync Plan) while a press opens its gate. `pro`: the owner's tier has no
+// calendar feeds (Pro on), so the row wears the Pro mark and a press opens the dialog's offer ("Tiers").
+export type CalendarFeedDoor = {
+  open: () => void;
+  badges?: readonly string[] | undefined;
+  pro?: boolean;
+};
 
 export const CalendarFeedDoorContext = createContext<CalendarFeedDoor | null>(null);
 

@@ -16,6 +16,7 @@
 import { MAKE_PLAN_CARDS_EXACT } from '../_shared/diagrams-and-plans-metrics';
 import { SEND_TO_PLAN_BY_ACTION, SEND_TO_PLAN_EXACT } from '../_shared/send-to-plan-metrics';
 import { SEND_TO_KNOWLEDGE_EXACT } from '../_shared/send-to-knowledge-metrics';
+import { SEND_TO_EXACT } from '../_shared/send-to-metrics';
 import { SEND_TO_DIAGRAM_EXACT } from '../_shared/send-to-diagram-metrics';
 import { SUGGESTIONS_SWITCH_EXACT, SUGGEST_MAKE_PLAN_EXACT } from '../_shared/suggestion-metrics';
 import { ITEM_CALL_EXACT } from '../_shared/item-call-metrics';
@@ -43,6 +44,7 @@ const perReportReason = Object.fromEntries(
 export const EXACT: Readonly<Record<string, string>> = {
   ...SEND_TO_PLAN_EXACT,
   ...SEND_TO_KNOWLEDGE_EXACT,
+  ...SEND_TO_EXACT,
   ...MAKE_PLAN_CARDS_EXACT,
   ...SEND_TO_DIAGRAM_EXACT,
   ...SUGGESTIONS_SWITCH_EXACT,
@@ -293,6 +295,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
   'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
   'UI|Opened|AiDraw': 'Someone opened Draw with AI in Tools.',
+  'UI|Opened|CompareVersions': 'Someone opened Compare Versions on a tab.',
+  'UI|Reverted|CompareVersions': 'Someone reverted an agent’s change from Compare Versions.',
   'UI|Used|AiDrawCreate': 'Someone asked Draw with AI to draw on an empty tab.',
   'UI|Used|AiDrawEdit': 'Someone asked Draw with AI to change what is on a tab.',
   'UI|Applied|AiDrawAccept': 'Someone accepted a Draw with AI preview, writing it to the canvas.',
@@ -3002,6 +3006,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'UI|Declined': 'Someone turned down an offer the editor made them.',
   'UI|Applied': 'Something an AI feature proposed was written to the canvas.',
   'UI|Undone': 'Someone took back what an AI feature changed on the canvas.',
+  'UI|Reverted': 'Someone reverted a change from where they were looking at it.',
   'UI|Ran': 'The api asked a model once for an AI feature.',
   'UI|View': 'The welcome tour advanced to (or back to) a particular stage.',
 };

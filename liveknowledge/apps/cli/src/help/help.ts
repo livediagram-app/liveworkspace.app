@@ -75,7 +75,8 @@ export function topHelp(): string {
         (g) => `  ${pad(groupLabel(g))}${g.summary}`,
       ),
     ]),
-    `  ${NAMED_ONLY.join(', ')}`,
+    // ai-editing: AI Editing, set only when the person asks (verbs/ai-editing.ts).
+    `  ${['ai-editing', ...NAMED_ONLY].join(', ')}`,
     '',
     '<kb>, <doc>: a name, id prefix or link. A page: its id or title.',
     'stdout is data, hints stderr; --json (=a,b picks fields), -q refs only.',

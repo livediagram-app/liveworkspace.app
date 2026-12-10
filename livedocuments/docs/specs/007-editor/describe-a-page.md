@@ -4,7 +4,8 @@ An Editor says in words what the next page should hold (its title and some of wh
 page of the tab's kind, right after the page here, on the layout that suits the words best, with the words written
 into it. Work Tracker 1503 (owner, 2026-11-27): "an AI button next to the Add slide/page button, to the left of the
 cog... must work in every livedocuments mode, not just slide decks". Its blueprint is
-[blueprints/describe-a-page.md](./blueprints/describe-a-page.md).
+[blueprints/describe-a-page.md](./blueprints/describe-a-page.md). Every page of a tab at once, from an outline, is
+[Describe a Document](./describe-a-document.md) (Work Tracker 1647), reached from this dialog and from the start.
 
 ## Every kind
 
@@ -70,10 +71,34 @@ it everywhere the feature shows:
   docked sidebar; in the Contents popover and the phone's sheet, which have no cog, at Add Page's right. A square
   button the height of Add Page, the sparkle glyph, the pointer cursor, the shared hover, focus and pressed looks;
   its tooltip names it ("Describe a Slide") with "AI makes it from your words" under it.
-- **Who**: an Editor who is signed in, on a tab that is not locked: the button shows wherever Add Page does and the
-  person has an account. A Participant and a Viewer see neither. A guest Editor sees no button: the AI features are
-  for signed-in people ([ai-keys.md](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md)).
+- **Who**: an Editor on a tab that is not locked: the button shows wherever Add Page does. A Participant and a Viewer
+  see neither. The AI itself is for signed-in people
+  ([ai-keys.md](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md)), so a **guest Editor** sees the button
+  badged **Sign In** (below), never nothing: the button is how a guest learns livedocuments has AI (Work Tracker
+  1652).
 - **At the page limit** (100) it is disabled, as Add Page is, its tooltip naming the limit.
+- **A whole document.** The dialog's switch makes every page of the tab instead
+  ([describe-a-document.md](./describe-a-document.md)).
+
+## A guest
+
+- **The badge.** A guest Editor's button wears the shared **Sign In** badge (`SignInBadge`, `@liveworkspace/ui`): a
+  small door glyph in a white-ringed disc on the button's bottom right corner, as Tools' rows once wore theirs. It
+  sits beside the button in a wrapper, not inside it, so the sparkle stays the button's one centred glyph (the optical
+  audit). Its
+  name and tooltip say it: "Describe a Slide with AI: Sign In". The start's Describe It tiles wear the word as their
+  badge ([describe-a-document.md](./describe-a-document.md) "Where it starts").
+- **Pressing it** opens the gate every tool that needs an account opens (the workbench's `SyncGateDialog` with this
+  app's Sync prompt, as Automations' does), under Describe a Page's own header art and title: "Sign In Needed",
+  then what it does ("AI makes a slide from your words: say what it is about, and it picks a layout and writes it
+  in. You need to sign in to a liveworkspace account to use Describe a Slide."), **Sign In** and Cancel.
+- **Coming back.** Sign In leaves for the app's sign-in page with this very address to come back to, the dialog asked
+  open on it (`?describe=page`, or `?describe=document` for the whole document) and the page here kept
+  (`&describePage=<pageId>`). Back on the document, signed in, the dialog opens over that page, and the ask is taken
+  out of the address so a refresh does not open it again. The document is the one the guest left: a guest's document
+  is stored on our servers and signing in moves it to the account, and one kept Offline stays in this browser, so
+  nothing the guest made is lost. Their unsaved typing is saved as the page goes, as on any leaving.
+- **A Participant or a Viewer** still sees nothing: the badge is an Editor's, as the button is.
 
 ## The dialog
 
@@ -104,6 +129,14 @@ line "Say what it is about and what it should say. AI picks a layout and writes 
   used (with Pro on), the server's AI not set up, or the connection.
 - **The page limit or a lock reached meanwhile** (a peer's edit while it made): nothing is added, and the dialog says
   so.
+
+## A tab wearing a brand kit
+
+On a tab wearing a brand kit the person can read, the page is drafted in the kit
+([brand-kit.md](../011-theme/brand-kit.md) "AI page building", Work Tracker 1662): its headings (texts drawn at 36 px or
+more) in the kit's heading face, its other texts in the body face, and a drafted article or card in both faces and
+the kit's accent. The page goes after the page here, so it is never the title slide and carries no logo. With no kit
+worn, or one the person can't read, it is drafted as on any tab.
 
 ## Which AI makes it
 

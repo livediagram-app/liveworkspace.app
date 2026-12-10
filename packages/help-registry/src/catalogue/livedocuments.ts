@@ -282,6 +282,29 @@ export const articles: Article[] = [
     apps: ['livedocuments'],
   },
   {
+    slug: 'describe-a-document',
+    title: 'Describe a Document',
+    description:
+      'Say what a whole deck, article or infographic is about, or paste your notes, and AI makes every page.',
+    keywords:
+      'describe a document describe a deck describe an article describe an infographic ai deck ai presentation generate deck generate slides generate presentation make a deck from notes paste notes outline whole deck every slide speaker notes gamma ai document built-in ai key credits',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Basics',
+    apps: ['livedocuments'],
+  },
+  {
+    slug: 'rewrite-with-ai',
+    title: 'Rewrite Text with AI',
+    description: 'Select some words and have AI rewrite, shorten, expand, fix or translate them.',
+    keywords:
+      'ai rewrite rewrite with ai shorten expand fix spelling grammar change tone formal friendly bold translate language selected text selection ai button formatting bar suggestion accept discard try again show original tell ai what to do prompt slide title text box note card article built-in ai key credits',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Basics',
+    apps: ['livedocuments'],
+  },
+  {
     slug: 'infographic-layouts',
     title: 'Infographic Layouts',
     description:

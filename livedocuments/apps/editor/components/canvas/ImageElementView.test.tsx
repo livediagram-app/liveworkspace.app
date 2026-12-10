@@ -526,6 +526,24 @@ describe('the white under a picture', () => {
     expect(img.className).toMatch(/\binset-0\b/);
   });
 
+  it('draws a brand kit’s logo with no white under it, so a dark logo sits on the dark slide', () => {
+    ready();
+    const frame = box(
+      draw(
+        image({
+          id: 'brand-logo-p1',
+          imageId: 'x',
+          objectFit: 'contain',
+          naturalWidth: 500,
+          naturalHeight: 500,
+        }),
+      ).container,
+    );
+    expect(frame.style.backgroundColor).toBe('');
+    expect(frame.style.padding).toBe('');
+    expect(bandsOf(frame)).toBe('none');
+  });
+
   it('keeps the inset white under a mask, the part placed from the box corner', () => {
     ready();
     const frame = box(draw(image({ imageId: 'x', mask: 'circle' })).container);

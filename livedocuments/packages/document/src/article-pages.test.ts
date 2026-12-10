@@ -10,7 +10,7 @@ import {
   withUnitMoved,
 } from './article-pages';
 import { articlesOf } from '@liveworkspace/article/article-flow';
-import { absentWriterPageCount } from './article-pages';
+import { absentWriterPageCount, blankPageOf } from './article-pages';
 import { pagesOf, layOutPages, type Page } from './page';
 import type { Element } from './index';
 
@@ -225,6 +225,55 @@ describe('growing an article for an absent writer', () => {
     expect(absentWriterPageCount({ ...base, have: 3, needed: 3, floor: 1 })).toBeNull();
     expect(
       absentWriterPageCount({ ...base, have: 3, needed: 2, floor: 1, locked: true }),
+    ).toBeNull();
+  });
+});
+
+// docs/specs/007-editor/describe-a-document.md "Where they land": the one blank page a build takes the place of.
+describe('blankPageOf', () => {
+  const tab = (pages: object[], over: object = {}) => ({
+    elements: [] as Element[],
+    pages,
+    ...over,
+  });
+  const page = (id: string, kind?: string, flow?: string) => ({
+    id,
+    orientation: 'landscape',
+    ...(kind ? { kind } : {}),
+    ...(flow ? { flow } : {}),
+  });
+
+  it('is the one page of a tab with nothing on it, of the kind or not chosen yet', () => {
+    expect(blankPageOf(tab([page('p1')]), 'slide')).toBe('p1');
+    expect(blankPageOf(tab([page('p1', 'slide')]), 'slide')).toBe('p1');
+    expect(blankPageOf(tab([page('p1', 'slide')]), 'infographic')).toBeNull();
+    expect(blankPageOf(tab([page('p1', 'slide'), page('p2', 'slide')]), 'slide')).toBeNull();
+    expect(
+      blankPageOf(tab([page('p1', 'slide')], { elements: [{ id: 'x' }] as Element[] }), 'slide'),
+    ).toBeNull();
+  });
+
+  it("counts a page holding only a brand kit's logo as blank (a team deck started branded)", () => {
+    const logo = { id: 'brand-logo-p1' } as Element;
+    expect(blankPageOf(tab([page('p1', 'slide')], { elements: [logo] }), 'slide')).toBe('p1');
+    expect(
+      blankPageOf(
+        tab([page('p1', 'slide')], { elements: [logo, { id: 'x' }] as Element[] }),
+        'slide',
+      ),
+    ).toBeNull();
+  });
+
+  it('is an article page only while its writing is empty', () => {
+    const empty = { 'flow-a': { blocks: [{ id: 'b1', type: 'paragraph', runs: [] }] } };
+    const written = {
+      'flow-a': { blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text: 'Hi' }] }] },
+    };
+    expect(
+      blankPageOf(tab([page('p1', 'article', 'flow-a')], { articles: empty }), 'article'),
+    ).toBe('p1');
+    expect(
+      blankPageOf(tab([page('p1', 'article', 'flow-a')], { articles: written }), 'article'),
     ).toBeNull();
   });
 });

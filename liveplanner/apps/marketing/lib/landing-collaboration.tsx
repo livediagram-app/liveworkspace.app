@@ -275,7 +275,7 @@ export const COLLABORATION_SECTION: LandingSection = {
       group: 'Beyond the plan',
       title: 'Dates in your calendar',
       description:
-        'Signed in, Subscribe to Calendar puts the plan’s card dates in Google Calendar, Outlook or Apple Calendar from a private link, kept up to date: one board or all, only your cards if you like. Reset Link stops the old one at once.',
+        'With Pro, Subscribe to Calendar puts the plan’s card dates in Google Calendar, Outlook or Apple Calendar from a private link, kept up to date: one board or all, only your cards if you like. Reset Link stops the old one at once.',
     },
     {
       art: <ConnectedFilesArt />,

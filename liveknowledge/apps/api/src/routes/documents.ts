@@ -17,13 +17,7 @@ import { pageCreatorOf } from '../knowledge/knowledge-caller';
 import { keepStoredKnowledge } from '../knowledge/page-knowledge';
 import { documentSeen, seerFor } from '../knowledge/viewer-people';
 import type { Tab } from '@liveknowledge/document';
-import {
-  carriedKnowledgeStyle,
-  isReviewEvery,
-  isValidTab,
-  migrateIncomingTab,
-  parseKnowledgeSettings,
-} from '@liveknowledge/document';
+import { carriedKnowledgeStyle, isValidTab, migrateIncomingTab } from '@liveknowledge/document';
 import {
   createItemGrant,
   dropRefusedCreate,
@@ -34,7 +28,10 @@ import {
   type ItemCreateRequest,
   itemAgentOf,
   forgetPutAwayGrant,
+  settingChangeStatement,
 } from '@liveworkspace/index-app';
+import { aiEditingChange, carriedKnowledgeSettings } from '../knowledge/ai-editing-audit';
+import { DOCUMENT_OUTBOX } from '../document-room/document-outbox';
 import { capStoredName } from '../names';
 import {
   MAX_DECK_LEN,
@@ -418,6 +415,10 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       // Only a genuine create takes the body's dates: a re-commit keeps the stored created date
       // (the upsert never rewrites it) and is modified now.
       const savedAt = clash ? Date.now() : dates.savedAt;
+      // The Review Period a knowledgebase kept Offline chose, on the create that syncs it (verification.md "The
+      // Review Period"), and the AI Editing its maker chose, in person or through a full token (ai-editing.md "Who
+      // sets it"); what the api does not know is left out, and the knowledgebase reads as the default.
+      const carried = clash ? null : carriedKnowledgeSettings(body.knowledgeSettings, ctx);
       // The document's own row: what it knows of itself, its dates and, usually none, the slide deck an Offline Mode
       // sync built offline (docs/specs/006-document/offline-mode.md); a re-commit keeps its owner, team, provenance
       // and deck.
@@ -431,21 +432,25 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
         savedAt,
         createdAt: dates.createdAt,
         presentation: clash ? null : presentation,
-        // The Review Period a knowledgebase kept Offline chose, on the create that syncs it (verification.md "The
-        // Review Period"); a period the api does not know is left out, and the knowledgebase reads as the default.
-        // AI Editing rides it only from a person: an agent never raises its own reach (ai-editing.md "Who sets it").
-        ...(!clash && isReviewEvery(body.knowledgeSettings?.reviewEvery)
-          ? {
-              knowledgeSettings: carriedKnowledgeSettings(
-                body.knowledgeSettings,
-                !!(ctx.token || ctx.workbench),
-              ),
-            }
-          : {}),
+        ...(carried ? { knowledgeSettings: carried } : {}),
         // Its Knowledgebase Style, on the same terms (page-surface.md "Knowledgebase Style"): read forgivingly,
         // the default left out.
         ...(!clash ? carriedKnowledgeStyle(body.knowledgeStyle) : {}),
       });
+      // A level chosen at the making is in History too, from Suggest Edits Only (ai-editing.md "Who sets it").
+      const chose = carried
+        ? aiEditingChange(
+            owner,
+            ctx.token ? itemAgentOf(request, ctx.token, AGENT_HEADERS) : null,
+            {},
+            carried,
+            savedAt,
+          )
+        : null;
+      if (chose)
+        await env.DOCUMENT_DB.batch([
+          settingChangeStatement(env.DOCUMENT_DB, DOCUMENT_OUTBOX, body.id, chose),
+        ]);
       // Seed tabs if the caller provided them. The editor app's
       // welcome flow uses this when it commits a fresh document
       // id — it ships the templated tab inline so the very
@@ -658,12 +663,4 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
   if (subResp) return subResp;
 
   return notFound();
-}
-
-// The settings a create carries: as stored, less AI Editing when an agent sends them.
-function carriedKnowledgeSettings(sent: unknown, agent: boolean) {
-  const settings = parseKnowledgeSettings(sent);
-  if (!agent) return settings;
-  const { aiEditing: _ai, aiEditUnverifies: _un, ...rest } = settings;
-  return rest;
 }

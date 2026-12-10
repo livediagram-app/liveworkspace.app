@@ -21,6 +21,8 @@ Participant level is the middle: edit the text and comment, never reshape the do
 
 - **A Participant never grows the pages.** When its writing needs another page, an Editor's screen lays the article
   out and adds it, as it does for an agent's writing.
+- **AI on selected text is writing** ([ai-text-actions.md](../007-editor/ai-text-actions.md)): a Participant uses it
+  wherever it may write the words, as an Editor does; a Viewer has no bar to find it on.
 - **A Participant holds what it writes**, as an Editor does: the paragraph or cell it types in is held for it until
   it lets go, and others' holds hold it back ([Article pages](../007-editor/article-pages.md#holding-a-paragraph)).
   A Viewer holds nothing.

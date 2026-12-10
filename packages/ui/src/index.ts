@@ -41,6 +41,7 @@ export {
   type DateInputProps,
 } from './DateInput';
 export { CountBadge } from './CountBadge';
+export { SignInBadge, SIGN_IN_BADGE_WORDS } from './SignInBadge';
 export { EmptyState, EmptyStateArt } from './EmptyState';
 export { LoadingSweep } from './LoadingSweep';
 export { SkeletonRows } from './SkeletonRows';

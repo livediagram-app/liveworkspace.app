@@ -352,7 +352,7 @@ What a call came to decides the rest. The two failures are never read as one ano
   (never "limit reached", never an offer to upgrade).
 - An entitlement is only taken for the owner asked about, with whole seats of 1 or more. Each limit is checked on its
   own (`limitFrom`): a number of 0 or more, `null` only for a limit some tier leaves unlimited, a boolean for
-  `ownAiKey`. A key the service did not send, or sent as anything else, takes this build's own figure for that
+  `ownAiKey` and `calendarFeeds`. A key the service did not send, or sent as anything else, takes this build's own figure for that
   tier and those seats (`limitsFor`), so an app deployed before the service never reads a new limit as unlimited.
 
 An item's room holds an `ItemTier` (`packages/subscription/src/item-tier.ts`) over the client. Its `settle(item,

@@ -161,7 +161,7 @@ export const getContextOutput = {
   ai_editing: z
     .enum(AI_EDITING_VALUES)
     .describe(
-      'The knowledgebase’s AI Editing, set by an Editor (no tool sets it): "suggest" (Suggest Edits Only, the default: every agent change goes through suggest_edit), "unverified" (write_page rewrites never-verified pages only) or "any" (write_page rewrites any page, verified ones too). It is the one setting of how far an Editor’s connection writes; a Participant’s only suggests whatever this says.',
+      'The knowledgebase’s AI Editing, set by an Editor (or by set_ai_editing, only when the person asks): "suggest" (Suggest Edits Only, the default: every agent change goes through suggest_edit), "unverified" (write_page rewrites never-verified pages only) or "any" (write_page rewrites any page, verified ones too). It is the one setting of how far an Editor’s connection writes; a Participant’s only suggests whatever this says.',
     ),
   ai_edit_unverifies: z
     .boolean()

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  sliceRuns,
+  spliceRuns,
   applyFormatToRange,
   applyHeadingToLines,
   applyListStyle,
@@ -335,6 +337,35 @@ describe('text effect run attributes (livedocuments docs/specs/008-canvas/text-e
     ).toEqual([
       { text: 'ab', highlight: '#fde68a' },
       { text: 'c', highlight: '#bbf7d0' },
+    ]);
+  });
+});
+
+describe('sliceRuns / spliceRuns', () => {
+  const runs = [{ text: 'Hello ' }, { text: 'bold', bold: true }, { text: ' world' }];
+
+  it('slices a range, splitting runs at its ends', () => {
+    expect(sliceRuns(runs, 4, 8)).toEqual([{ text: 'o ' }, { text: 'bo', bold: true }]);
+    expect(sliceRuns(runs, 5, 5)).toEqual([]);
+  });
+
+  it('replaces a range with runs of their own formatting', () => {
+    expect(spliceRuns(runs, 6, 10, [{ text: 'brave', italic: true }])).toEqual([
+      { text: 'Hello ' },
+      { text: 'brave', italic: true },
+      { text: ' world' },
+    ]);
+  });
+
+  it('clamps its offsets and merges what now looks alike', () => {
+    expect(spliceRuns(runs, -3, 2, [{ text: 'Je' }])).toEqual([
+      { text: 'Jello ' },
+      { text: 'bold', bold: true },
+      { text: ' world' },
+    ]);
+    expect(spliceRuns(runs, 10, 99, [])).toEqual([
+      { text: 'Hello ' },
+      { text: 'bold', bold: true },
     ]);
   });
 });

@@ -16,12 +16,14 @@ import {
   type ThisBrowserConversion,
   type ThisBrowserItem,
 } from '../this-browser';
+import type { ThisBrowserDrawing } from '../this-browser-previews';
 import { MUTED } from '../ui/classes';
 import { ArchiveIcon, FolderOutlineIcon, TrashIcon } from '../ui/icons';
 import { useExplorer } from './context';
 import { useHostExtras } from './host';
 import { PaneIconButton } from '../panel/pane-parts';
 import { LocalPreview } from './LocalPreview';
+import { LocalItemPreview } from './LocalItemPreview';
 import { useThisBrowserDrag } from '../drag/drag';
 import { useSyncLocal } from './this-browser-space/space';
 import { useArchiveLocal, ThisBrowserPill } from './ThisBrowserItemMenu';
@@ -53,13 +55,17 @@ export type ThisBrowserHost = {
   // The Explorer page: where the app runs a Take Offline or Sync handed over at `/explorer/offline?convert=…&item=…`
   // (an older `/offline` link, redirected): the item's own address in its editor, which asks first.
   handOverHref?: (conversion: ThisBrowserConversion, id: string) => string;
+  // The app's own drawing of one, from its offline store (one-explorer.md "Offline previews"): asked for a missing or
+  // stale picture on an idle moment and kept in this browser's preview store for every Explorer on the origin. Only
+  // a host running the app's code has it (the editor's panel); without it the Explorer shows what the app kept.
+  drawPreview?: (item: ThisBrowserItem) => Promise<ThisBrowserDrawing>;
 };
 
 export { BROWSER_STORAGE_COPY };
 
 /** What Offline says with nothing kept, on the page and in the panel. */
 export const THIS_BROWSER_EMPTY = 'Nothing is kept Offline.';
-export { LocalPreview };
+export { LocalPreview, LocalItemPreview };
 
 // Live: out of the app's Trash and out of Archived (one-explorer.md "Archived"), which only Archived lists.
 const live = (i: ThisBrowserItem) => i.trashedAt === null && !i.archivedAt;
@@ -102,7 +108,7 @@ export function LocalRow({
   sync?: boolean;
 }) {
   const { thisBrowser } = useHostExtras();
-  const { app, kind, openDialog } = useExplorer();
+  const { kind, openDialog } = useExplorer();
   const archive = useArchiveLocal();
   const syncLocal = useSyncLocal();
   const drag = useThisBrowserDrag(item);
@@ -120,7 +126,12 @@ export function LocalRow({
         href={thisBrowser?.itemHref(item)}
         className="flex min-w-0 flex-1 basis-full items-center sm:basis-auto gap-3 px-4 py-3 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500 dark:hover:bg-slate-800/60"
       >
-        <LocalPreview app={app} iconSize={14} className="h-8 w-8 shrink-0 rounded-lg" />
+        <LocalItemPreview
+          item={item}
+          iconSize={14}
+          className="h-8 w-8 shrink-0 rounded-lg"
+          framed
+        />
         <span className="flex min-w-0 flex-1 flex-col">
           {/* On a phone a long title takes its line and the pill goes under it; wider, the title truncates beside it. */}
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap">

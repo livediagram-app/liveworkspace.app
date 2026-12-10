@@ -22,6 +22,7 @@ import {
   lucideStarHalf,
   lucideUsers,
   lucideSend,
+  lucideShare2,
 } from '@liveworkspace/icons/lucide';
 import { Prims, Glyph as UiGlyph } from '@livedocuments/ui';
 import type { ReactNode } from 'react';
@@ -239,6 +240,23 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
     </Glyph>
   ),
+  // A fan of pages with a sparkle over them: a whole document AI makes from your words.
+  'describe-a-document': (
+    <Glyph>
+      <rect x="2.5" y="8.5" width="11" height="13" rx="1.5" />
+      <path d="M6.5 8.5V6a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 6v10.5A1.5 1.5 0 0 1 16 18h-2.5" />
+      <path d="M5.5 12.5h5M5.5 15.5h3.5" />
+      <path d="M20 1.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />
+    </Glyph>
+  ),
+  // Lines of writing, one marked, with a sparkle: selected words AI changes.
+  'rewrite-with-ai': (
+    <Glyph>
+      <path d="M3.5 6h10M3.5 10.5h7M3.5 19.5h12" />
+      <rect x="2.5" y="13" width="12" height="3.5" rx="1" />
+      <path d="M19 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
+    </Glyph>
+  ),
   // A page split into ready-made blocks: a layout to start from.
   'infographic-layouts': (
     <Glyph>
@@ -273,6 +291,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   comments: (
     <Glyph>
       <path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-6.4A8 8 0 1121 12z" />
+    </Glyph>
+  ),
+  // One selection branching to several apps: Send To (liveworkspace/docs/specs/004-index/send-to.md).
+  'send-to': (
+    <Glyph>
+      <Prims prims={lucideShare2} />
     </Glyph>
   ),
   // A card going off to a plan: Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md).

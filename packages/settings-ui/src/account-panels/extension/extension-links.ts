@@ -1,9 +1,7 @@
 // Where Settings › Browser Extension sends people (liveworkspace/docs/specs/010-site/site.md "Settings", Browser
-// Extension). One place for the store listing: null until it is published, and then its Chrome Web Store address.
+// Extension). The store listing itself is `EXTENSION_STORE_URL` in `@liveworkspace/sites/extension`, the one constant
+// the panel, the site's Web Extension page and the help article share.
 import { PLATFORM_SITE, workspaceOriginFor } from '@liveworkspace/sites';
-
-/** The extension's Chrome Web Store listing; null until it is published. */
-export const EXTENSION_STORE_URL: string | null = null;
 
 /** The help article on installing and using the extension, on liveworkspace.app's help centre. With its trailing
  *  slash, as every help page's address has (liveworkspace/docs/specs/017-help/help-centre.md "The trailing slash"). */
@@ -14,9 +12,3 @@ const workspaceOrigin = () =>
 
 export const extensionHelpUrl = (origin: string = workspaceOrigin()) =>
   `${origin}${EXTENSION_HELP_PATH}`;
-
-/** Where Add to Chrome goes: the store listing, or the help article (which says how to install it) until there is one. */
-export const extensionInstallUrl = (
-  store: string | null = EXTENSION_STORE_URL,
-  origin: string = workspaceOrigin(),
-) => store ?? extensionHelpUrl(origin);

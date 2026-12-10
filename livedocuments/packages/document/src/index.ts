@@ -147,6 +147,7 @@ export * from '@liveworkspace/article/article-footnotes';
 export * from '@liveworkspace/article/article-bands';
 export * from './article-flow-ops';
 export * from './article-pages';
+export * from './brand-logo';
 export * from './flashcards';
 export * from './flashcard-guard';
 export * from './article-style';

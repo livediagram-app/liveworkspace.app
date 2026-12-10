@@ -100,6 +100,26 @@ describe('planAiDraw: create', () => {
     expect(requests[0]!.system).toContain('USE "graph"');
   });
 
+  it('names a create from the answer\'s own title, Title Case (ai-drawing.md "Naming")', async () => {
+    const { ask, requests } = scripted(answer({ title: 'order   to shipping flow', graph: flow }));
+    const planned = await planAiDraw(input(tabOf([])), ask);
+    if (!planned.ok || !('draft' in planned)) throw new Error('no draft');
+    expect(planned.draft.title).toBe('Order to Shipping Flow');
+    expect(requests[0]!.system).toContain('"title"');
+  });
+
+  it("falls back to the graph's title, then to the largest box's label, never asking again", async () => {
+    const titled = scripted(answer({ graph: { ...flow, title: 'Checkout' } }));
+    const fromGraph = await planAiDraw(input(tabOf([])), titled.ask);
+    if (!fromGraph.ok || !('draft' in fromGraph)) throw new Error('no draft');
+    expect(fromGraph.draft.title).toBe('Checkout');
+    const bare = scripted(answer({ graph: flow }));
+    const fromLabel = await planAiDraw(input(tabOf([])), bare.ask);
+    if (!fromLabel.ok || !('draft' in fromLabel)) throw new Error('no draft');
+    expect(fromLabel.draft.title).toBeTruthy();
+    expect(bare.requests).toHaveLength(1);
+  });
+
   it('places a create right of the content, renames colliding ids and keeps every element as it was', async () => {
     const existing = [box('pay', 'Existing', 0), box('other', 'Other', 300)];
     const tab = tabOf(existing, { theme: 'ocean' });
@@ -183,6 +203,13 @@ describe('planAiDraw: edit', () => {
     const sent = requests[0]!.messages[0]!.content as string;
     expect(sent).toContain('selected these elements');
     expect(sent).toContain('Sign in');
+  });
+
+  it('gives an edit no title, whatever the answer says', async () => {
+    const { ask } = scripted(answer({ title: 'Renamed', ops: 'set "Pay" label="Take payment"' }));
+    const planned = await planAiDraw(input(tab, 'rename pay'), ask);
+    if (!planned.ok || !('draft' in planned)) throw new Error('no draft');
+    expect(planned.draft.title).toBeUndefined();
   });
 
   it('marks a change of eight or more elements large', async () => {
