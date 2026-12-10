@@ -1450,6 +1450,35 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 405, 422, 429, 502, 503],
   },
   {
+    method: 'POST',
+    path: '/text-actions',
+    segment: 'text-actions',
+    tag: 'Documents',
+    summary:
+      'AI on selected text: the selected words of a document (up to 4,000 characters, as blocks of spans with their marks and links) rewritten, shortened, expanded, corrected, changed in tone, translated, or changed as the caller asks (up to 300 characters), answered in the same shape with every link kept. Nothing is saved: the editor shows a suggestion and writes it on Accept. An Editor or a Participant of the document, signed in; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+    auth: 'clerk',
+    requestSchema: {
+      type: 'object',
+      properties: {
+        documentId: { type: 'string' },
+        tabId: { type: 'string' },
+        action: {
+          type: 'string',
+          enum: ['rewrite', 'shorten', 'expand', 'fix', 'tone', 'translate', 'prompt'],
+        },
+        tone: { type: 'string', enum: ['formal', 'friendly', 'bold'] },
+        language: { type: 'string' },
+        prompt: { type: 'string' },
+        blocks: { type: 'array', items: { type: 'object' } },
+        maxChars: { type: 'integer' },
+        teamId: { type: 'string' },
+        ai: { type: 'string', enum: ['built-in'] },
+      },
+      required: ['documentId', 'tabId', 'action', 'blocks'],
+    },
+    statuses: [200, 400, 401, 403, 405, 422, 429, 502, 503],
+  },
+  {
     method: 'GET',
     path: '/preferences',
     segment: 'preferences',

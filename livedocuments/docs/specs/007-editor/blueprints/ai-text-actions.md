@@ -6,22 +6,22 @@ three surfaces (the page toolbar, the label toolbar, the note card) drive throug
 
 ## Domain and naming
 
-| Term               | Identifier                                  | Means                                                                                 |
-| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| text action        | `TextActionKind`                            | One of `rewrite`, `shorten`, `expand`, `fix`, `tone`, `translate`, `prompt`           |
-| tone               | `TextActionTone`                            | `formal`, `friendly`, `bold`                                                          |
-| language           | `TextActionLanguage` (`code`, `name`)       | One of `TEXT_ACTION_LANGUAGES`, by its BCP 47 base code                               |
-| AI text            | `AiTextBlock[]`                             | The words sent and answered: blocks (a line, a paragraph, a list item) of spans       |
-| span               | `AiTextSpan`                                | `text`, its `marks` (`bold`, `italic`, `underline`, `strike`, `code`) and `link`       |
-| kept attributes    | `keep` (client only)                        | What a surface keeps that the model never sees: colour, size, a block's style        |
-| suggestion         | `AiTextSuggestion` (`useAiTextAction`)      | The answered blocks, shown until Accept or Discard; never stored                      |
-| surface            | `AiTextSurface`                             | The adapter one bar hands the suggestion: pick, show, accept, discard                 |
+| Term            | Identifier                             | Means                                                                            |
+| --------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
+| text action     | `TextActionKind`                       | One of `rewrite`, `shorten`, `expand`, `fix`, `tone`, `translate`, `prompt`      |
+| tone            | `TextActionTone`                       | `formal`, `friendly`, `bold`                                                     |
+| language        | `TextActionLanguage` (`code`, `name`)  | One of `TEXT_ACTION_LANGUAGES`, by its BCP 47 base code                          |
+| AI text         | `AiTextBlock[]`                        | The words sent and answered: blocks (a line, a paragraph, a list item) of spans  |
+| span            | `AiTextSpan`                           | `text`, its `marks` (`bold`, `italic`, `underline`, `strike`, `code`) and `link` |
+| kept attributes | `keep` (client only)                   | What a surface keeps that the model never sees: colour, size, a block's style    |
+| suggestion      | `AiTextSuggestion` (`useAiTextAction`) | The answered blocks, shown until Accept or Discard; never stored                 |
+| surface         | `AiTextSurface`                        | The adapter one bar hands the suggestion: pick, show, accept, discard            |
 
 ## Interfaces and contracts
 
 - **Wire** (`packages/api-schema/src/text-actions.ts`, re-exported by `@livedocuments/api-schema`):
   `TEXT_ACTIONS_PATH = 'text-actions'`; `TextActionRequest` `{ documentId, tabId, action, tone?, language?, prompt?,
-  blocks, maxChars?, teamId?, ai? }`; `TextActionResponse` `{ blocks, provider, model, overBudget? }`;
+blocks, maxChars?, teamId?, ai? }`; `TextActionResponse` `{ blocks, provider, model, overBudget? }`;
   `TEXT_ACTION_ERRORS` (`text_action_needs_account`, `text_action_invalid`, `text_action_forbidden`,
   `text_action_unreadable`, `text_action_links_lost`, `text_action_unavailable`, `text_action_built_in_limit`,
   `text_action_failed`, and the shared `ai_key_failed`, `ai_credits_used`, `ask_by_others_limit`).
@@ -98,18 +98,18 @@ three surfaces (the page toolbar, the label toolbar, the note card) drive throug
 
 ## Errors and edge cases
 
-| Case                                         | Handling                                                        |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| Nothing selected in an article               | Button disabled, "Select some words first"                      |
-| Table, code, zone, divider, break, footnote  | Button disabled, "Select words in paragraphs, headings or lists" |
-| Over 4,000 characters                        | Button disabled, "Select up to 4,000 characters"                |
-| Guest                                        | Button badged Sign In; menu holds the sign-in line              |
-| Unreadable answer twice                      | 422 `text_action_unreadable`, its fixed words                   |
-| Links lost twice                             | 422 `text_action_links_lost`, its fixed words                   |
-| Collaborator holds a block the range reaches | Accept refused, the hold's name said, suggestion kept           |
+| Case                                         | Handling                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| Nothing selected in an article               | Button disabled, "Select some words first"                          |
+| Table, code, zone, divider, break, footnote  | Button disabled, "Select words in paragraphs, headings or lists"    |
+| Over 4,000 characters                        | Button disabled, "Select up to 4,000 characters"                    |
+| Guest                                        | Button badged Sign In; menu holds the sign-in line                  |
+| Unreadable answer twice                      | 422 `text_action_unreadable`, its fixed words                       |
+| Links lost twice                             | 422 `text_action_links_lost`, its fixed words                       |
+| Collaborator holds a block the range reaches | Accept refused, the hold's name said, suggestion kept               |
 | Words changed since sent                     | Accept refused, "The text changed while AI was writing. Try again." |
-| Cancelled                                    | The request aborted (the model's work with it), nothing spent    |
-| Label overflows                              | "A little long for its box" under the card's title; Accept kept |
+| Cancelled                                    | The request aborted (the model's work with it), nothing spent       |
+| Label overflows                              | "A little long for its box" under the card's title; Accept kept     |
 
 ## Security and trust
 
@@ -164,16 +164,16 @@ Reduced motion: the spinner holds still.
 
 ## Constants and configuration
 
-| Constant                 | Value | Why                                                        |
-| ------------------------ | ----- | ---------------------------------------------------------- |
-| `TEXT_ACTION_MAX_CHARS`  | 4,000 | About a page of writing; keeps an ask under 4,000 tokens    |
-| `TEXT_ACTION_PROMPT_MAX` | 300   | A sentence or two of instruction                           |
-| `TEXT_ACTION_MAX_BLOCKS` | 200   | More lines than 4,000 characters hold in practice          |
-| `TEXT_ACTION_MAX_SPANS`  | 2,000 | Half a character a span at the cap                         |
-| `TEXT_ACTION_MAX_TOKENS` | 4,000 | Expand's half again over the cap, with room to think       |
-| `SHORTEN_SHARE`          | 0.6   | "About half", with room                                    |
-| `LABEL_FIT_SHARE`        | 0.9   | The box's room, kept a little short of full                |
-| `BUDGET_SLACK`           | 1.1   | An answer up to 10% over the budget is not asked again     |
+| Constant                 | Value | Why                                                      |
+| ------------------------ | ----- | -------------------------------------------------------- |
+| `TEXT_ACTION_MAX_CHARS`  | 4,000 | About a page of writing; keeps an ask under 4,000 tokens |
+| `TEXT_ACTION_PROMPT_MAX` | 300   | A sentence or two of instruction                         |
+| `TEXT_ACTION_MAX_BLOCKS` | 200   | More lines than 4,000 characters hold in practice        |
+| `TEXT_ACTION_MAX_SPANS`  | 2,000 | Half a character a span at the cap                       |
+| `TEXT_ACTION_MAX_TOKENS` | 4,000 | Expand's half again over the cap, with room to think     |
+| `SHORTEN_SHARE`          | 0.6   | "About half", with room                                  |
+| `LABEL_FIT_SHARE`        | 0.9   | The box's room, kept a little short of full              |
+| `BUDGET_SLACK`           | 1.1   | An answer up to 10% over the budget is not asked again   |
 
 ## Defaults ledger
 

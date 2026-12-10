@@ -13,11 +13,11 @@ reaches the room and never waits for anyone but the person who asked.
 
 One **AI** button, the sparkle and the word, on the bar that formats the selected words, in every page kind:
 
-| Where the words are                               | The bar                                                         |
-| ------------------------------------------------- | --------------------------------------------------------------- |
+| Where the words are                                | The bar                                                                                         |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | An article (and a flashcard, written the same way) | The page toolbar, after its formats ([article-pages.md](./article-pages.md) "The page toolbar") |
-| Text on a slide or an infographic page            | The Selected Text bar over the text being edited                |
-| A slide's speaker note card                       | The open card's own bar, beside Done (a note card has no formats) |
+| Text on a slide or an infographic page             | The Selected Text bar over the text being edited                                                |
+| A slide's speaker note card                        | The open card's own bar, beside Done (a note card has no formats)                               |
 
 - **What it acts on**: the selected words; with no selection, in a label or a note card, the whole text (a label is
   one short string, as its other commands treat it); in an article, nothing, so the button is disabled with "Select
@@ -96,11 +96,11 @@ box bigger after).
 
 ## Who may use it
 
-| Role        | What they see                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| Editor      | AI on every bar that formats words                                                        |
+| Role        | What they see                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Editor      | AI on every bar that formats words                                                          |
 | Participant | AI wherever it may write the words (article writing, an element's text it may write, notes) |
-| Viewer      | No bar, so no AI                                                                          |
+| Viewer      | No bar, so no AI                                                                            |
 
 The server takes the request from an Editor or a Participant of the document, on the tab a tab-scoped link opens, never
 for a document in the Trash.

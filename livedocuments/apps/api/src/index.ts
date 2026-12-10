@@ -51,6 +51,7 @@ import { handlePageDesigns } from './routes/page-designs';
 import { handleTrash } from './routes/trash';
 import { handleAsk } from './routes/ask';
 import { handlePageDrafts } from './routes/page-drafts';
+import { handleTextActions } from './routes/text-actions';
 import { resolveWorkbenchSession } from './auth/workbench-session';
 import { workbenchRefusal } from './auth/workbench-confinement';
 import { withServerRelease } from './server-release-header';
@@ -335,6 +336,9 @@ async function routeApiRequest(
     // Describe a Page (docs/specs/007-editor/describe-a-page.md): the next page made from the person's words.
     case 'page-drafts':
       return await handlePageDrafts(ctx);
+    // AI on selected text (docs/specs/007-editor/ai-text-actions.md): the selected words changed as asked.
+    case 'text-actions':
+      return await handleTextActions(ctx);
     case 'preferences':
       return await handlePreferences(ctx);
     case 'participants':
