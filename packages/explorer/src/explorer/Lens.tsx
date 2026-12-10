@@ -28,7 +28,7 @@ import {
 import { Button } from '@liveworkspace/ui';
 import { EmptyState } from '@liveworkspace/ui';
 import { CheckIcon, CloseIcon, SearchIcon, SparkleIcon } from '../ui/icons';
-import { ChevronDownIcon, MenuLandmark, Portal } from '@liveworkspace/ui';
+import { ChevronDownIcon, MenuLandmark, Portal, Tooltip } from '@liveworkspace/ui';
 import { withLens } from '../views';
 import type { Words } from '../words';
 import { useExplorer } from './context';
@@ -95,17 +95,18 @@ export function LensBar({ parsed }: { parsed: ParsedLens }) {
  *  pressing it removes the words and keeps every token. */
 function WordsChip({ words, onRemove }: { words: string; onRemove: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onRemove}
-      aria-label={`Searching for “${words}”. Remove`}
-      title={`Remove “${words}”`}
-      className={`${CHIP} ${CHIP_SET} max-w-64`}
-    >
-      <SearchIcon size={12} />
-      <span className="min-w-0 truncate">“{words}”</span>
-      <CloseIcon size={12} />
-    </button>
+    <Tooltip label={`Remove “${words}”`}>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Searching for “${words}”. Remove`}
+        className={`${CHIP} ${CHIP_SET} max-w-64`}
+      >
+        <SearchIcon size={12} />
+        <span className="min-w-0 truncate">“{words}”</span>
+        <CloseIcon size={12} />
+      </button>
+    </Tooltip>
   );
 }
 
