@@ -159,7 +159,7 @@ field or value.
 ## Help
 
 [Link Shapes to Plan Data](/help/canvas/links/data-links/) in livediagram's help, under Links beside Live Service
-Status; liveplanner's help has [Show a Plan on a Diagram](/help/plans/sheets/diagram-links/) under Sheets.
+Status; liveplanner's help has [Show a Plan on a Diagram](/help/plan/diagram-links/) under Sheets.
 
 ## Performance
 
@@ -170,7 +170,7 @@ Status; liveplanner's help has [Show a Plan on a Diagram](/help/plans/sheets/dia
 - Each shape's view (`DataLinkView`) is kept in a store and handed out per shape, so a read re-renders only the shapes
   whose look, label or badge changed.
 - The quiet save is one tick for every shape whose matched rule changed, none when nothing did.
-- Measured: 300 linked shapes on one Sheet re-evaluate in well under a frame (`data-link-perf.test.ts`).
+- Measured: 300 linked shapes on one Sheet re-evaluate in well under a frame (`data-link-view.test.ts`).
 
 ## Errors and edge cases
 

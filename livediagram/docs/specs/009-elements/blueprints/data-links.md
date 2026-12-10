@@ -5,28 +5,28 @@ read is the platform's [plan records](../../../../../liveworkspace/docs/specs/00
 
 ## Files
 
-| File                                                        | Role                                                                                                                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `packages/document/src/data-link.ts`                        | `ShapeDataLink` and its parts, `isShapeDataLink`, the limits, `evaluateDataLink`, `leadingNumber`, `lookFields`, `statusColourRules` |
-| `packages/document/src/element-types.ts`                    | `ShapeElement.dataLink`                                                                                                              |
-| `packages/document/src/element-fields.ts`                   | `dataLink` in the shape's field list                                                                                                 |
-| `packages/document/src/validate-shape.ts`                   | The `dataLink` field check                                                                                                           |
-| `packages/document/src/participant-content.ts`              | `dataLink` in `PARTICIPANT_NEVER_FIELDS`                                                                                             |
-| `packages/document/src/data-link-strip.ts`                  | `withoutDataLinks(elements)`: exports and the Library                                                                                |
-| `../packages/community/src/app/redact.ts`                   | `dataLink` dropped from a Community read or copy                                                                                     |
-| `apps/editor/components/data-links/data-link-reads.ts`      | `readDataSource`, the source key, `DataSourceStatus`                                                                                 |
-| `apps/editor/components/data-links/data-link-view.ts`       | `DataLinkView` per shape from the statuses (pure), `seenWithLook`                                                                    |
-| `apps/editor/components/data-links/data-link-store.ts`      | `DataLinkStore`: views by shape id, per-id subscription, stable objects                                                              |
-| `apps/editor/components/data-links/useDataLinks.ts`         | Distinct sources, reads on open and on `source-changed`, the quiet save                                                              |
-| `apps/editor/components/data-links/DataLinksHost.tsx`       | Context, the dialogs, link and unlink, the row card's open state                                                                     |
-| `apps/editor/components/data-links/DataLinkChrome.tsx`      | The label line, the badge and the row card beside a selected shape                                                                   |
-| `apps/editor/components/data-links/DataLinkCard.tsx`        | The row card (popover and phone sheet), its no-access, missing, paused and reading states                                            |
-| `apps/editor/components/data-links/LinkDataDialog.tsx`      | Link to Data                                                                                                                         |
-| `apps/editor/components/data-links/DataRulesDialog.tsx`     | Data Rules                                                                                                                           |
-| `apps/editor/components/data-links/DataLinkCornerBadge.tsx` | The corner card's live or paused badge                                                                                               |
-| `apps/editor/components/data-links/data-link-menu-item.tsx` | The Resources row                                                                                                                    |
-| `apps/editor/components/canvas/BoxedElementView.tsx`        | The shape drawn as seen (`useDataLinkSeen`)                                                                                          |
-| `apps/editor/components/canvas/indicator-items.ts`          | Kinds `data`, `data-locked`                                                                                                          |
+| File                                                        | Role                                                                                                                                                                                                  |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/document/src/data-link.ts`                        | `ShapeDataLink` and its parts, `isShapeDataLink`, the limits, `evaluateDataLink`, `leadingNumber`, `lookFields`, `withMatchedLook`, `statusColourRules`, `withoutDataLinks` (exports and the Library) |
+| `packages/document/src/element-types.ts`                    | `ShapeElement.dataLink`                                                                                                                                                                               |
+| `packages/document/src/element-fields.ts`                   | `dataLink` in the shape's field list                                                                                                                                                                  |
+| `packages/document/src/validate-shape.ts`                   | The `dataLink` field check                                                                                                                                                                            |
+| `packages/document/src/participant-content.ts`              | `dataLink` in `PARTICIPANT_NEVER_FIELDS`                                                                                                                                                              |
+| `../packages/community/src/app/redact.ts`                   | `dataLink` dropped from a Community read or copy                                                                                                                                                      |
+| `apps/editor/components/data-links/data-link-view.ts`       | The source key, `DataSourceStatus`, `DataLinkView` per shape from the statuses (pure), `seenWithLook`                                                                                                 |
+| `apps/editor/components/data-links/data-link-store.ts`      | `DataLinkStore`: views by shape id, per-id subscription, stable objects                                                                                                                               |
+| `apps/editor/components/data-links/useDataLinks.ts`         | `readDataSource`, distinct sources, reads on open and on `source-changed`, the quiet save                                                                                                             |
+| `apps/editor/components/data-links/DataLinksHost.tsx`       | Context, the dialogs, link and unlink, the row card's open state                                                                                                                                      |
+| `apps/editor/components/data-links/DataLinkChrome.tsx`      | The label line, the badge and the row card beside a selected shape                                                                                                                                    |
+| `apps/editor/components/data-links/DataLinkCard.tsx`        | The row card (popover and phone sheet), its no-access, missing, paused and reading states                                                                                                             |
+| `apps/editor/components/data-links/LinkDataDialog.tsx`      | Link to Data                                                                                                                                                                                          |
+| `apps/editor/components/data-links/DataRulesDialog.tsx`     | Data Rules                                                                                                                                                                                            |
+| `apps/editor/components/data-links/DataLinkCornerBadge.tsx` | The corner card's live or paused badge                                                                                                                                                                |
+| `apps/editor/components/data-links/data-link-menu-item.tsx` | The Resources row                                                                                                                                                                                     |
+| `apps/editor/components/data-links/data-link-indicator.ts`  | The table or lock indicator                                                                                                                                                                           |
+| `apps/editor/components/data-links/data-link-export.ts`     | The export dialog's elements: as seen, links dropped                                                                                                                                                  |
+| `apps/editor/components/canvas/BoxedElementView.tsx`        | The shape drawn as seen (`useDataLinkSeen`)                                                                                                                                                           |
+| `apps/editor/components/canvas/indicator-items.ts`          | Kinds `data`, `data-locked`                                                                                                                                                                           |
 
 ## Evaluation
 
@@ -53,7 +53,7 @@ absent in the result is deleted from the shape.
 
 - `DataSourceStatus`: `{state: 'reading'} | {state: 'live', read} | {state: 'locked'} | {state: 'paused'}`.
 - `DataLinkView`: `{state: 'reading' | 'locked' | 'paused'} | {state: 'missing', read} | {state: 'live', read, eval}`.
-- `DataLinkStore.set(views)` keeps the old object for a shape whose view signature (state, read time, matched rule,
+- `DataLinkStore.set(views)` keeps the old object for a shape whose view signature (state, its record's values, matched rule,
   label, badge) is the same, and notifies only the ids that changed; `useDataLinkView(id)` is a
   `useSyncExternalStore` on one id.
 - `seenWithLook(el, view)`: for a `live` view whose `matched` differs from `link.shown`, the shape with `lookFields`
@@ -72,13 +72,15 @@ absent in the result is deleted from the shape.
 
 ## Testing
 
-| Rule                                                                   | File                                                       |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------- |
-| The link's guard, every op, first match wins, keys, cards, look fields | `packages/document/src/data-link.test.ts`                  |
-| `leadingNumber` CPU budget                                             | `packages/document/src/data-link.test.ts`                  |
-| A Participant never sets `dataLink`                                    | `packages/document/src/participant-content.test.ts`        |
-| Exports and the Library drop the link                                  | `packages/document/src/data-link-strip.test.ts`            |
-| Community drops the link                                               | `../packages/community/src/app/redact.test.ts`             |
-| Reads per source, frame re-reads, quiet save, roles                    | `apps/editor/components/data-links/useDataLinks.test.tsx`  |
-| Views, store stability, seen colours, 300 shapes                       | `apps/editor/components/data-links/data-link-view.test.ts` |
-| The card's states, Request Access, the dialogs' links and rules        | `apps/editor/components/data-links/*.test.tsx`             |
+| Rule                                                                   | File                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+| The link's guard, every op, first match wins, keys, cards, look fields | `packages/document/src/data-link.test.ts`                    |
+| `leadingNumber` CPU budget                                             | `packages/document/src/data-link.test.ts`                    |
+| A Participant never sets `dataLink`                                    | `packages/document/src/participant-content.test.ts`          |
+| Exports and the Library drop the link                                  | `packages/document/src/data-link.test.ts`                    |
+| Community drops the link                                               | `../packages/community/src/app/redact.test.ts`               |
+| Reads per source, frame re-reads, quiet save, roles                    | `apps/editor/components/data-links/useDataLinks.test.tsx`    |
+| Views, store stability, seen colours, exports, 300 shapes              | `apps/editor/components/data-links/data-link-view.test.ts`   |
+| The card's states, Request Access                                      | `apps/editor/components/data-links/DataLinkCard.test.tsx`    |
+| Link One and Many by Key, the first look                               | `apps/editor/components/data-links/LinkDataDialog.test.tsx`  |
+| Rules saved, Status Colours, Unlink                                    | `apps/editor/components/data-links/DataRulesDialog.test.tsx` |

@@ -532,6 +532,40 @@ describe('applyParticipantOp: what its own element may not become', () => {
     expect(r.tab.elements[0]).not.toHaveProperty('statusUrl');
   });
 
+  // docs/specs/009-elements/data-links.md "Who may": a data link names a plan to read, so it is an Editor's.
+  it('never takes a data link: set or cleared it stays as stored, and an add drops it', () => {
+    const link = {
+      plan: 'P1',
+      source: { kind: 'row', sheetId: 's1', row: 'r1' },
+      rules: [],
+      base: {},
+    };
+    const set = applied(
+      applyParticipantOp(
+        tabOf([sticky('mine', { addedBy: ME })]),
+        { kind: 'update', element: sticky('mine', { addedBy: ME, dataLink: link }) },
+        ME,
+      ),
+    );
+    expect(set.tab.elements[0]).not.toHaveProperty('dataLink');
+    const cleared = applied(
+      applyParticipantOp(
+        tabOf([sticky('mine', { addedBy: ME, dataLink: link })]),
+        { kind: 'update', element: sticky('mine', { addedBy: ME, label: 'API' }) },
+        ME,
+      ),
+    );
+    expect(cleared.tab.elements[0]).toMatchObject({ dataLink: link, label: 'API' });
+    const added = applied(
+      applyParticipantOp(
+        tabOf([]),
+        { kind: 'add', element: sticky('n', { dataLink: link }), at: 0 },
+        ME,
+      ),
+    );
+    expect(added.tab.elements[0]).not.toHaveProperty('dataLink');
+  });
+
   it('refuses moving it onto a locked layer', () => {
     const tab = tabOf([sticky('mine', { addedBy: ME })], {
       layers: [

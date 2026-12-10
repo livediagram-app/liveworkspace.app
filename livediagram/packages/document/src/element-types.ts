@@ -17,6 +17,7 @@ import type {
 import type { ElementShadow } from '@liveworkspace/element-model/shadow';
 import type { ShapeMarker } from '@liveworkspace/model-core/shape-marker';
 import type { BpmnSymbol } from './bpmn';
+import type { ShapeDataLink } from './data-link';
 import type { AccentEdge } from '@liveworkspace/element-model/accent-edge';
 import type { CardMedia } from '@liveworkspace/element-model/card';
 import type { Anchor } from '@liveworkspace/element-model/arrow-types';
@@ -535,6 +536,9 @@ export type ShapeElement = {
   // while it is open, shown as a read-only badge. An Editor's alone (the participant rule keeps it as stored);
   // absent = unbound. Checked by `isStatusUrl` in validate-shape.ts.
   statusUrl?: string;
+  // Data link (docs/specs/009-elements/data-links.md): the liveplanner record this shape follows, its rules, and the
+  // fields its label and badge show. Holds no values. An Editor's alone (the participant rule keeps it as stored).
+  dataLink?: ShapeDataLink;
   aspectLocked?: boolean;
   opacity?: number; // 0..1, defaults to 1
   // Drop shadow (docs/specs/008-canvas/element-shadows.md). Absent = no shadow; see shadow.ts.
