@@ -17,6 +17,7 @@ import {
 import {
   chooseChipValue,
   LENS_TELEMETRY_TYPES,
+  splitField,
   lensChips,
   type LensChip,
   type LensChipOption,
@@ -26,7 +27,7 @@ import {
 } from '../lens';
 import { Button } from '@liveworkspace/ui';
 import { EmptyState } from '@liveworkspace/ui';
-import { CheckIcon, SearchIcon, SparkleIcon } from '../ui/icons';
+import { CheckIcon, CloseIcon, SearchIcon, SparkleIcon } from '../ui/icons';
 import { ChevronDownIcon, MenuLandmark, Portal } from '@liveworkspace/ui';
 import { withLens } from '../views';
 import type { Words } from '../words';
@@ -70,6 +71,12 @@ export function LensBar({ parsed }: { parsed: ParsedLens }) {
           <MultipleChip key={chip.dimension} chip={chip} onChoose={choose} />
         );
       })}
+      {parsed.lens.text.length > 0 ? (
+        <WordsChip
+          words={parsed.lens.text.join(' ')}
+          onRemove={() => write(splitField(q, context, null).tokens)}
+        />
+      ) : null}
       <button
         type="button"
         onClick={() => write('')}
@@ -81,6 +88,24 @@ export function LensBar({ parsed }: { parsed: ParsedLens }) {
         Clear
       </button>
     </div>
+  );
+}
+
+/** The lens's free words, shown so a list narrowed by words says by which (explorer-filters.md "The chip row"):
+ *  pressing it removes the words and keeps every token. */
+function WordsChip({ words, onRemove }: { words: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={`Searching for “${words}”. Remove`}
+      title={`Remove “${words}”`}
+      className={`${CHIP} ${CHIP_SET} max-w-64`}
+    >
+      <SearchIcon size={12} />
+      <span className="min-w-0 truncate">“{words}”</span>
+      <CloseIcon size={12} />
+    </button>
   );
 }
 

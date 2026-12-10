@@ -59,6 +59,11 @@ the chips' code is in, their part of the row keeps its height, so nothing moves 
 - One chip per dimension, in dimension order (Opens in, Made by AI, Edited, People), then **Space**
   on aggregate views only. The folder or team the reader is in is the breadcrumb, never a chip.
 - **Clear** ends the row while the lens is set and empties `q`. It keeps its place when hidden, so nothing moves.
+- **The words** the lens holds (Search results' `?q=untitled`, or Filter This List), when it holds any, show as one
+  set chip after the dimensions' chips and before Clear: a search glyph, the words in quotes (cut with an ellipsis
+  when long) and a cross. Pressing it removes the words and keeps every token. So a list narrowed by words always
+  says by which, though the header's search box is only a launcher and stays empty. It sits after the dimensions so
+  removing it moves none of them.
 - A chip opens a listbox of its values under it. Choosing a value toggles it and leaves the listbox open; Escape,
   Tab, a click outside or the chip again closes it, focus returning to the chip.
 - Under the row, every reported issue reads as one line, its word named (the messages of the
