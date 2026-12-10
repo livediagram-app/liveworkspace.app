@@ -7,7 +7,7 @@ Status: shipped
 A flattening of the palette's category structure.
 
 In Diagram and Workshop the strip now shows these categories as a **category bar**, each opening a
-flyout of its tiles, with no Popular, one-word names, Write and Draw apart, and Workshop's session tools gathered
+flyout of its tiles, with no Popular, names that say what is inside, Text and Pen apart, and Workshop's session tools gathered
 into Session ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)). The bands below are the bar's
 dividers there.
 
@@ -42,14 +42,43 @@ tools plus Frame). The **User / actor** tile was deleted outright; see below.
 **The category dropdown gets bands**, the way the canvas-tool dropdown got them
 ([Tile grids for the palette dropdowns](../004-interface-design/dropdown-tile-grid.md)):
 
-| Band            | Categories                                                                                                                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| _(no heading)_  | Popular, full width                                                                                                                                                                                                                                                |
-| **Common**      | Shapes, My shapes (the Library; else only with a [shape library](../013-workspace/shape-libraries.md) to place), Write, Draw                                                                                                                                       |
-| **Structure**   | Diagrams (Diagram), Layout (Diagram, Workshop), Concepts ([Concept graphics](../009-elements/concept-graphics.md)), Event Storming (on an event-storming board only); Components is in the catalogue but on no mode's strip, and the device frames are Search only |
-| **Decorate**    | Icons (with the stickers on its Stickers side, in Workshop), Technology, Media                                                                                                                                                                                     |
-| **Dynamic**     | Data (Workshop)                                                                                                                                                                                                                                                    |
-| **Collaborate** | Ask, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette) only)                                                                                                                                           |
+| Band            | Categories                                                                                                                                                                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(no heading)_  | Popular, full width                                                                                                                                                                                                                                                    |
+| **Common**      | Shapes, My shapes (the Library; else only with a [shape library](../013-workspace/shape-libraries.md) to place), Text, Pen                                                                                                                                             |
+| **Structure**   | Diagrams (Diagram; [Concept graphics](../009-elements/concept-graphics.md) among them), Containers (Diagram, Workshop), Event Storming (on an event-storming board only); Components is in the catalogue but on no mode's strip, and the device frames are Search only |
+| **Decorate**    | Icons (with the stickers on its Stickers side, in Workshop), Tech Icons, Media                                                                                                                                                                                         |
+| **Dynamic**     | Data (Workshop)                                                                                                                                                                                                                                                        |
+| **Collaborate** | Ask, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette) only)                                                                                                                                               |
+
+## Names that say what is inside
+
+First-run testing found the bar's names did not say what they held: **Concepts** hid the mind nodes, org charts,
+flowcharts and the Sankey, some of the product's most distinctive elements, behind a word a newcomer would not try;
+**Layout** and **Write** were vague; and **Draw** named both a category and a mode of the switch beside the strip. Each
+category is now named for its contents, as few words as that takes (Work Tracker 1641). A name shows once on screen,
+and never beside the mode switch's own. The category ids, which persist in the strip's state, palette layouts and
+telemetry, are unchanged; only the label, the blurb and the group names move.
+
+| Was (id)              | Now            | Why                                                                                                          |
+| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Concepts (`concepts`) | **Diagrams**   | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey |
+| Layout (`layout`)     | **Containers** | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them            |
+| Write (`write`)       | **Text**       | Text, pages, notes and comments: the words                                                                   |
+| Draw (`draw`)         | **Pen**        | The pens, highlighter, polygon and arrows: what a stroke makes; no longer the Draw mode's name               |
+| Tech (`technology`)   | **Tech Icons** | The full-colour AWS, Azure and Cloudflare marks, so it reads as the Icons category's coloured sibling        |
+| Diagrams (`diagrams`) | **C4 model**   | The unused C4 catalogue category gave its name up so Diagrams is one place                                   |
+
+Flyout groups that would repeat their category's name are renamed with it: Diagrams opens with **Structures**
+(was Diagrams), Containers' first group is **Grouping** (was Containers), and Text's first group is **Words** (was Text).
+The Diagrams flyout's header and one-line description say what it holds (mind maps, flowcharts, pyramids, funnels and more,
+each one element). **The old names stay as search aliases** (`aliases` on the category): typing "concepts", "smart
+diagrams", "layout", "write", "draw" or "tech" in the Toolbar strip's Search still finds the tiles, and the Tech Icons
+marks, those categories hold.
+
+**It must fit.** The bar shows its names while the strip, named, fits the room ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)),
+and on a phone it always does and swipes. The new names are measured at the narrowest width the bar still names its
+categories, and at the phone's, with no label cut.
 
 ## Why flatten
 

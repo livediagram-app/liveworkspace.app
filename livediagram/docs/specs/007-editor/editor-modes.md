@@ -277,7 +277,7 @@ holds.
   it holds the category's own tiles (`tilesForCategory`), so a layout spells
   out only where a mode differs. `boardOnly` keeps a category to
   event-storming boards.
-- **Catalogue categories** (My shapes, Icons, Tech) are
+- **Catalogue categories** (My shapes, Icons, Tech Icons) are
   bodies with their own content and take no tile list.
 - **A body decides presentation only** (a grid, rows with a blurb, Media's
   and Components' collapsed groups); it
@@ -285,25 +285,25 @@ holds.
   own, such as Popular, is a tile grid.
 - **Every surface reads the layout:** the Toolbar strip, its category bar and flyouts (Diagram and Workshop:
   [The category bar](toolbar-layout.md#the-category-bar), which shows the layout without Popular, with
-  one-word names, Write and Draw apart,and Workshop's session tools as Session).
+  names that say what is inside, Text and Pen apart, and Workshop's session tools as Session).
 - Draw mode shows its own tools in place of the palette, so it borrows
   Diagram's layout.
 
 Today the layouts differ as below. Diagram offers no **Stickers** (its Icons has no Stickers side) and no **Collaborate**: both are Workshop's ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)), though Search still finds and places them in Diagram. Within the shared categories,
-**Sankey** sits in **Concepts**, after the concept graphics, in Diagram: a flow drawn as wide as
-what it carries explains an idea the way a funnel or a cycle does. Workshop offers no **Concepts**: concept
+**Sankey** sits in **Diagrams**, after the concept graphics, in Diagram: a flow drawn as wide as
+what it carries explains an idea the way a funnel or a cycle does. Workshop offers no **Diagrams**: concept
 graphics lay out an idea for a diagram, which a session does not stop to draw.
 Diagram's
 **Media** leaves out the **Embed** group (YouTube, Vimeo, Loom, Figma, Google
-Docs, Website), keeping Image and Avatar; it spreads Build's tiles over two categories (owner, 2026-11-19), **Concepts**
-(a **Diagrams** group first: Mind node, Org chart, Flowchart, Sequence) and **Layout** (Lane, Frame, Stack,
+Docs, Website), keeping Image and Avatar; it spreads Build's tiles over two categories (owner, 2026-11-19; named Concepts and Layout until Work Tracker 1641), **Diagrams**
+(a **Structures** group first: Mind node, Org chart, Flowchart, Sequence) and **Containers** (Lane, Frame, Stack,
 **Boundary**, **Table**, then Diagram key and the **Card**, **Badge** and **Step Number** from Components, then an
 **Infrastructure** tile whose popover offers the C4 tiles and the **Entity**, all in its Parts group: [The card](../009-elements/card.md), [The badge](../009-elements/badge.md),
 [The step number](../009-elements/step-number.md), [The boundary](../009-elements/boundary.md)), so what is built
-sits apart from what it is laid out in ([Toolbar layout](toolbar-layout.md#the-category-bar)); and its **Write**
-closes with the Comment panel and Action card as their own Comments group (the **Callout** left Write for the
-Card's presets on 2026-11-19, owner). Workshop's **Write** holds Text, Sticky note and Pointer note, then Table and Checklist (no Page or Annotation), its
-**Draw** leaves out **Shape Pen** and **Polygon**: a session needs none of them, and it shares Diagram's **Layout**. Workshop offers the Collaborate elements as
+sits apart from what it is laid out in ([Toolbar layout](toolbar-layout.md#the-category-bar)); and its **Text**
+closes with the Comment panel and Action card as their own Comments group (the **Callout** left Text for the
+Card's presets on 2026-11-19, owner). Workshop's **Text** holds Text, Sticky note and Pointer note, then Table and Checklist (no Page or Annotation), its
+**Pen** leaves out **Shape Pen** and **Polygon**: a session needs none of them, and it shares Diagram's **Containers**. Workshop offers the Collaborate elements as
 six categories, **Ask**, **Tools**, **Record**, **React**, **Selection Mode** and **Navigate**
 ("Collaborate's six" below), and offers **Data**: every chart and meter, since a session reads results
 and sets targets.
@@ -313,16 +313,16 @@ and sets targets.
 | Popular           | yes     | yes      |
 | Shapes            | yes     | yes      |
 | My shapes         | yes     | yes      |
-| Write             | yes     | yes      |
-| Draw              | yes     | yes      |
+| Text              | yes     | yes      |
+| Pen               | yes     | yes      |
 | Build             | no      | no       |
-| Diagrams          | no      | no       |
-| Layout            | yes     | yes      |
-| Concepts          | yes     | no       |
+| C4 model          | no      | no       |
+| Containers        | yes     | yes      |
+| Diagrams          | yes     | no       |
 | Event Storming    | board   | no       |
 | Icons             | yes     | yes      |
 | Stickers          | no      | yes      |
-| Tech              | yes     | no       |
+| Tech Icons        | yes     | no       |
 | Media             | yes     | yes      |
 | Data              | no      | yes      |
 | Collaborate's six | no      | yes      |

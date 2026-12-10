@@ -65,10 +65,10 @@ to the spot the note is about. CSS only; reduced motion and every export show th
 
 ## Palette
 
-| Mode     | Where                                     |
-| -------- | ----------------------------------------- |
-| Diagram  | **Write**: Pointer Note, after Annotation |
-| Workshop | **Write**: Pointer Note                   |
+| Mode     | Where                                    |
+| -------- | ---------------------------------------- |
+| Diagram  | **Text**: Pointer Note, after Annotation |
+| Workshop | **Text**: Pointer Note                   |
 
 ## Share roles
 
