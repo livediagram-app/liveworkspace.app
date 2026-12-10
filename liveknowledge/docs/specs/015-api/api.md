@@ -191,7 +191,8 @@ The caller's grant is the gate: reading is every role's, a share link's visitor 
 Editor, or a Participant in person ([Knowledgebases and pages](../030-knowledgebase/knowledgebases-and-pages.md#share-roles)),
 the gate `writesPages` in `routes/context.ts`. The tab, tab name, delta, pages, changeset and version writes above
 take a Writer too (`gateWrite`); the Review Period (`knowledge-settings`), the Knowledgebase Style, AI Settings, AI Editing
-and a rename of the knowledgebase stay an Editor's. A token keeps its scopes' bound: below `write` (anyone's but an
+and a rename of the knowledgebase stay an Editor's (AI Editing through an Editor's token too, with `write`:
+[AI Editing](../030-knowledgebase/ai-editing.md) "Who sets it"). A token keeps its scopes' bound: below `write` (anyone's but an
 Editor's full token) it writes nothing.
 A link confined to one page reaches that page's own routes and search over that page, nothing else.
 

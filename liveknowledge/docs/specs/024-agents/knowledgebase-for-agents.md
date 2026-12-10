@@ -28,6 +28,7 @@ words). The page tools replace livedocuments' element and page-layout tools:
 | `trash_page`           | Moves a page, with every page under it, to the knowledgebase's [page Trash](../030-knowledgebase/knowledgebases-and-pages.md#the-page-trash), by id or title, and says how many pages moved and how to bring them back. An Editor's connection only. Never deletes forever.                                                                                                                                                                                                                                                                                                                    |
 | `list_page_trash`      | The page Trash, newest first: each row's page, who moved it there and when, its subpages and the days it has left. An Editor's connection only.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `restore_page`         | Brings a page in the Trash back where it stood, with its subpages (at the top level when its parent is gone). An Editor's connection only; nothing deletes forever or empties the Trash.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `set_ai_editing`       | Sets the knowledgebase's [AI Editing](../030-knowledgebase/ai-editing.md) (`suggest`, `unverified`, `any`) and Remove Verification When AI Edits, only when the person asks. An Editor's connection with `write` only; recorded in History.                                                                                                                                                                                                                                                                                                                                                    |
 
 - Scopes: `read` (get, list, search, read, report, list comments), `suggest` (plus create, suggest, request
   approval, change comments, and move a Never Verified page), `write` (plus write, move any page, and trash, list and
@@ -114,7 +115,7 @@ on "When do deploys go out?"`.
 
 `liveknowledge` mirrors the tools: `pages`, `search`, `read`, `new`, `suggest`, `write`, `move`, `context`, `gap`,
 `approval` (request_approval), `comments` (list_page_comments), `discuss` (change_page_comments),
-and `import <folder|zip>` and `export <dir>` (a knowledgebase as a folder of Markdown, links relative), so a knowledgebase can be kept
+`ai-editing` (set_ai_editing; `document create --ai-editing` sets it at the making), and `import <folder|zip>` and `export <dir>` (a knowledgebase as a folder of Markdown, links relative), so a knowledgebase can be kept
 beside a repository. Each command takes what its tool takes: `pages --labels --limit --offset`, `read` printing a page's labels
 and cover, `write --append --after`, the cover flags (`--cover-image`, `--cover-gradient`, `--cover-animated`,
 `--no-cover`, with or without a file) and `--sent-from <app>:<itemId>[:<tabId>]` (on `new` too), and `discuss --edit`
@@ -132,6 +133,9 @@ owner 2026-11-21), but every token of a Participant suggests and never writes, a
 | An Editor (a full token)     | yes   | yes                              | as far as AI Editing allows |
 | A Participant (a full token) | yes   | yes                              | no                          |
 | A Viewer, or any read-only   | yes   | no                               | no                          |
+
+Only an Editor's full token changes the knowledgebase's AI Editing (`set_ai_editing`), and only when its person asks:
+[AI Editing](../030-knowledgebase/ai-editing.md) "Who sets it".
 
 ## What is built, and where it differs
 

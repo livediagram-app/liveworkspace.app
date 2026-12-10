@@ -9,6 +9,10 @@ verification away when an agent rewrites it.
 Owner, 2026-11-30 (Work Tracker 1542): "thats confusing, the KB setting should take precedence, perhaps we don't need
 the setting per agent?" Then: build it. AI Editing is the one control: there is no per-agent Allow Writing.
 
+Owner, 2026-12-09 (Work Tracker 1657): a person who asks their agent by voice to turn AI Editing on should not have to
+open the settings themselves: "it's quite important that people can talk and ask it to be done." So an Editor's own
+connection may change it, on that person's request, within that person's rights, and every change is in History.
+
 Status: **built, not yet verified on a deployed Worker** ([blueprint](blueprints/ai-editing.md)). Details marked
 "(decided)" were decided by the builder and stand until the owner overturns them.
 
@@ -82,11 +86,38 @@ acts for, never a scope).
 
 ## Who sets it
 
-- **An Editor, in person** ([Knowledgebases and pages](knowledgebases-and-pages.md#share-roles)): a Participant is an
-  Editor minus the knowledgebase's settings, and a Viewer only reads. A token, even an Editor's, and a workbench
-  session never change it (`needs_a_person`, 403): an agent never raises its own reach.
-- The api enforces it (`PUT knowledge-settings` with `aiEditing` or `aiEditUnverifies`); the menu row is absent for
-  everyone else, so the UI never offers what the api would refuse.
+- **An Editor** of the whole knowledgebase ([Knowledgebases and pages](knowledgebases-and-pages.md#share-roles)): in
+  person in the dialog, or through their own agent (Work Tracker 1657). A Participant is an Editor minus the
+  knowledgebase's settings, and a Viewer only reads.
+- **An Editor's agent, when its person asks** (an API token: the MCP's `set_ai_editing`, the CLI's `ai-editing`, the
+  api called with the token). The token must act for an Editor of the whole knowledgebase and hold the `write` scope
+  (an Editor's full token; [Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md) "Share roles"). It
+  sets exactly what its person could set in the dialog, never more: the setting is the knowledgebase's, not the
+  agent's, so it widens what every Editor's connection may do there, as the person's own Save would. The tool's
+  description says to call it only when the person asks for the change, never to get round a refusal on its own.
+- **Refused, with the reason** (403, the code naming who the connection acts for, never a bare "forbidden"):
+  - `ai_editing_needs_editor`: the connection acts for a Participant or a Viewer here. "AI Editing is changed by an
+    Editor of this knowledgebase. This connection acts for a Participant here, so it cannot change it: ask an Editor."
+    (Viewer likewise.)
+  - `ai_editing_needs_write`: an Editor's read-only token. "This connection is read-only, so it cannot change AI
+    Editing. Connect with a full token (the write scope) to change it, or change it in the app."
+  - `needs_a_person`: a workbench session (an editor embedded elsewhere), as before: it is no agent connection.
+  - A link confined to one page reaches no knowledgebase setting (404 or 403 as every whole-knowledgebase route).
+- **No team-level lock (decided):** a team has no setting that holds AI Editing for its knowledgebases, so none is
+  read. Should one come, the agent's change is refused under it with the lock's reason, as the dialog is.
+- The api enforces all of it (`PUT knowledge-settings` with `aiEditing` or `aiEditUnverifies`); the menu row is absent
+  for everyone but an Editor, so the UI never offers what the api would refuse.
+- **A knowledgebase made by an agent** may be made at a level (`create_document`'s `aiEditing` and `aiEditUnverifies`,
+  the CLI's `document create --ai-editing`): its maker is its owner, an Editor, so the same rule holds. A read-only
+  token makes nothing; a workbench session's create keeps the default.
+- **Audited.** Every change of AI Editing, in person or by an agent, and a create that chose a level, is an event in
+  the knowledgebase's History (`setting_changed`, [History](../013-workspace/history.md)): "AI Editing Changed", by
+  the agent for its person ("Claude for Thomas") when an agent made it, with the level it went to and the one it
+  left ("To Edit Any Page, was Suggest Edits Only"). On a team's knowledgebase it is also a row of the team's Audit
+  Log ([team-audit-log.md](../../../../liveworkspace/docs/specs/004-index/team-audit-log.md)). The api logs
+  `[knowledge] ai editing` with the agent and its door beside the level.
+- **At once:** the change is one write of the document's row, so the next `get_context` reads the new level, and the
+  next `write_page` meets it: no cache stands between them. Every open editor hears it (`document-meta`).
 - A knowledgebase kept Offline has no row: it has no server for an agent to reach. Take Offline keeps its level in
   this browser, and Sync Document carries it back, as the Review Period is.
 
@@ -129,7 +160,15 @@ acts for, never a scope).
   live at once and nothing waits for a person, so no answer tells the agent to say a change needs review; a page's
   verification status is named as such, never as a draft. Under Suggest Edits Only, `suggest_edit`'s answer says the
   suggestion waits for an Editor to accept it.
-- No tool or command sets it.
+- **`set_ai_editing`** (MCP, `set_knowledge_ai_editing` on the one MCP) and the CLI's `liveknowledge ai-editing <doc>
+<suggest|unverified|any> [--unverifies on|off]` set it, as "Who sets it" says, and answer the level, the switch,
+  what it was and `ai_editing_allows` as `get_context` would now say it. `unverifies` is the dialog's switch: it is
+  kept while another level is chosen, and is in effect only under `any`. The same level again changes nothing and
+  writes no event.
+- **The refusals point at it.** `write_page`'s `ai_editing_suggest_only`, `page_verified` and `page_review_due` end
+  with "If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's
+  connection)." (the CLI says `liveknowledge ai-editing`), so an agent asked to write the front page of a new
+  knowledgebase can offer the change instead of sending its person to the settings.
 
 ## Telemetry
 
@@ -143,5 +182,8 @@ for the switch.
 | ---------------------------------- | ------ | ----------- | ------ |
 | See AI Editing (the menu's dialog) | yes    | no          | no     |
 | Change AI Editing                  | yes    | no          | no     |
+| Their agent changes it (on asking) | yes¹   | no          | no     |
 
-Agents read it through `get_context` whatever their role; it only ever narrows what they may do.
+¹ With a token holding the `write` scope; a read-only token never changes it.
+
+Agents read it through `get_context` whatever their role. Only an Editor's connection with `write` changes it.

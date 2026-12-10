@@ -36,6 +36,11 @@ carries them on its `created` too, so History reads "Claude Code for Priya Shah"
 alone ([one-explorer-contracts.md "The event log"](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#the-event-log)).
 An event from before carries no agent and names the person, as it always did.
 
+A change of the knowledgebase's [AI Editing](../030-knowledgebase/ai-editing.md) (Work Tracker 1657) is an event of its
+own, `setting_changed`: written as an outbox key in the same batch as the setting, it reads **AI Editing Changed** in
+History, "To Edit Any Page, was Suggest Edits Only", by the person or by their agent for them ("Claude for Priya
+Shah"), and on a team's knowledgebase it is a row of the team's Audit Log too.
+
 How long the index keeps an event is the index's
 ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)).
 

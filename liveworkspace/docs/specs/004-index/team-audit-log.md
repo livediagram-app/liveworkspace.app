@@ -35,6 +35,7 @@ History and the app's (liveplanner's no-activity-log rule for content stands). A
 | `approval_approved`          | An approver approves it (`complete` on the last)                                                                  | the index |
 | `approval_changes_requested` | An approver asks for changes (`note`)                                                                             | the index |
 | `approval_cancelled`         | An approval request is cancelled, or replaced (`replaced`)                                                        | the index |
+| `setting_changed`            | A setting of a team document is changed by a person or their agent (`setting`, `to`, `from`, `agent`, `via`)      | the app   |
 | `webhook_added`              | Someone adds a connection to a team document (`kind`, `host`); the stored type keeps its name                     | the index |
 | `webhook_removed`            | Someone deletes a connection from a team document (`kind`, `host`)                                                | the index |
 
@@ -127,7 +128,7 @@ accounts says the reader is an admin, and the read would refuse them anyway.
 - **Each row**: the disc of who did it (their picture or initials, as on People; the kind's glyph for a closed
   account or no one); one line saying who did what ("Ann Lee made a share link on Roadmap", "Ann Lee
   removed Bo Chen", "Ann Lee added the connection hooks.slack.com", "Ann Lee sent the invitation again to Kai" for a
-  resent one); then a pill for what it touched (Members, Sharing, Files, Approvals, Connections, AI Key; the kind's
+  resent one); then a pill for what it touched (Members, Sharing, Files, Approvals, Connections, AI Key, Settings; the kind's
   label, such as "Connection Added", as its tooltip), the detail that matters
   (the link's level, into or out of the team, the connection's kind, a renamed team's old name, Take Offline), the app
   (its mark and name; a team's own and a connection's read liveworkspace) and the time. Rows sit under day bands
