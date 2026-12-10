@@ -34,7 +34,7 @@ export function slideTourSteps({ phone = false }: TrackOptions = {}): PageTourSt
     addPageStep({
       id: 'add-page',
       title: 'Add Slide',
-      body: '+ adds the next slide, laid out for you: title and content after a title slide, else the layout of the slide before.',
+      body: '+ adds the next slide, laid out: the same layout as the slide before, or Title and Bullets after a title or blank slide.',
     }),
     contentsRowStep({
       id: 'contents',

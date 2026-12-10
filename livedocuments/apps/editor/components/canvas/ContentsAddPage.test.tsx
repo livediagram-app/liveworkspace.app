@@ -87,6 +87,21 @@ describe('ContentsAddPage', () => {
     render(<ContentsAddPage contents={contents({ full: true })} />);
     expect(screen.getByRole('button', { name: /^Add Slide/ }).hasAttribute('disabled')).toBe(true);
     cleanup();
+    // The limit in the tab's kind word (Work Tracker 1660).
+    render(<ContentsAddPage contents={contents({ full: true })} />);
+    expect(
+      screen.getByRole('button', { name: 'Add Slide: A tab holds up to 100 slides' }),
+    ).toBeTruthy();
+    cleanup();
+    render(
+      <ContentsAddPage
+        contents={contents({ full: true, lastPage: { id: 'c', kind: 'flashcard' } as never })}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Add Card: A tab holds up to 100 cards' }),
+    ).toBeTruthy();
+    cleanup();
     const { container } = render(<ContentsAddPage contents={contents({ canAdd: false })} />);
     expect(container.innerHTML).toBe('');
   });

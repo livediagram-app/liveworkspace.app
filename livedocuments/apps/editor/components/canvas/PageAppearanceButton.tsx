@@ -12,6 +12,7 @@ import {
   lucideSparkles,
 } from '@liveworkspace/icons/lucide';
 import { useState } from 'react';
+import { pageNoun, pageNounPlural, type Page } from '@livedocuments/document';
 import { lucideGlyph } from '@livedocuments/ui';
 import { AppearanceRowList } from '@liveworkspace/workbench/components/canvas/AppearanceRowList';
 import { track } from '@/lib/telemetry';
@@ -48,24 +49,20 @@ export function appearanceRows(b: {
   return rows;
 }
 
-const ROWS: Record<AppearanceRow, { name: string; line: string; icon: () => React.JSX.Element }> = {
-  text: {
-    name: 'Text',
-    line: 'Sizes and spacing of the writing',
-    icon: lucideGlyph(lucideALargeSmall, 16),
-  },
-  layout: {
-    name: 'Layout',
-    line: 'Start the page from a layout',
-    icon: lucideGlyph(lucidePanelsTopLeft, 16),
-  },
+const ROWS: Record<AppearanceRow, { name: string; icon: () => React.JSX.Element }> = {
+  text: { name: 'Text', icon: lucideGlyph(lucideALargeSmall, 16) },
+  layout: { name: 'Layout', icon: lucideGlyph(lucidePanelsTopLeft, 16) },
   // Tab Style on Page Design: the page's background and the art over it, the tab's looks one Back away.
-  background: {
-    name: 'Design',
-    line: 'Background and art behind your pages',
-    icon: lucideGlyph(lucidePaintRoller, 16),
-  },
+  background: { name: 'Design', icon: lucideGlyph(lucidePaintRoller, 16) },
 };
+
+/** A row's line under its name, in the tab's kind word (pages-mode.md "Words for a page"): "Start the slide from a
+ *  layout", "Background and art behind your slides". */
+export function appearanceRowLine(row: AppearanceRow, kind: Page['kind']): string {
+  if (row === 'text') return 'Sizes and spacing of the writing';
+  if (row === 'layout') return `Start the ${pageNoun(kind).toLowerCase()} from a layout`;
+  return `Background and art behind your ${pageNounPlural(kind).toLowerCase()}`;
+}
 
 // The event each row's own button tracks as it opens, so a phone's opening counts as a desktop's does.
 function rowEvent(row: AppearanceRow): string {
@@ -76,6 +73,7 @@ function rowEvent(row: AppearanceRow): string {
 
 export function PageAppearanceButton({
   pageId,
+  kind,
   rows,
   labelled = false,
   onPick,
@@ -83,6 +81,8 @@ export function PageAppearanceButton({
   // Its page: while something on it is selected, the Quick Style rows follow the page's own
   // (docs/specs/008-canvas/quick-style-panel.md "On a phone, in Appearance").
   pageId: string;
+  // Its page's kind, for the rows' words.
+  kind: Page['kind'];
   rows: readonly AppearanceRow[];
   // Named beside its icon: a phone's bar while the page on screen has the room.
   labelled?: boolean;
@@ -116,8 +116,8 @@ export function PageAppearanceButton({
           <>
             <AppearanceRowList
               rows={rows.map((row) => {
-                const { name, line, icon: Icon } = ROWS[row];
-                return { id: row, name, line, icon: <Icon /> };
+                const { name, icon: Icon } = ROWS[row];
+                return { id: row, name, line: appearanceRowLine(row, kind), icon: <Icon /> };
               })}
               onPick={(row) => {
                 const from = root?.querySelector('button') ?? null;

@@ -4,6 +4,7 @@
 // "Contents"): the shared sidebar (@liveworkspace/workbench/components/canvas/PageContentsSidebar)
 // with this editor's Add Page and its rows' own marks. Where it sits is useContentsChrome's.
 import { useState } from 'react';
+import { pageNounPlural, tabPageKind } from '@livedocuments/document';
 import {
   CONTENTS_SIDEBAR_SETTLE_MS,
   ContentsSidebar,
@@ -48,10 +49,14 @@ export function PageContentsSidebar({
       badges={contentsBadges}
       summary={contents.summary}
       // Stack Pages in Contents Options: an Editor's, on a tab whose pages may stand either way
-      // (pages-mode.md "Stacked or side by side").
+      // (pages-mode.md "Stacked or side by side"), in the tab's kind word ("Stack Slides", "Words for a page").
       stack={
         view.arrangement?.toggle
-          ? { on: view.arrangement.stacked, onToggle: view.arrangement.toggle }
+          ? {
+              on: view.arrangement.stacked,
+              onToggle: view.arrangement.toggle,
+              label: `Stack ${pageNounPlural(tabPageKind(view.pages))}`,
+            }
           : undefined
       }
       {...placement}
