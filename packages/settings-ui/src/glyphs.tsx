@@ -61,6 +61,8 @@ export type SettingsTileId =
   // Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space").
   | 'calls'
   | 'ai'
+  // A person's brand kit (liveworkspace/docs/specs/003-accounts/brand-kit.md).
+  | 'brand'
   | 'tokens'
   | 'data'
   // The browser extension, signposted (liveworkspace/docs/specs/010-site/site.md "Settings", Browser Extension).
@@ -82,6 +84,7 @@ const TILE: Record<SettingsTileId, string> = {
   notifications: 'bg-red-500',
   calls: 'bg-cyan-600',
   ai: 'bg-fuchsia-600',
+  brand: 'bg-amber-700',
   tokens: 'bg-violet-600',
   data: 'bg-slate-500',
   extension: 'bg-blue-700',
@@ -186,6 +189,15 @@ const TILE_GLYPHS: Record<SettingsTileId, ReactNode> = {
     <Svg>
       <path d="M8.5 3.5 9.8 7.2l3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3Z" />
       <path d="M14.5 11.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" />
+    </Svg>
+  ),
+  // A fan of swatches: a brand's colours, kept together.
+  brand: (
+    <Svg>
+      <rect x="3" y="3.5" width="5" height="13" rx="1.5" />
+      <path d="M8 6.2 11.6 4.4a1.4 1.4 0 0 1 1.9.6l1.1 2.2M8 13.5l7.8-3.9" />
+      <path d="M8 16.5h8a1 1 0 0 0 1-1v-3.2a1 1 0 0 0-1-1H8" />
+      <circle cx="5.5" cy="13.5" r=".6" />
     </Svg>
   ),
   tokens: <SettingsSharedGlyph id="tokens" />,
