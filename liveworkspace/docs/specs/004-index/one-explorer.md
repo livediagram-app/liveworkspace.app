@@ -1551,7 +1551,10 @@ are as on every view.
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
   keyboard in Invite by Email) and the ⋯ menu. On a phone the buttons fill the width under the name and the discs
-  are left out.
+  are left out; with no button to show (a member, the team's link off), the ⋯ menu stays at the right of the name
+  rather than alone on a line under it.
+- **The open tab stays in view**: on a phone the tabs scroll sideways, and the open one is scrolled fully into view
+  when it opens and again when the counts land (their badges widen the tabs; People was left cut at the edge).
 - **Tabs**, in this order: Dashboard, Files (how many items and folders its root lists, once the list is loaded whole, so a
   library of folders alone never reads 0; owner, Work Tracker 1504), Assets, Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.

@@ -224,10 +224,17 @@ function TeamHeader({
       ? [{ label: 'Delete Team', icon: <TrashIcon />, run: actions.askDelete }]
       : []),
   ];
+  // With no button to fill a phone's width (a member, the team's link off), only the ⋯ menu is left: it stays beside
+  // the name rather than alone on a line of its own under it.
+  const buttons = Boolean(link || actions.admin);
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <header
+      className={`flex gap-4 ${buttons ? 'flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between' : 'flex-row items-center justify-between'}`}
+    >
       {/* The actions drop under the name when the pane is too narrow for both (a tablet with the sidebar open). */}
-      <div className="flex min-w-0 items-center gap-4 sm:min-w-[18rem] sm:flex-1">
+      <div
+        className={`flex min-w-0 items-center gap-4 ${buttons ? 'sm:min-w-[18rem] sm:flex-1' : 'flex-1'}`}
+      >
         <span
           aria-hidden
           className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-bold text-white shadow-sm max-sm:size-12 max-sm:text-lg"
@@ -259,7 +266,7 @@ function TeamHeader({
       </div>
       <div className="flex shrink-0 items-center gap-2 max-sm:flex-wrap">
         <AvatarStack people={joined} isSelf={actions.isSelf} onOpen={onPeople} />
-        {link || actions.admin ? (
+        {buttons ? (
           <button
             type="button"
             onClick={copyLink}
