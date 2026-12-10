@@ -53,6 +53,25 @@ describe('Button aria-disabled', () => {
   });
 });
 
+// optical-alignment.md "Button height": a filled button and an outlined one of one size are one height.
+describe('Button height', () => {
+  it('gives filled buttons the same 1 px edge as an outlined one, transparent', () => {
+    const { container } = render(
+      <>
+        <Button variant="primary">Save</Button>
+        <Button variant="solid">Share</Button>
+        <Button variant="secondary">Cancel</Button>
+      </>,
+    );
+    const [primary, solid, secondary] = [...container.querySelectorAll('button')].map((b) =>
+      b.className.split(' '),
+    );
+    for (const cls of [primary!, solid!])
+      expect(cls).toEqual(expect.arrayContaining(['border', 'border-transparent']));
+    expect(secondary).toContain('border');
+  });
+});
+
 // The quiet header-row actions: no fill or border until hovered.
 describe('Button ghost variant', () => {
   it('has no border or fill at rest', () => {
