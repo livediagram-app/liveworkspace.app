@@ -20,7 +20,6 @@ import {
 } from 'react';
 import {
   DialogCloseButton,
-  HoverCard,
   closeDialogSlot,
   openDialogSlot,
   setDialogSlotNode,
@@ -352,33 +351,32 @@ export function ChromeToolsMenu({
     setOpen(false);
     item.onSelect(anchor);
   };
-  // One icon, its short name under it, its hover card adding its full name and line.
+  // One icon with its short name under it; no hover card (Thomas, 2026-12-10), its full name is its accessible name.
   const icon = (item: ChromeToolsItem) => (
-    <HoverCard key={item.id} title={item.label} description={item.description} block pressWithText>
-      <button
-        type="button"
-        data-tools-item={item.id}
-        data-tools-group={item.group}
-        aria-label={item.label}
-        className={TILE}
-        onClick={() => press(item)}
-      >
-        <span className={ICON}>
-          <span aria-hidden className="flex">
-            {item.icon}
-          </span>
-          {item.aside ? (
-            <span
-              data-tools-aside=""
-              className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
-            >
-              {item.aside}
-            </span>
-          ) : null}
+    <button
+      key={item.id}
+      type="button"
+      data-tools-item={item.id}
+      data-tools-group={item.group}
+      aria-label={item.label}
+      className={TILE}
+      onClick={() => press(item)}
+    >
+      <span className={ICON}>
+        <span aria-hidden className="flex">
+          {item.icon}
         </span>
-        <span className={NAME}>{toolShortLabel(item)}</span>
-      </button>
-    </HoverCard>
+        {item.aside ? (
+          <span
+            data-tools-aside=""
+            className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
+          >
+            {item.aside}
+          </span>
+        ) : null}
+      </span>
+      <span className={NAME}>{toolShortLabel(item)}</span>
+    </button>
   );
   // Every tool, in the groups' order (Find first), so each group stays together without a heading.
   const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));

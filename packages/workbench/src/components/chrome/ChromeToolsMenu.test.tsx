@@ -139,6 +139,27 @@ describe('a tool inside Tools', () => {
     expect(headerBack()).toBeNull();
   });
 
+  it('gives an icon no hover card or tooltip, its full name its accessible name', async () => {
+    vi.useFakeTimers();
+    try {
+      render(<DialogTool />);
+      fireEvent.click(tools());
+      const notes = document.querySelector<HTMLElement>('[data-tools-item="notes"]')!;
+      expect(notes.getAttribute('aria-label')).toBe('Notes');
+      fireEvent.pointerEnter(notes);
+      fireEvent.mouseEnter(notes);
+      fireEvent.focus(notes);
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
+      expect(notes.getAttribute('title')).toBeNull();
+      expect(notes.getAttribute('aria-describedby')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('puts focus on the band’s back button as a tool opens', async () => {
     render(<DialogTool />);
     fireEvent.click(tools());
