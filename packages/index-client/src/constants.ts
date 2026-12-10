@@ -179,7 +179,7 @@ export const NEWEST_MAX = 8;
 //   app that reports its Inbox gets them: commented, comment_resolved, action_assigned, action_done;
 // - the index, from who reaches an item through a share link: opened_by_visitor (once per visitor, item and UTC
 //   day) and copied_by_visitor (once per visitor and item), in its owner's History alone;
-// - an app's server: edited (APP_EVENT_TYPES);
+// - an app's server: edited and setting_changed (APP_EVENT_TYPES);
 // - liveworkspace accounts (ACCOUNT_EVENT_TYPES): its teams' events, under PLATFORM_APP, for the team audit log.
 export const ITEM_EVENT_TYPES = [
   'created',
@@ -202,6 +202,9 @@ export const ITEM_EVENT_TYPES = [
   'approval_approved',
   'approval_changes_requested',
   'approval_cancelled',
+  // A setting that decides what others or agents may do with the item, changed (an app's report: liveknowledge's AI
+  // Editing, Work Tracker 1657).
+  'setting_changed',
 ] as const;
 export const ACCOUNT_EVENT_TYPES = [
   'team_invite_sent',
@@ -217,7 +220,9 @@ export type EventType = (typeof EVENT_TYPES)[number];
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];
 // What an app may report about one item. `edited` is one event per person, item and UTC day, its time moving on
 // with each report, and counts that day towards the person's Most Used.
-export const APP_EVENT_TYPES = ['edited'] as const;
+// `setting_changed` is one event per app-given key (setting-change.ts): a resend changes nothing, and it counts no
+// use day.
+export const APP_EVENT_TYPES = ['edited', 'setting_changed'] as const;
 export type AppEventType = (typeof APP_EVENT_TYPES)[number];
 // An agent writing for its person (an API token's request: the MCP server's tools, the CLI, a script), named on the
 // item's `edited` and `created` events (one-explorer-contracts.md "The event log", Work Tracker 1381): the door it
@@ -225,6 +230,10 @@ export type AppEventType = (typeof APP_EVENT_TYPES)[number];
 export const ITEM_AGENT_VIAS = ['mcp', 'cli', 'api'] as const;
 export type ItemAgentVia = (typeof ITEM_AGENT_VIAS)[number];
 export const ITEM_AGENT_NAME_MAX = 80;
+// A `setting_changed` report (setting-change.ts): the app's key for it, and each of its words (the setting's name and
+// the values it went to and from) at most this long.
+export const ITEM_SETTING_KEY_MAX = 64;
+export const ITEM_SETTING_TEXT_MAX = 120;
 // What a reference to a closed account becomes, in the index, the accounts Worker and each app
 // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Closing an account"). Shaped like neither an
 // account (`user_…`) nor a guest (`guest_…`), so it can never match anyone.
@@ -265,6 +274,7 @@ export const TEAM_AUDIT_ITEM_TYPES = [
   'approval_approved',
   'approval_changes_requested',
   'approval_cancelled',
+  'setting_changed',
 ] as const satisfies readonly EventType[];
 // Kinds with no event of their own: a team item deleted for good, a team item's connection (once a webhook) added or removed.
 export const TEAM_AUDIT_OWN_TYPES = ['deleted', 'webhook_added', 'webhook_removed'] as const;
@@ -301,6 +311,7 @@ export const TEAM_AUDIT_EVENT_LABELS: Record<TeamAuditEventType, string> = {
   approval_approved: 'Approved',
   approval_changes_requested: 'Changes Requested',
   approval_cancelled: 'Approval Cancelled',
+  setting_changed: 'Setting Changed',
   deleted: 'Deleted for Good',
   webhook_added: 'Connection Added',
   webhook_removed: 'Connection Removed',

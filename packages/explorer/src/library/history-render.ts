@@ -83,6 +83,13 @@ export function eventWords(
       };
     case 'approval_changes_requested':
       return { detail: null, quote: detail.note ?? null };
+    case 'setting_changed':
+      // "To Edit Any Page, was Suggest Edits Only" (Work Tracker 1657); who did it, an agent for its person included,
+      // is said by actorWords.
+      return {
+        detail: detail.to ? `To ${detail.to}${detail.from ? `, was ${detail.from}` : ''}` : null,
+        quote: null,
+      };
     default:
       return { detail: null, quote: null };
   }

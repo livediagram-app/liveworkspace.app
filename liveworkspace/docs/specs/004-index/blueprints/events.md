@@ -25,6 +25,7 @@ Scope, by file:
 | `trashed`, `restored`                                           | delete, restore                   | a UUID                                           | everyone who reaches it directly |
 | `shared { level, public? }`, `unshared`                         | link routes                       | a UUID                                           | everyone who reaches it directly |
 | `edited { agent?, via? }`                                       | `PUT /app/items/:id/events`       | `ed:<item>:<key>:<day>[:<via>:<agent>]`          | everyone who reaches it directly |
+| `setting_changed { setting, to, from, agent?, via? }`           | `PUT /app/items/:id/events`       | `sc:<item>:<key>` (the app's key)                | everyone who reaches it directly |
 | `commented { reply? }`                                          | collab push                       | `cm:<item>:<tab>:<element>:<count>`              | everyone who reaches it directly |
 | `comment_resolved`                                              | collab push                       | `cr:<item>:<tab>:<element>:<count>`              | everyone who reaches it directly |
 | `action_assigned`                                               | collab push                       | `aa:<item>:<tab>:<element>:<action>:<key>`       | everyone who reaches it directly |
@@ -58,7 +59,10 @@ Timeline (0017 deletes their rows): `share_link_expiring`, `image_uploaded`, `ta
 - `PUT /app/items/:id/events`, from the item's app: `{ events: [{ type: 'edited', actorId, actorName?, agent?, at }] }` (at
   most 100). One event per person and day, the latest time kept; each also a use day (Most Used). An agent's edit
   (`agent: { name, via }`, `parseItemAgent`) is one event per person, agent and day: its id adds `:<via>:<agent>` (the
-  name lowercased) to the person's, and its detail is `{ agent, via }`. `204`; `400 invalid_events`.
+  name lowercased) to the person's, and its detail is `{ agent, via }`. A `setting_changed`
+  (`{ type, key, actorId, actorName?, agent?, setting: { name, to, from }, at }`, `parseSettingChange` in
+  `@liveworkspace/index-client`) is one event per app key, `sc:<item>:<key>`, detail `{ setting, to, from }` plus the
+  agent's, no use day; a team item's is copied to its Audit Log. `204`; `400 invalid_events`.
 - `POST /items` `agent` (`parseItemAgent`, the same rule): `insertItem`'s `created` detail gains `agent` and `via`
   beside `source`; a malformed one is `400 invalid_agent`.
 - `POST /internal/events`, from accounts (`MERGE_KEY`):

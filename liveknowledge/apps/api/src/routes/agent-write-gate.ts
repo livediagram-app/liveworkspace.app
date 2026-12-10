@@ -11,6 +11,7 @@ import {
   verificationOn,
   type AiEditing,
 } from '@liveknowledge/knowledge';
+import { AI_EDITING_NAMES } from '@liveknowledge/document';
 import { json } from '../responses';
 import type { DocumentDTO } from '../types';
 import { writesPages, type DocumentAccess } from './context';
@@ -19,13 +20,12 @@ import { writesPages, type DocumentAccess } from './context';
  *  a page (a cover alone, the Pages route's page changes, a changeset). */
 type AgentWriteKind = 'rewrite' | 'other';
 
-const SUGGEST_INSTEAD = 'Suggest the change instead with suggest_edit, for a person to accept.';
+// Each refusal ends by naming the setting's own tool, for when the person asks agents to change pages here (ai-editing.md
+// "For agents", Work Tracker 1657). The CLI says its command for it (tool-names.ts).
+const SUGGEST_INSTEAD =
+  'Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor’s connection).';
 
-const LEVEL_NAME: Record<AiEditing, string> = {
-  suggest: 'Suggest Edits Only',
-  unverified: 'Edit Unverified Pages',
-  any: 'Edit Any Page',
-};
+const LEVEL_NAME = AI_EDITING_NAMES;
 
 const refused = (
   document: DocumentDTO,

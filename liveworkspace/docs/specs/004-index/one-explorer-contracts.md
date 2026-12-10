@@ -1059,6 +1059,13 @@ latestAt, people}]}`, the item's whole set of **updates** (what changed on a pag
   door it came through, `via` one of `ITEM_AGENT_VIAS` (`mcp`, `cli`, `api`). It lands on an event of its own per
   person, agent, item and UTC day, its detail `{agent, via}`, so the person's own edits and each agent's never merge.
   An `agent` that is not that shape refuses the push (400 `invalid_events`); one left out is the person's.
+  An app also sends `{type: 'setting_changed', key, actorId, actorName?, agent?, setting: {name, to, from}, at}` when
+  someone changes a setting of the item that decides what others, or agents, may do with it (liveknowledge's AI
+  Editing, Work Tracker 1657). `key` (1 to 64 of `A-Za-z0-9_-`, the app's own, stable when sent again) makes the event
+  `sc:<item>:<key>`, so a resend changes nothing; `setting` names it and the values it went to and from, in the
+  app's words, each at most `ITEM_SETTING_TEXT_MAX` (120) characters; `agent` as for `edited`. Its detail is
+  `{setting, to, from}` plus `{agent, via}`. It counts no use day. A malformed one refuses the push (400
+  `invalid_events`).
 - `PUT /app/items/:id/card-moves`: `{moves: [{cardId, cardKey, card, from, to, actorId?, actorName?, at}]}`, up to
   100: a plan's cards that changed status (liveplanner), once sent to the plan's webhooks. It answers 204 and does
   nothing, for the item's own app, until liveplanner stops pushing them
@@ -1276,7 +1283,8 @@ copy for a year, so the sweep never cuts it short.
   through a link is one per visitor and item. The actor is the visitor's account or guest id, or null for one with
   no identity (known by the link they came in through). Written off the response path, an open at most once a day
   per isolate.
-- Apps report `edited` (above): a person's, or an agent's for its person, with `agent` and `via` in its detail.
+- Apps report `edited` and `setting_changed` (above): a person's, or an agent's for its person, with `agent` and
+  `via` in its detail.
   An event's `detail.agent` is how History tells an agent's doing from its person's (Work Tracker 1381); an event
   without one (a person's, or any recorded before agents were named) is the person's. No backfill: events last 30
   days.

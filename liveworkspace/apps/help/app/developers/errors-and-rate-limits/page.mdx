@@ -74,7 +74,9 @@ Where an app's answer differs, it is listed here:
   (see [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/)), and `context_budget`
   when a page would take Always in Context past 8,000 tokens. For a page write, `paragraphs_held`
   (someone is typing in a paragraph it would change). **`403`**: `scope_needed` when a
-  read-only token, or an agent of a Participant moving a verified page, asks for more than it may do.
+  read-only token, or an agent of a Participant moving a verified page, asks for more than it may do;
+  `ai_editing_needs_editor` or `ai_editing_needs_write` when a connection that is not an Editor's full
+  token asks to change AI Editing (`set_knowledge_ai_editing`).
 </AppNote>
 
 <AppNote app="livediagram,livedocuments,livedesign,liveknowledge">

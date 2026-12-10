@@ -207,6 +207,10 @@ canvas overrides; the model then personalises labels via `update_document`'s
    ([API](api.md#marking-a-document-used)) for a model making many documents in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
+   A knowledgebase may be made at an [AI Editing](../030-knowledgebase/ai-editing.md) level: `aiEditing`
+   (`suggest`, `unverified` or `any`) and `aiEditUnverifies`, sent as the create's `knowledgeSettings`. The maker is
+   its owner, an Editor, so the level is theirs to choose; ask for one only when the person did. A level other than
+   the default is an AI Editing Changed event in its History.
 5. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.

@@ -14,16 +14,16 @@ An agent that is refused says why, in the refusal's own words. Find the code bel
 
 ## AI Editing Is Suggest Edits Only
 
-`ai_editing_suggest_only`, with "This knowledgebase's AI Editing setting is Suggest Edits Only, so agents do not change pages directly. Suggest the change instead with suggest_edit, for a person to accept."
+`ai_editing_suggest_only`, with "This knowledgebase's AI Editing setting is Suggest Edits Only, so agents do not change pages directly. Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's connection)."
 
-**Suggest Edits Only** is the default. To let agents write, an Editor opens the Knowledgebase's menu (its name at the top of the sidebar), or presses **Change** under **Connected Agents** in Insights, chooses **AI Editing**, picks **Edit Unverified Pages** or **Edit Any Page**, and presses **Save**. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+**Suggest Edits Only** is the default. To let agents write, an Editor opens the Knowledgebase's menu (its name at the top of the sidebar), or presses **Change** under **Connected Agents** in Insights, chooses **AI Editing**, picks **Edit Unverified Pages** or **Edit Any Page**, and presses **Save**. Or ask an Editor's agent to do it: it changes the setting with `set_knowledge_ai_editing` (the CLI's `liveknowledge ai-editing`), and the change shows in History. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
 
 ## The Page Is Verified or Due for Review
 
 | Code              | The refusal says                                                                              |
 | ----------------- | --------------------------------------------------------------------------------------------- |
-| `page_verified`   | "This page is verified, and this knowledgebase's AI Editing setting is Edit Unverified Pages, so an agent does not rewrite it. Suggest the change instead with suggest_edit, for a person to accept." |
-| `page_review_due` | "This page is due for review, and this knowledgebase's AI Editing setting is Edit Unverified Pages, so an agent does not rewrite it until a person has looked at it. Suggest the change instead with suggest_edit, for a person to accept." |
+| `page_verified`   | "This page is verified, and this knowledgebase's AI Editing setting is Edit Unverified Pages, so an agent does not rewrite it. Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's connection)." |
+| `page_review_due` | "This page is due for review, and this knowledgebase's AI Editing setting is Edit Unverified Pages, so an agent does not rewrite it until a person has looked at it. Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's connection)." |
 
 Under **Edit Unverified Pages** a page a person vouched for changes only when a person accepts the change. Have the agent use `suggest_edit` (`suggest_knowledge_edit` on the liveworkspace server, the CLI's `suggest`), then accept it from **Needs Attention** in the **Insights** tab, or from **Suggested Edits** on the page. See [Suggested Edits](/help/knowledgebase/suggested-edits/). To let agents rewrite verified pages too, an Editor sets AI Editing to **Edit Any Page**.
 

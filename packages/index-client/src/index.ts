@@ -32,5 +32,6 @@ export * from './updates';
 export * from './knowledge-sources';
 export * from './knowledge-client';
 export * from './item-agent';
+export * from './setting-change';
 export * from './inbox-keys';
 export * from './home-dash';

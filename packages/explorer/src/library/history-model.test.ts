@@ -159,6 +159,43 @@ describe('what an event in History says', () => {
   });
 });
 
+describe('a setting changed (Work Tracker 1657)', () => {
+  const changed = { setting: 'AI Editing', to: 'Edit Any Page', from: 'Suggest Edits Only' };
+
+  it('reads as the setting changed, in Settings, by the agent for its person', () => {
+    const event = makeEvent(1, {
+      type: 'setting_changed',
+      actorId: 'user_o',
+      actorName: 'Sam',
+      detail: { ...changed, agent: 'Claude', via: 'mcp' },
+    });
+    expect(eventLabel(event)).toBe('AI Editing Changed');
+    expect(eventCategory('setting_changed')).toBe('settings');
+    expect(eventTone('setting_changed')).toBe('structural');
+    expect(actorWords(event, 'user_me')).toBe('Claude for Sam');
+    expect(eventWords(event, 'user_me', () => null)).toEqual({
+      detail: 'To Edit Any Page, was Suggest Edits Only',
+      quote: null,
+    });
+  });
+
+  it('says less when the report said less', () => {
+    const bare = makeEvent(1, { type: 'setting_changed', detail: {} });
+    expect(eventLabel(bare)).toBe('Setting Changed');
+    expect(eventWords(bare, null, () => null).detail).toBeNull();
+    const to = makeEvent(1, { type: 'setting_changed', detail: { to: 'Edit Any Page' } });
+    expect(eventWords(to, null, () => null).detail).toBe('To Edit Any Page');
+  });
+
+  it('files Settings between Sharing and Teams', () => {
+    expect(sortCategories(['teams', 'settings', 'sharing'])).toEqual([
+      'sharing',
+      'settings',
+      'teams',
+    ]);
+  });
+});
+
 describe('dates in the reader’s locale', () => {
   it('words a day, its year and a time as the locale does, never a forced one', () => {
     expect(dateKey(noon)).toBe('2026-10-21');
