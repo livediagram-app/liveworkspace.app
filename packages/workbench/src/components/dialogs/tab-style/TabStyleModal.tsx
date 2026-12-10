@@ -89,7 +89,8 @@ export function TabStyleModal({
                       }
                     : {
                         bottom: toSurfacePx(anchor.bottom, panelScale),
-                        maxHeight: `calc(100% - ${toSurfacePx(anchor.bottom + 16, panelScale)}px)`,
+                        // It grows no higher than the anchor's ceiling, under the top chrome.
+                        maxHeight: `calc(100% - ${toSurfacePx(anchor.bottom + anchor.ceiling, panelScale)}px)`,
                         transformOrigin: 'bottom right',
                       }),
                 }
