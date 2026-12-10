@@ -146,10 +146,15 @@ moves between them, and the one account that joins them.
    ring as cursors (Ada by livediagram, Jo by liveknowledge); no cards, no characters, nothing held. **Phones**
    (below `sm`): the hero is centred, the calls to action stacked at the full width, and the orbit stays, smaller,
    under the promises, its names smaller, with no cursors and no hover labels; it is the phone's list of the apps.
-   The orbit carries no tour. **Height:** from `sm`
-   it fills the first screen under the 64px header, capped at 72rem and never shorter than its content, the words
-   and the prism centred in it (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`,
-   the header's height handed over as `--hero-tall-header`); a phone keeps its content's height. **Paint:** the
+   The orbit carries no tour. **Height** (Work Tracker 1669, Thomas: the quieter hero "doesn't need to be quite as
+   tall", still spacious, with "at least part of the next section" on the screen): from `sm` it fills the first
+   screen under the 64px header less a 9rem peek (`--hero-tall-peek`), so the tour band shows below it at 1280x720,
+   1440x900 and 1920x1080; capped at 72rem and never shorter than its content, the words and the prism centred in it
+   (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`, the header's height handed over
+   as `--hero-tall-header`). From `lg` the orbit is 520px wide on a tall screen and shrinks with a short one (the
+   screen's height less 16rem, never under 400px), so a laptop's hero ends above the fold; the padding round the
+   words is 2.5rem above and 3rem below there. A phone keeps its content's height, with a little less padding and a
+   smaller gap between the words and the orbit. **Paint:** the
    soft glow of each app's colour behind the prism is a radial gradient that fades out on its own, never a CSS
    `filter` blur, and nothing over the art (the app tiles and the calls to action) uses `backdrop-filter`;
    the tiles are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
