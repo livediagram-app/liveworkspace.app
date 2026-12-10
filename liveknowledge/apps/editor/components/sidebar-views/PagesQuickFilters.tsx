@@ -50,10 +50,10 @@ export function PagesQuickFilters({
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100'
             }`}
           >
-            {chip.label}
+            <span className="text-optical-line">{chip.label}</span>
             {count !== null ? (
               <span
-                className={`tabular-nums ${on ? 'text-white/70 dark:text-slate-900/60' : 'text-slate-400 dark:text-slate-500'}`}
+                className={`tabular-nums ${on ? 'text-white/70 dark:text-slate-900/60' : 'text-slate-500 dark:text-slate-400'}`}
               >
                 {count}
               </span>

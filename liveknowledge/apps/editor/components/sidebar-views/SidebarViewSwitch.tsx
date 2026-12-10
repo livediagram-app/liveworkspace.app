@@ -24,9 +24,9 @@ export function CountPill({ count, className = '' }: { count: number; className?
     <span
       aria-hidden
       data-for-you-count=""
-      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold leading-none tabular-nums text-white dark:bg-brand-500 ${className}`}
+      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-700 px-1 text-[10px] font-semibold leading-none tabular-nums text-white dark:bg-brand-600 ${className}`}
     >
-      {countLabel(count)}
+      <span className="text-optical-centre">{countLabel(count)}</span>
     </span>
   );
 }

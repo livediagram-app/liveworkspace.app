@@ -250,6 +250,7 @@ function ForYouRow({
           >
             {item.fresh ? (
               <span
+                role="img"
                 aria-label="New"
                 className="mr-1 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-brand-600 align-middle dark:bg-brand-400"
               />
@@ -374,7 +375,7 @@ function GroupHeader({
         <span className="flex-1 truncate">{GROUP_TITLE[group]}</span>
         {aside ? (
           <span
-            className={`font-medium tabular-nums ${group === 'watching' ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400 dark:text-slate-500'}`}
+            className={`font-medium tabular-nums ${group === 'watching' ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}`}
           >
             {aside}
           </span>
@@ -391,7 +392,7 @@ function GroupHeader({
           className="mx-1.5 mb-1 mt-0.5 h-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
         >
           <div
-            className="h-full rounded-full bg-lime-500 motion-safe:transition-[width] motion-safe:duration-300 dark:bg-lime-400"
+            className="h-full rounded-full bg-lime-500 motion-safe:transition-[width] motion-safe:duration-200 dark:bg-lime-400"
             style={{ width: `${(progress.read / Math.max(1, progress.asked)) * 100}%` }}
           />
         </div>

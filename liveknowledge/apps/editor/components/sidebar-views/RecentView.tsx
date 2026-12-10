@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityEntry } from '@liveknowledge/api-schema';
 import { automaticPresenceColour } from '@liveworkspace/settings/presence';
+import { IDENTITY_FILL, identityVars } from '@liveknowledge/ui';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { selectPage } from '@/components/page-tree/select-page';
 import { apiActivity } from '@/lib/api/knowledge';
@@ -115,10 +116,10 @@ function Who({ entry, touch }: { entry: ActivityEntry; touch: boolean }) {
   return (
     <span
       aria-hidden
-      style={{ backgroundColor: automaticPresenceColour(entry.actor.name).value }}
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${size}`}
+      style={identityVars(automaticPresenceColour(entry.actor.name).value)}
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${IDENTITY_FILL} ${size}`}
     >
-      {initialOf(entry.actor.name)}
+      <span className="text-optical-centre">{initialOf(entry.actor.name)}</span>
     </span>
   );
 }
@@ -144,7 +145,7 @@ function RecentRow({
           title={entry.title}
           className={`block truncate font-medium ${touch ? 'text-[15px]' : 'text-[13px]'} ${
             entry.trashed
-              ? 'text-slate-400 line-through decoration-slate-300 dark:text-slate-500 dark:decoration-slate-600'
+              ? 'text-slate-500 line-through decoration-slate-300 dark:text-slate-400 dark:decoration-slate-600'
               : 'text-slate-900 dark:text-slate-100'
           }`}
         >
@@ -160,7 +161,7 @@ function RecentRow({
       <time
         dateTime={new Date(entry.at).toISOString()}
         title={longWhen(entry.at)}
-        className="shrink-0 self-start pt-0.5 text-[11px] tabular-nums text-slate-400 dark:text-slate-500"
+        className="shrink-0 self-start pt-0.5 text-[11px] tabular-nums text-slate-500 dark:text-slate-400"
       >
         {shortWhen(entry.at, now)}
       </time>
@@ -173,7 +174,11 @@ function RecentRow({
       className="motion-safe:transition-opacity motion-safe:duration-150 motion-safe:starting:opacity-0"
     >
       {entry.trashed ? (
-        <div className={shape} aria-label={`${entry.title}, ${who}, ${what}, in the Trash`}>
+        <div
+          role="group"
+          className={shape}
+          aria-label={`${entry.title}, ${who}, ${what}, in the Trash`}
+        >
           {body}
         </div>
       ) : (
@@ -219,7 +224,7 @@ export function RecentFilters({ touch }: { touch: boolean }) {
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100'
             }`}
           >
-            {f.label}
+            <span className="text-optical-line">{f.label}</span>
           </button>
         );
       })}
