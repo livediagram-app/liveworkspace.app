@@ -41,3 +41,10 @@
  * light ink on the dark header (2.7:1). */
 @source '../../../../../packages/brand/src';
 /* The bottom bar's Appearance switch, so its wide-screen label's classes sort with this sheet's own. */
+
+/* The scrollbar's gutter stays whether a view scrolls or not (liveworkspace/docs/specs/004-index/one-explorer.md "The
+ * page's width"), so going from Home to a short view (Inbox, an empty folder) doesn't slide the header, its search and
+ * the bottom bar sideways where scrollbars take room. */
+html {
+  scrollbar-gutter: stable;
+}

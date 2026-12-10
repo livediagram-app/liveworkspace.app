@@ -176,6 +176,9 @@ column, no cap. The header runs edge to edge with the page under it, the sidebar
 left edge under the header's logo, and the pane takes everything to its right. Before, the whole page sat in a
 centred 80rem (1280 px) column, so a 2560 px monitor showed it in half the screen with the sidebar floating mid-page.
 One rule in one place (`ui/classes.ts`'s `EXPLORER_MAIN`, which the skeleton shares so nothing jumps).
+The page keeps the scrollbar's gutter whether a view scrolls or not (`scrollbar-gutter: stable` on the Explorer's
+page, the site's `app/explorer/explorer.css`), so moving from a long view (Home, Usage) to a short one (Inbox, an
+empty folder) never slides the header, the search and the bottom bar sideways where scrollbars take room.
 
 The pane is a size container, and what is in it follows the pane's width, not the window's (the sidebar takes its
 share):
