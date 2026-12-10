@@ -60,7 +60,9 @@ export function TreeRows({
               y={mid + 0.4}
               size={7.5}
               weight={row.current ? 700 : 500}
-              className={row.current ? 'fill-brand-800' : 'fill-slate-700'}
+              className={
+                row.current ? 'fill-brand-800 dark:fill-(--help-art-brand-200)' : 'fill-slate-700'
+              }
             >
               {row.label}
             </Label>

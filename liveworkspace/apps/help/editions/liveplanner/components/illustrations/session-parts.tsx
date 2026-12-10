@@ -186,7 +186,7 @@ export function Chip({
         size={9}
         weight={500}
         anchor={w ? 'middle' : 'start'}
-        className={on ? 'fill-brand-800' : 'fill-slate-600'}
+        className={on ? 'fill-brand-800 dark:fill-(--help-art-brand-200)' : 'fill-slate-600'}
       >
         {label}
       </Label>
