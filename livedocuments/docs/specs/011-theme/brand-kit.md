@@ -15,7 +15,7 @@ Style.
 
 The kits are read once per page from liveworkspace's account API through this app's router
 (`/api/workspace/account/brand-kit`, `/api/workspace/account/teams/<id>/brand-kit`) with the person's token, when Tab
-Style or a picker first needs them, and kept for the page's life (`lib/brand-kit/`); a read that fails offers no kit
+Style or a picker first needs them, and kept for the page's life (`apps/editor/lib/brand-kit/`); a read that fails offers no kit
 and is tried again the next time Tab Style opens.
 
 ## The Brand card
@@ -26,16 +26,16 @@ dialog with the kit's own look:
 
 - **Not worn**: the kit's mark (its logo for the dialog's half, else its first two letters on its primary colour) and
   a strip of its colours, a small **Brand** eyebrow, the kit's name, and a line naming whose kit it is and its faces
-  ("Team kit · Space Grotesk over Inter"). With two kits on offer, a **kit switch** (the other kit's name and a
-  chevron, a menu of both) picks which one the card offers; the choice holds while the dialog is open. Then the
-  card's one button, **Apply Brand Kit**.
+  ("Team kit · Space Grotesk over Inter"). With two kits on offer, a **kit switch** (a menu of both, "Brand kit")
+  picks which one the card offers; the choice holds while the dialog is open. Then the card's one button, **Apply
+  Brand Kit**.
 - **Worn** (the tab's theme is the kit's colours and its font the kit's body face): "Wearing <name>", the line
-  "Colours, <heading> and <body>, logo on title slides." (the last part only with a logo and title slides), the
+  "Colours, <heading> and <body>, logo on title slides." (the last part only while the title slide has the logo), the
   **Logo on Title Slides** switch where the tab has slides and the kit a logo, and **Undo** while the apply was this
   opening's last change.
 
 On a phone the same card leads the Tab Style sheet, stacked: the mark, the eyebrow and name, its swatches, then Apply
-Brand Kit full width.
+Brand Kit full width (from `sm` up it is as wide as its words).
 
 ## What applying changes
 
@@ -71,27 +71,31 @@ get no logo (an article's header is words; a later step).
 
 - **The colour picker** (the one picker, [colour-picker.md](../004-interface-design/colour-picker.md)) leads with a
   **Brand** group, "Brand · <name>", wherever the document offers a kit: the kit's colours, each swatch named
-  "<name>, <role>" (Teal, Accent), and the colour last hovered or picked named under the row. Theme Palette,
-  Standard and Custom Colours follow, unchanged; a text colour that fails on its ground still gets its hint.
+  "<name>, <role>" (Teal, Accent) as its tooltip and accessible name. Theme Palette, Standard and Custom Colours
+  follow, unchanged; a text colour that fails on its ground still gets its hint.
 - **Tab Style › Text** leads with a **Brand Fonts** card above the Typeface grid: "Aa" in the heading face, the kit's
   name and "<heading> headings · <body> body", **In Use** while the tab wears both. One press sets the body and the
   headings, one undo step, as Apply's fonts do.
-- **An element's Font** (its menu) and **an article's Style** list the kit's faces first, each marked **Brand**.
+- **An element's Font** (its menu) and **an article's Style** list the kit's faces first, each marked **Brand** (a
+  tile's small Brand tag; an article's menu option "<face> · Brand").
 
 ## New documents in a team start branded
 
 When a team's kit has **Start new team documents branded** on, a document made in that team (from New in the team's
 space, `/new?team=<id>`) is created wearing the kit: every tab it starts with has the kit applied before it is first
-saved, so it opens branded and nothing needs undoing. Anyone can still change it. A personal document never starts
-branded; its Tab Style offers the person's kit.
+saved (`apps/editor/lib/brand-kit/start-branded.ts`), so it opens branded and nothing needs undoing. The create waits at most 2.5
+seconds for the kit; a slower or failed read makes the document as it would have been. Anyone can still change it. A
+personal document, or one kept Offline, never starts branded; its Tab Style offers the person's kit.
 
 ## AI page building
 
 - **Describe a Page** ([describe-a-page.md](../007-editor/describe-a-page.md)) on a tab wearing a kit makes its page in
-  the kit: the page lands in the tab's theme and font as every new page does, its headings take the kit's heading
-  face, and a deck's new first page gets the logo when Logo on Title Slides is on.
-- **Agents** read the kit's theme in the [style guide](style-guide.md#brand-kits): `tab_style` takes a `kit-…` theme
-  id like any built-in one, so an agent handed a kit's colours can dress a tab in them.
+  the kit: the page lands in the tab's theme and font as every new page does, so it is drawn in the kit's colours
+  and its body face. Its headings taking the heading face, and a drafted title slide its logo, wait for Describe a
+  Page's own rework (Work Tracker 1647) to land; until then **Brand Fonts** in Text sets the headings in one press.
+- **Agents** read the kit's theme in the [style guide](style-guide.md#brand-kits) (its Brand Kits section):
+  `tab_style` takes a `kit-…` theme id like any built-in one, so an agent handed a kit's colours can dress a tab in
+  them.
 
 ## Share roles
 

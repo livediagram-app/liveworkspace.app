@@ -62,6 +62,8 @@ import {
 import { StartFirstScreen } from './StartFirstScreen';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { NEW_DOCUMENT_THEME_ID, newDocumentContent } from '@/lib/new-document-content';
+import { brandedTabs, startBrandedKit } from '@/lib/brand-kit/start-branded';
+import { placeBrandLogo } from '@/components/dialogs/page-design/brand-door';
 
 // In-place handoff (docs/specs/007-editor/new-document-route.md): once a document is created, this page
 // renders the editor itself under the rewritten /document/<id> URL instead of paying for a second page
@@ -270,10 +272,18 @@ export default function NewDocumentPage() {
         // Placement rides the create (docs/specs/007-editor/new-document-route.md): a /new?folder= / ?team=
         // context is filed by the same write, or the create is refused by name and nothing is written.
         const owner = cloudOwner ?? (await settleIdentity());
+        // A team whose kit starts new documents branded: every tab wears it before the first save
+        // (docs/specs/011-theme/brand-kit.md "New documents in a team start branded").
+        const kit = await startBrandedKit(settings.teamId);
+        const started = tabs ?? [tab];
+        const branded = kit
+          ? await brandedTabs(started, kit, (logo) => placeBrandLogo(owner.id, null, logo))
+          : null;
+        if (branded) track('Tab', 'Changed', 'BrandKit');
         await apiCreateDocument(owner.id, {
           id: documentId,
           name: documentName,
-          tabs: tabs ?? [tab],
+          tabs: branded ?? started,
           // Passed through as given: absent is no choice (a default folder may answer), a null
           // folder the root chosen on purpose (docs/specs/013-workspace/default-folders.md).
           teamId: settings.teamId,

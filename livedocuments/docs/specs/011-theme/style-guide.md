@@ -40,9 +40,9 @@ design (paper, corner accents, side rail); bold designs suit title and section p
 ### Brand kits
 
 A [brand kit](brand-kit.md)'s colours are a theme any agent can name: `kit-<primary>-<accent>-<light>-<dark>`, each
-six lower-case hex digits without `#` (`kit-1e3a5f-0e9f8e-f4ede2-14202e`). `tab_style` and `create_document` take it
-as a theme like any built-in one (`isTabThemeId`), and the guide's Brand Kits section says so, so an agent asked to
-use a brand's colours dresses the tab in them, with the kit's faces as `font`.
+six lower-case hex digits without `#` (`kit-1e3a5f-0e9f8e-f4ede2-14202e`). `tab_style` takes it as a theme like any
+built-in one (`isTabThemeId`), and the guide's Brand Kits section says so, so an agent asked to use a brand's colours
+dresses the tab in them, with the kit's body face as `font`.
 
 ## Templates
 

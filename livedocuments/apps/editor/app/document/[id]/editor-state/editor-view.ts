@@ -160,6 +160,7 @@ export function editorView({
     releaseSelectionLock: collaborationSlice.releaseSelectionLock,
     setTabFinish: tabsSlice.setTabFinish,
     applyTabLook: tabsSlice.applyTabLook,
+    restyleTab: tabsSlice.restyleTab,
     applyStyleToAllTabs: tabsSlice.applyStyleToAllTabs,
     applyingStyleToAllTabs: tabsSlice.applyingStyleToAllTabs,
     canApplyStyleToAllTabs: !sessionSlice.isStructureReadOnly,
