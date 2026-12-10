@@ -718,8 +718,8 @@ and the dialog stays as the one complete, browsable index of them.
   construction guides" read as clutter.
 
   **Button Labels** (Appearance › Interface, `dockButtonNames`, on by default)
-  names the editor's bottom buttons beside their icons: the footer bar's Tools and
-  Settings (the theme toggle is always icon only), and the bottom-right cluster's (Contents, Style and
+  names the editor's bottom buttons beside their icons: the footer bar's Tools (Settings
+  and the theme toggle are always icon only, Work Tracker 1674), and the bottom-right cluster's (Contents, Style and
   the rest) on a desktop wide enough for them ([Live app](live-app.md)). Off,
   they are icons alone, each still named in its hover card. A phone always shows
   icons alone, so the row is desktop only there.
