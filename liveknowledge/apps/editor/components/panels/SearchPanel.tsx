@@ -429,7 +429,7 @@ export function SearchPanel({
               expanded: total > 0,
               activeDescendant: total > 0 ? optionId(activeIndex) : undefined,
             })}
-            className="flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-400"
+            className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
           <SearchAskToggle ask={ask} />
           <button

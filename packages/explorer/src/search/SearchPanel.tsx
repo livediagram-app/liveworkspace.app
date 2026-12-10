@@ -385,7 +385,7 @@ export function SearchPanel({
           onKeyDownCapture={(e) => {
             if (!isComposingKey(e)) ask.keyDown(e, shown === 0);
           }}
-          className="h-9 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
+          className="h-9 min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
         />
         {ask.toggle}
         <button
