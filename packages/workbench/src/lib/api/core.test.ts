@@ -13,7 +13,7 @@ import {
   isPasswordRefusal,
 } from './core';
 import { ApiError } from './api-error';
-import { noteTokenAnswer, resetTokenAnswerForTests } from './token-answer-note';
+import { noteTokenAnswer, resetTokenAnswerForTests, SIGNED_OUT_HOLD_MS } from './token-answer-note';
 
 // The XMLHttpRequest transport (xhr-fetch.test.ts covers it): here only which requests take it.
 const xhr = vi.hoisted(() => ({ xhrFetch: vi.fn() }));
@@ -308,6 +308,52 @@ describe('identity', () => {
       await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
       expect(report.apiWarning).not.toHaveBeenCalled();
       expect(report.noSessionToken).toHaveBeenCalledTimes(2);
+    } finally {
+      resetTokenAnswerForTests();
+    }
+  });
+});
+
+describe('a signed-out answer holds the token asks', () => {
+  it('asks once, then not again until the hold lifts or the page comes back', async () => {
+    const { core } = setup();
+    const provider = vi.fn(async () => {
+      noteTokenAnswer('signed-out');
+      return null;
+    });
+    core.setTokenProvider(provider);
+    try {
+      // The first request asks once: a signed-out answer skips the uncached second attempt.
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      expect(provider).toHaveBeenCalledTimes(1);
+      // The next ones do not ask at all.
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      expect(provider).toHaveBeenCalledTimes(1);
+      // Focus lifts the hold: the next request asks again.
+      window.dispatchEvent(new Event('focus'));
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      expect(provider).toHaveBeenCalledTimes(2);
+      // So does time.
+      noteTokenAnswer('signed-out', Date.now() - SIGNED_OUT_HOLD_MS - 1);
+      await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
+      expect(provider).toHaveBeenCalledTimes(3);
+    } finally {
+      resetTokenAnswerForTests();
+    }
+  });
+
+  it('still gives an unknown answer its second, uncached attempt', async () => {
+    const { core } = setup();
+    const provider = vi.fn(async (opts?: { skipCache?: boolean }) => {
+      if (opts?.skipCache) return 'fresh-jwt';
+      noteTokenAnswer('unknown');
+      return null;
+    });
+    core.setTokenProvider(provider);
+    try {
+      expect(H(await core.apiHeaders('user_1'))).toEqual({ Authorization: 'Bearer fresh-jwt' });
+      expect(provider).toHaveBeenCalledTimes(2);
     } finally {
       resetTokenAnswerForTests();
     }

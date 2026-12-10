@@ -613,6 +613,13 @@ meanwhile (a warm open keeps showing its last seen copy, read-only). Settling as
 open the person's own private items as not found. Later token requests (a save's) keep answering no
 token on a failure, and the next request asks again.
 
+**A session that ended under an open page.** Once the API has said signed out, an open page does not ask
+again on its next request, nor on every request after: for five minutes each one answers no token without
+asking (and without the second, uncached attempt a no-token answer otherwise gets), until the page comes back
+into view, regains focus or comes back online, when the next request asks once more
+(`token-answer-note.ts` in `@liveworkspace/workbench`). Before this, a tab left open after its session ended
+asked twice for every save, poll and resync it made: one such tab sent several hundred `401`s an hour.
+
 **The cost.** One bounce per new tab for a person with no session in the app, and one more on a tab's
 next full page load after it comes back into view or is opened from another site, never more than once
 in two minutes: four extra requests (the

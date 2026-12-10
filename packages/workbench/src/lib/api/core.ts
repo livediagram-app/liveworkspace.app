@@ -8,7 +8,7 @@ import { isAccountIdShape } from '@liveworkspace/api-kit/request-auth';
 import { readErrorCode } from '@liveworkspace/api-schema/http-errors';
 import { readLocalStorageSafe, writeLocalStorageSafe } from '../local-storage-safe';
 import { ApiError } from './api-error';
-import { lastTokenAnswer } from './token-answer-note';
+import { lastTokenAnswer, signedOutHeld } from './token-answer-note';
 import { API_BASE } from './base';
 import { xhrFetch, type UploadProgress } from './xhr-fetch';
 
@@ -293,14 +293,15 @@ export function createApiCore(config: ApiCoreConfig) {
   }
 
   // The session's getToken() can resolve null for a moment on a live session, so a null gets one fresh attempt that
-  // bypasses the session's held token. Each attempt is bounded by SESSION_TOKEN_TIMEOUT_MS.
+  // bypasses the session's held token. Each attempt is bounded by SESSION_TOKEN_TIMEOUT_MS. Not while a signed-out
+  // answer holds the page (token-answer-note.ts): the api has said the session ended, so asking again, once or twice
+  // per request, only sent 401s.
   async function resolveToken(): Promise<string | null> {
     const provider = currentTokenProvider;
-    if (!provider) return null;
-    return (
-      (await withTokenTimeout(provider())) ??
-      (await withTokenTimeout(provider({ skipCache: true })))
-    );
+    if (!provider || signedOutHeld()) return null;
+    const token = await withTokenTimeout(provider());
+    if (token !== null || signedOutHeld()) return token;
+    return withTokenTimeout(provider({ skipCache: true }));
   }
 
   async function apiHeaders(
