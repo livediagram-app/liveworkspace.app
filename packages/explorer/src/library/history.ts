@@ -69,7 +69,12 @@ export function buildHistory(events: readonly ItemEvent[], now: number): History
 
 /** The kinds the loaded events hold, in a fixed order, and how many of each: the filter's chips. */
 /** An entry another tool lays on the rail (a snapshot, owner 2026-11-17): placed by when it happened. */
-export type HistoryPinAt = { key: string; at: number };
+export type HistoryPinAt = {
+  key: string;
+  at: number;
+  /** `event`: counted among the day's events, not its snapshots (livediagram's changes, Work Tracker 1637). */
+  counts?: 'event';
+};
 type HistoryEntryOf<P> = { run: HistoryRun; pin?: never } | { pin: P; run?: never };
 type PinnedHistoryDay<P> = {
   key: string;
@@ -89,6 +94,7 @@ export function pinHistory<P extends HistoryPinAt>(
   const out = new Map<string, PinnedHistoryDay<P>>();
   for (const day of days)
     out.set(day.key, { ...day, pinned: 0, entries: day.runs.map((run) => ({ run })) });
+  const holdsPins = new Set<string>();
   for (const pin of pins) {
     const key = dateKey(pin.at);
     let day = out.get(key);
@@ -97,11 +103,13 @@ export function pinHistory<P extends HistoryPinAt>(
       out.set(key, day);
     }
     day.entries.push({ pin });
-    day.pinned += 1;
+    if (pin.counts === 'event') day.count += 1;
+    else day.pinned += 1;
+    holdsPins.add(key);
   }
   const at = (e: HistoryEntryOf<P>) => (e.pin ? e.pin.at : e.run!.events[0]!.occurredAt);
   const result = [...out.values()];
-  for (const day of result) if (day.pinned) day.entries.sort((a, b) => at(b) - at(a));
+  for (const day of result) if (holdsPins.has(day.key)) day.entries.sort((a, b) => at(b) - at(a));
   return result.sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0));
 }
 

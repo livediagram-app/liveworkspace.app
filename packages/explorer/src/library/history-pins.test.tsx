@@ -45,6 +45,18 @@ describe('pinHistory', () => {
     expect(out[1]!.label).toBeTruthy();
   });
 
+  // livediagram's changes (Work Tracker 1637) are events on the rail, not snapshots: counted with the day's events.
+  it('counts an event pin among the day’s events, still laid by its time', () => {
+    const days = buildHistory([makeEvent(1, { id: 'a', occurredAt: NOW - HOUR })], NOW);
+    const out = pinHistory(
+      days,
+      [{ key: 'change', at: NOW - 30 * 60_000, counts: 'event' as const }],
+      NOW,
+    );
+    expect(out.map((d) => [d.count, d.pinned])).toEqual([[2, 0]]);
+    expect(out[0]!.entries[0]!.pin?.key).toBe('change');
+  });
+
   it('lays five pins on 10,000 loaded events well inside a frame budget', () => {
     const events = Array.from({ length: 10_000 }, (_, i) =>
       makeEvent(1, { id: `e${i}`, actorId: `u${i % 4}`, occurredAt: NOW - i * 600_000 }),
