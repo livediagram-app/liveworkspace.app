@@ -34,7 +34,8 @@ export function stageProgress(s: StageState): number {
   }
 }
 
-const MB = 1024 * 1024;
+// Megabytes of a million bytes, as the spec and help say the model's size (47 MB).
+const MB = 1_000_000;
 
 /** The words for a stage, as the bar says them. */
 export function stageWords(s: StageState): string {

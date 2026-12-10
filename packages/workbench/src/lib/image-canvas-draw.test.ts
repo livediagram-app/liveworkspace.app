@@ -105,4 +105,15 @@ describe('drawPictureOnCanvas', () => {
     drawPictureOnCanvas(c2, pic({ type: 'shape', mask: 'circle' }), img(100, 100), 'contain', 0);
     expect(k2.some((c) => c[0] === 'arcTo')).toBe(true);
   });
+
+  // livedocuments' docs/specs/009-elements/remove-background.md: the page shows through a cut-out.
+  it('paints no white under a cut-out', () => {
+    const { ctx, calls } = recorder();
+    drawPictureOnCanvas(ctx, pic({ originalImageId: 'orig' }), img(100, 100), 'contain', 0);
+    expect(calls.some((c) => c[0] === 'fillRect')).toBe(false);
+    expect(drawn(calls)).toBeTruthy();
+    const { ctx: c2, calls: k2 } = recorder();
+    drawPictureOnCanvas(c2, pic(), img(100, 100), 'contain', 0);
+    expect(k2.some((c) => c[0] === 'fillRect')).toBe(true);
+  });
 });

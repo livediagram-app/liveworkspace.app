@@ -18,8 +18,8 @@ const running = (over = {}) => ({
   kind: 'running' as const,
   elementId: 'img',
   stage: 'downloading' as const,
-  received: 12 * 1024 * 1024,
-  total: 45 * 1024 * 1024,
+  received: 12_000_000,
+  total: 46_535_900,
   estimateMs: 6000,
   cancel: vi.fn(),
   ...over,
@@ -36,7 +36,7 @@ describe('RemoveBackgroundBar', () => {
     render(<RemoveBackgroundBar />);
     act(() => setRemoveBackgroundRun(run));
     expect((await screen.findByRole('status')).textContent).toContain(
-      'Downloading the background remover, 12 of 45 MB',
+      'Downloading the background remover, 12 of 47 MB',
     );
     const bar = await screen.findByRole('progressbar', { name: 'Remove Background progress' });
     expect(Number(bar.getAttribute('aria-valuenow'))).toBeGreaterThan(5);

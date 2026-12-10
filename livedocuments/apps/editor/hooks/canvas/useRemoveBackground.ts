@@ -43,10 +43,16 @@ const pictureOf = (els: readonly Element[], id: string): ImageElement | null => 
   return el?.type === 'image' && typeof el.imageId === 'string' && el.imageId ? el : null;
 };
 
-/** The cut-out's gallery name: the original's alt text, else "Picture", with " (no background)". */
+// A picture file's extension ending a name: an alt text that is still the uploaded file's name.
+const PICTURE_EXTENSION = /\.(?:png|jpe?g|gif|webp|avif|svg|bmp|tiff?|heic|heif)$/i;
+
+/** The cut-out's gallery name: the original's alt text without a file extension, else "Picture", with
+ *  " (no background)". */
 export function cutoutName(alt: string | undefined): string {
   const base =
     (alt ?? '')
+      .trim()
+      .replace(PICTURE_EXTENSION, '')
       .replace(/[\\/:*?"<>|]+/g, ' ')
       .trim()
       .slice(0, 80) || 'Picture';

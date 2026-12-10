@@ -1,5 +1,5 @@
 // A picture element painted on a 2D canvas for the PNG and PDF exports (docs/specs/009-elements/picture-crop-and-mask.md
-// "Export and preview", in livedocuments and livedesign): clipped to its mask or its rounded box, on white, laid out
+// "Export and preview", in livedocuments and livedesign): clipped to its mask or its rounded box, on white (but a cut-out), laid out
 // by its crop or fitted by its fit, and grey when asked. The SVG export draws the same picture
 // (@liveworkspace/element-model/svg-render-image-icon).
 
@@ -10,6 +10,7 @@ import {
   isImageMask,
   type ImageCrop,
 } from '@liveworkspace/element-model/image-frame';
+import { imageHasBacking } from '@liveworkspace/element-model/image-backing';
 import { canvasFilters, greyCopy } from './image-greyscale';
 
 /** What the painter reads of an element: its box, and an image's picture fields (absent on other kinds). */
@@ -22,6 +23,8 @@ export type CanvasPicture = {
   crop?: ImageCrop;
   mask?: unknown;
   greyscale?: boolean;
+  // A cut-out's original (livedocuments' Remove Background): it is drawn with no white under it (imageHasBacking).
+  originalImageId?: unknown;
 };
 
 function roundedBox(ctx: CanvasRenderingContext2D, el: CanvasPicture, r: number): void {
@@ -57,8 +60,10 @@ export function drawPictureOnCanvas(
     roundedBox(ctx, el, radius);
     ctx.clip();
   }
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(el.x, el.y, el.width, el.height);
+  if (!image || imageHasBacking(image)) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(el.x, el.y, el.width, el.height);
+  }
   const iw = img.naturalWidth || img.width || 0;
   const ih = img.naturalHeight || img.height || 0;
   // Greyscale: the canvas filter where there is one, else a grey copy of the picture.

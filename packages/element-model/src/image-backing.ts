@@ -70,6 +70,14 @@ export function imageBackingInsetRules(): string {
   ).join('\n');
 }
 
+/** Whether a picture is drawn on the white. Every picture is, but a cut-out: one livedocuments' Remove Background made
+ *  (its element names the `originalImageId` it was cut from; docs/specs/009-elements/remove-background.md), whose
+ *  transparency is the point, so the page shows through it on the canvas and in every export. Read structurally: a
+ *  product whose images have no such field draws every picture on white, as before. */
+export function imageHasBacking(el: { originalImageId?: unknown }): boolean {
+  return !(typeof el.originalImageId === 'string' && el.originalImageId.length > 0);
+}
+
 /** The white itself. */
 export const IMAGE_BACKING_COLOUR = '#fff';
 

@@ -269,6 +269,13 @@ describe('cutoutName', () => {
     expect(cutoutName('  ')).toBe('Picture (no background).png');
     expect(cutoutName(undefined)).toBe('Picture (no background).png');
   });
+
+  it("drops the source file's extension", () => {
+    expect(cutoutName('01-person-brunette.jpg')).toBe('01-person-brunette (no background).png');
+    expect(cutoutName('Logo.PNG ')).toBe('Logo (no background).png');
+    expect(cutoutName('.jpeg')).toBe('Picture (no background).png');
+    expect(cutoutName('v1.2 launch')).toBe('v1.2 launch (no background).png');
+  });
 });
 
 describe('useRemoveBackground', () => {

@@ -465,6 +465,25 @@ describe('the white under a picture', () => {
     expect(frame.className).not.toContain('bg-white');
   });
 
+  // docs/specs/009-elements/remove-background.md: the page shows through a cut-out.
+  it('draws no white under a cut-out, neither the frame nor the bands', () => {
+    ready();
+    const frame = box(
+      draw(
+        image({
+          imageId: 'cut',
+          originalImageId: 'orig',
+          naturalWidth: 500,
+          naturalHeight: 500,
+        }),
+      ).container,
+    );
+    expect(frame.style.backgroundColor).toBe('');
+    expect(frame.style.padding).toBe('');
+    expect(bandsOf(frame)).toBe('none');
+    expect(frame.querySelector('img')).not.toBeNull();
+  });
+
   it('runs the white to the edge in the bands a contained picture leaves', () => {
     ready();
     // A square picture contained in 600 x 300: 300 wide, centred, with 150 px bands beside it.

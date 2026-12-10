@@ -30,9 +30,9 @@ describe('stageProgress', () => {
 describe('stageWords', () => {
   it('says each stage, the download in MB', () => {
     expect(stageWords({ stage: 'preparing' })).toBe('Preparing the picture…');
-    expect(
-      stageWords({ stage: 'downloading', received: 12 * 1024 * 1024, total: 45 * 1024 * 1024 }),
-    ).toBe('Downloading the background remover, 12 of 45 MB');
+    expect(stageWords({ stage: 'downloading', received: 12_000_000, total: 46_535_900 })).toBe(
+      'Downloading the background remover, 12 of 47 MB',
+    );
     expect(stageWords({ stage: 'downloading' })).toBe(
       'Downloading the background remover, 0 of 0 MB',
     );
