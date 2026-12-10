@@ -37,3 +37,6 @@ export function buildPageLayoutOver(
   const placed = buildPageLayout(layout, page);
   return previous.length ? carryPageContent(previous, placed) : placed;
 }
+
+// Add Slide reads which layout a new slide takes with the builders, in the same lazy chunk.
+export { nextSlideLayout } from './next-slide-layout';

@@ -24,6 +24,9 @@ export type PageLayoutPreviewConfig<
   place: (tab: T, pageId: string, layout: Id, build: B) => T | null;
   // A layout pressed (the product's telemetry).
   onPlace: () => void;
+  // The placed tab with the page remembering `layout` (livedocuments' slide `Page.layout`, which Add Slide reads), on
+  // whichever path the press took (the hover's elements or a fresh build). Absent: the tab as placed.
+  mark?: (tab: T, pageId: string, layout: Id) => T;
 };
 
 // The layout a hover is showing: on which tab and page, over which board, and the board it shows.
@@ -103,11 +106,13 @@ export function createPageLayoutPreview<
       config.onPlace();
       // What the hover showed, read now, before anything can put the preview back.
       const seen = shownLayoutFor(tabId, pageId, layout, elements);
-      commitTab((t) =>
-        seen && t.elements === elements
-          ? { ...t, elements: seen }
-          : config.place(t, pageId, layout, build),
-      );
+      commitTab((t) => {
+        const placed =
+          seen && t.elements === elements
+            ? { ...t, elements: seen }
+            : config.place(t, pageId, layout, build);
+        return placed && config.mark ? config.mark(placed, pageId, layout) : placed;
+      });
       showLayout(null);
       onLayoutPlaced();
       debugLog('[page] layout placed', { tabId, pageId, layout, shown: !!seen });
@@ -143,6 +148,8 @@ export function createPageLayoutPreview<
   };
 
   return {
+    /** The builders, loading them on the first ask (Add Slide places a layout on the slide it makes). */
+    layoutBuilder,
     showLayout,
     useShownLayoutElements,
     /** The hovered layout's board for a tab, read outside React (tests); null when none shows. */

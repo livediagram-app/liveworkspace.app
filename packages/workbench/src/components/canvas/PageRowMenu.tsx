@@ -37,6 +37,8 @@ export type PageRowAction = { key: string; label: string; icon: ReactNode; run: 
 // A page's verbs as its menu shows them: a toolbar across its top (Duplicate left; Lock, Page Settings and Delete
 // right), then groups parted by a separator.
 export type PageRowModel = {
+  // What the menu calls the page ("Slide", "Card"); absent is "Page".
+  noun?: string;
   tools: { duplicate?: () => void; settings?: () => void; locked: boolean; toggleLock: () => void };
   groups: PageRowAction[][];
   remove?: () => void;
@@ -45,6 +47,8 @@ export type PageRowModel = {
 /** A page's menu from its verbs, each left out where the page cannot take it. `extra` is the
  *  product's own group (livedocuments' place in the slide deck), after Page Settings. */
 export function pageRowModel(verbs: {
+  // The editor's word for the page (livedocuments' "Slide" in a deck); absent is "Page".
+  noun?: string;
   settings?: () => void;
   extra?: PageRowAction[];
   // A new page like this one straight above or below it (livedocuments').
@@ -58,18 +62,19 @@ export function pageRowModel(verbs: {
   remove?: () => void;
 }): PageRowModel {
   // Insert Page Above and Below, a group of their own; then the page's moves.
+  const noun = verbs.noun ?? 'Page';
   const insert: PageRowAction[] = [];
   if (verbs.insertAbove)
     insert.push({
       key: 'insert-above',
-      label: 'Insert Page Above',
+      label: `Insert ${noun} Above`,
       icon: <InsertAboveIcon />,
       run: verbs.insertAbove,
     });
   if (verbs.insertBelow)
     insert.push({
       key: 'insert-below',
-      label: 'Insert Page Below',
+      label: `Insert ${noun} Below`,
       icon: <InsertBelowIcon />,
       run: verbs.insertBelow,
     });
@@ -80,6 +85,7 @@ export function pageRowModel(verbs: {
     page.push({ key: 'move-down', label: 'Move Down', icon: <DownIcon />, run: verbs.moveDown });
   const groups = [verbs.extra ?? [], insert, page].filter((g) => g.length > 0);
   return {
+    noun,
     tools: {
       ...(verbs.duplicate ? { duplicate: verbs.duplicate } : {}),
       ...(verbs.settings ? { settings: verbs.settings } : {}),
@@ -205,6 +211,9 @@ export function PageRowMenu({
     onClose();
     fn();
   };
+  // "this page", "this slide": the descriptions say what the menu calls it.
+  const noun = model.noun ?? 'Page';
+  const it = `this ${noun.toLowerCase()}`;
   return (
     // Portalled, but its events still bubble through React to the list: none of its presses, keys
     // or clicks are a row's (no glide, no drag, no row-to-row arrows).
@@ -234,8 +243,8 @@ export function PageRowMenu({
             label={model.tools.locked ? 'Unlock' : 'Lock'}
             description={
               model.tools.locked
-                ? 'Let this page and what is on it be changed again.'
-                : 'Keep this page and what is on it from being changed.'
+                ? `Let ${it} and what is on it be changed again.`
+                : `Keep ${it} and what is on it from being changed.`
             }
             active={model.tools.locked}
             onClick={then(model.tools.toggleLock)}
@@ -243,8 +252,8 @@ export function PageRowMenu({
           {model.tools.settings ? (
             <MenuToolButton
               icon={<SettingsIcon />}
-              label="Page Settings"
-              description="Name, size and the rest of this page."
+              label={`${noun} Settings`}
+              description={`Name, size and the rest of ${it}.`}
               onClick={then(model.tools.settings)}
             />
           ) : null}
@@ -252,7 +261,7 @@ export function PageRowMenu({
             <MenuToolButton
               icon={<DeleteIcon />}
               label="Delete"
-              description="This page and everything on it."
+              description={`This ${noun.toLowerCase()} and everything on it.`}
               onClick={then(model.remove)}
             />
           ) : null}

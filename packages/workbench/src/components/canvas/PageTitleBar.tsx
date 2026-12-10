@@ -59,8 +59,11 @@ export function PageTitleBar({
   className = '',
   style,
   keepArticleActive = false,
+  label = 'Page',
 }: {
   groups: readonly (readonly ReactNode[])[];
+  // The toolbar's name: the editor's word for the page (livedocuments' "Slide" in a deck).
+  label?: string;
   className?: string;
   style?: CSSProperties;
   // A press on it keeps an article's toolbar (livedocuments' data-article-keep-active).
@@ -73,7 +76,7 @@ export function PageTitleBar({
   return (
     <div
       role="toolbar"
-      aria-label="Page"
+      aria-label={label}
       data-page-title-bar=""
       data-article-keep-active={keepArticleActive ? '' : undefined}
       // A press here is the bar's, never the canvas's (no marquee, no deselect, no draw).

@@ -29,7 +29,8 @@ export type ContentsPageEdits<A extends unknown[]> = {
   canMove: (pageId: string, by: -1 | 1) => boolean;
   addPage?: (...args: A) => void;
   // Another page like `pageId`, right after `after` (the page Contents marks as here), else after `pageId`.
-  addPageLike?: (pageId: string, after?: string) => void;
+  // `blank`: the page made empty, skipping whatever the editor lays a new page out with (livedocuments' Add Blank Slide).
+  addPageLike?: (pageId: string, after?: string, opts?: { blank?: boolean }) => void;
   // A new page like `pageId` straight above or below its unit (livedocuments'); absent at the page limit.
   insertPageLike?: (pageId: string, where: 'above' | 'below') => void;
   duplicatePage?: (pageId: string) => void;
@@ -217,9 +218,10 @@ export function usePageContents<
   const addPageLike = edit?.addPageLike;
   const addLike =
     addPageLike && lastPage && !full
-      ? () => {
+      ? (opts?: { blank?: boolean }) => {
           setAdded(pages.map((p) => p.id));
-          addPageLike(lastPage.id, current ?? undefined);
+          if (opts) addPageLike(lastPage.id, current ?? undefined, opts);
+          else addPageLike(lastPage.id, current ?? undefined);
         }
       : undefined;
   // A page's actions (an Editor's), for its row's tools and ⋯ menu: what each press does, absent
@@ -227,6 +229,7 @@ export function usePageContents<
   const actionsFor = (row: R): PageRowModel | null => {
     if (!edit) return null;
     return pageRowModel({
+      ...(row.noun ? { noun: row.noun } : {}),
       // The page framed, then its settings opened from its cog once it is there.
       settings: () => {
         view.focusPage(row.id);
