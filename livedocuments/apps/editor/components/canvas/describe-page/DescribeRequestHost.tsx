@@ -60,6 +60,7 @@ export function DescribeRequestHost({ view }: { view: PagesModeView }) {
       view={view}
       scope={opened.ask.scope}
       fromStart={!!opened.ask.kind}
+      {...(opened.ask.prompt ? { prompt: opened.ask.prompt, auto: !!opened.ask.auto } : {})}
       onClose={close}
       {...(opened.ask.pageId ? { pageId: opened.ask.pageId } : {})}
     />

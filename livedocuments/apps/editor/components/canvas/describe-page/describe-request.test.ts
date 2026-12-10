@@ -3,6 +3,7 @@
 // once; the sign-in's return address; the ask read from the address and taken out of it; which scope a tab opens on.
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { documentSendFragment } from '@liveworkspace/index-client';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import {
   adoptDescribeAskFromAddress,
@@ -67,6 +68,38 @@ describe('the describe ask', () => {
     expect(window.location.search).toBe('?share=ab');
     expect(takeDescribeRequest()).toEqual({ scope: 'document', pageId: 'p1' });
     adoptDescribeAskFromAddress();
+    expect(takeDescribeRequest()).toBeNull();
+  });
+
+  // describe-a-document.md "Another app's Send To": the outline in the fragment opens the whole document and runs.
+  it('adopts a send from the fragment, once, and takes it out of the address', () => {
+    const fragment = documentSendFragment({ kind: 'slides', prompt: '# Retro\n\n- Hire' });
+    window.history.replaceState(null, '', `/document/D?describe=page#${fragment}`);
+    adoptDescribeAskFromAddress();
+    // The send wins over a search ask, and both leave the address, so a refresh asks nothing.
+    expect(window.location.hash).toBe('');
+    expect(window.location.search).toBe('');
+    expect(takeDescribeRequest()).toEqual({
+      scope: 'document',
+      kind: 'slide',
+      prompt: '# Retro\n\n- Hire',
+      auto: true,
+    });
+    window.history.replaceState(
+      null,
+      '',
+      `/document/D#${documentSendFragment({ kind: 'infographic', prompt: 'Facts' })}`,
+    );
+    adoptDescribeAskFromAddress();
+    expect(takeDescribeRequest()?.kind).toBe('infographic');
+    adoptDescribeAskFromAddress();
+    expect(takeDescribeRequest()).toBeNull();
+  });
+
+  it('takes a send that does not read out of the address and opens nothing', () => {
+    window.history.replaceState(null, '', '/document/D#send=not-a-send');
+    adoptDescribeAskFromAddress();
+    expect(window.location.hash).toBe('');
     expect(takeDescribeRequest()).toBeNull();
   });
 });

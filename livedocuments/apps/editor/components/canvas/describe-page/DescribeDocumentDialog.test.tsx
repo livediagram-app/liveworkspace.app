@@ -54,7 +54,10 @@ function asksOf(over: Partial<MockAsks> = {}): MockAsks {
   };
 }
 
-function open(asks: DescribeDocumentAsks, opts: { room?: number; showLook?: boolean } = {}) {
+function open(
+  asks: DescribeDocumentAsks,
+  opts: { room?: number; showLook?: boolean; prompt?: string; auto?: boolean } = {},
+) {
   const onClose = vi.fn();
   render(
     <DescribeDocumentDialog
@@ -64,6 +67,7 @@ function open(asks: DescribeDocumentAsks, opts: { room?: number; showLook?: bool
       room={opts.room ?? 20}
       switcher={<div data-switch="" />}
       onClose={onClose}
+      {...(opts.prompt ? { prompt: opts.prompt, auto: !!opts.auto } : {})}
     />,
   );
   return { onClose };
@@ -75,6 +79,41 @@ async function toOutline() {
   fireEvent.click(screen.getByRole('button', { name: 'Make Outline' }));
   return screen.findByRole('list', { name: 'Outline' });
 }
+
+describe('another app’s Send To', () => {
+  it('opens with the words sent, and runs Make Outline then Build without a press', async () => {
+    const asks = asksOf();
+    const { onClose } = open(asks, { prompt: '# Retro\n\n- Hire', auto: true });
+    await waitFor(() => expect(asks.land).toHaveBeenCalledOnce());
+    expect(asks.outline.mock.calls[0]![0].prompt).toBe('# Retro\n\n- Hire');
+    expect(asks.page).toHaveBeenCalledTimes(3);
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  });
+
+  it('only fills the words without `auto`, and builds once after a refusal', async () => {
+    const asks = asksOf();
+    open(asks, { prompt: 'Facts' });
+    expect(
+      screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Describe a Deck' }).value,
+    ).toBe('Facts');
+    expect(asks.outline).not.toHaveBeenCalled();
+    cleanup();
+    const refused = asksOf({
+      page: vi.fn<Asks['page']>(async () => {
+        throw new Error('no');
+      }),
+    });
+    open(refused, { prompt: 'Facts', auto: true });
+    // The build fails: back on the Outline, with no second build of its own.
+    expect(await screen.findByText(DESCRIBE_DOCUMENT_SAID.failed)).toBeTruthy();
+    // Two pages are asked at once; a second build would ask the third.
+    const asked = refused.page.mock.calls.length;
+    expect(asked).toBeLessThan(3);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(refused.page).toHaveBeenCalledTimes(asked);
+    expect(refused.land).not.toHaveBeenCalled();
+  });
+});
 
 describe('DescribeDocumentDialog', () => {
   it('sends the words with Length, Audience and Tone, and shows the outline to change', async () => {
