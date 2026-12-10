@@ -7,6 +7,7 @@
 // folders are read once per opening (the first page); every group shows at most SEARCH_GROUP_MAX.
 
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -16,7 +17,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import type { App, Folder, IndexClient } from '@liveworkspace/index-client';
+import type { App, Folder, IndexClient, Item } from '@liveworkspace/index-client';
+import { APP_ITEMS, isAppName } from '@liveworkspace/sites';
 import { isComposingKey } from '@liveworkspace/ui';
 import { Dialog } from '../ui/Dialog';
 import {
@@ -30,7 +32,7 @@ import {
 } from '../ui/icons';
 import { DEFAULT_BASE_PATH, explorerPath } from '../views';
 import type { ItemHref, RenderAppLogo, TeamRef } from '../types';
-import { matchAll, queryWords } from './match';
+import { matchAll, queryWords, SEARCH_GROUP_MAX } from './match';
 import { useItemSearch } from './useItemSearch';
 import { quoted } from '../quoted';
 import { archivedAskHref } from '../explorer/useArchivedAsk';
@@ -51,6 +53,68 @@ export type SearchEntry = {
 /** A host's step for the words typed, listed under More after every other group (All Results, Filter This List). */
 export type SearchMore = { id: string; label: string; href: string };
 
+/** Something the panel's search could show, as Ask from Search hands it to the AI (liveworkspace/docs/specs/020-ask/
+ *  ask.md "Ask from Search"): what it is, its name, where it is, and how it opens. */
+export type SearchAskResult = {
+  key: string;
+  label: string;
+  kind: string;
+  hint?: string;
+  open: () => void;
+};
+
+/** What the panel draws of a host's Ask AI mode, and the keys and field it hands it. */
+export type SearchPanelAskView = {
+  mode: 'search' | 'ask';
+  /** The Ask AI row holds the highlight: the panel's own result is not lit. */
+  rowLit: boolean;
+  announcement: string;
+  keyDown: (e: KeyboardEvent<HTMLElement>, atTop: boolean) => boolean;
+  field: (base: {
+    label: string;
+    placeholder: string;
+    controls: string;
+    expanded: boolean;
+    activeDescendant: string | undefined;
+  }) => Record<string, string | boolean | undefined>;
+  lead: (icon: ReactNode) => ReactNode;
+  row: ReactNode;
+  toggle: ReactNode;
+  body: ReactNode;
+};
+
+/** A host's Ask AI mode (the site's, over its app's Ask route), called as a hook with the panel's words, how many
+ *  results it shows, and what its search could show for any words. The same function for the panel's life. */
+export type SearchPanelAskHook = (input: {
+  query: string;
+  count: number;
+  local: (words: string) => SearchAskResult[];
+  index: (word: string, signal: AbortSignal) => Promise<SearchAskResult[]>;
+}) => SearchPanelAskView;
+
+const NO_ASK_VIEW: SearchPanelAskView = {
+  mode: 'search',
+  rowLit: false,
+  announcement: '',
+  keyDown: () => false,
+  field: (base) => ({
+    'aria-label': base.label,
+    placeholder: base.placeholder,
+    'aria-controls': base.controls,
+    'aria-expanded': base.expanded,
+    'aria-activedescendant': base.activeDescendant,
+  }),
+  lead: (icon) => (
+    <span aria-hidden className="text-slate-400">
+      {icon}
+    </span>
+  ),
+  row: null,
+  toggle: null,
+  body: null,
+};
+const useNoAsk: SearchPanelAskHook = () => NO_ASK_VIEW;
+
 export type SearchPanelProps = {
   client: IndexClient;
   /** Only this app's items; every app's when null. */
@@ -68,6 +132,8 @@ export type SearchPanelProps = {
   /** Go to a result's address (an item in its app, a folder or team in the Explorer, a settings page). */
   onOpen: (href: string) => void;
   onClose: () => void;
+  /** Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"); without it the panel only searches. */
+  useAsk?: SearchPanelAskHook;
 };
 
 type Result = {
@@ -105,6 +171,7 @@ export function SearchPanel({
   renderAppLogo,
   onOpen,
   onClose,
+  useAsk = useNoAsk,
 }: SearchPanelProps) {
   // What was typed into the search box (or the tap's stand-in) while the panel loaded carries over (handoff.ts).
   const [query, setQuery] = useState(takeSearchSeed);
@@ -129,30 +196,24 @@ export function SearchPanel({
   const optionId = (index: number) => `${id}-${index}`;
 
   const teamName = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams]);
-  const groups = useMemo<Group[]>(() => {
-    if (words.length === 0) return [];
-    const items = found && found.q === q ? found.items : [];
-    const out: Group[] = [
-      {
-        key: 'items',
-        label: 'Items',
-        results: items.map((item) => ({
-          key: `item:${item.id}`,
-          label: item.title || 'Untitled',
-          icon: renderAppLogo ? renderAppLogo(item.app) : <ItemIcon />,
-          // An archived one has no address: its result opens the Archived view on it, which says so.
-          ...(item.archivedAt
-            ? {
-                hint: 'Archived',
-                href: archivedAskHref(
-                  explorerPath({ kind: 'archived' }, basePath),
-                  'open',
-                  item.id,
-                ),
-              }
-            : { href: itemHref(item) }),
-        })),
-      },
+  const itemResult = useCallback(
+    (item: Item): Result => ({
+      key: `item:${item.id}`,
+      label: item.title || 'Untitled',
+      icon: renderAppLogo ? renderAppLogo(item.app) : <ItemIcon />,
+      // An archived one has no address: its result opens the Archived view on it, which says so.
+      ...(item.archivedAt
+        ? {
+            hint: 'Archived',
+            href: archivedAskHref(explorerPath({ kind: 'archived' }, basePath), 'open', item.id),
+          }
+        : { href: itemHref(item) }),
+    }),
+    [renderAppLogo, basePath, itemHref],
+  );
+  // Everything but the index's items, for some words: what the panel finds without asking the index.
+  const localGroups = useCallback(
+    (words: readonly string[]): Group[] => [
       {
         key: 'folders',
         label: 'Folders',
@@ -198,6 +259,15 @@ export function SearchPanel({
           ...(e.newTab ? { newTab: true } : {}),
         })),
       })),
+    ],
+    [folders, teams, teamName, entries, basePath],
+  );
+  const groups = useMemo<Group[]>(() => {
+    if (words.length === 0) return [];
+    const items = found && found.q === q ? found.items : [];
+    const out: Group[] = [
+      { key: 'items', label: 'Items', results: items.map(itemResult) },
+      ...localGroups(words),
       {
         key: 'more',
         label: 'More',
@@ -210,19 +280,7 @@ export function SearchPanel({
       },
     ];
     return out.filter((g) => g.results.length > 0);
-  }, [
-    words,
-    found,
-    q,
-    folders,
-    teams,
-    teamName,
-    entries,
-    moreFor,
-    itemHref,
-    renderAppLogo,
-    basePath,
-  ]);
+  }, [words, found, q, itemResult, localGroups, moreFor]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.results), [groups]);
   const [active, setActive] = useState(0);
@@ -243,9 +301,43 @@ export function SearchPanel({
     else onOpen(result.href);
   };
 
+  // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): what the AI may look through is what
+  // this panel's search could show for each of the question's words.
+  const askResult = (result: Result, kind: string): SearchAskResult => ({
+    key: result.key,
+    label: result.label,
+    kind,
+    ...(result.hint ? { hint: result.hint } : {}),
+    open: () => pick(result),
+  });
+  const GROUP_KIND: Record<string, string> = {
+    folders: 'Folder',
+    teams: 'Team',
+    help: 'Help Article',
+    settings: 'Setting',
+  };
+  const ask = useAsk({
+    query,
+    count: flat.length,
+    local: (some) =>
+      localGroups(queryWords(some)).flatMap((g) =>
+        g.results.map((r) => askResult(r, GROUP_KIND[g.key]!)),
+      ),
+    index: async (word, signal) => {
+      const page = await client.listItems(
+        { view: 'search', q: word, limit: SEARCH_GROUP_MAX, ...(app ? { app } : {}) },
+        { signal },
+      );
+      return page.items.map((item) =>
+        askResult(itemResult(item), isAppName(item.app) ? APP_ITEMS[item.app].noun : 'Item'),
+      );
+    },
+  });
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    // Enter and the arrows confirm or move through an input method's word first (design-principles.md).
-    if (isComposingKey(e)) return;
+    // Enter and the arrows confirm or move through an input method's word first (design-principles.md); a key Ask AI
+    // took (in the capture phase, below) is done with.
+    if (isComposingKey(e) || e.defaultPrevented) return;
     if (e.key === 'ArrowDown') setActive(Math.max(0, Math.min(flat.length - 1, shown + 1)));
     else if (e.key === 'ArrowUp') setActive(Math.max(0, shown - 1));
     else if (e.key === 'Enter' && flat[shown]) pick(flat[shown]);
@@ -271,26 +363,31 @@ export function SearchPanel({
       className="overflow-hidden max-h-[calc(100dvh-2rem)] sm:mt-[12vh] sm:max-h-[76vh] sm:self-start"
     >
       <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-        <span aria-hidden className="text-slate-400">
-          <SearchIcon />
-        </span>
+        {ask.lead(<SearchIcon />)}
         <input
           ref={field}
           type="text"
           role="combobox"
-          aria-label="Search"
           aria-autocomplete="list"
-          aria-expanded={flat.length > 0}
-          aria-controls={listId}
-          aria-activedescendant={flat.length > 0 ? optionId(shown) : undefined}
+          {...ask.field({
+            label: 'Search',
+            placeholder: 'Search items, folders, teams, help…',
+            controls: listId,
+            expanded: flat.length > 0,
+            activeDescendant: flat.length > 0 ? optionId(shown) : undefined,
+          })}
           autoComplete="off"
           spellCheck={false}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search items, folders, teams, help…"
+          // Ask AI's keys first, Tab among them, before the dialog's focus trap hears it.
+          onKeyDownCapture={(e) => {
+            if (!isComposingKey(e)) ask.keyDown(e, shown === 0);
+          }}
           className="h-9 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
         />
+        {ask.toggle}
         <button
           type="button"
           onClick={onClose}
@@ -305,17 +402,27 @@ export function SearchPanel({
         </button>
       </div>
       <p aria-live="polite" className="sr-only">
-        {q && !searching ? `${flat.length} ${flat.length === 1 ? 'result' : 'results'}` : ''}
+        {ask.mode === 'search' && q && !searching
+          ? `${flat.length} ${flat.length === 1 ? 'result' : 'results'}`
+          : ''}
       </p>
+      <p aria-live="polite" className="sr-only">
+        {ask.announcement}
+      </p>
+      {ask.mode === 'ask' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto py-1">{ask.body}</div>
+      ) : null}
       <div
         ref={scrollTo}
+        hidden={ask.mode === 'ask'}
         id={listId}
         // A listbox only while it holds options: its hint ("Start typing", "Nothing matches") is plain text, which a
         // listbox may not hold and a screen reader would skip.
-        role={groups.length > 0 ? 'listbox' : undefined}
-        aria-label={groups.length > 0 ? 'Results' : undefined}
+        role={groups.length > 0 || ask.row ? 'listbox' : undefined}
+        aria-label={groups.length > 0 || ask.row ? 'Results' : undefined}
         className="min-h-0 flex-1 overflow-y-auto py-1"
       >
+        {ask.row}
         {groups.map((group) => (
           <div key={group.key} role="group" aria-label={group.label}>
             <p
@@ -327,7 +434,7 @@ export function SearchPanel({
             {group.results.map((result) => {
               index += 1;
               const at = index;
-              const on = at === shown;
+              const on = at === shown && !ask.rowLit;
               return (
                 <div
                   key={result.key}

@@ -1,9 +1,15 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { matchAll, SEARCH_DEBOUNCE_MS, SEARCH_GROUP_MAX } from './match';
-import { SearchPanel, type SearchEntry } from './SearchPanel';
+import {
+  SearchPanel,
+  type SearchEntry,
+  type SearchPanelAskHook,
+  type SearchPanelAskView,
+} from './SearchPanel';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 const folder = (id: string, name: string, teamId: string | null = null): Folder => ({
@@ -198,5 +204,81 @@ describe('matchAll', () => {
     const folders = Array.from({ length: 20_000 }, (_, i) => `Folder number ${i} of many`);
     const spent = cpuMsOf(() => matchAll(folders, ['number', 'zzz'], (n) => n));
     expect(spent).toBeLessThan(cpuBudgetMs(50));
+  });
+});
+
+describe('the Search panel’s Ask AI mode', () => {
+  // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): the host's mode gets the panel's keys
+  // first, and what the panel's search could show for any words; in Ask AI its answer takes the results' place.
+  it('hands a host’s Ask AI mode its keys, its field and what its search could show', async () => {
+    vi.useFakeTimers();
+    const index = createFakeIndex({
+      items: [makeItem(1, { title: 'Roadmap 2026' })],
+      folders: [folder('f1', 'Roadmaps'), folder('f2', 'Road trips', 't1')],
+    });
+    const onOpen = vi.fn();
+    const seen = { input: null as null | Parameters<SearchPanelAskHook>[0] };
+    const keyDown = vi.fn();
+    const useAsk: SearchPanelAskHook = (input) => {
+      seen.input = input;
+      const [mode, setMode] = useState<'search' | 'ask'>('search');
+      const view: SearchPanelAskView = {
+        mode,
+        rowLit: false,
+        announcement: mode === 'ask' ? 'Ask AI.' : '',
+        keyDown: (e) => {
+          keyDown(e.key);
+          if (e.key !== 'Tab') return false;
+          e.preventDefault();
+          setMode('ask');
+          return true;
+        },
+        field: (base) => ({ 'aria-label': mode === 'ask' ? 'Ask AI' : base.label }),
+        lead: (icon) => <span data-testid="lead">{icon}</span>,
+        row: (
+          <div role="option" aria-selected={false}>
+            Ask AI row
+          </div>
+        ),
+        toggle: <button type="button">Ask AI</button>,
+        body: <p>The answer</p>,
+      };
+      return view;
+    };
+    render(
+      <SearchPanel
+        client={index.client}
+        app="liveplanner"
+        itemHref={(i) => `/open/${i.id}`}
+        teams={[{ id: 't1', name: 'Road Crew' }]}
+        entries={entries}
+        onOpen={onOpen}
+        onClose={() => {}}
+        useAsk={useAsk}
+      />,
+    );
+    await act(async () => {});
+    await typeAndWait('road');
+    expect(screen.getByTestId('lead')).toBeTruthy();
+    expect(screen.getAllByRole('option')[0]!.textContent).toBe('Ask AI row');
+    expect(seen.input).toMatchObject({ query: 'road', count: 4 });
+    const local = seen.input!.local('road');
+    expect(local.map((r) => [r.key, r.kind, r.hint])).toEqual([
+      ['folder:f1', 'Folder', undefined],
+      ['folder:f2', 'Folder', 'in Road Crew'],
+      ['team:t1', 'Team', undefined],
+    ]);
+    expect(seen.input!.local('filters').map((r) => r.kind)).toEqual(['Help Article']);
+    local[0]!.open();
+    expect(onOpen).toHaveBeenCalledWith('/explorer/folder?id=f1');
+    const items = seen.input!.index('roadmap', new AbortController().signal);
+    await act(async () => {});
+    expect((await items).map((r) => [r.key, r.kind])).toEqual([['item:item-1', 'Plan']]);
+    const field = screen.getByRole('combobox', { name: 'Search' });
+    fireEvent.keyDown(field, { key: 'Tab' });
+    expect(keyDown).toHaveBeenCalledWith('Tab');
+    expect(screen.getByText('The answer')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Ask AI' })).toBe(field);
+    expect(screen.getByText('Ask AI.')).toBeTruthy();
   });
 });
