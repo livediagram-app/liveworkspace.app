@@ -3,7 +3,6 @@
 // The element menu's quick bar (docs/specs/008-canvas/element-menu-quick-bar.md): one row of glyph buttons above the
 // menu's first category. Assign Action and Add Comment at the left (an element that has one says so, tinted, and the
 // button reads View), Delete alone at the right. Each button closes the menu as it runs.
-import { elementSendItem } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import {
   elementResourceOptions,
   type ResourceOption,
@@ -25,10 +24,7 @@ export function quickBarItems(
     onAssignAction: props.onAssignAction,
     onOpenComments: props.onOpenComments,
   });
-  // Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): a card for it in liveplanner, while this session
-  // may send.
-  const send = elementSendItem(target);
-  if (send) options.push(send);
+  // Send to Plan is Send To's (liveworkspace/docs/specs/004-index/send-to.md), the menu's own row after Resources.
   return options;
 }
 

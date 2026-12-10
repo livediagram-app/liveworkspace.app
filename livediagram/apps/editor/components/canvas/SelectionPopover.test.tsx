@@ -114,8 +114,8 @@ describe('SelectionPopover tap areas', () => {
     expect(screen.getByRole('button', { name: 'Duplicate' }).className).toMatch(/\bh-8\b/);
   });
 
-  // Work Tracker 1425: the phone's way in to Send to Knowledge Base is one of those buttons, so its tap area is 44px too.
-  it('gives Send to Knowledge Base the same 44px pad', () => {
+  // Work Tracker 1425 and 1664: a read-only phone's way in to Send To is one of those buttons, so its tap area is 44px too.
+  it('gives Send To the same 44px pad', () => {
     setTouch(true);
     render(
       <SelectionPopover
@@ -123,15 +123,13 @@ describe('SelectionPopover tap areas', () => {
         canvasOffset={{ x: 0, y: 0 }}
         zoom={1}
         title="Selected Square"
-        onSendToKnowledge={() => {}}
+        onSendTo={() => {}}
       />,
     );
     expect(screen.getByTestId('selection-popover').className).toContain(
       '[&_.h-8]:touch-target-packed',
     );
-    expect(screen.getByRole('button', { name: 'Send to Knowledge Base' }).className).toMatch(
-      /\bh-8\b/,
-    );
+    expect(screen.getByRole('button', { name: 'Send To' }).className).toMatch(/\bh-8\b/);
   });
 });
 

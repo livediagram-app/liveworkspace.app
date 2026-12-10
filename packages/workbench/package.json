@@ -692,6 +692,7 @@
     "./components/send-to/SendToDialog": "./src/components/send-to/SendToDialog.tsx",
     "./components/send-to/selection-outline": "./src/components/send-to/selection-outline.ts",
     "./components/send-to/send-to-tiles": "./src/components/send-to/send-to-tiles.ts",
+    "./components/send-to/SendToMenuRow": "./src/components/send-to/SendToMenuRow.tsx",
     "./components/send-to-knowledge/send-to-knowledge-entry": "./src/components/send-to-knowledge/send-to-knowledge-entry.ts",
     "./components/send-to-knowledge/sent-knowledge-indicator": "./src/components/send-to-knowledge/sent-knowledge-indicator.ts",
     "./components/suggest/NextAppSuggestion": "./src/components/suggest/NextAppSuggestion.tsx",
