@@ -62,16 +62,16 @@ blocks, maxChars?, teamId?, ai? }`; `TextActionResponse` `{ blocks, provider, mo
 - **useAiTextAction** (`apps/editor/components/ai-text/useAiTextAction.ts`): `idle` → `working` (an abort controller)
   → `ready` (the suggestion) or `failed` (the words, the key failure) → `idle` on Accept, Discard, Cancel or a new
   ask. `ask(choice)` remembers the choice for Try Again; a newer ask aborts the older. Accept calls the surface's
-  `accept`, which answers `applied`, `held` (a collaborator's hold) or `changed` (the words are not what was sent);
-  only `applied` ends it, the others say why and keep the suggestion.
+  `accept`, which answers `{ ok: true }`, or `{ ok: false, why }` for a collaborator's hold or words no longer what
+  was sent; only `ok` ends it, the others say why and keep the suggestion. Going away (the frame closed) with an ask
+  or a suggestion under way is a Discard.
 - **AiTextSurface** (`apps/editor/components/ai-text/ai-text-surface.ts`): `pick()` answers the blocks to send (with
-  `keep`), `maxChars` or a reason it cannot; `show(blocks)` shows a suggestion (a label paints it in place and answers
+  `keep`), `maxChars` or a reason it cannot; `show(picked, blocks)` shows a suggestion (a label paints it in place and answers
   whether it overflows); `showOriginal(on)`; `accept(blocks)`; `discard()`.
 - **Article** (`apps/editor/lib/article/article-ai-text.ts`): `articleAiPick(state)` reads the selection's top-level
   blocks (paragraphs and list items only; a hard break as a newline; a footnote or any other node refuses), each
   block's `keep` its node type and attributes, each span's `keep` its colour, highlight, sup, sub and note marks.
-  `articleAiReplace(from, to, sentText, blocks, keptBlocks)` is one command: it checks the range still reads
-  `sentText`, builds the blocks (each takes the kept block of the same place, the last one's for any added; a list
+  `articleAiReplace({ from, to, text }, blocks)` is one command: it checks the range still reads `text`, builds the blocks (each takes the kept block of the same place, the last one's for any added; a list
   kind answered on a paragraph makes a `list_item`, none on a list item a `paragraph` of body style), and replaces
   the range with them as an open slice (`openStart` 1, `openEnd` 1), so the first and last merge into the blocks
   around the range. The toolbar flushes the writing at once after (one commit, one undo step). A transaction the
@@ -92,7 +92,7 @@ blocks, maxChars?, teamId?, ai? }`; `TextActionResponse` `{ blocks, provider, mo
 - **Kept attributes** (`apps/editor/lib/ai-text/ai-text-keep.ts`): `restoreKept(sent, answered)`: an attribute
   every character of the selection had is put on every answered span; one some had is put back over the same words
   where they are in the answer.
-- **Fit**: `labelCharBudget(editor, selected)` works the box's room from the editor's box and the text's own box
+- **Fit**: `labelCharBudget(editor, total, selected)` (`apps/editor/components/ai-text/label-ai-surface.ts`) works the box's room from the editor's box and the text's own box
   (area ratio, 0.9 of it), less the unselected characters, at least 30% of the selection; sent as `maxChars` for a
   label on a page. Shorten sends at most 60% of the selection's length.
 
@@ -101,15 +101,15 @@ blocks, maxChars?, teamId?, ai? }`; `TextActionResponse` `{ blocks, provider, mo
 | Case                                         | Handling                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------- |
 | Nothing selected in an article               | Button disabled, "Select some words first"                          |
-| Table, code, zone, divider, break, footnote  | Button disabled, "Select words in paragraphs, headings or lists"    |
-| Over 4,000 characters                        | Button disabled, "Select up to 4,000 characters"                    |
+| Table, code, zone, divider, break, footnote  | Menu says "Select words in paragraphs, headings or lists", rows off |
+| Over 4,000 characters                        | Menu says "Select up to 4,000 characters", rows off                 |
 | Guest                                        | Button badged Sign In; menu holds the sign-in line                  |
 | Unreadable answer twice                      | 422 `text_action_unreadable`, its fixed words                       |
 | Links lost twice                             | 422 `text_action_links_lost`, its fixed words                       |
 | Collaborator holds a block the range reaches | Accept refused, the hold's name said, suggestion kept               |
 | Words changed since sent                     | Accept refused, "The text changed while AI was writing. Try again." |
 | Cancelled                                    | The request aborted (the model's work with it), nothing spent       |
-| Label overflows                              | "A little long for its box" under the card's title; Accept kept     |
+| Label overflows                              | "A little long for its box" on the card; Accept kept                |
 
 ## Security and trust
 
@@ -159,7 +159,8 @@ Reduced motion: the spinner holds still.
 - `apps/editor/lib/ai-text/*.test.ts`, `apps/editor/lib/article/article-ai-text.test.ts`: the converters, one undo
   step, the hold refusal, the changed refusal.
 - `apps/editor/components/ai-text/*.test.tsx`: the menu (guest badge, submenus, prompt), the card's states and keys.
-- `packages/workbench/src/components/label-editor/useLabelSuggestion.test.tsx` and
+- `apps/editor/components/slide-notes/NoteCardAi.test.tsx`: the note card's pick and Accept.
+- `packages/workbench/src/components/label-editor/LabelEditor.suggest.test.tsx` and
   `packages/model-core/src/rich-text.test.ts` (`spliceRuns`).
 
 ## Constants and configuration

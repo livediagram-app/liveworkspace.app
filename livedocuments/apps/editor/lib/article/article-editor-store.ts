@@ -32,6 +32,9 @@ export type ArticleEditorHandle = {
   focus: () => void;
   // The caret's place on screen, for a popover under it (a link field).
   caretRect: () => DOMRect | null;
+  // The DOM range of [from, to) in the writing, or null when it is not laid out: AI on selected text marks its words
+  // with it (docs/specs/007-editor/ai-text-actions.md "The suggestion").
+  domRange: (from: number, to: number) => Range | null;
   // Where a stretch of a block's text is, as a canvas rect (its first line's when it wraps), or null when the block
   // is not laid out: the Find bar brings a match into view by it (docs/specs/007-editor/find-and-replace.md).
   rangeRect: (

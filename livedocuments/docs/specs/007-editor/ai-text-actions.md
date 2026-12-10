@@ -22,14 +22,17 @@ One **AI** button, the sparkle and the word, on the bar that formats the selecte
 - **What it acts on**: the selected words; with no selection, in a label or a note card, the whole text (a label is
   one short string, as its other commands treat it); in an article, nothing, so the button is disabled with "Select
   some words first".
-- **Text only.** An article selection reaching a table, a code block, a zone (an object or a drawing), a divider, a
-  page break or a footnote disables the button, its tooltip saying "Select words in paragraphs, headings or lists".
-- **At most 4,000 characters** (`TEXT_ACTION_MAX_CHARS`): past it the button is disabled, its tooltip saying "Select
-  up to 4,000 characters".
+- **Text only.** For an article selection reaching a table, a code block, a zone (an object or a drawing), a divider,
+  a page break or a footnote, the menu says "Select words in paragraphs, headings or lists" at its top, its rows off.
+  (The words are read as the menu opens, never as the selection moves, so typing never pays for it.)
+- **At most 4,000 characters** (`TEXT_ACTION_MAX_CHARS`): past it the menu says "Select up to 4,000 characters", its
+  rows off.
 
 ## The menu
 
-A menu hung under the button (a sheet on a phone, as the bar's other menus are):
+A menu hung under the button, as the bar's other menus are (kept inside the screen on a phone); on a slide's or a page's
+label it hangs on the side of the bar away from the words, so the card never covers the suggestion; on a note card it
+opens inside the card, under its header:
 
 1. **A free prompt** at its top: a field, "Tell AI what to do…", up to 300 characters, Enter sends it.
 2. **Rewrite**: the same meaning, said better.
