@@ -11,11 +11,13 @@
 // Asked in the same tick (the effects of one commit), the items' questions go to the index as one request
 // (`view=recent&used=…&newest=…&mine=…&any=1&dash=1`), and the two Shared reads as one page of the larger size, each asker taking
 // its own part. Asked alone, each is the one request it always was. A request is cancelled only once every asker
-// has let go of it.
+// has let go of it. Narrowed to one app (the header's Which apps, one-explorer.md "Which apps"), each read asks for that
+// app's items alone, folded only with reads asked for the same app.
 
 import {
   LIST_LIMIT_MAX,
   NEWEST_MAX,
+  type App,
   type HomeDash,
   type IndexClient,
   type Item,
@@ -54,26 +56,36 @@ type Batch<A, R> = { waiters: Waiter<A, R>[] };
 
 const abortError = () => new DOMException('The read was cancelled.', 'AbortError');
 
+// Which apps a read asks about: one app's items, or every app's (null).
+type Only = App | null;
+const onlyKey = (only: Only) => only ?? '*';
+const appOf = (only: Only) => (only ? { app: only } : {});
+
 /**
- * One request for the asks made of the same client in the same tick (every read asks across every app). `run` gets every live ask and a signal that
- * aborts only when every asker has aborted; each asker gets the shared answer back.
+ * One request for the asks made of the same client for the same apps in the same tick. `run` gets every live ask and a
+ * signal that aborts only when every asker has aborted; each asker gets the shared answer back.
  */
-function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal) => Promise<R>) {
-  const open = new WeakMap<IndexClient, Batch<A, R>>();
-  return (client: IndexClient, ask: A, signal?: AbortSignal): Promise<R> =>
+function batcher<A, R>(
+  run: (client: IndexClient, asks: A[], signal: AbortSignal, only: Only) => Promise<R>,
+) {
+  const open = new WeakMap<IndexClient, Map<string, Batch<A, R>>>();
+  return (client: IndexClient, ask: A, signal?: AbortSignal, only: Only = null): Promise<R> =>
     new Promise<R>((resolve, reject) => {
       if (signal?.aborted) return reject(abortError());
       const waiter: Waiter<A, R> = { ask, resolve, reject, signal };
       signal?.addEventListener('abort', () => reject(abortError()), { once: true });
-      const batch = open.get(client);
+      let byKey = open.get(client);
+      if (!byKey) open.set(client, (byKey = new Map<string, Batch<A, R>>()));
+      const key = onlyKey(only);
+      const batch = byKey.get(key);
       if (batch) {
         batch.waiters.push(waiter);
         return;
       }
       const fresh: Batch<A, R> = { waiters: [waiter] };
-      open.set(client, fresh);
+      byKey.set(key, fresh);
       queueMicrotask(() => {
-        open.delete(client);
+        byKey.delete(key);
         const live = fresh.waiters.filter((w) => !w.signal?.aborted);
         if (live.length === 0) return;
         const controller = new AbortController();
@@ -92,6 +104,7 @@ function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal
           client,
           live.map((w) => w.ask),
           controller.signal,
+          only,
         ).then(
           (answer) => {
             for (const w of live) w.resolve(answer);
@@ -104,7 +117,7 @@ function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal
     });
 }
 
-const homeBatch = batcher<HomeAsk, HomeAnswer>(async (client, asks, signal) => {
+const homeBatch = batcher<HomeAsk, HomeAnswer>(async (client, asks, signal, only) => {
   const recents = asks.flatMap((a) => (a.recent ? [a.recent] : []));
   const mines = asks.flatMap((a) => (a.mine ? [a.mine] : []));
   const recent =
@@ -132,8 +145,9 @@ const homeBatch = batcher<HomeAsk, HomeAnswer>(async (client, asks, signal) => {
           any: any || undefined,
           newest,
           dash,
+          ...appOf(only),
         }
-      : { view: 'search', limit: 1, mine, newest, dash },
+      : { view: 'search', limit: 1, mine, newest, dash, ...appOf(only) },
     { signal },
   );
   const answer: HomeAnswer = {};
@@ -150,8 +164,13 @@ const homeBatch = batcher<HomeAsk, HomeAnswer>(async (client, asks, signal) => {
   return answer;
 });
 
-function askHome(c: IndexClient, ask: HomeAsk, signal?: AbortSignal): Promise<HomeAnswer> {
-  return homeBatch(c, ask, signal);
+function askHome(
+  c: IndexClient,
+  ask: HomeAsk,
+  signal?: AbortSignal,
+  only: Only = null,
+): Promise<HomeAnswer> {
+  return homeBatch(c, ask, signal, only);
 }
 
 /** Most Used and Recent's read: Recent's first page with Most Used, folded with Home's other reads asked with it. */
@@ -159,8 +178,9 @@ export async function readRecentForHome(
   c: IndexClient,
   recent: RecentAsk,
   signal?: AbortSignal,
+  only: Only = null,
 ): Promise<RecentAnswer> {
-  const answer = await askHome(c, { recent }, signal);
+  const answer = await askHome(c, { recent }, signal, only);
   return answer.recent!;
 }
 
@@ -173,8 +193,9 @@ export async function readNewestForHome(
   c: IndexClient,
   limit: number,
   signal?: AbortSignal,
+  only: Only = null,
 ): Promise<Item[]> {
-  const answer = await askHome(c, { newest: limit }, signal);
+  const answer = await askHome(c, { newest: limit }, signal, only);
   return answer.newest!.slice(0, limit);
 }
 
@@ -185,8 +206,12 @@ export const NO_DASH: HomeDash = { pins: [], live: [], calls: {}, layout: null }
  * Home's dashboard (pins, Live Now over the past hour, the saved layout and the live calls), folded with Home's other
  * reads asked with it, so the dashboard costs no request of its own.
  */
-export async function readDashForHome(c: IndexClient, signal?: AbortSignal): Promise<HomeDash> {
-  const answer = await askHome(c, { dash: true }, signal);
+export async function readDashForHome(
+  c: IndexClient,
+  signal?: AbortSignal,
+  only: Only = null,
+): Promise<HomeDash> {
+  const answer = await askHome(c, { dash: true }, signal, only);
   return answer.dash!;
 }
 
@@ -195,11 +220,12 @@ export async function readMineCount(
   c: IndexClient,
   cap: number,
   signal?: AbortSignal,
+  only: Only = null,
 ): Promise<MineAnswer> {
-  const answer = await askHome(c, { mine: cap }, signal);
+  const answer = await askHome(c, { mine: cap }, signal, only);
   if (answer.mine) return answer.mine;
   // An index that doesn't count beside a page: one page of every space (no team named), counted.
-  const res = await c.listItems({ view: 'all', limit: cap }, { signal });
+  const res = await c.listItems({ view: 'all', limit: cap, ...appOf(only) }, { signal });
   return { count: res.items.length, more: res.nextCursor !== null };
 }
 
@@ -211,9 +237,9 @@ export async function readAnyItem(c: IndexClient, signal?: AbortSignal): Promise
   return res.items.length > 0;
 }
 
-const sharedBatch = batcher<{ limit: number }, SharedPage>((client, asks, signal) => {
+const sharedBatch = batcher<{ limit: number }, SharedPage>((client, asks, signal, only) => {
   const limit = Math.min(Math.max(...asks.map((a) => a.limit)), LIST_LIMIT_MAX);
-  return client.listShared({ limit }, { signal });
+  return client.listShared({ limit, ...appOf(only) }, { signal });
 });
 
 /**
@@ -224,8 +250,9 @@ export async function readSharedFirstPage(
   c: IndexClient,
   limit: number,
   signal?: AbortSignal,
+  only: Only = null,
 ): Promise<{ shared: SharedPage['shared']; more: boolean }> {
-  const res = await sharedBatch(c, { limit }, signal);
+  const res = await sharedBatch(c, { limit }, signal, only);
   return {
     shared: res.shared.slice(0, limit),
     more: res.shared.length > limit || res.nextCursor !== null,

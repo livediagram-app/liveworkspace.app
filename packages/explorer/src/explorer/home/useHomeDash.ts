@@ -40,10 +40,10 @@ const openable = (i: ShownItem) => !i.gone && i.trashedAt === null && !i.archive
 type Loaded = { base: string; key: string; dash: HomeDash; error: boolean };
 
 export function useHomeDash(enabled = true): HomeDashState {
-  const { client, overlay, epoch } = useExplorer();
+  const { client, overlay, epoch, only } = useExplorer();
   const [attempt, setAttempt] = useState(0);
   const [quiet, setQuiet] = useState(0);
-  const base = `${epoch}@${attempt}`;
+  const base = `${only ?? 'all'}#${epoch}@${attempt}`;
   const key = base;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const overlayRef = useRef(overlay);
@@ -55,7 +55,7 @@ export function useHomeDash(enabled = true): HomeDashState {
     if (!enabled) return;
     const controller = new AbortController();
     const startedAt = overlayRef.current.stamp();
-    readDashForHome(client, controller.signal).then(
+    readDashForHome(client, controller.signal, only).then(
       (dash) => {
         overlayRef.current.observe([...dash.pins, ...dash.live.map((l) => l.item)], startedAt);
         setLoaded({ base, key, dash, error: false });
@@ -71,7 +71,7 @@ export function useHomeDash(enabled = true): HomeDashState {
       },
     );
     return () => controller.abort();
-  }, [client, base, key, enabled, quiet]);
+  }, [client, base, key, enabled, quiet, only]);
 
   useReturnToTab(() => setQuiet((n) => n + 1), 30_000, enabled);
 

@@ -24,6 +24,7 @@ export function AppScopeToggle({
   app,
   all,
   label = 'Show',
+  logoOnlyBelowLg = false,
   className = '',
 }: {
   value: AppScope;
@@ -32,6 +33,8 @@ export function AppScopeToggle({
   all: AppScopeOption;
   // The group's name for a screen reader ("Show" by default).
   label?: string;
+  // Below `lg`, each side its logo alone (SegmentedToggle's `logoOnlyBelowLg`): the Explorer's header on a phone.
+  logoOnlyBelowLg?: boolean;
   className?: string;
 }) {
   return (
@@ -39,6 +42,7 @@ export function AppScopeToggle({
       label={label}
       value={value}
       onChange={onChange}
+      logoOnlyBelowLg={logoOnlyBelowLg}
       options={[
         { value: 'app', ...app },
         { value: 'all', ...all },

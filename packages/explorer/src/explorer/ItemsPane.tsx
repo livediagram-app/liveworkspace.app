@@ -54,7 +54,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
-  const { client, overlay, epoch, folders, words, onCreate, viewerId } = ctx;
+  const { client, overlay, epoch, folders, words, onCreate, viewerId, only } = ctx;
   const [mode, setMode] = useViewMode();
   const phone = useIsPhone();
   // Details draws from its own chunk: a list that opens in it fetches the code while its items load.
@@ -74,9 +74,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // render keeps the same list.
   const viewKey = explorerPath(withLens(view, ''));
   const list = useMemo(
-    () => viewList(client, view, sharedMeta, listLens),
+    () => viewList(client, view, sharedMeta, listLens, only),
     // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`: a host may build a new view object each render
-    [client, viewKey, listLens, sharedMeta],
+    [client, viewKey, listLens, sharedMeta, only],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -193,7 +193,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     onLoadMore: state.loadMore,
   };
 
-  // Inside a folder: New makes a subfolder too, and the empty folder, which asks for one, offers it beside New.
+  // Inside a folder: New makes a subfolder too, and the empty folder, which asks for one, offers it beside New. A team's
+  // empty Files tab offers New Folder beside New too (Work Tracker 1659), so a team's folders are made from its own page.
   const inFolder = view.kind === 'folder' || (view.kind === 'team' && Boolean(view.folderId));
   const folderLabel = inFolder ? 'New Subfolder' : 'New Folder';
   const body = teamGone ? (
@@ -229,7 +230,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       words={words}
       onCreate={createItem}
       createLabel={`New ${ctx.kind.one}`}
-      onCreateFolder={inFolder ? createFolder : undefined}
+      onCreateFolder={inFolder || teamRoot ? createFolder : undefined}
       folderLabel={folderLabel}
     />
   ) : view.kind === 'shared' ? (

@@ -1,7 +1,7 @@
 // Which index list each Explorer view reads, and which items still belong in it once a change is laid over
 // them. One request a page, at most LIST_PAGE items; never a request per row or folder.
 
-import type { IndexClient, Item, ItemFilters, Level } from '@liveworkspace/index-client';
+import type { App, IndexClient, Item, ItemFilters, Level } from '@liveworkspace/index-client';
 import type { ExplorerView } from '../views';
 import type { ShownItem } from './overlay';
 import {
@@ -61,19 +61,23 @@ export function makeListLens(
   };
 }
 
-/** The list behind a view, or null for a view with no item list (Home, Inbox): every app's items. With a lens, a
- *  scoped view lists its whole scope, subfolders included, as one flat list. */
+/** The list behind a view, or null for a view with no item list (Home, Inbox): every app's items, or `only` that
+ *  app's (the header's Which apps). With a lens, a scoped view lists its whole scope, subfolders included, as one flat
+ *  list. */
 export function viewList(
   client: IndexClient,
   view: ExplorerView,
   // Filled by the Shared list with each row's link details.
   sharedMeta?: Map<string, SharedMeta>,
   lens?: ListLens | null,
+  only: App | null = null,
 ): ViewList | null {
-  const narrowed = lens ? lens.matches : () => true;
+  const lensed = lens ? lens.matches : () => true;
+  const narrowed = only ? (i: ShownItem) => i.app === only && lensed(i) : lensed;
   const page = (cursor: string | null) => ({
     limit: LIST_PAGE,
     ...(cursor ? { cursor } : {}),
+    ...(only ? { app: only } : {}),
     ...lens?.filters,
   });
   const inTree = (folder: string) => (i: ShownItem) =>
@@ -85,7 +89,7 @@ export function viewList(
       return { items: res.items, nextCursor: res.nextCursor };
     };
   const key = (...parts: (string | undefined)[]) =>
-    [...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
+    [only ?? 'all', ...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
 
   switch (view.kind) {
     case 'home':
@@ -266,10 +270,11 @@ export function jumpBackInLoader(
   client: IndexClient,
   n = JUMP_BACK_IN_PER_GROUP,
   extra = 0,
+  only: App | null = null,
 ): ListLoader {
   return async (_cursor, signal) => {
     // Folded with Home's other reads asked with it (homeReads.ts).
-    const res = await readRecentForHome(client, { limit: 2 * n + extra, used: n }, signal);
+    const res = await readRecentForHome(client, { limit: 2 * n + extra, used: n }, signal, only);
     return { items: jumpBackInSet(res.mostUsed, res.items, n, extra), nextCursor: null };
   };
 }
@@ -289,19 +294,24 @@ export function homeOpenedLoader(
   newCount = HOME_NEW,
   // More recent ones still, for Home's dashboard: its parts each take theirs from the one page.
   more = 0,
+  only: App | null = null,
 ): ListLoader {
   const used = n + newCount;
   const limit = 2 * n + newCount + more;
   return async (_cursor, signal) => {
-    const res = await readRecentForHome(client, { limit, used }, signal);
+    const res = await readRecentForHome(client, { limit, used }, signal, only);
     return { items: jumpBackInSet(res.mostUsed, res.items, used, limit - used), nextCursor: null };
   };
 }
 
 /** Home's New: the items made most recently in the person's spaces, folded into Home's one items read. */
-export function newestLoader(client: IndexClient, n = HOME_NEW): ListLoader {
+export function newestLoader(
+  client: IndexClient,
+  n = HOME_NEW,
+  only: App | null = null,
+): ListLoader {
   return async (_cursor, signal) => ({
-    items: await readNewestForHome(client, n, signal),
+    items: await readNewestForHome(client, n, signal, only),
     nextCursor: null,
   });
 }
