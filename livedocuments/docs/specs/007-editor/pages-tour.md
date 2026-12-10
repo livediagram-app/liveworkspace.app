@@ -34,7 +34,9 @@ and the closing card. This tour's part:
   is on screen does nothing ("One tour at a time").
 - **The tour page** is picked at the press: of the pages on screen, unlocked and showing their title bar, the one
   showing the most of itself in the window, a page of a kind not yet taken first; its kind picks the track. With
-  no such page on screen a press does nothing.
+  no such page on screen a press does nothing. A page shows its title bar by its corner, where its panel hangs
+  (`[data-page-panel-anchor]`), drawn for an Editor on every kind: the page has had no cog since 2026-11-25, and
+  looking for one found no page anywhere, so the button did nothing on any kind (Work Tracker 1660).
 - **Gone once taken, back from Settings.** The button offers the Pages tour only while a track is owed for a page
   kind on the open tab: once every chosen kind there has been taken, it is not drawn (unless an element tour is on
   offer). A track counts as taken as soon as it starts, so finishing or skipping it takes it away. Turning that
