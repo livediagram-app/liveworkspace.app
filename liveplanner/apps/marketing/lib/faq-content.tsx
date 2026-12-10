@@ -220,14 +220,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can I see card dates in my own calendar?',
         a: (
           <>
-            Yes. Signed in, Subscribe to Calendar gives you a private link that Google Calendar,
-            Outlook or Apple Calendar shows beside your meetings, kept up to date. Pick one board or
-            all of them, and only your own cards if you like. It is read-only, and Reset Link stops
-            the old link at once. See <a href="/help/plan/calendar-feed/">Subscribe to Calendar</a>.
+            Yes, with Pro. Signed in, Subscribe to Calendar gives you a private link that Google
+            Calendar, Outlook or Apple Calendar shows beside your meetings, kept up to date. Pick
+            one board or all of them, and only your own cards if you like. It is read-only, and
+            Reset Link stops the old link at once. See{' '}
+            <a href="/help/plan/calendar-feed/">Subscribe to Calendar</a>.
           </>
         ),
         aText:
-          'Yes. Signed in, Subscribe to Calendar gives you a private link that Google Calendar, Outlook or Apple Calendar shows beside your meetings, kept up to date. Pick one board or all of them, and only your own cards if you like. It is read-only, and Reset Link stops the old link at once. See Subscribe to Calendar.',
+          'Yes, with Pro. Signed in, Subscribe to Calendar gives you a private link that Google Calendar, Outlook or Apple Calendar shows beside your meetings, kept up to date. Pick one board or all of them, and only your own cards if you like. It is read-only, and Reset Link stops the old link at once. See Subscribe to Calendar.',
       },
       {
         q: 'Can a card start already filled in?',

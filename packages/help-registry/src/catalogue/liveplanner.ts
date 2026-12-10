@@ -492,7 +492,7 @@ export const articles: Article[] = [
     description:
       'A private link that puts a plan’s card dates in Google Calendar, Outlook or Apple Calendar, kept up to date.',
     keywords:
-      'calendar feed subscribe ics ical icalendar webcal google calendar outlook apple calendar sync export dates due date start date deadlines events link private reset link turn off my cards done cards',
+      'calendar feed subscribe ics ical icalendar webcal google calendar outlook apple calendar sync export dates due date start date deadlines events link private reset link turn off my cards done cards pro paused upgrade',
     category: 'Plan',
     categorySlug: 'plan',
     group: 'Boards and Cards',
