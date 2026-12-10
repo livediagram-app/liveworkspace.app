@@ -65,6 +65,9 @@ logo's shape makes it (at most a third of the page). The light-pages logo on a l
 dark one, each falling back to the other. In a document kept in the cloud the logo is uploaded through the editor's
 image upload as it is applied (the gallery keeps one copy however often it is applied) and placed by its gallery id;
 an Offline document keeps it inline. Applying again moves and redraws the logo rather than adding a second.
+Unlike any other picture it is drawn with no white under it ([images.md](../009-elements/images.md) "The white under a
+picture"), on screen and in every export, so its transparency shows the slide and a dark-pages logo sits on the dark
+page itself.
 **Logo on Title Slides** off takes it away, on puts it back, each one undo step. Infographics, cards and articles
 get no logo (an article's header is words; a later step).
 

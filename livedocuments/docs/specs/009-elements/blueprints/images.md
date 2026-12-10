@@ -13,7 +13,7 @@ Scope, by file:
 | `packages/document/src/validate.ts`                          | Structural check of an image element in a tab body                                                                                                 |
 | `packages/document/src/svg-render-describe.ts`               | `describeBoxedExport`: image `ExportShape` with `href` / fit / radius                                                                              |
 | `packages/document/src/svg-render-boxed.ts`                  | Image branch: `svgImageShape`, else the dashed placeholder rect                                                                                    |
-| `../packages/element-model/src/svg-render-image-icon.ts`     | `svgImageShape`: clipped `<image>` over a white backing rect                                                                                       |
+| `../packages/element-model/src/svg-render-image-icon.ts`     | `svgImageShape`: clipped `<image>` over a white backing rect (none with `backing: false`)                                                          |
 | `../packages/api-schema/src/image-limits.ts`                 | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES` for the editor's own gate                                                                                |
 | `../packages/api-schema/src/image-sniff.ts`                  | `sniffImageType`: labels embedded bytes whose stored type is missing                                                                               |
 | `packages/api-schema/src/embed-images.ts`                    | `embedTabImages`, `tabImageIds`: the tab's ids for the shared embedder                                                                             |
@@ -484,6 +484,10 @@ reads a 503 as `null`.
   `padding` insets its background colour, each band an inset `box-shadow` with no blur on a square-cornered layer under the bitmap, so no white fillet follows the corner radius into the picture; the bitmap absolutely positioned over the whole
   box; a size not stored is learnt on load), `objectFit` (default
   `contain`), radius from `borderRadius` (default 4 px) (D48).
+- **A brand kit's logo** (`isBrandLogo`, the `brand-logo-` id, `packages/document/src/brand-logo.ts`): no white at
+  all. `ImageElementView` leaves out `imageBackingStyle`'s frame and bands; the SVG export's `svgImageShape` and the
+  PNG and PDF exports' `drawPictureOnCanvas` take `{ backing: false }` and draw no white rect. Tests:
+  `ImageElementView.test.tsx` "the white under a picture", `svg-render-image-icon.test.ts`, `image-canvas-draw.test.ts`.
 - **Picker** (`Dialog`, `size="2xl"`, title "Image"): tabs "Upload" and "Gallery" (with a
   count badge once loaded).
   - Upload: `ImageDropZone`, prompt "Drop, paste, or click to choose an image"; paste anywhere

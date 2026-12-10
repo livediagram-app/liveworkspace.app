@@ -43,8 +43,9 @@ export function svgImageShape(
   objectFit: 'cover' | 'contain',
   radius: number,
   // The alt text as the <image>'s <title> (livedocuments' docs/specs/009-elements/images.md "Alt text"); off, the
-  // other products' exports stay as they were.
-  options: { altTitle?: boolean } = {},
+  // other products' exports stay as they were. `backing: false` draws no white under the picture, so its transparency
+  // shows the page (livedocuments' brand-kit logo, images.md "The white under a picture").
+  options: { altTitle?: boolean; backing?: boolean } = {},
 ): string {
   const x = r2(el.x);
   const y = r2(el.y);
@@ -99,7 +100,9 @@ export function svgImageShape(
   return (
     defs +
     `<g clip-path="url(#${clipId})"${alt ? ` data-pdf-alt="${xmlEscape(alt)}"` : ''}>` +
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>` +
+    (options.backing === false
+      ? ''
+      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`) +
     picture +
     `</g>`
   );
