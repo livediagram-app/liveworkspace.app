@@ -11,6 +11,10 @@ import { AppScopeToggle } from '@liveworkspace/ui';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
 
+// The every-app side's name, as the Community page's switch has it. Kept out of the help's printed-label table
+// (ui-labels-in-articles): Settings' shared rows print "All apps" in their own words, which the articles quote as is.
+const ALL_APPS = 'All Apps';
+
 export function HeaderScope() {
   const { app, inApp, filter, setFilter, kind, renderAppLogo } = useExplorer();
   if (!inApp) return null;
@@ -29,7 +33,7 @@ export function HeaderScope() {
           description: `Only ${possessive(name)} ${kind.lowerMany}, on every page.`,
         }}
         all={{
-          label: 'All Apps',
+          label: ALL_APPS,
           logo: renderAppLogo?.('all'),
           description: 'Every app’s items, on every page.',
         }}
