@@ -45,7 +45,7 @@ export const ELEMENT_TILES: PaletteTileDef[] = [
     blurb: 'Place an uploaded picture',
     section: 'media',
     label: 'Add Image',
-    description: 'Drop an image placeholder + pick / upload a file.',
+    description: 'Drop an image placeholder, then pick or upload a file.',
     shortcut: '9',
     noTint: true,
     needsImage: true,
