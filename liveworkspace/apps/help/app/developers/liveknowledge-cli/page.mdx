@@ -48,6 +48,7 @@ Every command takes the Knowledgebase first: its name, the start of its id, or i
 | `discuss <kb> <page> <text…>`               | Starts a comment thread at the foot of a page, or replies (`--thread`), resolves (`--resolve`) or reopens (`--reopen`) one; with `--thread`, `--edit <comment>` or `--delete <comment>` changes one of your own comments |
 | `trash <kb> [page]`                         | Moves a page and its subpages to the page Trash; with no page, lists the Trash |
 | `restore <kb> <page>`                       | Brings a page back from the page Trash, by its id or title, with its subpages  |
+| `ai-editing <kb> <suggest\|unverified\|any> [--unverifies on\|off]` | Sets what agents may change in a Knowledgebase, only when its person asks; an Editor's connection only, and shown in History |
 | `import <path> [--name <n> \| --to <kb> [--into <page>]] [--source markdown\|notion] [--dry-run]` | A Markdown folder, a `.zip` or a Notion export into a new or existing Knowledgebase |
 | `export <kb> <dir>`                         | The Knowledgebase as a folder of Markdown (`--to <dir>` works too)            |
 
