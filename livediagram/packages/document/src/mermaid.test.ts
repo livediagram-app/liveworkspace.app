@@ -658,6 +658,37 @@ describe('parseMermaid %% comments', () => {
 });
 
 describe('mermaidFromTab', () => {
+  // docs/specs/020-import-export/mermaid.md "Colours": each node's own fill, border and width as a `style` line, so a
+  // data-linked shape's status colours travel with the flowchart; the import still skips them.
+  it("writes a node's own colours as a style line, and imports them back as the same graph", () => {
+    const els = graphToElements(
+      {
+        nodes: [
+          { id: 'a', label: 'Payments' },
+          { id: 'b', label: 'Search' },
+        ],
+        edges: [{ from: 'a', to: 'b' }],
+      },
+      () => 'edge-1',
+    ).map((e) =>
+      e.type === 'shape' && e.label === 'Payments'
+        ? { ...e, fillColor: '#fff1f2', strokeColor: '#e11d48', strokeWidth: 'thick' as const }
+        : e.type === 'shape'
+          ? { ...e, fillColor: 'transparent', strokeColor: undefined, strokeWidth: undefined }
+          : e,
+    );
+    const out = mermaidFromTab({ elements: els });
+    expect(out).toContain('  style n1 fill:#fff1f2,stroke:#e11d48,stroke-width:4px');
+    expect(out).not.toMatch(/style n2/);
+    const back = parseMermaid(out);
+    expect(back.ok).toBe(true);
+    if (back.ok) {
+      expect(back.graph.nodes.map((n) => n.label)).toEqual(['Payments', 'Search']);
+      expect(back.graph.edges).toHaveLength(1);
+      expect(back.unread).toBeUndefined();
+    }
+  });
+
   it('serialises shapes + labelled arrows to flowchart text', () => {
     const els = graphToElements(
       {

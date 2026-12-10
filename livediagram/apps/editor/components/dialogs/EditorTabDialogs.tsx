@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { tabAsSeen } from '@/lib/export-as-seen';
+import { useDataLinkExport } from '@/components/data-links/data-link-export';
 import { infraUpdateOffered } from '@/lib/infra-import';
 import { tabSourcesOf } from '@livediagram/document';
 import { panelEnabled } from '@/lib/user-preferences';
@@ -84,6 +85,7 @@ export function EditorTabDialogs() {
       [exportingSelection],
     ),
   );
+  const dataLinkExport = useDataLinkExport();
 
   // Offline documents (docs/specs/006-document/offline-mode.md) can't be shared until they're synced to the
   // owner's account; the Share dialog says so and offers Sync Canvas, which converts the open document
@@ -101,11 +103,14 @@ export function EditorTabDialogs() {
           // takes the resolved backdrop rather than the stored one — and, from
           // it, the ink for every element that carries no colours of its own. It is the tab's
           // Diagram backdrop in either mode (docs/specs/007-editor/editor-modes.md "One look").
+          // A data-linked shape exports as this person sees it, with no link and no values (data-links.md).
           tab={tabAsSeen({
             ...activeTab,
-            ...(exportScope === 'selection'
-              ? { elements: activeTab.elements.filter((el) => multiSelectedIds.has(el.id)) }
-              : {}),
+            elements: dataLinkExport(
+              exportScope === 'selection'
+                ? activeTab.elements.filter((el) => multiSelectedIds.has(el.id))
+                : activeTab.elements,
+            ),
           })}
           scope={exportScope}
           documentName={documentName}

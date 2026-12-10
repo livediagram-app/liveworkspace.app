@@ -4,10 +4,23 @@
 // so placement is pure and runs before anything is drawn (blueprint D76).
 
 export type IndicatorKind =
-  'outline' | 'tidy' | 'link' | 'note' | 'action' | 'comment' | 'card' | 'card-done' | 'knowledge';
+  | 'outline'
+  | 'tidy'
+  | 'link'
+  | 'data'
+  | 'data-locked'
+  | 'note'
+  | 'action'
+  | 'comment'
+  | 'card'
+  | 'card-done'
+  | 'knowledge';
 
 // A sent card's indicator: its title, where it stands ("To Do · Sprint 12") and whether it is done.
 export type SentCardIndicator = { onOpen: () => void; done: boolean; title: string; where: string };
+// A shape following a plan's row or card (docs/specs/009-elements/data-links.md "How it is drawn"): where it comes
+// from, or that the reader can't open it (a lock).
+export type DataLinkIndicator = { onOpen: () => void; locked: boolean; where: string };
 // A section Send to Knowledge Base wrote from it: the page's title and where it is ("On Payments · Team Wiki").
 export type SentKnowledgeIndicator = { onOpen: () => void; title: string; where: string };
 
@@ -81,11 +94,13 @@ export function clusterSize(
   };
 }
 
-/** The element's items, commands first, then link, note, action, comment. */
+/** The element's items, commands first, then link, data, note, action, comment. */
 export function buildIndicatorItems(input: {
   outline?: () => void;
   tidy?: () => void;
   link?: { onFollow: () => void; destination?: string };
+  // A data link (docs/specs/009-elements/data-links.md): after the link, before the note.
+  data?: DataLinkIndicator;
   note?: () => void;
   action?: { onOpen: () => void; assigneeName: string; initials: string; color: string };
   comments?: { count: number; onOpen: () => void };
@@ -123,6 +138,25 @@ export function buildIndicatorItems(input: {
         title: 'Follow link',
         description: input.link.destination ?? 'Open the linked destination.',
       },
+    });
+  }
+  if (input.data) {
+    const { onOpen, locked, where } = input.data;
+    items.push({
+      kind: locked ? 'data-locked' : 'data',
+      label: locked ? "Linked to a plan you can't open" : `Linked to ${where}`,
+      word: 'Data',
+      onClick: onOpen,
+      hoverCard: locked
+        ? {
+            title: "Linked to a plan you can't open",
+            description: 'This shape shows how it last looked. Its values stay in the plan.',
+          }
+        : {
+            title: `Linked to ${where}`,
+            description: 'Its colours follow the plan. Open its record.',
+          },
+      dataAttr: 'data-data-link',
     });
   }
   if (input.note) {

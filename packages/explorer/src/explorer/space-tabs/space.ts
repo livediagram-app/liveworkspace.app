@@ -33,6 +33,11 @@ export const ASSET_LABELS: Record<AssetKind, string> = {
 
 const isOffline = (space: TrashSpace): space is { offline: true } => 'offline' in space;
 
+/** Whether a space is My Work (not a team, not Offline). */
+export function isMyWork(space: TrashSpace): boolean {
+  return !isOffline(space) && !space.team;
+}
+
 /** The team a space is, or null for My Work and Offline. */
 export function teamOfSpace(space: TrashSpace): string | null {
   return isOffline(space) ? null : space.team;
@@ -72,13 +77,15 @@ export function assetViewOf(kind: AssetKind, team: string | null): ExplorerView 
   return team ? { kind, team } : { kind };
 }
 
-/** The space a view is the tab of, and which tab: a space's root list (Files), one of its Assets kinds or its Trash.
- *  Null for any other view, a folder's included (a folder's page has no tabs). A team's People, Usage and Audit Log
- *  are its team view's own tabs. */
+/** The space a view is the tab of, and which tab: a space's root list (Files), one of its Assets kinds, its Trash or
+ *  My Work's Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's People, Usage
+ *  and Audit Log are its team view's own tabs. */
 export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: SpaceTab } | null {
   switch (view.kind) {
     case 'all':
       return { space: { team: null }, tab: 'files' };
+    case 'usage':
+      return { space: { team: null }, tab: 'usage' };
     case 'team':
       return view.folderId ? null : { space: { team: view.id }, tab: view.tab ?? 'files' };
     case 'offline':

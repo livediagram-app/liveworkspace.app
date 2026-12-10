@@ -70,6 +70,17 @@ describe('redactElementsForCommunity', () => {
     expect(frozen).toEqual({ id: 'table', type: 'table', cells: table.cells });
   });
 
+  it("drops a shape's data link and keeps its colours", () => {
+    const shape = {
+      id: 'svc',
+      type: 'shape',
+      fillColor: '#fff1f2',
+      dataLink: { plan: 'plan_secret', source: { kind: 'row', sheetId: 's', row: 'r' } },
+    };
+    const [frozen] = redactElementsForCommunity([shape]);
+    expect(frozen).toEqual({ id: 'svc', type: 'shape', fillColor: '#fff1f2' });
+  });
+
   it("drops a live embed's link and keeps its snapshot", () => {
     const embed = {
       id: 'embed',

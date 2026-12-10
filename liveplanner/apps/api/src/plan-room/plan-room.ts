@@ -12,6 +12,7 @@ import {
   type StandingGrant,
 } from '@liveworkspace/index-app';
 import * as crossApp from './automations/cross-app-door';
+import * as sources from './plan-room-sources';
 import { planSendHere, sourceChangedHere } from './plan-send-door';
 import { roomFetch } from './plan-room-fetch';
 import { DurableObject } from 'cloudflare:workers';
@@ -94,6 +95,11 @@ import {
   assistantRevoked,
   receiveShares,
   exportTables,
+  grantImageHere,
+  roomSheetWatches,
+  roomSentCards,
+  roomPlanViews,
+  takeHeadHere,
 } from './plan-room-doors';
 import { renewGrant, acceptSession } from './plan-room-grants';
 import { broadcast, broadcastSystemOp, broadcastOrderedSystemOp } from './plan-room-sockets';
@@ -110,20 +116,7 @@ import type { SheetWatches } from './sheet-watchers';
 import type { SentCards } from './sent-cards';
 import type { PlanViews } from './plan-views';
 import { planDiagramHere } from './plan-diagram-door';
-import {
-  grantImageHere,
-  listSheets,
-  planData,
-  planDataList,
-  readSheetRange,
-  roomSheetWatches,
-  roomSentCards,
-  roomPlanViews,
-  takeHeadHere,
-  type SheetRangeAsk,
-} from './plan-room-doors';
 import type {
-  PlanDataAsk,
   PlanDiagramDoorCall,
   PlanSendDoorCall,
   SourceChange,
@@ -408,21 +401,27 @@ export class PlanRoom extends DurableObject<Env> {
   // A chart in another app reading this plan's Sheets (liveworkspace/docs/specs/004-index/sheet-sources.md): its Sheets
   // for a picker, and one range of one, with a watch for the item that asked (sheet-source.ts).
   listSheets(planId: string) {
-    return listSheets(this, planId);
+    return sources.listSheets(this, planId);
   }
 
-  readSheetRange(planId: string, ask: SheetRangeAsk, watcher: string | null) {
-    return readSheetRange(this, planId, ask, watcher);
+  readSheetRange(planId: string, ask: sources.SheetRangeAsk, watcher: string | null) {
+    return sources.readSheetRange(this, planId, ask, watcher);
   }
 
   // A chart or table counting this plan's cards (liveworkspace/docs/specs/004-index/live-data.md): its boards and
   // metrics for a picker, and one board's counts or one metric's rows, watching the plan's cards (plan-data-source.ts).
   planDataList(planId: string) {
-    return planDataList(this, planId);
+    return sources.planDataList(this, planId);
   }
 
-  planData(planId: string, ask: PlanDataAsk, watcher: string | null) {
-    return planData(this, planId, ask, watcher);
+  planData(planId: string, ask: sources.PlanDataAsk, watcher: string | null) {
+    return sources.planData(this, planId, ask, watcher);
+  }
+
+  // A shape in another app following a Sheet row or a Board card (liveworkspace/docs/specs/004-index/plan-records.md),
+  // watching that Sheet or the plan's cards (plan-records-source.ts).
+  planRecords(planId: string, ask: sources.PlanRecordsAsk, watcher: string | null) {
+    return sources.planRecords(this, planId, ask, watcher);
   }
 
   // A new plan from a Drive file (routes/internal-file.ts read it): its content lands as a copy's does, and it

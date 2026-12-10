@@ -412,6 +412,7 @@ export function createStartPanel<
               kind={header.kind}
               band={header.band}
               underHandle={isSheet || undefined}
+              closes={!!onClose}
             />
             {/* The title mark, the app's motif as one glyph, then the title and its line. */}
             <div

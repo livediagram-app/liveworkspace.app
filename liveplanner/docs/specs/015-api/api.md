@@ -446,6 +446,17 @@ most 500 categories), 400 `invalid_source`, 404 for a plan or board that is not 
 `(watcher, 'cards')` in the plan's watches; every relayed `items` or `item-types` op marks `cards` changed, gathered
 with Sheet changes and told to the index the same way.
 
+**Plan records** ([liveworkspace plan-records.md](../../../../liveworkspace/docs/specs/004-index/plan-records.md)): a
+shape in a livediagram diagram following one Sheet row or one Board card, value by value, on the index's key alone
+(`plan-room/plan-records-source.ts`). `POST /api/internal/items/:id/plan-records` `{ kind: 'rows', sheetId } |
+{ kind: 'cards', boardId }` with an optional `watcher` answers 200 `{ sourceName, tabId, fields, records, choices }`:
+for a Sheet, its first row's cells as the fields and each shown, non-empty row below as a record (its row id, its row
+number and each cell as the Sheet shows it, never a formula's text, a format or a comment), each Dropdown column's
+options as its choices; for a Board, the fields Title, Status, Priority, Assignee, Labels and Due of each card it shows,
+in board order, with the board's columns and the four priorities as choices. At most 500 records, 26 fields, values of
+200 characters. 400 `invalid_source`, 404 for a plan, Sheet or Board that is not there. A watcher is kept as
+`(watcher, sheetId)` for rows and `(watcher, 'cards')` for cards, as above.
+
 **Connected tabs** ([Connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md), the blueprint's "Each
 app"). `POST /api/internal/items/:id/connected-tabs` `{ name, connection }`, on the index's key alone, is the index's
 reverse write of a connection made both ways (`plan-room/connected-tab.ts`): one empty tab named `name` (the host's

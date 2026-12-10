@@ -154,10 +154,14 @@ wash). It is a link, so it opens in a new tab like any. A New that makes the kin
 #### The way back
 
 A page below another (a folder, Recent) leads its title with **Back**, the back bar's
-chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01). Back returns
-to wherever the person came from, the browser's Back, while there is somewhere behind (a page of this site, or one that
-linked here); a page opened fresh steps up to the level above instead. A top level (Home, My Work, a team's page) has
-none. The editor's side panel keeps its back bar.
+chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01). Back opens
+the level above, always, never the browser's history (owner, Work Tracker 1634: it did the browser's Back, so a folder
+reached by a link, a search or another app went back there rather than up): a folder's parent folder, and from a
+top-level folder its space's root (My Work, the team's page, Offline); Recent's Home. Each step up is an ordinary
+navigation, a new entry in the browser's history as a click on a folder is, so the browser's own Back still returns
+the way the person came, one step at a time. Every pane with a level above (a folder, Recent, Offline's folders)
+reads it from its own crumbs (`PaneHeader`'s `up.onClick`). A top level (Home, My Work, a team's page) has none. The
+editor's side panel keeps its back bar.
 
 #### The page's width
 
@@ -314,7 +318,8 @@ circle, the round table), with a title mark before the title holding the motif a
 hero's face (`startHeadingFace`: serif for the Typesetter). It reads the theme, never the hero's art: the hero paints
 in the brand ramp under the chrome's light or dark class, the start header in the start palette (the app's own
 light or dark colours, never the tab's theme). The no-app dots are no app's, so no start header shows
-them.
+them. No piece's edge crosses the words: the planner's lanes give the title and its line a lane of their own, the
+others under the search and the corner's buttons (liveplanner's start-panel.md, "The words keep one lane").
 
 Dialogs that are an app's main screens (Automations, Share) wear the same band as a header of their own, in the brand
 ramp and at the start header's height, mark and title: [The dialog hero header](./dialog-hero-header.md).
@@ -701,12 +706,14 @@ between them, the same on every space and in every app's Explorer:
 | **Files**                            | its root list (`/explorer/all`) | its root list (`/explorer/team?id=<id>`)   | its root list (`/explorer/offline`) |
 | **Assets**                           | where the host has any          | where the host has any                     | none (it keeps no pictures)         |
 | **Trash**                            | `/explorer/trash`               | `/explorer/trash?team=<id>`                | `/explorer/trash?space=offline`     |
-| **People**, **Usage**, **Audit Log** | none                            | as before ([A team's page](#a-teams-page)) | none                                |
+| **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`  | as before ([A team's page](#a-teams-page)) | none                                |
 | **Brand**                            | none (Settings › Brand Kit)     | its brand kit                              | none                                |
 
-- **Order**: Files, Assets, then a team's **Brand**, then Trash, then a team's People, Usage (with Pro on) and Audit Log (admins). Files counts what
-  its root lists once loaded whole (items and folders, as the team's Library tab did); Assets and Trash read nothing
-  to count, so the tabs cost no request.
+- **Order**: Files, Assets, then a team's **Brand**, then Trash, then a team's People, then Usage (My Work's and a
+  team's, with Pro on) and a team's Audit Log (admins). Files counts what its root lists once loaded whole (items and
+  folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
+  tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
+  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts.
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. The Assets tab
   shows one kind at a time, picked by a **switch** at the head of its toolbar, in place of the pane's title:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
@@ -752,8 +759,15 @@ between them, the same on every space and in every app's Explorer:
 - **The sidebar** keeps the space's row lit on every tab, and while the space is folded too. A space's row has a
   chevron only while it has folders.
 - **The phone**: the tabs scroll sideways under the header; the switch spans the width as three equal segments.
-- **Loaded when opened.** Nothing about a space's assets is read until its Assets tab is open ("The sections most
-  visits never open load when shown", below).
+- **My Work's Usage tab** (Work Tracker 1633): the person's own usage against their limits, the same list as
+  Settings' Your Usage and a team's Usage tab (`UsageList`), in the same card as a team's
+  (`explorer/space-tabs/MyWorkUsage.tsx`), under the line "Items in your personal library count toward these
+  limits.", so it never reads as a team's. It reads the subscription the page already holds (`useSubscription`'s
+  `me.personal`): no request of its own. It shows while usage can be shown: with Pro on, signed in, once the service
+  has answered; not with Pro off, signed out or offline, and Offline has none. Until then, or after, its address
+  (`/explorer/usage`) lands on My Work's Files, as a team's Usage link lands on its Files.
+- **Loaded when opened.** Nothing about a space's assets is read until its Assets tab is open, and My Work's Usage
+  list loads from its own chunk when its tab opens ("The sections most visits never open load when shown", below).
 
 #### Offline, a Space
 

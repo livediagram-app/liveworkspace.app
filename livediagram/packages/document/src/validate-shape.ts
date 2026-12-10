@@ -6,6 +6,7 @@
 
 import { isChartSlice } from './malformed-chart-rows';
 import { isStatusUrl, STATUS_URL_MAX } from './status-source';
+import { DATA_RULES_MAX, isShapeDataLink } from './data-link';
 import { BPMN_SYMBOLS, isBpmnSymbol } from './bpmn';
 import { isChairFacing, isRoomDoor } from './retired-elements';
 import { SELECTION_MODES, isPickerSource, isSelectionMode, isSessionTool } from './selection-mode';
@@ -222,6 +223,12 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     field: 'statusUrl',
     valid: isStatusUrl,
     rule: `a public https URL of at most ${STATUS_URL_MAX} characters, on a host name`,
+  },
+  // Data link (docs/specs/009-elements/data-links.md "The link").
+  {
+    field: 'dataLink',
+    valid: isShapeDataLink,
+    rule: `{ plan, source, rules (at most ${DATA_RULES_MAX}), base, label?, badge?, shown? }`,
   },
 ];
 
