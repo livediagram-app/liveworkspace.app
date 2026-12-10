@@ -281,6 +281,10 @@ export type ChangesetSummary = {
 
 export type ChangesetDetail = { changeset: ChangesetSummary; results: ResultLine[]; text: string };
 
+// The changeset's tab as its revert would leave it, written nowhere: Compare Versions' "Before a change"
+// (docs/specs/013-workspace/compare-versions.md, CV9). `kept` counts the elements changed since, left as they are.
+export type ChangesetBeforeResponse = { changeset: ChangesetSummary; tab: Tab; kept: number };
+
 export type RevertKept = { id: string; reason: 'changed' | 'gone' | 'present' | 'order' };
 
 export type RevertResponse = {

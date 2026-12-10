@@ -32,6 +32,28 @@ type RevertArgs = {
   waitUntil?: (promise: Promise<unknown>) => void;
 };
 
+// The changeset's tab as its revert would leave it now, written nowhere (Compare Versions' "Before a change",
+// docs/specs/013-workspace/compare-versions.md, CV9): the same plan as the revert below, on the stored tab. Null when
+// its parts or its tab are gone.
+export async function tabBeforeChangeset(
+  env: DocumentEnv,
+  documentId: string,
+  record: ChangesetRecord,
+): Promise<{ tab: StoredTabBody; kept: number } | null> {
+  const [opsPart, inversePart, stored] = await Promise.all([
+    getChangesetPart(env, record.id, 'ops'),
+    getChangesetPart(env, record.id, 'inverse'),
+    readStoredTab(env, documentId, record.tabId),
+  ]);
+  if (opsPart === null || inversePart === null || !stored) return null;
+  const ops = JSON.parse(opsPart) as ElementOp[];
+  const inverse = JSON.parse(inversePart) as ElementOp[];
+  const plan = planRevert(stored.tab, ops, inverse, record.fingerprints);
+  return { tab: { ...stored.tab, elements: plan.elements }, kept: plan.kept.length };
+}
+
+type StoredTabBody = NonNullable<Awaited<ReturnType<typeof readStoredTab>>>['tab'];
+
 export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
   const { env, document, record } = args;
   const where = { documentId: document.id, tabId: record.tabId, changesetId: record.id };
