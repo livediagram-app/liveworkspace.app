@@ -94,6 +94,17 @@ export function relayPages(
   return room.relayRoomOps(env, documentId, ops, tag);
 }
 
+// An agent's ops with its writer named on each article op (`by`: the author's name and colour), so the paragraphs it
+// wrote take the margin bar on every screen (liveworkspace/docs/specs/011-workbench/peer-activity.md "Off the canvas").
+export function withArticleWriter(
+  ops: readonly RoomOp[],
+  by: { name: string; color: string },
+): RoomOp[] {
+  return ops.map((op) =>
+    op.kind === 'article' && 'ops' in op ? { ...op, by: { name: by.name, color: by.color } } : op,
+  );
+}
+
 // Every selection on the tab (docs/specs/024-agents/agent-changesets.md "Held elements"); null when the room cannot
 // answer in time.
 export const readRoomSelections = room.readRoomSelections;

@@ -90,6 +90,8 @@ export type SheetsRoomOp = {
   applied?: SheetWrite;
   at?: number;
   by?: SheetPerson;
+  // The write came through an API token (an agent acting for `by`): marked on `by`'s own screen too.
+  agent?: true;
   wid?: string;
   created?: true;
   deleted?: true;

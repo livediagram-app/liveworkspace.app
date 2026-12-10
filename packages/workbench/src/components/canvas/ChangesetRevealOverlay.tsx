@@ -25,10 +25,10 @@ import { useCanvasZoom } from './CanvasZoomContext';
 // (liveworkspace/docs/specs/011-workbench/peer-activity.md). Canvas space, above the elements and below the selection
 // chrome, mounted by each editor's CanvasElementsLayer through its components/canvas/ChangesetRevealOverlay.tsx.
 //
-// - An agent's changeset (docs/specs/024-agents/blueprints/agent-changesets.md "Presentation and UX",
-//   "Accessibility"): 2 px, 4 px outside each element, over a 1 px halo in the canvas surface colour so it reads
-//   against any fill (WCAG 1.4.11), fading in and out over CHANGESET_REVEAL_MS.
-// - A person's edit: a 1.5 px ring under half opacity that pulses once; an added element also fades in and carries a
+// - The workbench's `reveal` (each product's workbench-embeds.md): 2 px, 4 px outside each element, over a 1 px halo
+//   in the canvas surface colour so it reads against any fill (WCAG 1.4.11), fading in and out over
+//   CHANGESET_REVEAL_MS.
+// - A person's edit, or an agent's changeset, which shows the same way: a 1.5 px ring under half opacity that pulses once; an added element also fades in and carries a
 //   name tag; a removed one leaves a faint dashed ghost of where it was. A mark out of view puts a chip on the edge
 //   of the canvas pointing towards it, which pans there.
 //
@@ -93,7 +93,7 @@ export function ChangesetRevealOverlay<E extends Boxed>({
   const marks = onTab.flatMap((reveal) =>
     reveal.items.flatMap((item) => {
       const box = boxOf(item);
-      // An element an agent's changeset removed, or one gone with no ghost, has nothing left to outline.
+      // An element gone with no ghost has nothing left to outline.
       if (!box) return [];
       const key = `${reveal.id}:${item.id}:${item.at}`;
       const frame: CSSProperties = {
