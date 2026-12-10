@@ -5,7 +5,7 @@ import { newArticleTable, type ArticleBlock } from '@livedocuments/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { blocksToDoc, docToBlocks } from './article-convert';
 import { replaceContentTr } from './article-replace';
-import { blockIdsPlugin, decorationsPlugin } from './article-plugins';
+import { blockIdsPlugin, CARD_FIRST_BODY_PLACEHOLDER, decorationsPlugin } from './article-plugins';
 import { articleSchema as S } from './article-schema';
 
 // docs/specs/007-editor/blueprints/article-pages.md "Keys, rules, slash menu" and
@@ -194,5 +194,31 @@ describe('list markers after the writing is replaced from outside', () => {
       expect(decosOf(shown(next, plugin))).toEqual(decosOf(fresh(next, editable)));
     }
     expect(replaced).toBeGreaterThan(1000);
+  });
+});
+
+// docs/specs/007-editor/flashcards.md "A card": a new card's empty paragraph invites what to say, an article's to write.
+describe('first paragraph placeholder', () => {
+  const blank: ArticleBlock[] = [
+    { id: 't', type: 'paragraph', style: 'title', runs: [] },
+    { id: 'p', type: 'paragraph', runs: [] },
+  ];
+  const placeholders = (card: boolean) => {
+    const plugin = decorationsPlugin(
+      () => true,
+      () => card,
+    );
+    const state = EditorState.create({ doc: blocksToDoc(blank), plugins: [plugin] });
+    return (shown(state, plugin).find() as unknown as Deco[])
+      .map((d) => d.type.attrs['data-placeholder'])
+      .filter(Boolean);
+  };
+
+  it('says what a card is for on a card', () => {
+    expect(placeholders(true)).toEqual(['Title', CARD_FIRST_BODY_PLACEHOLDER]);
+  });
+
+  it('keeps the article invite on an article', () => {
+    expect(placeholders(false)).toEqual(['Title', 'Start writing, or press / for blocks']);
   });
 });
