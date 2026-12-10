@@ -88,7 +88,8 @@ export function LinkTabsOption({
       data-link-tabs={blocked ? 'blocked' : link.on ? 'on' : 'off'}
       layout={ROW}
       className={`border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800/70 disabled:hover:bg-white dark:disabled:hover:bg-slate-900 ${
-        joined ? 'rounded-b-none' : ''
+        // Above Both ways while focused, so the row joined under it doesn't paint over the focus ring's lower edge.
+        joined ? 'relative rounded-b-none focus-visible:z-10' : ''
       }`}
     >
       {/* At least 56px with the row's padding. The height lives in here, not on the row: a min-height on the row
