@@ -2,7 +2,7 @@
 
 // A team's page in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): the header (the
 // team's badge, name, plan, who is in it, the members' discs that open People, Copy Link, Invite People and its menu), the
-// space's tabs (one-explorer.md "A space's tabs": Files, the default, Assets, Trash, then People, Usage with Pro on, and for
+// space's tabs (one-explorer.md "A space's tabs": Files, the default, Assets, Brand, Trash, then People, Usage with Pro on, and for
 // its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the Files tab's one-row toolbar
 // there (Work Tracker 1516). The People tab is drawn here; Files, Assets, Trash and the Audit Log come in from the caller,
 // which owns the lists and loads the log's code only when it is opened.
@@ -38,6 +38,8 @@ import {
   type PeopleFilter,
 } from './people';
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
+import { TeamBrandTab } from './TeamBrandTab';
+import { useTeams } from '../context';
 
 export function TeamView({
   details,
@@ -73,8 +75,15 @@ export function TeamView({
   // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
   // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
   const usage = useTeamSubscription(details.team.id) !== null;
+  // Brand where the host can read a team's kit (brand-kit.md "Where people edit it"); every member sees it.
+  const { host } = useTeams();
+  const brand = Boolean(host?.brandKit && host.saveBrandKit);
   const shown: SpaceTab =
-    (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) ? DEFAULT_TEAM_TAB : tab;
+    (tab === 'audit' && !actions.admin) ||
+    (tab === 'usage' && !usage) ||
+    (tab === 'brand' && !brand)
+      ? DEFAULT_TEAM_TAB
+      : tab;
   const go = (next: SpaceTab) => {
     if (next !== shown && !onTab(next)) goSpaceTab(next);
   };
@@ -100,6 +109,7 @@ export function TeamView({
         tabs={[
           'files',
           ...(assets ? (['assets'] as const) : []),
+          ...(brand ? (['brand'] as const) : []),
           'trash',
           'people',
           ...(usage ? (['usage'] as const) : []),
@@ -118,6 +128,8 @@ export function TeamView({
             helpHref={helpHref}
             composer={composer}
           />
+        ) : shown === 'brand' && host ? (
+          <TeamBrandTab teamId={details.team.id} teamName={details.team.name} host={host} />
         ) : shown === 'usage' ? (
           <TeamUsage teamId={details.team.id} />
         ) : shown === 'audit' ? (

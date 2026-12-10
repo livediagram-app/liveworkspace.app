@@ -21,6 +21,7 @@ import {
 } from '@liveworkspace/element-model/theme-halves';
 import type { Appearance, ThemeDefinition } from '@liveworkspace/element-model/themes';
 import { canvasSurface } from '@liveworkspace/element-model/colour-math';
+import { kitTheme } from '@liveworkspace/element-model/kit-theme';
 import type { Element } from './element-union';
 import { layOutPages, pagesOf } from './page';
 import { elementPageTones } from './page-content';
@@ -31,7 +32,8 @@ import type { Tab } from './tab-type';
 function themeSource(id: string | undefined): ThemeDefinition | undefined {
   if (!id) return undefined;
   if (id === DEFAULT_SCHEME_ID) return DEFAULT_SCHEME_LIGHT;
-  return THEMES.find((t) => t.id === id);
+  // A brand kit's theme names its colours (@liveworkspace/element-model/kit-theme).
+  return THEMES.find((t) => t.id === id) ?? kitTheme(id);
 }
 
 /** A theme id in one appearance's half, or undefined when it names no built-in theme. */

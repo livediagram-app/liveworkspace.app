@@ -1,7 +1,7 @@
 'use client';
 
 // The colour picker (docs/specs/004-interface-design/colour-picker.md): the one control every
-// surface chooses a colour with. Top to bottom: the Theme Palette (the active tab's), the standard
+// surface chooses a colour with. Top to bottom: the document's Brand kit colours where it offers a kit, the Theme Palette (the active tab's), the standard
 // colours, and Custom colours ending in +, which opens the custom colour editor in place. Leading
 // options (no colour, a surface's named defaults) go first in the first group. One Tab stop, the
 // arrows move through every swatch, Enter or Space picks. On a picker that colours text, a row under the
@@ -30,6 +30,7 @@ import { useThemeColours } from './useThemeColours';
 import { ContrastHint } from '@liveworkspace/workbench/components/colour/ContrastHint';
 import { useJudgedSwatch } from '@liveworkspace/workbench/components/colour/useJudgedSwatch';
 import type { TextContrastProbe } from '@/lib/text-contrast-probe';
+import { useBrandColourGroup } from './useBrandColourGroup';
 
 const NOOP = () => {};
 
@@ -90,7 +91,11 @@ export function ColourPicker({
   // A surface's own Theme Palette (a Quick Style row's colours), else the active tab's theme.
   const tabTheme = useThemeColours();
   const themeGroup = theme ?? tabTheme;
+  // The document's brand kit leads, where it offers one (docs/specs/011-theme/brand-kit.md "Pickers show the brand
+  // first").
+  const brand = useBrandColourGroup();
   const groups: Group[] = [
+    ...(brand ? [brand] : []),
     ...(themeGroup.length > 0 ? [{ heading: 'Theme Palette', options: themeGroup }] : []),
     ...standard,
   ];

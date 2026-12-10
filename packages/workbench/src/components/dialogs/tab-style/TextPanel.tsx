@@ -23,6 +23,7 @@ export function TextPanel<Look extends TabStyleLook, Pattern extends string>({
   onSetDefaultTextSize,
   showSize,
   renderPreview,
+  lead,
 }: {
   profile: Pick<TabStyleProfile<Look, Pattern>, 'fonts' | 'TextSizeControl'>;
   // The tab font; null is the editor default.
@@ -33,6 +34,8 @@ export function TextPanel<Look extends TabStyleLook, Pattern extends string>({
   // Whether the Size of New Text control shows on this surface.
   showSize: boolean;
   renderPreview: (props: Pick<TabStylePreviewProps, 'fontLabel' | 'textSize'>) => ReactNode;
+  // What the product puts above the typefaces (a brand kit's faces); nothing when unset.
+  lead?: ReactNode;
 }) {
   const { TextSizeControl } = profile;
   const options = useMemo(() => tabStyleFontOptions(profile.fonts), [profile.fonts]);
@@ -42,6 +45,8 @@ export function TextPanel<Look extends TabStyleLook, Pattern extends string>({
   return (
     <div className="flex flex-col gap-4">
       {renderPreview({ fontLabel: tabStyleFontLabel(font), textSize: previewSize ?? size })}
+
+      {lead ?? null}
 
       <PagedCarousel
         items={options}

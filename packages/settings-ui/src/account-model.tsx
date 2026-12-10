@@ -78,6 +78,9 @@ export interface AccountSection {
   // The person's AI key and their teams' (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"), drawn here
   // (accountPanels) for a signed-in account; none for a guest or a workbench.
   renderAi?: () => ReactNode;
+  // Settings › Brand Kit (liveworkspace/docs/specs/003-accounts/brand-kit.md "Where people edit it"): the person's own
+  // kit, drawn here (accountPanels) for a signed-in account; none for a guest or a workbench.
+  renderBrandKit?: () => ReactNode;
   // Settings › Calls' Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"), drawn here
   // (accountPanels) where the host can list the person's livehuddle Spaces; none for a guest or a workbench.
   renderCalls?: (choice: CallSpaceChoice) => ReactNode;
@@ -118,6 +121,8 @@ const toggleRow =
 const AI_KEYWORDS =
   'ai key api anthropic claude openai gpt chatgpt model provider built-in own key team billing';
 
+const BRAND_KEYWORDS = 'brand kit logo colours colors palette fonts typeface company style';
+
 const TOKENS_KEYWORDS =
   'api token key mcp integration script developer access create revoke secret';
 
@@ -131,6 +136,7 @@ export const ACCOUNT_CATEGORY_IDS = [
   'accessibility',
   'calls',
   'ai',
+  'brand',
   'data',
   'extension',
   'tokens',
@@ -145,13 +151,14 @@ export function accountCategoryTile(id: AccountCategoryId): ReactNode {
 }
 
 /** The account's categories, by their own ids (the panel prefixes them `account:`), in the order they are listed:
- *  Profile, Subscription (with Pro on), Notifications, Privacy, Accessibility, Calls (with a host that lists Spaces), AI, Your Data and
+ *  Profile, Subscription (with Pro on), Notifications, Privacy, Accessibility, Calls (with a host that lists Spaces), AI, Brand Kit, Your Data and
  *  Browser Extension (the rail’s Account), then API Tokens (its Developers). */
 export function accountCategories(section: AccountSection): SettingsCategory[] {
   const {
     all,
     set,
     renderAi,
+    renderBrandKit,
     renderCalls,
     renderTokens,
     renderDataExport,
@@ -249,6 +256,24 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
           keywords: AI_KEYWORDS,
           section: 'AI',
           render: renderAi,
+        },
+      ],
+    });
+  }
+  if (renderBrandKit) {
+    categories.push({
+      id: 'brand',
+      label: 'Brand Kit',
+      icon: accountCategoryTile('brand'),
+      rows: [
+        {
+          kind: 'custom',
+          key: 'brandKit',
+          label: 'Brand Kit',
+          description: 'Your logos, colours and fonts, for any of your documents to wear.',
+          keywords: BRAND_KEYWORDS,
+          section: 'Brand Kit',
+          render: renderBrandKit,
         },
       ],
     });

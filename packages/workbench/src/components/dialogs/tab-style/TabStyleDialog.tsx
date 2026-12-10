@@ -285,6 +285,7 @@ function TabStyleViewBody<Look extends TabStyleLook, Pattern extends string>({
         onSetDefaultTextSize={eased(props.onSetDefaultTextSize)}
         showSize={!hidden.has('defaultTextSize')}
         renderPreview={(p) => surface.renderPreview('text', { ...preview, ...p })}
+        lead={surface.renderTextLead?.()}
       />
     );
   if (view === 'finish')

@@ -775,6 +775,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone picked a seasonal look (New Year, Easter, Halloween or Christmas) behind the Seasonal toggle in Tab Style, setting the tab's theme, finish, font and canvas pattern at once.",
   'Tab|Changed|AllTabs':
     "Someone pressed Apply to All Tabs in Tab Style, putting the open tab's style on every other tab at once.",
+  'Tab|Changed|BrandKit':
+    "Someone applied a brand kit to a tab from Tab Style's Brand card (its colours, fonts and title-slide logo at once), or a new team document started wearing its team's kit.",
+  'Tab|Changed|BrandFonts':
+    "Someone set a brand kit's heading and body fonts on a tab from the Brand Fonts card in Tab Style's Text.",
+  'Tab|Changed|BrandLogo':
+    "Someone switched a brand kit's logo on or off a deck's title slide from the Brand card.",
   'Tab|Changed|Finish':
     "Someone changed a tab's finish (Flexible, Professional, Sketch or Marker) from Tab Look & Feel.",
   'Tab|Changed|DefaultTextSize':

@@ -861,6 +861,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <circle cx="16" cy="7.5" r="1.8" fill="currentColor" stroke="none" />
     </Glyph>
   ),
+  // A fan of swatch cards held at one corner: a brand's colours kept together.
+  'brand-kits': (
+    <Glyph>
+      <rect x="4" y="4" width="6" height="16" rx="1.5" />
+      <path d="M10 8.5l4.2-2.4a1.5 1.5 0 0 1 2 .6l1.3 2.3M10 16.5l8.6-5" />
+      <path d="M10 20h9a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-9" />
+      <circle cx="7" cy="16.5" r="1" fill="currentColor" stroke="none" />
+    </Glyph>
+  ),
   // A hierarchy whose branches are tinted differently, the whole feature.
   'multicolour-themes': (
     <Glyph>

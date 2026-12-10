@@ -3,6 +3,8 @@
 // An article page's Style tab (docs/specs/007-editor/article-pages.md "Article style"): the looks
 // to start from, then each field on its own. Every choice is one edit to the article's style,
 // shared by all its pages; hovering a look or a choice previews it on the writing.
+import { brandFirstFonts } from '@/lib/brand-kit/brand-fonts';
+import { useDocumentBrandKit } from '@/lib/brand-kit/useDocumentBrandKit';
 import { useEffect, useRef, type ReactNode } from 'react';
 import {
   ARTICLE_LOOK_IDS,
@@ -278,6 +280,8 @@ function FontSelect({
   value: string;
   onChange: (font: string) => void;
 }) {
+  // The document's brand faces lead (docs/specs/011-theme/brand-kit.md "Pickers show the brand first").
+  const brand = useDocumentBrandKit();
   return (
     <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
       {label}
@@ -287,9 +291,9 @@ function FontSelect({
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
-        {FONTS.map((f) => (
+        {brandFirstFonts(FONTS, brand?.kit).map(({ font: f, brand: ours }) => (
           <option key={f.id} value={f.id}>
-            {f.label}
+            {ours ? `${f.label} · Brand` : f.label}
           </option>
         ))}
       </Select>

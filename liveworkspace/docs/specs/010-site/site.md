@@ -968,7 +968,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   a click (until 8 November 2026 the account's categories sat under an **Account** heading that was a single-open
   accordion, with Notifications, API Tokens, Webhooks and Your Data nested under Profile, and the rest under a rule).
   On a phone each label sits over its own card of rows. In order:
-  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI**, **Your Data** and
+  **Account**: **Profile**, **Notifications**, **Privacy**, **Accessibility**, **Calls**, **AI**, **Brand Kit**, **Your Data** and
   **Browser Extension**;
   **Apps**: the merged categories (one **Editor**, **Presenting**, **Appearance**, **Keyboard**, **Panels**, one
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
@@ -987,7 +987,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   overwrites a Space an editor still holds, read from the index through the host's
   `callSpaces` door and listed only where the host has one, `account-panels/calls/`, its own chunk;
   [item-calls.md](../004-index/item-calls.md#your-calls-space)), **AI** (Built-In AI or the person's own Anthropic or OpenAI key, and their teams'
-  keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **API Tokens** (making a token, seeing its
+  keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **Brand Kit** (the person's own
+  [brand kit](../003-accounts/brand-kit.md): logos, colours and fonts in the shared editor, `brand-kit/BrandKitPanel.tsx`,
+  its own chunk, for a signed-in account; its tile amber with a swatch fan), **API Tokens** (making a token, seeing its
   secret once with room to copy it, and revoking one, the AI tools connected in an app among them,
   `packages/settings-ui/src/account-panels/tokens/`, its own chunk fetched when the category is first shown),
   and **Your Data** (downloading everything the

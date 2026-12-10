@@ -13,6 +13,8 @@ import {
   type Tab,
 } from '@livedocuments/document';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
+import { templateLogo, withTemplateBranded, wornKit } from '@/lib/brand-kit/template-brand';
+import { placeBrandLogo } from '@/components/dialogs/page-design/brand-door';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 // Template and identity actions, lifted out of editor-page.tsx: choose a template from a start (mint the scaffold via
@@ -44,6 +46,9 @@ export function useTemplateFlow(opts: {
   putToolDown: () => void;
   // A tab a template adds has no server row to fetch yet (useEditorState's markTabLoaded).
   markTabLoaded: (id: string) => void;
+  // The document's team and id, for the brand kit a tab wears (a template lands in it) and its logo's upload.
+  teamId?: string | null;
+  documentId?: string | null;
 }) {
   const {
     activeId,
@@ -61,6 +66,8 @@ export function useTemplateFlow(opts: {
     requestFit,
     putToolDown,
     markTabLoaded,
+    teamId = null,
+    documentId = null,
   } = opts;
   // The tabs as the editor holds them when a pick's builders have loaded (chooseTemplate).
   const tabsNow = useLatest(tabs);
@@ -127,27 +134,39 @@ export function useTemplateFlow(opts: {
     // react-state-and-effects.md "A handler decides before it commits"): a collaborator's work that came while the
     // builders loaded means the pick lands nothing, so it names nothing and nothing follows it. The commit re-checks
     // the tabs it applies to all the same.
+    // A tab wearing a brand kit (a team document started branded) keeps wearing it under the template: its fonts,
+    // its theme over the template's own, and a deck's logo (docs/specs/011-theme/brand-kit.md "New documents in a team
+    // start branded"). The logo is placed before the commit, so the template and the kit land as one step.
+    const activeTab = tabs.find((t) => t.id === activeId);
+    const kit = await wornKit(activeTab?.theme, teamId);
+    const want = kit && activeTab ? templateLogo(kit, { ...activeTab, ...overrides }) : null;
+    const logo = want
+      ? ((await placeBrandLogo(selfParticipant.id, documentId, want)) ?? undefined)
+      : null;
     if (!tabTakesTemplate(tabsNow.current, activeId)) return;
+    const brand = (ts: Tab[]) => (kit ? withTemplateBranded(ts, ids, kit, logo) : ts);
     commitTabs((ts) =>
-      landTemplateOnTab(ts, activeId, (active) => {
-        const landed: Tab = {
-          ...active,
-          elements,
-          templateChosen: true,
-          // Any template but a blank one names the tab after itself: its own name for the tab, else the
-          // template's title. A blank one leaves the name as it was.
-          ...(first!.name
-            ? { name: first!.name }
-            : (() => {
-                const name = templateTabName(kind);
-                return name ? { name } : {};
-              })()),
-          ...overrides,
-        };
-        // A blank infographic's page starts on the theme's default background, as an added page.
-        const themed = withBlankPageThemed(landed, kind, theme);
-        return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
-      }),
+      brand(
+        landTemplateOnTab(ts, activeId, (active) => {
+          const landed: Tab = {
+            ...active,
+            elements,
+            templateChosen: true,
+            // Any template but a blank one names the tab after itself: its own name for the tab, else the
+            // template's title. A blank one leaves the name as it was.
+            ...(first!.name
+              ? { name: first!.name }
+              : (() => {
+                  const name = templateTabName(kind);
+                  return name ? { name } : {};
+                })()),
+            ...overrides,
+          };
+          // A blank infographic's page starts on the theme's default background, as an added page.
+          const themed = withBlankPageThemed(landed, kind, theme);
+          return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
+        }),
+      ),
     );
     // The first tab's template names a document still on a default name ("Untitled Flowchart"); a
     // name someone gave it stays.

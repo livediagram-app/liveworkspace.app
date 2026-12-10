@@ -37,6 +37,13 @@ design (paper, corner accents, side rail); bold designs suit title and section p
   monospace face leaves them in the look's body font. A look named in `write_article` sets its own fonts.
 - The one liveworkspace MCP's `create_item` passes a doc's `style` and `font` on to `create_document`.
 
+### Brand kits
+
+A [brand kit](brand-kit.md)'s colours are a theme any agent can name: `kit-<primary>-<accent>-<light>-<dark>`, each
+six lower-case hex digits without `#` (`kit-1e3a5f-0e9f8e-f4ede2-14202e`). `tab_style` takes it as a theme like any
+built-in one (`isTabThemeId`), and the guide's Brand Kits section says so, so an agent asked to use a brand's colours
+dresses the tab in them, with the kit's body face as `font`.
+
 ## Templates
 
 Every template that is a deck, a stack of flashcards or a written document opens dressed (owner, 2026-11-25):

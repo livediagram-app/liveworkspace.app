@@ -9344,6 +9344,9 @@ importers:
       '@liveworkspace/settings':
         specifier: workspace:^
         version: link:../settings
+      '@liveworkspace/settings-ui':
+        specifier: workspace:*
+        version: link:../settings-ui
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../sites
@@ -10013,6 +10016,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../media
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../settings
