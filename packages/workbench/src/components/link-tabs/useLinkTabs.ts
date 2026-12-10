@@ -155,8 +155,7 @@ export function useLinkTabs({
           : await now.client.linkTabs(sourceId, destinationId);
         const tabs = [made.source, made.target].filter((o) => o === 'made').length;
         // Nothing made (both there already): nothing counted.
-        const counted = tabs === 0 ? null : tabs === 2 ? 'ConnectedBoth' : 'Connected';
-        if (counted) workbench.track('Tab', 'Added', counted);
+        if (tabs > 0) workbench.track('Tab', 'Added', tabs === 2 ? 'ConnectedBoth' : 'Connected');
         const notice = linkedTabsNotice(made, names);
         if (notice) now.toast[notice.tone](notice.message);
         return made;
