@@ -96,7 +96,9 @@ reads **Close Side by Side**.
   with the editor. A drawing that grows up or left keeps every element where it was.
 - **States:** _Loading name…_ while a never-opened tab's content is fetched (it is fetched as soon
   as it is placed, or when its drag starts); _Couldn't load name. Click to try again._ when that fetch
-  fails (clicking in loads it as the editor does, with its Retry); _Nothing on this tab yet. Click to
+  fails (clicking in loads it as the editor does, with its Retry; the pane itself asks once and does not
+  ask again while it shows this, so a tab the viewer may not open is not refetched each time another
+  tab loads); _Nothing on this tab yet. Click to
   start on it._ for a tab with nothing to draw: no elements. The drop zone previews the same drawing. Resting the pointer here never moves the editor while a text field
   has focus.
 

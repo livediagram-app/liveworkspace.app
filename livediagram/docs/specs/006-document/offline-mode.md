@@ -228,7 +228,9 @@ session's first token answer and reads only the copies of the account that answe
 hint says whether, never who, so no account's copy paints before the session has said that
 account is reading. A stale hint (a sign-out in another app) paints nothing, and its answer
 empties the store. Signed in, the warm open gives up the token round trip of its head start
-and keeps the rest (the participant, the document and its first tab). A signed-out browser, or
+and keeps the rest (the participant, the document and its first tab). On the document's own address that round trip
+starts as the page does, before the code loads ([Auth + guest access](../014-identity/auth-and-guest-access.md#sign-in-is-always-on)),
+so the paint waits only for what of it outlasts the code's download and boot. A signed-out browser, or
 one whose guest is someone else, never reads an account's copy. A
 share link warm-opens only when its share code is the one the copy was kept under: by an address that names the document, or by the link's own address (`/document/shared?s=<code>`, as the Share dialog gives it), which names no document and finds the reader's newest copy kept under that code, for the same reader rules. The address is left as it is. Embeds, workbenches and Offline documents never
 warm-open, and a copy whose first tab is not the tab this open would show first (no first

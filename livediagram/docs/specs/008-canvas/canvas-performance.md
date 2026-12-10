@@ -84,6 +84,13 @@ large move rides as one layer").
   were asked on every step and a fold flipped 2,000 overlays mid-pinch (a 320 ms frame); asked only when the zoom
   stops it costs 18.5 ms, about a millisecond over the board without a vote (Work Tracker 885, the numbers in the
   [blueprint](blueprints/canvas-performance.md#a-vote-on-a-large-board-measured)).
+- **Text no one can read is not drawn.** A part of an element that is mostly small text, repeated many times, swaps
+  its text for plain bars once the zoom settles below the zoom at which badges hide (40%), where 11px text is under
+  4.5 pixels on screen. The browser draws every glyph again at each zoom step, and on a large schema that was about
+  half the cost of zooming: on the production Database Schema (806 runs of text) at 10 to 25%, 38 of 100 zoom frames
+  ran over 20 ms with the text and 21 of 100 with it hidden, and the slowest 5% of frames went from about 65 ms to
+  about 38 ms; panning was smooth either way. The switch uses `useSettledZoomSelector`, so it costs nothing while the
+  zoom moves. Entity rows are the first such part ([The entity](../009-elements/entity.md) "How it looks").
 - **A pan or zoom repaints no filter.** A look every element of a kind wears by default (a soft
   shadow) is drawn as a picture made once, never as a live CSS or SVG filter: Safari runs every
   filter on screen again on every frame of a pan, a zoom or a page glide, and fifty sticky notes'
@@ -311,8 +318,9 @@ Taken up only when the rules above leave the budget unmet; each is a change to t
   element views as the view moves, and mounting is what makes long tasks. Culling to snapped canvas
   cells raised a 100% zoom's longest task from about 60-90 ms to 170-195 ms (research notes). Taken
   up again only with a way to show an element that costs no React mount (a raster stand-in).
-- **Level of detail at low zoom**: text and icons below a few screen pixels drawn as simpler
-  marks.
+- **Level of detail at low zoom** for the rest of the board: labels and icons below a few screen pixels drawn as
+  simpler marks. Entity rows already are ("Text no one can read is not drawn"); a general version was measured and
+  set aside on the reference board, where hiding label text alone was within the noise (research notes).
 - **Containment** (`contain` on element wrappers) so a change inside one element does not
   invalidate the layout of others. Measured and set aside: `contain: layout` on every element left
   a diagram stroke's release unchanged (layout was about 8 ms of it; the rest was a restyle of the

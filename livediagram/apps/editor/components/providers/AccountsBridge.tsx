@@ -23,6 +23,7 @@ import { useEffect } from 'react';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 import { noteTokenAnswer } from '@liveworkspace/workbench/lib/api/token-answer-note';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
+import { takeEarlyTokenAsk } from '@/lib/early-token-ask';
 import { lastSeenCopies } from '@/lib/last-seen';
 import { forgetRecentDiagrams } from '@/lib/recent-diagrams-snapshot';
 import { readSignedInHint } from '@/lib/signed-in-hint';
@@ -58,7 +59,9 @@ let inflight: Promise<Session | null> | null = null;
 let lastAnswer: TokenAnswer<Session> = { kind: 'signed-out' };
 
 async function requestSession(): Promise<Session | null> {
-  const answer = await askToken<SessionUser>(API_BASE);
+  // The first ask may already be under way: the boot script sent it as the page started (lib/early-token-ask.ts).
+  const early = takeEarlyTokenAsk();
+  const answer = await askToken<SessionUser>(API_BASE, early ? { fetch: early } : {});
   lastAnswer = answer;
   // For the api client, when it has no token to send (token-answer-note.ts).
   noteTokenAnswer(answer.kind);
