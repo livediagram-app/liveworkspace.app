@@ -17,7 +17,7 @@ import {
 import { appOriginOfProxy } from './handoff.ts';
 import { queueWelcome, startLifecycle } from './lifecycle.ts';
 import { RESOURCES } from './resources.ts';
-import { readProfileLook, storeAccountPicture } from './profiles.ts';
+import { readProfileLook, storeAccountPicture, clearGuestProfileName } from './profiles.ts';
 import { teamsClaim } from './teams.ts';
 
 function build(env: Env, googleRedirectURI?: string) {
@@ -65,6 +65,7 @@ function build(env: Env, googleRedirectURI?: string) {
         teamsFor: (userId) => teamsClaim(db, userId),
         lookFor: (userId) => readProfileLook(db, userId),
         storePicture: (userId, picture) => storeAccountPicture(db, userId, picture),
+        onFirstNamed: (userId) => clearGuestProfileName(db, userId),
         guestMerge: guestMergeConfig(env),
         // The welcome goes once the sign-up's response has (index.ts takeWelcomes), speaking for the app
         // the sign-up came through: its OAuth client's, or liveworkspace.app's for the site's own.
