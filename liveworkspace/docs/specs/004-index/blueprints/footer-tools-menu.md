@@ -36,7 +36,7 @@ FM3. The popover: `AnchoredPopover` (`pointer`, `align="end"`, name "Tools", 480
 `label`, description `description`): a 52 px `bg-brand-700 dark:bg-brand-600` square, the item's `icon` white at 24 px, its `aside` on
 the top right corner, its short name under it (its `badges` are not drawn: its gate or view says them). A press on an `inPlace` or `view`
 icon opens its view (FM6), any other closes the popover, then calls `onSelect(toolsButton)`. Keys: left and right one
-icon, up and down `TOOLS_COLUMNS` (4), Home and End to the ends. The list sets no
+icon, up and down `TOOLS_COLUMNS` (3), Home and End to the ends. The list sets no
 height of its own; a tool's view takes `TOOLS_HEIGHT_PX` (FM6).
 
 FM4. The Automations card's aside is the on-count badge (`data-automations-count`), amber with a paused rule; a
