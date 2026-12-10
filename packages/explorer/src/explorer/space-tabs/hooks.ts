@@ -11,6 +11,7 @@ import {
   assetKindsOf,
   assetsViewOf,
   filesViewOf,
+  isMyWork,
   teamOfSpace,
   trashViewOf,
   type AssetKind,
@@ -25,7 +26,8 @@ export function useAssetKinds(space: TrashSpace): AssetKind[] {
   return useMemo(() => assetKindsOf(host, space), [host, key]);
 }
 
-/** Goes to one of a space's own tabs (Files, Assets, Trash); false for a tab it doesn't own (a team's others). */
+/** Goes to one of a space's own tabs (Files, Assets, Trash, My Work's Usage); false for a tab it doesn't own (a
+ *  team's others, its Usage among them). */
 export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   const { navigate } = useExplorer();
   const kinds = useAssetKinds(space);
@@ -35,7 +37,8 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
     else if (tab === 'assets') {
       const to = assetsViewOf(kinds, teamOfSpace(space));
       if (to) navigate(to);
-    } else return false;
+    } else if (tab === 'usage' && isMyWork(space)) navigate({ kind: 'usage' });
+    else return false;
     return true;
   };
 }

@@ -2,14 +2,15 @@
 
 // The head of a space's page without a team's own header (liveworkspace/docs/specs/004-index/one-explorer.md "A
 // space's tabs"): the space's disc, name and one line, then its Files, Assets (where the host keeps any) and Trash
-// tabs. From its own chunk (lazy.ts), with the tab bar and its Trash target.
+// tabs, and My Work's Usage with Pro on. From its own chunk (lazy.ts), with the tab bar and its Trash target.
 
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MUTED } from '../../ui/classes';
-import type { SpaceTab } from './space';
+import { isMyWork, type SpaceTab } from './space';
 import { SpaceTabs } from './SpaceTabs';
 import { useAssetKinds, useSpaceTabNav } from './hooks';
+import { useOwnUsage } from './own-usage';
 
 export const TONES = {
   sky: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25',
@@ -39,7 +40,15 @@ export function SpaceHead({
 }) {
   const kinds = useAssetKinds(space);
   const go = useSpaceTabNav(space);
-  const tabs: SpaceTab[] = ['files', ...(kinds.length > 0 ? (['assets'] as const) : []), 'trash'];
+  // My Work's Usage after its Trash, while usage can be shown (own-usage.ts), and while it is the open tab.
+  const usage = useOwnUsage();
+  const ownUsage = isMyWork(space) && ((usage !== null && usage !== 'loading') || tab === 'usage');
+  const tabs: SpaceTab[] = [
+    'files',
+    ...(kinds.length > 0 ? (['assets'] as const) : []),
+    'trash',
+    ...(ownUsage ? (['usage'] as const) : []),
+  ];
   return (
     // At least the height of the block that stands in for it while its code lands (lazy.ts), so nothing below moves.
     <div className="flex min-h-[124px] flex-col gap-5 max-sm:min-h-[120px]" data-space-head="">
