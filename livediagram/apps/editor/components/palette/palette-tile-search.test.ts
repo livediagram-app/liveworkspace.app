@@ -252,6 +252,27 @@ describe('rankTiles', () => {
   });
 });
 
+// docs/specs/010-palette/palette-top-level-categories.md "Names that say what is inside": a renamed category's tiles
+// are still found by the name it used to wear.
+describe("a renamed category's old name", () => {
+  const found = (query: string, mode: 'diagram' | 'workshop' = 'diagram') =>
+    ids(searchElementTiles({ query, mode, hasImage: true }).here);
+
+  it.each([
+    ['concepts', 'concepts:pyramid'],
+    ['smart diagrams', 'concepts:pyramid'],
+    ['layout', 'tools:lane'],
+    ['write', 'tools:sticky'],
+    ['draw', 'tools:pencil'],
+  ])('finds %s by its old name: %s', (query, tile) => {
+    expect(found(query)).toContain(tile);
+  });
+
+  it('finds Workshop’s Containers by Layout too', () => {
+    expect(found('layout', 'workshop')).toContain('tools:frame');
+  });
+});
+
 describe('a worst-case query', () => {
   it('ranks every tile of every mode well inside a keystroke budget', () => {
     const start = cpuNowMs();

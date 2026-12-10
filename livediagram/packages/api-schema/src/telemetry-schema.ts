@@ -471,7 +471,7 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Badge',
     'Step',
   ],
-  // Concept graphics (docs/specs/009-elements/concept-graphics.md): the Concepts category.
+  // Concept graphics (docs/specs/009-elements/concept-graphics.md): the Diagrams category (Concepts until Work Tracker 1641).
   concepts: ['LayerStack', 'Pyramid', 'Cycle', 'Hub', 'Onion', 'Chevrons'],
   devices: ['Browser', 'Monitor', 'Laptop', 'Phone', 'Tablet', 'Foldable', 'Smartwatch'],
   icons: ['Icon', 'TechIcon', 'Sticker'],

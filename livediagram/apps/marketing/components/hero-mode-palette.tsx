@@ -1,7 +1,7 @@
 // What the scenes' Palette strip offers in each editor mode (docs/specs/007-editor/editor-modes.md
 // "The palette per mode", toolbar-layout.md "The category bar"): the mode's glyph and name for its
 // switch, then Diagram's and Workshop's category bars (each category's glyph and its
-// one-word name, in bands) and Draw's dock in place of the palette. Keyed by the editor's own EditorMode, so a new
+// name, in bands) and Draw's dock in place of the palette. Keyed by the editor's own EditorMode, so a new
 // mode fails typecheck here. At the mock's
 // scale, drawn from the editor's own glyphs where it has them. The strip is ToolbarStrip
 // (hero-editor-chrome.tsx).
@@ -14,16 +14,13 @@ import {
   BuildTabIcon,
   ConceptsTabIcon,
   DataTabIcon,
-  DiagramsTabIcon,
   DrawTabIcon,
   EDITOR_MODE_ICONS,
   Glyph,
   IconsTabIcon,
   MarkerIcon,
-  MediaTabIcon,
   Prims,
   ShapesTabIcon,
-  StickersTabIcon,
   TechTabIcon,
   WriteTabIcon,
   type IconProps,
@@ -97,7 +94,7 @@ const DRAW_TILES: Tile[] = [
 // Draw's dock, the one mode whose strip is still tiles.
 export const DRAW_DOCK: readonly Tile[] = DRAW_TILES;
 
-// A category on the bar: its glyph (the editor's own, @livediagram/ui) and its one-word name.
+// A category on the bar: its glyph (the editor's own, @livediagram/ui) and its name.
 type BarCategory = { key: string; label: string; Icon: ComponentType };
 
 // Each bar mode's categories, band by band (a hairline between bands), as the editor lays them out.
@@ -106,35 +103,30 @@ export const MODE_BAR: Partial<Record<HeroMode, readonly (readonly BarCategory[]
   diagram: [
     [
       { key: 'shapes', label: 'Shapes', Icon: ShapesTabIcon },
-      { key: 'write', label: 'Write', Icon: WriteTabIcon },
-      { key: 'draw', label: 'Draw', Icon: DrawTabIcon },
+      { key: 'write', label: 'Text', Icon: WriteTabIcon },
+      { key: 'pen', label: 'Pen', Icon: DrawTabIcon },
     ],
     [
-      { key: 'diagrams', label: 'Diagrams', Icon: DiagramsTabIcon },
-      { key: 'concepts', label: 'Concepts', Icon: ConceptsTabIcon },
-      { key: 'layout', label: 'Layout', Icon: BuildTabIcon },
+      { key: 'diagrams', label: 'Diagrams', Icon: ConceptsTabIcon },
+      { key: 'containers', label: 'Containers', Icon: BuildTabIcon },
     ],
     [
       { key: 'icons', label: 'Icons', Icon: IconsTabIcon },
-      { key: 'tech', label: 'Tech', Icon: TechTabIcon },
-      { key: 'media', label: 'Media', Icon: MediaTabIcon },
+      { key: 'tech', label: 'Tech Icons', Icon: TechTabIcon },
     ],
   ],
   workshop: [
     [
       { key: 'shapes', label: 'Shapes', Icon: ShapesTabIcon },
-      { key: 'write', label: 'Write', Icon: WriteTabIcon },
-      { key: 'draw', label: 'Draw', Icon: DrawTabIcon },
+      { key: 'write', label: 'Text', Icon: WriteTabIcon },
+      { key: 'pen', label: 'Pen', Icon: DrawTabIcon },
     ],
+    [{ key: 'containers', label: 'Containers', Icon: BuildTabIcon }],
     [
       { key: 'ask', label: 'Ask', Icon: AskGroupIcon },
       { key: 'session', label: 'Session', Icon: BehaviourTabIcon },
     ],
-    [
-      { key: 'icons', label: 'Icons', Icon: IconsTabIcon },
-      { key: 'stickers', label: 'Stickers', Icon: StickersTabIcon },
-      { key: 'media', label: 'Media', Icon: MediaTabIcon },
-    ],
+    [{ key: 'icons', label: 'Icons', Icon: IconsTabIcon }],
     [{ key: 'data', label: 'Data', Icon: DataTabIcon }],
   ],
 };
