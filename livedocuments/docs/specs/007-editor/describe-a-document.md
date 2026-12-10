@@ -36,7 +36,10 @@ talk's points are what a deck's speaker notes hold.
 As Describe a Page ([describe-a-page.md](./describe-a-page.md) "Who"): an Editor of the tab, on a tab that is not
 locked, signed in. A Participant and a Viewer see neither the tiles nor the switch (they see no start and no Add
 Page). A guest Editor sees both badged **Sign In**: pressing one explains it and offers sign-in, and coming back
-opens it (describe-a-page.md "A guest"). The api holds the same rule: a guest gets `page_draft_needs_account`, anyone
+opens it (describe-a-page.md "A guest"). Asked for the whole document (a start tile, or the switch's whole side), the
+gate wears this dialog's title and says what it does: "AI makes every page from your words: say what it is about, or
+paste your notes, and it writes an outline, then each page. You need to sign in to a liveworkspace account to use
+Describe a Deck." (an Article, an Infographic). The api holds the same rule: a guest gets `page_draft_needs_account`, anyone
 without edit on the tab `page_draft_forbidden`.
 
 ## The dialog

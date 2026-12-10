@@ -10,6 +10,8 @@ type DescribeDocumentWords = {
   // The switch: "One Slide" and "Whole Deck".
   one: string;
   whole: string;
+  // What it does, as a guest's sign-in gate says it (describe-a-document.md "Who").
+  explain: string;
   // A row of the outline, one and many: "slide", "slides".
   row: string;
   rows: string;
@@ -22,6 +24,8 @@ export const DESCRIBE_DOCUMENT_WORDS: Record<DocumentDraftKind, DescribeDocument
     title: 'Describe a Deck',
     one: 'One Slide',
     whole: 'Whole Deck',
+    explain:
+      'AI makes every page from your words: say what it is about, or paste your notes, and it writes an outline, then each page.',
     row: 'slide',
     rows: 'slides',
     placeholder:
@@ -45,6 +49,8 @@ export const DESCRIBE_DOCUMENT_WORDS: Record<DocumentDraftKind, DescribeDocument
     title: 'Describe an Infographic',
     one: 'One Page',
     whole: 'Whole Infographic',
+    explain:
+      'AI makes every page from your words: say what it is about, or paste your notes, and it writes an outline, then each page.',
     row: 'page',
     rows: 'pages',
     placeholder:
@@ -68,6 +74,8 @@ export const DESCRIBE_DOCUMENT_WORDS: Record<DocumentDraftKind, DescribeDocument
     title: 'Describe an Article',
     one: 'One Section',
     whole: 'Whole Article',
+    explain:
+      'AI makes every page from your words: say what it is about, or paste your notes, and it writes an outline, then each page.',
     row: 'section',
     rows: 'sections',
     placeholder:
