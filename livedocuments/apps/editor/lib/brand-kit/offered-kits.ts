@@ -10,6 +10,7 @@ import {
   type BrandKit,
 } from '@liveworkspace/settings/brand-kit';
 import { bearerSettingsRequest, type SettingsRequest } from '@liveworkspace/settings-ui/request';
+import { teamsOfToken } from '@liveworkspace/index-client/browser';
 import { currentBearer } from '@/lib/api/core';
 
 export type OfferedKit = {
@@ -36,6 +37,14 @@ async function readKit(path: string): Promise<BrandKit | null | 'failed'> {
   return kit && !isEmptyBrandKit(kit) ? kit : null;
 }
 
+async function tokenTeamName(teamId: string): Promise<string | undefined> {
+  try {
+    return teamsOfToken(await currentBearer()).find((t) => t.id === teamId)?.name;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The kits a document in `teamId` (null: no team) offers, team first. */
 export function offeredKits(
   teamId: string | null,
@@ -45,14 +54,17 @@ export function offeredKits(
   const cached = reads.get(key);
   if (cached) return cached;
   const read = (async () => {
-    const [team, own] = await Promise.all([
+    const [team, own, named] = await Promise.all([
       teamId ? readKit(`/teams/${encodeURIComponent(teamId)}/brand-kit`) : null,
       readKit('/brand-kit'),
+      // An unnamed team kit is called after its team, as the kit editor calls it: the name the person's token
+      // carries for the team (its `teams` claim), unless the caller knows it.
+      teamId && !teamName ? tokenTeamName(teamId) : teamName,
     ]);
     if (team === 'failed' || own === 'failed') reads.delete(key);
     const out: OfferedKit[] = [];
     if (team && team !== 'failed')
-      out.push({ owner: 'team', kit: team, label: brandKitLabel(team, teamName ?? 'Team Kit') });
+      out.push({ owner: 'team', kit: team, label: brandKitLabel(team, named ?? 'Team Kit') });
     if (own && own !== 'failed') out.push({ owner: 'you', kit: own, label: brandKitLabel(own) });
     return out;
   })();

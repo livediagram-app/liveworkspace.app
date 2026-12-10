@@ -220,6 +220,8 @@ export function useEditorTabs({
     requestFit,
     putToolDown: () => putToolDownRef.current(),
     markTabLoaded,
+    teamId: sessionSlice.documentTeamId ?? null,
+    documentId: documentId ?? null,
   });
 
   // One undo step per burst of a continuous control: the background

@@ -39,11 +39,15 @@ export function BrandKitView({
   source,
   team,
   codec,
+  framed = true,
 }: {
   source: BrandKitSource;
   // A team's kit: its name, and the line that says who edits it.
   team: { name: string } | null;
   codec?: LogoCodec<LogoPicture>;
+  // Drawn in a card of its own (the team page); false where the host's own section is the card (Settings), so a
+  // phone doesn't lose its width to two frames.
+  framed?: boolean;
 }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [draft, setDraft] = useState<BrandKit | null>(null);
@@ -121,7 +125,12 @@ export function BrandKitView({
       <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-[minmax(0,1fr)_18rem]">
         <section
           aria-labelledby="brand-kit-title"
-          className="@container/kit flex min-w-0 flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800"
+          className={`@container/kit flex min-w-0 flex-col gap-5 ${
+            framed
+              ? 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800'
+              : ''
+          }`}
+          data-brand-kit-framed={framed ? '' : undefined}
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1">

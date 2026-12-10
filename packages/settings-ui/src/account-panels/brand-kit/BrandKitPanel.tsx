@@ -10,5 +10,6 @@ import { useAccountPanelsHost } from '../host';
 export function BrandKitPanel() {
   const { request } = useAccountPanelsHost();
   const source = useMemo(() => requestBrandKitSource(request, null), [request]);
-  return <BrandKitView source={source} team={null} />;
+  // Settings' section is already the card: no frame of its own inside it.
+  return <BrandKitView source={source} team={null} framed={false} />;
 }

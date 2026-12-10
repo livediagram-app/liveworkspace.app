@@ -63,6 +63,8 @@ describe('Settings › Brand Kit', () => {
   it('starts empty, and saves a named kit with a colour and its fonts', async () => {
     render(withAccountHost(<BrandKitPanel />));
     const name = await screen.findByRole('textbox', { name: 'Name' });
+    // Settings' own section is the card: the kit draws no second frame inside it.
+    expect(document.querySelector('[data-brand-kit-framed]')).toBeNull();
     expect(
       screen.getByText('No colours yet. Add your brand’s, each with the part it plays.'),
     ).toBeTruthy();

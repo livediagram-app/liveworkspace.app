@@ -8,7 +8,8 @@ Style.
 
 ## Which kit a document offers
 
-- **A team's document** offers the team's kit first, then the person's own.
+- **A team's document** offers the team's kit first, then the person's own. An unnamed team kit is called after its
+  team (the name the person's token carries for it), as the kit editor calls it.
 - **Anyone else's** (My Work, shared with me) offers the person's own kit.
 - A guest, an Offline document opened without an account, and someone with no kit at all see no Brand card and no
   Brand group anywhere.
@@ -84,7 +85,10 @@ get no logo (an article's header is words; a later step).
 When a team's kit has **Start new team documents branded** on, a document made in that team (from New in the team's
 space, `/new?team=<id>`) is created wearing the kit: every tab it starts with has the kit applied before it is first
 saved (`apps/editor/lib/brand-kit/start-branded.ts`), so it opens branded and nothing needs undoing. The create waits at most 2.5
-seconds for the kit; a slower or failed read makes the document as it would have been. Anyone can still change it. A
+seconds for the kit; a slower or failed read makes the document as it would have been. A blank one opens on its Start screen already wearing the kit, and the template picked
+there lands in it too (`apps/editor/lib/brand-kit/template-brand.ts`): the template's tabs take the kit's theme over
+their own, its fonts, and a deck's title slide its logo, in the same step as the template. The same holds for any tab
+wearing a kit when a template is picked on it. Anyone can still change it. A
 personal document, or one kept Offline, never starts branded; its Tab Style offers the person's kit.
 
 ## AI page building
