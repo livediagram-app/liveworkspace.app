@@ -12,6 +12,12 @@ Settings, the appearance and one way into the rest.
 - Its glyph is a toolbox. Labelled **Tools** from `sm` up like its neighbours (unless **Button Labels** is off),
   icon-only on a phone (a 40 px target, named "Tools"). It has no hover card: its label says what it is, and the
   popover says the rest.
+- **Settings**, right of Tools, is an icon alone at every width, in every editor's footer and the Explorer's bottom bar
+  (Work Tracker 1674: "remove the label "Settings" from the settings button in the footer across all apps"). Button
+  Labels does not name it. Its accessible name is unchanged ("Application settings" in an editor, "Settings" or
+  "<App> Settings" in the Explorer) and its hover card, titled **Settings**, names it on hover and on focus. Like the
+  bell beside it, it keeps a labelled neighbour's padding while Button Labels is on, so the cluster stays evenly spaced.
+  One shared button draws it in every editor (`ChromeSettingsButton`, `packages/workbench`).
 - It is drawn only while it holds at least one tool. Someone who may use none of them (a Viewer, a Community visitor,
   a workbench frame, an item kept **Offline** without Automations) sees no Tools button at all, never an empty popover.
 - The Explorer's bottom bar has it too, holding Search alone.

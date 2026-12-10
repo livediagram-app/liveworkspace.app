@@ -14,6 +14,7 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/components/chrome/ToolsView.tsx`                    | `ToolsHeader` (the band, list or tool, FM6), `ToolsView`: a tool's view (slot, waiting, focus) |
 | `packages/workbench/src/components/chrome/tools-door.ts`                    | `usePublishToolsItems`, `requestToolsView(id)`, `usePublishItemVersions`                       |
 | `packages/ui/src/dialog/dialog-slot.ts`                                     | the slot a tool's dialog renders into, in place of a modal                                     |
+| `packages/workbench/src/components/chrome/ChromeSettingsButton.tsx`         | `ChromeSettingsButton`: Settings, an icon alone with its hover card (FM12)                     |
 | `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
 
 FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, aside?,
@@ -110,3 +111,11 @@ FM11. History's avatars (owner, 2026-11-17). Every entry's disc (`PersonAvatar`,
 asks the people store for its actor's picture, the reader's own included, so your entries wear your avatar: your
 picture, else your initials on the brand. Others keep their picture or initials on their colour; someone unnamed or a
 closed account the grey person glyph.
+
+FM12. Settings beside Tools (Work Tracker 1674). `ChromeSettingsButton({ onOpen, label, description, className,
+children })` (`packages/workbench/src/components/chrome/ChromeSettingsButton.tsx`): a `<button>` named `label` (the
+host's `settingsLabel`), its icon its only content, wrapped in the shared `HoverCard` titled "Settings" with the host's
+`settingsDescription`. Every editor's `ChromeControls` draws it with the cluster's button class (`CHROME_BTN`, plus
+`CHROME_BTN_LABELLED` while Button Labels is on, as the bell takes), so its padding matches its neighbours'. The
+Explorer's `ExplorerBottomBar` (liveworkspace/apps/site) keeps its own button inside its `HoverCard`, with no name
+beside the icon.

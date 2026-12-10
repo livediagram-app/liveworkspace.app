@@ -266,7 +266,7 @@ export function BottomBar({
           {getStarted && (
             <g>
               <rect
-                x={r - 210}
+                x={r - 169}
                 y={y + 7}
                 width={68}
                 height={14}
@@ -274,24 +274,22 @@ export function BottomBar({
                 className="fill-white stroke-slate-200"
                 strokeWidth={HAIR}
               />
-              <circle cx={r - 202} cy={y + 14} r={4} className="fill-brand-500" />
+              <circle cx={r - 161} cy={y + 14} r={4} className="fill-brand-500" />
               <path
-                d={`M${r - 203.2} ${y + 12.2} l2.6 1.8 l-2.6 1.8 Z`}
+                d={`M${r - 162.2} ${y + 12.2} l2.6 1.8 l-2.6 1.8 Z`}
                 className="fill-white help-art-as-drawn"
               />
-              <Label x={r - 195} y={y + 14.5} size={8.5} weight={500} tone="strong">
+              <Label x={r - 154} y={y + 14.5} size={8.5} weight={500} tone="strong">
                 Get Started
               </Label>
             </g>
           )}
-          <Glyph name="tools" x={r - 130} y={y + 14} s={0.85} />
-          <Label x={r - 122} y={y + 14.5} size={9} tone="body">
+          <Glyph name="tools" x={r - 89} y={y + 14} s={0.85} />
+          <Label x={r - 81} y={y + 14.5} size={9} tone="body">
             Tools
           </Label>
-          <Glyph name="settings" x={r - 87} y={y + 14} s={0.85} />
-          <Label x={r - 79} y={y + 14.5} size={9} tone="body">
-            Settings
-          </Label>
+          {/* Settings, an icon alone at every width (Work Tracker 1674). */}
+          <Glyph name="settings" x={r - 46} y={y + 14} s={0.85} />
           <Glyph name="bell" x={r - 28} y={y + 14} s={0.85} />
           <Glyph name={appearance} x={r - 11} y={y + 14} s={0.85} />
         </g>
