@@ -408,8 +408,10 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 
 - Rows Urgent, High, Medium, Low and **No Priority**; columns Not Started, In Progress and Done; each cell the
   cards in both, shaded by how many against the fullest cell, an empty cell blank.
-- The cells share the view's area; each count grows with its cell (12 to 44 px), the names with the rows (12 to
-  16 px), and the names column is a fifth of the width (72 to 180 px).
+- The cells share the view's area; each count grows with its cell (12 to 44 px), the names with the rows and the
+  cells' width (12 to 16 px), and the names column is a fifth of the width (72 to 180 px), widened to fit its
+  longest name ("No Priority") rather than cut it short. A column name too long for its cells (Not Started in a
+  phone's slot) wraps onto a second line by whole words, centred, never cut.
 - Empty: the Status Breakdown's copy.
 
 ### Card Search
