@@ -572,6 +572,23 @@ describe('useItemSnapshotsDoor', () => {
     expect(result.current).toBe(first);
     await first!.api.list();
     expect(apiFetch).toHaveBeenCalledWith('/api/projects/p/snapshots', expect.anything());
+    expect(first).not.toHaveProperty('compare');
+  });
+
+  it("carries the app's compare view when it has one (SN22)", () => {
+    const compare = vi.fn();
+    const { result } = renderHook(() =>
+      useItemSnapshotsDoor({
+        allowed: true,
+        itemUrl: '/api/documents/d',
+        noun: 'canvas',
+        viewerId: 'u',
+        apiFetch: vi.fn(),
+        apiHeaders: async () => ({}),
+        compare,
+      }),
+    );
+    expect(result.current?.compare).toBe(compare);
   });
 });
 
