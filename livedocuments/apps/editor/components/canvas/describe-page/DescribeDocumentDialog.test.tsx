@@ -186,6 +186,8 @@ describe('DescribeDocumentDialog', () => {
     await toOutline();
     fireEvent.click(screen.getByRole('button', { name: 'Build 3 Slides' }));
     expect(await screen.findByText('Used up.')).toBeTruthy();
+    // Two pages are made and kept: building again costs only the one left.
+    expect(screen.getByText(/Uses 1 of your 30 built-in AI questions a day/)).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Outline' })).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
     fail = false;
@@ -201,6 +203,8 @@ describe('DescribeDocumentDialog', () => {
     await toOutline();
     fireEvent.click(screen.getByRole('button', { name: 'Build 3 Slides' }));
     expect(await screen.findByText(DESCRIBE_DOCUMENT_SAID.notAdded)).toBeTruthy();
+    // Every page was made: building again spends nothing.
+    expect(screen.getByText(/building again asks AI for nothing/)).toBeTruthy();
     cleanup();
     const failing = asksOf({
       outline: vi.fn<Asks['outline']>(async () => {

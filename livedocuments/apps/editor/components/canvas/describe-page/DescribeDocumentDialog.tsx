@@ -78,9 +78,11 @@ const FIELD_LABEL = 'text-[12px] font-medium text-slate-600 dark:text-slate-300'
 
 /** What the build costs, in the source line's words: a step a page. */
 export const buildAllowance = (pages: number) =>
-  proOn()
-    ? usesAiCredits(AI_CREDIT_COSTS.pageDraft * pages)
-    : `Uses ${pages} of your ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in AI questions a day.`;
+  pages === 0
+    ? 'Every page is made: building again asks AI for nothing.'
+    : proOn()
+      ? usesAiCredits(AI_CREDIT_COSTS.pageDraft * pages)
+      : `Uses ${pages} of your ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in AI questions a day.`;
 
 export function DescribeDocumentDialog({
   kind,
@@ -116,7 +118,7 @@ export function DescribeDocumentDialog({
   const asking = useRef<AbortController | null>(null);
   const titleId = useId();
   const audienceId = useId();
-  const { status, build, cancel: cancelBuild } = useDocumentBuild(asks.page);
+  const { status, build, cancel: cancelBuild, madeOf } = useDocumentBuild(asks.page);
   const prompt = text.trim();
   const input = (): DocumentDraftInput => ({
     prompt,
@@ -252,7 +254,10 @@ export function DescribeDocumentDialog({
     close();
   };
 
-  const rows = outline ? builtOutline(outline).rows.length : 0;
+  const built = outline ? builtOutline(outline) : null;
+  const rows = built ? built.rows.length : 0;
+  // What a build costs is the pages still to make: after a Cancel or a refusal the pages made are kept, not asked again.
+  const toMake = built ? rows - madeOf(built) : 0;
   const saidCallout = said ? (
     keyFailure ? (
       <span role="alert" className="sr-only">
@@ -389,7 +394,7 @@ export function DescribeDocumentDialog({
             locked={false}
             showLook={showLook}
             said={saidCallout}
-            source={source('describe-document-source', buildAllowance(rows))}
+            source={source('describe-document-source', buildAllowance(toMake))}
           />
         ) : null}
         {step === 'build' && outline ? (
