@@ -34,6 +34,8 @@ type ImageElement = {
   crop?: ImageCrop;
   mask?: ImageMask;
   greyscale?: true;
+  // The picture this one was cut out of by Remove Background (remove-background.md).
+  originalImageId?: string;
   // Creator + licence credit of a picture picked from Image search
   // (image-search.md); absent for uploads.
   credit?: ImageCredit;
@@ -265,7 +267,7 @@ CREATE TABLE image_refs (
 
 The media service holds each document's whole set, pushed by the document (below).
 
-- **What is a reference.** An element in the tab's top-level `elements` array with `type: 'image'` whose `imageId` is a gallery id: a string of 1 to 128 characters that is not a `data:` URI. So is a page's picture: a page in the tab's top-level `pages` array whose `background.fill` has `kind: 'image'` and a gallery `imageId` ([Pages](../007-editor/pages-mode.md) "Image backgrounds"). A placeholder (`imageId: null`) references nothing, and neither does a data URI (an [Offline Mode](../006-document/offline-mode.md) document embeds its bytes that way; it names no gallery row). Undo history and offline copies are not references.
+- **What is a reference.** An element in the tab's top-level `elements` array with `type: 'image'` whose `imageId` is a gallery id: a string of 1 to 128 characters that is not a `data:` URI. So is a page's picture: a page in the tab's top-level `pages` array whose `background.fill` has `kind: 'image'` and a gallery `imageId` ([Pages](../007-editor/pages-mode.md) "Image backgrounds"). So is an image element's `originalImageId`, the picture a cut-out was made from ([Remove Background](remove-background.md)), so the original stays while the element can restore it. A placeholder (`imageId: null`) references nothing, and neither does a data URI (an [Offline Mode](../006-document/offline-mode.md) document embeds its bytes that way; it names no gallery row). Undo history and offline copies are not references.
 - **Keyed by tab, in the tab's document.** A document keeps its own copy of each of its tabs (a tab shared with other documents is a copy in each), so its references go with that copy: the foreign key to `tabs` drops them with the tab. Nothing ties `image_id` to a gallery row: a reference may name another owner's image, one this document has not asked about yet, or one deleted from its gallery.
 - **Maintained in the body's own transaction.** Every write of `tabs.data` carries its index statements in the same batch, one transaction in the document's object, so the index can't drift from the body:
   - **Replace** (`upsertTab`: the autosave, which the realtime room and the MCP server reach through the tab PUT, and the comment / action routes; `seedTabs`: create, JSON import and Offline Mode's Sync Document): delete the tab's references not in the new set, then insert the new set, ignoring ones already there. A save that changes no image writes no index row.
@@ -381,7 +383,7 @@ decision are `@liveworkspace/workbench`'s `useUnusedImagePrompt`, the same in ev
 
 ## Undo
 
-Setting or clearing an image is one undoable step. Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
+Setting or clearing an image is one undoable step, and so are Remove Background and Restore Original ([Remove Background](remove-background.md)). Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
 
 ## Agents
 
@@ -418,7 +420,8 @@ your image gallery: list_images lists the pictures you can place`). That keeps t
 ## Out of scope
 
 - **EXIF on non-JPEG formats.** PNG / WebP / GIF can technically embed XMP / EXIF chunks too. The media service strips only JPEG metadata, because that's where ~all real-world leaks come from (phone-camera output). Stripping the other formats would require per-format chunk parsers; revisit if a leak case surfaces.
-- **Editing the file.** The picker accepts the file as-is and the gallery keeps it whole. An image element crops, masks
+- **Editing the file.** The picker accepts the file as-is and the gallery keeps it whole. Remove Background makes a new
+  picture rather than changing one ([Remove Background](remove-background.md)). An image element crops, masks
   and greys its picture on the element alone ([Picture crop, mask and greyscale](picture-crop-and-mask.md)), and rotates
   as any element does.
 - **Per-image share links.** The same image can be referenced by multiple documents of the same owner; the document-scoped `GET /api/images/:id?d=<documentId>` read endpoint covers cross-document sharing for visitors holding a share code, without any per-image plumbing.

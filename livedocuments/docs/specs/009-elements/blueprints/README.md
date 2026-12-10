@@ -26,6 +26,7 @@ Follow the references below only as needed; never upfront.
 - ./stack.md - when implementing or changing the stack, its layout or how it settles
 - ./concept-graphics.md - when implementing or changing the layer stack, pyramid / funnel or cycle, their rows, layouts or Concept animations
 - ./picture-crop-and-mask.md - when implementing or changing an image's crop, mask or greyscale, the crop overlay or their export
+- ./remove-background.md - when implementing or changing Remove Background, Restore Original, the worker, the flat-background key, the model files or `originalImageId`
 - ./logo-strip.md - when implementing or changing the logo strip, its palette tile, its slide layout or the stack's Greyscale Pictures
 - ./stat-row.md - when implementing or changing the stat row's change line, its layout, the count-up or the Big Number preset
 - ./quote.md - when implementing or changing the quote, its layout, portrait, looks, menu or its photo's image paths
