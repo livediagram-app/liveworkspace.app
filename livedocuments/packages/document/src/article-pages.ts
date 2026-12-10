@@ -2,6 +2,7 @@
 // docs/specs/007-editor/pages-mode.md "Page actions"): the row read as units (an
 // infographic page, or a whole article), and the pure tab edits that act on a whole article:
 // add, duplicate, remove, move, and grow or shrink to the pages its writing reaches.
+import { isBrandLogo } from './brand-logo';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   articlesOf,
@@ -370,13 +371,13 @@ const writingEmpty = (blocks: readonly unknown[] | undefined) =>
     return runs !== undefined && runs.every((r) => !r.text);
   });
 
-/** The tab's one page when the tab is blank (no elements, no writing) and the page of `kind` or its kind not chosen
- *  yet: what Describe a Document's pages take the place of (docs/specs/007-editor/describe-a-document.md "Where they
- *  land"). Null otherwise. */
+/** The tab's one page when the tab is blank (no elements but a brand kit's logo, no writing) and the page of `kind`
+ *  or its kind not chosen yet: what Describe a Document's pages take the place of
+ *  (docs/specs/007-editor/describe-a-document.md "Where they land", "In the brand kit"). Null otherwise. */
 export function blankPageOf(tab: PagesTab, kind: PageKind): string | null {
   const pages = pagesOf(tab);
   const page = pages[0];
-  if (pages.length !== 1 || !page || tab.elements.length > 0) return null;
+  if (pages.length !== 1 || !page || !tab.elements.every(isBrandLogo)) return null;
   if (!page.kind) return page.id;
   if (pageKindOf(page) !== kind) return null;
   if (page.flow && !writingEmpty(articlesOf(tab)[page.flow]?.blocks)) return null;
