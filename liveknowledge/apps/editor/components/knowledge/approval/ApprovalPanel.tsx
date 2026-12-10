@@ -16,7 +16,7 @@ import {
   approvalHeading,
   approvalPrompt,
   decidedLine,
-  requestedLine,
+  requestedParts,
 } from '@/lib/knowledge/approval-view';
 import {
   ApprovedPanelIcon,
@@ -96,6 +96,7 @@ export function ApprovalPanel({
   const tooLong = note.trim().length > APPROVAL_NOTE_MAX;
   // A pending approval in the rail says who asked and when on one line, and nothing more (owner 2026-11-22).
   const oneLine = inPanel && state === 'pending';
+  const asked = approval ? requestedParts(approval, nameOf, self, now) : null;
   return (
     <div data-approval-panel={state} className="flex flex-col gap-3">
       {/* The glyph beside the heading only, so the lines under it take the panel's whole width (owner 2026-11-21:
@@ -116,12 +117,21 @@ export function ApprovalPanel({
           </Heading>
         </div>
         <div className="mt-2 min-w-0">
-          {approval ? (
-            <p
-              className={`mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-400 ${oneLine ? 'truncate' : ''}`}
-            >
-              {requestedLine(approval, nameOf, self, now)}
-            </p>
+          {asked ? (
+            oneLine ? (
+              // One line (owner 2026-11-22): a long name is cut short, never the time after it.
+              <p
+                title={`Requested by ${asked.by}, ${asked.when}`}
+                className="mt-0.5 flex min-w-0 text-[13px] leading-5 text-slate-600 dark:text-slate-400"
+              >
+                <span className="truncate">Requested by {asked.by},</span>
+                <span className="shrink-0 whitespace-pre"> {asked.when}</span>
+              </p>
+            ) : (
+              <p className="mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                Requested by {asked.by}, {asked.when}
+              </p>
+            )
           ) : null}
           {decided ? (
             <p className="text-[13px] leading-5 text-slate-600 dark:text-slate-400">{decided}</p>
