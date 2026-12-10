@@ -62,6 +62,8 @@ const INERT_HANDLERS: CommandHandlers = {
   openShortcuts: noop,
   setTool: noop,
   openPhotoImport: noop,
+  // Optional in the handlers, but the catalogue lists Compare Versions only where one is given.
+  openCompare: noop,
 };
 
 // `open`: the search is showing. Only then does the catalogue follow the selection, so a closed search

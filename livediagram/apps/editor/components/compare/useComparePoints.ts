@@ -123,12 +123,11 @@ export function usePointRead(
   const key = pointKey(point);
   const kind = point.kind;
   const id = point.kind === 'now' ? '' : point.id;
-  const [, settled] = useState(0);
+  const [version, settled] = useState(0);
   useEffect(() => {
     if (kind === 'now' || !source) return;
     const known = cache.get(key);
     if (known && known.state !== 'failed') return;
-    let live = true;
     cache.set(key, { state: 'loading' });
     const ask: Promise<Tab> =
       kind === 'change'
@@ -149,15 +148,20 @@ export function usePointRead(
           cache.set(key, { state: 'failed', message: wordsOf(err) });
         },
       )
-      .finally(() => {
-        if (live) settled((n) => n + 1);
-      });
+      // Always counted, even after the effect was left: the cache changed, and the next render must read it again.
+      .finally(() => settled((n) => n + 1));
     return () => {
-      live = false;
       // Left mid-read: the next ask starts again.
       if (cache.get(key)?.state === 'loading') cache.delete(key);
     };
   }, [key, kind, id, source, cache, attempt]);
   if (point.kind === 'now') return { state: 'ready', tab: now };
+  return readOf(cache, key, version);
+}
+
+// The cache is a Map changed outside render, so the React Compiler would keep a render's first read of a key for good
+// (the view stayed on its loading skeleton once the read had settled): `version`, counted as each read settles, makes
+// every later read a new one.
+function readOf(cache: Map<string, PointRead>, key: string, _version: number): PointRead {
   return cache.get(key) ?? { state: 'loading' };
 }
