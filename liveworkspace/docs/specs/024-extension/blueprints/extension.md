@@ -24,7 +24,7 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 | `src/background/overlay.ts`                                       | `showOverlay(tab, command)`: injects `content/overlay.js` once per page (`activeTab` + `scripting`), then sends the command                                                                                                                                                    |
 | `src/background/destinations.ts`                                  | where Capture, Clip, Make a Card and side panel drops land: `places()` and `save()` with Undo, per kind (below)                                                                                                                                                                |
 | `src/background/ask.ts`                                           | Ask over the `ask` port: the page's passages, the workspace's matches, livedocuments' `/api/ask` streamed back                                                                                                                                                                 |
-| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello` from `trustedOrigins()` (the sites' origins) only                                                                                                                                          |
+| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello`, `get-settings` and `set-settings` (`EXTERNAL_SETTINGS`) from `trustedOrigins()` (the sites' origins) only                                                                                 |
 | `src/background/links.ts`                                         | Live links: registering the content script when `<all_urls>` is granted, the badge and hover-card reads (`LIVE_TTL_MS`, `BADGE_IDS_MAX`)                                                                                                                                       |
 | `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                                                                                                                                             |
 | `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                                                                                                                                                      |
@@ -76,10 +76,17 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 - The client sends a call once more, 250 ms later, when the browser says nothing is listening ("Receiving end does
   not exist": the background was starting or restarting); any other send failure, and a second miss, is `failed`
   with a plain message. `failureText(error, fallback)` (`src/shared/rpc.ts`) is the one way a page words a failure.
-- liveworkspace's own pages send `hello` with `chrome.runtime.sendMessage(EXTENSION_ID, …)`; `serveExternal`
-  (`src/background/external.ts`) answers `{ type: 'hello', version }` when the sender's origin is one of the sites'
-  and the message is an `ExtensionRequest` (`@liveworkspace/sites/extension`), and stays silent otherwise. The page
-  side is `detectExtension` in `packages/settings-ui/src/account-panels/extension/extension-detect.ts`.
+- liveworkspace's own pages send `ExtensionRequest`s (`@liveworkspace/sites/extension`) with
+  `chrome.runtime.sendMessage(EXTENSION_ID, …)`. `serveExternal` (`src/background/external.ts`) first checks the
+  sender's origin against `trustedOrigins()` and stays silent for any other origin or any message that isn't one.
+  `hello` answers `{ type: 'hello', version, features: ['settings'] }` at once. `get-settings` answers
+  `{ type: 'settings', schema: EXTERNAL_SETTINGS, values }`, the values picked from `readSettings()` by the schema's
+  keys alone. `set-settings` is checked by `checkSettingChange` (shared: the key must be in the schema, the value a
+  boolean for a toggle or one of a choice's option ids) before `writeSettings({ [key]: value })`; a refusal answers
+  `{ type: 'error', reason }` and writes nothing. The two settings calls answer later, so the listener returns
+  `true` for them. The page side is `extension-detect.ts` (`detectExtension`, `readExtensionSettings`,
+  `changeExtensionSetting`) in `packages/settings-ui/src/account-panels/extension/`, which reads a `settings` answer
+  through `readSettingsReply` (shared) and drops anything malformed.
 - Ask streams over a port named `ask`; the side panel and the command bar open it, the background closes it when the
   answer ends.
 

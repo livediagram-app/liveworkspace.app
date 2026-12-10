@@ -41,19 +41,32 @@ previews on the device until sign-out, page content only when used there, Live L
 
 ## Talking to the sites
 
-liveworkspace's own pages may ask the extension one thing: whether it is installed. Settings, Browser Extension asks,
-to show Connected and how to find it rather than Add to Chrome ([site.md](../010-site/site.md), Settings).
+liveworkspace's own pages may ask the extension three things: whether it is installed, its settings, and to change
+one. Settings, Browser Extension asks, to show Connected and how to find it rather than Add to Chrome, and, where the
+installed copy can, to show and change those settings in place ([site.md](../010-site/site.md), Settings).
 
 - The page sends `{ type: 'hello' }` to the store item (`EXTENSION_ID` in `@liveworkspace/sites/extension`); the
-  extension answers `{ type: 'hello', version }` and nothing else.
-- Only the sites' own origins can send it: the manifest's `externally_connectable` lists the same sites as its hosts
-  (production, or the local ports in a development build), and the extension checks the sender's origin again before
-  answering. Any other page, or any other message, gets no answer.
-- It reads nothing and changes nothing, so it needs no new permission and the browser asks the person nothing.
+  extension answers `{ type: 'hello', version, features: ['settings'] }`. `features` is the handshake: a copy that
+  answers without `settings` (released before it) can't be asked the other two, and the panel doesn't ask.
+- `{ type: 'get-settings' }` answers `{ type: 'settings', schema, values }`: the settings it lets a page change, each
+  with its key, kind (`toggle`, or `choice` with its options), label and description, and their values now. The panel
+  draws its rows from that schema, so a later extension adds a setting without a change to the panel.
+- `{ type: 'set-settings', key, value }` changes one, in the browser's synced store, the same one the extension's own
+  Settings write: the extension acts on it at once, and its own pages show it. It answers with the settings as they
+  now are, or `{ type: 'error', reason }`: `unknown-setting` for a key outside the schema, `bad-value` for a value its
+  kind doesn't allow (a toggle takes `true` or `false`, a choice one of its options), and nothing is written.
+- Only the sites' own origins can send them: the manifest's `externally_connectable` lists the same sites as its hosts
+  (production, or the local ports in a development build), and the extension checks the sender's origin again in the
+  handler before answering. Any other page, or any other message, gets no answer.
+- What a page may read and change is a fixed list: Your Day on the New Tab, Call Notifications, Inbox Notifications
+  and the Look (System, Light, Dark). Nothing else in the store leaves the extension: not the account or its token
+  (held apart, in session storage), the space it shows, where captures last went (item names) or the new tab's
+  arrangement. Live links stays in the extension's own Settings, since turning it on asks the browser for every
+  site, a prompt only the extension's own page can show. So it needs no new permission and the browser asks the
+  person nothing.
 - No answer (not installed, an older version without it, a development build under another ID) reads as not
-  installed. A copy installed before this reaches people only once a version with it is released (Releases below).
-- A later request (reading or changing the extension's settings from the panel) is one more `type` in
-  `ExtensionRequest`, under the same origin check.
+  installed, and a settings read that fails or answers oddly hides the settings, with no error. A copy installed
+  before this reaches people only once a version with it is released (Releases below).
 
 ## Toolbar popup
 
@@ -273,7 +286,8 @@ Off: a plain page with one search box that searches with the browser's default s
 
 The extension's own options page and the popup's Settings: Live links (and the permission it asks for), new tab,
 call notifications, the light or dark look (or the browser's), keyboard shortcuts (a link to the browser's page),
-and Sign Out. The accounts API refuses a sign-out from the extension's own origin, so Sign Out runs from a
+and Sign Out. The new tab, the two notifications and the look can also be changed from liveworkspace's own Settings,
+Browser Extension ("Talking to the sites" above); both write the one synced store, so each shows the other's change. The accounts API refuses a sign-out from the extension's own origin, so Sign Out runs from a
 liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes.
 
 ## First run
