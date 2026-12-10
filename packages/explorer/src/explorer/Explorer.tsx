@@ -13,7 +13,7 @@ import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
-import { DEFAULT_TEAM_TAB, explorerPath, sameView, type ExplorerView } from '../views';
+import { explorerPath, sameView, type ExplorerView } from '../views';
 import { appHasInbox } from '../inbox-apps';
 import {
   ExplorerProvider,
@@ -422,18 +422,17 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
     // People, Brand, Usage and Audit Log are drawn by its page; the Dashboard stands as its content, so a tab the reader
     // can't see (Usage with Pro off, the Audit Log for a Member) lands on it.
     case 'dashboard':
+    case 'team': {
+      if (view.kind === 'team' && (view.folderId || view.tab === 'files'))
+        return <ItemsPane view={view} />;
+      const team = view.kind === 'team' ? view.id : null;
       return (
-        <SpacePage space={MY_WORK} tab="dashboard">
-          <SpaceDashboard team={null} />
+        <SpacePage space={{ team }} tab={(view.kind === 'team' && view.tab) || 'dashboard'}>
+          <SpaceDashboard team={team} />
         </SpacePage>
       );
-    case 'team':
-      if (view.folderId || view.tab === 'files') return <ItemsPane view={view} />;
-      return (
-        <SpacePage space={{ team: view.id }} tab={view.tab ?? DEFAULT_TEAM_TAB}>
-          <SpaceDashboard team={view.id} />
-        </SpacePage>
-      );
+    }
+
     // A space's Assets tab, one kind at a time, and Offline's own tabs (one-explorer.md "A space's tabs"): the space's
     // page around them. My Work's and a team's Files and Trash draw theirs in ItemsPane, which counts the list.
     case 'gallery':

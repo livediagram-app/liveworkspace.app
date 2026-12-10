@@ -8,9 +8,9 @@
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MUTED } from '../../ui/classes';
-import { dashboardViewOf, isMyWork, type SpaceTab } from './space';
+import { isMyWork, type SpaceTab } from './space';
 import { SpaceTabs } from './SpaceTabs';
-import { useAssetKinds, useFilesCount, useSpaceTabNav } from './hooks';
+import { dashboardViewOf, useAssetKinds, useFilesCount, useSpaceTabNav } from './hooks';
 import { useOwnUsage } from './own-usage';
 
 export const TONES = {

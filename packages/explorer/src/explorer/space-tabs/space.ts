@@ -71,12 +71,6 @@ export function filesViewOf(space: TrashSpace): ExplorerView {
   return space.team ? teamFilesView(space.team) : { kind: 'all' };
 }
 
-/** A space's Dashboard as a view, or null for Offline, which has none. */
-export function dashboardViewOf(space: TrashSpace): ExplorerView | null {
-  if (isOffline(space)) return null;
-  return space.team ? { kind: 'team', id: space.team } : { kind: 'dashboard' };
-}
-
 /** The kinds a space's Assets tab offers: where the host keeps each one. Offline keeps none. */
 export function assetKindsOf(host: LibraryHostProps, space: TrashSpace): AssetKind[] {
   if (isOffline(space)) return [];

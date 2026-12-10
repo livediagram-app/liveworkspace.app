@@ -1,17 +1,9 @@
 // What a space's Dashboard draws while it loads (liveworkspace/docs/specs/004-index/one-explorer.md "A space's
-// Dashboard"): each card in its own shape (rows, tiles, a bar, faces), never a spinner. The whole stands in while the
-// Dashboard's code lands (lazy-panes.ts), and each widget draws its own part while its read is out.
+// Dashboard"): each card in its own shape (rows, tiles, a bar, faces), never a spinner. Each widget draws its
+// own part while its read is out.
 
-import type { ReactNode } from 'react';
 import { SKELETON } from '../../ui/classes';
-import {
-  DASH_CARD,
-  STAT_CELL,
-  WIDGET_COLUMN,
-  WIDGET_FULL,
-  WIDGETS_GRID,
-  statsGrid,
-} from './DashCard';
+import { DASH_CARD, STAT_CELL } from './DashCard';
 
 /** A stat card's placeholder: its label, a number and its line. */
 export function StatSkeleton() {
@@ -81,55 +73,5 @@ export function FacesSkeleton({ rows = 5, tall = false }: { rows?: number; tall?
         </li>
       ))}
     </ul>
-  );
-}
-
-function CardSkeleton({ className = '', children }: { className?: string; children: ReactNode }) {
-  return (
-    <div aria-hidden className={`${DASH_CARD} ${className}`}>
-      <div className="mb-3 flex min-h-7 items-center justify-between">
-        <span className={`h-3.5 w-28 ${SKELETON}`} />
-        <span className={`h-3 w-12 ${SKELETON}`} />
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/** The whole Dashboard, while its code lands. */
-export function SpaceDashSkeleton() {
-  return (
-    <div className="@container" aria-busy data-space-dash-loading="">
-      <div className="flex flex-col gap-4">
-        <div className={statsGrid(4)}>
-          {Array.from({ length: 4 }, (_, i) => (
-            <StatSkeleton key={i} />
-          ))}
-        </div>
-        <div className={WIDGETS_GRID}>
-          <div className={WIDGET_COLUMN}>
-            <CardSkeleton>
-              <RowsSkeleton />
-            </CardSkeleton>
-          </div>
-          <div className={WIDGET_COLUMN}>
-            <CardSkeleton>
-              <TilesSkeleton />
-            </CardSkeleton>
-            <CardSkeleton className="hidden @2xl:flex">
-              <BarSkeleton />
-            </CardSkeleton>
-          </div>
-          <div className={WIDGET_COLUMN}>
-            <CardSkeleton>
-              <FacesSkeleton />
-            </CardSkeleton>
-          </div>
-          <CardSkeleton className={WIDGET_FULL}>
-            <FacesSkeleton rows={4} tall />
-          </CardSkeleton>
-        </div>
-      </div>
-    </div>
   );
 }

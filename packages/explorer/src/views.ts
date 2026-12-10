@@ -139,14 +139,8 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
       return `${b}/team?id=${enc(view.id)}${tab}${at}${lens('&')}`;
     }
     // livediagram's address for its gallery, kept so its links still land. A team's adds `?team=`.
-    case 'gallery': {
-      const query = [
-        view.team ? `team=${enc(view.team)}` : '',
-        view.at ? `at=${enc(view.at)}` : '',
-      ];
-      const joined = query.filter(Boolean).join('&');
-      return `${b}/images${joined ? `?${joined}` : ''}`;
-    }
+    case 'gallery':
+      return `${b}/images${view.team ? `?team=${enc(view.team)}` : ''}${view.at ? `${view.team ? '&' : '?'}at=${enc(view.at)}` : ''}`;
     case 'shape-libraries':
     case 'walkthroughs':
       return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
@@ -273,13 +267,9 @@ export function sameView(a: ExplorerView, b: ExplorerView): boolean {
 
 /** A view without its lens, a team's without its tab and a picture's `at`: the place it shows. */
 function placeOf(view: ExplorerView): ExplorerView {
-  const bare = withLens(view, '');
-  if (bare.kind === 'gallery' && bare.at) {
-    const { at: _at, ...rest } = bare;
-    return rest;
-  }
-  if (bare.kind !== 'team' || (!bare.tab && !bare.at)) return bare;
-  const { tab: _tab, at: _at, ...rest } = bare;
+  const { at: _at, ...bare } = withLens(view, '') as ExplorerView & { at?: string };
+  if (bare.kind !== 'team' || !bare.tab) return bare;
+  const { tab: _tab, ...rest } = bare;
   return rest;
 }
 

@@ -7,11 +7,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { viewList } from '../../data/viewLists';
 import type { TrashSpace } from '../../drag/drag';
 import { useLibraryHost } from '../../library/context';
+import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
 import {
   assetKindsOf,
   assetsViewOf,
-  dashboardViewOf,
   filesCountOf,
   filesViewOf,
   isMyWork,
@@ -27,6 +27,13 @@ export function useAssetKinds(space: TrashSpace): AssetKind[] {
   const key = 'offline' in space ? 'offline' : (space.team ?? '');
   // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `space`, a fresh object each render
   return useMemo(() => assetKindsOf(host, space), [host, key]);
+}
+
+/** A space's Dashboard as a view, or null for Offline, which has none (one-explorer.md "A space's Dashboard"). Here,
+ *  in the space head's chunk, out of the Explorer's first load. */
+export function dashboardViewOf(space: TrashSpace): ExplorerView | null {
+  if ('offline' in space) return null;
+  return space.team ? { kind: 'team', id: space.team } : { kind: 'dashboard' };
 }
 
 /** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's Usage); false for a tab it doesn't

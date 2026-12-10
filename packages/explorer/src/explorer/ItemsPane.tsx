@@ -262,7 +262,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       );
     return (
       <div data-explorer-view={view.kind}>
-        <SpacePage space={{ team: view.id }} tab={view.tab ?? 'files'} filesCount={libraryTabCount}>
+        <SpacePage space={{ team: view.id }} tab="files" filesCount={libraryTabCount}>
           <PaneHeader
             leading={
               <KindChips

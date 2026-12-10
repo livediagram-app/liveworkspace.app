@@ -16,7 +16,7 @@ import { FindField } from '../ui/FindField';
 import { siteOf } from '../words';
 import { useSpacePage } from './space-page';
 import { useLibraryHost } from './context';
-import { galleryImageSelector, useArrivedItem } from '../explorer/arrived-item';
+import { galleryImageSelector, useRingArrived } from '../explorer/space-dash/ring-arrived';
 
 import { SpaceLibraryItems } from './SpaceLibraryItems';
 import { TeamNotFound } from '../explorer/TeamPane';
@@ -56,11 +56,7 @@ function SpaceGallery({
   const owner = useLibraryHost();
   const cache = useMemo(() => ({ owner, space: team ?? '' }), [owner, team]);
   const state = useGallery(gallery, cache);
-  useArrivedItem(
-    state.loaded.status === 'ready' ? at : null,
-    '[data-explorer]',
-    galleryImageSelector,
-  );
+  useRingArrived(state.loaded.status === 'ready' && at ? galleryImageSelector(at) : null);
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const [query, setQuery] = useState('');
   const { loaded } = state;

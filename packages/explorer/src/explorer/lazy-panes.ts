@@ -4,7 +4,6 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import { SkeletonRows } from './EmptyPane';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { SpaceHead } from './space-tabs/lazy';
-import { SpaceDashSkeleton } from './space-dash/DashSkeleton';
 
 import { preloadTeamCard } from './TeamPane';
 import { whenIdle } from './when-idle';
@@ -68,12 +67,13 @@ export const MyWorkUsage = lazyPanel(
   { fallback: SkeletonRows },
 );
 
-/** A space's Dashboard (`/explorer/dashboard`, a team's `/explorer/team?id=`, Work Tracker 1673): its widgets' code stays
- *  out of the first load, its skeleton standing in while it lands, in the shape the Dashboard draws. */
+/** A space's Dashboard (`/explorer/dashboard`, a team's `/explorer/team?id=`, Work Tracker 1673): its widgets' code, and
+ *  their card skeletons, stay out of the first load (the site's first-load budget); the list's skeleton rows stand in
+ *  for the moment it takes to land, and the idle preload fetches it early. */
 export const SpaceDashboard = lazyPanel(
-  'space-dashboard',
+  'space-dash',
   () => import('./space-dash/SpaceDashboard').then((m) => m.SpaceDashboard),
-  { fallback: SpaceDashSkeleton },
+  { fallback: SkeletonRows },
 );
 
 /** The phone's sidebar drawer, opened from the sections bar: only a phone's tap draws it. */

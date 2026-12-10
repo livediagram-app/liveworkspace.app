@@ -47,17 +47,11 @@ function watchSettling(settle: () => void): () => void {
 
 /** Marks every drawn row or card of item `id` under `root` (the page's `[data-explorer]`, or the editors' panel), for
  *  as long as the place shows, scrolling each to the middle while the arrival settles; nothing for no id. When the id
- *  goes (the place left, or Open Containing Folder's brief ring over) the rows it marked are unmarked. `selectorOf`
- *  finds something other than an item the same way: a Gallery picture or a team's member, opened from a space's
- *  Dashboard (one-explorer.md "A space's Dashboard"). */
-export function useArrivedItem(
-  id: string | null | undefined,
-  root = '[data-explorer]',
-  selectorOf: (id: string) => string = arrivedSelector,
-) {
+ *  goes (the place left, or Open Containing Folder's brief ring over) the rows it marked are unmarked. */
+export function useArrivedItem(id: string | null | undefined, root = '[data-explorer]') {
   useEffect(() => {
     if (!id) return;
-    const selector = selectorOf(id);
+    const selector = arrivedSelector(id);
     let settling = true;
     const marked = new Set<HTMLElement>();
     const mark = () => {
@@ -85,15 +79,8 @@ export function useArrivedItem(
         row.removeAttribute('aria-current');
       }
     };
-    // oxlint-disable-next-line react/exhaustive-deps -- `selectorOf` is a module-level function at every caller
   }, [id, root]);
 }
-
-/** A Gallery picture's tile, by its id (Assets › Images opened at it). */
-export const galleryImageSelector = (id: string) => `[data-gallery-image="${CSS.escape(id)}"]`;
-
-/** A team member's row on People, by their member id (People opened at them). */
-export const teamMemberSelector = (id: string) => `[data-team-member="${CSS.escape(id)}"]`;
 
 /** Scrolls whatever holds `container` (a positioned element) so the box `top` px down it, `height` tall, is in the
  *  middle of the screen: where a windowed list's undrawn row will be, so the list draws it. */

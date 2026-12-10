@@ -372,10 +372,7 @@ export function createIndexClient({
     // A space's Dashboard (space-dash.ts): My Work's without `team`, a team's with it. One bounded read; a team the
     // person is not in answers 404.
     spaceDash: (query: { team?: string | null } = {}, options: RequestOptions = {}) =>
-      call<SpaceDash>('/space-dash', {
-        query: { team: query.team ?? undefined },
-        signal: options.signal,
-      }),
+      call<SpaceDash>('/space-dash', { query, signal: options.signal }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),

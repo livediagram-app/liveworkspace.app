@@ -10,7 +10,7 @@ import { LIST_CARD, SKELETON } from '../ui/classes';
 import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
-import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS, teamFilesView, viewLens, withLens } from '../views';
+import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS } from '../views';
 import type { SpaceTab } from './space-tabs/space';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
@@ -48,7 +48,7 @@ export function TeamPage({
   /** The open tab when it is the caller's: the Dashboard, Files (the team's list with its toolbar), Assets or Trash. */
   children: ReactNode;
 }) {
-  const { teams, viewerId, helpHref, navigate, view } = useExplorer();
+  const { teams, viewerId, helpHref, navigate } = useExplorer();
   const space = { team: teamId };
   const member = teams.some((t) => t.id === teamId);
   const [load, reload] = useTeamDetails(teamId);
@@ -66,11 +66,7 @@ export function TeamPage({
     return (
       <SpaceShell
         space={space}
-        tab={
-          tab === 'brand' || tab === 'people' || tab === 'usage' || tab === 'audit'
-            ? DEFAULT_TEAM_TAB
-            : tab
-        }
+        tab={tab === 'files' || tab === 'assets' || tab === 'trash' ? tab : DEFAULT_TEAM_TAB}
         filesCount={filesCount}
         title={name}
         icon={initialsOf(name)}
@@ -83,17 +79,7 @@ export function TeamPage({
   if (load.state === 'loading') return <TeamPageSkeleton />;
   const { details } = load;
   const teamHelp = helpHref?.({ kind: 'team', id: teamId });
-  // The tab is in the address (the Dashboard, the default, rides none; Assets and Trash are views of their own, which
-  // the team view goes to); the Files lens stays with Files alone.
-  const onTab = (next: SpaceTab): boolean => {
-    if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
-    else if (next === 'files')
-      navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
-    else if (next === 'brand' || next === 'people' || next === 'usage' || next === 'audit')
-      navigate({ kind: 'team', id: teamId, tab: next });
-    else return false;
-    return true;
-  };
+
   return (
     <Suspense fallback={<TeamPageSkeleton />}>
       <TeamView
@@ -102,10 +88,9 @@ export function TeamPage({
         viewerId={viewerId}
         helpHref={teamHelp}
         tab={tab}
-        onTab={onTab}
+
         filesCount={filesCount}
         content={children}
-        at={view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null}
         onGone={() => {
           navigate({ kind: 'all' });
           landOnMyWork();

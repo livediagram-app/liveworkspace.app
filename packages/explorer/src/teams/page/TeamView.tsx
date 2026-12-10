@@ -10,7 +10,7 @@
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAssetKinds, useFilesCount, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
-import { teamMemberSelector, useArrivedItem } from '../../explorer/arrived-item';
+import { teamMemberSelector, useRingArrived } from '../../explorer/space-dash/ring-arrived';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
 import type { SpaceTab } from '../../explorer/space-tabs/space';
@@ -18,7 +18,8 @@ import { HoverCard, PictureDisc } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamDetails, TeamMember } from '../../data/teams';
-import { DEFAULT_TEAM_TAB } from '../../views';
+import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views';
+
 import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
 import { HelpMarkIcon, LinkIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/icons';
 import { useIsPhone } from '../../explorer/useViewMode';
@@ -43,6 +44,7 @@ import {
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
 import { TeamBrandTab } from './TeamBrandTab';
 import { useTeams } from '../context';
+import { useExplorer } from '../../explorer/context';
 
 export function TeamView({
   details,
@@ -50,28 +52,22 @@ export function TeamView({
   viewerId,
   helpHref,
   tab,
-  onTab,
   onGone,
   filesCount,
   content,
   audit,
-  at = null,
 }: {
   details: TeamDetails;
   reload: () => void;
   viewerId?: string | null;
   helpHref?: string;
   tab: SpaceTab;
-  /** Goes to a team tab of the caller's (Files, People, Usage, Audit Log); false for Assets and Trash, which the
-   *  view goes to itself. */
-  onTab: (tab: SpaceTab) => boolean;
+
   onGone: () => void;
   filesCount: number | null;
   /** The open tab when it is the caller's: Files, Assets or Trash. */
   content: ReactNode;
   audit: ReactNode;
-  /** The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed. */
-  at?: string | null;
 }) {
   const actions = useTeamActions({ details, reload, viewerId, onGone });
   const space = { team: details.team.id };
@@ -91,9 +87,21 @@ export function TeamView({
       ? DEFAULT_TEAM_TAB
       : tab;
   const files = useFilesCount(space, shown, filesCount);
+  // The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed.
+  const { view, navigate } = useExplorer();
+  const at = view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null;
   const dashTeam = useMemo(() => ({ details, admin: actions.admin }), [details, actions.admin]);
+  // The team view's own tabs are in its address (the Dashboard, the default, rides none); Assets and Trash are views of
+  // their own (goSpaceTab). The Files lens stays with Files alone. Here, in the team view's chunk.
+  const teamId = details.team.id;
   const go = (next: SpaceTab) => {
-    if (next !== shown && !onTab(next)) goSpaceTab(next);
+    if (next === shown) return;
+    if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
+    else if (next === 'files')
+      navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
+    else if (next === 'brand' || next === 'people' || next === 'usage' || next === 'audit')
+      navigate({ kind: 'team', id: teamId, tab: next });
+    else goSpaceTab(next);
   };
   const invite = () => {
     go('people');
@@ -350,7 +358,7 @@ function PeopleTab({
   composer: React.RefObject<InviteComposerHandle | null>;
   at: string | null;
 }) {
-  useArrivedItem(at, '[data-explorer]', teamMemberSelector);
+  useRingArrived(at ? teamMemberSelector(at) : null);
 
   const [filter, setFilter] = useState<PeopleFilter>('everyone');
   const [query, setQuery] = useState('');
