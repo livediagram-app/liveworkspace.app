@@ -144,4 +144,18 @@ describe('snapshotsApi', () => {
     ]);
     expect(calls[1]!.body).toBe(JSON.stringify({ name: 'n' }));
   });
+
+  it('reads one snapshot whole (SN46)', async () => {
+    const urls: string[] = [];
+    const api = snapshotsApi({
+      itemUrl: 'https://x/api/documents/d1',
+      apiHeaders: async (): Promise<HeadersInit> => ({}),
+      apiFetch: async (url, init) => {
+        urls.push(`${init?.method} ${url}`);
+        return response('', 200, {}, JSON.stringify({ snapshot: { id: 's 1' }, text: 'file' }));
+      },
+    });
+    expect(await api.read('s 1')).toEqual({ snapshot: { id: 's 1' }, text: 'file' });
+    expect(urls).toEqual(['GET https://x/api/documents/d1/snapshots/s%201']);
+  });
 });

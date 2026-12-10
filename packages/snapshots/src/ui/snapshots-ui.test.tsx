@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   renderHook,
@@ -80,6 +81,7 @@ function fakeApi(initial: SnapshotSummary[]): SnapshotsApi & { list: ReturnType<
       safetySnapshotId: 's_x',
       generation: 1,
     })),
+    read: vi.fn(async (id: string) => ({ snapshot: list.find((s) => s.id === id)!, text: '{}' })),
   };
 }
 
@@ -449,6 +451,24 @@ describe('Snapshots in the History timeline', () => {
     });
     await waitFor(() => expect(screen.queryByText('Snap 1')).toBeNull());
     expect(api.remove).toHaveBeenCalledWith('s_1');
+  });
+
+  // SN22, SN46: the app's compare view, from each pin and each row on its own; none without the door's `compare`.
+  it('offers Compare on each snapshot where the app gives a compare view', async () => {
+    const compare = vi.fn();
+    const api = fakeApi([snap(1)]);
+    render(<Timeline door={{ api, noun: 'canvas', viewerId: 'user_a', compare }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Compare Snap 1 with now' }));
+    expect(compare).toHaveBeenCalledWith(expect.objectContaining({ id: 's_1' }));
+    cleanup();
+    mount({ api: fakeApi([snap(2)]), noun: 'canvas', viewerId: 'user_a', compare });
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Compare Snap 2 with now' }));
+    expect(compare).toHaveBeenLastCalledWith(expect.objectContaining({ id: 's_2' }));
+    cleanup();
+    render(<Timeline door={{ api: fakeApi([snap(3)]), noun: 'canvas', viewerId: 'user_a' }} />);
+    expect(await screen.findByText('Snap 3')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Compare/ })).toBeNull();
   });
 
   it('says why the list failed over the timeline, with Try Again only where it can help', async () => {
