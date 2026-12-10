@@ -667,7 +667,7 @@ Every template is held to what livedocuments can do today, and uses a feature wh
 to show it off where it reads wrong. The choices are content only: a template's `kind` is stored on documents and in
 telemetry, so it never changes.
 
-- **Stack Pages** (`Tab.pageArrangement: 'stack'`, [Pages](../007-editor/pages-mode.md) "Stacked or side by side")
+- **Stack Pages** (Stack Slides in a deck; `Tab.pageArrangement: 'stack'`, [Pages](../007-editor/pages-mode.md) "Stacked or side by side")
   where a sequence is the point and one page is looked at at a time: **Social Carousel** (five slides swiped one by
   one) and **Group Card** (the cover, then the inside, as a card is opened). The flashcard stacks stack by their kind.
   Everything else stands side by side: a deck reads along its filmstrip, a report or a recipe is read across its pages,
