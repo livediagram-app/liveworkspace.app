@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AddPageButton } from './AddPageButton';
-import { addAnotherLabel } from '@/lib/add-page-labels';
+import { addAnotherLabel, addPageLabel } from '@/lib/add-page-labels';
 
 afterEach(cleanup);
 
@@ -46,5 +46,12 @@ describe('addAnotherLabel', () => {
     expect(addAnotherLabel({})).toBe('Add Page');
     expect(addAnotherLabel({ kind: 'article' })).toBe('Add Page');
     expect(addAnotherLabel({ kind: 'flashcard' })).toBe('Add Card');
+  });
+
+  // pages-mode.md "Words for a page": Contents' button reads as the + does, Add Page on a tab with no page yet.
+  it("names Contents' button in the tab's kind word", () => {
+    expect(addPageLabel({ kind: 'slide' })).toBe('Add Slide');
+    expect(addPageLabel({ kind: 'article' })).toBe('Add Page');
+    expect(addPageLabel(undefined)).toBe('Add Page');
   });
 });
