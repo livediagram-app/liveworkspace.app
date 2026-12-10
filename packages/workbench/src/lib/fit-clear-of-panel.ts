@@ -3,7 +3,7 @@
 // fit would, the content fits instead either beside the Map or above (or below) it, whichever keeps it larger.
 // Pure: tabFitView measures the panel and hands it in.
 
-import type { Offset } from './viewport';
+import type { FitPadding, Offset } from './viewport';
 
 /** A box in screen px, relative to the canvas's top-left corner. */
 export type ScreenBox = { left: number; top: number; right: number; bottom: number };
@@ -48,9 +48,11 @@ export function fitClearOfPanel(
   bbox: Rect,
   panel: ScreenBox | null,
   base: FitInsets,
-  padding: number,
+  padding: FitPadding,
   fitIn: (insets: FitInsets) => Frame,
 ): Frame {
+  const padX = typeof padding === 'number' ? padding : padding.x;
+  const padY = typeof padding === 'number' ? padding : padding.y;
   const plain = fitIn(base);
   if (!panel) return plain;
   const keepOut = {
@@ -63,11 +65,11 @@ export function fitClearOfPanel(
   const onLeft = (panel.left + panel.right) / 2 < size.width / 2;
   const onTop = (panel.top + panel.bottom) / 2 < size.height / 2;
   const beside = onLeft
-    ? { ...base, left: Math.max(base.left, even(keepOut.right - padding)) }
-    : { ...base, right: Math.max(base.right, even(size.width - keepOut.left - padding)) };
+    ? { ...base, left: Math.max(base.left, even(keepOut.right - padX)) }
+    : { ...base, right: Math.max(base.right, even(size.width - keepOut.left - padX)) };
   const across = onTop
-    ? { ...base, top: Math.max(base.top, even(keepOut.bottom - padding)) }
-    : { ...base, bottom: Math.max(base.bottom, even(size.height - keepOut.top - padding)) };
+    ? { ...base, top: Math.max(base.top, even(keepOut.bottom - padY)) }
+    : { ...base, bottom: Math.max(base.bottom, even(size.height - keepOut.top - padY)) };
   const a = fitIn(beside);
   const b = fitIn(across);
   return b.zoom > a.zoom ? b : a;
