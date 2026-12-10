@@ -498,6 +498,31 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
 - **Closing an account** deletes its pins and layout with the rest of the person's rows.
 - **Agents.** The MCP and CLI have no pin or layout verbs: pins are a person's Home, not their work.
 
+### A space's dashboard
+
+What a space's Dashboard tab reads from the index (one-explorer.md "[A space's
+Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@liveworkspace/index-client`'s
+`space-dash.ts`.
+
+- **`GET /space-dash?team=<id>`** (no `team`: the person's own space) → `{items, added, changed, today, recent, activity}`.
+  A team the person is not in now (the token's claim, then accounts asked once, as `inTeamNow`) is 404 `not_found`,
+  the same answer as a team that doesn't exist; a `team` that is no id is 400 `invalid_team`. A guest has a space of
+  their own and no teams. The Drive mirror and the data export get 404 (they read no dashboards). An app acting for
+  a person reads only its own app's items there, as its lists do.
+  - `items`, `added`, `changed`, `today`: `{count, more}`, the space's live items, those made in the past seven days,
+    those changed in the past seven days and those changed in the past day, each counted up to `SPACE_DASH_COUNT_CAP` (999), `more` past it. Each is one
+    range of `items_live` (`items_new` for `added`) stopping at the cap.
+  - `recent`: up to `SPACE_DASH_RECENT_MAX` (8) `{item, editedAt, editor}`, the space's live items the last changed
+    first, `editor` as Live Now's (the actor of the item's newest `edited` event, through `events_item`).
+  - `activity`: up to `SPACE_DASH_ACTIVITY_MAX` (12) `{id, type, at, editor, item}`, the newest events on the
+    `SPACE_DASH_ACTIVITY_ITEMS` (16) items changed last, at most `SPACE_DASH_EVENTS_PER_ITEM` (3) each through
+    `events_item`, of the types every member may read (`SPACE_ACTIVITY_TYPES`: never a visitor's open or copy, which
+    are the owner's History alone, nor a team's account events). `editor` is `{id, name, agent?}` as Live Now's.
+  - Every item is a full `Item`, decorated as the lists' are. Never an item in the Trash, Archived or reached through
+    a link: the space's scope alone. The statements ride one batch, each bounded by its limit, so the read costs the
+    same however large the space.
+- **Agents.** The MCP and CLI have no dashboard verb: an agent lists a space's items with `find_items`.
+
 ## Closing an account
 
 When a liveworkspace account closes, accounts tells the index (`POST /internal/purge-person`

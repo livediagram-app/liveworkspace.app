@@ -21,7 +21,7 @@ export function paneView(
     case 'team':
       return folderId
         ? { kind: 'team', id: section.id, folderId }
-        : { kind: 'team', id: section.id };
+        : { kind: 'team', id: section.id, tab: 'files' };
     default:
       return { kind: section.kind };
   }
@@ -54,7 +54,9 @@ export function sectionOfView(
     case 'archived':
       return { section: { kind: v.kind }, folderId: null };
     case 'all':
+    case 'dashboard':
       return { section: { kind: 'mine' }, folderId: null };
+
     case 'folder':
       return { section: { kind: 'mine' }, folderId: v.id };
     case 'team':

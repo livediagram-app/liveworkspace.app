@@ -14,6 +14,16 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
+// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"); its list is the Files tab.
+async function showMyWorkFiles(page: Page): Promise<void> {
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Files', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Files', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+}
+
 // My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
 async function showMyWorkTrash(page: Page): Promise<void> {
   await showView(page, 'My Work');
@@ -97,7 +107,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   // absolute URL on the app's origin); the card's preview is a second link, "Open <title>", so the title is read from
   // the one without that label.
   await page.goto('/explorer');
-  await showView(page, 'My Work');
+  await showMyWorkFiles(page);
   const made = page.locator(`main a[href$="/design/${id}"]:not([aria-label])`);
   await expect(made).toBeVisible();
   const firstTitle = (await made.innerText()).trim();
@@ -123,7 +133,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   await expect(row(page, 'Roadmap')).toBeVisible();
 
   // File it in a new folder, made from the move dialog.
-  await showView(page, 'My Work');
+  await showMyWorkFiles(page);
   await rowAction(page, 'Roadmap', 'Change Folder');
   const move = page.getByRole('dialog', { name: 'Move to folder' });
   await move.getByRole('button', { name: /^New Folder/ }).click();
@@ -157,7 +167,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
 // (owner, 2026-12-09).
 test('the Explorer offers every app’s items, with no app switch', async ({ page, pageErrors }) => {
   await page.goto('/explorer');
-  await showView(page, 'My Work');
+  await showMyWorkFiles(page);
   await expect(page.getByRole('group', { name: 'Which apps' })).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });

@@ -89,6 +89,7 @@ import type {
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
+import type { SpaceDash } from './space-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
 import type { PlanRecordsAsk, PlanRecordsRead } from './plan-records';
 import type {
@@ -367,6 +368,11 @@ export function createIndexClient({
     saveHomeLayout: (layout: HomeLayout) =>
       call<void>('/home-layout', { method: 'PUT', body: layout }),
     resetHomeLayout: () => call<void>('/home-layout', { method: 'DELETE' }),
+
+    // A space's Dashboard (space-dash.ts): My Work's without `team`, a team's with it. One bounded read; a team the
+    // person is not in answers 404.
+    spaceDash: (query: { team?: string | null } = {}, options: RequestOptions = {}) =>
+      call<SpaceDash>('/space-dash', { query, signal: options.signal }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),

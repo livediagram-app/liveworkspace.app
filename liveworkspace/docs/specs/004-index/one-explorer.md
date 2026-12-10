@@ -724,17 +724,20 @@ between them, the same on every space and in every app's Explorer:
 
 | Tab                                  | My Work                         | A team                                     | Offline                             |
 | ------------------------------------ | ------------------------------- | ------------------------------------------ | ----------------------------------- |
-| **Files**                            | its root list (`/explorer/all`) | its root list (`/explorer/team?id=<id>`)   | its root list (`/explorer/offline`) |
+| **Dashboard**                        | `/explorer/dashboard`           | `/explorer/team?id=<id>`                   | none (the index holds none of it)   |
+| **Files**                            | its root list (`/explorer/all`) | `/explorer/team?id=<id>&tab=files`         | its root list (`/explorer/offline`) |
 | **Assets**                           | where the host has any          | where the host has any                     | none (it keeps no pictures)         |
 | **Trash**                            | `/explorer/trash`               | `/explorer/trash?team=<id>`                | `/explorer/trash?space=offline`     |
 | **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`  | as before ([A team's page](#a-teams-page)) | none                                |
 | **Brand**                            | none (Settings › Brand Kit)     | its brand kit                              | none                                |
 
-- **Order**: Files, Assets, then a team's **Brand**, then Trash, then a team's People, then Usage (My Work's and a
-  team's, with Pro on) and a team's Audit Log (admins). Files counts what its root lists once loaded whole (items and
+- **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets, then a team's **Brand**,
+  then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
+  **A space opens on its Dashboard** (owner, 2026-12-10, Work Tracker 1673): the sidebar's My Work and team rows, a
+  team made or joined, and Search's team results open it; Offline, which has none, opens on Files. Files counts what its root lists once loaded whole (items and
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
   tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
-  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts.
+  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts, and the Dashboard reads nothing more for it (its count shows once Files has been open on the page).
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. The Assets tab
   shows one kind at a time, picked by a **switch** at the head of its toolbar, in place of the pane's title:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
@@ -787,8 +790,89 @@ between them, the same on every space and in every app's Explorer:
   `me.personal`): no request of its own. It shows while usage can be shown: with Pro on, signed in, once the service
   has answered; not with Pro off, signed out or offline, and Offline has none. Until then, or after, its address
   (`/explorer/usage`) lands on My Work's Files, as a team's Usage link lands on its Files.
-- **Loaded when opened.** Nothing about a space's assets is read until its Assets tab is open, and My Work's Usage
-  list loads from its own chunk when its tab opens ("The sections most visits never open load when shown", below).
+- **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
+  My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
+  shown", below).
+
+#### A space's Dashboard
+
+The first tab of My Work and of every team, and the one the space opens on (owner, 2026-12-10, Work Tracker 1673:
+design A, "Bento overview", picked from three): what is going on in the space at a glance, each part of it leading to
+the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy-panes.ts` `SpaceDashboard`).
+
+- **Where it lives.** My Work's at `/explorer/dashboard`; a team's at the team's own address,
+  `/explorer/team?id=<id>` (its Files moved to `&tab=files`). An older team link that carries a lens (`q`) and no tab
+  is Files, where a lens belongs. A breadcrumb back from a folder, Open Containing Folder, a moved item's Open and the
+  editor panel's space go to Files, where the folders are; the sidebar's space rows go to the Dashboard. The space's
+  header is as on its other tabs; the sidebar keeps the space's row lit.
+- **The stats**, one row of cards over the widgets, each a real number or left out (a card is never a guess, owner's
+  design note): **Files** (the live items in the space, "+12 this week" for those made in the past seven days),
+  **Changed This Week** (items changed in the past seven days, "5 today"), **People** (a team's: its joined members,
+  "2 editing now" while anyone edited in the past five minutes, else how many are invited, else nothing) and
+  **Image Storage** (the space's pictures: "3.2 GB", "of 10 GB" against the limit with Pro on, else "in 42 images";
+  left out where the host keeps no gallery). A count stops at 999 and reads "999+". Numbers are tabular. Each card is
+  a link to its tab: Files to Files, Changed This Week to Files narrowed to Edited in the past 7 days
+  (`edited:7d`), People to People, Image Storage to Usage while it shows,
+  else Assets' Images. The design's "Edits this week" with its change on last week is not drawn: the index keeps no
+  count of a space's edits it could read within its bounds, so Changed This Week stands in its place.
+- **The widgets**, each a card (white, a 1px slate-200 border, 16px corners; slate-800 on slate-700 in dark) with a
+  heading at its left and, at its right, the tab it leads to ("Files ›"):
+  - **Recently Changed**: up to eight of the space's items, the last changed first: the app's mark, the name and "Ada
+    edited · 12 min ago" (who made the item's newest edit, an agent for its person as Live Now names one, "You" for
+    the reader; "Changed" when no one is known). A press opens the item, as any card does (a modified click a new
+    tab); its ⋯ menu and right-click are the item's. **Files ›**.
+  - **Most Used Images**: up to six of the space's pictures placed by the most items, three to a row, each with a use
+    badge ("9×", how many items place it), the heading saying how many items place any ("in 38 files"). A press opens
+    Assets › Images at that picture (`/explorer/images?at=<id>`, a team's adding `&team=`): its tile is scrolled into
+    view and ringed, as an item arrived from its editor is (`arrived-item.ts`). Pictures nothing places are left out. **Assets ›**.
+  - **Image Storage**: the total ("3.2 GB of 10 GB" with Pro on), then a bar split by format (PNG, JPEG, SVG, GIF,
+    WebP, the rest as Other), with a legend naming each and its size. Only the space's pictures count: the index
+    keeps no size for items, so the bar shows no apps. **Usage ›** while the Usage tab shows, else **Assets ›**.
+  - **People** (a team's only): its joined members, up to eight, those editing now first, then the most recently
+    active, then by name: the face (picture or initials, a dot at its corner, green while editing now, grey
+    otherwise), the name ("You" after the reader's), and what they are doing: "Editing Q3 Roadmap" within five
+    minutes, "Active 1 hr ago" from their newest change or event the read holds, else their role. "+3 more" leads
+    to People. A press opens People at that person (`&tab=people&at=<memberId>`): their row scrolled into view and
+    ringed the same way. **People ›**.
+  - **Activity**: up to twelve of the newest events on the space's items: the face, "**Ada** edited **Q3
+    Roadmap**", and when (the clock time today, "Yesterday", the weekday this week, else the date, in the reader's
+    locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
+    is each item's History.
+- **The layout.** From `lg` (64rem of pane): the stats four across, then three columns (Recently Changed; Most Used
+  Images over Image Storage; People, or on My Work Activity), then a team's Activity the full width. From 42rem: two
+  columns. From 28rem (a tablet beside the sidebar): the stats two by two. Narrower, on a phone: the stats one row that
+  scrolls sideways (snapping card by card, the next card cut by the edge), then the widgets stacked: Recently Changed,
+  Most Used Images, People, Activity;
+  Image Storage leaves the stack (its stat card says it). 16px between everything; every card's heading sits on the
+  same line as its neighbours'.
+- **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
+  placeholder numbers. A space opened again draws its last answer at once and reads again quietly.
+- **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"
+  with **New**; Most Used Images "No pictures in use yet"; Activity "No activity yet"; People
+  never empty (the reader is in it). **A failed read** keeps the cards with "Couldn't load this dashboard." and
+  **Try Again** over them: Recently Changed and Activity say they couldn't load (never their empty states), and the
+  Files and Changed This Week stats are left out. The gallery failing leaves its two widgets to say so on their own,
+  and pictures whose uses couldn't be checked read "Couldn't check which pictures are used", never "No pictures in use
+  yet".
+- **Who sees what.** Only what the reader may open: the index answers a team's dashboard only to its members
+  (checked now, not from an hour-old token: a removed member gets 404 and the Team not found card), and every live
+  item in a team is every member's; a person's own space answers only to them. Pictures are the space's gallery,
+  which every member sees; people are the team's members, as its People tab lists them. Nothing reached through a
+  link, nothing in the Trash or Archived.
+- **The read** (contracts "[A space's dashboard](one-explorer-contracts.md#a-spaces-dashboard)"): one bounded index
+  request, `GET /space-dash?team=<id>` (none for My Work), whose statements ride one batch; the team's members from
+  the team page's own read (no second request); the subscription the page already holds; the editors' names from
+  the people store; and the gallery's list and usage, the same two reads the Assets tab makes, through one cache kept
+  for a minute (`library/gallery-cache.ts`), so Assets opened from the dashboard reads nothing again. The dashboard's
+  answer is kept per space for the page's life (at most twelve), drawn at once when the space opens again, and read
+  again then, and when the page comes back to the front after 30 seconds away. Each picture's bytes load only as its
+  tile nears the screen, four at a time across the page, as the Gallery's do.
+- **Keys and screen readers.** Each widget is a `section` named by its heading; every row and tile is one link or
+  button named by what it opens ("Q3 Roadmap", "Logo.png, used in 9 files", "Ada Kowal, editing Q3 Roadmap");
+  presence never rests on colour (the words say it). Focus rings as everywhere.
+- **Telemetry**: `Home·Selected` with `Dashboard.Recent`, `Dashboard.Images`, `Dashboard.People`,
+  `Dashboard.Activity`, `Dashboard.Stat` or `Dashboard.Heading`, sent through the host's Home reports (`onHome`), on
+  every app's Home picks chart; never an id or a name.
 
 #### Offline, a Space
 
@@ -1435,10 +1519,12 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 
 #### A team's page
 
-`/explorer/team?id=<id>` opens on **Files**, the first tab, since the team's work is what people usually come for;
-`&tab=people`, `&tab=usage` and `&tab=audit` open the others, and Assets and Trash are the team's Assets and Trash
+`/explorer/team?id=<id>` opens on **Dashboard**, the first tab ([A space's Dashboard](#a-spaces-dashboard));
+`&tab=files`, `&tab=people`, `&tab=usage` and `&tab=audit` open the others, and Assets and Trash are the team's Assets and Trash
 addresses ([A space's tabs](#a-spaces-tabs)) (an unknown tab, Audit Log for a Member, Usage with Pro
-off or before the subscription service answers, or an older link's `&tab=library`, is Files). Until November 2026 the page opened on People; until December 2026 Files was called Library. A tab is part of the address, so Back returns to it; the Files lens
+off or before the subscription service answers, or an older link's `&tab=library`, is the Dashboard; an older link
+with a lens and no tab is Files). Until November 2026 the page opened on People, and until December 2026 on Files,
+which was called Library until then. A tab is part of the address, so Back returns to it; the Files lens
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
@@ -1448,7 +1534,7 @@ are as on every view.
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
   keyboard in Invite by Email) and the ⋯ menu. On a phone the buttons fill the width under the name and the discs
   are left out.
-- **Tabs**, in this order: Files (how many items and folders its root lists, once the list is loaded whole, so a
+- **Tabs**, in this order: Dashboard, Files (how many items and folders its root lists, once the list is loaded whole, so a
   library of folders alone never reads 0; owner, Work Tracker 1504), Assets, Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and

@@ -96,8 +96,8 @@ describe('a folder’s Back', () => {
     cleanup();
     const fromTop = await back({ kind: 'team', id: 'team1', folderId: 't1' });
     expect(fromTop).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 'team1' },
-      '/explorer/team?id=team1',
+      { kind: 'team', id: 'team1', tab: 'files' },
+      '/explorer/team?id=team1&tab=files',
     );
     expect(historyBack).not.toHaveBeenCalled();
   });

@@ -20,6 +20,14 @@ import {
   type ItemPresence,
   type LiveNowItem,
   PINS_MAX,
+  SPACE_DASH_ACTIVITY_MAX,
+  SPACE_DASH_DAY_MS,
+  SPACE_DASH_RECENT_MAX,
+  SPACE_DASH_WEEK_MS,
+  isSpaceActivityType,
+  spaceDashCount,
+  type SpaceActivityType,
+  type SpaceDash,
 } from '@liveworkspace/index-client';
 
 export function makeItem(i: number, over: Partial<Item> = {}): Item {
@@ -350,6 +358,58 @@ export function createFakeIndex(
       }),
     listPins: (options: { signal?: AbortSignal } = {}) =>
       answer('listPins', [], options.signal, () => ({ pins: pinnedItems() })),
+    // A space's Dashboard (space-dash.ts), worked out from the seeded items and events: the space's live items, never a
+    // link's; the counts, the last changed eight and the newest events of the space's types.
+    spaceDash: (
+      query: { team?: string | null } = {},
+      options: { signal?: AbortSignal } = {},
+    ): Promise<SpaceDash> =>
+      answer('spaceDash', [query], options.signal, () => {
+        const team = query.team ?? null;
+        const now = Date.now();
+        const live = items
+          .filter(
+            (i) =>
+              !i.sharedVia &&
+              i.trashedAt === null &&
+              !i.archivedAt &&
+              (team === null ? i.teamId === null : i.teamId === team),
+          )
+          .sort((a, b) => b.updatedAt - a.updatedAt);
+        const ids = new Set(live.map((i) => i.id));
+        const byId = new Map(live.map((i) => [i.id, i]));
+        const editorOf = (id: string) => {
+          const e = events
+            .filter((x) => x.itemId === id && x.type === 'edited')
+            .sort((a, b) => b.occurredAt - a.occurredAt)[0];
+          return e ? { id: e.actorId, name: e.actorName ?? null } : null;
+        };
+        return {
+          items: spaceDashCount(live.length),
+          added: spaceDashCount(live.filter((i) => i.createdAt >= now - SPACE_DASH_WEEK_MS).length),
+          changed: spaceDashCount(
+            live.filter((i) => i.updatedAt >= now - SPACE_DASH_WEEK_MS).length,
+          ),
+          today: spaceDashCount(live.filter((i) => i.updatedAt >= now - SPACE_DASH_DAY_MS).length),
+          recent: live.slice(0, SPACE_DASH_RECENT_MAX).map((item) => ({
+            item: { ...item },
+            editedAt: item.updatedAt,
+            editor: editorOf(item.id),
+          })),
+          activity: events
+            .filter((e) => e.itemId !== null && ids.has(e.itemId) && isSpaceActivityType(e.type))
+            .sort((a, b) => b.occurredAt - a.occurredAt)
+            .slice(0, SPACE_DASH_ACTIVITY_MAX)
+            .map((e) => ({
+              id: e.id,
+              type: e.type as SpaceActivityType,
+              at: e.occurredAt,
+              editor: e.actorId ? { id: e.actorId, name: e.actorName ?? null } : null,
+              item: { ...byId.get(e.itemId!)! },
+            })),
+        };
+      }),
+
     pinItem: (id: string, replace?: string) =>
       answer('pinItem', replace === undefined ? [id] : [id, replace], undefined, () => {
         find(id);

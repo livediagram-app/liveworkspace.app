@@ -1,28 +1,57 @@
 import { describe, expect, it } from 'vitest';
 import { APPS } from '@liveworkspace/index-client';
-import { explorerPath, sameView, viewFromLocation, type ExplorerView } from './views';
+import {
+  explorerPath,
+  sameView,
+  teamFilesView,
+  viewFromLocation,
+  type ExplorerView,
+} from './views';
 import { FILE_WORDS, kindWords, siteOf } from './words';
 
 describe('a team’s tabs', () => {
-  it('writes a tab other than Files into the address, before the lens', () => {
+  it('writes every tab but the Dashboard into the address, before the lens', () => {
     expect(explorerPath({ kind: 'team', id: 'T1' })).toBe('/explorer/team?id=T1');
+    expect(explorerPath({ kind: 'team', id: 'T1', tab: 'dashboard' })).toBe('/explorer/team?id=T1');
     expect(explorerPath({ kind: 'team', id: 'T1', tab: 'files', q: 'opens-in:plan' })).toBe(
-      '/explorer/team?id=T1&q=opens-in%3Aplan',
+      '/explorer/team?id=T1&tab=files&q=opens-in%3Aplan',
     );
+    expect(explorerPath(teamFilesView('T1'))).toBe('/explorer/team?id=T1&tab=files');
     expect(explorerPath({ kind: 'team', id: 'T1', tab: 'people' })).toBe(
       '/explorer/team?id=T1&tab=people',
     );
+    // People opened at a member (the Dashboard's People); `at` rides People alone.
+    expect(explorerPath({ kind: 'team', id: 'T1', tab: 'people', at: 'm 1' })).toBe(
+      '/explorer/team?id=T1&tab=people&at=m%201',
+    );
+    expect(explorerPath({ kind: 'team', id: 'T1', tab: 'usage', at: 'm1' })).toBe(
+      '/explorer/team?id=T1&tab=usage',
+    );
   });
 
-  it('reads no tab, an unknown tab or an older link’s Library tab as Files', () => {
+  it('reads no tab, an unknown tab or an older link’s Library tab as the Dashboard', () => {
     for (const search of ['id=T1', 'id=T1&tab=nope', 'id=T1&tab=library']) {
       expect(viewFromLocation('/explorer/team', search)).toEqual({ kind: 'team', id: 'T1' });
     }
-    expect(viewFromLocation('/explorer/team', 'id=T1&tab=library&q=x')).toEqual({
+    expect(viewFromLocation('/explorer/team', 'id=T1&tab=files')).toEqual({
       kind: 'team',
       id: 'T1',
+      tab: 'files',
+    });
+    // A lens is the Files list's: an older link with one and no tab is Files.
+    expect(viewFromLocation('/explorer/team', 'id=T1&q=x')).toEqual({
+      kind: 'team',
+      id: 'T1',
+      tab: 'files',
       q: 'x',
     });
+    expect(viewFromLocation('/explorer/team', 'id=T1&tab=people&at=m1')).toEqual({
+      kind: 'team',
+      id: 'T1',
+      tab: 'people',
+      at: 'm1',
+    });
+
     expect(viewFromLocation('/explorer/team', 'id=T1&tab=people')).toEqual({
       kind: 'team',
       id: 'T1',
@@ -128,5 +157,29 @@ describe('words', () => {
 
   it('has a site, with an accent, for every app', () => {
     for (const app of APPS) expect(siteOf(app).id).toBe(`${app}.app`);
+  });
+});
+
+describe('a space’s Dashboard', () => {
+  it('is My Work’s own address, read back as itself', () => {
+    expect(explorerPath({ kind: 'dashboard' })).toBe('/explorer/dashboard');
+    expect(viewFromLocation('/explorer/dashboard')).toEqual({ kind: 'dashboard' });
+  });
+
+  it('opens Assets › Images at a picture, a team’s with its team, and keeps the place without it', () => {
+    expect(explorerPath({ kind: 'gallery', at: 'img 1' })).toBe('/explorer/images?at=img%201');
+    expect(explorerPath({ kind: 'gallery', team: 'T1', at: 'img1' })).toBe(
+      '/explorer/images?team=T1&at=img1',
+    );
+    expect(viewFromLocation('/explorer/images', 'team=T1&at=img1')).toEqual({
+      kind: 'gallery',
+      team: 'T1',
+      at: 'img1',
+    });
+    expect(viewFromLocation('/explorer/images', '')).toEqual({ kind: 'gallery' });
+    expect(sameView({ kind: 'gallery', at: 'img1' }, { kind: 'gallery' })).toBe(true);
+    expect(
+      sameView({ kind: 'team', id: 'T1', tab: 'people', at: 'm1' }, { kind: 'team', id: 'T1' }),
+    ).toBe(true);
   });
 });

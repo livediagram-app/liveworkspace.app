@@ -444,5 +444,5 @@ export function afterFolderDelete(
   const open =
     view.kind === 'folder' ? view.id : view.kind === 'team' ? (view.folderId ?? null) : null;
   if (open === null || !isWithin(byId, open, folder.id)) return null;
-  return folder.teamId ? { kind: 'team', id: folder.teamId } : { kind: 'all' };
+  return folder.teamId ? { kind: 'team', id: folder.teamId, tab: 'files' } : { kind: 'all' };
 }

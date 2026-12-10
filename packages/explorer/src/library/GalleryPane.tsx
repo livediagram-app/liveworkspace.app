@@ -16,6 +16,8 @@ import { PICTURE_GRID } from '../ui/classes';
 import { ImageIcon, UploadIcon } from '../ui/library-icons';
 import { isAbort } from '../data/errors';
 import { useBlobUrl } from './blobs';
+import { forgetGallery, readGallery } from './gallery-cache';
+
 import {
   filterGallery,
   imageName,
@@ -55,34 +57,49 @@ function countOf(usage: GalleryUse[], kindMany: { one: string; many: string }): 
   return `${n} ${n === 1 ? words.one : words.many}`;
 }
 
-/** The gallery's list and usage, read once and again after an upload; nothing is read without a host. */
-export function useGallery(host: GalleryHost | undefined) {
+/** The gallery's list and usage, read once and again after an upload; nothing is read without a host. With `cache`
+ *  (the Library host the page holds and the space's key), the first read takes the last minute's answer the space's
+ *  Dashboard read (./gallery-cache), and a reload or a delete reads afresh. */
+export function useGallery(
+  host: GalleryHost | undefined,
+  cache: { owner: object; space: string } | null = null,
+) {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [version, setVersion] = useState(0);
+  const owner = cache?.owner;
+  const space = cache?.space;
   useEffect(() => {
     if (!host) return;
     const controller = new AbortController();
     const { signal } = controller;
     // A usage read that fails checks nothing: no image reads unused for it.
-    const usage = host.usage?.(signal).catch(() => UNKNOWN_USAGE) ?? UNKNOWN_USAGE;
-    Promise.all([host.list(signal), usage]).then(
-      ([images, usage]) => {
+    const read =
+      owner !== undefined && space !== undefined
+        ? readGallery(owner, space, host, { fresh: version > 0 })
+        : Promise.all([
+            host.list(signal),
+            host.usage?.(signal).catch(() => UNKNOWN_USAGE) ?? UNKNOWN_USAGE,
+          ]).then(([images, usage]) => ({ images, usage }));
+    read.then(
+      ({ images, usage }) => {
         if (signal.aborted) return;
         setLoaded(images === null ? { status: 'off' } : { status: 'ready', images, usage });
       },
       (e: unknown) => {
-        if (!isAbort(e)) setLoaded({ status: 'failed' });
+        if (!isAbort(e) && !signal.aborted) setLoaded({ status: 'failed' });
       },
     );
     return () => controller.abort();
-  }, [host, version]);
+  }, [host, version, owner, space]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const drop = useCallback(
-    (id: string) =>
+    (id: string) => {
+      if (owner !== undefined && space !== undefined) forgetGallery(owner, space);
       setLoaded((l) =>
         l.status === 'ready' ? { ...l, images: l.images.filter((i) => i.id !== id) } : l,
-      ),
-    [],
+      );
+    },
+    [owner, space],
   );
   return { loaded, reload, drop };
 }

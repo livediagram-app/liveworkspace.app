@@ -124,8 +124,9 @@ sent.
 The one Explorer lives on liveworkspace.app ([site.md](../010-site/site.md#the-explorer-explorer)), so the events
 each app's own Explorer used to send now come from there: Home's first run, Home's picks (a card opened from Most
 Used or Recent, or See More followed: `Home·Selected·MostUsed` / `Recent` / `SeeMore`, which were
-`JumpBackIn.MostUsed` / `.Recent` / `.SeeMore` before November 2026; each app's Opened from Home chart reads both
-names, `apps/site/app/telemetry/_shared/home-picks.ts`; an editor's own workbench frame reports the same picks
+`JumpBackIn.MostUsed` / `.Recent` / `.SeeMore` before November 2026, and a space's Dashboard's picks,
+`Dashboard.Recent` / `.Images` / `.People` / `.Activity` / `.Stat` / `.Heading`; each app's Opened from Home chart reads
+them all, `apps/site/app/telemetry/_shared/home-picks.ts`; an editor's own workbench frame reports the same picks
 from its Explorer, through `onHome` in `app/embed/workbench/ExplorerHost.tsx`, so a pick is counted by the one
 Explorer it was made in and never twice), the
 filter lens, the Inbox, the List / Card / Details toggle, Home's banner closed and its Try Again
@@ -175,7 +176,8 @@ the app's to report, so each change is counted once.
 - **What it may send.** The Explorer's events, each with its closed set of type tokens:
   `EXPLORER_TELEMETRY_EVENTS` in `packages/telemetry/src/explorer-events.ts`, and in an app's name
   that app's settings events. The site's emitter (`apps/site/lib/explorer/telemetry.ts`) drops any
-  other Explorer event before it is kept, and the ingest takes a batch from liveworkspace.app's origin
+  other Explorer event before it is kept (the list and the batching engine load with the first event that may go
+  out, and an event tracked before they land waits to be checked, never sent unchecked), and the ingest takes a batch from liveworkspace.app's origin
   (`PLATFORM_TELEMETRY_ORIGINS`) only for these events, in an app's name (and in that app's
   vocabulary) or, for the Explorer's and a shared switch's, in its own. No app's page or Worker key can speak for
   `liveworkspace.app`.

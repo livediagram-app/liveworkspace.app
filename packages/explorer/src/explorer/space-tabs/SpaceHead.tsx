@@ -1,15 +1,16 @@
 'use client';
 
 // The head of a space's page without a team's own header (liveworkspace/docs/specs/004-index/one-explorer.md "A
-// space's tabs"): the space's disc, name and one line, then its Files, Assets (where the host keeps any) and Trash
-// tabs, and My Work's Usage with Pro on. From its own chunk (lazy.ts), with the tab bar and its Trash target.
+// space's tabs"): the space's disc, name and one line, then My Work's Dashboard, its Files, Assets (where the host
+// keeps any) and Trash tabs, and My Work's Usage with Pro on. From its own chunk (lazy.ts), with the tab bar and its
+// Trash target.
 
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MUTED } from '../../ui/classes';
 import { isMyWork, type SpaceTab } from './space';
 import { SpaceTabs } from './SpaceTabs';
-import { useAssetKinds, useFilesCount, useSpaceTabNav } from './hooks';
+import { dashboardViewOf, useAssetKinds, useFilesCount, useSpaceTabNav } from './hooks';
 import { useOwnUsage } from './own-usage';
 
 export const TONES = {
@@ -45,7 +46,10 @@ export function SpaceHead({
   const usage = useOwnUsage();
   const ownUsage = isMyWork(space) && ((usage !== null && usage !== 'loading') || tab === 'usage');
   const tabs: SpaceTab[] = [
+    // My Work's first tab, the one it opens on (a team's, while accounts can't be asked); Offline has none.
+    ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
     'files',
+
     ...(kinds.length > 0 ? (['assets'] as const) : []),
     'trash',
     ...(ownUsage ? (['usage'] as const) : []),

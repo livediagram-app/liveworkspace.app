@@ -34,6 +34,7 @@ import {
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
   ShapeLibrariesView,
+  SpaceDashboard,
   WalkthroughsView,
 } from './lazy-panes';
 import { ItemsPane } from './ItemsPane';
@@ -417,6 +418,21 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return <InvitesPane />;
     case 'usage':
       return <OwnUsagePane />;
+    // A space's Dashboard (one-explorer.md "A space's Dashboard"): My Work's, and a team's at its own address. A team's
+    // People, Brand, Usage and Audit Log are drawn by its page; the Dashboard stands as its content, so a tab the reader
+    // can't see (Usage with Pro off, the Audit Log for a Member) lands on it.
+    case 'dashboard':
+    case 'team': {
+      if (view.kind === 'team' && (view.folderId || view.tab === 'files'))
+        return <ItemsPane view={view} />;
+      const team = view.kind === 'team' ? view.id : null;
+      return (
+        <SpacePage space={{ team }} tab={(view.kind === 'team' && view.tab) || 'dashboard'}>
+          <SpaceDashboard team={team} />
+        </SpacePage>
+      );
+    }
+
     // A space's Assets tab, one kind at a time, and Offline's own tabs (one-explorer.md "A space's tabs"): the space's
     // page around them. My Work's and a team's Files and Trash draw theirs in ItemsPane, which counts the list.
     case 'gallery':
@@ -426,7 +442,7 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return (
         <SpacePage space={{ team }} tab="assets">
           {view.kind === 'gallery' ? (
-            <GalleryView team={team} />
+            <GalleryView team={team} at={view.at ?? null} />
           ) : view.kind === 'shape-libraries' ? (
             <ShapeLibrariesView team={team} />
           ) : (

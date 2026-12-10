@@ -104,7 +104,7 @@ export function useItemBits(item: ShownItem) {
           ? { kind: 'team', id: placeTeam, folderId: placeFolderId }
           : { kind: 'folder', id: placeFolderId },
       );
-    else navigate(placeTeam ? { kind: 'team', id: placeTeam } : { kind: 'all' });
+    else navigate(placeTeam ? { kind: 'team', id: placeTeam, tab: 'files' } : { kind: 'all' });
   }, [navigate, placeFolderId, placeTeam, archived]);
   const place: ItemPlace | null = useMemo(
     () => (placeLabel ? { label: placeLabel, open } : null),

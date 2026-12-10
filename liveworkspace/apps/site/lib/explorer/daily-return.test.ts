@@ -29,6 +29,7 @@ beforeEach(async () => {
   host.app = 'liveplanner';
   vi.resetModules();
   telemetry = await import('./telemetry');
+  await telemetry.loadExplorerTelemetry();
   dailyReturn = await import('./daily-return');
   telemetry.setExplorerConsent(true);
 });
