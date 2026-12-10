@@ -661,7 +661,10 @@ built once here. It is shown here and, through each switched-on app's router, at
   them, **More**: **All Results for “<words>”** (the Search results page, every match, its filter chips beside it)
   and, on a list that takes a filter (My Work, a folder, a team, Recent, Shared With Me, Offline, Search results),
   **Filter This List by “<words>”**, which narrows the list on screen as the header's field used to; filter tokens
-  (`made-by:ai edited:7d`) typed there are read the same way. So nothing the inline search did is lost.
+  (`made-by:ai edited:7d`) typed there are read the same way. So nothing the inline search did is lost. The panel
+  has the **Ask AI** mode every search panel has (Tab with words typed, the Ask AI row, a toggle on a touch screen;
+  [ask.md](../020-ask/ask.md) "Ask from Search"), asking the page's app's Ask route, else livedocuments' (liveknowledge's Explorer too: it has no such route), with the
+  workspace token, for a signed-in account.
 - **Links.** Each item opens in its own app, at the address the sites registry (`APP_ITEMS`) gives: its base
   URL, item path and share path. **New** goes to the app's new-item route, with the folder or team it was made
   from. Help links go to the app's help centre.

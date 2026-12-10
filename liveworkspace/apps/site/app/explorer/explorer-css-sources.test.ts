@@ -8,7 +8,10 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(new URL('./explorer.css', import.meta.url), 'utf8');
 
 describe('explorer.css sources', () => {
-  it.each(['packages/settings-ui/src', 'packages/brand/src'])('scans %s', (dir) => {
-    expect(css).toContain(`@source '../../../../../${dir}';`);
-  });
+  it.each(['packages/settings-ui/src', 'packages/brand/src', 'packages/ask/src/search'])(
+    'scans %s',
+    (dir) => {
+      expect(css).toContain(`@source '../../../../../${dir}';`);
+    },
+  );
 });

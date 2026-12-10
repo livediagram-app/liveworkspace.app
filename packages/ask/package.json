@@ -14,7 +14,9 @@
     "./citation-chip": "./src/ui/CitationChip.tsx",
     "./composer": "./src/ui/composer.ts",
     "./ai-turns": "./src/ui/ai-turns.ts",
-    "./ai-turn-views": "./src/ui/ai-turn-views.ts"
+    "./ai-turn-views": "./src/ui/ai-turn-views.ts",
+    "./search-ask": "./src/search/index.ts",
+    "./ask-client": "./src/ui/ask-client.ts"
   },
   "scripts": {
     "lint": "oxlint",

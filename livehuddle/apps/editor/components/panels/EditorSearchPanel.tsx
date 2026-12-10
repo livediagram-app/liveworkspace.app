@@ -47,6 +47,7 @@ export function EditorSearchPanel() {
     addImage,
     setSearchOpen,
     openSettingsAt,
+    accountUserId,
   } = useEditorContext();
   const { commandItems, runCommand } = useEditorCommands(searchOpen);
   const tileActions = useEditorTileActions();
@@ -125,6 +126,8 @@ export function EditorSearchPanel() {
       commandItems={commandItems}
       onRunCommand={runCommand}
       workspace={WORKSPACE}
+      // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): asked as the signed-in account.
+      askAi={{ accountId: accountUserId ?? null }}
       onSelectWorkspaceItem={(item) => {
         // One of this app's opens here, as a pick from its own lists does; another app's opens in that app.
         if (item.app === 'livehuddle') openDocument(item.id, item.sharedVia ?? undefined);
