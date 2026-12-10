@@ -23,6 +23,7 @@ describe('pageDeckControls', () => {
     setSlideNoteCards: vi.fn(),
     flushDeckSave: vi.fn(),
     start: vi.fn(async () => {}),
+    adoptSlideDetails: vi.fn(),
   };
 
   it('is absent for someone who cannot change the deck', () => {
@@ -53,6 +54,9 @@ describe('pageDeckControls', () => {
     expect(verbs.setSlideNoteCards).toHaveBeenCalledWith('s1', cards);
     c.flushNotes();
     expect(verbs.flushDeckSave).toHaveBeenCalledTimes(1);
+    const details = [{ pageId: 'p1', notes: 'Welcome.' }];
+    c.adoptNotes(details);
+    expect(verbs.adoptSlideDetails).toHaveBeenCalledWith(details);
   });
 
   it('presents from a slide, counted before the show starts', () => {

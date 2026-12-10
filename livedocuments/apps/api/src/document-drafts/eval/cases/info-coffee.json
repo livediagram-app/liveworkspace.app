@@ -1,0 +1,27 @@
+{
+  "id": "info-coffee",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "An infographic about coffee: how much the world drinks, instant against filter, and some myths.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"The World of Coffee\", \"summary\": \"How we drink it, and what is true\", \"style\": \"editorial\", \"rows\": [{\"title\": \"Cups a day\", \"points\": [\"2 billion\"]}, {\"title\": \"Instant or filter?\", \"points\": [\"Compare\"]}, {\"title\": \"Coffee myths and facts\", \"points\": [\"Four myths\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"big-number\"}",
+        "{\"figures\": [\"2bn\"], \"title\": \"cups of coffee drunk around the world every day\", \"body\": [\"Coffee is the world’s favourite hot drink after tea.\", \"Source: international coffee trade figures, 2025.\"]}"
+      ],
+      [
+        "{\"layout\": \"comparison\"}",
+        "{\"title\": \"Instant or filter?\", \"subtitle\": \"Two ways to a morning cup.\", \"body\": [\"Instant\", \"Ready in seconds\", \"Lasts for months\", \"Milder taste\", \"Filter\", \"Takes five minutes\", \"Best within weeks\", \"Fuller taste\", \"Instant wins on speed; filter wins on flavour.\"]}"
+      ],
+      [
+        "{\"layout\": \"explain-myths-facts\"}",
+        "{\"title\": \"Coffee: myths and facts\", \"subtitle\": \"What the research says.\", \"body\": [\"Myth\", \"Fact\", \"Coffee dehydrates you.\", \"A cup counts towards your daily water.\", \"Dark roast is stronger.\", \"Light roast holds a little more caffeine.\", \"Coffee stunts growth.\", \"No study has found that it does.\", \"Decaf has no caffeine.\", \"It still has a small amount.\", \"Source: national health service guidance.\"]}"
+      ]
+    ]
+  }
+}

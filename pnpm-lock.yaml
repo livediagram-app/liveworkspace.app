@@ -2725,6 +2725,9 @@ importers:
       '@livedocuments/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
+      '@livedocuments/diagram-lint':
+        specifier: workspace:*
+        version: link:../../packages/diagram-lint
       '@livedocuments/document':
         specifier: workspace:*
         version: link:../../packages/document

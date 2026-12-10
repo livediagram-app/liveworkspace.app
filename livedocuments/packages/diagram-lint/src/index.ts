@@ -9,3 +9,4 @@ export {
 } from '@liveworkspace/diagram-lint/format';
 export { consoleLintLogger, type LintLogger } from '@liveworkspace/diagram-lint/log';
 export * from '@liveworkspace/diagram-lint/constants';
+export { draftedFindings, drawnPx, FIT_MIN_PX, fitDraftedTexts, fitElement } from './fit-texts';

@@ -1,0 +1,31 @@
+{
+  "id": "slide-book-club",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "Four slides to open our book club discussion of a novel about a lighthouse keeper.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"The Keeper\", \"summary\": \"Book club, November\", \"style\": \"editorial\", \"rows\": [{\"title\": \"The Keeper\", \"points\": [\"Book club, November\"]}, {\"title\": \"Three themes\", \"points\": [\"Solitude\", \"Duty\", \"The sea\"]}, {\"title\": \"The line everyone quoted\", \"points\": [\"A favourite quote\"]}, {\"title\": \"Over to you\", \"points\": [\"Discussion\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-title\"}",
+        "{\"title\": \"The Keeper\", \"subtitle\": \"Book club discussion\", \"body[0]\": \"November meeting\", \"notes\": \"Welcome back. Tonight we discuss The Keeper, our longest book this year.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-three-points\"}",
+        "{\"title\": \"Three themes\", \"body\": [\"Solitude\", \"A life measured by the light.\", \"Duty\", \"Keeping the lamp lit, whatever happens.\", \"The sea\", \"Both the danger and the company.\"], \"notes\": \"Three themes came up in almost every message this month. Let us take them in turn.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-statement\"}",
+        "{\"title\": \"The light was never for him, and he knew it.\", \"subtitle\": \"The line most of us underlined.\", \"notes\": \"Several of you quoted this line. Why do you think it stayed with us?\"}"
+      ],
+      [
+        "{\"layout\": \"slide-questions\"}",
+        "{\"title\": \"Over to you\", \"subtitle\": \"What will you remember from this book?\", \"notes\": \"Over to you. Who wants to start?\"}"
+      ]
+    ]
+  }
+}

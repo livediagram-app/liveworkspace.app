@@ -5,7 +5,7 @@
 // draft made into the page through the page edits of the view as it is then (its newest render, so a peer's edit
 // meanwhile is built on), Contents told a page is coming so it marks it here, and a toast saying what was made. The
 // agents' engine the page is made through loads with the dialog, never with the editor.
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PageKind } from '@livedocuments/document';
 import { useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
@@ -21,12 +21,19 @@ export function DescribePageHost({
   kind,
   view,
   contents,
+  switcher,
+  after,
   onClose,
   onMade,
 }: {
   kind: PageKind;
   view: PagesModeView;
-  contents: PageContents;
+  // Contents, when it opened from its foot: told the page is coming, which goes after its page here.
+  contents?: PageContents;
+  // The One Slide / Whole Deck switch, under the title.
+  switcher?: ReactNode;
+  // The page the new one goes after, when the opener names it (a sign-in's return).
+  after?: string;
   onClose: () => void;
   // Once the page is made: the phone's Contents sheet, which holds this dialog, closes so the page is seen.
   onMade?: () => void;
@@ -66,12 +73,12 @@ export function DescribePageHost({
     const { view: now, contents: list } = latest.current;
     const add = now.edit?.addDraftedPage;
     if (!add) return false;
-    list.expectAdded();
-    if (!add(draft, ops, list.current ?? undefined)) return false;
+    list?.expectAdded();
+    if (!add(draft, ops, after ?? list?.current ?? undefined)) return false;
     toast.success(DESCRIBE_PAGE_WORDS[kind].made(draft.kind === 'layout' ? draft.label : null));
     onMade?.();
     return true;
   };
 
-  return <DescribePageDialog kind={kind} make={make} onClose={onClose} />;
+  return <DescribePageDialog kind={kind} make={make} onClose={onClose} switcher={switcher} />;
 }

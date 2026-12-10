@@ -1,0 +1,40 @@
+{
+  "id": "slide-security",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "Short security awareness training for office staff: phishing, passwords and what to do when something looks wrong.",
+    "pages": null,
+    "tone": "friendly"
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Stay Safe Online\", \"summary\": \"Ten minutes on phishing and passwords\", \"style\": \"teaching\", \"rows\": [{\"title\": \"Would you click this link?\", \"points\": [\"Opening question\"]}, {\"title\": \"Most breaches start with one email\", \"points\": [\"Phishing is the top cause\"]}, {\"title\": \"Four habits that protect you\", \"points\": [\"Check sender\", \"Long passwords\", \"Two-factor\", \"Report it\"]}, {\"title\": \"Real email or phishing?\", \"points\": [\"Signs of each\"]}, {\"title\": \"If in doubt, report it\", \"points\": [\"Why reporting matters\"]}, {\"title\": \"Questions?\", \"points\": [\"Security team contact\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-question\"}",
+        "{\"title\": \"Would you click this link?\", \"subtitle\": \"Keep your answer in mind for the next ten minutes.\", \"body[0]\": \"BEFORE WE START\", \"notes\": \"Picture an email from your bank asking you to confirm a payment. Would you click? Most of us have.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-statement\"}",
+        "{\"title\": \"Most breaches start with one email.\", \"subtitle\": \"And one person who clicked.\", \"notes\": \"Attackers rarely break in through clever code. They ask someone to open the door for them.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-four-ideas\"}",
+        "{\"title\": \"Four habits that protect you\", \"body\": [\"Check the sender\", \"Look at the address, not the name.\", \"Use long passwords\", \"Four random words beat symbols.\", \"Turn on two-factor\", \"A code on your phone stops thieves.\", \"Report it\", \"Forward anything odd to security.\"], \"notes\": \"Four habits cover most of the risk. None of them takes more than a minute.\"}"
+      ],
+      [
+        "{\"layout\": \"comparison\"}",
+        "{\"title\": \"Real email or phishing?\", \"subtitle\": \"What to look for before you click.\", \"body\": [\"Real\", \"Uses your name\", \"Links to our own site\", \"No rush to act\", \"Phishing\", \"Dear customer\", \"Links that look slightly off\", \"Act now or lose access\", \"When it pushes you to hurry, slow down.\"], \"notes\": \"Here are the signs side by side. Urgency and odd links are the biggest tells.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-takeaway\"}",
+        "{\"title\": \"If in doubt, report it.\", \"body\": [\"REMEMBER\", \"Why it matters\"], \"bullets\": [\"We block it for everyone\", \"You will never be blamed\", \"It takes ten seconds\"], \"notes\": \"Reporting is never a nuisance. One report can protect the whole company within minutes.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-questions\"}",
+        "{\"title\": \"Questions?\", \"subtitle\": \"Or ask later: security@example.com\", \"notes\": \"That is it. Ask now, or send questions to the security team any time.\"}"
+      ]
+    ]
+  }
+}

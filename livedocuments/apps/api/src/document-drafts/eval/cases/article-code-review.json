@@ -1,0 +1,24 @@
+{
+  "id": "article-code-review",
+  "kind": "article",
+  "source": "described",
+  "input": {
+    "prompt": "An internal engineering article on how we do code review.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"How We Review Code\", \"summary\": \"Fast, kind and thorough\", \"style\": \"technical\", \"rows\": [{\"title\": \"Why we review\", \"points\": [\"Shared ownership\", \"Catch bugs early\"]}, {\"title\": \"What a good review looks like\", \"points\": [\"Small changes\", \"Clear comments\", \"Within a day\"]}, {\"title\": \"Being reviewed\", \"points\": [\"Explain the why\", \"Ask for what you need\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"Every change is reviewed by someone other than its author. Review spreads knowledge across the team, so no part of the code belongs to one person, and it catches mistakes while they are still cheap to fix.\"}"
+      ],
+      [
+        "{\"markdown\": \"Good reviews start with small changes: a few hundred lines at most. Comment on the code, never the person, and say whether each comment is a request or a suggestion.\\n\\n- Review within one working day\\n- Approve when it is good enough, not perfect\\n- Talk in person when a thread gets long\"}"
+      ],
+      [
+        "{\"markdown\": \"When you ask for a review, explain why the change is needed and what you would like checked. Point out the risky parts. Thank your reviewer, and treat their comments as help, not judgement.\"}"
+      ]
+    ]
+  }
+}

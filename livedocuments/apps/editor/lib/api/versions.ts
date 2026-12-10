@@ -133,3 +133,17 @@ export async function apiCopyVersion(
   });
   return (await expectOk<VersionCopyResponse>(res, 'copy version', expected)).tab;
 }
+
+// Before an AI edit (version-history.md "API"): the tab as stored kept as an agent version, just before Describe a
+// Document's pages land. Whether one was kept (none within a burst). Signed in only, as the build is.
+export async function apiBeforeAiEdit(
+  who: Who,
+  documentId: string,
+  tabId: string,
+): Promise<boolean> {
+  const res = await apiFetch(`${versionsUrl(documentId, tabId)}/before-ai`, {
+    method: 'POST',
+    headers: await headers(who),
+  });
+  return (await expectOk<{ kept: boolean }>(res, 'keep before an AI edit', expected)).kept;
+}

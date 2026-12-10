@@ -34,6 +34,20 @@ function cardCuts(card: ShapeElement): { line: 'title' | 'subtitle'; width: numb
   });
 }
 
+/** How many lines a box's label wraps to and how many its box holds, at the size it draws (the fit's measure too,
+ *  fit-texts.ts). */
+export function labelLinesOf(
+  box: Parameters<typeof labelRoom>[0] & { textSize?: unknown; type: string },
+  label: string,
+): { px: number; lines: number; holds: number } {
+  // A re-fitted shape's label draws at its scale (docs/specs/007-editor/pages-mode.md "Sizes").
+  const px = fontSizeFor(box.textSize, box.type === 'sticky') * labelTextScale(box);
+  const room = labelRoom(box);
+  const lines = wrapLabel(label, room.width, estimatedLabelMeasure(px), true).length;
+  const holds = Math.max(1, Math.floor(room.height / (px * LABEL_LINE_HEIGHT)));
+  return { px, lines, holds };
+}
+
 export const labelOverflow: Check = (ctx) =>
   ctx.boxes.flatMap((box) => {
     if (box.type === 'shape' && box.shape === 'card') {
@@ -54,11 +68,7 @@ export const labelOverflow: Check = (ctx) =>
     const label: unknown = Reflect.get(box, 'label');
     if (typeof label !== 'string' || label.trim() === '') return [];
     if (box.textSize === 'scale' || !drawsStandardLabel(box)) return [];
-    // A re-fitted shape's label draws at its scale (docs/specs/007-editor/pages-mode.md "Sizes").
-    const px = fontSizeFor(box.textSize, box.type === 'sticky') * labelTextScale(box);
-    const room = labelRoom(box);
-    const lines = wrapLabel(label, room.width, estimatedLabelMeasure(px), true).length;
-    const holds = Math.max(1, Math.floor(room.height / (px * LABEL_LINE_HEIGHT)));
+    const { px, lines, holds } = labelLinesOf(box, label);
     if (lines <= holds) return [];
     const ref = refOf(ctx, box.id);
     // Bigger than Small (a preset or an exact px), so dropping to Small is a fix worth offering.

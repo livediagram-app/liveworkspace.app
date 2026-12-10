@@ -1,0 +1,23 @@
+{
+  "id": "info-remote-work",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "One-page infographic: should our team go remote-first? Pros, cons and common questions.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Remote-First?\", \"summary\": \"Weighing up the move\", \"style\": \"strategy\", \"rows\": [{\"title\": \"Pros and cons\", \"points\": [\"Four each\"]}, {\"title\": \"Questions and answers\", \"points\": [\"Four common questions\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"pros-cons\"}",
+        "{\"title\": \"Should we go remote-first?\", \"subtitle\": \"What we gain and what we give up.\", \"body\": [\"Pros\", \"No commute\", \"Hire from anywhere\", \"Quiet time to focus\", \"Lower office costs\", \"Cons\", \"Fewer chance chats\", \"Harder onboarding\", \"Time zones to juggle\", \"Home set-up costs\", \"The gains outweigh the costs if we meet in person each quarter.\"]}"
+      ],
+      [
+        "{\"layout\": \"questions\"}",
+        "{\"title\": \"Questions and answers\", \"body\": [\"Will we still meet?\", \"Yes: a team week every quarter.\", \"Who pays for a desk?\", \"We give everyone a home office budget.\", \"What about new starters?\", \"They get a buddy and a first week in person.\", \"Can I still use the office?\", \"Yes, it stays open three days a week.\"]}"
+      ]
+    ]
+  }
+}

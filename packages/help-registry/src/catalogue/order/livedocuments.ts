@@ -121,6 +121,7 @@ export const ORDER: readonly string[] = [
   'canvas/templates',
   'pages/working-with-pages',
   'pages/describe-a-page',
+  'pages/describe-a-document',
   'pages/rewrite-with-ai',
   'pages/infographic-layouts',
   'pages/articles',

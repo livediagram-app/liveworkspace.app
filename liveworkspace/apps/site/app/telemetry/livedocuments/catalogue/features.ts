@@ -714,6 +714,20 @@ export const PAGES_DESCRIBED = chart(
   { types: ['PageDescribed'] },
 );
 
+export const DESCRIBE_DOCUMENT_OPENED = opened(
+  'Describe a Document Opened',
+  "Describe opened on a whole deck, article or infographic: from the dialog's switch, or a Describe It tile on the start.",
+  (t) => t === 'DescribeDocument' || t === 'DescribeDocumentStart',
+);
+
+export const DOCUMENTS_DESCRIBED = chart(
+  'Tab',
+  'Changed',
+  'Documents Made by AI',
+  'A whole deck, article or infographic AI made from a description in Describe a Document, added to the tab.',
+  { types: ['DocumentDescribed'] },
+);
+
 // AI on selected text (livedocuments docs/specs/007-editor/ai-text-actions.md "Telemetry"): the AI menu opened on a
 // formatting bar, and each suggestion accepted, by the action asked for.
 export const AI_TEXT_MENU_OPENED = opened(
@@ -848,6 +862,8 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     DESCRIBE_PAGE_OPENED,
     PAGES_DESCRIBED,
+    DESCRIBE_DOCUMENT_OPENED,
+    DOCUMENTS_DESCRIBED,
     AI_TEXT_MENU_OPENED,
     AI_TEXT_ACCEPTED,
     SETTINGS_CATEGORIES_VISITED,

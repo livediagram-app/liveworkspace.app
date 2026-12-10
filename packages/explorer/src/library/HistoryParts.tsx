@@ -130,8 +130,8 @@ export function SummaryStrip({
                 {people.slice(0, PEOPLE_SHOWN).map((e) => {
                   const name = viewerId && e.actorId === viewerId ? 'You' : personName(e);
                   return (
-                    <Tooltip label={name}>
-                      <span key={e.actorId} className="relative flex hover:z-10">
+                    <Tooltip key={e.actorId} label={name}>
+                      <span className="relative flex hover:z-10">
                         <PersonAvatar event={e} viewerId={viewerId} size={26} ring />
                         <span className="sr-only">{name}</span>
                       </span>

@@ -153,6 +153,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone added an AI key of their own in Settings › AI after opening it from an AI feature on built-in AI.',
   'UI|Used|AskAi': 'Someone asked Ask AI a question about the open document.',
   'UI|Opened|DescribePage': 'Someone opened Describe a Page, the AI button by Add Page.',
+  'UI|Opened|DescribeDocument':
+    'Someone opened Describe on a whole deck, article or infographic, from the AI button by Add Page.',
+  'UI|Opened|DescribeDocumentStart':
+    'Someone chose a Describe It tile on the start, to have AI make a whole deck, article or infographic.',
   'UI|Opened|AiTextMenu':
     'Someone opened AI on selected text, the AI button on a formatting bar, to rewrite, shorten, expand, fix or translate words.',
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
@@ -413,6 +417,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone accepted words AI changed as they asked in their own words.',
   'Tab|Changed|PageDescribed':
     'Someone added a page AI made from their description, in Describe a Page.',
+  'Tab|Changed|DocumentDescribed':
+    'Someone added every page of a deck, article or infographic AI made from their description, in Describe a Document.',
   'Tab|Changed|PageAddedLikeLast':
     'Someone added another page like the last one, with the + after the pages.',
   'Tab|Changed|PagesStacked':

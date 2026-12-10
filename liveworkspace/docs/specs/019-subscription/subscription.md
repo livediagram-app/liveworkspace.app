@@ -204,6 +204,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | Ask AI in any app's Tools (built-in)                   | 1                    | 24,000 characters of passages read, 2,000 written   |
 | Send to Knowledge Base: a selection's summary          | 1                    | 12,000 characters of items read, 1,500 written      |
 | livedocuments: Describe a Page (built-in)              | 1                    | three asks at most, 2,000 tokens written each       |
+| livedocuments: Describe a Document (built-in)          | 1 a step             | a step: the outline, a row again, or one page       |
 | livedocuments: AI on selected text (built-in)          | 1                    | two asks at most, 4,000 tokens written each         |
 | livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 
@@ -219,7 +220,9 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
   refuses the summary rather than lend it ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)).
   livedocuments' Describe a Page is paid the same way, after its words are in hand
   ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)), and so is
-  livediagram's Draw with AI, once a draft has passed its quality gate
+  each step of Describe a Document
+  ([describe-a-document.md](../../../../livedocuments/docs/specs/007-editor/describe-a-document.md#which-ai-makes-it-and-what-it-costs))
+  and livediagram's Draw with AI, once a draft has passed its quality gate
   ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
 - **Ask AI** (owner's open choice, decided 2026-11-23 in Work Tracker 1391; the owner may overturn it) costs 1
   credit, as liveknowledge's Ask does: on built-in AI the model writes at most 2,000 tokens (`BUILT_IN_MAX_TOKENS`

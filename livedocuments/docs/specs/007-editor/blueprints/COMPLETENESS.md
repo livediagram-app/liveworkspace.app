@@ -151,6 +151,20 @@
 - [x] Constants and configuration
 - [x] Defaults ledger
 
+## describe-a-document
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+
 ## ai-text-actions
 
 - [x] Domain and naming

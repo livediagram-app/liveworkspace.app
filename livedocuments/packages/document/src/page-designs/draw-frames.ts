@@ -1,7 +1,8 @@
 // The Frames family (docs/specs/011-theme/page-designs.md "The catalogue"): decoration held to the page's edges and
 // corners, leaving its whole middle to the content. Pure.
 import { mixHex } from '@liveworkspace/model-core/color-wash';
-import { between, n, unit, type Drawer } from './draw-kit';
+import { PAGE_MARGIN_FRACTION } from '../page-layout';
+import { between, n, unit, type DrawCtx, type Drawer } from './draw-kit';
 
 // Corner Accents: brackets, arcs or triangles in two opposite corners.
 const cornerAccents: Drawer = (c) => {
@@ -70,21 +71,34 @@ const edgeBands: Drawer = (c) => {
 };
 
 // Side Rail: a slim rail down one side, a fine line beside it and markers along it.
+/** Where Side Rail draws, kept inside the page's margin (PAGE_MARGIN_FRACTION of the short side, where every
+ *  layout's content starts) at any scale, so headings, bullets and icons never sit on the line or its markers: the
+ *  rail's width, the line's distance from the edge, and the markers' radii. Exported for its test. */
+export function sideRailGeometry(c: Pick<DrawCtx, 'w' | 'h' | 't'>) {
+  const u = unit(c);
+  const m = Math.min(c.w, c.h) * PAGE_MARGIN_FRACTION;
+  const railW = Math.min(u * 4.5, m * 0.45);
+  const lineX = Math.min(railW + u * 2, m * 0.72);
+  const lead = Math.min(u, m * 0.12);
+  const mark = Math.min(u * 0.55, m * 0.07);
+  return { margin: m, railW, lineX, lead, mark };
+}
+
 const sideRail: Drawer = (c) => {
   const u = unit(c);
   const right = c.t.variant === 'right';
-  const railW = u * 4.5;
-  const x = right ? c.w - railW : 0;
-  const lineX = right ? c.w - railW - u * 2 : railW + u * 2;
+  const g = sideRailGeometry(c);
+  const x = right ? c.w - g.railW : 0;
+  const lineX = right ? c.w - g.lineX : g.lineX;
   const marks = Array.from({ length: 5 }, (_, i) => {
     const y = c.h * (0.18 + i * 0.16) + between(c.rnd, -u, u);
-    return `<circle cx="${n(lineX)}" cy="${n(y)}" r="${n(u * (i === 0 ? 1 : 0.55))}" fill="${i === 0 ? c.p.b : c.p.ink}" fill-opacity="${i === 0 ? 0.95 : 0.4}"/>`;
+    return `<circle cx="${n(lineX)}" cy="${n(y)}" r="${n(i === 0 ? g.lead : g.mark)}" fill="${i === 0 ? c.p.b : c.p.ink}" fill-opacity="${i === 0 ? 0.95 : 0.4}"/>`;
   }).join('');
   return [
     {
       svg:
-        `<rect x="${n(x)}" width="${n(railW)}" height="${n(c.h)}" fill="${c.p.a}" fill-opacity="0.9"/>` +
-        `<rect x="${n(x)}" y="${n(c.h * 0.12)}" width="${n(railW)}" height="${n(c.h * 0.1)}" fill="${c.p.b}" fill-opacity="0.9"/>` +
+        `<rect x="${n(x)}" width="${n(g.railW)}" height="${n(c.h)}" fill="${c.p.a}" fill-opacity="0.9"/>` +
+        `<rect x="${n(x)}" y="${n(c.h * 0.12)}" width="${n(g.railW)}" height="${n(c.h * 0.1)}" fill="${c.p.b}" fill-opacity="0.9"/>` +
         `<path d="M${n(lineX)} 0V${n(c.h)}" stroke="${c.p.ink}" stroke-opacity="0.2" stroke-width="1"/>` +
         marks,
     },
