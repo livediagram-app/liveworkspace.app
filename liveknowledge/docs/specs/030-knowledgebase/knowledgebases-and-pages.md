@@ -146,7 +146,10 @@ Web](publishing.md)): its "public site", never its "Public".
 - A row shows a Review Due pill at its right when its page is due; no Verified tick (owner 2026-11-21). The state is part of the row's name for a screen reader.
 - **Search** stands at the sidebar's head, beside the knowledgebase's name ([Search and Ask](search-and-ask.md); [The sidebar's views](sidebar-views.md) "The switch").
 - **Duplicate** copies the page beside it, under the same parent, without its subpages.
-- **Copy Link** copies the page's address: the knowledgebase's, with the page in its fragment (`#t=<page>`).
+- **Copy Link** copies the page's address: the knowledgebase's, with the page in its fragment (`#t=<page>`). The
+  open knowledgebase follows that fragment whenever it changes, not only when it loads: a page's address pasted into
+  the same browser tab, a plain link to it, or the browser's Back and Forward over such addresses open the page it
+  names (as a press on its row does), so the address and the page shown never disagree.
 - **Delete** moves the page and its subpages to the knowledgebase's [Trash](#the-page-trash) at once, and
   a toast names the count ("Moved “Release Process” and 3 subpages to the Trash.") with **Undo**, which puts them back
   in their places in the tree and reopens the page that was open ([Undo, not

@@ -17,6 +17,7 @@ import { PageTreeSidebar } from './PageTreeSidebar';
 import { PAGE_TREE_RAIL_WIDTH } from './page-tree-view';
 import { usePageTreeWidth } from './page-tree-width';
 import { usePageTreeModel } from './usePageTreeModel';
+import { useFollowAddressPage } from './useFollowAddressPage';
 import { KnowledgebaseMenu } from '@/components/knowledge-menu/KnowledgebaseMenu';
 import { usePageTrashSync } from '@/components/page-trash/usePageTrash';
 import { PageTrashHost } from '@/components/page-trash/PageTrashDialog';
@@ -32,6 +33,7 @@ function PageTreeSidebarHost(props: {
   joined: boolean;
 }) {
   const { connectDialog, ...model } = usePageTreeModel();
+  useFollowAddressPage();
   // The knowledgebase's page Trash (knowledgebases-and-pages.md "The page Trash"): its row in the tree, its dialog.
   const trash = usePageTrashSync();
   // For You, Pages and Recent (sidebar-views.md): one read of For You for the sidebar, its rail and its peek.
@@ -53,6 +55,7 @@ function PageTreeSidebarHost(props: {
 
 function PageTreeSheetHost() {
   const { connectDialog, ...model } = usePageTreeModel();
+  useFollowAddressPage();
   const trash = usePageTrashSync();
   const views = useSidebarViews();
   return (
