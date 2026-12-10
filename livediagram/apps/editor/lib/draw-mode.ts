@@ -206,11 +206,11 @@ export function isWhiteboardOnlyIntent(intent: PendingDraw | null | undefined): 
   return (intent.type === 'shape' || intent.type === 'arrow') && intent.board === true;
 }
 
-// Whether a freshly drawn element drops straight into typing. A text box is
-// only useful once typed into; on a whiteboard a sticky is too, as on a real
-// board (docs/specs/023-draw-mode/draw-mode.md "What a whiteboard shows").
-export function opensForTyping(intent: PendingDraw, whiteboard: boolean): boolean {
-  return intent.type === 'text' || (whiteboard && intent.type === 'sticky');
+// Whether a freshly drawn element drops straight into typing, on every tab kind
+// (docs/specs/008-canvas/canvas-and-palette.md "Adding elements"). A text box and a
+// sticky are only useful once typed into, as on a real board.
+export function opensForTyping(intent: PendingDraw): boolean {
+  return intent.type === 'text' || intent.type === 'sticky';
 }
 
 // A pen held in the hand rather than armed for one gesture: a whiteboard pen
