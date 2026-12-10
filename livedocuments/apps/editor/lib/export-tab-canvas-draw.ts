@@ -14,7 +14,7 @@
 // rendering.
 
 import { drawPictureOnCanvas } from '@liveworkspace/workbench/lib/image-canvas-draw';
-import { type CanvasSurface, type BoxedElement } from '@livedocuments/document';
+import { isBrandLogo, type CanvasSurface, type BoxedElement } from '@livedocuments/document';
 // Shared SVG render helpers (docs/specs/015-api/mcp-server.md §5): moved into the document package so the
 // MCP worker reuses the same element drawing. The canvas / backdrop
 // orchestration below stays here and imports the per-element drawers + helpers.
@@ -89,7 +89,10 @@ export function drawBoxed(
     const imageId = el.type === 'image' ? el.imageId : null;
     const img = imageId ? resolveImage?.(imageId) : undefined;
     if (img) {
-      drawPictureOnCanvas(ctx, el, img, shape.objectFit, shape.radius);
+      // A brand kit's logo has no white under it (images.md "The white under a picture").
+      drawPictureOnCanvas(ctx, el, img, shape.objectFit, shape.radius, {
+        backing: !isBrandLogo(el),
+      });
       drewImage = true;
     } else {
       // No bytes on hand: dashed empty-state placeholder.

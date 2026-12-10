@@ -200,6 +200,16 @@ describe('renderElementsToSvg', () => {
       expect(svg).toContain('<title>A photo</title></image>');
     });
 
+    // docs/specs/009-elements/images.md "The white under a picture": a brand kit's logo has none.
+    it('draws a picture on white, and a brand kit’s logo on the page itself', () => {
+      const resolveImageHref = () => 'data:image/png;base64,AAAA';
+      const white = '<rect x="0" y="0" width="100" height="80" fill="#ffffff"/>';
+      expect(renderElementsToSvg(tab([image('i')]), { resolveImageHref })).toContain(white);
+      const logo = renderElementsToSvg(tab([image('brand-logo-p1')]), { resolveImageHref });
+      expect(logo).toContain('<image');
+      expect(logo).not.toContain(white);
+    });
+
     // docs/specs/009-elements/images.md "Alt text": the SVG export names the picture by its alt text.
     it('titles the picture with its alt text, escaped, and leaves a bare <image> without one', () => {
       const href = 'data:image/png;base64,AAAA';

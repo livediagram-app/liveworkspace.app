@@ -119,6 +119,13 @@ The Describe with AI family's dialog, the size of Describe a Page's, in three st
   whose words need more lines than its box holds is set a size smaller, down to the smallest body size, then cut at
   a word with an ellipsis; nothing lands with text over its box or over other text, with an empty text, or with a
   layout's sample words left on it.
+- **In the brand kit.** On a tab wearing a brand kit the person can read, every page is drafted in it
+  ([brand-kit.md](../011-theme/brand-kit.md) "AI page building", Work Tracker 1662): headings in the kit's heading
+  face, other texts in its body face, an article in both and the kit's accent. A deck built on its blank tab has the
+  kit applied over the Look in the same edit (the Look's finish and page designs, the kit's colours and faces), and its
+  title slide carries the kit's logo as Apply Brand Kit places it. A blank slide holding only the kit's logo (a team
+  deck started branded) is still blank. With no kit worn, or one the person can't read, the pages are drafted as on
+  any tab.
 - **Where they land.** On a tab holding only its blank page, the pages take its place. Otherwise they go right after
   the page here, in outline order. An article made on a tab of articles is a new article after the one here.
 

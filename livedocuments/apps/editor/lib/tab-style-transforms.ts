@@ -12,7 +12,8 @@ import {
 } from '@livedocuments/document';
 
 // Every element that carries text of its own (a font or a size): boxed elements and arrows.
-const carriesText = (el: Element) => isBoxed(el) || el.type === 'arrow';
+/** Whether the element carries words, and so a face of its own. */
+export const carriesText = (el: Element) => isBoxed(el) || el.type === 'arrow';
 
 /** The tab lettered in `font` (null: the editor's default), every element following it again (its own font
  *  cleared). */

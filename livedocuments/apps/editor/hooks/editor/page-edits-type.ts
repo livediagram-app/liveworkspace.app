@@ -8,6 +8,7 @@ import type { SharedPageEdits } from '@liveworkspace/workbench/hooks/editor/page
 import type { PageDraft } from '@livedocuments/api-schema';
 import type { PageLayoutId } from '@livedocuments/templates';
 import type { DocumentBuild, DraftedDocument } from '@livedocuments/edit-operations/pages';
+import type { DraftBrand } from '@/lib/brand-kit/draft-brand';
 import type { DraftEngine, DraftFit } from './page-draft-edit';
 import type { BackgroundCopyEdits } from './pages-background-copy-edits';
 import type { CardSplitState } from './page-split-edits';
@@ -23,15 +24,23 @@ export type PageEdits = SharedPageEdits<Page> &
     addPageLike?: (pageId: string, after?: string, opts?: { blank?: boolean }) => void;
     // Describe a Page (docs/specs/007-editor/describe-a-page.md): the page the api drafted, made as Add Page makes the
     // next one (right after `after`, else the page someone is on), laid out and written through the agents' engine, one
-    // edit. False when it could not land. Absent at the page limit.
-    addDraftedPage?: (draft: PageDraft, engine: DraftEngine, after?: string) => boolean;
+    // edit, in `brand`'s kit when the tab wears one (docs/specs/011-theme/brand-kit.md "AI page building"). False when
+    // it could not land. Absent at the page limit.
+    addDraftedPage?: (
+      draft: PageDraft,
+      engine: DraftEngine,
+      after?: string,
+      brand?: DraftBrand | null,
+    ) => boolean;
     // Describe a Document (docs/specs/007-editor/describe-a-document.md "The pages"): every page of the build, fitted,
     // one edit: in place of the tab's blank page, else right after `after` (else the page someone is on). What was
-    // made, or null when it could not land (a lock, the page limit, a tab of another kind).
+    // made, or null when it could not land (a lock, the page limit, a tab of another kind). In `brand`'s kit when the
+    // tab wears one.
     addDraftedDocument?: (
       build: DocumentBuild,
       engine: DraftEngine & DraftFit,
       after?: string,
+      brand?: DraftBrand | null,
     ) => DraftedDocument | null;
     // A new page like `pageId` straight above or below its unit (Contents' Insert Page Above and Below). Absent at the
     // page limit.
