@@ -36,7 +36,7 @@ Built in five parts, each its own PR that leaves main working, nothing reachable
 | `packages/explorer/src/dialogs/share/ActivePass.tsx`                | "Connected from <host>" on a pass              | 4    |
 | `packages/workbench/src/components/connect/` (part 5 files)         | mounting: the page, the list, the store, doors | 5    |
 | `<app>/apps/<editor>/components/connect/`                           | each editor's thin doors: host, start entry    | 5    |
-| `packages/index-client/src/linked-tabs.ts`                          | Connect as tabs: the shapes and the reader     | 1429 |
+| `packages/index-client/src/linked-tabs.ts`                          | Linked tabs: the shapes and the reader         | 1429 |
 | `liveworkspace/apps/index/src/linked-tabs.ts`                       | the read, the link, the pair's removal         | 1429 |
 | `liveworkspace/apps/index/migrations/0035_linked_tabs.sql`          | `connections.linked`                           | 1429 |
 | `packages/index-app/src/connected-tabs.ts` (`removeConnectedTabOf`) | the app's door that takes a linked tab away    | 1429 |
@@ -383,11 +383,12 @@ Spec "Linked from a Send to". A **linked** connection is a `connections` row wit
 serves every picker and liveplanner's agents.
 
 - **Wire** (`packages/index-client` `linked-tabs.ts`): `LinkedTabSide` `'connected' | 'can' | 'cannot'`;
-  `LinkedTabsRead { source, target }`; `LinkedTabOutcome` `'made' | 'connected' | 'cannot' | 'full' | 'unreached'`;
-  `LinkedTabsMade { source, target }`; `readLinkedTabsInput({ targetId })`; `itemConnectedTabPath(item, connection)`
-  (the app's removal door); `AgentSentFrom.connectTabs?`. `IndexClient.linkedTabs(source, target)`,
-  `IndexClient.linkTabs(source, target)`.
-- **`GET /items/:id/linked-tabs?with=<other>`** and **`POST /items/:id/linked-tabs` `{ targetId }`**
+  `LinkedTabsRead { source, target }`; `LinkedTabsSourceRead { source }`; `LinkedTabOutcome` `'made' | 'connected' |
+'cannot' | 'full' | 'unreached' | 'skipped'`; `LinkedTabsMade { source, target }`;
+  `readLinkedTabsInput({ targetId, oneWay? })`; `itemConnectedTabPath(item, connection)` (the app's removal door);
+  `AgentSentFrom.connectTabs?`. `IndexClient.linkedTabs(source, target)`, `IndexClient.linkedTabsSource(source)`,
+  `IndexClient.linkTabs(source, target, { oneWay })` (Work Tracker 1677 added the source read and one way).
+- **`GET /items/:id/linked-tabs?with=<other>`** and **`POST /items/:id/linked-tabs` `{ targetId, oneWay? }`**
   (`liveworkspace/apps/index/src/linked-tabs.ts`): a person in person (`401`; an app acting for one `403 forbidden`; a
   guest `403 sign_in_required`); `targetId` the item itself `400 connection_self`; the POST over `KIT_RUN_LIMITER`
   (`linked-tabs:<person>`) `429 rate_limited`. Both files `loadItem(view)` as the person with no share code (their
@@ -395,6 +396,11 @@ serves every picker and liveplanner's agents.
   `connected` when a row with that host and the other as target holds a tab (`host_tab_id` set) or is a linked row in
   flight; else `can` when `loadItem(edit)` gives the whole item (`tabId` null), else `cannot`. One indexed read of the
   rows between the pair (`connections_host`).
+- **The source alone** (`GET /items/:id/linked-tabs` with no `with`, for a destination still to be made): the source
+  as the person reaches it, `{ source: 'can' | 'cannot' }`, the same refusals; a `with` that is not an id stays `404`.
+- **One way** (`oneWay: true`, Both ways off in the picker): the target side is never written; a `can` target answers
+  `skipped`, one already `connected` or `cannot` answers as it stands. The source's row pairs with the target's own
+  row towards it as below.
 - **Making**: for each `can` side, one `INSERT … SELECT` of a linked row (no tab yet), only while its host holds fewer
   than `CONNECTIONS_PER_ITEM` and no row to that target holds a tab or is linked (so two links at once make one tab).
   Both written: paired. One written, and the other side already `connected` by a row with no pair: paired with that
@@ -421,14 +427,21 @@ connection }`, `CONNECTION_REVERSE_TIMEOUT_MS`): a tab id sets `host_tab_id` and
   it, `insertTab`, Work Tracker 1599) and, when one went, sends its tab outline as the reverse write does. `204`
   removed, `404` nothing held it (or the item not started), `409` the last tab (an app passing no `insertTab`), `503`
   a failure. The delete's own outbox key then tells the index, which finds nothing left: `204`.
-- **The pickers** (`packages/workbench` `components/link-tabs/`): `useLinkTabs({ sourceId, targetId, enabled })`
-  reads `linkedTabs` once per picked destination (aborted on a change; none for a new file), holds the switch (on by
-  default) and answers `finish(destinationId)`, which the picker calls after its send succeeded: `linkTabs`, then
-  `linkedTabsToast` (nothing when both tabs were made or already there; one-way, full and failure words) and
-  `Tab·Added·ConnectedBoth` or `Tab·Added·Connected`. `LinkTabsOption` draws the row: the house `SwitchRow` with the two
-  apps' logos, its line from `linkTabsLine(state, names)`; a tick and no switch when connected; disabled with its
-  reason when neither side may change. The Send to Plan, Send to Diagram and Send to Knowledge Base dialogs mount it
-  (from `SendToPlanHost`), and livediagram's Make Plan Cards and liveplanner's View As Diagram dialogs.
+- **The pickers** (`packages/workbench` `components/link-tabs/`): `useLinkTabs({ sourceId, targetId, remember })`
+  reads `linkedTabs` once per picked destination (aborted on a change), or `linkedTabsSource` for a new file (the
+  target then `can`); holds the two switches, Add as a connected tab and Both ways, each starting from
+  `link-tabs-memory.ts` (`liveworkspace:link-tabs:v1`, one `{ on, both }` per `remember` key: `plan`, `diagram`,
+  `knowledge`, `slides`, `infographic`; a storage that fails forgets) and writing it back on a change; the first
+  switch starts off on a One way row whose source is `cannot`. It answers `finish(destinationId)`, which the picker
+  calls after its send succeeded: `linkTabs` (with `oneWay` when Both ways was offered and off), then
+  `linkedTabsNotice` (nothing when every asked tab was made or already there; one-way, full and failure words) and
+  `Tab·Added·ConnectedBoth` or `Tab·Added·Connected`. `LinkTabsOption` draws the row: the house `SwitchRow` with the
+  two apps' logos, its line from `linkTabsCopy(state, names, both)`, and Both ways joined under it while offered; a
+  tick and no switch when connected; disabled with its reason when neither side may change. The Send to Plan, Send to
+  Diagram and Send to Knowledge Base dialogs mount it (from `SendToPlanHost`), livediagram's Make Plan Cards and
+  liveplanner's View As Diagram dialog (`offerBoth: false`: its switch is the diagram's tab back, the plan's own tab
+  made by Connect regardless, so it has no Both ways and nothing remembered), and Send To's `SendToDocumentStep`, which links before it points the new
+  browser tab at the document.
 
 Its tests: `packages/index-client` `linked-tabs.test.ts` (the reader), `liveworkspace/apps/index`
 `linked-tabs.test.ts` (each refusal, each side's state, made both ways, one way, connected, full, unreached, paired
@@ -478,9 +491,9 @@ scoped save and patch).
 
 ## Data and persistence
 
-| Table         | Key  | Columns                                                                                                                                                                                                                                                                     | Indexes                                                                                                                                                                                                                 |
-| ------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `connections` | `id` | `host_item_id`, `host_tab_id` (null while a reverse waits for its app), `target_item_id` (null once purged), `share_code` (null once deleted, or never made for a linked row), `pair_id`, `created_at`, `confirmed_at`, `linked` (1 for Connect as tabs, Work Tracker 1429) | `connections_host (host_item_id, host_tab_id)`, `connections_target (target_item_id)`, `connections_code (share_code)`, `connections_pair (pair_id)`, `connections_unconfirmed (created_at) WHERE confirmed_at IS NULL` |
+| Table         | Key  | Columns                                                                                                                                                                                                                                                                  | Indexes                                                                                                                                                                                                                 |
+| ------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `connections` | `id` | `host_item_id`, `host_tab_id` (null while a reverse waits for its app), `target_item_id` (null once purged), `share_code` (null once deleted, or never made for a linked row), `pair_id`, `created_at`, `confirmed_at`, `linked` (1 for a linked tab, Work Tracker 1429) | `connections_host (host_item_id, host_tab_id)`, `connections_target (target_item_id)`, `connections_code (share_code)`, `connections_pair (pair_id)`, `connections_unconfirmed (created_at) WHERE confirmed_at IS NULL` |
 
 `host_item_id` cascades from `items`; `target_item_id`, `share_code` (from `share_links`) and `pair_id` (from
 `connections`) are set to null when theirs goes. Who made a connection is on the `shared` event (kept 30 days), not the

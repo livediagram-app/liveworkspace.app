@@ -18,7 +18,8 @@ liveknowledge):
 - **The element menu**, one element: a **Send To** row in its collaboration group, right after Resources, opening
   the dialog. Send to Plan and Knowledge Base are no longer Resources of the element.
 - **The selection menu**, several elements (the multi-selection toolbar's More): a **Send To** row, its last, in a
-  group of its own.
+  group of its own: exactly one rule above it, the group's, never a second hairline of the row's own (Work Tracker
+  1676). A menu where the row is not drawn (no Send To host, as an embed) has no rule for it either.
 - **A read-only session** (a Participant or a Viewer), which has no element menu: one **Send To** button on the
   selection's toolbar, the single element's and the multi-selection's alike, where Send to Plan and Send to Knowledge
   Base each had one. It opens the same dialog, so a Viewer still reaches Send to Plan.
@@ -72,6 +73,39 @@ Sending needs only read on the source, as every Send to does: an Editor, a Parti
 tiles. What decides the rest is the destination: Edit on the plan or knowledgebase picked (each picker's own rule),
 and for a deck or infographic nothing more, since it is a new document of the person's own.
 
+### Add as a connected tab
+
+Every destination offers to connect the file it lands in to the item sent from, as a
+[connected tab](connected-tabs.md#linked-from-a-send-to) (Work Tracker 1677; owner, 2026-12-10: "when I "Send to" I
+want an option for each to add the new document / or selected document as a connected tab"). It is the one Send to
+option every picker has, **Add as a connected tab**, made through the same index call (`POST /items/:source/
+linked-tabs`) and under the same roles, so a Send To connection is never a second kind:
+
+| Destination    | Where the option is                                              | The file connected           |
+| -------------- | ---------------------------------------------------------------- | ---------------------------- |
+| Plan           | Send to Plan's picker, and livediagram's Make Plan Cards preview | The plan picked, or New Plan |
+| Knowledge Base | Send to Knowledge Base's picker                                  | The knowledgebase picked     |
+| Slide Deck     | The step, under Name                                             | The new deck                 |
+| Infographic    | The step, under Name                                             | The new infographic          |
+
+- **On**, the item sent from gains a connected tab at the end of its tab bar that opens the destination, named and
+  marked as every connected tab is (the destination app's logo, its name, the arrow for another app).
+- **Both ways**, a second switch under it, shown while the first is on and each file's tabs are the person's to
+  change: the destination gains a tab back to the item sent from. Off, only the item sent from gets its tab.
+- **Remembered per destination**, in this browser: the last choice of each switch for Plan, Knowledge Base, Slide Deck
+  and Infographic (and Send to Diagram) is how the next send to the same destination starts. Both start on, the first
+  time.
+- **Off or hidden where it cannot connect.** A person who may not change the item's tabs (a Viewer or a Participant
+  of it, or a link limited to one tab) finds it off, however it was left last: its line says only the destination
+  would get a tab, which they may still turn on. Neither file's tabs theirs to change, it is off and greyed with why.
+  A guest gets no destination at all (every tile asks them to sign in), and an item sent into itself has no option.
+- **For a new deck or infographic** the step asks the index how the item sent from stands before the person presses
+  Make (`GET /items/:source/linked-tabs` with no other file), so the switch shows the truth before anything is made.
+  The link is asked once the document exists and before its new browser tab is pointed at it, so the deck opens with
+  its tab back already in place. A link that fails never undoes the send: the toast says the files were not
+  connected, and the step still ends on Open Deck. A Cancel while the link is on its way still puts the document in
+  the Trash, which takes its tabs out of the item sent from.
+
 ## Send to Slide Deck and Send to Infographic
 
 ### What is sent to the AI
@@ -97,6 +131,7 @@ Choosing Slide Deck or Infographic turns the dialog to its step, under a back ba
 - **What's sent**: the outline, quoted, at most six lines with a fade, its count ("6 items, 2 arrows").
 - **Name**: the new document's, "<source title> Deck" or "<source title> Infographic" by default, editable, at most
   120 characters.
+- **Add as a connected tab**, and **Both ways** under it ([above](#add-as-a-connected-tab)).
 - **What it costs**, in the source line's words, above the buttons: on built-in AI "Uses about N of your built-in AI
   questions for today.", with Pro on "Uses about N AI credits.", N being one for the outline and one a page (the page count
   the AI chooses, so "about"); nothing on a key. The AI source line beside it, as every AI feature shows.
@@ -149,7 +184,8 @@ built-in AI, each step (the outline, each page) one of the day's built-in questi
 
 `UI·Opened·SendTo` (the dialog opened), and for the new destinations `UI·Opened·SendToDocument` (a deck's or an
 infographic's step), `UI·Created·SendToDocument` (the document made) and `UI·Refused·SendToDocument` (the index
-refused or could not be reached). Plan and Knowledge Base count their own pickers' events as before. Charted on the
+refused or could not be reached). Plan and Knowledge Base count their own pickers' events as before. Add as a
+connected tab counts `Tab·Added·ConnectedBoth` or `Tab·Added·Connected`, as every Send to's link does. Charted on the
 site's telemetry page as the Send To stack in every app that has it.
 
 ## Security

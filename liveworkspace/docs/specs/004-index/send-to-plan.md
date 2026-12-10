@@ -65,8 +65,9 @@ Plan art.
    choices beside what it reads from the drawing (arrows, lanes, dates), so a diagram's selection has one entry, not
    two (Send To's Plan tile opens it). Every other app's selection, and a single shape, keep this picker. With One Card Each, every card's title is its own field, numbered in a list, each
    editable before sending (a blank one falls back to its words' own title).
-4. **Connect as tabs** (a switch under the card, on unless the files are already connected): once the cards are made,
-   the source and the plan each get a connected tab that opens the other ([Connect as tabs](connected-tabs.md#linked-from-a-send-to)). Sending again
+4. **Add as a connected tab** (a switch under the card, on unless the files are already connected, with **Both ways**
+   under it): once the cards are made, the source gets a connected tab that opens the plan, and with Both ways the
+   plan one back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)). Sending again
    between the same two files adds no tab.
 5. **Send to Plan** makes the card(s) and closes; a toast says "Sent to <plan>" with **Open Card**.
 
@@ -204,7 +205,7 @@ liveplanner's MCP and CLI make cards with a source: `change_items`' `add` takes 
 elementId?, text}`). liveplanner keeps it on the card, and asks the index to record the send for the person whose
 token it is; the index records it only when that person can read the source, so an agent never makes a chip appear on
 an item its person could not open. `sentFrom.connectTabs: true` also links the source and the plan as tabs for that
-person ([Connect as tabs](connected-tabs.md#linked-from-a-send-to)), each tab only where they may change that file's tabs. Agents read a card's Sent From with the card.
+person ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)), each tab only where they may change that file's tabs. Agents read a card's Sent From with the card.
 
 ## Limits
 
