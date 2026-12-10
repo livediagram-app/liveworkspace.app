@@ -13,6 +13,7 @@
 // inline version used). The page owns the open/closed state + the
 // handlers; this component only decides which items to show.
 
+import { ClearStylesRow } from './ElementMenuQuickBar';
 import {
   DEFAULT_ICON_SIZE,
   defaultPadding,
@@ -424,6 +425,9 @@ export function ElementAppearanceSections({
           ) : null}
         </MenuFlyoutSection>
       ) : null}
+      {/* Clear Styles (docs/specs/008-canvas/element-menu-quick-bar.md), right under Appearance while the element
+          takes a quick style. */}
+      <ClearStylesRow target={target} onClose={onClose} />
       {data}
       {/* ── Content group: Line / Pointer / Text / Icon / Image / Table / Link ── */}
     </>
