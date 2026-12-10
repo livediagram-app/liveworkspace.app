@@ -272,3 +272,30 @@ describe('a card moved by keys into a full day', () => {
     expect(entry(/Charlie/)).not.toBe(document.activeElement);
   });
 });
+
+// docs/specs/026-plan/plan-views.md "Due Calendar": minimal cards only where a day is tall and wide enough for one; a
+// phone's narrow days list a dot and title each, where a card kept only its type dot.
+describe('a calendar narrow as a phone', () => {
+  const drawSized = (width: number) => {
+    const el = {
+      ...createShape('plan-view', 0, 0),
+      width,
+      height: 800,
+      planView: { view: 'calendar' },
+    } as ShapeElement;
+    render(
+      <PlanProvider value={planWith([item({ title: 'Ship it', due: '2026-10-14' })])}>
+        <PlanViewView element={el} />
+      </PlanProvider>,
+    );
+    return document.querySelector<HTMLElement>('[data-calendar-item]')!;
+  };
+
+  it('draws minimal cards in wide days', () => {
+    expect(drawSized(1000).style.height).toBe('');
+  });
+
+  it('lists dot-and-title lines in narrow days, however tall', () => {
+    expect(drawSized(350).style.height).toBe('16px');
+  });
+});

@@ -26,6 +26,9 @@ export const DATE_H = 18;
 // and fields), and the gap under it: a day tall enough for one shows cards so. A two-line Minimal card measures
 // 58 px in a 193 px day, so two of them still fit a maximised month's 139 px day.
 export const CARD_H = 50;
+// The narrowest day that draws minimal cards: a phone's 50 px days kept only a card's type dot and a sliver of its
+// reference, so they list dot-and-title lines instead.
+export const CARD_MIN_W = 88;
 export const CARD_GAP = 4;
 
 // The keys that move a focused entry, and by how many days (with Alt held).
