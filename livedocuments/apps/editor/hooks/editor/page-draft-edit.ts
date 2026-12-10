@@ -8,6 +8,7 @@ import type { PageDraft } from '@livedocuments/api-schema';
 import type {
   DocumentBuild,
   DraftedDocument,
+  DraftedDocumentOptions,
   DraftedPage,
   DraftedPageOptions,
   withDraftedDocument,
@@ -39,7 +40,7 @@ export function withDraftedDocumentFitted(
   tab: Tab,
   build: DocumentBuild,
   engine: DraftEngine & DraftFit,
-  opts: Pick<DraftedPageOptions, 'after' | 'themed'>,
+  opts: DraftedDocumentOptions,
 ): DraftedDocument | null {
   const made = engine.withDraftedDocument(tab, build, opts);
   if (!made) return null;

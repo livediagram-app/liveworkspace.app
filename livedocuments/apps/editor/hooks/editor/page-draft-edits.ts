@@ -62,8 +62,10 @@ export function pageDraftEdits({
       return false;
     }
     track('Tab', 'Changed', 'PageDescribed');
+    // Made again on a tab a peer changed meanwhile, with this build's ids, so the page gone to is the one that landed.
+    const again = { ...opts, pageId: made.pageId, flow: made.flow ?? undefined };
     commitTab((t) =>
-      t === tab ? made.tab : (withDraftedPage(t, draft, engine, opts)?.tab ?? null),
+      t === tab ? made.tab : (withDraftedPage(t, draft, engine, again)?.tab ?? null),
     );
     onLayoutPlaced();
     onGoTo(made.pageId);
@@ -92,9 +94,10 @@ export function pageDraftEdits({
     }
     track('Tab', 'Changed', 'DocumentDescribed');
     // Built on the tab the view rendered; a peer's edit in the moment before the commit is built on again inside it
-    // (the handler decides before it commits, so what it goes to and the notes are this build's).
+    // with this build's ids, so the page gone to and the notes' pages are the ones that landed.
+    const again = { ...opts, pageIds: made.pageIds, flow: made.flow };
     commitTab((t) =>
-      t === tab ? made.tab : (withDraftedDocumentFitted(t, build, engine, opts)?.tab ?? null),
+      t === tab ? made.tab : (withDraftedDocumentFitted(t, build, engine, again)?.tab ?? null),
     );
     onLayoutPlaced();
     const first = made.pageIds[0];

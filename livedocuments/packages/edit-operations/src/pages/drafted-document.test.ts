@@ -104,6 +104,42 @@ describe('blankPageOf', () => {
 });
 
 describe('withDraftedDocument', () => {
+  it('lands a build made again with the ids of the build before it, and never takes an id already there', () => {
+    const first = withDraftedDocument(deck(3), build(), { after: 'page-1' })!;
+    const renamed = {
+      ...deck(3),
+      pages: pagesOf(deck(3)).map((p) => (p.id === 'page-3' ? { ...p, name: 'Peer' } : p)),
+    } as unknown as Tab;
+    const again = withDraftedDocument(renamed, build(), {
+      after: 'page-1',
+      pageIds: first.pageIds,
+    })!;
+    expect(again.pageIds).toEqual(first.pageIds);
+    expect(again.notes).toEqual(first.notes);
+    const taken = withDraftedDocument(deck(3), build(), { after: 'page-1', pageIds: ['page-2'] })!;
+    expect(taken.pageIds[0]).not.toBe('page-2');
+  });
+
+  it('keeps an article’s page and flow when made again', () => {
+    const article = {
+      ...build(),
+      kind: 'article' as const,
+      pages: [{ draft: { kind: 'writing' as const, markdown: '## A\n\nB.' } }],
+    };
+    const onArticles = {
+      ...articleTab(),
+      articles: { 'flow-a': { blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text: 'Hi' }] }] } },
+    } as unknown as Tab;
+    const first = withDraftedDocument(onArticles, article, { after: 'page-1' })!;
+    const again = withDraftedDocument(onArticles, article, {
+      after: 'page-1',
+      pageIds: first.pageIds,
+      flow: first.flow,
+    })!;
+    expect(again.pageIds).toEqual(first.pageIds);
+    expect(again.flow).toBe(first.flow);
+  });
+
   it('turns a new tab into the deck: the outline’s look, every slide in order, its notes, no blank left', () => {
     const made = withDraftedDocument(unchosen(), build())!;
     const pages = pagesOf(made.tab);

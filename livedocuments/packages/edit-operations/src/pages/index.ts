@@ -13,6 +13,7 @@ export {
   withDraftedDocument,
   type DocumentBuild,
   type DraftedDocument,
+  type DraftedDocumentOptions,
 } from './drafted-document';
 export {
   articleSummaries,

@@ -30,6 +30,10 @@ export type DraftedPageOptions = {
   after?: string | undefined;
   // Dresses the new page (the tab's theme), as Add Page does.
   themed?: ((tab: Tab, pageId: string) => Tab) | undefined;
+  // The id (and an article's flow) the page takes, from a build of it made before: made again on a tab a peer
+  // changed meanwhile, the page keeps the ids the editor already went to. Ignored when the tab already holds it.
+  pageId?: string | undefined;
+  flow?: string | undefined;
 };
 
 const writes = (kind: string) => kind === 'article' || kind === 'flashcard';
@@ -46,8 +50,10 @@ export function withDraftedPage(
   if (!source || pages.length >= MAX_PAGES) return null;
   // The tab's kind changed while the words were drafted (the last page went, a first page chose another kind).
   if ((draft.kind === 'writing') !== writes(pageKindOf(source))) return null;
-  const pageId = nextPageId(pages);
-  const flow = nextArticleFlowId(new Set(pages.flatMap((p) => (p.flow ? [p.flow] : []))));
+  const flows = new Set(pages.flatMap((p) => (p.flow ? [p.flow] : [])));
+  const pageId =
+    opts.pageId && !pages.some((p) => p.id === opts.pageId) ? opts.pageId : nextPageId(pages);
+  const flow = opts.flow && !flows.has(opts.flow) ? opts.flow : nextArticleFlowId(flows);
   const added = pageAddedLike(tab, source.id, pageId, flow, opts.after);
   if (!('tab' in added)) return null;
   const next = opts.themed ? opts.themed(added.tab, pageId) : added.tab;

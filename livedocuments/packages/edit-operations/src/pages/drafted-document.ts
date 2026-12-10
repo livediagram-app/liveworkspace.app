@@ -46,6 +46,13 @@ export function documentMarkdown(build: DocumentBuild): string {
   return [`---\n${front.join('\n')}\n---`, ...sections].join('\n\n');
 }
 
+/** Where the pages go and how they are dressed; `pageIds` and `flow`, a build made before (`DraftedDocument`), so the
+ *  same build made again on a newer tab lands with the same ids. */
+export type DraftedDocumentOptions = Pick<DraftedPageOptions, 'after' | 'themed'> & {
+  pageIds?: readonly string[] | undefined;
+  flow?: string | null | undefined;
+};
+
 /**
  * The tab with every page of the build made: null when it cannot be (past MAX_PAGES, a tab of another kind, a page
  * or a write the engine refuses). `after` is the page here, where the pages go on a tab that is not blank.
@@ -53,7 +60,7 @@ export function documentMarkdown(build: DocumentBuild): string {
 export function withDraftedDocument(
   tab: Tab,
   build: DocumentBuild,
-  opts: Pick<DraftedPageOptions, 'after' | 'themed'> = {},
+  opts: DraftedDocumentOptions = {},
 ): DraftedDocument | null {
   const blank = blankPageOf(tab, build.kind);
   const pages = pagesOf(tab);
@@ -76,12 +83,13 @@ export function withDraftedDocument(
   const pageIds: string[] = [];
   const notes: PageSlideDetail[] = [];
   let after = blank ?? opts.after;
-  for (const page of build.pages) {
+  for (const [i, page] of build.pages.entries()) {
     if (page.draft.kind !== 'layout') return null;
     const made = withDraftedPage(current, page.draft, {
       sourceId: after,
       after,
       themed: opts.themed,
+      pageId: opts.pageIds?.[i],
     });
     if (!made) return null;
     current = made.tab;
@@ -102,7 +110,7 @@ function withDraftedArticle(
   tab: Tab,
   build: DocumentBuild,
   blank: string | null,
-  opts: Pick<DraftedPageOptions, 'after' | 'themed'>,
+  opts: DraftedDocumentOptions,
 ): DraftedDocument | null {
   const markdown = documentMarkdown(build);
   const blankFlow = blank ? pagesOf(tab).find((p) => p.id === blank)?.flow : undefined;
@@ -114,7 +122,13 @@ function withDraftedArticle(
   const made = withDraftedPage(
     tab,
     { kind: 'writing', markdown },
-    { sourceId: opts.after, after: opts.after, themed: opts.themed },
+    {
+      sourceId: opts.after,
+      after: opts.after,
+      themed: opts.themed,
+      pageId: opts.pageIds?.[0],
+      flow: opts.flow ?? undefined,
+    },
   );
   return made
     ? { tab: made.tab, pageIds: [made.pageId], flow: made.flow, notes: [], replaced: null }

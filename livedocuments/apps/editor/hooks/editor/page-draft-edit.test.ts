@@ -130,6 +130,8 @@ describe('pageEdits().addDraftedPage', () => {
     h.edits().rename('page-2', 'Peer');
     expect(stale.addDraftedPage!(slide, engine, 'page-2')).toBe(true);
     expect(pagesOf(h.tab()).map((p) => p.name ?? null)).toEqual([null, 'Peer', null]);
+    // Made again on the peer's tab with the first build's id: the page gone to is the one that landed.
+    expect(h.onGoTo).toHaveBeenCalledWith(pagesOf(h.tab())[2]!.id);
   });
 
   it('puts the caret in a new article, and refuses where it cannot land', () => {
@@ -201,10 +203,12 @@ describe('pageEdits().addDraftedDocument', () => {
     const h = harness(deck(2), () => 'page-1');
     const stale = h.edits();
     h.edits().rename('page-2', 'Peer');
-    expect(stale.addDraftedDocument!(build, { ...engine, ...fit })).not.toBeNull();
+    const made = stale.addDraftedDocument!(build, { ...engine, ...fit })!;
     const pages = pagesOf(h.tab());
-    expect(pages).toHaveLength(4);
-    expect(pages[0]!.id).toBe('page-1');
+    // The stale build, made again on the peer's tab, keeps its ids: the view and the notes point at real pages.
+    expect(pages.map((p) => p.id)).toEqual(['page-1', ...made.pageIds, 'page-2']);
+    expect(made.notes.map((n) => n.pageId)).toEqual(made.pageIds);
+    expect(h.onGoTo).toHaveBeenCalledWith(made.pageIds[0]);
     expect(pages.at(-1)!.name).toBe('Peer');
   });
 
