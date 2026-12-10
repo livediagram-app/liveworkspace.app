@@ -1,3 +1,4 @@
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import {
   SIGNUP_CHANNELS,
@@ -92,11 +93,12 @@ describe('signupChannelOf', () => {
 
   it('reads a long run of google labels in linear time', () => {
     const run = 'google.'.repeat(50_000);
-    const started = performance.now();
-    expect(signupChannelOf(touch({ referrer: `${run}1` }))).toBe('Referral');
-    expect(signupChannelOf(touch({ referrer: `${run}com` }))).toBe('Search');
-    expect(signupChannelOf(touch({ referrer: `x${run}` }))).toBe('Search');
-    expect(performance.now() - started).toBeLessThan(1000);
+    const spent = cpuMsOf(() => {
+      expect(signupChannelOf(touch({ referrer: `${run}1` }))).toBe('Referral');
+      expect(signupChannelOf(touch({ referrer: `${run}com` }))).toBe('Search');
+      expect(signupChannelOf(touch({ referrer: `x${run}` }))).toBe('Search');
+    });
+    expect(spent).toBeLessThan(cpuBudgetMs(1000));
   });
 });
 
