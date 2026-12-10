@@ -50,6 +50,9 @@ export function ContentsAddPage({
   // The limit in the tab's kind word: "A tab holds up to 100 slides" (pages-mode.md "Words for a page").
   const limit = pageLimitWords(lastPage?.kind);
   const short = addPageLabel(lastPage);
+  // "Add" and the kind word ("Slide"), so a narrow foot can show the verb alone.
+  const [verb, ...rest] = short.split(' ');
+  const noun = rest.join(' ');
   // A deck's Add Slide has a menu: Add Slide laid out, or Add Blank Slide (pages-mode.md "A new slide's layout").
   const slideMenu = addLike && lastPage && pageKindOf(lastPage) === 'slide';
   return (
@@ -66,10 +69,15 @@ export function ContentsAddPage({
           onClick={() => (addLike ? addLike() : add?.('infographic'))}
           // optical-edges pulls the leading + in by its blank margin, so the icon and label centre by their ink
           // (docs/specs/004-interface-design/optical-alignment.md "A chip is centred as a whole").
-          className={`optical-edges ${BUTTON} ${IDLE} min-w-0 flex-1 px-2.5 py-2`}
+          // A container, so a foot too narrow for the whole name drops the kind word ("+ Add") rather than cutting
+          // the name short (pages-mode.md "Contents").
+          className={`optical-edges ${BUTTON} ${IDLE} @container min-w-0 flex-1 px-2.5 py-2`}
         >
           <AddIcon />
-          <span className="truncate">{short}</span>
+          <span className="truncate">
+            {verb}
+            {noun ? <span className="@max-[5.5rem]:hidden"> {noun}</span> : null}
+          </span>
         </button>
       </Tooltip>
       {slideMenu ? (
