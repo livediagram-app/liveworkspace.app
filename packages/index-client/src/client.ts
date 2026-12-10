@@ -57,7 +57,12 @@ import type {
 } from './types';
 import type { CreateWebhookInput, UpdateWebhookInput, Webhook, WebhookDelivery } from './webhooks';
 import { type ConnectionInput, type ConnectionMade, type ConnectionOpen } from './connections';
-import type { LinkedTabsInput, LinkedTabsMade, LinkedTabsRead } from './linked-tabs';
+import type {
+  LinkedTabsInput,
+  LinkedTabsMade,
+  LinkedTabsRead,
+  LinkedTabsSourceRead,
+} from './linked-tabs';
 import type { BesideInput } from './beside';
 import type { KitRemoveInput, KitRun, KitStartInput } from './kits';
 import type { SheetList, SheetRangeAsk, SheetRangeRead } from './sheet-sources';
@@ -434,10 +439,18 @@ export function createIndexClient({
         query: { with: targetId },
         signal: options.signal,
       }),
-    linkTabs: (sourceId: string, targetId: string) =>
+    // The source alone, for a destination still to be made.
+    linkedTabsSource: (sourceId: string, options: RequestOptions = {}) =>
+      call<LinkedTabsSourceRead>(`/items/${enc(sourceId)}/linked-tabs`, {
+        signal: options.signal,
+      }),
+    // `oneWay`: only the source gets its tab.
+    linkTabs: (sourceId: string, targetId: string, options: { oneWay?: boolean } = {}) =>
       call<LinkedTabsMade>(`/items/${enc(sourceId)}/linked-tabs`, {
         method: 'POST',
-        body: { targetId } satisfies LinkedTabsInput,
+        body: (options.oneWay
+          ? { targetId, oneWay: true }
+          : { targetId }) satisfies LinkedTabsInput,
       }),
 
     // Project kits (kits.md), signed in only: start one (or, with `folderId` and `made`, finish one that was partly
