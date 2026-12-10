@@ -12,7 +12,6 @@ import { BackBar } from '@liveworkspace/ui';
 import { SIDEBAR_LABELS, type ExplorerView } from '../views';
 import type { TrashSpace } from '../drag/drag';
 import { useTeams } from '../teams/context';
-import { siteOf, type AppFilter } from '../words';
 import { libraryTabs, PanelLibrary } from './PanelLibrary';
 import { useSpaceHosts } from '../library/context';
 import { PanelThisBrowser } from './PanelThisBrowser';
@@ -60,7 +59,7 @@ export function Pane({
       ? folderId
       : null;
   const pendingRename = useRef<((id: string) => void) | null>(null);
-  // The Inbox's filter dropdown is drawn into the header row, beside the app filter.
+  // The Inbox's filter dropdown is drawn into the header row.
   const [inboxSlot, setInboxSlot] = useState<HTMLElement | null>(null);
   const inLibrary = library !== null && isSpaceSection(section);
   // The space's Library's tabs, and the one shown: the one asked for while the space has it, else its first.
@@ -145,20 +144,10 @@ export function Pane({
         {section.kind === 'inbox' ? (
           <span
             ref={setInboxSlot}
-            // The filter gives way before the name does: a native select narrows cleanly. With no app filter
-            // beside it (the Inbox lists every app's rows), it has the row's room.
+            // The filter gives way before the name does: a native select narrows cleanly.
             className="flex min-w-0 max-w-[12rem] max-sm:max-w-[13rem]"
           />
         ) : null}
-        {/* Offline holds only this app's items, a space's Library pages are the app's own (its Trash aside), and the
-            Inbox lists every app's rows (one-explorer-contracts.md "Inbox"): none has an app filter. */}
-        {section.kind === 'offline' ||
-        section.kind === 'inbox' ||
-        (inLibrary && tab !== 'trash') ? null : (
-          <span className="ml-1 shrink-0">
-            <FilterToggle />
-          </span>
-        )}
       </div>
       <div
         data-explorer-pane=""
@@ -205,43 +194,5 @@ function MyWorkHeaderMenu({ onOpenRoot }: { onOpenRoot: () => void }) {
         />
       ) : null}
     </>
-  );
-}
-
-// This app's items, or every app's: the Explorer page's own filter, as two quiet words.
-function FilterToggle() {
-  const { app, filter, setFilter, renderAppLogo } = useExplorer();
-  const option = (value: AppFilter, label: string) => {
-    const logo = renderAppLogo?.(value === 'app' ? app : 'all');
-    return (
-      <button
-        type="button"
-        aria-pressed={filter === value}
-        onClick={() => setFilter(value)}
-        className={`flex h-6 cursor-pointer items-center rounded px-1.5 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-brand-500 ${
-          filter === value
-            ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-brand-200'
-            : // slate-600, not 500: the group's slate-100 ground left slate-500 at 4.3:1, under AA for this 11px text.
-              'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
-        }`}
-      >
-        {logo ? (
-          <span aria-hidden className="mr-1 inline-flex shrink-0 [&_svg]:size-3.5">
-            {logo}
-          </span>
-        ) : null}
-        {label}
-      </button>
-    );
-  };
-  return (
-    <div
-      role="group"
-      aria-label="Show"
-      className="flex shrink-0 items-center rounded-md bg-slate-100 p-0.5 dark:bg-slate-800"
-    >
-      {option('app', siteOf(app).name)}
-      {option('all', 'All')}
-    </div>
   );
 }

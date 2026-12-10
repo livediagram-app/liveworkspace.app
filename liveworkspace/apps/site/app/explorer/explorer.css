@@ -16,7 +16,7 @@
 /* The header the Explorer shares with the Community page (`liveworkspace | app`). */
 @source '../../components/AppPageHeader.tsx';
 /* Its Product and Support menus in no app (the site header's own, buttons and open menu): their `dark:` hover and
- * open classes must sort after this sheet's light ones, as the scope toggle's do. */
+ * open classes must sort after this sheet's light ones. */
 @source '../../components/HeaderMenus.tsx';
 @source '../../components/HeaderMenuSurface.tsx';
 /* The Settings panel opens over the Explorer, and its classes are in the site's stylesheet too. Both sheets share one
@@ -35,6 +35,3 @@
  * light ink on the dark header (2.7:1). */
 @source '../../../../../packages/brand/src';
 /* The bottom bar's Appearance switch, so its wide-screen label's classes sort with this sheet's own. */
-/* The pane header's "this app or All Apps" switch (@liveworkspace/ui AppScopeToggle): its `dark:` segment classes must
- * sort after this sheet's own light ones. */
-@source '../../../../../packages/ui/src/AppScopeToggle.tsx';

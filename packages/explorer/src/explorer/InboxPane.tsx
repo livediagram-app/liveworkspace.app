@@ -1,7 +1,7 @@
 'use client';
 
-// The Inbox (one-explorer-contracts.md "Inbox"): what is outstanding for the person, across every app whatever the
-// Explorer's app filter (which the Inbox's header leaves out), each row with the logo of the app it opens, as a list
+// The Inbox (one-explorer-contracts.md "Inbox"): what is outstanding for the person, across every app, as every list
+// in the Explorer is, each row with the logo of the app it opens, as a list
 // and a reading pane. The list holds every row newest first under Today, Earlier
 // This Week and Older, with a filter dropdown over it (All, My Actions, Assigned by Me, Comments, Form Responses, each
 // with its count, the choice kept per viewer on this device). Choosing a row shows it in the pane beside the list;
@@ -86,7 +86,7 @@ const isPaneState = (state: unknown) =>
 // `compact`: inside the editor's Explorer panel, under the pane's own header, with the small empty state. The filter
 // is a dropdown everywhere: in the panel drawn into `filterSlot`, a node in the panel's header row (null while it
 // mounts: nothing yet; without a slot it sits in a row of its own above the list); on the page, in the pane header's
-// row. Neither draws the app filter: the Inbox lists every app's rows.
+// row.
 export function InboxPane({
   compact = false,
   filterSlot,

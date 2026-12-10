@@ -44,8 +44,6 @@ export function ItemHistoryDialog({
       app={app}
       client={client}
       view={{ kind: 'all' }}
-      filter="app"
-      setFilter={NOOP}
       onNavigate={NOOP}
       itemHref={itemHref}
       onCreate={NOOP}

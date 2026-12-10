@@ -206,7 +206,7 @@ export function ItemMenu({
         />
       ) : manage ? (
         <MenuActionRow
-          // The item's own kind: the All filter lists every app's, and a canvas isn't a plan.
+          // The item's own kind: the lists hold every app's, and a canvas isn't a plan.
           label={`Delete ${kindWords(item.app).one}`}
           icon={<TrashIcon />}
           // The row slides out, then goes to the Trash.

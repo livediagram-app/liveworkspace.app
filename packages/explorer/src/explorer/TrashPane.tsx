@@ -156,13 +156,11 @@ const QUIET_ACTION =
 const TrashRow = memo(function TrashRow({
   item,
   now,
-  showApp,
   onRestore,
   onPurge,
 }: {
   item: ShownItem;
   now: number;
-  showApp: boolean;
   onRestore: (item: ShownItem) => void;
   onPurge: (item: ShownItem) => void;
 }) {
@@ -187,7 +185,7 @@ const TrashRow = memo(function TrashRow({
       </span>
       <div className="min-w-[10rem] flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
-          {showApp ? <AppMark app={item.app} size={14} /> : null}
+          <AppMark app={item.app} size={14} />
           <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
             {name}
           </span>
@@ -240,14 +238,13 @@ export function TrashPane({
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
-  const { actions, teamName, words, openDialog, filter } = useExplorer();
+  const { actions, teamName, words, openDialog } = useExplorer();
   const [now] = useState(() => Date.now());
   const [purging, setPurging] = useState<ShownItem | null>(null);
   const space = trashSpace(team, teamName);
   const stats = useMemo(() => trashStats(items, now, hasMore, words), [items, now, hasMore, words]);
   const trash = useTrashTier(items);
   const days = trashKeepDays(trash.tier, items, now);
-  const showApp = filter === 'all';
   const restore = useCallback((item: ShownItem) => void actions.restore(item), [actions]);
 
   const list = useRef<HTMLDivElement>(null);
@@ -289,7 +286,6 @@ export function TrashPane({
               key={item.id}
               item={item}
               now={now}
-              showApp={showApp}
               onRestore={restore}
               onPurge={setPurging}
             />

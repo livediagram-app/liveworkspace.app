@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import type { LibraryHostProps } from '../library/types';
 import { type ExplorerView } from '../views';
-import type { AppFilter, HeroWords } from '../words';
+import type { HeroWords } from '../words';
 import type {
   ItemHref,
   LinkComponent,
@@ -33,8 +33,13 @@ import { type ExplorerDriveHost } from '../drive/useDriveMarks';
 import type { PrefetchItem } from './intent-prefetch';
 
 export type ExplorerProps = {
-  /** The host app: its kind is what New makes and what "this app" shows. */
+  /** The host app: its kind is what New makes, and its colours, backdrop and kinds are the page's. The lists hold
+   *  every app's items. */
   app: App;
+  /** Whether the Explorer is in an app. False where it is in no app (liveworkspace.app reached from no app): `app` is
+   *  then only a fallback, Home's hero offers every app's kinds over the dots, and New offers `newApps`. In an app
+   *  when omitted. */
+  inApp?: boolean;
   client: IndexClient;
   view: ExplorerView;
   /** Go to another view; `href` is its address under `basePath`. `replace`: replace the history entry rather
@@ -44,8 +49,8 @@ export type ExplorerProps = {
   itemHref: ItemHref;
   /** New: make an item of this app's kind (or `app`'s, one of `newApps`) at this placement, then open it. */
   onCreate: (placement: Placement, app?: App) => void;
-  /** Where the list can show every app (the All filter): the apps New offers, as a choice. Without it, or with
-   *  one app, New makes this app's kind. */
+  /** In no app (`inApp` false): the apps New offers, as a choice. Without it, with one app, or in an app, New makes
+   *  this app's kind. */
   newApps?: readonly App[];
   /** A preview for a row (small) or a card (large); without it rows show the kind's icon. */
   renderThumbnail?: RenderThumbnail;
@@ -55,7 +60,7 @@ export type ExplorerProps = {
    *  the Drive service over the host's origin, for a signed-in person. Without it, or for someone not connected,
    *  nothing shows and only the config is read. */
   drive?: ExplorerDriveHost | null;
-  /** The filter's logos: the app's, and the platform's for All (RenderAppLogo). */
+  /** The apps' logos, and the platform's for `'all'` (RenderAppLogo). */
   renderAppLogo?: RenderAppLogo;
   /** The host's link component (Next.js `Link`); a plain `<a>` by default. */
   Link?: LinkComponent;
@@ -77,15 +82,11 @@ export type ExplorerProps = {
   share?: ShareHost;
   /** The Inbox's extras: rows from items only this browser holds, card glyphs, a help article and telemetry. */
   inbox?: InboxHost;
-  /** Controlled filter; uncontrolled (remembered per app in this browser) when omitted. */
-  filter?: AppFilter;
-  onFilterChange?: (filter: AppFilter) => void;
   /** Rendered beside the search box (the host's own controls). */
   toolbar?: ReactNode;
-  /** The host's top bar, given the search box to set in it (null while Home's hero holds the box) and the scope
-   *  toggle to set beside its account menu (null where `showAppFilter` is false): the one place the scope changes.
-   *  Without it the Explorer draws a slim bar of its own with both. */
-  header?: (parts: { search: ReactNode; scope: ReactNode }) => ReactNode;
+  /** The host's top bar, given the search box to set in it (null while Home's hero holds the box). Without it the
+   *  Explorer draws a slim bar of its own with the box (none while the hero holds it). */
+  header?: (parts: { search: ReactNode }) => ReactNode;
   /** Opens the host's Search panel: the header's and the hero's search boxes are launchers of it (Work Tracker 1574).
    *  Without it neither box is drawn. */
   onOpenSearch?: () => void;
@@ -141,11 +142,6 @@ export type ExplorerProps = {
    *  address): Offline's Space in the sidebar (with its local folders), `/explorer/offline`, Home's tile, a
    *  Trash group and Most Used and Recent. */
   thisBrowser?: ThisBrowserHost | null;
-  /** The filter's every-app choice, "All" by default ("All apps" where the Explorer is no one app's). */
-  allLabel?: string;
-  /** Whether the header's "<app> | All" scope toggle shows. False where the Explorer is in no app (liveworkspace.app reached from
-   *  no app): `filter` stays the host's, and there is no app to switch to. Shown when omitted. */
-  showAppFilter?: boolean;
   /** A sentence said once on arrival, as a toast (why the person was sent here: a revoked link, say). */
   arrivalNotice?: string | null;
   /** liveworkspace accounts, for people's names (the Owner column, the Inbox, History: one cache). On

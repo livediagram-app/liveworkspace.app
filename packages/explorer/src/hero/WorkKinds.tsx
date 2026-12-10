@@ -1,6 +1,6 @@
 // What the app makes, on Home's hero (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero"): a
 // tile per kind of work (WORK_KINDS), each its picture over its name, in its own app's brand colours whatever the
-// host's, so every app's set looks alike and All shows each app's in that app's colour. A tile opens the app's
+// host's, so every app's set looks alike and the set in no app shows each app's in that app's colour. A tile opens the app's
 // start on its kind's category, through the app's New route, before anything is made. Static SVG; nothing is fetched.
 
 import { BRAND_APPS, type BrandStep } from '@liveworkspace/brand';
@@ -117,7 +117,7 @@ const GRID = {
 const LABEL_ALL =
   'px-0 text-[11px] tracking-[-0.01em] sm:text-[13px] sm:tracking-normal @4xl:px-0 @4xl:text-[11px] @4xl:tracking-[-0.02em]';
 
-/** Under All Apps, a short bar under the tiles, their full width: a whole project across the apps in one press, to
+/** A short bar under the tiles, their full width: a whole project across the apps in one press, to
  *  liveworkspace's Start a Project. The kit's apps' marks stacked as its icon, its name and line, and a chevron. */
 function KitsBar() {
   return (
@@ -145,7 +145,7 @@ function KitsBar() {
   );
 }
 
-/** The hero's set: the app's kinds, or one per app under All (GRID). */
+/** The hero's set: the app's kinds, or one per app in no app (GRID); Start a Project under either. */
 export function WorkKinds({
   app,
   all,
@@ -174,7 +174,7 @@ export function WorkKinds({
           </li>
         ))}
       </ul>
-      {all ? <KitsBar /> : null}
+      <KitsBar />
     </section>
   );
 }

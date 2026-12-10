@@ -228,9 +228,9 @@ describe('Empty Trash', () => {
       toast,
       reloadLists,
     });
-    await expect(actions.emptyTrash({ teamId: 'team_1', app: 'livediagram' })).resolves.toBe(true);
+    await expect(actions.emptyTrash({ teamId: 'team_1' })).resolves.toBe(true);
     expect(emptyTrash).toHaveBeenCalledTimes(3);
-    expect(emptyTrash).toHaveBeenLastCalledWith({ team: 'team_1', app: 'livediagram' });
+    expect(emptyTrash).toHaveBeenLastCalledWith({ team: 'team_1' });
     expect(toast.show).toHaveBeenCalledWith('Deleted 2300 items for good.');
     expect(reloadLists).toHaveBeenCalledTimes(1);
   });

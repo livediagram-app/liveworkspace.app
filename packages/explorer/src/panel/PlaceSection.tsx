@@ -7,8 +7,6 @@ import { useItemList } from '../data/useItemList';
 import { viewList, type SharedMeta } from '../data/viewLists';
 import { useExplorer } from '../explorer/context';
 import { emptyCopy } from '../explorer/EmptyPane';
-import { OtherAppsHere } from '../explorer/OtherAppsHere';
-import { useOtherApps } from '../data/useOtherApps';
 import { BackBar } from '@liveworkspace/ui';
 import type { ExplorerView } from '../views';
 import { PaneEmpty, PaneFailed, PaneGrid, PaneList, PaneMore, PaneSkeleton } from './pane-parts';
@@ -34,25 +32,12 @@ export function PlaceSection({
   rootLabel: string;
   pendingRename: React.MutableRefObject<((id: string) => void) | null>;
 }) {
-  const {
-    client,
-    app,
-    filter,
-    overlay,
-    epoch,
-    placedEpoch,
-    folders,
-    words,
-    setRenamingId,
-    returns,
-  } = useExplorer();
+  const { client, overlay, epoch, placedEpoch, folders, words, setRenamingId, returns } =
+    useExplorer();
   // What the shared list learns of each item as it loads: one map for the section's life.
   const [sharedMeta] = useState(() => new Map<string, SharedMeta>());
   const view = useMemo(() => paneView(section, folderId), [section, folderId]);
-  const list = useMemo(
-    () => viewList(client, view, app, filter, sharedMeta),
-    [client, view, app, filter, sharedMeta],
-  );
+  const list = useMemo(() => viewList(client, view, sharedMeta), [client, view, sharedMeta]);
   const state = useItemList({
     key: list?.key ?? 'none',
     load: list?.load ?? (async () => ({ items: [], nextCursor: null })),
@@ -87,7 +72,6 @@ export function PlaceSection({
   const previews = useFolderPreviews({
     client,
     folderIds: folderRows.map((f) => f.id),
-    app: filter === 'all' ? null : app,
     epoch,
     placedEpoch,
   });
@@ -100,29 +84,13 @@ export function PlaceSection({
     trail.unshift(f);
   const here = trail.at(-1)?.name ?? rootLabel;
 
-  // Empty in this app, a folder may still hold other apps' items: the pane says so (useOtherApps).
   const emptyView: ExplorerView = folderId ? { kind: 'folder', id: folderId } : view;
-  const others = useOtherApps({
-    client,
-    view: emptyView,
-    app,
-    enabled:
-      space &&
-      filter === 'app' &&
-      !state.loading &&
-      !state.error &&
-      !folders.loading &&
-      folderRows.length + state.items.length === 0,
-    epoch,
-  });
 
   let content: ReactNode;
   if (state.error) {
     content = <PaneFailed message="This list could not load." onRetry={state.retry} />;
   } else if (state.loading || (space && folders.loading)) {
     content = <PaneSkeleton />;
-  } else if (folderRows.length + state.items.length === 0 && others) {
-    content = <OtherAppsHere view={emptyView} others={others} compact />;
   } else if (folderRows.length + state.items.length === 0) {
     const copy = emptyCopy(emptyView, words);
     content = <PaneEmpty icon={copy.icon} title={copy.title} description={copy.description} />;
@@ -137,7 +105,6 @@ export function PlaceSection({
                 key={f.id}
                 folder={f}
                 itemCount={previews.get(f.id)?.itemCount}
-                elsewhere={previews.get(f.id)?.elsewhere?.itemCount}
                 preview={previews.get(f.id)}
                 onOpen={() => onOpenFolder(f.id)}
               />

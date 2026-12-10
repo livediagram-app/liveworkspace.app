@@ -135,7 +135,7 @@ describe('the filter lens', () => {
   it('says when nothing matches, names the words it could not read, and clears from there', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { title: 'Road map' })] });
     renderRouted(index, { kind: 'all', q: 'zzz colour:red' });
-    expect(await screen.findByText('No plans match these filters')).toBeTruthy();
+    expect(await screen.findByText('No files match these filters')).toBeTruthy();
     expect(
       screen.getByText('“\u2068colour:red\u2069” isn’t a filter, so it’s searched as text.'),
     ).toBeTruthy();
@@ -185,18 +185,14 @@ describe('the filter lens', () => {
     expect(screen.getByRole('button', { name: 'Template, any' })).toBeTruthy();
   });
 
-  it('offers Opens in while every app shows, narrowing by the app an item opens in', async () => {
+  it('offers Opens in, in an app too, narrowing by the app an item opens in', async () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, { title: 'A plan', app: 'liveplanner' }),
         makeItem(2, { title: 'A canvas', app: 'livediagram' }),
       ],
     });
-    const { onLensSelected, unmount } = renderRouted(
-      index,
-      { kind: 'all' },
-      { filter: 'all', onFilterChange: () => {} },
-    );
+    const { onLensSelected } = renderRouted(index, { kind: 'all' });
     await waitFor(() => expect(titles()).toHaveLength(2));
     fireEvent.click(screen.getByRole('button', { name: 'Opens in, any' }));
     const listbox = await screen.findByRole('listbox', { name: 'Opens in' });
@@ -204,11 +200,6 @@ describe('the filter lens', () => {
     expect(onLensSelected).toHaveBeenCalledWith('OpensIn');
     await waitFor(() => expect(titles()).toEqual(['A canvas']));
     expect(lastList(index)).toMatchObject({ apps: ['livediagram'] });
-    unmount();
-    // Held to the host's own app, there is no Opens in chip.
-    renderRouted(index, { kind: 'all' }, { filter: 'app', onFilterChange: () => {} });
-    await screen.findByRole('button', { name: 'Edited, any' });
-    expect(screen.queryByRole('button', { name: 'Opens in, any' })).toBeNull();
   });
 
   it('announces how many are left once a changed lens has loaded', async () => {
@@ -224,7 +215,7 @@ describe('the filter lens', () => {
         await vi.advanceTimersByTimeAsync(500);
       });
       await waitFor(() =>
-        expect(screen.getAllByRole('status').some((s) => s.textContent === 'No plans match')).toBe(
+        expect(screen.getAllByRole('status').some((s) => s.textContent === 'No files match')).toBe(
           true,
         ),
       );

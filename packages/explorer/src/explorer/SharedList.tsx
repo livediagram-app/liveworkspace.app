@@ -38,7 +38,6 @@ const LOAD_AHEAD = 40;
 
 export function SharedList({
   items,
-  options,
   hasMore,
   loadingMore,
   onLoadMore,
@@ -46,7 +45,8 @@ export function SharedList({
 }: {
   folders?: Folder[];
   items: ShownItem[];
-  options: RowOptions;
+  // The layouts' shared options: every row here names its app and owner, so none is read.
+  options?: RowOptions;
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
@@ -97,7 +97,7 @@ export function SharedList({
       >
         {start > 0 ? <li aria-hidden style={{ height: start * ROW_HEIGHT }} /> : null}
         {rows.map((item) => (
-          <SharedRow key={item.id} item={item} options={options} onDismiss={setDismissing} />
+          <SharedRow key={item.id} item={item} onDismiss={setDismissing} />
         ))}
         {end < count ? <li aria-hidden style={{ height: (count - end) * ROW_HEIGHT }} /> : null}
       </ul>
@@ -126,11 +126,9 @@ export function SharedList({
 
 const SharedRow = memo(function SharedRow({
   item,
-  options,
   onDismiss,
 }: {
   item: ShownItem;
-  options: RowOptions;
   onDismiss: (item: ShownItem) => void;
 }) {
   const { Link, renderThumbnail } = useExplorer();
@@ -151,7 +149,7 @@ const SharedRow = memo(function SharedRow({
       onContextMenu={menu.onContextMenu}
     >
       <span className="flex min-w-0 items-center gap-2">
-        {options.showApp ? <AppMark app={item.app} /> : null}
+        <AppMark app={item.app} />
         {thumb ? (
           <span className="h-7 w-9 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40">
             {thumb}

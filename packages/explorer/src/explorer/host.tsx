@@ -2,7 +2,7 @@
 
 // What a host adds to the Explorer's own chrome, beside the props the rest of the Explorer reads through its
 // context: rows of its own in the sidebar's More group (liveworkspace.app's Offline, which opens an app's
-// offline view), and the filter's words.
+// offline view) and its Search panel.
 
 import { createContext, useContext, type ReactNode } from 'react';
 import type { ThisBrowserHost } from './ThisBrowser';
@@ -19,10 +19,6 @@ export type SidebarLink = {
 
 export type ExplorerHostExtras = {
   sidebarLinks: readonly SidebarLink[];
-  /** The filter's every-app choice ("All" by default). */
-  allLabel: string;
-  /** Whether the "<app> | All" scope toggle shows (Explorer's `showAppFilter`). */
-  showAppFilter: boolean;
   /** Opens the host's Search panel (Explorer's `onOpenSearch`); the search boxes are drawn only with it. */
   openSearch?: () => void;
   /** Fetches the Search panel's code ahead (Explorer's `onPrepareSearch`). */
@@ -33,8 +29,6 @@ export type ExplorerHostExtras = {
 
 const DEFAULTS: ExplorerHostExtras = {
   sidebarLinks: [],
-  allLabel: 'All',
-  showAppFilter: true,
   thisBrowser: null,
 };
 const Ctx = createContext<ExplorerHostExtras>(DEFAULTS);

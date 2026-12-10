@@ -5,9 +5,9 @@
 // layout, so a list already loaded stays loaded from view to view.
 //
 // It asks the index as the person: the signed-in account, or this browser's guest (lib/explorer/token.ts). It wears
-// the colours and logo of the app the person came from (`?from=` or the referrer), opens filtered to that app's items
-// with All Apps one click away (from no app, on All Apps), and sends every item, New and template back to its own
-// app (lib/explorer/host.ts). The Settings panel opens over it in place (`?settings=`, the bar, the account menu).
+// the colours and logo of the app the person came from (`?from=` or the referrer), lists every app's items, and sends
+// every item, New and template back to its own app (lib/explorer/host.ts). The Settings panel opens over it in place
+// (`?settings=`, the bar, the account menu).
 //
 // The same page is also served under each app's own address (`liveplanner.app/explorer/…`, through the app's router;
 // lib/explorer/page-app.ts). There it is that app's Explorer: it asks as the app's session, shows the app's items kept
@@ -18,8 +18,7 @@
 //
 // Under it all, the bottom bar the apps' Explorers had (ExplorerBottomBar.tsx): Search, which opens the Search panel
 // (loaded only when first wanted), Settings and Appearance. The header's and Home's hero's search boxes open the same
-// panel (Work Tracker 1574), and the header holds the scope toggle beside the account menu (Work Tracker 1571), kept
-// for the tab (lib/explorer/scope.ts).
+// panel (Work Tracker 1574).
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -43,7 +42,6 @@ import {
   searchClosed,
   searchMoreFor,
   viewFromLocation,
-  type AppFilter,
   type ExplorerView,
   type LinkComponent,
   type NavigateOptions,
@@ -55,7 +53,7 @@ import {
 import { createIndexClient } from '@liveworkspace/index-client';
 import { useSearchShortcut } from '@liveworkspace/explorer/search-shortcut';
 import { BrandMark } from '@livediagram/ui';
-import { APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
+import { APP_NAMES, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
 import { pageApp } from '@/lib/explorer/page-app';
@@ -119,7 +117,6 @@ import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { useExplorerIdentity } from './useExplorerIdentity';
 import { takeInviteFromAddress } from '@/lib/invited-address';
-import { readScope, writeScope } from '@/lib/explorer/scope';
 
 // The Search panel and its entries: fetched when Search is pointed at or pressed, never with the page.
 const loadSearch = () => import('./ExplorerSearch');
@@ -129,10 +126,8 @@ const SiteSettingsDialog = lazy(loadSettings);
 // The toasts and the Drive reconnect notice stand on the bottom bar.
 const FLOOR = { '--explorer-floor': EXPLORER_FLOOR } as CSSProperties;
 
-// The filter's logos: the app's prism in its accent, and liveworkspace's own (the Wordmark's) for All Apps.
-const renderAppLogo: RenderAppLogo = (app) => (
-  <BrandMark accentColor={app === 'all' ? PLATFORM_SITE.accent : siteOfApp(app).accent} />
-);
+// The apps' logos: each app's prism in its accent.
+const renderAppLogo: RenderAppLogo = (app) => <BrandMark accentColor={siteOfApp(app).accent} />;
 
 const client = createIndexClient({ getToken: workspaceToken });
 // The person's own accounts routes on this origin: people's names (owners, who did what, one cache; a guest's too),
@@ -213,22 +208,9 @@ export function ExplorerShell() {
 
   // In no app (liveworkspace.app reached from no app), every app's work shows; New makes the last app's kind.
   const app: AppName = arrived.app ?? stay?.lastApp ?? FALLBACK_APP;
-  // The header's scope toggle: what this tab last chose for the app (read once the app is known, so a reload keeps
-  // it with no flash of the other), else the app's own items; in no app, every app's.
-  const [filter, setFilterState] = useState<AppFilter | null>(null);
-  const kept = useMemo(() => (arrived.app ? readScope(arrived.app) : null), [arrived.app]);
-  const shownFilter: AppFilter = arrived.app ? (filter ?? kept ?? 'app') : 'all';
-  const arrivedApp = arrived.app;
-  const setFilter = useCallback(
-    (next: AppFilter) => {
-      setFilterState(next);
-      if (arrivedApp) writeScope(arrivedApp, next);
-    },
-    [arrivedApp],
-  );
-  // Every event counts for the app the page shows, or liveworkspace.app for All Apps. Set as the page renders, so
+  // Every event counts for the app the person came from, or liveworkspace.app in no app. Set as the page renders, so
   // the Explorer's first reports (its effects run before this component's) already count for the right one.
-  setExplorerSender(app, shownFilter);
+  setExplorerSender(arrived.app);
   // Home's banner (synced for an account) and whether events may be sent.
   const settings = useExplorerSettings(app, identity?.kind ?? null);
   // On an app's own address, the app's returning visitor once the person is known, as its editor counts it (once a
@@ -399,8 +381,8 @@ export function ExplorerShell() {
     closeSettings,
   } = useExplorerSettingsPanel({ arrived, host, identity, signedIn, ready, searchParams, router });
   const header = useCallback(
-    ({ search, scope }: { search: ReactNode; scope: ReactNode }) => (
-      <ExplorerHeader app={arrived.app} search={search} scope={scope} settings={settingsControl} />
+    ({ search }: { search: ReactNode }) => (
+      <ExplorerHeader app={arrived.app} search={search} settings={settingsControl} />
     ),
     [arrived.app, settingsControl],
   );
@@ -433,6 +415,9 @@ export function ExplorerShell() {
             onNavigate={onNavigate}
             itemHref={itemHref}
             onCreate={onCreate}
+            // In no app the hero offers every app's kinds over the dots, and New every app's (newApps); in an app
+            // that app's, though the lists hold every app's items either way.
+            inApp={arrived.app !== null}
             {...(host ? {} : { newApps: APP_NAMES })}
             renderThumbnail={renderPreview}
             drive={drive}
@@ -444,8 +429,6 @@ export function ExplorerShell() {
             shareUrl={shareUrl}
             share={share}
             teamsHost={teamsHost}
-            filter={shownFilter}
-            onFilterChange={setFilter}
             header={header}
             onOpenSearch={openSearch}
             onPrepareSearch={prepareSearch}
@@ -456,9 +439,6 @@ export function ExplorerShell() {
             welcome={welcome}
             startHref={startHref}
             thisBrowser={thisBrowser}
-            allLabel="All Apps"
-            // In no app there is no app to narrow to: every app's work, and no switch naming one.
-            showAppFilter={arrived.app !== null}
             renderAppLogo={renderAppLogo}
             // A guest is named people too: accounts answers this browser's guest for names alone.
             accounts={accounts}
@@ -522,7 +502,6 @@ export function ExplorerShell() {
           <Suspense fallback={null}>
             <ExplorerSearch
               client={client}
-              app={shownFilter === 'app' ? app : null}
               itemHref={itemHref}
               teams={teams}
               renderAppLogo={renderAppLogo}

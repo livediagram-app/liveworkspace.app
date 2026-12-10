@@ -37,7 +37,7 @@ export function ListView({
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
-  const { renamingId, client, app, filter, epoch, placedEpoch } = useExplorer();
+  const { renamingId, client, epoch, placedEpoch } = useExplorer();
   const body = useRef<HTMLUListElement>(null);
   const cascade = useCascade(resetKey);
   const count = folders.length + items.length;
@@ -66,7 +66,6 @@ export function ListView({
   const previews = useFolderPreviews({
     client,
     folderIds: shownFolderIds,
-    app: filter === 'all' ? null : app,
     epoch,
     placedEpoch,
   });
@@ -95,7 +94,6 @@ export function ListView({
           folder={f}
           renaming={renamingId === f.id}
           itemCount={previews.get(f.id)?.itemCount}
-          elsewhere={previews.get(f.id)?.elsewhere?.itemCount}
           preview={previews.get(f.id)}
           showOwner={options.showOwner}
         />,

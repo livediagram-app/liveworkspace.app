@@ -34,7 +34,7 @@ function Paged({
   const props = {
     folders: [],
     items: all.slice(0, shown),
-    options: { showApp: false, showFolder: false },
+    options: { showFolder: false },
     hasMore: shown < all.length,
     loadingMore: false,
     onLoadMore: () => {
@@ -57,8 +57,6 @@ function mount(arrived: string, children: ReactNode) {
         app="liveplanner"
         client={index.client}
         view={{ kind: 'all' }}
-        filter="all"
-        setFilter={vi.fn()}
         onNavigate={vi.fn()}
         itemHref={(i) => `/open/${i.id}`}
         onCreate={vi.fn()}
@@ -139,8 +137,6 @@ describe('the arrived item in a long list', () => {
           app="liveplanner"
           client={createFakeIndex().client}
           view={{ kind: 'all' }}
-          filter="all"
-          setFilter={vi.fn()}
           onNavigate={vi.fn()}
           itemHref={(i) => `/open/${i.id}`}
           onCreate={vi.fn()}

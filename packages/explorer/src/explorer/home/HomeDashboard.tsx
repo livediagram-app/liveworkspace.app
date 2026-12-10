@@ -142,8 +142,7 @@ function usePaneWidth<T extends HTMLElement>() {
 }
 
 export function HomeDashboard() {
-  const { client, app, filter, overlay, epoch, onHome, viewerId, folders, inboxHost } =
-    useExplorer();
+  const { client, app, overlay, epoch, onHome, viewerId, folders, inboxHost } = useExplorer();
   const { ref, width } = usePaneWidth<HTMLDivElement>();
   useEffect(() => {
     void loadContinue();
@@ -157,15 +156,14 @@ export function HomeDashboard() {
   const single = width < SINGLE_BELOW;
   const phone = width < PHONE_BELOW;
   const beforeMax = width >= BEFORE_FROM ? HOME_BEFORE_MAX : 0;
-  const showApp = filter === 'all';
 
   // Home's one read: Recent's page carries Most Used, New and the dashboard (`dash`) in the same request.
   const recentLoad = useMemo(
-    () => homeOpenedLoader(client, app, filter, undefined, undefined, HOME_READ_MORE),
-    [client, app, filter],
+    () => homeOpenedLoader(client, undefined, undefined, HOME_READ_MORE),
+    [client],
   );
   const recent = useItemList({
-    key: `home-recent:${filter}`,
+    key: 'home-recent',
     load: recentLoad,
     overlay,
     belongs: notHidden,
@@ -430,7 +428,6 @@ export function HomeDashboard() {
             recent={parts.recent}
             look={look}
             elastic={two && last}
-            showApp={showApp}
             editBar={editBar}
             loading={loading}
             liveOf={liveOf}
@@ -453,7 +450,6 @@ export function HomeDashboard() {
             live={parts.live}
             loading={dash.loading}
             look={look}
-            showApp={showApp}
             viewerId={viewerId}
             steady={steady}
             twoLine={look === 'narrow' && !phone}
@@ -469,7 +465,6 @@ export function HomeDashboard() {
             used={parts.used}
             loading={loading}
             look={look}
-            showApp={showApp}
             steady={steady}
             editBar={editBar}
             onPick={onHome ? pickFrom('MostUsed') : undefined}
@@ -559,7 +554,6 @@ export function HomeDashboard() {
                   failed={dash.error && pins.length === 0}
                   onRetry={dash.retry}
                   liveOf={liveOf}
-                  showApp={showApp}
                   small={phone}
                   draggable={!single}
                   suggest={

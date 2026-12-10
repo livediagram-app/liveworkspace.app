@@ -96,12 +96,6 @@ describe('parsing', () => {
     expect(parseLens('opens-in:paint', aggregate).issues[0]!.reason).toBe('unknown_value');
   });
 
-  it('offers no Opens in chip on a list held to one app, yet still reads a typed one', () => {
-    const one: LensContext = { ...aggregate, oneApp: 'plan' };
-    expect(lensChips(parseLens('', one), one).map((c) => c.dimension)).not.toContain('opens-in');
-    expect(parseLens('opens-in:plan', one).lens.filters['opens-in']).toEqual(['plan']);
-  });
-
   it('has no Template filter when the host names no families', () => {
     const none = { ...aggregate, templates: [] };
     expect(parseLens('template:kanban', none).issues[0]!.reason).toBe('unknown_dimension');

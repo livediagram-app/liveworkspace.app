@@ -46,12 +46,12 @@ const TRASH_LINE = (many: string, days: number) =>
 
 /** My Work's Trash (`team` null) or a team's. */
 export function TrashSection({ team }: { team: string | null }) {
-  const { client, app, filter, overlay, epoch, actions, words, kind, returns } = useExplorer();
+  const { client, overlay, epoch, actions, words, kind, returns } = useExplorer();
   const view = useMemo<ExplorerView>(
     () => (team ? { kind: 'trash', team } : { kind: 'trash' }),
     [team],
   );
-  const list = useMemo(() => viewList(client, view, app, filter), [client, view, app, filter]);
+  const list = useMemo(() => viewList(client, view), [client, view]);
   const state = useItemList({
     key: list?.key ?? 'trash',
     load: list!.load,

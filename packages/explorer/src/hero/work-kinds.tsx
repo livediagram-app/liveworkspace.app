@@ -196,7 +196,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
 /** One tile of the hero's set: an app's kind of work. */
 export type WorkTile = { app: App; kind: WorkKind; label: string };
 
-/** The tiles the hero shows: the app's kinds, or under All one per listed app (its first kind, named by the app's kind:
+/** The tiles the hero shows: the app's kinds, or in no app one per listed app (its first kind, named by the app's kind:
  *  Canvas, Plan, Document, Design, Space). */
 export function workTiles(app: App, all: boolean): WorkTile[] {
   if (!all) return WORK_KINDS[app].map((kind) => ({ app, kind, label: kind.label }));

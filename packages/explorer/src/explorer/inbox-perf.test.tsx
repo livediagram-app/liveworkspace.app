@@ -103,8 +103,6 @@ async function mount() {
           app="liveplanner"
           client={index.client}
           view={{ kind: 'inbox' }}
-          filter="all"
-          setFilter={vi.fn()}
           onNavigate={vi.fn()}
           itemHref={(i) => `/open/${i.id}`}
           onCreate={vi.fn()}
