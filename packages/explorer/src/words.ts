@@ -57,6 +57,14 @@ export function scopeWords(app?: App): ScopeWords {
 /** The words for the Explorer's lists, which mix every app's items ("12 files" sums them all). */
 export const FILE_WORDS = words('File', 'Files');
 
+/** Which apps' items the lists show (one-explorer.md "Which apps"): the app the Explorer is in, or every app's. */
+export type AppFilter = 'app' | 'all';
+
+/** The words a list uses: the app's kind while narrowed to it, else "file" (every app's items). */
+export function listWords(app: App, filter: AppFilter): Words {
+  return filter === 'app' ? kindWords(app) : FILE_WORDS;
+}
+
 // Home's hero: the question after the greeting ("Good morning, what are you planning today?") and the lead
 // under it. It follows the app the Explorer is in, as the tiles and backdrop do: each app's kind has its own, and in no
 // app it asks about every app's work. A host can pass its own through <Explorer heroWords>.

@@ -63,6 +63,7 @@ export function SegmentedToggle<T extends string>({
   options,
   label,
   fill = false,
+  logoOnlyBelowLg = false,
   className = '',
 }: {
   value: T;
@@ -72,6 +73,9 @@ export function SegmentedToggle<T extends string>({
   label: string;
   // Each segment an equal share of the track's width (the track is as wide as its place).
   fill?: boolean;
+  // Below `lg`, a segment with a logo shows the logo alone, its label kept for a screen reader and its hover card (a
+  // phone's header: the Explorer's Which apps).
+  logoOnlyBelowLg?: boolean;
   className?: string;
 }) {
   const { ref, wrapped } = useWrapped();
@@ -100,11 +104,18 @@ export function SegmentedToggle<T extends string>({
             className={`${segment(value === option.value)}${fill ? ' w-full' : ''}`}
           >
             {option.logo ? (
-              <span aria-hidden className="mr-1.5 inline-flex shrink-0 [&_svg]:size-4">
+              <span
+                aria-hidden
+                className={`inline-flex shrink-0 [&_svg]:size-4 ${logoOnlyBelowLg ? 'lg:mr-1.5' : 'mr-1.5'}`}
+              >
                 {option.logo}
               </span>
             ) : null}
-            {option.label}
+            {option.logo && logoOnlyBelowLg ? (
+              <span className="max-lg:sr-only">{option.label}</span>
+            ) : (
+              option.label
+            )}
           </button>
         </HoverCard>
       ))}

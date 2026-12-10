@@ -142,7 +142,7 @@ function usePaneWidth<T extends HTMLElement>() {
 }
 
 export function HomeDashboard() {
-  const { client, app, overlay, epoch, onHome, viewerId, folders, inboxHost } = useExplorer();
+  const { client, app, overlay, epoch, onHome, viewerId, folders, inboxHost, only } = useExplorer();
   const { ref, width } = usePaneWidth<HTMLDivElement>();
   useEffect(() => {
     void loadContinue();
@@ -159,11 +159,11 @@ export function HomeDashboard() {
 
   // Home's one read: Recent's page carries Most Used, New and the dashboard (`dash`) in the same request.
   const recentLoad = useMemo(
-    () => homeOpenedLoader(client, undefined, undefined, HOME_READ_MORE),
-    [client],
+    () => homeOpenedLoader(client, undefined, undefined, HOME_READ_MORE, only),
+    [client, only],
   );
   const recent = useItemList({
-    key: 'home-recent',
+    key: `home-recent:${only ?? 'all'}`,
     load: recentLoad,
     overlay,
     belongs: notHidden,

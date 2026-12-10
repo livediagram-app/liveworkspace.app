@@ -87,13 +87,25 @@ That first visit costs one redirect, once per browser per app. Opening an item w
 for the index API. The page is built once, by liveworkspace.app, and shown at liveworkspace.app/explorer and
 at each app's own `/explorer` (see [The Explorer on each app's address](#the-explorer-on-each-apps-address)).
 The page wears the colours of the app the person came from, its header shows the
-liveworkspace logo and then that app's logo (which leads back). **Every view lists every app's items**, on every
-app's address, on liveworkspace.app and in the editors' Explorer panels: there is no app filter, no "this app's
-items" scope and no switch between scopes anywhere (Thomas dropped it: an Explorer that showed only one app's kinds
-read as a separate Explorer per app). The app the person came from sets the page's colours, the header's second
-logo, Home's backdrop and what New makes; it never narrows a list. Reached on liveworkspace.app from no app (its
-account menu's **Explorer**, say), it is in no app (the site header's Product and Support menus stand where the app's
-logo would, site.md "The Explorer", The header), and a first run there greets the person to liveworkspace ("Welcome to
+liveworkspace logo and then that app's logo (which leads back). **Every view opens on every app's items**, on every
+app's address, on liveworkspace.app and in the editors' Explorer panels (Thomas: an Explorer that showed only one
+app's kinds read as a separate Explorer per app). The app the person came from sets the page's colours, the header's
+second logo, Home's backdrop and what New makes.
+
+**Which apps** (Work Tracker 1671): opened for an app, the header's top right, just before the account menu, holds a
+two-sided switch, the app's own name and **All Apps**, each with its logo (`AppScopeToggle` from `@liveworkspace/ui`,
+drawn by `HeaderScope`; a group named "Which apps"). It opens on **All Apps every time**: a new page, a reload or
+another tab starts there, and nothing remembers the other side between visits. Picking the app narrows every list to
+that app's items in place (My Work, a folder, a team's Files, Recent, Shared With Me, Archived, the Trash, Search's
+list, and Home's Most Used, Recent, New, pins, Live Now and the hero's count), and picking All Apps lists every app's
+again; the choice holds as the person moves between the Explorer's pages until the page is left. Narrowed to the
+app, the lists' words are that app's kind ("12 plans"); on All Apps they are files. The Inbox, the Search panel and
+a space's Dashboard always span every app. Below `lg` the switch keeps both sides, each its logo alone (the name
+read to a screen reader and in its hover card), so it fits a phone's header beside the account menu. It is the one
+place the scope changes: no pane, toolbar or Library page draws a switch of its own, and the editors' Explorer
+panel has none. Reached on liveworkspace.app from no app (its
+account menu's **Explorer**, say), it is in no app and has no switch, as there is no app to narrow to (the site
+header's Product and Support menus stand where the app's logo would, site.md "The Explorer", The header), and a first run there greets the person to liveworkspace ("Welcome to
 liveworkspace."), never to the app whose starts it shows. While the app's welcome is still loading it reads
 "Welcome.", never a gap where the name goes. Opening an item goes to its app. The page is described in [site.md](../010-site/site.md#the-explorer-explorer).
 
@@ -138,8 +150,12 @@ app's. It goes to the app's new-item route, where the app creates the Durable Ob
 registers it in the index in one step, then opens it.
 
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
-app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone, in one
-press. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
+app) and **New Subfolder**, as the header's Create is. A team's empty Files tab ("No team <kind>s yet") does the same
+with **New Folder** (Work Tracker 1659), as its header's New menu does at every size, a phone's one-row toolbar
+included: the folder is made in the team's space, at its root, and shows in place with its name ready to type, so a
+team's folders are made from the team's own page. Both offer it to everyone who can add to the team (its admins and
+members); a team the person is not in shows its not-found card, with no New at all. Elsewhere the empty state's New
+makes the kind alone, in one press. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
 Home's header): there it holds New <Kind> and New Project only. Where it makes only a folder (Offline), it is one
 button.
 
@@ -1590,8 +1606,9 @@ are as on every view.
   that scrolls sideways rather than wrapping, which set the
   lens's Opens in (`opens-in:plan`, so the Filter field and the address agree; the counts show once the list is
   loaded whole and stay while a chip narrows it, and the chips hide while only one kind is there); **Sort** (Last
-  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu). It lists every
-  app's items.
+  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu: New <Kind>,
+  **New Folder** and New Project, as the empty Files tab's New offers them; Work Tracker 1659). It lists every app's
+  items, or the app the header's Which apps narrows to.
   On a phone the toolbar is one calm row at every width from 320px up, nothing wrapping (Work Tracker 1516): at the
   left **Sort** as an icon button that opens a
   sheet of the orders with the current one ticked, wearing a small accent dot while an order other than Last Changed
