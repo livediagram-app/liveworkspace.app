@@ -1,6 +1,6 @@
 // A space's tabs (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): which space a view is in, which
-// tab it is, and where each tab goes. Files, Assets and Trash are every space's; a team's page adds People, Usage and
-// Audit Log. Each tab is its own address, the Assets kinds and the Trash keeping the Library pages' old ones.
+// tab it is, and where each tab goes. Files, Assets and Trash are every space's; a team's page adds Brand, People, Usage
+// and Audit Log. Each tab is its own address, the Assets kinds and the Trash keeping the Library pages' old ones.
 
 import type { TrashSpace } from '../../drag/drag';
 import { spaceHostsOf } from '../../library/context';
@@ -9,12 +9,13 @@ import type { ExplorerView } from '../../views';
 import { LOCAL_ROW_KEY, MY_WORK, teamKey } from '../sidebar/expansion';
 
 /** Every tab a space's page can show, in the order they are drawn. */
-const SPACE_TABS = ['files', 'assets', 'trash', 'people', 'usage', 'audit'] as const;
+const SPACE_TABS = ['files', 'assets', 'brand', 'trash', 'people', 'usage', 'audit'] as const;
 export type SpaceTab = (typeof SPACE_TABS)[number];
 
 export const SPACE_TAB_LABELS: Record<SpaceTab, string> = {
   files: 'Files',
   assets: 'Assets',
+  brand: 'Brand',
   trash: 'Trash',
   people: 'People',
   usage: 'Usage',

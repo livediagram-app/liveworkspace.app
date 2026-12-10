@@ -48,7 +48,7 @@ export type ExplorerView =
 /** The tabs a team's view itself shows at its root, in the order they are drawn; Files is the default and rides no
  *  `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own. An older
  *  link's `tab=library` is Files, by being no tab named here. */
-export const TEAM_TABS = ['files', 'people', 'usage', 'audit'] as const;
+export const TEAM_TABS = ['files', 'brand', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
 export const DEFAULT_TEAM_TAB: TeamTab = 'files';
 
