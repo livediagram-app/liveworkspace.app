@@ -6,6 +6,8 @@ Follow the references below only as needed; never upfront.
 - ./accounts.md - when working on what an account holds: guests, sessions on app addresses, teams, API tokens, settings, profiles, onboarding and notification emails, the account API
 - ./ai-keys.md - when working on AI keys: a person's and a team's own provider key, which key wins, the Settings
   category, the binding-only door apps read a key through, sealing and rotation
+- ./brand-kit.md - when working on brand kits: a person's and a team's logos, colours and fonts, where they are kept,
+  who may change them, the routes and the editor
 - ./data-export.md - when working on Download All My Data: the export service, the zip, the doors it calls, the
   signed link, its email and the Settings category
 - ./push.md - when working on phone notifications: devices, the per-kind switches, Web Push and VAPID, what an app hands accounts to send, the installable sites and their push-only service worker

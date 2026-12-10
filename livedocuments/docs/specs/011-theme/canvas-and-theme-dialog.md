@@ -323,6 +323,10 @@ look on the tab, then the design and background. With **Affect All Pages** off, 
 the theme already) while Shuffle keeps its place; Colours, Text and Finish are the
 tab's, so their cards are disabled while it is off (their tooltip says to turn it on). The switch keeps its setting for the opening while screens come and go.
 
+**The Brand card** leads the home where the document offers a brand kit (owner, 2026-12-09): the kit, a kit switch
+when there are two, and **Apply Brand Kit**, one undo step for the tab's colours, faces and a deck's title-slide
+logo ([brand-kit.md](brand-kit.md#the-brand-card)).
+
 **Page Design is the dialog's home** (owner, 2026-11-25). livedocuments' Tab Style opens on it: no Looks carousel
 (the one-click looks are gone from livedocuments) and no Fine-tune grid. Its rows, each a card, two to a row, read
 **Design**,

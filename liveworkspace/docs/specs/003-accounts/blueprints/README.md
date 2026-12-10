@@ -12,6 +12,7 @@ Follow the references below only as needed; never upfront.
 - ./oauth.md - when working on the OAuth provider, registering clients, token claims or the device grant
 - ./settings-and-profiles.md - when working on settings or profiles
 - ./ai-keys.md - when working on AI keys: the table, sealing, the routes, the internal door, the threat model
+- ./brand-kit.md - when working on brand kits: the rows, the parser, the routes, the editor and their tests
 - ./data-export.md - when working on Download All My Data: the export service, its job and zip, the doors, the link
   and the Settings category
 - ./push.md - when working on phone notifications: devices, Web Push and VAPID, the pusher, the Phone settings and the service worker

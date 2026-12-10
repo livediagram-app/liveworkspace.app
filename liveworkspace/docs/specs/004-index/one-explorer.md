@@ -702,8 +702,9 @@ between them, the same on every space and in every app's Explorer:
 | **Assets**                           | where the host has any          | where the host has any                     | none (it keeps no pictures)         |
 | **Trash**                            | `/explorer/trash`               | `/explorer/trash?team=<id>`                | `/explorer/trash?space=offline`     |
 | **People**, **Usage**, **Audit Log** | none                            | as before ([A team's page](#a-teams-page)) | none                                |
+| **Brand**                            | none (Settings › Brand Kit)     | its brand kit                              | none                                |
 
-- **Order**: Files, Assets, Trash, then a team's People, Usage (with Pro on) and Audit Log (admins). Files counts what
+- **Order**: Files, Assets, then a team's **Brand**, then Trash, then a team's People, Usage (with Pro on) and Audit Log (admins). Files counts what
   its root lists once loaded whole (items and folders, as the team's Library tab did); Assets and Trash read nothing
   to count, so the tabs cost no request.
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. The Assets tab
@@ -727,6 +728,11 @@ between them, the same on every space and in every app's Explorer:
   every member sees, uploads and places the team's pictures; only its admins delete one; Shape Libraries' team items
   are tidied by admins alone; anyone may play a walkthrough, and deleting one stays with its recorder or an Editor of
   its item.
+- **The Brand tab** is a team's [brand kit](../003-accounts/brand-kit.md): its logos, colours and fonts and the
+  **Start new team documents branded** switch, in the shared editor (`teams/page/TeamBrandTab.tsx`), at
+  `/explorer/team?id=<id>&tab=brand`. Every member sees it; its admins edit it in place and the rest see it read only,
+  "Admins edit · everyone uses" beside its title (owner, 2026-12-09: the approved design). It reads the kit only when
+  it is opened. A person's own kit is Settings › Brand Kit, so My Work has no Brand tab.
 - **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. At rest it is text alone, as
   every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the space's drop target: while something of
   its space drags on the page it wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand

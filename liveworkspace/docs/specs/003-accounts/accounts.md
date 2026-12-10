@@ -1242,7 +1242,8 @@ preference, so a reset never turns them back on for someone who turned them off.
 nothing is written for them.
 
 Nothing else on the account changes: the profile (name, colour, picture), API tokens, connections, sessions, sign-in
-methods, phone devices and teams are their own tables. Tours offer again afterwards, since a tour's seen flag is a
+methods, phone devices and teams are their own tables, and the person's brand kit, kept in settings rows of its own
+scopes, stays ([brand-kit.md](brand-kit.md#where-it-is-kept)). Tours offer again afterwards, since a tour's seen flag is a
 setting. A guest and a self-hosted editor have no account settings to reset: the editor resets its own copy in that
 browser instead, and its next save sends the cleared keys as it sends any change. A workbench's Settings have no
 Account category, so no reset.
