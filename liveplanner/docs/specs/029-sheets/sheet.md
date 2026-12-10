@@ -1003,6 +1003,16 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
   items that tab shows ([Items](../026-plan/items.md) "Who may do what"), so it never tells a tab-scoped visitor more
   than their editor does; the first tab's preview, which only whole-plan readers get, reads them all.
 
+## Read by a diagram
+
+A livediagram shape can follow one row of a Sheet, or every shape on a diagram tab one row each by a key column
+([data-linked shapes](../../../../livediagram/docs/specs/009-elements/data-links.md)), and a shape can follow a card of a
+Board the same way. The Sheet's first row names the fields, each row below is a record, and a Dropdown column's options
+(with their colours) are the choices a diagram's rules offer. Each reader reads with their own access to the plan
+([plan records](../../../../liveworkspace/docs/specs/004-index/plan-records.md)); a change to a watched Sheet, or to any
+card, tells the diagram within a couple of seconds, as a linked chart is told. Nothing changes in the plan: it never
+learns which shapes follow it beyond the watch.
+
 ## Performance
 
 - Placing, scrolling, editing and recalculating a sheet must cost nothing to a project without one: its code and
@@ -1032,3 +1042,5 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
 - A help article **Sheets** (placing a sheet, editing, formulas, formatting, Paint Format, custom number formats,
   dropdowns and checkboxes, conditional formatting, sort, filter, maximise, CSV, keyboard),
   registered with the help centre, and a **Sheet Functions** article listing every function with an example.
+- **Show a Plan on a Diagram**: a Sheet or a Board driving the colours, labels and badges of shapes in livediagram,
+  who sees the values, and what changes live.

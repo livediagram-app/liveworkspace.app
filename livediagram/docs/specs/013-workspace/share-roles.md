@@ -75,6 +75,9 @@ A Participant changes the board's **content**, never its **shape**.
 - **The server is the rule.** A Participant's content changes travel as element changes the server applies one by
   one against the stored tab: a permitted change lands, a forbidden field is left as stored, a forbidden add or
   delete is refused. A stale screen therefore never writes an old copy of the board over a newer one.
+- **Data links are an Editor's.** A shape's `dataLink` ([Data-linked shapes](../009-elements/data-links.md#who-may)),
+  like a Live Status address, is kept as stored on a Participant's update and dropped from its add. A Participant or
+  Viewer sees a linked shape's colours, and its values only when they can open the plan themselves.
 - **Undo** takes back the Participant's own steps; an undo that would make a forbidden change is refused like any
   other.
 - **A chord the role may not run stays the canvas's.** A Viewer's or Participant's Cmd/Ctrl+A, +D, +Shift+L and the

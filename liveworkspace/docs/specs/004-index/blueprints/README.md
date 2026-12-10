@@ -14,6 +14,7 @@ Follow the references below only as needed; never upfront.
 - ./knowledge-sources.md - when working on knowledge sources: the text door every source app answers and its walkers, the index's four knowledge routes, the change signal to knowledgebases, each reader's own access, the Cited by Ask bar, limits and tests
 - ./sheet-sources.md - when working on sheet sources: the index's two routes, the doors' contract, the watch and the change signal, limits and tests
 - ./live-data.md - when working on live data: board and metric reads, the plan-data routes and door, the cards watch, Freeze, tables
+- ./plan-records.md - when working on plan records: the rows and cards read, the plan-records route and door, choices, limits and tests
 - ./live-embeds.md - when working on live embeds: the element's fields and checks, the embed ticket, the slots, the host's
   side of the frame's messages, snapshots, limits and tests
 - ./item-calls.md - when working on Start a Call Here: the wire, the index's routes and tables, livehuddle's door and room push, the editors' button, pill, store and Meetings, tests

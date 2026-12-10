@@ -12,6 +12,7 @@ import { addToDocumentTargets } from '@/lib/add-to-document-targets';
 import { EditorCornerActions } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import type { VisibilityActions } from '@liveworkspace/workbench/components/chrome/useVisibilityActions';
 import { ApprovalBadge } from '@liveworkspace/explorer/approvals';
+import { DataLinkCornerBadge } from '@/components/data-links/DataLinkCornerBadge';
 import { WorkbenchOpenLink } from '@/components/chrome/WorkbenchChrome';
 import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
 // The tab bar with Connect a File beside its + (connected-tabs.md "From the tab bar").
@@ -63,7 +64,13 @@ export function editorViewHeader(
   return zenMode || !appChrome ? null : (
     <AreaErrorBoundary area="Header" fallback="panel">
       <EditorCornerActions
-        approval={<ApprovalBadge corner />}
+        // The open tab's linked plan, live or paused (docs/specs/009-elements/data-links.md), then the approval.
+        approval={
+          <>
+            <DataLinkCornerBadge />
+            <ApprovalBadge corner />
+          </>
+        }
         call={<ItemCallButton />}
         itemName={ctx.documentName}
         showShare={canShareDocument && hydrated}

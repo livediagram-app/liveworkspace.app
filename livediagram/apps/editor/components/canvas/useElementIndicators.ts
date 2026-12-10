@@ -18,8 +18,10 @@ import { useMindOutlineBadge } from '@/components/canvas/MindOutlineContext';
 import { inlineIconGap, inlineIconMetrics } from '@/components/canvas/shape-inline-icon-layout';
 import { useSentCardIndicator } from '@liveworkspace/workbench/components/send-to-plan/sent-card-indicator';
 import { useSentKnowledgeIndicator } from '@liveworkspace/workbench/components/send-to-knowledge/sent-knowledge-indicator';
+import { useDataLinkIndicator } from '@/components/data-links/data-link-indicator';
 import {
   buildIndicatorItems,
+  type DataLinkIndicator,
   type IndicatorItem,
   type SentCardIndicator,
   type SentKnowledgeIndicator,
@@ -44,6 +46,8 @@ export function elementIndicatorItems(
   card?: SentCardIndicator,
   // The section Send to Knowledge Base wrote from it (liveworkspace/docs/specs/004-index/send-to-knowledge.md).
   knowledge?: SentKnowledgeIndicator,
+  // The plan record a shape follows (docs/specs/009-elements/data-links.md).
+  data?: DataLinkIndicator,
 ): IndicatorItem[] {
   const { onFollowLink, onOpenComments, onOpenAction, onOpenNote, tabSummaries } = handlers;
   const shape = element.type === 'shape' ? element.shape : undefined;
@@ -78,6 +82,7 @@ export function elementIndicatorItems(
           color: presenceColourOf(assigneeName, assignee.color),
         }
       : undefined,
+    data,
     card,
     knowledge,
     comments: {
@@ -110,6 +115,7 @@ export function useElementIndicators(
     useCommentBadges(),
     useSentCardIndicator(element.id),
     useSentKnowledgeIndicator(element.id),
+    useDataLinkIndicator(element),
   );
   const shape = element.type === 'shape' ? element.shape : undefined;
   // A circle or a pill is fully round however its corner preset reads.

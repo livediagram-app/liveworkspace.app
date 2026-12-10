@@ -700,6 +700,11 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Linked|LiveStatus':
     "Someone bound a shape to a service's public status URL, so its badge shows whether the service is up.",
   'Element|Cleared|LiveStatus': "Someone removed a shape's live status binding.",
+  'Element|Linked|DataLink':
+    "Someone linked shapes to a plan's row or card, so their colours, label and badge follow it.",
+  'Element|Changed|DataRules': "Someone saved a linked shape's data rules.",
+  'Element|Cleared|DataLink':
+    "Someone unlinked a shape from a plan's row or card, keeping how it looks.",
   'Element|Linked|Document': 'Someone linked an element to another document.',
   'Element|Linked|Tab': 'Someone linked an element to another tab.',
   'Element|Linked|Url': 'Someone linked an element to a web address.',

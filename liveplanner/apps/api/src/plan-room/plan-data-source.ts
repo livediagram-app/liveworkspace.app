@@ -45,7 +45,7 @@ const DASHBOARD_NAME = 'Dashboard';
 const isMetricKind = (v: string): v is MetricKind =>
   (METRIC_KINDS as readonly string[]).includes(v);
 
-const boardOf = (tab: StoredTab) => {
+export const boardOf = (tab: StoredTab) => {
   const el = tab.elements.find((e) => e.type === 'shape' && e.shape === 'plan-board');
   return el?.type === 'shape' ? normaliseBoardSetup(el.planBoard) : null;
 };
@@ -70,7 +70,7 @@ function mostUsed(values: Iterable<string>, max = PLAN_DATA_LIST_MAX): string[] 
 const liveItems = (reads: PlanReads): Item[] =>
   [...reads.items.values()].filter((it) => !isTrashed(it) && !isArchived(it));
 
-async function readPlan(env: PlanEnv, planId: string) {
+export async function readPlan(env: PlanEnv, planId: string) {
   const { meta, itemTypes } = await readPlanHead(env, planId);
   if (!meta) return null;
   const tabs = await readTabs(env, planId);

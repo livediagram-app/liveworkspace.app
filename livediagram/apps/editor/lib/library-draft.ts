@@ -4,6 +4,7 @@ import {
   contentBounds,
   duplicateElements,
   elementKindLabel,
+  withoutDataLinks,
   type Element,
 } from '@livediagram/document';
 import { libraryDraft } from '@liveworkspace/workbench/lib/library/library-draft';
@@ -11,7 +12,10 @@ import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/libra
 
 export function libraryDraftOf(selection: readonly Element[]): LibrarySaveDraft | null {
   return libraryDraft<Element>(selection, {
-    duplicate: (elements, ids, dx, dy) => duplicateElements(elements, ids, dx, dy).newElements,
+    // A shape's data link stays behind (docs/specs/009-elements/data-links.md "Copies, exports and templates"): the
+    // Library keeps its colours.
+    duplicate: (elements, ids, dx, dy) =>
+      withoutDataLinks(duplicateElements(elements, ids, dx, dy).newElements),
     bounds: (elements) => contentBounds(elements),
     kindLabel: elementKindLabel,
   });

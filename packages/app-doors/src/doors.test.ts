@@ -318,6 +318,42 @@ describe('live data', () => {
   });
 });
 
+describe('readPlanRecords (plan-records.md "The door")', () => {
+  const READ = {
+    sourceName: 'Services',
+    tabId: 't1',
+    fields: ['Service', 'Status'],
+    records: [{ id: 'r1', n: '2', values: ['Payments', 'Down'] }],
+    choices: { Status: [{ v: 'Down', c: '#e11d48' }] },
+  };
+
+  it('reads, sending a watcher only when there is one', async () => {
+    const { doors, calls } = doorsAnswering({ status: 200, body: JSON.stringify(READ) });
+    const ask = { kind: 'rows', sheetId: 's1' } as const;
+    expect(await doors.readPlanRecords('liveplanner', 'P1', { ...ask, watcher: 'D1' })).toEqual(
+      READ,
+    );
+    await doors.readPlanRecords('liveplanner', 'P1', { kind: 'cards', boardId: 't1' });
+    expect(calls[0]!.url).toBe('https://liveplanner.test/api/internal/items/P1/plan-records');
+    expect(authOf(calls[0]!.init)).toBe('Bearer liveplanner-key');
+    expect(JSON.parse(calls[0]!.init?.body as string)).toEqual({ ...ask, watcher: 'D1' });
+    expect(JSON.parse(calls[1]!.init?.body as string)).toEqual({ kind: 'cards', boardId: 't1' });
+  });
+
+  it('throws a refusal or a malformed answer', async () => {
+    const ask = { kind: 'rows', sheetId: 's1' } as const;
+    await expect(
+      doorsAnswering({ status: 404, body: '{}' }).doors.readPlanRecords('liveplanner', 'P', ask),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      doorsAnswering({ status: 200, body: '{}' }).doors.readPlanRecords('liveplanner', 'P', ask),
+    ).rejects.toMatchObject({ status: 200 });
+    await expect(
+      doorsAnswering({ status: 200, body: 'nope' }).doors.readPlanRecords('liveplanner', 'P', ask),
+    ).rejects.toMatchObject({ status: 200 });
+  });
+});
+
 describe('readKnowledgeText (knowledge-sources.md "The door")', () => {
   const TEXT = {
     name: 'Checkout Flow',
