@@ -10,12 +10,21 @@ import { workspaceToken } from './token';
 /** Whose Ask route answers on liveworkspace.app itself: every app's is the same. */
 export const ASK_ROUTE_APP: AppName = 'livedocuments';
 
+/** Apps whose api has no `POST /api/ask`: liveknowledge's Ask is each knowledgebase's own, so its Explorer asks
+ *  ASK_ROUTE_APP's route as liveworkspace.app does. */
+const NO_ASK_ROUTE: ReadonlySet<AppName> = new Set<AppName>(['liveknowledge']);
+
+/** The app whose Ask route answers the Explorer on this page. */
+export function askRouteApp(app: AppName | null): AppName {
+  return app && !NO_ASK_ROUTE.has(app) ? app : ASK_ROUTE_APP;
+}
+
 /** The POST to the Ask route, with the page's token. */
 export const explorerAskPost =
   (doFetch: typeof fetch = fetch): AskPost =>
   async (body, signal) => {
     const token = await workspaceToken();
-    return doFetch(`${appOrigin(pageApp() ?? ASK_ROUTE_APP)}/api/ask`, {
+    return doFetch(`${appOrigin(askRouteApp(pageApp()))}/api/ask`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

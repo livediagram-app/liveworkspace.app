@@ -260,7 +260,8 @@ each panel hands it a door (what the AI may look through, and how it asks).
   "Ask from Search"): the knowledgebase's conversation answers with its cited passages, Found lists their pages, and
   **Open in Ask** under the answer shows the Ask view, where the same conversation goes on.
 - **The Explorer** on liveworkspace.app asks the Ask route of the page's own app, else livedocuments' (as the
-  extension does), with the workspace token; signed in only.
+  extension does), with the workspace token; signed in only. liveknowledge has no such route (its Ask is each
+  knowledgebase's), so its Explorer asks livedocuments' too.
 - **Share roles**: as asking anywhere: every role that can open the panel, signed in. What can be found is what the
   person can open.
 - **Telemetry**: none of its own yet. The panel's `Search Opened` and `Search Searched` still count it, and a find

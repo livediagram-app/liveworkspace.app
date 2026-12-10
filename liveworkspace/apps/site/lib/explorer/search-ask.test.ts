@@ -45,6 +45,15 @@ describe('the Explorer’s Ask from Search', () => {
     expect(init.headers).not.toHaveProperty('Authorization');
   });
 
+  it('asks livedocuments’ route from liveknowledge’s Explorer, which has no Ask route of its own', async () => {
+    page.app = 'liveknowledge';
+    const doFetch = vi.fn(async () => new Response(null));
+    await explorerAskPost(doFetch)('{}', new AbortController().signal);
+    expect((doFetch.mock.calls[0] as unknown as [string])[0]).toBe(
+      'https://livedocuments.test/api/ask',
+    );
+  });
+
   it('loads the route’s client on the first question', async () => {
     const send = await loadExplorerAskSend();
     expect(send).toBeTypeOf('function');
