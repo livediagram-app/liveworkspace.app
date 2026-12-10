@@ -130,6 +130,32 @@ describe('TabFrame', () => {
     expect(container).toBeTruthy();
   });
 
+  it('keeps the Tooltip once the fonts settle: the measure reads the name on screen, not the one it replaced', async () => {
+    // A detached element has no layout: it measures as uncut.
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.isConnected ? 300 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.isConnected ? 224 : 0;
+    });
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { ready: Promise.resolve() },
+    });
+    render(<TabFrame {...props({ name: 'Quarterly planning for the platform team' })} />);
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(nameKey().parentElement?.className).toBe('contents');
+    Reflect.deleteProperty(document, 'fonts');
+    vi.restoreAllMocks();
+  });
+
   describe('the trailing slots', () => {
     const slot = (c: HTMLElement, i: number) =>
       c.querySelectorAll<HTMLElement>('[data-collapse-width]')[i]!;
