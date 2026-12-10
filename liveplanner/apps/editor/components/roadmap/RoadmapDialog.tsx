@@ -115,11 +115,18 @@ export function RoadmapDialog({
   // One form at a time, whatever presses come in while it is made.
   const making = useRef(false);
 
+  // Whether a read has landed: opened from a board's pill, the first one goes to that board's tab, and a re-read never
+  // takes the person back there from a tab they picked since (Work Tracker 1661).
+  const placed = useRef(false);
   const read = useCallback(async () => {
     try {
       const next = await readRoadmaps(scope);
       // Opened from a board's pill: that board's tab, wherever the tab in view is.
-      const start = startBoardId ? next.boards.find((b) => b.id === startBoardId) : undefined;
+      const start =
+        startBoardId && !placed.current
+          ? next.boards.find((b) => b.id === startBoardId)
+          : undefined;
+      placed.current = true;
       if (start) setTabId(start.tabId);
       setData(next);
     } catch {
