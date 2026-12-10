@@ -285,13 +285,13 @@ routes and telemetry names are unchanged: History draws the same list from the s
 
 Under each app's item route (`/api/projects/<id>`, `/api/documents/<id>`, `/api/designs/<id>`):
 
-| Method and path                          | Does                                | Answers                                                 |
-| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------- |
-| `GET    …/snapshots`                     | Lists them, newest first, no bodies | 200 `{ snapshots, kept }` (`retention` with Pro on)     |
+| Method and path                          | Does                                | Answers                                                  |
+| ---------------------------------------- | ----------------------------------- | -------------------------------------------------------- |
+| `GET    …/snapshots`                     | Lists them, newest first, no bodies | 200 `{ snapshots, kept }` (`retention` with Pro on)      |
 | `GET    …/snapshots/<snapshotId>`        | Reads one, its file whole           | 200 `{ snapshot, text }`, 404, 422 `snapshot_unreadable` |
-| `POST   …/snapshots` `{ name? }`         | Takes one of the item now           | 201 `{ snapshot }`, 413 `snapshot_too_large`            |
-| `DELETE …/snapshots/<snapshotId>`        | Deletes one                         | 204, 404, 409 `snapshot_kept`                           |
-| `POST   …/snapshots/<snapshotId>/revert` | Reverts to one (steps above)        | 200 `{ reverted }`, 404, 413, 422 `snapshot_unreadable` |
+| `POST   …/snapshots` `{ name? }`         | Takes one of the item now           | 201 `{ snapshot }`, 413 `snapshot_too_large`             |
+| `DELETE …/snapshots/<snapshotId>`        | Deletes one                         | 204, 404, 409 `snapshot_kept`                            |
+| `POST   …/snapshots/<snapshotId>/revert` | Reverts to one (steps above)        | 200 `{ reverted }`, 404, 413, 422 `snapshot_unreadable`  |
 
 Each refuses a token (403) and answers 404 to anyone else who may not use snapshots.
 
