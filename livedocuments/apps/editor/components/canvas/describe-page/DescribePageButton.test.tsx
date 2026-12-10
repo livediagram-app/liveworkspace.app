@@ -60,6 +60,9 @@ vi.mock('@/lib/api/page-drafts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/page-drafts')>()),
   draftPage: drafted,
 }));
+// The kit the tab wears (draft-brand.ts, tested there): none unless a test hands one.
+const branded = vi.hoisted(() => vi.fn(async (_: unknown): Promise<unknown> => null));
+vi.mock('@/lib/brand-kit/draft-brand', () => ({ draftBrand: branded }));
 // The dialog stands in as a button that makes the page, to read what the host does.
 const made = vi.hoisted(() => ({ result: null as Promise<boolean> | null }));
 vi.mock('./DescribePageDialog', () => ({
@@ -215,8 +218,27 @@ describe('DescribePageHost', () => {
       teamId: 'team_1',
     });
     expect(list.expectAdded).toHaveBeenCalled();
-    expect(add).toHaveBeenCalledWith(draft, expect.objectContaining({}), 'p1');
+    expect(add).toHaveBeenCalledWith(draft, expect.objectContaining({}), 'p1', null);
     expect(toasts.success).toHaveBeenCalledWith('Added a slide from the Agenda layout');
+  });
+
+  it('makes the page in the kit the tab wears, asked as the dialog opens and again as it lands', async () => {
+    drafted.mockResolvedValue({ draft, provider: 'built-in', model: 'm' });
+    const brand = { kit: { name: 'Northwind' } };
+    branded.mockClear();
+    branded.mockResolvedValue(brand);
+    const add = vi.fn(() => true);
+    render(
+      <DescribePageHost kind="slide" view={view(add)} contents={contents()} onClose={() => {}} />,
+    );
+    expect(branded).toHaveBeenCalledWith({ tab: chrome.value.activeTab, teamId: 'team_1' });
+    fireEvent.click(screen.getByRole('button', { name: 'Make It' }));
+    expect(await made.result).toBe(true);
+    expect(branded).toHaveBeenCalledTimes(2);
+    // Never a title slide: the page goes after the page here, so no logo is placed.
+    expect(branded.mock.calls[1]![0]).toEqual({ tab: chrome.value.activeTab, teamId: 'team_1' });
+    expect(add).toHaveBeenCalledWith(draft, expect.objectContaining({}), 'p1', brand);
+    branded.mockResolvedValue(null);
   });
 
   it('closes the phone’s Contents sheet once the page lands, never when it does not', async () => {
@@ -282,7 +304,7 @@ describe('DescribePageHost', () => {
     render(<DescribePageHost kind="slide" view={view(add)} after="p0" onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Make It' }));
     expect(await made.result).toBe(true);
-    expect(add).toHaveBeenCalledWith(draft, expect.objectContaining({}), 'p0');
+    expect(add).toHaveBeenCalledWith(draft, expect.objectContaining({}), 'p0', null);
   });
 
   it('asks nothing without an account or a document, and sends no team for a document in none', async () => {

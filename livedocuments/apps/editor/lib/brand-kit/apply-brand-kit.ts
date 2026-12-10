@@ -4,7 +4,9 @@
 // card, the Logo switch and a new team document starting branded each commit one of these as one undo step.
 import {
   articlesOf,
+  BRAND_LOGO_ID_PREFIX,
   drawnTextSize,
+  isBrandLogo,
   kitThemeColoursOf,
   kitThemeId,
   layOutPages,
@@ -20,7 +22,7 @@ import {
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import { brandColourOf, type BrandKit } from '@liveworkspace/settings/brand-kit';
 import { withThemeApplied } from '@/lib/tab-theme-apply';
-import { withTabFont } from '@/lib/tab-style-transforms';
+import { carriesText, withTabFont } from '@/lib/tab-style-transforms';
 
 /** The smallest a text's words draw at to count as a heading. */
 export const BRAND_HEADING_MIN_PX = 36;
@@ -28,7 +30,6 @@ export const BRAND_HEADING_MIN_PX = 36;
 export const BRAND_LOGO_INSET = 32;
 export const BRAND_LOGO_HEIGHT = 56;
 const BRAND_LOGO_MAX_SHARE = 1 / 3;
-const LOGO_PREFIX = 'brand-logo-';
 
 /** A logo as the document names it: a gallery id (or, offline, the bytes) and the picture's own size. */
 export type PlacedLogo = { imageId: string; width: number; height: number };
@@ -56,8 +57,7 @@ export const hasTitleSlide = (tab: Tab): boolean => {
 };
 
 /** Whether the tab's title slide carries a kit's logo. */
-export const hasBrandLogo = (tab: Pick<Tab, 'elements'>): boolean =>
-  tab.elements.some((el) => el.id.startsWith(LOGO_PREFIX));
+export const hasBrandLogo = (tab: Pick<Tab, 'elements'>): boolean => tab.elements.some(isBrandLogo);
 
 /** Which of the kit's logos the title slide takes: the dark-pages one on a dark page, each falling back to the other. */
 export function brandLogoSide(tab: Tab): 'light' | 'dark' {
@@ -85,11 +85,42 @@ export function withBrandFonts(tab: Tab, kit: BrandKit): Tab {
   return withBrandArticles({ ...lettered, elements }, kit, false);
 }
 
-// Every article in the kit's two faces, and, when the whole kit is applied, its accent.
-function withBrandArticles(tab: Tab, kit: BrandKit, accent: boolean): Tab {
+/**
+ * The kit's faces on what a draft made (docs/specs/011-theme/brand-kit.md "AI page building"): each of `ids` that
+ * carries words takes the heading face when it draws as a heading, else the body face (by following the tab's font
+ * when that is the body face), and each of `flows` both faces and the kit's accent. Everything else is left as it is.
+ */
+export function withBrandFacesOn(
+  tab: Tab,
+  kit: BrandKit,
+  ids: ReadonlySet<string>,
+  flows: readonly string[] = [],
+): Tab {
+  const size = tab.defaultTextSize ?? 'md';
+  const follows = tab.font === kit.fonts.body;
+  const elements = tab.elements.map((el) => {
+    if (!ids.has(el.id) || !carriesText(el)) return el;
+    const face = isHeading(el, size) ? kit.fonts.heading : follows ? null : kit.fonts.body;
+    if (face) return el.font === face ? el : { ...el, font: face };
+    if (!('font' in el)) return el;
+    const next = { ...el };
+    delete next.font;
+    return next;
+  });
+  return withBrandArticles({ ...tab, elements }, kit, true, flows);
+}
+
+// Every article (or those of `only`) in the kit's two faces, and, when the whole kit is applied, its accent.
+function withBrandArticles(
+  tab: Tab,
+  kit: BrandKit,
+  accent: boolean,
+  only?: readonly string[],
+): Tab {
   const hex = brandColourOf(kit, 'accent')?.hex ?? brandColourOf(kit, 'primary')?.hex;
   let out = tab;
-  for (const flow of Object.keys(articlesOf(tab))) {
+  for (const flow of only ?? Object.keys(articlesOf(tab))) {
+    if (!articlesOf(out)[flow]) continue;
     out = withArticleStyleChanged(out, flow, {
       patch: {
         headingFont: kit.fonts.heading,
@@ -104,7 +135,7 @@ function withBrandArticles(tab: Tab, kit: BrandKit, accent: boolean): Tab {
 /** The tab with its title slide's logo `logo`, or none: any kit logo it had taken away first, so applying again moves
  *  and redraws it rather than adding a second. A tab with no slide deck is handed back as it was. */
 export function withBrandLogo(tab: Tab, logo: PlacedLogo | null, name = ''): Tab {
-  const kept = tab.elements.filter((el) => !el.id.startsWith(LOGO_PREFIX));
+  const kept = tab.elements.filter((el) => !isBrandLogo(el));
   const base = kept.length === tab.elements.length ? tab : { ...tab, elements: kept };
   if (!logo || !hasTitleSlide(base) || logo.width <= 0 || logo.height <= 0) return base;
   const page = layOutPages(pagesOf(base))[0]!;
@@ -113,7 +144,7 @@ export function withBrandLogo(tab: Tab, logo: PlacedLogo | null, name = ''): Tab
   const width = Math.min(BRAND_LOGO_HEIGHT * aspect, most);
   const height = width / aspect;
   const element = {
-    id: `${LOGO_PREFIX}${page.id}`,
+    id: `${BRAND_LOGO_ID_PREFIX}${page.id}`,
     type: 'image',
     x: Math.round(page.rect.x + BRAND_LOGO_INSET),
     y: Math.round(page.rect.y + BRAND_LOGO_INSET),

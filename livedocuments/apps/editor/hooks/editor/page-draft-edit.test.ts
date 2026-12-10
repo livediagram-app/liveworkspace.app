@@ -5,6 +5,8 @@ import type { PageDraft } from '@livedocuments/api-schema';
 import { withDraftedDocumentFitted, withDraftedPage } from './page-draft-edit';
 import { pageEdits } from './page-edits';
 import { isArticleSettleClaimed } from '@/lib/article/article-grow-store';
+import { brandKitThemeId, hasBrandLogo } from '@/lib/brand-kit/apply-brand-kit';
+import type { BrandKit } from '@liveworkspace/settings/brand-kit';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -38,6 +40,21 @@ const slide: PageDraft = {
   label: 'Agenda',
   text: { title: 'Team Offsite' },
 };
+// docs/specs/011-theme/brand-kit.md "AI page building": a kit handed in lands with the draft and with its rebuild.
+const KIT: BrandKit = {
+  name: 'Northwind',
+  logos: { light: 'data:image/png;base64,AAAA', dark: null },
+  colours: [{ name: 'Navy', hex: '#1e3a5f', role: 'primary' }],
+  fonts: { heading: 'space-grotesk', body: 'inter' },
+  startBranded: false,
+};
+const kitDeck = (n: number): Tab => ({ ...deck(n), theme: brandKitThemeId(KIT), font: 'inter' });
+const faces = (tab: Tab, pageId: string) =>
+  new Set(
+    elementsOnPage(tab.elements, layOutPages(pagesOf(tab)), pageId).map((el) =>
+      'font' in el ? el.font : undefined,
+    ),
+  );
 const labels = (tab: Tab, pageId: string) =>
   elementsOnPage(tab.elements, layOutPages(pagesOf(tab)), pageId).map((el) =>
     'label' in el ? el.label : undefined,
@@ -134,6 +151,22 @@ describe('pageEdits().addDraftedPage', () => {
     expect(h.onGoTo).toHaveBeenCalledWith(pagesOf(h.tab())[2]!.id);
   });
 
+  it('makes the page in the kit handed in, and in the kit again on a peer’s tab', () => {
+    const h = harness(kitDeck(2), () => 'page-1');
+    expect(h.edits().addDraftedPage!(slide, engine, undefined, { kit: KIT })).toBe(true);
+    expect(faces(h.tab(), pagesOf(h.tab())[1]!.id)).toContain('space-grotesk');
+    const p = harness(kitDeck(2));
+    const stale = p.edits();
+    p.edits().rename('page-2', 'Peer');
+    expect(stale.addDraftedPage!(slide, engine, 'page-2', { kit: KIT })).toBe(true);
+    expect(faces(p.tab(), pagesOf(p.tab())[2]!.id)).toContain('space-grotesk');
+    // The pages already there keep their faces, and no kit drafts as before.
+    expect(faces(p.tab(), 'page-1')).not.toContain('space-grotesk');
+    const plain = harness(kitDeck(2), () => 'page-1');
+    expect(plain.edits().addDraftedPage!(slide, engine, undefined, null)).toBe(true);
+    expect(faces(plain.tab(), pagesOf(plain.tab())[1]!.id)).not.toContain('space-grotesk');
+  });
+
   it('puts the caret in a new article, and refuses where it cannot land', () => {
     const h = harness(articleTab());
     expect(h.edits().addDraftedPage!({ kind: 'writing', markdown: 'Hello' }, engine)).toBe(true);
@@ -210,6 +243,32 @@ describe('pageEdits().addDraftedDocument', () => {
     expect(made.notes.map((n) => n.pageId)).toEqual(made.pageIds);
     expect(h.onGoTo).toHaveBeenCalledWith(made.pageIds[0]);
     expect(pages.at(-1)!.name).toBe('Peer');
+  });
+
+  it('applies the kit over a blank deck’s pages, the logo on its title slide, and the faces on a peer’s rebuild', () => {
+    const logos = { light: { imageId: 'logo', width: 200, height: 100 }, dark: null };
+    const h = harness(kitDeck(1));
+    const made = h.edits().addDraftedDocument!(build, { ...engine, ...fit }, undefined, {
+      kit: KIT,
+      logos,
+    })!;
+    expect(made.replaced).toBe('page-1');
+    expect(h.tab().theme).toBe(brandKitThemeId(KIT));
+    expect(h.tab().elements.find((el) => el.id === `brand-logo-${made.pageIds[0]}`)).toMatchObject({
+      imageId: 'logo',
+    });
+    expect(faces(h.tab(), made.pageIds[0]!)).toContain('space-grotesk');
+    // Built again on a peer's newer tab: the same kit's faces, after the page here, and no title slide made.
+    const p = harness(kitDeck(2), () => 'page-1');
+    const stale = p.edits();
+    p.edits().rename('page-2', 'Peer');
+    const again = stale.addDraftedDocument!(build, { ...engine, ...fit }, undefined, {
+      kit: KIT,
+      logos,
+    })!;
+    expect(again.replaced).toBeNull();
+    expect(faces(p.tab(), again.pageIds[0]!)).toContain('space-grotesk');
+    expect(hasBrandLogo(p.tab())).toBe(false);
   });
 
   it('makes an article’s writing, claimed for this editor to lay out, and refuses where it cannot land', () => {

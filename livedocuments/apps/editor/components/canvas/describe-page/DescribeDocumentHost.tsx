@@ -4,7 +4,8 @@
 // step asked of `POST /api/document-drafts` as the open document, tab and team are when it is sent, and the pages
 // landed through the page edits of the view as it is then (its newest render, so a peer's edit meanwhile is built
 // on). Before they land the tab as stored is kept as a Before an AI edit version naming the person; then the pages,
-// fitted and checked, land as one edit, a slide's speaker notes go to the deck, and a toast says what was made. The
+// fitted and checked, land as one edit (in the brand kit the tab wears, draft-brand.ts: a deck built on its blank tab
+// with the kit's logo on its title slide), a slide's speaker notes go to the deck, and a toast says what was made. The
 // engine and the fit load with the dialog, never with the editor.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
@@ -20,6 +21,8 @@ import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { useToast } from '@/hooks/ui/useToast';
 import { draftDocumentStep } from '@/lib/api/document-drafts';
 import { apiBeforeAiEdit } from '@/lib/api/versions';
+import { draftBrand } from '@/lib/brand-kit/draft-brand';
+import { placeBrandLogo } from '@/components/dialogs/page-design/brand-door';
 import { DescribeDocumentDialog, type DescribeDocumentAsks } from './DescribeDocumentDialog';
 import { madeToast } from './describe-document-words';
 
@@ -77,6 +80,10 @@ export function DescribeDocumentHost({
   const engine = useRef<ReturnType<typeof loadEngine> | null>(null);
   useEffect(() => {
     engine.current ??= loadEngine();
+    // The kit the tab wears, asked as the dialog opens so it is in hand when the pages land (none read without one).
+    const editor = chrome.get();
+    void draftBrand({ tab: editor.activeTab, teamId: editor.documentTeamId ?? null });
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, as the dialog opens
   }, []);
 
   // One step as the editor is now: its account, document, tab and team.
@@ -134,10 +141,17 @@ export function DescribeDocumentHost({
       } catch (error) {
         debugLog('[page] before-ai version not kept', { error: String(error) });
       }
+      // The kit the tab wears; a deck built on its blank tab makes its title slide, which takes the kit's logo.
+      const brand = await draftBrand({
+        tab: editor.activeTab,
+        teamId: editor.documentTeamId ?? null,
+        titleSlide: blank && kind === 'slide',
+        placeLogo: (logo) => placeBrandLogo(editor.selfParticipant.id, documentId, logo),
+      });
       const now = latest.current;
       const add = now.edit?.addDraftedDocument;
       if (!add) return false;
-      const made = add({ kind, outline, pages }, ops, after);
+      const made = add({ kind, outline, pages }, ops, after, brand);
       if (!made) return false;
       if (made.notes.length > 0) now.deck?.adoptNotes(made.notes);
       toast.success(madeToast(kind, made.pageIds.length));
