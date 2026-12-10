@@ -178,6 +178,18 @@ export const articles: Article[] = [
     parentSlug: 'themes',
     apps: ['livedocuments'],
   },
+  {
+    slug: 'brand-kits',
+    title: 'Brand Kits',
+    description:
+      'Save your logos, colours and fonts once, yours or your team’s, and dress any document in them from Tab Style.',
+    keywords:
+      'brand kit kits branding brand guidelines logo logos colours colors palette company corporate style fonts typeface heading body apply restyle team kit start branded on brand',
+    category: 'Canvas',
+    categorySlug: 'canvas/themes',
+    parentSlug: 'themes',
+    apps: ['livedocuments'],
+  },
   // ---- About ----
   {
     slug: 'what-is-livedocuments',

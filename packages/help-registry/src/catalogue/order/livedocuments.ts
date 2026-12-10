@@ -206,6 +206,7 @@ export const ORDER: readonly string[] = [
   'canvas/themes/changing-theme',
   'canvas/themes/multicolour-themes',
   'canvas/themes/page-designs',
+  'canvas/themes/brand-kits',
   'collaboration/teams/audit-log',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-documents',
