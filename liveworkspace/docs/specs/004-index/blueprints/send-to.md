@@ -31,14 +31,14 @@ livedocuments editor: adoptDescribeAskFromAddress reads `#send=` (readDocumentSe
 
 ## The pieces
 
-| Where                                                       | What                                                                  |
-| ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| `packages/index-client/src/document-sends.ts`              | Kinds, templates, caps, `readDocumentSendAsk`, the fragment's writer and reader, `documentSendName` |
-| `packages/index-client/src/client.ts`                       | `newDocumentForSend(ask)`                                             |
-| `liveworkspace/apps/index/src/document-sends.ts`            | `POST /document-sends/documents`                                      |
-| `packages/workbench/src/components/send-to/`                | The entry, the tiles' rules, the outline, the dialog, the toolbar button |
-| `packages/ui/src/dialog/hero/art/send-to.tsx`               | The dialog's art                                                      |
-| `livedocuments/apps/editor/components/canvas/describe-page/` | The fragment's ask, and the dialog's `prompt` and `auto`              |
+| Where                                                        | What                                                                                                |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `packages/index-client/src/document-sends.ts`                | Kinds, templates, caps, `readDocumentSendAsk`, the fragment's writer and reader, `documentSendName` |
+| `packages/index-client/src/client.ts`                        | `newDocumentForSend(ask)`                                                                           |
+| `liveworkspace/apps/index/src/document-sends.ts`             | `POST /document-sends/documents`                                                                    |
+| `packages/workbench/src/components/send-to/`                 | The entry, the tiles' rules, the outline, the dialog, the toolbar button                            |
+| `packages/ui/src/dialog/hero/art/send-to.tsx`                | The dialog's art                                                                                    |
+| `livedocuments/apps/editor/components/canvas/describe-page/` | The fragment's ask, and the dialog's `prompt` and `auto`                                            |
 
 ## The route
 

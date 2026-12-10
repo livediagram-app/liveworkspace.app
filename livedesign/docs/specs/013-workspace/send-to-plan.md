@@ -25,12 +25,12 @@ keys.
 
 ## Who sees it
 
-| Role                             | Entry                                                              | Chips |
-| -------------------------------- | ------------------------------------------------------------------ | ----- |
+| Role                             | Entry                                                                 | Chips |
+| -------------------------------- | --------------------------------------------------------------------- | ----- |
 | Editor                           | Send To in the element menu and the selection menu, a thread's header | Yes   |
 | Participant                      | Send To on the selection toolbars, a thread's header                  | Yes   |
 | Viewer                           | Send To on the selection toolbars, a thread's header                  | Yes   |
-| Guest, Offline, embed, Community | None (the platform's "Who may send")                               | No    |
+| Guest, Offline, embed, Community | None (the platform's "Who may send")                                  | No    |
 
 A send needs only read access here: what decides is the person's Edit on the plan they pick, which the picker and the
 index check. A chip shows only to a reader who can open its plan.

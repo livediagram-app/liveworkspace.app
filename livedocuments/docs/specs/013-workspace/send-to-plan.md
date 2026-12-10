@@ -35,12 +35,12 @@ keys.
 
 ## Who sees it
 
-| Role                             | Entry                                                                                                              | Chips |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| Role                             | Entry                                                                                                                 | Chips |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----- |
 | Editor                           | Text toolbar, page toolbar, Send To in the element menu and the selection menu, a thread's header, the selection menu | Yes   |
-| Participant                      | Page toolbar, Send To on the multi-selection toolbar, a thread's header, the selection menu                                             | Yes   |
-| Viewer                           | The selection menu in the writing, Send To on the multi-selection toolbar, a thread's header                                            | Yes   |
-| Guest, Offline, embed, Community | None (the platform's "Who may send")                                                                               | No    |
+| Participant                      | Page toolbar, Send To on the multi-selection toolbar, a thread's header, the selection menu                           | Yes   |
+| Viewer                           | The selection menu in the writing, Send To on the multi-selection toolbar, a thread's header                          | Yes   |
+| Guest, Offline, embed, Community | None (the platform's "Who may send")                                                                                  | No    |
 
 A send needs only read access here: what decides is the person's Edit on the plan they pick, which the picker and the
 index check. A chip shows only to a reader who can open its plan.

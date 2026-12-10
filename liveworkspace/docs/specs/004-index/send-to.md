@@ -39,12 +39,12 @@ A dialog centred on screen, a bottom sheet on a phone, under the [dialog hero he
 
 Four large tiles, two by two (one column on a phone), each its destination's glyph, its name and one line:
 
-| Tile           | Glyph               | Line                                         | Then                                           |
-| -------------- | ------------------- | -------------------------------------------- | ---------------------------------------------- |
-| Plan           | liveplanner's logo  | Make cards from these in liveplanner         | Closes, and Send to Plan's picker opens        |
-| Knowledge Base | liveknowledge's     | Write these up on a knowledgebase page       | Closes, and Send to Knowledge Base's opens     |
-| Slide Deck     | livedocuments' deck | AI drafts a new deck from these              | The dialog's own next step (below)             |
-| Infographic    | livedocuments' page | AI drafts a new infographic from these       | The dialog's own next step (below)             |
+| Tile           | Glyph               | Line                                   | Then                                       |
+| -------------- | ------------------- | -------------------------------------- | ------------------------------------------ |
+| Plan           | liveplanner's logo  | Make cards from these in liveplanner   | Closes, and Send to Plan's picker opens    |
+| Knowledge Base | liveknowledge's     | Write these up on a knowledgebase page | Closes, and Send to Knowledge Base's opens |
+| Slide Deck     | livedocuments' deck | AI drafts a new deck from these        | The dialog's own next step (below)         |
+| Infographic    | livedocuments' page | AI drafts a new infographic from these | The dialog's own next step (below)         |
 
 Plan and Knowledge Base carry on into the flows they always had, with the same selection: livediagram's selection
 of two or more shapes still opens Make Plan Cards' preview, everything else Send to Plan's picker.
@@ -54,13 +54,13 @@ of two or more shapes still opens Make Plan Cards' preview, everything else Send
 A tile that cannot be used now stays in its place, greyed, and its line says why instead, so the dialog keeps its
 shape. In this order, the first that holds:
 
-| Why                     | Tiles                     | Its line                                                          |
-| ----------------------- | ------------------------- | ----------------------------------------------------------------- |
-| Offline                 | Every tile                | "You're offline. Connect to send these."                          |
-| Not signed in           | Every tile                | "Sign in to send these to another app."                           |
-| Nothing with words      | Plan                      | "Nothing selected has words to make a card from."                 |
-| The app has no AI for it | Knowledge Base           | "Not offered in <app> yet."                                       |
-| Nothing to draft from   | Slide Deck, Infographic   | "Nothing selected has words for AI to draft from."                |
+| Why                      | Tiles                   | Its line                                           |
+| ------------------------ | ----------------------- | -------------------------------------------------- |
+| Offline                  | Every tile              | "You're offline. Connect to send these."           |
+| Not signed in            | Every tile              | "Sign in to send these to another app."            |
+| Nothing with words       | Plan                    | "Nothing selected has words to make a card from."  |
+| The app has no AI for it | Knowledge Base          | "Not offered in <app> yet."                        |
+| Nothing to draft from    | Slide Deck, Infographic | "Nothing selected has words for AI to draft from." |
 
 A guest signs in from the editor's own header, as for every account feature. AI's own limits (the day's built-in questions, the month's AI credits, a key that fails) are said by the step that spends
 them, in the fixed words of [Describe a Document](../../../../livedocuments/docs/specs/007-editor/describe-a-document.md)
