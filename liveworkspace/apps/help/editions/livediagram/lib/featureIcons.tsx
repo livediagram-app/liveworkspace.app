@@ -468,6 +468,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M12.8 7.8l-3.3 4.9h3l-.8 3.5 3.3-4.9h-3z" />
     </Glyph>
   ),
+  // Two versions side by side, a plus on one and a minus on the other: Compare Versions
+  // (livediagram docs/specs/013-workspace/compare-versions.md). Not a camera (snapshots') and not a clock (history's).
+  'compare-versions': (
+    <Glyph>
+      <rect x="3.5" y="5" width="7.5" height="14" rx="1.5" />
+      <rect x="13" y="5" width="7.5" height="14" rx="1.5" />
+      <path d="M5.5 12h3.5" />
+      <path d="M15 12h3.5M16.75 10.25v3.5" />
+    </Glyph>
+  ),
   // A camera: a save point taken of the whole item. Not a clock (history's) and not a page (export's).
   snapshots: (
     <Glyph>

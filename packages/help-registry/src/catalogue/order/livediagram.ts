@@ -189,6 +189,7 @@ export const ORDER: readonly string[] = [
   'tools/markdown-import',
   'collaboration/session-tools',
   'collaboration/snapshots',
+  'collaboration/compare-versions',
   'collaboration/walkthroughs',
   'tools/automations',
   'palette/shapes/style-presets',
