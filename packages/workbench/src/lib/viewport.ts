@@ -11,6 +11,14 @@ import type { Rect } from '@liveworkspace/model-core/geometry-primitives';
 // matches the previous hard-coded value.
 export const FIT_TO_SCREEN_PADDING = 60;
 
+// The side margin on a narrow canvas: 5% of its width, at least 16 px, never more than the margin above and below.
+// At 1,200 px and wider that is the full margin, so desktop fits are unchanged; a 390 px phone keeps 20 px at each
+// side instead of 60, so the content fills its width rather than the middle two thirds.
+export const FIT_SIDE_PADDING_MIN = 16;
+export function fitSidePadding(canvasWidth: number, padding: number): number {
+  return Math.min(padding, Math.max(FIT_SIDE_PADDING_MIN, Math.round(canvasWidth * 0.05)));
+}
+
 // Zoom clamps. The 5x ceiling stops a sparse canvas from blowing up;
 // the 0.1 floor stops massive scaffolds from shrinking below the "I
 // can see it" threshold. Cap at 1.0 too so fit-to-screen never
@@ -34,18 +42,23 @@ export type Offset = { x: number; y: number };
 // "fit this canvas": a four-box diagram blown up to 300% looks broken in a
 // workspace. `maxZoom` and `padding` let a caller frame a rectangle otherwise (a
 // slide presenting fills the screen, edge to edge).
+// `padding` is one margin for every side, or `{ x, y }` for the sides and the top and bottom apart (a phone's
+// narrow canvas keeps less at its sides, fitPadding).
+export type FitPadding = number | { x: number; y: number };
 export function computeFitToScreen(
   rect: ViewportSize,
   bbox: Rect,
   maxZoom: number = FIT_TO_SCREEN_MAX_AT_FIT,
-  padding: number = FIT_TO_SCREEN_PADDING,
+  padding: FitPadding = FIT_TO_SCREEN_PADDING,
 ): { zoom: number; offset: Offset } {
+  const padX = typeof padding === 'number' ? padding : padding.x;
+  const padY = typeof padding === 'number' ? padding : padding.y;
   const zoom = Math.max(
     FIT_TO_SCREEN_MIN,
     Math.min(
       FIT_TO_SCREEN_MAX,
-      (rect.width - 2 * padding) / Math.max(1, bbox.width),
-      (rect.height - 2 * padding) / Math.max(1, bbox.height),
+      (rect.width - 2 * padX) / Math.max(1, bbox.width),
+      (rect.height - 2 * padY) / Math.max(1, bbox.height),
       maxZoom,
     ),
   );
