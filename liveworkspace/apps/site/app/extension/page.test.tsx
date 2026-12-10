@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
+import { EXTENSION_STORE_URL } from '@liveworkspace/sites/extension';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // liveworkspace/docs/specs/010-site/site.md "Build with CLI and Web Extension": the browser extension's own page, with
@@ -30,11 +31,10 @@ describe('/extension', () => {
       screen.getByRole('heading', { level: 1, name: 'Every app, beside every tab' }),
     ).toBeTruthy();
     expect(screen.getByText('Web Extension', { selector: 'p' })).toBeTruthy();
-    // Until the store listing is published, Add to Chrome goes to the help article.
-    for (const link of screen.getAllByRole('link', { name: 'Add to Chrome' }))
-      expect(link.getAttribute('href')).toBe(
-        'https://www.liveworkspace.app/help/supported-devices/browser-extension/',
-      );
+    // Add to Chrome goes to the Chrome Web Store listing, the one constant Settings and help share.
+    const installs = screen.getAllByRole('link', { name: 'Add to Chrome' });
+    expect(installs).toHaveLength(2);
+    for (const link of installs) expect(link.getAttribute('href')).toBe(EXTENSION_STORE_URL);
     for (const link of screen.getAllByRole('link', { name: 'Read the Guide' }))
       expect(link.getAttribute('href')).toBe('/help/supported-devices/browser-extension/');
     // Steps in words sit side by side on a wide screen.
