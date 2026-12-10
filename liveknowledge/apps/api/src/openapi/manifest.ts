@@ -608,6 +608,38 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/documents/{id}/activity',
+    segment: 'documents',
+    tag: 'Knowledge',
+    summary:
+      "The knowledgebase's activity log for the sidebar's Recent, newest first: each row a page, what happened to it (saved, verified, suggested, approved, rejected, moved, deleted), how many changes it folds, when, and who by their name (an agent by its own). 30 days are kept. No person's id is sent.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    query: [
+      {
+        name: 'before',
+        required: false,
+        description: "Only rows older than this time (ms): the last row's `at`, for the next page.",
+      },
+      { name: 'limit', required: false, description: 'How many rows, 1 to 100; 40 when absent.' },
+    ],
+    responseSchema: 'ActivityResponse',
+    statuses: [200, 401, 403, 404, 410],
+  },
+  {
+    method: 'GET',
+    path: '/documents/{id}/for-you',
+    segment: 'documents',
+    tag: 'Knowledge',
+    summary:
+      "What only the knowledgebase knows of the caller's For You: the Required Reading pages asked of them, their watched pages others changed in 14 days, an Editor's pages with suggested edits, and an Editor's or Participant's five most-asked unanswered questions. Empty for a caller with no account or an agent.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    responseSchema: 'ForYouResponse',
+    statuses: [200, 401, 403, 404, 410],
+  },
+  {
+    method: 'GET',
     path: '/documents/{id}/knowledge-settings',
     segment: 'documents',
     tag: 'Knowledge',
@@ -624,7 +656,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Set the knowledgebase's Review Period, its AI Editing, or both; send only the fields to change. Editor only (in person, or an Editor's full token for `reviewEvery`). `aiEditing` and `aiEditUnverifies` are an Editor's in person: a token or a workbench session is refused 403 `needs_a_person`. Every page's state, due date and the counts follow at once: they are worked out when read, so one row is written however many pages there are. `never` makes no page Review Due and sends no review email.",
+      "Set the knowledgebase's Review Period, its AI Editing, or both; send only the fields to change. Editor only, in person or through an Editor's full token (the `write` scope). An agent sets `aiEditing` and `aiEditUnverifies` only when its person asks: a token acting for a Participant or a Viewer is refused 403 `ai_editing_needs_editor`, an Editor's read-only token 403 `ai_editing_needs_write`, and a workbench session 403 `needs_a_person`. A change of AI Editing is recorded in the knowledgebase's History (`setting_changed`), naming the agent for its person. The answer carries `was`, the settings before the change. Every page's state, due date and the counts follow at once: they are worked out when read, so one row is written however many pages there are. `never` makes no page Review Due and sends no review email.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: 'KnowledgeSettingsRequest',

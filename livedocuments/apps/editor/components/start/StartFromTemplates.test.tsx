@@ -246,3 +246,55 @@ describe('StartFromTemplates, by page type', () => {
     for (const k of shownKinds()) expect(templatePageKind(k), k).toBe('slide');
   });
 });
+
+// docs/specs/007-editor/describe-a-document.md "Where it starts": Describe It straight after Blank Pages, a tile a
+// kind, badged Sign In for a guest; choosing one hands its kind and blank on; a page type narrows it; the search finds
+// the tiles by name and by "AI"; none without a way to open it.
+describe('StartFromTemplates, Describe It', () => {
+  const cards = () =>
+    [...document.querySelectorAll('[data-start-card]')].map((c) =>
+      c.getAttribute('data-start-card'),
+    );
+  const describeMount = (onDescribe = vi.fn(), guest = false) =>
+    render(
+      <StartFromTemplates tabId="t1" onTemplate={vi.fn()} onDescribe={onDescribe} guest={guest} />,
+    );
+
+  it('sits right after Blank Pages, and hands a chosen tile’s kind and blank on', () => {
+    const onDescribe = vi.fn();
+    describeMount(onDescribe);
+    const rail = [...document.querySelectorAll('[data-rail]')].map((r) =>
+      r.getAttribute('data-rail'),
+    );
+    expect(rail.slice(0, 2)).toEqual(['blank-pages', 'describe-it']);
+    fireEvent.click(document.querySelector('[data-rail="describe-it"]')!);
+    expect(cards()).toEqual(['describe:slide', 'describe:article', 'describe:infographic']);
+    expect(screen.getByText('Describe a Deck')).toBeTruthy();
+    fireEvent.click(document.querySelector('[data-start-card="describe:article"]')!);
+    expect(onDescribe).toHaveBeenCalledWith('article', 'blank-article');
+  });
+
+  it('badges a guest’s tiles Sign In', () => {
+    describeMount(vi.fn(), true);
+    fireEvent.click(document.querySelector('[data-rail="describe-it"]')!);
+    const tile = document.querySelector('[data-start-card="describe:slide"]')!;
+    expect(within(tile as HTMLElement).getByText('Sign In')).toBeTruthy();
+  });
+
+  it('is found by name and by AI, and is not there without a way to open it', () => {
+    describeMount();
+    const search = screen.getByRole('textbox', { name: 'Find a template' });
+    fireEvent.change(search, { target: { value: 'ai' } });
+    expect(cards()).toEqual(
+      expect.arrayContaining(['describe:slide', 'describe:article', 'describe:infographic']),
+    );
+    fireEvent.change(search, { target: { value: 'describe an art' } });
+    expect(cards()).toContain('describe:article');
+    expect(cards()).not.toContain('describe:slide');
+    fireEvent.change(search, { target: { value: 'gen' } });
+    expect(cards()).toContain('describe:slide');
+    cleanup();
+    mount();
+    expect(document.querySelector('[data-rail="describe-it"]')).toBeNull();
+  });
+});

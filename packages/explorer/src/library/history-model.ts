@@ -80,6 +80,8 @@ export function eventLabel(event: ItemEvent): string {
   const type = event.type as string;
   if (type === 'team_member_removed' && event.detail?.left) return 'Member Left';
   if (type === 'approval_cancelled' && event.detail?.replaced) return 'Approval Asked Again';
+  // A setting changed says which (Work Tracker 1657): "AI Editing Changed".
+  if (type === 'setting_changed') return `${event.detail?.setting?.trim() || 'Setting'} Changed`;
   const own = isEventType(type) ? LABELS[type] : undefined;
   if (own) return own;
   const kind = isApp(event.app) ? kindWords(event.app).one : 'Item';
@@ -123,6 +125,7 @@ const TONE_BY_TYPE: Record<EventType, EventTone> = {
   approval_approved: 'create',
   approval_changes_requested: 'structural',
   approval_cancelled: 'structural',
+  setting_changed: 'structural',
 };
 const TONE_BY_TYPE_KEYS: Record<string, unknown> = TONE_BY_TYPE;
 
@@ -170,6 +173,7 @@ export type EventCategory =
   | 'renames'
   | 'deletions'
   | 'sharing'
+  | 'settings'
   | 'teams'
   | 'filing'
   | 'other';
@@ -201,6 +205,7 @@ const CATEGORY_BY_TYPE: Record<EventType, EventCategory> = {
   approval_approved: 'approvals',
   approval_changes_requested: 'approvals',
   approval_cancelled: 'approvals',
+  setting_changed: 'settings',
 };
 
 export function eventCategory(type: string): EventCategory {
@@ -216,6 +221,7 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
   renames: 'Renames',
   deletions: 'Trash',
   sharing: 'Sharing',
+  settings: 'Settings',
   teams: 'Teams',
   filing: 'Organisation',
   other: 'Other',
@@ -231,6 +237,7 @@ const CATEGORY_ORDER: EventCategory[] = [
   'renames',
   'deletions',
   'sharing',
+  'settings',
   'teams',
   'filing',
   'other',

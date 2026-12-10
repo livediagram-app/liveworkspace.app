@@ -168,6 +168,20 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     commitTabs((ts) => ts.map((t) => (t.id === activeId ? withLookApplied(t, look) : t)));
   };
 
+  // A brand kit worn, its faces set, or its logo put on or taken off (docs/specs/011-theme/brand-kit.md): the tab
+  // transform the Brand card worked out (lib/brand-kit/apply-brand-kit.ts), one undo step.
+  const restyleTab = (
+    restyle: (tab: Tab) => Tab,
+    type: 'BrandKit' | 'BrandFonts' | 'BrandLogo',
+  ) => {
+    if (editsBlocked) return;
+    commitTabs((ts) => ts.map((t) => (t.id === activeId ? restyle(t) : t)));
+    // Each named outright, so the telemetry dashboard finds its chart (Brand Kits Worn).
+    if (type === 'BrandKit') track('Tab', 'Changed', 'BrandKit');
+    else if (type === 'BrandFonts') track('Tab', 'Changed', 'BrandFonts');
+    else track('Tab', 'Changed', 'BrandLogo');
+  };
+
   // Tab default text size (docs/specs/004-interface-design/fonts.md): seeded onto NEW palette elements.
   const setTabDefaultTextSize = (size: TextSize) => {
     if (editsBlocked) return;
@@ -350,6 +364,7 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     setTabDefaultTextSize,
     setTabFinish,
     applyTabLook,
+    restyleTab,
     setBackgroundPattern,
     setTheme,
     setBackgroundColor,

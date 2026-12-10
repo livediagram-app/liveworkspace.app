@@ -3,9 +3,10 @@
 import { leavePageThen } from '@/lib/page-edit/page-edit-store';
 import { showKnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useThisKnowledgebaseSearch } from '@/components/knowledge/useThisKnowledgebaseSearch';
 import { searchPanelSources } from '@/components/panels/search-panel-sources';
+import { useKnowledgeSearchAsk } from '@/components/panels/useKnowledgeSearchAsk';
 
 import { HELP_SEARCH_ITEMS } from '@/lib/help-search';
 import { SETTINGS_SEARCH_ITEMS } from '@/lib/settings-search-items';
@@ -57,6 +58,9 @@ export function EditorSearchPanel() {
     if (!searchOpen) setQuery('');
   }
   const lead = useThisKnowledgebaseSearch(query, { enabled: searchOpen });
+  // Ask from Search (docs/specs/030-knowledgebase/search-and-ask.md "Ask from Search"): this knowledgebase's Ask.
+  const close = useCallback(() => setSearchOpen(false), [setSearchOpen]);
+  const askDoor = useKnowledgeSearchAsk(close);
 
   if (!searchOpen) return null;
 
@@ -109,6 +113,7 @@ export function EditorSearchPanel() {
       commandItems={commandItems}
       onRunCommand={runCommand}
       workspace={WORKSPACE}
+      askAi={askDoor ? { door: askDoor } : undefined}
       onSelectWorkspaceItem={(item) => {
         // One of this app's opens here, as a pick from its own lists does; another app's opens in that app.
         if (item.app === 'liveknowledge') openDocument(item.id, item.sharedVia ?? undefined);
@@ -119,7 +124,7 @@ export function EditorSearchPanel() {
       onSelectSetting={openSettingsAt}
       lead={lead}
       onQueryChange={setQuery}
-      onClose={() => setSearchOpen(false)}
+      onClose={close}
     />
   );
 }

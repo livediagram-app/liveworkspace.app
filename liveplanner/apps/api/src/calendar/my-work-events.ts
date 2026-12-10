@@ -5,17 +5,21 @@
 import { cardNumber, type CalendarCard } from '@liveworkspace/index-client';
 import type { FeedRead } from './feed-events';
 import { capEvents, spanOf, summaryOf } from './feed-span';
+import { pausedRead } from './feed-tier';
 import type { FeedEvent } from './ics';
 
 // What the calendar app shows the feed as (writeCalendar adds " · liveplanner").
 const MY_WORK_FEED_NAME = 'My Work';
 
-/** The person's cards as a calendar. `base` is the app's address the links open in. */
+/** The person's cards as a calendar. `base` is the app's address the links open in. `paused`: their tier has no
+ *  calendar feeds, so the calendar answers with its name and no events (calendar-feed.md "Tiers"). */
 export function myWorkEventsOf(
   cards: readonly CalendarCard[],
   base: string,
   now: number,
+  paused = false,
 ): FeedRead {
+  if (paused) return pausedRead(MY_WORK_FEED_NAME);
   const events: (FeedEvent & { order: number })[] = [];
   const seen = new Set<string>();
   for (const c of cards) {

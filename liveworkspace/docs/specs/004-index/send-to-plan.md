@@ -41,7 +41,8 @@ in `@liveworkspace/workbench`). What each app sends, and where its entry and chi
 
 ## The picker
 
-Opened from the place's menu (each app's spec says where), a dialog centred on screen, a bottom sheet on a phone, under the [dialog hero header](./dialog-hero-header.md):
+Opened from the place's menu (each app's spec says where; a canvas element or selection reaches it through
+[Send To](./send-to.md)'s Plan tile), a dialog centred on screen, a bottom sheet on a phone, under the [dialog hero header](./dialog-hero-header.md):
 "Send to Plan", its line "Make a card in liveplanner from this sticky. It stays as it is here.", and the Send to
 Plan art.
 
@@ -59,10 +60,10 @@ Plan art.
    anyone of the plan's people, or nobody; **Due**, a date the words name, or one picked, or none. A send of several
    places offers **One Card Each** (the default) or **One Card with a Checklist** (the first place's words the title,
    every place a checklist row). livediagram alone sends a selection of two or more shapes through
-   [Make Plan Cards](../../../../livediagram/docs/specs/013-workspace/make-plan-cards.md)' preview instead: the same
-   Send to Plan button on its selection toolbar opens that preview read from the selection, which offers these two
+   [Make Plan Cards](../../../../livediagram/docs/specs/013-workspace/make-plan-cards.md)' preview instead: Send To's
+   Plan tile opens that preview read from the selection, which offers these two
    choices beside what it reads from the drawing (arrows, lanes, dates), so a diagram's selection has one entry, not
-   two. Every other app's selection, and a single shape, keep this picker. With One Card Each, every card's title is its own field, numbered in a list, each
+   two (Send To's Plan tile opens it). Every other app's selection, and a single shape, keep this picker. With One Card Each, every card's title is its own field, numbered in a list, each
    editable before sending (a blank one falls back to its words' own title).
 4. **Connect as tabs** (a switch under the card, on unless the files are already connected): once the cards are made,
    the source and the plan each get a connected tab that opens the other ([Connect as tabs](connected-tabs.md#linked-from-a-send-to)). Sending again

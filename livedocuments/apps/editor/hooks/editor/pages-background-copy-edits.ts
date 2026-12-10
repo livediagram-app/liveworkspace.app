@@ -7,6 +7,7 @@ import {
   pageBackgroundSpread,
   pageKindOf,
   pageLockRefuses,
+  pagePlaceName,
   pagesSharing,
   type Page,
   type PageKind,
@@ -94,7 +95,7 @@ export function backgroundCopyEdits({
     const to = current.find((p) => p.id === toPageId);
     if (!from || !to || pagesSharing(current, fromPageId).has(toPageId) || !mayEdit()) return false;
     if (pageLockRefuses(current, toPageId)) {
-      const named = toastName(to.name) ?? `Page ${current.indexOf(to) + 1}`;
+      const named = toastName(to.name) ?? pagePlaceName(to, current.indexOf(to));
       toastInfo(`${named} is locked. Unlock it to change its background.`);
       debugLog('[page] paint refused: page locked', { tabId, toPageId });
       return false;

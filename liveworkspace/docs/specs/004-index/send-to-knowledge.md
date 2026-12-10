@@ -92,7 +92,7 @@ on the platform's one summariser (`@liveworkspace/ask/server` `serveSelectionSum
 
 ## The picker
 
-Opened from the selection's toolbar (each app's spec says where), a dialog centred on screen, a bottom sheet on a
+Opened from [Send To](./send-to.md)'s Knowledge Base tile (each app's spec says where), a dialog centred on screen, a bottom sheet on a
 phone, under the [dialog hero header](./dialog-hero-header.md): "Send to Knowledge Base", "AI writes up these items
 on a page in liveknowledge. They stay as they are here.", and liveknowledge's art.
 

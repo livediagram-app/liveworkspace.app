@@ -4,6 +4,7 @@ What makes liveknowledge a knowledgebase, for people and for AI. Everything here
 brought from livedocuments ([Article pages](../007-editor/article-pages.md)) and on the platform every app shares.
 
 - [Knowledgebases and pages](knowledgebases-and-pages.md): the domain language, a knowledgebase, its page tree and the continuous page.
+- [The sidebar's views](sidebar-views.md): For You (what waits on the person), Pages (the tree, with quick filters) and Recent (what changed), on the rail and a phone too.
 - [Reading and editing a page](editing.md): pages open to read; Edit opens one shared live draft, Save or Cancel.
 - [Links and embeds](links-and-embeds.md): page links, backlinks and other apps' items inside a page.
 - [Verification](verification.md): owners, verified pages and reviews that come due.

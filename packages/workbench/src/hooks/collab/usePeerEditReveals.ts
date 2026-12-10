@@ -26,6 +26,9 @@ export type PeerEditFeedConfig = {
   isDragging: (presenceId: string) => boolean;
   // Whether the setting is on (Settings > Collaborate > Highlight Others' Changes); read per op.
   enabled?: () => boolean;
+  // What an agent is called, from its owner's name: the product's agentRowName ("Webber's Agent",
+  // docs/specs/024-agents/agent-presence.md "Presence"), for a write the api relayed in an agent's name.
+  nameAgent?: (ownerName: string) => string;
 };
 
 export type PeerEditFeed = {
@@ -48,6 +51,7 @@ export const highlightPeerChangesOn = (): boolean =>
 
 export function createPeerEditFeed(config: PeerEditFeedConfig): PeerEditFeed {
   const enabled = config.enabled ?? highlightPeerChangesOn;
+  const nameAgent = config.nameAgent ?? ((owner: string) => owner);
   // Everyone in the room but us, by presence id: an op from anyone else (our own echo, a stranger) is not a person's
   // edit to show.
   let peers = new Map<string, PeerRow>();
@@ -85,7 +89,7 @@ export function createPeerEditFeed(config: PeerEditFeedConfig): PeerEditFeed {
         presenceId: peer ? from : `write:agent:${writer!.name}`,
         tabId: found.tabId,
         color: peer ? peer.color : writer!.color,
-        name: peer ? peer.name : writer!.name,
+        name: peer ? peer.name : nameAgent(writer!.name),
         items,
       });
     },
@@ -137,6 +141,7 @@ export function usePeerEditReveals(opts: {
   store: RevealStore;
   readBox: PeerEditFeedConfig['readBox'];
   isDragging: PeerEditFeedConfig['isDragging'];
+  nameAgent?: PeerEditFeedConfig['nameAgent'];
 }): PeerEditFeed {
   const latest = useLatest(opts);
   const [feed] = useState(() =>
@@ -144,6 +149,7 @@ export function usePeerEditReveals(opts: {
       store: () => latest.current.store,
       readBox: (tabId, id) => latest.current.readBox(tabId, id),
       isDragging: (id) => latest.current.isDragging(id),
+      nameAgent: (owner) => latest.current.nameAgent?.(owner) ?? owner,
     }),
   );
   return feed;

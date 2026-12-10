@@ -1,7 +1,7 @@
 'use client';
 
-// Tab Style's Page Design panel (docs/specs/011-theme/canvas-and-theme-dialog.md "Page Design"): Applies to (All Pages
-// or This Page), then the page as two layers (PageDesignLayers.tsx), each opening its picker in place: Design (the
+// Tab Style's Page Design panel (docs/specs/011-theme/canvas-and-theme-dialog.md "Page Design"): the Brand card where the
+// document offers a kit (BrandCard.tsx), Applies to (All Pages or This Page), then the page as two layers (PageDesignLayers.tsx), each opening its picker in place: Design (the
 // catalogue and Fine Tune) and Background (the page panel's Background section), with Quick Picks under them.
 // Every pick applies live as one undo step, every slider's drag as one; the canvas behind shows it as it moves.
 import { useMemo, useState } from 'react';
@@ -25,6 +25,7 @@ import { AnimatedBackgroundChoices } from '@/components/canvas/page-background-a
 import { themeBackgroundPresets } from '@/lib/page-paint';
 import { getTheme } from '@/lib/themes';
 import { FineTuneButton } from './FineTuneButton';
+import { BrandCard } from './BrandCard';
 import { FinishRowArt, TextRowArt } from './StyleRowArt';
 import type { TabLook } from '@/lib/tab-looks';
 import { AllPagesRow, AllTabsRow, LayerRows, QuickPicks, type PageLayer } from './PageDesignLayers';
@@ -63,6 +64,9 @@ export function PageDesignPanel({ home }: { home?: TabStyleHome<TabLook> } = {})
   if (!door || !look)
     return (
       <>
+        <div className="pt-3">
+          <BrandCard />
+        </div>
         {home?.fallback ?? null}
         {home?.allTabs ? (
           <div className="px-4 pb-4">
@@ -180,6 +184,8 @@ export function PageDesignPanel({ home }: { home?: TabStyleHome<TabLook> } = {})
   }
   return (
     <div className="mt-3 flex flex-col gap-4" data-page-design-panel="">
+      {/* The document's brand kit leads the home (docs/specs/011-theme/brand-kit.md "The Brand card"). */}
+      <BrandCard />
       <LayerRows
         look={look}
         worn={worn}

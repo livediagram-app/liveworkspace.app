@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { APPS } from '@liveworkspace/index-client';
 import { APP_BACKDROP, type HeroBackdropKind } from '@liveworkspace/explorer/hero-theme';
 import { startBandColours } from './start-band-colours';
-import { StartHeaderBand } from './StartHeaderBand';
+import { LANES_AFTER_WORDS, StartHeaderBand } from './StartHeaderBand';
 import { StartTitleMark } from './StartTitleMark';
 import { startHeaderTheme, useStartHeaderTheme } from './useStartHeaderTheme';
 
@@ -73,6 +73,34 @@ describe('the start header band', () => {
     expect(layer().className).not.toContain('max-sm:top-');
     rerender(<StartHeaderBand kind="lanes" band={band} underHandle />);
     expect(layer().className).toContain('max-sm:top-');
+  });
+
+  // Work Tracker 1643: four equal lanes put an edge through the title's line. The words keep one lane, the rest stand
+  // under the search and the corner's buttons, wider where the close stands beside the help.
+  it('gives the words a lane of their own, the other lanes under the search and the corner', () => {
+    const { container, rerender } = render(<StartHeaderBand kind="lanes" band={band} />);
+    const words = () => container.querySelector('[data-start-lane="words"]') as HTMLElement;
+    const rest = () => [...container.querySelectorAll<HTMLElement>('[data-start-lane=""]')];
+    expect(words().className).toContain('flex-1');
+    expect(rest()).toHaveLength(3);
+    // The rest stand in a group of a set width, after the words' lane.
+    const group = () => rest()[0]!.parentElement!;
+    expect(group().previousElementSibling).toBe(words());
+    expect(group().className).toContain('shrink-0');
+    expect(group().className).toContain(LANES_AFTER_WORDS.open);
+    // On a phone one lane stands under the corner's buttons, the search on its own row.
+    expect(rest().map((l) => l.className.includes('max-sm:hidden'))).toEqual([false, true, true]);
+    // Alternate lanes a shade deeper, from the words' lane on.
+    expect([words(), ...rest()].map((l) => l.style.backgroundColor)).toEqual([
+      words().style.backgroundColor,
+      rest()[0]!.style.backgroundColor,
+      words().style.backgroundColor,
+      rest()[0]!.style.backgroundColor,
+    ]);
+    expect(words().style.backgroundColor).not.toBe(rest()[0]!.style.backgroundColor);
+    rerender(<StartHeaderBand kind="lanes" band={band} closes />);
+    expect(group().className).toContain(LANES_AFTER_WORDS.closes);
+    expect(group().className).not.toContain(LANES_AFTER_WORDS.open);
   });
 
   it('keeps every motion off under reduced motion', () => {

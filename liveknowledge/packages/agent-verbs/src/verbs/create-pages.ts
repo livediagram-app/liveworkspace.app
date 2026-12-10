@@ -49,7 +49,7 @@ export function pagesOf(text: string, named: string): GivenPage[] {
 
 export async function createWithPages(
   ctx: VerbContext,
-  input: { name: string; markUsed?: boolean },
+  input: { name: string; markUsed?: boolean; knowledgeSettings?: object },
   pages: readonly GivenPage[],
 ): Promise<{ id: string; name: string; pages: number }> {
   const id = ctx.newId();
@@ -69,6 +69,7 @@ export async function createWithPages(
       intent: CREATION_INTENT,
       tabs: [],
       ...(input.markUsed !== undefined ? { markUsed: input.markUsed } : {}),
+      ...(input.knowledgeSettings ? { knowledgeSettings: input.knowledgeSettings } : {}),
     }),
   });
   for (const [i, page] of pages.entries()) {

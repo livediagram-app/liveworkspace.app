@@ -246,6 +246,18 @@ export function createArticleHandle({
     claimLayout: () => {
       lastLocal.current = Date.now();
     },
+    domRange: (from, to) => {
+      try {
+        const a = view.domAtPos(from);
+        const b = view.domAtPos(to);
+        const range = document.createRange();
+        range.setStart(a.node, a.offset);
+        range.setEnd(b.node, b.offset);
+        return range;
+      } catch {
+        return null;
+      }
+    },
     caretRect: () => {
       try {
         const c = view.coordsAtPos(view.state.selection.head);

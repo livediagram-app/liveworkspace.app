@@ -66,9 +66,9 @@ describe('the Contents list', () => {
   it('numbers each page, names it, and says what it is', () => {
     expect(rows.map((r) => [r.number, r.name, r.line])).toEqual([
       [1, 'Cover', 'Infographic · A4 Portrait'],
-      [2, 'Page 2', 'Slide · In the deck'],
+      [2, 'Slide 2', 'Slide · In the deck'],
       [3, 'Field Notes', 'Article'],
-      [4, 'Page 4', 'Slide · Not in the deck'],
+      [4, 'Slide 4', 'Slide · Not in the deck'],
     ]);
     expect(rows[2]!.locked).toBe(true);
     expect(rows[1]!.aspect).toBeGreaterThan(1.7);
@@ -90,7 +90,7 @@ describe('the Contents list', () => {
     const titled = contentsRows(pages, {
       titleOf: (id) => ({ a: 'Big Words', b: 'Quarterly Review' })[id],
     });
-    expect(titled.map((r) => r.name)).toEqual(['Cover', 'Quarterly Review', 'Page 3', 'Page 4']);
+    expect(titled.map((r) => r.name)).toEqual(['Cover', 'Quarterly Review', 'Page 3', 'Slide 4']);
   });
 
   it('says an article page’s title on its line when the page has a name of its own', () => {

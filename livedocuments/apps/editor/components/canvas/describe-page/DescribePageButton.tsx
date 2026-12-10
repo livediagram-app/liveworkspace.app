@@ -2,20 +2,26 @@
 
 // Describe a Page's button (docs/specs/007-editor/describe-a-page.md "The button"): in Contents' foot, after Add Page
 // and before Contents Options, a square button the cog's size with the AI sparkle, named for the tab's kind ("Describe a
-// Slide"). An Editor's who is signed in (Contents gives a Participant and a Viewer no foot to hold it); disabled at the
-// page limit, as Add Page is. The dialog's code loads only once it is pressed.
+// Slide"). An Editor's (Contents gives a Participant and a Viewer no foot to hold it); disabled at the page limit, as
+// Add Page is. Signed in, it opens Describe (DescribeHost: one page, or the whole document); a guest's wears the Sign
+// In badge and opens the sign-in gate (describe-a-page.md "A guest"). The dialog's code loads only once it is pressed.
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { MAX_PAGES, pageKindOf, type PageKind } from '@livedocuments/document';
-import { SparkleIcon, Tooltip } from '@livedocuments/ui';
+import { SIGN_IN_BADGE_WORDS, SignInBadge, SparkleIcon, Tooltip } from '@livedocuments/ui';
 import { useEditorAiScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { PageContents } from '@/hooks/ui/usePageContents';
 import { track } from '@/lib/telemetry';
+import { useAuthLoaded } from './use-auth-loaded';
 import { DESCRIBE_PAGE_WORDS } from './describe-page-words';
+import { openingScope } from './describe-scope';
 
-const DescribePageHost = dynamic(
-  () => import('./DescribePageHost').then((m) => m.DescribePageHost),
+const DescribeHost = dynamic(() => import('./DescribeHost').then((m) => m.DescribeHost), {
+  ssr: false,
+});
+const DescribeSignInGate = dynamic(
+  () => import('./DescribeSignInGate').then((m) => m.DescribeSignInGate),
   { ssr: false },
 );
 
@@ -38,31 +44,53 @@ export function DescribePageButton({
   onMade?: () => void;
 }) {
   const { signedIn } = useEditorAiScope();
+  // A guest only once sign-in has answered, so a signed-in Editor's button never wears the badge as the page opens.
+  const authLoaded = useAuthLoaded();
   const [open, setOpen] = useState<PageKind | null>(null);
   const { lastPage, full } = contents;
-  if (!signedIn || !lastPage || !contents.canAdd) return null;
-  const words = DESCRIBE_PAGE_WORDS[pageKindOf(lastPage)];
-  const label = full ? `A tab holds up to ${MAX_PAGES} pages` : `${words.title} with AI`;
+  const guest = !signedIn && authLoaded;
+  if ((!signedIn && !guest) || !lastPage || !contents.canAdd) return null;
+  const kind = pageKindOf(lastPage);
+  const words = DESCRIBE_PAGE_WORDS[kind];
+  const label = full
+    ? `A tab holds up to ${MAX_PAGES} pages`
+    : guest
+      ? `${words.title} with AI: ${SIGN_IN_BADGE_WORDS}`
+      : `${words.title} with AI`;
   return (
     <>
-      <Tooltip label={label}>
-        <button
-          type="button"
-          aria-label={full ? `${words.title}: ${label}` : label}
-          aria-haspopup="dialog"
-          data-describe-page-button=""
-          disabled={full || !view.edit?.addDraftedPage}
-          onClick={() => {
-            track('UI', 'Opened', 'DescribePage');
-            setOpen(pageKindOf(lastPage));
+      {/* The badge sits beside the button, not in it, so the sparkle stays the button's one glyph and centred
+          (optical-alignment.md); the wrapper holds the corner the badge is drawn on. */}
+      <span className="relative flex shrink-0">
+        <Tooltip label={label}>
+          <button
+            type="button"
+            aria-label={full ? `${words.title}: ${label}` : label}
+            aria-haspopup="dialog"
+            data-describe-page-button=""
+            disabled={full || (!guest && !view.edit?.addDraftedPage)}
+            onClick={() => {
+              if (!guest) track('UI', 'Opened', 'DescribePage');
+              setOpen(kind);
+            }}
+            className={`${SQUARE} ${open ? OPEN : REST}`}
+          >
+            <SparkleIcon size={16} aria-hidden />
+          </button>
+        </Tooltip>
+        {guest ? <SignInBadge /> : null}
+      </span>
+      {open && guest ? (
+        <DescribeSignInGate
+          kind={open}
+          ask={{
+            scope: openingScope(view, open),
+            ...(contents.current ? { pageId: contents.current } : {}),
           }}
-          className={`${SQUARE} ${open ? OPEN : REST}`}
-        >
-          <SparkleIcon size={16} aria-hidden />
-        </button>
-      </Tooltip>
-      {open ? (
-        <DescribePageHost
+          onClose={() => setOpen(null)}
+        />
+      ) : open ? (
+        <DescribeHost
           kind={open}
           view={view}
           contents={contents}

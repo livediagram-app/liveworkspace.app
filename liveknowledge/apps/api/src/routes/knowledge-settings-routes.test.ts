@@ -84,7 +84,8 @@ describe('PUT knowledge-settings', () => {
     const res = await set(kit, 30);
     expect([res.status, await res.json()]).toEqual([
       200,
-      { knowledgeSettings: { reviewEvery: 30 } },
+      // The answer says what it was, so an agent can tell its person what changed (Work Tracker 1657).
+      { knowledgeSettings: { reviewEvery: 30 }, was: { reviewEvery: 90 } },
     ]);
     for (const who of ['participant', 'viewer', 'link'] as const)
       expect(await periodOf(kit, who)).toBe(30);

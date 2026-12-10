@@ -50,6 +50,8 @@ export function resetChrome() {
       id: 'test-extension',
       sendMessage: vi.fn(),
       onMessage: event(),
+      onMessageExternal: event(),
+      getManifest: () => ({ version: '1.2.3' }),
       onConnect: event(),
       onInstalled: event(),
       onStartup: event(),

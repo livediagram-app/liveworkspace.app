@@ -98,7 +98,7 @@ type LapsedChange = {
   key: string;
   name: string;
   what: string;
-  state: 'Lower Limit' | 'Waiting' | 'Uploads Paused';
+  state: 'Lower Limit' | 'Waiting' | 'Uploads Paused' | 'Paused';
   waiting: boolean;
 };
 
@@ -170,6 +170,18 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
             name: 'Trash',
             what: `What you delete from now on waits ${now('trashDays')} in the Trash, down from ${before('trashDays')}. Everything already there keeps the date it shows.`,
             state: 'Lower Limit' as const,
+            waiting: false,
+          },
+        ]
+      : []),
+    // Work Tracker 1666: calendar links answer no cards until Pro is back. Left out where the tier still has them.
+    ...(summary.limits.calendarFeeds === false
+      ? [
+          {
+            key: 'calendar',
+            name: 'Subscribe to Calendar',
+            what: 'Calendar links show no cards until Pro is back. Every link stays, with its options.',
+            state: 'Paused' as const,
             waiting: false,
           },
         ]

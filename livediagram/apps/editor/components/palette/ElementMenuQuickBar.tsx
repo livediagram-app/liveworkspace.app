@@ -4,9 +4,6 @@
 // above the menu's first category holding the element kind's own verbs (a mind node's Add Child and Add Sibling, a
 // flowchart step's, a relationship's cardinality), which the floating selection toolbar no longer carries. Not drawn on
 // an element with none. Also here: quickBarItems, the Resources category's rows.
-import { elementSendItem } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
-import { elementKnowledgeItem } from '@liveworkspace/workbench/components/send-to-knowledge/knowledge-menu-item';
-import { captureSelected } from '@/lib/knowledge-send';
 import {
   elementResourceOptions,
   appLinkModes,
@@ -16,6 +13,7 @@ import {
 import type { ReactNode } from 'react';
 import { elementKindLabel, type BoxedElement, type Element } from '@livediagram/document';
 import { LiveStatusMenuIcon } from '@/components/palette/context-menu-icons';
+import { dataLinkMenuItem } from '@/components/data-links/data-link-menu-item';
 import {
   ElementKindToolButtons,
   useElementKindTools,
@@ -77,13 +75,11 @@ export function quickBarItems(
       run: () => onEditLiveStatus(target.id),
     });
   }
-  // Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): a card for it in liveplanner, while this session
-  // may send.
-  const send = elementSendItem(target);
-  if (send) options.push(send);
-  // Send to Knowledge Base (docs/specs/013-workspace/send-to-knowledge.md): right after Send to Plan.
-  const knowledge = elementKnowledgeItem(target.id, () => captureSelected([target.id]));
-  if (knowledge) options.push(knowledge);
+  // Link to Data (docs/specs/009-elements/data-links.md "Link to Data"): after Live Status, while this session may link.
+  const data = dataLinkMenuItem(target);
+  if (data) options.push(data);
+  // Send to Plan and Send to Knowledge Base are Send To's (liveworkspace/docs/specs/004-index/send-to.md), the menu's
+  // own row after this one.
   return options;
 }
 

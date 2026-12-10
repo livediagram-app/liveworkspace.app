@@ -492,7 +492,7 @@ export const articles: Article[] = [
     description:
       'A private link that puts a plan’s card dates in Google Calendar, Outlook or Apple Calendar, kept up to date.',
     keywords:
-      'calendar feed subscribe ics ical icalendar webcal google calendar outlook apple calendar sync export dates due date start date deadlines events link private reset link turn off my cards done cards',
+      'calendar feed subscribe ics ical icalendar webcal google calendar outlook apple calendar sync export dates due date start date deadlines events link private reset link turn off my cards done cards pro paused upgrade',
     category: 'Plan',
     categorySlug: 'plan',
     group: 'Boards and Cards',
@@ -576,6 +576,18 @@ export const articles: Article[] = [
     description: 'Every function a Sheet formula can use, with its arguments and an example.',
     keywords:
       'sheet functions function list formulas formula reference spreadsheet functions excel functions sum average count countif sumif vlookup xlookup index match if iferror concat text date today now round filter sort unique sequence pmt npv cardcount cardsum cards plan cards errors div/0 n/a name ref value spill',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Sheets',
+    apps: ['liveplanner'],
+  },
+  {
+    slug: 'diagram-links',
+    title: 'Show a Plan on a Diagram',
+    description:
+      "A Sheet's rows or a Board's cards colouring, labelling and badging shapes in livediagram, live.",
+    keywords:
+      'diagram livediagram data link linked shapes architecture status sheet row rows card cards key column dropdown status colours live colour color badge label access',
     category: 'Plan',
     categorySlug: 'plan',
     group: 'Sheets',

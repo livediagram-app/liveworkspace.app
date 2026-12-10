@@ -45,6 +45,18 @@ describe('pinHistory', () => {
     expect(out[1]!.label).toBeTruthy();
   });
 
+  // livediagram's changes (Work Tracker 1637) are events on the rail, not snapshots: counted with the day's events.
+  it('counts an event pin among the day’s events, still laid by its time', () => {
+    const days = buildHistory([makeEvent(1, { id: 'a', occurredAt: NOW - HOUR })], NOW);
+    const out = pinHistory(
+      days,
+      [{ key: 'change', at: NOW - 30 * 60_000, counts: 'event' as const }],
+      NOW,
+    );
+    expect(out.map((d) => [d.count, d.pinned])).toEqual([[2, 0]]);
+    expect(out[0]!.entries[0]!.pin?.key).toBe('change');
+  });
+
   it('lays five pins on 10,000 loaded events well inside a frame budget', () => {
     const events = Array.from({ length: 10_000 }, (_, i) =>
       makeEvent(1, { id: `e${i}`, actorId: `u${i % 4}`, occurredAt: NOW - i * 600_000 }),
@@ -109,6 +121,19 @@ describe('History with pins', () => {
     await waitFor(() => expect(dialog.querySelector('[data-pin="s1"]')).toBeTruthy());
     expect(dialog.querySelector('[data-pin="s1"]')!.getAttribute('data-last')).toBe('no');
     expect(within(dialog).getByText('2 events · 1 snapshot')).toBeTruthy();
+  });
+
+  it("counts an event pin in the summary card as its day's heading does", async () => {
+    const at = Date.now();
+    const dialog = await open(
+      [
+        makeEvent(1, { id: 'e1', itemId: 'item-1', type: 'edited', occurredAt: at - 60_000 }),
+        makeEvent(2, { id: 'e2', itemId: 'item-1', type: 'renamed', occurredAt: at - 180_000 }),
+      ],
+      [{ ...pin('c1', at - 120_000), counts: 'event' }],
+    );
+    await waitFor(() => expect(dialog.querySelector('[data-pin="c1"]')).toBeTruthy());
+    expect(within(dialog).getAllByText('3 events').length).toBeGreaterThanOrEqual(2);
   });
 
   it('shows pins where the item has no events yet, in place of the empty state', async () => {

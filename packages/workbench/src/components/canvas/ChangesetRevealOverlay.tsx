@@ -20,6 +20,7 @@ import { useViewportStoreIfAny } from '../../hooks/canvas/useViewportStore';
 import { useStoreSlice } from '../../hooks/ui/useStoreSlice';
 import type { View, ViewportStore } from '../../lib/viewport-store';
 import { useCanvasZoom } from './CanvasZoomContext';
+import { drawnCursorIds, subscribeDrawnCursors } from '../../lib/drawn-cursors';
 
 // The marks a change draws where it landed, in its author's colour, one overlay for both authors
 // (liveworkspace/docs/specs/011-workbench/peer-activity.md). Canvas space, above the elements and below the selection
@@ -28,8 +29,9 @@ import { useCanvasZoom } from './CanvasZoomContext';
 // - The workbench's `reveal` (each product's workbench-embeds.md): 2 px, 4 px outside each element, over a 1 px halo
 //   in the canvas surface colour so it reads against any fill (WCAG 1.4.11), fading in and out over
 //   CHANGESET_REVEAL_MS.
-// - A person's edit, or an agent's changeset, which shows the same way: a 1.5 px ring under half opacity that pulses once; an added element also fades in and carries a
-//   name tag; a removed one leaves a faint dashed ghost of where it was. A mark out of view puts a chip on the edge
+// - A person's edit, or an agent's changeset, which shows the same way: a 1.5 px ring under half opacity that pulses
+//   once; an added element also fades in and carries a name tag unless the author's cursor, drawn here, names them;
+//   a removed one leaves a faint dashed ghost of where it was. A mark out of view puts a chip on the edge
 //   of the canvas pointing towards it, which pans there.
 //
 // It reads the store with useSyncExternalStore, so a reveal renders this overlay and nothing else. Marks are
@@ -76,6 +78,9 @@ export function ChangesetRevealOverlay<E extends Boxed>({
 }: ChangesetRevealOverlayProps<E>) {
   const store = useContext(ChangesetRevealContext) ?? noStore;
   const reveals = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  // Whose cursors are drawn here: their pill names them, so what they added carries no tag (peer-activity.md "One
+  // name per person"). An agent has no cursor, so its tag always shows.
+  const cursors = useSyncExternalStore(subscribeDrawnCursors, drawnCursorIds, drawnCursorIds);
   const zoom = useCanvasZoom();
   const viewport = useViewportStoreIfAny();
   const onTab = reveals.filter((r) => r.tabId === tabId);
@@ -129,7 +134,9 @@ export function ChangesetRevealOverlay<E extends Boxed>({
             border: `1.5px ${item.kind === 'removed' ? 'dashed' : 'solid'} ${reveal.color}`,
           }}
         >
-          {item.kind === 'added' && reveal.name ? (
+          {item.kind === 'added' &&
+          reveal.name &&
+          !(reveal.presenceId && cursors.has(reveal.presenceId)) ? (
             // Counter-scaled so it keeps its screen size at any zoom, as a cursor's pill does.
             <span
               className="peer-reveal-tag absolute left-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white"

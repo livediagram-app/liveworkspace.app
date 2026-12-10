@@ -3,6 +3,7 @@ import {
   DEFAULT_AI_EDITING,
   aiEditUnverifies,
   aiEditingOf,
+  aiEditingWords,
   aiWriteReach,
   DEFAULT_KNOWLEDGE_SETTINGS,
   DEFAULT_REVIEW_EVERY,
@@ -86,5 +87,19 @@ describe('AI Editing', () => {
     expect(aiWriteReach('suggest', ['read', 'suggest', 'write'])).toBe('none');
     expect(aiWriteReach('unverified', ['read', 'suggest', 'write'])).toBe('unverified');
     expect(aiWriteReach('any', ['read', 'suggest', 'write'])).toBe('any');
+  });
+});
+
+describe('AI Editing in words (Work Tracker 1657)', () => {
+  it('names the level, and the switch only where it is in effect', () => {
+    expect(aiEditingWords({})).toBe('Suggest Edits Only');
+    expect(aiEditingWords({ aiEditing: 'unverified' })).toBe('Edit Unverified Pages');
+    expect(aiEditingWords({ aiEditing: 'any' })).toBe('Edit Any Page');
+    expect(aiEditingWords({ aiEditing: 'any', aiEditUnverifies: true })).toBe(
+      'Edit Any Page, Remove Verification When AI Edits',
+    );
+    expect(aiEditingWords({ aiEditing: 'unverified', aiEditUnverifies: true })).toBe(
+      'Edit Unverified Pages',
+    );
   });
 });

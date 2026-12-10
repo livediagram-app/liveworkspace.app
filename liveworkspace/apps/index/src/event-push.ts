@@ -1,5 +1,5 @@
 // The events apps and liveworkspace accounts report (liveworkspace/docs/specs/004-index/one-explorer-contracts.md
-// "The event log"): an app's `edited`, and accounts' team events for the team audit log, each checked before it is
+// "The event log"): an app's `edited` and `setting_changed`, and accounts' team events for the team audit log, each checked before it is
 // recorded (events.ts).
 import { personEventKeys } from './event-key';
 import {
@@ -7,7 +7,10 @@ import {
   APP_EVENTS_MAX,
   APP_EVENT_TYPES,
   PLATFORM_APP,
+  isItemSettingKey,
   parseItemAgent,
+  parseItemSettingChange,
+  settingChangedEventId,
   type AccountEvent,
   type AppEvent,
   type ItemAgent,
@@ -39,14 +42,26 @@ function parseAppEvent(value: unknown, now: number): AppEvent | null {
   // An agent's write for the person (Work Tracker 1381); left out, the person's own.
   const agent = parseItemAgent(e.agent);
   if (agent === undefined) return null;
+  // A setting changed (Work Tracker 1657): its own key, and the words of what changed, both required.
+  const setting = e.type === 'setting_changed' ? parseItemSettingChange(e.setting) : null;
+  if (e.type === 'setting_changed' && (!setting || !isItemSettingKey(e.key))) return null;
   return {
     type: e.type as AppEvent['type'],
     actorId: e.actorId,
     actorName: name ? name.slice(0, ACTOR_NAME_MAX) : null,
     ...(agent ? { agent } : {}),
+    ...(setting ? { key: e.key as string, setting } : {}),
     at: Math.min(Math.floor(e.at), now + FUTURE_SLACK_MS),
   };
 }
+
+// A setting change's detail: what changed, and the agent that changed it for its person.
+const settingDetail = (event: AppEvent): Record<string, string> => ({
+  setting: event.setting!.name,
+  to: event.setting!.to,
+  from: event.setting!.from,
+  ...(event.agent ? { agent: event.agent.name, via: event.agent.via } : {}),
+});
 
 // An agent's edit is an event of its own per person, agent and day, never merged with the person's own: the
 // person's id with the door and the name after it (lowercased, so one agent is one event whatever its case).
@@ -75,7 +90,10 @@ export async function pushAppEvents(
   }
   const keys = await personEventKeys(events.map((e) => e.actorId));
   for (const event of events) {
-    const id = editedIdOf(editedEventId(itemId, keys.get(event.actorId)!, event.at), event.agent);
+    const id =
+      event.type === 'setting_changed'
+        ? settingChangedEventId(itemId, event.key!)
+        : editedIdOf(editedEventId(itemId, keys.get(event.actorId)!, event.at), event.agent);
     const seen = byId.get(id);
     if (!seen || seen.at <= event.at)
       byId.set(id, { ...event, actorName: event.actorName ?? seen?.actorName ?? null });
@@ -84,6 +102,7 @@ export async function pushAppEvents(
   const db = env.INDEX_DB;
   const statements: D1PreparedStatement[] = [];
   for (const [id, event] of byId) {
+    const setting = event.type === 'setting_changed';
     statements.push(
       ...eventStatements(db, {
         id,
@@ -91,10 +110,15 @@ export async function pushAppEvents(
         type: event.type,
         actorId: event.actorId,
         actorName: event.actorName,
-        detail: event.agent ? { agent: event.agent.name, via: event.agent.via } : null,
+        detail: setting
+          ? settingDetail(event)
+          : event.agent
+            ? { agent: event.agent.name, via: event.agent.via }
+            : null,
         at: event.at,
       }),
-      ...useDayStatements(env, event.actorId, itemId, event.at, 'edit'),
+      // A setting changed is no use of the item: only an edit counts a day.
+      ...(setting ? [] : useDayStatements(env, event.actorId, itemId, event.at, 'edit')),
     );
   }
   await db.batch(statements);

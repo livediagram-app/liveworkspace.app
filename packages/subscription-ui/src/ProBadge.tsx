@@ -20,6 +20,8 @@ export type ProBadgeProps = {
   tooltip?: boolean;
   /** Inside a control whose own words already say it ("Part of Pro"): hidden from assistive technology, no tooltip. */
   decorative?: boolean;
+  /** The mark alone as a circle, where it sits on another shape's corner (a Tools icon, as a count does there). */
+  round?: boolean;
   className?: string;
 };
 
@@ -47,6 +49,12 @@ const MARK: Record<'sm' | 'md', string> = {
   md: 'size-5 rounded-md [&_svg]:size-3.5',
 };
 
+// The round mark: the same sizes, a circle, its logo a little smaller to sit inside it.
+const ROUND: Record<'sm' | 'md', string> = {
+  sm: 'size-[18px] rounded-full [&_svg]:size-[11px]',
+  md: 'size-5 rounded-full [&_svg]:size-3',
+};
+
 export const PRO_BADGE_LABEL: Record<ProBadgeForm, string> = {
   solid: 'You Have Pro',
   outline: 'Part of Pro',
@@ -65,13 +73,14 @@ export function ProBadge({
   label = PRO_BADGE_LABEL[form],
   tooltip = true,
   decorative = false,
+  round = false,
   className,
 }: ProBadgeProps) {
   if (!proOn()) return null;
   const look = FORM[ground][form === 'solid' ? 'solid' : 'outline'];
   const shape =
     form === 'mark'
-      ? `justify-center ${MARK[size]}`
+      ? `justify-center ${(round ? ROUND : MARK)[size]}`
       : `rounded-md font-bold tracking-[0.06em] ${PILL[size]}`;
   const badge = (
     <span

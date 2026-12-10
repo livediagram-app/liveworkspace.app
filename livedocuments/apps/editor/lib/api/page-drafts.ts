@@ -30,7 +30,7 @@ export class PageDraftRefusal extends Error {
 const isCode = (v: unknown): v is PageDraftError =>
   typeof v === 'string' && (PAGE_DRAFT_ERRORS as readonly string[]).includes(v);
 
-async function refusalOf(res: Response): Promise<PageDraftRefusal | null> {
+export async function refusalOf(res: Response): Promise<PageDraftRefusal | null> {
   const body = (await res
     .clone()
     .json()

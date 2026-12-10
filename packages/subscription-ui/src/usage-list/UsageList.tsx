@@ -81,8 +81,8 @@ function UsageRow({ row, summary }: { row: LimitRow; summary: SubscriptionSummar
   const next = team ? 'team' : 'pro';
   const onNext = formatTierLimit(row, next);
   const free = summary.tier === 'free';
-  // Not included on this tier (a limit of 0): the way to it is the upgrade.
-  const locked = summary.limits[row.key] === 0;
+  // Not included on this tier (a limit of 0, or a yes-or-no that is no): the way to it is the upgrade.
+  const locked = summary.limits[row.key] === 0 || summary.limits[row.key] === false;
   return (
     <li
       data-usage-row={row.key}

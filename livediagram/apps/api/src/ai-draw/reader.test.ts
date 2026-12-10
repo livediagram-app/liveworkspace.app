@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { AI_DRAW_REPLY_MAX, CHANGESET_SUMMARY_MAX } from '@livediagram/api-schema';
+import {
+  AI_DRAW_REPLY_MAX,
+  AI_DRAW_TITLE_MAX,
+  CHANGESET_SUMMARY_MAX,
+} from '@livediagram/api-schema';
 import { iconOf, readAiDrawReply, replyObject } from './reader';
 
 // The reader (blueprint ai-drawing.md "The reader"): untrusted model text read strictly, every problem said back.
@@ -67,6 +71,16 @@ describe('readAiDrawReply', () => {
       tone: 'strong',
     });
     expect(read.answer.bpmn.get('a')).toBe('start');
+  });
+
+  it("reads a create's title, cleaned and cut, and leaves it out when there is none", () => {
+    const titled = readAiDrawReply(reply({ title: ' Login\nflow '.padEnd(80, 'x'), graph }), true);
+    if (!titled.ok || !('graph' in titled.answer)) throw new Error(JSON.stringify(titled));
+    expect(titled.answer.title).toMatch(/^Login flow x+$/);
+    expect(titled.answer.title!.length).toBe(AI_DRAW_TITLE_MAX);
+    const bare = readAiDrawReply(reply({ title: '  ', graph }), true);
+    if (!bare.ok || !('graph' in bare.answer)) throw new Error(JSON.stringify(bare));
+    expect(bare.answer).not.toHaveProperty('title');
   });
 
   it('reads edit operations, a string or a list of lines', () => {

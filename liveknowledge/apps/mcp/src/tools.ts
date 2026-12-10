@@ -31,6 +31,7 @@ import { registerKnowledgeReadTools } from './knowledge-read-tools';
 import { registerKnowledgeWriteTools } from './knowledge-write-tools';
 import { registerPageFeedbackTools } from './page-feedback-tools';
 import { registerPageTrashTools } from './page-trash-tools';
+import { registerAiEditingTool } from './ai-editing-tool';
 
 import { pageRowNamed } from './page-named';
 import {
@@ -149,6 +150,9 @@ export function registerTools(server: McpServer, env: Env): void {
       throw err;
     }
   });
+
+  // AI Editing, on the person's request (ai-editing-tool.ts).
+  registerAiEditingTool(server, env);
 
   registerTool(server, env, mcpShareDocument, async (args, extra) => {
     const token = requireToken(extra);

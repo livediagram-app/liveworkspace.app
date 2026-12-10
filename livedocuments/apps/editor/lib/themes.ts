@@ -6,6 +6,7 @@
 // consumers are unchanged — every symbol they imported is still exported here.
 import {
   getBuiltInTheme,
+  kitTheme,
   isDefaultSchemeBackdrop,
   THEMES,
   DEFAULT_BACKGROUND_COLOR,
@@ -63,7 +64,8 @@ export function resolveTheme(
 function themeSource(id: string | undefined): ThemeDefinition | undefined {
   if (!id) return undefined;
   if (id === DEFAULT_SCHEME_ID) return DEFAULT_SCHEME_LIGHT;
-  return THEMES.find((t) => t.id === id);
+  // A brand kit's theme names its colours (@liveworkspace/element-model/kit-theme).
+  return THEMES.find((t) => t.id === id) ?? kitTheme(id);
 }
 
 /** Every colour the tab's scheme paints, in either half, mapped to the viewer's half (themeColourMap): what the canvas

@@ -1,4 +1,6 @@
 import { CHANGESET_TOAST_COALESCE_MS, type ChangesetRoomOp } from '@livehuddle/api-schema';
+import { changesetAuthorName } from '@liveworkspace/workbench/lib/changeset-unseen';
+import { agentRowName } from '@/lib/agent-presence-rows';
 
 // The toast one person's (or one agent's) burst of changesets raises
 // (docs/specs/024-agents/blueprints/agent-changesets.md "The editor", "Presentation and UX"). Pure:
@@ -15,6 +17,11 @@ export type ChangesetToast = {
   tabId: string;
   touched: string[];
 };
+
+// Who a changeset is from: an agent's (written through a token) by the agent's own name, "Webber's Agent", as its
+// presence row is (docs/specs/024-agents/agent-presence.md "Attribution"); an Undo made in an editor by the person.
+export const authorNameOf = (op: Pick<ChangesetRoomOp, 'author' | 'agentKey'>): string =>
+  changesetAuthorName(op, agentRowName);
 
 export function coalesceChangesetToast(
   toasts: ReadonlyMap<string, ChangesetToast>,
@@ -41,7 +48,7 @@ export function coalesceChangesetToast(
     key,
     changesetIds: [op.id],
     count,
-    name: op.author.name,
+    name: authorNameOf(op),
     summary,
     lastAt: now,
     tabId: op.tabId,

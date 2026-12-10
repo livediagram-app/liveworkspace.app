@@ -177,7 +177,12 @@ export async function resetSettings(
     .bind(owner)
     .first<{ prefs: string }>();
   const kept = row ? resetSettingsBlob(JSON.parse(row.prefs) as Prefs) : {};
-  const statements = [db.prepare('DELETE FROM settings WHERE owner_id = ?').bind(owner)];
+  // The brand kit's rows stay: the kit is the person's work, not a preference (brand-kit.md "Where it is kept").
+  const statements = [
+    db
+      .prepare(`DELETE FROM settings WHERE owner_id = ? AND scope NOT LIKE 'brand-kit%'`)
+      .bind(owner),
+  ];
   const keeps = Object.keys(kept).length > 0;
   if (keeps) {
     statements.push(

@@ -136,6 +136,7 @@ export const ELEMENT_FIELD_NAMES = {
     'markerSize',
     'bpmn',
     'statusUrl',
+    'dataLink',
     'aspectLocked',
     'opacity',
     'shadow',

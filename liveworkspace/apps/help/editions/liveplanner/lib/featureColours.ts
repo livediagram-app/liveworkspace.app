@@ -40,6 +40,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   forms: '#7c3aed',
   sheets: '#16a34a',
   'sheet-functions': '#059669',
+  'diagram-links': '#0284c7',
   'using-tabs': '#3b82f6',
   comments: '#f59e0b',
   'live-presence': '#06b6d4',

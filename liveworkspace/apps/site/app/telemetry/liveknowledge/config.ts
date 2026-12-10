@@ -20,6 +20,7 @@ import { SIGN_UPS_BY_SOURCE } from '../_shared/signup-sources';
 import { communityGroups } from '../_shared/community-groups';
 import { createCtaFunnel } from '../_shared/cta-funnel';
 import { SEND_TO_PLAN } from '../_shared/send-to-plan-metrics';
+import { SEND_TO } from '../_shared/send-to-metrics';
 import { SEND_TO_KNOWLEDGE } from '../_shared/send-to-knowledge-metrics';
 import { SEND_TO_DIAGRAM_WITH_CHIPS } from '../_shared/send-to-diagram-metrics';
 import { SUGGEST_BRING_IN } from '../_shared/suggestion-metrics';
@@ -314,6 +315,7 @@ export const LIVEKNOWLEDGE: TelemetryAppConfig = {
           SIDE_BY_SIDE,
           CONNECTED_TABS,
           SNAPSHOTS,
+          SEND_TO,
           SEND_TO_PLAN,
           SEND_TO_DIAGRAM_WITH_CHIPS,
           SEND_TO_KNOWLEDGE,

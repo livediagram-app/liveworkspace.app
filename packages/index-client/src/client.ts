@@ -63,6 +63,7 @@ import type { KitRemoveInput, KitRun, KitStartInput } from './kits';
 import type { SheetList, SheetRangeAsk, SheetRangeRead } from './sheet-sources';
 import type { PlanSendAnswer, PlanSendAsk, PlanSendsRead } from './plan-sends';
 import type { DiagramSendAnswer, DiagramSendAsk, DiagramSendsRead } from './diagram-sends';
+import type { DocumentSendAsk } from './document-sends';
 import type {
   KnowledgeOutlineRead,
   KnowledgeReceivedRead,
@@ -89,6 +90,7 @@ import type {
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
+import type { PlanRecordsAsk, PlanRecordsRead } from './plan-records';
 import type {
   Approval,
   ApprovalCandidate,
@@ -486,6 +488,13 @@ export function createIndexClient({
 
     // Send to Diagram (send-to-diagram.md): a livediagram diagram drawn from a graph (a new one of the person's own, a new
     // tab in one they may edit, or a tab redrawn), and a source's sends (only those whose diagram the reader can open).
+    // Send to Slide Deck and Infographic (send-to.md): a new livedocuments document of the person's own, empty, for
+    // Describe a Document to draft in; `link` opens it.
+    newDocumentForSend: (ask: DocumentSendAsk) =>
+      call<{ item: Item; link: string }>('/document-sends/documents', {
+        method: 'POST',
+        body: ask,
+      }),
     sendToDiagram: (ask: DiagramSendAsk) =>
       call<DiagramSendAnswer>('/diagram-sends/diagrams', { method: 'POST', body: ask }),
     diagramSends: (
@@ -585,6 +594,20 @@ export function createIndexClient({
       options: RequestOptions & { grant?: string | null; watch?: string | null } = {},
     ) =>
       call<PlanDataRead>(`/items/${enc(itemId)}/plan-data`, {
+        method: 'POST',
+        body: options.watch ? { ...ask, watch: { itemId: options.watch } } : ask,
+        ...(options.grant ? { grant: options.grant } : {}),
+        signal: options.signal,
+      }),
+
+    // Plan records (plan-records.md), on the person's own access: one Sheet's rows or one Board's cards, value by value.
+    // `watch` as readSheetRange's.
+    readPlanRecords: (
+      itemId: string,
+      ask: PlanRecordsAsk,
+      options: RequestOptions & { grant?: string | null; watch?: string | null } = {},
+    ) =>
+      call<PlanRecordsRead>(`/items/${enc(itemId)}/plan-records`, {
         method: 'POST',
         body: options.watch ? { ...ask, watch: { itemId: options.watch } } : ask,
         ...(options.grant ? { grant: options.grant } : {}),

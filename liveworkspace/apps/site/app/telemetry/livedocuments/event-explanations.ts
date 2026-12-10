@@ -15,6 +15,7 @@
 
 import { SEND_TO_PLAN_BY_ACTION, SEND_TO_PLAN_EXACT } from '../_shared/send-to-plan-metrics';
 import { SEND_TO_KNOWLEDGE_PICKER_EXACT } from '../_shared/send-to-knowledge-metrics';
+import { SEND_TO_EXACT } from '../_shared/send-to-metrics';
 import { SEND_TO_DIAGRAM_EXACT, SENT_DIAGRAM_EXACT } from '../_shared/send-to-diagram-metrics';
 import {
   SUGGESTIONS_SWITCH_EXACT,
@@ -38,6 +39,7 @@ const perCommunityCategory = (action: string, sentence: (label: string) => strin
 export const EXACT: Readonly<Record<string, string>> = {
   ...SEND_TO_PLAN_EXACT,
   ...SEND_TO_KNOWLEDGE_PICKER_EXACT,
+  ...SEND_TO_EXACT,
   ...SEND_TO_DIAGRAM_EXACT,
   ...SENT_DIAGRAM_EXACT,
   ...SUGGESTIONS_SWITCH_EXACT,
@@ -153,6 +155,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone added an AI key of their own in Settings › AI after opening it from an AI feature on built-in AI.',
   'UI|Used|AskAi': 'Someone asked Ask AI a question about the open document.',
   'UI|Opened|DescribePage': 'Someone opened Describe a Page, the AI button by Add Page.',
+  'UI|Opened|DescribeDocument':
+    'Someone opened Describe on a whole deck, article or infographic, from the AI button by Add Page.',
+  'UI|Opened|DescribeDocumentStart':
+    'Someone chose a Describe It tile on the start, to have AI make a whole deck, article or infographic.',
+  'UI|Opened|AiTextMenu':
+    'Someone opened AI on selected text, the AI button on a formatting bar, to rewrite, shorten, expand, fix or translate words.',
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the document.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
@@ -400,8 +408,19 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Changed|TextFormat':
     "Someone applied rich-text formatting, such as bold, a colour, a list, a heading, or a link, to part of an element's label.",
   'Element|Changed|TextSize': "Someone changed a selected element's text size.",
+  'Element|Changed|AiTextRewrite': 'Someone accepted words AI rewrote for them.',
+  'Element|Changed|AiTextShorten': 'Someone accepted words AI shortened for them.',
+  'Element|Changed|AiTextExpand': 'Someone accepted words AI expanded for them.',
+  'Element|Changed|AiTextFix': "Someone accepted AI's spelling and grammar fixes to their words.",
+  'Element|Changed|AiTextTone':
+    'Someone accepted their words in a new tone (formal, friendly or bold) from AI.',
+  'Element|Changed|AiTextTranslate': 'Someone accepted their words translated by AI.',
+  'Element|Changed|AiTextPrompt':
+    'Someone accepted words AI changed as they asked in their own words.',
   'Tab|Changed|PageDescribed':
     'Someone added a page AI made from their description, in Describe a Page.',
+  'Tab|Changed|DocumentDescribed':
+    'Someone added every page of a deck, article or infographic AI made from their description, in Describe a Document.',
   'Tab|Changed|PageAddedLikeLast':
     'Someone added another page like the last one, with the + after the pages.',
   'Tab|Changed|PagesStacked':
@@ -775,6 +794,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone picked a seasonal look (New Year, Easter, Halloween or Christmas) behind the Seasonal toggle in Tab Style, setting the tab's theme, finish, font and canvas pattern at once.",
   'Tab|Changed|AllTabs':
     "Someone pressed Apply to All Tabs in Tab Style, putting the open tab's style on every other tab at once.",
+  'Tab|Changed|BrandKit':
+    "Someone applied a brand kit to a tab from Tab Style's Brand card (its colours, fonts and title-slide logo at once), or a new team document started wearing its team's kit.",
+  'Tab|Changed|BrandFonts':
+    "Someone set a brand kit's heading and body fonts on a tab from the Brand Fonts card in Tab Style's Text.",
+  'Tab|Changed|BrandLogo':
+    "Someone switched a brand kit's logo on or off a deck's title slide from the Brand card.",
   'Tab|Changed|Finish':
     "Someone changed a tab's finish (Flexible, Professional, Sketch or Marker) from Tab Look & Feel.",
   'Tab|Changed|DefaultTextSize':

@@ -79,6 +79,26 @@ describe('createPeerEditFeed', () => {
     ]);
   });
 
+  it("names an agent's relayed write as the agent, by the product's nameAgent", () => {
+    const store = createRevealStore();
+    const feed = createPeerEditFeed({
+      store: () => store,
+      readBox: () => null,
+      isDragging: () => false,
+      enabled: () => true,
+      nameAgent: (owner) => `${owner}'s Agent`,
+    });
+    feed.receivePeerEdit('system', {
+      kind: 'article',
+      tabId: 't1',
+      flow: 'f1',
+      ops: [{ kind: 'put', block: { id: 'b1' } }],
+      by: { name: 'Webber', color: '#f97316' },
+    });
+    vi.advanceTimersByTime(16);
+    expect(store.getSnapshot()).toMatchObject([{ name: "Webber's Agent", color: '#f97316' }]);
+  });
+
   it("keeps a removed element's old bounds as its ghost", () => {
     const { store, feed, flush } = setUp();
     feed.receivePeerEdit('p1', { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'gone' } });

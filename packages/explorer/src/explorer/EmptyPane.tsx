@@ -32,6 +32,8 @@ export function emptyCopy(
   w: Words,
 ): { icon: ReactNode; title: string; description: string; cta: boolean } {
   switch (view.kind) {
+    // My Work's Usage lists no items; its space's words stand in.
+    case 'usage':
     case 'all':
       return {
         icon: <MyWorkIcon />,

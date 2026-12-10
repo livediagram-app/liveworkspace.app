@@ -166,6 +166,48 @@ describe('the plan-data door', () => {
   });
 });
 
+describe('the plan-records door', () => {
+  const READ = {
+    sourceName: 'Services',
+    tabId: 't1',
+    fields: ['Service', 'Status'],
+    records: [{ id: 'r1', n: '2', values: ['Payments', 'Down'] }],
+    choices: {},
+  };
+
+  it('reads rows, handing on a watcher, and cards without one', async () => {
+    const planRecords = vi.fn(async () => ({ status: 'ok' as const, read: READ }));
+    const ask = { kind: 'rows', sheetId: 's1' };
+    const res = await send(call('P1/plan-records', 'index-key', { ...ask, watcher: 'D1' }), {
+      planRecords,
+    });
+    expect(await res.json()).toEqual(READ);
+    expect(planRecords).toHaveBeenCalledWith('P1', ask, 'D1');
+    await send(call('P1/plan-records', 'index-key', { kind: 'cards', boardId: 't1' }), {
+      planRecords,
+    });
+    expect(planRecords).toHaveBeenLastCalledWith('P1', { kind: 'cards', boardId: 't1' }, null);
+  });
+
+  it('refuses a malformed ask, a missing sheet and other keys', async () => {
+    const planRecords = vi.fn(async () => ({ status: 'not_found' as const }));
+    const bad = await send(call('P1/plan-records', 'index-key', { kind: 'rows' }), {
+      planRecords,
+    });
+    expect(bad.status).toBe(400);
+    expect(await bad.json()).toEqual({ error: 'invalid_source' });
+    expect(planRecords).not.toHaveBeenCalled();
+    const ask = { kind: 'rows', sheetId: 's1' };
+    expect((await send(call('P1/plan-records', 'index-key', ask), { planRecords })).status).toBe(
+      404,
+    );
+    expect((await send(call('P1/plan-records', 'drive-key', ask), { planRecords })).status).toBe(
+      401,
+    );
+    expect((await send(call('P1/plan-records', 'index-key', ask), {})).status).toBe(404);
+  });
+});
+
 describe('the source-changed door', () => {
   const change = { app: 'liveplanner', itemId: 'P1', sheetIds: ['s1'] };
 

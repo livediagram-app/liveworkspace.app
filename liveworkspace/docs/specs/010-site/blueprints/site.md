@@ -332,6 +332,11 @@ each build's own export: 381.2 KiB in 22 scripts. None of the tab's code is in t
 Turbopack cutting the largest subscription chunk (69.6 KB raw on main, byte-identical modules after) in two, as after
 the Webhooks rework above, and its framing is the 1 KiB.
 
+**My Work's Usage tab stays out of the first load too (Work Tracker 1633).** Its list is
+`explorer/space-tabs/MyWorkUsage.tsx`, a `lazyPanel` (`lazy-panes.ts`, fetched with the other sections once the page
+is idle) that draws the same card as a team's (`explorer/space-tabs/UsageCard.tsx`); `panes-lazy-load.test.ts` keeps both out
+of the Explorer's static imports. The tab bar decides whether to show it from the subscription the page already holds.
+
 **The lens's chips, Offline's view and the Details layout leave the first load (2026-11-25).** Main failed its own
 `/explorer` budget: 391,177 bytes against 391,168 (382.0 KiB), so any addition to the Explorer was over. Three things
 only some screens draw were static imports of every first load: the lens's chip row and the filtered list's empty
@@ -522,7 +527,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `packages/settings-ui/src/account-model.tsx`                     | The Settings panel's Account section (liveworkspace/docs/specs/010-site/site.md "Settings"): what belongs to the person in every app rather than to one, built once here and shown in the…                                                                               |
 | `packages/settings-ui/src/account-panels/account-ui.tsx`         | The account panels' buttons, field, card and error note, as liveworkspace.app's join, decline, Drive and pairing pages use them too                                                                                                                                      |
 | `packages/settings-ui/src/account-panels/data-export/`           | Settings › Your Data, in every app's Settings and liveworkspace.app's: `DataExportPanel`, `ExportRow`, `data-export-copy`                                                                                                                                                |
-| `packages/settings-ui/src/account-panels/extension/`             | Settings › Browser Extension, in every app's Settings and liveworkspace.app's: `ExtensionPanel`, `extension-links` (`EXTENSION_STORE_URL`)                                                                                                                               |
+| `packages/settings-ui/src/account-panels/extension/`             | Settings › Browser Extension, in every app's Settings and liveworkspace.app's: `ExtensionPanel`, `extension-detect` (`hello`), `extension-links`                                                                                                                         |
 | `packages/settings-ui/src/account-panels/errors.ts`              | The accounts API's refusals in words, as every account panel and liveworkspace.app's own account pages say them                                                                                                                                                          |
 | `packages/settings-ui/src/account-panels/host.tsx`               | What the account panels reach their services with (AccountPanelsHost): the account API's request and the index client                                                                                                                                                    |
 | `packages/settings-ui/src/account-panels/lazy.tsx`               | accountPanels: API Tokens and Your Data drawn in place, each panel its own chunk fetched when its category first shows                                                                                                                                                   |

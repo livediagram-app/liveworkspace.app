@@ -6,6 +6,7 @@
 // SLIDE_HEADLINE_MAX characters. Only text showing at step 0 counts ("Jump to a slide"): text a build brings in
 // later never names the slide, so the name never gives away what is still to come. Pure.
 import {
+  pagePlaceName,
   pagesOf,
   presentedBuild,
   LABEL_FONT_PX,
@@ -14,6 +15,7 @@ import {
   type Tab,
   type TextSize,
 } from '@livedocuments/document';
+import { pageTitleOf } from './page-title';
 
 // Longer than a row shows; the row truncates with an ellipsis.
 export const SLIDE_HEADLINE_MAX = 80;
@@ -48,15 +50,41 @@ export function slideHeadline(slide: Slide, tab: Tab | undefined): string | null
     : best.label;
 }
 
-/** What a presented slide is called (presentation-mode.md "Jump to a slide"): its own name, the headline on it, the name of the page it shows, the name of the tab it comes from, and only then
- *  its position, so the deck's list reads as the talk does rather than "Slide 1, Slide 2". */
-export function presentedSlideName(slide: Slide, tab: Tab | undefined, index: number): string {
+/** What a presented slide is called by its words, or null when only its place names it (presentation-mode.md "Jump
+ *  to a slide"). A page slide is named as its thumbnail in Contents is (Work Tracker 1656): its own name, the page's
+ *  name, else the page's title (pageTitleOf, the very reading Contents' row takes: the biggest words, so a Title
+ *  Slide's title, never a longer subtitle). An element slide: its own name, the headline on it, then its tab's name. */
+export function presentedSlideTitle(slide: Slide, tab: Tab | undefined): string | null {
   const own = slide.name?.trim();
   if (own) return own;
+  const page = pageSlidePlace(slide, tab);
+  if (page) {
+    const named = page.page.name?.trim();
+    if (named) return named;
+    return pageTitleOf(resolveSlide(slide, tab)) ?? null;
+  }
   const headline = slideHeadline(slide, tab);
   if (headline) return headline;
-  const page = slide.pageId && tab ? pagesOf(tab).find((p) => p.id === slide.pageId) : undefined;
-  if (page?.name?.trim()) return page.name.trim();
-  if (tab?.name?.trim()) return tab.name.trim();
-  return `Slide ${index + 1}`;
+  return tab?.name?.trim() || null;
+}
+
+/** What a presented slide is called: its title (presentedSlideTitle), else its place: a page slide's in its tab, as its
+ *  Contents row says ("Slide 2"), an element slide's in the show. */
+export function presentedSlideName(slide: Slide, tab: Tab | undefined, index: number): string {
+  const title = presentedSlideTitle(slide, tab);
+  if (title) return title;
+  const page = pageSlidePlace(slide, tab);
+  return page ? pagePlaceName(page.page, page.at) : `Slide ${index + 1}`;
+}
+
+// The page a page slide shows and its place among its tab's pages; null for an element slide or a page gone.
+function pageSlidePlace(
+  slide: Slide,
+  tab: Tab | undefined,
+): { page: ReturnType<typeof pagesOf>[number]; at: number } | null {
+  if (!slide.pageId || !tab) return null;
+  const pages = pagesOf(tab);
+  const at = pages.findIndex((p) => p.id === slide.pageId);
+  const page = pages[at];
+  return page ? { page, at } : null;
 }

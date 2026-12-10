@@ -6,8 +6,8 @@
 // (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and limits").
 
 import { proOn, useSubscription } from '@liveworkspace/subscription-ui';
-import { UsageList, usageScopeLine } from '@liveworkspace/subscription-ui/usage-list';
-import { READABLE } from '../../ui/classes';
+import { usageScopeLine } from '@liveworkspace/subscription-ui/usage-list';
+import { UsageCard } from '../../explorer/space-tabs/UsageCard';
 
 /** The team as the subscription service has it (tier, seats, limits and usage), for its page's Usage tab: null with
  *  Pro off, until the service answers, or for a team it doesn't list yet. */
@@ -17,20 +17,9 @@ export function useTeamSubscription(teamId: string) {
   return load.me.teams.find((t) => t.teamId === teamId) ?? null;
 }
 
-/** A team page's Usage tab: its usage against its limits, the shared list Settings shows for a person. */
+/** A team page's Usage tab: its usage against its limits, the card My Work's Usage tab draws too. */
 export function TeamUsage({ teamId }: { teamId: string }) {
   const team = useTeamSubscription(teamId);
   if (!team) return null;
-  return (
-    <section
-      aria-label="Usage"
-      data-team-usage={team.tier}
-      className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 ${READABLE}`}
-    >
-      <p className="m-0 border-b border-slate-100 px-4 py-3 text-[13px] leading-normal text-slate-600 dark:border-slate-700/70 dark:text-slate-300">
-        {usageScopeLine(team)}
-      </p>
-      <UsageList summary={team} />
-    </section>
-  );
+  return <UsageCard summary={team} line={usageScopeLine(team)} space={team.tier} />;
 }

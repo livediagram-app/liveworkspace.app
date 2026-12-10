@@ -9,13 +9,16 @@ import type { Element } from './element';
 import { themeHalf } from './theme-halves';
 import { rederiveColorPresetForTheme, rederiveTablePresetForTheme } from './theme-presets';
 import { isAccentBarShape } from './web-components';
+import { kitTheme } from './kit-theme';
 import { BOARD_THEMES, DEFAULT_SCHEME_DARK, DEFAULT_SCHEME_LIGHT, THEMES } from './themes-data';
 export { BOARD_THEMES, THEMES, DEFAULT_SCHEME_LIGHT, DEFAULT_SCHEME_DARK };
 
 // Every built-in theme the engine resolves: the shared catalogue and the board themes, which only liveplanner offers
 // but which draw wherever a tab on one is read.
 const BUILT_IN: readonly ThemeDefinition[] = [...THEMES, ...BOARD_THEMES];
-const builtInById = (id: string): ThemeDefinition | undefined => BUILT_IN.find((t) => t.id === id);
+// A brand kit's theme is named by its colours (kit-theme.ts), so it resolves from its id as a built-in one does.
+const builtInById = (id: string): ThemeDefinition | undefined =>
+  BUILT_IN.find((t) => t.id === id) ?? kitTheme(id);
 
 // A preset theme bundles a canvas backdrop (background colour + pattern +
 // pattern colour) with the default colours used for newly added boxed

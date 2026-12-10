@@ -20,6 +20,9 @@ export type ExplorerView =
   // A space's Trash, its Trash tab (one-explorer.md "A space's tabs"): My Work's with neither, a team's with `team`,
   // Offline's with `offline`.
   | { kind: 'trash'; team?: string; offline?: true }
+  // My Work's Usage tab (one-explorer.md "A space's tabs"): the person's own usage against their limits. A team's is
+  // its team view's `tab`.
+  | { kind: 'usage' }
   // The person's Archived: documents put away, out of every other list and closed until moved out.
   | { kind: 'archived' }
   // Open actions and unresolved threads, across every app.
@@ -48,7 +51,7 @@ export type ExplorerView =
 /** The tabs a team's view itself shows at its root, in the order they are drawn; Files is the default and rides no
  *  `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own. An older
  *  link's `tab=library` is Files, by being no tab named here. */
-export const TEAM_TABS = ['files', 'people', 'usage', 'audit'] as const;
+export const TEAM_TABS = ['files', 'brand', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
 export const DEFAULT_TEAM_TAB: TeamTab = 'files';
 
@@ -93,7 +96,15 @@ export type ExplorerViewKind = ExplorerView['kind'];
 export type ItemsView = Exclude<
   ExplorerView,
   {
-    kind: 'home' | 'inbox' | 'invites' | 'gallery' | 'shape-libraries' | 'walkthroughs' | 'offline';
+    kind:
+      | 'home'
+      | 'inbox'
+      | 'invites'
+      | 'gallery'
+      | 'shape-libraries'
+      | 'walkthroughs'
+      | 'offline'
+      | 'usage';
   }
 >;
 
@@ -165,6 +176,7 @@ export function viewFromLocation(
     case 'inbox':
     case 'home':
     case 'invites':
+    case 'usage':
       return { kind: section };
     case 'shape-libraries':
     case 'walkthroughs':
@@ -267,6 +279,8 @@ export const VIEW_TITLES: Record<Exclude<ExplorerViewKind, 'folder' | 'team'>, s
   inbox: SIDEBAR_LABELS.inbox,
   shared: SIDEBAR_LABELS.shared,
   all: SIDEBAR_LABELS.myWork,
+  // A tab of My Work's page, whose heading names the space.
+  usage: SIDEBAR_LABELS.myWork,
   trash: SIDEBAR_LABELS.trash,
   archived: SIDEBAR_LABELS.archived,
   recent: 'Recent',

@@ -73,6 +73,11 @@ import {
   type TableCommandName,
 } from '@/lib/article/article-table-commands';
 import { Button, Divider, LinkField, ToolbarPopover } from './page-toolbar-menus';
+import { AiTextButtonFace } from '@/components/ai-text/AiTextButtonFace';
+import { AiTextPanel } from '@/components/ai-text/AiTextPanel';
+import { articleAiSurface } from '@/components/ai-text/article-ai-surface';
+import { AI_TEXT_WORDS } from '@/components/ai-text/ai-text-words';
+import { ARTICLE_AI_WORDS, articleAiPick } from '@/lib/article/article-ai-text';
 import { TablePanel } from './page-toolbar-table';
 import { usePageToolbarPlacement } from '@liveworkspace/workbench/components/canvas/article/page-toolbar-placement';
 import { useShownArticle } from './page-toolbar-presence';
@@ -113,7 +118,8 @@ const FORMAT_EVENT = {
   link: 'ArticleLink',
 } as const;
 
-type Open = 'style' | 'list' | 'align' | 'colour' | 'link' | 'insert' | 'table' | 'more' | null;
+type Open =
+  'style' | 'list' | 'align' | 'colour' | 'link' | 'insert' | 'table' | 'more' | 'ai' | null;
 
 export function PageToolbar({
   accent,
@@ -339,6 +345,21 @@ export function PageToolbar({
       </Button>
       <Divider />
       <Button
+        label={AI_TEXT_WORDS.button}
+        anchor="ai"
+        menu
+        expanded={open === 'ai'}
+        disabled={!selection.hasText}
+        why={ARTICLE_AI_WORDS.nothing}
+        onPress={() => {
+          if (open !== 'ai') track('UI', 'Opened', 'AiTextMenu');
+          toggleOpen('ai');
+        }}
+      >
+        <AiTextButtonFace />
+      </Button>
+      <Divider />
+      <Button
         label="Lists"
         anchor="list"
         menu
@@ -428,6 +449,17 @@ export function PageToolbar({
   return (
     <>
       {dock ? createPortal(controls, dock) : <Portal>{controls}</Portal>}
+      {open === 'ai' ? (
+        <ToolbarPopover anchor="ai" onClose={close} label="AI">
+          <AiTextPanel
+            surface={articleAiSurface(handle)}
+            // Read as the menu opens, never on the typing path: why these words cannot be changed.
+            blocked={aiBlocked(handle.state())}
+            escape={false}
+            onClose={close}
+          />
+        </ToolbarPopover>
+      ) : null}
       {open === 'style' ? (
         <ToolbarPopover anchor="style" menu onClose={close} label="Text Style" width={210}>
           <StylePanel
@@ -518,6 +550,12 @@ export function PageToolbar({
       ) : null}
     </>
   );
+}
+
+// Why AI cannot change the selected words, or null when it can.
+function aiBlocked(state: Parameters<typeof articleAiPick>[0]): string | null {
+  const pick = articleAiPick(state);
+  return 'why' in pick ? pick.why : null;
 }
 
 // A margin note sits beside a line of the writing, never in a table's cell.

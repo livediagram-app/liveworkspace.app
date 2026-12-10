@@ -23,6 +23,7 @@ import { classifySource } from '../source-kind';
 import { submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { documentOf } from './shared';
 import { createWithPages, pagesOf } from './create-pages';
+import { AI_EDITING_VALUES } from '../knowledge/ai-editing';
 
 const docArg = z.string().describe('A name, id prefix or liveknowledge URL');
 const sourceFlags = {
@@ -86,7 +87,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from elements or a template',
   description:
-    'Creates a knowledgebase with one page, compiled by the api from -f (elements) or --template, empty without either; or with --pages, the pages of a JSON file (up to 20: title, markdown, and parent, the title of an earlier page). --no-mark-used keeps it off Most Used and Recent. Prints its ref, name and link.',
+    'Creates a knowledgebase with one page, compiled by the api from -f (elements) or --template, empty without either; or with --pages, the pages of a JSON file (up to 20: title, markdown, and parent, the title of an earlier page). --no-mark-used keeps it off Most Used and Recent. --ai-editing sets its AI Editing, only when the person asks. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
@@ -103,10 +104,18 @@ export const documentCreate = defineVerb({
       .boolean()
       .optional()
       .describe('Put it on Most Used and Recent at once (default); --no-mark-used for a batch'),
+    aiEditing: z
+      .enum(AI_EDITING_VALUES)
+      .optional()
+      .describe('Its AI Editing from the start: suggest (the default), unverified or any'),
   }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const markUsed = input.markUsed !== undefined ? { markUsed: input.markUsed } : {};
+    // The level rides the create's settings (ai-editing.md "Who sets it"); left out, Suggest Edits Only.
+    const extras = {
+      ...(input.markUsed !== undefined ? { markUsed: input.markUsed } : {}),
+      ...(input.aiEditing ? { knowledgeSettings: { aiEditing: input.aiEditing } } : {}),
+    };
     if (input.pages !== undefined) {
       if (input.file !== undefined || input.template !== undefined || input.tab !== undefined)
         throw new VerbRefusal({
@@ -117,7 +126,7 @@ export const documentCreate = defineVerb({
         });
       const named = input.pages === '-' ? 'stdin' : input.pages;
       const pages = pagesOf(await ctx.readInput(input.pages), named);
-      const made = await createWithPages(ctx, { name: input.name, ...markUsed }, pages);
+      const made = await createWithPages(ctx, { name: input.name, ...extras }, pages);
       return {
         id: made.id,
         text: `+ document ${refOf(made.id)} ${JSON.stringify(made.name)} · ${made.pages} page${made.pages === 1 ? '' : 's'} · ${ctx.host}/document/${made.id}`,
@@ -133,7 +142,7 @@ export const documentCreate = defineVerb({
     const tab = { id: ctx.newId(), name: input.tab ?? input.name, ...tabSource };
     const { document } = await ctx.api.json<DocumentResponse>('/documents', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab], ...markUsed }),
+      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs: [tab], ...extras }),
     });
     const tabs = document.tabs.length;
     return {
@@ -148,7 +157,7 @@ export const documentCreate = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'liveknowledge document create "Shop" -f arch.json',
-      'liveknowledge document create Handbook --pages pages.json --no-mark-used',
+      'liveknowledge document create Handbook --pages pages.json --ai-editing unverified',
     ],
     prints: '+ document <ref> "<name>" · <n> tabs (or pages) · <link>',
   },

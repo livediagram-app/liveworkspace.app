@@ -29,6 +29,7 @@ import {
   InboxPane,
   ThisBrowserPane,
   InvitesPane,
+  MyWorkUsage,
   OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
@@ -37,6 +38,7 @@ import {
 } from './lazy-panes';
 import { ItemsPane } from './ItemsPane';
 import { SpacePage } from './space-tabs/SpacePage';
+import { useOwnUsage } from './space-tabs/own-usage';
 import { SearchField } from './SearchField';
 import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
@@ -385,6 +387,23 @@ function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: (
 }
 
 const OFFLINE = { offline: true } as const;
+const MY_WORK = { team: null } as const;
+
+/** My Work's Usage tab (one-explorer.md "A space's tabs", Work Tracker 1633): its page while usage can be shown or the
+ *  service has yet to answer; else its address gives way to My Work's Files, as a team's Usage link lands on its Files. */
+function OwnUsagePane() {
+  const { navigate } = useExplorerContext();
+  const gone = useOwnUsage() === null;
+  useEffect(() => {
+    if (gone) navigate({ kind: 'all' }, { replace: true });
+  }, [gone, navigate]);
+  if (gone) return null;
+  return (
+    <SpacePage space={MY_WORK} tab="usage">
+      <MyWorkUsage />
+    </SpacePage>
+  );
+}
 
 function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
   // The other sections' code, fetched once the page is idle so a move to one draws at once (lazy-panes.ts).
@@ -396,6 +415,8 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return <InboxPane />;
     case 'invites':
       return <InvitesPane />;
+    case 'usage':
+      return <OwnUsagePane />;
     // A space's Assets tab, one kind at a time, and Offline's own tabs (one-explorer.md "A space's tabs"): the space's
     // page around them. My Work's and a team's Files and Trash draw theirs in ItemsPane, which counts the list.
     case 'gallery':

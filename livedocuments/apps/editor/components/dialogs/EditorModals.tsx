@@ -23,6 +23,7 @@ import { commitUserPreferences } from '@/lib/user-preferences';
 import { currentPageIdNow, useCurrentPageId, useCurrentPageKind } from '@/lib/current-page-kind';
 import { requestStylePanel } from '@/lib/article/article-editor-store';
 import type { TabStylePages } from './tab-style-pages';
+import { brandDoor } from './page-design/brand-door';
 
 const SettingsDialog = dynamic(
   () => import('@/components/dialogs/SettingsDialog').then((m) => m.SettingsDialog),
@@ -83,6 +84,10 @@ function OpenEditorModals() {
     setPageStyle,
     pagesMode,
     pageDesignEdits,
+    restyleTab,
+    undo,
+    documentTeamId,
+    documentId,
   } = useEditorContext();
   const pageId = useCurrentPageId();
   // Copy to All Tabs while another tab wears a different style, kept for the dialog's opening once offered, so its
@@ -147,6 +152,15 @@ function OpenEditorModals() {
             })(),
           }
         : {}),
+      // The Brand card's door (page-design/brand-door.ts).
+      brand: brandDoor({
+        tab: activeTab,
+        teamId: documentTeamId ?? null,
+        restyle: restyleTab,
+        undo,
+        ownerId: selfParticipant?.id ?? null,
+        documentId: documentId ?? null,
+      }),
       ...(written
         ? {
             // The Style beside the page's cog, for the page someone is on, once the dialog has gone.
@@ -170,6 +184,11 @@ function OpenEditorModals() {
     setPageStyle,
     pagesMode,
     setCanvasThemeTab,
+    restyleTab,
+    undo,
+    documentTeamId,
+    documentId,
+    selfParticipant?.id,
   ]);
 
   return (

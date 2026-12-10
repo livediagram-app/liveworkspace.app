@@ -194,6 +194,8 @@ export type TabStyleSurface<Look extends TabStyleLook, Pattern extends string> =
   // A panel's body of the product's own, in place of the shared one (a Text panel that sets a heading and a body
   // face); the shared body for a panel it answers nothing for, and for every panel when unset.
   renderPanel?: (panel: TabStylePanel) => ReactNode;
+  // What leads the shared Text panel, above its typefaces (livedocuments' Brand Fonts card); nothing when unset.
+  renderTextLead?: () => ReactNode;
   // The home the product draws itself, in place of the looks and Fine-tune (livedocuments' Page Design home), handed
   // the panels' rows, how to open one, the surface's extra and the shared home to show where it has nothing.
   renderHome?: (home: TabStyleHome<Look>) => ReactNode;

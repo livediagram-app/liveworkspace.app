@@ -1,5 +1,7 @@
 'use client';
 
+import { brandFirstFonts } from '@/lib/brand-kit/brand-fonts';
+import { useDocumentBrandKit } from '@/lib/brand-kit/useDocumentBrandKit';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
@@ -83,17 +85,19 @@ export function TypographySections({
           onPointerLeave: onMouseHover(() => onPreviewEnd?.()),
         }
       : {};
+  const brand = useDocumentBrandKit();
   return (
     <>
       <MenuAccordionSection title="Font" icon={<FontGlyph />} {...sectionProps('font')}>
         <MenuTileGrid cols={2}>
-          {FONTS.map((f) => (
+          {brandFirstFonts(FONTS, brand?.kit).map(({ font: f, brand: ours }) => (
             // No "Aa" swatch — the tile IS the font name rendered in its own
-            // face, which is both a truer preview and more compact.
+            // face, which is both a truer preview and more compact. The document's brand faces lead, marked Brand.
             <MenuTile
               key={f.id}
               active={currentFont === f.id}
               label={f.label}
+              {...(ours ? { tag: 'Brand' } : {})}
               labelStyle={{ fontFamily: resolveFontStack(f.id) }}
               {...hover(onPreviewFont, f.id)}
               onClick={() => onSetFont(f.id)}

@@ -79,6 +79,16 @@ component renders, so the document listeners in `whenScreenSettles` stay). Its `
 `console.warn('[presentation] fullscreen-refused', reason)` on entry and `[presentation] fullscreen-exit-failed` on
 exit.
 
+### A slide's name
+
+`presentedSlideName(slide, tab, index)` (`apps/editor/lib/slide-headline.ts`) is `presentedSlideTitle(slide, tab)` else
+the place. For a page slide (`slide.pageId` on a page of `pagesOf(tab)`): `slide.name`, else `page.name`, else
+`pageTitleOf(resolveSlide(slide, tab))` (`apps/editor/lib/page-title.ts`, the very function Contents' `titleOf` reads),
+else `pageNoun(page.kind)` and the page's 1-based place in `pagesOf(tab)` ("Slide 2"); the tab's name is never used.
+For an element slide: `slide.name`, `slideHeadline` (step 0 only), `tab.name`, then `Slide ${index + 1}`. The HUD's
+name is memoised on the step (`useMemo([step])`), the jump list's once per deck; the announcer says the name only when
+`presentedSlideTitle` gave one.
+
 ## Interfaces and contracts
 
 ```ts
@@ -209,6 +219,7 @@ Reduced motion (either source) cuts. The slide announcer, focus and the HUD's co
 | Steps, orders, arrows, leniency        | `packages/document/src/slide-builds.test.ts`                                                                                                                                         |
 | Builds step forward and back           | `PresentationHost.builds.test.tsx`: three builds present in four steps each way; back arrives finished; quick presses land                                                           |
 | The overlay's back, timer, announce    | `PresentationOverlay.builds.test.tsx`                                                                                                                                                |
+| A page slide is named as its thumbnail | `slide-headline.test.ts` "names a Title Slide by its edited title, not its subtitle", "falls back to the page's place"                                                               |
 | The entrance plays, cuts when reduced  | `useBuildEntrance.test.tsx`                                                                                                                                                          |
 | Build section, order, badge, roles     | `BuildTiles.test.tsx`, `BuildBadge.test.tsx`, `ReadOnlyElementMenuHost.test.tsx`, `contents-badges.test.tsx`                                                                         |
 | A slide with three builds, end to end  | `e2e/slide-builds.spec.ts`                                                                                                                                                           |

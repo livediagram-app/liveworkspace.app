@@ -30,6 +30,7 @@ export function SnapshotRow({
   onConfirm,
   onRevert,
   onDelete,
+  onCompare,
   as: Tag = 'li',
 }: {
   snapshot: SnapshotSummary;
@@ -42,6 +43,8 @@ export function SnapshotRow({
   onConfirm: (kind: 'revert' | 'delete' | null) => void;
   onRevert: () => void;
   onDelete: () => void;
+  // The app's compare view on this snapshot (the door's `compare`, SN22): Compare before Revert when given.
+  onCompare?: () => void;
   // A plain block on History's rail, which draws the list item itself.
   as?: 'li' | 'div';
 }) {
@@ -88,6 +91,17 @@ export function SnapshotRow({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          {onCompare ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={locked}
+              onClick={onCompare}
+              aria-label={`Compare ${title} with now`}
+            >
+              Compare
+            </Button>
+          ) : null}
           <Button
             variant="secondary"
             size="sm"

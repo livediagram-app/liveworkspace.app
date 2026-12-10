@@ -8,8 +8,11 @@ export type ContentsRowBase = {
   id: string;
   // Its place in the row, from 1.
   number: number;
-  // Its own name, else "Page n".
+  // Its own name, else its place in the editor's word for it ("Page n", livedocuments' "Slide n").
   name: string;
+  // What the editor calls a page of this row's kind, in its menu ("Insert Slide Above", "Slide Settings"); absent is
+  // "Page" (livedocuments' pages-mode.md "Words for a page").
+  noun?: string;
   // What it is ("Infographic · A4 Portrait", "Wireframe · iPhone").
   line: string;
   locked: boolean;

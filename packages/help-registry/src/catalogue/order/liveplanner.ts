@@ -95,6 +95,7 @@ export const ORDER: readonly string[] = [
   'plan/dashboards',
   'plan/sheets',
   'plan/sheet-functions',
+  'plan/diagram-links',
   'plan/visualisations',
   'tabs/using-tabs',
   'tabs/tab-folders',

@@ -6020,6 +6020,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "kind": {
         "$ref": "#/components/schemas/PageKind"
       },
+      "layout": {
+        "type": "string"
+      },
       "locked": {
         "const": true,
         "type": "boolean"

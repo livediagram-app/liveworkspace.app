@@ -10,7 +10,12 @@
 // can add or remove pages and move zones' elements (useArticles).
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditorView } from 'prosemirror-view';
-import { applyArticleOps, diffArticleFlow, type ArticleFlow } from '@liveknowledge/document';
+import {
+  applyArticleOps,
+  diffArticleFlow,
+  DRAFT_FLOW,
+  type ArticleFlow,
+} from '@liveknowledge/document';
 import { docToBlocks } from '@/lib/article/article-convert';
 import {
   insertBlocksAfterCaret,
@@ -387,11 +392,15 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   }, [peers]);
 
   // A collaborator's changed paragraphs: a bar in their colour beside each, for one pulse (liveworkspace/docs/specs/
-  // 011-workbench/peer-activity.md "Off the canvas"). Block ids are unique, so any tab's reveal store will do.
-  const changed = usePeerMarks(
-    useContext(ChangesetRevealContext),
+  // 011-workbench/peer-activity.md "Off the canvas"). Block ids are unique, so any tab's reveal store will do. In edit
+  // mode this writing is the page's draft shown under the saved flow's id (lib/page-edit/lens.ts), while the room's
+  // ops name the draft's own flow (`draft`): those marks are read too, or a co-editor's typing never marks.
+  const reveals = useContext(ChangesetRevealContext);
+  const changedSaved = usePeerMarks(reveals, null, articleBlockRevealId(props.flow, ''));
+  const changedDraft = usePeerMarks(
+    props.editable ? reveals : null,
     null,
-    articleBlockRevealId(props.flow, ''),
+    articleBlockRevealId(DRAFT_FLOW, ''),
   );
   useLayoutEffect(() => {
     const view = viewRef.current;
@@ -399,10 +408,14 @@ export default function ArticleEditor(props: ArticleEditorProps) {
       view.dispatch(
         setArticlePeerChanges(
           view.state,
-          changed.map((m) => ({ blockId: m.id, color: m.color, at: m.at })),
+          [...changedSaved, ...changedDraft].map((m) => ({
+            blockId: m.id,
+            color: m.color,
+            at: m.at,
+          })),
         ),
       );
-  }, [changed]);
+  }, [changedSaved, changedDraft]);
 
   // Collaborators' holds in this article, and the room's answers to ours.
   useWritingHolds({ flow: props.flow, viewRef, committed, scheduleCommit });

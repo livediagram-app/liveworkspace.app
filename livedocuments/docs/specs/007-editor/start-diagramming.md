@@ -65,7 +65,10 @@ are, the panel draws them.
 ### Groups
 
 **Blank Pages** leads, chosen as the start opens: Blank Slide Deck, Blank Article, Blank Infographic and Blank
-Flashcards, one empty page of the kind meant. Then one group per catalogue category, in the same alphabetical order
+Flashcards, one empty page of the kind meant. Then **Describe It** (the AI sparkle its glyph): Describe a Deck,
+Describe an Article and Describe an Infographic, each landing its kind's blank and opening Describe a Document on it,
+which makes every page from the person's words ([describe-a-document.md](./describe-a-document.md) "Where it
+starts"); a guest's tiles are badged Sign In. Then one group per catalogue category, in the same alphabetical order
 and with the same names as every other picker
 ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)), each template under its primary
 category (`components/start/start-template-items.ts` derives them, so a new template or category needs no change

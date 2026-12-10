@@ -46,6 +46,16 @@ export const TAB_LOOKS_PICKED = chart(
   { types: ['Look', 'Mashup', 'SeasonalLook', 'AllTabs'] },
 );
 
+// Brand kits (livedocuments/docs/specs/011-theme/brand-kit.md "Telemetry"): a kit applied from Tab Style's Brand card or
+// by a new team document starting branded, its faces set from Brand Fonts, and its logo put on or taken off.
+export const TAB_BRAND_KIT = chart(
+  'Tab',
+  'Changed',
+  'Brand Kits Worn',
+  'A brand kit applied to a tab (from Tab Style, or a new team document starting branded), its fonts set from Brand Fonts, or its logo switched on or off.',
+  { types: ['BrandKit', 'BrandFonts', 'BrandLogo'] },
+);
+
 export const TABS_ARRANGED = chart(
   'Tab',
   'Aligned',
@@ -322,6 +332,7 @@ const TAB_CHANGES = [
   TAB_TEXT_DEFAULTS,
   TAB_FINISH,
   TAB_LOOKS_PICKED,
+  TAB_BRAND_KIT,
   TABS_ARRANGED,
   TABS_REORDERED,
   TABS_LINKED,
@@ -344,6 +355,7 @@ export const TAB_ACTIONS: MetricStack = {
     TAB_TEXT_DEFAULTS,
     TAB_FINISH,
     TAB_LOOKS_PICKED,
+    TAB_BRAND_KIT,
     TABS_ARRANGED,
     TABS_REORDERED,
     TABS_LINKED,
@@ -577,9 +589,10 @@ export const ELEMENTS_CHANGED = chart(
   'Changed',
   'Elements Changed',
   'Restyled or edited: colour, text, arrow ends, size, presets, the format painter and more.',
-  // An article's writing formatted (`Article…`) is its own card (Article Formatting, features.ts).
+  // An article's writing formatted (`Article…`) is its own card (Article Formatting, features.ts), as is an AI
+  // suggestion accepted (`AiText…`, AI Suggestions Accepted).
   {
-    typeIn: (t) => !LIVE_DATA_TYPES.includes(t ?? '') && !/^Article[A-Z]/.test(t ?? ''),
+    typeIn: (t) => !LIVE_DATA_TYPES.includes(t ?? '') && !/^(Article|AiText)[A-Z]/.test(t ?? ''),
   },
 );
 

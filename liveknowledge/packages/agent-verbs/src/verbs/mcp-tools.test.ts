@@ -27,6 +27,7 @@ describe('the MCP tool verbs', () => {
       'create_document',
       'rename_document',
       'style_document',
+      'set_ai_editing',
       'share_document',
       'archive_document',
       'unarchive_document',

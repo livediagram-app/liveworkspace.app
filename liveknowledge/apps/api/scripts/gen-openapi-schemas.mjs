@@ -38,6 +38,8 @@ export const ROOT_TYPES = [
   'PageWatchResponse',
   'PageWatchChange',
   'PageReadingResponse',
+  'ActivityResponse',
+  'ForYouResponse',
   'PageReadingChange',
   'ReadingRemindResult',
   'PageThreadsResponse',

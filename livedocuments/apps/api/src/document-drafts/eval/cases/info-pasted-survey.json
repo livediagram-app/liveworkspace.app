@@ -1,0 +1,27 @@
+{
+  "id": "info-pasted-survey",
+  "kind": "infographic",
+  "source": "pasted",
+  "input": {
+    "prompt": "Staff survey results 2026\n\nResponse rate: 87%\nWould recommend us as a place to work: 78% (up from 71%)\nFeel their work matters: 91%\nHappy with flexible hours: 84%\nUnderstand company goals: 66%\nHave the tools they need: 72%\nGet useful feedback: 58%\n\nWhat people liked: flexible hours, kind colleagues, interesting work, learning budget.\nWhat people want changed: clearer goals, more feedback, better laptops, fewer meetings.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Staff Survey 2026\", \"summary\": \"What 87% of us told us\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"78% would recommend us\", \"points\": [\"Up from 71%\"]}, {\"title\": \"The results\", \"points\": [\"Six measures\"]}, {\"title\": \"Liked and want changed\", \"points\": [\"Four each\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"big-number\"}",
+        "{\"figures\": [\"78%\"], \"title\": \"would recommend us as a place to work\", \"body\": [\"Up from 71% last year, with 87% of staff answering.\", \"Source: staff survey, October 2026.\"]}"
+      ],
+      [
+        "{\"layout\": \"facts-grid\"}",
+        "{\"body\": [\"The results\", \"Six measures from this year’s survey.\"], \"cards\": [{\"figure\": \"87%\", \"caption\": \"Answered\"}, {\"figure\": \"91%\", \"caption\": \"Work matters\"}, {\"figure\": \"84%\", \"caption\": \"Happy with hours\"}, {\"figure\": \"66%\", \"caption\": \"Know our goals\"}, {\"figure\": \"72%\", \"caption\": \"Have the tools\"}, {\"figure\": \"58%\", \"caption\": \"Get feedback\"}]}"
+      ],
+      [
+        "{\"layout\": \"pros-cons\"}",
+        "{\"title\": \"What you told us\", \"subtitle\": \"What to keep, and what to change.\", \"body\": [\"Liked\", \"Flexible hours\", \"Kind colleagues\", \"Interesting work\", \"Learning budget\", \"Change\", \"Clearer goals\", \"More feedback\", \"Better laptops\", \"Fewer meetings\", \"We start with goals and feedback in the new year.\"]}"
+      ]
+    ]
+  }
+}

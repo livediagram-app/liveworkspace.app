@@ -1,0 +1,27 @@
+{
+  "id": "info-recycling",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "An infographic on recycling at home: a surprising fact, the numbers, and tips to do it better.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Recycling at Home\", \"summary\": \"Small habits, big difference\", \"style\": \"nature\", \"rows\": [{\"title\": \"Did you know?\", \"points\": [\"One surprising fact\"]}, {\"title\": \"By the numbers\", \"points\": [\"Six facts\"]}, {\"title\": \"Tips to recycle better\", \"points\": [\"Rinse\", \"Flatten\", \"Check labels\", \"No bags\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"did-you-know\"}",
+        "{\"title\": \"Did you know?\", \"subtitle\": \"One recycled can saves enough energy to run a TV for three hours.\", \"body[0]\": \"Source: local council recycling guide, 2026.\"}"
+      ],
+      [
+        "{\"layout\": \"facts-grid\"}",
+        "{\"body\": [\"By the numbers\", \"Six facts about what we throw away.\"], \"cards\": [{\"figure\": \"45%\", \"caption\": \"Waste recycled\"}, {\"figure\": \"7\", \"caption\": \"Bins a week\"}, {\"figure\": \"60 days\", \"caption\": \"Can back on shelf\"}, {\"figure\": \"1 in 4\", \"caption\": \"Items in wrong bin\"}, {\"figure\": \"90%\", \"caption\": \"Glass reusable\"}, {\"figure\": \"300kg\", \"caption\": \"Waste a person\"}]}"
+      ],
+      [
+        "{\"layout\": \"top-tips\"}",
+        "{\"title\": \"Tips to recycle better\", \"subtitle\": \"Four habits that help the most.\", \"body\": [\"Rinse pots and tins before they go in.\", \"Flatten boxes to fit more in the bin.\", \"Check the label when you are unsure.\", \"Keep recycling loose, never in bags.\"]}"
+      ]
+    ]
+  }
+}

@@ -784,3 +784,16 @@ html {
 [data-live-embed-frame] [data-zoom-cluster] {
   display: none;
 }
+
+/* AI on selected text (docs/specs/007-editor/ai-text-actions.md "The suggestion"): the words a suggestion is about,
+   marked in place by the CSS Custom Highlight `ai-suggestion` (ai-suggestion-highlight.ts), the text untouched. A
+   brand wash with an underline, so it reads on any slide colour and never as the selection. */
+::highlight(ai-suggestion) {
+  background-color: color-mix(in srgb, var(--color-brand-500) 18%, transparent);
+  text-decoration: underline 2px var(--color-brand-600);
+  text-underline-offset: 3px;
+}
+.dark ::highlight(ai-suggestion) {
+  background-color: color-mix(in srgb, var(--color-brand-400) 26%, transparent);
+  text-decoration-color: var(--color-brand-300);
+}

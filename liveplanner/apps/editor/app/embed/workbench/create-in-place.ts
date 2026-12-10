@@ -4,10 +4,11 @@
 // team. The project is made as /new makes it (lib/new-project-content.ts) and opened in the frame.
 import { creationIntentOf } from '@liveplanner/api-schema';
 import {
+  defaultNameForTemplate,
   templateFamilyOf,
-  untitledNameForTemplate,
   type TemplateKind,
 } from '@liveplanner/templates';
+import { giveDefaultName } from '@/lib/recent-plan-names';
 import { apiCreateProject } from '@/lib/api-client';
 import { starterRulesAskOf } from '@/lib/api/starter-rules-ask';
 import { NEW_PROJECT_THEME_ID, newProjectContent } from '@/lib/new-project-content';
@@ -57,7 +58,8 @@ export async function createProjectInPlace(
   });
   await apiCreateProject(ownerId, {
     id: projectId,
-    name: untitledNameForTemplate(templateKind),
+    // Its template's name, numbered past a recent plan's (docs/specs/007-editor/templates-by-mode.md).
+    name: giveDefaultName(defaultNameForTemplate(templateKind), Date.now()),
     tabs: tabs ?? [tab],
     ...(itemTypes ? { itemTypes } : {}),
     ...(seedItems.length ? { items: seedItems } : {}),

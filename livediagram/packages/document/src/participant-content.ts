@@ -53,8 +53,9 @@ const PARTICIPANT_IMAGE_FIELDS = [
   'credit',
 ] as const;
 // What a Participant never sets, even on what it added: a live status binding makes the room fetch a URL
-// (docs/specs/009-elements/live-status.md "Who may bind"). Kept as stored on its update, dropped from its add.
-const PARTICIPANT_NEVER_FIELDS = ['statusUrl'] as const;
+// (docs/specs/009-elements/live-status.md "Who may bind"), and a data link names a plan to read
+// (data-links.md "Who may"). Kept as stored on its update, dropped from its add.
+const PARTICIPANT_NEVER_FIELDS = ['statusUrl', 'dataLink'] as const;
 
 export type ParticipantRefusal =
   | 'tab-locked'

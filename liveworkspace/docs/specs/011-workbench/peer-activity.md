@@ -20,14 +20,22 @@ When another person's change reaches this screen, what it changed says so for a 
 - **Whose changes**: a person's, sent over the room (an element added, changed or removed on a tab), and an agent's
   (an MCP server or any API token), relayed as a changeset ([agent-changesets.md](../024-agents/agent-changesets.md)
   "In the editor"). An agent's edit looks exactly like a person's: each element by its kind, as below, with the
-  changeset author's name on the tag and their colour, read from the changeset's element ops (or, when the relay was
+  agent's name on the tag, as its presence row names it ("Webber's Agent", agent-presence.md "Presence"), and the
+  token owner's colour, which is the agent's, read from the changeset's element ops (or, when the relay was
   too large to carry them, each element it touched, as changed). A change seen landing (on the tab in view, the page visible) gets the
   highlight alone; one nobody saw land (another tab, the page hidden, a catch-up) also raises the agent's toast with
   Show and Undo (agent-changesets.md "In the editor"). There is no second outline. Our own changes, echoed back by the room, show nothing; an agent's change made through our own
   token does show, since we did not make it on this screen. A vote, a poll answer, a tab's name or background, and a whole tab replaced in one go show
   nothing either: they have their own signs, or no single place to point at.
+- **One name per person**: a person is named once, by what follows them: their live cursor's pill on the canvas, and
+  in an article's writing their caret's tag. The marks a change leaves (a ring, a wash, a margin bar, a ghost, a held
+  paragraph's outline) are in their colour and carry no name of their own. A reveal's name tag shows only where
+  nothing else names its author on this screen: an agent's change (an agent has no cursor), or a person whose cursor
+  is not drawn here (they work by keyboard or touch, their pointer is off the canvas, or this screen hides
+  participant cursors). The off-screen chip keeps their initials, since the change it points to is out of view.
 - **Added**: the element fades in (opacity only, never a scale), with a 1.5 px ring in the author's colour at no more
-  than half opacity and a small name tag at its top-left corner.
+  than half opacity, and a small name tag at its top-left corner when nothing else names them ("One name per
+  person").
 - **Changed**: one pulse of the same ring, no name tag.
 - **Removed**: a faint ghost of where it was (a dashed outline of its old bounds) fades out.
 - **Timing**: one cycle of at most 1.5 s, easing out. Nothing repeats. This is the cap for every accent on this page:
@@ -44,14 +52,15 @@ When another person's change reaches this screen, what it changed says so for a 
   - liveplanner's **board cards** take the ring round their edge, on every board that shows the card. A card is
     written through the api, which relays the write naming its writer (`by` on the `items` op: their name and
     colour). An agent's write names the person whose token it used, and says it was an agent's (`agent`), so it marks
-    even on that person's own screen. A write that names nobody (an import, a form) and our own write, echoed back
+    even on that person's own screen, named as the agent ("Webber's Agent"). A write that names nobody (an import, a form) and our own write, echoed back
     under our own name, mark nothing. A card removed has nothing left to mark.
   - liveplanner's **sheet cells** take a wash of the author's colour with a 1.5 px inner edge, on each cell the write
     touched that is in view, from the `sheets` op's `by` the same way.
-  - livedocuments' and liveknowledge's **article paragraphs** take a 2 px bar in the author's colour in the margin
-    beside the paragraph, from the `article` op's block puts (a table cell's change marks its table). An agent's
+  - livedocuments' and liveknowledge's **article paragraphs** take a plain 2 px bar in the author's colour in the
+    margin beside the paragraph, with no name beside it (their caret's tag names them; a held paragraph has no chip of
+    its own, article-pages.md "Holding a paragraph"), from the `article` op's block puts (a table cell's change marks its table). An agent's
     article write, relayed by the api, names its author on each `article` op (`by`), so its paragraphs take the
-    same bar. A paragraph removed has none.
+    same bar, named as the agent. A paragraph removed has none.
 - **Reduced motion** (the device's setting or the editor's Reduce Motion): no fade. A static ring (or bar, or ghost)
   shows for the cycle and goes.
 - **The setting**: Settings > Collaborate > **Highlight Others' Changes**, on by default. Off, none of the above is

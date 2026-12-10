@@ -6,6 +6,7 @@
  *  emerald / amber / rose) so cards stay coherent with the product. */
 export const FEATURE_ENTITY_HEX: Record<string, string> = {
   snapshots: '#0d9488',
+  'compare-versions': '#16a34a',
   walkthroughs: '#e11d48',
   automations: '#7e22ce',
   library: '#be185d',
@@ -32,6 +33,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'using-tabs': '#3b82f6',
   comments: '#f59e0b',
   'live-presence': '#06b6d4',
+  'send-to': '#0d9488',
   'send-to-plan': '#0d9488',
   'send-to-knowledge-base': '#0d9488',
   'make-plan-cards': '#4f46e5',
@@ -69,6 +71,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'split-and-combine': '#8b5cf6',
   'link-cards': '#10b981',
   'live-status': '#10b981',
+  'data-links': '#0ea5e9',
   'choosing-fonts': '#0284c7',
   // Canvas category: Undo / Redo
   undo: '#0ea5e9',

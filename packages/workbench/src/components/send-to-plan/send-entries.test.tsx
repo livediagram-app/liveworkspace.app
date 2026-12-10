@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Send to Plan's entries (liveworkspace/docs/specs/004-index/send-to-plan.md "Where it is"): the element menu's row, a
-// selection's toolbar button, a thread's header and a text toolbar's, each only while this session may send, and
-// livehuddle's Send All in reading order.
+// Send to Plan's entries (liveworkspace/docs/specs/004-index/send-to-plan.md "Where it is"): a selection's send (Send
+// To's Plan tile), a thread's header and a text toolbar's, each only while this session may send, and livehuddle's
+// Send All in reading order.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { PlanSend } from '@liveworkspace/index-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,8 +10,7 @@ vi.mock('../../lib/index-client', () => ({ indexClient: {} }));
 
 import { addSends, setSendSource } from './send-store';
 import { onSendToPlan, setSendHere, type SendRequest } from './send-to-plan-entry';
-import { canSendElements, elementSendItem, sendAllStickies, sendElements } from './send-menu-item';
-import { SendToPlanButton } from './SendToPlanButton';
+import { canSendElements, sendAllStickies, sendElements } from './send-menu-item';
 import { SendWordsButton } from './SendWordsButton';
 import { ThreadSendToPlan } from './ThreadSendToPlan';
 import { PRESS_HOLD_MS } from './press-hold';
@@ -44,38 +43,6 @@ afterEach(() => {
   setSendHere(null);
 });
 
-describe('the element menu row', () => {
-  it('is there for an element with words while the session may send, on once sent', () => {
-    expect(elementSendItem({ id: 'e1', type: 'sticky', label: 'Fix it' })).toBeNull();
-    up();
-    expect(elementSendItem({ id: 'e1', type: 'sticky', label: '  ' })).toBeNull();
-    expect(elementSendItem({ id: 'e1', type: 'sticky' })).toBeNull();
-    const row = elementSendItem({ id: 'e1', type: 'sticky', label: 'Fix it' })!;
-    expect(row).toMatchObject({
-      key: 'send-to-plan',
-      on: false,
-      detail: 'A card for it in liveplanner',
-    });
-    row.run();
-    expect(heard[0]).toMatchObject({
-      noun: 'sticky',
-      places: [expect.objectContaining({ elementId: 'e1', tabId: 't1', text: 'Fix it' })],
-    });
-    act(() => addSends([sent('element:t1:e1:')]));
-    expect(elementSendItem({ id: 'e1', type: 'shape', label: 'Box' }, 'Frame')).toMatchObject({
-      on: true,
-      detail: 'Sent: To Do · Sprint',
-    });
-    elementSendItem({ id: 'e1', type: 'shape', label: 'Box' }, 'Frame')!.run();
-    expect(heard[1]).toMatchObject({
-      noun: 'shape',
-      places: [expect.objectContaining({ label: 'Frame' })],
-    });
-    elementSendItem({ id: 'e2', type: 'text', label: 'T' })!.run();
-    expect(heard[2]!.noun).toBe('element');
-  });
-});
-
 describe("a selection's Send to Plan", () => {
   it('sends the elements with words, named for what they are', () => {
     up();
@@ -90,13 +57,8 @@ describe("a selection's Send to Plan", () => {
     sendElements([c, blank]);
     expect(heard.map((r) => r.noun)).toEqual(['stickies', 'elements', 'shape']);
     expect(heard[0]!.places).toHaveLength(2);
-    render(<SendToPlanButton elements={[a, b]} className="btn" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Send selected elements to a plan' }));
-    expect(heard).toHaveLength(4);
-    cleanup();
     setSendHere(null);
-    const { container } = render(<SendToPlanButton elements={[a]} className="btn" />);
-    expect(container.innerHTML).toBe('');
+    expect(canSendElements([a])).toBe(false);
   });
 
   it("sends a tab's stickies top to bottom, then left to right, on that tab", () => {

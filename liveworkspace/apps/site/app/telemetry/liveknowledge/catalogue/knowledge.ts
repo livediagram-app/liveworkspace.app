@@ -6,6 +6,14 @@
 import type { MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
 import { openedChart } from './opened';
+import {
+  FOR_YOU_ACTIONS,
+  FOR_YOU_ROWS,
+  FOR_YOU_SNOOZES,
+  FOR_YOU_UNDOS,
+  PAGES_FILTERS,
+  RECENT_FILTERS,
+} from '../sidebar-view-tokens';
 
 export * from './chat';
 export * from './insights';
@@ -413,11 +421,61 @@ export const PAGE_TREE_FOLDED = chart(
   { types: ['PageTreeCollapsed', 'PageTreeExpanded'], rising: 'neutral' },
 );
 
+// ---- The sidebar's views (sidebar-views.md): For You, Pages and Recent -------------------------------------------
+
+export const SIDEBAR_VIEWS_CHOSEN = chart(
+  'UI',
+  'Changed',
+  'Sidebar Views Chosen',
+  "The sidebar switched to For You, Pages or Recent, from its switch, the rail, the phone's sheet or Cmd or Ctrl 1, 2, 3.",
+  { types: ['SidebarViewForYou', 'SidebarViewPages', 'SidebarViewRecent'], rising: 'neutral' },
+);
+
+export const FOR_YOU_ACTED = chart(
+  'UI',
+  'Used',
+  'For You Actions',
+  "A row's action pressed in For You: Review an approval or suggested edits, Write a question's page, Verify a page due, Read, or Open a watched page.",
+  { types: FOR_YOU_ACTIONS },
+);
+
+export const FOR_YOU_ROWS_OPENED = chart(
+  'UI',
+  'Used',
+  'For You Rows Opened',
+  'A row in For You pressed anywhere but its buttons, which opens its page (or starts a question’s Write).',
+  { types: FOR_YOU_ROWS },
+);
+
+export const FOR_YOU_SNOOZED = chart(
+  'UI',
+  'Used',
+  'For You Snoozed',
+  'A row in For You snoozed until Monday, and the snoozes undone from their toast.',
+  { types: [...FOR_YOU_SNOOZES, ...FOR_YOU_UNDOS], rising: 'neutral' },
+);
+
+export const RECENT_USED = chart(
+  'UI',
+  'Used',
+  'Recent Used',
+  "Recent's rows opened, Show More pressed and its filters (Everyone, People, Agents, Me) chosen.",
+  { types: ['RecentOpen', 'RecentShowMore', ...RECENT_FILTERS] },
+);
+
+export const PAGES_FILTERED = chart(
+  'UI',
+  'Used',
+  'Pages Quick Filters',
+  "The Pages view's quick filters chosen: All, Mine, Due or Waiting.",
+  { types: PAGES_FILTERS, rising: 'neutral' },
+);
+
 export const PAGE_NAVIGATION: MetricStack = {
   stack: true,
   title: 'Getting Around',
   blurb:
-    'How people move through a knowledgebase: links between pages followed both ways, headings jumped to, page links copied, the page tree filtered by label and folded.',
+    'How people move through a knowledgebase: links between pages followed both ways, headings jumped to, page links copied, the page tree filtered by label and folded, and the sidebar’s views: For You’s rows acted on and snoozed, Recent opened, and the Pages quick filters.',
   members: [
     PAGE_LINKS_FOLLOWED,
     BACKLINKS_FOLLOWED,
@@ -427,6 +485,12 @@ export const PAGE_NAVIGATION: MetricStack = {
     PAGES_RESTORED,
     PAGES_DELETED_FOREVER,
     PAGE_TREE_FOLDED,
+    SIDEBAR_VIEWS_CHOSEN,
+    FOR_YOU_ACTED,
+    FOR_YOU_ROWS_OPENED,
+    FOR_YOU_SNOOZED,
+    RECENT_USED,
+    PAGES_FILTERED,
   ],
   headline: [PAGE_LINKS_FOLLOWED, BACKLINKS_FOLLOWED, ON_THIS_PAGE_JUMPS],
 };
@@ -516,17 +580,26 @@ export const PAGE_EDITING: MetricStack = {
   headline: [EDITS_STARTED, EDITS_SAVED],
 };
 
+export const PAGES_FROM_FOR_YOU = chart(
+  'Tab',
+  'Created',
+  'Pages From For You',
+  "A page written for an unanswered question from For You's Write.",
+  { types: ['FromForYou'] },
+);
+
 export const PAGES_BY_SOURCE: MetricStack = {
   stack: true,
   title: 'New Pages by Source',
   blurb:
-    'Pages made from somewhere other than adding one by hand: an answer saved, a draft for an unanswered question, a link to a missing page, Describe to Set Up, and a structure picked on the start. Pages added by hand are in Page Actions.',
+    'Pages made from somewhere other than adding one by hand: an answer saved, a draft for an unanswered question, a link to a missing page, Describe to Set Up, a structure picked on the start, and a question written from For You. Pages added by hand are in Page Actions.',
   members: [
     PAGES_FROM_ANSWERS,
     PAGES_FROM_GAPS,
     PAGES_FROM_LINKS,
     PAGES_FROM_SETUP,
     PAGES_FROM_STRUCTURE,
+    PAGES_FROM_FOR_YOU,
   ],
 };
 

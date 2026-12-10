@@ -20,7 +20,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { useThisBrowserDrag } from '../../drag/drag';
 import { useExplorer } from '../context';
-import { LocalPreview } from '../LocalPreview';
+import { LocalItemPreview } from '../LocalItemPreview';
 import { ThisBrowserItemMenu, useThisBrowserItems } from '../ThisBrowser';
 import { activityKind, type Activity } from './dashboard';
 import { DashEmpty } from './DashEmpty';
@@ -435,7 +435,6 @@ const LocalRecentCard = memo(function LocalRecentCard({
   activity: Activity<Candidate>;
   wide: boolean;
 }) {
-  const { app } = useExplorer();
   const { host } = useThisBrowserItems();
   const menu = useRowMenu();
   const drag = useThisBrowserDrag(item);
@@ -482,8 +481,8 @@ const LocalRecentCard = memo(function LocalRecentCard({
               : 'h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700'
           }
         >
-          <LocalPreview
-            app={app}
+          <LocalItemPreview
+            item={item}
             iconSize={wide ? 28 : 16}
             className={wide ? 'absolute inset-0' : 'h-full w-full'}
           />

@@ -279,7 +279,9 @@ Mode's second effect off):
   the create a cloud one whoever is creating; otherwise the create carries no placement and the server files it in
   the person's [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
   People change where projects go in **Settings > Projects > Default Folders**.
-- **Named** after its template (`untitledNameForTemplate`); it is renamed in the editor.
+- **Named** after its template, numbered when a recent plan of this browser's already has that name ("Sprint
+  Board 2"), a blank "Untitled plan" until its first board or card names it ([The project's
+  name](templates-by-mode.md#the-projects-name), `defaultNameForTemplate`); it is renamed in the editor.
 - **Themed** Default (`brand`); the Theme and canvas controls change it later.
 - **`?q=<words>`** (trimmed, at most 60 characters, `newProjectQuery`) is handed to the new project's Start Planning
   as its search ([Start Planning](start-panel.md) "Search handed over").

@@ -106,7 +106,7 @@ describe('where our hold is', () => {
 });
 
 describe('the holds plugin', () => {
-  it('outlines a held paragraph with a chip naming its writer, changing no text', () => {
+  it('outlines a held paragraph in its writer’s colour, with no chip of its own, changing no text', () => {
     const { state } = fresh();
     const tr = setArticleHolds(state, [ann()]);
     expect(onlyHolds(tr)).toBe(true);
@@ -114,21 +114,18 @@ describe('the holds plugin', () => {
     const next = state.apply(tr);
     expect(next.doc).toBe(state.doc);
     const found = articleHoldsKey.getState(next)!.decorations.find();
-    expect(found.map((d) => [d.from, d.to])).toEqual([
-      [7, 15],
-      [8, 8],
-    ]);
-    const chip = (found[1] as unknown as { type: { toDOM: () => HTMLElement } }).type.toDOM();
-    expect(chip.dataset.name).toBe('Ann');
-    expect(chip.getAttribute('aria-hidden')).toBe('true');
-    expect(chip.style.getPropertyValue('--article-held')).toBe('#f00');
+    // One name per person (peer-activity.md): the caret's tag names the writer, so the hold is the outline alone.
+    expect(found.map((d) => [d.from, d.to])).toEqual([[7, 15]]);
+    const attrs = (found[0] as unknown as { type: { attrs: Record<string, string> } }).type.attrs;
+    expect(attrs.style).toContain('--article-held: #f00');
+    expect(attrs.title).toBe('Ann is writing here');
   });
 
   it('follows a held block through a change elsewhere, outlines a cell, and drops a hold whose block went', () => {
     let { state } = fresh();
     const cell = ann({ blockId: 'tbl', row: table.rows[0]!.id, col: table.cols[1]!.id });
     state = state.apply(setArticleHolds(state, [ann(), cell, ann({ blockId: 'gone' })]));
-    expect(articleHoldsKey.getState(state)!.decorations.find()).toHaveLength(4);
+    expect(articleHoldsKey.getState(state)!.decorations.find()).toHaveLength(2);
     state = typed(state, 1, 'More ');
     expect(articleHoldsKey.getState(state)!.decorations.find()[0]!.from).toBe(12);
     // A cell in a row or column the table no longer has holds nothing.
@@ -298,27 +295,12 @@ describe('the cost of holds while typing', () => {
   });
 });
 
-describe('where the name chip sits', () => {
-  // A chip above the paragraph covered the descenders of a heading right above it (PR #1817's verification): it
-  // hangs in the page's margin instead, cut to the margin, and a cell's sits on its own corner.
+describe('a hold names nobody', () => {
+  // The caret's tag names the writer (peer-activity.md "One name per person"): no chip hangs in the margin beside the
+  // margin bar, nor on a held cell's corner.
   const css = readFileSync(join(__dirname, '../../app/article-pages.css'), 'utf8');
-  const rule = (selector: string) => {
-    const at = css.indexOf(`${selector} {`);
-    expect(at).toBeGreaterThan(-1);
-    return css.slice(at, css.indexOf('}', at));
-  };
 
-  it('puts a block’s chip in the left margin, never above the block', () => {
-    const chip = rule('.article-flow .article-held-chip::after');
-    expect(chip).toMatch(/right: calc\(100% \+ \d+px\)/);
-    expect(chip).toContain('max-width: calc(var(--article-margin');
-    expect(chip).toContain('text-overflow: ellipsis');
-    expect(css).not.toMatch(/article-held-chip[^{]*\{[^}]*bottom:/);
-  });
-
-  it('puts a cell’s chip on the cell’s own corner', () => {
-    const cell = rule('.article-flow th[data-held] .article-held-chip::after');
-    expect(cell).toContain('right: 6px');
-    expect(cell).toContain('translateY(-50%)');
+  it('draws no name chip for a held block or cell', () => {
+    expect(css).not.toContain('article-held-chip');
   });
 });

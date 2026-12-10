@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./this-browser": "./src/this-browser.ts",
+    "./this-browser-previews": "./src/this-browser-previews.ts",
     "./visibility-tones": "./src/visibility-tones.ts",
     "./this-browser-record": "./src/this-browser-record.ts",
     "./inbox-actions": "./src/inbox-actions.ts",
@@ -49,6 +50,7 @@
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:^",
+    "@liveworkspace/settings-ui": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/subscription": "workspace:*",
     "@liveworkspace/subscription-ui": "workspace:*",

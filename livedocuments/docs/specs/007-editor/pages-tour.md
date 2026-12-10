@@ -110,7 +110,8 @@ rings the phone's own way to it, and every track teaches the same ideas:
 2. **Change the Background** (the Background popover, opened): colours, gradients, animated backgrounds and
    pictures, a pattern on top; hover to preview, press to keep it.
 3. **Add Slide** (the + after the last page, or the Toolbar strip's + while that one is out of the window, else
-   Contents' Add Slide).
+   Contents' Add Slide): the next slide comes laid out, title and content after a title slide, else the layout of the
+   slide before ([Pages](pages-mode.md) "A new slide's layout").
 4. **Your Slides** (the tour page's row in Contents, opened first while it is minimised or on a phone): every slide
    is in the show already, in this order; drag a row to move it, press one to go to that slide.
 5. **Each Slide's Menu** (the row's ⋯ menu, opened): hide a slide from the show, or present from it.

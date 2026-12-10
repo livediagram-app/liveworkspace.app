@@ -81,9 +81,14 @@ at a header's height by the shared `StartHeaderBand`
 `useStartHeaderTheme('liveplanner', palette)`. Which backdrop is whose, the title's face and the textures' measures
 are the hero's own theme (`@liveworkspace/explorer/hero-theme`), so the start and the Explorer read as one app.
 
-- **The motif.** **Board lanes**: four lanes the band's full height, alternate ones a shade deeper; from `xl`, a card
-  mid-drag in the gap, tilted, over the dashed slot it will drop into, bobbing twice as the panel arrives (the empty
-  states' float). The title mark is three lanes, as full as a board midweek.
+- **The motif.** **Board lanes**: lanes the band's full height, alternate ones a shade deeper; from `xl`, a card
+  mid-drag in the words' lane past the line's end, tilted, over the dashed slot it will drop into, bobbing twice as
+  the panel arrives (the empty states' float). The title mark is three lanes, as full as a board midweek.
+- **The words keep one lane** (Work Tracker 1643). The first lane holds the title mark, the title and its line, and
+  runs to where the words can reach: from `sm` it ends in the gap before the search, three narrower lanes standing
+  under the search and the corner's buttons; on a phone it ends before the corner's buttons, one lane under them.
+  So no lane's edge ever crosses the title or the line, at any width. Four equal lanes, as the band first drew them,
+  put an edge through the line ("Pick how to run the work…") and, on a phone, through the title.
 - **In the panel's colours.** The band paints in the start palette, never the brand ramp: each of its colours is the
   palette's accent mixed into its card (`start-band-colours.ts`), so it follows the app's light or dark look; a tab's
   theme never reaches it. The ground leans back until the title and the line read at WCAG AA

@@ -253,10 +253,11 @@ const HELD_AT_100 = [
   'src/components/selection-menu/selection-menu-store.ts',
   'src/components/selection-menu/SelectionMenu.tsx',
   'src/components/send-to-plan/send-words.ts',
+  // Send To (liveworkspace/docs/specs/004-index/send-to.md, Work Tracker 1664).
+  'src/components/send-to/**',
   // Send to Diagram (liveworkspace/docs/specs/004-index/send-to-diagram.md, Work Tracker 1393).
   'src/components/send-to-diagram/**',
   'src/components/send-to-plan/SendPlanList.tsx',
-  'src/components/send-to-plan/SendToPlanButton.tsx',
   'src/components/send-to-plan/SendToPlanDialog.tsx',
   'src/components/send-to-plan/SendToPlanHost.tsx',
   'src/components/send-to-plan/SendWordsButton.tsx',

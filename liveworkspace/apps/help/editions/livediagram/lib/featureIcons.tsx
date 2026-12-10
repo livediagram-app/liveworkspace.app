@@ -33,6 +33,7 @@ import {
   lucideSend,
   lucideWorkflow,
   lucideFileInput,
+  lucideShare2,
 } from '@liveworkspace/icons/lucide';
 import { Prims, Glyph as UiGlyph } from '@livediagram/ui';
 import type { ReactNode } from 'react';
@@ -416,6 +417,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideFileInput} />
     </Glyph>
   ),
+  // One selection branching to several apps: Send To (liveworkspace/docs/specs/004-index/send-to.md).
+  'send-to': (
+    <Glyph>
+      <Prims prims={lucideShare2} />
+    </Glyph>
+  ),
   // A card going off to a plan: Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md).
   'send-to-plan': (
     <Glyph>
@@ -466,6 +473,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M19.5 12a7.5 7.5 0 01-12.9 5.2" />
       <path d="M6.2 20.4V17h3.4" />
       <path d="M12.8 7.8l-3.3 4.9h3l-.8 3.5 3.3-4.9h-3z" />
+    </Glyph>
+  ),
+  // Two versions side by side, a plus on one and a minus on the other: Compare Versions
+  // (livediagram docs/specs/013-workspace/compare-versions.md). Not a camera (snapshots') and not a clock (history's).
+  'compare-versions': (
+    <Glyph>
+      <rect x="3.5" y="5" width="7.5" height="14" rx="1.5" />
+      <rect x="13" y="5" width="7.5" height="14" rx="1.5" />
+      <path d="M5.5 12h3.5" />
+      <path d="M15 12h3.5M16.75 10.25v3.5" />
     </Glyph>
   ),
   // A camera: a save point taken of the whole item. Not a clock (history's) and not a page (export's).
@@ -1328,6 +1345,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <rect x="3" y="4.5" width="15" height="12" rx="2" />
       <path d="M6 10.5h2.5l1.5-3 2 6 1.5-3H15" />
       <circle cx="18.5" cy="17" r="2.5" />
+    </Glyph>
+  ),
+  // A shape tinted by a rule, joined to a table's row: a shape following a plan's data.
+  'data-links': (
+    <Glyph>
+      <rect x="2.5" y="5" width="9" height="7" rx="1.5" />
+      <path d="M11.5 8.5h3" />
+      <rect x="14.5" y="4" width="7" height="16" rx="1" />
+      <path d="M14.5 8.5h7M14.5 12.5h7M14.5 16.5h7" />
+      <circle cx="7" cy="16.5" r="2" />
     </Glyph>
   ),
   'choosing-fonts': (

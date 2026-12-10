@@ -17,7 +17,7 @@ const AGENTS =
 const FREE =
   'liveplanner is free to start, with almost every feature on the free plan (public roadmaps come with Pro), no ads and no third-party trackers. A board exports as CSV, an image, a PDF or a Markdown outline, a sheet as CSV, and the whole plan as one .liveplanner file that imports back, so your work is never locked in.';
 const ACCOUNT =
-  'Signing in is optional and free. It adds teams with shared folders, and the tools that keep working while nobody has the plan open: Automations, Email to Board and calendar feeds.';
+  'Signing in is optional and free. It adds teams with shared folders, and the tools that keep working while nobody has the plan open: Automations, Email to Board and, with Pro, calendar feeds.';
 const SESSIONS =
   'Session tabs run refinement, stand-ups, sprint planning, bug triage and sprint review one card at a time: a queue of real cards, one facilitator, and every decision landing on the card itself.';
 const AUTOMATIONS_ROW = {

@@ -669,6 +669,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'data-links',
+    title: 'Link Shapes to Plan Data',
+    description:
+      'A shape that follows a liveplanner Sheet row or card: rules colour it, and a label and badge show its values, live.',
+    keywords:
+      'data link linked data linking shapes plan liveplanner sheet spreadsheet row rows card cards rules rule conditional formatting colour color status colours label badge key column many shapes live status dashboard architecture lucid data linking',
+    category: 'Canvas',
+    categorySlug: 'canvas/links',
+    parentSlug: 'links',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'polls',
     title: 'Polls',
     description:
@@ -690,6 +702,18 @@ export const articles: Article[] = [
     categorySlug: 'collaboration/session-tools/voting',
     parentSlug: 'voting',
     apps: ['livediagram'],
+  },
+  {
+    slug: 'compare-versions',
+    title: 'Compare Versions',
+    description:
+      'Two versions of a tab drawn as one picture, every change marked and listed: before an AI change, a snapshot, or now.',
+    keywords:
+      'compare versions diff difference differences what changed changes before after history snapshot ai change agent claude revert undo added removed moved resized relabelled restyled visual side by side version history timeline',
+    category: 'Collaboration',
+    categorySlug: 'collaboration',
+    apps: ['livediagram'],
+    group: 'Working Together',
   },
   {
     slug: 'make-plan-cards',

@@ -139,6 +139,30 @@ describe('a tool inside Tools', () => {
     expect(headerBack()).toBeNull();
   });
 
+  it('gives an icon no hover card or tooltip, its full name and line its accessible ones', async () => {
+    vi.useFakeTimers();
+    try {
+      render(<DialogTool />);
+      fireEvent.click(tools());
+      const notes = document.querySelector<HTMLElement>('[data-tools-item="notes"]')!;
+      expect(notes.getAttribute('aria-label')).toBe('Notes');
+      fireEvent.pointerEnter(notes);
+      fireEvent.mouseEnter(notes);
+      fireEvent.focus(notes);
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
+      expect(notes.getAttribute('title')).toBeNull();
+      // Its line stays its description, for a screen reader, without anything shown.
+      const line = document.getElementById(notes.getAttribute('aria-describedby')!)!;
+      expect(line.textContent).toBe('Notes on the item.');
+      expect(line.className).toContain('sr-only');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('puts focus on the band’s back button as a tool opens', async () => {
     render(<DialogTool />);
     fireEvent.click(tools());
@@ -433,10 +457,11 @@ describe('the home screen', () => {
     at('auto').focus();
     key('ArrowRight');
     expect(focused()).toBe('cal');
+    // Three a row: search ask auto / cal meet walk / road history.
     key('ArrowDown');
-    expect(focused()).toBe('history');
+    expect(focused()).toBe('road');
     key('ArrowDown');
-    expect(focused()).toBe('history');
+    expect(focused()).toBe('road');
     key('ArrowUp');
     expect(focused()).toBe('cal');
     key('End');

@@ -1,0 +1,35 @@
+{
+  "id": "slide-pasted-meeting-notes",
+  "kind": "slide",
+  "source": "pasted",
+  "input": {
+    "prompt": "# Marketing sync, 3 Nov\n\n## Numbers\n- Site visits 48k (+12%)\n- Sign-ups 3.1k\n- Trial to paid 21%\n- Email opens 38%\n- Webinar 420 attendees\n- CAC £41\n\n## Plan\nNow: new pricing page, webinar follow-ups, case study with Acme\nNext: partner launch, video series, referral rewards\nLater: events in Berlin, community forum, podcast\n\n## Actions\n- Priya: pricing page copy by 10 Nov\n- Tom: Acme case study draft by 14 Nov\n- Sam: partner list by 17 Nov\n- All: webinar follow-ups by 7 Nov",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Marketing Sync\", \"summary\": \"3 November\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Marketing Sync\", \"points\": [\"3 November\"]}, {\"title\": \"The numbers\", \"points\": [\"Site visits 48k (+12%)\", \"Sign-ups 3.1k\", \"Trial to paid 21%\", \"Email opens 38%\", \"Webinar 420\", \"CAC £41\"]}, {\"title\": \"The plan\", \"points\": [\"Now: pricing page, webinar follow-ups, Acme case study\", \"Next: partner launch, video series, referrals\", \"Later: Berlin events, forum, podcast\"]}, {\"title\": \"Actions\", \"points\": [\"Priya: pricing copy, 10 Nov\", \"Tom: Acme case study, 14 Nov\", \"Sam: partner list, 17 Nov\", \"All: webinar follow-ups, 7 Nov\"]}, {\"title\": \"Thank you\", \"points\": [\"Next sync in two weeks\"]}]}",
+    "pages": [
+      [
+        "{\"layout\": \"slide-title\"}",
+        "{\"title\": \"Marketing Sync\", \"subtitle\": \"Numbers, plan and actions\", \"body[0]\": \"3 November\", \"notes\": \"This is the summary of the third of November sync, for anyone who missed it.\"}"
+      ],
+      [
+        "{\"layout\": \"key-stats\"}",
+        "{\"title\": \"The numbers\", \"subtitle\": \"October, six numbers.\", \"cards\": [{\"figure\": \"48k\", \"caption\": \"Site visits\"}, {\"figure\": \"3.1k\", \"caption\": \"Sign-ups\"}, {\"figure\": \"21%\", \"caption\": \"Trial to paid\"}, {\"figure\": \"38%\", \"caption\": \"Email opens\"}, {\"figure\": \"420\", \"caption\": \"Webinar attendees\"}, {\"figure\": \"£41\", \"caption\": \"CAC\"}], \"body[6]\": \"Site visits were up 12% on September.\", \"notes\": \"Visits grew twelve percent. Trial to paid held at twenty-one percent.\"}"
+      ],
+      [
+        "{\"layout\": \"roadmap\"}",
+        "{\"title\": \"The plan\", \"subtitle\": \"This month, next, and later.\", \"body\": [\"Now\", \"New pricing page\", \"Webinar follow-ups\", \"Acme case study\", \"Next\", \"Partner launch\", \"Video series\", \"Referral rewards\", \"Later\", \"Berlin events\", \"Community forum\", \"Podcast\"], \"notes\": \"The plan in three horizons. Now is this month.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-next-steps\"}",
+        "{\"title\": \"Actions\", \"subtitle\": \"Webinar follow-ups\", \"body\": [\"All\", \"7 Nov\", \"Pricing page copy\", \"Priya\", \"10 Nov\", \"Acme case study draft\", \"Tom\", \"14 Nov\", \"Partner list\", \"Sam\", \"17 Nov\"], \"notes\": \"Four actions from the meeting, each with its owner and date.\"}"
+      ],
+      [
+        "{\"layout\": \"slide-closing\"}",
+        "{\"title\": \"Thank you\", \"body[0]\": \"Next sync in two weeks\", \"body[1]\": \"#marketing\", \"notes\": \"Thanks all. The next sync is in two weeks.\"}"
+      ]
+    ]
+  }
+}

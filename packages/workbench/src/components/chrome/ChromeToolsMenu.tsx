@@ -3,7 +3,7 @@
 // The footer's Tools popover (liveworkspace/docs/specs/004-index/footer-tools-menu.md; blueprint FM1 to FM4): one
 // button, right of Get Started in every editor's ChromeControls, opening a popover of the tools that work on the whole item
 // (Automations, Suggest, Snapshots, History) where each used to be a button of its own. It wears the dialog hero
-// header (the tools hung on a pegboard), then a home screen, as a phone's: an icon per tool, four a row, its name
+// header (the tools hung on a pegboard), then a home screen, as a phone's: an icon per tool, three a row, its name
 // under it and its count on its corner, Find's tools (Search, Ask AI) first. Drawn only while it holds a tool; its rows are worked out from state
 // each tool already holds, so opening it fetches nothing. A row opens its tool inside the popover (ToolsView, "Opening a
 // tool inside Tools"; blueprint FM6), the band naming it, its back button leading back to the list; Search and Version History close it.
@@ -13,6 +13,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  Fragment,
   useRef,
   useState,
   type KeyboardEvent,
@@ -20,7 +21,6 @@ import {
 } from 'react';
 import {
   DialogCloseButton,
-  HoverCard,
   closeDialogSlot,
   openDialogSlot,
   setDialogSlotNode,
@@ -126,7 +126,7 @@ export function ToolsGlyph({ size = 14 }: { size?: number }) {
 }
 
 // The home screen's icons a row (footer-tools-menu.md "What it holds"): up and down step this far.
-export const TOOLS_COLUMNS = 4;
+export const TOOLS_COLUMNS = 3;
 
 // A tool's icon: its glyph, white, on a rounded square in the brand's 700 (600 in dark), lifting under the pointer, its name under it.
 const TILE =
@@ -352,14 +352,16 @@ export function ChromeToolsMenu({
     setOpen(false);
     item.onSelect(anchor);
   };
-  // One icon, its short name under it, its hover card adding its full name and line.
+  // One icon with its short name under it; no hover card (Thomas, 2026-12-10). Its full name and line are its accessible
+  // name and description.
   const icon = (item: ChromeToolsItem) => (
-    <HoverCard key={item.id} title={item.label} description={item.description} block pressWithText>
+    <Fragment key={item.id}>
       <button
         type="button"
         data-tools-item={item.id}
         data-tools-group={item.group}
         aria-label={item.label}
+        aria-describedby={`${titleId}-line-${item.id}`}
         className={TILE}
         onClick={() => press(item)}
       >
@@ -378,7 +380,11 @@ export function ChromeToolsMenu({
         </span>
         <span className={NAME}>{toolShortLabel(item)}</span>
       </button>
-    </HoverCard>
+      {/* Its line, for a screen reader only: nothing shows on hover (no hover card). */}
+      <span id={`${titleId}-line-${item.id}`} className="sr-only">
+        {item.description}
+      </span>
+    </Fragment>
   );
   // Every tool, in the groups' order (Find first), so each group stays together without a heading.
   const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));
@@ -506,7 +512,7 @@ export function ChromeToolsMenu({
                       role="group"
                       aria-label={TOOLS_TITLE}
                       data-tools-grid=""
-                      className="grid grid-cols-4 gap-x-1 gap-y-4 px-3 pb-4 pt-5"
+                      className="grid grid-cols-3 gap-x-1 gap-y-4 px-3 pb-4 pt-5"
                     >
                       {gridded.map((item) => icon(item))}
                     </div>

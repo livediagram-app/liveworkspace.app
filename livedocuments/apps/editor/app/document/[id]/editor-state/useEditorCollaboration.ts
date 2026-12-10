@@ -40,6 +40,7 @@ import {
   apiTakeDraftReplay,
   onTabDraft,
 } from '@/lib/api-client';
+import { agentRowName } from '@/lib/agent-presence-rows';
 
 // This editor's tab calls' draft doors, for the shared drafts hook (read when called).
 const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
@@ -220,6 +221,8 @@ export function useEditorCollaboration({
     store: changesetFeed.reveals,
     readBox: readRevealBox,
     isDragging: isPeerDragging,
+    // An agent's article write, relayed by the api, is named as the agent (peer-activity.md "Whose changes").
+    nameAgent: agentRowName,
   });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,

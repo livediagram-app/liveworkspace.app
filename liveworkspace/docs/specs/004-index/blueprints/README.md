@@ -14,10 +14,12 @@ Follow the references below only as needed; never upfront.
 - ./knowledge-sources.md - when working on knowledge sources: the text door every source app answers and its walkers, the index's four knowledge routes, the change signal to knowledgebases, each reader's own access, the Cited by Ask bar, limits and tests
 - ./sheet-sources.md - when working on sheet sources: the index's two routes, the doors' contract, the watch and the change signal, limits and tests
 - ./live-data.md - when working on live data: board and metric reads, the plan-data routes and door, the cards watch, Freeze, tables
+- ./plan-records.md - when working on plan records: the rows and cards read, the plan-records route and door, choices, limits and tests
 - ./live-embeds.md - when working on live embeds: the element's fields and checks, the embed ticket, the slots, the host's
   side of the frame's messages, snapshots, limits and tests
 - ./item-calls.md - when working on Start a Call Here: the wire, the index's routes and tables, livehuddle's door and room push, the editors' button, pill, store and Meetings, tests
 - ./write-up.md - when working on Write It Up: the wire, the index.s two routes, the default knowledgebase, tests
+- ./send-to.md - when working on Send To: the entry, the dialog, the outline, the index's document route, the fragment livedocuments reads, tests
 - ./send-to-plan.md - when working on Send to Plan: the wire, the index's routes and table, liveplanner's door and change call, the editors' store, picker and chips, tests
 - ./diagrams-and-plans.md - when working on Diagrams and Plans: the wire, the index routes, liveplanner's plan-diagram door and view watcher, livediagram's door and the editors' pieces, tests
 - ./send-to-knowledge.md - when working on Send to Knowledge Base: the wire, the index's routes and table, liveknowledge's door and section write, the summariser, the picker, preview and chips, tests

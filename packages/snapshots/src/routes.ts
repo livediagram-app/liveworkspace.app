@@ -2,6 +2,7 @@
 // "API", "Revert"; blueprint SN10 to SN15, SN18):
 //   GET    …/snapshots                     the list, newest first
 //   POST   …/snapshots                     Take Snapshot
+//   GET    …/snapshots/<snapshotId>        read one whole (SN46)
 //   DELETE …/snapshots/<snapshotId>        delete one
 //   POST   …/snapshots/<snapshotId>/revert revert to one, after an automatic snapshot of the item as it is
 // Each app's in-room router hands every request about one item to `serveSnapshots`, with its door (its export and its
@@ -15,7 +16,9 @@ import { keptIdsOf, revertToSnapshot, type RevertRefusal, type SnapshotDoor } fr
 import {
   deleteSnapshot,
   dropSnapshotsBefore,
+  getSnapshot,
   listSnapshots,
+  readSnapshotText,
   readGeneration,
   takeSnapshot,
   type SnapshotDb,
@@ -25,6 +28,7 @@ import type {
   SnapshotError,
   SnapshotErrorCode,
   SnapshotListResponse,
+  SnapshotReadResponse,
   SnapshotRevertResponse,
   SnapshotTakeResponse,
 } from './wire';
@@ -118,6 +122,7 @@ export async function serveSnapshots(opts: ServeSnapshots): Promise<Response> {
 type Route =
   | { kind: 'list' }
   | { kind: 'take' }
+  | { kind: 'read'; id: string }
   | { kind: 'delete'; id: string }
   | { kind: 'revert'; id: string };
 
@@ -128,7 +133,10 @@ function routeOf(rest: readonly string[], method: string): Route | null | 'metho
     return method === 'POST' ? { kind: 'take' } : 'method';
   }
   const id = rest[1]!;
-  if (rest.length === 2) return method === 'DELETE' ? { kind: 'delete', id } : 'method';
+  if (rest.length === 2) {
+    if (method === 'GET') return { kind: 'read', id };
+    return method === 'DELETE' ? { kind: 'delete', id } : 'method';
+  }
   if (rest.length === 3 && rest[2] === 'revert') {
     return method === 'POST' ? { kind: 'revert', id } : 'method';
   }
@@ -151,6 +159,8 @@ export async function answerSnapshotRoute(opts: ServeSnapshots): Promise<Respons
     console.info('[snapshots] refused', { itemId, reason: 'role' });
     return refusal('not_found', 404);
   }
+  // SN46: a read changes nothing, so it asks neither the door nor the tier.
+  if (route.kind === 'read') return readRoute(db, itemId, route.id);
   const door = opts.door();
   // SN35: the snapshots the item's rules name, read once a request.
   const keptIds = await keptIdsOf(door);
@@ -248,6 +258,21 @@ export async function answerSnapshotRoute(opts: ServeSnapshots): Promise<Respons
   });
   if (!result.ok) return refusal(...REVERT_REFUSALS[result.reason]);
   const body: SnapshotRevertResponse = { reverted: result.reverted };
+  return json(body);
+}
+
+// SN46: one snapshot whole, for an app's compare view: 404 for none, 422 when its chunks are short.
+async function readRoute(db: SnapshotDb, itemId: string, id: string): Promise<Response> {
+  const [snapshot, text] = await Promise.all([
+    getSnapshot(db, itemId, id),
+    readSnapshotText(db, itemId, id),
+  ]);
+  if (!snapshot || text === undefined) return refusal('not_found', 404);
+  if (text === null) {
+    console.warn('[snapshots] refused', { itemId, snapshotId: id, reason: 'unreadable' });
+    return refusal('snapshot_unreadable', 422);
+  }
+  const body: SnapshotReadResponse = { snapshot, text };
   return json(body);
 }
 

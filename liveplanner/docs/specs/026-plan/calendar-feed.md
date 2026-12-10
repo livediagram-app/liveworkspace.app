@@ -8,6 +8,9 @@ Two kinds: a **plan's feed** (one plan's card dates, Subscribe to Calendar in th
 (the open cards assigned to the person across every plan they own or reach through a team, Subscribe to Calendar in
 the Inbox). Both work the same way: a private link, made, reset and turned off by its person, checked on every fetch.
 
+With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md), calendar feeds are **Pro's**
+(owner, 2026-12-10, Work Tracker 1666): Free has none ("Tiers" below).
+
 ## Domain language
 
 | Term              | Meaning                                                                                 | Not                     |
@@ -32,6 +35,8 @@ the Inbox). Both work the same way: a private link, made, reset and turned off b
   account.
 - **Share roles** ([share-roles.md](../013-workspace/share-roles.md)): the feed reads, so any level the owner or a
   team member holds may have one; it never writes, so no role gains anything through it.
+- **With Pro on, only on Pro**: the plan's owner must have Pro (Pro for Teams for a team's plan), and for the My Work
+  feed the person must ("Tiers").
 
 ## The feed link
 
@@ -80,6 +85,10 @@ Where a person makes, copies, resets and turns off their feed of one plan.
   opens that gate first ([Footer Tools menu](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md) "Always
   there"); signing in comes back with it open (`?calendar=1`). A share-link holder at any level sees no row. The api
   refuses all but the first the same, so the row is presentation, never the rule.
+- **The Pro mark.** With Pro on, while the plan's owner is on Free (the person's own subscription, or the team's, as
+  the person's subscription read already holds it: nothing is fetched for it), the row's icon wears the Pro mark on
+  its corner, and its screen-reader line ends "Part of Pro.". A press opens the dialog, which offers the upgrade
+  ("Tiers"). The mark goes as soon as the owner has Pro.
 
 ### The dialog
 
@@ -100,6 +109,9 @@ fresh, and has three states:
   - Reset Link: "Make a new link? The old one stops working at once, so calendars using it stop updating until you
     add the new one." Then the Just made state, with the same options.
   - Turn Off: "Turn off your calendar link? Calendars using it stop updating." Then the Off state.
+
+With Pro on and the owner on Free, the dialog shows the Pro panel ("Tiers", "What the dialog shows") above its
+state.
 
 While it reads, a quiet loading row; when the read fails, "Couldn't load your calendar link." with **Try Again**.
 When a write fails, the dialog stays as it was and says "Couldn't save. Try again."
@@ -137,6 +149,10 @@ Each needs a person **signed in, in person**: never an API token (read-only or n
 could otherwise mint a lasting secret, and never a guest. And their grant on the plan must be the owner's or a team
 member's: a share link at any level, or a grant confined to one tab, is refused with 403 `calendar_feed_needs_member`.
 Card types must be the plan's (400 `calendar_feed_invalid`), at most 50. Every answer is `no-store`.
+
+With Pro on, `GET` also carries `included` (whether the plan's owner's tier has calendar feeds), `owner` (the owner's
+scope, for the dialog to ask which offer to make) and, for a guest's plan, `guest: true`; `POST` on a tier without them
+is refused with 403 `calendar_feed_needs_pro` ("Tiers"). `PUT` and `DELETE` are never refused by a tier.
 
 ### Telemetry
 
@@ -217,13 +233,71 @@ session or a guest: 403 `calendar_feed_needs_account`):
 - `POST`: make it, or Reset Link over an existing one; answers the link once.
 - `DELETE`: Turn Off; 204 whether or not there was one.
 
-Every answer is `no-store`. When the index cannot be reached, `503`.
+Every answer is `no-store`. When the index cannot be reached, `503`. With Pro on, `GET` carries `included` and
+`owner` (the person's own scope) and `POST` on Free is refused with 403 `calendar_feed_needs_pro`, as a plan's feed.
 
 ### Telemetry
 
 As a plan's feed, with its own types: opened (UI·Opened·MyWorkCalendarFeed), made (Plan·Created·MyWorkCalendarFeed),
 reset (Plan·Changed·MyWorkCalendarFeedLink), copied (Plan·Copied·MyWorkCalendarFeed), handed to a calendar
 (Plan·Shared·MyWorkCalendarFeedGoogle or MyWorkCalendarFeedApple) and turned off (Plan·Ended·MyWorkCalendarFeed).
+
+## Tiers
+
+With Pro off nothing here applies: everyone who may have a feed has one. With
+[Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) calendar feeds are **Pro's** (owner,
+2026-12-10, Work Tracker 1666: "Subscribe to Calendar should be a Pro Tier option, not available for free accounts"),
+the subscription's `calendarFeeds`, a yes or no: Free has none, Pro and Pro for Teams have them. It follows Publish to
+the Web ([public-roadmap.md](public-roadmap.md) "Tiers"):
+
+- **Whose tier**: a plan's feed follows the **plan's owner** (019 "Who pays for an item"): the person for a plan in
+  their library, the team for a team's plan, whoever made the feed, as a published roadmap does. So a Free member of a
+  Pro team has a feed of the team's plans, and a Pro person in a Free team has none of them. The **My Work feed**
+  spans plans and is the person's own: their own tier. A guest's plan has Free's none, and nobody is offered an
+  upgrade there (no feed needs a guest anyway).
+- **Decided on the server**, from the entitlement the api reads (the room's tier for a plan's feed, the person's own
+  for My Work), never the browser's word. The browser's mark and panel only show what the api says.
+- **Making a feed on Free** (`POST`, a new link or Reset Link) is refused with 403 `calendar_feed_needs_pro` (body:
+  `limit: 'calendarFeeds'`, and `owner` or `guest: true`), and nothing is made. Refused, the api asks for the owner's
+  limits once more first (the room's `recheck`, the client's fresh read for My Work), so a press straight after an
+  upgrade is not refused on the old tier.
+- **Changing or turning off a feed** (`PUT`, `DELETE`) is never refused by a tier, as changing or unpublishing a
+  published roadmap never is.
+- **A feed while its owner is on Free is paused**, never deleted. Its link answers `200` with a valid, empty calendar:
+  the same name (`X-WR-CALNAME`), no events, the same headers, cache and ETag rules, so a calendar app polling it
+  shows no cards and raises no error. The feed's row, its token and its options are kept. A Pro owner who lapses to
+  Free sees their calendar empty from the next fetch after the api learns it (the entitlement is at most a minute
+  old); regaining Pro answers in full again on the next fetch, on the same link, with nothing to set up again. The
+  paused answer reads nothing else: no cards, and for My Work not the person's teams.
+- This differs on purpose from a published site, which keeps answering after its owner lapses ("An owner over a new
+  limit keeps what they have"): a site holds a counted place, a feed holds none, and the owner asked that Free
+  accounts have no feeds. Nothing is lost either way.
+- **Out of reach is not refused**: the entitlement the api reads is the service's, its last answer for up to a day
+  when the service cannot be reached, then Free (019 "Entitlement").
+
+### What the dialog shows
+
+Only with Pro on, and only while the api says the owner's tier has no calendar feeds (`included: false`), a panel
+above the dialog's state, as Publish to the Web's notice:
+
+- **Off**: "Subscribe to Calendar comes with Pro." The owner (or an admin of the owning team) also reads "Pro keeps
+  this plan's dates in your calendar." ("your cards" on My Work; "Pro for Teams" for a team's plan) with **Upgrade
+  to Pro** (**Upgrade Team** for a team); another member of the team reads "A team admin can move this team to Pro
+  for Teams." with **Ask an Admin**; anyone else reads the sentence alone. Make Calendar Link stays on: the tier may
+  be from before an upgrade, so a press asks the api, which answers 403 `calendar_feed_needs_pro` while it still
+  holds, and the dialog stays as it was with the panel.
+- **On** (a feed made earlier, now paused): "Your calendar link is paused. Made <date>." in place of "is on", and the
+  panel says "Subscribe to Calendar comes with Pro, so calendars using this link show no cards for now. Nothing is
+  deleted: it comes back as it was with Pro." with the same offer. Turn Off stays; Reset Link stays, and is refused as
+  Make is.
+- The panel leads with the outline Pro badge, its words beside it. It is read again when the owner's tier changes
+  and when the window is looked at again, so it goes by itself after an upgrade, with no reload.
+
+### Help and the comparison
+
+The comparison (the pricing page, the upgrade dialog, Settings' Your Usage) carries **Subscribe to Calendar** in
+Publishing, liveplanner's logo, "Not included" on Free and "Included" on Pro and Pro for Teams. The help article says it
+is Pro's. Neither the MCP server nor the CLI makes feeds (the routes take no API token), so they say nothing of it.
 
 ## Parts
 

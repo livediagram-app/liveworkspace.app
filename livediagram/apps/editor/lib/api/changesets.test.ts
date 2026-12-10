@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiListChangesets, apiRevertChangeset } from './changesets';
+import { apiChangesetBefore, apiListChangesets, apiRevertChangeset } from './changesets';
 
 describe('apiRevertChangeset', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -44,5 +44,27 @@ describe('apiListChangesets', () => {
     );
     expect((await apiListChangesets('owner-1', 'd1', null)).map((c) => c.rev)).toEqual([4]);
     expect(calls[0]).toMatch(/\/documents\/d1\/changesets$/);
+    await apiListChangesets('owner-1', 'd1', null, { tab: 't 1' });
+    expect(calls[1]).toMatch(/\/documents\/d1\/changesets\?tab=t%201$/);
+  });
+});
+
+describe('apiChangesetBefore', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("reads a changeset's tab before it (CV9)", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        calls.push(url);
+        return Promise.resolve(
+          Response.json({ changeset: { id: 'cs_0000000001' }, tab: { id: 't1' }, kept: 0 }),
+        );
+      }),
+    );
+    const answer = await apiChangesetBefore('owner-1', 'd1', 'cs_0000000001', null);
+    expect(answer.tab.id).toBe('t1');
+    expect(calls[0]).toMatch(/\/documents\/d1\/changesets\/cs_0000000001\/before$/);
   });
 });

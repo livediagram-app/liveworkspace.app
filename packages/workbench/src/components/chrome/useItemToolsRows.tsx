@@ -27,7 +27,12 @@ import { DialogFooter } from '../dialogs/DialogFooter';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import { toolGateCopy } from '../../lib/tool-gate-copy';
 import { useAuthHrefs } from './auth-routes';
-import { ItemHistoryDialog, useOpenItem, type HistoryExtras } from '@liveworkspace/explorer';
+import {
+  ItemHistoryDialog,
+  useOpenItem,
+  type HistoryExtras,
+  type HistoryPin,
+} from '@liveworkspace/explorer';
 import type { IndexClient } from '@liveworkspace/index-client';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideHistory } from '@liveworkspace/icons/lucide';
@@ -97,6 +102,7 @@ export function useItemToolsRows({
   signedIn,
   offline = null,
   snapshots = null,
+  usePins,
 }: {
   // The app, whose word for its item the sign-in dialogs use ("this canvas", "this plan").
   app: AppName;
@@ -108,6 +114,8 @@ export function useItemToolsRows({
   offline?: ItemToolsOffline | null;
   // Snapshots, for someone who may take them (useHistorySnapshotsHost); null otherwise.
   snapshots?: ItemSnapshotsHost | null;
+  // More entries for the timeline (livediagram's changes, Work Tracker 1637): a hook, called while the timeline is open.
+  usePins?: () => readonly HistoryPin[];
 }): ReactNode {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [gate, setGate] = useState<SignInFor | null>(null);
@@ -192,11 +200,17 @@ export function useItemToolsRows({
       <OpenItemHistoryWithSnapshots
         host={history}
         snapshots={snapshots}
+        usePins={usePins ?? NO_PINS}
         versionsLink={versionsLink(close)}
         onClose={close}
       />
     ) : (
-      <OpenItemHistory host={history} top={versionsLink(close)} onClose={close} />
+      <OpenItemHistoryWithPins
+        host={history}
+        usePins={usePins ?? NO_PINS}
+        top={versionsLink(close)}
+        onClose={close}
+      />
     );
   if (mode === 'snapshots' && snapshots) {
     const after =
@@ -211,19 +225,53 @@ export function useItemToolsRows({
   return null;
 }
 
-// The timeline with Snapshots in it: Take Snapshot over it, each snapshot pinned on the rail at its time.
+const EMPTY_PINS: readonly HistoryPin[] = [];
+const NO_PINS = () => EMPTY_PINS;
+
+// The timeline with the app's own pins alone (no Snapshots to take).
+function OpenItemHistoryWithPins({
+  host,
+  usePins,
+  top,
+  onClose,
+}: {
+  host: ItemHistoryHost;
+  usePins: () => readonly HistoryPin[];
+  top: ReactNode;
+  onClose: () => void;
+}) {
+  const pins = usePins();
+  return (
+    <OpenItemHistory
+      host={host}
+      top={top ?? undefined}
+      pins={pins.length ? pins : undefined}
+      onClose={onClose}
+    />
+  );
+}
+
+// The timeline with Snapshots in it: Take Snapshot over it, each snapshot pinned on the rail at its time, beside the
+// app's own pins.
 function OpenItemHistoryWithSnapshots({
   host,
   snapshots,
+  usePins,
   versionsLink,
   onClose,
 }: {
   host: ItemHistoryHost;
   snapshots: ItemSnapshotsHost;
+  usePins: () => readonly HistoryPin[];
   versionsLink: ReactNode;
   onClose: () => void;
 }) {
   const extras = snapshots.useExtras();
+  const own = usePins();
+  const pins = useMemo(
+    () => (own.length ? [...extras.pins, ...own] : extras.pins),
+    [extras.pins, own],
+  );
   const top =
     extras.top || versionsLink ? (
       <div className="flex flex-col gap-2">
@@ -232,13 +280,7 @@ function OpenItemHistoryWithSnapshots({
       </div>
     ) : undefined;
   return (
-    <OpenItemHistory
-      host={host}
-      top={top}
-      action={extras.action}
-      pins={extras.pins}
-      onClose={onClose}
-    />
+    <OpenItemHistory host={host} top={top} action={extras.action} pins={pins} onClose={onClose} />
   );
 }
 

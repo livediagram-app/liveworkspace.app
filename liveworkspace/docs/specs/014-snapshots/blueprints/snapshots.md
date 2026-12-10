@@ -134,6 +134,7 @@ SN10. Routes, after the app's item route (`rest` is the path after `/api/<items>
 | ----------------------- | ------ | ----------------------- |
 | `snapshots`             | GET    | list (SN7)              |
 | `snapshots`             | POST   | take (SN4), kind manual |
+| `snapshots/<id>`        | GET    | read (SN46)             |
 | `snapshots/<id>`        | DELETE | delete (SN8), SN35      |
 | `snapshots/<id>/revert` | POST   | revert (SN12)           |
 
@@ -178,8 +179,8 @@ generation each response's URL names. Each app binds it in `lib/api/core.ts` thr
 
 SN20. A 409 `snapshot_reverted`, or the room's close code 4009, reloads the page (`reloadAfterRevert`), once.
 
-SN21. `snapshotsApi({ apiFetch, apiHeaders, base })`: `list`, `take`, `remove`, `revert`, each throwing the shared
-`ApiError` shape on refusal with the server's message.
+SN21. `snapshotsApi({ apiFetch, apiHeaders, base })`: `list`, `take`, `remove`, `revert`, `read`, each throwing the
+shared `ApiError` shape on refusal with the server's message.
 
 ## The room's part
 
@@ -190,8 +191,9 @@ editor (`@liveworkspace/workbench/lib/room-client` and the copies in livediagram
 
 ## Presentation and UX
 
-SN22. `SnapshotsDoorProvider door={door | null}`; the door is `{ api, noun, viewerId }`, built by the app's host from
-its gate. `useHistorySnapshotsHost()` returns null without a door, else one stable `{ useExtras, Alone }` the app hands
+SN22. `SnapshotsDoorProvider door={door | null}`; the door is `{ api, noun, viewerId, compare? }`, built by the app's
+host from its gate (`useEditorSnapshotsDoor({ ..., compare })`). With `compare`, each `SnapshotRow` (pinned in History
+and in the list on its own) draws a secondary **Compare** before Revert that calls it with the snapshot (SN46). `useHistorySnapshotsHost()` returns null without a door, else one stable `{ useExtras, Alone }` the app hands
 to `useItemToolsRows({ snapshots })` (workbench, blueprint FM9): the workbench never imports this package.
 
 SN23. No row of its own (owner, 2026-11-17). `useExtras()` (`useSnapshotsExtras(door)`) gives History
@@ -376,3 +378,8 @@ per isolate); a list or take on a tier with an age limit adds one two-statement 
   `<table>_gone` trigger, with no outbox key; `createSnapshotImageReaders(db, finderOf, table)` scans into it.
   `snapshotImagesSchema` is `snapshotRecordSchema('snapshot_images')` plus its outbox trigger and first-wake key.
   livedesign keeps its photo blobs in `snapshot_photo_blobs` this way (its `031-photo/photo-store.md` "Retention").
+
+- **SN46 read.** `GET …/snapshots/<id>` (spec "API"; livediagram's Compare versions, Work Tracker 1637): the same caller
+  gate as every route (a token 403, anyone who may not use snapshots 404), then `getSnapshot` and `readSnapshotText`:
+  200 `SnapshotReadResponse` `{ snapshot, text }`, 404 for no such snapshot, 422 `snapshot_unreadable` when its chunks
+  are short. Read only: no generation moves, nothing is dropped for its age. `snapshotsApi(...).read(id)` returns it.

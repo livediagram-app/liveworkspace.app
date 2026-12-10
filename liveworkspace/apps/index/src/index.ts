@@ -10,6 +10,7 @@ import { drainAssistantNotices, handleAssistantRevoked } from './assistant-notic
 import { handleAccessRequests } from './access-requests';
 import { handleApproval } from './approvals';
 import { handleNewPlanForSend, handlePlanSends } from './plan-sends';
+import { handleDocumentSends } from './document-sends';
 import { handlePlanDiagramRoutes } from './plan-diagrams';
 import { handleDiagramSends, readDiagramSends } from './diagram-sends';
 import { handleKnowledgeSends, readKnowledgeSends } from './knowledge-sends';
@@ -54,6 +55,7 @@ import { handleItemShare, handleShareCode, handleShared } from './sharing';
 import { handleSpacePreviews } from './space-previews';
 import { handleSheetList, handleSheetRange } from './sheet-sources';
 import { handlePlanData } from './live-data';
+import { handlePlanRecords } from './plan-records';
 import { under } from '@liveworkspace/index-app/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
@@ -94,6 +96,8 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   kits: handleKits,
   // Send to Plan's New Plan (plan-sends.ts).
   'plan-sends': handleNewPlanForSend,
+  // Send to Slide Deck and Infographic's new document (document-sends.ts).
+  'document-sends': handleDocumentSends,
   // Send to Diagram's new diagram (diagram-sends.ts).
   'diagram-sends': handleDiagramSends,
   // Send to Knowledge Base's section (knowledge-sends.ts).
@@ -167,6 +171,8 @@ async function route(ctx: RouteContext): Promise<Response> {
     if (segments[2] === 'write-up' && segments.length === 3) return handleWriteUp(ctx, id);
     // A board's counts or a metric's rows on the person's own access, and the plan's boards for its picker (live-data.ts).
     if (segments[2] === 'plan-data' && segments.length === 3) return handlePlanData(ctx, id);
+    // A Sheet's rows or a Board's cards on the person's own access, for a shape following one (plan-records.ts).
+    if (segments[2] === 'plan-records' && segments.length === 3) return handlePlanRecords(ctx, id);
     // Approvals (approvals.ts): asked, decided, cancelled and read, a person in person only.
     if (segments[2] === 'approval') return handleApproval(ctx, id, segments.slice(3));
     // Request Access (access-requests.ts): asked, granted and declined, an account in person only.
@@ -254,11 +260,13 @@ const routeLabel = createApiRouteLabel(
     'sheet-range',
     'sheet-changed',
     'plan-data',
+    'plan-records',
     'approval',
     'decision',
     'access-requests',
     'decline',
     'plan-sends',
+    'document-sends',
     'knowledge-sends',
     'sections',
     'outline',

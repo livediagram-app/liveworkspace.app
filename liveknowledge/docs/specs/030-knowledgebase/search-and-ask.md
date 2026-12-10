@@ -48,6 +48,27 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   app's Explorer, as the person, by the token the Inbox's cross-app verbs use (the workspace token traded for
   liveknowledge's). Nothing about the routes changes: they still check the person may read the knowledgebase.
 
+### Ask from Search
+
+Owner, 2026-12-09 (Work Tracker 1646): the universal search panel's **Ask AI** mode
+([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Ask from Search": its row, Tab and Shift Tab, the
+chip, the touch screen's toggle and the keys) asks this knowledgebase's own **Ask** here, not the platform's route.
+
+- **The question is a new chat of the Ask view's conversation** (the one Ask keeps for the person and this
+  knowledgebase), on the person's choice of AI and Answer From's labels, as a question typed in Ask is. So it is
+  answered from the knowledgebase's passages, cited, with its gaps, and it is kept with the person's chats.
+- **Found** lists what the answer cites, in the order cited: each page by its title and the headings above the
+  passage ("Page, Week One"); an item of another app as its chip names it ("Item"). Enter or a click opens a page at
+  the passage (Pages shows, the passage lit), and an item in its app at the cited place, as a source in Ask does. The
+  panel closes.
+- **Open in Ask** is the option after the finds: it closes the panel and shows the Ask view, where the same chat is,
+  to go on with. Closing the panel while the answer streams stops nothing: it goes on into the Ask view.
+- **Who may ask** is who may in Ask ("Share roles"): signed in, the knowledgebase in the cloud. Otherwise the row says
+  why: **Sign in to ask AI.**, or **No Ask in an Offline Knowledgebase: it is kept in this browser.**; offline, **Ask
+  AI needs a connection.** A refusal (no key and no built-in AI, a limit, AI credits used) shows Ask's own words for it
+  in the panel.
+- Nothing more is loaded until the first question: the conversation's code loads then.
+
 ## Ask
 
 Ask answers a question in plain words from the knowledgebase's own pages, and says where each part came from.

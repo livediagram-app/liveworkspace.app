@@ -47,6 +47,102 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "ActivityEntry": {
+    "additionalProperties": false,
+    "description": "One row of Recent: a change, or a person's saves of one page within an hour folded into one.",
+    "properties": {
+      "actor": {
+        "additionalProperties": false,
+        "description": "Who made it, by the name they had then; an agent by its own name. No person's id is sent.",
+        "properties": {
+          "agent": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "agent"
+        ],
+        "type": "object"
+      },
+      "at": {
+        "description": "When the latest of them was made (ms).",
+        "type": "number"
+      },
+      "count": {
+        "description": "How many changes the row folds (saves within the hour, edits suggested); 1 for most.",
+        "type": "number"
+      },
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/components/schemas/ActivityKind"
+      },
+      "mine": {
+        "description": "Made by the caller (an agent acting for them counts as theirs only when `agent` is false).",
+        "type": "boolean"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "description": "The page's name now, else the name it had when the change was made.",
+        "type": "string"
+      },
+      "trashed": {
+        "description": "The page is in the Trash now.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "tab",
+      "title",
+      "kind",
+      "count",
+      "at",
+      "actor",
+      "mine",
+      "trashed"
+    ],
+    "type": "object"
+  },
+  "ActivityKind": {
+    "enum": [
+      "saved",
+      "verified",
+      "suggested",
+      "approved",
+      "rejected",
+      "moved",
+      "deleted"
+    ],
+    "type": "string"
+  },
+  "ActivityResponse": {
+    "additionalProperties": false,
+    "description": "`GET activity`: newest first; `more` when older rows exist (ask again with `before` = the last row's `at`).",
+    "properties": {
+      "entries": {
+        "items": {
+          "$ref": "#/components/schemas/ActivityEntry"
+        },
+        "type": "array"
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "entries",
+      "more"
+    ],
+    "type": "object"
+  },
   "AgentPageIcon": {
     "anyOf": [
       {
@@ -4984,6 +5080,153 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "ForYouQuestion": {
+    "additionalProperties": false,
+    "properties": {
+      "asked": {
+        "type": "number"
+      },
+      "key": {
+        "type": "string"
+      },
+      "lastAt": {
+        "type": "number"
+      },
+      "question": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "question",
+      "asked",
+      "lastAt"
+    ],
+    "type": "object"
+  },
+  "ForYouReading": {
+    "additionalProperties": false,
+    "description": "A Required Reading page asked of the caller.",
+    "properties": {
+      "askedAt": {
+        "type": "number"
+      },
+      "readAt": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "askedAt"
+    ],
+    "type": "object"
+  },
+  "ForYouResponse": {
+    "additionalProperties": false,
+    "description": "`GET for-you`: what only the room knows of the caller's For You (approvals and due pages come from the page list).",
+    "properties": {
+      "questions": {
+        "description": "An Editor's or a Participant's, the five asked most; empty for a Viewer.",
+        "items": {
+          "$ref": "#/components/schemas/ForYouQuestion"
+        },
+        "type": "array"
+      },
+      "reading": {
+        "items": {
+          "$ref": "#/components/schemas/ForYouReading"
+        },
+        "type": "array"
+      },
+      "suggestions": {
+        "description": "An Editor's; empty for anyone else.",
+        "items": {
+          "$ref": "#/components/schemas/ForYouSuggestions"
+        },
+        "type": "array"
+      },
+      "watching": {
+        "items": {
+          "$ref": "#/components/schemas/ForYouWatched"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "reading",
+      "watching",
+      "suggestions",
+      "questions"
+    ],
+    "type": "object"
+  },
+  "ForYouSuggestions": {
+    "additionalProperties": false,
+    "properties": {
+      "count": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "count"
+    ],
+    "type": "object"
+  },
+  "ForYouWatched": {
+    "additionalProperties": false,
+    "description": "A watched page that others changed in the last 14 days, one a page.",
+    "properties": {
+      "actorCount": {
+        "type": "number"
+      },
+      "actors": {
+        "description": "The names of who changed it, newest first, and how many did.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "kinds": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "latestAt": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "kinds",
+      "actors",
+      "actorCount",
+      "latestAt"
+    ],
+    "type": "object"
+  },
   "FreehandElement": {
     "additionalProperties": false,
     "properties": {
@@ -7518,8 +7761,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeSettingsResponse": {
     "additionalProperties": false,
+    "description": "A PUT's answer adds `was`, the settings before it, so an agent can say what it changed (Work Tracker 1657).",
     "properties": {
       "knowledgeSettings": {
+        "$ref": "#/components/schemas/KnowledgeSettingsWire"
+      },
+      "was": {
         "$ref": "#/components/schemas/KnowledgeSettingsWire"
       }
     },

@@ -1,10 +1,15 @@
 // Each limit's illustration in the comparison's info card (liveworkspace/docs/specs/019-subscription/subscription.md
 // "What people see": each row explains itself): a 280 by 120 drawing of what the limit counts, in the brand and slate
 // ramps through classes so it follows light and dark, as the tools' explainers are drawn
-// (@liveworkspace/ui/tool-explainer-art, whose Email to Board and Walkthroughs drawings two rows reuse). One moving
+// (@liveworkspace/ui/tool-explainer-art, whose Email to Board, Subscribe to Calendar and Walkthroughs drawings three
+// rows reuse). One moving
 // part each, which stops under reduced motion with the class itself.
 import type { LimitKey } from '@liveworkspace/subscription';
-import { emailToBoardArt, walkthroughsArt } from '@liveworkspace/ui/tool-explainer-art';
+import {
+  calendarFeedArt,
+  emailToBoardArt,
+  walkthroughsArt,
+} from '@liveworkspace/ui/tool-explainer-art';
 import type { ReactNode } from 'react';
 
 const CARD = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-600';
@@ -546,6 +551,7 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   formResponsesPerMonth: formResponsesArt,
   publicRoadmaps: publicRoadmapsArt,
   publicKnowledgebases: publicKnowledgebasesArt,
+  calendarFeeds: calendarFeedArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,
   imageStorageBytes: imageStorageArt,

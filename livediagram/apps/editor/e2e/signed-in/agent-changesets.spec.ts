@@ -50,12 +50,12 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
   await setPageHidden(page, false);
   const toast = page
     .getByRole('status')
-    .filter({ hasText: 'Webber Takken changed 1 element: add payment service' });
+    .filter({ hasText: "Webber Takken's Agent changed 1 element: add payment service" });
   await expect(toast).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('agent-changeset-toast.png') });
 
   // Show frames what changed.
-  await toast.getByRole('button', { name: "Show Webber Takken's changes" }).click();
+  await toast.getByRole('button', { name: "Show Webber Takken's Agent's changes" }).click();
   await expect(page.getByText('Payment service', { exact: true })).toBeInViewport();
   // The outline goes after its reveal time; the toast stays.
   await expect(page.locator('[data-reveal-id="payments"]')).toHaveCount(0, { timeout: 5_000 });
@@ -78,7 +78,7 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
   await expect(page.getByText('Payment service', { exact: true })).toBeVisible();
 
   // The toast's Undo reverts the changeset, for the person and in storage.
-  await toast.getByRole('button', { name: "Undo Webber Takken's changes" }).click();
+  await toast.getByRole('button', { name: "Undo Webber Takken's Agent's changes" }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Undid .+ change/ })).toBeVisible();
   await expect(page.getByText('Payment service', { exact: true })).toHaveCount(0);
   await expect.poll(() => storedIds(page, s), { timeout: 10_000 }).toEqual(['api']);

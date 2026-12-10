@@ -38,6 +38,14 @@ describe('ProBadge', () => {
     expect(badge.querySelector('svg')).not.toBeNull();
   });
 
+  it('mark may be round, to sit on another shape’s corner', () => {
+    render(<ProBadge form="mark" size="sm" round decorative />);
+    const badge = document.querySelector('[data-pro-badge="mark"]')!;
+    expect(badge.getAttribute('aria-hidden')).toBe('true');
+    expect(badge.classList).toContain('rounded-full');
+    expect(badge.classList).not.toContain('rounded-[5px]');
+  });
+
   it('on an ink ground the pair is the dark one whatever the appearance', () => {
     render(<ProBadge ground="ink" label="Pro" />);
     const badge = screen.getByRole('img', { name: 'Pro' });

@@ -25,6 +25,7 @@
   "dependencies": {
     "@jsquash/webp": "1.5.0",
     "@livedocuments/api-schema": "workspace:*",
+    "@livedocuments/diagram-lint": "workspace:*",
     "@livedocuments/document": "workspace:*",
     "@livedocuments/document-views": "workspace:*",
     "@livedocuments/edit-operations": "workspace:*",

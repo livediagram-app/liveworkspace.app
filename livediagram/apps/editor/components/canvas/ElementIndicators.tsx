@@ -34,6 +34,7 @@ import {
 } from './indicator-items';
 import { SENT_CARD_GLYPHS } from '@liveworkspace/workbench/components/send-to-plan/sent-card-indicator';
 import { SENT_KNOWLEDGE_GLYPHS } from '@liveworkspace/workbench/components/send-to-knowledge/sent-knowledge-indicator';
+import { DATA_LINK_GLYPHS } from '@/components/data-links/data-link-indicator';
 
 // A corner this round or rounder gets a fully round pip; sharper ones a softly squared pip.
 const ROUND_PIP_FROM_PX = 10;
@@ -60,6 +61,8 @@ const GLYPHS: Record<IndicatorKind, typeof NoteIcon> = {
   ...SENT_CARD_GLYPHS,
   // A section Send to Knowledge Base wrote from it (liveworkspace/docs/specs/004-index/send-to-knowledge.md).
   ...SENT_KNOWLEDGE_GLYPHS,
+  // A shape following a plan's row or card (docs/specs/009-elements/data-links.md): a table, a lock without access.
+  ...DATA_LINK_GLYPHS,
 };
 
 export function ElementIndicators({

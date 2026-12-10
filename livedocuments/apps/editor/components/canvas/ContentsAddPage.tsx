@@ -4,15 +4,17 @@
 // (PageContentsPanel, PageContentsSidebar) end on, the canvas's + after the last page
 // (AddPageButton) as a wide button: it adds another page like the last (its tooltip says what:
 // "Add Slide"), always of the tab's kind ("One kind a tab"). At the page limit it is
-// disabled, a Tooltip naming the limit. Describe a Page's AI button sits right after it
+// disabled, a Tooltip naming the limit. In a deck a chevron right of it opens Add Slide's menu (ContentsAddMenu: Add
+// Slide, Add Blank Slide). Describe a Page's AI button sits right after it
 // (docs/specs/007-editor/describe-a-page.md "The button"); docked, Contents Options (`end`) to the right of both.
-import { MAX_PAGES } from '@livedocuments/document';
+import { MAX_PAGES, pageKindOf } from '@livedocuments/document';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Tooltip } from '@livedocuments/ui';
 import type { ReactNode } from 'react';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { PageContents } from '@/hooks/ui/usePageContents';
 import { addAnotherLabel, addPageLabel } from '@/lib/add-page-labels';
+import { ContentsAddMenu } from './ContentsAddMenu';
 import { DescribePageButton } from './describe-page/DescribePageButton';
 
 const AddIcon = lucideGlyph(lucidePlus, 16);
@@ -47,10 +49,12 @@ export function ContentsAddPage({
   const another = lastPage ? addAnotherLabel(lastPage) : 'Add Page';
   const limit = `A tab holds up to ${MAX_PAGES} pages`;
   const short = addPageLabel(lastPage);
+  // A deck's Add Slide has a menu: Add Slide laid out, or Add Blank Slide (pages-mode.md "A new slide's layout").
+  const slideMenu = addLike && lastPage && pageKindOf(lastPage) === 'slide';
   return (
     <div className="flex items-center gap-1.5 border-t border-slate-100 p-3 dark:border-slate-800">
       <Tooltip label={full ? limit : another}>
-        {/* Reads Add Page (Add Slide, Add Card, Add Article: what it adds), with the add icon; what it adds (another page
+        {/* Reads Add Page (Add Slide, Add Card: what it adds), with the add icon; what it adds (another page
             like the last) is its tooltip. */}
         <button
           type="button"
@@ -67,6 +71,9 @@ export function ContentsAddPage({
           <span className="truncate">{short}</span>
         </button>
       </Tooltip>
+      {slideMenu ? (
+        <ContentsAddMenu disabled={full} onAdd={(opts) => (opts ? addLike(opts) : addLike())} />
+      ) : null}
       {view ? (
         <DescribePageButton
           view={view}

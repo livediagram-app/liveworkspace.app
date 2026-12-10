@@ -35,15 +35,23 @@ export function ToolbarPopover({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  // Kept inside the screen, again whenever it changes size (the AI menu turning into its wider card).
   useLayoutEffect(() => {
-    const el = document.querySelector(`[data-page-toolbar] [data-anchor="${anchor}"]`);
-    if (!el) return;
-    const a = el.getBoundingClientRect();
-    const w = box.current?.offsetWidth ?? width ?? 200;
-    setPos({
-      left: Math.max(8, Math.min(a.left, window.innerWidth - w - 8)),
-      top: a.bottom + 6,
-    });
+    const place = () => {
+      const el = document.querySelector(`[data-page-toolbar] [data-anchor="${anchor}"]`);
+      if (!el) return;
+      const a = el.getBoundingClientRect();
+      const w = box.current?.offsetWidth ?? width ?? 200;
+      const left = Math.max(8, Math.min(a.left, window.innerWidth - w - 8));
+      const top = a.bottom + 6;
+      setPos((was) => (was && was.left === left && was.top === top ? was : { left, top }));
+    };
+    place();
+    const own = box.current;
+    const observer =
+      own && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
+    if (own) observer?.observe(own);
+    return () => observer?.disconnect();
   }, [anchor, width]);
   useClickOutside(box, () => onClose(), true, '[data-page-toolbar]');
   useEscape(() => onClose(), { capture: true, stopPropagation: true });

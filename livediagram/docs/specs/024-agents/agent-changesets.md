@@ -189,7 +189,13 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
   (each changed since) and writes nothing.
 - The history is `GET /api/documents/:id/changesets`, one changeset's `GET`, the CLI's `changeset ls` and
   `changeset show`, and the MCP's `list_changes`; the MCP reverts with `revert_change`
-  ([Export, history and import for agents](mcp-export-history-import.md)). The editor has no history surface.
+  ([Export, history and import for agents](mcp-export-history-import.md)). In the editor, the changes are pinned on
+  History's rail, each with **Compare** ([Compare versions](../013-workspace/compare-versions.md)), whose Revert This
+  Change is this revert.
+- `GET /api/documents/:id/changesets/:changesetId/before` answers the changeset's tab as its revert would leave it,
+  written nowhere (`{ changeset, tab, kept }`, `planRevert` on the stored tab, redacted as a tab read is): Compare
+  Versions' "Before a change". It is a read: anyone who may read the tab may ask, a tab-scoped link only for its own
+  tab's changesets (404 otherwise).
 
 ## In the editor
 
@@ -204,7 +210,7 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
 - What the changeset did shows where it landed exactly as a person's edit does
   ([peer activity](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
   lands"), in the author's colour, one cycle of at most 1.5 s, never a scale: an element it added fades in with a
-  ring and the author's name tag, one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
+  ring and a name tag naming the agent ("Webber's Agent", as its presence row does, in the owner's colour), one it changed pulses the ring once, one it removed leaves a fading dashed ghost.
   The kinds come from its element ops (a relay too large to carry them marks each touched element as changed). A
   change out of view puts the author's chip on the canvas edge, which pans there. Off the canvas the same marks
   apply: liveplanner's cards and sheet cells, and the article paragraphs of livedocuments and liveknowledge. A burst
@@ -216,11 +222,10 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
   no one-click Undo. It raises the toast when it
   landed on another tab, when the page was hidden or in the background, or when it came in a catch-up: the room's
   replay after a reconnect, or the join check's re-read of changes made since the page loaded.
-- A toast names the person and the change: "Webber changed 3 elements: add payment service · Show · Undo" (the
+- A toast names the agent and the change: "Webber's Agent changed 3 elements: add payment service · Show · Undo" (the
   summary of the latest changeset in it, when it has one; adds and removals count as changed). **Show** brings the
   touched elements into view; **Undo** reverts. Changesets from one token within `CHANGESET_TOAST_COALESCE_MS`
-  share a toast, and Undo on it reverts each, newest first. After Undo it reads "Undid Webber's change", or
-  "Undid Webber's change, 2 kept because they changed since". Undo is offered only to a session that may edit (the revert's own rule, above): a Viewer
+  share a toast, and Undo on it reverts each, newest first. After Undo it reads "Undid Webber's Agent's change", or "Undid Webber's Agent's change, 2 kept because they changed since". Undo is offered only to a session that may edit (the revert's own rule, above): a Viewer
   or a Participant sees Show alone, since the api would refuse the revert.
 - The toast stays up for the answer time ([Toasts](../004-interface-design/toasts.md#timing), 10 seconds, paused
   while hovered or focused), or until dismissed; a newer burst from the same token replaces it. It is an information toast, so

@@ -581,12 +581,24 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 401, 403, 404, 409, 410, 413],
   },
   {
+    method: 'GET',
+    path: '/documents/{id}/changesets/{changesetId}/before',
+    segment: 'documents',
+    tag: 'Changesets',
+    summary:
+      "The changeset's tab as it was before it landed, for Compare Versions: worked out from the revert's own plan, redacted as a tab read is for you. Anyone who may read that tab; a tab-scoped link only for its own tab's changesets.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    responseSchema: { type: 'object' },
+    statuses: [200, 401, 404, 410],
+  },
+  {
     method: 'POST',
     path: '/documents/{id}/tabs/{tabId}/ai-draw',
     segment: 'documents',
     tag: 'Changesets',
     summary:
-      'Draw with AI, plan: a prompt (up to 1,000 characters), the selection (element ids) and the last few turns, answered with a draft the quality gate passed (its operations, base, preview tab, touched ids and Changes lines) or the AI’s words when there was nothing to change. Writes nothing. Runs on the caller’s own AI key, or their team’s, else on built-in AI, as Ask AI does; with Pro on and built-in AI a draft spends 2 AI credits. An Editor signed in only; an API token is refused.',
+      'Draw with AI, plan: a prompt (up to 1,000 characters), the selection (element ids) and the last few turns, answered with a draft the quality gate passed (its operations, base, preview tab, touched ids and Changes lines, and for a new drawing a short title the editor names a still-untitled canvas and tab with) or the AI’s words when there was nothing to change. Writes nothing. Runs on the caller’s own AI key, or their team’s, else on built-in AI, as Ask AI does; with Pro on and built-in AI a draft spends 2 AI credits. An Editor signed in only; an API token is refused.',
     auth: 'clerk',
     requestSchema: { type: 'object' },
     responseSchema: { type: 'object' },

@@ -18,6 +18,11 @@ describe('PageTitleBar', () => {
     expect(bar.querySelectorAll('[data-page-title-bar-divider]')).toHaveLength(1);
   });
 
+  it("takes the editor's word for the page as its name", () => {
+    render(<PageTitleBar label="Slide" groups={[[<button key="a">A</button>]]} />);
+    expect(screen.getByRole('toolbar', { name: 'Slide' })).toBeTruthy();
+  });
+
   it('renders nothing with nothing to show', () => {
     render(<PageTitleBar groups={[[null, false], []]} />);
     expect(screen.queryByRole('toolbar')).toBeNull();

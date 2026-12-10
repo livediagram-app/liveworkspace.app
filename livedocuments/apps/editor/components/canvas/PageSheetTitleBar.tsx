@@ -11,7 +11,12 @@
 
 import { memo, type CSSProperties } from 'react';
 import { PageTitleBar } from '@liveworkspace/workbench/components/canvas/PageTitleBar';
-import { sameArticleValue, type ArticleStyle, type LaidOutPage } from '@livedocuments/document';
+import {
+  pageNoun,
+  sameArticleValue,
+  type ArticleStyle,
+  type LaidOutPage,
+} from '@livedocuments/document';
 import type { PageDeckControls, PageEdits } from '@/hooks/editor/usePagesMode';
 import { openTabStyleFrom } from '@/lib/tab-style-opener';
 import { appearanceRows, PageAppearanceButton } from './PageAppearanceButton';
@@ -112,6 +117,8 @@ function PageSheetTitleBarView({
       <QuickStyleBarSlot pageId={id} named={labelled} />
       <PageTitleBar
         keepArticleActive
+        // The tab's kind word (pages-mode.md "Words for a page").
+        label={pageNoun(page.kind)}
         groups={[
           [
             // On a phone the looks gather under Appearance, their own controls mounted headless.

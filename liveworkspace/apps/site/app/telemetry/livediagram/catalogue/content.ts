@@ -104,6 +104,16 @@ export const LIVE_STATUS_BINDINGS = chart(
   { types: ['LiveStatus'], actionIn: ['Cleared'] },
 );
 
+// Data-linked shapes (livediagram/docs/specs/009-elements/data-links.md "Telemetry"): shapes linked to a plan's rows
+// or cards, their rules saved, or the link removed. Never a plan, field or value.
+export const DATA_LINKS = chart(
+  'Element',
+  'Linked',
+  'Data Links',
+  'Shapes linked to a row or card of a plan so their colours, label and badge follow it, their rules saved, or the link removed.',
+  { types: ['DataLink', 'DataRules'], actionIn: ['Changed', 'Cleared'] },
+);
+
 export const TABS_CLEARED = chart(
   'Tab',
   'Cleared',
@@ -648,7 +658,13 @@ export const ELEMENTS_CHANGED = chart(
   'Elements Changed',
   'Restyled or edited: colour, text, arrow ends, size, presets, the format painter and more.',
   // An entity's fields and a relationship's cardinality are Data Models'.
-  { typeIn: (t) => !LIVE_DATA_TYPES.includes(t ?? '') && !DATA_MODEL_CHANGED.includes(t ?? '') },
+  // Data Rules saves are Data Links'.
+  {
+    typeIn: (t) =>
+      !LIVE_DATA_TYPES.includes(t ?? '') &&
+      !DATA_MODEL_CHANGED.includes(t ?? '') &&
+      t !== 'DataRules',
+  },
 );
 
 export const ELEMENTS_DELETED = chart(
@@ -797,6 +813,7 @@ export const ELEMENT_EDITING: MetricStack = {
     LINKS_ADDED,
     LINKS_REMOVED,
     LIVE_STATUS_BINDINGS,
+    DATA_LINKS,
   ],
   seeAlso: { tab: 'editing', label: 'See Each Formatting Control on the Editing Tab' },
 };

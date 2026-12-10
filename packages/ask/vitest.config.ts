@@ -20,6 +20,8 @@ export default defineProject({
         'src/ui/ai-turns.ts',
         'src/ui/ai-turn-views.ts',
         'src/ui/*.tsx',
+        'src/search/index.ts',
+        'src/search/*.tsx',
       ],
       thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
     },

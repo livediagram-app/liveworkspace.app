@@ -21,6 +21,7 @@ import {
   turnOffCalendarFeed,
   turnOffMyWorkCalendarFeed,
 } from './calendar-feed-client';
+import { CalendarFeedNeedsProError } from './calendar-feed-pro';
 
 const SCOPE = { ownerId: 'user_1', projectId: 'p 1' };
 const OPTIONS = { typeIds: ['bug'], mine: true, includeDone: false };
@@ -87,5 +88,26 @@ describe('the My Work feed client', () => {
       [MINE, 'DELETE'],
     ]);
     expect(core.apiHeaders).toHaveBeenCalledWith('user_1', { share: null, body: false });
+  });
+
+  it('throws the api’s refusal on a tier without calendar feeds, for the plan’s feed and My Work', async () => {
+    const refused = () =>
+      Response.json(
+        { error: 'calendar_feed_needs_pro', limit: 'calendarFeeds', owner: 'p:user_1' },
+        { status: 403 },
+      );
+    core.apiFetch.mockResolvedValueOnce(refused());
+    await expect(issueCalendarFeed(SCOPE, OPTIONS)).rejects.toBeInstanceOf(
+      CalendarFeedNeedsProError,
+    );
+    core.apiFetch.mockResolvedValueOnce(refused());
+    await expect(issueMyWorkCalendarFeed('user_1')).rejects.toMatchObject({ owner: 'p:user_1' });
+    // Any other 403 is the api's ordinary error.
+    core.apiFetch.mockResolvedValueOnce(
+      Response.json({ error: 'calendar_feed_needs_member' }, { status: 403 }),
+    );
+    await expect(issueCalendarFeed(SCOPE, OPTIONS)).rejects.not.toBeInstanceOf(
+      CalendarFeedNeedsProError,
+    );
   });
 });

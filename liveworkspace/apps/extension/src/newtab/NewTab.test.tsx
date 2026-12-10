@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, type Mock } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { readSettings, writeSettings } from '../shared/settings';
 import type { ItemView } from '../shared/types';
 import { resetChrome } from '../test/setup';
@@ -29,6 +29,11 @@ function answer(values: Record<string, unknown>) {
   });
 }
 
+// Customise is a lazy chunk, fetched and (under coverage) instrumented at the first press: on a busy runner that took
+// longer than the one second a find waits, so the dialog was not there yet. Fetched here once, the press only resolves it.
+beforeAll(async () => {
+  await import('./Customise');
+}, 60_000);
 beforeEach(() => {
   resetChrome();
   localStorage.clear();
@@ -245,7 +250,7 @@ describe('the new tab', () => {
     answer({ session: { signedIn: false } });
     render(<NewTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Customise' }));
-    const panel = await screen.findByRole('dialog', { name: 'Customise' });
+    const panel = await screen.findByRole('dialog', { name: 'Customise' }, { timeout: 5_000 });
     await act(async () => fireEvent.click(within(panel).getByRole('radio', { name: /Blueprint/ })));
     await act(async () =>
       fireEvent.click(within(panel).getByRole('button', { name: 'Move Recent to Side' })),

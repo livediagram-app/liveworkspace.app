@@ -106,6 +106,7 @@ export function useSnapshotsExtras(door: SnapshotsDoor, now = Date.now): History
               await state.remove(snapshot.id);
               setConfirm(null);
             }}
+            onCompare={door.compare ? () => door.compare!(snapshot) : undefined}
           />
         </div>
       </li>

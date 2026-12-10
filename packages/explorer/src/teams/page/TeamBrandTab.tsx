@@ -1,0 +1,39 @@
+'use client';
+
+// A team's Brand tab (liveworkspace/docs/specs/004-index/one-explorer.md "The Brand tab", 003-accounts/brand-kit.md):
+// the team's kit in the shared editor, which its admins change and every member sees, read only when the tab opens.
+import { useMemo } from 'react';
+import { BrandKitView, type BrandKitSource } from '@liveworkspace/settings-ui/brand-kit';
+import type { TeamResult, TeamsHost } from '../../data/teams';
+
+// The teams host's answer in the shape the editor reads; the status rides the error code alone.
+const asSettings = <T,>(result: TeamResult<T>) =>
+  result.ok
+    ? { ok: true as const, data: result.value }
+    : { ok: false as const, status: 0, error: result.error };
+
+export function TeamBrandTab({
+  teamId,
+  teamName,
+  host,
+}: {
+  teamId: string;
+  teamName: string;
+  host: TeamsHost;
+}) {
+  const source = useMemo<BrandKitSource | null>(() => {
+    const { brandKit, saveBrandKit } = host;
+    if (!brandKit || !saveBrandKit) return null;
+    return {
+      read: async () => asSettings(await brandKit(teamId)),
+      save: async (kit) => asSettings(await saveBrandKit(teamId, kit)),
+    };
+  }, [host, teamId]);
+  const team = useMemo(() => ({ name: teamName }), [teamName]);
+  if (!source) return null;
+  return (
+    <div data-team-brand={teamId}>
+      <BrandKitView source={source} team={team} />
+    </div>
+  );
+}

@@ -2725,6 +2725,9 @@ importers:
       '@livedocuments/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
+      '@livedocuments/diagram-lint':
+        specifier: workspace:*
+        version: link:../../packages/diagram-lint
       '@livedocuments/document':
         specifier: workspace:*
         version: link:../../packages/document
@@ -7921,6 +7924,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/ask':
+        specifier: workspace:*
+        version: link:../../../packages/ask
       '@liveworkspace/attribution':
         specifier: workspace:*
         version: link:../../../packages/attribution
@@ -9387,6 +9393,9 @@ importers:
       '@liveworkspace/settings':
         specifier: workspace:^
         version: link:../settings
+      '@liveworkspace/settings-ui':
+        specifier: workspace:*
+        version: link:../settings-ui
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../sites
@@ -10056,6 +10065,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../media
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../settings

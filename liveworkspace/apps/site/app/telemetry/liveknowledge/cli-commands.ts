@@ -19,6 +19,11 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   },
   { type: 'Restore', command: 'restore', what: 'bringing a page back from the page Trash' },
   {
+    type: 'AiEditing',
+    command: 'ai-editing',
+    what: 'setting what agents may change in a knowledgebase, when its person asks',
+  },
+  {
     type: 'Approval',
     command: 'approval',
     what: 'asking for a page to be approved, or taking the request back',

@@ -108,15 +108,20 @@ describe('useChangesetFeed', () => {
     // Revealed as a person's add is, in the author's name and colour (peer-activity.md "Whose changes").
     await vi.waitFor(() =>
       expect(result.current.reveals.getSnapshot()).toMatchObject([
-        { source: 'peer', name: 'Webber', color: '#0ea5e9', items: [{ id: 'n', kind: 'added' }] },
+        {
+          source: 'peer',
+          name: "Webber's Agent",
+          color: '#0ea5e9',
+          items: [{ id: 'n', kind: 'added' }],
+        },
       ]),
     );
     expect(lastToast()).toMatchObject({
       key: 'abcabcabcabc',
-      message: 'Webber changed 1 element: add payment service',
+      message: "Webber's Agent changed 1 element: add payment service",
       actions: [
-        { label: 'Show', ariaLabel: "Show Webber's changes" },
-        { label: 'Undo', ariaLabel: "Undo Webber's changes" },
+        { label: 'Show', ariaLabel: "Show Webber's Agent's changes" },
+        { label: 'Undo', ariaLabel: "Undo Webber's Agent's changes" },
       ],
     });
   });
@@ -166,7 +171,7 @@ describe('useChangesetFeed', () => {
     const { result, press, lastToast } = setup();
     act(() => result.current.receiveChangeset(op()));
     act(() => result.current.receiveChangeset(op({ id: 'cs_0000000002', rev: 3, prevRev: 2 })));
-    expect(lastToast().message).toBe('Webber changed 2 elements: add payment service');
+    expect(lastToast().message).toBe("Webber's Agent changed 2 elements: add payment service");
     await press('Undo');
     expect(apiRevertChangeset.mock.calls.map((c) => c[2])).toEqual([
       'cs_0000000002',
@@ -174,7 +179,7 @@ describe('useChangesetFeed', () => {
     ]);
     expect(lastToast()).toEqual({
       key: 'abcabcabcabc',
-      message: "Undid Webber's change",
+      message: "Undid Webber's Agent's change",
       actions: [],
     });
   });
@@ -205,7 +210,7 @@ describe('useChangesetFeed', () => {
     const { result, press, toast, lastToast } = setup();
     act(() => result.current.receiveChangeset(op()));
     await press('Undo');
-    expect(toast.error).toHaveBeenCalledWith("Could not undo Webber's change");
+    expect(toast.error).toHaveBeenCalledWith("Could not undo Webber's Agent's change");
     expect(warn).toHaveBeenCalledWith('[changeset] undo-failed', { status: 409 });
     expect(lastToast().actions.every((a) => !a.disabled)).toBe(true);
     warn.mockRestore();
@@ -222,6 +227,8 @@ describe('useChangesetFeed on joining the room', () => {
         tabId,
         rev,
         author: { name: 'Webber', color: '#0ea5e9' },
+        // Written through a token: named as the agent (agent-presence.md "Attribution").
+        agent: true,
         summary: 'add payment service',
         counts: { added: 1, changed: 0, removed: 0 },
         revertOf: null,
@@ -235,8 +242,8 @@ describe('useChangesetFeed on joining the room', () => {
     await act(async () => result.current.checkSinceLoad());
     // Nobody saw it land: its toast, with Undo alone (what it touched is not known).
     expect(lastToast()).toMatchObject({
-      key: 'catch-up:Webber',
-      message: 'Webber changed 1 element: add payment service',
+      key: "catch-up:Webber's Agent",
+      message: "Webber's Agent changed 1 element: add payment service",
     });
     expect(lastToast().actions.map((a) => a.label)).toEqual(['Undo']);
     expect(apiListChangesets).toHaveBeenCalledWith('me', 'd1', null);

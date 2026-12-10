@@ -27,6 +27,7 @@ import {
   calendarFeedScopeFor,
   type CalendarFeedScope,
 } from '@/components/calendar-feed/calendar-feed-gate';
+import { planFeedOwner } from '@/components/calendar-feed/calendar-feed-included';
 import { roadmapScopeFor, type RoadmapScope } from '@/components/roadmap/roadmap-gate';
 import type { useEditorContext } from './EditorContext';
 
@@ -116,7 +117,11 @@ export function useEditorCalendarFeed(ctx: EditorContextValue, isOffline: boolea
     ctx.syncToCloud,
     input,
   );
-  return { calendarFeedScope, calendarFeedGate };
+  // Whose tier the feed follows (calendar-feed.md "Tiers"): the plan's team, else the person (a plan's owner).
+  const calendarFeedOwner = calendarFeedScope
+    ? planFeedOwner(ctx.projectTeamId ?? null, ctx.accountUserId ?? null)
+    : null;
+  return { calendarFeedScope, calendarFeedGate, calendarFeedOwner };
 }
 
 // Publish Roadmap's scope (docs/specs/026-plan/public-roadmap.md "Who may publish"): the plan's owner or a team

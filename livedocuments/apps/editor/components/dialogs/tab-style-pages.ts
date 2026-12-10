@@ -8,6 +8,7 @@ import type { TabLook } from '@/lib/tab-looks';
 import { createContext, useContext } from 'react';
 import type { Page, PageBackground, PageDesign, PageKind } from '@livedocuments/document';
 import type { PageDesignDoor } from './page-design/page-design-door';
+import type { BrandDoor } from './page-design/brand-door';
 
 export type TabStylePages = {
   // The kind of the page someone is on; null on a tab with no pages yet.
@@ -27,6 +28,8 @@ export type TabStylePages = {
   // Page Design's Background layer (docs/specs/011-theme/canvas-and-theme-dialog.md "Page Design"): the page someone
   // is on, as stored, and its setters; undefined while the dialog has no pages to style.
   background?: PageBackgroundDoor;
+  // The Brand card's door (docs/specs/011-theme/brand-kit.md "The Brand card"): undefined while nothing can be styled.
+  brand?: BrandDoor;
 };
 
 export type PageBackgroundDoor = {

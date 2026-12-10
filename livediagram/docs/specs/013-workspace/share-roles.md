@@ -18,7 +18,7 @@ Participant level is the middle: take part in the board, never reshape it.
 
 | Level           | Wire name     | May                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Viewer**      | `view`        | Look only: open and read every tab it admits; pan, zoom, point, use the laser and spotlight, follow and be followed, appear in the presence stack, present on their own screen, export. Writes nothing: no comment, poll answer, Q&A note or upvote, vote, answer or reaction.                                                                                            |
+| **Viewer**      | `view`        | Look only: open and read every tab it admits; pan, zoom, point, use the laser and spotlight, follow and be followed, appear in the presence stack, present on their own screen, export, compare versions of a tab ([Compare versions](compare-versions.md)). Writes nothing: no comment, poll answer, Q&A note or upvote, vote, answer or reaction.                       |
 | **Participant** | `participate` | All of Viewer; comment, reply, resolve and reopen; answer live polls; add to and upvote on Q&A boards; react; take part in session tools; add, write and arrange stickies and text; place images and swap their pictures; grow mind maps; write on any element but a Behaviour, a table's cells included (see [What a Participant changes](#what-a-participant-changes)). |
 | **Editor**      | `edit`        | All of Participant; change anything on the drawing, its tabs, its modes and its tools' configuration; hold the facilitator baton.                                                                                                                                                                                                                                         |
 
@@ -75,6 +75,9 @@ A Participant changes the board's **content**, never its **shape**.
 - **The server is the rule.** A Participant's content changes travel as element changes the server applies one by
   one against the stored tab: a permitted change lands, a forbidden field is left as stored, a forbidden add or
   delete is refused. A stale screen therefore never writes an old copy of the board over a newer one.
+- **Data links are an Editor's.** A shape's `dataLink` ([Data-linked shapes](../009-elements/data-links.md#who-may)),
+  like a Live Status address, is kept as stored on a Participant's update and dropped from its add. A Participant or
+  Viewer sees a linked shape's colours, and its values only when they can open the plan themselves.
 - **Undo** takes back the Participant's own steps; an undo that would make a forbidden change is refused like any
   other.
 - **A chord the role may not run stays the canvas's.** A Viewer's or Participant's Cmd/Ctrl+A, +D, +Shift+L and the

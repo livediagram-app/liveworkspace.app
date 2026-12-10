@@ -25,6 +25,7 @@ import {
 import type { CommandSearchItem } from '@/lib/search';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { openCompare } from '@/components/compare/compare-store';
 
 // What the catalogue is built with: which commands exist, and their words, depend on the context
 // alone, never on the handlers, so the searchable list needs none.
@@ -61,6 +62,8 @@ const INERT_HANDLERS: CommandHandlers = {
   openShortcuts: noop,
   setTool: noop,
   openPhotoImport: noop,
+  // Optional in the handlers, but the catalogue lists Compare Versions only where one is given.
+  openCompare: noop,
 };
 
 // `open`: the search is showing. Only then does the catalogue follow the selection, so a closed search
@@ -123,6 +126,8 @@ export function useEditorCommands(open: boolean): {
     canvasTool,
     setCanvasTool,
     workbenchMode,
+    embedMode,
+    sessionCommunity,
   } = ctx;
 
   // Offline documents (docs/specs/006-document/offline-mode.md) have nothing on the server to share, so the
@@ -154,6 +159,9 @@ export function useEditorCommands(open: boolean): {
   const canvasEmpty = activeTab.elements.length === 0;
   const tabHasSteps = activeTab.elements.some((el) => el.type === 'shape' && el.shape === 'step');
   const tabLocked = activeTab.locked === true;
+  // Compare Versions (docs/specs/013-workspace/compare-versions.md "Where it opens"): a stored canvas, read in full.
+  const canCompare =
+    !!documentId && !isOffline && !embedMode && !workbenchMode && sessionCommunity === null;
   const cmdCtx = useMemo<CommandContext>(
     () => ({
       isReadOnly,
@@ -180,6 +188,7 @@ export function useEditorCommands(open: boolean): {
       whiteboard,
       tabLocked,
       photoImportAvailable,
+      canCompare,
     }),
     [
       isReadOnly,
@@ -203,6 +212,7 @@ export function useEditorCommands(open: boolean): {
       whiteboard,
       tabLocked,
       photoImportAvailable,
+      canCompare,
     ],
   );
 
@@ -263,6 +273,7 @@ export function useEditorCommands(open: boolean): {
     redo,
     toggleZen: toggleZenMode,
     openPhotoImport,
+    openCompare: () => openCompare({ tabId: activeTab.id, from: null }),
     fitToScreen,
     autoLayout: autoLayoutTab,
     autoAlign: autoAlignTab,

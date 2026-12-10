@@ -35,6 +35,7 @@ import { tabStyleOpener } from '@/lib/tab-style-opener';
 import { TabStylePreview } from './TabStylePreview';
 import { ArticleStyleRow } from './ArticleStyleRow';
 import { NewPageBackgroundPanel } from './NewPageBackgroundPanel';
+import { BrandFontsCard } from './page-design/BrandCard';
 import { PageDesignPanel } from './page-design/PageDesignPanel';
 
 // New text's size, so a text's range: a document's 24 to 72 px.
@@ -93,6 +94,9 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
     // these panels (Colours, Text, Finish), in place of the looks and Fine-tune. Page Design is no panel of its own.
     panels: ['theme', 'font', 'finish'],
     renderHome: (home) => <PageDesignPanel home={home} />,
+    // The document's brand faces lead the Text panel (docs/specs/011-theme/brand-kit.md "Pickers show the brand
+    // first").
+    renderTextLead: () => <BrandFontsCard />,
     homeHelp: <HelpArticleLink size="md" article="choosingAPageDesign" />,
     hiddenControls: [],
     renderCanvasPanel: (canvas) => <NewPageBackgroundPanel canvas={canvas} />,

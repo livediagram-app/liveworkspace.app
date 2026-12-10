@@ -3,7 +3,7 @@ import { expect, expectNoPageErrors, test } from './fixtures';
 // A finger on an article paragraph (docs/specs/007-editor/article-pages.md "On a phone", Work Tracker 978): a tap
 // puts the caret in the paragraph tapped, and what is typed next lands there, never in the Title. On a phone the
 // writing taking the caret frames its page (readPage) as the tap lands, and adding an article asks for the caret in
-// its Title (a focus request), so both are driven here: a plain tap, and a tap after Add Article. Only the real
+// its Title (a focus request), so both are driven here: a plain tap, and a tap after Add Page. Only the real
 // editor lays the writing out, hence an end-to-end test.
 test.describe('article on a phone', () => {
   test.use({
@@ -43,7 +43,7 @@ test.describe('article on a phone', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test("after Add Article puts the caret in the new article's Title, a tap on its paragraph takes it", async ({
+  test("after Add Page puts the caret in the new article's Title, a tap on its paragraph takes it", async ({
     page,
     pageErrors,
   }) => {
@@ -51,7 +51,7 @@ test.describe('article on a phone', () => {
     await page.locator('.ProseMirror p.article-body').first().waitFor({ timeout: 30_000 });
     // Off screen on a phone until the view moves to it: pressed as a script would.
     await page
-      .getByRole('button', { name: 'Add Article', exact: true })
+      .getByRole('button', { name: 'Add Page', exact: true })
       .first()
       .evaluate((b) => (b as HTMLElement).click());
     // The new article's Title has the caret (its focus request).

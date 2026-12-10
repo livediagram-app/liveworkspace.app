@@ -210,11 +210,40 @@ describe('serveSnapshots: the routes', () => {
     expect(exportFile).not.toHaveBeenCalled();
   });
 
+  // SN46: one snapshot whole, for an app's compare view; gated as every route, and read only.
+  it('reads one snapshot whole, and refuses a token, anyone else and a missing or broken one', async () => {
+    const { db, sql } = testDb();
+    const { state, door } = item('v1');
+    const taken = await serve(db, door, 'POST', ['snapshots'], { body: { name: 'Launch' } });
+    const { snapshot } = (await taken.json()) as { snapshot: { id: string } };
+    state.content = 'v2';
+    const exportFile = vi.spyOn(door, 'exportFile');
+    const read = await serve(db, door, 'GET', ['snapshots', snapshot.id]);
+    expect(read.status).toBe(200);
+    expect(await read.json()).toMatchObject({
+      snapshot: { id: snapshot.id, name: 'Launch' },
+      text: 'v1',
+    });
+    expect(exportFile).not.toHaveBeenCalled();
+    expect(await readGeneration(db, 'p1')).toBe(0);
+    const token = await serve(db, door, 'GET', ['snapshots', snapshot.id], {
+      caller: { token: true, mayUse: true, person },
+    });
+    expect(token.status).toBe(403);
+    const viewer = await serve(db, door, 'GET', ['snapshots', snapshot.id], {
+      caller: { token: false, mayUse: false, person },
+    });
+    expect(viewer.status).toBe(404);
+    expect((await serve(db, door, 'GET', ['snapshots', 's_missing'])).status).toBe(404);
+    sql.exec('DELETE FROM snapshot_chunks');
+    expect((await serve(db, door, 'GET', ['snapshots', snapshot.id])).status).toBe(422);
+  });
+
   it('answers unknown shapes and wrong methods', async () => {
     const { db } = testDb();
     const { door } = item();
     expect((await serve(db, door, 'PUT', ['snapshots'])).status).toBe(405);
-    expect((await serve(db, door, 'GET', ['snapshots', 's_x'])).status).toBe(405);
+    expect((await serve(db, door, 'PATCH', ['snapshots', 's_x'])).status).toBe(405);
     expect((await serve(db, door, 'GET', ['snapshots', 's_x', 'revert'])).status).toBe(405);
     expect((await serve(db, door, 'POST', ['snapshots', 's_x', 'other'])).status).toBe(404);
     expect((await serve(db, door, 'POST', ['snapshots', 's_x', 'revert'])).status).toBe(404);

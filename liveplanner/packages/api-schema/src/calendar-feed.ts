@@ -20,8 +20,13 @@ export type CalendarFeedType = { id: string; name: string; glyph: string; color:
 /** The person's own feed: its options, and when its link was made (a reset renews it), epoch ms. */
 export type CalendarFeedSettings = CalendarFeedOptions & { createdAt: number };
 
+/** With Pro on (docs/specs/026-plan/calendar-feed.md "Tiers"): whether the owner's tier has calendar feeds, a feed
+ *  of a tier without them being paused, and whose tier it is (`p:<accountId>` or `t:<teamId>`) for the dialog to
+ *  ask which offer to make. A guest's plan names no owner: `guest` in its place. All absent with Pro off. */
+export type CalendarFeedTier = { included?: boolean; owner?: string; guest?: true };
+
 /** GET /api/projects/:id/calendar-feed: the person's feed, or null for none, and the plan's card types. */
-export type CalendarFeedResponse = {
+export type CalendarFeedResponse = CalendarFeedTier & {
   feed: CalendarFeedSettings | null;
   types: CalendarFeedType[];
 };
@@ -38,7 +43,7 @@ export type CalendarFeedOptionsResponse = { feed: CalendarFeedSettings };
 export type MyWorkCalendarFeed = { createdAt: number };
 
 /** GET /api/my-work/calendar-feed: the person's My Work feed, or null for none. */
-export type MyWorkCalendarFeedResponse = { feed: MyWorkCalendarFeed | null };
+export type MyWorkCalendarFeedResponse = CalendarFeedTier & { feed: MyWorkCalendarFeed | null };
 
 /** POST /api/my-work/calendar-feed: the feed made (or its link reset), and its link's path
  *  (`/api/calendar/my-work/lpf_….ics`), answered this once. */
@@ -51,5 +56,12 @@ export const CALENDAR_FEED_ERRORS = [
   'calendar_feed_invalid',
   'calendar_feed_not_found',
   'calendar_feed_unavailable',
+  'calendar_feed_needs_pro',
 ] as const;
 export type CalendarFeedError = (typeof CALENDAR_FEED_ERRORS)[number];
+
+/** 403 `calendar_feed_needs_pro`: a feed made (or its link reset) on a tier without calendar feeds, with Pro on. */
+export type CalendarFeedNeedsPro = CalendarFeedTier & {
+  error: 'calendar_feed_needs_pro';
+  limit: 'calendarFeeds';
+};

@@ -13,6 +13,7 @@ import { mcpChangeThreads, mcpListThreads } from '../mcp/thread-tools';
 import { mcpChangeRules, mcpListRules } from '../mcp/rule-tools';
 import { mcpArchiveDocument, mcpUnarchiveDocument } from '../mcp/archive-tools';
 import { mcpStyleDocument } from '../mcp/style-tool';
+import { mcpSetAiEditing } from '../mcp/ai-editing-tool';
 import { listImagesOutput, listImagesShape } from '@liveworkspace/agent-verbs/mcp/image-schema';
 import { mcpDeleteImage, mcpUploadImage } from '@liveworkspace/agent-verbs/mcp/image-tools';
 import {
@@ -70,6 +71,7 @@ import {
 } from '../mcp/page-feedback-schema';
 
 export type { McpToolVerb };
+export { mcpSetAiEditing };
 export { mcpDeleteImage, mcpUploadImage };
 
 const TRUST =
@@ -171,7 +173,8 @@ export const mcpWritePage = mcpTool('write_page', {
     'Replace a page’s whole writing with Markdown, or append to it, at once and without a person’s review. ' +
     'Only for an Editor’s connection, and only as far as the knowledgebase’s AI Editing allows ' +
     '(get_context’s ai_editing and ai_editing_allows): "suggest" refuses every write, "unverified" refuses a ' +
-    'verified page or one whose review is due, "any" takes every page. Where it is refused, use suggest_edit. ' +
+    'verified page or one whose review is due, "any" takes every page. Where it is refused, use suggest_edit ' +
+    '(or, if the person asks for agents to change pages here, set_ai_editing). ' +
     'read_page first and send the whole page back, since "replace" drops what the ' +
     'Markdown leaves out.',
   inputSchema: writePageShape,
@@ -307,7 +310,8 @@ export const mcpCreateDocument = mcpTool('create_document', {
     'names an earlier page of the call by its title), or with a first page from a "template" (a kind from ' +
     'list_templates). The server tags it as made by AI (the Explorer’s Made by AI filter finds it), files it ' +
     "at the root of the user's My Work (or in their default folder, when they have set one), and returns the " +
-    'link, the folder and the pages. No page is verified. create_page adds pages to it afterwards.',
+    'link, the folder and the pages. No page is verified. create_page adds pages to it afterwards. aiEditing ' +
+    'sets how far agents may change its pages from the start, only when the person asked (as set_ai_editing).',
   inputSchema: createDocumentShape,
   outputSchema: createDocumentOutput,
 });
@@ -402,6 +406,7 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpCreateDocument,
   mcpRenameDocument,
   mcpStyleDocument,
+  mcpSetAiEditing,
   mcpShareDocument,
   mcpArchiveDocument,
   mcpUnarchiveDocument,

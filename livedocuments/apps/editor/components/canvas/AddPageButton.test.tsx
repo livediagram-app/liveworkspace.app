@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AddPageButton } from './AddPageButton';
-import { addAnotherLabel } from '@/lib/add-page-labels';
+import { addAnotherLabel, addPageLabel } from '@/lib/add-page-labels';
 
 afterEach(cleanup);
 
@@ -14,7 +14,7 @@ describe('AddPageButton', () => {
   it('sits level with the last page’s middle', () => {
     render(<AddPageButton last={page()} zoom={1} onAddLike={vi.fn()} />);
     const holder = screen
-      .getByRole('button', { name: 'Add Infographic Page' })
+      .getByRole('button', { name: 'Add Page' })
       .closest('div[style]') as HTMLElement;
     expect(holder.style.top).toBe('420px');
   });
@@ -43,8 +43,15 @@ describe('AddPageButton', () => {
 describe('addAnotherLabel', () => {
   it('names each kind', () => {
     expect(addAnotherLabel({ kind: 'slide' })).toBe('Add Slide');
-    expect(addAnotherLabel({})).toBe('Add Infographic Page');
-    expect(addAnotherLabel({ kind: 'article' })).toBe('Add Article');
+    expect(addAnotherLabel({})).toBe('Add Page');
+    expect(addAnotherLabel({ kind: 'article' })).toBe('Add Page');
     expect(addAnotherLabel({ kind: 'flashcard' })).toBe('Add Card');
+  });
+
+  // pages-mode.md "Words for a page": Contents' button reads as the + does, Add Page on a tab with no page yet.
+  it("names Contents' button in the tab's kind word", () => {
+    expect(addPageLabel({ kind: 'slide' })).toBe('Add Slide');
+    expect(addPageLabel({ kind: 'article' })).toBe('Add Page');
+    expect(addPageLabel(undefined)).toBe('Add Page');
   });
 });
