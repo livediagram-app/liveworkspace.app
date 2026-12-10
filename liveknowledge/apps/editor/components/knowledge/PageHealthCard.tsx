@@ -501,14 +501,15 @@ export function PageHealthCard({
         >
           <div data-page-state={panel} className="flex items-center gap-3.5">
             <FreshnessRing state={panel} left={freshness(trust, reviewEvery, now)} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1">
                 <p className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                   {head.title}
                 </p>
                 <HelpArticleLink article="verifying" />
               </div>
-              <p className="truncate text-xs text-slate-600 dark:text-slate-400">{head.line}</p>
+              {/* Wraps whole words rather than cutting short: a narrow rail had "Fresh for 90 more da...". */}
+              <p className="text-pretty text-xs text-slate-600 dark:text-slate-400">{head.line}</p>
             </div>
             <button
               type="button"

@@ -120,7 +120,8 @@ own.
   boring"): no card and no borders, the page's own ground under it, sections headed by small capitals as On This
   Page is. Page Health leads with the page's state beside a thin **freshness ring**, the share of the Review Period
   left, in the state's colour (green verified, amber due, an empty dashed ring for a page never verified), with one
-  line under it: "Fresh for 80 more days", "Was due 14 Jan", "Verify once it's right." The week's reads are two
+  line under it: "Fresh for 80 more days", "Was due 14 Jan", "Verify once it's right." (whole words, wrapping onto a
+  second line in a narrow rail, never cut short). The week's reads are two
   quiet figures under "Read This Week", reads not readers ("9 by People", "2 by Agents": no reader's identity is kept). The ring fills over 200 ms when it changes (the chrome motion budget), and not
   at all with reduced motion. (Redesigned 2026-11-21, "it's rubbish": the state, its line and Verify sit in a soft
   panel washed in the state's colour; a hairline under Score Breakdown (owner 2026-11-22); the facts below (Owner down to Approval) each have a glyph and fold under the state's panel as **Page Details**, closed by default like Score Breakdown (owner 2026-11-22); **Read This Week** (a panel on the theme's tint, a quiet open book drawn behind its two counts) and Created / Updated
