@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { type Tab } from '@livediagram/document';
+import { truncateName, type Tab } from '@livediagram/document';
 import { useDocumentActions } from '@/hooks/canvas/useDocumentActions';
 import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 import { track } from '@/lib/telemetry';
@@ -15,7 +15,7 @@ import { apiSaveTab } from '@/lib/api-client';
 import { documentGrant } from '@/lib/api/document-grants';
 import { getSessionSharePassword } from '@/lib/api/core';
 import { useConnectedTabActions } from '@liveworkspace/workbench/components/connect/useConnectedTabActions';
-import { createTab } from '../editor-page-helpers';
+import { createTab, patchTab } from '../editor-page-helpers';
 import { useTemplateFlow } from '../useTemplateFlow';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
@@ -209,6 +209,13 @@ export function useEditorTabs({
     setDocumentName(name);
   };
 
+  // Name a tab without a step in the person's Cmd/Ctrl+Z history, as a first label's auto-name does
+  // (useSelectionEditing): Draw with AI naming the default-named tab it drew on (docs/specs/024-agents/ai-drawing.md
+  // "Naming"). The tab-meta patch carries it to peers and the autosave.
+  const nameTabQuietly = (id: string, name: string) => {
+    tickTabs((ts) => patchTab(ts, id, { name: truncateName(name) }));
+  };
+
   // Template and identity actions. See useTemplateFlow. confirmName
   // stays in the page (also wired into useShareLinks) and is passed in.
   // The draw slice comes later in this hook, so the template flow reaches its cancel through a ref.
@@ -332,6 +339,7 @@ export function useEditorTabs({
       confirmIdentity,
       cancelIdentity,
       nameDocument,
+      nameTabQuietly,
       toggleActiveTabLock,
     },
   };

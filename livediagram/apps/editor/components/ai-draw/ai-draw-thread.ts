@@ -4,12 +4,15 @@
 // touched, which a follow-up names to the AI.
 import { createAiThreads } from '@liveworkspace/ask/ai-turns';
 import type { AiDrawDraft } from '@livediagram/api-schema';
+import type { AiDrawNames } from './ai-draw-names';
 
 export type AiDrawOutcome = {
   draft: AiDrawDraft;
   state: 'preview' | 'applying' | 'applied' | 'discarded';
   /** The changeset it was written as, for its Undo. */
   changesetId: string | null;
+  /** The canvas and tab names a written create gave, which its Undo puts back. */
+  named?: AiDrawNames;
 };
 
 const store = createAiThreads();

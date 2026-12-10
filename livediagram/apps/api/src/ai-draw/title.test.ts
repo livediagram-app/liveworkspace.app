@@ -31,7 +31,7 @@ describe('prominentLabel', () => {
       add('big', '', 900, 900),
       add('b', 'Online shop', 300, 200),
       add('c', 'Same size', 300, 200),
-      { kind: 'remove', id: 'gone' } as ElementOp,
+      { kind: 'remove', id: 'gone' },
     ];
     expect(prominentLabel(ops)).toBe('Online shop');
     expect(prominentLabel([arrow])).toBe('');

@@ -73,6 +73,7 @@ vi.mock('@/lib/telemetry', () => ({ track: (...a: string[]) => tracked.push(a.jo
 const client = vi.hoisted(() => ({ plan: vi.fn(), apply: vi.fn() }));
 vi.mock('./ai-draw-client', () => ({ planAiDraw: client.plan, applyAiDraw: client.apply }));
 const revert = vi.hoisted(() => ({ fn: vi.fn() }));
+const naming = vi.hoisted(() => ({ document: vi.fn(), tab: vi.fn() }));
 vi.mock('@/lib/api/changesets', () => ({ apiRevertChangeset: revert.fn }));
 
 import { AiDrawTool, aiDrawScope } from './AiDrawTool';
@@ -83,6 +84,8 @@ afterEach(() => {
   client.plan.mockReset();
   client.apply.mockReset();
   revert.fn.mockReset();
+  naming.document.mockReset();
+  naming.tab.mockReset();
   tracked.length = 0;
   composer.text = 'Add a retry step';
 });
@@ -115,12 +118,18 @@ function open(
     signedIn?: boolean;
     sync?: () => Promise<void>;
     selection?: string[];
+    tabName?: string;
+    documentName?: string;
   } = {},
 ) {
-  const tab: Tab = { id: 'tab-1', name: 'Tab', elements };
+  const tab: Tab = { id: 'tab-1', name: opts.tabName ?? 'Tab', elements };
   ctx.value = {
     documentId: 'doc-1',
     activeTab: tab,
+    tabs: [tab],
+    documentName: opts.documentName ?? 'Roadmap',
+    nameDocument: naming.document,
+    nameTabQuietly: naming.tab,
     can: { level: opts.level ?? 'edit' },
     isReadOnly: false,
     selfParticipant: { id: 'user_a' },
@@ -251,6 +260,52 @@ describe('the tool', () => {
     await screen.findByText('Discarded. Nothing was changed.');
     expect(tracked).toContain('UI·Declined·AiDraw');
     expect(client.apply).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a default canvas and tab after a written create, and its Undo puts the names back', async () => {
+    client.plan.mockResolvedValue(
+      planned(draft({ large: true, mode: 'create', title: 'Login Flow' })),
+    );
+    client.apply.mockResolvedValue({ changeset: { id: 'cs_3' } });
+    revert.fn.mockResolvedValue({});
+    open([], { tabName: 'Tab 1', documentName: 'Untitled canvas' });
+    fireEvent.click(screen.getByRole('button', { name: 'Describe a diagram or a change' }));
+    // A preview names nothing.
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+    expect(naming.document).not.toHaveBeenCalled();
+    await screen.findByText('Named the canvas “Login Flow”');
+    expect(screen.getByText('Named the tab “Login Flow”')).toBeTruthy();
+    expect(naming.document).toHaveBeenCalledWith('Login Flow');
+    expect(naming.tab).toHaveBeenCalledWith('tab-1', 'Login Flow');
+    // The editor's own names now read as given, so Undo puts both back.
+    (ctx.value as { documentName: string }).documentName = 'Login Flow';
+    (ctx.value as { tabs: Tab[] }).tabs = [{ id: 'tab-1', name: 'Login Flow', elements: [] }];
+    cleanup();
+    render(<AiDrawTool signedIn sync={null} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await screen.findByText('Undone');
+    expect(naming.document).toHaveBeenLastCalledWith('Untitled canvas');
+    expect(naming.tab).toHaveBeenLastCalledWith('tab-1', 'Tab 1');
+  });
+
+  it("never replaces a person's names, and an edit names nothing", async () => {
+    client.plan.mockResolvedValue(
+      planned(draft({ large: true, mode: 'create', title: 'Login Flow' })),
+    );
+    client.apply.mockResolvedValue({ changeset: { id: 'cs_4' } });
+    open([], { tabName: 'Payments', documentName: 'Roadmap' });
+    fireEvent.click(screen.getByRole('button', { name: 'Describe a diagram or a change' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+    await screen.findByRole('button', { name: 'Undo' });
+    cleanup();
+    resetAiDrawThreads();
+    client.plan.mockResolvedValue(planned(draft({ title: 'Retry Step' })));
+    open([box('a')], { tabName: 'Tab 1', documentName: 'Untitled canvas' });
+    fireEvent.click(screen.getByRole('button', { name: 'Describe a diagram or a change' }));
+    await screen.findByRole('button', { name: 'Undo' });
+    expect(naming.document).not.toHaveBeenCalled();
+    expect(naming.tab).not.toHaveBeenCalled();
+    expect(screen.queryByText(/^Named the/)).toBeNull();
   });
 
   it('replaces a waiting preview with a follow-up, asking with both prompts', async () => {
