@@ -3,13 +3,15 @@
 // token is the whole proof. In order: the method (405) and the feed's own rate (429); the token's person from the
 // index by its hash (404); their teams from accounts now; their open, dated cards from the index as that person now,
 // on plans they own or reach through a team (404 when refused, 503 when accounts or the index cannot say); then the
-// calendar, as a plan feed answers. Nothing cached, no plan room woken, the token never logged.
+// calendar, as a plan feed answers. While the person's tier has no calendar feeds (Pro on, on Free) it answers the
+// calendar paused, with no events, before their teams or cards are read. Nothing cached, no plan room woken, the token never logged.
 
 import { isAccountId, readAccountTeams } from '@liveworkspace/auth-client';
 import { IndexError, type CalendarCard } from '@liveworkspace/index-client';
 import { accountCredentials } from '../auth/accounts';
 import { answerFeed, feedGate, refuseFeed } from '../calendar/feed-answer';
 import { feedTokenHash } from '../calendar/feed-token';
+import { personFeedsTier } from '../calendar/feed-tier';
 import { myWorkEventsOf } from '../calendar/my-work-events';
 import { appBaseUrl } from '../email/client';
 import { indexAppClient, indexFor } from '../index-service';
@@ -75,6 +77,11 @@ export async function handleMyWorkFeed(
   if (personId === null) return refuseFeed('unknown_token');
   // An account only: the index never acts for a guest.
   if (!isAccountId(personId)) return refuseFeed('no_access');
+  // Paused while the person's tier has no calendar feeds (calendar-feed.md "Tiers"): an empty calendar, its name kept,
+  // and nothing else read. Their teams and cards are not asked for.
+  const tier = await personFeedsTier(env, personId);
+  if (tier && !tier.included)
+    return answerFeed(request, myWorkEventsOf([], appBaseUrl(env), now, true), 'my-work.ics');
   const cards = await cardsOf(env, personId);
   if (cards === 'unavailable') return refuseFeed('unavailable');
   if (cards === 'refused') return refuseFeed('no_access');
