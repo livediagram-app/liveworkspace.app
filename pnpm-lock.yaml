@@ -27,6 +27,8 @@ overrides:
   tar@7: ^8.1.2
   cross-spawn@7: ^7.1.0
 
+packageExtensionsChecksum: 29c1d22edc7abe137257be9463282852
+
 patchedDependencies:
   '@better-auth/oauth-provider@1.7.16':
     hash: vckmdrjq5auxkzluf5ovfr6igq
@@ -14644,6 +14646,7 @@ snapshots:
   '@huggingface/transformers@3.8.1(@types/node@26.6.11)':
     dependencies:
       '@huggingface/jinja': 0.5.10
+      onnxruntime-common: 1.21.0
       onnxruntime-node: 1.21.0
       onnxruntime-web: 1.22.0-dev.20250409-89f8206ba4
       sharp: 0.35.5(@types/node@26.6.11)
