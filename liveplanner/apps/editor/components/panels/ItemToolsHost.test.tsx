@@ -26,7 +26,7 @@ import { ItemToolsHost } from './ItemToolsHost';
 afterEach(() => rows.mockClear());
 
 const door: SnapshotsDoor = {
-  api: { list: vi.fn(), take: vi.fn(), remove: vi.fn(), revert: vi.fn() },
+  api: { list: vi.fn(), read: vi.fn(), take: vi.fn(), remove: vi.fn(), revert: vi.fn() },
   noun: 'plan',
   viewerId: 'u1',
 };
