@@ -1,6 +1,6 @@
 # AI drawing
 
-**Status: built** (Work Tracker 1635). Blueprint: [blueprints/ai-drawing.md](blueprints/ai-drawing.md).
+**Status: built** (Work Tracker 1635; naming, Work Tracker 1665). Blueprint: [blueprints/ai-drawing.md](blueprints/ai-drawing.md).
 
 **Draw with AI** is a prompt in the editor that draws a new diagram on an empty tab or into a chosen empty area, and
 changes the diagram already there in place: add a step, add error paths, rename, restyle, regroup into lanes, turn a
@@ -30,6 +30,7 @@ answers questions about a canvas and changes nothing; Draw with AI changes it.
 | **quality gate** | The lint check every draft passes before it is shown or written                                                             |
 | **repair**       | What turns a draft that fails the gate into one that passes: the engine's own fixes, then one more ask with the findings    |
 | **turn**         | One prompt and what came of it: the AI's words, the draft, and whether it was applied, discarded or undone                  |
+| **title**        | A create's short name for what it drew, from the same answer: what names the canvas and the tab while they are unnamed      |
 
 ## The tool
 
@@ -189,6 +190,34 @@ revision the draft was planned on and the fingerprint of every element it target
   moved to another tab or hidden the page meanwhile, the toast comes as for any unseen changeset.
 - **Revertable**: its Undo is the changeset revert; the history keeps it `CHANGESET_RETENTION_DAYS`.
 
+## Naming
+
+Owner, on the card: "when I draw with AI, name the diagram canvas based on the diagram automatically, and the tab". A
+create names what it lands in, as a first label does ([Document structure](../006-document/document-structure.md)
+"Auto-rename on first edit"):
+
+- **The title.** A create's answer carries a short `title` for the drawing, 2 to 5 words in Title Case ("Login Flow",
+  "Online Shop Services"), at most `AI_DRAW_TITLE_MAX` characters. It comes in the same answer as the drawing, so naming
+  asks nothing more and costs no more credits. With no title, the graph's own `title` stands in, else the label of the
+  drawing's most prominent element (the largest box it adds that has words; the first of equal ones), its words'
+  first letters raised. Never a second ask. A repair ask's answer carries its own title.
+- **What it names**, once the create is written (Accept): the canvas, while it still has a blank's default name
+  ("Untitled canvas" and the rest of the untitled names), and the tab it drew on, while that still has its default
+  name (`Tab 2`) and is not a connected tab. Each name is capped as every name is
+  ([Name length](../006-document/name-length.md)).
+- **A person's name is never replaced.** A canvas or tab with any other name keeps it, and a name a draw gave is no
+  longer a default, so a second draw on the tab leaves it. An **edit names nothing**: "make the decisions diamonds" is
+  no name for a canvas. A preview names nothing either: Discard and Try Again leave the names as they were.
+- **Through the normal renames.** The canvas's name is the header's, so the window title, the Explorer and the index
+  take it and the room tells peers, as a rename in the header does; the tab's name reaches peers as a tab rename. Like a
+  first label's naming, neither is a step of the person's own Cmd/Ctrl+Z history.
+- **Said in the turn.** The Changes box ends with a line a name: "Named the canvas “Login Flow”", "Named the tab
+  “Login Flow”".
+- **Undo** on the turn reverts the drawing and puts back each name it gave, unless someone has renamed it since (a
+  name someone chose is theirs). A changeset is one tab's elements and never carries a name, so the names ride beside
+  it, given and taken back by the editor that asked: a revert from the canvas's history by anyone else reverts the
+  drawing and leaves the names.
+
 ## Presence
 
 While a turn is drawing, the AI shows in the tab's presence stack as the person's agent ("Ana's Agent"), status
@@ -238,7 +267,8 @@ its choice are Ask's own.
   area); the prompt; the last turns.
 - Never a person's id or email, another tab, comments or answers.
 - The answer is one JSON object: `reply` (the words to show, up to 600 characters), `summary` (the changeset's, up to
-  80), and one of `graph` or `ops`. Nothing else is read. Its words are shown as text, never markup.
+  80), with a graph its `title` (up to `AI_DRAW_TITLE_MAX`, see "Naming"), and one of `graph` or `ops`. Nothing else
+  is read. Its words are shown as text, never markup.
 
 ## Refusals
 
@@ -273,6 +303,7 @@ Each in fixed words, `ai_draw_*` codes:
 | `AI_DRAW_MAX_TOKENS`          | 8000   | A key's model room for a 60-node graph; built-in AI keeps its own 2,000 |
 | `AI_DRAW_BUILT_IN_TIMEOUT_MS` | 30000  | Built-in AI answers a diagram in well under this                        |
 | `AI_DRAW_BODY_MAX`            | 32 KiB | The request is a prompt, a selection and the turns                      |
+| `AI_DRAW_TITLE_MAX`           | 40     | A title of 2 to 5 words; it fits a tab pill without a cut               |
 
 The api reads the tab from its own store, never from the request, so what is drawn on is what is stored.
 

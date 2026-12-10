@@ -36,11 +36,13 @@ Scope, by file:
 | `apps/api/src/ai-draw/measure.ts`                                                                                | `measureLayout`: crossings, border runs, lines through frames and shapes, merges; `measureAdded`        |
 | `apps/api/src/ai-draw/reroute.ts`                                                                                | `rerouteLines`, `rerouteOperations`: flagged elbows sent round by the detour router                     |
 | `apps/api/src/ai-draw/lines.ts`                                                                                  | `changeLines`: the Changes box's words                                                                  |
+| `apps/api/src/ai-draw/title.ts`                                                                                  | `drawingTitle`: a create's title, from the answer or its most prominent label                           |
 | `apps/api/src/ai-draw/plan.ts`                                                                                   | `planAiDraw`: ask, read, compile, place, gate, repair, at most three asks                               |
 | `apps/api/src/ai-draw/replay.ts`                                                                                 | Local replay of the eval's recorded answers                                                             |
 | `apps/api/src/ai-draw/eval/`                                                                                     | `cases.json` (the prompts and recorded answers), `baseline.json`, `score.ts`, the CI test, the recorder |
 | `apps/api/src/routes/ai-draw.ts`                                                                                 | `POST …/tabs/:tabId/ai-draw` (plan) and `…/ai-draw/apply` (write)                                       |
 | `apps/editor/components/ai-draw/`                                                                                | The client, the thread and outcomes, the run, the tool, the preview, the Tools row and `openAiDraw`     |
+| `apps/editor/components/ai-draw/ai-draw-names.ts`                                                                | `namesToGive`, `namesToRestore`, `namedLines`: the canvas and tab names a written create gives          |
 | `apps/editor/components/start/StartFromTemplates.tsx`                                                            | Draw with AI at the start's foot                                                                        |
 | `apps/editor/components/canvas/SelectionPopover.tsx`, `MultiSelectionToolbar.tsx`, `CanvasSelectionToolbars.tsx` | Edit with AI on the selection's bars                                                                    |
 | `packages/ask/src/ui/AiTurn.tsx`, `AiTryList.tsx` (repo root)                                                    | `working` and `extra` on a turn, `title` on the try list                                                |
@@ -79,7 +81,10 @@ changeset. A create is never special at the write: `placeGraph` turns it into `a
    `set` of `from`, `to`, `arrowStyle`, `curvePoints`, `exactStart`, `exactEnd` per rerouted line, and the whole is
    dry-applied again; when that refuses, the first result stands.
 7. The gate (below). Passing, the draft is answered: `large` when a create or `added + changed + removed >=
-AI_DRAW_PREVIEW_MIN_CHANGES`.
+AI_DRAW_PREVIEW_MIN_CHANGES`. A create's draft carries `title` = `drawingTitle(answer, elementOps)`: the answer's
+   `title`, else the graph's `title`, else the label of the largest added box with words (area, then the first),
+   `headlineCase`d, whitespace collapsed, cut at `AI_DRAW_TITLE_MAX`; left out when none has words (AD9). An edit's
+   draft has no `title`.
 8. Out of asks, the turn fails with the last problem's code: `ai_draw_unreadable`, `ai_draw_redraw` or
    `ai_draw_unclean`; a model that answered nothing at all is `ai_draw_failed`.
 
@@ -164,6 +169,14 @@ only when replay is on.
   passes `clearOf: aiDrawPanelBox(canvas)` to `fitToBounds` (lib/reveal-frame.ts: Tools' popover or the phone's drawer
   that holds `[data-ai-draw-tool]`, null while closed), and `revealFrame` fits through `fitClearOfPanel`, the Map's
   inset, so the result lands left of the panel or above the sheet.
+- Naming (spec "Naming"): `useAiDrawRun` takes `naming` (`documentName()`, `tabName(tabId)` null for a missing or
+  connected tab, `nameDocument(name)`, `nameTab(tabId, name)`). After a create's write, `namesToGive({ title,
+documentName, tabName })` names the canvas when `isUntitledName(documentName)` and the tab when its name matches
+  `^Tab \d+$`, each `truncateName(title)`, and keeps `{ from, to }` of each on the outcome (`named`); the turn's lines
+  gain `namedLines(named)`. The tool passes the context's `documentName`, `nameDocument` (the header's rename) and
+  `nameTabQuietly` (useEditorTabs: `tickTabs` + `patchTab`, so no Cmd/Ctrl+Z step, as a first label's naming, AD10).
+  The turn's Undo, once the revert answers, calls `namesToRestore(named, now)`: each name whose current value is still
+  its `to` goes back to its `from`.
 - The row's icon, and the start's entry's, is `AiDrawIcon` (Lucide `wand-sparkles`), never Ask AI's `SparkleIcon`.
 - Outcomes (`preview`, `applying`, `applied`, `discarded`, with the changeset id) live beside the shared thread
   store, keyed by tab and turn, never saved.
@@ -229,11 +242,13 @@ Telemetry as the spec's list; the site catalogue charts each (Dialogs & Panels).
 
 ## Testing
 
-- `apps/api/src/ai-draw/*.test.ts`: reader, ask, place, gate, lines, plan (repair paths, redraw, frame, kept ids).
+- `apps/api/src/ai-draw/*.test.ts`: reader, ask, place, gate, lines, title, plan (repair paths, redraw, frame, kept ids, a
+  create's title and an edit's none).
 - `apps/api/src/routes/ai-draw.test.ts`: gates, bounds, Ask's choice and credits, presence, replay, apply's mapping.
 - `apps/api/src/ai-draw/eval/eval.test.ts`: the eval in CI (below). `score.test.ts` the scoring.
 - `apps/editor/components/ai-draw/*.test.tsx`: scope words, the flows (small, large, follow-up, Try Again, Discard,
-  Undo, refusals), the client, the row.
+  Undo, refusals), the client, the row; `ai-draw-names.test.ts` the naming rules, and the flow naming a default
+  canvas and tab on Accept, leaving named ones, and putting the names back on Undo.
 
 ### The eval
 
@@ -249,5 +264,5 @@ fewer ids. `AI_DRAW_EVAL_UPDATE=1` rewrites the baseline. `ai-draw:record` re-re
 ## Constants
 
 As the spec's Limits table, in `packages/api-schema/src/ai-draw.ts`, plus `AI_DRAW_REDRAW_MIN_ELEMENTS` (4),
-`AI_DRAW_TURN_REFS_MAX` (60), `AI_DRAW_REPLY_MAX` (600), `AI_DRAW_LINES_MAX` (12) and `AI_CREDIT_COSTS.diagramDraw`
+`AI_DRAW_TURN_REFS_MAX` (60), `AI_DRAW_REPLY_MAX` (600), `AI_DRAW_TITLE_MAX` (40), `AI_DRAW_LINES_MAX` (12) and `AI_CREDIT_COSTS.diagramDraw`
 (2).
