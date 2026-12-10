@@ -286,6 +286,18 @@ alignment: 397,485 bytes (388.2 KiB), the same 23 scripts, 571 bytes over main: 
 header's class switches, 173 bytes past a budget main had kept 398 bytes under; `/` measured 219,442 bytes against main's 219,566. The budget is 390 KiB; the next addition to the
 Explorer's first load needs its own saving.
 
+**The Explorer's telemetry code loads with the first event (2026-12-10, a space's Dashboard).** The space Dashboard's
+tab, view and address code took `/explorer` past the size at which Turbopack cuts a shared chunk, so the first load
+gained a script and measured 399,359 bytes (390.0 KiB, 24 scripts) against the merge base's 398,270 (388.9 KiB, 23),
+over its 390 KiB budget. The Dashboard itself was already a `lazyPanel`. So the Explorer's telemetry
+(`lib/explorer/telemetry.ts`) no longer imports the closed list of events (`@liveworkspace/telemetry/explorer-events`,
+now its own entry) or the batching engine (`@liveworkspace/telemetry/emitter`) statically: the first event that may go
+out fetches both, an event tracked before they land waits (25 at most, the engine's own buffer) and is checked against
+the list once it does, never sent unchecked, and with the person's choice off neither is fetched. Measured with the
+site's own export: 398,453 bytes (389.1 KiB), the same 24 scripts; the first-load modules now sum to the merge base's,
+and the extra script's framing is the rest. `app/first-load-lazy.test.ts` keeps both imports dynamic. The budget stays
+at 390 KiB.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,

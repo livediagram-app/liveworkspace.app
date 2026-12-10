@@ -176,7 +176,8 @@ the app's to report, so each change is counted once.
 - **What it may send.** The Explorer's events, each with its closed set of type tokens:
   `EXPLORER_TELEMETRY_EVENTS` in `packages/telemetry/src/explorer-events.ts`, and in an app's name
   that app's settings events. The site's emitter (`apps/site/lib/explorer/telemetry.ts`) drops any
-  other Explorer event before it is kept, and the ingest takes a batch from liveworkspace.app's origin
+  other Explorer event before it is kept (the list and the batching engine load with the first event that may go
+  out, and an event tracked before they land waits to be checked, never sent unchecked), and the ingest takes a batch from liveworkspace.app's origin
   (`PLATFORM_TELEMETRY_ORIGINS`) only for these events, in an app's name (and in that app's
   vocabulary) or, for the Explorer's and a shared switch's, in its own. No app's page or Worker key can speak for
   `liveworkspace.app`.

@@ -124,3 +124,15 @@ describe('opening an item ahead in the Explorer’s first load', () => {
     expect(prefetch).toContain("import('./item-warm')");
   });
 });
+
+describe('the Explorer’s telemetry on the first load', () => {
+  it('fetches the closed list of events and the batching engine only when the first event may go out', () => {
+    const src = read('lib/explorer/telemetry.ts');
+    const imports = staticImports(src);
+    expect(imports).not.toContain('@liveworkspace/telemetry/explorer-events');
+    expect(imports).not.toContain('@liveworkspace/telemetry/emitter');
+    expect(src).toContain("import('@liveworkspace/telemetry/explorer-events')");
+    expect(src).toContain("import('@liveworkspace/telemetry/emitter')");
+    expect(src).not.toMatch(/^\s*isExplorerTelemetryEvent,$/m);
+  });
+});
