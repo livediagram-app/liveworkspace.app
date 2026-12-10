@@ -30,7 +30,9 @@ along the top, since that shape has no corner for them to sit in.
 - Each is a 14px line glyph in the element's own **text colour** at 50% opacity, so they suit any
   fill, theme or style preset. While the element is hovered they rise to 85%, and the glyph under
   the pointer to 100%.
-- Order, left to right: link, note, action, comment. The comment glyph carries its count beside it
+- Order, left to right: link, data, note, action, comment. **Data** is a shape linked to plan data
+  ([Data-linked shapes](../009-elements/data-links.md)): a table glyph, or a lock for a reader who cannot open the
+  plan; it opens the shape's row card. The comment glyph carries its count beside it
   in small bold digits. Comment sits last because it is the most frequent and most urgent: the
   far-right spot is the first one the eye finds.
 - The glyphs sit on a backing in the element's own fill, so the backing is invisible on the
