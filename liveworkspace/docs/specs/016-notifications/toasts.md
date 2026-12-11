@@ -278,7 +278,10 @@ A toast is easy to miss. Every one is also written to a list the person can open
   over the page tree beside it, in line with Edit and Zen (the owner, 2026-11-22). Its right edge stops 8px short of
   the side, so a toast never covers a button in it (liveknowledge's Describe Structure, left of Edit; Work Tracker
   1587); with less than a toast's narrowest (320px) between them, the stack stands 8px above the side instead, still
-  at the column's left. On a phone it changes nothing.
+  at the column's left. A column whose left edge runs off the screen (a page wider than a phone held sideways leaves
+  room for, its margin past the screen's edge) aligns the stack 16px in from the screen's left, and never inside a
+  notch, so a toast's start is never cut off (browser sweep, 2026-12-11: liveknowledge's "Saved" toast lost its first
+  word at 844 x 390). On a phone it changes nothing.
 - **Stacking order.** Toasts sit at the top of the stacking ladder (`--z-toast`), over dialogs, so a failure shows even
   while a dialog is open; a standing info or success toast waits, undrawn, until the dialog closes.
 - **One stack per page.** A page has one toast stack and one list: the Explorer panel inside an editor raises its
