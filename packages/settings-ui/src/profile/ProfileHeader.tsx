@@ -5,6 +5,7 @@ import { avatarFill, initials } from '@liveworkspace/account-menu/initials';
 import { presenceColour } from '@liveworkspace/settings/presence';
 import { buttonClassName, PictureDisc } from '@liveworkspace/ui';
 import { MONTH_YEAR } from '@liveworkspace/ui/date-format';
+import { ProfileBannerScene, useProfileSceneApp } from './banner-scenes';
 import { useLiveProfile } from './live-profile';
 import type { ProfileHost } from './profile-host';
 
@@ -161,10 +162,12 @@ function GuestInvitation({ guest }: { guest: AccountGuest }) {
   );
 }
 
-// The banner: a dotted canvas in the brand's tint, a collaborator's cursor faint in the corner, and the person's own
+// The banner: a dotted canvas in the brand's tint with the app's own work on it, a collaborator's cursor faint in the corner, and the person's own
 // cursor with their name tag in their colour, as others see it.
 function ProfileBanner({ name, colour }: { name: string; colour: string | null }) {
   const fill = cursorColour(name, colour);
+  // The app's own work (banner-scenes.tsx): the panel's app, liveworkspace.app's desk without one.
+  const app = useProfileSceneApp();
   return (
     <div
       aria-hidden
@@ -172,116 +175,19 @@ function ProfileBanner({ name, colour }: { name: string; colour: string | null }
       className="relative h-28 overflow-hidden rounded-t-[inherit] bg-gradient-to-br from-brand-50 via-white to-brand-100 dark:from-slate-900 dark:via-slate-900 dark:to-brand-500/25"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle,rgb(100_116_139/0.28)_1px,transparent_1px)] bg-[length:14px_14px] dark:bg-[radial-gradient(circle,rgb(148_163_184/0.18)_1px,transparent_1px)]" />
-      {/* A canvas across the whole banner, in the brand's tint: a sticky note, a small flow of cards and a decision
-          joined by dashed lines, and a collaborator at work. Sliced from the middle, so any width fills edge to edge
-          and the scene stays centred; the left end stays quiet where the avatar overlaps it. */}
+      {/* The app's own work across the whole banner, in the brand's tint, and a collaborator at work. Sliced from the
+          middle, so any width fills edge to edge and the scene stays centred; the left end stays quiet where the
+          avatar overlaps it. */}
       <svg
         viewBox="0 0 720 112"
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 h-full w-full"
       >
-        <g className="text-brand-300 dark:text-brand-500/50">
-          <g transform="rotate(-5 172 40)">
-            <rect
-              x="150"
-              y="18"
-              width="46"
-              height="42"
-              rx="3"
-              className="fill-amber-100 dark:fill-amber-400/20"
-            />
-            <rect
-              x="158"
-              y="28"
-              width="28"
-              height="4"
-              rx="2"
-              className="fill-amber-300/80 dark:fill-amber-300/40"
-            />
-            <rect
-              x="158"
-              y="37"
-              width="20"
-              height="4"
-              rx="2"
-              className="fill-amber-300/60 dark:fill-amber-300/30"
-            />
-          </g>
-          <path
-            d="M200 44c18 0 16-12 34-12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-          <rect
-            x="234"
-            y="16"
-            width="80"
-            height="40"
-            rx="8"
-            className="fill-white dark:fill-slate-800"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <rect x="246" y="28" width="46" height="5" rx="2.5" fill="currentColor" opacity="0.7" />
-          <rect x="246" y="39" width="30" height="5" rx="2.5" fill="currentColor" opacity="0.45" />
-          <path
-            d="M314 36c30 0 24 38 54 38"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-          <rect
-            x="368"
-            y="54"
-            width="80"
-            height="40"
-            rx="8"
-            className="fill-white dark:fill-slate-800"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <rect x="380" y="66" width="40" height="5" rx="2.5" fill="currentColor" opacity="0.7" />
-          <rect x="380" y="77" width="54" height="5" rx="2.5" fill="currentColor" opacity="0.45" />
-          <path
-            d="M448 74c26 0 22-34 46-34"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-          <rect
-            x="497"
-            y="23"
-            width="34"
-            height="34"
-            rx="5"
-            transform="rotate(45 514 40)"
-            className="fill-brand-50 dark:fill-slate-800"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M538 40c22 0 20 30 42 30"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-          <rect
-            x="580"
-            y="50"
-            width="86"
-            height="40"
-            rx="8"
-            className="fill-white dark:fill-slate-800"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <rect x="592" y="62" width="50" height="5" rx="2.5" fill="currentColor" opacity="0.7" />
-          <rect x="592" y="73" width="34" height="5" rx="2.5" fill="currentColor" opacity="0.45" />
+        <g
+          data-profile-scene={app ?? 'liveworkspace'}
+          className="text-brand-300 dark:text-brand-500/50"
+        >
+          <ProfileBannerScene app={app} />
         </g>
         {/* A collaborator, faint. */}
         <path

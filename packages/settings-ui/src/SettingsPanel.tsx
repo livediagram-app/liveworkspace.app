@@ -5,6 +5,7 @@ import type { HeroArt } from '@liveworkspace/ui/dialog-hero';
 import type { CatalogueBinding, StoredValue } from '@liveworkspace/settings/catalogue';
 import type { AccountHost, CatalogueSettingsViewProps } from './CatalogueSettingsView';
 import type { SettingsCategory } from './model';
+import { ProfileSceneProvider } from './profile/banner-scenes';
 import { SettingsScopeSwitch, type SettingsScope } from './scope';
 import type { SettingsAppId, SettingsRequest, SettingsStore } from './store';
 import { SettingsView, type SettingsFocus } from './SettingsView';
@@ -41,24 +42,7 @@ export function settingsPanelApp(site: {
 // signed in, this app's side is the same set kept to the rows that apply to it. The host passes only what differs:
 // which app it is, its own settings model where it has one
 // (an editor), how to reach the accounts API, and the logos.
-export function SettingsPanel({
-  app,
-  own,
-  allowAll = true,
-  scope,
-  onScopeChange,
-  store,
-  account,
-  renderLogo,
-  reportApp,
-  reportShared,
-  errorMessage,
-  memoryKey = null,
-  focus = null,
-  initialCategoryId = null,
-  initialSectionId = null,
-  ...view
-}: {
+type SettingsPanelProps = {
   // "This app": the app the panel was opened for. Null (liveworkspace.app opened from no app) shows All alone.
   app: SettingsPanelApp | null;
   // This app's own settings model, where the host has it (an editor). Without it, the app's settings come from its
@@ -90,7 +74,35 @@ export function SettingsPanel({
   heroArt?: HeroArt;
   footer?: ReactNode;
   onCategoryOpened?: (categoryId: string) => void;
-}) {
+};
+
+export function SettingsPanel(props: SettingsPanelProps) {
+  // The Profile banner draws the panel's app's own work (profile/banner-scenes.tsx).
+  return (
+    <ProfileSceneProvider app={props.app?.id ?? null}>
+      <PanelFor {...props} />
+    </ProfileSceneProvider>
+  );
+}
+
+function PanelFor({
+  app,
+  own,
+  allowAll = true,
+  scope,
+  onScopeChange,
+  store,
+  account,
+  renderLogo,
+  reportApp,
+  reportShared,
+  errorMessage,
+  memoryKey = null,
+  focus = null,
+  initialCategoryId = null,
+  initialSectionId = null,
+  ...view
+}: SettingsPanelProps) {
   const shown: SettingsScope = app && (scope === 'app' || !allowAll) ? 'app' : 'all';
   // Reset All Settings cleared what the view read when it opened: it draws itself again from the page's copy, which
   // the reset set to the server's answer (reset-settings/), so every row shows its default at once.
