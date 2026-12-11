@@ -67,7 +67,9 @@ Resource, then verb. `el` is accepted for `element`. liveplanner makes projects,
 **Pictures.** `image add <project> <file or https URL>` (with `--name <n>`) uploads a picture for the plan's cards,
 as the MCP's `upload_image` does ([MCP](mcp-server.md#45b-upload_image-pictures-for-a-plans-cards)), and prints its
 id; `item set --fields <field>=<id>[,<id>]` then places it on an Image field, a Several Images field or Attachments,
-`--remove <field>=<id>` takes one off, and `<field>=` empties it. `item ls` lists each picture as its id and a link
+`--remove <field>=<id>` takes one off, `<field>='{"set":["<id>"]}'` keeps exactly those, and `<field>=` empties it.
+Only a picture newly put on the card is checked against the plan's uploads, so taking pictures off is never refused;
+one uploaded for another plan is refused, naming the plan and the `image add` to run (MCP §4.5b). `item ls` lists each picture as its id and a link
 on the CLI's host that its token reads.
 
 **More of `change_items`.** `item add --sent-from <app>:<item id>[:<tab id>[:<element id>]]` (with `--sent-text`,

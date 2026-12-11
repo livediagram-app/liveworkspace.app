@@ -765,6 +765,14 @@ dots }` under the field's id. `votesFieldsOf(type)` lists the type's Votes field
   `itemIds` null for a whole-plan copy, the tab's cards for a tab-scoped one), and `importPlanCopy` writes them with
   `copiedGrantsStatement` before the cards (ids over `IMAGE_ID_MAX` dropped, at most `IMAGE_GRANTS_MAX`), so the
   cards' insert queues the copy's `images` report. `importProjectFile` drops any `imageGrants` a file names.
+- An agent's upload URL (Work Tracker 1718; mcp-server.md §4.5b "A file on disk"): `routes/image-upload-url.ts`
+  mints (`POST /api/images/upload-url`) after `refusedUpload` and `imageUploadAllowance`, and takes the PUT
+  (`PUT /api/images/upload/:ticket`), reading the type and size from the bytes (`sniffImageType`, `imageDimensions`)
+  before `media.upload` and `grantImage`. The tickets live in the plan room's `image_upload_tickets` (schema step 48,
+  `plan-room/image-upload-tickets.ts`: `mintUploadTicket` and `takeUploadTicket`, the SHA-256 of the ticket as the key,
+  lapsed rows dropped on each mint). The agent verbs check only the pictures a change newly puts on a card
+  (`addedPictureIds(pictures, type, had)`, `card-pictures.ts`) and word the refusal for the door they serve
+  (`checkPictureGrants`' `door`).
 - Image limits with Pro on: `routes/images.ts` reads the plan's grant once (`resolvePlanGrant`) for the limit
   (`imageUploadAllowance`, `@liveworkspace/api-kit/image-upload`: the better of the uploader's tier and the plan's
   owner's, `itemPayerScope(grant)`) and for who may upload, answers `imageTooLargeBody` before the body is read, reads
