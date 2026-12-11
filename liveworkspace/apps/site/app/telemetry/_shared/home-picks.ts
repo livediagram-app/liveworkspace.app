@@ -27,6 +27,9 @@ export const HOME_PICK_TYPES = [
   'Dashboard.Images',
   'Dashboard.People',
   'Dashboard.Activity',
+  // The Trash and Shared by Link cards' rows (Work Tracker 1687).
+  'Dashboard.Trash',
+  'Dashboard.Links',
   'Dashboard.Stat',
   'Dashboard.Heading',
 ] as const;

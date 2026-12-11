@@ -38,6 +38,8 @@ export const HOME_FRAME_PICKS = [
   'Dashboard.Images',
   'Dashboard.People',
   'Dashboard.Activity',
+  'Dashboard.Trash',
+  'Dashboard.Links',
   'Dashboard.Stat',
   'Dashboard.Heading',
 ] as const;
