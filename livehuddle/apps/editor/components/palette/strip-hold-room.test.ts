@@ -45,17 +45,23 @@ describe('buildingStripWidth', () => {
 });
 
 describe('centredRect', () => {
-  it("reads the card with its root's shift off, and puts the shift back", () => {
-    document.body.innerHTML = `<div data-avatar-palette style="translate: -28px"><div id="card"></div></div>`;
+  it('reads the card where it stands centred, however far its root is shifted', () => {
+    document.body.innerHTML = `<main><div data-avatar-palette><div id="card"></div></div></main>`;
+    const block = document.querySelector('main')!;
     const root = document.querySelector<HTMLElement>('[data-avatar-palette]')!;
     const card = document.getElementById('card')!;
-    let shiftWhileRead = 'unread';
-    card.getBoundingClientRect = () => {
-      shiftWhileRead = root.style.getPropertyValue('translate');
-      return new DOMRect(434, 12, 570, 48);
-    };
-    expect(centredRect(card).left).toBe(434);
-    expect(shiftWhileRead).toBe('');
-    expect(root.style.getPropertyValue('translate')).toBe('-28px');
+    Object.defineProperty(root, 'offsetParent', { value: block });
+    block.getBoundingClientRect = () => new DOMRect(10, 0, 1366, 860);
+    // Shifted 348 px left: the root and the card both drawn that much left of where they stand.
+    root.getBoundingClientRect = () => new DOMRect(10 - 348, 12, 1366, 56);
+    card.getBoundingClientRect = () => new DOMRect(407 - 348, 16, 572, 48);
+    expect(centredRect(card)).toEqual({ left: 407, width: 572 });
+  });
+
+  it('reads the card as it is without a root', () => {
+    document.body.innerHTML = `<div id="card"></div>`;
+    const card = document.getElementById('card')!;
+    card.getBoundingClientRect = () => new DOMRect(434, 12, 570, 48);
+    expect(centredRect(card)).toEqual({ left: 434, width: 570 });
   });
 });

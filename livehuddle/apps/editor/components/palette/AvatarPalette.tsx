@@ -201,6 +201,11 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       // there, the centre would be wrong.
       if (card.style.getPropertyValue('translate') || card.style.getPropertyValue('margin-left'))
         return;
+      // A crowded strip stands at the right, not centred: it leaves no room (see `shift` below).
+      if (crowding.crowded) {
+        setRoomShift(0);
+        return;
+      }
       const centred = centredRect(card);
       // A hidden strip has no place to measure: it keeps the shift it has.
       if (centred.width <= 0) return;
@@ -223,7 +228,8 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       window.removeEventListener('resize', measure);
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
-  }, [swipe, hidden, railed]);
+    // Measured afresh as the strip stands centred again or not (the crowded strip stands at the right).
+  }, [swipe, hidden, railed, crowding.crowded]);
   const rail = swipe || railed;
   const barLabels = fittedLabels || swipe;
   const crowded = crowding.crowded && !railed;
@@ -236,7 +242,9 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       ? { clear: crowding.clear, clearRight: Math.max(railRight, crowding.clearRight) }
       : undefined,
   });
-  const shift = swipe ? 0 : roomShift;
+  // Only a centred strip leaves the room: one at the right (crowded) or in the gap (railed) stands where it stands, and
+  // a shift measured for the centre would carry it off the window's left.
+  const shift = swipe || railed || crowded ? 0 : roomShift;
   const open = CATEGORIES.find((c) => c.id === bar.openId) ?? null;
   // The preview card: a desktop's, while a flyout is open, where the window has room right of it. Measured when the
   // flyout opens or moves and on a resize, never per frame.

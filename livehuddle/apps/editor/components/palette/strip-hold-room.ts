@@ -54,15 +54,15 @@ export function roomForBuildingStrip({
   return Math.max(0, Math.min(overrun, Math.floor(centredLeft - leftBound)));
 }
 
-/** The avatar strip's card where it stands centred: read with its root's shift taken off for the read, so a shift
- *  already on screen, or one set but not yet drawn, never feeds the next (a measure that added the last shift ran away
- *  while React caught up, and pushed the strip, its name tray with it, off the window's left). */
-export function centredRect(card: HTMLElement): DOMRect {
-  const root = card.closest<HTMLElement>('[data-avatar-palette]');
-  const shift = root?.style.getPropertyValue('translate') ?? '';
-  if (!root || !shift) return card.getBoundingClientRect();
-  root.style.removeProperty('translate');
+/** The avatar strip's card where it stands centred, its root's shift left out: the card's place in its root (which
+ *  the shift moves with it) from where the root starts unshifted (its containing block's left, the root spanning it).
+ *  So a shift on screen, one set but not yet drawn, or one still gliding never feeds the next (a measure that read the
+ *  shifted card ran away and pushed the strip, its name tray with it, off the window's left). */
+export function centredRect(card: HTMLElement): { left: number; width: number } {
   const rect = card.getBoundingClientRect();
-  root.style.setProperty('translate', shift);
-  return rect;
+  const root = card.closest<HTMLElement>('[data-avatar-palette]');
+  const block = root?.offsetParent;
+  if (!root || !block) return { left: rect.left, width: rect.width };
+  const start = block.getBoundingClientRect().left + block.clientLeft;
+  return { left: rect.left - root.getBoundingClientRect().left + start, width: rect.width };
 }
