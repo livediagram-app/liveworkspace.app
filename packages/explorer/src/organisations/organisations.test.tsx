@@ -237,6 +237,16 @@ describe("an organisation's page", () => {
               memberCount: 1,
               organisationId: 'org_south',
               organisation: 'Southwind',
+              role: 'admin' as const,
+            },
+            // A team they're only a member of elsewhere: not theirs to move.
+            {
+              id: 't8',
+              name: 'Marketing',
+              memberCount: 4,
+              organisationId: 'org_south',
+              organisation: 'Southwind',
+              role: 'member' as const,
             },
           ],
           invitations: [],
@@ -256,11 +266,50 @@ describe("an organisation's page", () => {
     });
     fireEvent.click(await within(pane).findByRole('button', { name: 'Add a Team' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add a Team' });
+    // Only the teams they run outside the organisation are offered.
+    expect(
+      within(dialog)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Sales']);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add Team' }));
     await waitFor(() =>
       expect(member.requestForOrganisation).toHaveBeenCalledWith(ORG, 'add_team', 't9'),
     );
     expect(await screen.findByText(/Asked for Sales to join Northwind/)).toBeTruthy();
+  });
+
+  it('offers no Add a Team to a member who runs no team outside it', async () => {
+    page(
+      { kind: 'organisation', id: ORG },
+      fakeHost('member', {
+        myTeams: vi.fn(async () => ({
+          teams: [
+            {
+              id: 't1',
+              name: 'Design',
+              memberCount: 2,
+              organisationId: ORG,
+              organisation: 'Northwind',
+              role: 'admin' as const,
+            },
+            {
+              id: 't8',
+              name: 'Marketing',
+              memberCount: 4,
+              organisationId: 'org_south',
+              organisation: 'Southwind',
+              role: 'member' as const,
+            },
+          ],
+          invitations: [],
+          organisations: [{ id: ORG, name: 'Northwind', role: 'member' as const }],
+        })),
+      }),
+    );
+    expect(await screen.findByRole('tablist', { name: 'Northwind' })).toBeTruthy();
+    const pane = document.querySelector('[data-organisation-page]') as HTMLElement;
+    expect(within(pane).queryByRole('button', { name: 'Add a Team' })).toBeNull();
   });
 
   it('lands a member who follows a People link on Teams', async () => {

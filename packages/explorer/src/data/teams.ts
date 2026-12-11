@@ -77,6 +77,8 @@ export type MyTeams = {
     /** Its organisation: the sidebar lists each team under it. */
     organisationId?: string | null;
     organisation?: string | null;
+    /** The person's role in it: Add a Team offers only the teams they run. */
+    role?: TeamRole;
   }[];
   invitations: PendingInvitation[];
   /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
@@ -334,6 +336,7 @@ export function createTeamsHost({
           memberCount: t.memberCount,
           organisationId: t.organisationId ?? null,
           organisation: t.organisation ?? null,
+          ...(t.role === 'admin' || t.role === 'member' ? { role: t.role } : {}),
         })),
         invitations: res.invitations,
         organisations: res.organisations ?? [],

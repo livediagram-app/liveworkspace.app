@@ -142,7 +142,11 @@ describe('reading an organisation', () => {
       id: support,
       organisationId: org,
       organisation: 'Northwind',
+      role: 'member',
     });
+    // Each team carries the person's role in it, so Add a Team offers only the teams they run.
+    const beas = await as('bea', '/teams');
+    expect(beas.body.teams).toEqual([expect.objectContaining({ id: engineering, role: 'admin' })]);
   });
 });
 

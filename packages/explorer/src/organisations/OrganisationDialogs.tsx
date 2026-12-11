@@ -12,7 +12,12 @@ import { settingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/settings';
 import { teamHeroArt } from '@liveworkspace/ui/dialog-hero-art/team';
 import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
 import { moveToFolderHeroArt } from '@liveworkspace/ui/dialog-hero-art/move-to-folder';
-import { teamErrorMessage, type OrganisationPage, type TeamRole } from '../data/teams';
+import {
+  teamErrorMessage,
+  type MyTeams,
+  type OrganisationPage,
+  type TeamRole,
+} from '../data/teams';
 import { useTeams } from '../teams/context';
 import { TEAM_FIELD } from '../teams/TeamFormDialog';
 import { ORGANISATION_MAX } from '../teams/rules';
@@ -230,6 +235,18 @@ export function RenameOrganisationDialog({
   );
 }
 
+/** The teams the person runs (by their own membership) outside this organisation: the ones Add a Team can move. */
+export function teamsToBringIn(
+  myTeams: MyTeams | null,
+  organisationId: string,
+  page: OrganisationPage,
+): { id: string; name: string }[] {
+  const inIt = new Set(page.teams.map((t) => t.id));
+  return (myTeams?.teams ?? []).filter(
+    (t) => t.role === 'admin' && !inIt.has(t.id) && t.organisationId !== organisationId,
+  );
+}
+
 /** A team you run in another organisation moves in: at once when you run both, else its admins' request waits. */
 export function AddTeamDialog({
   organisation,
@@ -242,12 +259,9 @@ export function AddTeamDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const { host, teams, organisationOf } = useTeams();
+  const { host, myTeams } = useTeams();
   const toast = useToast();
-  const inIt = new Set(page.teams.map((t) => t.id));
-  const choices = teams.filter(
-    (t) => !inIt.has(t.id) && organisationOf.get(t.id) !== organisation.id,
-  );
+  const choices = teamsToBringIn(myTeams, organisation.id, page);
   const [teamId, setTeamId] = useState(choices[0]?.id ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
