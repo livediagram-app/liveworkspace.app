@@ -328,7 +328,7 @@ livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless -
 
 <AppNote app="liveplanner">
 
-`image add <file or url>` uploads a picture for a plan's cards and prints its id.
+`image add <plan> <file or url>` uploads a picture for a plan's cards and prints its id. Put it on a card with `item set <plan> '#12' --fields Designs=<id>`, which adds it to the pictures already there; `--remove Designs=<id>` takes one off, and `--fields 'Designs={"set":["<id>"]}'` leaves exactly the ones you list. A picture goes only on the plan it was uploaded for, so one uploaded for another plan, or only to your gallery, is refused with the plan's id and the `image add` to run. Taking pictures off is never refused.
 
 </AppNote>
 
