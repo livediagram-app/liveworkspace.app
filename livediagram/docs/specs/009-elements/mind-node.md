@@ -204,7 +204,10 @@ the column the child is. The nearest-pair chooser would pick the parent's south
 face for a third child, and the connector would then run behind the second
 child to reach it. A leftward map leaves west and enters east, a balanced map uses east or west by the side
 the child is on, a downward map south to north (an upward map north to south), and only the bubble flow, which fans in every
-direction, asks the shared chooser (`bestAnchorTowards`). A re-layout
+direction, joins each end at the anchor (of all sixteen) pointing most nearly at the other node's centre
+(`spokeAnchorTowards`), so a spoke runs centre to centre and meets a bubble square on, not leaving one face at a slant
+and arriving off the other's axis. A round mind node (Full corners) anchors on its drawn circle or pill, so a spoke
+that joins it at a corner meets the circle, not the empty corner of its box. A re-layout
 (tidy growth, Tidy Map, a flow change) re-anchors the map's connectors by the
 same rule.
 
@@ -628,7 +631,7 @@ it in place, and the new nodes look like the template's own.
 - **Mind Map**: the **balanced** flow at **wide** spacing (the root's `mindSpacing`), so the branches are dealt to both sides with room to read; a team-offsite plan, a root with five branches, each in its own hue with a glyph, carrying two or three leaves. Bubble is still a pick in the Branching list, and a map already made keeps the flow and spacing it has.
 - **Tree Mind Map**: the tree flow; a bold root, four tinted branches, two small leaves each.
 - **Bubble Map**: the bubble flow with round nodes and a single ring; a brand voice, one adjective and its proof line per bubble, each bubble in its own hue.
-- **Sitemap**: the downward flow; Home over the nav sections and the dashed footer and utility groups, each page carrying its route on its second line ([Templates](../008-canvas/canvas-and-palette.md)).
+- **Sitemap**: the tree flow; Home beside the nav sections and the dashed utility and footer groups, each page carrying its route on its second line ([Templates](../008-canvas/canvas-and-palette.md)).
 
 ## Deleting
 

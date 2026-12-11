@@ -9,6 +9,8 @@ Follow the references below only as needed; never upfront.
   drawer wears, on a phone and a desktop, and what keeps its own (popovers, search fields, bars)
 - ./error-words.md - when writing what an error says: the voice (what happened, then what to do), the classes
   (offline, signed out, no access, not found, conflict, rate limited, server) and their words, and when Try Again shows
+- ./template-quality.md - when making, changing or reviewing any app's templates: the 8.5 of 10 bar, the five
+  criteria and how to score them from a screenshot, the rounds method, and the lessons from livediagram's pass
 - ./undo-not-confirm.md - when adding or changing a destructive action in any app: restorable actions act at once
   with an Undo toast, permanent ones keep a confirm, and every confirm sorted into one or the other
 - ./voice-input.md - when adding or changing a field where a person writes to an AI: the microphone every AI prompt

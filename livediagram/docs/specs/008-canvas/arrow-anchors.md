@@ -60,7 +60,8 @@ Each kind offers its own **anchors**: which of the sixteen it has, and where the
   - `circle` (the ellipse filling the box);
   - `diamond`, `parallelogram`, `hexagon`, `triangle` and `trapezoid` (their polygons in the
     shared shape-geometry table; the last four also place their anchors along their faces, above);
-  - `stadium` (the capsule: a box with fully rounded ends);
+  - `stadium` (the capsule: a box with fully rounded ends), and a `mind-node` with Full corners, which draws as the
+    same capsule (a circle on a square);
   - `actor` (the hull around the stick figure: head, arm tips and feet, down to the bottom of its
     label band);
   - `cloud` and `document` (their drawn paths: the cloud's bumps, the document's wavy bottom edge);

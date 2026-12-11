@@ -79,6 +79,15 @@ opens on) never puts content under it. When the plain fit would reach under the 
 Map docked at the top), whichever keeps it larger; a fit that stays clear is left as it is.
 The Map is found by its `data-tour-id="minimap"`; a Map that is not showing changes nothing.
 
+### The opening fit leaves the example tray clear
+
+A template opens with its example content still untouched, and the tray that offers to clear or keep it ("Example
+content shows how this works") hangs under the palette strip, over the top of the canvas. The fit a tab opens on
+(`tabFitView`) keeps the content below that tray, so it never covers a template's title (Work Tracker 1721: it hid
+the title of about 40 templates). The tray is found by its `data-palette-tray`; before it has drawn, the fit allows
+48 px under the palette strip for it. Once the examples are cleared or kept, no tray is reserved. The Map's clearance
+is then worked out from that inset, so the two never fight.
+
 ## Geometry
 
 The canvas transform is `scale(z) translate(o)` about the `<main>` centre
