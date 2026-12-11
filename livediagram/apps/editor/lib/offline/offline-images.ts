@@ -19,7 +19,7 @@
 // element's current reference rather than aborting the whole conversion (a
 // kept R2 id still renders while online; a kept data URI renders anywhere).
 
-import type { Tab } from '@livediagram/document';
+import { originalImageIds, withMappedOriginalImageId, type Tab } from '@livediagram/document';
 import { apiFetchImageDataUrl } from '../api/images';
 import { uploadImageFile } from '../upload-image';
 
@@ -27,10 +27,13 @@ export function isDataImageId(imageId: string | null | undefined): boolean {
   return typeof imageId === 'string' && imageId.startsWith('data:');
 }
 
-// Every picture a tab names: its image elements'.
+// Every picture a tab names: its image elements', and the originals of its cut-outs.
 export function tabImageIds(tab: Pick<Tab, 'elements'>): string[] {
   const ids = new Set<string>();
   for (const el of tab.elements) if (el.type === 'image' && el.imageId) ids.add(el.imageId);
+  // The originals cut-outs were made from (liveworkspace/docs/specs/011-workbench/remove-background.md), so an
+  // offline copy can still Restore Original and a delete offers them.
+  for (const id of originalImageIds(tab.elements)) ids.add(id);
   return [...ids];
 }
 
@@ -50,7 +53,11 @@ export function rewriteImageIds(tabs: Tab[], mapping: Map<string, string>): Tab[
     elements: tab.elements.map((el) => {
       if (el.type !== 'image' || !el.imageId) return el;
       const next = mapping.get(el.imageId);
-      return next && next !== el.imageId ? { ...el, imageId: next } : el;
+      // A cut-out's original travels with it.
+      return withMappedOriginalImageId(
+        next && next !== el.imageId ? { ...el, imageId: next } : el,
+        mapping,
+      );
     }),
   }));
 }
