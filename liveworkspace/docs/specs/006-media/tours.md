@@ -61,8 +61,14 @@ poster until its first frame. Nothing about the video loads before that press: t
 - **Loading:** a spinner over the poster from 400 ms after the press until the first frame, never a black box.
 - **Error:** if the file cannot be played (offline, not yet uploaded, a network failure), the video gives way to "This
   tour won't play right now" and Try Again, which reloads it; the dialog stays, Close still closes it.
-- **Closing** (Close, Escape, the backdrop) pauses it and returns focus to the card that opened it. Opening it again in the same visit carries on where it stopped, unless the card that opens it names a chapter
+- **Closing** (Close, Escape, the backdrop, or leaving the page) pauses it, lets go of the file (no more of it loads
+  and nothing of it plays on) and returns focus to the card that opened it. Opening it again in the same visit carries on where it stopped, unless the card that opens it names a chapter
   (the front door's band does), which starts it there.
+- **One video, one sound:** the page only ever holds the one video it shows. Pausing it silences the tour, and opening,
+  closing and opening it again never leaves another copy playing where nobody can see or stop it. The video is given
+  its file and told to start only once it is on the page: a copy drawn and then dropped before it got there (the page
+  changed while the player was first being drawn) never loads or plays (Work Tracker 1686: one dropped that way played
+  on, unheard of until the pause, and only a refresh stopped it).
 - **Full screen:** the marketing sites' `Permissions-Policy` allows `fullscreen=(self)` for it (it denied every
   powerful feature before).
 
