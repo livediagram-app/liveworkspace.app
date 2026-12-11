@@ -142,7 +142,8 @@ export type PagesModeCore<Stored, Page, Stage> = {
   current: Stored[];
   pages: Page[];
   focusPage: (pageId: string) => void;
-  fitPageInView: () => void;
+  // Frames the page nearest the middle of what shows (Fit in Pages); its id, for an editor that takes it into focus.
+  fitPageInView: () => string | undefined;
   readPage: (pageId: string) => void;
   panFrom: () => (dx: number, dy: number) => void;
   framing: () => boolean;
@@ -515,13 +516,14 @@ export function usePagesMode<
     },
     fitPageInView: () => {
       const canvas = canvasMainRef.current;
-      if (!canvas) return;
+      if (!canvas) return undefined;
       const id = pageIdInView(canvas);
       frame(
         pages.find((p) => p.id === id),
         false,
         true,
       );
+      return id;
     },
     readPage: (pageId) =>
       frame(

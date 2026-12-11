@@ -149,7 +149,7 @@ export type PagesModeView = {
   // Fit (the zoom cluster's, Shift+1) in Pages: frames the page nearest the middle of what shows
   // beside the Contents sidebar, not the whole tab (docs/specs/007-editor/pages-mode.md
   // "Contents" "Framing beside it").
-  fitPageInView: () => void;
+  fitPageInView: () => string | undefined;
   // Backgrounds drawn from the tab's theme, offered first in the page panel.
   themeBackgrounds: ThemeBackgroundPreset[];
   // The tab theme's accent: a design's accent unless it picked one of its own.
@@ -209,7 +209,13 @@ export function usePagesMode(deps: {
       core.focusPage(pageId);
     },
     chosenPage,
-    fitPageInView: core.fitPageInView,
+    // Fit goes to the page it frames, so a photo or model page it lands on is the one in focus (photo-pages.md
+    // "Working on a photo page"), not one pressed earlier that still peeks in at the side.
+    fitPageInView: () => {
+      const id = core.fitPageInView();
+      if (id) chosenPage.set(id);
+      return id;
+    },
     themeBackgrounds: themeBackgroundPresets(theme),
     themeAccent: themeAccent(theme),
     frameTheme: tabWireframeFrameTheme(activeTab),
