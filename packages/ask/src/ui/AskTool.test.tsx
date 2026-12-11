@@ -88,7 +88,7 @@ const hostOf = (over: Partial<AskHost> = {}): AskHost => ({
   suggestions: ['Summarise this canvas'],
   ...over,
 });
-const ctx = { back: () => {}, close: () => {}, sheet: false };
+const ctx = { back: () => {}, close: () => {}, sheet: false, nest: () => {} };
 const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
 const done = (text: string, numbers: number[] = [1, 2]): AskOutcome => ({
   type: 'done',
