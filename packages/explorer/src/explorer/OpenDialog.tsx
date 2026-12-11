@@ -35,7 +35,7 @@ import { useExplorer, type DialogTarget } from './context';
 import { BrowserIcon, useHostExtras } from './host';
 import { SIDEBAR_LABELS } from '../views';
 import { useTeams } from '../teams/context';
-import { quoted } from '../quoted';
+import { isolated, quoted } from '../quoted';
 
 // History loads when it is first opened: its rail, runs and chips are only for the one who asks.
 const HistoryDialog = lazy(() =>
@@ -240,7 +240,23 @@ export function OpenDialog() {
               ? `Folders move within their space. Pick where in ${team?.name ?? (folder.teamId ? 'the team' : 'My Work')} it should live.`
               : undefined
           }
-          onPick={(dest) => void folders.move(folder.id, dest.folderId)}
+          // Said with an Undo that moves it back, as an item's Change Folder is: the sidebar folds a folder moved
+          // into a closed one out of sight, so the move would otherwise go unseen.
+          onPick={(dest) => {
+            const from = folder.parentId;
+            const where = dest.folderId
+              ? (folders.byId.get(dest.folderId)?.name ?? 'the folder')
+              : folder.teamId
+                ? (team?.name ?? 'the team')
+                : 'My Work';
+            void folders.move(folder.id, dest.folderId).then((ok) => {
+              if (!ok) return;
+              toast.show(`Moved ${quoted(folder.name)} to ${isolated(where)}.`, {
+                tone: 'success',
+                action: { label: 'Undo', run: () => void folders.move(folder.id, from) },
+              });
+            });
+          }}
           onClose={close}
         />
       );

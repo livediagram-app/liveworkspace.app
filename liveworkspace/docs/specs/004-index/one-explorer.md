@@ -1091,7 +1091,9 @@ liveworkspace.app.
 - **Move Folder.** A folder moves within its own space, so its Move dialog offers that space alone, headed by the
   space's name (My Work, or the team's), never "Choose a Space" with nothing to choose, and said once: the top
   level's card under it reads "Top level" ("Not in a folder" in My Work), not the space again; where the person has teams,
-  the line under the title says "Folders move within their space. Pick where in <space> it should live."
+  the line under the title says "Folders move within their space. Pick where in <space> it should live." The move
+  says "Moved “<folder>” to <place>." with an Undo that moves it back, as an item's Change Folder does (a folder moved
+  into a closed one leaves the sidebar's sight, so it never goes unsaid).
 - **Change Folder.** "Choose a Space" lists My Work and each team, then, under a divider, **Archived** ("Out of every
   list, and closed") as a space of its own that holds no folders: choosing it and Move Here archives the document.
   It is offered only where Move to Archived would be. For an archived document Archived is where it is now, so the
