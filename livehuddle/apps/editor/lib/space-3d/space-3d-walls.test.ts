@@ -169,7 +169,7 @@ describe('the 3D view walls (docs/specs/008-canvas/3d-view.md "What it shows")',
     expect(spaceWalls([lawn, pond]).filter((w) => w.kind === 'grass')).toEqual([]);
   });
 
-  it('stands up corridors as full walls and office pods in glass, and a door only where it stands on a wall', () => {
+  it('stands up corridors as full walls and office pods in glass, and a door off every wall in its frame alone', () => {
     const [room] = shapes.filter((el) => el.shape === 'room');
     const corridor = spaceWalls([
       { ...room!, id: 'c', shape: 'corridor', label: '', width: 400, height: 80 },
@@ -182,10 +182,19 @@ describe('the 3D view walls (docs/specs/008-canvas/3d-view.md "What it shows")',
     expect(pod.length).toBeGreaterThan(0);
     // A pod's walls are glass, so you see who meets inside (3d-view.md "Heights").
     expect(pod.every((w) => w.kind === 'glass')).toBe(true);
-    // A door in the open, on no wall, draws nothing.
+    // A door in the open, on no wall, stands in its frame: a doorway as tall as the frame, no lintel, no wall
+    // (3d-view.md "A free door stands in its frame").
     const [door] = shapes.filter((el) => el.shape === 'door');
     const lone = spaceWalls([{ ...door!, x: 90000, y: 90000 }]);
-    expect(lone).toEqual([]);
+    expect(lone).toHaveLength(1);
+    expect(lone[0]).toMatchObject({
+      kind: 'doorway',
+      free: true,
+      height: SPACE_DOOR_HEIGHT,
+      doorId: door!.id,
+    });
+    // On a wall it is no free door.
+    expect(spaceWalls(office).some((w) => w.free)).toBe(false);
   });
 
   it('draws nothing for a board with no walls', () => {
