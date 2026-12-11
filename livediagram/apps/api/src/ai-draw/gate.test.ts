@@ -57,6 +57,24 @@ describe('gateFindings', () => {
       'edge-crossings',
     );
   });
+
+  it('phrases every fix as operations the vocabulary has, never a "route" (Work Tracker 1682)', () => {
+    const before = [box('a', 0), box('mid', 300), box('b', 600)];
+    const square = [box('p', 0, 300), box('q', 400, 300), box('r', 0, 600), box('s', 400, 600)];
+    const found = [
+      ...run(before, [...before, link('ab', 'a', 'b')], ['ab']),
+      ...run(
+        square,
+        [...square, link('ps', 'p', 's', 'se', 'nw'), link('qr', 'q', 'r', 'sw', 'ne')],
+        ['ps', 'qr'],
+      ),
+    ];
+    expect(found.map((f) => f.code)).toEqual(
+      expect.arrayContaining(['arrow-behind-box', 'edge-crossings']),
+    );
+    for (const f of found) expect(f.fix).not.toMatch(/\broute\b/);
+    expect(found.find((f) => f.message.includes('passes through'))!.fix).toContain('line=angled');
+  });
 });
 
 describe('overlapPairs', () => {

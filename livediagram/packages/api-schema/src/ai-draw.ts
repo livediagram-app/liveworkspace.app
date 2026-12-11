@@ -23,6 +23,8 @@ export const AI_DRAW_PREVIEW_MIN_CHANGES = 8;
 /** An edit removing this share of a tab of AI_DRAW_REDRAW_MIN_ELEMENTS or more is a redraw. */
 export const AI_DRAW_REDRAW_SHARE = 0.5;
 export const AI_DRAW_REDRAW_MIN_ELEMENTS = 4;
+/** An edit's new boxes the plan tries on each side of the element each joins, when they fail the gate. */
+export const AI_DRAW_REPLACE_BOXES_MAX = 2;
 /** The gap a create keeps from what the tab already holds. */
 export const AI_DRAW_PLACE_GAP_PX = 120;
 /** What the model may write on a key (built-in AI keeps its own 2,000). */

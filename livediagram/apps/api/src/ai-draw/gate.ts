@@ -96,7 +96,7 @@ function measureFindings(before: Tab | null, after: Tab, refs: Refs): LintFindin
       severity: 'warning',
       refs: [a, b],
       message: `${a} crosses ${b}`,
-      fix: `route ${a} round ${b}, or move one end so the lines no longer cross`,
+      fix: `move one end of ${a} with a placement so the lines no longer cross, or set ${a} line=angled`,
     });
   }
   for (const key of added.merges) {
@@ -116,7 +116,7 @@ function measureFindings(before: Tab | null, after: Tab, refs: Refs): LintFindin
       severity: 'warning',
       refs: [a, f],
       message: `${a} runs along the border of ${f}`,
-      fix: `route ${a} clear of ${f}'s border, or move one of its ends`,
+      fix: `move the box ${a} joins that the change added with a placement, or set ${a} line=angled so it routes round`,
     });
   }
   for (const key of [...added.throughFrames, ...added.throughShapes]) {
@@ -126,7 +126,7 @@ function measureFindings(before: Tab | null, after: Tab, refs: Refs): LintFindin
       severity: 'warning',
       refs: [a, b],
       message: `${a} passes through ${b}, which it does not join`,
-      fix: `route ${a} round ${b}, or move ${b} out of its way`,
+      fix: `move the box ${a} joins that the change added with a placement on another side, or set ${a} line=angled so it routes round ${b}`,
     });
   }
   return out;

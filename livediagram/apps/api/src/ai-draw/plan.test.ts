@@ -3,7 +3,8 @@ import type { ModelRequest } from '@liveworkspace/ai';
 import { AI_DRAW_ASKS_MAX, AI_DRAW_PLACE_GAP_PX } from '@livediagram/api-schema';
 import { elementFingerprint, isBoxed, type Element, type Tab } from '@livediagram/document';
 import { applyEditOperations } from '@livediagram/edit-operations';
-import { isRedraw, planAiDraw, touchedOf, type AiDrawAsker } from './plan';
+import { isRedraw, planAiDraw, replaceAdded, touchedOf, type AiDrawAsker } from './plan';
+import { templateTab } from './eval/score';
 
 // The plan end to end with scripted answers (blueprint ai-drawing.md "Testing"): what each kind of answer becomes,
 // the redraw refusal, the repair loop and the gate. No network.
@@ -229,7 +230,12 @@ describe('planAiDraw: edit', () => {
       input(tabOf([...tab.elements, box('c', 'C', 600)]), 'tidy'),
       ask,
     );
-    expect(planned).toEqual({ ok: false, error: 'ai_draw_redraw', asks: AI_DRAW_ASKS_MAX });
+    expect(planned).toEqual({
+      ok: false,
+      error: 'ai_draw_redraw',
+      asks: AI_DRAW_ASKS_MAX,
+      refusals: [1, 2, 3].map((n) => ({ ask: n, stage: 'redraw', codes: ['redraw'] })),
+    });
     expect(requests).toHaveLength(AI_DRAW_ASKS_MAX);
     expect(requests[1]!.messages[2]!.content).toContain('removes most of the diagram');
   });
@@ -275,6 +281,7 @@ describe('planAiDraw: edit', () => {
       ok: true,
       nothing: 'It already reads left to right.',
       asks: 1,
+      refusals: [],
     });
   });
 
@@ -284,6 +291,7 @@ describe('planAiDraw: edit', () => {
       ok: false,
       error: 'ai_draw_failed',
       asks: 1,
+      refusals: [],
     });
     expect(requests).toHaveLength(1);
   });
@@ -300,6 +308,127 @@ describe('planAiDraw: edit', () => {
     const sent = requests[0]!.messages[0]!.content as string;
     expect(sent).toContain('<earlier_turns>');
     expect(sent).toContain('draw a login flow');
+  });
+});
+
+// Work Tracker 1682: Draw with AI could not add a class to the UML class template. Put right of Customer, the new class
+// landed beyond the «enumeration» beside it, its line drawn through the enumeration; the gate refused that, told the AI
+// to "route" the line (no such operation), and the answer that followed could not be read.
+describe('planAiDraw: a class diagram', () => {
+  const uml = templateTab('uml-class');
+  const rows =
+    '[{"name":"- emailEnabled","type":"Boolean"},{"name":"- smsEnabled","type":"Boolean"},{"name":"+ allows(channel)","type":"Boolean"}]';
+  const prefs = (place: string, id = 'id=prefs ', to = 'prefs') =>
+    answer({
+      ops: `add entity ${id}label="CustomerNotificationPreferences" entityFields=${rows} ${place}\nconnect "Customer" -> ${to} label="has · 1 : 1"`,
+    });
+  const added = (planned: Awaited<ReturnType<typeof planAiDraw>>, label: string) => {
+    if (!planned.ok || !('draft' in planned)) throw new Error(JSON.stringify(planned));
+    const el = planned.draft.preview.find((e) => (e as { label?: string }).label === label)!;
+    const line = planned.draft.preview.find(
+      (e) => e.type === 'arrow' && e.to.kind === 'pinned' && e.to.elementId === el.id,
+    );
+    return { el, line, draft: planned.draft };
+  };
+
+  it.each([
+    [
+      'Add a new table for Customer Notification Preferences',
+      'right-of:"Customer"',
+      'id=prefs ',
+      'prefs',
+    ],
+    [
+      'I need a table for storing customer notification preferences in this diagram',
+      'below:"Customer"',
+      '',
+      '"CustomerNotificationPreferences"',
+    ],
+  ])('adds a class with its members, joined to Customer: %s', async (prompt, place, id, to) => {
+    const { ask, requests } = scripted(prefs(place, id, to));
+    const planned = await planAiDraw(input(uml, prompt), ask);
+    expect(planned).toMatchObject({ ok: true, asks: 1, repaired: true, refusals: [] });
+    expect(requests).toHaveLength(1);
+    const { el, line, draft } = added(planned, 'CustomerNotificationPreferences');
+    // In the tab's own style: an entity with typed member rows, at the tab's text size.
+    expect(el).toMatchObject({
+      type: 'shape',
+      shape: 'entity',
+      textSize: 'md',
+      entityFields: [
+        { name: '- emailEnabled', type: 'Boolean' },
+        { name: '- smsEnabled', type: 'Boolean' },
+        { name: '+ allows(channel)', type: 'Boolean' },
+      ],
+    });
+    const customer = uml.elements.find((e) => (e as { label?: string }).label === 'Customer')!;
+    expect(line).toMatchObject({ from: { elementId: customer.id }, label: 'has · 1 : 1' });
+    expect(draft.counts).toEqual({ added: 2, changed: 0, removed: 0 });
+    // The operations it writes name the box they move, so the apply route draws exactly the preview.
+    const written = apply(uml, draft.operations).elements;
+    expect(written.find((e) => e.id === el.id)).toMatchObject({
+      x: (el as Element & { x: number }).x,
+    });
+  });
+
+  it('adds an enumeration beside the class that uses it, its values as rows', async () => {
+    const { ask } = scripted(
+      answer({
+        ops: 'add entity id=channel label="«enumeration» NotificationChannel" entityFields=[{"name":"EMAIL"},{"name":"SMS"}] right-of:"Customer"\nconnect "Customer" -> channel label="«use» channel" border=dashed',
+      }),
+    );
+    const planned = await planAiDraw(input(uml, 'Add a channel enumeration'), ask);
+    const { el, line } = added(planned, '«enumeration» NotificationChannel');
+    expect(el).toMatchObject({ entityFields: [{ name: 'EMAIL' }, { name: 'SMS' }] });
+    expect(line).toMatchObject({ strokeStyle: 'dashed' });
+  });
+
+  it('keeps the placement it was given when that already passes, and re-places nothing', async () => {
+    const { ask } = scripted(prefs('above:"Customer"'));
+    expect(await planAiDraw(input(uml, 'Add prefs'), ask)).toMatchObject({
+      ok: true,
+      repaired: false,
+    });
+  });
+
+  it('tells the AI fixes it can write, and logs each refused answer by its codes', async () => {
+    const { ask, requests } = scripted(
+      answer({ ops: 'add square id=c label="On top" at:20,10' }),
+      answer({ ops: 'route c round a' }),
+      answer({ ops: 'set nowhere fill=red' }),
+    );
+    const tab = tabOf([box('a', 'A', 0), box('b', 'B', 400)]);
+    const planned = await planAiDraw(input(tab, 'add c'), ask);
+    expect(planned).toMatchObject({ ok: false, error: 'ai_draw_unreadable', asks: 3 });
+    expect(planned.refusals).toEqual([
+      { ask: 1, stage: 'gate', codes: expect.arrayContaining(['box-overlap']) },
+      { ask: 2, stage: 'read', codes: ['unknown_operation'] },
+      { ask: 3, stage: 'compile', codes: ['target_not_found'] },
+    ]);
+    // No fix the gate says names an operation the vocabulary lacks.
+    expect(requests[1]!.messages[2]!.content).not.toMatch(/fix: route /);
+  });
+});
+
+describe('replaceAdded', () => {
+  const tab = tabOf([box('a', 'A', 0)]);
+  const passed = (failing: number) => ({
+    ops: [],
+    applied: { tab, createdIds: [], elementOps: [] } as never,
+    touched: new Set<string>(),
+    lint: {} as never,
+    failing: Array.from({ length: failing }, () => ({}) as never),
+  });
+
+  it('tries nothing for a box no arrow joins to the tab, or an add that made no box', () => {
+    let tries = 0;
+    const gated = () => {
+      tries += 1;
+      return { problem: 'x' };
+    };
+    const ops = [{ op: 'add', kind: 'square', id: 'n', fields: { label: 'N' } }] as never[];
+    expect(replaceAdded(tab, ops, passed(1), gated)).toBeNull();
+    expect(tries).toBe(0);
   });
 });
 
