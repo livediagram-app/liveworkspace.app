@@ -28,6 +28,7 @@ import {
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
 import { useStripCrowding } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { CORNER_CARD_EVENT } from '@liveworkspace/workbench/components/canvas/menu-join';
+import { buildingStripWidth, roomForBuildingStrip } from './strip-hold-room';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import {
@@ -176,6 +177,10 @@ export function AvatarPalette(props: AvatarPaletteProps) {
   // The card is drawn afresh as the strip gives way (CardWidth), so the crowding measures the new one.
   const crowding = useStripCrowding(cardRef, leading == null, railed);
   const [railRight, setRailRight] = useState(0);
+  // Left of centre by as much as the building strip, started at this strip's x, would run under the corner card
+  // (strip-hold-room): screen px.
+  const [roomShift, setRoomShift] = useState(0);
+  const roomShiftRef = useRef(0);
   // The strip's whole width, measured only while it stands whole: the strip that gave way fits the gap, so judging by
   // its own width would flip it back and forth.
   const wholeWidth = useRef(0);
@@ -193,6 +198,18 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       const right = cornerClear();
       setRailRight(right);
       setRailed(wholeWidth.current > window.innerWidth - right - (menu ? menu + 16 : 0));
+      // Not while the Edit | Walk switch holds the card off its place (strip-morph-dom holdPlace): measured from
+      // there, the centre would be wrong.
+      if (card.style.getPropertyValue('translate') || card.style.getPropertyValue('margin-left'))
+        return;
+      const shift = roomForBuildingStrip({
+        centredLeft: card.getBoundingClientRect().left + roomShiftRef.current,
+        leftBound: menu ? menu + 16 : 0,
+        rightBound: window.innerWidth - right,
+        buildWidth: buildingStripWidth(card),
+      });
+      roomShiftRef.current = shift;
+      setRoomShift(shift);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -208,6 +225,16 @@ export function AvatarPalette(props: AvatarPaletteProps) {
   const rail = swipe || railed;
   const barLabels = fittedLabels || swipe;
   const crowded = crowding.crowded && !railed;
+  const layout = stripRootLayout({
+    scale,
+    crowded,
+    popoverOpen: bar.popover.open || say.open,
+    hidden,
+    between: railed
+      ? { clear: crowding.clear, clearRight: Math.max(railRight, crowding.clearRight) }
+      : undefined,
+  });
+  const shift = swipe ? 0 : roomShift;
   const open = CATEGORIES.find((c) => c.id === bar.openId) ?? null;
   // The preview card: a desktop's, while a flyout is open, where the window has room right of it. Measured when the
   // flyout opens or moves and on a resize, never per frame.
@@ -305,15 +332,8 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       data-toolbar-palette=""
       data-region="palette"
       data-panel-translucent=""
-      {...stripRootLayout({
-        scale,
-        crowded,
-        popoverOpen: bar.popover.open || say.open,
-        hidden,
-        between: railed
-          ? { clear: crowding.clear, clearRight: Math.max(railRight, crowding.clearRight) }
-          : undefined,
-      })}
+      {...layout}
+      style={shift > 0 ? { ...layout.style, translate: `${-shift / scale}px` } : layout.style}
       onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => {
         e.preventDefault();
