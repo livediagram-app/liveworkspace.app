@@ -1431,6 +1431,33 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     requestSchema: { type: 'string', format: 'binary' },
     statuses: [200, 400, 403, 404, 409, 413, 415, 503],
   },
+  {
+    method: 'GET',
+    path: '/walkthroughs/{id}/poster',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary:
+      "A screen recording's poster frame, the JPEG the Walkthroughs list shows as its preview.",
+    auth: 'guest-or-clerk',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The document the walkthroughs belong to.' }],
+    responseSchema: { type: 'string', format: 'binary' },
+    responseMediaType: 'image/jpeg',
+    statuses: [200, 400, 404, 503],
+  },
+  {
+    method: 'PUT',
+    path: '/walkthroughs/{id}/poster',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary:
+      "A ready screen recording's poster frame, one JPEG of at most 256 KiB (the Editor who recorded it).",
+    auth: 'guest-or-clerk',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The document the walkthroughs belong to.' }],
+    requestSchema: { type: 'string', format: 'binary' },
+    statuses: [200, 400, 403, 404, 409, 413, 415, 503],
+  },
 
   // ---- Preferences ----
   {

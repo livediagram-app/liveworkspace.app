@@ -67,3 +67,43 @@ describe('walkthroughCalls().upload', () => {
     expect(FakeFixedLengthStream.lengths).toEqual([3]);
   });
 });
+
+describe('walkthroughCalls() poster frames', () => {
+  it('sends the poster whole, as a JPEG with its length, as its owner', async () => {
+    const call = vi.fn(async () => Response.json({ walkthrough: { id: 'w1', poster: true } }));
+    const body = new Uint8Array([0xff, 0xd8, 0xff]).buffer;
+    const result = await walkthroughCalls(call).uploadPoster('o1', 'w1', { body });
+    expect(result).toEqual({ ok: true, value: { walkthrough: { id: 'w1', poster: true } } });
+    const [path, init, search] = call.mock.calls[0] as unknown as [string, RequestInit, unknown];
+    expect(path).toBe('/walkthroughs/w1/poster');
+    expect(search).toEqual({ owner: 'o1' });
+    expect(init).toMatchObject({
+      method: 'PUT',
+      headers: { 'Content-Type': 'image/jpeg', 'Content-Length': '3' },
+      body,
+    });
+  });
+
+  it('reads the poster on its item, null when there is none, and throws on a failure', async () => {
+    const call = vi.fn(
+      async () =>
+        new Response(new Uint8Array([1, 2]), {
+          headers: { 'Content-Type': 'image/jpeg', 'Content-Length': '2' },
+        }),
+    );
+    const poster = await walkthroughCalls(call).poster('w1', 'doc');
+    expect(poster).toMatchObject({ contentType: 'image/jpeg', length: 2 });
+    expect(call).toHaveBeenCalledWith('/walkthroughs/w1/poster', {}, { item: 'doc' });
+    const bare = await walkthroughCalls(async () => new Response(new Uint8Array([1]))).poster(
+      'w1',
+      'doc',
+    );
+    expect(bare?.contentType).toBe('image/jpeg');
+    expect(
+      await walkthroughCalls(async () => new Response(null, { status: 404 })).poster('w1', 'doc'),
+    ).toBeNull();
+    await expect(
+      walkthroughCalls(async () => new Response(null, { status: 500 })).poster('w1', 'doc'),
+    ).rejects.toThrow('500');
+  });
+});

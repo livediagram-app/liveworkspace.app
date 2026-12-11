@@ -3,11 +3,12 @@
 // back as `{ ok: false, status, body }`, which the door passes on.
 
 import { readMediaAnswer, type MediaAnswer } from './answer';
-import type {
-  Walkthrough,
-  WalkthroughEvents,
-  WalkthroughLimits,
-  WalkthroughStart,
+import {
+  WALKTHROUGH_POSTER_TYPE,
+  type Walkthrough,
+  type WalkthroughEvents,
+  type WalkthroughLimits,
+  type WalkthroughStart,
 } from './walkthrough';
 import { MEDIA_ITEM_OWNER_HEADER } from './wire';
 
@@ -144,6 +145,36 @@ export function walkthroughCalls(call: WalkthroughCall) {
       const length = Number(res.headers.get('Content-Length'));
       return {
         contentType: res.headers.get('Content-Type') ?? 'application/octet-stream',
+        length: Number.isFinite(length) && length > 0 ? length : null,
+        body: res.body,
+      };
+    },
+
+    /** Its poster frame (walkthroughs.md "Poster frames"): a whole JPEG, sent by its owner once it is ready. */
+    uploadPoster: async (owner: string, id: string, poster: { body: ArrayBuffer }) =>
+      json<{ walkthrough: Walkthrough }>(
+        await call(
+          at(id, '/poster'),
+          {
+            method: 'PUT',
+            headers: {
+              'Content-Type': WALKTHROUGH_POSTER_TYPE,
+              'Content-Length': String(poster.body.byteLength),
+            },
+            body: poster.body,
+          },
+          { owner },
+        ),
+      ),
+
+    /** Its poster's bytes, or null when it has none on that item. */
+    poster: async (id: string, item: string): Promise<WalkthroughMedia | null> => {
+      const res = await call(at(id, '/poster'), {}, { item });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`media: GET walkthrough poster answered ${res.status}`);
+      const length = Number(res.headers.get('Content-Length'));
+      return {
+        contentType: res.headers.get('Content-Type') ?? WALKTHROUGH_POSTER_TYPE,
         length: Number.isFinite(length) && length > 0 ? length : null,
         body: res.body,
       };

@@ -548,3 +548,91 @@ describe('sharing a screen recording', () => {
     expect(parseRange(null)).toBeNull();
   });
 });
+
+describe('poster frames', () => {
+  const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 1, 2, 3]);
+  const posterOf = (id: string, bytes: Uint8Array = JPEG, owner = 'user_1') =>
+    client().uploadPoster(owner, id, { body: bytes.slice().buffer });
+  const fetchPoster = (id: string, init: RequestInit) =>
+    worker.fetch(
+      new Request(
+        `https://liveworkspace.app/api/media/app/walkthroughs/${id}/poster?owner=user_1`,
+        {
+          method: 'PUT',
+          ...init,
+          headers: {
+            Authorization: 'Bearer ld-key',
+            'X-Media-App': 'livediagram.app',
+            ...init.headers,
+          },
+        },
+      ),
+      db.env,
+    );
+
+  it("stores a screen recording's poster once, lists it, serves it on its item and deletes it with it", async () => {
+    const id = await ready({ screen: true });
+    const listed = async () => {
+      const list = await client().list('doc-1');
+      return list.ok ? list.value.walkthroughs[0]!.walkthrough.poster : null;
+    };
+    expect(await listed()).toBe(false);
+    expect(await client().poster(id, 'doc-1')).toBeNull();
+    const put = await posterOf(id);
+    expect(put.ok && put.value.walkthrough.poster).toBe(true);
+    expect(await listed()).toBe(true);
+    const got = await client().poster(id, 'doc-1');
+    expect(got?.contentType).toBe('image/jpeg');
+    expect(new Uint8Array(await new Response(got!.body).arrayBuffer())).toEqual(JPEG);
+    // Not on another item.
+    expect(await client().poster(id, 'doc-2')).toBeNull();
+    // Once only.
+    const again = await posterOf(id);
+    expect(again.ok ? 0 : [again.status, again.body.error]).toEqual([409, 'already_uploaded']);
+    expect((await client().remove(id, { owner: 'user_1' })).ok).toBe(true);
+    expect(db.objects.has(`walkthroughs/${id}/poster`)).toBe(false);
+  });
+
+  it('refuses a stranger, a pending one, a replay, and anything not a small JPEG', async () => {
+    const pending = await startOne({ screen: true });
+    const pendingId = pending.ok ? pending.value.walkthrough.id : '';
+    const notReady = await posterOf(pendingId);
+    expect(notReady.ok ? 0 : notReady.status).toBe(404);
+    const replay = await ready();
+    const notScreen = await posterOf(replay);
+    expect(notScreen.ok ? 0 : [notScreen.status, notScreen.body.error]).toEqual([
+      409,
+      'not_screen',
+    ]);
+    const id = await ready({ screen: true });
+    const stranger = await posterOf(id, JPEG, 'user_2');
+    expect(stranger.ok ? 0 : stranger.status).toBe(403);
+    const png = await posterOf(id, new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+    expect(png.ok ? 0 : [png.status, png.body.error]).toEqual([415, 'unsupported_type']);
+    const empty = await posterOf(id, new Uint8Array());
+    expect(empty.ok ? 0 : empty.status).toBe(400);
+    const big = new Uint8Array(256 * 1024 + 1);
+    big.set([0xff, 0xd8, 0xff]);
+    const tooBig = await posterOf(id, big);
+    expect(tooBig.ok ? 0 : [tooBig.status, tooBig.body.error]).toEqual([413, 'file_too_large']);
+    // Over the cap without a declared length (a stream), and of another type.
+    const streamed = await fetchPoster(id, {
+      headers: { 'Content-Type': 'image/jpeg' },
+      body: new Blob([big]).stream(),
+      duplex: 'half',
+    } as RequestInit);
+    expect(streamed.status).toBe(413);
+    const typed = await fetchPoster(id, { headers: { 'Content-Type': 'image/png' }, body: JPEG });
+    expect(typed.status).toBe(400);
+    expect(db.objects.has(`walkthroughs/${id}/poster`)).toBe(false);
+    const missing = await posterOf('nope');
+    expect(missing.ok ? 0 : missing.status).toBe(404);
+  });
+
+  it('answers 404 for a poster the row names but R2 lost', async () => {
+    const id = await ready({ screen: true });
+    await posterOf(id);
+    db.objects.delete(`walkthroughs/${id}/poster`);
+    expect(await client().poster(id, 'doc-1')).toBeNull();
+  });
+});
