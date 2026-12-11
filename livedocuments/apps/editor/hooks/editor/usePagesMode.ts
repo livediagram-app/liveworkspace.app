@@ -84,6 +84,9 @@ const KIT: PagesModeKit<Tab, Page, LaidOutPage, PagesModeMeasure, CardStage, Car
     );
   },
   sideInsets: sideChromeInsets,
+  // The chrome a frame keeps clear (the Toolbar strip, Contents) loads after the landing frame (pages-mode.md "Landing
+  // keeps clear of the chrome as it loads"): a signed-in document landed with its page's title bar under the strip.
+  landingKey: (m) => [m.width, m.height, m.inset, m.sides.left, m.sides.right].join(' '),
   // The caret is in text on the canvas: an article's writing, or a label, cell or line being written on, which a
   // phone's keyboard pans into sight (useKeyboardAvoidance).
   writing: (canvas) =>

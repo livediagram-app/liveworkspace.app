@@ -276,8 +276,8 @@ describe('usePagesMode', () => {
     lane = 30;
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
     expect(offset).toHaveBeenCalledTimes(1);
-    // A second landing, ended by a key, and one ended by a frame asked for.
-    act(() => result.current.focusPage('a'));
+    // A second landing, ended by a key, and one ended by a frame of another page asked for.
+    act(() => result.current.focusPage('b'));
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
     unmount();
     const again = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
@@ -293,6 +293,25 @@ describe('usePagesMode', () => {
     frame();
     lost.rerender({ tab: { id: 't', pages: pages3, fits: true }, kit, noCanvas: true });
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+  });
+
+  it('keeps following the chrome when the landing page is framed again as Contents docks', () => {
+    let lane = 0;
+    const kit: typeof KIT = {
+      ...KIT,
+      measure: () => ({ ...measured, inset: 40 + lane }),
+      landingKey: (m) => String(m.inset),
+    };
+    const { result, unmount } = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
+    frame();
+    // The sidebar mounting frames the page in view, the landing's own page, with a glide.
+    act(() => result.current.focusPage('a'));
+    act(() => glides.calls.at(-1)?.landed?.());
+    offset.mockClear();
+    lane = 24;
+    act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+    expect(offset).toHaveBeenCalled();
+    unmount();
   });
 
   describe('a stack', () => {

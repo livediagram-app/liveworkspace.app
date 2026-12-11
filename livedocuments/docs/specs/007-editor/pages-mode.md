@@ -1862,6 +1862,10 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
   per document and tab (the latest 200 tabs), never in the document: a collaborator lands on their
   own page. The first time, or once that page is deleted, landing fits the first page. For everyone
   who can see the pages, whatever their role.
+- **Landing keeps clear of the chrome as it loads**: the Toolbar strip and Contents arrive after the landing frame
+  (a signed-in document's header loads later still), so for its first moments (`LANDING_SETTLE_MS`) the landing frames
+  its page again each time what it keeps clear of changes, until a press, a wheel or a key makes the view the
+  person's. A page never lands with its title bar under the Toolbar strip.
 - **A page is something in view**: the canvas's "Nothing in view" toast counts every page, an
   empty one or an article's, as content, so it never shows while a page is on screen.
 
