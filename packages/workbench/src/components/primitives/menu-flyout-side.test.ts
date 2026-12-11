@@ -114,6 +114,35 @@ describe('steerClear', () => {
     ).toEqual({ side: 'left', left: 398, top: 300 });
   });
 
+  // A nested flyout opened right: a host menu at 400-600 whose first flyout (602-802) holds the row, the panel beside
+  // it at 804-1004, on a wider screen.
+  const nested = {
+    ...view,
+    viewport: { width: 1400, height: 800 },
+    placed: { left: 804, top: 300, width: 200, height: 200 },
+    side: 'right' as const,
+    trigger: { left: 602, right: 802 },
+    chain: { left: 400, right: 802 },
+  };
+
+  it('crosses a right-opened panel to the left of the whole chain, not just its row', () => {
+    // Past the row alone would be 400-600, over the host menu; past the chain it is 198-398.
+    expect(
+      steerClear({ ...nested, avoid: { left: 850, top: 320, right: 950, bottom: 360 } }),
+    ).toEqual({ side: 'left', left: 198, top: 300 });
+  });
+
+  it('opens a right-opened panel past the elements on its right when crossing and sliding fail', () => {
+    // The chain reaches to 150, so the left (-52) is off screen; the elements run the screen's height, so no slide.
+    expect(
+      steerClear({
+        ...nested,
+        chain: { left: 150, right: 802 },
+        avoid: { left: 820, top: 20, right: 900, bottom: 780 },
+      }),
+    ).toEqual({ side: 'right', left: 902, top: 300 });
+  });
+
   it('stays put when nothing clears the elements', () => {
     expect(
       steerClear({ ...flipped, avoid: { left: 50, top: 20, right: 690, bottom: 780 } }),
