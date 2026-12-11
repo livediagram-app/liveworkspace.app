@@ -88,6 +88,27 @@ function dropped(el: Element): boolean {
   return false;
 }
 
+/** A drawn picture's words as a paragraph (`_Illustration: …_`): an element other than `<img>` with `role="img"` and an
+ *  `aria-label`. Null for anything else. */
+function picture(el: Element): Element | null {
+  if (el.tagName === 'img' || stringProp(el, 'role') !== 'img') return null;
+  const label = stringProp(el, 'ariaLabel').trim();
+  if (!label) return null;
+  return {
+    type: 'element',
+    tagName: 'p',
+    properties: {},
+    children: [
+      {
+        type: 'element',
+        tagName: 'em',
+        properties: {},
+        children: [{ type: 'text', value: `Illustration: ${label}` }],
+      },
+    ],
+  };
+}
+
 /** Elements that say nothing once emptied (their buttons and pictures dropped): left out rather than written as a
  *  bare list marker or an empty link. */
 const EMPTY_DROPPED = new Set([
@@ -161,6 +182,15 @@ function clean(node: Parent, boundaries: Map<string, Element>): void {
       continue;
     }
     if (dropped(child)) continue;
+    // A drawn picture (an illustration's window, `role="img"` with its words in `aria-label`) reads as its words, on a
+    // line of their own, as a screen reader reads it, and none of what it draws.
+    const pictured = picture(child);
+    if (pictured) {
+      const before = out[out.length - 1];
+      if (before?.type === 'element' && before.tagName !== 'br') out.push(space());
+      out.push(pictured);
+      continue;
+    }
     clean(child, boundaries);
     if (EMPTY_DROPPED.has(child.tagName) && !hasContent(child)) continue;
     // A question's summary reads as one: bold, on a line of its own.

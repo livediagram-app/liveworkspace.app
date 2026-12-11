@@ -75,6 +75,20 @@ describe('pageToMarkdown', () => {
     expect(out).not.toContain('No source');
   });
 
+  // Work Tracker 1689: an illustration's window reads as its text alternative, never as the mock screen it draws.
+  it('reads a drawn picture as its label, and none of what it draws', () => {
+    const out = md(
+      page(
+        '<main><h1>T</h1><p>Copy.</p><div role="img" aria-label="A flowchart, three people editing it"><div aria-hidden="true">Beta launch</div><span>Shared · 3 here</span></div><div role="img"><span>Unnamed</span></div></main>',
+      ),
+    );
+    expect(out).toContain('Copy.\n\n_Illustration: A flowchart, three people editing it_\n');
+    expect(out).not.toContain('Beta launch');
+    expect(out).not.toContain('Shared');
+    // With no label it is not a picture with words: its content is read as usual.
+    expect(out).toContain('Unnamed');
+  });
+
   it('drops what is left empty, and keeps cards’ words apart', () => {
     const out = md(
       page(
