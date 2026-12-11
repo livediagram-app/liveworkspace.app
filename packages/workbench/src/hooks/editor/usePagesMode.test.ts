@@ -185,7 +185,9 @@ describe('usePagesMode', () => {
     act(() => result.current.readPage('a'));
     expect(glides.calls.at(-1)!.to).toEqual({ zoom: 2, offset: { x: -0, y: 40 } });
     view = { zoom: 1, offset: { x: -200, y: 0 } };
-    act(() => result.current.fitPageInView());
+    act(() => {
+      result.current.fitPageInView();
+    });
     expect(glides.calls.at(-1)!.to).toEqual({ zoom: 1, offset: { x: -200, y: 40 } });
     // A finger's pan stops the glide and moves the view by the drag, at its zoom.
     view = { zoom: 2, offset: { x: 10, y: 10 } };
@@ -198,7 +200,9 @@ describe('usePagesMode', () => {
   it('does nothing without the canvas', () => {
     const { result } = mount({ tab: { id: 't', pages: pages3, fits: true }, noCanvas: true });
     frame();
-    act(() => result.current.fitPageInView());
+    act(() => {
+      result.current.fitPageInView();
+    });
     act(() => result.current.focusPage('a'));
     expect(zoom).not.toHaveBeenCalled();
     expect(snap.deps!.measure()).toBeNull();
