@@ -193,8 +193,8 @@ export const PAD_SETTLE_MS = 10_000;
 export const PAD_SETTLE_EVERY_MS = 800;
 
 /**
- * Where a character that landed on `pad` at `at` steps to now, or null to stay: someone else's feet are within
- * PAD_SPOT_GAP of it. Two who landed together both find the other on their spot; each takes a side at random
+ * Where a character that landed on `pad` at `at` steps to now, or null to stay while nobody else's feet are within
+ * PAD_SPOT_GAP of it (with a crowd leaving no room, the answer can be `at` itself). Two who landed together both find the other on their spot; each takes a side at random
  * (`coin`), so they part instead of stepping to the same spot again. Pure but for the coin.
  */
 export function padSettleStep(
@@ -204,6 +204,5 @@ export function padSettleStep(
   coin: () => boolean = () => Math.random() < 0.5,
 ): AvatarPoint | null {
   if (!others.some((o) => Math.hypot(o.x - at.x, o.y - at.y) < PAD_SPOT_GAP)) return null;
-  const to = freePadSpot(pad, others, coin());
-  return to.x === at.x && to.y === at.y ? null : to;
+  return freePadSpot(pad, others, coin());
 }

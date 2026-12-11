@@ -180,6 +180,11 @@ describe('padSettleStep', () => {
     });
   });
 
+  it('tosses a real coin when none is given', () => {
+    const to = padSettleStep(p, core, [core])!;
+    expect(Math.abs(to.x - core.x)).toBe(PAD_SPOT_GAP);
+  });
+
   it('parts two who landed together once their coins differ', () => {
     const a = padSettleStep(p, core, [core], () => false)!;
     const b = padSettleStep(p, core, [core], () => true)!;
