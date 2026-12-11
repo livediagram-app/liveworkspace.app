@@ -57,6 +57,8 @@ export type HomeRecentPage = {
   tab: string;
   title: string;
   updatedAt: number;
+  /** The page's icon as a plain key (pageIconKey), absent for none. */
+  icon?: string;
 };
 
 /** The eight pages changed last across the knowledgebases whose summary has been read. */
@@ -73,6 +75,7 @@ export function recentPagesAcross(
         tab: page.tab,
         title: page.title,
         updatedAt: page.updatedAt,
+        ...(page.icon ? { icon: page.icon } : {}),
       });
   return pages.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, HOME_RECENT_PAGES);
 }
