@@ -208,6 +208,9 @@ export function CategoryFlyoutSide<T extends FlyoutTile<T>, A, P>({
         title={name}
         tagline={variants ? (def.variantsHint ?? PRESETS_HINT) : (extra?.tagline ?? '')}
         count={variants?.length}
+        // The side panel is narrow (19rem): its line is a whole sentence ("Start from a room, then resize, rename or
+        // recolour it."), which one line cut mid-word, so it runs to two.
+        wrap
       />
       <div
         ref={bodyRef}
