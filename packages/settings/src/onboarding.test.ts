@@ -61,7 +61,7 @@ describe('the onboarding setting', () => {
     state = skipStep(state, 'connect');
     state = completeStep(state, 'you');
     expect(state.skipped).toEqual(['connect']);
-    expect(stepsLeft(state)).toEqual(['team', 'connect', 'ai', 'tools', 'start']);
+    expect(stepsLeft(state)).toEqual(['connect', 'ai', 'tools', 'team', 'start']);
     state = completeStep(state, 'connect');
     expect(state.skipped).toEqual([]);
     expect(state.done).toEqual(['you', 'connect']);
@@ -73,7 +73,7 @@ describe('the onboarding setting', () => {
   it('picks up where it was left, else at the first step not done', () => {
     expect(resumeStep(null)).toBe('you');
     expect(resumeStep({ status: 'later', step: 'ai', skipped: [], done: [] })).toBe('ai');
-    expect(resumeStep({ status: 'later', skipped: [], done: ['you', 'team'] })).toBe('connect');
+    expect(resumeStep({ status: 'later', skipped: [], done: ['you', 'connect'] })).toBe('ai');
     expect(resumeStep({ status: 'later', skipped: [], done: [...ONBOARDING_STEPS] })).toBe('you');
   });
 

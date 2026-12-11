@@ -33,7 +33,7 @@ describe('the order of the screens', () => {
       seen.push(at as never);
       at = nextScreen(at, false);
     }
-    expect(seen).toEqual(['welcome', 'you', 'team', 'connect', 'ai', 'tools', 'start']);
+    expect(seen).toEqual(['welcome', 'you', 'connect', 'ai', 'tools', 'team', 'start']);
   });
 
   it('opens a waiting invitation before the steps, then carries on at You', () => {
@@ -46,8 +46,9 @@ describe('the order of the screens', () => {
     expect(previousScreen('you')).toBeNull();
     expect(previousScreen('welcome')).toBeNull();
     expect(previousScreen('invited')).toBeNull();
-    expect(previousScreen('team')).toBe('you');
-    expect(previousScreen('start')).toBe('tools');
+    expect(previousScreen('connect')).toBe('you');
+    expect(previousScreen('team')).toBe('tools');
+    expect(previousScreen('start')).toBe('team');
   });
 });
 
@@ -63,8 +64,8 @@ describe('opening and resuming', () => {
     expect(openingScreen({ status: 'later', step: 'ai', skipped: [], done: ['you'] }, false)).toBe(
       'ai',
     );
-    expect(openingScreen({ status: 'open', skipped: [], done: ['you', 'team'] }, false)).toBe(
-      'connect',
+    expect(openingScreen({ status: 'open', skipped: [], done: ['you', 'connect'] }, false)).toBe(
+      'ai',
     );
   });
 

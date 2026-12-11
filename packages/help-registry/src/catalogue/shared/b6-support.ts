@@ -95,7 +95,7 @@ export const articles: Article[] = [
     slug: 'set-up-liveworkspace',
     title: 'Set Up liveworkspace',
     description:
-      'The six-step welcome a new account sees: your profile, your team, what you connect, your AI, your assistant and terminal, and a first piece of work. Open it again any time.',
+      'The six-step welcome a new account sees: your profile, what you connect, your AI, your assistant and terminal, your team, and a first piece of work. Open it again any time.',
     keywords:
       'setup set up welcome onboarding first run getting started profile team invite drive google notifications ai key mcp cli template finish later',
     category: 'Getting Started',

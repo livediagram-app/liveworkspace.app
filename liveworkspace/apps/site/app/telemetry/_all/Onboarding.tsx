@@ -17,10 +17,10 @@ import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
 const STEP_NAMES: Record<string, string> = {
   Welcome: 'Welcome',
   You: 'You',
-  Team: 'Team',
   Connect: 'Connect',
   Ai: 'Your AI',
   Tools: 'Assistant and CLI',
+  Team: 'Team',
   Start: 'Start',
 };
 

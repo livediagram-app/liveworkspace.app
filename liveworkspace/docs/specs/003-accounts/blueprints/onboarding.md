@@ -30,7 +30,7 @@ from the code. Paths are relative to the repository root.
 | `skipped` | step ids                               | Steps skipped                                    |
 | `done`    | step ids                               | Steps completed                                  |
 
-Step ids, in order: `you`, `team`, `connect`, `ai`, `tools`, `start`. `readOnboarding` takes any stored value and
+Step ids, in order: `you`, `connect`, `ai`, `tools`, `team`, `start`. `readOnboarding` takes any stored value and
 answers a clean state or null (missing, not an object, an unknown status): null is not due. Unknown step ids are
 dropped, and each list is at most the six ids, so a stored value can never grow the row.
 
@@ -66,7 +66,7 @@ Settings › Profile's Your Account section shows a Set Up liveworkspace row (`A
 
 Each move patches `onboarding` (`settingsStore.patchShared`), fire and forget; a failed write never stops the flow.
 Telemetry goes through `ONBOARDING_TELEMETRY` (`lib/explorer/telemetry.ts`), liveworkspace.app's own events:
-`Onboarding·Reached`, `·Skipped`, `·Completed` (types `Welcome`, `You`, `Team`, `Connect`, `Ai`, `Tools`, `Start`) and
+`Onboarding·Reached`, `·Skipped`, `·Completed` (types `Welcome`, `You`, `Connect`, `Ai`, `Tools`, `Team`, `Start`) and
 `·Left` (the step's type). The All Apps dashboard's Onboarding tab shows each step's reached, completed, skipped and
 left, the welcome reached against the setup finished, and both a day.
 

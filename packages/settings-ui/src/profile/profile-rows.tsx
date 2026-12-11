@@ -169,7 +169,7 @@ function setupRow(href: string): SettingsRow {
     key: 'setUp',
     label: 'Set Up liveworkspace',
     description:
-      'Go through the welcome again: your profile, team, connections, AI, assistant and CLI, and a first piece of work.',
+      'Go through the welcome again: your profile, connections, AI, assistant and CLI, team, and a first piece of work.',
     link: { href, label: 'Open the Setup' },
   };
   return {

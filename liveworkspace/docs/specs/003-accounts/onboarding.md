@@ -1,8 +1,8 @@
 # First-run onboarding
 
 A new account is welcomed once, right after it is made, by a short full-screen setup at
-`www.liveworkspace.app/welcome`: who you are, your team, what you connect, which AI you use, your assistant and
-terminal, and the first thing you make. It is a welcome, never a wall: every step skips, **Finish later** is always
+`www.liveworkspace.app/welcome`: who you are, what you connect, which AI you use, your assistant and terminal, your
+team, and the first thing you make. It is a welcome, never a wall: every step skips, **Finish later** is always
 on screen, and nothing in it stands between a person and their work (Work Tracker 1693).
 
 The engineering detail is in [blueprints/onboarding.md](blueprints/onboarding.md).
@@ -26,7 +26,8 @@ The engineering detail is in [blueprints/onboarding.md](blueprints/onboarding.md
 One stage, dark first, with a daybreak light mode that follows the page's appearance. The liveworkspace prism is
 the light source; each step lights one app's colour in it, and the step's controls sit in one glass dock under the
 moment that never moves. A step bar at the top shows the six steps as the apps' prisms (the current one named), and
-**Finish later** at the top right.
+**Finish later** at the top right. The order puts what you connect, your AI, and your assistant and terminal before your team (the
+owner, 2026-12-11).
 
 0. **Welcome.** "Welcome in, <first name>." Six beams leave the prism, one to each app. **Begin**, or **Skip to my
    work** (which counts as Finish later).
@@ -34,26 +35,26 @@ moment that never moves. A step bar at the top shows the six steps as the apps' 
    when the account has a Google picture), and the time zone the emails keep to, confirmed from the browser
    (Change… opens the picker). A live avatar: the initials in the colour, the cursor label with the name.
    Saved through the profile API, the same as Settings › Profile.
-2. **Team.** Invitations waiting for the person's verified address come first, each with its team, who invited
-   them, the member count and when it ends (28 days from sending), and one-click **Join**. Joining needs a verified
-   address; the refusal says to sign in with the invited address. Otherwise: a team name, emails to invite (comma or
-   space separated, up to 20), and a join-link switch (made when the team is made). Or skip and work solo.
-3. **Connect.** Google Drive (keep a copy of everything in your Drive,
+2. **Connect.** Google Drive (keep a copy of everything in your Drive,
    [005-drive](../005-drive/drive.md)), Google sign-in for an account made with an email code, and notifications in
    this browser ([push.md](push.md)). On an iPhone or iPad that has not added the site to its Home Screen the
    notifications row offers **Add to Home Screen** with the same steps as Settings. Each one is optional and says
    so; Drive and Google leave for Google and come back to this step.
-4. **Your AI.** Built-in AI (included, a daily allowance, no key) or your own key (Anthropic or OpenAI, billed by the
+3. **Your AI.** Built-in AI (included, a daily allowance, no key) or your own key (Anthropic or OpenAI, billed by the
    provider, no daily limit). A key goes through the existing AI keys flow and nothing else
    ([ai-keys.md](ai-keys.md)): checked with the provider, sealed, its last four shown, never kept in the page, the
    onboarding state, telemetry or an address. A refused key says what the provider said and that nothing was saved.
-5. **Assistant and CLI.** The headline step: the one MCP connection and the one CLI side by side, one account and
+4. **Assistant and CLI.** The headline step: the one MCP connection and the one CLI side by side, one account and
    every app. The MCP address and the two CLI commands (`npm i -g liveworkspace`, `liveworkspace auth login`) each
    copy in one press, with where to paste them and an example of each (a chat asking for a flowchart; a terminal
    signing in). While the step is open the page reads the account's API tokens every few seconds and shows
    **Connected · <tool>** when a token made by the MCP connection exists and **Signed in** when one made by the CLI's
    sign-in does (each token records how it was made, [accounts.md "API tokens"](accounts.md#api-tokens)). It stops
    reading when the step closes or the tab is hidden.
+5. **Team.** Invitations waiting for the person's verified address come first, each with its team, who invited
+   them, the member count and when it ends (28 days from sending), and one-click **Join**. Joining needs a verified
+   address; the refusal says to sign in with the invited address. Otherwise: a team name, emails to invite (comma or
+   space separated, up to 20), and a join-link switch (made when the team is made). Or skip and work solo.
 6. **Start.** Each app shown with its own picture and a template to start from; the chosen one opens when the flow
    finishes. Under it, as a secondary row, **Or bring work in**: Notion, Confluence and a Markdown folder (a new
    knowledgebase in liveknowledge, whose start offers Import from each) and draw.io (livediagram's own import page).
@@ -110,5 +111,5 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
   focus when it opens; statuses (saved, connected, a refused key) are announced; Escape does nothing (Finish later
   is the way out).
 - **Telemetry.** liveworkspace.app's own `Onboarding` events ([008-telemetry](../008-telemetry/telemetry.md)):
-  `Reached`, `Skipped` and `Completed` with the step (`Welcome`, `You`, `Team`, `Connect`, `Ai`, `Tools`, `Start`),
+  `Reached`, `Skipped` and `Completed` with the step (`Welcome`, `You`, `Connect`, `Ai`, `Tools`, `Team`, `Start`),
   and `Left` with the step Finish later was pressed on. Never a name, an address, a key or a team.

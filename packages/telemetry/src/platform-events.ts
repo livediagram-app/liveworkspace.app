@@ -26,10 +26,10 @@ export type KitTelemetryAction = (typeof KIT_TELEMETRY_ACTIONS)[number];
 export const ONBOARDING_TELEMETRY_STEPS = [
   'Welcome',
   'You',
-  'Team',
   'Connect',
   'Ai',
   'Tools',
+  'Team',
   'Start',
 ] as const;
 export type OnboardingTelemetryStep = (typeof ONBOARDING_TELEMETRY_STEPS)[number];

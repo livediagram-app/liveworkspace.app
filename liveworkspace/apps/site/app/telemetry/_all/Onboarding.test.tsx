@@ -57,9 +57,10 @@ describe('Onboarding', () => {
     const rows = [...steps.querySelectorAll('tbody tr')].map((r) => r.textContent);
     expect(rows).toHaveLength(7);
     expect(rows[1]).toBe('You8020');
-    expect(rows[2]).toBe('Team0001');
-    expect(rows[4]).toContain('Your AI');
-    expect(rows[5]).toContain('Assistant and CLI');
+    expect(rows[2]).toContain('Connect');
+    expect(rows[3]).toContain('Your AI');
+    expect(rows[4]).toContain('Assistant and CLI');
+    expect(rows[5]).toBe('Team0001');
   });
 
   it('says so when nobody has reached the welcome', () => {

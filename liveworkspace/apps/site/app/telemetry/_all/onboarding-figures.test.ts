@@ -37,14 +37,14 @@ describe('onboardingFigures', () => {
     expect(f.steps.map((s) => s.step)).toEqual([
       'Welcome',
       'You',
-      'Team',
       'Connect',
       'Ai',
       'Tools',
+      'Team',
       'Start',
     ]);
     expect(f.steps[1]).toEqual({ step: 'You', Reached: 8, Skipped: 2, Completed: 6, Left: 0 });
-    expect(f.steps[2]!.Left).toBe(1);
+    expect(f.steps[5]!.Left).toBe(1);
     expect(f.started).toEqual({ now: 10, before: 5 });
     expect(f.finished).toEqual({ now: 4, before: 0 });
     expect(f.finishedShare).toBe(0.4);

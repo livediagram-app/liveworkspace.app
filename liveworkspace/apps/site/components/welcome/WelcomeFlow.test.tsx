@@ -174,8 +174,8 @@ describe('moving through it', () => {
     press('Begin');
     await heading('First, how people see you.');
     press('Skip');
-    expect(await heading('Bring your people.')).toBeTruthy();
-    expect(patches.at(-1)).toEqual({ status: 'open', step: 'team', skipped: ['you'], done: [] });
+    expect(await heading('Connect what you already use.')).toBeTruthy();
+    expect(patches.at(-1)).toEqual({ status: 'open', step: 'connect', skipped: ['you'], done: [] });
     expect(events).toContain('Skipped You');
     const back = screen.getByRole('button', { name: 'Back' });
     expect(back.textContent).toBe('Back');
@@ -196,8 +196,8 @@ describe('moving through it', () => {
     await heading('First, how people see you.');
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Sam R' } });
     press('Continue');
-    expect(await heading('Bring your people.')).toBeTruthy();
-    expect(patches.at(-1)).toEqual({ status: 'open', step: 'team', skipped: [], done: ['you'] });
+    expect(await heading('Connect what you already use.')).toBeTruthy();
+    expect(patches.at(-1)).toEqual({ status: 'open', step: 'connect', skipped: [], done: ['you'] });
     expect(events).toContain('Completed You');
   });
 
@@ -226,7 +226,7 @@ describe('moving through it', () => {
 
 describe('resuming', () => {
   it('picks up where it was left, and Start over goes back to the welcome', async () => {
-    setup({ status: 'later', step: 'ai', skipped: ['connect'], done: ['you', 'team'] });
+    setup({ status: 'later', step: 'ai', skipped: ['connect'], done: ['you'] });
     render(<WelcomeFlow />);
     expect(await heading('Choose your AI.')).toBeTruthy();
     expect(screen.getByText(/Welcome back, Sam\. Picking up at/)).toBeTruthy();
@@ -234,7 +234,7 @@ describe('resuming', () => {
       status: 'open',
       step: 'ai',
       skipped: ['connect'],
-      done: ['you', 'team'],
+      done: ['you'],
     });
     press('Start over');
     expect(await heading('Welcome in, Sam.')).toBeTruthy();

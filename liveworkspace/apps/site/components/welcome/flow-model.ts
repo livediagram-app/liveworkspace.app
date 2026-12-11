@@ -129,14 +129,9 @@ export const SCREEN_APP: Record<Screen, BrandApp | null> = {
 };
 
 /** The step bar's prisms, in step order. */
-export const STEP_APPS: readonly (BrandApp | null)[] = [
-  'liveplanner',
-  'livehuddle',
-  'livediagram',
-  'liveknowledge',
-  null,
-  'livedocuments',
-];
+export const STEP_APPS: readonly (BrandApp | null)[] = ONBOARDING_STEPS.map(
+  (step) => SCREEN_APP[step],
+);
 
 /** Up to two letters for an avatar, from a display name. */
 export function initialsOf(name: string): string {
