@@ -313,7 +313,7 @@
 .article-flow .article-list.article-empty:not(.article-done)::after {
   position: absolute;
   top: 0;
-  left: calc(28px * (var(--article-level) + 1));
+  inset-inline-start: calc(28px * (var(--article-level) + 1));
   white-space: nowrap;
 }
 
