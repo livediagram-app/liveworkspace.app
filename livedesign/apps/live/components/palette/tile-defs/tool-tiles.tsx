@@ -191,7 +191,7 @@ export const TOOL_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:shape-pen',
-    blurb: 'A rough shape snaps to the real one',
+    blurb: 'Rough shapes come out neat',
     section: 'tools',
     toolGroup: 'draw',
     caption: 'Shape Pen',
