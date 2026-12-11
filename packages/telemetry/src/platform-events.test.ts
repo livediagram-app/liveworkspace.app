@@ -4,6 +4,7 @@ import {
   isPlatformOwnTelemetryEvent,
   KIT_TELEMETRY_ACTIONS,
   KIT_TELEMETRY_TYPES,
+  ONBOARDING_TELEMETRY_STEPS,
   PLATFORM_OWN_TELEMETRY_EVENTS,
 } from './platform-events';
 import { TELEMETRY_TYPE_PATTERN } from './wire';
@@ -35,7 +36,19 @@ describe("liveworkspace.app's own events", () => {
       'Intro·Ended',
       'Intro·Closed',
       'Intro·Refused',
+      'Onboarding·Reached',
+      'Onboarding·Skipped',
+      'Onboarding·Completed',
+      'Onboarding·Left',
     ]);
+    // The first-run setup (onboarding.md "Behaviour"): by step, and nothing else.
+    expect(
+      isPlatformOwnTelemetryEvent({ category: 'Onboarding', action: 'Reached', type: 'Tools' }),
+    ).toBe(true);
+    expect(
+      isPlatformOwnTelemetryEvent({ category: 'Onboarding', action: 'Left', type: 'sam@x.co' }),
+    ).toBe(false);
+    for (const type of ONBOARDING_TELEMETRY_STEPS) expect(type).toMatch(TELEMETRY_TYPE_PATTERN);
     // The front door's tour (tours.md "Telemetry"): where it was opened from, and nothing else typed but chapters.
     expect(
       isPlatformOwnTelemetryEvent({ category: 'Intro', action: 'Opened', type: 'Chapter' }),

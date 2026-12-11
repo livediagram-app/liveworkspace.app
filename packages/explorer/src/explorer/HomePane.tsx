@@ -4,13 +4,15 @@
 // (HomeDashboard): Continue and Pinned, then the movable widgets. A first run shows the host's starting points in its
 // place (HomeWelcome). With the hero hidden, Home takes the ordinary page header.
 
+import type { ReactNode } from 'react';
 import { useExplorer } from './context';
 import { PaneHeader } from './PaneHeader';
 import { HomeDashboard } from './home/HomeDashboard';
 import { useFirstRun } from '../welcome/context';
 import { HomeWelcome } from '../welcome/HomeWelcome';
 
-export function HomePane({ hero }: { hero: boolean }) {
+// `card`: the host's card above everything else on Home (liveworkspace.app's Finish setting up).
+export function HomePane({ hero, card = null }: { hero: boolean; card?: ReactNode }) {
   const { onCreate } = useExplorer();
   const { firstRun } = useFirstRun();
   const header = hero ? null : (
@@ -22,6 +24,7 @@ export function HomePane({ hero }: { hero: boolean }) {
     return (
       <div data-explorer-view="home">
         {header}
+        {card}
         <HomeWelcome withSearch={!hero} />
       </div>
     );
@@ -29,6 +32,7 @@ export function HomePane({ hero }: { hero: boolean }) {
   return (
     <div data-explorer-view="home">
       {header}
+      {card}
       <HomeDashboard />
     </div>
   );

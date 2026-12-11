@@ -129,6 +129,33 @@ describe('the end of a sign-in, with nowhere to go back to', () => {
     expect(assign).toHaveBeenCalledWith('/explorer');
   });
 
+  // The first-run setup (liveworkspace/docs/specs/003-accounts/onboarding.md "Who sees it"): a new account whose setup
+  // is due takes the welcome on the way, carrying where it was going; anyone else goes straight on.
+  it('takes a new account to the welcome when its setup is due, carrying where it was going', async () => {
+    window.history.replaceState(null, '', '/sign-up?return=%2Ftelemetry');
+    answers['/api/account/settings'] = () => respond({ all: { onboarding: { status: 'due' } } });
+    await signIn('sign-up');
+    await settle();
+    expect(assign).toHaveBeenCalledWith('/welcome?next=%2Ftelemetry');
+  });
+
+  it.each([
+    ['done', { onboarding: { status: 'done' } }],
+    ['no setup at all (an account from before it)', {}],
+  ])('goes straight on when the setup is %s', async (_, all) => {
+    answers['/api/account/settings'] = () => respond({ all });
+    await signIn();
+    await settle();
+    expect(assign).toHaveBeenCalledWith('/explorer');
+  });
+
+  it('goes straight on when the settings cannot be read', async () => {
+    answers['/api/account/settings'] = () => respond({ error: 'unavailable' }, 503);
+    await signIn();
+    await settle();
+    expect(assign).toHaveBeenCalledWith('/explorer');
+  });
+
   it('still goes back to the page the header’s Sign in came from', async () => {
     window.history.replaceState(null, '', '/sign-in?return=%2Ftelemetry');
     await signIn();

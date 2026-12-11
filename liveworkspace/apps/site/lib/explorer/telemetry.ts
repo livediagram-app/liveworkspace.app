@@ -24,6 +24,8 @@ import {
   PLATFORM_TELEMETRY_APP,
   type KitTelemetryAction,
   type KitTelemetryType,
+  type OnboardingTelemetryAction,
+  type OnboardingTelemetryStep,
   type TelemetrySender,
   type TelemetryWireEvent,
 } from '@liveworkspace/telemetry';
@@ -385,6 +387,14 @@ export const INTRO_TELEMETRY = {
   },
   refused: () => {
     if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Intro', 'Refused');
+  },
+};
+
+// The first-run setup's steps (liveworkspace/docs/specs/003-accounts/onboarding.md "Behaviour"), liveworkspace.app's
+// own: reached, skipped, completed, and left by Finish later. Only the step's token; the page is liveworkspace.app's.
+export const ONBOARDING_TELEMETRY = {
+  step: (action: OnboardingTelemetryAction, step: OnboardingTelemetryStep) => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Onboarding', action, step);
   },
 };
 

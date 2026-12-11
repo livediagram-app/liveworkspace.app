@@ -143,6 +143,9 @@ export type ExplorerProps = {
    *  address): Offline's Space in the sidebar (with its local folders), `/explorer/offline`, Home's tile, a
    *  Trash group and Most Used and Recent. */
   thisBrowser?: ThisBrowserHost | null;
+  /** The host's card at the top of Home (liveworkspace.app's Finish setting up, onboarding.md): above Home's lists or
+   *  its first run, on Home only. */
+  homeCard?: ReactNode;
   /** A sentence said once on arrival, as a toast (why the person was sent here: a revoked link, say). */
   arrivalNotice?: string | null;
   /** liveworkspace accounts, for people's names (the Owner column, the Inbox, History: one cache). On
