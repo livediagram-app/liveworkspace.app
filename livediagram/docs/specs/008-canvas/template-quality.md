@@ -3,7 +3,7 @@
 Status: shipped (Work Tracker 1721)
 
 Every livediagram template scores **at least 8.5 out of 10** on the shared
-[template quality guide](../../../liveworkspace/docs/specs/022-interface-design/template-quality.md): five criteria
+[template quality guide](../../../../liveworkspace/docs/specs/022-interface-design/template-quality.md): five criteria
 (First screen, Economy, Layout, Content, Finish), two points each, scored from a screenshot of the template as the
 editor opens it on a 1440x900 desktop, in light and dark. This spec adds what is particular to livediagram's
 templates. Each template's own content is in [Canvas and palette](canvas-and-palette.md) "Templates".

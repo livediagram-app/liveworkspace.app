@@ -6,7 +6,7 @@ A template is most people's first look at an app, so every template in every app
 out of 10** on the guide below, scored from a real screenshot of the template as the editor opens it (owner,
 2026-12-11: "templates are crucial to people having a good experience on our platform so they must all be world
 class"; "Having gigantic templates or with wasteful content or ugly layouts is undesirable"). livediagram's pass is
-the reference ([livediagram template quality](../../../livediagram/docs/specs/008-canvas/template-quality.md)); each
+the reference ([livediagram template quality](../../../../livediagram/docs/specs/008-canvas/template-quality.md)); each
 app's own spec adds what its templates are (pages, plans, designs) on top of this one.
 
 ## The score
