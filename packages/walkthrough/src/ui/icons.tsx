@@ -65,3 +65,33 @@ export function DownloadIcon(props: IconProps) {
     </Glyph>
   );
 }
+
+/** The camera was on: a video camera. */
+export function CameraIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <rect x="1.5" y="4" width="9" height="8" rx="2" />
+      <path d="m10.5 7 4-2.2v6.4l-4-2.2" />
+    </Glyph>
+  );
+}
+
+/** A screen recording without the camera: a monitor. */
+export function ScreenIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <rect x="1.5" y="2.5" width="13" height="9" rx="1.5" />
+      <path d="M5.5 14h5M8 11.5V14" />
+    </Glyph>
+  );
+}
+
+/** A replay, recorded before screen recordings: its voice over the canvas's moves. */
+export function MicIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <rect x="5.5" y="1.5" width="5" height="8" rx="2.5" />
+      <path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2" />
+    </Glyph>
+  );
+}

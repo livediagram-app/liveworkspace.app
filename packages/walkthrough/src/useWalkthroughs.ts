@@ -39,6 +39,9 @@ export type WalkthroughsMenu = {
   limits: WalkthroughLimits | null;
   // The walkthrough just saved that ran to its length limit, until the next recording or a dismissal.
   limitStop: string | null;
+  // Its poster frame as an object URL, read once and kept while the item is open; null where it has none. The list
+  // asks only as each preview comes into view (walkthroughs.md "Poster frames").
+  poster: (id: string) => Promise<string | null>;
 };
 
 const NONE: readonly WalkthroughSummary[] = [];
@@ -180,6 +183,28 @@ export function useWalkthroughs(host: WalkthroughHost) {
     hiding.clear();
   }, [recorder, hiding]);
 
+  // Each poster read once per item, its object URL let go when the item closes or another opens.
+  const posters = useRef(new Map<string, Promise<string | null>>());
+  useEffect(() => {
+    const held = posters.current;
+    return () => {
+      for (const url of held.values()) void url.then((u) => u && URL.revokeObjectURL(u));
+      held.clear();
+    };
+  }, [api]);
+  const poster = useCallback(
+    (id: string) => {
+      const held = posters.current.get(id);
+      if (held) return held;
+      const read = (api ? api.poster(id) : Promise.resolve(null)).then((blob) =>
+        blob ? URL.createObjectURL(blob) : null,
+      );
+      posters.current.set(id, read);
+      return read;
+    },
+    [api],
+  );
+
   const available = api !== null && list !== null && (list.length > 0 || canRecord);
   const loading = player.phase.kind === 'loading' ? player.phase.id : null;
   const menu = useMemo<WalkthroughsMenu>(
@@ -195,8 +220,22 @@ export function useWalkthroughs(host: WalkthroughHost) {
       share,
       limits,
       limitStop,
+      poster,
     }),
-    [available, list, canRecord, loading, record, play, remove, rename, share, limits, limitStop],
+    [
+      available,
+      list,
+      canRecord,
+      loading,
+      record,
+      play,
+      remove,
+      rename,
+      share,
+      limits,
+      limitStop,
+      poster,
+    ],
   );
 
   return {

@@ -28,6 +28,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { storedFull } from '../limit-state';
+import type { WalkthroughSummary } from '@liveworkspace/media/walkthrough';
 import { WalkthroughRow } from './WalkthroughRow';
 import type { Walkthroughs, WalkthroughsMenu } from '../useWalkthroughs';
 import { RecordIcon, WalkthroughIcon } from './icons';
@@ -227,6 +228,25 @@ export function WalkthroughsPanel({
   const { list, canRecord, loading: loadingId, limits, limitStop } = walkthroughs;
   // With Pro on: the person keeps as many as they may, so the notice stands where Record Walkthrough would.
   const full = storedFull(limits);
+  const earlierId = useId();
+  const row = (w: WalkthroughSummary, featured: boolean) => (
+    <WalkthroughRow
+      key={w.id}
+      walkthrough={w}
+      featured={featured}
+      now={now}
+      loading={loadingId === w.id}
+      deleting={deleting === w.id}
+      poster={walkthroughs.poster}
+      onPlay={() => {
+        walkthroughs.play(w.id);
+        onClose();
+      }}
+      onDelete={(at) => setConfirming({ id: w.id, anchor: at })}
+      onRename={(title) => walkthroughs.rename(w.id, title)}
+      onShare={(on) => walkthroughs.share(w.id, on)}
+    />
+  );
 
   return (
     <div
@@ -276,24 +296,23 @@ export function WalkthroughsPanel({
           />
         </div>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1.5">
-          {list.map((w) => (
-            <WalkthroughRow
-              key={w.id}
-              walkthrough={w}
-              now={now}
-              loading={loadingId === w.id}
-              deleting={deleting === w.id}
-              onPlay={() => {
-                walkthroughs.play(w.id);
-                onClose();
-              }}
-              onDelete={(at) => setConfirming({ id: w.id, anchor: at })}
-              onRename={(title) => walkthroughs.rename(w.id, title)}
-              onShare={(on) => walkthroughs.share(w.id, on)}
-            />
-          ))}
-        </ul>
+        // Featured Latest (walkthroughs.md "In Tools"; Work Tracker 1683): the newest drawn large, the rest as compact
+        // rows under Earlier. The list scrolls; Record Walkthrough stays pinned under it.
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
+          <ul aria-label="Newest">{row(list[0]!, true)}</ul>
+          {list.length > 1 ? (
+            <>
+              <h3
+                id={earlierId}
+                className="flex items-center gap-1.5 px-[14px] pb-1 pt-2.5 text-[12px] font-semibold text-slate-500 dark:text-slate-400"
+              >
+                Earlier
+                <span className="font-medium tabular-nums">{list.length - 1}</span>
+              </h3>
+              <ul aria-labelledby={earlierId}>{list.slice(1).map((w) => row(w, false))}</ul>
+            </>
+          ) : null}
+        </div>
       )}
       {canRecord && limits && !full && !limitStop ? (
         <div data-walkthroughs-length="">
@@ -305,7 +324,7 @@ export function WalkthroughsPanel({
       {canRecord && full && limits ? (
         <div
           data-walkthroughs-full=""
-          className="border-t border-slate-100 p-3 dark:border-slate-800"
+          className="border-t border-slate-100 px-3.5 py-3 dark:border-slate-800"
         >
           <Suspense fallback={null}>
             <StoredLimitNotice limits={limits} />

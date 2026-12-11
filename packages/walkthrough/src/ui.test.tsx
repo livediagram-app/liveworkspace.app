@@ -20,6 +20,15 @@ import { shiftClearOf, VoiceChip } from './ui/Bubble';
 import { WalkthroughsTools } from './ui/WalkthroughsTools';
 import { WalkthroughsLayer } from './ui/WalkthroughsLayer';
 import { useWalkthroughs } from './useWalkthroughs';
+import { grabPoster } from './poster';
+
+// The poster frame, as the browser would draw it (poster.test.ts covers the drawing itself).
+vi.mock('./poster', async (original) => ({
+  ...(await original<typeof import('./poster')>()),
+  grabPoster: vi.fn(
+    async () => new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' }),
+  ),
+}));
 
 const W: WalkthroughSummary = {
   id: 'w1',
@@ -55,6 +64,8 @@ type Server = {
   refuse?: { status: number; error: string };
   // The media part, held by the test: told how to report its bytes sent, it answers when the test says.
   upload?: (report: (sent: number, total: number) => void) => Promise<Response>;
+  // The media's answer says it is a screen recording, so the save sends its poster after it.
+  screen?: boolean;
 };
 
 // What the editor's `track` was handed (the workbench binding), for the telemetry the walkthroughs count.
@@ -70,6 +81,20 @@ function fakeFetch(server: Server) {
     ) => {
       server.requests.push({ url, init });
       const method = init?.method ?? 'GET';
+      if (url.includes('/poster')) {
+        return method === 'PUT'
+          ? Response.json({
+              walkthrough: {
+                ...W,
+                id: 'new',
+                title: 'Mine',
+                mine: true,
+                screen: true,
+                poster: true,
+              },
+            })
+          : new Response(new Uint8Array([0xff, 0xd8, 0xff]));
+      }
       if (method === 'DELETE') {
         server.list = server.list.filter((w) => !url.includes(`/${w.id}?`));
         return Response.json({ ok: true });
@@ -81,7 +106,13 @@ function fakeFetch(server: Server) {
         return Response.json({ walkthrough: { ...W, id: 'new' } }, { status: 201 });
       if (method === 'PUT' && server.upload) return server.upload(opts!.uploadProgress!);
       if (method === 'PUT') {
-        const saved = { ...W, id: 'new', title: 'Mine', mine: true };
+        const saved = {
+          ...W,
+          id: 'new',
+          title: 'Mine',
+          mine: true,
+          screen: server.screen ?? false,
+        };
         server.list = [saved, ...server.list];
         return Response.json({ walkthrough: saved });
       }
@@ -214,7 +245,20 @@ describe('the Walkthroughs row in Tools', () => {
     const menu = await openWalkthroughs();
     expect(menu.querySelector('[data-tools-view="walkthroughs"]')).toBeTruthy();
     expect(menu.textContent).toContain('Tour');
-    expect(menu.textContent).toContain('1:04 · Ada · 2 days ago');
+    // The newest, drawn large: its length on its preview, who is talking over it, and when under its title.
+    const newest = menu.querySelector<HTMLElement>('[data-walkthrough-row="featured"]')!;
+    expect(newest.textContent).toContain('1:04');
+    expect(newest.textContent).toContain('Newest');
+    expect(newest.textContent).toContain('Ada');
+    expect(newest.textContent).toContain('2 days ago');
+    // A replay recorded before screen recordings: no poster, so the cover, and the Replay chip.
+    expect(
+      newest.querySelector('[data-walkthrough-poster]')?.getAttribute('data-walkthrough-poster'),
+    ).toBe('cover');
+    expect(newest.textContent).toContain('Replay');
+    expect(screen.getByRole('button', { name: 'Play Tour' })).toBeTruthy();
+    // Nothing older, so no Earlier.
+    expect(menu.textContent).not.toContain('Earlier');
     expect(screen.queryByText('Record Walkthrough')).toBeNull();
   });
 
@@ -241,6 +285,22 @@ describe('the Walkthroughs row in Tools', () => {
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'Tools' })).toBeTruthy());
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Tools/ })).toBeNull());
+  });
+
+  it('reads a poster once while the item is open, however often the list opens', async () => {
+    const server: Server = {
+      list: [{ ...W, screen: true, poster: true }],
+      canRecord: false,
+      requests: [],
+    };
+    render(<Harness server={server} />);
+    const menu = await openWalkthroughs();
+    await waitFor(() => expect(menu.querySelector('img')?.getAttribute('src')).toBe('blob:x'));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Tools' })).toBeTruthy());
+    fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="walkthroughs"]')!);
+    await waitFor(() => expect(document.querySelector('img')).toBeTruthy());
+    expect(server.requests.filter((r) => r.url.includes('/poster'))).toHaveLength(1);
   });
 
   it('deletes a walkthrough after asking', async () => {
@@ -398,7 +458,7 @@ describe('recording', () => {
         enumerateDevices: async () => [],
       },
     });
-    const server: Server = { list: [], canRecord: true, requests: [] };
+    const server: Server = { list: [], canRecord: true, requests: [], screen: true };
     render(<Harness server={server} />);
     await openWalkthroughs();
     fireEvent.click(screen.getByText('Record Walkthrough'));
@@ -432,9 +492,11 @@ describe('recording', () => {
     expect(screen.getByRole('region', { name: 'Recording' })).toBeTruthy();
     // A press on a hidden element is not written down; one on another is.
     fireEvent.pointerDown(document.querySelector('[data-element-id="e1"]')!);
+    // A second in, the poster frame is taken from the shared tab (walkthroughs.md "Poster frames").
     await act(async () => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(1200);
     });
+    expect(grabPoster).toHaveBeenCalledWith(display.stream);
     vi.useRealTimers();
     // Finish saves it at once under its default name: no naming step (owner, 2026-11-17).
     fireEvent.click(screen.getByRole('button', { name: /Finish/ }));
@@ -442,6 +504,15 @@ describe('recording', () => {
     await waitFor(() => expect(server.requests.some((r) => r.init?.method === 'PUT')).toBe(true));
     expect(stop).toHaveBeenCalled();
     expect(display.track.stop).toHaveBeenCalled();
+    // The poster follows the media.
+    await waitFor(() =>
+      expect(
+        server.requests.find((r) => r.url.includes('/poster') && r.init?.method === 'PUT'),
+      ).toMatchObject({
+        url: '/api/walkthroughs/new/poster?d=doc',
+        init: { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' } },
+      }),
+    );
     const start = server.requests.find((r) => r.init?.method === 'POST')!;
     const body = JSON.parse(String(start.init!.body)) as {
       title: string;

@@ -70,6 +70,7 @@ const menu = (over: Partial<WalkthroughsMenu> = {}): WalkthroughsMenu => ({
   share: vi.fn(async () => null),
   limits: null,
   limitStop: null,
+  poster: vi.fn(async () => null),
   ...over,
 });
 
