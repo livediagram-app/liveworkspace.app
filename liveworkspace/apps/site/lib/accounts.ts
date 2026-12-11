@@ -176,9 +176,12 @@ export async function afterSignIn(next: string, search: string): Promise<string>
   return handoff ?? next;
 }
 
-// The account's full name where the header's name (a given name) isn't it already, for the avatar's initials.
+// The name the avatar is drawn from, where the header's name (a given name) isn't it already: the display name the
+// person chose (`displayName`, which the accounts Worker adds to `/get-session` and an app's token answer carries),
+// else the account's full name (liveworkspace/docs/specs/003-accounts/accounts.md "The avatar's name").
 export function fullNameOf(user: Record<string, unknown>): string | null {
-  const full = typeof user.name === 'string' ? user.name.trim() : '';
+  const own = typeof user.displayName === 'string' ? user.displayName.trim() : '';
+  const full = own || (typeof user.name === 'string' ? user.name.trim() : '');
   return full && full !== displayName(user) ? full : null;
 }
 

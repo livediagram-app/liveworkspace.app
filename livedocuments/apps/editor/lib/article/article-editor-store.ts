@@ -32,6 +32,9 @@ export type ArticleEditorHandle = {
   focus: () => void;
   // The caret's place on screen, for a popover under it (a link field).
   caretRect: () => DOMRect | null;
+  // The caret as a canvas point (its line's top) and whether its paragraph reads right to left, or null when it has no place yet: the writing zoom frames around it
+  // (docs/specs/007-editor/article-pages.md "The writing zoom"). Optional: a stand-in handle may not place it.
+  caretCanvas?: () => { x: number; y: number; rtl?: boolean } | null;
   // The DOM range of [from, to) in the writing, or null when it is not laid out: AI on selected text marks its words
   // with it (docs/specs/007-editor/ai-text-actions.md "The suggestion").
   domRange: (from: number, to: number) => Range | null;

@@ -10,10 +10,20 @@ describe('linked tabs', () => {
     expect(readLinkedTabsInput({ targetId: 'x'.repeat(201) })).toBeNull();
   });
 
+  it('reads one way only when asked, and refuses a oneWay that is not a boolean', () => {
+    expect(readLinkedTabsInput({ targetId: 'p_1', oneWay: true })).toEqual({
+      targetId: 'p_1',
+      oneWay: true,
+    });
+    expect(readLinkedTabsInput({ targetId: 'p_1', oneWay: false })).toEqual({ targetId: 'p_1' });
+    expect(readLinkedTabsInput({ targetId: 'p_1', oneWay: 'yes' })).toBeNull();
+  });
+
   it('holds a tab when made or already there', () => {
     expect(linkedTabHeld('made')).toBe(true);
     expect(linkedTabHeld('connected')).toBe(true);
-    for (const o of ['cannot', 'full', 'unreached'] as const) expect(linkedTabHeld(o)).toBe(false);
+    for (const o of ['cannot', 'full', 'unreached', 'skipped'] as const)
+      expect(linkedTabHeld(o)).toBe(false);
   });
 
   it("names the app's removal door", () => {

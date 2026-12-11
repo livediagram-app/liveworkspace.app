@@ -13,8 +13,10 @@ export const pageSheet = (pageId: string) => `[data-page-id="${CSS.escape(pageId
 const pageButton = (pageId: string, name: string) =>
   `${pageSheet(pageId)} button[aria-label="${name}"]`;
 
-/** The tour page's cog, which opens its panel. */
-export const pageCog = (pageId: string) => `${pageSheet(pageId)} [data-tour-id="page-cog"]`;
+/** The tour page's title-bar corner, where its panel (Page Settings) hangs: drawn for an Editor on every page, whatever
+ *  its kind. The page has no cog since 2026-11-25 (pages-mode.md "Beside the cog"); reading for one found no page, so
+ *  Get Started's Pages Tour did nothing (Work Tracker 1660). */
+export const pageCorner = (pageId: string) => `${pageSheet(pageId)} [data-page-panel-anchor]`;
 
 /** A title-bar popover by its name: anchored under its button, or a bottom sheet on a phone. */
 const titlePopover = (name: string) =>

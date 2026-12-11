@@ -19,7 +19,13 @@
 // element's current reference rather than aborting the whole conversion (a
 // kept R2 id still renders while online; a kept data URI renders anywhere).
 
-import { pageImageIds, withPageImageIds, type Tab } from '@livedesign/design';
+import {
+  originalImageIds,
+  pageImageIds,
+  withMappedOriginalImageId,
+  withPageImageIds,
+  type Tab,
+} from '@livedesign/design';
 import { apiFetchImageDataUrl } from '../api/images';
 import { uploadImageFile } from '../upload-image';
 
@@ -32,6 +38,9 @@ export function isDataImageId(imageId: string | null | undefined): boolean {
 export function tabImageIds(tab: Tab): string[] {
   const ids = new Set<string>(pageImageIds(tab.pages));
   for (const el of tab.elements) if (el.type === 'image' && el.imageId) ids.add(el.imageId);
+  // The originals cut-outs were made from (liveworkspace/docs/specs/011-workbench/remove-background.md), so an
+  // offline copy can still Restore Original and a delete offers them.
+  for (const id of originalImageIds(tab.elements)) ids.add(id);
   return [...ids];
 }
 
@@ -53,7 +62,11 @@ export function rewriteImageIds(tabs: Tab[], mapping: Map<string, string>): Tab[
       elements: tab.elements.map((el) => {
         if (el.type !== 'image' || !el.imageId) return el;
         const next = mapping.get(el.imageId);
-        return next && next !== el.imageId ? { ...el, imageId: next } : el;
+        // A cut-out's original travels with it.
+        return withMappedOriginalImageId(
+          next && next !== el.imageId ? { ...el, imageId: next } : el,
+          mapping,
+        );
       }),
       ...(pages !== tab.pages ? { pages: pages as Tab['pages'] } : {}),
     };

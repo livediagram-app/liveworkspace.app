@@ -132,10 +132,12 @@ describe('PageContentsSidebar', () => {
   });
 
   // pages-mode.md "Stacked or side by side": an Editor's switch in Contents Options; a Viewer has Collapse alone.
-  it('offers an Editor Stack Pages in Contents Options, and a Viewer only Collapse Contents', () => {
+  // Named in the tab's kind word: a deck's says Stack Slides (Work Tracker 1660).
+  it('offers an Editor Stack Slides in a deck’s Contents Options, and a Viewer only Collapse Contents', () => {
     const h = show();
     fireEvent.click(screen.getByRole('button', { name: 'Contents Options' }));
-    const row = screen.getByRole('menuitemcheckbox', { name: /Stack Pages/ });
+    const row = screen.getByRole('menuitemcheckbox', { name: /Stack Slides/ });
+    expect(screen.queryByText('Stack Pages')).toBeNull();
     expect(row.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(row);
     expect(h.toggleArrangement).toHaveBeenCalledOnce();

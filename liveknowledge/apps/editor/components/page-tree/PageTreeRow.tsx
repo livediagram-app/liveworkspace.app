@@ -5,10 +5,10 @@
 // of the pointer's state from the tree's store (page-tree-ui.ts), so a hover or a drag across 500 rows renders the
 // rows it leaves and enters and no others. With a mouse the row's + and ... show only while it is pointed at, holds
 // focus, has its menu open or is the current page (CSS alone, ROW_CONTROLS_HIDDEN); their hover cards and the title's
-// tooltip mount only while it is pointed at, holds focus or has its menu open. Their room is always kept, so nothing
-// shifts. On a touch screen they show only on the current page's row and the row whose menu is open, 44 px squares
-// with no cards, so the other rows keep their titles' room; a long press opens any row's menu (PageTree never marks
-// a row from a finger, so a tap re-mounts nothing under it).
+// tooltip mount only while it is pointed at, holds focus or has its menu open. Hidden, they take no room, so the title
+// runs the row's whole width and is cut with an ellipsis only while they show (Work Tracker 1692). On a touch screen the ... alone shows, only on the current page's row and the row whose menu is open, a
+// 44 px square with no card (Add Subpage is its menu's first row), so every row keeps its title's room; a long press
+// opens any row's menu (PageTree never marks a row from a finger, so a tap re-mounts nothing under it).
 import { memo, type ReactNode } from 'react';
 import { HoverCard, Tooltip } from '@liveknowledge/ui';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';
@@ -29,6 +29,7 @@ import {
   ROW_BUTTON,
   ROW_CONTROLS_HIDDEN,
   ROW_CONTROLS_SHOWN,
+  ROW_CONTROLS_WIDTH,
   ROW_CURRENT,
   ROW_ICON_GAP,
   ROW_ICON_SIZE,
@@ -106,7 +107,7 @@ function PageTreeRowView({
   // The open page is named from its Title as it is typed (knowledgebases-and-pages.md "Name").
   const live = useLivePageTitle(current);
   const name = outOfScope ? 'Not Shared' : (live ?? row.name) || 'Untitled Page';
-  // A touch row shows its + and ... only where they are in reach of what was tapped: the open page, or an open menu.
+  // A touch row shows its ... only where it is in reach of what was tapped: the open page, or an open menu.
   const touchShown = touch && (current || menuOpen);
   const indent = rowIndent(row.level);
   const hasSubpages = row.subpages > 0;
@@ -215,15 +216,18 @@ function PageTreeRowView({
       ) : active ? (
         // The full title, for a row too narrow to show it: on hover, and at once on the row's keyboard focus.
         <Tooltip label={name} focused={mark.includes('f')}>
-          <span data-page-title className="min-w-0 flex-1 truncate">
+          <span data-page-title dir="auto" className="min-w-0 flex-1 truncate text-left">
             {name}
           </span>
         </Tooltip>
       ) : (
         <span
           data-page-title
+          // Its direction from its own first strong letter, so an Arabic or Hebrew name keeps its start and is cut at
+          // its end; beside its icon whichever way it reads (article-pages.md "Direction").
+          dir="auto"
           // A page shown only because a filter's match sits under it: quieter, the way there and not a result.
-          className={`min-w-0 flex-1 truncate ${row.context ? 'text-slate-500 dark:text-slate-400' : ''}`}
+          className={`min-w-0 flex-1 truncate text-left ${row.context ? 'text-slate-500 dark:text-slate-400' : ''}`}
         >
           {name}
         </span>
@@ -246,19 +250,23 @@ function PageTreeRowView({
       ) : null}
       {trust && !editing && !outOfScope ? <TrustBadge mark={trust} compact /> : null}
       {people}
-      {/* The row's buttons: their room is kept whether they show or not, so a hover moves nothing. */}
+      {/* The row's buttons: hidden with a mouse, their box is empty, so the title has the room (ROW_CONTROLS_HIDDEN). */}
       <span
         data-row-controls
-        className={`${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? (!touchShown ? 'w-0' : canEdit ? 'w-[90px]' : 'w-11') : 'w-[50px]'}`}
+        // A touch row's box is the ... or nothing, with no hover or focus width: the Pages sheet in a narrow window
+        // takes a mouse too, and the hidden box's 50 px on hover would cut the title for empty room.
+        className={
+          touch
+            ? `${ROW_CONTROLS_SHOWN} ${touchShown ? 'w-11' : 'w-0'}`
+            : `${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${ROW_CONTROLS_WIDTH}`
+        }
       >
         {editing || outOfScope ? null : touch ? (
-          // On touch, plain (a finger has no hover for a card to answer), and only on the current row or the row whose
-          // menu is open, so the other rows' titles keep their room (Work Tracker 1417).
+          // On touch, the ... alone and plain (a finger has no hover for a card to answer), only on the current row or
+          // the row whose menu is open: two 44 px squares cut a tablet sidebar's open title to its first letters, and
+          // Add Subpage is the menu's first row (Work Tracker 1417; knowledgebases-and-pages.md "A row's + and ...").
           touchShown ? (
-            <>
-              {canEdit ? addButton : null}
-              {menuButton}
-            </>
+            menuButton
           ) : null
         ) : (
           // Shown on hover with a mouse, always on touch (owner, 2026-11-21), quiet until the row is active. Their

@@ -1,6 +1,7 @@
 'use client';
 
-// Connected Agents (docs/specs/030-knowledgebase/insights.md "Connected agents"): a card for each connection
+// Agents, the first card of the Connected Agents page (docs/specs/030-knowledgebase/insights.md "Connected agents";
+// titled Agents under the page's own title since Work Tracker 1698, so the page does not say it twice): a card for each connection
 // seen here in the last 30 days (AgentCard.tsx), at most AGENTS_CAP before Show All, Connect an Agent, and the line
 // that says what AI Editing lets every one of them change (AiEditingLine.tsx).
 import type { KnowledgeAgent, KnowledgeAiEditing } from '@liveknowledge/api-schema';
@@ -37,9 +38,9 @@ export function AgentsSection({
   return (
     <InsightsSection
       id="ai-agents"
-      title="Connected Agents"
+      title="Agents"
       icon={<AgentIcon />}
-      about="Agents that read or wrote here in the last 30 days. An agent can open only what its person or token can."
+      about="Agents that read or wrote here in the last 30 days, and whose each one is. An agent can open only what its person or token can."
       count={agents.length}
       action={
         agents.length === 0 || !canConnect ? undefined : (

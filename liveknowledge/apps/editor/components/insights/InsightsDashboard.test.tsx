@@ -155,7 +155,7 @@ describe('the dashboard', () => {
       ),
     ).toEqual(['attention', 'health', 'reads', 'agents']);
     expect(
-      ['Open Needs Attention', 'Open Page Health', 'Open Reading', 'Open Agents'].map(
+      ['Open Needs Attention', 'Open Page Health', 'Open Reading', 'Open Connected Agents'].map(
         (name) => screen.getByRole('button', { name }).dataset.topicOpen,
       ),
     ).toEqual(['attention', 'health', 'reads', 'agents']);
@@ -179,6 +179,50 @@ describe('the dashboard', () => {
     expect(topicTile('attention').querySelector('[data-attention]')).not.toBeNull();
   });
 
+  // Work Tracker 1701: open comments and waiting approvals counted, each a button opening its filter.
+  it('Needs Attention counts open comments and waiting approvals, each opening its filter', () => {
+    draw(
+      overview({
+        questions: [],
+        openComments: {
+          total: 60,
+          threads: [
+            {
+              tab: 'p1',
+              title: 'Release Process',
+              id: 't1',
+              line: 'Is Friday still frozen?',
+              author: 'Priya',
+              createdAt: 5,
+              replies: 0,
+            },
+          ],
+        },
+        approvals: {
+          total: 1,
+          pages: [{ tab: 'p2', title: 'Holidays', requestedAt: 1 }],
+        },
+      }),
+    );
+    const card = within(topicTile('attention'));
+    expect(card.getByText('61')).toBeTruthy();
+    expect(card.getByRole('button', { name: 'Comments: 60' })).toBeTruthy();
+    expect(
+      within(card.getByRole('list', { name: 'Most urgent' }))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Holidays: waiting for approval', 'Release Process: Is Friday still frozen?']);
+    // The rest of the 60 are counted, past the 50 the read carries.
+    expect(card.getByText('59 more')).toBeTruthy();
+    fireEvent.click(card.getByRole('button', { name: 'Approvals: 1' }));
+    expect(window.location.search).toBe('?view=insights&topic=attention&show=approvals');
+    cleanup();
+    at('');
+    draw(overview({ questions: [] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Comments: 0' }));
+    expect(window.location.search).toBe('?view=insights&topic=attention&show=comments');
+  });
+
   it('Needs Attention past three says how many more, and with none what lands there', () => {
     draw(overview({ questions: Array.from({ length: 5 }, (_, n) => question(n + 1)) }));
     expect(within(topicTile('attention')).getByText('2 more')).toBeTruthy();
@@ -190,7 +234,8 @@ describe('the dashboard', () => {
     expect(topicTile('attention').querySelector('[data-attention]')).toBeNull();
   });
 
-  it('Page Health: the verified share, the lowest pages and the pages nobody read', () => {
+  // Work Tracker 1694: the average leads, its gauge the picture, pages verified the line under it.
+  it('Page Health: the average health with its word, verified as the second line, the lowest pages and the pages nobody read', () => {
     draw(
       overview({
         health: { verified: 2, reviewDue: 1, neverVerified: 0, total: 3, average: 71 },
@@ -207,12 +252,24 @@ describe('the dashboard', () => {
       }),
     );
     const card = within(topicTile('health'));
-    expect(card.getByText('66%')).toBeTruthy();
-    expect(card.getByText('of 3 pages verified, average health 71')).toBeTruthy();
+    expect(card.getByText('71')).toBeTruthy();
+    expect(card.getByText('Fair')).toBeTruthy();
+    expect(card.getByText('average health across 3 pages')).toBeTruthy();
+    expect(card.getByText('66% of pages verified: 2 verified, 1 due')).toBeTruthy();
     expect(card.getByRole('list', { name: 'Lowest health' }).textContent).toContain('Old Page');
     expect(card.getByText('4 pages not read in 90 days')).toBeTruthy();
-    expect(topicTile('health').querySelector('[data-tile-visual="verified"]')).not.toBeNull();
+    // The gauge fills to the average in the word's colour.
+    const gauge = topicTile('health').querySelector<HTMLElement>('[data-health-gauge]')!;
+    expect(gauge.dataset.healthGauge).toBe('fair');
+    expect(gauge.style.width).toBe('71%');
+    expect(topicTile('health').querySelector('[data-tile-visual="verified"]')).toBeNull();
     expect(topicTile('health').querySelector('[data-attention]')).not.toBeNull();
+    const about = screen
+      .getByRole('button', { name: 'Open Page Health' })
+      .getAttribute('aria-describedby')!;
+    expect(document.getElementById(about)!.textContent).toContain(
+      'Average health 71 of 100, Fair. 66% of pages verified: 2 verified, 1 due.',
+    );
   });
 
   it('Page Health with every page healthy, or no pages, says so', () => {
@@ -227,6 +284,11 @@ describe('the dashboard', () => {
     );
     expect(within(topicTile('health')).getByText('None')).toBeTruthy();
     expect(within(topicTile('health')).getByText('No pages yet')).toBeTruthy();
+    // No NaN, no 0%: no word, the gauge's bare track and no verified line.
+    expect(topicTile('health').textContent).not.toMatch(/NaN|0%/);
+    expect(topicTile('health').querySelector('[data-health-gauge]')).toBeNull();
+    expect(topicTile('health').querySelector('[data-tile-visual="health"]')).not.toBeNull();
+    expect(topicTile('health').querySelector('[data-verified-line]')).toBeNull();
     // No pages: none to call healthy.
     expect(within(topicTile('health')).queryByText('Every page scores 75 or more.')).toBeNull();
   });
@@ -241,7 +303,9 @@ describe('the dashboard', () => {
     const card = within(topicTile('health'));
     expect(card.getByText('74')).toBeTruthy();
     expect(card.getByText('average health across 3 pages')).toBeTruthy();
-    expect(topicTile('health').querySelector('[data-tile-visual="verified"]')).toBeNull();
+    // The verified line is hidden; the average and its gauge stay.
+    expect(topicTile('health').querySelector('[data-verified-line]')).toBeNull();
+    expect(topicTile('health').querySelector('[data-health-gauge]')).not.toBeNull();
     expect(topicTile('health').querySelector('[data-attention]')).toBeNull();
   });
 
@@ -280,7 +344,8 @@ describe('the dashboard', () => {
     );
     const card = within(topicTile('agents'));
     expect(card.getByText('2')).toBeTruthy();
-    expect(card.getByText('connected in 30 days, 1 may write')).toBeTruthy();
+    // The CLI only reads: said beside the one that may write.
+    expect(card.getByText('connected in 30 days, 1 may write, 1 read only')).toBeTruthy();
     expect(
       within(card.getByRole('list', { name: 'Agents and context' }))
         .getAllByRole('listitem')
@@ -290,13 +355,35 @@ describe('the dashboard', () => {
       'CLI1 read',
       'Always in Context: 1 page4,410 of 8,000 tokens',
     ]);
+    // Whose agent it is (Work Tracker 1697): the preview and the caption name the person.
+    cleanup();
+    draw(
+      overview({
+        agents: [
+          {
+            id: 'a1',
+            name: 'Claude Code',
+            person: { name: 'Thomas' },
+            readsThisWeek: 3,
+            topPages: [],
+          },
+          { id: 'a2', name: 'CLI', readsThisWeek: 1, topPages: [] },
+        ],
+      }),
+    );
+    expect(topicTile('agents').textContent).toContain('Claude Code for Thomas3 reads');
+    expect(topicTile('agents').textContent).toContain('Claude Code for Thomas, 75% of reads');
+    cleanup();
+    draw(
+      overview({
+        context: { budget: 8000, used: 4410, pages: [{ tab: 'p1', title: 'A', tokens: 4410 }] },
+      }),
+    );
     // Under Suggest Edits Only no agent writes, whatever its role (Work Tracker 1542), and the figure follows at once.
     act(() => {
       aiEditingIs('suggest');
     });
-    expect(
-      within(topicTile('agents')).getByText('connected in 30 days, all read and suggest'),
-    ).toBeTruthy();
+    expect(within(topicTile('agents')).getByText('connected in 30 days, 1 read only')).toBeTruthy();
     cleanup();
     draw(overview({ agents: [] }));
     expect(within(topicTile('agents')).getByText('No agents connected yet')).toBeTruthy();
@@ -304,6 +391,18 @@ describe('the dashboard', () => {
     draw(
       overview({
         agents: [{ id: 'a', name: 'R', scopes: ['read'], readsThisWeek: 0, topPages: [] }],
+      }),
+    );
+    // A read-only token never suggests: the line says so, not "all read and suggest".
+    expect(
+      within(topicTile('agents')).getByText('connected in 30 days, all read only'),
+    ).toBeTruthy();
+    cleanup();
+    draw(
+      overview({
+        agents: [
+          { id: 'a', name: 'S', scopes: ['read', 'suggest'], readsThisWeek: 0, topPages: [] },
+        ],
       }),
     );
     expect(
@@ -362,7 +461,9 @@ describe('opening a topic', () => {
   it('a topic opened by its address goes back to the dashboard in its own entry', () => {
     at('&topic=agents');
     draw();
-    expect(region('Connected Agents')).toBeTruthy();
+    // The page is Connected Agents (Work Tracker 1698); its first card is Agents, so the words are not said twice.
+    expect(region('Insights, Connected Agents')).toBeTruthy();
+    expect(region('Agents')).toBeTruthy();
     expect(region('Always in Context')).toBeTruthy();
     expect(region('What an Agent Sees')).toBeTruthy();
     const length = window.history.length;
@@ -373,7 +474,7 @@ describe('opening a topic', () => {
     // Nothing was left: the dashboard starts at the top.
     expect(scrolled).toHaveBeenLastCalledWith({ top: 0 });
     expect(window.history.length).toBe(length);
-    expect(screen.getByRole('button', { name: 'Open Agents' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open Connected Agents' })).toBeTruthy();
   });
 
   it('an unknown topic is the dashboard, and an unknown filter All', () => {
@@ -459,7 +560,7 @@ describe('the other pages', () => {
       topPages: [],
     }));
     const actions = draw(overview({ agents }));
-    const card = within(region('Connected Agents'));
+    const card = within(region('Agents'));
     expect(document.querySelectorAll('[data-agent]')).toHaveLength(4);
     fireEvent.click(card.getByRole('button', { name: 'Show All 6' }));
     expect(document.querySelectorAll('[data-agent]')).toHaveLength(6);
@@ -543,22 +644,121 @@ describe('the other pages', () => {
     ).toBeTruthy();
   });
 
-  it('shows Knowledge Health as a verified share, and under Never the average', () => {
+  // Work Tracker 1694: the average leads in its ring, pages verified is the secondary figure.
+  it('leads Knowledge Health with the average in its ring, verified second, and under Never the average alone', () => {
     at('&topic=health');
-    draw();
-    const health = within(region('Knowledge Health'));
-    expect(health.getByText('66%')).toBeTruthy();
-    expect(health.getByText('of 3 pages verified')).toBeTruthy();
+    draw(
+      overview({ health: { verified: 2, reviewDue: 1, neverVerified: 0, total: 3, average: 86 } }),
+    );
+    const card = region('Knowledge Health');
+    const health = within(card);
+    expect(card.querySelector('[data-health-average]')!.getAttribute('data-health-average')).toBe(
+      'healthy',
+    );
+    expect(card.querySelector('[data-score-arc]')).not.toBeNull();
+    expect(health.getByText('86')).toBeTruthy();
+    expect(health.getByText('Healthy')).toBeTruthy();
+    expect(health.getByText('Average health 86 of 100, Healthy.')).toBeTruthy();
+    expect(health.getByText('average health across 3 pages')).toBeTruthy();
+    // The average comes before the verified share.
+    const order = [...card.querySelectorAll('[data-health-average], [data-verified-share]')];
+    expect(order.map((el) => el.hasAttribute('data-health-average'))).toEqual([true, false]);
+    expect(card.querySelector('[data-verified-share]')!.textContent).toContain(
+      '66%of pages verified',
+    );
     cleanup();
     draw(
       overview({
         reviewEvery: 'never',
-        health: { verified: 2, reviewDue: 1, neverVerified: 0, total: 3, average: 74 },
+        health: { verified: 2, reviewDue: 1, neverVerified: 0, total: 3, average: 40 },
       }),
     );
-    const never = within(region('Knowledge Health'));
-    expect(never.queryByText('of 3 pages verified')).toBeNull();
-    expect(never.getByText('74')).toBeTruthy();
+    const never = region('Knowledge Health');
+    expect(never.querySelector('[data-verified-share]')).toBeNull();
+    expect(within(never).getByText('40')).toBeTruthy();
+    expect(within(never).getByText('Needs Work')).toBeTruthy();
+    cleanup();
+    draw(
+      overview({
+        lowHealth: [],
+        health: { verified: 0, reviewDue: 0, neverVerified: 0, total: 0 },
+      }),
+    );
+    expect(within(region('Knowledge Health')).getByText('No Pages Yet')).toBeTruthy();
+    expect(region('Knowledge Health').textContent).not.toMatch(/NaN|0%/);
+  });
+
+  // Work Tracker 1705.
+  it('lists Pages With the Best Health beside Knowledge Health, five before Show All, each opening its page', () => {
+    at('&topic=health');
+    const best = Array.from({ length: 7 }, (_, n) => ({
+      tab: `b${n}`,
+      title: n === 0 ? '' : `Best ${n}`,
+      score: 95 - n,
+      label: 'healthy' as const,
+      ...(n === 1 ? { owner: { name: 'Priya Shah' } } : {}),
+    }));
+    const actions = draw(overview({ bestHealth: best }));
+    const card = within(region('Pages With the Best Health'));
+    expect(document.querySelectorAll('[data-best-health-page]')).toHaveLength(5);
+    expect(document.querySelector('[data-best-health-page="b1"]')!.textContent).toContain(
+      'Owned by Priya Shah',
+    );
+    expect(document.querySelector('[data-best-health-page="b0"]')!.textContent).toContain(
+      'Untitled PageNo owner95 Healthy',
+    );
+    fireEvent.click(card.getByRole('button', { name: 'Show All 7' }));
+    expect(document.querySelectorAll('[data-best-health-page]')).toHaveLength(7);
+    fireEvent.click(card.getByRole('button', { name: /Best 2/ }));
+    expect(actions.openPage).toHaveBeenCalledWith('b2');
+    cleanup();
+    draw(overview({ bestHealth: [] }));
+    expect(screen.getByText('No Healthy Pages Yet')).toBeTruthy();
+    cleanup();
+    draw(
+      overview({
+        bestHealth: [],
+        health: { verified: 0, reviewDue: 0, neverVerified: 0, total: 0 },
+      }),
+    );
+    expect(within(region('Pages With the Best Health')).getByText('No Pages Yet')).toBeTruthy();
+    cleanup();
+    // An older api: not drawn.
+    draw();
+    expect(screen.queryByRole('region', { name: 'Pages With the Best Health' })).toBeNull();
+  });
+
+  // Work Tracker 1702.
+  it('lists Most Liked with its top emoji and Most Followed on Reading, each row opening its page', () => {
+    at('&topic=reads');
+    const actions = draw(
+      overview({
+        mostLiked: [{ tab: 'l1', title: 'Launch Notes', reactions: 5, emoji: '🎉', emojiCount: 3 }],
+        mostFollowed: [
+          { tab: 'f1', title: 'On Call', followers: 4 },
+          { tab: 'f2', title: '', followers: 1 },
+        ],
+      }),
+    );
+    const liked = within(region('Most Liked'));
+    expect(liked.getByText('5 reactions, 3 of them 🎉')).toBeTruthy();
+    fireEvent.click(liked.getByRole('button', { name: /Launch Notes/ }));
+    expect(actions.openPage).toHaveBeenCalledWith('l1');
+    const followed = within(region('Most Followed'));
+    expect(followed.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'On Call4 followers',
+      'Untitled Page1 follower',
+    ]);
+    fireEvent.click(followed.getByRole('button', { name: /On Call/ }));
+    expect(actions.openPage).toHaveBeenCalledWith('f1');
+    cleanup();
+    draw(overview({ mostLiked: [], mostFollowed: [] }));
+    expect(screen.getByText('No Reactions Yet')).toBeTruthy();
+    expect(screen.getByText('No Followers Yet')).toBeTruthy();
+    cleanup();
+    draw();
+    expect(screen.queryByRole('region', { name: 'Most Liked' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Most Followed' })).toBeNull();
   });
 });
 
@@ -581,11 +781,12 @@ it('follows a change of the Review Period at once, from the live settings store,
     />,
   );
   const health = () => within(topicTile('health'));
-  expect(health().getByText('66%')).toBeTruthy();
+  const verified = '66% of pages verified: 2 verified, 1 due';
+  expect(health().getByText(verified)).toBeTruthy();
   act(() => void knowledgeSettingsStore.take('kb-live', { reviewEvery: 'never' }));
   expect(health().getByText('average health across 3 pages')).toBeTruthy();
-  expect(health().queryByText('66%')).toBeNull();
+  expect(health().queryByText(verified)).toBeNull();
   act(() => void knowledgeSettingsStore.take('kb-live', { reviewEvery: 90 }));
-  expect(health().getByText('66%')).toBeTruthy();
+  expect(health().getByText(verified)).toBeTruthy();
   expect(read).toHaveBeenCalledTimes(1);
 });

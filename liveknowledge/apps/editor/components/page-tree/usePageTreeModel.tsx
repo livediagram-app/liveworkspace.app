@@ -9,6 +9,7 @@ import { truncateName } from '@liveknowledge/document';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { sameTabsForBar } from '@/app/document/[id]/editor-view-bars';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
+import { ROW_PRESENCE } from './page-tree-row-styles';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
@@ -129,14 +130,19 @@ export function usePageTreeModel(): PageTreeModel {
       const here = participantsByTab.get(id);
       if (!here || here.length === 0) return null;
       return (
-        <TabPresenceStack
-          participants={here}
-          selfId={selfId}
-          selfRole={sessionRole}
-          followingId={followingId}
-          followerCount={followerCount}
-          onOpenCollaborators={(...a) => chrome.get().openCollaborators(...a)}
-        />
+        // In a tree row the faces stand apart, 4 px as the row's other marks do (its gap-1), rather than overlapping
+        // as in the tab bar: a person and an agent's orange face read as two, not one blot. Every state alike, a
+        // phone's too (the selector outranks the stack's own -mr-0.5 and pointer-coarse:mr-0).
+        <span data-row-presence="" className={ROW_PRESENCE}>
+          <TabPresenceStack
+            participants={here}
+            selfId={selfId}
+            selfRole={sessionRole}
+            followingId={followingId}
+            followerCount={followerCount}
+            onOpenCollaborators={(...a) => chrome.get().openCollaborators(...a)}
+          />
+        </span>
       );
     },
     [chrome, participantsByTab, selfId, sessionRole, followingId, followerCount],
@@ -232,8 +238,7 @@ export function usePageTreeModel(): PageTreeModel {
   const { connected, dialog: connectDialog } = useConnectedRows();
   // The label filter's pages (page-surface.md "The label filter"): one pass when the filter or the pages change.
   const labelOnly = useLabelFilterPages();
-  // The quick filters, from the marks the rows already show; a filter left on whose pages are gone reads as All.
-  const self = useEditorChrome((s) => s.accountUserId ?? null);
+  // The quick filters, from the marks the rows already show; a filter left on whose pages are gone reads as none.
   const { pagesFilter } = useSidebarViewState(documentId);
   const sets = useMemo(
     () =>
@@ -242,15 +247,8 @@ export function usePageTreeModel(): PageTreeModel {
         marks: knowledge.marks ?? new Map(),
         approvalMarks: knowledge.approvalMarks ?? new Map(),
         suggestionCounts: knowledge.suggestionCounts,
-        ownerOf: (id) => {
-          const tab = tabs.find((t) => t.id === id);
-          return tab
-            ? pageTrust(pageKnowledgeStore.fieldsOf(tab), reviewEvery, now).fields.owner
-            : undefined;
-        },
-        self,
       }),
-    [tabs, knowledge, self, reviewEvery, now],
+    [tabs, knowledge],
   );
   const quickSet = pagesFilter === 'all' ? null : sets[pagesFilter];
   const filter: PagesFilter = quickSet && quickSet.size > 0 ? pagesFilter : 'all';
@@ -261,7 +259,7 @@ export function usePageTreeModel(): PageTreeModel {
   const quick = useMemo<PagesQuick>(
     () => ({
       filter,
-      counts: { mine: sets.mine.size, due: sets.due.size, waiting: sets.waiting.size },
+      counts: { due: sets.due.size, waiting: sets.waiting.size },
       onFilter: (next) => {
         if (!documentId) return;
         track('UI', 'Used', `PagesFilter${next[0]!.toUpperCase()}${next.slice(1)}`);

@@ -95,7 +95,7 @@ export function QuickControls() {
         <BrowserScreen x={138} y={36} w={144} h={54} />
       </DesignPage>
       <BottomBar y={106} w={420} tabs={['Tab 1']} />
-      <Pick x={262} y={109} w={154} h={19} />
+      <Pick x={308} y={109} w={108} h={19} />
     </Scene>
   );
 }

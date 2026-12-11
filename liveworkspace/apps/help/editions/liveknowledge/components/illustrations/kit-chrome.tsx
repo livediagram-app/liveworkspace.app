@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Label, Lift } from '@liveworkspace/help-site/art/primitives';
+import { CHROME_ICONS, Icon } from '@liveworkspace/help-site/art/editor-kit';
 import { Chevron, FOOT_H, HAIR, Pill, ROW_H, SIDEBAR_W, TOP_H, runningStarts } from './kit-base';
 
 // The editor's chrome in liveknowledge's figures (kit.tsx): the page tree, the sidebar, search, the footer's
@@ -59,7 +60,9 @@ export function TreeRows({
               y={mid + 0.4}
               size={7.5}
               weight={row.current ? 700 : 500}
-              className={row.current ? 'fill-brand-800' : 'fill-slate-700'}
+              className={
+                row.current ? 'fill-brand-800 dark:fill-(--help-art-brand-200)' : 'fill-slate-700'
+              }
             >
               {row.label}
             </Label>
@@ -233,7 +236,7 @@ const VIEW_TABS: readonly { view: KnowledgeView; label: string; w: number }[] = 
 ];
 
 /** The footer: the three views as tabs at its left (the open one a white card standing on the bar's foot), then
- *  Tools and Settings at its right. */
+ *  Tools, then Settings (an icon alone), at its right. */
 export function Footer({
   x,
   y,
@@ -278,12 +281,17 @@ export function Footer({
           </g>
         );
       })}
-      <Label x={x + w - 46} y={y + FOOT_H / 2 + 1} anchor="end" size={7} tone="muted">
+      <Label x={x + w - 24} y={y + FOOT_H / 2 + 1} anchor="end" size={7} tone="muted">
         Tools
       </Label>
-      <Label x={x + w - 10} y={y + FOOT_H / 2 + 1} anchor="end" size={7} tone="muted">
-        Settings
-      </Label>
+      {/* Settings, an icon alone at every width (Work Tracker 1674). */}
+      <Icon
+        prims={CHROME_ICONS.settings}
+        x={x + w - 14}
+        y={y + FOOT_H / 2}
+        size={7}
+        className="stroke-slate-500"
+      />
     </g>
   );
 }

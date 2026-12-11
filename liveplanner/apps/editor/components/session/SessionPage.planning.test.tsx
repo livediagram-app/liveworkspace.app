@@ -16,6 +16,7 @@ import { track } from '@/lib/telemetry';
 
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => false,
+  useIsLandscapePhone: () => false,
 }));
 vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({
   useCanvasLayerInsets: () => ({ insets: { top: 0, bottom: 0, left: 0, right: 0 }, band: null }),

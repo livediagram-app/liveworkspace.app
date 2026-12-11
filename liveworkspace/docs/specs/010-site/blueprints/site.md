@@ -69,7 +69,10 @@ consent step after signing in still has it ([sign-in.md](../../003-accounts/blue
 
 ### The Explorer's host (`lib/explorer/host.ts`)
 
-The app the person came from: `?from=<app>`, else the referrer's site, else none (every app's work). The last app is
+The app the person came from: `?from=<app>`, else the referrer's site, else none (every app's work). Decided once a
+visit (`components/explorer/explorer-landing.ts`); then `keepFrom` puts `?from=<app>` back on every Explorer address
+the page moves to (the Explorer's links, its navigation, a search result, an editor's door), unless the page is on
+the app's own address (Work Tracker 1681). The last app is
 kept in `localStorage` (`liveworkspace:explorer-app`): what New makes and whose welcome Home shows in no app; it never
 filters the lists. On an app's address the app is the host's. Settings opens through `?settings=<section>`.
 
@@ -285,6 +288,27 @@ same way, with the header's room rules (the search square up to `lg` beside them
 alignment: 397,485 bytes (388.2 KiB), the same 23 scripts, 571 bytes over main: the lazy wrapper, its import and the
 header's class switches, 173 bytes past a budget main had kept 398 bytes under; `/` measured 219,442 bytes against main's 219,566. The budget is 390 KiB; the next addition to the
 Explorer's first load needs its own saving.
+
+**The Explorer's telemetry code loads with the first event (2026-12-10, a space's Dashboard).** The space Dashboard's
+tab, view and address code took `/explorer` past the size at which Turbopack cuts a shared chunk, so the first load
+gained a script and measured 399,359 bytes (390.0 KiB, 24 scripts) against the merge base's 398,270 (388.9 KiB, 23),
+over its 390 KiB budget. The Dashboard itself was already a `lazyPanel`. So the Explorer's telemetry
+(`lib/explorer/telemetry.ts`) no longer imports the closed list of events (`@liveworkspace/telemetry/explorer-events`,
+now its own entry) or the batching engine (`@liveworkspace/telemetry/emitter`) statically: the first event that may go
+out fetches both, an event tracked before they land waits (25 at most, the engine's own buffer) and is checked against
+the list once it does, never sent unchecked, and with the person's choice off neither is fetched. Measured with the
+site's own export: 398,453 bytes (389.1 KiB), the same 24 scripts; the first-load modules now sum to the merge base's,
+and the extra script's framing is the rest. `app/first-load-lazy.test.ts` keeps both imports dynamic. The budget stays
+at 390 KiB.
+
+**The not-found card's logo ships no script, and the Which apps switch fits (2026-12-10, Work Tracker 1671).** Next
+carries `app/not-found.tsx`'s tree in every page, and its card drew the live `WorkspaceWordmark`, a client component:
+its chunk (the apps' palettes from `@liveworkspace/brand`, the colour helpers and the logo's sizes) loaded on every
+page beside the copy the page's own code already had, two copies of the same modules in one first load. The card now
+draws `StaticWorkspaceWordmark` (`@liveworkspace/brand/static`, no `'use client'`, the prism at rest), rendered on the
+server. Measured with the site's own export: `/explorer` 389.2 to 380.8 KiB (24 to 23 scripts), and with the header's
+Which apps switch back in, 382.0 KiB; `/` 214.8 to 215.0 KiB. `app/first-load-lazy.test.ts` keeps the card on the
+static logo. The budget stays at 390 KiB.
 
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,

@@ -104,6 +104,15 @@ describe('blankPageOf', () => {
 });
 
 describe('withDraftedDocument', () => {
+  it("takes the place of a blank slide holding only a brand kit's logo, the logo going with it", () => {
+    const logo = { id: 'brand-logo-page-1', type: 'image', x: 32, y: 32, width: 56, height: 56 };
+    const branded = { ...deck(1), elements: [logo] } as unknown as Tab;
+    const made = withDraftedDocument(branded, build())!;
+    expect(made.replaced).toBe('page-1');
+    expect(pagesOf(made.tab).map((p) => p.id)).toEqual(made.pageIds);
+    expect(made.tab.elements.some((el) => el.id === logo.id)).toBe(false);
+  });
+
   it('lands a build made again with the ids of the build before it, and never takes an id already there', () => {
     const first = withDraftedDocument(deck(3), build(), { after: 'page-1' })!;
     const renamed = {

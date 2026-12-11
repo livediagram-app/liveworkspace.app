@@ -34,6 +34,15 @@ describe('where the slash menu sits', () => {
     expect(p.maxHeight).toBe(400 - 126 - 8);
   });
 
+  it('stays under the `/`, scrolling, while the room there is at least five rows, then opens above', () => {
+    // 720 tall with the bottom bar's top at 672 as the floor: 18 px short below, a little more room above.
+    const near = placeSlashMenu(at(320, 336), 322, { width: 1440, height: 672 }, true);
+    expect(near.above).toBe(false);
+    expect(near.maxHeight).toBe(672 - (336 + 20 + 6) - 8);
+    const tight = placeSlashMenu(at(320, 520), 322, { width: 1440, height: 672 }, true);
+    expect(tight.above).toBe(true);
+  });
+
   it('never runs past the window’s sides', () => {
     expect(placeSlashMenu(at(1400, 200), 300, WIN, true).left).toBe(
       1440 - 8 - SLASH_LIST_WIDTH - SLASH_PREVIEW_WIDTH,

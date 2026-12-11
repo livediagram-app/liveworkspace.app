@@ -53,6 +53,14 @@ describe('drawPictureOnCanvas', () => {
     expect(k2.at(-1)![0]).toBe('restore');
   });
 
+  it('paints no white with backing off (a brand kit’s logo), only the picture', () => {
+    const { ctx, calls, state } = recorder();
+    drawPictureOnCanvas(ctx, pic(), img(100, 100), 'contain', 0, { backing: false });
+    expect(calls.some((c) => c[0] === 'fillRect')).toBe(false);
+    expect(state.fillStyle).toBe('');
+    expect(drawn(calls).slice(2)).toEqual([60, 20, 100, 100]);
+  });
+
   it('clips a masked picture to its path, covering it', () => {
     const paths: string[] = [];
     vi.stubGlobal(
@@ -104,5 +112,16 @@ describe('drawPictureOnCanvas', () => {
     const { ctx: c2, calls: k2 } = recorder();
     drawPictureOnCanvas(c2, pic({ type: 'shape', mask: 'circle' }), img(100, 100), 'contain', 0);
     expect(k2.some((c) => c[0] === 'arcTo')).toBe(true);
+  });
+
+  // liveworkspace/docs/specs/011-workbench/remove-background.md: the page shows through a cut-out.
+  it('paints no white under a cut-out', () => {
+    const { ctx, calls } = recorder();
+    drawPictureOnCanvas(ctx, pic({ originalImageId: 'orig' }), img(100, 100), 'contain', 0);
+    expect(calls.some((c) => c[0] === 'fillRect')).toBe(false);
+    expect(drawn(calls)).toBeTruthy();
+    const { ctx: c2, calls: k2 } = recorder();
+    drawPictureOnCanvas(c2, pic(), img(100, 100), 'contain', 0);
+    expect(k2.some((c) => c[0] === 'fillRect')).toBe(true);
   });
 });

@@ -225,6 +225,14 @@ export function writesPages(grant: Pick<DocumentAccess, 'role' | 'scopes'>): boo
   return grant.role === 'edit' || (grant.role === 'participate' && grant.scopes === null);
 }
 
+/** Who changes the knowledgebase's labels and the labels a page carries (page-surface.md "Page labels";
+ *  knowledgebase-for-agents.md "Labels for agents"): an Editor or a Participant, in person or through a full token,
+ *  since a label changes no page's writing (`suggest` is enough, at every AI Editing level). A Viewer, a Viewer's
+ *  token and a read-only one are not. */
+export function labelsPages(grant: Pick<DocumentAccess, 'role'>): boolean {
+  return grant.role === 'edit' || grant.role === 'participate';
+}
+
 // The page-writing gate: every write to a page, the page tree and the page's knowledge. An Editor's alone are the
 // knowledgebase's settings and style, and sharing, which keep `gateEdit` or read `role === 'edit'`.
 export async function gateWrite(

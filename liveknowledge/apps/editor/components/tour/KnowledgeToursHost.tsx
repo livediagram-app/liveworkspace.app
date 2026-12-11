@@ -231,7 +231,7 @@ export function KnowledgeToursHost() {
     const judge = judgesOnScreen(whoRef.current);
     const lengths: Record<string, string> = {};
     for (const id of offeredRef.current) {
-      const n = stepsLength(shownPlan(id, whoRef.current, judge, isOnScreen).length);
+      const n = stepsLength(shownPlan(id, whoRef.current, judge, isOnScreen));
       if (n) lengths[id] = n;
     }
     track('UI', 'Opened', 'KnowledgeTours');

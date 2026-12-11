@@ -86,9 +86,20 @@ export function requestedLine(
   self: string | null,
   now: number,
 ): string {
+  const { by, when } = requestedParts(approval, nameOf, self, now);
+  return `Requested by ${by}, ${when}`;
+}
+
+/** requestedLine's two parts, for a one-line rail that cuts a long name short but never the time. */
+export function requestedParts(
+  approval: PageApproval,
+  nameOf: NameOf,
+  self: string | null,
+  now: number,
+): { by: string; when: string } {
   const person = who(approval.requestedBy, approval.requestedByName, nameOf, self);
   const by = approval.requestedByAgent ? agentForPerson(approval.requestedByAgent, person) : person;
-  return `Requested by ${by}, ${relativeSince(approval.requestedAt, now)}`;
+  return { by, when: relativeSince(approval.requestedAt, now) };
 }
 
 /** "Approved by Priya Shah, 2 days ago" or "Rejected by you, just now"; undefined while pending. */

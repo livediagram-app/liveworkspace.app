@@ -632,6 +632,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'An AI tool connected over MCP suggested a change to a page, for an Editor to accept or dismiss.',
   'Mcp|Used|WritePage': 'An AI tool connected over MCP wrote a page directly.',
   'Mcp|Used|MovePage': 'An AI tool connected over MCP moved a page in the page tree.',
+  'Mcp|Used|ListLabels': "An AI tool connected over MCP listed a knowledgebase's labels.",
+  'Mcp|Used|ChangeLabels':
+    "An AI tool connected over MCP made, renamed, recoloured or deleted a knowledgebase's labels.",
+  'Mcp|Used|LabelPage': 'An AI tool connected over MCP put labels on a page or took them off.',
   'Mcp|Used|TrashPage':
     'An AI tool connected over MCP moved a page, with its subpages, to the page Trash.',
   'Mcp|Used|ListPageTrash': 'An AI tool connected over MCP listed the page Trash.',

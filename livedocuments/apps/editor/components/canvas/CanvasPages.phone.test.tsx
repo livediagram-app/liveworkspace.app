@@ -81,6 +81,9 @@ describe("a page's title bar on a phone", () => {
       r.getAttribute('data-appearance-row'),
     );
     expect(rows).toEqual(['layout', 'background']);
+    // In the tab's kind word (Work Tracker 1660).
+    expect(within(sheet).getByText('Start the slide from a layout')).toBeTruthy();
+    expect(within(sheet).getByText('Background and art behind your slides')).toBeTruthy();
     expect(within(sheet).queryByText('Style')).toBeNull();
     expect(within(sheet).getByText('Design')).toBeTruthy();
     vi.mocked(track).mockClear();

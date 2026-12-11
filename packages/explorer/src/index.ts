@@ -52,7 +52,7 @@ export {
   viewOfLocalItem,
   type ItemViewer,
 } from './item-view';
-export { kindWords, heroWords, type HeroWords, type Words } from './words';
+export { kindWords, heroWords, type AppFilter, type HeroWords, type Words } from './words';
 export type { LensOption, LensTelemetryType } from './lens';
 export type { FolderShown, NavigateOptions } from './explorer/context';
 export type { HelpHref } from './explorer/context';

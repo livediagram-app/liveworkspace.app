@@ -1,8 +1,9 @@
 'use client';
 
-// Knowledge Health and Always in Context (docs/specs/030-knowledgebase/insights.md). Health is one stacked bar:
-// Verified, Review Due and Never Verified, dark, mid and light, so the three differ in lightness as well as hue,
-// with a legend that says each count. Remind the Owners emails each owner their due and never-verified pages, once
+// Knowledge Health and Always in Context (docs/specs/030-knowledgebase/insights.md). Health leads with the
+// knowledgebase's average Health Score in the ring a page's own score wears (Work Tracker 1694); pages verified is
+// the secondary figure, with one stacked bar under it: Verified, Review Due and Never Verified, dark, mid and light, so
+// the three differ in lightness as well as hue, with a legend that says each count. Remind the Owners emails each owner their due and never-verified pages, once
 // a week (knowledge-email-routes.ts); in that week the section says when they were reminded in the button's place.
 // Always in Context lists the pages every agent is handed first, each with its size, against the budget.
 import type {
@@ -10,8 +11,14 @@ import type {
   KnowledgeHealthCounts,
   KnowledgeLowHealthPage,
 } from '@liveknowledge/api-schema';
-import { HEALTH_HEALTHY_MIN } from '@liveknowledge/knowledge';
+import { HEALTH_HEALTHY_MIN, HEALTH_LABEL_WORDS } from '@liveknowledge/knowledge';
 import { HealthChip } from '@/components/knowledge/HealthChip';
+import { HEALTH_TONE, ScoreRing } from '@/components/knowledge/PageHealthScore';
+import {
+  averageHealthOf,
+  averageHealthSpoken,
+  verifiedShareOf,
+} from '@/lib/knowledge-ask/health-words';
 import { Button, CompactEmptyState, HoverCard } from '@liveknowledge/ui';
 import { ownersEmailedText, remindedThisWeek } from '@/lib/knowledge-ask/email-words';
 import {
@@ -103,7 +110,8 @@ export function HealthSection({
 }) {
   const { parts, label } = healthParts(health);
   // Rounded down, as the Verified tile is, so one page unverified never reads as 100%.
-  const share = health.total === 0 ? 0 : Math.floor((health.verified / health.total) * 100);
+  const share = verifiedShareOf(health) ?? 0;
+  const average = averageHealthOf(health);
   // Nobody to remind while every page is verified.
   const toReview = health.reviewDue + health.neverVerified;
   return (
@@ -113,7 +121,7 @@ export function HealthSection({
       icon={<HealthIcon />}
       about={
         verificationOn
-          ? "How much of this knowledgebase someone vouches for, from each page's review date."
+          ? "How far the pages can be relied on, from each page's Health Score, and how many someone vouches for."
           : 'How far each page can be relied on, from its Health Score. This knowledgebase does not verify pages.'
       }
       action={
@@ -143,79 +151,85 @@ export function HealthSection({
         <CompactEmptyState
           icon={<HealthIcon />}
           title="No Pages Yet"
-          description={
-            verificationOn
-              ? 'Once there are pages, their verified share shows here.'
-              : 'Once there are pages, their average health shows here.'
-          }
+          description="Once there are pages, their average health shows here."
         />
-      ) : !verificationOn ? (
-        <>
-          <p data-health-average="" className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-              {health.average ?? 0}
-            </span>
-            <span className={`text-[13px] ${INSIGHTS_MUTED}`}>
-              average health across {health.total.toLocaleString('en')}{' '}
-              {health.total === 1 ? 'page' : 'pages'}
-            </span>
-          </p>
-          {lowHealth ? <LowHealthPages pages={lowHealth} onOpenPage={onOpenPage} /> : null}
-        </>
       ) : (
         <>
-          <p className="mb-3 flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-              {share}%
-            </span>
-            <span className={`text-[13px] ${INSIGHTS_MUTED}`}>
-              of {health.total.toLocaleString('en')} {health.total === 1 ? 'page' : 'pages'}{' '}
-              verified
-            </span>
-            {health.average === undefined ? null : (
-              <span
-                data-health-average=""
-                className="ml-auto whitespace-nowrap text-[13px] text-slate-600 dark:text-slate-300"
-              >
-                Average health{' '}
-                <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
-                  {health.average}
-                </span>
-              </span>
-            )}
-          </p>
-          <div
-            role="img"
-            aria-label={label}
-            data-health-bar=""
-            className="flex h-3 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-          >
-            {parts.map((part) =>
-              part.pages > 0 ? (
+          {/* The average leads, in the ring each page's own score wears; its words are said once, as text. */}
+          {average ? (
+            <div data-health-average={average.label} className="flex items-center gap-3.5">
+              <ScoreRing score={average.average} label={average.label} />
+              <p className="min-w-0">
+                <span className="sr-only">{averageHealthSpoken(average)} </span>
                 <span
-                  key={part.key}
-                  data-health-part={part.key}
-                  className={HEALTH_FILL[part.key]}
-                  style={{ flexGrow: part.pages, flexBasis: 0, minWidth: 4 }}
-                />
-              ) : null,
-            )}
-          </div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5" aria-label="Legend">
-            {parts.map((part) => (
-              <li key={part.key} className="flex items-center gap-2 text-[13px]">
-                <span aria-hidden className={`h-2.5 w-2.5 rounded-sm ${HEALTH_FILL[part.key]}`} />
-                <span className="text-slate-900 dark:text-slate-100">{part.label}</span>
-                <span className={`tabular-nums ${INSIGHTS_MUTED}`}>
-                  {part.pages.toLocaleString('en')}
+                  aria-hidden
+                  className={`block text-[15px] font-semibold tracking-tight ${HEALTH_TONE[average.label].ink}`}
+                >
+                  {HEALTH_LABEL_WORDS[average.label]}
                 </span>
-              </li>
-            ))}
-          </ul>
+                <span className={`block text-[13px] ${INSIGHTS_MUTED}`}>
+                  average health across {health.total.toLocaleString('en')}{' '}
+                  {health.total === 1 ? 'page' : 'pages'}
+                </span>
+              </p>
+            </div>
+          ) : null}
+          {verificationOn ? <VerifiedShare share={share} label={label} parts={parts} /> : null}
           {lowHealth ? <LowHealthPages pages={lowHealth} onOpenPage={onOpenPage} /> : null}
         </>
       )}
     </InsightsSection>
+  );
+}
+
+/** Pages verified, the secondary figure: the share, then the three-part bar and its legend. */
+function VerifiedShare({
+  share,
+  label,
+  parts,
+}: {
+  share: number;
+  label: string;
+  parts: readonly HealthPart[];
+}) {
+  return (
+    <div
+      data-verified-share=""
+      className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800"
+    >
+      <p className="mb-2.5 flex items-baseline gap-1.5 text-[13px] text-slate-600 dark:text-slate-300">
+        <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{share}%</span>
+        of pages verified
+      </p>
+      <div
+        role="img"
+        aria-label={label}
+        data-health-bar=""
+        className="flex h-3 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+      >
+        {parts.map((part) =>
+          part.pages > 0 ? (
+            <span
+              key={part.key}
+              data-health-part={part.key}
+              className={HEALTH_FILL[part.key]}
+              style={{ flexGrow: part.pages, flexBasis: 0, minWidth: 4 }}
+            />
+          ) : null,
+        )}
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5" aria-label="Legend">
+        {parts.map((part) => (
+          <li key={part.key} className="flex items-center gap-2 text-[13px]">
+            <span aria-hidden className={`h-2.5 w-2.5 rounded-sm ${HEALTH_FILL[part.key]}`} />
+            <span className="text-slate-900 dark:text-slate-100">{part.label}</span>
+            <span className={`tabular-nums ${INSIGHTS_MUTED}`}>
+              {part.pages.toLocaleString('en')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -327,25 +341,28 @@ export function ContextSection({
   );
 }
 
-/** What an Agent Sees: a short sample of how one search result reads to an agent. Dark in both themes, as a
- *  terminal is; the sample is text. */
+/** What an Agent Sees: a short sample of how one search result reads to an agent, in the page's theme like every
+ *  section (Work Tracker 1696: it stayed dark in the light theme); the sample is text in a code well. */
 export function AgentSampleCard({ sample }: { sample: string }) {
   return (
     <section
       aria-labelledby="ai-sample"
       data-ai-section="ai-sample"
-      className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-slate-100 sm:p-5"
+      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 sm:p-5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
     >
-      <h2 id="ai-sample" className="text-base font-semibold tracking-tight text-white">
+      <h2
+        id="ai-sample"
+        className="text-base font-semibold tracking-tight text-slate-900 dark:text-white"
+      >
         What an Agent Sees
       </h2>
-      <p className="mt-0.5 text-[13px] leading-5 text-slate-200">
+      <p className="mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-300">
         A search result as an agent reads it: the passage, its page, and how far to trust it.
       </p>
       <pre
         tabIndex={0}
         aria-label="A sample search result"
-        className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-slate-900 p-4 font-mono text-[12.5px] leading-6 text-brand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+        className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-4 font-mono text-[12.5px] leading-6 text-slate-800 ring-1 ring-inset ring-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-slate-950 dark:text-brand-200 dark:ring-slate-800 dark:focus-visible:outline-brand-400"
       >
         {sample}
       </pre>

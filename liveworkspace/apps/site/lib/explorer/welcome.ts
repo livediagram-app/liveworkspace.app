@@ -70,7 +70,8 @@ export function loadWelcome(app: AppName): Promise<WelcomeManifest | null> {
 const PLATFORM_POPULAR = 8;
 
 /** liveworkspace.app's own welcome, for a person in no app: one blank from each app (none whose name two apps share,
- *  so each says which app it makes), the apps' popular starts taken in turn, and a fan from the first three apps.
+ *  so each says which app it makes), the apps' popular starts taken in turn (none whose name an earlier one shows),
+ *  and a fan from the first three apps.
  *  The wizard, search and template links stay `home`'s, the app New makes. Each start's id carries its app. */
 export function platformWelcome(
   apps: readonly { app: AppName; manifest: WelcomeManifest }[],
@@ -85,13 +86,20 @@ export function platformWelcome(
     const own = manifest.blanks.find((b) => names.get(b.name) === 1) ?? manifest.blanks[0];
     return own ? [tag(app, own)] : [];
   });
+  // In turn, skipping a name an earlier card shows: the cards don't say which app they open in.
   const popular: WelcomeStart[] = [];
+  const shown = new Set<string>();
   for (let i = 0; popular.length < PLATFORM_POPULAR; i++) {
     const round = apps.flatMap(({ app, manifest }) =>
       manifest.popular[i] ? [tag(app, manifest.popular[i]!)] : [],
     );
     if (!round.length) break;
-    popular.push(...round.slice(0, PLATFORM_POPULAR - popular.length));
+    for (const s of round) {
+      const key = s.name.trim().toLowerCase();
+      if (popular.length >= PLATFORM_POPULAR || shown.has(key)) continue;
+      shown.add(key);
+      popular.push(s);
+    }
   }
   const fan = apps
     .flatMap(({ app, manifest }) => (manifest.fan[0] ? [`${app}:${manifest.fan[0]}`] : []))

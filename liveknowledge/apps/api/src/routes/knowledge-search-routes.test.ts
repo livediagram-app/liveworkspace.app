@@ -339,6 +339,23 @@ describe('GET summary', () => {
     },
   );
 
+  // knowledgebase-home.md "Recently Updated": each recent page carries its own icon, as one plain key.
+  it("names each recent page's icon, and none for a page without one", async () => {
+    const kit = await knowledgeKit();
+    kit.db.sql
+      .prepare(
+        `UPDATE tabs SET data = json_set(data, '$.icon', json('{"emoji":"🚀"}')), rev = rev + 1 WHERE id = 'deploys'`,
+      )
+      .run();
+    const summary = await body<{ recent: { tab: string; icon?: string }[] }>(
+      await kit.call('editor', 'GET', '/api/documents/kb/summary'),
+    );
+    expect(summary.recent.find((p) => p.tab === 'deploys')?.icon).toBe('e:🚀');
+    expect(
+      summary.recent.filter((p) => p.tab !== 'deploys').every((p) => p.icon === undefined),
+    ).toBe(true);
+  });
+
   // verification.md "Reminders", knowledgebase-home.md "Yours to Review": the caller's own pages that are due.
   describe('yoursToReview', () => {
     const DAY = 86_400_000;

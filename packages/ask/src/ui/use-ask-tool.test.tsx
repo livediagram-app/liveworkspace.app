@@ -29,7 +29,7 @@ const last = () => door.published.at(-1)!;
 const row = () => last().items[0] as ChromeToolsItem;
 // The host the row's view is drawn with.
 const hostOf = (item: ChromeToolsItem): AskHost => {
-  const view = item.view!({ back: () => {}, close: () => {}, sheet: false }) as {
+  const view = item.view!({ back: () => {}, close: () => {}, sheet: false, nest: () => {} }) as {
     props: { children: { props: { host: AskHost } } };
   };
   return view.props.children.props.host;

@@ -168,7 +168,7 @@ export function HubArt() {
               {app.name.slice(0, 4)}
             </span>
             {app.name.slice(4)}
-          </span>
+          </span>{' '}
           <span className={TIP}>{place.makes}</span>
         </a>
       ))}

@@ -447,4 +447,44 @@ describe('buildDrawnBoxed', () => {
       height: 100,
     });
   });
+
+  describe('a Diagram connector drawn between shapes (docs/specs/008-canvas/canvas-and-palette.md "Adding elements")', () => {
+    const box = (id: string, x: number, y: number): Element => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y,
+      width: 120,
+      height: 120,
+    });
+    const a = box('a', 0, 0);
+    const b = box('b', 400, 0);
+
+    it('pins both ends when drawn from one body to another, each facing the other', () => {
+      const out = buildDrawnArrow(60, 60, 460, 60, [a, b], themed, { pinToShapes: true });
+      expect(out.from).toEqual({ kind: 'pinned', elementId: 'a', anchor: 'e' });
+      expect(out.to).toEqual({ kind: 'pinned', elementId: 'b', anchor: 'w' });
+    });
+
+    it('pins an end near an anchor to that anchor', () => {
+      const out = buildDrawnArrow(122, 58, 300, 300, [a, b], themed, { pinToShapes: true });
+      expect(out.from).toEqual({ kind: 'pinned', elementId: 'a', anchor: 'e' });
+      expect(out.to).toEqual({ kind: 'free', x: 300, y: 300 });
+    });
+
+    it('never pins a short arrow back onto the shape it leaves', () => {
+      const out = buildDrawnArrow(30, 60, 100, 60, [a, b], themed, { pinToShapes: true });
+      expect(out.from).toMatchObject({ kind: 'pinned', elementId: 'a' });
+      expect(out.to).toEqual({ kind: 'free', x: 100, y: 60 });
+    });
+
+    it('leaves the ends free without pinToShapes (a whiteboard line), and on a tap', () => {
+      const ink = buildDrawnArrow(60, 60, 460, 60, [a, b], themed);
+      expect(ink.from.kind).toBe('free');
+      expect(ink.to.kind).toBe('free');
+      const tap = buildDrawnArrow(60, 60, 62, 61, [a, b], themed, { pinToShapes: true });
+      expect(tap.from.kind).toBe('free');
+    });
+  });
 });

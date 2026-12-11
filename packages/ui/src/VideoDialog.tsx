@@ -6,9 +6,16 @@
 // the Explorer's library alike, and an app's tour from its landing hero (liveworkspace/docs/specs/006-media/tours.md
 // "The player"), which adds its poster, its own events, a layer over the video (loading, an error) and its chapters
 // under it.
+//
+// The video gets its file, and is told to start, only once it is on the page (its ref), never as it is drawn:
+// React can draw the player and then drop that drawing (the page changed while it was first being drawn) before it
+// reaches the page, and a dropped <video> already given its file and `autoplay` loads and plays on, off the page, where
+// nothing can pause it (Work Tracker 1686: the tour's sound played on after its pause until a refresh). Closing lets the
+// file go, so nothing of it keeps loading or playing.
 
 import {
   useId,
+  useCallback,
   useImperativeHandle,
   useRef,
   type ReactNode,
@@ -48,7 +55,7 @@ export function VideoDialog({
   /** The video element, for a caller that seeks or plays it. */
   videoRef?: Ref<HTMLVideoElement | null>;
   /** The video's own events (`onError`, `onTimeUpdate` and the like). */
-  videoProps?: Omit<VideoHTMLAttributes<HTMLVideoElement>, 'src' | 'poster' | 'ref'>;
+  videoProps?: Omit<VideoHTMLAttributes<HTMLVideoElement>, 'src' | 'poster' | 'ref' | 'autoPlay'>;
   /** Drawn over the video, in its box: a spinner while it loads, a message when it cannot play. */
   over?: ReactNode;
   /** Under the video, inside the dialog: a tour's chapters. */
@@ -60,6 +67,21 @@ export function VideoDialog({
     videoRef,
     () => video.current,
     [],
+  );
+  // Called as the video reaches the page (a dialog drawn in Tools may get there a render after this one) and again
+  // for a new file; what it returns runs as the video leaves the page, or before the next file.
+  const onPage = useCallback(
+    (v: HTMLVideoElement | null) => {
+      video.current = v;
+      if (!v) return;
+      v.autoplay = true;
+      v.src = src;
+      return () => {
+        releaseVideo(v);
+        if (video.current === v) video.current = null;
+      };
+    },
+    [src],
   );
   const fullScreen = () => {
     const v = video.current;
@@ -99,11 +121,9 @@ export function VideoDialog({
         />
         <div className="relative min-h-0">
           <video
-            ref={video}
-            src={src}
+            ref={onPage}
             poster={poster}
             controls
-            autoPlay
             playsInline
             {...videoProps}
             className={`block max-h-[calc(100dvh-12rem)] min-h-0 w-full bg-black ${below ? '' : 'sm:rounded-b-2xl'}`}
@@ -114,4 +134,13 @@ export function VideoDialog({
       </div>
     </Dialog>
   );
+}
+
+/** Stops a video and lets its file go: no more of it loads, and nothing of it plays on once it leaves the page. */
+function releaseVideo(v: HTMLVideoElement) {
+  v.pause();
+  v.autoplay = false;
+  v.removeAttribute('src');
+  // Reloading with no source drops what was buffered and ends the download.
+  v.load();
 }

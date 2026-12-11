@@ -253,6 +253,17 @@ describe('blankPageOf', () => {
     ).toBeNull();
   });
 
+  it("counts a page holding only a brand kit's logo as blank (a team deck started branded)", () => {
+    const logo = { id: 'brand-logo-p1' } as Element;
+    expect(blankPageOf(tab([page('p1', 'slide')], { elements: [logo] }), 'slide')).toBe('p1');
+    expect(
+      blankPageOf(
+        tab([page('p1', 'slide')], { elements: [logo, { id: 'x' }] as Element[] }),
+        'slide',
+      ),
+    ).toBeNull();
+  });
+
   it('is an article page only while its writing is empty', () => {
     const empty = { 'flow-a': { blocks: [{ id: 'b1', type: 'paragraph', runs: [] }] } };
     const written = {

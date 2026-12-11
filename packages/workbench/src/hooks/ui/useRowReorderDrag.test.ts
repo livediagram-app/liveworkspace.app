@@ -83,3 +83,66 @@ describe('useRowReorderDrag: the click a drag leaves', () => {
     expect(drag(1000, { over: row(), type: 'pointercancel' }).onDrop).not.toHaveBeenCalled();
   });
 });
+
+describe('useRowReorderDrag: a drop past the list’s ends', () => {
+  const original = document.elementFromPoint;
+  afterEach(() => {
+    document.elementFromPoint = original;
+    document.body.innerHTML = '';
+  });
+  // A list of three 40 px rows from y 100, 200 px wide, with something above it (the list's header).
+  const list = () => {
+    const ul = document.createElement('ul');
+    const rows = [0, 1, 2].map((i) => {
+      const li = document.createElement('li');
+      li.setAttribute('data-row-slot', String(i));
+      li.getBoundingClientRect = () =>
+        ({
+          top: 100 + 40 * i,
+          bottom: 140 + 40 * i,
+          height: 40,
+          left: 0,
+          right: 200,
+          width: 200,
+        }) as DOMRect;
+      ul.append(li);
+      return li;
+    });
+    document.body.append(ul);
+    return rows;
+  };
+  const at = (row: HTMLElement, x: number, y: number, type = 'pointermove') =>
+    ({
+      type,
+      timeStamp: 0,
+      button: 0,
+      clientX: x,
+      clientY: y,
+      pointerId: 1,
+      currentTarget: Object.assign(row, {
+        setPointerCapture() {},
+        hasPointerCapture: () => false,
+      }),
+    }) as unknown as React.PointerEvent;
+  const dragTo = (from: number, x: number, y: number) => {
+    const rows = list();
+    document.elementFromPoint = () => null;
+    const onDrop = vi.fn();
+    const { result } = renderHook(() => useRowReorderDrag({ slot: 'row-slot', count: 3, onDrop }));
+    act(() =>
+      result.current.beginDrag(at(rows[from]!, 10, 100 + 40 * from + 20, 'pointerdown'), 'a'),
+    );
+    act(() => result.current.moveDrag(at(rows[from]!, x, y)));
+    act(() => result.current.endDrag(at(rows[from]!, x, y, 'pointerup')));
+    return onDrop;
+  };
+
+  it('lands first when let go above the first row, last when below the last', () => {
+    expect(dragTo(2, 50, 60)).toHaveBeenCalledWith('a', { index: 0, side: 'before' });
+    expect(dragTo(0, 50, 300)).toHaveBeenCalledWith('a', { index: 2, side: 'after' });
+  });
+
+  it('drops nothing off to the side of the list', () => {
+    expect(dragTo(2, 400, 60)).not.toHaveBeenCalled();
+  });
+});

@@ -7,7 +7,7 @@ canvas's left offers the handful of style choices people reach for most: stroke 
 colour (for text elements), stroke width, stroke style, text alignment and icon alignment, and a
 marker's or the highlighter's colour and width. Every row's choices are in view at once, one press
 each. What you choose there (or in the context menu) is remembered for the next shape of the same
-kind you draw. On a phone the rows join the page's Appearance sheet instead.
+kind you draw. On a phone or an upright tablet the rows join the page's Appearance instead.
 
 (It was a floating panel on the canvas's left edge, the Quick style panel, then a toolbar beside the
 page's title bar with a popover per row, the Quick Style bar, until 2 December 2026. The file keeps its
@@ -47,7 +47,7 @@ whenever something is selected.
 
 ## Where it sits
 
-On a desktop the bar is **a sidebar docked on the canvas's left**, as Contents docks: named Quick Style, opaque,
+On a desktop (a window at least 1024 px wide) the bar is **a sidebar docked on the canvas's left**, as Contents docks: named Quick Style, opaque,
 flush against Contents when Contents is docked down the left (else against the canvas's left edge), from just below
 the Toolbar strip down to the canvas's foot, its top-right corner rounded and its right edge bordered as Contents'.
 It is as wide as a colour row (its targets, inside 12 px of padding a side); its rows scroll inside it. A panel docked
@@ -70,13 +70,18 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   whether or not it shows now: Zoom to Fit, a page framed on screen (a press in Contents, a page's label,
   landing) and the view's settle after a pan, zoom or press. Each frames the page centred as ever, then
   moves it right only as far as it would otherwise reach into the lane, to 12 px clear of it: on a wide
-  window a few pixels, on a narrow one (1024 px) just the overlap. So a selection appearing or going
+  window a few pixels, on a narrow one (1024 px) just the overlap. A page too wide for that, which moved
+  clear would run off the canvas's right side (a landscape photo page beside Contents, a size Make Sizes
+  just made), is instead fitted to the room right of the lane: smaller, 12 px clear of the lane, with the
+  fit's margin at the right, so its far side and its title bar stay on screen. So a selection appearing or going
   never moves the page, and the page, its title bar and the selection's toolbar sit beside the sidebar,
   not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
   Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
-  frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
+  frames as before, and never on a window narrower than 1024 px, where Quick Style is in Appearance (below). Zoomed in past a page's fit, content can pass under it as it passes under Contents.
   Landing on a tab frames the page again as that chrome loads in around it (the Toolbar strip, Contents,
-  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane.
+  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane. A frame the
+  chrome itself makes meanwhile (Contents docking frames the page beside it) keeps following, from the page it
+  framed: a Participant's strip loads after Contents docks, and the page had landed with its title under the strip.
 - **The selection's toolbar keeps right of it** down its whole column, 8 px clear, however short the
   sidebar is drawn.
 - **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
@@ -91,8 +96,8 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   appears. A row appearing or going with the selection takes its place at once.
 - **Light and dark.** It wears the panels' card in both appearances and follows the panel opacity
   preference (faded at rest, opaque while hovered or focused).
-- **No Clear Styles button.** Clear Styles stays in the element's right-click menu (its quick bar
-  and Colours category).
+- **No Clear Styles button.** Clear Styles stays in the element's right-click menu (its Clear Styles
+  row under Appearance, and the Colours category).
 - **On a phone, in Appearance.** A phone's title bar has no room for a row of small controls, so there is no bar:
   the rows join the page's **Appearance** sheet instead ([Pages mode](../007-editor/pages-mode.md) "On a phone,
   fewer buttons"), under a hairline and a **Selected Element** heading after the page's own rows (a page with no
@@ -102,6 +107,15 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   sheet names it) but keeping a tool's In hand line; a pick applies and the sheet stays for another, a swipe down or
   an outside press closes it. Opening one counts (`UI·Opened·QuickStyle<Button>`). The long-press
   menu still has every choice too.
+- **On a tablet, in Appearance too.** On a window 640 to 1023 px wide (a tablet held upright) the sidebar and
+  its lane left a page only the strip right of the lane: a browser page beside Contents fitted at 13%, a sliver
+  at the canvas's right. There the sidebar never shows and no lane is kept, so a page fits the whole canvas.
+  The page's title bar keeps its own buttons as on a desktop and gains **Appearance** (its icon alone, named
+  while the page on screen has room) while something on the page is selected that Quick Style styles. Its
+  popover lists the **Selected Element** rows as a phone's sheet does; a press closes it and opens that row's
+  choices in a popover under the same button, named by the row's full name, a pick applying and the popover
+  staying for another. Wider than that (a tablet on its side, 1024 px and up) the sidebar and its lane fit
+  beside a page, and it is the desktop's.
 - **It stands down** while an element or multi-selection context menu is open (two style surfaces at
   once repeat each other), in split view, in zen mode, in embeds, and when edits are blocked (a
   view-only visitor, a locked tab, Inspect). A Participant sees it as an Editor does for what they may
@@ -342,8 +356,8 @@ element of the same kind you draw.
 
 ## Clear Styles
 
-Not on the bar: it lives in the element's right-click menu (its quick bar,
-[Element menu quick bar](element-menu-quick-bar.md)). It resets the selected elements' quick-style
+Not on the bar: it lives in the element's right-click menu (a row under Appearance,
+[Element menu](element-menu-quick-bar.md)). It resets the selected elements' quick-style
 fields to the tab theme's default (stroke, background and label colour, width, style, text
 alignment, icon alignment; on an arrow its stroke colour, width, style and flow; on a text element
 its text colour; any stock colour stored by name, too) **and** forgets the memory of every kind it

@@ -9,8 +9,9 @@
 // saved removes the key, asked first; choosing Your Own Key keeps built-in AI in use until a key is saved.
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KnowledgeAiProvider, KnowledgeAiSettings } from '@liveknowledge/api-schema';
-import { Button, DialogCloseButton, DialogFooter, DialogHeader, Select } from '@liveknowledge/ui';
+import { Button, DialogFooter, Select } from '@liveknowledge/ui';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import {
@@ -38,6 +39,7 @@ import {
 } from '@/lib/knowledge-ask/provider-words';
 import { track } from '@/lib/telemetry';
 import { useOpenKnowledgeTier } from '@/lib/use-knowledge-tier';
+import { aiSettingsHeroArt } from './AiSettingsHeroArt';
 import { AiKeyForm } from './AiKeyForm';
 import { AiSourcesSection } from './AiSourcesSection';
 import { AiProviderPicker, AiSourcePicker, type AiSource } from './AiProviderPicker';
@@ -170,14 +172,28 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
 
   return (
     <>
-      <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet>
-        <DialogHeader
-          title={<span id={titleId}>AI Settings</span>}
+      <Dialog
+        open
+        onClose={onClose}
+        titleId={titleId}
+        size="md"
+        phoneSheet
+        // One height whatever is chosen (Your Own Key's card unfolds inside it), never taller than the window: the
+        // hero stays put and the body scrolls under it (Work Tracker 1695).
+        className="h-[min(42rem,calc(100dvh-2rem))] max-h-[calc(100dvh-2rem)] max-sm:h-[min(44rem,85dvh)] max-sm:max-h-[85dvh]"
+      >
+        <HeroDialogHeader
+          art={aiSettingsHeroArt}
+          titleId={titleId}
+          title="AI Settings"
           subtitle="Ask, Insights and Describe to Set Up run on built-in AI, or on your team's own key."
+          onClose={onClose}
+          underHandle
+        />
+        <div
+          className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-5 sm:px-6"
+          data-ai-settings=""
         >
-          <DialogCloseButton onClick={onClose} />
-        </DialogHeader>
-        <div className="flex flex-col gap-6 px-6 py-5" data-ai-settings="">
           {state.status === 'failed' ? (
             <Callout
               tone="error"

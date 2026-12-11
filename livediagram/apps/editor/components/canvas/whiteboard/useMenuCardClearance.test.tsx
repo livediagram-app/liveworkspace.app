@@ -103,6 +103,17 @@ describe('useMenuCardClearance', () => {
     row.remove();
   });
 
+  it('clears the card once it mounts and the window resizes (a phone turned upright)', () => {
+    const values: (number | null)[] = [];
+    render(<Probe active onValue={(v) => values.push(v)} />);
+    expect(values.at(-1)).toBe(12);
+    mountCard(50);
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(values.at(-1)).toBe(70);
+  });
+
   it('measures once where there is no ResizeObserver', () => {
     mountCard(50);
     vi.stubGlobal('ResizeObserver', undefined);
@@ -111,10 +122,10 @@ describe('useMenuCardClearance', () => {
     expect(values.at(-1)).toBe(70);
   });
 
-  it('is null with no card, and when inactive (a bottom dock)', () => {
+  it('keeps the edge margin with no card (a phone on its side), and is null when inactive (a bottom dock)', () => {
     const values: (number | null)[] = [];
     render(<Probe active onValue={(v) => values.push(v)} />);
-    expect(values.at(-1)).toBeNull();
+    expect(values.at(-1)).toBe(12);
     cleanup();
     mountCard(98);
     render(<Probe active={false} onValue={(v) => values.push(v)} />);

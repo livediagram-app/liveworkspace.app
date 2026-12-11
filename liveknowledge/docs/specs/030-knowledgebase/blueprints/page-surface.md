@@ -314,6 +314,13 @@ short-window one scroller), `view-transitions.test.ts` (the class lives in
 - **A phone** has no bar here. Its writing bar is the page toolbar's own, fixed along the top of the screen while
   the caret is in the writing (`usePageToolbarPlacement`); the top row's own buttons step aside for it ("The footer
   and the top row").
+- **A touch tablet** (no hover, `useWritingBarOnTop`: `useIsMobileViewport() || useCoarsePointer()`) writes with the
+  phone's bar too: `PageToolbar` places it as a phone's, and `CanvasChrome` renders `PageFormattingBar` with
+  `controls={false}` (no `data-article-dock` slot, so the toolbar never docks; Undo, Redo and a drawing's tools stay
+  in the row). The bar spans the page's top row (`writingBarAcross`, the placement hook's `across`), right of a
+  docked tree, and keeps inside the row's height: its top gap is up to 8 px, less where the row is lower (a
+  tablet's 48 px row puts it 1 px from the top). A phone's row runs the window's width and is 56 px tall, so its bar
+  sits as before.
 - **Narrow:** where the row has less room than the controls need (about 1,024 px with the tree open) the slot
   scrolls sideways, and each edge with more past it fades into the row's ground and holds a round chevron that
   pages by 70% of the row (**More Formatting Controls** at the right, **Earlier Formatting Controls** at the left),
@@ -501,7 +508,8 @@ saved or laid out; one undo step; a Participant and a Viewer never change it), `
 Spec [Knowledgebases and pages](../knowledgebases-and-pages.md) "The knowledgebase's menu".
 `components/knowledge-menu/`: `useKnowledgebaseMenu` builds the rows from the hooks that decide each feature
 (`useStyleOffered`, `useDescribeToAddPages`, `useAskSession().rights.manageAi`);
-`KnowledgebaseMenu` is the name's button and the shared `PortalMenu` with `MenuHeader` and `MenuActionRow`.
+`KnowledgebaseMenu` is the name's button and the shared `PortalMenu` with `MenuHeader` and `MenuActionRow`. The button
+has no `HoverCard` or `Tooltip` round it (Work Tracker 1692): its `aria-label` ("<name>: Knowledgebase Menu") names it.
 `PageTreeSidebar` and `PageTreeSheet` take it as `menu`, a render prop handed the shown name and how a rename
 starts in place, from their hosts in `usePageTreeChrome`, where the editor's store is.
 
@@ -737,7 +745,10 @@ the lens is there.
 lift view, map, lower view, lower edit): the page keeps its stored `fit`; each zone keeps its stored `at`, and its
 width and height unless the change resized it (then the new size over the zone's scale); each element the lens
 moved goes back through the inverse transform, the stored element itself when it comes back unchanged; margin notes
-the same. Writing typed through it lowers as it is (the edit lens then sends it to the draft). When nothing but
+the same. An element the lens did not move that lands in a zone through it (a tile pressed or dropped into a drawing
+on a page drawn narrow, or a loose element dragged in) goes back through that zone's inverse transform too, so it
+stands in the stored zone where it was put in the drawn one (browser sweep 2026-12-11: a Timeline dropped into a
+drawing with Page Info open stood 105 px left of the press, poking out of its zone). Writing typed through it lowers as it is (the edit lens then sends it to the draft). When nothing but
 layout changed, the real tab itself comes back, and `lowerTabs` returns the real array, so a narrow layout can never
 start a commit and render loop.
 

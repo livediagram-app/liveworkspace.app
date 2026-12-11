@@ -5,6 +5,7 @@ import {
   MAX_KNOWLEDGEBASE_LABELS,
   MAX_PAGE_LABELS,
   applyLabelChange,
+  applyPageLabelEdit,
   isLabelColour,
   labelName,
   labelPageCounts,
@@ -232,5 +233,80 @@ describe('labels across pages', () => {
       (colour, i) => ({ id: `l${i}`, name: `L${i}`, colour }),
     );
     expect(nextLabelColour(all)).toBe('blue');
+  });
+});
+
+describe('a page’s labels edited by name', () => {
+  let n = 0;
+  const ids = () => `lbl_new${n++}`;
+
+  it('puts labels on by name or id, ignoring case, and makes those the knowledgebase lacks', () => {
+    n = 0;
+    const out = applyPageLabelEdit(
+      [eng, onb],
+      ['lbl_eng'],
+      { add: ['onboarding', ' Vegan ', 'lbl_eng'] },
+      ids,
+    );
+    expect(out).toEqual({
+      labels: [eng, onb, { id: 'lbl_new0', name: 'Vegan', colour: 'green' }],
+      made: [{ id: 'lbl_new0', name: 'Vegan', colour: 'green' }],
+      ids: ['lbl_eng', 'lbl_onb', 'lbl_new0'],
+    });
+  });
+
+  it('takes labels off, removes before it adds, and drops ids no label has', () => {
+    expect(
+      applyPageLabelEdit([eng, onb], ['lbl_gone', 'lbl_eng', 'lbl_onb'], {
+        remove: ['ENGINEERING'],
+        add: ['Engineering'],
+      }),
+    ).toEqual({ labels: [eng, onb], made: [], ids: ['lbl_onb', 'lbl_eng'] });
+    expect(applyPageLabelEdit([eng], ['lbl_eng'], { remove: ['lbl_eng'] })).toMatchObject({
+      ids: [],
+    });
+  });
+
+  it('refuses a name it cannot take, a label it cannot find, and a page past ten, keeping nothing', () => {
+    expect(applyPageLabelEdit([eng], [], { remove: ['Sales'] })).toEqual({
+      refusal: 'unknown_label',
+      name: 'Sales',
+    });
+    expect(applyPageLabelEdit([eng], [], { remove: [' '] })).toEqual({
+      refusal: 'unknown_label',
+      name: '',
+    });
+    expect(applyPageLabelEdit([eng], [], { add: ['a,b'] })).toEqual({
+      refusal: 'invalid_label_name',
+      name: 'a,b',
+    });
+    expect(applyPageLabelEdit([eng], [], { add: ['x'.repeat(41)] })).toMatchObject({
+      refusal: 'invalid_label_name',
+    });
+    const full = Array.from({ length: MAX_KNOWLEDGEBASE_LABELS }, (_, i) => ({
+      id: `lbl_${i}`,
+      name: `L${i}`,
+      colour: 'red',
+    }));
+    expect(applyPageLabelEdit(full, [], { add: ['One More'] })).toEqual({
+      refusal: 'label_limit',
+      name: 'One More',
+    });
+    const ten = full.slice(0, MAX_PAGE_LABELS).map((l) => l.id);
+    expect(applyPageLabelEdit(full, ten, { add: ['L50'] })).toEqual({
+      refusal: 'page_label_limit',
+    });
+    expect(applyPageLabelEdit(full, ten, { add: ['L50'], remove: ['L0'] })).toMatchObject({
+      made: [],
+      ids: [...ten.slice(1), 'lbl_50'],
+    });
+  });
+
+  it('with nothing to do changes nothing', () => {
+    expect(applyPageLabelEdit([eng], ['lbl_eng'], {})).toEqual({
+      labels: [eng],
+      made: [],
+      ids: ['lbl_eng'],
+    });
   });
 });

@@ -2,7 +2,8 @@
 
 // The pane header (livediagram's PaneHeader): Back (the back bar's chevron, where there is a level above) and the title on the left; on the right the
 // section's own actions, the List / Card / Details toggle, Help (where the host has an article for the view), and
-// Create (New <kind> and New Folder as two tiles in one menu where both apply, else the one button). A phone's one-row
+// Create (the New menu's rows wherever it makes an item: New <kind>, New Folder where folders apply, New Project; a
+// folder alone is one button). A phone's one-row
 // toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the section's actions at the left, New at the right, Help
 // left to the page (the team's ⋯ menu), `leading` on its own row under it. A list's lens chips (`chips`) lead the
 // controls' row, a title moving to its own line above it (Work Tracker 1607).
@@ -10,20 +11,10 @@
 import type { App } from '@liveworkspace/index-client';
 import { useState, type ReactNode } from 'react';
 import { BackChevron, Button } from '@liveworkspace/ui';
-import { PortalMenu } from '../ui/Menu';
-import {
-  CaretDownIcon,
-  DetailsViewIcon,
-  FolderOutlineIcon,
-  GridViewIcon,
-  ItemIcon,
-  ListViewIcon,
-  PlusIcon,
-} from '../ui/icons';
+import { CaretDownIcon, DetailsViewIcon, GridViewIcon, ListViewIcon, PlusIcon } from '../ui/icons';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
-import { ChoiceTile, NewChoices } from './NewChoices';
-import { NewProjectItem } from './NewProjectItem';
+import { CreateMenu } from './NewChoices';
 import { useExtras, type ViewModeTelemetry } from './extras';
 import { useIsPhone } from './useViewMode';
 import { HoverCard } from '@liveworkspace/ui';
@@ -77,7 +68,7 @@ export function PaneHeader({
   /** What stands under the row (the lens's reported issues). */
   below?: ReactNode;
 }) {
-  const { kind, helpHref, view, createChoices } = useExplorer();
+  const { helpHref, view } = useExplorer();
   const help = helpHref?.(view);
   const [createOpen, setCreateOpen] = useState(false);
   const [createButton, setCreateButton] = useState<HTMLButtonElement | null>(null);
@@ -85,16 +76,14 @@ export function PaneHeader({
   const row = phoneRow && phone;
   // The level above the open one: Back's target, whatever lies behind in the browser.
   const up = crumbs.length >= 2 ? crumbs[crumbs.length - 2]! : null;
-  // Every app's New (and New Folder) in one menu while the list mixes every app.
-  const choices = onCreateItem ? createChoices : null;
-  const both = Boolean(onCreateItem && onCreateFolder) || Boolean(choices);
+  // Create is a menu wherever it makes an item (one-explorer.md "The New menu's rows"): the host's New (every app's in no
+  // app) and New Folder where the view holds folders, then New Project. Only a folder alone (Offline) is one button.
+  const both = Boolean(onCreateItem);
   const single = both
     ? null
-    : onCreateItem
-      ? { label: `New ${kind.one}`, onClick: () => onCreateItem() }
-      : onCreateFolder
-        ? { label: folderLabel, onClick: onCreateFolder }
-        : null;
+    : onCreateFolder
+      ? { label: folderLabel, onClick: onCreateFolder }
+      : null;
   // On a phone's one row New is as tall as the chip beside it (36px, 44px to a thumb).
   const createSize = row ? 'relative touch-target-y h-9 shadow-sm' : 'shadow-sm';
   const createButtonSize = row ? 'sm' : 'xs';
@@ -125,57 +114,14 @@ export function PaneHeader({
           <CaretDownIcon />
         </Button>
       ) : null}
-      {createOpen && both ? (
-        <PortalMenu
+      {createOpen && onCreateItem ? (
+        <CreateMenu
           anchor={createButton}
-          onClose={() => setCreateOpen(false)}
           label="Create"
-          // Every app's tile, two across: the wide menu keeps "New Knowledgebase" on one line.
-          wide={Boolean(choices)}
-        >
-          {choices ? (
-            <NewChoices
-              apps={choices}
-              onPick={(app) => {
-                setCreateOpen(false);
-                onCreateItem!(app);
-              }}
-              after={
-                onCreateFolder ? (
-                  <ChoiceTile
-                    label={folderLabel}
-                    icon={<FolderOutlineIcon size={20} />}
-                    onClick={() => {
-                      setCreateOpen(false);
-                      onCreateFolder();
-                    }}
-                  />
-                ) : null
-              }
-            />
-          ) : (
-            /* Icon-over-label tiles, two across: bigger targets than thin rows. */
-            <div className="grid grid-cols-2 gap-1 px-1.5 py-0.5">
-              <MenuTile
-                label={`New ${kind.one}`}
-                icon={<ItemIcon size={20} />}
-                onClick={() => {
-                  setCreateOpen(false);
-                  onCreateItem!();
-                }}
-              />
-              <MenuTile
-                label={folderLabel}
-                icon={<FolderOutlineIcon size={20} />}
-                onClick={() => {
-                  setCreateOpen(false);
-                  onCreateFolder!();
-                }}
-              />
-            </div>
-          )}
-          {choices ? null : <NewProjectItem />}
-        </PortalMenu>
+          onClose={() => setCreateOpen(false)}
+          onCreate={onCreateItem}
+          folder={onCreateFolder ? { label: folderLabel, onCreate: onCreateFolder } : null}
+        />
       ) : null}
     </>
   );
@@ -272,29 +218,6 @@ export function PaneHeader({
       </div>
       {below}
     </div>
-  );
-}
-
-function MenuTile({
-  label,
-  icon,
-  onClick,
-}: {
-  label: string;
-  icon: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      tabIndex={-1}
-      onClick={onClick}
-      className="flex cursor-pointer flex-col items-center justify-start gap-1.5 rounded-md px-1.5 py-2 text-center text-[11px] font-medium leading-tight text-slate-700 outline-none transition hover:bg-slate-100 focus-visible:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
-    >
-      <span className="text-slate-400">{icon}</span>
-      <span>{label}</span>
-    </button>
   );
 }
 

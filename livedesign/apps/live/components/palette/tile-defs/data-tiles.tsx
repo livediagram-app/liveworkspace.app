@@ -12,7 +12,7 @@ export const DATA_TILES: PaletteTileDef[] = [
     section: 'data',
     label: 'Add Pie Chart',
     caption: 'Pie',
-    description: 'A pie chart. Edit its labels + values from the Data menu.',
+    description: 'A pie chart. Edit its labels and values from the Data menu.',
     filled: true,
     action: { type: 'shape', kind: 'pie-chart' },
     icon: (
@@ -30,7 +30,7 @@ export const DATA_TILES: PaletteTileDef[] = [
     // "Chart types"); its Chart Type menu turns it into a Bar chart (horizontal) or any other type.
     label: 'Add Column Chart',
     caption: 'Column',
-    description: 'A column chart. Edit its labels + values from the Data menu.',
+    description: 'A column chart. Edit its labels and values from the Data menu.',
     filled: true,
     action: { type: 'shape', kind: 'bar-chart' },
     icon: (
@@ -115,7 +115,7 @@ export const DATA_TILES: PaletteTileDef[] = [
     section: 'data',
     label: 'Add Rating',
     caption: 'Rating',
-    description: 'A 1–5 star rating. Set the score + an animation from its menu.',
+    description: 'A 1–5 star rating. Set the score and an animation from its menu.',
     filled: true,
     action: { type: 'shape', kind: 'rating' },
     icon: (

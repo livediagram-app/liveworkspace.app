@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { KnowledgeConflict, KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
 import {
+  agentsLine,
   attentionItems,
   dashboardFigures,
   readersText,
@@ -73,6 +74,65 @@ describe('attentionItems', () => {
     ]);
     expect(attentionItems(base, 'suggestions')).toEqual([]);
     expect(attentionItems(base, 'conflicts')).toHaveLength(2);
+    // An older api has no comments or approvals: none, and no count.
+    expect(attentionItems(base, 'comments')).toEqual([]);
+    expect(dashboardFigures(base)).toMatchObject({ comments: 0, approvals: 0 });
+  });
+
+  // Work Tracker 1701: a waiting approval after the conflicts (a person waits), open comments the oldest first after
+  // the suggested edits, each kind a block of its own.
+  it('orders waiting approvals and open comments by urgency, each the longest waiting first', () => {
+    const thread = (id: string, createdAt: number) => ({
+      tab: 't',
+      title: 'T',
+      id,
+      line: id,
+      author: 'A',
+      createdAt,
+      replies: 0,
+    });
+    const withMore: KnowledgeOverviewResponse = {
+      ...base,
+      questions: [base.questions[1]!],
+      suggestions: [
+        {
+          id: 's',
+          tab: 't',
+          title: 'T',
+          agent: 'A',
+          reason: 'r',
+          summary: 'r',
+          kind: 'append',
+          before: '',
+          after: 'x',
+          createdAt: 1,
+        },
+      ],
+      openComments: { total: 70, threads: [thread('late', 9), thread('early', 2)] },
+      approvals: {
+        total: 2,
+        pages: [
+          { tab: 'b', title: 'B', requestedAt: 5 },
+          { tab: 'a', title: 'A', requestedAt: 3 },
+        ],
+      },
+    };
+    expect(attentionItems(withMore, 'all').map((item) => item.id)).toEqual([
+      'conflict:new',
+      'conflict:old',
+      'approval:a',
+      'approval:b',
+      'suggestion:s',
+      'comment:t:early',
+      'comment:t:late',
+      'question:b',
+    ]);
+    expect(attentionItems(withMore, 'comments')).toHaveLength(2);
+    expect(attentionItems(withMore, 'approvals').map((item) => item.kind)).toEqual([
+      'approval',
+      'approval',
+    ]);
+    expect(dashboardFigures(withMore)).toMatchObject({ comments: 70, approvals: 2 });
   });
 });
 
@@ -83,5 +143,45 @@ describe('words', () => {
     expect(readsSparkLabel([{ day: 'd', people: 3, agents: 1 }])).toBe(
       'Reads by day over the last 1 days: 3 by people, 1 by agents.',
     );
+  });
+});
+
+describe('agentsLine', () => {
+  it('says "all read and suggest" only when every agent suggests, and counts the read-only ones', () => {
+    expect(agentsLine({ agents: 0, writers: 0, readers: 0 })).toBe('No agents connected yet');
+    expect(agentsLine({ agents: 2, writers: 0, readers: 0 })).toBe(
+      'connected in 30 days, all read and suggest',
+    );
+    expect(agentsLine({ agents: 2, writers: 0, readers: 2 })).toBe(
+      'connected in 30 days, all read only',
+    );
+    expect(agentsLine({ agents: 3, writers: 0, readers: 1 })).toBe(
+      'connected in 30 days, 1 read only',
+    );
+    expect(agentsLine({ agents: 3, writers: 2, readers: 1 })).toBe(
+      'connected in 30 days, 2 may write, 1 read only',
+    );
+    expect(agentsLine({ agents: 2, writers: 2, readers: 0 })).toBe(
+      'connected in 30 days, 2 may write',
+    );
+  });
+
+  it('counts an agent with no scopes, known only by its reads, as reading only', () => {
+    const agents = [
+      { id: 'a', name: 'CLI', readsThisWeek: 1, topPages: [] },
+      { id: 'b', name: 'T', scopes: ['read' as const], readsThisWeek: 0, topPages: [] },
+      {
+        id: 'c',
+        name: 'S',
+        scopes: ['read' as const, 'suggest' as const],
+        readsThisWeek: 0,
+        topPages: [],
+      },
+    ];
+    expect(dashboardFigures({ ...base, agents })).toMatchObject({
+      agents: 3,
+      writers: 0,
+      readers: 2,
+    });
   });
 });

@@ -160,8 +160,6 @@ livedocuments/packages/document/src/collab-ledger.ts	liveknowledge/packages/docu
 livedocuments/packages/document/src/component-factories.ts	liveknowledge/packages/document/src/component-factories.ts
 livedocuments/packages/document/src/duplicate.ts	liveknowledge/packages/document/src/duplicate.ts
 livedocuments/packages/document/src/element-deltas.ts	liveknowledge/packages/document/src/element-deltas.ts
-livedocuments/packages/document/src/element-fields.ts	liveknowledge/packages/document/src/element-fields.ts
-livedocuments/packages/document/src/element-images.ts	liveknowledge/packages/document/src/element-images.ts
 livedocuments/packages/document/src/element-kind-label.ts	liveknowledge/packages/document/src/element-kind-label.ts
 livedocuments/packages/document/src/element-union.ts	liveknowledge/packages/document/src/element-union.ts
 livedocuments/packages/document/src/image-alt.ts	liveknowledge/packages/document/src/image-alt.ts
@@ -193,7 +191,6 @@ livedocuments/packages/document/src/slide-deck-patch.ts	liveknowledge/packages/d
 livedocuments/packages/document/src/slide-deck.ts	liveknowledge/packages/document/src/slide-deck.ts
 livedocuments/packages/document/src/slide-notes-merge.ts	liveknowledge/packages/document/src/slide-notes-merge.ts
 livedocuments/packages/document/src/svg-render-body.ts	liveknowledge/packages/document/src/svg-render-body.ts
-livedocuments/packages/document/src/svg-render-boxed.ts	liveknowledge/packages/document/src/svg-render-boxed.ts
 livedocuments/packages/document/src/svg-render-describe.ts	liveknowledge/packages/document/src/svg-render-describe.ts
 livedocuments/packages/document/src/svg-render-map.ts	liveknowledge/packages/document/src/svg-render-map.ts
 livedocuments/packages/document/src/svg-render-quote.ts	liveknowledge/packages/document/src/svg-render-quote.ts
@@ -208,7 +205,6 @@ livedocuments/packages/document/src/table.ts	liveknowledge/packages/document/src
 livedocuments/packages/document/src/validate-shape.ts	liveknowledge/packages/document/src/validate-shape.ts
 livedocuments/packages/document/src/version-changes.ts	liveknowledge/packages/document/src/version-changes.ts
 livedocuments/packages/edit-operations/src/parse-line.ts	liveknowledge/packages/edit-operations/src/parse-line.ts
-livedocuments/packages/licences/src/overrides.ts	livehuddle/packages/licences/src/overrides.ts	liveplanner/packages/licences/src/overrides.ts
 livedocuments/packages/templates/src/article-templates-2.ts	liveknowledge/packages/templates/src/article-templates-2.ts
 livedocuments/packages/templates/src/beside-offers.ts	liveknowledge/packages/templates/src/beside-offers.ts
 livedocuments/packages/templates/src/page-layouts-set-compare.ts	liveknowledge/packages/templates/src/page-layouts-set-compare.ts

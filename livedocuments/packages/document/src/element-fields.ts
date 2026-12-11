@@ -199,6 +199,7 @@ export const ELEMENT_FIELD_NAMES = {
     'crop',
     'mask',
     'greyscale',
+    'originalImageId',
     'heroCaption',
     'credit',
     'alt',

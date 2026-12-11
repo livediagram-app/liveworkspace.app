@@ -126,8 +126,8 @@
   font-size: calc(var(--article-size) * 18 / 16);
   font-style: italic;
   margin: calc(0.5 * var(--article-line)) 0 calc(0.75 * var(--article-line));
-  padding-left: 16px;
-  border-left: 3px solid var(--article-accent);
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--article-accent);
   color: var(--article-ink);
 }
 
@@ -146,7 +146,7 @@
 .article-flow .article-list {
   list-style: none;
   position: relative;
-  padding-left: calc(28px * (var(--article-level) + 1));
+  padding-inline-start: calc(28px * (var(--article-level) + 1));
   margin-bottom: calc(0.25 * var(--article-line));
 }
 /* The last item of a run keeps a paragraph's space after it, so the writing after a list stands as clear of it as the
@@ -156,9 +156,9 @@
 }
 .article-flow .article-list::before {
   position: absolute;
-  left: calc(28px * var(--article-level));
+  inset-inline-start: calc(28px * var(--article-level));
   width: 22px;
-  text-align: right;
+  text-align: end;
   color: var(--article-accent);
   font-variant-numeric: tabular-nums;
   content: attr(data-marker);
@@ -166,7 +166,7 @@
 .article-flow .article-list-todo::before {
   content: '';
   top: calc((var(--article-line) - 16px) / 2);
-  left: calc(28px * var(--article-level) + 4px);
+  inset-inline-start: calc(28px * var(--article-level) + 4px);
   width: 16px;
   height: 16px;
   box-sizing: border-box;
@@ -182,7 +182,7 @@
   content: '';
   position: absolute;
   top: calc((var(--article-line) - 16px) / 2 + 3px);
-  left: calc(28px * var(--article-level) + 9.5px);
+  inset-inline-start: calc(28px * var(--article-level) + 9.5px);
   width: 5px;
   height: 8px;
   border: solid white;
@@ -334,7 +334,7 @@
 .article-flow .article-list.article-empty:not(.article-done)::after {
   position: absolute;
   top: 0;
-  left: calc(28px * (var(--article-level) + 1));
+  inset-inline-start: calc(28px * (var(--article-level) + 1));
   white-space: nowrap;
 }
 

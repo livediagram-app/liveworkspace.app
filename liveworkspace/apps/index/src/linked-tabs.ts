@@ -5,7 +5,9 @@
 // same call serves every picker and liveplanner's agents.
 //
 //   GET  /items/:id/linked-tabs?with=<other>   how the two files stand, as the person    → 200 LinkedTabsRead
-//   POST /items/:id/linked-tabs {targetId}      each file given its tab, as the person   → 201 / 200 LinkedTabsMade
+//   GET  /items/:id/linked-tabs                the source alone, for a file to be made   → 200 LinkedTabsSourceRead
+//   POST /items/:id/linked-tabs {targetId, oneWay?}  each file given its tab (one way: the source only)
+//                                                                                         → 201 / 200 LinkedTabsMade
 
 import {
   CONNECTIONS_PER_ITEM,
@@ -19,6 +21,7 @@ import {
   type LinkedTabSide,
   type LinkedTabsMade,
   type LinkedTabsRead,
+  type LinkedTabsSourceRead,
 } from '@liveworkspace/index-client';
 import { loadItem } from './access';
 import { callApp, callAppForJson } from './app-calls';
@@ -153,17 +156,21 @@ async function writeTab(
   return 'unreached';
 }
 
-/** Each file given a connected tab that opens the other, as `person` may; one already there is kept. */
+/** Each file given a connected tab that opens the other, as `person` may; one already there is kept. One way, only the
+ *  source is given its tab, and a target that could have been answers `skipped`. */
 export async function linkFiles(
   env: Env,
   person: Person,
   sourceId: string,
   targetId: string,
+  { oneWay = false }: { oneWay?: boolean } = {},
 ): Promise<LinkedTabsMade | Response> {
   const pair = await pairOf(env, person, sourceId, targetId);
   if (pair instanceof Response) return pair;
   const { source, target, rows } = pair;
   const sides = { source: sideOf(rows, source), target: sideOf(rows, target) };
+  const skipped = oneWay && sides.target === 'can';
+  if (skipped) sides.target = 'cannot';
   const db = env.INDEX_DB;
   const now = Date.now();
   const wanted = (['source', 'target'] as const)
@@ -175,7 +182,7 @@ export async function linkFiles(
     });
   const answer: LinkedTabsMade = {
     source: sides.source === 'can' ? 'cannot' : sides.source,
-    target: sides.target === 'can' ? 'cannot' : sides.target,
+    target: skipped ? 'skipped' : sides.target === 'can' ? 'cannot' : sides.target,
   };
   if (wanted.length === 0) return answer;
 
@@ -217,7 +224,15 @@ export async function handleLinkedTabs(ctx: RouteContext, sourceId: string): Pro
   if (isDelegate(person)) return forbidden();
   if (person.kind !== 'account') return forbidden('sign_in_required');
   if (request.method === 'GET') {
-    const targetId = url.searchParams.get('with') ?? '';
+    const targetId = url.searchParams.get('with');
+    if (targetId === null) {
+      // No other file: the source alone, for a destination still to be made (the person's own, so theirs to change).
+      if (!isId(sourceId)) return notFound();
+      const source = await fileOf(env, person, sourceId);
+      if (source instanceof Response) return source;
+      const read: LinkedTabsSourceRead = { source: source.canEdit ? 'can' : 'cannot' };
+      return json(read, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     const pair = await pairOf(env, person, sourceId, targetId);
     if (pair instanceof Response) return pair;
     const read: LinkedTabsRead = {
@@ -230,7 +245,9 @@ export async function handleLinkedTabs(ctx: RouteContext, sourceId: string): Pro
   if (limited) return limited;
   const input = readLinkedTabsInput(await readObject(request));
   if (!input) return badRequest();
-  const made = await linkFiles(env, person, sourceId, input.targetId);
+  const made = await linkFiles(env, person, sourceId, input.targetId, {
+    oneWay: input.oneWay === true,
+  });
   if (made instanceof Response) return made;
   const status = made.source === 'made' || made.target === 'made' ? 201 : 200;
   return json(made, { status });

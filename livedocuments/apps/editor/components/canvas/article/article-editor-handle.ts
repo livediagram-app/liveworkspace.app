@@ -125,6 +125,18 @@ export function caretCanvasRect(
   }
 }
 
+// Whether the caret's paragraph reads right to left (its own dir="auto", article-pages.md "Direction"): the writing
+// zoom then starts the column from its right side.
+export function caretReadsRtl(view: EditorView): boolean {
+  try {
+    const { node } = view.domAtPos(view.state.selection.head);
+    const el = node instanceof Element ? node : node.parentElement;
+    return !!el && getComputedStyle(el).direction === 'rtl';
+  } catch {
+    return false;
+  }
+}
+
 export function createArticleHandle({
   view,
   latest,
@@ -257,6 +269,10 @@ export function createArticleHandle({
       } catch {
         return null;
       }
+    },
+    caretCanvas: () => {
+      const rect = caretCanvasRect(view, latest.current);
+      return rect ? { x: rect.x, y: rect.y, rtl: caretReadsRtl(view) } : null;
     },
     caretRect: () => {
       try {

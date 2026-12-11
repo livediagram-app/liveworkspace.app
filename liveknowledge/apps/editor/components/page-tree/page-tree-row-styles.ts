@@ -34,11 +34,15 @@ export const QUIET = 'text-slate-400/70 dark:text-slate-400/60';
 // The box a row's + and ... stand in (knowledgebases-and-pages.md "A row's + and ..."). With a mouse
 // (`fine-pointer`, app/globals.css) they wait, hidden and unpressable, until the row (`group/row`, named so a `group`
 // further up never shows every row's) is pointed at or holds focus, then fade and slide in; CSS alone, so a hover
-// across 500 rows renders nothing. A touch screen matches no `fine-pointer`, so there they always show. Reduced motion
-// collapses the transition (app/globals.css).
+// across 500 rows renders nothing. Hidden, their box is no wider than nothing, so the title runs the row's whole width
+// and is cut with an ellipsis only while they show (Work Tracker 1692); the buttons overflow the empty box to its start
+// (`justify-end`), under the title, invisible and unpressable, so they add no scroll width. A touch screen matches no
+// `fine-pointer`, so there they always show. Reduced motion collapses the transition (app/globals.css).
 const ROW_CONTROLS =
-  'flex shrink-0 items-center justify-end gap-0.5 motion-safe:transition-[opacity,translate,scale] motion-safe:duration-micro motion-safe:ease-out';
-export const ROW_CONTROLS_HIDDEN = `${ROW_CONTROLS} fine-pointer:pointer-events-none fine-pointer:translate-x-1 fine-pointer:scale-90 fine-pointer:opacity-0 fine-pointer:group-hover/row:pointer-events-auto fine-pointer:group-hover/row:translate-x-0 fine-pointer:group-hover/row:scale-100 fine-pointer:group-hover/row:opacity-100 fine-pointer:group-focus-within/row:pointer-events-auto fine-pointer:group-focus-within/row:translate-x-0 fine-pointer:group-focus-within/row:scale-100 fine-pointer:group-focus-within/row:opacity-100`;
+  'flex shrink-0 items-center justify-end gap-0.5 motion-safe:transition-[opacity,translate,scale,width] motion-safe:duration-micro motion-safe:ease-out';
+/** The box's width while its buttons show, with a mouse: an Add Subpage and a Page Options, 24 px each, 2 px apart. */
+export const ROW_CONTROLS_WIDTH = 'w-[50px]';
+export const ROW_CONTROLS_HIDDEN = `${ROW_CONTROLS} fine-pointer:w-0 fine-pointer:pointer-events-none fine-pointer:translate-x-1 fine-pointer:scale-90 fine-pointer:opacity-0 fine-pointer:group-hover/row:w-[50px] fine-pointer:group-hover/row:pointer-events-auto fine-pointer:group-hover/row:translate-x-0 fine-pointer:group-hover/row:scale-100 fine-pointer:group-hover/row:opacity-100 fine-pointer:group-focus-within/row:w-[50px] fine-pointer:group-focus-within/row:pointer-events-auto fine-pointer:group-focus-within/row:translate-x-0 fine-pointer:group-focus-within/row:scale-100 fine-pointer:group-focus-within/row:opacity-100`;
 // The current page's row and the row whose menu is open: always there, so the page you are on keeps its way in.
 export const ROW_CONTROLS_SHOWN = ROW_CONTROLS;
 export const ROW_REST =
@@ -55,3 +59,7 @@ export const INSERT_LINE =
 /** The field a page is renamed in, in its row. */
 export const PAGE_RENAME_FIELD =
   'h-6 min-w-0 flex-1 rounded bg-white px-1.5 text-[13px] font-medium text-slate-900 outline-none ring-2 ring-brand-400 dark:bg-slate-800 dark:text-slate-100';
+
+// The presence stack in a row: its faces 4 px apart, the row's gap-1, where the tab bar overlaps them.
+export const ROW_PRESENCE =
+  'inline-flex shrink-0 items-center [&_[data-presence-slot]:not(:last-child)]:mr-1';

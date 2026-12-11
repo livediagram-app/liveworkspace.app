@@ -1,4 +1,8 @@
-import type { EmbeddedWork } from '@liveworkspace/licences/tables';
+import {
+  ORT_WASM,
+  REMOVE_BACKGROUND_WORKS,
+  type EmbeddedWork,
+} from '@liveworkspace/licences/tables';
 import type { TextRef } from '@liveworkspace/licences/texts';
 
 // The works this product's bundlers cannot see into (docs/specs/002-project-scope/third-party-licences.md
@@ -7,6 +11,19 @@ import type { TextRef } from '@liveworkspace/licences/texts';
 const text = (file: string): TextRef[] => [{ label: 'LICENSE', file }];
 
 export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
+  // Remove Background's runtime and model (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  ...REMOVE_BACKGROUND_WORKS,
+  // The runtime Emscripten compiles into ONNX Runtime's module.
+  {
+    id: 'emscripten',
+    name: 'Emscripten runtime',
+    version: '3.x',
+    licence: 'MIT OR NCSA',
+    carrier: 'WebAssembly modules compiled with Emscripten',
+    homepage: 'https://github.com/emscripten-core/emscripten',
+    trigger: { assets: ORT_WASM },
+    texts: text('emscripten-3.1.28-LICENSE.txt'),
+  },
   // The MCP's SVG renderer: resvg 0.34 and its rasteriser, compiled by resvg-js 2.6.2.
   {
     id: 'resvg',

@@ -71,6 +71,8 @@ function AccentChips({ themeId }: { themeId: string }) {
 /** The profile for a knowledgebase wearing `style`: the Fine-tune rows say what it holds now. */
 export function knowledgeStyleProfile(
   style: KnowledgeStyle,
+  // What each look's card calls its page: the knowledgebase's own name (page-surface.md "Looks").
+  title?: string,
 ): TabStyleProfile<KnowledgeLook, string> {
   return {
     title: STYLE_TITLE,
@@ -82,7 +84,8 @@ export function knowledgeStyleProfile(
       activeId: activeKnowledgeLookId,
       // The card is the look alone, on the default size, spacing and heading style: it does not change as the
       // knowledgebase's other settings do, so it is drawn once an appearance.
-      preview: (look) => lookPagePreview(withKnowledgeLook(DEFAULT_KNOWLEDGE_STYLE, look)),
+      preview: (look) =>
+        lookPagePreview(withKnowledgeLook(DEFAULT_KNOWLEDGE_STYLE, look), undefined, title),
       rollMashup: (options) => rollKnowledgeMashup({ previous: options?.previous }),
     },
     themeSummary: (themeId) => ({

@@ -1,0 +1,157 @@
+{
+  "file": "liveknowledge-intro-1.mp4",
+  "seconds": 105.7,
+  "music": "\"Voxscape\" by Eugenio Mininni",
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.2,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.5,
+      "end": 2.2,
+      "kind": "intro",
+      "text": "Know it."
+    },
+    {
+      "start": 2.5,
+      "end": 3.2,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 3.6,
+      "end": 5.4,
+      "kind": "intro",
+      "text": "liveknowledge"
+    },
+    {
+      "start": 6.1,
+      "end": 21.1,
+      "kind": "title",
+      "text": "Templates"
+    },
+    {
+      "start": 7.7,
+      "end": 13,
+      "kind": "caption",
+      "text": "Pick a shape. Every page in place."
+    },
+    {
+      "start": 13.3,
+      "end": 21.1,
+      "kind": "caption",
+      "text": "Make it yours in three choices."
+    },
+    {
+      "start": 21.8,
+      "end": 34.9,
+      "kind": "title",
+      "text": "Writing"
+    },
+    {
+      "start": 23.4,
+      "end": 34.9,
+      "kind": "caption",
+      "text": "Write it down once, where everyone looks."
+    },
+    {
+      "start": 35.5,
+      "end": 43.6,
+      "kind": "title",
+      "text": "Page health"
+    },
+    {
+      "start": 37.2,
+      "end": 43.6,
+      "kind": "caption",
+      "text": "Verify a page. Watch its health rise."
+    },
+    {
+      "start": 44.2,
+      "end": 55.1,
+      "kind": "title",
+      "text": "Ask"
+    },
+    {
+      "start": 45.9,
+      "end": 55.1,
+      "kind": "caption",
+      "text": "Ask in plain words. Answers cite their pages."
+    },
+    {
+      "start": 55.7,
+      "end": 67.7,
+      "kind": "title",
+      "text": "Describe to set up"
+    },
+    {
+      "start": 57.3,
+      "end": 67.7,
+      "kind": "caption",
+      "text": "Describe your team. AI lays out the pages."
+    },
+    {
+      "start": 68.3,
+      "end": 76.1,
+      "kind": "title",
+      "text": "Insights"
+    },
+    {
+      "start": 69.9,
+      "end": 76.1,
+      "kind": "caption",
+      "text": "What needs attention, at a glance."
+    },
+    {
+      "start": 76.7,
+      "end": 86.8,
+      "kind": "title",
+      "text": "Any device"
+    },
+    {
+      "start": 78.3,
+      "end": 86.8,
+      "kind": "caption",
+      "text": "Desktop, tablet, phone. Read it anywhere."
+    },
+    {
+      "start": 87.3,
+      "end": 93.5,
+      "kind": "outro",
+      "text": "Even more in liveknowledge…"
+    },
+    {
+      "start": 94.2,
+      "end": 98.4,
+      "kind": "intro",
+      "text": "liveknowledge"
+    },
+    {
+      "start": 95.8,
+      "end": 98.4,
+      "kind": "outro",
+      "text": "Learn together instantly for free."
+    },
+    {
+      "start": 96.4,
+      "end": 98.4,
+      "kind": "outro",
+      "text": "liveknowledge.app"
+    },
+    {
+      "start": 98.6,
+      "end": 100.4,
+      "kind": "outro",
+      "text": "Part of"
+    },
+    {
+      "start": 102.1,
+      "end": 105.8,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

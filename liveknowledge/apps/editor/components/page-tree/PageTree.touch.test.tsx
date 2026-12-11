@@ -136,14 +136,18 @@ describe('a tap on the page tree', () => {
 });
 
 describe('the touch rows', () => {
-  it('show + and ... on the current row alone, 44 px squares, with no hover card', () => {
-    mount({ touch: true, activeId: 'a' });
-    for (const label of ['Add Subpage to Handbook', 'Page Options for Handbook']) {
-      const el = button(label);
-      for (const cls of ROW_TOUCH_BUTTON.split(' ')) expect(el.className).toContain(cls);
-      // A plain button: no hover card wraps it (a card's wrapper is an inline-flex span).
-      expect(el.parentElement?.hasAttribute('data-row-controls')).toBe(true);
-    }
+  it('show the ... alone on the current row, a 44 px square with no hover card, and Add Subpage in its menu', async () => {
+    const { actions: act } = mount({ touch: true, activeId: 'a' });
+    const el = button('Page Options for Handbook');
+    for (const cls of ROW_TOUCH_BUTTON.split(' ')) expect(el.className).toContain(cls);
+    // A plain button: no hover card wraps it (a card's wrapper is an inline-flex span).
+    expect(el.parentElement?.hasAttribute('data-row-controls')).toBe(true);
+    // No + beside it: the open row's title keeps that room (a tablet's sidebar cut it to "Te...").
+    expect(screen.queryByRole('button', { name: 'Add Subpage to Handbook' })).toBeNull();
+    expect(row('Handbook').querySelector('[data-row-controls]')!.className).toContain('w-11');
+    tap(el);
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Add Subpage/ }));
+    expect(act.onAdd).toHaveBeenCalledWith('a');
     // Another row keeps its title's room: no buttons, and its box takes none.
     expect(screen.queryByRole('button', { name: 'Page Options for Notes' })).toBeNull();
     expect(row('Notes').querySelector('[data-row-controls]')!.className).toContain('w-0');
@@ -194,8 +198,9 @@ describe('the touch rows', () => {
         joined: true,
       };
       render(<PageTreeSidebar {...props} />);
-      const add = button('Add Subpage to Handbook');
-      for (const cls of ROW_TOUCH_BUTTON.split(' ')) expect(add.className).toContain(cls);
+      const options = button('Page Options for Handbook');
+      for (const cls of ROW_TOUCH_BUTTON.split(' ')) expect(options.className).toContain(cls);
+      expect(screen.queryByRole('button', { name: 'Add Subpage to Handbook' })).toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }

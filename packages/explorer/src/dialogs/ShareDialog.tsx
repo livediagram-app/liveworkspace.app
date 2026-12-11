@@ -542,11 +542,18 @@ export function ShareDialog({
           ) : null}
         </div>
       )}
-      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 px-6 py-4 dark:border-slate-800">
+      {/* The foot row is the toast's line (toasts.md "On a dialog's own foot row"): a pass's toast stands left of Done,
+          or left of the whole row when the guest's name fills it, never over the last rows. */}
+      <div
+        data-toast-side={identity ? '' : undefined}
+        className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 px-6 py-4 dark:border-slate-800"
+      >
         {identity ? <IdentityRow identity={identity} name={name} onChange={setName} /> : null}
-        <Button variant="secondary" size="xs" onClick={close}>
-          Done
-        </Button>
+        <div data-toast-side={identity ? undefined : ''} className="flex">
+          <Button variant="secondary" size="xs" onClick={close}>
+            Done
+          </Button>
+        </div>
       </div>
       <ShareTourStage tour={tour} helpHref={helpHref?.('sharing')} />
     </Dialog>

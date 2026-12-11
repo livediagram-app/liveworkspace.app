@@ -4792,6 +4792,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "opacity": {
         "type": "number"
       },
+      "originalImageId": {
+        "type": "string"
+      },
       "padding": {
         "$ref": "#/components/schemas/Padding"
       },

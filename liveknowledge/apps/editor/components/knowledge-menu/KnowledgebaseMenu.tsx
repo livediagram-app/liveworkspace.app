@@ -1,13 +1,13 @@
 'use client';
 
 // The knowledgebase's menu (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The knowledgebase's menu"):
-// the knowledgebase's name in the sidebar's head is the menu's button, a chevron beside it, and the menu is
+// the knowledgebase's name in the sidebar's head is the menu's button, a chevron beside it, with no tooltip or hover card
+// (Work Tracker 1692: it covered the sidebar, and the menu's header shows the whole name), and the menu is
 // icon-left verb rows under the name. The shared menu primitives give it the arrow keys, Home and End, typeahead,
 // Escape back to the button, and the menu role; the button says it has a menu and whether it is open. On a phone
 // the same menu opens from the Pages sheet's head, its button 44 px tall. A name typed at the open menu renames
 // (typed-rename.ts).
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { HoverCard } from '@liveknowledge/ui';
 import {
   MenuActionRow,
   MenuGroupSeparator,
@@ -114,12 +114,7 @@ export function KnowledgebaseMenu({
   );
   return (
     <>
-      <HoverCard
-        block
-        className="min-w-0 flex-1"
-        title={name}
-        description="Rename, style, import, export and more."
-      >
+      <div className="flex min-w-0 flex-1">
         <button
           ref={setButton}
           type="button"
@@ -153,7 +148,7 @@ export function KnowledgebaseMenu({
             <MenuChevronIcon />
           </span>
         </button>
-      </HoverCard>
+      </div>
       {open ? (
         // In the capture phase, ahead of the menu's own keys (useMenu listens on the menu itself): a letter that
         // spells no row starts Rename with the name typed so far.

@@ -246,6 +246,32 @@ describe('lowering through the narrow view', () => {
     expect(zone.at).toEqual(ZONE.at);
   });
 
+  it('lowers an element added into a zone on the narrow page to where it means in the stored zone', () => {
+    const real = page();
+    const lens = pageViewLens(real, PHONE);
+    const drawn = elementOf(lens, 'img');
+    // A tile pressed at the drawn zone's centre drops a 10 px box centred there.
+    const added = {
+      id: 'new',
+      type: 'image',
+      x: drawn.x + drawn.width / 2 - 5,
+      y: drawn.y + drawn.height / 2 - 5,
+      width: 10,
+      height: 10,
+    } as Element;
+    const out = lowerPageView(real, lens, { ...lens, elements: [...lens.elements, added] });
+    const stored = elementOf(out, 'new');
+    // The stored zone's centre: its column's left (-380) plus half its 960, its top (200) plus half its 380.
+    expect(stored.x + stored.width / 2).toBeCloseTo(-380 + 480, 6);
+    expect(stored.y + stored.height / 2).toBeCloseTo(200 + 190, 6);
+    expect(stored.width).toBeCloseTo(10 / S, 6);
+    expect(elementOf(out, 'img')).toBe(IMAGE);
+    // One put down off every zone stays where it was put.
+    const loose = { ...added, id: 'loose', x: drawn.x, y: drawn.y + drawn.height + 200 } as Element;
+    const out2 = lowerPageView(real, lens, { ...lens, elements: [...lens.elements, loose] });
+    expect(elementOf(out2, 'loose')).toBe(loose);
+  });
+
   it('under the edit lens, sends writing typed narrow to the draft and keeps the stored page', () => {
     const real = page();
     const ts = [real];

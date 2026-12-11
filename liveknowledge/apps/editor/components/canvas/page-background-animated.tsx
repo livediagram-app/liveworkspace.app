@@ -105,51 +105,55 @@ export function AnimatedBackgroundChoices({
   };
   return (
     <div data-page-background-animated="">
-      <PagedCarousel
-        items={PAGE_MOTION_CATALOGUE}
-        perPage={6}
-        label="Animated backgrounds"
-        heading={
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Motion
-          </span>
-        }
-        gridClass="grid grid-cols-3 gap-1.5"
-        initialIndex={PAGE_MOTION_CATALOGUE.findIndex((m) => m.id === motion)}
-        renderItem={(m) => {
-          const f = fillFor(m.id);
-          const on = motion === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-label={m.label}
-              onClick={() => {
-                track('Tab', 'Changed', 'PageBackgroundAnimated');
-                onPick(f);
-              }}
-              onPointerEnter={() => onPreview(f)}
-              onFocus={() => onPreview(f)}
-              className={`flex flex-col items-center gap-1 rounded-lg p-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-slate-800 ${
-                on ? 'bg-brand-50 ring-2 ring-inset ring-brand-500 dark:bg-brand-500/15' : ''
-              }`}
-            >
-              <span
-                aria-hidden
-                className="relative block overflow-hidden rounded ring-1 ring-inset ring-slate-900/10 dark:ring-white/15"
-                style={{ width: TILE_W, height: TILE_H, background: fillCss(f) }}
+      {/* The carousel insets its heading and pages 4 px (room for a focused tile's ring): -mx-1 takes that back, so
+          Motion's heading and its tiles' edges line up with the Colours under them and the choices around them. */}
+      <div className="-mx-1">
+        <PagedCarousel
+          items={PAGE_MOTION_CATALOGUE}
+          perPage={6}
+          label="Animated backgrounds"
+          heading={
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Motion
+            </span>
+          }
+          gridClass="grid grid-cols-3 gap-1.5"
+          initialIndex={PAGE_MOTION_CATALOGUE.findIndex((m) => m.id === motion)}
+          renderItem={(m) => {
+            const f = fillFor(m.id);
+            const on = motion === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                aria-label={m.label}
+                onClick={() => {
+                  track('Tab', 'Changed', 'PageBackgroundAnimated');
+                  onPick(f);
+                }}
+                onPointerEnter={() => onPreview(f)}
+                onFocus={() => onPreview(f)}
+                className={`flex flex-col items-center gap-1 rounded-lg p-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-slate-800 ${
+                  on ? 'bg-brand-50 ring-2 ring-inset ring-brand-500 dark:bg-brand-500/15' : ''
+                }`}
               >
-                {f.kind === 'gradient' ? (
-                  <PageMotionLayer motion={m.id} fill={f} width={TILE_W} height={TILE_H} />
-                ) : null}
-              </span>
-              {m.label}
-            </button>
-          );
-        }}
-      />
+                <span
+                  aria-hidden
+                  className="relative block overflow-hidden rounded ring-1 ring-inset ring-slate-900/10 dark:ring-white/15"
+                  style={{ width: TILE_W, height: TILE_H, background: fillCss(f) }}
+                >
+                  {f.kind === 'gradient' ? (
+                    <PageMotionLayer motion={m.id} fill={f} width={TILE_W} height={TILE_H} />
+                  ) : null}
+                </span>
+                {m.label}
+              </button>
+            );
+          }}
+        />
+      </div>
       <p
         aria-hidden
         className="mb-1.5 mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"

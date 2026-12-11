@@ -2,8 +2,9 @@
 
 // <Explorer>: the One Explorer, the same in every app. The host renders it at its own /explorer, reads
 // the view from its URL (viewFromLocation) and passes it in; the Explorer asks to go elsewhere through
-// onNavigate and links items through itemHref, so it never touches the host's router. It lists every app's
-// items, and New makes this app's kind (in no app, the host's choice of every app's). It draws the page as
+// onNavigate and links items through itemHref, so it never touches the host's router. It opens on every app's
+// items, the header's Which apps switch narrowing them to this app's (HeaderScope), and New makes this app's kind (in no
+// app, the host's choice of every app's). It draws the page as
 // livediagram's Explorer does: the host's header (with the search field in its middle), then the sidebar and the
 // pane, Home's hero heading the pane beside the sidebar.
 
@@ -34,12 +35,14 @@ import {
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
   ShapeLibrariesView,
+  SpaceDashboard,
   WalkthroughsView,
 } from './lazy-panes';
 import { ItemsPane } from './ItemsPane';
 import { SpacePage } from './space-tabs/SpacePage';
 import { useOwnUsage } from './space-tabs/own-usage';
 import { SearchField } from './SearchField';
+import { HeaderScope } from './HeaderScope';
 import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
 import { useHeroPresence } from './useHeroPresence';
@@ -55,6 +58,7 @@ import { DriveReconnectBanner, withDriveMarks } from '../drive/DriveMarks';
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { quoted } from '../quoted';
 import { useHeroHidden } from './explorer-prefs';
+import type { AppFilter } from '../words';
 import type { ExplorerProps } from './explorer-props';
 export { type ExplorerProps } from './explorer-props';
 
@@ -150,6 +154,9 @@ function ExplorerInner({
     askedView.kind === 'inbox' && !appHasInbox(app) ? { kind: 'home' } : askedView;
   const shownTeams = useTeams().teams;
   const [heroHidden, hideHero] = useHeroHidden(app, controlledHeroHidden, onHideHero);
+  // Which apps' items the lists show: every app's each time the Explorer opens, never remembered between visits
+  // (one-explorer.md "Which apps"); kept while the person moves from page to page.
+  const [filter, setFilter] = useState<AppFilter>('all');
   const heroOnHome = view.kind === 'home' && !heroHidden;
   const hero = useHeroPresence(heroOnHome);
   // The phone's sidebar drawer, open for the view it was opened on: any change of view (a pick, Back, an address)
@@ -200,6 +207,8 @@ function ExplorerInner({
       app={app}
       inApp={inApp}
       client={client}
+      filter={filter}
+      setFilter={setFilter}
       view={view}
       onNavigate={navigate}
       itemHref={itemHref}
@@ -243,13 +252,17 @@ function ExplorerInner({
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
                 <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
                   {header ? (
-                    header({ search: heroOnHome ? null : <BarSearch toolbar={toolbar} /> })
-                  ) : heroOnHome ? null : (
-                    // A banner landmark, as a host's header is.
+                    header({
+                      search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
+                      scope: inApp ? <HeaderScope /> : null,
+                    })
+                  ) : heroOnHome && !inApp ? null : (
+                    // A banner landmark, as a host's header is: the Which apps switch beside the box is in one.
                     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
                       <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
-                        <BarSearch toolbar={toolbar} />
+                        {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
                       </div>
+                      <HeaderScope />
                     </header>
                   )}
                   <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
@@ -370,8 +383,8 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, inApp, epoch } = useExplorerContext();
-  const indexed = useItemCount(client, true, epoch);
+  const { client, app, inApp, epoch, only } = useExplorerContext();
+  const indexed = useItemCount(client, true, epoch, only);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
   const items = useMemo(
@@ -417,6 +430,21 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return <InvitesPane />;
     case 'usage':
       return <OwnUsagePane />;
+    // A space's Dashboard (one-explorer.md "A space's Dashboard"): My Work's, and a team's at its own address. A team's
+    // People, Brand, Usage and Audit Log are drawn by its page; the Dashboard stands as its content, so a tab the reader
+    // can't see (Usage with Pro off, the Audit Log for a Member) lands on it.
+    case 'dashboard':
+    case 'team': {
+      if (view.kind === 'team' && (view.folderId || view.tab === 'files'))
+        return <ItemsPane view={view} />;
+      const team = view.kind === 'team' ? view.id : null;
+      return (
+        <SpacePage space={{ team }} tab={(view.kind === 'team' && view.tab) || 'dashboard'}>
+          <SpaceDashboard team={team} />
+        </SpacePage>
+      );
+    }
+
     // A space's Assets tab, one kind at a time, and Offline's own tabs (one-explorer.md "A space's tabs"): the space's
     // page around them. My Work's and a team's Files and Trash draw theirs in ItemsPane, which counts the list.
     case 'gallery':
@@ -426,7 +454,7 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return (
         <SpacePage space={{ team }} tab="assets">
           {view.kind === 'gallery' ? (
-            <GalleryView team={team} />
+            <GalleryView team={team} at={view.at ?? null} />
           ) : view.kind === 'shape-libraries' ? (
             <ShapeLibrariesView team={team} />
           ) : (

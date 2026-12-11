@@ -4,6 +4,7 @@
 // and a Remove button. A pin dropped on the preview focuses its row's label, ready to name.
 
 import { useEffect, useRef } from 'react';
+import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
 import { TextInput } from '@liveknowledge/ui';
 import type { MapPin } from '@liveknowledge/document';
 
@@ -19,13 +20,15 @@ export function MapPinRows({
   onChange: (pins: MapPin[]) => void;
 }) {
   const fields = useRef(new Map<string, HTMLInputElement>());
+  // A finger taps the map (map.md "The Map dialog").
+  const verb = useCoarsePointer() ? 'tap' : 'click';
   useEffect(() => {
     if (focusId) fields.current.get(focusId)?.focus();
   }, [focusId]);
   if (!pins.length)
     return (
       <p className="mt-2 text-[12px] text-slate-500 dark:text-slate-400">
-        No pins yet. Find a place above, or switch to Place Pins and click the map.
+        No pins yet. Find a place above, or switch to Place Pins and {verb} the map.
       </p>
     );
   return (

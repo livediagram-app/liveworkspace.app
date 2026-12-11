@@ -4,6 +4,7 @@ import {
   agentChangeDetail,
   draftDiffersOnce,
   draftStatus,
+  draftWriterName,
   editorsPhrase,
   modifierName,
 } from './page-edit-text';
@@ -21,6 +22,24 @@ const page = (): Tab => ({
 const HOUR = 3_600_000;
 
 describe('the words', () => {
+  it("knows a guest's own draft by the name it was stamped with", () => {
+    const by = draftWriterName(false, 'Quick Fox');
+    expect(by).toBe('Quick Fox (Guest)');
+    expect(draftWriterName(true, 'Priya ')).toBe('Priya');
+    expect(draftWriterName(true, ' ')).toBe('Guest');
+    const tab = withDraftMade(page(), { blocks: [para('Mine')] }, by, 10 * HOUR);
+    expect(
+      draftStatus(tab, {
+        me: draftWriterName(false, 'Quick Fox'),
+        since: 9 * HOUR,
+        now: 10 * HOUR,
+      }),
+    ).toBe('Unsaved changes');
+    expect(draftStatus(tab, { me: by, since: 11 * HOUR, now: 12 * HOUR })).toMatch(
+      /^Unsaved changes from you, 2 hours ago$/,
+    );
+  });
+
   it('names the people editing', () => {
     expect(editorsPhrase([])).toBe('');
     expect(editorsPhrase(['Priya'])).toBe('Priya');

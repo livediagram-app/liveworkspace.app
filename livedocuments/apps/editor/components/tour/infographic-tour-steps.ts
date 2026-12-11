@@ -3,7 +3,7 @@
 // and its menu in Contents, where it joins the show. Each control stays live, so a pick made while its step is up is
 // kept.
 import type { PageTourStep } from './page-tour-api';
-import { pageCog, pageSheet } from './page-tour-dom';
+import { pageCorner, pageSheet } from './page-tour-dom';
 import { addPageStep, contentsMenuStep, lookStep } from './page-tour-parts';
 
 export function infographicTourSteps(): PageTourStep[] {
@@ -33,9 +33,9 @@ export function infographicTourSteps(): PageTourStep[] {
     {
       id: 'page-size',
       title: 'Page Size',
-      body: 'The cog sets the page size and orientation, and duplicates or deletes the page.',
+      body: 'Page Settings sets the page size and orientation, and duplicates or deletes the page.',
       selector: () => '[data-page-panel]',
-      requires: (api) => pageCog(api.pageId),
+      requires: (api) => pageCorner(api.pageId),
       prepare: (api) => api.openPanel(api.pageId, 'page'),
       cleanup: (api) => api.closePanel(),
     },

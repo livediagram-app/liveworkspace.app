@@ -1,4 +1,5 @@
 import { rightPressTurned } from '@/lib/space-3d/right-turn-drag';
+import { swallowTapClick } from '@liveworkspace/workbench/lib/tap-click';
 import {
   useRef,
   type PointerEvent as ReactPointerEvent,
@@ -357,7 +358,14 @@ export function useCanvasSurfaceGestures({
         };
         // A finger has no middle button or Space to pan with (docs/specs/008-canvas/avatar-mode.md "Walking"):
         // its drag pans, and only a press that never moved, a tap, walks.
-        if (e.pointerType === 'touch') startPan(e, walk);
+        // The tap's walk runs on its lift, and may open something under the finger (a piece's reader, a Room Sign's
+        // Knock and Walk In, a Screen's large view): the click the browser sends after the lift is swallowed, after
+        // the walk so a piece's own pressed control still gets its click (avatar-mode.md "Walking").
+        if (e.pointerType === 'touch')
+          startPan(e, () => {
+            walk();
+            swallowTapClick(e);
+          });
         else walk();
       } else if (e.button === 2) {
         // A right press may yet be a right-drag turning the camera (3d-view.md "Turning the camera"): the toggle

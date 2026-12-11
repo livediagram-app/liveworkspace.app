@@ -44,6 +44,8 @@ export function EditorContextMenuHost() {
     removeIconFromElement,
     imageContext,
     removeImageFromElement,
+    removeBackground,
+    restoreOriginal,
     applyElementLink,
     commitInlineIcon,
     previewInlineIcon,
@@ -255,6 +257,8 @@ export function EditorContextMenuHost() {
       onRemoveIcon={removeIconFromElement}
       onOpenImagePicker={(id) => imageContext?.onOpenPicker?.(id)}
       onRemoveImage={removeImageFromElement}
+      onRemoveBackground={removeBackground}
+      onRestoreOriginal={restoreOriginal}
       onEditAsPhoto={pagesMode?.photo?.editAsPhoto}
       onRasterizeIntoLayer={(() => {
         // Only for an element on the photo page in focus.

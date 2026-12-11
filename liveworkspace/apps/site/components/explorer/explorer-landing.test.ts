@@ -30,6 +30,15 @@ describe('the Explorer landing', () => {
     expect(landed.strip).toBe(false);
   });
 
+  // Teams are run in the Explorer, the Invites beside them; the app is kept (Work Tracker 1681).
+  it('sends `?settings=teams` on to the Invites, keeping the app', () => {
+    window.history.replaceState(null, '', '/explorer?from=liveplanner&settings=teams');
+    expect(landingNow()).toEqual({ leave: '/explorer/invites?from=liveplanner' });
+    forgetLanding();
+    window.history.replaceState(null, '', '/explorer?settings=teams');
+    expect(landingNow()).toEqual({ leave: '/explorer/invites' });
+  });
+
   it('reads the address afresh on the next visit', () => {
     window.history.replaceState(null, '', '/explorer?ended=revoked');
     expect(landingNow()).toMatchObject({ notice: expect.stringMatching(/revoked/) });

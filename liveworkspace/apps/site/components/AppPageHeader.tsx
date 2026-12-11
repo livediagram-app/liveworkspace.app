@@ -4,7 +4,7 @@
 // header; "The Community", The header): the liveworkspace logo with the site switcher, then, for a page shown for an
 // app, a slanted hairline and that app's logo, which leads back to it (on a phone, the app's logo alone). A middle slot
 // (the Explorer's search box), and on the right the site header's menus where the page has them (the Explorer in no
-// app) and the account control, as the site's own header has them: the same height, border and frosted bar. The
+// app), an end slot (the Explorer's Which apps switch) and the account control, as the site's own header has them: the same height, border and frosted bar. The
 // Explorer and the Community page both wear it, so `liveworkspace | app` reads the same on each.
 //
 // On an app's own address (lib/explorer/page-app.ts) the page is the app's: the liveworkspace logo leads to
@@ -28,6 +28,7 @@ export function AppPageHeader({
   app,
   center = null,
   menus = null,
+  end = null,
   hrefFor = null,
   settings = null,
   subscribed = false,
@@ -40,6 +41,8 @@ export function AppPageHeader({
   center?: ReactNode;
   // The site header's Product and Support menus (HeaderMenus), first on the right: the Explorer in no app has them.
   menus?: ReactNode;
+  // What stands just before the account control (the Explorer's Which apps switch, Work Tracker 1671), if anything.
+  end?: ReactNode;
   // Each site's row in the switcher: this page on that site. Null leads each to its home.
   hrefFor?: ((site: Site) => string) | null;
   // The page's own Settings panel, for whoever has settings here (null: the control's own, or none).
@@ -111,6 +114,7 @@ export function AppPageHeader({
         >
           {/* As the site's header sets them: its words and the gap to the account control. */}
           {menus ? <div className="text-sm font-medium">{menus}</div> : null}
+          {end}
           {host ? (
             <AppAccountControl settings={settings} />
           ) : (

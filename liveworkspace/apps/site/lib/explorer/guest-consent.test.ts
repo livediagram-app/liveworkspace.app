@@ -28,6 +28,7 @@ beforeEach(async () => {
   host.app = 'liveplanner';
   vi.resetModules();
   t = await import('./telemetry');
+  await t.loadExplorerTelemetry();
 });
 
 afterEach(() => {

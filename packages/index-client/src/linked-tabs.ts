@@ -13,19 +13,27 @@ export type LinkedTabSide = 'connected' | 'can' | 'cannot';
 // `GET /items/:source/linked-tabs?with=<target>`: each side, as the person stands now.
 export type LinkedTabsRead = { source: LinkedTabSide; target: LinkedTabSide };
 
+// `GET /items/:source/linked-tabs` with no other file: the source alone, for a destination still to be made (a new
+// plan, deck or infographic, the person's own), so a picker knows before the send whether the source may take a tab.
+export type LinkedTabsSourceRead = { source: Exclude<LinkedTabSide, 'connected'> };
+
 // What linking did to one file: a tab made, one there already, none because the person may not change its tabs, none
-// because it holds as many connected tabs as it may, or none because its app could not be reached.
-export type LinkedTabOutcome = 'made' | 'connected' | 'cannot' | 'full' | 'unreached';
+// because it holds as many connected tabs as it may, none because its app could not be reached, or none because the
+// link was one way and this is the destination (Both ways off, Work Tracker 1677).
+export type LinkedTabOutcome = 'made' | 'connected' | 'cannot' | 'full' | 'unreached' | 'skipped';
 
 // `POST /items/:source/linked-tabs` `{ targetId }`: each side's outcome.
 export type LinkedTabsMade = { source: LinkedTabOutcome; target: LinkedTabOutcome };
 
-export type LinkedTabsInput = { targetId: string };
+// `oneWay`: only the source gets its tab (the picker's Both ways off).
+export type LinkedTabsInput = { targetId: string; oneWay?: true };
 
 export function readLinkedTabsInput(value: unknown): LinkedTabsInput | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const { targetId } = value as Record<string, unknown>;
-  return typeof targetId === 'string' && ITEM_ID.test(targetId) ? { targetId } : null;
+  const { targetId, oneWay } = value as Record<string, unknown>;
+  if (typeof targetId !== 'string' || !ITEM_ID.test(targetId)) return null;
+  if (oneWay !== undefined && typeof oneWay !== 'boolean') return null;
+  return oneWay ? { targetId, oneWay } : { targetId };
 }
 
 // Whether a side ends with a tab for the other file.

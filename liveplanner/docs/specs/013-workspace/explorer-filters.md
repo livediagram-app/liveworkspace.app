@@ -28,8 +28,8 @@ An **aggregate view** lists items from every place at once: **Recent**, **Shared
 and **Search results**. Only aggregate views have no scope to narrow by, so only they show the **Space**
 chip and apply the `space:` token. My Work, a folder and a team are **scoped views**.
 
-Every list holds every app's items (one-explorer.md "The Explorer is built once"); which app is not a dimension
-of the lens.
+Which apps' items a list holds is the header's **Which apps** switch (one-explorer.md "Which apps", Work Tracker
+1671): every app's when the Explorer opens, or the app's own once narrowed; it is not a dimension of the lens.
 
 ## Views
 
@@ -60,6 +60,11 @@ the chips' code is in, their part of the row keeps its height, so nothing moves 
 - One chip per dimension, in dimension order (Opens in while every app shows, Template, Made by AI, Edited, People), then **Space** on aggregate views
   only. Template shows only when the host names template families (`lensTemplates`).
 - **Clear** ends the row while the lens is set and empties `q`. It keeps its place when hidden, so nothing moves.
+- **The words** the lens holds (Search results' `?q=untitled`, or Filter This List), when it holds any, show as one
+  set chip after the dimensions' chips and before Clear: a search glyph, the words in quotes (cut with an ellipsis
+  when long) and a cross. Pressing it removes the words and keeps every token. So a list narrowed by words always
+  says by which, though the header's search box is only a launcher and stays empty. It sits after the dimensions so
+  removing it moves none of them.
 - A chip opens a listbox of its values under it. Choosing a value toggles it and leaves the listbox open; Escape, Tab,
   a click outside or the chip again closes it, focus returning to the chip.
 - Under the row, every reported issue reads as one line, its word named (the messages of the

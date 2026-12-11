@@ -1,5 +1,6 @@
 'use client';
 
+import { RemoveBackgroundBar } from '@liveworkspace/workbench/components/canvas/RemoveBackgroundBar';
 import dynamic from 'next/dynamic';
 import { isBoxed, isPoster, posterPicture } from '@livehuddle/document';
 
@@ -67,6 +68,9 @@ export function EditorElementDialogs() {
 
   return (
     <>
+      {/* Remove Background's bar (liveworkspace/docs/specs/011-workbench/remove-background.md): drawn only while a
+          run is up. */}
+      <RemoveBackgroundBar />
       {linkPickerOpenForId !== null && !isReadOnly ? (
         <LinkPickerDialog
           title="Link element"

@@ -19,6 +19,11 @@ import {
 } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
+import {
+  RemoveBackgroundTile,
+  hasRemoveBackgroundTile,
+  imageTileCols,
+} from '@liveworkspace/workbench/components/palette/RemoveBackgroundTile';
 import { ColourRow, MenuToggleRow, TextToggle } from '@/components/palette/context-menu-rows';
 import {
   presetPxFor,
@@ -148,7 +153,11 @@ export function ElementContentSections({
       {target.type === 'image' ? (
         <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
           {hasImage ? (
-            <MenuTileGrid cols={target.locked ? 2 : 3}>
+            <MenuTileGrid
+              cols={imageTileCols(
+                2 + (target.locked ? 0 : 1) + (hasRemoveBackgroundTile(target, props) ? 1 : 0),
+              )}
+            >
               <MenuTile
                 icon={<ImageGlyph />}
                 label="Change Image"
@@ -168,6 +177,14 @@ export function ElementContentSections({
                   }}
                 />
               )}
+              {/* Remove Background, or Restore Original once cut out
+                  (liveworkspace/docs/specs/011-workbench/remove-background.md). */}
+              <RemoveBackgroundTile
+                target={target}
+                onRemoveBackground={props.onRemoveBackground}
+                onRestoreOriginal={props.onRestoreOriginal}
+                onClose={onClose}
+              />
               <MenuTile
                 icon={<RemoveIconGlyph />}
                 label="Remove Image"

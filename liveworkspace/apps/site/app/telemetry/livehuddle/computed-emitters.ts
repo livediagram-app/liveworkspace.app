@@ -239,6 +239,10 @@ const UI_SCALE_PARTS = [
 ].map((m) => m[1]!);
 
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
+  'apps/editor/app/document/[id]/editor-state/useEditorCreation.ts Element·Changed': {
+    values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
+  },
   // The UI Scale slider's per-part rows (UI_SCALE_PARTS above).
   'apps/editor/components/dialogs/settings/settings-catalogue.ts UI·Changed': {
     values: UI_SCALE_PARTS,

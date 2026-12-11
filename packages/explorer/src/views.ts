@@ -12,7 +12,9 @@ type Lensed = { q?: string };
 export type ExplorerView =
   // Recent (Home's See More) and what was shared with you lately.
   | { kind: 'home' }
-  // My Work: your root folders and the items in no folder.
+  // My Work's Dashboard (one-explorer.md "A space's Dashboard"): the tab My Work opens on.
+  | { kind: 'dashboard' }
+  // My Work's Files: your root folders and the items in no folder.
   | ({ kind: 'all' } & Lensed)
   | ({ kind: 'recent' } & Lensed)
   // Shared with me: items reached through a link.
@@ -30,14 +32,16 @@ export type ExplorerView =
   // Search results: every item the person can open, narrowed by the lens (words and filters).
   | { kind: 'search'; q: string }
   | ({ kind: 'folder'; id: string } & Lensed)
-  // A team's view: at its root a tab (its Files, the default, People, Usage or, for admins, its Audit Log), or one of
-  // its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below.
-  | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab } & Lensed)
+  // A team's view: at its root a tab (its Dashboard, the default, Files, Brand, People, Usage or, for admins, its Audit
+  // Log), or one of its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below. `at` names the
+  // member People opens at (a press on the Dashboard's People).
+  | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab; at?: string } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
   // A space's Assets tab, one kind at a time (one-explorer.md "A space's tabs"): My Work's without `team`, a team's
-  // with it. Its images, from the host's media source (only where the host has one).
-  | { kind: 'gallery'; team?: string }
+  // with it. Its images, from the host's media source (only where the host has one); `at` the picture it opens at (a
+  // press on the Dashboard's Most Used Images).
+  | { kind: 'gallery'; team?: string; at?: string }
   // Its shape libraries and Library items (only where the host has them).
   | { kind: 'shape-libraries'; team?: string }
   // The walkthroughs on its items (only where the host records them).
@@ -48,12 +52,15 @@ export type ExplorerView =
 
 /** How a view takes the lens: `scoped` (its breadcrumb is the place), `aggregate` (it lists every place), or
  *  null for a view that lists no items of its own (typing there opens Search results). */
-/** The tabs a team's view itself shows at its root, in the order they are drawn; Files is the default and rides no
- *  `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own. An older
- *  link's `tab=library` is Files, by being no tab named here. */
-export const TEAM_TABS = ['files', 'brand', 'people', 'usage', 'audit'] as const;
+/** The tabs a team's view itself shows at its root, in the order they are drawn; the Dashboard is the default and
+ *  rides no `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own.
+ *  An older link's `tab=library` is the Dashboard, by being no tab named here. */
+export const TEAM_TABS = ['dashboard', 'files', 'brand', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
-export const DEFAULT_TEAM_TAB: TeamTab = 'files';
+export const DEFAULT_TEAM_TAB: TeamTab = 'dashboard';
+
+/** A team's Files tab, its root list: where a breadcrumb, Open Containing Folder and the editor panel go. */
+export const teamFilesView = (id: string): ExplorerView => ({ kind: 'team', id, tab: 'files' });
 
 function teamTabOf(raw: string | null | undefined): TeamTab {
   return TEAM_TABS.includes(raw as TeamTab) ? (raw as TeamTab) : DEFAULT_TEAM_TAB;
@@ -104,7 +111,8 @@ export type ItemsView = Exclude<
       | 'shape-libraries'
       | 'walkthroughs'
       | 'offline'
-      | 'usage';
+      | 'usage'
+      | 'dashboard';
   }
 >;
 
@@ -127,11 +135,12 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
         return `${b}/team?id=${enc(view.id)}&folder=${enc(view.folderId)}${lens('&')}`;
       }
       const tab = view.tab && view.tab !== DEFAULT_TEAM_TAB ? `&tab=${view.tab}` : '';
-      return `${b}/team?id=${enc(view.id)}${tab}${lens('&')}`;
+      const at = view.at && view.tab === 'people' ? `&at=${enc(view.at)}` : '';
+      return `${b}/team?id=${enc(view.id)}${tab}${at}${lens('&')}`;
     }
     // livediagram's address for its gallery, kept so its links still land. A team's adds `?team=`.
     case 'gallery':
-      return `${b}/images${view.team ? `?team=${enc(view.team)}` : ''}`;
+      return `${b}/images${view.team ? `?team=${enc(view.team)}` : ''}${view.at ? `${view.team ? '&' : '?'}at=${enc(view.at)}` : ''}`;
     case 'shape-libraries':
     case 'walkthroughs':
       return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
@@ -177,6 +186,7 @@ export function viewFromLocation(
     case 'home':
     case 'invites':
     case 'usage':
+    case 'dashboard':
       return { kind: section };
     case 'shape-libraries':
     case 'walkthroughs':
@@ -185,8 +195,11 @@ export function viewFromLocation(
       const folder = params.get('folder');
       return lensed(folder ? { kind: 'offline', folder } : { kind: 'offline' });
     }
-    case 'images':
-      return spaced('gallery', params.get('team'));
+    case 'images': {
+      const team = params.get('team');
+      const at = params.get('at');
+      return { kind: 'gallery', ...(team ? { team } : {}), ...(at ? { at } : {}) };
+    }
     case 'search':
       return { kind: 'search', q };
     // The old Unsorted view: My Work's root already lists what is in no folder. The old Favourites view, removed
@@ -203,8 +216,13 @@ export function viewFromLocation(
       if (!id) return { kind: 'home' };
       const folderId = params.get('folder');
       if (folderId) return lensed({ kind: 'team', id, folderId });
-      const tab = teamTabOf(params.get('tab'));
-      return lensed(tab === DEFAULT_TEAM_TAB ? { kind: 'team', id } : { kind: 'team', id, tab });
+      // A lens is the Files list's: an older link carrying one and no tab (from when Files was the default) is Files.
+      const raw = params.get('tab');
+      const tab = raw === null && q ? 'files' : teamTabOf(raw);
+      if (tab === DEFAULT_TEAM_TAB) return { kind: 'team', id };
+      const at = params.get('at');
+      if (tab === 'people' && at) return { kind: 'team', id, tab, at };
+      return lensed({ kind: 'team', id, tab });
     }
     default:
       return { kind: 'home' };
@@ -247,9 +265,9 @@ export function sameView(a: ExplorerView, b: ExplorerView): boolean {
   return explorerPath(placeOf(a)) === explorerPath(placeOf(b));
 }
 
-/** A view without its lens, and a team's without its tab: the place it shows. */
+/** A view without its lens, a team's without its tab and a picture's `at`: the place it shows. */
 function placeOf(view: ExplorerView): ExplorerView {
-  const bare = withLens(view, '');
+  const { at: _at, ...bare } = withLens(view, '') as ExplorerView & { at?: string };
   if (bare.kind !== 'team' || !bare.tab) return bare;
   const { tab: _tab, ...rest } = bare;
   return rest;
@@ -279,6 +297,7 @@ export const VIEW_TITLES: Record<Exclude<ExplorerViewKind, 'folder' | 'team'>, s
   inbox: SIDEBAR_LABELS.inbox,
   shared: SIDEBAR_LABELS.shared,
   all: SIDEBAR_LABELS.myWork,
+  dashboard: SIDEBAR_LABELS.myWork,
   // A tab of My Work's page, whose heading names the space.
   usage: SIDEBAR_LABELS.myWork,
   trash: SIDEBAR_LABELS.trash,

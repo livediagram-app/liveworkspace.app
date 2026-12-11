@@ -37,6 +37,13 @@ describe('svgImageShape', () => {
     expect(svgImageShape(box(), 'a.png', 'contain', 4)).toContain('xMidYMid meet');
   });
 
+  it('draws no white under the picture with backing off', () => {
+    expect(svgImageShape(box(), 'a.png', 'contain', 4)).toContain('fill="#ffffff"');
+    const bare = svgImageShape(box(), 'a.png', 'contain', 4, { backing: false });
+    expect(bare).toContain('<image');
+    expect(bare).not.toContain('fill="#ffffff"');
+  });
+
   // docs/specs/009-elements/picture-crop-and-mask.md, in livedocuments and livedesign: read off any image element.
   const pic = (over: Record<string, unknown>) =>
     ({
@@ -46,6 +53,23 @@ describe('svgImageShape', () => {
       naturalHeight: 80,
       ...over,
     }) as unknown as ShapeElement;
+
+  it('draws the white under a picture but not under a cut-out (remove-background.md)', () => {
+    const white = 'fill="#ffffff"';
+    expect(svgImageShape(box(), 'a.png', 'contain', 0)).toContain(white);
+    expect(svgImageShape(pic({}), 'a.png', 'contain', 0)).toContain(white);
+    const cut = svgImageShape(pic({ originalImageId: 'orig' }), 'a.png', 'contain', 0);
+    expect(cut).not.toContain(white);
+    expect(cut).toContain('href="a.png"');
+    expect(
+      svgImageShape(
+        pic({ originalImageId: 'orig', crop: { x: 0, y: 0, width: 0.5, height: 1 } }),
+        'a.png',
+        'cover',
+        0,
+      ),
+    ).not.toContain(white);
+  });
 
   it('cuts a masked picture to its shape and greys it by a colour matrix', () => {
     const svg = svgImageShape(pic({ mask: 'circle', greyscale: true }), 'a.png', 'cover', 0);

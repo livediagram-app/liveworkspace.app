@@ -1,21 +1,21 @@
 # Element menu quick bar
 
-The element menu (a right-click, a long-press, or a toolbar's More) opens on a **quick bar**: one row of glyph
-buttons above its first category. What gets reached for on any element sits there, one press away, instead of
-inside a category that has to be opened first.
+The element menu (a right-click, a long-press, or a toolbar's More) once opened on a **quick bar**: one row of glyph
+buttons above its first category. It is gone (2026-12-10): once the attachments moved to Resources, it was a whole
+row holding one glyph at its right edge, which read as an empty header (most of all on a phone's sheet).
 
-## What it holds
+## What it held
 
 The attachments it used to hold at its left (Action, Comment, Link, Note) are the **Resources** category now
 ([Resources](#resources)).
 
-- At its right, **Clear Styles**: the one Clear Styles, which the Quick Style bar leaves to the menu
-  ([Quick Style bar](quick-style-panel.md) "Clear Styles"), the element's quick-style colours, width and line style
-  back to the theme's. It shows while the element takes a quick style, whether or not the bar is on screen.
-- Each button has a Tooltip naming it, runs its action and closes the menu, as the tiles it replaced did.
+- **Clear Styles** is a row of the menu's own now, right under **Appearance** in the style band, looking like its
+  neighbours (Mirror Copy's kind of action row: glyph, label, no trailing mark). It is the one Clear Styles, which the
+  Quick Style bar leaves to the menu ([Quick Style bar](quick-style-panel.md) "Clear Styles"): the element's
+  quick-style colours, width and line style back to the theme's. It shows while the element takes a quick style,
+  whether or not the bar is on screen, runs its action and closes the menu.
 
-The four attachments are offered on boxed elements; arrows take none. With nothing to offer (an
-arrow that takes no quick style) the bar is not drawn.
+The four attachments are offered on boxed elements; arrows take none.
 
 They had their own categories, **Collaborate** (Assign Action, Add Comment) and **Resources** (Add Link, Add Note), at
 the foot of the menu. Those categories are gone: the quick bar is their one place in the menu.

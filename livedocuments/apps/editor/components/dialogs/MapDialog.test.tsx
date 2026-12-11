@@ -45,6 +45,36 @@ describe('MapDialog', () => {
     expect(preview.querySelector('circle')!.getAttribute('fill')).toBe('#ffffff');
   });
 
+  // map.md "The Map dialog": a finger taps, so a touch screen's readout and empty Pins line say Tap.
+  it('says Tap rather than Click on a touch screen', () => {
+    const was = window.matchMedia;
+    const touch = (query: string) => ({
+      matches: query === '(hover: none)',
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    });
+    Object.defineProperty(window, 'matchMedia', {
+      value: touch,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      open();
+      expect(screen.getByText('Tap a country to highlight it, or again to clear it.')).toBeTruthy();
+      expect(screen.getByText(/switch to Place Pins and tap the map/)).toBeTruthy();
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        value: was,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
   it('keeps the light preview on the plain paper', () => {
     open({ mapPins: [{ id: 'a', lat: 1, lon: 2 }] });
     const preview = screen.getByRole('img', { name: /^Map of/ });

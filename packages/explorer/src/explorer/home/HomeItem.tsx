@@ -142,7 +142,8 @@ export const HomePreview = memo(function HomePreview({
       className={`flex items-center justify-center overflow-hidden bg-white dark:bg-slate-900 ${className}`}
     >
       {renderThumbnail?.(item, 'card') ?? (
-        <span className="text-slate-300 dark:text-slate-600 [&_svg]:h-7 [&_svg]:w-7">
+        // Centres its glyph itself: Continue stretches the preview's child to the whole box.
+        <span className="flex items-center justify-center text-slate-300 dark:text-slate-600 [&_svg]:h-7 [&_svg]:w-7">
           <ItemIcon />
         </span>
       )}

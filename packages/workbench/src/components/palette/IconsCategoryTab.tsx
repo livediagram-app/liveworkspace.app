@@ -185,7 +185,9 @@ export function createIconsCategoryTab({
               value={side}
               onChange={setIconsSide}
               options={SIDES}
-              className="shrink-0"
+              // On a phone the switch takes its own row under the search, its halves even, so the search keeps room
+              // for its whole placeholder (canvas-and-palette.md "Icons category").
+              className="shrink-0 max-sm:w-full max-sm:[&>*]:flex-1 max-sm:[&>*]:basis-0 max-sm:[&_button]:w-full"
             />
           ) : undefined
         }

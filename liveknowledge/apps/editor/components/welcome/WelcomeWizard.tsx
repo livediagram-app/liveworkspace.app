@@ -23,6 +23,7 @@ import {
   SKIP_HINT,
   STEP_WORDS,
   welcomeSubtitle,
+  welcomeName,
   welcomeTitle,
 } from '@/lib/knowledge-welcome/welcome-words';
 import { AiEditingStep } from './AiEditingStep';
@@ -32,6 +33,9 @@ import { WelcomeStepRow } from './WelcomeStepRow';
 import type { WelcomeDoors } from '@/lib/knowledge-welcome/welcome-save';
 import { useWelcomeDraft, type WelcomeSession } from './useWelcomeDraft';
 import { welcomeHeroArt } from './welcome-art';
+
+// Next, Finish and Saving share one width, so Back never moves as the last step arrives.
+const PRIMARY_WIDTH = 'min-w-[4.5rem]';
 
 /** The wizard for the open knowledgebase, drawn by WelcomeHost while it shows. */
 export function WelcomeWizardHost() {
@@ -95,7 +99,7 @@ export function WelcomeWizard({
       size="2xl"
       phoneSheet
       // One height whatever step shows, never taller than the window.
-      className="h-[min(40rem,calc(100dvh-2rem))] max-h-[calc(100dvh-2rem)] max-sm:h-[min(44rem,88dvh)] max-sm:max-h-[88dvh]"
+      className="h-[min(44rem,calc(100dvh-2rem))] max-h-[calc(100dvh-2rem)] max-sm:h-[min(46rem,92dvh)] max-sm:max-h-[92dvh]"
     >
       <HeroDialogHeader
         art={welcomeHeroArt}
@@ -129,6 +133,7 @@ export function WelcomeWizard({
         {step === 'theme' ? (
           <ThemeStep
             style={saved}
+            title={welcomeName(session.name)}
             theme={draft.choices.theme}
             labelledBy={headingId}
             disabled={busy}
@@ -172,6 +177,7 @@ export function WelcomeWizard({
         {last ? (
           <Button
             variant="primary"
+            className={PRIMARY_WIDTH}
             onClick={() => void draft.finish()}
             disabled={busy}
             data-welcome-finish=""
@@ -179,7 +185,12 @@ export function WelcomeWizard({
             {busy ? SAVING : FINISH}
           </Button>
         ) : (
-          <Button variant="primary" onClick={() => draft.go(at + 1)} data-welcome-next="">
+          <Button
+            variant="primary"
+            className={PRIMARY_WIDTH}
+            onClick={() => draft.go(at + 1)}
+            data-welcome-next=""
+          >
             {NEXT}
           </Button>
         )}

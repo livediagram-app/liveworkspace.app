@@ -1,6 +1,7 @@
 'use client';
 
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
+import { useSheetAvoidance } from '@liveworkspace/workbench/hooks/canvas/useSheetAvoidance';
 import { useCallback, useEffect, useRef } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { resetSpace3DTurn } from '@/lib/space-3d/space-3d-turn';
@@ -155,6 +156,8 @@ export function useEditorViewport({
   }, [activeId, walkingNow, fitTabRef]);
   // A phone's keyboard never hides the caret on the canvas (useKeyboardAvoidance).
   useKeyboardAvoidance({ canvasMainRef, zoomRef, setViewportOffset });
+  // A phone's menu sheet never hides the element it is about (useSheetAvoidance).
+  useSheetAvoidance({ canvasMainRef, viewport });
 
   // Bring Focus (docs/specs/012-collaboration/bring-focus.md): ask everyone else to come and look at this
   // element, on our tab, each at their own zoom.

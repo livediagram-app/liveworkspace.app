@@ -11,9 +11,9 @@ import { openInsightsTopic, openView, savedWith, signedInKnowledgebase } from '.
 // every glyph in a small painted shape sits within OPTICAL_TOLERANCE_PX of its centre. No allow-list in either.
 
 // Insights is its dashboard, then each topic's page (insights.md "The topics").
-type Topic = 'Needs Attention' | 'Page Health' | 'Reading' | 'Agents';
+type Topic = 'Needs Attention' | 'Page Health' | 'Reading' | 'Connected Agents';
 type Screen = 'Pages' | 'Ask' | 'Insights' | `Insights, ${Topic}` | 'Home';
-const TOPICS: Topic[] = ['Needs Attention', 'Page Health', 'Reading', 'Agents'];
+const TOPICS: Topic[] = ['Needs Attention', 'Page Health', 'Reading', 'Connected Agents'];
 const SCREENS: Screen[] = [
   'Pages',
   'Ask',

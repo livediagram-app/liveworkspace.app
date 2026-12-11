@@ -52,14 +52,26 @@ export type RenderThumbnail = (item: Item, size: 'row' | 'card') => ReactNode;
  *  folder. Called for every item drawn, so it returns quickly, and null for an item it has nothing to say about. */
 export type RenderItemMark = (item: Item, at: 'title' | 'time') => ReactNode;
 
-/** An app's logo, where New's choices and Search's results name an app (the host owns the brands). */
-export type RenderAppLogo = (app: App) => ReactNode;
+/** An app's logo, where New's choices and Search's results name an app, or the platform's for `'all'` (the header's
+ *  Which apps switch wears both; the host owns the brands). */
+export type RenderAppLogo = (app: App | 'all') => ReactNode;
+
+/** A pick from a space's Dashboard (one-explorer.md "A space's Dashboard"): a row of Recently Changed, a picture,
+ *  a person, an item in Activity, a stat card, or a card heading's link to its tab. */
+export type DashboardPick =
+  | 'Dashboard.Recent'
+  | 'Dashboard.Images'
+  | 'Dashboard.People'
+  | 'Dashboard.Activity'
+  | 'Dashboard.Stat'
+  | 'Dashboard.Heading';
 
 /** What Home reports: a failed read of Home retried (`Loaded`, `Retry`), and a pick from it (`Selected`): a card
- *  opened from Most Used (`MostUsed`) or Recent (`Recent`), or See More followed to the Recent view (`SeeMore`). */
+ *  opened from Most Used (`MostUsed`) or Recent (`Recent`), or See More followed to the Recent view (`SeeMore`), or a
+ *  pick from a space's Dashboard (`DashboardPick`). */
 export type HomeTelemetry = (
   action: 'Loaded' | 'Selected',
-  type: 'Retry' | 'MostUsed' | 'Recent' | 'SeeMore',
+  type: 'Retry' | 'MostUsed' | 'Recent' | 'SeeMore' | DashboardPick,
 ) => void;
 
 /** What the Explorer reports about keeping things in order, as `Category·Action`, the names the apps' own Explorers

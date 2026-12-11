@@ -17,6 +17,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'required-reading': '#4f46e5',
   // ---- Finding Things ----
   'searching-a-knowledgebase': '#0891b2',
+  'page-labels': '#0d9488',
   ask: '#7c3aed',
   'ai-settings': '#8b5cf6',
   'ask-across-apps': '#6d28d9',

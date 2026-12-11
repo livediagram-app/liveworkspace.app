@@ -1,3 +1,4 @@
+import { zoomSmoothly } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { pageStep } from '@liveworkspace/workbench/lib/page-step';
 import { useLibraryElementInsert } from '@/hooks/canvas/useLibraryElementInsert';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
@@ -92,7 +93,7 @@ export function useEditorInput({
   } = sessionSlice;
   const { loadAllTabs, activeTab } = collaborationSlice;
   const {
-    setViewportZoom,
+    viewport,
     zoomRef,
     getViewportCanvasRect,
     getViewportCenter,
@@ -398,9 +399,10 @@ export function useEditorInput({
       setSelectedId(null);
       setMultiSelectedIds(new Set());
     },
-    onZoomIn: () => setViewportZoom((z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
-    onZoomOut: () => setViewportZoom((z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),
-    onZoomReset: () => setViewportZoom(1),
+    // Eased to the step (liveworkspace/docs/specs/011-workbench/smooth-zoom.md), stepping from where an ease is heading.
+    onZoomIn: () => zoomSmoothly(viewport, (z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
+    onZoomOut: () => zoomSmoothly(viewport, (z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),
+    onZoomReset: () => zoomSmoothly(viewport, 1),
     zenMode: panelLayout.zenMode,
     onToggleZen: toggleZenMode,
     onOpenSearch: () => openSearchWithPrefetch(dialogs.setSearchOpen, loadAllTabs),

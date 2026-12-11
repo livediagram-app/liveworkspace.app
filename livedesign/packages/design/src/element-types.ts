@@ -810,6 +810,10 @@ export type ImageElement = {
   // `textColor` (white by default). Present = shown; the palette's Hero is an
   // image created with one, and any image can gain or lose it from the menu.
   heroCaption?: HeroCaption;
+  // The picture this one was cut out of by Remove Background
+  // (liveworkspace/docs/specs/011-workbench/remove-background.md): a gallery id, or a data: URI in an Offline
+  // design. Restore Original puts it back.
+  originalImageId?: string;
   // Creator + licence credit of a picture picked from Image search
   // (docs/specs/009-elements/image-search.md). Absent for uploads.
   credit?: ImageCredit;

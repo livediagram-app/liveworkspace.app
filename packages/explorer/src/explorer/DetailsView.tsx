@@ -119,7 +119,7 @@ export function DetailsView({
   // The list's identity: a new one cascades in.
   resetKey?: string;
 }) {
-  const { renamingId, client, epoch, placedEpoch, words } = useExplorer();
+  const { renamingId, client, epoch, placedEpoch, words, only } = useExplorer();
   const [sort, sortBy] = useDetailsSort();
   const cascade = useCascade(resetKey);
   // What each folder holds, for its Size cell and a sort by size (one batched request for this level's folders).
@@ -132,6 +132,7 @@ export function DetailsView({
     folderIds,
     epoch,
     placedEpoch,
+    app: only,
   });
   const sorted = useMemo(
     () =>

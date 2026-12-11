@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
+import { MockText } from './MockText';
 
 // The browser every app illustration is shown in (liveworkspace/docs/specs/010-site/site.md "The front door", and
 // each product's docs/specs/019-marketing/marketing-site.md "Feature scenes"): a desktop browser's compact
 // toolbar, with its window controls, back and forward, the address with its padlock, and the share and new-tab
 // buttons, round the app's own screen, on a layered shadow so the window sits on the page like a real one.
-// One frame for every app, so the illustrations read as one family. Decorative: the caller's art carries the
-// meaning, so the browser's own toolbar is hidden from assistive tech and the screen inside is left as the caller
-// marks it.
+// One frame for every app, so the illustrations read as one family. An illustration, never content (Work Tracker
+// 1689): the whole window is one picture to assistive tech and to AI tools, named by its `label` (a short line on
+// what it shows: "A launch flowchart, three people editing it live"), with everything inside hidden, and kept out
+// of search snippets. The address is drawn from an attribute (MockText), so even a tool that reads every word of
+// the page never runs it into the words round it.
 
 // The shadow a real window casts: a hairline contact shadow, a soft near shadow and a wide, faint far one.
 const SHADOW =
@@ -55,8 +58,11 @@ export function workAddress(site: string, route: string, name: string): string {
 export function BrowserWindow({
   address,
   children,
+  label,
   className = '',
 }: {
+  // What the window shows, in a line: its text alternative, read in place of everything inside it.
+  label: string;
   // What the address bar shows: the site, then the path, which is drawn fainter as browsers draw it.
   address: string;
   children: ReactNode;
@@ -67,6 +73,9 @@ export function BrowserWindow({
   const path = slash === -1 ? '' : address.slice(slash);
   return (
     <div
+      role="img"
+      aria-label={label}
+      data-nosnippet=""
       className={`@container/browser overflow-hidden rounded-[14px] bg-white ring-1 ring-slate-900/10 select-none dark:bg-slate-900 dark:ring-white/10 ${SHADOW} ${className}`}
     >
       <div
@@ -90,8 +99,8 @@ export function BrowserWindow({
             <path d="M4.5 7V5.5a3.5 3.5 0 0 1 7 0V7h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5.5a1.9 1.9 0 0 0-3.8 0z" />
           </svg>
           <span className="min-w-0 truncate">
-            <span className="font-medium text-slate-700 dark:text-slate-200">{host}</span>
-            <span className="text-slate-400 dark:text-slate-500">{path}</span>
+            <MockText text={host} className="font-medium text-slate-700 dark:text-slate-200" />
+            {path ? <MockText text={path} className="text-slate-400 dark:text-slate-500" /> : null}
           </span>
           <Glyph d={RELOAD} className="ml-auto hidden size-3 @min-[460px]/browser:block" />
         </span>
@@ -101,7 +110,9 @@ export function BrowserWindow({
           <Glyph d={TABS} />
         </span>
       </div>
-      <div className="relative">{children}</div>
+      <div aria-hidden className="relative">
+        {children}
+      </div>
     </div>
   );
 }

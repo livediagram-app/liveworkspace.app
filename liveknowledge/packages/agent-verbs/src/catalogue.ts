@@ -52,6 +52,7 @@ import { pagesVerbs } from './verbs/pages';
 import { knowledgeVerbs } from './verbs/knowledge';
 import { pageFeedbackVerbs } from './verbs/page-feedback';
 import { pageTrashVerbs } from './verbs/page-trash';
+import { labelVerbs } from './verbs/labels';
 import { aiEditingVerbs } from './verbs/ai-editing';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
@@ -63,6 +64,8 @@ export const VERBS: readonly Verb[] = [
   // Approval and a page's comments (verbs/page-feedback.ts).
   ...pageFeedbackVerbs,
   ...pageTrashVerbs,
+  // Labels (verbs/labels.ts).
+  ...labelVerbs,
   // AI Editing, on the person's request (verbs/ai-editing.ts).
   ...aiEditingVerbs,
   documentLs,
@@ -167,6 +170,8 @@ export const TOP_LEVEL = [
   'gap',
   'trash',
   'restore',
+  'labels',
+  'label',
   'approval',
   'comments',
   'discuss',

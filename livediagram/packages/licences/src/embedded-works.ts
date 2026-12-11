@@ -1,4 +1,4 @@
-import type { EmbeddedWork } from '@liveworkspace/licences/tables';
+import { REMOVE_BACKGROUND_WORKS, type EmbeddedWork } from '@liveworkspace/licences/tables';
 import type { TextRef } from '@liveworkspace/licences/texts';
 
 // The works this product's bundlers cannot see into (docs/specs/002-project-scope/third-party-licences.md
@@ -98,6 +98,8 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
       { label: 'ThirdPartyNotices.txt', file: 'onnxruntime-89f8206ba4-ThirdPartyNotices.txt' },
     ],
   },
+  // Remove Background's runtime and model (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  ...REMOVE_BACKGROUND_WORKS,
   // libwebp inside @jsquash/webp, built from libwebp d2e245e (jSquash's codec Makefile).
   {
     id: 'libwebp',

@@ -2,9 +2,10 @@
 
 // A dropdown cell's option list (docs/specs/029-sheets/data-validation.md "Using a dropdown"): the shared option rows,
 // each option with its colour's dot, the cell's own ticked; over DROPDOWN_SEARCH_FROM options a search field filters
-// them; Clear at the foot empties the cell. Escape closes it and hands the keys back to the grid.
+// them; Clear at the foot empties the cell. Opening focuses the search field, or else the ticked option (the first when
+// none is), so the arrows start from the cell's own value. Escape closes it and hands the keys back to the grid.
 import { isComposingKey } from '@liveworkspace/ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CompactEmptyState, NoMatches, TextInput } from '@liveplanner/ui';
 import { DropdownIcon } from '../sheet-icons';
 import { formatA1, optionFor, rangeOptions, type ValidationRule } from '@liveplanner/sheets';
@@ -60,6 +61,14 @@ export function SheetDropdownList({
     (rule.is === 'list' ? optionFor(rule, current)?.v : undefined) ??
     options.find((o) => o.v.toLowerCase() === current.toLowerCase())?.v ??
     null;
+  const searching = options.length > DROPDOWN_SEARCH_FROM;
+  // The popover focuses its first control as it opens (its effect runs first); the ticked row is the list's tab stop.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!searching)
+      list.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+    // oxlint-disable-next-line react/exhaustive-deps -- once, as it opens
+  }, []);
   return (
     <AnchoredPopover
       anchor={anchor}
@@ -72,7 +81,7 @@ export function SheetDropdownList({
         onPointerDown={stop}
         onKeyDown={stop}
       >
-        {options.length > DROPDOWN_SEARCH_FROM ? (
+        {searching ? (
           <TextInput
             aria-label="Search options"
             placeholder="Search options"
@@ -84,7 +93,7 @@ export function SheetDropdownList({
             }}
           />
         ) : null}
-        <div className="min-h-0 overflow-y-auto">
+        <div ref={list} className="min-h-0 overflow-y-auto">
           {shown.length ? (
             <OptionRows
               kind="single"

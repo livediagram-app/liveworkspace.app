@@ -126,6 +126,12 @@ and it is on screen (livedocuments' page Style), else rising 8 px above the Them
 (`[data-tour-id="canvas-theme"]`) with its right edge on the bottom-right cluster's (`[data-zoom-cluster]`). With
 neither on screen it is the centred dialog; on a phone, a bottom sheet. It is read once as the dialog opens.
 
+Rising from the cluster, the popover grows no higher than 8 px under the top chrome (the palette strip, the menu box
+and the top-right corner card: `[data-region=palette]`, `[data-toolbar-menu]`, `[data-corner-row]`,
+`[data-corner-actions]`), so a tall panel (Canvas, with its animated patterns) scrolls inside it and never covers Share,
+Sign In or the palette's end. On a window too short to leave the popover 440 px that way, it keeps the old 16 px from
+the window's top instead, so it never shrinks below its own header and a usable view.
+
 ## Reuse
 
 - The dialog lives in `packages/workbench/src/components/dialogs/tab-style/`; the detail is its blueprint,

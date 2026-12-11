@@ -103,7 +103,9 @@ or **Plain Text** (the value alone; the arrow shows on the active cell only).
 - A press on a chip, or on a dropdown's arrow, selects the cell and opens its **option list** under the cell: the
   shared option rows ([Option lists](../026-plan/plan-board.md#option-lists)), each option with its colour's dot, the
   cell's own ticked; over 8 options, a **Search options** field at the top filters them as typed. **Clear** at the
-  foot empties the cell. Arrow keys move, Enter picks, Escape closes and hands the keys back to the grid.
+  foot empties the cell. Opening focuses the search field, or else the cell's ticked option (the first when none
+  is ticked), so the arrows start from the cell's value. Arrow keys move, Enter picks, Escape closes and hands the
+  keys back to the grid.
 - **Alt+Down** (⌥ Down) on the active cell opens its list, as in Google Sheets and Excel.
 - Typing in a dropdown cell edits it as any cell; while the text matches options (starting with it first, then
   holding it), they show under the editor, the first highlighted; **Tab** or **Enter** saves the highlighted one, as
@@ -113,6 +115,8 @@ or **Plain Text** (the value alone; the arrow shows on the active cell only).
 ## Using a checkbox
 
 - A press on the box toggles it (empty or FALSE to TRUE, TRUE to FALSE); a press elsewhere in the cell selects it.
+- A tap on a touch screen does the same as a press, reaching about 10 px further round the box (inside its cell), so
+  a finger finds it; a tap on a chip or an arrow opens its option list as a press does.
 - **Space** toggles every checkbox cell of the selection (any unticked: all ticked; all ticked: all unticked) as one
   change, one undo step; on a cell that is not a checkbox, Space types a space as before.
 - Typing `true` or `false` (any case), or `1` or `0`, saves TRUE or FALSE; anything else is refused (a Reject rule)

@@ -254,6 +254,12 @@ describe('drawing dates on the Gantt', () => {
     const row = document.querySelector('[data-gantt-draw]') as HTMLElement;
     fireEvent.pointerDown(row, { button: 0, clientX: 0 });
     fireEvent.pointerUp(window, { clientX: 0 });
+    // The browser's click for that release follows at once: the draw takes it, so nothing else sees it.
+    const clicked = vi.fn();
+    window.addEventListener('click', clicked);
+    fireEvent.click(row);
+    window.removeEventListener('click', clicked);
+    expect(clicked).not.toHaveBeenCalled();
     expect(patchItem).toHaveBeenCalledTimes(1);
     const { set } = patchItem.mock.calls[0]![1] as { set: { start: string; due: string } };
     const days = (Date.parse(set.due) - Date.parse(set.start)) / 86_400_000;

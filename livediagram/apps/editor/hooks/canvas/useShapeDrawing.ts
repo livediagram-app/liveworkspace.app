@@ -24,6 +24,7 @@ import { getTheme } from '@/lib/themes';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { opensForTyping, type PendingDraw } from '@/lib/draw-mode';
+import { markPlacedEdit } from '@/lib/placed-edit';
 import {
   HIGHLIGHTER_COLOR,
   HIGHLIGHTER_WIDTH,
@@ -219,12 +220,16 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // behind its contents regardless of array position (docs/specs/008-canvas/canvas-and-palette.md).
     commit((els) => [...els, sized]);
     setSelectedId(sized.id);
-    // A freshly added text element drops straight into typing mode
+    // A freshly added text box or sticky drops straight into typing mode
     // (matches the double-click-to-add-text path in useElementCreation):
-    // an empty text box is only useful once you type into it, so save the
-    // user the extra click. Other element kinds stay selected-but-not-
-    // editing so their format popover is the immediate next interaction.
-    if (opensForTyping(intent, whiteboard)) setEditingId(sized.id);
+    // either is only useful once you type into it, so save the user the
+    // extra click. Escape before anything is typed leaves the selection, as
+    // after a palette drop (lib/placed-edit). Other element kinds stay
+    // selected-but-not-editing so their format popover is the next interaction.
+    if (opensForTyping(intent)) {
+      setEditingId(sized.id);
+      markPlacedEdit(sized.id);
+    }
     setPendingDraw(null);
     const label =
       intent.type === 'shape'

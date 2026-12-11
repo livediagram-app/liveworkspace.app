@@ -54,7 +54,9 @@ export function AgentTranscript() {
         knowledgebase. Each answer says how far the page can be trusted, and the edit waits for a
         person to accept it.
       </figcaption>
-      <div className="relative">
+      {/* The transcript itself is the picture (Work Tracker 1689): hidden, so the caption is all a screen reader or an
+          AI tool reads of it, never its lines run together. */}
+      <div aria-hidden data-nosnippet="" className="relative">
         {/* The lime shadow set off down and right, as on every card in the site's art. */}
         <div
           aria-hidden

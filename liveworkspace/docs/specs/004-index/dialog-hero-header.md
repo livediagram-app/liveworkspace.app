@@ -49,7 +49,7 @@ billing page has its page heading; the subscription scopes around them draw noth
 - **Not a landmark.** Its root is a plain block, not `<header>`: outside sectioning content a `<header>` is a banner
   landmark, so every dialog wearing the hero would give the page it opens over a second banner. The `<h2>` is what
   names it.
-- **Height.** The header is exactly 100px tall in every dialog, at every width, its row centred in it. Nothing in it
+- **Height.** The header is exactly 100px tall in every dialog, at every width (but a short screen's, below), its row centred in it. Nothing in it
   can make it taller: the title is at most two lines at every width (a long kind, "Share This Knowledgebase" beside Show Me and Help, wraps rather than cuts), and its line at most two; both at two still fit (88px).
 - **On a phone** (below `sm`) it keeps the desktop look, so a dialog is as pretty there: the same 100px, the 36px
   mark, the 20px title and its visible line, with 16px at either side rather than 24px. A long title may wrap to a
@@ -57,6 +57,9 @@ billing page has its page heading; the subscription scopes around them draw noth
   as Markdown, or download a file." lost its end at 390px). Two lines of each still fit inside the 100px. The dialog
   decides whether it is full screen or a sheet; under a sheet's grab handle the band runs up under the handle, so the
   sheet's top is the band's colour and the handle stands over it.
+- **On a short screen** (480px tall or less: a phone on its side) the band is 64px, the title one line and its line
+  under it left out, at any width: at 844x390 the 100px band and a dialog's foot left Settings about 150px of body
+  (the browser sweep, 2026-12-11). Everything else keeps 100px.
 - **Title mark.** A 36px tile, rounded 11px, in the band's wash with a hairline of its line colour,
   holding the art's glyph in a 20 x 20 box in the accent. Decorative: hidden from screen readers.
 - **Title.** A real `<h2>` whose id the dialog passes to its panel's `aria-labelledby` (a dialog may keep an
@@ -206,7 +209,8 @@ What each dialog draws:
 | Edit Quiz (livediagram)                                 | Faint dots fading in from the title's side; in the bottom right a quiz card rises off the foot, the question's line over a grid of answer chips, the right one in the accent with its tick, bobbing twice. Glyph: a question mark in a card.                                                                                                                                                                                                                               |
 | Retired parts (livediagram)                             | A faint grid fading in from the title's side; in the bottom right three cards, a page of lines, a board of columns and a design of shapes, each with an arrow out at its corner; the board's is in the accent and the board lifts twice. Glyph: an arrow leaving a box.                                                                                                                                                                                                    |
 | Attendance (livehuddle)                                 | Faint dots fading in from the title's side; in the bottom right a register, a row per person with their disc and the stretch they stayed, against a dashed line for now; the top visit, in the accent, runs up to that line and its disc spreads a ring twice. Glyph: a person beside a clock.                                                                                                                                                                             |
-| Edit Map (livedocuments)                                | A faint grid fading in from the title's side like a graticule; in the bottom right a globe's crown rises off the foot, meridians and parallels drawn fine and one country picked out, a pin in the accent standing on it and lifting twice. Glyph: a map pin.                                                                                                                                                                                                              |
+| Edit Map                                                | A faint grid fading in from the title's side like a graticule; in the bottom right a globe's crown rises off the foot, meridians and parallels drawn fine and one country picked out, a pin in the accent standing on it and lifting twice. Glyph: a map pin. Every app's Edit Map (livedocuments, liveknowledge; shared art `map`).                                                                                                                                       |
+| AI Settings (liveknowledge)                             | Dots fading toward the title; in the bottom right the dialog's first question, Which AI: built-in AI's tile with its spark (a small spark beside it bobbing twice), a switch set towards the third, the team's own key on its tag. Glyph: a key with a spark (`AiSettingsHeroArt`).                                                                                                                                                                                        |
 | Assign an Action                                        | A grid of dots fading toward the title; in the bottom right a task card rising from the edge (a tick box over two lines), a dashed arrow handing it across to the person it is assigned to, in the accent, their ring spreading twice. Glyph: a ticked box.                                                                                                                                                                                                                |
 | Code                                                    | The baseline grid fading toward the title, an editor's ruled lines; in the bottom right an editor window rising from the edge: three dots on its bar, numbered lines of code stepping in and out, a keyword in the accent, and the caret at the end of the line being typed, its ring spreading twice. Glyph: angle brackets round a slash.                                                                                                                                |
 | Chart Data                                              | A grid fading toward the title, the chart's graph paper; in the bottom right a line chart rising from the edge: an axis, dashed rules, one series drawn back and one in the accent, a point on each category, the accent series' peak ringed, its ring spreading twice. Glyph: a line climbing over a pair of axes.                                                                                                                                                        |
@@ -246,3 +250,11 @@ One file per dialog. Art for a dialog in a shared package, or one every product'
 one product's own dialog lives beside that dialog in the product's app, as `<Dialog>HeroArt.tsx`. Either way the
 file exports one art object named after the dialog, and the shared folder's test holds every file in it to the art
 rules above.
+
+## The guard
+
+`packages/ui/src/dialog/hero/hero-header-guard.test.ts` scans every app's and package's source and fails on a modal
+headed without the hero (Work Tracker 1695): the plain `DialogHeader` anywhere (the hero draws the inline row inside
+Tools itself), or the shared `Dialog` rendered by a file that names no `HeroDialogHeader` and hands no art to a frame
+that draws one. What must keep its own head (a confirm, a popover's body, a drawer, a view of its own) is listed there
+with why; a modal still waiting for art of its own is listed with that reason, so the list is the work left.

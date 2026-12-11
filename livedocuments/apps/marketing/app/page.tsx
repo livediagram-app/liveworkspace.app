@@ -1,3 +1,5 @@
+import { TourTranscriptRow } from '@liveworkspace/marketing-site/components/tour/TourTranscript';
+import { SITE_URL } from '@livedocuments/ui';
 import dynamic from 'next/dynamic';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
 import { Footer } from '@/components/Footer';
@@ -31,6 +33,7 @@ export default function LandingPage() {
       <Header surface="Home" />
       <main>
         <Hero />
+        <TourTranscriptRow site="livedocuments" pageUrl={SITE_URL} />
         <TemplateGallery />
         <CommunityShowcase />
         <PromisePrism />

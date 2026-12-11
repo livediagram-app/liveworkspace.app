@@ -87,13 +87,27 @@ That first visit costs one redirect, once per browser per app. Opening an item w
 for the index API. The page is built once, by liveworkspace.app, and shown at liveworkspace.app/explorer and
 at each app's own `/explorer` (see [The Explorer on each app's address](#the-explorer-on-each-apps-address)).
 The page wears the colours of the app the person came from, its header shows the
-liveworkspace logo and then that app's logo (which leads back). **Every view lists every app's items**, on every
-app's address, on liveworkspace.app and in the editors' Explorer panels: there is no app filter, no "this app's
-items" scope and no switch between scopes anywhere (Thomas dropped it: an Explorer that showed only one app's kinds
-read as a separate Explorer per app). The app the person came from sets the page's colours, the header's second
-logo, Home's backdrop and what New makes; it never narrows a list. Reached on liveworkspace.app from no app (its
-account menu's **Explorer**, say), it is in no app (the site header's Product and Support menus stand where the app's
-logo would, site.md "The Explorer", The header), and a first run there greets the person to liveworkspace ("Welcome to
+liveworkspace logo and then that app's logo (which leads back). **Every view opens on every app's items**, on every
+app's address, on liveworkspace.app and in the editors' Explorer panels (Thomas: an Explorer that showed only one
+app's kinds read as a separate Explorer per app). The app the person came from sets the page's colours, the header's
+second logo, Home's backdrop and what New makes.
+
+**Which apps** (Work Tracker 1671): opened for an app, the header's top right, just before the account menu, holds a
+two-sided switch, the app's own name and **All Apps**, each with its logo (`AppScopeToggle` from `@liveworkspace/ui`,
+drawn by `HeaderScope`; a group named "Which apps"). It opens on **All Apps every time**: a new page, a reload or
+another tab starts there, and nothing remembers the other side between visits. Picking the app narrows every list to
+that app's items in place (My Work, a folder, a team's Files, Recent, Shared With Me, Archived, the Trash, Search's
+list, and Home's Most Used, Recent, New, pins, Live Now and the hero's count), and picking All Apps lists every app's
+again; the choice holds as the person moves between the Explorer's pages until the page is left. Narrowed to the
+app, the lists' words are that app's kind ("12 plans"); on All Apps they are files. A folder's count, its mosaic and
+its app badges narrow with the lists (Work Tracker 1681): a folder holding 1 plan and 2 other files reads 1 on This
+App, with the app's badge alone, and 3 on All Apps (["What a folder holds, at a glance"](#what-a-folder-holds-at-a-glance)). The Inbox, the Search panel and
+a space's Dashboard always span every app. Below `lg` the switch keeps both sides, each its logo alone (the name
+read to a screen reader and in its hover card), so it fits a phone's header beside the account menu. It is the one
+place the scope changes: no pane, toolbar or Library page draws a switch of its own, and the editors' Explorer
+panel has none. Reached on liveworkspace.app from no app (its
+account menu's **Explorer**, say), it is in no app and has no switch, as there is no app to narrow to (the site
+header's Product and Support menus stand where the app's logo would, site.md "The Explorer", The header), and a first run there greets the person to liveworkspace ("Welcome to
 liveworkspace."), never to the app whose starts it shows. While the app's welcome is still loading it reads
 "Welcome.", never a gap where the name goes. Opening an item goes to its app. The page is described in [site.md](../010-site/site.md#the-explorer-explorer).
 
@@ -138,18 +152,61 @@ app's. It goes to the app's new-item route, where the app creates the Durable Ob
 registers it in the index in one step, then opens it.
 
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
-app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone.
+app) and **New Subfolder**, as the header's Create is. A team's empty Files tab ("No team <kind>s yet") does the same
+with **New Folder** (Work Tracker 1659), as its header's New menu does at every size, a phone's one-row toolbar
+included: the folder is made in the team's space, at its root, and shows in place with its name ready to type, so a
+team's folders are made from the team's own page. Both offer it to everyone who can add to the team (its admins and
+members); a team the person is not in shows its not-found card, with no New at all. Elsewhere the empty state's New
+makes the kind alone, in one press. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
+Home's header): there it holds New <Kind> and New Project only. Where it makes only a folder (Offline), it is one
+button.
+
+#### The New menu's rows
+
+Every New and Create menu (`NewChoices`, in a `PortalMenu` with `create`) is one list of full-width rows, about 280 px
+wide, the same in every app's Explorer and on liveworkspace.app (Work Tracker 1678). Each option is a row (8 by 10 px
+padding, 8 px corners, a 12 px gap):
+
+- **A tile**, 32 px with 8 px corners, tinted in the app's accent (`BRAND_APPS` lockup accent: 10% in light, 18% in
+  dark) and holding the app's real logo (`BrandMark`, 18 px). New Folder and New Subfolder wear a slate tile with the
+  folder glyph.
+- **The name** ("New Canvas", "New Knowledgebase", "New Subfolder"), 13 px semibold, over **a line**, 11.5 px and
+  muted. Both may wrap and neither truncates; at 280 px every name and line holds one line.
+
+The lines say what the option makes, or, where it matters more, where it lands:
+
+| Option                        | Its line                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search" |
+| An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                           |
+| An app's New, without folders | "Saved to My Work" (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                               |
+| New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                          |
+| New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                        |
+| New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                               |
+
+Where New offers every app (liveworkspace.app in no app, `createChoices`), each app's row keeps its app's line in every
+place, since six rows all saying "Saved to My Work" would no longer tell the apps apart; New Folder's line still says
+where. The order is the apps', then New Folder or New Subfolder, then a hairline, then New Project.
+
+Each row is a `menuitem` named by its name alone, its line its description (`aria-describedby`). The arrow keys, Home
+and End move through the rows (New Project included), as every `PortalMenu` does. Pointed at, a row takes a slate
+wash; pressed, a deeper one; focused from the keyboard, the wash and a brand ring inside its corners; dark mode draws
+each on slate-800 and slate-700. On a phone (under `sm`) the menu rises as a bottom sheet instead, over a dimmed page:
+a grab pill, the menu's name ("Create", "New") as its heading, and the same rows, 52 px tall; a tap on the dimmed page
+or Escape closes it.
 
 #### New Project in every New menu
 
 Every New and Create menu the Explorer opens, in every app's Explorer and on liveworkspace.app (the hero's New, the
 pane header's Create, an empty folder's New), ends with **New Project**: a whole project, a file in each app, made and
 connected at once by liveworkspace's Start a Project (`/kits`, [../010-site/site.md](../010-site/site.md) "Start a
-Project"). It is not a tile like the rest but one card the menu's full width under them (`NewProjectItem`): ringed in a
-kit's apps' colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, those apps' logos
-stacked as its icon, **New Project** over "A file in every app, connected", and an arrow in a dark disc. Pointed at or
-focused, the wash deepens, the logos part a little and the arrow steps on (still under reduced motion, but for the
-wash). It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu, offers none.
+Project"). It is one row like the rest, under a hairline (`NewProjectItem`, Work Tracker 1678): ringed in a kit's apps'
+colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, it holds those four apps'
+real logos in a 2 by 2 grid in its tile's place (`KitGrid`, 34 px square: each logo white on its app's colour), then
+**New Project** over "A file in every app, connected" (which may wrap and never truncates), then a chevron at its end.
+Pointed at or focused, the wash deepens and the chevron steps on (still under reduced motion, but for the wash); focus
+also draws the ring. It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu,
+offers none. Home's Start a Project bar keeps the overlapping logos (`KitMarks`).
 
 #### The way back
 
@@ -170,6 +227,9 @@ column, no cap. The header runs edge to edge with the page under it, the sidebar
 left edge under the header's logo, and the pane takes everything to its right. Before, the whole page sat in a
 centred 80rem (1280 px) column, so a 2560 px monitor showed it in half the screen with the sidebar floating mid-page.
 One rule in one place (`ui/classes.ts`'s `EXPLORER_MAIN`, which the skeleton shares so nothing jumps).
+The page keeps the scrollbar's gutter whether a view scrolls or not (`scrollbar-gutter: stable` on the Explorer's
+page, the site's `app/explorer/explorer.css`), so moving from a long view (Home, Usage) to a short one (Inbox, an
+empty folder) never slides the header, the search and the bottom bar sideways where scrollbars take room.
 
 The pane is a size container, and what is in it follows the pane's width, not the window's (the sidebar takes its
 share):
@@ -178,6 +238,9 @@ share):
   below 40rem (a phone, a small window), three from 40rem, four from 64rem, five from 84rem and six from 104rem. So a
   1280 px window shows three, 1440 px four, 1680 and 1920 px five, and 2560 px six. A card's picture keeps its height,
   so a wider card shows more of its picture's letterbox, never a taller card.
+  Under the name, a card's badges (Private, Shared, Made by AI, its folder) and its time sit on one line while they
+  fit; on a narrow card (two across on a phone) the time moves whole to the next line rather than being cut ("20 SECS
+  A…").
 - **The Assets tab's tiles** (Images, Shapes and a space's Library items) do the same on their own steps:
   the Gallery from two to six across, shapes and items from two to eight.
 - **Home** is one column below 60rem, and from there Continue and Pinned over the main and side columns, the main
@@ -494,7 +557,9 @@ side column is hidden), slides in, and is announced. Done saves it with the rest
 
 A panel with nothing in it is never a bare line of text: it draws a small purpose-made picture (inline SVG in the brand
 palette, its own in light and dark, `home/DashEmpty.tsx`), a short headline, one line of help and, where one helps,
-an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level.
+an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level. In
+a panel much taller than it needs (an empty Recent beside a long side column), it centres in the panel's first 24rem,
+not its whole height, so it shows where the panel starts rather than half a screen down an empty box.
 
 | Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
 | --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
@@ -583,6 +648,10 @@ container), never the window's, so it is composed on a wide screen rather than s
   right Popular Templates, four across over two rows. A template's picture keeps the card's proportions (2:1) as
   the card widens, so the drawing grows with it rather than sitting small in a wide band.
 - The sections are written in reading order at every width; only the grid places them.
+- **In no app** (liveworkspace.app's own Home) Start Blank takes one blank from each app, none whose name two apps
+  share, and Popular Templates takes the apps' popular starts in turn, eight in all, skipping one whose name an
+  earlier card already shows (livedocuments' and liveknowledge's Project Brief): the cards don't say which app they
+  open in, so two of one name would read as the same template.
 
 #### Nothing on Home
 
@@ -634,6 +703,13 @@ and in the editors' Explorer panel, all drawn by one shared part (`explorer/Fold
 The counts ride on the previews the cards already ask for (`GET /folders/previews`, one request per 60 cards, never
 one per folder), as `apps`: each app's live items in the folder and every folder under it, the walk stopping at
 1000 items per folder so a deep tree costs what one of a thousand does.
+
+**Narrowed to one app** (the header's Which apps on the app, Work Tracker 1681), a folder says only that app's: its
+count pill and Details Size count the app's items directly inside (in its kind's words, "2 folders · 1 plan"), its
+mosaic shows the app's newest items, and its badges show the app's logo alone, counted through every folder inside;
+a folder with none of the app's items and no subfolder reads Empty. The cards ask the same previews with `app=`
+(still one request per 60 cards), and `apps` already spans every app, so the badges narrow from what the answer
+holds. Picking All Apps again asks the previews afresh, every app's.
 
 #### Cards on a phone
 
@@ -724,17 +800,20 @@ between them, the same on every space and in every app's Explorer:
 
 | Tab                                  | My Work                         | A team                                     | Offline                             |
 | ------------------------------------ | ------------------------------- | ------------------------------------------ | ----------------------------------- |
-| **Files**                            | its root list (`/explorer/all`) | its root list (`/explorer/team?id=<id>`)   | its root list (`/explorer/offline`) |
+| **Dashboard**                        | `/explorer/dashboard`           | `/explorer/team?id=<id>`                   | none (the index holds none of it)   |
+| **Files**                            | its root list (`/explorer/all`) | `/explorer/team?id=<id>&tab=files`         | its root list (`/explorer/offline`) |
 | **Assets**                           | where the host has any          | where the host has any                     | none (it keeps no pictures)         |
 | **Trash**                            | `/explorer/trash`               | `/explorer/trash?team=<id>`                | `/explorer/trash?space=offline`     |
 | **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`  | as before ([A team's page](#a-teams-page)) | none                                |
 | **Brand**                            | none (Settings › Brand Kit)     | its brand kit                              | none                                |
 
-- **Order**: Files, Assets, then a team's **Brand**, then Trash, then a team's People, then Usage (My Work's and a
-  team's, with Pro on) and a team's Audit Log (admins). Files counts what its root lists once loaded whole (items and
+- **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets, then a team's **Brand**,
+  then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
+  **A space opens on its Dashboard** (owner, 2026-12-10, Work Tracker 1673): the sidebar's My Work and team rows, a
+  team made or joined, and Search's team results open it; Offline, which has none, opens on Files. Files counts what its root lists once loaded whole (items and
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
   tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
-  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts.
+  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts, and the Dashboard reads nothing more for it (its count shows once Files has been open on the page).
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. The Assets tab
   shows one kind at a time, picked by a **switch** at the head of its toolbar, in place of the pane's title:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
@@ -787,8 +866,89 @@ between them, the same on every space and in every app's Explorer:
   `me.personal`): no request of its own. It shows while usage can be shown: with Pro on, signed in, once the service
   has answered; not with Pro off, signed out or offline, and Offline has none. Until then, or after, its address
   (`/explorer/usage`) lands on My Work's Files, as a team's Usage link lands on its Files.
-- **Loaded when opened.** Nothing about a space's assets is read until its Assets tab is open, and My Work's Usage
-  list loads from its own chunk when its tab opens ("The sections most visits never open load when shown", below).
+- **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
+  My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
+  shown", below).
+
+#### A space's Dashboard
+
+The first tab of My Work and of every team, and the one the space opens on (owner, 2026-12-10, Work Tracker 1673:
+design A, "Bento overview", picked from three): what is going on in the space at a glance, each part of it leading to
+the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy-panes.ts` `SpaceDashboard`).
+
+- **Where it lives.** My Work's at `/explorer/dashboard`; a team's at the team's own address,
+  `/explorer/team?id=<id>` (its Files moved to `&tab=files`). An older team link that carries a lens (`q`) and no tab
+  is Files, where a lens belongs. A breadcrumb back from a folder, Open Containing Folder, a moved item's Open and the
+  editor panel's space go to Files, where the folders are; the sidebar's space rows go to the Dashboard. The space's
+  header is as on its other tabs; the sidebar keeps the space's row lit.
+- **The stats**, one row of cards over the widgets, each a real number or left out (a card is never a guess, owner's
+  design note): **Files** (the live items in the space, "+12 this week" for those made in the past seven days),
+  **Changed This Week** (items changed in the past seven days, "5 today"), **People** (a team's: its joined members,
+  "2 editing now" while anyone edited in the past five minutes, else how many are invited, else nothing) and
+  **Image Storage** (the space's pictures: "3.2 GB", "of 10 GB" against the limit with Pro on, else "in 42 images";
+  left out where the host keeps no gallery). A count stops at 999 and reads "999+". Numbers are tabular. Each card is
+  a link to its tab: Files to Files, Changed This Week to Files narrowed to Edited in the past 7 days
+  (`edited:7d`), People to People, Image Storage to Usage while it shows,
+  else Assets' Images. The design's "Edits this week" with its change on last week is not drawn: the index keeps no
+  count of a space's edits it could read within its bounds, so Changed This Week stands in its place.
+- **The widgets**, each a card (white, a 1px slate-200 border, 16px corners; slate-800 on slate-700 in dark) with a
+  heading at its left and, at its right, the tab it leads to ("Files ›"):
+  - **Recently Changed**: up to eight of the space's items, the last changed first: the app's mark, the name and "Ada
+    edited · 12 min ago" (who made the item's newest edit, an agent for its person as Live Now names one, "You" for
+    the reader; "Changed" when no one is known). A press opens the item, as any card does (a modified click a new
+    tab); its ⋯ menu and right-click are the item's. **Files ›**.
+  - **Most Used Images**: up to six of the space's pictures placed by the most items, three to a row, each with a use
+    badge ("9×", how many items place it), the heading saying how many items place any ("in 38 files"). A press opens
+    Assets › Images at that picture (`/explorer/images?at=<id>`, a team's adding `&team=`): its tile is scrolled into
+    view and ringed, as an item arrived from its editor is (`arrived-item.ts`). Pictures nothing places are left out. **Assets ›**.
+  - **Image Storage**: the total ("3.2 GB of 10 GB" with Pro on), then a bar split by format (PNG, JPEG, SVG, GIF,
+    WebP, the rest as Other), with a legend naming each and its size. Only the space's pictures count: the index
+    keeps no size for items, so the bar shows no apps. **Usage ›** while the Usage tab shows, else **Assets ›**.
+  - **People** (a team's only): its joined members, up to eight, those editing now first, then the most recently
+    active, then by name: the face (picture or initials, a dot at its corner, green while editing now, grey
+    otherwise), the name ("You" after the reader's), and what they are doing: "Editing Q3 Roadmap" within five
+    minutes, "Active 1 hr ago" from their newest change or event the read holds, else their role. "+3 more" leads
+    to People. A press opens People at that person (`&tab=people&at=<memberId>`): their row scrolled into view and
+    ringed the same way. **People ›**.
+  - **Activity**: up to twelve of the newest events on the space's items: the face, "**Ada** edited **Q3
+    Roadmap**", and when (the clock time today, "Yesterday", the weekday this week, else the date, in the reader's
+    locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
+    is each item's History.
+- **The layout.** From `lg` (64rem of pane): the stats four across, then three columns (Recently Changed; Most Used
+  Images over Image Storage; People, or on My Work Activity), then a team's Activity the full width. From 42rem: two
+  columns. From 28rem (a tablet beside the sidebar): the stats two by two. Narrower, on a phone: the stats one row that
+  scrolls sideways (snapping card by card, the next card cut by the edge), then the widgets stacked: Recently Changed,
+  Most Used Images, People, Activity;
+  Image Storage leaves the stack (its stat card says it). 16px between everything; every card's heading sits on the
+  same line as its neighbours'.
+- **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
+  placeholder numbers. A space opened again draws its last answer at once and reads again quietly.
+- **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"
+  with **New**; Most Used Images "No pictures in use yet"; Activity "No activity yet"; People
+  never empty (the reader is in it). **A failed read** keeps the cards with "Couldn't load this dashboard." and
+  **Try Again** over them: Recently Changed and Activity say they couldn't load (never their empty states), and the
+  Files and Changed This Week stats are left out. The gallery failing leaves its two widgets to say so on their own,
+  and pictures whose uses couldn't be checked read "Couldn't check which pictures are used", never "No pictures in use
+  yet".
+- **Who sees what.** Only what the reader may open: the index answers a team's dashboard only to its members
+  (checked now, not from an hour-old token: a removed member gets 404 and the Team not found card), and every live
+  item in a team is every member's; a person's own space answers only to them. Pictures are the space's gallery,
+  which every member sees; people are the team's members, as its People tab lists them. Nothing reached through a
+  link, nothing in the Trash or Archived.
+- **The read** (contracts "[A space's dashboard](one-explorer-contracts.md#a-spaces-dashboard)"): one bounded index
+  request, `GET /space-dash?team=<id>` (none for My Work), whose statements ride one batch; the team's members from
+  the team page's own read (no second request); the subscription the page already holds; the editors' names from
+  the people store; and the gallery's list and usage, the same two reads the Assets tab makes, through one cache kept
+  for a minute (`library/gallery-cache.ts`), so Assets opened from the dashboard reads nothing again. The dashboard's
+  answer is kept per space for the page's life (at most twelve), drawn at once when the space opens again, and read
+  again then, and when the page comes back to the front after 30 seconds away. Each picture's bytes load only as its
+  tile nears the screen, four at a time across the page, as the Gallery's do.
+- **Keys and screen readers.** Each widget is a `section` named by its heading; every row and tile is one link or
+  button named by what it opens ("Q3 Roadmap", "Logo.png, used in 9 files", "Ada Kowal, editing Q3 Roadmap");
+  presence never rests on colour (the words say it). Focus rings as everywhere.
+- **Telemetry**: `Home·Selected` with `Dashboard.Recent`, `Dashboard.Images`, `Dashboard.People`,
+  `Dashboard.Activity`, `Dashboard.Stat` or `Dashboard.Heading`, sent through the host's Home reports (`onHome`), on
+  every app's Home picks chart; never an id or a name.
 
 #### Offline, a Space
 
@@ -972,7 +1132,9 @@ liveworkspace.app.
 - **Move Folder.** A folder moves within its own space, so its Move dialog offers that space alone, headed by the
   space's name (My Work, or the team's), never "Choose a Space" with nothing to choose, and said once: the top
   level's card under it reads "Top level" ("Not in a folder" in My Work), not the space again; where the person has teams,
-  the line under the title says "Folders move within their space. Pick where in <space> it should live."
+  the line under the title says "Folders move within their space. Pick where in <space> it should live." The move
+  says "Moved “<folder>” to <place>." with an Undo that moves it back, as an item's Change Folder does (a folder moved
+  into a closed one leaves the sidebar's sight, so it never goes unsaid).
 - **Change Folder.** "Choose a Space" lists My Work and each team, then, under a divider, **Archived** ("Out of every
   list, and closed") as a space of its own that holds no folders: choosing it and Move Here archives the document.
   It is offered only where Move to Archived would be. For an archived document Archived is where it is now, so the
@@ -1375,7 +1537,8 @@ The journeys, one way each:
 
 1. **Make a team.** Sidebar › Spaces › **+** (**New Team**, at the right of the Spaces heading, signed in): a dialog asks for the
    name and an optional organisation, and **Create Team** makes it with you as its admin and opens its view, where
-   you invite people. In the editor's panel the same **New Team** sits under the rail's Spaces. The Move dialog
+   you invite people; a toast says "“<team>” is ready. Bring people in with Invite People." (the button beside its
+   name). In the editor's panel the same **New Team** sits under the rail's Spaces. The Move dialog
    keeps its **New Team** tile, a shortcut for filing the item being moved into a team made on the spot (name
    only); it is the same team and the same request. When accounts doesn't answer in time the team may still have
    been made, so either place says "The team may have been made. Refresh to check." with **Refresh**, which opens
@@ -1435,10 +1598,12 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 
 #### A team's page
 
-`/explorer/team?id=<id>` opens on **Files**, the first tab, since the team's work is what people usually come for;
-`&tab=people`, `&tab=usage` and `&tab=audit` open the others, and Assets and Trash are the team's Assets and Trash
+`/explorer/team?id=<id>` opens on **Dashboard**, the first tab ([A space's Dashboard](#a-spaces-dashboard));
+`&tab=files`, `&tab=people`, `&tab=usage` and `&tab=audit` open the others, and Assets and Trash are the team's Assets and Trash
 addresses ([A space's tabs](#a-spaces-tabs)) (an unknown tab, Audit Log for a Member, Usage with Pro
-off or before the subscription service answers, or an older link's `&tab=library`, is Files). Until November 2026 the page opened on People; until December 2026 Files was called Library. A tab is part of the address, so Back returns to it; the Files lens
+off or before the subscription service answers, or an older link's `&tab=library`, is the Dashboard; an older link
+with a lens and no tab is Files). Until November 2026 the page opened on People, and until December 2026 on Files,
+which was called Library until then. A tab is part of the address, so Back returns to it; the Files lens
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
@@ -1447,8 +1612,11 @@ are as on every view.
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
   keyboard in Invite by Email) and the ⋯ menu. On a phone the buttons fill the width under the name and the discs
-  are left out.
-- **Tabs**, in this order: Files (how many items and folders its root lists, once the list is loaded whole, so a
+  are left out; with no button to show (a member, the team's link off), the ⋯ menu stays at the right of the name
+  rather than alone on a line under it.
+- **The open tab stays in view**: on a phone the tabs scroll sideways, and the open one is scrolled fully into view
+  when it opens and again when the counts land (their badges widen the tabs; People was left cut at the edge).
+- **Tabs**, in this order: Dashboard, Files (how many items and folders its root lists, once the list is loaded whole, so a
   library of folders alone never reads 0; owner, Work Tracker 1504), Assets, Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
@@ -1465,8 +1633,9 @@ are as on every view.
   that scrolls sideways rather than wrapping, which set the
   lens's Opens in (`opens-in:plan`, so the Filter field and the address agree; the counts show once the list is
   loaded whole and stay while a chip narrows it, and the chips hide while only one kind is there); **Sort** (Last
-  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu). It lists every
-  app's items.
+  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu: New <Kind>,
+  **New Folder** and New Project, as the empty Files tab's New offers them; Work Tracker 1659). It lists every app's
+  items, or the app the header's Which apps narrows to.
   On a phone the toolbar is one calm row at every width from 320px up, nothing wrapping (Work Tracker 1516): at the
   left **Sort** as an icon button that opens a
   sheet of the orders with the current one ticked, wearing a small accent dot while an order other than Last Changed
@@ -1501,6 +1670,17 @@ that has to be a given zone's day keeps its zone (the status page's days are UTC
 can't know the reader's locale, so dates are written only in the browser: the lists that carry them read their data
 in the browser (the Explorer's items, Offline's list, the status history, the Settings rows), and a prerender
 shows none.
+
+**Relative times.** Every Explorer surface words a time one way: "just now", "12 sec ago", "5 min ago", "1 hour ago",
+"3 hours ago", "yesterday", "4 days ago" (`relativeSince` in the package; Live Now's "Sam edited 4 min ago", a card's
+footer, the Inbox reader and the Details view alike). A card's footer sets it in small capitals; the words are the same.
+Only the Space dashboard's tight rows shorten further ("1 hr ago", "Mon").
+
+**A row's buttons, by name.** A button that acts on one row is named by the words it shows, then the row's name, so
+a voice command saying what the button shows still finds it: a one-word label runs straight on ("Restore Plan",
+"Rename Plan", "Open Plan"), and a label of two or more words takes a colon so the name never reads as part of it
+("Delete Forever: Plan", "Empty Trash: Design Crew"). A label that already ends in a preposition needs neither ("Menu
+for Plan", "Role for Ana").
 
 **Names in sentences.** A toast or a confirmation that names an item, a folder, a team or a picture ("Moved “Plan”
 to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `quoted` and `isolated` in the package): a

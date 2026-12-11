@@ -59,7 +59,10 @@ and `--corner-card-span` and sends `CORNER_CARD_EVENT` (`sayCornerCard(null)` a 
   close the drawer, then act.
 - Copy Link: `navigator.clipboard.writeText(location.href)`, then the shared toast (`Link copied`), or `Couldn't copy
 the link` when refused.
-- The slots row is `data-phone-apps-slots`; `corner-actions.css` shows the `phone:sr-only` names inside it.
+- The tiles and the slots share one grid (`data-phone-apps-grid`, `repeat(auto-fit, minmax(<a third less the gaps>, 1fr))`,
+  so a short first row's tiles share its width). The slots sit in `data-phone-apps-slots`, `display: contents` inside
+  it; `corner-actions.css` makes each slot's wrapper (the `HoverCard` span, or the bare control) one cell and its
+  button or approval badge a tile (column, 84 px, 24 px glyph), and shows the `phone:sr-only` names.
 - Account: `useDeferredAuth()`; signed in, a `PictureDisc` in `accountAvatarFill`; signed out, a link to
   `useAuthHrefs().signInHref`; nothing until `authLoaded`.
 

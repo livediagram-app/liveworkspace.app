@@ -70,10 +70,11 @@ describe('a team’s Brand tab', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('comes after Files and Assets, before the Trash, and has its own address', async () => {
+  it('comes after the Dashboard, Files and Assets, before the Trash, and has its own address', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, host('member'));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'dashboard',
       'files',
       'brand',
       'trash',
@@ -86,7 +87,7 @@ describe('a team’s Brand tab', () => {
     );
   });
 
-  it('is not there where the host can’t read a kit, and its link lands on Files', async () => {
+  it('is not there where the host can’t read a kit, and its link lands on the Dashboard', async () => {
     page({ kind: 'team', id: 't1', tab: 'brand' }, host('admin', false));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.queryByRole('tab', { name: /Brand/ })).toBeNull();

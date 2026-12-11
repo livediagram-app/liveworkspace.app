@@ -153,7 +153,7 @@ function CanvasView(props: CanvasProps) {
     zoomIn: handleZoomIn,
     zoomOut: handleZoomOut,
     setZoomTo: handleSetZoom,
-  } = useZoomControls(setViewportZoom);
+  } = useZoomControls(setViewportZoom, viewportStore);
 
   // "Are there any arrows" decides whether to mount the ArrowDefs and lay out
   // labels. `some` short-circuits on the first arrow, so the typical render

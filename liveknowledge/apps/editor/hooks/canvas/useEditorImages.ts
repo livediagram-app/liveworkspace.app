@@ -220,9 +220,11 @@ export function useEditorImages(deps: EditorImagesDeps) {
           return { ...el, imageId: image.id };
         if (el.id !== elementId || !isBoxed(el) || el.type !== 'image') return el;
         // The crop named a part of the old picture (picture-crop-and-mask.md "A new picture starts whole").
-        const { credit: _old, crop: _crop, ...rest } = el;
+        // A cut-out's original belonged to the old picture (liveworkspace/docs/specs/011-workbench/remove-background.md).
+        const { credit: _old, crop: _crop, originalImageId: _original, ...rest } = el;
         void _old;
         void _crop;
+        void _original;
         return {
           ...rest,
           imageId: image.id,
@@ -251,11 +253,19 @@ export function useEditorImages(deps: EditorImagesDeps) {
           return rest;
         }
         if (el.id !== elementId || !isBoxed(el) || el.type !== 'image') return el;
-        const { naturalWidth: _w, naturalHeight: _h, credit: _c, crop: _crop, ...rest } = el;
+        const {
+          naturalWidth: _w,
+          naturalHeight: _h,
+          credit: _c,
+          crop: _crop,
+          originalImageId: _original,
+          ...rest
+        } = el;
         void _w;
         void _h;
         void _c;
         void _crop;
+        void _original;
         return { ...rest, imageId: null };
       }),
     );

@@ -19,6 +19,8 @@ Derived from [The page surface](../page-surface.md) "Page labels" and [Search an
 | use counts                 | `labelPageCounts(pages)`: id to pages carrying it; `labelsByUse(labels, counts)`: most used first, then by name                                                                                |
 | a scope                    | `resolveLabels(labels, values)`: each value an id or a name (ignoring case), `{ ids }` or `{ unknown }`; `pagesLabelled(pages, ids)`: the pages carrying any                                   |
 | the next colour            | `nextLabelColour(labels)`: the first of `LABEL_COLOUR_ORDER` (blue, green, orange, violet, teal, pink, red, yellow, grey) no label has, else round again                                       |
+| a page's edit by name      | `PageLabelEdit` `{ add?, remove? }` (names or ids); `applyPageLabelEdit(labels, pageIds, edit)` answers `{ labels, made, ids }` or `{ refusal, name? }`, `page_label_limit` past 10            |
+| who changes labels         | `labelsPages(grant)` (`apps/api/src/routes/context.ts`): a role of `participate` or `edit` after the token's scopes, so a Participant's or Editor's person or `suggest` token                  |
 
 ## Data and persistence
 
@@ -42,10 +44,22 @@ Derived from [The page surface](../page-surface.md) "Page labels" and [Search an
 ## Interfaces and contracts
 
 - `GET /api/documents/<id>/labels`: `{ labels: [{ id, name, colour, pages }] }`, every role, most used first.
+- `PUT pages/<page>/labels` `{ add?: string[], remove?: string[] }` (Work Tracker 1679, for agents and any caller):
+  each a label's name or id, at most 100 a list, one at least. `applyPageLabelEdit` over the stored labels and the
+  page's ids: removes first, then adds, an `add` the knowledgebase lacks made with `newLabelId()` and the next colour.
+  Refusals, nothing written: `400 invalid_body`, `400 invalid_label_name` and `404 unknown_label` (each naming the
+  label), `409 label_limit`, `409 page_label_limit` ("A page carries at most 10 labels. ..."). Answers `{ page: { id,
+title }, labels: [names on the page], made: [labels made] }`. Any made label is written first
+  (`changeKnowledgeLabels`, relayed in `document-meta`), then the page's ids (`writeTabAtRev`, no changeset: the
+  elements do not change; a lost race reads again, up to `SUBMIT_ATTEMPTS`), relayed as a `tab-meta` `labels` patch.
+- `POST /documents` takes `knowledgeSettings.labels` with the tabs' `labels` (`carriedKnowledgeSettings` keeps them),
+  so `create_document` makes the labels and its pages in one request.
 - `POST labels` `{ name, colour?, id? }`: `201 { label, labels }`. No colour: `nextLabelColour`. No id: `newLabelId()`.
 - `PUT labels/<label>` `{ name?, colour? }`: `{ label, labels }`; nothing to change is `400 invalid_body`.
 - `DELETE labels/<label>`: `{ labels }`.
-- Writes are a Writer's (`writesPages`); a token below `write` scope, a Viewer and a link visitor are `403`. A refusal is
+- Writes are a labeller's (`labelsPages`): an Editor or a Participant, in person or through a full token (`suggest`
+  is enough: labelling is no page writing, at every AI Editing level); a read-only token, a Viewer, a Viewer's token
+  and a link visitor are `403`. A refusal is
   `400` (`invalid_*`), `404 unknown_label`, or `409` (`label_name_taken`, `label_limit`), each with words.
 - `GET search?q=&labels=a,b`: `labels` split on commas, each trimmed, at most `MAX_KNOWLEDGEBASE_LABELS`;
   `resolveLabels` over the stored labels, `400 unknown_label` ("No label is called X. Labels here: A, B.").
@@ -54,6 +68,12 @@ Derived from [The page surface](../page-surface.md) "Page labels" and [Search an
   parameter whatever the count, so the index answers its twenty from those pages. An empty scope skips the read.
 - MCP `search_pages` `labels?: string[]` (names); `list_pages` `labels?: string[]` filters its rows; rows and
   `read_page` carry `labels` (names) when a page has any (`KnowledgeTreeRow.labels`, `KnowledgePageRead.labels`).
+- MCP `list_labels` (one `GET labels`), `change_labels` (`changes`, each `{ make, colour? }`, `{ rename, to }`,
+  `{ recolour, colour }` or `{ delete }`, names resolved against one `GET labels`, then one request a change, stopping
+  at the first refusal and saying which changes were made), `label_page` (one `PUT pages/<page>/labels`), and
+  `labels` on `create_page` and `write_page` (that `PUT` after the write; `write_page` with `labels` alone makes only
+  it) and on `create_document`'s pages (built into the create, `pageLabelIdsFor` in apps/mcp `create-tool.ts`).
+  CLI: `labels`, `label`, `new --labels` (packages/agent-verbs `verbs/labels.ts`).
 
 ## Behaviour and state (editor)
 
@@ -110,7 +130,9 @@ Derived from [The page surface](../page-surface.md) "Page labels" and [Search an
 - A rename to the same name (ignoring case) of the same label is taken (a case change); to another label's name is
   `label_name_taken`.
 - A filter whose labels are all deleted is cleared; a search scoped to no page answers no result without a read.
-- Two people adding labels at once both land: the api applies each change to the labels it reads.
+- Two people adding labels at once both land: the api applies each change to the labels as stored when it writes
+  (`changeKnowledgeLabels` reads the row again and writes it with no await on anything outside the room's storage
+  between, so the room's input gate keeps any other request out), never to the copy read when the request began.
 - A label change on a knowledgebase not yet saved (a fresh `/new`) waits for none: the offline record or the api
   write is the same call as any settings write.
 
@@ -159,6 +181,9 @@ Derived from [The page surface](../page-surface.md) "Page labels" and [Search an
 | The label routes, by role; relay                                           | `apps/api/src/routes/knowledge-label-routes.test.ts`                         |
 | Search and Ask scoped by label                                             | `packages/knowledge/src/sql/search.test.ts`, `knowledge-label-scope.test.ts` |
 | MCP `search_pages`, `list_pages`, `read_page`                              | `apps/mcp/src/knowledge-tools.test.ts`                                       |
+| A page's edit by name: make, apply, remove, the limits                     | `packages/document/src/page-labels.test.ts`                                  |
+| `PUT pages/<page>/labels` by role and AI Editing level; refusals; merge    | `apps/api/src/routes/knowledge-label-routes.test.ts`                         |
+| MCP `list_labels`, `change_labels`, `label_page`, `labels` on the writes   | `apps/mcp/src/knowledge-tools.test.ts`                                       |
 | The rows a filter keeps                                                    | `components/page-tree/page-tree-view.test.ts`                                |
 | Stores, writes and rollback                                                | `lib/page-labels/*.test.ts`                                                  |
 | Pills, picker, filter bar, Ask's Answer From, by role                      | `components/page-labels/*.test.tsx`                                          |

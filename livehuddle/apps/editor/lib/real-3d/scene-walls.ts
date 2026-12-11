@@ -178,9 +178,10 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
       const t = WALL_THICKNESS.doorway;
       const top = SPACE_DOOR_HEIGHT;
       const glass = wall.glass === true;
-      // The lintel over the door, in the wall's own stuff.
-      if (glass) slab(a, b, WALL_THICKNESS.glass, top, h, p.glass, { glass: true, bare: true });
-      else {
+      // The lintel over the door, in the wall's own stuff; a free door has no wall, so none.
+      if (glass && !wall.free)
+        slab(a, b, WALL_THICKNESS.glass, top, h, p.glass, { glass: true, bare: true });
+      else if (!wall.free) {
         slab(a, b, t, top, h - COPING, p.wall, { top: p.wallTop, ends: false });
         // The lintel's face in each room's paint and wallpaper (office.md "Wall paint and wallpaper").
         liningsOnWall(m, wall, t, top, Math.min(h - COPING, cap), p.wall);

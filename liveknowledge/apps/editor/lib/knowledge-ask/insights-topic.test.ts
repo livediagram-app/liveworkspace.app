@@ -38,6 +38,11 @@ describe('the address', () => {
   it('names a topic and a filter, and nothing it does not know', () => {
     expect(INSIGHTS_TOPICS.map((t) => t.topic)).toEqual(['attention', 'health', 'reads', 'agents']);
     expect(insightsTopicLabel('reads')).toBe('Reading');
+    // Work Tracker 1698: Connected Agents, at the address it always had.
+    expect(insightsTopicLabel('agents')).toBe('Connected Agents');
+    expect(insightsTopicOf('?view=insights&topic=agents')).toBe('agents');
+    expect(attentionShowOf('?show=comments')).toBe('comments');
+    expect(attentionShowOf('?show=approvals')).toBe('approvals');
     expect(insightsTopicOf('?view=insights&topic=health')).toBe('health');
     expect(insightsTopicOf('?view=insights')).toBeNull();
     expect(insightsTopicOf('?topic=elsewhere')).toBeNull();

@@ -48,6 +48,15 @@ export type KnowledgeLabelChangeResponse = {
   label?: KnowledgeLabelWire;
   labels: KnowledgeLabelWire[];
 };
+/** `PUT .../pages/<page>/labels` (knowledgebase-for-agents.md "Labels for agents"): labels taken off and put on a page,
+ *  each a name (ignoring case) or an id; an added label the knowledgebase lacks is made. A labeller's. */
+export type PageLabelsRequest = { add?: string[]; remove?: string[] };
+/** What it answers: the page, the labels it carries now by name, in its order, and any labels made. */
+export type PageLabelsResponse = {
+  page: { id: string; title: string };
+  labels: string[];
+  made: KnowledgeLabelWire[];
+};
 /** `PUT .../knowledge-settings`: Editor only. Answers the settings as stored. */
 /** `PUT .../knowledge-settings`: any of these, at least one. The AI fields are an Editor's in person (ai-editing.md). */
 export type KnowledgeSettingsRequest = {
@@ -225,7 +234,8 @@ export type KnowledgeHealthCounts = {
    *  Home's summary, which does not score). */
   average?: number;
 };
-export type KnowledgeRecentPage = { tab: string; title: string; updatedAt: number };
+/** `icon` is the page's icon as one plain key (`e:🚀`, `i:rocket`, pageIconKey), absent for a page with none. */
+export type KnowledgeRecentPage = { tab: string; title: string; updatedAt: number; icon?: string };
 /** A page of the caller's own that is due for review: `reviewAt` is when it came due (ms). */
 export type KnowledgeDuePage = { tab: string; title: string; reviewAt: number };
 /** `GET .../summary` (knowledgebase-home.md): what Home shows of one knowledgebase. `yoursToReview` is the caller's
@@ -432,11 +442,18 @@ export type KnowledgeAgent = {
   scopes?: AgentScope[];
   /** When it last called a knowledge route here, to the hour. */
   lastSeenAt?: number;
+  /** The person its token acts for (insights.md "Connected agents", Work Tracker 1697): a name and a colour, resolved
+   *  on the server, never their account id. Absent for a row noted before the room kept it, an agent known only by its
+   *  reads, and a person with no name. */
+  person?: KnowledgePersonShown;
   /** Pages read in the last seven days. */
   readsThisWeek: number;
   /** The pages it read most this week, at most three. */
   topPages: { tab: string; title: string }[];
 };
+/** A person Insights names (an agent's, an approval's asker, a page's owner): their name and their colour, never
+ *  their account id. */
+export type KnowledgePersonShown = { name: string; color?: string };
 export type KnowledgeQuestion = {
   key: string;
   question: string;
@@ -487,7 +504,8 @@ export type KnowledgeEmailResult =
         | 'verification_off';
     };
 /** An agent's edit waiting for an Editor (insights.md "Edits suggested by agents"): a passage of the page's
- *  Markdown (`before`) replaced by `after`, or `after` appended to the page (`before` is then empty). */
+ *  Markdown (`before`) replaced by `after`, removed (`remove`: `after` is empty), or `after` appended to the page
+ *  (`before` is then empty). */
 export type KnowledgeSuggestion = {
   id: string;
   tab: string;
@@ -496,13 +514,14 @@ export type KnowledgeSuggestion = {
   /** Why, in the agent's words; `summary` is its first line, for a card's heading. */
   reason: string;
   summary: string;
-  kind: 'replace' | 'append';
+  kind: 'replace' | 'append' | 'remove';
   before: string;
   after: string;
   createdAt: number;
 };
 export type KnowledgeSuggestionsResponse = { suggestions: KnowledgeSuggestion[] };
-/** `POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page. */
+/** `POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page; an empty `after` with
+ *  `before` removes that passage. */
 export type SuggestEditRequest = { reason: string; after: string; before?: string };
 export type SuggestEditResponse = { suggestion: KnowledgeSuggestion; pending: number };
 /** `POST .../suggestions/<id>/accept`: the page's new revision. */
@@ -673,6 +692,56 @@ export type KnowledgeOverviewResponse = {
   /** Required Reading (required-reading.md): each page asked to be read with its counts, least read first; absent
    *  from an older api. */
   requiredReading?: KnowledgeRequiredReadingPage[];
+  /** Open comment threads, the oldest first (the first 50), and how many; absent from an older api. */
+  openComments?: { threads: KnowledgeOpenThread[]; total: number };
+  /** Pages waiting for approval, the longest waiting first (the first 50), and how many; absent from an older api. */
+  approvals?: { pages: KnowledgeWaitingApproval[]; total: number };
+  /** Most Liked: the 5 pages with the most reactions in 30 days; absent from an older api. */
+  mostLiked?: KnowledgeLikedPage[];
+  /** Most Followed: the 5 pages the most people follow; absent from an older api. */
+  mostFollowed?: KnowledgeFollowedPage[];
+  /** Pages With the Best Health: the highest scores not among the low ones, at most 20; absent from an older api. */
+  bestHealth?: KnowledgeBestHealthPage[];
+};
+/** An open comment thread of Needs Attention (insights.md, Work Tracker 1701): its first comment's first line, who
+ *  wrote it (an agent's `agent` beside the person's name), when, and how many replies follow it. */
+export type KnowledgeOpenThread = {
+  tab: string;
+  title: string;
+  id: string;
+  line: string;
+  author: string;
+  ai?: true;
+  agent?: string;
+  createdAt: number;
+  replies: number;
+};
+/** A page waiting for approval (approval.md): who asked, by name (an agent's request with the agent's name), and
+ *  since when. */
+export type KnowledgeWaitingApproval = {
+  tab: string;
+  title: string;
+  requestedAt: number;
+  by?: KnowledgePersonShown;
+  agent?: string;
+};
+/** A page of Most Liked: its reactions in the last 30 days and its most used emoji with that emoji's count. */
+export type KnowledgeLikedPage = {
+  tab: string;
+  title: string;
+  reactions: number;
+  emoji: string;
+  emojiCount: number;
+};
+/** A page of Most Followed: how many people follow it, either scope. */
+export type KnowledgeFollowedPage = { tab: string; title: string; followers: number };
+/** A page of Pages With the Best Health: its score, its word and its owner. */
+export type KnowledgeBestHealthPage = {
+  tab: string;
+  title: string;
+  score: number;
+  label: KnowledgeHealthLabel;
+  owner?: KnowledgePersonShown;
 };
 /** A page nobody read in 90 days: `touchedAt` is its last edit, else when it was made, where either was kept. */
 export type KnowledgeNotReadPage = { tab: string; title: string; touchedAt?: number };

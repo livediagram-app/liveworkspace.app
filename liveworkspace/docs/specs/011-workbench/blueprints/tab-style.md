@@ -130,6 +130,7 @@ Fine-tune grid from `sm`, six looks and six typefaces per page. The popover is `
 | `ANCHOR_GAP_PX`  | 8     | `useTabStyleAnchor.ts` | The spec's gap to the brush or opener      |
 | `PHONE_MAX_PX`   | 640   | `useTabStyleAnchor.ts` | Tailwind's `sm`, where the sheet gives way |
 | `EDGE_MIN_PX`    | 8     | `useTabStyleAnchor.ts` | The popover never meets the window's edge  |
+| `MIN_ROOM_PX`    | 440   | `useTabStyleAnchor.ts` | Under it the chrome ceiling is dropped     |
 | `LOOKS_PER_PAGE` | 6     | `lib/tab-looks.ts`     | Two rows of three                          |
 | `FONTS_PER_PAGE` | 6     | `TextPanel.tsx`        | Two rows of three                          |
 

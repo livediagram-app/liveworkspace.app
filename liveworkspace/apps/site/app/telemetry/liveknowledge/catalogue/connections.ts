@@ -74,6 +74,13 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'Writing a page directly, where the agent is allowed to and the page is not verified.',
   ),
   mcpTool('MovePage', 'Move Page', 'Moving a page, with the pages under it, in the tree.'),
+  mcpTool('ListLabels', 'List Labels', 'Listing a knowledgebase’s labels and the pages on each.'),
+  mcpTool(
+    'ChangeLabels',
+    'Change Labels',
+    'Making, renaming, recolouring and deleting a knowledgebase’s labels, by name.',
+  ),
+  mcpTool('LabelPage', 'Label Page', 'Putting labels on a page or taking them off, by name.'),
   mcpTool('TrashPage', 'Trash Page', 'Moving a page, with the pages under it, to the page Trash.'),
   mcpTool('ListPageTrash', 'List Page Trash', 'Listing what is in the page Trash.'),
   mcpTool('RestorePage', 'Restore Page', 'Putting a page back from the page Trash.'),

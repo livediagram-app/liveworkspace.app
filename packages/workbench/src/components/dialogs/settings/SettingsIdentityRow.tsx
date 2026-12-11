@@ -31,7 +31,10 @@ export function SettingsIdentityRow({
       {authLoaded && isSignedIn && user ? (
         <ProfileHeaderCard
           identity={{
-            name: user.fullName ?? user.username ?? user.email ?? 'Your account',
+            // The name collaborators see, as the header's avatar draws it (accounts.md "The avatar's name").
+            name:
+              user.displayName || user.fullName || user.username || user.email || 'Your account',
+            colour: user.colour ?? null,
             email: user.email,
             joined: user.createdAt,
             picture: picture === undefined ? user.picture : picture,

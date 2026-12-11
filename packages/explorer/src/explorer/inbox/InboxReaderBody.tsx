@@ -20,7 +20,7 @@ const SuggestionBody = lazy(() =>
   import('./SuggestionPane').then((m) => ({ default: m.SuggestionBody })),
 );
 
-/** Who and why, in a sentence: "Priya mentioned you · 25 mins ago · Task". */
+/** Who and why, in a sentence: "Priya mentioned you · 25 min ago · Task". */
 export function Byline({ entry, facts: f }: { entry: InboxEntry; facts: EntryFacts }) {
   const now = useNow();
   const when = now ? relativeSince(entry.at, now) : '';

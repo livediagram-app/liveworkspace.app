@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, KITS, type KitRun, type KitStartInput } from '@liveworkspace/index-client';
 import { KitsPage } from './KitsPage';
+import { lastOfOdd } from './KitRunCard';
 
 // Start a Project in every state (liveworkspace/docs/specs/010-site/site.md "Start a Project"): the kits as a radio
 // group, the setup and its role, signed out, a run ready, partly made with Retry and Remove Files, nothing made,
@@ -120,6 +121,17 @@ describe('the kits and the setup', () => {
   });
 });
 
+describe('the run’s grid at every count', () => {
+  it('spans only the last tile of an odd count, so two across leaves no lone half tile', () => {
+    const spans = (n: number) => Array.from({ length: n }, (_, i) => lastOfOdd(i, n));
+    expect(spans(1)).toEqual([true]);
+    expect(spans(2)).toEqual([false, false]);
+    expect(spans(3)).toEqual([false, false, true]);
+    expect(spans(4)).toEqual([false, false, false, false]);
+    expect(spans(5)).toEqual([false, false, false, false, true]);
+  });
+});
+
 describe('a run', () => {
   it('makes the project with the name and role chosen, then opens its folder or starts another', async () => {
     const client = draw([runOf(['a', 'b', 'c', 'd'])]);
@@ -154,8 +166,73 @@ describe('a run', () => {
     expect(client.startKit.mock.calls[0]![0].name).toBe(software.title);
     expect(screen.getByRole('heading', { name: `Creating ${software.title}…` })).toBeTruthy();
     expect(screen.getByText('Connecting 4 files…')).toBeTruthy();
+    // Every tile keeps Open's place while it spins, so nothing moves as the parts arrive.
+    const tiles = () => Array.from(document.querySelectorAll<HTMLElement>('[data-kit-tile]'));
+    expect(tiles()).toHaveLength(4);
+    for (const tile of tiles()) {
+      expect(tile.className).toContain('min-h-16');
+      expect(tile.querySelector('[aria-hidden].invisible')?.textContent).toBe('Open');
+    }
+    expect(screen.queryByRole('link', { name: /^Open / })).toBeNull();
     await act(async () => finish(runOf(['a', 'b', 'c', 'd'])));
     expect(screen.getByRole('heading', { name: 'Your project is ready.' })).toBeTruthy();
+    for (const tile of tiles()) {
+      expect(tile.className).toContain('min-h-16');
+      expect(tile.querySelector('.invisible')).toBeNull();
+    }
+    expect(await screen.findByRole('link', { name: `Open ${software.title} Plan` })).toBeTruthy();
+  });
+
+  it('lays the tiles two across, never four, names each kind and app, and spans an odd last tile', async () => {
+    const website = KITS.find((k) => k.id === 'website-build')!;
+    const client = {
+      startKit: vi.fn(async () => ({
+        folderId: 'F2',
+        parts: website.parts.map((p) => ({ slot: p.slot, app: p.app, itemId: p.slot })),
+        connections: { made: 6, failed: 0 },
+        complete: true,
+      })),
+      removeKit: vi.fn(),
+    };
+    render(<KitsPage client={client} />);
+    fireEvent.click(
+      within(screen.getByRole('radiogroup', { name: 'Kit' })).getAllByRole('radio')[3]!,
+    );
+    fireEvent.change(screen.getByLabelText('Project Name'), {
+      target: { value: 'Northwind Customer Portal Redesign' },
+    });
+    await create();
+    await screen.findByRole('heading', { name: 'Your project is ready.' });
+    const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-kit-tile]'));
+    expect(tiles).toHaveLength(3);
+    const grid = tiles[0]!.parentElement!;
+    // One shrinkable column on a phone: an implicit track grows to the tiles' content and runs past the card.
+    expect(grid.className).toContain('grid-cols-1');
+    expect(grid.className).toContain('sm:grid-cols-2');
+    expect(grid.className).not.toMatch(/lg:grid-cols/);
+    expect(tiles.map((t) => t.className.includes('sm:col-span-full'))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(within(tiles[0]!).getByText('Plan in liveplanner')).toBeTruthy();
+    expect(within(tiles[1]!).getByText('Design in livedesign')).toBeTruthy();
+    // The part's own name leads the tile, whole, wrapping to two lines before any ellipsis; the project's name is in
+    // each Open's label rather than crowding the part's.
+    const name = within(tiles[0]!).getByText('Build Board');
+    expect(name.className).toContain('line-clamp-2');
+    expect(tiles[0]!.textContent).not.toContain('Northwind');
+    expect(
+      within(tiles[0]!).getByRole('link', {
+        name: 'Open Northwind Customer Portal Redesign Build Board',
+      }),
+    ).toBeTruthy();
+    // The kind line wraps rather than cut off on a tablet; Open is narrower there.
+    const kind = within(tiles[2]!).getByText('Document in livedocuments');
+    expect(kind.className).not.toContain('truncate');
+    expect(within(tiles[0]!).getByRole('link', { name: /^Open / }).className).toContain(
+      'max-lg:px-3',
+    );
   });
 
   it('offers Retry when partly made, which sends the folder and what was made', async () => {
@@ -211,6 +288,20 @@ describe('a run', () => {
     expect(screen.getByRole('heading', { name: 'Couldn’t start your project.' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Remove Files' })).toBeNull();
+  });
+
+  it('takes back the empty folder of a run that made nothing, and Try Again starts afresh', async () => {
+    const client = draw([
+      runOf([null, null, null, null], { made: 0, failed: 0 }),
+      undefined as unknown as KitRun,
+      runOf(['a', 'b', 'c', 'd']),
+    ]);
+    await create();
+    expect(client.removeKit).toHaveBeenCalledWith({ folderId: 'F1', made: {} });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    });
+    expect(client.startKit.mock.calls[1]![0]).not.toHaveProperty('folderId');
   });
 
   it('keeps the setup with the reason when the run is refused, and a refused Retry keeps the run', async () => {

@@ -23,7 +23,27 @@ export function elementsImageIds(elements: readonly Element[]): string[] {
   return [...ids];
 }
 
-/** `el` with its picture swapped through `mapping` (an offline copy's gallery id to data: URI, and back). */
+/** The picture an image's cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md), or null. */
+export function elementOriginalImageId(el: Element): string | null {
+  return el.type === 'image' && typeof el.originalImageId === 'string' && el.originalImageId
+    ? el.originalImageId
+    : null;
+}
+
+/** Every picture `elements` hold, each once: the ones they place, then the originals Restore Original can put back.
+ *  An offline copy embeds them all, and a delete offers them all (images.md "Deleting an unused picture"). Readers
+ *  that draw (exports, thumbnails) read `elementsImageIds`: an original is never drawn. */
+export function elementsHeldImageIds(elements: readonly Element[]): string[] {
+  const ids = new Set(elementsImageIds(elements));
+  for (const el of elements) {
+    const original = elementOriginalImageId(el);
+    if (original) ids.add(original);
+  }
+  return [...ids];
+}
+
+/** `el` with its pictures swapped through `mapping` (an offline copy's gallery id to data: URI, and back): the one it
+ *  places and an image's original. */
 export function withMappedImageId<E extends Element>(
   el: E,
   mapping: ReadonlyMap<string, string>,
@@ -31,5 +51,12 @@ export function withMappedImageId<E extends Element>(
   const id = elementImageId(el);
   if (!id) return el;
   const next = mapping.get(id);
-  return next && next !== id ? { ...el, imageId: next } : el;
+  const original = elementOriginalImageId(el);
+  const nextOriginal = original ? mapping.get(original) : undefined;
+  if ((!next || next === id) && (!nextOriginal || nextOriginal === original)) return el;
+  return {
+    ...el,
+    ...(next && next !== id ? { imageId: next } : {}),
+    ...(nextOriginal && nextOriginal !== original ? { originalImageId: nextOriginal } : {}),
+  };
 }

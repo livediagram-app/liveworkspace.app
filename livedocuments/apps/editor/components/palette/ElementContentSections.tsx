@@ -28,6 +28,11 @@ import {
 import { ImageCreditRow } from '@liveworkspace/workbench/components/palette/ImageCreditRow';
 import { ImageAltTextField } from '@/components/palette/ImageAltTextField';
 import { CropGlyph, ImagePictureControls } from '@/components/palette/ImagePictureControls';
+import {
+  RemoveBackgroundTile,
+  hasRemoveBackgroundTile,
+  imageTileCols,
+} from '@liveworkspace/workbench/components/palette/RemoveBackgroundTile';
 import { startImageCrop } from '@liveworkspace/workbench/lib/image-crop-store';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
@@ -35,6 +40,11 @@ import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/Can
 import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/palette/ink-row';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
+
+// The Image section's tiles: Change Image, Crop Image (not on a locked image), Remove Background or Restore Original
+// (where the picture may change), Remove Image.
+const imageTiles = (target: Extract<Element, { type: 'image' }>, props: EditorContextMenuProps) =>
+  2 + (target.locked ? 0 : 1) + (hasRemoveBackgroundTile(target, props) ? 1 : 0);
 
 // The lower, content / metadata sections of the single-element context menu:
 // Text (labelled arrow / table cells), Image, Table structure and Link. Assign Action, Comments, Link and Note are on
@@ -140,7 +150,7 @@ export function ElementContentSections({
       {target.type === 'image' ? (
         <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
           {hasImage ? (
-            <MenuTileGrid cols={target.locked ? 2 : 3}>
+            <MenuTileGrid cols={imageTileCols(imageTiles(target, props))}>
               <MenuTile
                 icon={<ImageGlyph />}
                 label="Change Image"
@@ -160,6 +170,14 @@ export function ElementContentSections({
                   }}
                 />
               )}
+              {/* Remove Background, or Restore Original once cut out
+                  (liveworkspace/docs/specs/011-workbench/remove-background.md). */}
+              <RemoveBackgroundTile
+                target={target}
+                onRemoveBackground={props.onRemoveBackground}
+                onRestoreOriginal={props.onRestoreOriginal}
+                onClose={onClose}
+              />
               <MenuTile
                 icon={<RemoveIconGlyph />}
                 label="Remove Image"

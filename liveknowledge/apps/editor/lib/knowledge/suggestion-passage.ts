@@ -93,6 +93,8 @@ export function changeCounts(s: Pick<KnowledgeSuggestion, 'kind' | 'before' | 'a
   const removed = s.kind === 'append' ? 0 : lines(s.before);
   const added = lines(s.after);
   if (removed === 0) return `${added} added`;
+  // A removal (an empty "after", Work Tracker 1680) puts nothing in.
+  if (added === 0) return `${removed} removed`;
   return `${removed} removed, ${added} added`;
 }
 

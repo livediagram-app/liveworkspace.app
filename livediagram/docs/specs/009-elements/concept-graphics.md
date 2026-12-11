@@ -139,6 +139,12 @@ readable label where it does not (`conceptDiscInk`): the text colour is chosen f
 words sit, so a pale fill on a dark canvas must not take it. A theme switch carries all of it, since it is derived from
 the stroke and fill.
 
+**A Timeline on a dark page** with no stroke of its own (the Default colours) draws its spine, dots, stems and whens
+in slate-200 (`#e2e8f0`, `DARK_INK.timeline`) rather than the dark canvas's shared border grey (slate-500), which sat
+at 2.0 to 2.6:1 on a mid-dark page such as Dusk: a Timeline draws straight onto the page, so its whens are text on the
+page (at least 4.5:1) and its spine, even at 55%, a mark on it (at least 3:1). Every other element keeps slate-500 as
+its dark border, and a light page is unchanged.
+
 ## Animation
 
 Concept graphics take their own set, **Concept**, a section of the menu's Animation row like a chart's (not the Shape

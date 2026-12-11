@@ -160,9 +160,14 @@ export function useOfferTour(
   useEffect(() => () => publishTourOffer(id, null), [id]);
 }
 
-/** A tour's length on its Get Started badge: "6 steps". */
-export const stepsLength = (n: number): string | undefined =>
-  n > 0 ? `${n} ${n === 1 ? 'step' : 'steps'}` : undefined;
+/** A tour's length on its Get Started badge: "6 steps", counted as its card counts them ("1 of 6"): the bookend cards
+ *  (an outro, `card`) sit outside the count, as useTourEngine's `countableSteps` leaves them (Work Tracker 1660: the
+ *  badge said one more than the tour). */
+export const stepsLength = (steps: readonly object[]): string | undefined => {
+  let n = 0;
+  for (const step of steps) if (!('card' in step && step.card)) n++;
+  return n > 0 ? `${n} ${n === 1 ? 'step' : 'steps'}` : undefined;
+};
 
 /** Every offer withdrawn, for tests. */
 export function resetTourOffersForTests(): void {

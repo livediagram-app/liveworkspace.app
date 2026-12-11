@@ -23,13 +23,18 @@ The liveknowledge tools, served by liveworkspace's one MCP at `https://mcp.livew
 | `read_knowledge_page`    | One page as Markdown, with the pages that link to it and its subpages, and `direct_write`: whether `write_knowledge_page` changes it now | `read`    |
 | `report_knowledge_gap`   | Records a question the Knowledgebase does not answer, for Questions Nobody Could Answer. Changes no page            | `read`    |
 | `create_knowledge_page`  | A new page from Markdown, under a parent or at the top level. Live at once; its verification status is never-verified | `suggest` |
-| `suggest_knowledge_edit` | A change to a page, with a reason: replace a passage (`old_text` with `new_text`) or append. Waits for a person      | `suggest` |
+| `suggest_knowledge_edit` | A change to a page, with a reason: replace a passage (`old_text` with `new_text`), remove one (`old_text` with an empty `new_text`) or append. Waits for a person | `suggest` |
 | `write_knowledge_page`   | Replaces a page's writing with Markdown, or appends to it, at once, as far as the Knowledgebase's AI Editing allows | `write`   |
 | `move_knowledge_page`    | Moves a page and its subpages to another parent or the top level, before a named sibling or last                    | `suggest` for a never-verified subtree, else `write` |
+| `list_knowledge_labels`  | The Knowledgebase's labels: each name, colour and how many pages carry it                                          | `read`    |
+| `change_knowledge_labels` | Makes, renames, recolours and deletes labels by name, in order, with a person's rules. Stops at a refusal, saying which changes stand | `suggest` |
+| `label_knowledge_page`   | Puts labels on a page and takes them off by name, making any that do not exist yet. Changes none of its writing; at every AI Editing level | `suggest` |
 | `trash_knowledge_page`   | Moves a page and every page under it to the Knowledgebase's page Trash, and says how many moved. Restorable for 30 days | `write`   |
 | `list_knowledge_page_trash` | The page Trash, newest first: each page with the pages that went with it, who moved it, when, and the days left | `write`   |
 | `restore_knowledge_page` | Brings a page in the Trash back with its subpages, where it stood (at the top level when its parent is gone)        | `write`   |
 | `set_knowledge_ai_editing` | Sets the Knowledgebase's AI Editing (`suggest`, `unverified` or `any`, and `aiEditUnverifies`), only when the person asks. Answers the level now and before; shown in History | `write`, an Editor's full token |
+
+`create_knowledge_page`, `write_knowledge_page` and the pages of a new Knowledgebase take `labels` by name too. A label's name is 1 to 40 characters with no comma, unique ignoring case; a Knowledgebase holds up to 100 labels and a page up to 10.
 
 A page is named by its id, or by its title where one page alone has that title; a title several pages share is refused, naming each page's id. `[[Title]]` in Markdown is a link to the page of that title.
 
@@ -74,7 +79,7 @@ A search is at most 200 characters, a gap's question 1,000, a suggestion 20,000 
 
 ## The Scopes
 
-`read` covers the five read tools; `suggest` adds `create_knowledge_page`, `suggest_knowledge_edit`, and `move_knowledge_page` for a page whose subtree has never been verified; `write` adds `write_knowledge_page`, `move_knowledge_page` for any page, and the page Trash tools. The scopes come from the person a connection acts for, and nothing is granted per connection: an Editor's holds all three, a Participant's `read` and `suggest`, and a Viewer's, or a read-only one, `read`. How far `write` reaches is the Knowledgebase's AI Editing, the same for every agent. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+`read` covers the five read tools and `list_knowledge_labels`; `suggest` adds `create_knowledge_page`, `suggest_knowledge_edit`, `change_knowledge_labels`, `label_knowledge_page`, and `move_knowledge_page` for a page whose subtree has never been verified; `write` adds `write_knowledge_page`, `move_knowledge_page` for any page, and the page Trash tools. The scopes come from the person a connection acts for, and nothing is granted per connection: an Editor's holds all three, a Participant's `read` and `suggest`, and a Viewer's, or a read-only one, `read`. How far `write` reaches is the Knowledgebase's AI Editing, the same for every agent. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
 
 ## The Knowledgebase Tools
 

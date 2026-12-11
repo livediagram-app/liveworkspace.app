@@ -30,7 +30,8 @@ type TitleBarButtons = {
   page: boolean;
   // A wireframe page's Device.
   device?: boolean;
-  // On a phone, something on the page the Quick Style bar styles: Appearance shows for its rows, on any page.
+  // Something on the page the Quick Style bar styles, where its rows are in Appearance (a phone, an upright tablet):
+  // Appearance shows for them, on any page.
   selected?: boolean;
 };
 
@@ -50,9 +51,13 @@ export function titleBarFixedRoom(b: TitleBarButtons, named: boolean, phone = fa
       (b.photo ? photoTitleBarRoom(false) : 0);
     return buttons + titleBarChromeRoom(tools + 1, tools ? 2 : 1) + LABEL_GAP;
   }
-  const tools = (b.logo ? 3 : 0) + (b.photo ? 3 : 0) + (b.page ? 2 : 0) + (b.device ? 1 : 0);
+  // An upright tablet's Appearance, holding the selection's Quick Style rows alone.
+  const selected = b.selected ? 1 : 0;
+  const tools =
+    (b.logo ? 3 : 0) + (b.photo ? 3 : 0) + (b.page ? 2 : 0) + (b.device ? 1 : 0) + selected;
   const buttons =
     COG_ROOM +
+    selected * pageAppearanceRoom(named) +
     pageLockRoom(b.locked, named) +
     (b.logo ? logoTitleBarRoom(true, named) : 0) +
     (b.photo ? photoTitleBarRoom(named) : 0) +

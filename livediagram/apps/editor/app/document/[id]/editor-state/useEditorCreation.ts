@@ -1,5 +1,9 @@
 'use client';
 
+import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
+import { apiFetchImageBlob } from '@/lib/api-client';
+import { track } from '@/lib/telemetry';
+import { addImageFileForDocument, ImageUploadError } from '@/lib/upload-image';
 import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useEffect } from 'react';
 import { useWhiteboard } from '@/hooks/canvas/useWhiteboard';
@@ -148,6 +152,24 @@ export function useEditorCreation({
     documentId,
     ownerId: selfParticipant.id,
     sessionShareCode,
+  });
+
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md "Share
+  // roles"): an Editor's, wherever the picker opens (a locked image too, never an embed). A Participant may swap a
+  // picture here but never cuts one out.
+  const { removeBackground, restoreOriginal } = useRemoveBackground({
+    allowed: !!imageContext?.onOpenPicker && !participant.participating,
+    elements: () => activeTab.elements,
+    commitPicture: (mapElements) => commit(mapElements, { picture: true }),
+    readPicture: (imageId) =>
+      apiFetchImageBlob(selfParticipant.id, imageId, {
+        documentId: documentId ?? undefined,
+        shareCode: sessionShareCode,
+      }),
+    uploadCutout: async (file) =>
+      (await addImageFileForDocument(selfParticipant.id, documentId, file)).image,
+    uploadErrorMessage: (e) => (e instanceof ImageUploadError ? e.message : null),
+    track: (event) => track('Element', 'Changed', event),
   });
 
   // Per-element note popover (single plain-text paragraph; see
@@ -527,6 +549,8 @@ export function useEditorCreation({
       pendingDraw,
       refreshRecentImages,
       removeImageFromElement,
+      removeBackground,
+      restoreOriginal,
       selectMarquee,
       growMindNode,
       abandonMindNode,

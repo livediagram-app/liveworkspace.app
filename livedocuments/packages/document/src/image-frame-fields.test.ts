@@ -22,6 +22,13 @@ describe('validation', () => {
     expect(elementValidationIssue({ ...img, mask: 'heart' })?.field).toBe('mask');
     expect(elementValidationIssue({ ...img, greyscale: 'yes' })?.field).toBe('greyscale');
   });
+
+  // liveworkspace/docs/specs/011-workbench/remove-background.md "The field".
+  it("takes a cut-out's original as a non-empty string and names anything else", () => {
+    expect(elementValidationIssue({ ...img, originalImageId: 'orig' })).toBeNull();
+    expect(elementValidationIssue({ ...img, originalImageId: '' })?.field).toBe('originalImageId');
+    expect(elementValidationIssue({ ...img, originalImageId: 3 })?.field).toBe('originalImageId');
+  });
 });
 
 describe('SVG export', () => {

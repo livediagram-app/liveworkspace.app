@@ -2,14 +2,9 @@
 // countries and pin places), drawn in the dialog hero header's tokens. A faint grid fades in from the title's side
 // like a chart's graticule; in the bottom right a globe rises off the band's foot, its meridians and parallels
 // drawn fine and one country picked out, and a pin in the accent stands on it, lifting twice, motion allowing. The
-// title mark is a map pin.
-import {
-  HERO_MOTION,
-  HERO_PLACE,
-  HERO_SVG,
-  heroTexture,
-  type HeroArt,
-} from '@liveworkspace/ui/dialog-hero';
+// title mark is a map pin. Every app's Edit Map draws it (livedocuments' and liveknowledge's), so it lives here
+// (@liveworkspace/ui/dialog-hero-art/map).
+import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
 
 const PIECES = (
   <svg

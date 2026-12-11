@@ -97,6 +97,7 @@ describe('the words around it', () => {
       '2 removed, 1 added',
     );
     expect(changeCounts({ kind: 'append', before: '', after: 'c\nd' })).toBe('2 added');
+    expect(changeCounts({ kind: 'remove', before: 'a\n\nb', after: '' })).toBe('2 removed');
   });
 
   it('names the count', () => {

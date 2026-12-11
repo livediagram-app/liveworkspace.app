@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import type { ArticleBlock } from '@liveknowledge/document';
 import { blocksToDoc } from './article-convert';
-import { selectAll, tab } from './article-key-commands';
+import { enter, selectAll, tab } from './article-key-commands';
 
 // docs/specs/030-knowledgebase/editing.md "The Title and the writing": select all keeps to the box the caret is in,
 // and Tab leaves the Title for the writing.
@@ -46,5 +46,20 @@ describe('the Title and the writing', () => {
     const tr = run(tab, stateAt([block('t', 'title', 'Runbook')], 3));
     expect(tr.doc.childCount).toBe(2);
     expect(tr.selection.$from.parent.attrs.style).toBe('body');
+  });
+
+  it('Enter in the middle of the Title sends the words after the caret to the writing, never a second Title', () => {
+    const tr = run(enter, stateAt(page, 5));
+    expect(tr.doc.child(0).textContent).toBe('Runb');
+    expect(tr.doc.child(1).attrs.style).toBe('body');
+    expect(tr.doc.child(1).textContent).toBe('ook');
+    expect(tr.selection.$from.parent.textContent).toBe('ook');
+  });
+
+  it('Enter at the start of the Title goes to the writing and keeps the name', () => {
+    const tr = run(enter, stateAt(page, 1));
+    expect(tr.doc.childCount).toBe(2);
+    expect(tr.doc.child(0).textContent).toBe('Runbook');
+    expect(tr.selection.$from.parent.textContent).toBe('Step one');
   });
 });

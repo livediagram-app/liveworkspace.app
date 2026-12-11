@@ -2,7 +2,7 @@
 
 // A gallery's tile (docs/specs/026-plan/board-widgets.md "Each widget is a tile", item-types.md "Fields and Tabs": Add
 // Field), shared by Add a Widget and Add Field: a strip on top drawing what the tile adds (inert, only a picture), then
-// its glyph, name and line, and a badge at the strip's top right. The whole tile is one button. It lifts a pixel on
+// its glyph, name and line, and a badge at the strip's top right (or at the end of the name's row). The whole tile is one button. It lifts a pixel on
 // hover (not with reduced motion); a chosen tile is ringed in the brand colour; a disabled one is dimmed, its reason
 // in a tooltip.
 import {
@@ -56,6 +56,7 @@ export function GalleryTile({
   line,
   lineId,
   badge,
+  nameBadge,
   label,
   describedBy,
   pressed,
@@ -75,6 +76,8 @@ export function GalleryTile({
   line: string;
   lineId?: string;
   badge?: ReactNode;
+  // A badge at the end of the name's row instead, clear of a strip its preview fills (a widget's).
+  nameBadge?: ReactNode;
   // The button's accessible name, and what describes it.
   label: string;
   describedBy?: string | undefined;
@@ -139,6 +142,7 @@ export function GalleryTile({
             {glyph}
           </span>
           <span className="min-w-0 flex-1 truncate">{name}</span>
+          {nameBadge}
         </span>
         <span
           id={lineId}

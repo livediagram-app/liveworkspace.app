@@ -1,5 +1,5 @@
 // A picture element painted on a 2D canvas for the PNG and PDF exports (docs/specs/009-elements/picture-crop-and-mask.md
-// "Export and preview", in livedocuments and livedesign): clipped to its mask or its rounded box, on white, laid out
+// "Export and preview", in livedocuments and livedesign): clipped to its mask or its rounded box, on white (but a cut-out), laid out
 // by its crop or fitted by its fit, and grey when asked. The SVG export draws the same picture
 // (@liveworkspace/element-model/svg-render-image-icon).
 
@@ -10,6 +10,7 @@ import {
   isImageMask,
   type ImageCrop,
 } from '@liveworkspace/element-model/image-frame';
+import { imageHasBacking } from '@liveworkspace/element-model/image-backing';
 import { canvasFilters, greyCopy } from './image-greyscale';
 
 /** What the painter reads of an element: its box, and an image's picture fields (absent on other kinds). */
@@ -22,6 +23,8 @@ export type CanvasPicture = {
   crop?: ImageCrop;
   mask?: unknown;
   greyscale?: boolean;
+  // A cut-out's original (Remove Background): it is drawn with no white under it (imageHasBacking).
+  originalImageId?: unknown;
 };
 
 function roundedBox(ctx: CanvasRenderingContext2D, el: CanvasPicture, r: number): void {
@@ -40,13 +43,16 @@ function roundedBox(ctx: CanvasRenderingContext2D, el: CanvasPicture, r: number)
   ctx.closePath();
 }
 
-/** Paint `img` as the element `el` shows it. `radius` rounds an unmasked box's corners. */
+/** Paint `img` as the element `el` shows it. `radius` rounds an unmasked box's corners. `backing: false` leaves out
+ *  the white under it, so its transparency shows the page (livedocuments' brand-kit logo, images.md "The white under a
+ *  picture"). */
 export function drawPictureOnCanvas(
   ctx: CanvasRenderingContext2D,
   el: CanvasPicture,
   img: HTMLImageElement,
   objectFit: 'cover' | 'contain',
   radius: number,
+  { backing = true }: { backing?: boolean } = {},
 ): void {
   const image = el.type === 'image' ? el : undefined;
   const mask = image && isImageMask(image.mask) ? image.mask : undefined;
@@ -57,8 +63,11 @@ export function drawPictureOnCanvas(
     roundedBox(ctx, el, radius);
     ctx.clip();
   }
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(el.x, el.y, el.width, el.height);
+  // The white, but under a cut-out (imageHasBacking) or where the caller leaves it out (a brand-kit logo).
+  if (backing && (!image || imageHasBacking(image))) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(el.x, el.y, el.width, el.height);
+  }
   const iw = img.naturalWidth || img.width || 0;
   const ih = img.naturalHeight || img.height || 0;
   // Greyscale: the canvas filter where there is one, else a grey copy of the picture.

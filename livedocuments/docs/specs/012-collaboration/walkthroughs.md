@@ -119,8 +119,8 @@ have no slide deck, so their steps are their tabs.
 
 **Walkthroughs** is a row in the footer's [Tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)
 menu, under **Collaborate**: its glyph, **Walkthroughs**, one line ("Record yourself talking through it." for an
-Editor, "Play a recorded talk-through." for anyone else) and, at its end, the count of recorded walkthroughs (none at
-0). It is an ordinary Tools row, so it never has a button of its own in the header or the footer. Pressing it closes
+Editor, "Play a recorded talk-through." for anyone else) and, on its icon's corner, this item's count of recorded walkthroughs in
+Tools' one count badge (none at 0). It is an ordinary Tools row, so it never has a button of its own in the header or the footer. Pressing it closes
 Tools and opens the **Walkthroughs** panel from the Tools button, the way Tools opens (a popover with a pointer at the
 button):
 

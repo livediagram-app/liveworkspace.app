@@ -128,7 +128,14 @@ export function CalendarFeedWeek() {
         rx={4}
         className={tone}
       />
-      <Label x={x0 + from * col + 10} y={y + 10} size={9.5} weight={600} className="fill-white">
+      {/* White as drawn: the art's dark mode turns a plain white fill dark, which on the event's colour read dark on dark. */}
+      <Label
+        x={x0 + from * col + 10}
+        y={y + 10}
+        size={9.5}
+        weight={600}
+        className="fill-white help-art-as-drawn"
+      >
         {label}
       </Label>
     </g>
@@ -171,11 +178,11 @@ export function CalendarFeedWeek() {
       {/* The plan's cards, all day, at the top of each day. */}
       {event(0, 2, top + 6, '#12 Launch the site', 'fill-indigo-500 dark:fill-indigo-700')}
       {event(3, 3, top + 6, '#18 Press kit', 'fill-indigo-500 dark:fill-indigo-700')}
-      {event(1, 1, top + 28, 'Starts: #21 Beta', 'fill-indigo-500 dark:fill-indigo-700')}
+      {event(1, 1, top + 28, 'Starts: #21', 'fill-indigo-500 dark:fill-indigo-700')}
       {/* The person's own meetings, below, in another hue. */}
       <line x1={x0} y1={top + 52} x2={x0 + col * 5} y2={top + 52} className="stroke-slate-200" />
       {event(0, 0, top + 70, 'Stand-up', 'fill-emerald-500 dark:fill-emerald-700')}
-      {event(2, 2, top + 96, 'Design review', 'fill-emerald-500 dark:fill-emerald-700')}
+      {event(2, 2, top + 96, 'Review', 'fill-emerald-500 dark:fill-emerald-700')}
       {event(4, 4, top + 70, 'Stand-up', 'fill-emerald-500 dark:fill-emerald-700')}
     </Scene>
   );

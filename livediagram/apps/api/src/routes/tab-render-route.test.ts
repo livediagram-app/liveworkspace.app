@@ -37,7 +37,10 @@ describe('the tab render route', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const svg = await res.text();
     expect(svg.startsWith('<svg')).toBe(true);
-    expect(svg).toContain('Web app');
+    // The label's words, however it wraps them in the room the canvas gives it (export-fidelity.md).
+    expect(svg.replace(/<[^>]*>/g, ' ').split(/\s+/)).toEqual(
+      expect.arrayContaining(['Web', 'app']),
+    );
   });
 
   it('draws an empty tab too', async () => {

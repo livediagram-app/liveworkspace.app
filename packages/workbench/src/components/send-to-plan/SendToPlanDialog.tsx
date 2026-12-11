@@ -122,10 +122,16 @@ export function SendToPlanDialog({
   const [existing, setExisting] = useState<PlanSend | null>(() =>
     alreadySent(places, currentSends(), planSendRef),
   );
-  // Connect as tabs (connected-tabs.md "Linked from a Send to"): the source and the plan, once the cards are made.
+  // Add as a connected tab (connected-tabs.md "Linked from a Send to"): the source and the plan, once the cards are made.
   // Never for an answer: it is not a file (ask.md "Sending an answer on").
   const linkable = request.noun !== 'answer';
-  const link = useLinkTabs({ sourceId, targetId: linkable ? (plan?.id ?? null) : null, client });
+  const link = useLinkTabs({
+    sourceId,
+    targetId: linkable ? (plan?.id ?? null) : null,
+    client,
+    enabled: linkable,
+    remember: 'plan',
+  });
 
   useEffect(() => {
     workbench.track('UI', 'Opened', 'SendToPlan');

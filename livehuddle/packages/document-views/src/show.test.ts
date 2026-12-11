@@ -130,7 +130,14 @@ describe('person ids (security)', () => {
   });
 
   it('leaves no top-level field holding an id unaccounted for', () => {
-    const notPeople = new Set(['layerId', 'iconId', 'stickerId', 'imageId']);
+    const notPeople = new Set([
+      'layerId',
+      'iconId',
+      'stickerId',
+      'imageId',
+      // A cut-out's original picture (liveworkspace/docs/specs/011-workbench/remove-background.md).
+      'originalImageId',
+    ]);
     const roots = new Set(PERSON_ID_FIELDS.map((p) => p.split(/[.[{]/)[0]));
     const idLike = Object.values(ELEMENT_FIELD_NAMES)
       .flat()

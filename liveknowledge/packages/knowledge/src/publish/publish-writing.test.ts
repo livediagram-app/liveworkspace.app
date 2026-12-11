@@ -7,6 +7,7 @@ import {
   escapeHtml,
   publishedWriting,
   joinLines,
+  whollyItalic,
   PUBLISHED_DESCRIPTION_MAX,
 } from './publish-writing';
 
@@ -224,6 +225,27 @@ describe('the description', () => {
   it('escapes every character HTML reads', () => {
     expect(escapeHtml(`<a href="x" title='y'>&</a>`)).toBe(
       '&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;&lt;/a&gt;',
+    );
+  });
+});
+
+// publishing.md "A page": a wholly italic first paragraph is a standfirst, and the large initial skips it.
+describe('a standfirst', () => {
+  it('marks a paragraph whose every worded run is italic, and no other', () => {
+    expect(whollyItalic([{ text: 'How code is written here.', i: true }, { text: ' ' }])).toBe(
+      true,
+    );
+    expect(whollyItalic([{ text: 'How ', i: true }, { text: 'code' }])).toBe(false);
+    expect(whollyItalic([{ text: '  ' }])).toBe(false);
+    const { html } = publishedWriting(
+      [
+        p([{ text: 'The conventions code follows.', i: true }]),
+        p([t('Names say what a thing is.')]),
+      ],
+      none,
+    );
+    expect(html).toContain(
+      '<p class="standfirst"><em>The conventions code follows.</em></p><p>Names',
     );
   });
 });

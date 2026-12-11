@@ -11,6 +11,11 @@ import { PlanProvider, type PlanContextValue } from '@/components/plan/PlanConte
 import { ExportTabDialog } from './ExportTabDialog';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const download = vi.fn<(blob: Blob, name: string) => void>();
+vi.mock('@/lib/export-tab', async (orig) => ({
+  ...(await orig<typeof import('@/lib/export-tab')>()),
+  downloadBlob: (blob: Blob, name: string) => download(blob, name),
+}));
 vi.mock('@liveworkspace/workbench/lib/icon-registry', async (orig) => ({
   ...(await orig<typeof import('@liveworkspace/workbench/lib/icon-registry')>()),
   ensureIconCatalogs: vi.fn(async () => {}),
@@ -72,5 +77,21 @@ describe('ExportTabDialog, Plan', () => {
     expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toContain(
       '- T-7 Write the spec (Task)',
     );
+  });
+
+  // docs/specs/020-import-export/export-fidelity.md "CSV files": Excel reads the download as UTF-8; Copy has no mark.
+  it('leads the downloaded CSV with a byte order mark', async () => {
+    render(
+      <PlanProvider value={plan}>
+        <ExportTabDialog tab={{ ...tab, kind: 'board' }} projectName="Doc" onClose={vi.fn()} />
+      </PlanProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /CSV/ }));
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value.startsWith('\uFEFF')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Download .csv' }));
+    await waitFor(() => expect(download).toHaveBeenCalled());
+    const [blob] = download.mock.calls[0]!;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
   });
 });

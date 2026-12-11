@@ -136,6 +136,9 @@ describe('person ids (security)', () => {
       'iconId',
       'stickerId',
       'imageId',
+      // A cut-out's original picture, an image id like imageId
+      // (liveworkspace/docs/specs/011-workbench/remove-background.md).
+      'originalImageId',
       'mindParentId',
       // A flowchart's id (its first step's) and a step's lane (docs/specs/009-elements/flowchart.md).
       'flowchartId',

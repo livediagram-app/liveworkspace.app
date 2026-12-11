@@ -67,8 +67,8 @@ presses Make Cards:
 5. **Removed from the diagram**: when this tab's shapes made cards in this plan before and some of those shapes are
    gone, each such card gets a row, **unticked**, "Move to Trash". Only a ticked row is trashed; nothing is ever
    deleted silently, and a trashed card can be restored from the plan's Trash.
-6. **Connect as tabs** (on unless the two files are already connected): once the cards are made, the diagram and the
-   plan each get a connected tab that opens the other ([Connect as tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#linked-from-a-send-to)).
+6. **Add as a connected tab** (on unless the two files are already connected, with **Both ways** under it): once the
+   cards are made, the diagram gets a connected tab that opens the plan, and with Both ways the plan one back ([Add as a connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#linked-from-a-send-to)).
 7. The foot sums it up ("Make 12 cards, update 3, 8 Blocked By links, 1 left out (a loop)") beside **Make Cards**,
    which reads **Update Cards** when every row updates; with One Card with a Checklist it reads "Make 1 card with a
    checklist of 5" beside **Make Card**, which closes with Send to Plan's toast and **Open Card**.

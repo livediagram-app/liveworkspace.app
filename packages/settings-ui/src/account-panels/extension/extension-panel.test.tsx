@@ -92,7 +92,7 @@ describe('Browser Extension, not installed', () => {
 describe('Browser Extension, installed', () => {
   it('says it is connected, how to find and pin it, and offers no install button', async () => {
     await renderPanel({
-      detect: answer({ installed: true, version: '1.4.0' }),
+      detect: answer({ installed: true, version: '1.4.0', settings: false }),
       browser: 'chromium',
     });
     expect(host.textContent).toContain('Connected: the extension is installed in this browser.');
@@ -123,7 +123,7 @@ describe('Browser Extension, installed', () => {
       browser: 'chromium',
     });
     act(() => root.unmount());
-    await act(async () => reply({ installed: true, version: '1' }));
+    await act(async () => reply({ installed: true, version: '1', settings: true }));
     root = createRoot(host);
     expect(host.textContent).toBe('');
   });
@@ -142,6 +142,7 @@ describe('detectExtension', () => {
     await expect(detectExtension({ runtime: rt })).resolves.toEqual({
       installed: true,
       version: '3.1.0',
+      settings: false,
     });
     expect(rt.sendMessage).toHaveBeenCalledWith(
       EXTENSION_ID,

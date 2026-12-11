@@ -87,6 +87,10 @@ export type EditorContextMenuProps = {
   // clear the picked image back to a placeholder.
   onOpenImagePicker: (elementId: string) => void;
   onRemoveImage: (elementId: string) => void;
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md): absent
+  // where the picture may not change (a Participant, a Viewer, an embed), so their tile is not drawn.
+  onRemoveBackground?: (elementId: string) => void;
+  onRestoreOriginal?: (elementId: string) => void;
   // Edit as Photo (docs/specs/031-photo/photo-pages.md "Making a photo page"): a new photo page
   // started from the image's picture. Present in Pages mode for someone who may add pages.
   onEditAsPhoto?: (imageId: string, at: { x: number; y: number }) => void;

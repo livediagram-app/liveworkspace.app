@@ -40,7 +40,7 @@ import {
 } from '../knowledge/knowledge-schema';
 import { pageAuthorsSchemaStep } from '../knowledge/page-authors';
 import { pageAuthorKindsSchemaStep } from '../knowledge/page-writer';
-import { agentSeenSchemaStep } from '../knowledge/agent-seen';
+import { agentSeenPersonSchemaStep, agentSeenSchemaStep } from '../knowledge/agent-seen';
 import { emailMarksSchemaStep } from '../knowledge/email-marks';
 import { pageAnswersSchemaStep } from '../knowledge/page-answers';
 import { pageApprovalsSchemaStep } from '../knowledge/page-approvals';
@@ -534,6 +534,11 @@ const V50 = publishedEmbedPicturesStep;
 // EXISTS; it starts empty.
 const V51 = pageActivitySchemaStep;
 
+// Step 52: the account each connection's token acts for, so Connected Agents names whose agent it is
+// (knowledge/agent-seen.ts; docs/specs/030-knowledgebase/insights.md "Connected agents", Work Tracker 1697). Asks
+// before its ALTER; runs again harmlessly. No backfill: a row gains it on its token's next call.
+const V52 = agentSeenPersonSchemaStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -578,6 +583,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V49,
   V50,
   V51,
+  V52,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

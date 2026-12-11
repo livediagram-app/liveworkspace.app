@@ -41,6 +41,7 @@ import {
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { useBarFold } from '@liveworkspace/workbench/components/palette/useBarFold';
+import { useKeepStripWidth } from './strip-hold-room';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 
@@ -138,8 +139,10 @@ export function stripRootLayout({
   between?: { clear: number; clearRight: number } | undefined;
   popoverOpen: boolean;
   hidden?: boolean | undefined;
-}): { style: CSSProperties; className: string } {
+}): { style: CSSProperties; className: string; 'data-strip-popover': '' | undefined } {
   return {
+    // Read by the Edit | Walk switch's held place (strip-morph-dom holdPlace), which waits for a popover to close.
+    'data-strip-popover': popoverOpen ? '' : undefined,
     style: {
       ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
       ...(between
@@ -218,6 +221,8 @@ export function ToolbarPalette(props: Props) {
   });
   // On a phone the strip swipes sideways (docs/specs/007-editor/toolbar-layout.md "On a phone").
   const swipe = phoneRow;
+  // Its width as it last showed, read by the avatar strip so Edit can bring this strip in at its x (strip-hold-room).
+  useKeepStripWidth(cardRef, !swipe);
   const barLabels = fittedLabels || swipe;
 
   // Opening the Search starts a new choice: a tile armed to place (its "Click to drop" banner) is let go first.

@@ -5,8 +5,8 @@ import {
   CHROME_BTN_LABELLED,
   CHROME_CLUSTER,
   CHROME_PHONE_HIDDEN_PAIR,
-  ChromeLabel,
 } from '@liveworkspace/workbench/components/chrome/chrome-button';
+import { ChromeSettingsButton } from '@liveworkspace/workbench/components/chrome/ChromeSettingsButton';
 import { TourOfferButton } from '@liveworkspace/workbench/components/tour/TourOfferButton';
 import { SettingsIcon, SearchGlyph } from '@/components/chrome/tab-bar-icons';
 import {
@@ -27,6 +27,7 @@ export function ChromeControls({
   onOpenSearch,
   onOpenSettings,
   settingsLabel = 'Settings',
+  settingsDescription,
   labelled = false,
   appearance = true,
 }: {
@@ -73,10 +74,15 @@ export function ChromeControls({
         items={[search, automations, emailIntake, calendarFeed, roadmap]}
       />
       {onOpenSettings ? (
-        <button type="button" onClick={onOpenSettings} aria-label={settingsLabel} className={BTN}>
+        // An icon alone at every width, named in its hover card (Work Tracker 1674; footer-tools-menu.md).
+        <ChromeSettingsButton
+          onOpen={onOpenSettings}
+          label={settingsLabel}
+          description={settingsDescription}
+          className={BTN}
+        >
           <SettingsIcon />
-          <ChromeLabel show={labelled}>Settings</ChromeLabel>
-        </button>
+        </ChromeSettingsButton>
       ) : null}
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
           Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}

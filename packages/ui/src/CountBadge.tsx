@@ -5,7 +5,8 @@ import { SOLID_BRAND_DARK } from './brand-classes';
 // Explorer page's rows, cards and sidebar and the floating panel's tree
 // show the neutral one beside a folder's name; the Collaborate button and
 // panel show the brand one for their open count (docs/specs/012-collaboration/assigned-actions.md §5), the
-// "something here wants you" tone. `className` is for the caller's spacing and
+// "something here wants you" tone. The amber one is for a count with a fault in it (Tools' Automations count while a
+// rule is paused), dark text on amber-500 in both themes (white on it is 2.1:1). `className` is for the caller's spacing and
 // placement only.
 export function CountBadge({
   count,
@@ -21,7 +22,7 @@ export function CountBadge({
   count?: number;
   children?: ReactNode;
   className?: string;
-  tone?: 'neutral' | 'brand';
+  tone?: 'neutral' | 'brand' | 'amber';
   // Both set, they replace the tone's colours.
   background?: string;
   color?: string;
@@ -34,7 +35,9 @@ export function CountBadge({
     ? 'font-semibold'
     : tone === 'brand'
       ? `bg-brand-700 font-semibold text-white ${SOLID_BRAND_DARK}`
-      : 'bg-slate-200 font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+      : tone === 'amber'
+        ? 'bg-amber-500 font-semibold text-amber-950'
+        : 'bg-slate-200 font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300';
   const box =
     size === 'md'
       ? 'h-[18px] min-w-[18px] px-1.5 text-[11px] tabular-nums'

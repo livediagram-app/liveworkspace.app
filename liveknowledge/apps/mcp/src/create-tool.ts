@@ -5,7 +5,15 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { CREATION_INTENT, type LiveDoc } from '@liveknowledge/api-schema';
 import { mcpCreateDocument } from '@liveknowledge/agent-verbs/mcp';
-import type { Tab } from '@liveknowledge/document';
+import {
+  LABEL_REFUSAL_WORDS,
+  MAX_PAGE_LABELS,
+  applyPageLabelEdit,
+  pageLabelsOf,
+  withTabLabels,
+  type KnowledgeLabel,
+  type Tab,
+} from '@liveknowledge/document';
 import { newPageFromMarkdown } from '@liveknowledge/edit-operations';
 import {
   buildTemplateTabs,
@@ -20,7 +28,12 @@ import { apiJson, clientFor } from './api';
 import { registerTool } from './tool-annotations';
 import { deepLink, errorResult, requireToken, textResult } from './tool-helpers';
 
-type GivenPage = { title: string; markdown?: string | undefined; parent?: string | undefined };
+type GivenPage = {
+  title: string;
+  markdown?: string | undefined;
+  parent?: string | undefined;
+  labels?: readonly string[] | undefined;
+};
 
 const titleKey = (title: string) => title.toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -61,6 +74,38 @@ export function pagesAsTabs(
   return { tabs };
 }
 
+/**
+ * The pages' labels by name (knowledgebase-for-agents.md "Labels for agents"), made with the knowledgebase in its one
+ * request: each name once, ignoring case, the colours in turn as the editor gives them. The tabs carrying them, and
+ * the labels, or an error naming the page and the label.
+ */
+export function pageLabelIdsFor(
+  pages: readonly GivenPage[],
+  tabs: readonly Tab[],
+  newId?: () => string,
+): { tabs: Tab[]; labels: KnowledgeLabel[] } | { error: string } {
+  let labels: KnowledgeLabel[] = [];
+  const out: Tab[] = [];
+  for (const [i, tab] of tabs.entries()) {
+    const names = pages[i]?.labels ?? [];
+    if (names.length === 0) {
+      out.push(tab);
+      continue;
+    }
+    const edit = applyPageLabelEdit(labels, [], { add: names }, newId);
+    if ('refusal' in edit)
+      return {
+        error:
+          edit.refusal === 'page_label_limit'
+            ? `Page "${tab.name}": a page carries at most ${MAX_PAGE_LABELS} labels.`
+            : `Page "${tab.name}": ${edit.name ? `"${edit.name}": ` : ''}${LABEL_REFUSAL_WORDS[edit.refusal]}`,
+      };
+    labels = edit.labels;
+    out.push(withTabLabels(tab, edit.ids));
+  }
+  return { tabs: out, labels };
+}
+
 export function registerCreateTool(server: McpServer, env: Env): void {
   registerTool(server, env, mcpCreateDocument, async (args, extra) => {
     const token = requireToken(extra);
@@ -69,6 +114,7 @@ export function registerCreateTool(server: McpServer, env: Env): void {
         'Send "pages" or "template", not both: a template makes the first page, and create_page adds the rest.',
       );
     let tabs: Tab[];
+    let labels: KnowledgeLabel[] = [];
     if (args.template) {
       const kind = resolveTemplate(args.template);
       if (!kind)
@@ -86,7 +132,10 @@ export function registerCreateTool(server: McpServer, env: Env): void {
       // With no pages named, one empty page titled as the knowledgebase is.
       const built = pagesAsTabs(args.pages ?? [{ title: args.name }]);
       if ('error' in built) return errorResult(built.error);
-      tabs = built.tabs;
+      const labelled = pageLabelIdsFor(args.pages ?? [], built.tabs);
+      if ('error' in labelled) return errorResult(labelled.error);
+      tabs = labelled.tabs;
+      labels = labelled.labels;
     }
     const id = crypto.randomUUID();
     // Tagged as made by AI (docs/specs/013-workspace/folders.md) and filed by its creation intent
@@ -103,13 +152,15 @@ export function registerCreateTool(server: McpServer, env: Env): void {
         ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
         // Its AI Editing from the start, when the person asked (ai-editing.md "Who sets it"): the api keeps it from
         // an Editor's full token and records it in History.
-        ...(args.aiEditing
+        // The pages' labels, made with it (knowledgebase-for-agents.md "Labels for agents").
+        ...(args.aiEditing || labels.length > 0
           ? {
               knowledgeSettings: {
-                aiEditing: args.aiEditing,
-                ...(args.aiEditUnverifies !== undefined
+                ...(args.aiEditing ? { aiEditing: args.aiEditing } : {}),
+                ...(args.aiEditing && args.aiEditUnverifies !== undefined
                   ? { aiEditUnverifies: args.aiEditUnverifies }
                   : {}),
+                ...(labels.length > 0 ? { labels } : {}),
               },
             }
           : {}),
@@ -119,11 +170,15 @@ export function registerCreateTool(server: McpServer, env: Env): void {
       id,
       documentId: id,
       name: created?.name ?? args.name,
-      pages: tabs.map((t) => ({
-        page: t.id,
-        title: t.name,
-        ...(t.parent ? { parent: t.parent } : {}),
-      })),
+      pages: tabs.map((t) => {
+        const names = pageLabelsOf(t.labels, labels).map((l) => l.name);
+        return {
+          page: t.id,
+          title: t.name,
+          ...(t.parent ? { parent: t.parent } : {}),
+          ...(names.length > 0 ? { labels: names } : {}),
+        };
+      }),
       folder: await createdFolderLabel(clientFor(env, token), created, 'create_document'),
       url: deepLink(env, id),
       next: 'create_page adds a page to it; no page is verified until a person verifies it. share_document makes a link for teammates.',

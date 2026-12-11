@@ -331,6 +331,16 @@ export const articles: Article[] = [
     ...APPS,
   },
   {
+    slug: 'page-labels',
+    title: 'Page Labels',
+    description: 'Label pages across the page tree, and filter the tree to the pages of a label.',
+    keywords:
+      'labels label tags tag add label edit labels filter by label labelled colour rename delete page tree filter onboarding team audience agents list_knowledge_labels change_knowledge_labels label_knowledge_page',
+    ...KNOWLEDGEBASE,
+    group: 'Finding Things',
+    ...APPS,
+  },
+  {
     slug: 'ask',
     title: 'Ask',
     description:
@@ -381,7 +391,7 @@ export const articles: Article[] = [
     description:
       "An agent reads, searches and suggests. How far an Editor's agent writes is the Knowledgebase's AI Editing.",
     keywords:
-      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification',
+      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification labels label pages tag tags list_knowledge_labels change_knowledge_labels label_knowledge_page suggest a removal removed from the page',
     ...KNOWLEDGEBASE,
     group: 'Insights',
     ...APPS,
@@ -516,7 +526,7 @@ export const articles: Article[] = [
     description:
       'The tools an AI agent gets from the liveknowledge MCP server, what each returns and which scope it needs.',
     keywords:
-      'mcp tools get_knowledge_context list_knowledge_pages search_knowledge_pages read_knowledge_page create_knowledge_page suggest_knowledge_edit write_knowledge_page move_knowledge_page trash_knowledge_page list_knowledge_page_trash restore_knowledge_page request_knowledge_approval list_knowledge_page_comments change_knowledge_page_comments report_knowledge_gap get_context list_pages search_pages read_page create_page suggest_edit write_page move_page trash_page list_page_trash restore_page request_approval list_page_comments change_page_comments report_gap scopes read suggest write trust fields verified stale delete page trash restore ai editing direct_write',
+      'mcp tools get_knowledge_context list_knowledge_pages search_knowledge_pages read_knowledge_page create_knowledge_page suggest_knowledge_edit write_knowledge_page move_knowledge_page trash_knowledge_page list_knowledge_page_trash restore_knowledge_page request_knowledge_approval list_knowledge_page_comments change_knowledge_page_comments report_knowledge_gap list_knowledge_labels change_knowledge_labels label_knowledge_page get_context list_pages search_pages read_page create_page suggest_edit write_page move_page trash_page list_page_trash restore_page request_approval list_page_comments change_page_comments report_gap list_labels change_labels label_page labels removal scopes read suggest write trust fields verified stale delete page trash restore ai editing direct_write',
     category: 'Developers',
     categorySlug: 'developers',
     ...APPS,

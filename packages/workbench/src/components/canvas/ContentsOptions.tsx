@@ -3,7 +3,8 @@
 // Contents Options (each product's docs/specs/007-editor/pages-mode.md "Contents"): the cog at the foot of the docked
 // Contents, right of Add Page, opening a small menu above it: Collapse Contents (tuck it into its cluster button, for
 // everyone who has Contents) and, where the editor offers it, Stack Pages (the tab's pages one in front with the rest
-// fanned behind, or side by side), an Editor's switch.
+// fanned behind, or side by side), an Editor's switch, named in the editor's word for the tab's pages (livedocuments'
+// Stack Slides in a deck, Stack Cards in flashcards).
 import { useState } from 'react';
 import { lucideLayers, lucidePanelLeftClose, lucideSettings } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Switch, Tooltip } from '@liveworkspace/ui';
@@ -14,7 +15,12 @@ const CogIcon = lucideGlyph(lucideSettings, 16);
 const CollapseIcon = lucideGlyph(lucidePanelLeftClose, 16);
 const StackIcon = lucideGlyph(lucideLayers, 16);
 
-export type ContentsStackOption = { on: boolean; onToggle: () => void };
+export type ContentsStackOption = {
+  on: boolean;
+  onToggle: () => void;
+  // The row's words; absent, Stack Pages.
+  label?: string;
+};
 
 // Square, the height of the foot's Add Page, in its outline; tinted while its menu is open.
 const COG_BUTTON =
@@ -25,7 +31,7 @@ const COG_OPEN =
   'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-400/60 dark:bg-brand-500/20 dark:text-brand-100';
 
 /** The Stack Pages row: a checkable menu item, its switch drawn at the right. Stays open on a press, as a switch. */
-function StackPagesRow({ on, onToggle }: ContentsStackOption) {
+function StackPagesRow({ on, onToggle, label = 'Stack Pages' }: ContentsStackOption) {
   const { itemProps } = useMenuItemProps({ checked: on });
   return (
     <button
@@ -40,7 +46,7 @@ function StackPagesRow({ on, onToggle }: ContentsStackOption) {
       <span className="flex w-5 shrink-0 items-center justify-center text-slate-400 [&_svg]:h-4 [&_svg]:w-4">
         <StackIcon />
       </span>
-      <span className="min-w-0 flex-1">Stack Pages</span>
+      <span className="min-w-0 flex-1">{label}</span>
       <Switch presentational checked={on} size="sm" />
     </button>
   );
@@ -83,7 +89,7 @@ export function ContentsOptions({
         >
           {stack ? (
             <>
-              <StackPagesRow on={stack.on} onToggle={stack.onToggle} />
+              <StackPagesRow {...stack} />
               <MenuGroupSeparator />
             </>
           ) : null}

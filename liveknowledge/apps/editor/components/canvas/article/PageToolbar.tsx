@@ -31,7 +31,7 @@ import {
   TOOLBAR_CONTROL_PRESSED,
 } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 import { useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useWritingBarOnTop, writingBarAcross } from '@/components/page-surface/useWritingBarOnTop';
 import {
   useArticleLinkRequest,
   useArticleCommentRequest,
@@ -164,7 +164,8 @@ export function PageToolbar({
   // The Table menu goes with the caret leaving the table.
   if (open === 'table' && !shown?.selection.inTable) setOpen(null);
 
-  const phone = useIsMobileViewport();
+  // A phone's writing bar, on a phone and on a touch tablet (page-surface.md "The formatting bar").
+  const phone = useWritingBarOnTop();
   // On a phone the bar is up while the caret is in the writing, or while one of its own menus is
   // open (a menu's field takes the caret): with the caret gone it gives the top row back (its menu
   // button, Pages and Share), as there is nowhere off the page to press on a phone.
@@ -173,6 +174,7 @@ export function PageToolbar({
     pageId: dock || phoneIdle ? null : (shown?.pageId ?? null),
     phone,
     topRoomOf,
+    across: writingBarAcross,
   });
   // Send to Plan's words, read as a press on the bar starts: a tap may clear them before its click lands.
   const sendPress = useArticleSendPress(() => shown?.handle.state() ?? null);

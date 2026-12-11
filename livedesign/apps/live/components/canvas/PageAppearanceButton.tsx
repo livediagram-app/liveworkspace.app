@@ -55,12 +55,15 @@ const ROW_EVENT: Partial<Record<AppearanceRow, string>> = {
 };
 
 export function PageAppearanceButton({
+  pageId,
   rows,
   device,
   labelled = false,
   selected = null,
   onPick,
 }: {
+  // Its page, which a tablet's Quick Style row popover finds it by (QuickStyleBar).
+  pageId: string;
   // The Quick Style rows while something on this page is selected (useQuickStylePhoneRows), else null.
   selected?: QuickStylePhoneRows | null;
   // Named beside its icon: a phone's bar while the page on screen has the room.
@@ -78,7 +81,7 @@ export function PageAppearanceButton({
       // The title bar takes no pointer events: the button opts back in, and a press on it is its own, never the
       // canvas's (no marquee, no deselect, no draw).
       className="pointer-events-auto flex items-center"
-      data-page-appearance=""
+      data-page-appearance={pageId}
       onPointerDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
     >

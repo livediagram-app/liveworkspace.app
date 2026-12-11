@@ -98,7 +98,8 @@ describe('suggesting an edit', () => {
   it.each([
     [{ before: BEFORE, after: AFTER }, 'no_reason'],
     [{ reason: 'x'.repeat(501), after: AFTER }, 'reason_too_long'],
-    [{ reason: 'Why.', before: BEFORE }, 'no_change'],
+    [{ reason: 'Why.' }, 'no_change'],
+    [{ reason: 'Why.', after: '   ' }, 'no_change'],
     [{ reason: 'Why.', after: 'x'.repeat(SUGGESTION_MAX_CHARS) }, 'suggestion_too_long'],
     [{ reason: 'Why.', before: 'Deploys go out on Sundays.', after: AFTER }, 'passage_not_found'],
     [{ reason: 'Why.', before: 'Deploys', after: 'Releases' }, 'passage_ambiguous'],
@@ -122,6 +123,70 @@ describe('suggesting an edit', () => {
 
   it('answers 404 for a page the knowledgebase lacks', async () => {
     expect((await suggest('agent-stored', SUGGESTION, 'nope')).status).toBe(404);
+  });
+});
+
+// Removing a passage (knowledgebase-for-agents.md "Removing a passage with suggest_edit", Work Tracker 1680): an empty
+// "after" with "before" suggests the passage go, accepted as exactly that, never emptying a page.
+describe('suggesting a removal', () => {
+  const accept = (id: string) =>
+    kit.call('editor', 'POST', `/api/documents/kb/suggestions/${id}/accept`);
+  const REMOVE = { reason: 'We no longer say when.', before: BEFORE, after: '' };
+
+  it('keeps a removal and changes nothing until it is accepted, then removes exactly that passage', async () => {
+    const page = await markdownOf();
+    const s = await made('agent-stored', REMOVE);
+    expect(s).toMatchObject({ kind: 'remove', before: BEFORE, after: '' });
+    expect(await markdownOf()).toBe(page);
+    expect((await accept(s.id)).status).toBe(200);
+    const after = await markdownOf();
+    expect(after).not.toContain('Tuesdays');
+    expect(after.replace(/\n+/g, '\n')).toBe(page.replace(BEFORE, '').replace(/\n+/g, '\n'));
+    expect(await pending()).toEqual([]);
+  });
+
+  it('removes the last passage of a page', async () => {
+    const page = await markdownOf();
+    const last = page.trim().split('\n').at(-1)!;
+    expect(last).toContain('when one fails.');
+    const s = await made('agent-stored', {
+      reason: 'Rollbacks link moved.',
+      before: last,
+      after: '',
+    });
+    expect((await accept(s.id)).status).toBe(200);
+    const after = await markdownOf();
+    expect(after).not.toContain('when one fails.');
+    expect(after).toContain(BEFORE);
+  });
+
+  it('refuses a removal that would leave a page no writing, when suggested', async () => {
+    for (const [tab, before] of [
+      ['holidays', 'Everyone takes the last week of December off.'],
+      ['rollbacks', 'Roll back a deploy with one command from the release channel.'],
+    ] as const) {
+      const res = await suggest('agent-stored', { reason: 'Gone.', before, after: '' }, tab);
+      expect(res.status).toBe(400);
+      const answer = await res.json<{ error: string; message: string }>();
+      expect(answer.error).toBe('would_empty_page');
+      expect(answer.message).toContain("all of the page's writing");
+    }
+    expect(await pending()).toEqual([]);
+  });
+
+  it('refuses to accept a removal once the page has shrunk to that passage', async () => {
+    const s = await made('agent-stored', REMOVE);
+    const rewrite = await kit.call('agent', 'POST', '/api/documents/kb/tabs/deploys/pages', {
+      article: { markdown: `# When we deploy\n\n${BEFORE}` },
+    });
+    expect(rewrite.status).toBe(200);
+    const res = await accept(s.id);
+    expect(res.status).toBe(409);
+    const answer = await res.json<{ error: string; message: string }>();
+    expect(answer.error).toBe('suggestion_stale');
+    expect(answer.message).toContain('no writing');
+    expect(await markdownOf()).toContain(BEFORE);
+    expect(await pending()).toHaveLength(1);
   });
 });
 

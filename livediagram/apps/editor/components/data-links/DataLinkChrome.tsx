@@ -3,10 +3,14 @@
 // A linked shape's parts on the canvas (docs/specs/009-elements/data-links.md "How it is drawn", "The row card"): the
 // label line inside its bottom edge, the badge pill on its corner, and the row card while it is the one shape
 // selected. Live overlays: an export draws from the document and never shows them.
-import { useEffect, useState } from 'react';
+import { swallowTapClick } from '@liveworkspace/workbench/lib/tap-click';
+import { useEffect, useRef, useState } from 'react';
 import type { ShapeElement } from '@livediagram/document';
 import { HoverCard } from '@livediagram/ui';
-import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
+import {
+  useCanvasZoom,
+  useCanvasZoomSelector,
+} from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { useOptionalSelectionStore } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { useStoreSlice } from '@liveworkspace/workbench/hooks/ui/useStoreSlice';
 import { EMPTY_SELECTION, type SelectionStore } from '@liveworkspace/workbench/lib/selection-store';
@@ -36,13 +40,22 @@ export function useDataLabelShown(element: {
   dataLink?: unknown;
 }): boolean {
   const view = useDataLinkView(element.dataLink ? element.id : null);
-  const zoom = useCanvasZoom();
-  return dataLabelShows(view, element.height, zoom);
+  // Every boxed element asks this, so it follows the zoom through a selector that renders the shape only when the
+  // answer flips at ADORNMENT_MIN_ZOOM: reading the zoom itself rendered every element view on every zoom step
+  // (docs/specs/008-canvas/canvas-performance.md "A pan or zoom moves the canvas, not its elements").
+  const adorned = useCanvasZoomSelector(element.dataLink ? isAdorned : never);
+  return labelShows(view, element.height, adorned);
 }
 
+const isAdorned = (zoom: number): boolean => zoom >= ADORNMENT_MIN_ZOOM;
+const never = (): boolean => false;
+
 function dataLabelShows(view: DataLinkView | undefined, height: number, zoom: number): boolean {
-  if (view?.state !== 'live' || zoom < ADORNMENT_MIN_ZOOM || height < DATA_LABEL_MIN_HEIGHT)
-    return false;
+  return labelShows(view, height, isAdorned(zoom));
+}
+
+function labelShows(view: DataLinkView | undefined, height: number, adorned: boolean): boolean {
+  if (view?.state !== 'live' || !adorned || height < DATA_LABEL_MIN_HEIGHT) return false;
   return !!view.eval.label?.trim();
 }
 
@@ -133,11 +146,33 @@ function SelectedCard({ element, view }: { element: ShapeElement; view: DataLink
   const { actions, cardFor, store, dialogOpen } = useDataLinkMeta();
   const [closed, setClosed] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const shows = useRef(false);
   useEffect(() => {
+    shows.current = alone;
+  }, [alone]);
+  useEffect(() => {
+    let hid = false;
     const down = (e: PointerEvent) => {
-      if (!(e.target as Element | null)?.closest?.('[data-data-link-card]')) setDragging(true);
+      hid = !(e.target as Element | null)?.closest?.('[data-data-link-card]');
+      if (hid) setDragging(true);
     };
-    const up = () => setDragging(false);
+    const up = (e: PointerEvent) => {
+      // A finger's tap on the shape brings the card back as it lifts (a sheet on a phone, which may lie under the
+      // finger): the click the browser sends after the lift must not press one of its rows (data-links.md "The row
+      // card"). A press that began on a control is that control's tap, left alone.
+      if (
+        hid &&
+        shows.current &&
+        e.type === 'pointerup' &&
+        !(e.target as Element | null)?.closest?.(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )
+      ) {
+        swallowTapClick(e);
+      }
+      hid = false;
+      setDragging(false);
+    };
     window.addEventListener('pointerdown', down, true);
     window.addEventListener('pointerup', up, true);
     window.addEventListener('pointercancel', up, true);

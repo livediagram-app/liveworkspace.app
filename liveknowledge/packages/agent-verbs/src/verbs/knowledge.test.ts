@@ -475,6 +475,20 @@ describe('new', () => {
     expect(newPage.text!(out)).toEqual(['+ page "Later" (n) · verification off']);
   });
 
+  it('puts --labels on the new page by name, after making it', async () => {
+    const { ctx, sent } = setup({
+      [`${base}/pages`]: { page: { tab: 'n', title: 'Soup', rev: 1 } },
+      [`${base}/pages/n/labels`]: {
+        page: { id: 'n', title: 'Soup' },
+        labels: ['Dinner', 'Vegan'],
+        made: [],
+      },
+    });
+    const out = await run(newPage, ctx, { doc: DOC_A, title: 'Soup', labels: ' Dinner, ,Vegan ' });
+    expect(sent.map((s) => s.body)).toEqual([{ title: 'Soup' }, { add: ['Dinner', 'Vegan'] }]);
+    expect(newPage.text!(out)).toEqual(['+ page "Soup" (n) · never verified · Dinner, Vegan']);
+  });
+
   it('links back to the item it came from', async () => {
     const { ctx, sent } = setup({
       [`${base}/pages`]: { page: { tab: 'n', title: 'Later', rev: 1 }, sentFrom: 'recorded' },

@@ -89,6 +89,7 @@ footer, the modal guard, the way back).
 | whether the dialog is open | `lib/knowledge-ask/ai-settings-open.ts`  |
 | the session's slices       | `components/ask/useAskSession.ts`        |
 | the dialog and its host    | `components/ask/AiSettingsDialog.tsx`    |
+| its hero header's art      | `components/ask/AiSettingsHeroArt.tsx`   |
 | the key's field            | `components/ask/AiKeyForm.tsx`           |
 | the header button          | `components/ask/AiSettingsButton.tsx`    |
 

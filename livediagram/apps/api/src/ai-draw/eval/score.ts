@@ -5,6 +5,7 @@
 import { AI_DRAW_MAX_TOKENS, AI_DRAW_VIEW_BUDGET, type AiDrawTurn } from '@livediagram/api-schema';
 import { elementFingerprint, type Element, type Tab } from '@livediagram/document';
 import { applyEditOperations, type EditOperation } from '@livediagram/edit-operations';
+import { buildTemplate, isTemplateKind } from '@livediagram/templates';
 import { lintOf } from '../gate';
 import { measureLayout } from '../measure';
 import { planAiDraw, type AiDrawAsker } from '../plan';
@@ -18,6 +19,7 @@ export const EVAL_FAMILIES = [
   'orgchart',
   'lanes',
   'c4',
+  'class',
 ] as const;
 export type EvalFamily = (typeof EVAL_FAMILIES)[number];
 
@@ -27,7 +29,8 @@ export type EvalCase = {
   family: EvalFamily;
   kind: 'create' | 'edit';
   prompt: string;
-  /** The starting tab: `empty`, `frame` (one empty frame, selected), or an earlier case's result. */
+  /** The starting tab: `empty`, `frame` (one empty frame, selected), `template:<kind>` (templateTab), or an earlier
+   *  case's result. */
   from: string;
   selection?: string[];
   turns?: AiDrawTurn[];
@@ -96,10 +99,23 @@ export function recordedAsker(answers: readonly string[]): AiDrawAsker {
   return async () => answers[n++] ?? null;
 }
 
+/** A template as a person starts from it, built at a fixed centre, each id renamed `<kind>-<n>` in order so the outline's
+ *  refs, and the recorded answers that name them, are the same on every run. */
+export function templateTab(kind: string): Tab {
+  if (!isTemplateKind(kind)) throw new Error(`no template ${kind}`);
+  const elements = buildTemplate(kind, 800, 600);
+  let json = JSON.stringify(elements);
+  for (const [i, el] of elements.entries()) json = json.replaceAll(el.id, `${kind}-${i + 1}`);
+  return { id: 'eval', name: 'Eval', elements: JSON.parse(json) as Element[] };
+}
+
+const TEMPLATE_FROM = 'template:';
+
 /** The starting tab a case names. */
 export function startOf(c: EvalCase, results: ReadonlyMap<string, Tab>): Tab {
   if (c.from === 'empty') return EMPTY_TAB;
   if (c.from === 'frame') return FRAME_TAB;
+  if (c.from.startsWith(TEMPLATE_FROM)) return templateTab(c.from.slice(TEMPLATE_FROM.length));
   const tab = results.get(c.from);
   if (!tab)
     throw new Error(`eval case ${c.id} starts from ${c.from}, which has no result before it`);

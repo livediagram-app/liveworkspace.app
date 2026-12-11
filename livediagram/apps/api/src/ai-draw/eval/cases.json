@@ -1,5 +1,5 @@
 {
-  "recordedBy": "Hand-written stand-in answers (Claude Opus 5.5, while building Draw with AI; Work Tracker 1635). Re-record against a real model with `pnpm --filter @livediagram/api ai-draw:record`.",
+  "recordedBy": "Hand-written stand-in answers (Claude Opus 5.5, while building Draw with AI; Work Tracker 1635). Re-record against a real model with `pnpm --filter @livediagram/api ai-draw:record`. The class family (Work Tracker 1682) is hand-written the same way.",
   "recordedAt": "2026-12-09",
   "cases": [
     {
@@ -495,6 +495,66 @@
       "from": "arch-serverless",
       "answers": [
         "{\"reply\": \"I drew the back office as its own diagram beside the backend.\", \"summary\": \"Draw admin back office\", \"graph\": {\"style\": \"flow\", \"nodes\": [{\"id\": \"admin\", \"label\": \"Admin\", \"shape\": \"actor\"}, {\"id\": \"panel\", \"label\": \"Admin panel\"}, {\"id\": \"reports\", \"label\": \"Reports DB\", \"shape\": \"cylinder\"}], \"edges\": [{\"from\": \"admin\", \"to\": \"panel\"}, {\"from\": \"panel\", \"to\": \"reports\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "class-library",
+      "family": "class",
+      "kind": "create",
+      "prompt": "UML class diagram for a library lending system",
+      "from": "empty",
+      "answers": [
+        "{\"reply\": \"I drew the library's classes: members borrow copies of books through loans, with a loan status enumeration.\", \"summary\": \"Draw library class diagram\", \"title\": \"Library Lending Classes\", \"graph\": {\"style\": \"flow\", \"direction\": \"down\", \"nodes\": [{\"id\": \"member\", \"label\": \"Member\", \"shape\": \"entity\", \"fields\": [{\"name\": \"- id\", \"type\": \"UUID\"}, {\"name\": \"- name\", \"type\": \"String\"}, {\"name\": \"+ borrow(copy)\", \"type\": \"Loan\"}]}, {\"id\": \"loan\", \"label\": \"Loan\", \"shape\": \"entity\", \"fields\": [{\"name\": \"- dueOn\", \"type\": \"Date\"}, {\"name\": \"- status\", \"type\": \"LoanStatus\"}, {\"name\": \"+ renew()\", \"type\": \"void\"}]}, {\"id\": \"copy\", \"label\": \"Copy\", \"shape\": \"entity\", \"fields\": [{\"name\": \"- barcode\", \"type\": \"String\"}, {\"name\": \"+ isAvailable()\", \"type\": \"Boolean\"}]}, {\"id\": \"book\", \"label\": \"Book\", \"shape\": \"entity\", \"fields\": [{\"name\": \"- isbn\", \"type\": \"String\"}, {\"name\": \"- title\", \"type\": \"String\"}]}, {\"id\": \"status\", \"label\": \"«enumeration» LoanStatus\", \"shape\": \"entity\", \"fields\": [{\"name\": \"ACTIVE\"}, {\"name\": \"RETURNED\"}, {\"name\": \"OVERDUE\"}]}], \"edges\": [{\"from\": \"member\", \"to\": \"loan\", \"label\": \"takes · 1 : 0..*\"}, {\"from\": \"loan\", \"to\": \"copy\", \"label\": \"of · 0..* : 1\"}, {\"from\": \"copy\", \"to\": \"book\", \"label\": \"copy of · 1..* : 1\"}, {\"from\": \"loan\", \"to\": \"status\", \"label\": \"«use» status\", \"line\": \"dashed\"}]}, \"ops\": null}"
+      ]
+    },
+    {
+      "id": "class-library-fine",
+      "family": "class",
+      "kind": "edit",
+      "prompt": "Add a Fine class for overdue loans",
+      "from": "class-library",
+      "answers": [
+        "{\"reply\": \"I added a Fine class with its amount and paid flag, charged on a loan.\", \"summary\": \"Add Fine class\", \"title\": null, \"graph\": null, \"ops\": \"add entity id=fine label=\\\"Fine\\\" entityFields=[{\\\"name\\\":\\\"- amount\\\",\\\"type\\\":\\\"Money\\\"},{\\\"name\\\":\\\"- paid\\\",\\\"type\\\":\\\"Boolean\\\"},{\\\"name\\\":\\\"+ pay()\\\",\\\"type\\\":\\\"void\\\"}] right-of:loan\\nconnect loan -> fine label=\\\"charges · 1 : 0..1\\\"\"}"
+      ]
+    },
+    {
+      "id": "uml-prefs-table",
+      "family": "class",
+      "kind": "edit",
+      "prompt": "Add a new table for Customer Notification Preferences",
+      "from": "template:uml-class",
+      "answers": [
+        "{\"reply\": \"I added a CustomerNotificationPreferences class with its channels and quiet hours, owned by Customer.\", \"summary\": \"Add notification preferences class\", \"title\": null, \"graph\": null, \"ops\": \"add entity id=notification-prefs label=\\\"CustomerNotificationPreferences\\\" entityFields=[{\\\"name\\\":\\\"- emailEnabled\\\",\\\"type\\\":\\\"Boolean\\\"},{\\\"name\\\":\\\"- smsEnabled\\\",\\\"type\\\":\\\"Boolean\\\"},{\\\"name\\\":\\\"- pushEnabled\\\",\\\"type\\\":\\\"Boolean\\\"},{\\\"name\\\":\\\"- quietHours\\\",\\\"type\\\":\\\"TimeRange\\\"},{\\\"name\\\":\\\"+ allows(channel)\\\",\\\"type\\\":\\\"Boolean\\\"}] right-of:\\\"Customer\\\"\\nconnect \\\"Customer\\\" -> notification-prefs label=\\\"has · 1 : 1\\\"\"}"
+      ]
+    },
+    {
+      "id": "uml-prefs-store",
+      "family": "class",
+      "kind": "edit",
+      "prompt": "I need a table for storing customer notification preferences in this diagram",
+      "from": "template:uml-class",
+      "answers": [
+        "{\"reply\": \"I added a NotificationPreferences class beside Customer to store each customer's notification settings.\", \"summary\": \"Add notification preferences\", \"title\": null, \"graph\": null, \"ops\": \"add entity label=\\\"NotificationPreferences\\\" entityFields=[{\\\"name\\\":\\\"- id\\\",\\\"type\\\":\\\"UUID\\\"},{\\\"name\\\":\\\"- channels\\\",\\\"type\\\":\\\"Set<Channel>\\\"},{\\\"name\\\":\\\"- marketingOptIn\\\",\\\"type\\\":\\\"Boolean\\\"},{\\\"name\\\":\\\"+ update(prefs)\\\",\\\"type\\\":\\\"void\\\"}] below:\\\"Customer\\\"\\nconnect \\\"Customer\\\" -> \\\"NotificationPreferences\\\" label=\\\"stores · 1 : 1\\\"\"}"
+      ]
+    },
+    {
+      "id": "uml-channel-enum",
+      "family": "class",
+      "kind": "edit",
+      "prompt": "Add an enumeration of notification channels that Customer uses",
+      "from": "template:uml-class",
+      "answers": [
+        "{\"reply\": \"I added a NotificationChannel enumeration that Customer uses.\", \"summary\": \"Add NotificationChannel enumeration\", \"title\": null, \"graph\": null, \"ops\": \"add entity id=channel label=\\\"«enumeration» NotificationChannel\\\" entityFields=[{\\\"name\\\":\\\"EMAIL\\\"},{\\\"name\\\":\\\"SMS\\\"},{\\\"name\\\":\\\"PUSH\\\"}] right-of:\\\"Customer\\\"\\nconnect \\\"Customer\\\" -> channel label=\\\"«use» channel\\\" border=dashed\"}"
+      ]
+    },
+    {
+      "id": "er-prefs-table",
+      "family": "class",
+      "kind": "edit",
+      "prompt": "Add a table for customer notification preferences",
+      "from": "template:er-diagram",
+      "answers": [
+        "{\"reply\": \"I added a notification_preferences table keyed to customers.\", \"summary\": \"Add notification_preferences table\", \"title\": null, \"graph\": null, \"ops\": \"add entity id=notification-preferences label=\\\"notification_preferences\\\" entityFields=[{\\\"name\\\":\\\"customer_id\\\",\\\"type\\\":\\\"uuid\\\",\\\"key\\\":\\\"pk-fk\\\"},{\\\"name\\\":\\\"email_enabled\\\",\\\"type\\\":\\\"boolean\\\"},{\\\"name\\\":\\\"sms_enabled\\\",\\\"type\\\":\\\"boolean\\\"},{\\\"name\\\":\\\"push_enabled\\\",\\\"type\\\":\\\"boolean\\\"},{\\\"name\\\":\\\"updated_at\\\",\\\"type\\\":\\\"timestamptz\\\"}] left-of:\\\"customers\\\"\\nconnect \\\"customers\\\" -> notification-preferences label=\\\"sets\\\"\"}"
       ]
     }
   ]

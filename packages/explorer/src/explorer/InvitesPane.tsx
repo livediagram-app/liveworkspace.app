@@ -98,7 +98,7 @@ export function InvitesPane() {
           description="Check your connection and try again."
         >
           <Button size="sm" onClick={retryMyTeams}>
-            Try again
+            Try Again
           </Button>
         </EmptyState>
       ) : invites === null ? (

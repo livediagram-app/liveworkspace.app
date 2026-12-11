@@ -317,6 +317,16 @@ describe('what the picker lists', () => {
     });
   });
 
+  it("carries each page's own icon, and none for a page without one", () => {
+    const withIcons = [
+      { id: 'r', name: 'Runbook', icon: { emoji: '🚀' } },
+      { id: 'd', name: 'Deploys', icon: { iconId: 'rocket' } },
+      { id: 'n', name: 'Notes' },
+    ];
+    const items = pagePickItems(withIcons, '', { canCreate: false });
+    expect(items.map((i) => i.pageIcon)).toEqual(['e:🚀', 'i:rocket', undefined]);
+  });
+
   it('offers Create Page at the foot with the typed title, to whoever may add pages', () => {
     const items = pagePickItems(pages, ' Runbooks ', { canCreate: true });
     expect(items.at(-1)).toMatchObject({

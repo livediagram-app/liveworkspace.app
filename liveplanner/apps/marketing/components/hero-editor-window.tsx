@@ -52,6 +52,7 @@ const TAB_ACTIVE =
 // The scene group is keyed on `playing` so its build animation restarts each
 // time the window reaches centre; off-centre it gets .hero-static (settled).
 export function EditorWindow({
+  label,
   title,
   tabs,
   project: liveDoc,
@@ -64,6 +65,8 @@ export function EditorWindow({
   overlay,
   canvasClassName = 'h-[460px] sm:h-[360px]',
 }: {
+  // What the window shows, in a line: its text alternative (BrowserWindow).
+  label: string;
   title: string;
   tabs: TabDef[];
   project: ReactNode;
@@ -87,7 +90,7 @@ export function EditorWindow({
   canvasClassName?: string;
 }) {
   return (
-    <BrowserWindow address={workAddress('liveplanner.app', 'project', title)}>
+    <BrowserWindow address={workAddress('liveplanner.app', 'project', title)} label={label}>
       <div className="@container/window relative overflow-hidden">
         {/* The fade. While playing it lifts from light grey over the first
             beat and drops back to it over the last second, timed to the 22s cycle,

@@ -225,5 +225,16 @@ describe('toastPlacement', () => {
         }),
       ).toEqual({ bottom: 900 - 790 + TOAST_FLOOR_GAP_PX, left: 320 + TOAST_EDGE_PX, right: null });
     });
+
+    it("stands 16px in from the screen's left when the column runs off it (a wide page on a sideways phone)", () => {
+      const placed = toastPlacement({
+        viewportWidth: 844,
+        viewportHeight: 390,
+        floors: [],
+        sides: [rect(652, 322, 168, 44)],
+        start: rect(-28, 56, 900, 900),
+      });
+      expect(placed.left).toBe(TOAST_EDGE_PX);
+    });
   });
 });

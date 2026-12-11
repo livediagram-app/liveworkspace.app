@@ -172,6 +172,8 @@ export function useCanvasToolPanels({
     latestDeck.set({ slideDeck, tabSummaries, activeTabId, readOnly });
   }, [latestDeck, slideDeck, tabSummaries, activeTabId, readOnly]);
   const deckOffered = !!slideDeck && !isMobile;
+  // The deck's slides on its icon (footer-tools-menu.md "Marks on an icon"): the row republishes only when it changes.
+  const slideCount = slideDeck?.deck.slides.length ?? 0;
   const deckRows = useMemo<ChromeToolsItem[]>(
     () =>
       deckOffered
@@ -184,12 +186,13 @@ export function useCanvasToolPanels({
               label: 'Slide Deck',
               description: 'Build slides from the canvas and present them.',
               icon: <SlideDeckIcon />,
+              count: { value: slideCount, one: 'slide', many: 'slides' },
               onSelect: () => {},
               view: () => <SlideDeckToolsView latest={latestDeck} />,
             },
           ]
         : [],
-    [deckOffered, latestDeck],
+    [deckOffered, slideCount, latestDeck],
   );
   usePublishToolsItems('slide-deck', deckRows);
   const slideDeckEl = null;

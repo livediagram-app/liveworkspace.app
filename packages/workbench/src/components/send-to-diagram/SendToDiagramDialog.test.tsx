@@ -381,7 +381,7 @@ describe('SendToDiagramDialog', () => {
   });
 });
 
-// Connect as tabs (connected-tabs.md "Linked from a Send to").
+// Add as a connected tab (connected-tabs.md "Linked from a Send to").
 describe('what the send made, for the place to embed (Work Tracker 1619)', () => {
   it('tells the place a new diagram, whole, once it is drawn', async () => {
     const onSent = vi.fn();
@@ -432,7 +432,7 @@ describe('what the send made, for the place to embed (Work Tracker 1619)', () =>
 describe('connect as tabs', () => {
   it('links the source with the new diagram once it is made, naming the diagram it will be', async () => {
     const { linkedTabs, linkTabs, onClose } = setup();
-    const row = screen.getByRole('switch', { name: 'Connect as tabs' });
+    const row = screen.getByRole('switch', { name: 'Add as a connected tab' });
     expect(row.getAttribute('aria-checked')).toBe('true');
     expect(row.textContent).toContain('Handbook and Onboarding diagram each get a tab');
     // A diagram still to be made needs no read.
@@ -457,7 +457,7 @@ describe('connect as tabs', () => {
   it('is not offered for a tab sent into the source itself', async () => {
     const { linkedTabs } = setup({ earlier: { ...SEND, diagram: { id: 'kb', title: 'Self' } } });
     await screen.findByRole('radio', { name: /Update/ });
-    expect(screen.queryByRole('switch', { name: 'Connect as tabs' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Add as a connected tab' })).toBeNull();
     expect(linkedTabs).not.toHaveBeenCalled();
   });
 });

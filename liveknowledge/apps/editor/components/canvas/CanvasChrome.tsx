@@ -23,6 +23,7 @@ const NameTray = dynamic(
 
 import { ToolbarPalette } from '@/components/palette/ToolbarPalette';
 import { PageFormattingBar } from '@/components/page-surface/PageFormattingBar';
+import { useWritingBarOnTop } from '@/components/page-surface/useWritingBarOnTop';
 import { KnowledgeTopRow } from '@/components/chrome/KnowledgeTopRow';
 import { useTopRowShown } from '@/components/chrome/useTopRowShown';
 import { useDrawingZoneEditing } from '@/lib/page-surface/drawing-zone-store';
@@ -137,6 +138,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
   // --- Corner docking (docs/specs/007-editor/panel-docking.md) — see useCornerDocking. ---
   const { isMobile, dock, dockLayerRef, cornerRefs, dockingActive, panelWiringFor } =
     useCornerDocking({ zenMode: zenMode === true });
+  // The formatting controls are the phone's writing bar on a touch screen (page-surface.md "The formatting bar").
+  const writingBarOnTop = useWritingBarOnTop();
   // Alignment guides while a palette tile is being dragged in (docs/specs/010-palette/palette-drag-ghost.md):
   // the same faint lines a move shows, BEFORE the element exists. The hook
   // also publishes the snap the ghost + drop read, so all three agree.
@@ -392,6 +395,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
           {/* Read mode's left is who made the page; the formatting controls are edit mode's. */}
           {!readOnly && !isMobile && pageEditing ? (
             <PageFormattingBar
+              // On a touch tablet the formatting controls are the phone's writing bar: the row keeps Undo and Redo.
+              controls={!writingBarOnTop}
               canUndo={canUndo === true}
               canRedo={canRedo === true}
               onUndo={onUndo}

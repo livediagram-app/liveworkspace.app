@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { guestName } from '@liveknowledge/knowledge';
+import { draftWriterName } from '@/lib/page-edit/page-edit-text';
 import {
   draftDiffers,
   draftOf,
@@ -96,9 +96,7 @@ export function useEditorPageEditing({
             tabId,
             writer: {
               // A guest's stamp says so: "Bright Marlin (Guest)" (owner 2026-11-21).
-              by: accountUserId
-                ? selfParticipant.name.trim() || 'Guest'
-                : guestName(selfParticipant.name),
+              by: draftWriterName(!!accountUserId, selfParticipant.name),
               now: () => Date.now(),
             },
           };

@@ -112,6 +112,10 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
 - `align`: left (default), centre, right, justify; on paragraphs and list items.
+- **Direction**: each paragraph and list item reads its direction from its own first strong letter (`dir="auto"`),
+  so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
+  default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
+  and a quote's bar move to its right. Centre, right and justify stay as chosen. Code blocks stay left to right.
 - A run of list items sits a quarter line apart, and its last item keeps a paragraph's space after it, so the
   writing after a list stands as clear of it as the writing before it (on the canvas and in Word).
 - `lang`: the language a Markdown fence names (` ```js `), its first word: 1 to 32 letters, digits or `_ + # . -`.
@@ -347,10 +351,26 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   after it stretches the selection rather than panning. Selected writing keeps the phone's Copy
   and Paste callout.
   A second finger hands the view to the pinch.
-  The writing taking the caret frames its page for writing: its text column across the screen,
-  the margins off it, so the text reads at a usable size; the view glides there as a page framed
-  from its label does (at once under reduced motion). The panel opens as a bottom sheet as on
-  any page.
+  **The writing zoom.** On a touch screen (a phone, or a touch tablet such as a 768 px iPad), the writing taking the
+  caret zooms its page in for writing, so the words being written read at least 16 px on the screen, as a phone's
+  browser zooms into a small field: the zoom is the larger of the text column across the screen (32 px clear each
+  side) and the zoom at which the body text (the article's Text Size) draws 16 px, never under the page's fit. Where
+  the column fits across at that zoom (a tablet, a narrow-margin page) it sits in the middle; where it does not (an A4
+  or a card on a phone), the column's start sits 16 px in from the screen's side and the page runs off the other:
+  the left side for a left-to-right paragraph, the right side for a right-to-left one (Arabic, Hebrew, "Direction"),
+  so the line's first words are the ones on screen; and the caret stays in sight as it is written on (it pans the
+  least it must, "The caret stays in sight"). When the writing carries the caret onto another page (typing past a
+  page's foot, an arrow key across the break), that page is framed for writing the same way, its column's start
+  16 px in, rather than panned the least to it, which left the new page's column half off the screen. The tap's
+  line sits where it was framed: the page's top 104 px down (`READING_TOP_ROOM`), unless that leaves the caret's line
+  lower than a third of the way down the screen (where a phone's keyboard would cover it), when the caret's line sits
+  there instead. The view glides there as a page framed from its label does (at once under reduced motion). A
+  finger's drag pans the zoomed page to read along a line; a pinch zooms as ever.
+  **Back to the page** once the writing is left: when the caret leaves the writing and nothing else takes it (focus
+  on nothing or on the canvas, not a menu, a sheet, a dialog or another field; a moment's grace, 300 ms, as the caret
+  hops between the writing and the bar's buttons), the view glides back to the page seen whole, its fit, so the page
+  fits the screen whenever nobody is writing. A desktop (a fine pointer, no touch) never zooms for writing: its page
+  stays as it was framed. On a phone the panel opens as a bottom sheet as on any page.
 - **Framing an article page** (a press on its label, the page navigator, a new article): the
   page seen whole, as an infographic page is.
 
@@ -629,11 +649,12 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
 
 ## Article style
 
-Set from **Style** and **Text** in the page's title bar, beside its cog, each opening a popover
-anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts and
-Background do; **Background** sits beside them (`PageArticleButtons`, `PageBackgroundButton`). The
-cog's panel keeps only **Page** (size and orientation) and the page's actions, so the title bar
-carries what is changed often and the cog what is set once. The page toolbar's **Style** command
+Set from **Style** and **Text** in the page's title bar (`PageArticleButtons`), each opening a popover
+anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts does. There is no
+Background button: a page's background is Tab Style's **Page Design** (**Design** at the foot of Contents, or the Tab
+Style row that leads **Style**), since 2026-11-25. Page Settings (Contents' ⋯ menu) keeps only **Page** (size and
+orientation) and the page's actions, so the title bar carries what is changed often and Page Settings what is set
+once. The page toolbar's **Style** command
 opens the Style popover of the page it is on. A locked page shows none of the three. **Style** holds Looks, Accent, Headings in the
 Accent, Margins, Page Numbers and Header and Footer; **Text** holds Fonts, then Text Size, Line Spacing, Paragraph
 Spacing and Lines Under Text (under **Size and Spacing**). Every change is one edit, previewed on the page while

@@ -23,6 +23,8 @@ export function accountNameCookieFor(hint: string): string {
 type NamedUser = {
   givenName?: string | null;
   name?: string | null;
+  // The display name the person chose (the ID token's `display_name`): the avatar is drawn from it first.
+  displayName?: string | null;
   email?: string | null;
   // The profile's presence colour (the ID token's `presence_color`), null for Automatic.
   color?: string | null;
@@ -45,10 +47,11 @@ export function accountFullNameCookieFor(nameCookie: string): string {
   return `${nameCookie}_full`;
 }
 
-/** The account's full name, when it has one the header name doesn't already give (a header shows the given name),
- *  so an avatar can take the first and last names' first letters. Null otherwise. */
+/** The name the avatar is drawn from (liveworkspace/docs/specs/003-accounts/accounts.md "The avatar's name"): the
+ *  display name the person chose, else the account's full name, when the header name doesn't already give it (a
+ *  header shows the given name), so an avatar can take the first and last names' first letters. Null otherwise. */
 export function accountFullNameOf(user: NamedUser | null | undefined): string | null {
-  const full = text(user?.name);
+  const full = text(user?.displayName) ?? text(user?.name);
   if (!full || full === accountNameOf(user)) return null;
   return Array.from(full).slice(0, ACCOUNT_NAME_MAX_LENGTH).join('');
 }

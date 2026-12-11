@@ -20,7 +20,7 @@
 // kept R2 id still renders while online; a kept data URI renders anywhere).
 
 import {
-  elementsImageIds,
+  elementsHeldImageIds,
   pageImageIds,
   withMappedImageId,
   withPageImageIds,
@@ -34,11 +34,12 @@ export function isDataImageId(imageId: string | null | undefined): boolean {
 }
 
 // Every picture a tab names: its image elements' and its pages' backgrounds
-// (docs/specs/007-editor/pages-mode.md "Image backgrounds").
+// (docs/specs/007-editor/pages-mode.md "Image backgrounds"), and the originals cut-outs were made from
+// (liveworkspace/docs/specs/011-workbench/remove-background.md), so an offline copy can still Restore Original.
 export function tabImageIds(tab: Tab): string[] {
   const ids = new Set<string>(pageImageIds(tab.pages));
-  // An image's picture and a quote's photo (docs/specs/009-elements/quote.md).
-  for (const id of elementsImageIds(tab.elements)) ids.add(id);
+  // An image's picture and a quote's photo (docs/specs/009-elements/quote.md), then the originals.
+  for (const id of elementsHeldImageIds(tab.elements)) ids.add(id);
   return [...ids];
 }
 

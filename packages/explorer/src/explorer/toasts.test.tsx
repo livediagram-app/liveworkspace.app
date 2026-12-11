@@ -127,7 +127,7 @@ describe('deleting the folder on screen', () => {
     });
     expect(
       afterFolderDelete({ kind: 'team', id: 'T1', folderId: 't' }, byId, byId.get('t')!),
-    ).toEqual({ kind: 'team', id: 'T1' });
+    ).toEqual({ kind: 'team', id: 'T1', tab: 'files' });
     expect(afterFolderDelete({ kind: 'folder', id: 'a' }, byId, byId.get('b')!)).toBeNull();
     expect(afterFolderDelete({ kind: 'recent' }, byId, byId.get('a')!)).toBeNull();
   });

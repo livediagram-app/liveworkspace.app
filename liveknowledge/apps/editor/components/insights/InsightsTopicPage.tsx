@@ -15,6 +15,8 @@ import { agentSample } from '@/lib/knowledge-ask/overview-words';
 import { AgentsSection } from './AgentsSection';
 import { AttentionTiles } from './FigureTiles';
 import { AgentSampleCard, ContextSection, HealthSection } from './HealthAndContext';
+import { BestHealthCard } from './BestHealthCard';
+import { MostFollowedCard, MostLikedCard } from './PageFavourCards';
 import type { DashboardActions } from './InsightsDashboard';
 import { MostReadCard } from './MostReadCard';
 import { ATTENTION_PAGE_CAP, NeedsAttention } from './NeedsAttention';
@@ -124,6 +126,8 @@ function TopicCards({
           onAccept={actions.accept}
           onDismissSuggestion={actions.dismissSuggestion}
           onOpenAiSettings={actions.openAiSettings}
+          onOpenComment={actions.openComment}
+          onOpenApproval={actions.openApproval}
         />
       </>
     );
@@ -144,16 +148,25 @@ function TopicCards({
           />
         }
         right={
-          // Absent from an older api: not drawn.
-          overview.notRead ? (
-            <NotReadCard
-              pages={overview.notRead.pages}
-              total={overview.notRead.total}
-              days={overview.notRead.days ?? NOT_READ_DAYS}
-              now={now}
-              onOpenPage={actions.openPage}
-            />
-          ) : null
+          // Each absent from an older api: not drawn.
+          <>
+            {overview.bestHealth ? (
+              <BestHealthCard
+                pages={overview.bestHealth}
+                total={overview.health.total}
+                onOpenPage={actions.openPage}
+              />
+            ) : null}
+            {overview.notRead ? (
+              <NotReadCard
+                pages={overview.notRead.pages}
+                total={overview.notRead.total}
+                days={overview.notRead.days ?? NOT_READ_DAYS}
+                now={now}
+                onOpenPage={actions.openPage}
+              />
+            ) : null}
+          </>
         }
       />
     );
@@ -163,18 +176,31 @@ function TopicCards({
         <ReadsTrendCard days={overview.reads.days} week={dashboardFigures(overview).readsWeek} />
         <Columns
           left={
-            <MostReadCard
-              pages={overview.reads.mostRead}
-              onOpenPage={actions.openPage}
-              history={overview.history}
-              onPeriod={actions.setPeriod}
-            />
+            <>
+              <MostReadCard
+                pages={overview.reads.mostRead}
+                onOpenPage={actions.openPage}
+                history={overview.history}
+                onPeriod={actions.setPeriod}
+              />
+              {/* Each absent from an older api: not drawn. */}
+              {overview.mostFollowed ? (
+                <MostFollowedCard pages={overview.mostFollowed} onOpenPage={actions.openPage} />
+              ) : null}
+            </>
           }
           right={
-            // Absent from an older api: not drawn.
-            overview.requiredReading ? (
-              <RequiredReadingCard pages={overview.requiredReading} onOpenPage={actions.openPage} />
-            ) : null
+            <>
+              {overview.mostLiked ? (
+                <MostLikedCard pages={overview.mostLiked} onOpenPage={actions.openPage} />
+              ) : null}
+              {overview.requiredReading ? (
+                <RequiredReadingCard
+                  pages={overview.requiredReading}
+                  onOpenPage={actions.openPage}
+                />
+              ) : null}
+            </>
           }
         />
       </>

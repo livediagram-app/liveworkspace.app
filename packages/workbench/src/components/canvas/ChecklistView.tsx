@@ -46,7 +46,9 @@ export function ChecklistView({
                 e.stopPropagation();
                 if (editable) onToggle?.(element.id, index);
               }}
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded border transition enabled:cursor-pointer"
+              // The box takes a press a little round it too (8 px either side, the row's full height), so a finger
+              // on a phone needs no exact hit (checklist.md, as liveplanner's sheet checkboxes reach).
+              className="relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition before:absolute before:-inset-x-2 before:-inset-y-1 before:content-[''] enabled:cursor-pointer"
               style={{
                 borderColor: accent,
                 backgroundColor: item.done ? accent : 'transparent',

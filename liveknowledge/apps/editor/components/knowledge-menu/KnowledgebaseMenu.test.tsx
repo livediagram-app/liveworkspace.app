@@ -99,6 +99,17 @@ describe('the knowledgebase’s menu', () => {
     expect(within(screen.getByRole('menu')).getByText('Engineering')).toBeTruthy();
   });
 
+  // Work Tracker 1692: a card over the name covered the sidebar and said nothing the name and its chevron do not.
+  it('carries no hover card or tooltip on the name', () => {
+    open();
+    expect(button().hasAttribute('aria-describedby')).toBe(false);
+    fireEvent.pointerEnter(button(), { pointerType: 'mouse' });
+    fireEvent.mouseEnter(button());
+    fireEvent.focus(button());
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(screen.queryByText('Rename, style, import, export and more.')).toBeNull();
+  });
+
   it('holds an Editor’s rows in order, Delete last under a separator', () => {
     open();
     fireEvent.click(button());

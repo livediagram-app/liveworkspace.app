@@ -17,6 +17,7 @@ import {
 } from '@liveknowledge/document';
 import { AI_EDITING_VALUES } from '../knowledge/ai-editing';
 import { REVIEW_PERIODS } from '../knowledge/trust';
+import { labelNamesInput, pageLabelNames } from './label-schema';
 
 /** The most one suggestion holds (the api's SUGGESTION_MAX_CHARS). */
 export const SUGGEST_MAX_CHARS = 20_000;
@@ -464,6 +465,7 @@ export const createPageShape = {
   parent: page
     .optional()
     .describe('The page to put it under: its id or title. Absent: the top level.'),
+  labels: labelNamesInput,
   sentFrom,
 };
 export const createPageOutput = {
@@ -476,6 +478,7 @@ export const createPageOutput = {
         'where the knowledgebase does not verify pages.',
     ),
   direct_write: directWrite,
+  labels: pageLabelNames,
   sentFrom: sentFromAnswer,
   url,
   next,
@@ -493,10 +496,10 @@ export const suggestEditShape = {
     ),
   new_text: z
     .string()
-    .min(1)
     .max(SUGGEST_MAX_CHARS)
     .describe(
-      'The Markdown to put in place of old_text, or to add at the end of the page when old_text is left out.',
+      'The Markdown to put in place of old_text, or to add at the end of the page when old_text is left out. ' +
+        'Empty ("") with old_text suggests removing that passage; it cannot be empty without old_text.',
     ),
   old_text: z
     .string()
@@ -504,16 +507,16 @@ export const suggestEditShape = {
     .max(SUGGEST_MAX_CHARS)
     .optional()
     .describe(
-      'The passage to replace, copied exactly from read_page’s markdown, long enough to sit in one place only. ' +
-        'Leave out to append.',
+      'The passage to replace or remove, copied exactly from read_page’s markdown, long enough to sit in one place ' +
+        'only. Leave out to append.',
     ),
 };
 export const suggestEditOutput = {
   suggestion: z.string().describe('The suggestion’s id.'),
   ...pageRef.shape,
   kind: z
-    .enum(['replace', 'append'])
-    .describe('Whether it replaces a passage or adds to the page.'),
+    .enum(['replace', 'append', 'remove'])
+    .describe('Whether it replaces a passage, adds to the page, or removes a passage.'),
   pending: z
     .number()
     .describe('How many suggestions now wait for an Editor in this knowledgebase.'),
@@ -549,12 +552,20 @@ export const writePageShape = {
       'With mode "append": a heading of the page, by its words (as read_page shows it), to add the writing at the ' +
         'end of that heading’s part, before the next heading of its level, instead of at the end of the page.',
     ),
+  labels: labelNamesInput.describe(
+    'Labels to put on the page, by name, as label_page adds them (a label the knowledgebase lacks is made). Alone, ' +
+      'with no markdown or cover, it changes none of the writing and is taken at every AI Editing level.',
+  ),
   sentFrom,
 };
 export const writePageOutput = {
   page: z.string().describe('The page id.'),
-  rev: z.number().describe('The page’s revision now.'),
+  rev: z
+    .number()
+    .optional()
+    .describe('The page’s revision now; absent when only its labels changed.'),
   lines: z.array(z.string()).describe('What the write did, in words.'),
+  labels: pageLabelNames,
   sentFrom: sentFromAnswer,
   url,
   next,

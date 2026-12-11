@@ -54,7 +54,8 @@ export function PriorityMatrixView({
         style={{
           gap: layout.gap,
           fontSize: layout.labelFont,
-          gridTemplateColumns: `minmax(0, ${layout.labelColumn}px) repeat(3, minmax(0, 1fr))`,
+          // The names column never cuts a name: at least its share of the width, wider when a name needs it.
+          gridTemplateColumns: `minmax(${layout.labelColumn}px, max-content) repeat(3, minmax(0, 1fr))`,
           gridTemplateRows: `auto repeat(${model.rows.length}, minmax(0, 1fr))`,
         }}
       >
@@ -68,7 +69,7 @@ export function PriorityMatrixView({
             <span
               key={p}
               role="columnheader"
-              className="flex min-w-0 items-center justify-center gap-1.5 truncate pb-1 font-semibold"
+              className="flex min-w-0 items-center justify-center gap-1.5 pb-1 text-center font-semibold leading-tight"
               style={{ color: palette.muted, fontSize: layout.labelFont - 1 }}
             >
               <span
@@ -76,7 +77,10 @@ export function PriorityMatrixView({
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: PHASE_COLOURS[p] }}
               />
-              <span className="truncate">{STATUS_PHASE_LABELS[p]}</span>
+              {/* A name too long for the cells wraps by whole words (a phone's slot), never cut. */}
+              <span className="min-w-0 [overflow-wrap:normal] [text-wrap:balance]">
+                {STATUS_PHASE_LABELS[p]}
+              </span>
             </span>
           ))}
         </div>
@@ -87,7 +91,7 @@ export function PriorityMatrixView({
             <div key={row.priority ?? '-'} role="row" className="contents">
               <span
                 role="rowheader"
-                className="flex min-w-0 items-center gap-1.5 truncate font-medium"
+                className="flex min-w-0 items-center gap-1.5 whitespace-nowrap font-medium"
                 style={{ color: row.priority ? palette.text : palette.muted }}
               >
                 <span
@@ -95,7 +99,7 @@ export function PriorityMatrixView({
                   className="h-2 w-2 shrink-0 rounded-sm"
                   style={{ backgroundColor: tint }}
                 />
-                <span className="truncate">{label}</span>
+                <span>{label}</span>
               </span>
               {STATUS_PHASES.map((p) => {
                 const n = row.counts[p];

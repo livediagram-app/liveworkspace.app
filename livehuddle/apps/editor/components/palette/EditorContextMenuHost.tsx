@@ -36,6 +36,8 @@ export function EditorContextMenuHost() {
     openLinkPicker,
     imageContext,
     removeImageFromElement,
+    removeBackground,
+    restoreOriginal,
     applyElementLink,
     toggleAspectLockSelected,
     setRoomDoorSelected,
@@ -117,6 +119,8 @@ export function EditorContextMenuHost() {
       onLinkElement={openLinkPicker}
       onOpenImagePicker={(id) => imageContext?.onOpenPicker?.(id)}
       onRemoveImage={removeImageFromElement}
+      onRemoveBackground={removeBackground}
+      onRestoreOriginal={restoreOriginal}
       onChoosePosterPicture={
         imageContext?.posterPicker ? (id) => imageContext.onOpenPicker?.(id) : undefined
       }

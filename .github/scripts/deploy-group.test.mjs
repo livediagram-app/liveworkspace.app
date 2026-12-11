@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -8,6 +8,8 @@ import {
   MINUTES,
   RETRY_WAITS,
   TIMED_OUT,
+  MODEL_MANIFESTS,
+  UPLOAD_MODELS,
   deployGroup,
   deployGroups,
   groupOf,
@@ -22,6 +24,9 @@ import {
 } from './deploy-group.mjs';
 
 const REF = 'abc123';
+
+// Every file is there except a models manifest, which only the models test reads.
+const noModels = (path) => !path.endsWith('/media-models.json');
 
 // The shape ci-plan.mjs gives each Worker (deployOf).
 function worker(name, dir, tier, extra = {}) {
@@ -135,7 +140,7 @@ test('a realistic change: one product and a shared service plan only their own g
 
 test("a site's steps: its build with the build id and hosted build vars, then deploy", () => {
   const site = EVERY.find((w) => w.name === '@livediagram/editor');
-  const staging = workerSteps(site, { environment: 'staging', ref: REF, exists: () => true });
+  const staging = workerSteps(site, { environment: 'staging', ref: REF, exists: noModels });
   assert.deepEqual(
     staging.map((s) => s.name),
     ['Build', 'Deploy'],
@@ -165,7 +170,7 @@ test("a site's steps: its build with the build id and hosted build vars, then de
   });
 
   // Production: the top-level config, Pro on, and no staging MCP origin.
-  const production = workerSteps(site, { environment: 'production', ref: REF, exists: () => true });
+  const production = workerSteps(site, { environment: 'production', ref: REF, exists: noModels });
   assert.deepEqual(production[0].env, {
     NEXT_PUBLIC_BUILD_ID: REF,
     NEXT_PUBLIC_PRO_ENABLED: 'true',
@@ -203,7 +208,7 @@ test("a site's steps: its build with the build id and hosted build vars, then de
   const [huddleBuild] = workerSteps(huddle, {
     environment: 'staging',
     ref: REF,
-    exists: (path) => !path.endsWith('/apps/mcp/package.json'),
+    exists: (path) => noModels(path) && !path.endsWith('/apps/mcp/package.json'),
   });
   assert.deepEqual(huddleBuild.env, { NEXT_PUBLIC_BUILD_ID: REF, NEXT_PUBLIC_PRO_ENABLED: 'true' });
 });
@@ -268,7 +273,7 @@ test('a step takes its captured env and args, and never logs their values', () =
   const logged = [];
   const log = (line) => logged.push(line);
   const site = EVERY.find((w) => w.name === '@livediagram/editor');
-  const [build] = workerSteps(site, { environment: 'staging', ref: REF, exists: () => true });
+  const [build] = workerSteps(site, { environment: 'staging', ref: REF, exists: noModels });
   assert.deepEqual(runStep(build, { exec, baseEnv: { KEEP: '1' }, log }), { ok: true, retries: 0 });
   const run = calls.at(-1);
   assert.equal(run.line, 'pnpm turbo run build --filter=@livediagram/editor');
@@ -291,9 +296,57 @@ test('a step takes its captured env and args, and never logs their values', () =
   assert.match(logged.at(-1), /plus its hosted vars/);
 });
 
+test('an editor a model manifest names puts the models in the media bucket before its build', () => {
+  const editor = EVERY.find((w) => w.name === '@livedocuments/editor');
+  const [manifest] = MODEL_MANIFESTS;
+  const staging = workerSteps(editor, { environment: 'staging', ref: REF });
+  assert.deepEqual(
+    staging.map((s) => s.name),
+    ['Upload models', 'Build', 'Deploy'],
+  );
+  assert.deepEqual(staging[0], {
+    name: 'Upload models',
+    cwd: '.',
+    cmd: 'node',
+    args: [UPLOAD_MODELS, manifest, '--staging'],
+  });
+  const production = workerSteps(editor, { environment: 'production', ref: REF });
+  assert.deepEqual(production[0].args, [UPLOAD_MODELS, manifest]);
+  // The script is the media service's, in the checkout, and the manifest names every editor with Remove Background.
+  assert.ok(existsSync(UPLOAD_MODELS));
+  assert.deepEqual(JSON.parse(readFileSync(manifest, 'utf8')).editors, [
+    'livediagram/apps/editor',
+    'livedocuments/apps/editor',
+    'livedesign/apps/live',
+    'livehuddle/apps/editor',
+    'liveknowledge/apps/editor',
+  ]);
+  for (const one of [
+    EVERY.find((w) => w.name === '@livediagram/editor'),
+    worker('@livedesign/live', 'livedesign/apps/live', 1, { build: true }),
+  ]) {
+    const steps = workerSteps(one, { environment: 'staging', ref: REF });
+    assert.equal(steps[0].name, 'Upload models', one.name);
+  }
+  // A Worker the manifest doesn't name, or no manifest at all: no step.
+  const router = EVERY.find((w) => w.dir === 'livedocuments/apps/router');
+  assert.notEqual(
+    workerSteps(router, { environment: 'staging', ref: REF })[0].name,
+    'Upload models',
+  );
+  const other = workerSteps(editor, { environment: 'staging', ref: REF, exists: () => false });
+  assert.equal(other[0].name, 'Build');
+  const unnamed = workerSteps(editor, {
+    environment: 'staging',
+    ref: REF,
+    read: () => JSON.stringify({ models: [] }),
+  });
+  assert.equal(unnamed[0].name, 'Build');
+});
+
 test('a step whose capture fails runs nothing more', () => {
   const site = EVERY.find((w) => w.name === '@livediagram/editor');
-  const [build] = workerSteps(site, { environment: 'staging', ref: REF, exists: () => true });
+  const [build] = workerSteps(site, { environment: 'staging', ref: REF, exists: noModels });
   const one = fakeExec({ failing: ['build-env'] });
   assert.equal(runStep(build, { exec: one.exec, baseEnv: {}, log: () => {} }).ok, false);
   assert.equal(one.calls.length, 1);

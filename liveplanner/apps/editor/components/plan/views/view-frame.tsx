@@ -121,10 +121,12 @@ export function ViewFrame({
       <div
         // In a header band (maximised, MaximisedPlanLayer's --plan-band-*), as tall as the top row, after the menu,
         // its title and count stopping short of the palette strip.
-        className={`flex h-[var(--plan-band-h,2.5rem)] shrink-0 items-center gap-2 border-b pl-[var(--plan-band-left,0.75rem)] pr-3 ${BAND_HEADER_END}`}
+        // A size container: a view's controls fold to fit a narrow header (GanttScaleControls' Scale menu).
+        className={`@container/view-head flex h-[var(--plan-band-h,2.5rem)] shrink-0 items-center gap-2 border-b pl-[var(--plan-band-left,0.75rem)] pr-3 ${BAND_HEADER_END}`}
         style={{ borderColor: palette.border }}
       >
-        <span className="flex min-w-0 max-w-[var(--plan-band-mid,none)] items-center gap-2">
+        {/* The title gives way first (down to a few letters), so the controls beside it stay in reach on a phone. */}
+        <span className="flex min-w-[4.5rem] max-w-[var(--plan-band-mid,none)] shrink-[1000] [[data-header-band]_&]:min-w-0 items-center gap-2">
           {/* In a header band the title rides in the menu box (menu-name-slot). */}
           <InMenuBox
             render={(inBox) =>
@@ -229,12 +231,14 @@ export function ViewStepButton({
   onPress,
   palette,
   active = false,
+  className = '',
   children,
 }: {
   label: string;
   onPress: () => void;
   palette: PlanPalette;
   active?: boolean;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -242,7 +246,7 @@ export function ViewStepButton({
       type="button"
       aria-label={label}
       aria-pressed={active || undefined}
-      className="flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-1.5 text-[11px] font-medium transition hover:bg-black/5 dark:hover:bg-white/10"
+      className={`flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-1.5 text-[11px] font-medium transition hover:bg-black/5 dark:hover:bg-white/10 ${className}`}
       style={
         active ? { color: palette.text, backgroundColor: palette.column } : { color: palette.muted }
       }

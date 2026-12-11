@@ -131,8 +131,9 @@ shared title, and the layout takes the shown title and description from the regi
   and Tricks cards beside it; the app's category sections, each card with its scene; and the dark Still Stuck band.
   Each app keeps its own home layout (`HelpHomeLayout`), now naming categories from the one catalogue.
 - **The All Apps home** (`www.liveworkspace.app/help`): "Help for every app", the guide count across apps, search
-  and Popular chips; **Pick an App**, five tiles each with its mark on a band in its palette, its line and its guide
-  count, linking to its help; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
+  and Popular chips; **Pick an App**, a tile for each of the six apps, each with its mark on a band in its palette,
+  its line and its guide count, linking to its help, three across on a computer and two from `sm`, so the six make
+  full rows and no app sits alone on a row of its own; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
   and sharing); **Written once, for every app**, the shared categories with their scenes in slate and the five-app
   row; and Still Stuck.
 
@@ -154,13 +155,16 @@ Every category in the catalogue for the scope appears in exactly one section (Co
 half), so a new category cannot be left off a home without a test failing, and a test checks every Popular chip and
 every Start Here step names a real article. Each app's popular chips and steps:
 
-| App           | Popular chips                                                                           | Start Here steps                                                                 |
-| ------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| livediagram   | Your first diagram, Sharing, Keyboard shortcuts, Templates, Exporting, Editor modes     | the first four Getting Started guides                                            |
-| liveplanner   | Your First Plan, Sharing Your Plan, Keyboard Shortcuts, Templates, Exporting, Plan Mode | Your First Plan, Boards, Sheets, Sharing Your Plan                               |
-| livedocuments | Your first document, Sharing, Keyboard shortcuts, Templates, Exporting, Slide pages     | Your First Document, Working with Pages, Writing Articles, Sharing Your Document |
-| livedesign    | Your first design, Sharing, Keyboard shortcuts, Templates, Exporting, Logo pages        | Your First Design, Logo Pages, Layers, Sharing Your Design                       |
-| livehuddle    | Your first Space, Sharing, Keyboard shortcuts, Templates, Exporting, Avatar mode        | the first four Getting Started guides                                            |
+| App           | Popular chips                                                                                  | Start Here steps                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| livediagram   | Your First Diagram, Sharing, Keyboard Shortcuts, Templates, Exporting, Editor Modes            | the first four Getting Started guides                                            |
+| liveplanner   | Your First Plan, Boards, Sheets, Sharing, Keyboard Shortcuts, Exporting                        | Your First Plan, Boards, Sheets, Sharing Your Plan                               |
+| livedocuments | Your First Document, Sharing, Keyboard Shortcuts, Templates, Exporting, Slide Pages            | Your First Document, Working with Pages, Writing Articles, Sharing Your Document |
+| livedesign    | Your First Design, Sharing, Keyboard Shortcuts, Templates, Exporting, Logo Pages               | Your First Design, Logo Pages, Layers, Sharing Your Design                       |
+| livehuddle    | Your First Space, Sharing, Keyboard Shortcuts, Templates, Exporting, Avatar Mode               | the first four Getting Started guides                                            |
+| liveknowledge | Your First Knowledgebase, The Page Tree, Verifying a Page, Ask, Connecting an Agent, Importing | (its own steps, `editions/liveknowledge/lib/home-sections.ts`)                   |
+
+Every chip is in Title Case, as the All Apps chips and the Start Here steps beside them are.
 
 livedocuments' Editor Guides are Pages, Canvas, Palette, Selection Modes, Tabs, Collaboration, Explorer, User
 Interface and Tools Panel; liveplanner's lead with Plan.
@@ -205,6 +209,10 @@ nothing moves after the page appears. Below the article, before the helpful vote
 and next** links: the articles beside it in its own reading order, which is the catalogue order of its siblings (the
 sub-articles of the same parent, or a category's top-level articles) within the scope. The first article has no
 previous link and the last no next link. A closing **Still need help?** card links Troubleshooting and Contact.
+Below `lg` the sidebar is a **Contents and guides** button under the reading time, opening the sidebar as a modal
+sheet from the right ("Article Navigation"): it takes the focus and keeps Tab inside, closes on Escape, its ×, the
+backdrop, or following any of its links (a section's link lands on the section, not under the sheet), and gives the
+focus back to the button.
 Sub-articles nest under their parent's folder, and a landing's slug never equals its category's slug (`the-canvas`,
 `the-explorer`, `using-tabs`), which would break the breadcrumb's parent link.
 
@@ -221,7 +229,9 @@ Every page wears the marketing sites' language, so moving between an app's `/` a
 - **Cards** are white on the page's slate, `rounded-2xl`, with the brand glow on hover (`card-glow`).
 - **Header.** A fixed 72px (`h-18`) at every breakpoint, on the page's `max-w-7xl` / `md:px-8` column so the logo lines
   up with the breadcrumb and article below; the sticky breadcrumb bar (`top-18`) and the article sidebar's sticky
-  offset rely on it. It holds the brand (hover for liveworkspace's other sites), the search in its centre slot from
+  offset rely on it. Where the article sidebar's card is taller than the window it scrolls in itself, with a thin,
+  quiet scrollbar in a gutter of its own beside the card (not the page's full bar against its edge), so a laptop
+  never reads two page scrollbars side by side. It holds the brand (hover for liveworkspace's other sites), the search in its centre slot from
   `sm` up and, in an app's help, that app's Explorer link (the filled Open Explorer for someone signed in) and
   **Start Blank**, at every width (`ctaSurface="Help"`, so it carries `Help.HeaderBlank` for the landing funnel). No
   header shows Choose Template (Work Tracker 1317, each app's marketing-site.md "Header"); under All Apps, Open
@@ -289,6 +299,10 @@ and Supported Devices are drawn once for livediagram and livehuddle. What the sc
   outline, the round corner handles and edge pills of a selection, slim connectors, the system pointer for a cursor).
   No thick outlines, oversized glyphs or invented chrome.
 - The frame is rounded with a soft shadow, matching the cards. Figures, like scenes, are checked in light and dark.
+- In dark the art's pale brand wells turn into dark tinted wells, so accent ink drawn on them (a Verified chip's
+  words, a current tree row, a numbered dot) takes the light brand-200 under `dark:` rather than staying brand-800.
+- White words on a solid colour that keeps its colour in dark (a calendar event, a sticker, a current step) are drawn
+  `fill-white help-art-as-drawn`: a plain `fill-white` turns dark with the art, and reads dark on dark.
 
 **Card icons and accents.** Every card carries a small outline glyph in a tinted tile. Feature cards take their
 glyph and hue from two maps kept **key-for-key identical** (a bespoke glyph beside a fallback hue reads as an

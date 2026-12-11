@@ -1,4 +1,8 @@
-import type { EmbeddedWork } from '@liveworkspace/licences/tables';
+import {
+  ORT_WASM,
+  REMOVE_BACKGROUND_WORKS,
+  type EmbeddedWork,
+} from '@liveworkspace/licences/tables';
 import type { TextRef } from '@liveworkspace/licences/texts';
 
 // The works this product's bundlers cannot see into (docs/specs/002-project-scope/third-party-licences.md
@@ -20,6 +24,8 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     trigger: { assets: WEBP_WASM },
     texts: [{ label: 'COPYING', package: '@jsquash/webp', path: 'codec/LICENSE.codec.md' }],
   },
+  // Remove Background's runtime and model (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  ...REMOVE_BACKGROUND_WORKS,
   // The runtime Emscripten compiles into that module. Its licence
   // text has not changed across the 3.x releases they were built with.
   {
@@ -29,7 +35,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     licence: 'MIT OR NCSA',
     carrier: 'WebAssembly modules compiled with Emscripten',
     homepage: 'https://github.com/emscripten-core/emscripten',
-    trigger: { assets: WEBP_WASM },
+    trigger: { assets: new RegExp(`${WEBP_WASM.source}|${ORT_WASM.source}`) },
     texts: text('emscripten-3.1.28-LICENSE.txt'),
   },
   // An SVG renderer a Worker may bundle: resvg 0.34 and its rasteriser, compiled by resvg-js 2.6.2. No livehuddle

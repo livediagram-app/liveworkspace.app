@@ -15,7 +15,8 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   liveworkspace editor has (Tools > Search…): one field over everything the person can reach. liveknowledge adds a
   source to it and puts that source first; it has no search dialog of its own.
 - **This Knowledgebase** is always the first group: page titles first, then passages, each result showing the page,
-  its breadcrumb, its verified state and the matching lines with the words marked. Enter on a result opens the page
+  its breadcrumb, its verified state and the matching lines with the words marked (a passage's lines start after
+  its own heading, which the breadcrumb already names, never "Naming" twice). Enter on a result opens the page
   at the passage. While the field is empty the group lists the pages opened most recently (kept in this browser,
   eight a knowledgebase).
 - Below it, in the panel's usual order: the person's other knowledgebases and items across the apps (the index),
@@ -473,6 +474,10 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   category of the Settings panel: Settings holds a person's own preferences on a device and an account, and has a
   copy on liveworkspace.app where no knowledgebase is open; the key and the model belong to one knowledgebase and
   are the same for everyone in it.
+- It wears the dialog hero header ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md))
+  with art of its own (Work Tracker 1695): the title "AI Settings", its line "Ask, Insights and Describe to Set Up run
+  on built-in AI, or on your team's own key.", and the close. It keeps one height (42rem, never taller than the
+  window; as a phone sheet 85% of the screen, at most 44rem) whichever AI is chosen, and its body scrolls under the header.
 - It opens with **Which AI**: two stacked rows, each with a radio mark at its end (owner 2026-11-22: the dialog
   looked heavy), **Built-In AI** ("No key to add. Daily limits apply.", an "Included" pill)
   and **Your Own Key** ("Anthropic or OpenAI, billed to your team"). With no key saved Built-In AI is chosen;

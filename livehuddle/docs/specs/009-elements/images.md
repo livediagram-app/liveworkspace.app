@@ -32,6 +32,9 @@ type ImageElement = {
   naturalHeight?: number;
   // Optional alt text (accessibility + future export-to-markdown).
   alt?: string;
+  // The picture this one was cut out of by Remove Background (liveworkspace's
+  // 011-workbench/remove-background.md): a gallery id, or a data: URI offline.
+  originalImageId?: string;
   // Creator + licence credit of a picture picked from Image search
   // (image-search.md); absent for uploads.
   credit?: ImageCredit;
@@ -224,6 +227,16 @@ The decision is centralized in `describeBoxedExport` (`packages/document/src/svg
 
 The same `renderElementsToSvg` powers the headless drawing behind the Explorer **preview** (liveworkspace's `GET /api/previews/items/:id`) and the public **live image** (`GET /api/share/:code/image.svg`, also served by liveworkspace's previews): both ask the canvas's export door (`/api/internal/items/:id/export`), which draws it in the document's Durable Object where the content is (`exportImage`, `drawDocument` in `apps/api/src/thumbnail.ts`) ([Document SVG snapshots](../006-document/document-snapshots.md), [Live image share link](../013-workspace/live-image-share.md)). That path embeds images too: it runs server-side (no DOM, no fetch-with-auth), so instead of the browser's `apiFetchImageDataUrl` it reads each referenced id that the document [may serve](#placement-grants) from the media service, the same store the byte endpoint reads (an id it may not serve keeps the placeholder), base64-encodes the bytes with their stored content type, and passes the `resolveImageHref` resolver to the renderer. A per-snapshot **embed budget** (`IMAGE_EMBED_BUDGET_BYTES`, 3 MB raw) bounds how much bitmap is inlined so a photo-heavy document can't produce a multi-megabyte cached thumbnail; images past the budget (or unknown to the media service) keep the placeholder. The snapshot is cached by liveworkspace's previews (`liveworkspace/docs/specs/006-media/previews.md`), not by this api, and invalidated by `saved_at`, so swapping an element's image (an edit, which bumps `saved_at`) re-renders with the new bytes.
 
+### Remove Background
+
+The Image section of a picture's menu holds **Remove Background** between **Change Image** and **Remove Image**, or **Restore Original** on a
+picture already cut out ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md), shared by every editor with pictures). It makes a transparent
+cut-out of the picture in the browser, puts it in the gallery as a new picture beside the original, and swaps it in as
+one undoable picture change that remembers the original in `originalImageId`; Restore Original swaps the original
+back. It is offered wherever Change Image is (an Editor, a locked image too), never to a Participant or a Viewer, nor
+in an embed. A cut-out is drawn with no white under it, on the canvas and in every export (`imageHasBacking`), so the
+{'livediagram': 'diagram', 'livedesign': 'design', 'livehuddle': 'space', 'liveknowledge': 'page'} shows through it. Change Image and Remove Image forget the original.
+
 ## Without optional services
 
 Images need liveworkspace's media service. To keep [Open source + distribution](../002-project-scope/open-source-and-business-model.md)'s optional-services promise intact:
@@ -250,7 +263,7 @@ CREATE TABLE image_refs (
 
 The media service holds each document's whole set, pushed by the document (below).
 
-- **What is a reference.** An element in the tab's top-level `elements` array with `type: 'image'` whose `imageId` is a gallery id: a string of 1 to 128 characters that is not a `data:` URI. So is a page's picture: a page in the tab's top-level `pages` array whose `background.fill` has `kind: 'image'` and a gallery `imageId` (livedocuments' Pages, "Image backgrounds"). A placeholder (`imageId: null`) references nothing, and neither does a data URI (an [Offline Mode](../006-document/offline-mode.md) document embeds its bytes that way; it names no gallery row). Undo history and offline copies are not references.
+- **What is a reference.** An element in the tab's top-level `elements` array with `type: 'image'` whose `imageId` is a gallery id: a string of 1 to 128 characters that is not a `data:` URI. So is a page's picture: a page in the tab's top-level `pages` array whose `background.fill` has `kind: 'image'` and a gallery `imageId` (livedocuments' Pages, "Image backgrounds"). So is an image element's `originalImageId`, the picture a cut-out was made from ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md)), so the original stays while the element can restore it. A placeholder (`imageId: null`) references nothing, and neither does a data URI (an [Offline Mode](../006-document/offline-mode.md) document embeds its bytes that way; it names no gallery row). Undo history and offline copies are not references.
 - **Keyed by tab, in the tab's document.** A document keeps its own copy of each of its tabs (a tab shared with other documents is a copy in each), so its references go with that copy: the foreign key to `tabs` drops them with the tab. Nothing ties `image_id` to a gallery row: a reference may name another owner's image, one this document has not asked about yet, or one deleted from its gallery.
 - **Maintained in the body's own transaction.** Every write of `tabs.data` carries its index statements in the same batch, one transaction in the document's object, so the index can't drift from the body:
   - **Replace** (`upsertTab`: the autosave, which the realtime room and API scripts reach through the tab PUT, and the comment / action routes; `seedTabs`: create, JSON import and Offline Mode's Sync Space): delete the tab's references not in the new set, then insert the new set, ignoring ones already there. A save that changes no image writes no index row.
@@ -364,7 +377,7 @@ decision are `@liveworkspace/workbench`'s `useUnusedImagePrompt`, the same in ev
 
 ## Undo
 
-Setting or clearing an image is one undoable step. Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
+Setting or clearing an image is one undoable step, and so are Remove Background and Restore Original. Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
 
 ## Agents
 

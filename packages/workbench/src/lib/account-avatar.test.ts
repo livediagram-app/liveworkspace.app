@@ -20,6 +20,16 @@ describe('accountInitials', () => {
     expect(accountInitials({ firstName: null, username: null })).toBe('?');
     expect(accountInitials(null)).toBe('?');
   });
+
+  it('draws from the display name the person chose, as Settings › Profile does (RH vs RL, QA 2026-12-11)', () => {
+    const rob = { firstName: 'Robert', lastName: 'Hale', displayName: 'Rob Lee', username: null };
+    expect(accountInitials(rob)).toBe('RL');
+    expect(accountInitials({ ...rob, displayName: null })).toBe('RH');
+    expect(accountInitials({ ...rob, displayName: '  ' })).toBe('RH');
+    // A name just saved on this page wins at once.
+    expect(accountInitials(rob, { name: 'Bea Moss', colour: null })).toBe('BM');
+    expect(accountInitials(rob, { name: null, colour: '#8b5cf6' })).toBe('RL');
+  });
 });
 
 describe('accountAvatarFill', () => {
@@ -33,6 +43,7 @@ describe('accountAvatarFill', () => {
   it('paints Automatic in the colour picked from the full name', () => {
     expect(accountAvatarFill({ ...ada, colour: null })).toBe(avatarColour('Ada Quinn').deep);
     expect(accountAvatarFill(ada)).toBe(avatarColour('Ada Quinn').deep);
+    expect(accountAvatarFill({ ...ada, displayName: 'Ada Q' })).toBe(avatarColour('Ada Q').deep);
     expect(accountAvatarFill({ firstName: 'Ada', username: null })).toBe(avatarColour('Ada').deep);
     expect(accountAvatarFill({ firstName: null, username: 'aq' })).toBe(avatarColour('aq').deep);
     expect(accountAvatarFill({ firstName: null, username: null, email: 'a@x.io' })).toBe(

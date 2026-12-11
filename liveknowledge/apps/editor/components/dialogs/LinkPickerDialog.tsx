@@ -1,13 +1,8 @@
 import { isComposingKey } from '@liveworkspace/ui';
-import { useState } from 'react';
-import {
-  Button,
-  CompactEmptyState,
-  TextInput,
-  Glyph,
-  DialogCloseButton,
-  DialogHeader,
-} from '@liveknowledge/ui';
+import { useId, useState } from 'react';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { linkPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-picker';
+import { Button, CompactEmptyState, TextInput, Glyph } from '@liveknowledge/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { normaliseUrl } from '@liveworkspace/workbench/lib/url-safety';
@@ -82,6 +77,7 @@ export function LinkPickerDialog({
   onCommit,
   onClose,
 }: LinkPickerDialogProps) {
+  const titleId = useId();
   // A caller-requested mode wins; otherwise open on the existing link's mode,
   // else External URL.
   const [mode, setMode] = useState<Mode>(
@@ -118,21 +114,23 @@ export function LinkPickerDialog({
   const linkedDocumentId = currentLink?.kind === 'document' ? currentLink.documentId : null;
 
   return (
-    <Dialog open onClose={onClose} ariaLabel={title} size="lg" className="max-h-[90vh]">
-      <DialogHeader
+    <Dialog open onClose={onClose} titleId={titleId} size="lg" className="max-h-[90vh]">
+      {/* The dialog hero header (dialog-hero-header.md): two links of a chain, locked. */}
+      <HeroDialogHeader
+        art={linkPickerHeroArt}
+        titleId={titleId}
         title={title}
         subtitle={
           urlOnly
             ? urlOnly.subtitle
             : 'Jump to a page, open another knowledgebase, or go to a web address.'
         }
-      >
-        {/* The picker sets a link card's, a video's or a table cell's link (element links are retired,
-            docs/specs/009-elements/links-and-notes-retired.md, and their articles with them), so it points at
-            the embed article: "which links work here" is the question being asked. */}
-        <HelpArticleLink size="md" article="embedElements" />
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
+        // The picker sets a link card's, a video's or a table cell's link (element links are retired,
+        // docs/specs/009-elements/links-and-notes-retired.md, and their articles with them), so it points at the
+        // embed article: "which links work here" is the question being asked.
+        actions={<HelpArticleLink size="md" article="embedElements" />}
+        onClose={onClose}
+      />
 
       {/* Mode switcher — hidden entirely when the caller restricts to a URL:
           a one-button switcher is a control that can't do anything. */}

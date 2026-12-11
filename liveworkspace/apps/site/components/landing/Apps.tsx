@@ -29,6 +29,8 @@ const SCENES: Record<
   {
     brand: BrandApp;
     title: string;
+    // What the window shows, in a line: its text alternative (Work Tracker 1689).
+    label: string;
     status: string;
     people: Person[];
     scene: ReactNode;
@@ -39,6 +41,8 @@ const SCENES: Record<
     brand: 'livediagram',
     route: 'document',
     title: 'Beta launch',
+    label:
+      "A Beta launch flowchart in livediagram, with Ada drawing a new arrow and Sam's selection live",
     status: 'Shared · 3 here',
     people: [ADA, SAM, LENA],
     scene: <DiagramScene />,
@@ -47,6 +51,8 @@ const SCENES: Record<
     brand: 'liveplanner',
     route: 'project',
     title: 'Launch plan',
+    label:
+      "A Launch plan board in liveplanner, its cards in four status columns and one moving to Review in Sam's hands",
     status: 'Shared · 4 here',
     people: [SAM, ADA, LENA, KAI],
     scene: <BoardScene />,
@@ -55,6 +61,8 @@ const SCENES: Record<
     brand: 'livedocuments',
     route: 'document',
     title: 'Quarterly review',
+    label:
+      "A Quarterly review article in livedocuments, with a chart, Lena's selection and Kai's comment in the margin",
     status: 'Shared · 2 here',
     people: [LENA, KAI],
     scene: <DocumentScene />,
@@ -63,6 +71,8 @@ const SCENES: Record<
     brand: 'livedesign',
     route: 'design',
     title: 'Northwind brand',
+    label:
+      'A Northwind brand in livedesign: the logo selected, a home page in the brand, the palette and a photo being cropped',
     status: 'Shared · 2 here',
     people: [KAI, ADA],
     scene: <DesignScene />,
@@ -71,6 +81,8 @@ const SCENES: Record<
     brand: 'livehuddle',
     route: 'document',
     title: 'Team Pod',
+    label:
+      'The Team Pod Space in livehuddle, the team gathered round the meeting table for a stand-up',
     status: 'Live · 4 here',
     people: [PRIYA, SAM, JO],
     scene: <HuddleScene />,
@@ -79,6 +91,8 @@ const SCENES: Record<
     brand: 'liveknowledge',
     route: 'document',
     title: 'Team Handbook',
+    label:
+      "A Team Handbook knowledgebase in liveknowledge, Jo editing a page while an AI tool's question is answered from its pages",
     status: 'Shared · 2 here',
     people: [ADA, JO],
     scene: <KnowledgebaseScene />,
@@ -165,6 +179,7 @@ export function Apps() {
                       address={workAddress(app.id, scene.route, scene.title)}
                       app={scene.brand}
                       title={scene.title}
+                      label={scene.label}
                       status={scene.status}
                       people={scene.people}
                       accent={app.deep}

@@ -1,7 +1,7 @@
 'use client';
 
 // A team's page, at its root (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): its header and
-// tabs (teams/page/TeamView.tsx), the Files tab it opens on, its Assets and Trash (each drawn by the caller), the
+// tabs (teams/page/TeamView.tsx), the Dashboard it opens on and its Files, Assets and Trash (each drawn by the caller), the
 // People tab where the team is run, and for an admin the Audit Log tab (audit/AuditLog.tsx). A team the person is not in (gone, left,
 // never joined) is a not-found card instead.
 
@@ -10,7 +10,7 @@ import { LIST_CARD, SKELETON } from '../ui/classes';
 import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
-import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS, viewLens, withLens } from '../views';
+import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS } from '../views';
 import type { SpaceTab } from './space-tabs/space';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
@@ -45,10 +45,10 @@ export function TeamPage({
   tab?: SpaceTab;
   /** How many items and folders the Files tab lists, for its tab, when the list is loaded whole. */
   filesCount?: number | null;
-  /** The open tab when it is the caller's: Files (the team's list with its toolbar), Assets or Trash. */
+  /** The open tab when it is the caller's: the Dashboard, Files (the team's list with its toolbar), Assets or Trash. */
   children: ReactNode;
 }) {
-  const { teams, viewerId, helpHref, navigate, view } = useExplorer();
+  const { teams, viewerId, helpHref, navigate } = useExplorer();
   const space = { team: teamId };
   const member = teams.some((t) => t.id === teamId);
   const [load, reload] = useTeamDetails(teamId);
@@ -60,17 +60,13 @@ export function TeamPage({
     if (removed) retryMyTeams();
   }, [removed, retryMyTeams]);
   if (!member || load.state === 'gone') return <TeamNotFound />;
-  // Accounts couldn't be asked: the team's name over its own Files, Assets and Trash, with no People to run.
+  // Accounts couldn't be asked: the team's name over its own Dashboard, Files, Assets and Trash, with no People to run.
   if (load.state === 'unknown') {
     const name = teams.find((t) => t.id === teamId)?.name ?? 'Team';
     return (
       <SpaceShell
         space={space}
-        tab={
-          tab === 'brand' || tab === 'people' || tab === 'usage' || tab === 'audit'
-            ? DEFAULT_TEAM_TAB
-            : tab
-        }
+        tab={tab === 'files' || tab === 'assets' || tab === 'trash' ? tab : DEFAULT_TEAM_TAB}
         filesCount={filesCount}
         title={name}
         icon={initialsOf(name)}
@@ -83,16 +79,7 @@ export function TeamPage({
   if (load.state === 'loading') return <TeamPageSkeleton />;
   const { details } = load;
   const teamHelp = helpHref?.({ kind: 'team', id: teamId });
-  // The tab is in the address (Files, the default, rides none; Assets and Trash are views of their own, which the
-  // team view goes to); the Files lens stays with Files alone.
-  const onTab = (next: SpaceTab): boolean => {
-    if (next === DEFAULT_TEAM_TAB && view.kind === 'team')
-      navigate(withLens({ kind: 'team', id: teamId }, viewLens(view)));
-    else if (next === 'brand' || next === 'people' || next === 'usage' || next === 'audit')
-      navigate({ kind: 'team', id: teamId, tab: next });
-    else return false;
-    return true;
-  };
+
   return (
     <Suspense fallback={<TeamPageSkeleton />}>
       <TeamView
@@ -101,7 +88,7 @@ export function TeamPage({
         viewerId={viewerId}
         helpHref={teamHelp}
         tab={tab}
-        onTab={onTab}
+
         filesCount={filesCount}
         content={children}
         onGone={() => {

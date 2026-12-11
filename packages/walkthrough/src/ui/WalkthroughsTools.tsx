@@ -2,19 +2,13 @@
 
 // Walkthroughs in the footer's Tools (each canvas app's docs/specs/012-collaboration/walkthroughs.md "In Tools";
 // liveworkspace/docs/specs/004-index/footer-tools-menu.md): one row under Collaborate, published through the Tools
-// door, with the count of recorded walkthroughs at its end. Pressing it opens the Walkthroughs list inside Tools, under
+// door, with this item's count of recorded walkthroughs on its icon (Tools' one count badge). Pressing it opens the Walkthroughs list inside Tools, under
 // its back bar (footer-tools-menu.md "Opening a tool inside Tools"): the item's walkthroughs to play, each with its
 // delete where the caller may, and Record Walkthrough for an Editor; playing or recording closes Tools. No row where
 // walkthroughs don't fit (a phone, an embed, Offline, a tab-scoped link) or where there is nothing to play or
 // record.
 
-import {
-  ConfirmPopover,
-  CountBadge,
-  ResponsivePopover,
-  ToolFooter,
-  ToolFooterButton,
-} from '@liveworkspace/ui';
+import { ConfirmPopover, ResponsivePopover, ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
 import { primeAudio } from '@liveworkspace/capture/level';
 import { ToolExplainer } from '@liveworkspace/ui/tool-explainer';
 import { walkthroughsArt } from '@liveworkspace/ui/tool-explainer-art';
@@ -174,14 +168,8 @@ export function WalkthroughsTools({
                 ? 'Record yourself talking through it.'
                 : 'Play a recorded talk-through.',
               icon: <WalkthroughIcon size={16} />,
-              aside:
-                count > 0 ? (
-                  <CountBadge
-                    tone="brand"
-                    count={count}
-                    label={count === 1 ? '1 walkthrough' : `${count} walkthroughs`}
-                  />
-                ) : undefined,
+              // This item's recorded walkthroughs, in Tools' one count badge (none at 0).
+              count: { value: count, one: 'walkthrough', many: 'walkthroughs' },
               onSelect: () => {},
               // Closes on a press outside like any tool (owner, 2026-11-17: only Slide Deck stays open), except while
               // Hide From Recording picks things on the canvas: then it stays open but steps out of sight, so it never

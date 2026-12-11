@@ -210,17 +210,21 @@ export async function readProfileColour(db: D1Database, owner: string): Promise<
   return (await readProfileLook(db, owner)).color;
 }
 
-// One owner's colour and picture switch, in one primary-key read: what the ID token carries beside the names
-// (`presence_color`, and `picture_hidden` with the switch off). With no row, Automatic and on.
-export async function readProfileLook(
-  db: D1Database,
-  owner: string,
-): Promise<{ color: string | null; showPicture: boolean }> {
+// One owner's colour, picture switch and display name, in one primary-key read: what the ID token carries beside the
+// names (`presence_color`, `picture_hidden` with the switch off, and `display_name`, the name the avatar is drawn
+// from, accounts.md "The avatar's name"). With no row, Automatic, on and no name of its own.
+export type ProfileLook = { color: string | null; showPicture: boolean; name: string | null };
+
+export async function readProfileLook(db: D1Database, owner: string): Promise<ProfileLook> {
   const row = await db
-    .prepare('SELECT color, show_picture FROM profile WHERE owner_id = ?')
+    .prepare('SELECT color, show_picture, name FROM profile WHERE owner_id = ?')
     .bind(owner)
-    .first<{ color: string | null; show_picture: number | null }>();
-  return { color: row?.color ?? null, showPicture: row?.show_picture !== 0 };
+    .first<{ color: string | null; show_picture: number | null; name: string | null }>();
+  return {
+    color: row?.color ?? null,
+    showPicture: row?.show_picture !== 0,
+    name: row?.name ?? null,
+  };
 }
 
 // A Google sign-in's picture onto the account ("Profile pictures"): Google's `picture` claim, or null when it
@@ -236,8 +240,8 @@ export async function storeAccountPicture(
     .run();
 }
 
-// `/get-session`'s answer with the account's presence colour on its user (`user.color`), so
-// liveworkspace.app's header paints its avatar in it without a request of its own. Any other answer
+// `/get-session`'s answer with the account's presence colour and display name on its user (`user.color`,
+// `user.displayName`), so liveworkspace.app's header paints its avatar in them without a request of its own. Any other answer
 // (signed out, an error) is passed on as it was. `timeZone`, the browser's zone the page sent (already checked by
 // parseTimeZone), is kept on the account for the send window (accounts.md "The send window") in the same round
 // trip, written only when it changed and never over a zone picked by hand.
@@ -256,29 +260,32 @@ export async function withSessionColour(
   const user = body?.user;
   if (!user || typeof user.id !== 'string') return response;
   const id = user.id;
-  const color = await (
-    timeZone ? readColourNotingZone(db, id, timeZone) : readProfileColour(db, id)
+  const look = await (
+    timeZone ? readLookNotingZone(db, id, timeZone) : readProfileLook(db, id)
   ).catch(() => null);
+  const color = look?.color ?? null;
+  const displayName = look?.name ?? null;
   const headers = new Headers(response.headers);
   headers.delete('content-length');
-  return new Response(JSON.stringify({ ...body, user: { ...user, color } }), {
+  return new Response(JSON.stringify({ ...body, user: { ...user, color, displayName } }), {
     status: response.status,
     statusText: response.statusText,
     headers,
   });
 }
 
-// The colour read and the zone's write in one batch: a sighting that changes nothing writes nothing.
-async function readColourNotingZone(
+// The colour and name read and the zone's write in one batch: a sighting that changes nothing writes nothing.
+async function readLookNotingZone(
   db: D1Database,
   owner: string,
   timeZone: string,
-): Promise<string | null> {
-  const [read] = await db.batch<{ color: string | null }>([
-    db.prepare('SELECT color FROM profile WHERE owner_id = ?').bind(owner),
+): Promise<{ color: string | null; name: string | null }> {
+  const [read] = await db.batch<{ color: string | null; name: string | null }>([
+    db.prepare('SELECT color, name FROM profile WHERE owner_id = ?').bind(owner),
     noteZone(db, owner, timeZone),
   ]);
-  return read?.results?.[0]?.color ?? null;
+  const row = read?.results?.[0];
+  return { color: row?.color ?? null, name: row?.name ?? null };
 }
 
 // Sets the fields the patch names and leaves the rest, in one upsert, then answers the profile as it
@@ -343,6 +350,22 @@ function upsertStatement(
       patch.color !== undefined ? 1 : 0,
       patch.showPicture === undefined ? null : patch.showPicture ? 1 : 0,
     );
+}
+
+// An account taking its first name (the sign-in page's name step, accounts.md "Profiles"): a display name its
+// profile took from a guest while it had none gives way, so the account shows the name its person typed. A row with
+// no name, or none at all, is left as it is.
+export async function clearGuestProfileName(
+  db: D1Database,
+  userId: string,
+  now = Date.now(),
+): Promise<void> {
+  await db
+    .prepare(
+      'UPDATE profile SET name = NULL, updated_at = ?2 WHERE owner_id = ?1 AND name IS NOT NULL',
+    )
+    .bind(userId, now)
+    .run();
 }
 
 // Closing an account takes its profile with it.

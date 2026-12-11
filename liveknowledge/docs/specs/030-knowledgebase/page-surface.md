@@ -95,6 +95,12 @@ replaces what the fork still shows around the writing.
   Insert (+) menu (owner, 2026-11-21: "the / menu does a better job, it's just visual noise"). **In the Title**
   (owner, 2026-11-21) every control rests, dimmed, saying "The Title keeps its own style.": nothing on the bar
   applies to the Title.
+- **On a touch screen** (any screen with no hover: a phone, a tablet either way up) the formatting controls are not
+  in the top row: they are the phone's own **writing bar**, fixed along the top while the caret is in the writing,
+  across the top row (right of a docked page tree), its controls scrolling sideways; the row's own buttons step aside
+  for it until the caret leaves (sweep round 14, 2026-12-11: at 768 px the row beside the tree, Share and the
+  account left the controls about 190 px, Text, Bold and half of Italic). The row keeps Undo and Redo, and a
+  drawing's tools, for a touch tablet. A desktop with a mouse keeps the bar in the row at any width.
 - **A drawing's tools.** While a drawing zone is being edited the formatting controls give their place in the row
   to that drawing's tools, and only then: four categories (Shapes, Write, Concepts, Icons), each opening its tiles.
   They stay up while they are reached for and used, and go with the next press or typing elsewhere. The marquee,
@@ -222,8 +228,10 @@ should be to the right of Add Cover under the title."
   an icon at the same size in the writing's accent. A long Title wraps beside it; the meta row starts under both. In the **page tree**, the row's
   icon stands before its title at 16 px, from the first paint (the knowledgebase's page summaries carry each page's
   icon, as they carry its parent, so a page not yet opened shows its icon too); a page with none shows its title
-  alone, as today, except that beside siblings that show one (an icon, or a connected file's app mark) it keeps
-  the icon's place empty, so the titles line up. The **breadcrumb** names
+  alone, as today, except that beside siblings that show one (an icon, or a connected file's app mark), or under a
+  parent whose title stands after an icon or an icon's empty place, it keeps the icon's place empty, so the titles
+  line up and a subpage's title never starts left of its parent's, however deep (Work Tracker 1692: "Incident
+  Response", with no icon, stood left of its parent "Service Boundaries", itself pushed right by an empty place). The **breadcrumb** names
   each ancestor with its icon too.
 - **Add Icon** sits in the meta row, right after Add Cover (or where Add Cover would be, on a page with a cover):
   the same quiet ghost button, a smile icon and "Add Icon", with no tooltip. Like Add Cover, it shows whether the
@@ -304,8 +312,9 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
 - **It is saved at once**, as the icon is: not part of the draft. Everyone with the knowledgebase open sees it change,
   in the page, the tree's filter and the picker.
 - **The label filter.** The page tree can show only the pages carrying one or more labels:
-  - **Filter by Label** (a tag icon) stands at the right of the tree's Pages heading, where the knowledgebase has
-    labels, with a tooltip. It opens a menu of the labels (most used first), each with a tick, to add or take away;
+  - **Filter by Label** (a tag icon) stands at the right of the tree's Pages heading (under the sidebar's view switch,
+    which has no heading, at the right of the quick filters' row: sidebar-views.md "Pages"), where the knowledgebase
+    has labels, with a tooltip. It opens a menu of the labels (most used first), each with a tick, to add or take away;
     pressing a page's label pill sets the filter to that label alone.
   - While a filter is on, a bar under the heading says **Labelled** and shows each label of it as a pill with a
     remove button ("Remove the Filter <name>"), then **Clear**. The filter button shows how many labels it holds.
@@ -319,7 +328,8 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
   - The filter is this person's, in this browser tab, for this knowledgebase: it is not kept, so a reload shows every
     page again. A label deleted while it filters leaves the filter.
 - **Ask and agents** can be told to answer from the pages of a label only ([Search and Ask](search-and-ask.md)).
-  `read_page` and `list_pages` carry each page's labels by name.
+  `read_page` and `list_pages` carry each page's labels by name, and agents make labels and put them on pages with
+  the rules above ([Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md#labels-for-agents)).
 - **Exports.** A copy of the knowledgebase, its Drive file and a snapshot carry the labels and which pages carry
   them. The PDF, Word and Markdown exports leave them out: they are the writing.
 - **Offline.** A knowledgebase kept Offline keeps its labels in this browser, and labels, filters and searches the
@@ -422,8 +432,10 @@ opens in the Title (owner, 2026-11-21): a `/` typed there is just a character of
   highlighted block as it will look on the page, in the knowledgebase's own fonts and accent (a heading at its
   size, a list's bullets, a quote's bar, a table's grid, a chart's bars, a footnote's number and note), with its
   name, a line on what it does and its shortcut (the key, or the Markdown typed at a block's start).
-- **Where it sits**: under the `/`, its left edge at the `/`; where it would run past the window's foot it opens
-  above the `/` instead, and it never runs past the window's sides (8 px from them). With no room for the preview
+- **Where it sits**: under the `/`, its left edge at the `/`, never past the window's sides (8 px from them) nor over
+  the bottom bar standing at the window's foot. Where it is taller than the room under the `/`, it stays there with its
+  list scrolling while that room is at least 220 px (about five rows); only with less, and more room above, does it
+  open above the `/` instead (the page link picker too). With no room for the preview
   beside the list, the list alone shows.
 - **Motion**: it unfolds from the `/` (the menus' 150 ms open, from its top-left corner, or its bottom-left when it
   opens above); with reduced motion it appears at once.
@@ -468,7 +480,9 @@ per-page and no per-tab style.
   style back. Closing with nothing picked asks nothing.
 - **Looks.** The same carousel of looks, each card a small **page of writing** drawn in that look (a title, a
   heading, two lines, a link, a quote and a small table), never a diagram: a look is a theme (its colours) and a
-  font. Each card's name is set in the look's typeface too, and the Text row's "Aa" in the heading font worn now,
+  font. The card's page is titled with the knowledgebase's own name ("Your Knowledgebase" while it is untitled),
+  cut with an ellipsis past what the card holds, as the welcome wizard's theme cards and the Colours panel's are
+  (sweep round 14: under an Engineering Handbook every card read "Team Handbook"). Each card's name is set in the look's typeface too, and the Text row's "Aa" in the heading font worn now,
   so the dialog itself shows the type change as a look or a font is picked (owner 2026-11-21: "the tab style menu
   itself doesn't seem to change font"), as the Text panel's sample and its two font lists already do. The faces
   load only as the dialog draws them (the one fonts stylesheet's `@font-face` rules fetch a family when it is

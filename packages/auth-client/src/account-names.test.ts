@@ -44,4 +44,11 @@ describe('namesOf', () => {
       fullName: null,
     });
   });
+
+  it('passes on the display name the person chose, for the avatar', () => {
+    expect(namesOf({ ...base, displayName: ' Rob Lee ' })).toMatchObject({
+      displayName: 'Rob Lee',
+    });
+    expect(namesOf({ ...base, displayName: null })).not.toHaveProperty('displayName');
+  });
 });

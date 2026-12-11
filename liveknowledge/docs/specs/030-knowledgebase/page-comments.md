@@ -41,9 +41,11 @@ Comments are about the page as a whole. Both are listed together under the page'
 - **Reply** (owner 2026-11-21: the old Reply button was ugly and led people to start threads rather than reply):
   every open thread ends in its own reply line, the writer's small disc beside a soft filled "Reply…" field inside
   the thread's card; focused, it takes the accent ring and opens **Reply** (a send pill) and the Cmd Enter hint.
-  **Resolve** is an icon button on the first comment's row, after Edit and Delete, the same size and look.
-- **A new thread is the second choice:** while a page has threads, the foot's composer folds into a quiet **Start a
-  New Thread** button; pressing it opens the composer ("Start a new thread…", focused, with Cancel). With no
+  **Resolve** is an icon button on the first comment's row, after Edit and Delete, the same size and look. A reply
+  typed but not yet sent when Resolve is pressed is posted first, then the thread resolves, so the last word is never
+  lost (a reply that cannot post leaves the thread open with the words still in the field).
+- **A new thread is the second choice:** while a page has threads, the foot's composer folds into a quiet **New
+  Thread** button; pressing it opens the composer ("Start a new thread…", focused, with Cancel). With no
   threads the composer shows at once.
 - **Your own comment** has **Edit** and **Delete** in a small menu on hover or focus (always shown on touch). Edit
   turns it into a composer with **Save** and **Cancel**. Delete asks first ("Delete This Comment?"); deleting a

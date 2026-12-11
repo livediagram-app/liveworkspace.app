@@ -77,6 +77,13 @@ describe('imageRefIds', () => {
     ).toEqual(['cov']);
   });
 
+  it("counts an image's original after its cut-out, never a shape's, and never a data URI", () => {
+    const cut = { ...image('cut'), originalImageId: 'orig' };
+    const offline = { ...image('cut2'), originalImageId: 'data:image/png;base64,AA' };
+    const shape = { id: 's', type: 'shape', imageId: 'photo', originalImageId: 'nope' };
+    expect(imageRefIds([cut, offline, shape])).toEqual(['cut', 'orig', 'cut2', 'photo']);
+  });
+
   it('returns nothing for anything that is not an array of objects', () => {
     expect(imageRefIds(undefined)).toEqual([]);
     expect(imageRefIds({ elements: [image('a')] })).toEqual([]);
@@ -88,6 +95,11 @@ describe('imageRefIdsFromText', () => {
   it('finds every id after an imageId key, whatever the element', () => {
     const text = '{"elements":[{"type":"image","imageId":"a"},{"type":"shape", "imageId" : "b"}';
     expect(imageRefIdsFromText(text)).toEqual(['a', 'b']);
+  });
+
+  it('finds an original after its originalImageId key', () => {
+    const text = '{"elements":[{"type":"image","imageId":"cut","originalImageId":"orig"}';
+    expect(imageRefIdsFromText(text)).toEqual(['cut', 'orig']);
   });
 
   it('skips null, data URIs and over-long values', () => {

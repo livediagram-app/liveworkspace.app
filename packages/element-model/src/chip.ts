@@ -4,10 +4,10 @@
 //
 // A LEAF module (types only from './element').
 
-import { colorWash } from '@liveworkspace/model-core/color-wash';
-import { labelOn } from './readable-colour';
+import { colorWash, mixHex } from '@liveworkspace/model-core/color-wash';
+import { labelOn, reachContrast, THEME_TEXT_CONTRAST } from './readable-colour';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
-import { isLightColor } from './colour-math';
+import { colourIsOpaque, isLightColor, normaliseHex } from './colour-math';
 import type { Element, ShapeElement, TextSize } from './element';
 
 type ChipShape = 'badge' | 'step';
@@ -20,6 +20,8 @@ export const BADGE_LABEL_MAX = 24;
 export const STEP_LABEL_MAX = 3;
 export const STEP_SIZE_PX = 28;
 export const STEP_SEQUENCE_BEAT_S = 0.4;
+// The ring of ink an Ink chip wears on dark paper, where its dark fill is the page's own surface (badge.md).
+export const INK_RING_ALPHA = 0.35;
 
 /** A chip's label cap: a badge's 24 characters, a step's 3; null for anything else. */
 export function chipLabelMax(el: { type?: unknown; shape?: unknown }): number | null {
@@ -58,6 +60,16 @@ export function chipLookOf(el: ShapeElement): ChipLook {
   return el.shape === 'step' ? 'ink' : 'solid';
 }
 
+/** The accent as text on a chip's `ground` (badge.md "The accent's text reads on its chip"): walked until it reads at
+ *  4.5:1, its hue kept; as it is on a ground that is not an opaque colour (a transparent chip shows the page). The
+ *  ground for a wash is the accent's `wash` share over it. */
+function accentTextOn(accent: string, ground: string, wash = 0): string {
+  const a = normaliseHex(accent);
+  const g = colourIsOpaque(ground) ? normaliseHex(ground) : null;
+  if (!a || !g) return accent;
+  return reachContrast(a, wash > 0 ? mixHex(a, g, wash) : g, THEME_TEXT_CONTRAST);
+}
+
 /**
  * A look's colours from the element's resolved ones: `accent` its stroke (the theme accent on a fresh chip),
  * `surface` its fill and `ink` its text colour.
@@ -82,17 +94,24 @@ export function chipColours(
       return {
         fill: inkIsLight ? c.surface : c.ink,
         text: inkIsLight ? c.ink : c.surface,
-        border: null,
+        // On dark paper that fill is the page's own surface, so a fine ring of the ink shows the disc (badge.md).
+        border: inkIsLight ? colorWash(c.ink, INK_RING_ALPHA) : null,
         textOpacity: 1,
         base: null,
       };
     }
     case 'outline':
-      return { fill: c.surface, text: c.accent, border: c.accent, textOpacity: 1, base: null };
+      return {
+        fill: c.surface,
+        text: accentTextOn(c.accent, c.surface),
+        border: c.accent,
+        textOpacity: 1,
+        base: null,
+      };
     case 'tinted':
       return {
         fill: colorWash(c.accent, 0.15),
-        text: c.accent,
+        text: accentTextOn(c.accent, c.surface, 0.15),
         border: null,
         textOpacity: 1,
         base: c.surface,

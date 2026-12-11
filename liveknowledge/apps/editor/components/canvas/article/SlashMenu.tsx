@@ -21,6 +21,8 @@ import {
   SLASH_MAX_HEIGHT,
   type SlashPlace,
 } from './slash-menu-place';
+import { pageIconOfKey } from '@liveknowledge/document';
+import { PageIconGlyph } from '@/components/page-icon/PageIconGlyph';
 import { recentIcon, slashIcon } from './slash-menu-icons';
 import { SlashPreview } from './SlashPreview';
 
@@ -77,6 +79,8 @@ function Row({
   onPick: (item: SlashItem) => void;
   onHover: (index: number) => void;
 }) {
+  // A page picker entry draws the page's own icon (links-and-embeds.md "Page links").
+  const pageIcon = pageIconOfKey(item.pageIcon);
   return (
     <button
       id={slashOptionId(i)}
@@ -105,7 +109,7 @@ function Row({
             : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
         }`}
       >
-        {slashIcon(item.id)}
+        {pageIcon ? <PageIconGlyph icon={pageIcon} size={18} /> : slashIcon(item.id)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-medium leading-5">
@@ -206,9 +210,11 @@ export function SlashMenu({
   useLayoutEffect(() => {
     if (sheet) return;
     const height = Math.min(SLASH_MAX_HEIGHT, box.current?.scrollHeight ?? SLASH_MAX_HEIGHT);
-    setPlace(
-      placeSlashMenu(at, height, { width: window.innerWidth, height: window.innerHeight }, preview),
-    );
+    // The window's foot, or the bottom bar's top where it stands there: the menu never covers the bar (page-surface.md
+    // "Where it sits").
+    const bar = document.querySelector('[data-editor-tabbar]')?.getBoundingClientRect().top;
+    const floor = bar && bar > 0 && bar < window.innerHeight ? bar : window.innerHeight;
+    setPlace(placeSlashMenu(at, height, { width: window.innerWidth, height: floor }, preview));
   }, [at, count, sheet, preview]);
   // The highlighted entry stays in view as the keys move it: the list's own scroll only, never the page's (an
   // element's scrollIntoView scrolls every scrolling box around it, the page under the menu too).

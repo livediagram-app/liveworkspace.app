@@ -77,6 +77,11 @@ vi.mock('@livedocuments/edit-operations/pages', () => ({
   withDraftedPage: 'page-engine',
   withDraftedDocument: 'document-engine',
 }));
+// The kit the tab wears (draft-brand.ts, tested there): none unless a test hands one.
+const branded = vi.hoisted(() => vi.fn(async (_: unknown): Promise<unknown> => null));
+vi.mock('@/lib/brand-kit/draft-brand', () => ({ draftBrand: branded }));
+const placed = vi.hoisted(() => vi.fn());
+vi.mock('@/components/dialogs/page-design/brand-door', () => ({ placeBrandLogo: placed }));
 vi.mock('@livedocuments/diagram-lint', () => ({ fitDraftedTexts: 'fit' }));
 // The dialog stands in to hand out its asks.
 const handed = vi.hoisted(() => ({
@@ -115,6 +120,9 @@ beforeEach(() => {
   toasts.success.mockReset();
   step.mockReset();
   beforeAi.mockReset();
+  branded.mockReset();
+  branded.mockResolvedValue(null);
+  placed.mockReset();
   resetDescribeRequestForTests();
   chrome.value = { ...chrome.value, accountUserId: 'user_a', documentId: 'doc_1' };
 });
@@ -294,10 +302,51 @@ describe('DescribeDocumentHost', () => {
         fitDraftedTexts: 'fit',
       },
       'p1',
+      null,
     );
     expect(v.deck!.adoptNotes).toHaveBeenCalledWith(notes);
     expect(toasts.success).toHaveBeenCalledWith('Made 2 slides with AI');
     expect(onMade).toHaveBeenCalled();
+  });
+
+  it('lands the pages in the kit the tab wears, a deck on its blank tab placing the logo for its title slide', async () => {
+    const brand = { kit: { name: 'Northwind' } };
+    branded.mockResolvedValue(brand);
+    const add = vi.fn(() => ({ tab: {}, pageIds: ['p9'], flow: null, notes: [], replaced: 'p1' }));
+    const v = view(undefined, { edit: { addDraftedDocument: add } as never });
+    render(<DescribeDocumentHost kind="slide" view={v} blank onClose={() => {}} />);
+    // Asked as the dialog opens, so the kits' read is under way.
+    expect(branded).toHaveBeenCalledWith({ tab: chrome.value.activeTab, teamId: 'team_1' });
+    expect(await handed.asks!.land(outline, [])).toBe(true);
+    const asked = branded.mock.calls[1]![0] as {
+      titleSlide: boolean;
+      placeLogo: (logo: string) => Promise<unknown>;
+    };
+    expect(asked).toMatchObject({
+      tab: chrome.value.activeTab,
+      teamId: 'team_1',
+      titleSlide: true,
+    });
+    placed.mockResolvedValueOnce({ imageId: 'img', width: 2, height: 1 });
+    expect(await asked.placeLogo('data:image/png;base64,AAAA')).toEqual({
+      imageId: 'img',
+      width: 2,
+      height: 1,
+    });
+    expect(placed).toHaveBeenCalledWith('user_a', 'doc_1', 'data:image/png;base64,AAAA');
+    expect(add).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined, brand);
+    cleanup();
+    // An article, or a deck that already has pages, makes no title slide.
+    for (const [kind, blank] of [
+      ['article', true],
+      ['slide', false],
+    ] as const) {
+      branded.mockClear();
+      render(<DescribeDocumentHost kind={kind} view={v} blank={blank} onClose={() => {}} />);
+      await handed.asks!.land(outline, []);
+      expect(branded.mock.calls[1]![0]).toMatchObject({ titleSlide: false });
+      cleanup();
+    }
   });
 
   it('lands nothing without a document, page edits, or an edit that takes', async () => {

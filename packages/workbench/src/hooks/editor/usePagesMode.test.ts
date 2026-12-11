@@ -185,7 +185,9 @@ describe('usePagesMode', () => {
     act(() => result.current.readPage('a'));
     expect(glides.calls.at(-1)!.to).toEqual({ zoom: 2, offset: { x: -0, y: 40 } });
     view = { zoom: 1, offset: { x: -200, y: 0 } };
-    act(() => result.current.fitPageInView());
+    act(() => {
+      result.current.fitPageInView();
+    });
     expect(glides.calls.at(-1)!.to).toEqual({ zoom: 1, offset: { x: -200, y: 40 } });
     // A finger's pan stops the glide and moves the view by the drag, at its zoom.
     view = { zoom: 2, offset: { x: 10, y: 10 } };
@@ -195,10 +197,65 @@ describe('usePagesMode', () => {
     expect(offset).toHaveBeenLastCalledWith({ x: 20, y: 30 });
   });
 
+  it('frames a page read for writing around the caret, and sees it whole again on leaving the writing', () => {
+    const frameFor = vi.fn(KIT.frameFor);
+    const { result, rerender } = mount({
+      tab: { id: 't', pages: pages3, fits: true },
+      kit: { ...KIT, frameFor },
+    });
+    frame();
+    // Nothing was read for writing: leaving it frames nothing.
+    glides.calls = [];
+    act(() => result.current.leaveWriting());
+    expect(glides.calls).toHaveLength(0);
+    // Read around the caret: the point reaches the editor's frame, zoomed in to write.
+    act(() => result.current.readPage('b', { x: 250, y: 60 }));
+    expect(frameFor).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ id: 'b' }),
+      true,
+      expect.objectContaining({ id: 't' }),
+      { x: 250, y: 60 },
+    );
+    expect(glides.calls.at(-1)!.to).toEqual({ zoom: 2, offset: { x: -200, y: 40 } });
+    // Left at the writing's zoom (within 2%): the page glides back to whole.
+    view = { zoom: 2.03, offset: { x: -200, y: 40 } };
+    act(() => result.current.leaveWriting());
+    expect(glides.calls.at(-1)!.to).toEqual({ zoom: 1, offset: { x: -200, y: 40 } });
+    // Only once: the writing is forgotten when left.
+    glides.calls = [];
+    act(() => result.current.leaveWriting());
+    expect(glides.calls).toHaveLength(0);
+    // Zoomed by hand since: the view is left as the person set it.
+    act(() => result.current.readPage('b'));
+    glides.calls = [];
+    view = { zoom: 3, offset: { x: 0, y: 0 } };
+    act(() => result.current.leaveWriting());
+    expect(glides.calls).toHaveLength(0);
+    // Framed elsewhere since (a plain frame forgets the writing): nothing to see whole.
+    act(() => result.current.readPage('b'));
+    act(() => result.current.focusPage('c'));
+    glides.calls = [];
+    view = { zoom: 2, offset: { x: 0, y: 0 } };
+    act(() => result.current.leaveWriting());
+    expect(glides.calls).toHaveLength(0);
+    // The page written on has gone from the row: nothing to frame.
+    act(() => result.current.readPage('b'));
+    rerender({
+      tab: { id: 't', pages: [{ id: 'a' }, { id: 'c' }], fits: true },
+      kit: { ...KIT, frameFor },
+    });
+    glides.calls = [];
+    act(() => result.current.leaveWriting());
+    expect(glides.calls).toHaveLength(0);
+  });
+
   it('does nothing without the canvas', () => {
     const { result } = mount({ tab: { id: 't', pages: pages3, fits: true }, noCanvas: true });
     frame();
-    act(() => result.current.fitPageInView());
+    act(() => {
+      result.current.fitPageInView();
+    });
     act(() => result.current.focusPage('a'));
     expect(zoom).not.toHaveBeenCalled();
     expect(snap.deps!.measure()).toBeNull();
@@ -276,10 +333,20 @@ describe('usePagesMode', () => {
     lane = 30;
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
     expect(offset).toHaveBeenCalledTimes(1);
-    // A second landing, ended by a key, and one ended by a frame asked for.
-    act(() => result.current.focusPage('a'));
+    // A second landing, ended by a key, and one ended by a frame of another page asked for.
+    act(() => result.current.focusPage('b'));
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
     unmount();
+    // A frame the chrome makes during a landing (Contents docking) keeps following, from the page it framed.
+    const docked = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
+    frame();
+    act(() => docked.result.current.focusPage('b'));
+    act(() => glides.calls.at(-1)!.landed!());
+    offset.mockClear();
+    lane = 35;
+    act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+    expect(offset).toHaveBeenCalledTimes(1);
+    docked.unmount();
     const again = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
     frame();
     act(() => void window.dispatchEvent(new KeyboardEvent('keydown')));
@@ -293,6 +360,25 @@ describe('usePagesMode', () => {
     frame();
     lost.rerender({ tab: { id: 't', pages: pages3, fits: true }, kit, noCanvas: true });
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+  });
+
+  it('keeps following the chrome when the landing page is framed again as Contents docks', () => {
+    let lane = 0;
+    const kit: typeof KIT = {
+      ...KIT,
+      measure: () => ({ ...measured, inset: 40 + lane }),
+      landingKey: (m) => String(m.inset),
+    };
+    const { result, unmount } = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
+    frame();
+    // The sidebar mounting frames the page in view, the landing's own page, with a glide.
+    act(() => result.current.focusPage('a'));
+    act(() => glides.calls.at(-1)?.landed?.());
+    offset.mockClear();
+    lane = 24;
+    act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+    expect(offset).toHaveBeenCalled();
+    unmount();
   });
 
   describe('a stack', () => {

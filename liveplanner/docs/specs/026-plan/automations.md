@@ -1035,8 +1035,8 @@ time it is put away or comes back ([one-explorer-contracts.md](../../../../livew
 
 **Automations** is the first row of the editor footer's **Tools** menu ([The footer's Tools
 menu](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md), left of **Search**), with a lightning-bolt
-icon. It is there only for an Editor on a plan saved to an account. A badge at the row's right edge counts the rules
-that are on (none on, no badge). A rule that paused itself turns the badge amber and puts a small amber dot on the
+icon. It is there only for an Editor on a plan saved to an account. A badge on its icon's corner counts the rules set
+up, on or off (Work Tracker 1675; none set up, no badge), in Tools' one count badge. A rule that paused itself turns the badge amber and puts a small amber dot on the
 Tools button, whose name then says so ("Tools, a rule is paused"), until it is resumed or turned off. It opens the Automations screen and sends
 `UI · Opened · Automations`.
 

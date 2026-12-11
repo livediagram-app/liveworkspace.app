@@ -4,6 +4,7 @@ import {
   AVATAR_PAD_MAX_ARRIVALS,
   avatarPads,
   freePadSpot,
+  padSettleStep,
   PAD_SPOT_GAP,
   nextArrivals,
   padEntry,
@@ -155,5 +156,38 @@ describe('freePadSpot', () => {
     for (let i = 0; i < 6; i++) here.push(freePadSpot(p, here));
     for (const [i, a] of here.entries())
       for (const b of here.slice(i + 1)) expect(gap(a, b)).toBeGreaterThanOrEqual(PAD_SPOT_GAP);
+  });
+});
+
+// avatar-pad.md "Somebody on the pad already": found on your spot after landing (a slow join), or landing together.
+describe('padSettleStep', () => {
+  const p = pad('p', 100, 100);
+  const core = avatarPadCore(p);
+
+  it('stays while nobody stands on the spot', () => {
+    expect(padSettleStep(p, core, [])).toBeNull();
+    expect(padSettleStep(p, core, [{ x: core.x + PAD_SPOT_GAP, y: core.y }])).toBeNull();
+  });
+
+  it('steps beside someone found on the spot, to the side the coin picks', () => {
+    expect(padSettleStep(p, core, [core], () => false)).toEqual({
+      x: core.x + PAD_SPOT_GAP,
+      y: core.y,
+    });
+    expect(padSettleStep(p, core, [core], () => true)).toEqual({
+      x: core.x - PAD_SPOT_GAP,
+      y: core.y,
+    });
+  });
+
+  it('tosses a real coin when none is given', () => {
+    const to = padSettleStep(p, core, [core])!;
+    expect(Math.abs(to.x - core.x)).toBe(PAD_SPOT_GAP);
+  });
+
+  it('parts two who landed together once their coins differ', () => {
+    const a = padSettleStep(p, core, [core], () => false)!;
+    const b = padSettleStep(p, core, [core], () => true)!;
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(PAD_SPOT_GAP);
   });
 });

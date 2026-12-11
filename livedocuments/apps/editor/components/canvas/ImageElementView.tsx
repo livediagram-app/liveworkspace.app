@@ -4,11 +4,13 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import {
   containedPictureRect,
   imageBackingStyle,
+  imageHasBacking,
   imageCornerPx,
   imageDrawsCover,
   imageIsShaped,
   imageLayout,
   imageMaskPath,
+  isBrandLogo,
   isImageMask,
   type ImageElement,
 } from '@livedocuments/document';
@@ -142,15 +144,21 @@ function ImageElementViewImpl({
   const [pictureX, pictureY, pictureW, pictureH] = pictureRect
     ? [pictureRect.x, pictureRect.y, pictureRect.width, pictureRect.height]
     : [0, 0, boxW, boxH];
+  // A cut-out has no white at all, frame or bands: the page shows through it (liveworkspace/docs/specs/011-workbench/remove-background.md). Nor has a brand
+  // kit's logo, so its transparency shows the slide (images.md "The white under a picture"): a dark-pages logo on a
+  // dark title slide is never set on a white plate.
+  const backed = imageHasBacking(element) && !isBrandLogo(element);
   const backingStyle = useMemo(
     () =>
-      imageBackingStyle(boxW, boxH, {
-        x: pictureX,
-        y: pictureY,
-        width: pictureW,
-        height: pictureH,
-      }),
-    [boxW, boxH, pictureX, pictureY, pictureW, pictureH],
+      backed
+        ? imageBackingStyle(boxW, boxH, {
+            x: pictureX,
+            y: pictureY,
+            width: pictureW,
+            height: pictureH,
+          })
+        : { frame: {}, bands: null },
+    [backed, boxW, boxH, pictureX, pictureY, pictureW, pictureH],
   );
 
   // The paper under the element (its page's fill, else the canvas), never the app's chrome: a
@@ -247,9 +255,9 @@ function ImageElementViewImpl({
       className={`relative h-full w-full overflow-hidden rounded ${bodySetClass(element, 'media') ?? ''}`}
       // The frame the zoomed-out inset rules name (@liveworkspace/workbench/styles/image-backing.css).
       data-image-frame=""
-      style={{ ...radiusStyle, ...backingStyle.frame, clipPath: maskPath }}
+      style={{ ...radiusStyle, ...backingStyle?.frame, clipPath: maskPath }}
     >
-      {backingStyle.bands ? (
+      {backingStyle?.bands ? (
         // The white in the bands the picture leaves bare, on a layer with square corners: on the rounded frame the
         // shadows' inner edge would follow the radius and leave a white fillet where a band meets the picture.
         <div

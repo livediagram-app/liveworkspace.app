@@ -161,6 +161,33 @@ describe('inside a menu', () => {
     expect(spies.deleteSelected).not.toHaveBeenCalled();
     menu.remove();
   });
+
+  it("still undoes and redoes from a menu row: history is the document's, not the canvas's", () => {
+    const undo = vi.fn();
+    const redo = vi.fn();
+    const { bag } = deps({ undo, redo });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    const menu = document.createElement('div');
+    menu.setAttribute('data-menu-surface', 'control');
+    const row = document.createElement('button');
+    menu.append(row);
+    document.body.append(menu);
+    row.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true }),
+    );
+    row.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'z',
+        metaKey: true,
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(redo).toHaveBeenCalledTimes(1);
+    menu.remove();
+  });
 });
 
 // Text highlighted on the page is the browser's to copy, never the canvas's element copy.

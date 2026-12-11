@@ -165,6 +165,7 @@ export * from '@liveworkspace/model-core/border-style';
 export * from '@liveworkspace/element-model/shadow';
 export * from '@liveworkspace/element-model/finish';
 export * from '@liveworkspace/element-model/image-backing';
+export * from '@liveworkspace/element-model/image-original';
 export * from '@liveworkspace/element-model/sketch';
 export * from '@liveworkspace/element-model/sketch-element';
 export * from '@liveworkspace/element-model/sketch-backdrop';
@@ -337,6 +338,8 @@ export * from './tab-builders';
 // Headless SVG renderer (docs/specs/015-api/mcp-server.md §5): per-element drawers + renderElementsToSvg,
 // shared by the in-app export and the MCP package's inline image render.
 export * from './svg-render';
+// The CSS border the canvas draws on a box, read by the export for a label's room (export-fidelity.md).
+export * from './canvas-border';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
 export {
   isSequenceDiagram,

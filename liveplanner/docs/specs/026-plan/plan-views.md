@@ -170,7 +170,8 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   click gives the project that week (start on the day, due six days later), and a drag gives the days it spans
   (either way), named above it as it grows (**6 Oct → 12 Oct**). It is one change (start and due together), after
   which the bar's ends and body drag as any bar's. A press on that row's timeline draws; it does not open the card
-  (its name does). Escape or a cancelled pointer drops the draw. Telemetry: `Plan` · `Changed` · `GanttDrawn`.
+  (its name does), not even through the click that follows a one-day tap, which lands on the bar the draw has just
+  put under the pointer. Escape or a cancelled pointer drops the draw. Telemetry: `Plan` · `Changed` · `GanttDrawn`.
 - **Dependency arrows**: the chart draws an arrow from each blocker's row to each row it blocks, through any
   [Blocked By](item-types.md#blocked-by) field (both cards must be rows the chart shows, in an open lane, and both
   must have a bar or diamond). It leaves the blocker's mark at its right end, at its row's middle, steps 8 px right,
@@ -333,8 +334,8 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 - The month opens on today's, weeks from Monday; **‹** and **›** step a month (each viewer's own, unsaved),
   and **Today** comes back. Today's day is ringed.
 - Each day lists its due cards as **minimal cards**, as a board draws them at Minimal size (the title, up to
-  two lines, between its type dot and its fields; done ones faded), where a day has room for one (50 px: a maximised calendar, a
-  Visualisation tab, a tall slot); a calendar is a dense grid of narrow days, so it never draws Detailed
+  two lines, between its type dot and its fields; done ones faded), where a day has room for one (50 px tall and 88 px wide: a maximised calendar, a
+  Visualisation tab, a tall slot; never a phone's narrow days); a calendar is a dense grid of narrow days, so it never draws Detailed
   faces. On a small calendar, as a
   type-coloured dot and title, done ones muted and struck through. As many as fit and then **+N more**; pressing one
   opens it.
@@ -408,8 +409,10 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 
 - Rows Urgent, High, Medium, Low and **No Priority**; columns Not Started, In Progress and Done; each cell the
   cards in both, shaded by how many against the fullest cell, an empty cell blank.
-- The cells share the view's area; each count grows with its cell (12 to 44 px), the names with the rows (12 to
-  16 px), and the names column is a fifth of the width (72 to 180 px).
+- The cells share the view's area; each count grows with its cell (12 to 44 px), the names with the rows and the
+  cells' width (12 to 16 px), and the names column is a fifth of the width (72 to 180 px), widened to fit its
+  longest name ("No Priority") rather than cut it short. A column name too long for its cells (Not Started in a
+  phone's slot) wraps onto a second line by whole words, centred, never cut.
 - Empty: the Status Breakdown's copy.
 
 ### Card Search
@@ -533,6 +536,12 @@ tab view`) names each by its view id and range (`view=cycle-time rangeDays=30`),
   mode; in other modes a press selects the element. A double-click on an entry opens its card in any mode.
 - **Small sizes and phones**: a view never spills from its box. Titles truncate with an ellipsis, rows clip,
   the calendar shows fewer entries a day, and the Gantt's names column narrows to a third of its width.
+  A view's header keeps every control in reach: its title gives way first (down to a few letters), and a Gantt
+  whose header is under 26rem (a phone, a narrow slot) picks its scale from one **Scale** menu naming the current
+  one (the phone's own picker) in place of Month, Quarter and Year side by side. A Gantt filling its tab on a phone,
+  whose header shares the top row with the menu box, also lets its **‹** and **›** steps go there (dragging the
+  timeline pans it), so Today, the Scale menu and the cog sit whole beside the title rather than scrolling out of
+  reach.
 - Images from the editor (PNG, SVG, PDF) draw a plan view as a still picture of its chart
   ([Plan tabs](plan-tabs.md#export)); thumbnails and api or MCP renders, which have no charts' models, draw it as a
   labelled box (its name).

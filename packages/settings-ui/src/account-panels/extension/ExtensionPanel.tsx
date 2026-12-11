@@ -10,11 +10,18 @@ import { BUTTON } from '../account-ui';
 import {
   browserKind,
   canAskExtension,
+  changeExtensionSetting,
   detectExtension,
+  readExtensionSettings,
   type BrowserKind,
   type ExtensionPresence,
 } from './extension-detect';
 import { extensionHelpUrl } from './extension-links';
+import {
+  ExtensionSettings,
+  type ChangeExtensionSetting,
+  type ReadExtensionSettings,
+} from './ExtensionSettings';
 
 const CheckGlyph = /* @__PURE__ */ lucideGlyph(lucideCircleCheck, 16);
 const PuzzleGlyph = /* @__PURE__ */ lucideGlyph(lucidePuzzle, 14);
@@ -26,15 +33,20 @@ type Presence = 'checking' | ExtensionPresence;
 // Add to Chrome (the Chrome Web Store listing, in a new tab) and Learn More. Installed (it answered the page's `hello`,
 // extension-detect.ts): Connected, and how to find and pin it from Chrome's puzzle piece, drawn. While it asks (a few
 // milliseconds when an extension is there; at once when none can be asked), the space below the words stays empty
-// rather than flashing the wrong state.
+// rather than flashing the wrong state. Installed at a version that says it can (`settings` in its hello), its
+// Extension Settings follow (ExtensionSettings.tsx); an older copy shows none.
 export function ExtensionPanel({
   store = EXTENSION_STORE_URL,
   detect = detectExtension,
   browser = browserKind(),
+  readSettings = readExtensionSettings,
+  changeSetting = changeExtensionSetting,
 }: {
   store?: string;
   detect?: () => Promise<ExtensionPresence>;
   browser?: BrowserKind;
+  readSettings?: ReadExtensionSettings;
+  changeSetting?: ChangeExtensionSetting;
 }) {
   const [presence, setPresence] = useState<Presence>(() =>
     detect === detectExtension && !canAskExtension() ? { installed: false } : 'checking',
@@ -76,6 +88,9 @@ export function ExtensionPanel({
           <Install store={store} browser={browser} />
         )}
       </div>
+      {presence !== 'checking' && presence.installed && presence.settings ? (
+        <ExtensionSettings read={readSettings} change={changeSetting} />
+      ) : null}
     </div>
   );
 }

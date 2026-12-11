@@ -12,6 +12,7 @@ import { isDragTravel } from '@liveworkspace/workbench/lib/press-gestures';
 import type { Item } from '@liveplanner/items';
 import { otherPlanBoardAt, planBoardTarget } from './plan-board-targets';
 import { CARD_HOLD_TO_DRAG_MS, holdPhase } from '@/components/plan/phone-board';
+import { swallowNextClick } from '@/components/plan/views/gantt-drag';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 export type PlanDropSlot = {
@@ -387,8 +388,12 @@ export function usePlanCardDrag(opts: {
       }
       const d = dragRef.current;
       const target = d?.target ? planBoardTarget(d.target.boardId) : undefined;
-      if (!d) optsRef.current.onClick(p.itemId);
-      else if (d.group) dropGroup(d, d.group);
+      if (!d) {
+        // A finger's lift sends a click after the card has opened, onto whatever the card puts under it (plan-board.md
+        // "Working on a board"): stop it.
+        if (e.pointerType === 'touch') swallowNextClick();
+        optsRef.current.onClick(p.itemId);
+      } else if (d.group) dropGroup(d, d.group);
       else if (d.overTrash && optsRef.current.onTrash) optsRef.current.onTrash(d.itemId);
       else if (d.refused) optsRef.current.onRefused(d.refused);
       else if (d.target && target) {

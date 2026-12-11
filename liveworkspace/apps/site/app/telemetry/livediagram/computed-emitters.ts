@@ -261,6 +261,10 @@ const AGENT_FRONT_DOORS = tokensAfter(
 );
 
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
+  'apps/editor/app/document/[id]/editor-state/useEditorCreation.ts Element·Changed': {
+    values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
+  },
   // The shared Resources dialog (packages/workbench ElementResourcesDialog) types a link by its place: a web
   // address, a tab, another file of this app, or another app's file.
   'packages/workbench/src/components/dialogs/ElementResourcesDialog.tsx Element·Linked': {

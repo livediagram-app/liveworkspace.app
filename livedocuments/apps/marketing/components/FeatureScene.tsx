@@ -32,6 +32,15 @@ const BOARDS: Record<HeroSceneKey, ComponentType> = {
   together: dynamic(BOARD_LOADERS.together, { ssr: false }),
 };
 
+// What each scene's window shows, in a line: the window's text alternative (Work Tracker 1689). The window is one
+// picture to assistive tech and AI tools (BrowserWindow), so this is all they read of it.
+const SCENE_LABELS: Record<HeroSceneKey, string> = {
+  article: 'A Field notes article in livedocuments, its words and pictures laid out on the page',
+  slides: 'A Board update slide deck in livedocuments',
+  infographic: 'A Year in review infographic in livedocuments',
+  together: 'A Spring launch document in livedocuments, several people editing it live',
+};
+
 // The hero's build cycle (HeroIllustration.tsx CYCLE_MS): the scene's keyframes and its closing
 // veil (hero-fade) are timed to it, so a replay lands as the veil covers the window.
 const CYCLE_MS = 22000;
@@ -96,8 +105,9 @@ export function FeatureScene({ scene: key }: { scene: HeroSceneKey }) {
   const veil = playing ? (cycle === 0 ? VEIL_FIRST : VEIL_REPLAY) : VEIL_NONE;
   const Board = BOARDS[key];
   return (
-    <div ref={ref} aria-hidden>
+    <div ref={ref}>
       <EditorWindow
+        label={SCENE_LABELS[key]}
         key={cycle}
         title={scene.title}
         tabs={scene.tabs}

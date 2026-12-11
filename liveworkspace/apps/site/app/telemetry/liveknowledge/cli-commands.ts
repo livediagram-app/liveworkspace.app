@@ -13,6 +13,12 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'Write', command: 'write', what: 'writing a page directly' },
   { type: 'Move', command: 'move', what: 'moving a page in the tree' },
   {
+    type: 'Labels',
+    command: 'labels',
+    what: 'listing a knowledgebase’s labels, or making, renaming, recolouring or deleting one',
+  },
+  { type: 'Label', command: 'label', what: 'putting labels on a page or taking them off' },
+  {
     type: 'Trash',
     command: 'trash',
     what: 'moving a page to the page Trash, or listing the Trash',

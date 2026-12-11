@@ -28,7 +28,7 @@ export function viewOfItem(item: Placed, viewer: ItemViewer): ExplorerView {
     if (!viewer.teamIds.includes(item.teamId)) return { kind: 'shared' };
     return item.folderId
       ? { kind: 'team', id: item.teamId, folderId: item.folderId }
-      : { kind: 'team', id: item.teamId };
+      : { kind: 'team', id: item.teamId, tab: 'files' };
   }
   if (item.ownerId !== viewer.id) return { kind: 'shared' };
   return item.folderId ? { kind: 'folder', id: item.folderId } : { kind: 'all' };

@@ -4,6 +4,8 @@ import { code, divider, para, runsPara, table, bullet } from './__fixtures__/wri
 import {
   HEALTH_FACTORS,
   averageHealth,
+  bestHealthPages,
+  BEST_HEALTH_PAGES,
   healthFactsOf,
   healthLabel,
   healthWire,
@@ -631,6 +633,33 @@ describe('across the knowledgebase', () => {
     expect(lowHealthPages(pages).map((p) => p.tab)).toEqual(['d', 'c', 'b', 'g', 'f']);
     expect(lowHealthPages(pages, 10).map((p) => p.tab)).toEqual(['d', 'c', 'b', 'g', 'f', 'e']);
     expect(lowHealthPages([page('a', 100)])).toEqual([]);
+  });
+
+  it('lists the best pages highest first, never one the low list names, a tie the latest verified or edited', () => {
+    const at = (
+      tab: string,
+      score: number,
+      order: number,
+      verifiedAt: number | null,
+      updatedAt: number | null,
+    ) => ({
+      ...page(tab, score, 0, order),
+      verifiedAt,
+      updatedAt,
+    });
+    const pages = [
+      at('a', 90, 0, 10, null),
+      at('b', 90, 1, null, 20),
+      at('c', 95, 2, null, null),
+      at('d', 90, 3, null, null),
+      at('e', 30, 4, 50, 50),
+      at('f', 90, 5, null, null),
+    ];
+    expect(bestHealthPages(pages, ['e']).map((p) => p.tab)).toEqual(['c', 'b', 'a', 'd', 'f']);
+    // A small knowledgebase: every page is low, so none is best.
+    expect(bestHealthPages(pages.slice(4, 5), ['e'])).toEqual([]);
+    expect(bestHealthPages(pages, [], 2).map((p) => p.tab)).toEqual(['c', 'b']);
+    expect(BEST_HEALTH_PAGES).toBe(20);
   });
 
   it('averages to a whole number, none for no pages', () => {

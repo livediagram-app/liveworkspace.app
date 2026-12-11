@@ -110,7 +110,7 @@ export async function openView(page: Page, view: 'Pages' | 'Ask' | 'Insights'): 
  *  the dashboard shows a summary tile per topic, and a topic's sections live on its own page. */
 export async function openInsightsTopic(
   page: Page,
-  topic: 'Needs Attention' | 'Page Health' | 'Reading' | 'Agents',
+  topic: 'Needs Attention' | 'Page Health' | 'Reading' | 'Connected Agents',
 ): Promise<void> {
   await openView(page, 'Insights');
   await page.getByRole('button', { name: `Open ${topic}`, exact: true }).click();

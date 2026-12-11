@@ -350,7 +350,8 @@ the header's end. Its frame (header, rail, list) is shared with [Add Field](item
 - **Each widget is a tile**, two to a row: a strip on top drawing it **live**, from this board's own cards in its own
   colours, exactly as it would sit in the header (inert there), then its glyph, name and line (a field widget's line
   says what the view reads; a suggestion's says why it is suggested). The whole tile is one button: pressing it adds
-  the widget ("Add Budget Sum"); a widget on the board shows **On Board** with a check, in the brand colour, and
+  the widget ("Add Budget Sum"); a widget on the board shows **On Board** with a check, in the brand colour, at the
+  end of its name's row (clear of the preview, whose wide widgets such as Filter fill the strip), and
   pressing it takes it off ("Remove Budget Sum"). Tiles lift a pixel on hover (not with reduced motion).
 - **Previews are drawn as they come into view**: a tile out of sight shows a still placeholder the widget's shape,
   so opening the gallery never works out every widget for every field.

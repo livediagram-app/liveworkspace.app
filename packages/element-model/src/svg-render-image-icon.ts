@@ -1,6 +1,7 @@
 // The two image-like bodies of the export (docs/specs/020-import-export/export-fidelity.md): a bitmap as a
 // clipped <image>, and an icon element's glyph nested over its box.
 
+import { imageHasBacking } from './image-backing';
 import { techGlyphStrokeUnits } from '@liveworkspace/icons';
 import {
   DEFAULT_ICON_SIZE,
@@ -29,6 +30,7 @@ type PictureFields = {
   naturalWidth?: number;
   naturalHeight?: number;
   alt?: unknown;
+  originalImageId?: unknown;
 };
 
 // Inline a bitmap as a clipped <image>. The data URL is embedded so the SVG
@@ -43,8 +45,9 @@ export function svgImageShape(
   objectFit: 'cover' | 'contain',
   radius: number,
   // The alt text as the <image>'s <title> (livedocuments' docs/specs/009-elements/images.md "Alt text"); off, the
-  // other products' exports stay as they were.
-  options: { altTitle?: boolean } = {},
+  // other products' exports stay as they were. `backing: false` draws no white under the picture, so its transparency
+  // shows the page (livedocuments' brand-kit logo, images.md "The white under a picture").
+  options: { altTitle?: boolean; backing?: boolean } = {},
 ): string {
   const x = r2(el.x);
   const y = r2(el.y);
@@ -99,7 +102,10 @@ export function svgImageShape(
   return (
     defs +
     `<g clip-path="url(#${clipId})"${alt ? ` data-pdf-alt="${xmlEscape(alt)}"` : ''}>` +
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>` +
+    // The white, but under a cut-out (imageHasBacking) or where the caller leaves it out (a brand-kit logo).
+    (options.backing === false || (image && !imageHasBacking(image))
+      ? ''
+      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`) +
     picture +
     `</g>`
   );

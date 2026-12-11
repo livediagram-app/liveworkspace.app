@@ -31,7 +31,7 @@ export function fillToolTile(colour: string): PaletteTileDef {
     section: 'logo',
     label: 'Fill',
     caption: 'Fill',
-    blurb: 'Click inside a closed shape to fill it',
+    blurb: 'Click a closed shape to fill it',
     description:
       'A paint bucket: click inside a closed shape, or a marker loop whose ends meet, to fill it. It stays in your hand until you pick another tool or press Escape.',
     noTint: true,

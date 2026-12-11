@@ -133,11 +133,14 @@ moves between them, and the one account that joins them.
    listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
    here after) and **Explore the apps**; signed in, they are hidden. Under them, one row: three ticked promises
    (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
-   tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in two minutes", that leads down
+   tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
-   `TourTrigger` and `TourPoster`): dark in both themes, as a screen frames a video, the poster from
-   `public/tour-poster.webp` large on the left, and beside it "See liveworkspace in two minutes", a line and the
-   chapters in two columns, each opening the tour at its start. Beside the words (under them below `lg`), **the
+   `TourTrigger` and `TourPoster`): in the page's theme (Work Tracker 1688), switching with it: in light a slate-50
+   band, the light poster (`public/tour-poster-light.webp`) on a hairline ring and a soft shadow, a dark play disc,
+   and the chapters as white chips; in dark the slate-950 band and the dark poster (`public/tour-poster.webp`). The
+   poster is large on the left, and beside it "See liveworkspace in five minutes", a line and the chapters in two
+   columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
+   closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
    orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and the six apps' prisms
    on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
@@ -169,7 +172,12 @@ moves between them, and the one account that joins them.
    (`BrowserWindow` in `@liveworkspace/marketing-site`: window controls, back and forward, the address with its
    padlock, share and new tab, on a layered shadow), the address the work really opens at (the app's site, its route
    and an id), the app's own bar (its prism, the work's name and state, who is in it, **Share** in its deep accent),
-   then the work, full of real words, never placeholder bars. The screen is drawn on a 640-wide grid in `em` (its font
+   then the work, full of real words, never placeholder bars. To assistive tech and AI tools each window is one
+   picture (`role="img"`) named by a line on what it shows ("A Beta launch flowchart in livediagram, with Ada
+   drawing a new arrow…", the `label` in `Apps.tsx`), everything inside it hidden, and its bar's words (the
+   address, the work's name and state, the initials, Share, a cursor's name) drawn by CSS from an attribute (the
+   shared `MockText`), so even a tool that reads every word of the page never runs them into the copy (Work
+   Tracker 1689). The screen is drawn on a 640-wide grid in `em` (its font
    size a 64th of the window's width), so it scales as one picture from a phone to a wide desktop instead of
    reflowing. The work: livediagram, a **Beta launch** flowchart with an icon on every step, a decision looping back
    on No, a sticky, a comment pin, Sam's selection and Ada drawing a new arrow, beside the tool rail and the zoom;
@@ -616,11 +624,17 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. It
-  never narrows a list: every view lists every app's items, wherever the Explorer opens, and there is no switch
-  between this app's items and all of them ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
+  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. The
+  page opens on every app's items, every time, wherever the Explorer opens; the header's **Which apps** switch, just
+  before the account control, narrows every list to that app's items and back (Work Tracker 1671, one-explorer.md
+  "Which apps"). The choice lasts while the person moves between the Explorer's pages and is never kept: a reload or
+  a new tab opens on **All Apps** again. The app itself is kept: every move between the Explorer's pages (a link, a
+  folder, a tab, a search result) carries `?from=<app>` on, so a reload or a copied address of a later page opens in
+  the same app, in its colours and with its switch (Work Tracker 1681). On an app's own address the address names
+  the app, so nothing is added. Below `lg` each side of the switch is its logo alone, so it fits a phone's
+  header ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
   Someone who came straight here (the account menu's **Explorer**, a bookmark, a page of this site) is in no app,
-  in liveworkspace's own colours. The last app used here (kept in this browser) only picks whose welcome Home shows.
+  in liveworkspace's own colours, with no Which apps switch (there is no app to narrow to). The last app used here (kept in this browser) only picks whose welcome Home shows.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
   logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
@@ -638,8 +652,8 @@ built once here. It is shown here and, through each switched-on app's router, at
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
   (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
-  **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), each named beside its
-  icon on a wide screen (`md` up) and an icon alone on a narrow one, each 4px from the next from `sm` up so the space after
+  **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
+  Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
   opens the Settings panel ([below](#settings)) in a dialog over the Explorer, without leaving the page: filtered to
   the app the person came from (All one click away), or on All from no app. On an app's address it shows for a
@@ -845,16 +859,22 @@ Explorer does.
 - **Signed out (or a guest).** The kits and the setup show as they are, and Create Project is **Sign In to Create**,
   which signs in and comes back here (`signInHref`). Until the session is known, the button waits, disabled.
 - **The run.** Create turns the docked bar into the run's card, in place: one tile per part (a column on a phone, two
-  across from `sm`, four from `lg`), its logo, its name and its
-  state (a spinner while making; a tick once made, with **Open**; a cross when it could not be made, saying so),
-  then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
+  across from `sm` at every width, never four in a row; an odd last tile spans the row, so a kit of 1, 3 or 5 parts
+  leaves no lone half tile beside a gap), its logo, its name and its kind and app ("Plan in liveplanner"), and its
+  state (a spinner while making; a tick once made, fading in with **Open**; a cross when it could not be made, saying
+  so). The tile names the part alone ("Architecture"): the project's name is in the card's heading while it is
+  made and in each Open's label, so the part reads in full at every width and on touch. A long name wraps to two
+  lines, then ends in an ellipsis with a tooltip of the whole (only when it is cut). The kind line wraps rather than
+  cut off, and below `lg` Open and the tile's gaps are narrower so it fits on one line on a phone or tablet. Every tile is the same height from the first spinner, and Open's place is kept while a part is still
+  being made, so nothing moves as parts arrive. Then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and
   each part's Open (its app's item address), and **Start Another**, which brings the setup back.
 - **Partly done.** "Some of your project couldn't be made." over the rows, with **Retry** (the same kit, role and
   folder; only what is missing is made) and **Remove Files** (asks once, in place: "Delete the files this
   made? This can't be undone." Delete Them, Cancel; then the setup comes back). A run that made nothing at all
-  ("Couldn't start your project.") offers Try Again alone.
+  ("Couldn't start your project.") offers Try Again alone, and its empty folder is taken back at once, so Try Again
+  is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
 - **A refused run** (the network, the index) leaves the setup as it was with the reason under Create, in words. Too
   many runs in a minute (the index's `429 rate_limited`) reads "You've started a lot of projects in the last minute.
   Wait a minute, then try again."
@@ -982,7 +1002,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
   **Developers**: **API Tokens** alone. A label none of whose categories are listed (on the app's side,
   say) is left out with them. Each account category is top-level with its own coloured tile
-  (`SettingsCategoryTile`: Profile teal, Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
+  (`SettingsCategoryTile`: Profile teal, Subscription the Pro badge's ink (slate, lifted in dark rather than turned white,
+  so no tile is the one bright square in a dark rail), Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
   Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette
@@ -1020,6 +1041,13 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     click the puzzle piece at the right of the toolbar, then the pin beside liveworkspace, drawn as the toolbar with
     its extensions menu open, the two places numbered (our own drawing, not Google's pixels), and **Learn More**.
     No install button.
+    Below them, when the installed copy says it can (`features` includes `settings`), **Extension Settings**: the
+    settings it lets a page change, one grouped card of the shared Settings rows built from the schema it sends
+    (a switch for a toggle, a segmented choice for a choice), so nothing in the panel names them. Each change is
+    shown at once, sent to the extension, and its answer kept; a refusal or no answer puts the old value back
+    with a short error. The panel reads them each time it opens, so a change made in the extension shows then. A
+    line under the card says Live links and the shortcuts stay in the extension's own Settings. An older
+    extension, or a read that fails, shows no settings section and no error.
     It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app. The switches are plain data in
     `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
     something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
@@ -1149,8 +1177,13 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   `packages/settings-ui/src/no-duplicates.test.tsx`, for every app's catalogue and an editor's own shape).
 - **Profile** (the rail's first category, `packages/settings-ui/src/profile/`), laid out as the old
   livediagram Profile page was, richer: grouped cards under headings, in the app's brand colour, light and dark.
-  - **The header card**: a banner in the brand's tint with a drawing of a canvas where the person's cursor and
-    name tag sit in their presence colour, their avatar (their Google picture where they have one, else initials on their colour,
+  - **The header card**: a banner in the brand's tint with a drawing of the app's own work where the person's cursor
+    and name tag sit in their presence colour (`ProfileBannerScene`, picked by the panel's app): livediagram a small
+    flowchart, liveplanner a board of columns with a card being carried, livedocuments a slide, an article page and a
+    chart, livedesign an artboard with a pen path and its handles, livehuddle a room seen from above with a table,
+    chairs and people, liveknowledge a page tree beside a page, and liveworkspace.app (no app) a desk of the apps'
+    items side by side. Each keeps its left end quiet where the avatar overlaps it, and slices from the middle so any
+    width fills. Before, every app showed the flowchart (QA 2026-12-11). Then their avatar (their Google picture where they have one, else initials on their colour,
     Automatic as the name's own colour, as the account menu paints it), their display name, email (no "liveworkspace account" chip: every account is one) and when they
     joined. Every host passes what it knows (`AccountHost.identity`): the site its session, the Explorer on an
     app's address the app's session, an editor its signed-in user. Where the panel edits the profile, the card's

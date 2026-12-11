@@ -26,6 +26,12 @@ board of the template shows some, and every plan view on its Dashboard has somet
   own fields (a Request's Requested By, a Key Result's Baseline, Target and Current) and votes. A card a template links
   to another (a Story's Project, a Candidate's Role, a Key Result's Objective, an Onboarding Task's New Starter, a Launch
   Check's Workstream) names the card made with it.
+- **In the plan's own states.** A template added beside boards the plan already has shares their states of the same
+  name (a Team Retro's Actions board added to a Kanban takes its To Do and Done). Its example cards are written just
+  after its tabs land, so each arrives in a state already merged away and is moved to the kept one as it lands: the
+  Actions board shows all three of its cards, never only the one in Doing. A card type that took the template's
+  own states first (an Action Item's To Do and Done) takes the kept ones in their place, so a session's set-up never
+  lists a state by its raw id (todo, done).
 - **Dates count from today.** Start and Due are days from the day the project is made, so a Gantt chart, a due chip
   and a Calendar never open stale: a project started two weeks ago and due in three.
 - **Archived examples.** Team Retro's **Past Retros** board shows two archived notes from the sprint before, and

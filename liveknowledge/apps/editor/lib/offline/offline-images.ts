@@ -22,8 +22,10 @@
 import {
   coverImageId,
   elementsImageIds,
+  originalImageIds,
   pageImageIds,
   withMappedImageId,
+  withMappedOriginalImageId,
   withPageImageIds,
   type Tab,
 } from '@liveknowledge/document';
@@ -40,6 +42,9 @@ export function tabImageIds(tab: Tab): string[] {
   const ids = new Set<string>(pageImageIds(tab.pages));
   // An image's picture and a quote's photo (docs/specs/009-elements/quote.md).
   for (const id of elementsImageIds(tab.elements)) ids.add(id);
+  // The originals cut-outs were made from (liveworkspace/docs/specs/011-workbench/remove-background.md), so an
+  // offline copy can still Restore Original and a delete offers them.
+  for (const id of originalImageIds(tab.elements)) ids.add(id);
   // The page's cover (docs/specs/030-knowledgebase/page-surface.md "The cover").
   const coverId = coverImageId(tab.cover);
   if (coverId) ids.add(coverId);
@@ -63,7 +68,10 @@ export function rewriteImageIds(tabs: Tab[], mapping: Map<string, string>): Tab[
     const coverTo = coverId ? mapping.get(coverId) : undefined;
     return {
       ...tab,
-      elements: tab.elements.map((el) => withMappedImageId(el, mapping)),
+      // A cut-out's original travels with it.
+      elements: tab.elements.map((el) =>
+        withMappedOriginalImageId(withMappedImageId(el, mapping), mapping),
+      ),
       ...(pages !== tab.pages ? { pages: pages as Tab['pages'] } : {}),
       ...(coverTo && tab.cover ? { cover: { ...tab.cover, imageId: coverTo } } : {}),
     };

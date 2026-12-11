@@ -418,8 +418,10 @@ export function PlanCardFace({
       .filter(Boolean);
   // A slot as drawn: its bits, or, in the editor, its dotted box (drawn even when empty).
   const zone = (slot: CardSlot, bits: ReactNode[]) => (edit ? edit.slot(slot, bits) : bits);
+  // dir="auto": a title in a right-to-left script reads and aligns as one (Arabic, Hebrew), inside the LTR face.
   const titleText = (lines: 2 | 3, px: number) => (
     <span
+      dir="auto"
       className={`${lines === 2 ? 'line-clamp-2' : 'line-clamp-3'} min-w-0 flex-1 font-semibold leading-snug [overflow-wrap:anywhere]`}
       style={{ color: palette.text, fontSize: planTextPx(px) }}
     >

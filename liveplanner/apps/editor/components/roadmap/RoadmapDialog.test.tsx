@@ -13,7 +13,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { typeShowsVotes, type ItemTypeCatalogue, type ItemTypeDef } from '@liveplanner/items';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -24,6 +24,7 @@ import type {
 } from '@liveplanner/api-schema';
 import { RoadmapDialog, namesOf } from './RoadmapDialog';
 import { RoadmapHost } from './RoadmapHost';
+import { RoadmapSettingsForm } from './RoadmapSettingsForm';
 import { previewZoom } from './RoadmapPreview';
 import { useRoadmapToolsItem } from './roadmap-tools-item';
 
@@ -224,6 +225,45 @@ describe('Not published', () => {
     expect(client.saveRoadmap.mock.calls[0]![2]).toMatchObject({ intro: 'Tell us what to build.' });
   });
 
+  // Work Tracker 1661: the read's render lands outside a keystroke, so React may run the new form's effects only after
+  // the first key typed into it. The fields once took their text from the settings in such an effect, which then wiped
+  // the key typed before it (the flaky "publishes the Intro" above, under a busy CI runner). Typed here in a layout
+  // effect, after the form is in the page and before its own effects run: the same order, every time.
+  it('keeps what is typed the moment the settings appear, before their effects have run', () => {
+    const typeInto = (field: HTMLInputElement, value: string) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    function TypeAtOnce() {
+      useLayoutEffect(() => {
+        typeInto(
+          document.querySelector<HTMLInputElement>('[data-roadmap-intro]')!,
+          'Ideas welcome.',
+        );
+        typeInto(screen.getByLabelText<HTMLInputElement>('Title'), 'Public Roadmap');
+      }, []);
+      return null;
+    }
+    const onChange = vi.fn();
+    render(
+      <>
+        <RoadmapSettingsForm
+          board={BOARD}
+          forms={FORMS}
+          settings={DEFAULTS}
+          disabled={false}
+          onChange={onChange}
+        />
+        <TypeAtOnce />
+      </>,
+    );
+    const intro = screen.getByLabelText<HTMLInputElement>(/Intro/);
+    expect(intro.value).toBe('Ideas welcome.');
+    fireEvent.blur(intro);
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULTS, intro: 'Ideas welcome.' });
+    expect(screen.getByLabelText<HTMLInputElement>('Title').value).toBe('Public Roadmap');
+  });
+
   it('says a publish failed and stays as it was', async () => {
     await open({});
     client.saveRoadmap.mockRejectedValue(new Error('no'));
@@ -258,6 +298,19 @@ describe('Published', () => {
     fireEvent.click(chip('Labels'));
     expect(await screen.findByText('Couldn’t save. Try again.')).toBeTruthy();
     expect(chip('Labels').getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('puts the title back, in the field and the preview, when its save fails', async () => {
+    await open({ roadmaps: [live({ title: 'Kept' })] });
+    client.saveRoadmap.mockRejectedValue(new Error('no'));
+    const title = screen.getByLabelText<HTMLInputElement>('Title');
+    fireEvent.change(title, { target: { value: 'Not Saved' } });
+    fireEvent.blur(title);
+    expect(await screen.findByText('Couldn’t save. Try again.')).toBeTruthy();
+    expect(title.value).toBe('Kept');
+    const preview = document.querySelector('[data-roadmap-preview]')!;
+    await waitFor(() => expect(preview.textContent).toContain('Kept'));
+    expect(preview.textContent).not.toContain('Not Saved');
   });
 
   it('selects the link to copy by hand without a clipboard', async () => {

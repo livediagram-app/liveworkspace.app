@@ -149,3 +149,21 @@ describe('landing on a tab of pages', () => {
     expect(viewport.get().offset).toEqual(fitOf(fewer as unknown as Tab, 'p1').offset);
   });
 });
+
+// Fit goes to the page it frames (docs/specs/031-photo/photo-pages.md "Working on a photo page"): a photo page it
+// lands on is in focus, not one pressed earlier that still peeks in at the side.
+describe('Fit in Pages', () => {
+  it('chooses the page it frames', () => {
+    const viewport = createViewportStore(1);
+    const tab = tabOf('t');
+    const { result } = mount(viewport, tab);
+    act(() => result.current.chosenPage?.set('p1'));
+    act(() => viewport.setOffset(fitOf(tab, 'p2').offset));
+    let framed: string | undefined;
+    act(() => {
+      framed = result.current.fitPageInView();
+    });
+    expect(framed).toBe('p2');
+    expect(result.current.chosenPage?.get()).toBe('p2');
+  });
+});

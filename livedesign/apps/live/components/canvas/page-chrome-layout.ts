@@ -62,7 +62,9 @@ export function pageChromeLayout(
     photo: photoButtons,
     page: pageButtons,
     device: deviceButton,
-    selected: mobile && quickStylePhone?.pageId === page.id && quickStylePhone.rows.length > 0,
+    // Quick Style's rows for this page's Appearance: only where Quick Style is in Appearance (a phone, an upright
+    // tablet), the bar registering them there alone.
+    selected: quickStylePhone?.pageId === page.id && quickStylePhone.rows.length > 0,
   };
   // The buttons name themselves on a desktop while the page is wide enough on screen to hold
   // them named; zoomed out further they drop to their icons, as a phone shows them. (The Quick Style bar no longer

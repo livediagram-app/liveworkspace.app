@@ -5720,6 +5720,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "opacity": {
         "type": "number"
       },
+      "originalImageId": {
+        "type": "string"
+      },
       "padding": {
         "$ref": "#/components/schemas/Padding"
       },
@@ -5989,6 +5992,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "name": {
         "type": "string"
+      },
+      "person": {
+        "$ref": "#/components/schemas/KnowledgePersonShown",
+        "description": "The person its token acts for (insights.md \"Connected agents\", Work Tracker 1697): a name and a colour, resolved on the server, never their account id. Absent for a row noted before the room kept it, an agent known only by its reads, and a person with no name."
       },
       "readsThisWeek": {
         "description": "Pages read in the last seven days.",
@@ -6371,6 +6378,34 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "KnowledgeBestHealthPage": {
+    "additionalProperties": false,
+    "description": "A page of Pages With the Best Health: its score, its word and its owner.",
+    "properties": {
+      "label": {
+        "$ref": "#/components/schemas/KnowledgeHealthLabel"
+      },
+      "owner": {
+        "$ref": "#/components/schemas/KnowledgePersonShown"
+      },
+      "score": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "score",
+      "label"
+    ],
+    "type": "object"
+  },
   "KnowledgeChatApps": {
     "additionalProperties": false,
     "description": "`GET .../chat` (an Editor's): each platform, whether this server offers it, and what it is connected to.",
@@ -6737,6 +6772,27 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "description": "What `POST conflicts/<id>/ask-owners` and `POST knowledge/remind-owners` answer: what was sent, or why nothing was. `sent` counts the owners emailed of `owners` named; `no_recipients` is owners who turned the emails off, have no verified address or can no longer open the knowledgebase; `daily_limit` the knowledgebase's ceiling of emails a day; `unavailable` a deployment that sends no email."
   },
+  "KnowledgeFollowedPage": {
+    "additionalProperties": false,
+    "description": "A page of Most Followed: how many people follow it, either scope.",
+    "properties": {
+      "followers": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "followers"
+    ],
+    "type": "object"
+  },
   "KnowledgeHeadingStyle": {
     "enum": [
       "plain",
@@ -6871,6 +6927,35 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "KnowledgeLikedPage": {
+    "additionalProperties": false,
+    "description": "A page of Most Liked: its reactions in the last 30 days and its most used emoji with that emoji's count.",
+    "properties": {
+      "emoji": {
+        "type": "string"
+      },
+      "emojiCount": {
+        "type": "number"
+      },
+      "reactions": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "reactions",
+      "emoji",
+      "emojiCount"
+    ],
+    "type": "object"
+  },
   "KnowledgeLikelySource": {
     "additionalProperties": false,
     "description": "An Unanswered question's likely item (insights.md \"Likely answered elsewhere\"), shown only to a reader who can open it.",
@@ -6974,6 +7059,50 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "KnowledgeOpenThread": {
+    "additionalProperties": false,
+    "description": "An open comment thread of Needs Attention (insights.md, Work Tracker 1701): its first comment's first line, who wrote it (an agent's `agent` beside the person's name), when, and how many replies follow it.",
+    "properties": {
+      "agent": {
+        "type": "string"
+      },
+      "ai": {
+        "const": true,
+        "type": "boolean"
+      },
+      "author": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "number"
+      },
+      "id": {
+        "type": "string"
+      },
+      "line": {
+        "type": "string"
+      },
+      "replies": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "id",
+      "line",
+      "author",
+      "createdAt",
+      "replies"
+    ],
+    "type": "object"
+  },
   "KnowledgeOverviewResponse": {
     "additionalProperties": false,
     "description": "`GET .../knowledge`: the Insights tab (insights.md).",
@@ -6981,6 +7110,33 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "agents": {
         "items": {
           "$ref": "#/components/schemas/KnowledgeAgent"
+        },
+        "type": "array"
+      },
+      "approvals": {
+        "additionalProperties": false,
+        "description": "Pages waiting for approval, the longest waiting first (the first 50), and how many; absent from an older api.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeWaitingApproval"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pages",
+          "total"
+        ],
+        "type": "object"
+      },
+      "bestHealth": {
+        "description": "Pages With the Best Health: the highest scores not among the low ones, at most 20; absent from an older api.",
+        "items": {
+          "$ref": "#/components/schemas/KnowledgeBestHealthPage"
         },
         "type": "array"
       },
@@ -7054,6 +7210,20 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "mostFollowed": {
+        "description": "Most Followed: the 5 pages the most people follow; absent from an older api.",
+        "items": {
+          "$ref": "#/components/schemas/KnowledgeFollowedPage"
+        },
+        "type": "array"
+      },
+      "mostLiked": {
+        "description": "Most Liked: the 5 pages with the most reactions in 30 days; absent from an older api.",
+        "items": {
+          "$ref": "#/components/schemas/KnowledgeLikedPage"
+        },
+        "type": "array"
+      },
       "notRead": {
         "additionalProperties": false,
         "description": "Not Read in 90 Days (insights.md): the first 10, touched longest ago first, and how many. `days`: the days asked about, 90, or the days the owner's tier keeps reads where fewer. Absent from an older api.",
@@ -7073,6 +7243,26 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "required": [
           "pages",
+          "total"
+        ],
+        "type": "object"
+      },
+      "openComments": {
+        "additionalProperties": false,
+        "description": "Open comment threads, the oldest first (the first 50), and how many; absent from an older api.",
+        "properties": {
+          "threads": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeOpenThread"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "threads",
           "total"
         ],
         "type": "object"
@@ -7492,6 +7682,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "KnowledgePersonShown": {
+    "additionalProperties": false,
+    "description": "A person Insights names (an agent's, an approval's asker, a page's owner): their name and their colour, never their account id.",
+    "properties": {
+      "color": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
   "KnowledgeQuestion": {
     "additionalProperties": false,
     "properties": {
@@ -7568,7 +7774,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeRecentPage": {
     "additionalProperties": false,
+    "description": "`icon` is the page's icon as one plain key (`e:🚀`, `i:rocket`, pageIconKey), absent for a page with none.",
     "properties": {
+      "icon": {
+        "type": "string"
+      },
       "tab": {
         "type": "string"
       },
@@ -8132,7 +8342,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeSuggestion": {
     "additionalProperties": false,
-    "description": "An agent's edit waiting for an Editor (insights.md \"Edits suggested by agents\"): a passage of the page's Markdown (`before`) replaced by `after`, or `after` appended to the page (`before` is then empty).",
+    "description": "An agent's edit waiting for an Editor (insights.md \"Edits suggested by agents\"): a passage of the page's Markdown (`before`) replaced by `after`, removed (`remove`: `after` is empty), or `after` appended to the page (`before` is then empty).",
     "properties": {
       "after": {
         "type": "string"
@@ -8152,7 +8362,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "kind": {
         "enum": [
           "replace",
-          "append"
+          "append",
+          "remove"
         ],
         "type": "string"
       },
@@ -8285,6 +8496,33 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "never-verified"
     ],
     "type": "string"
+  },
+  "KnowledgeWaitingApproval": {
+    "additionalProperties": false,
+    "description": "A page waiting for approval (approval.md): who asked, by name (an agent's request with the agent's name), and since when.",
+    "properties": {
+      "agent": {
+        "type": "string"
+      },
+      "by": {
+        "$ref": "#/components/schemas/KnowledgePersonShown"
+      },
+      "requestedAt": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "requestedAt"
+    ],
+    "type": "object"
   },
   "Layer": {
     "additionalProperties": false,
@@ -13248,7 +13486,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "SuggestEditRequest": {
     "additionalProperties": false,
-    "description": "`POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page.",
+    "description": "`POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page; an empty `after` with `before` removes that passage.",
     "properties": {
       "after": {
         "type": "string"

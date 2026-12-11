@@ -10,15 +10,26 @@ import {
 } from '@liveworkspace/workbench/lib/local-storage-safe';
 
 export type SidebarView = 'for-you' | 'pages' | 'recent';
-export const SIDEBAR_VIEWS: readonly SidebarView[] = ['for-you', 'pages', 'recent'];
+// Pages first (sidebar-views.md "The switch", Work Tracker 1692).
+export const SIDEBAR_VIEWS: readonly SidebarView[] = ['pages', 'for-you', 'recent'];
 export const isSidebarView = (v: unknown): v is SidebarView =>
   typeof v === 'string' && (SIDEBAR_VIEWS as readonly string[]).includes(v);
+
+/** The views a session has, in the switch's order: Pages always, For You and Recent where they are available. */
+export function availableViews(has: { forYou: boolean; recent: boolean }): SidebarView[] {
+  return SIDEBAR_VIEWS.filter((v) => v === 'pages' || (v === 'for-you' ? has.forYou : has.recent));
+}
+
+/** The view shown: the one kept in this browser where this session has it, else Pages. */
+export const shownView = (kept: SidebarView | null, views: readonly SidebarView[]): SidebarView =>
+  kept && views.includes(kept) ? kept : 'pages';
 
 export type ForYouGroup = 'waiting' | 'due' | 'reading' | 'watching' | 'jump';
 /** Folded until the person opens it: Watching (it never counts, so it waits to be asked for). */
 const FOLDED_AT_FIRST: readonly ForYouGroup[] = ['watching'];
 
-export type PagesFilter = 'all' | 'mine' | 'due' | 'waiting';
+/** The Pages view's quick filter: `'all'` is none on (sidebar-views.md "Pages": Due and Waiting, no All or Mine chip). */
+export type PagesFilter = 'all' | 'due' | 'waiting';
 export type RecentFilter = 'everyone' | 'people' | 'agents' | 'me';
 
 type Kept = {

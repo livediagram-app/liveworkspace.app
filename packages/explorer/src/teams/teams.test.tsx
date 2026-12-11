@@ -132,27 +132,32 @@ describe('a team’s view', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('opens on Files, the first tab, when no tab is named', async () => {
+  it('opens on its Dashboard, the first tab, when no tab is named', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
+    expect(await screen.findByRole('region', { name: 'Recently Changed' })).toBeTruthy();
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Design' })).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
     // No Assets: this host keeps no gallery, shapes or walkthroughs.
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'dashboard',
       'files',
       'trash',
       'people',
       'audit',
     ]);
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tabpanel').id).toBe('space-panel-files');
+    expect(screen.getByRole('tabpanel').id).toBe('space-panel-dashboard');
     expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
+    // Its People from the page's own read of the members: no second ask of accounts.
+    expect(await screen.findByRole('region', { name: 'People' })).toBeTruthy();
   });
 
-  it('shows Files first and People after the Trash to a Member, with no Audit Log', async () => {
+  it('shows the Dashboard and Files first and People after the Trash to a Member, with no Audit Log', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member', myMemberId: 'm2' })));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'dashboard',
       'files',
       'trash',
       'people',
@@ -171,7 +176,7 @@ describe('a team’s view', () => {
   });
 
   it('shows the list on its Files tab, with the toolbar in place of a title', async () => {
-    page({ kind: 'team', id: 't1' }, fakeHost());
+    page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost());
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
@@ -184,14 +189,19 @@ describe('a team’s view', () => {
     const onNavigate = page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
     await card();
     fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
-    // Files is the default: its address names no tab.
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'files' },
+      '/explorer/team?id=t1&tab=files',
+    );
     fireEvent.keyDown(screen.getByRole('tab', { name: /People/ }), { key: 'ArrowRight' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
+    // The Dashboard is the default: its address names no tab.
     fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowLeft' });
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowLeft' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
@@ -203,7 +213,10 @@ describe('a team’s view', () => {
       '/explorer/trash?team=t1',
     );
     fireEvent.keyDown(screen.getByRole('tab', { name: /Trash/ }), { key: 'ArrowLeft' });
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'files' },
+      '/explorer/team?id=t1&tab=files',
+    );
   });
 
   // Work Tracker 1504: a library of folders alone read 0 on its tab.
@@ -217,7 +230,7 @@ describe('a team’s view', () => {
       createdAt: 1,
       updatedAt: 1,
     });
-    page({ kind: 'team', id: 't1' }, fakeHost(), {
+    page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
       client: createFakeIndex({ folders: [teamFolder('fa'), teamFolder('fb')] }).client,
     });
     expect(await screen.findByText('Folder fa')).toBeTruthy();
@@ -227,7 +240,7 @@ describe('a team’s view', () => {
   });
 
   it('counts the items and the root folders together', async () => {
-    page({ kind: 'team', id: 't1' }, fakeHost(), {
+    page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
       client: createFakeIndex({
         items: [makeItem(1, { teamId: 't1' }), makeItem(2, { teamId: 't1' })],
         folders: [
@@ -257,22 +270,27 @@ describe('a team’s view', () => {
     await card();
     fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 't1', q: 'opens-in:plan' },
-      '/explorer/team?id=t1&q=opens-in%3Aplan',
+      { kind: 'team', id: 't1', tab: 'files', q: 'opens-in:plan' },
+      '/explorer/team?id=t1&tab=files&q=opens-in%3Aplan',
     );
   });
 
-  it('lands a Member who follows an Audit Log link on Files', async () => {
+  it('lands a Member who follows an Audit Log link on the Dashboard', async () => {
     page(
       { kind: 'team', id: 't1', tab: 'audit' },
       fakeHost(details({ myRole: 'member', myMemberId: 'm2' })),
     );
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Dashboard/ }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    // A Member's Activity has no Audit Log link: the log is the admins' alone.
+    const activity = await screen.findByRole('region', { name: 'Activity' });
+    expect(within(activity).queryByRole('link', { name: /Audit Log/ })).toBeNull();
   });
 
   it('takes Invite People from Files to People', async () => {
-    const onNavigate = page({ kind: 'team', id: 't1' }, fakeHost());
+    const onNavigate = page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost());
     await card();
     fireEvent.click(screen.getByRole('button', { name: 'Invite People' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
@@ -287,7 +305,7 @@ describe('a team’s view', () => {
   ])('opens People from the header’s discs for %s, as the tab does', async (_, team) => {
     // The address follows the click, as the page's host does: the view comes back with the tab it named.
     function Routed() {
-      const [view, setView] = useState<ExplorerView>({ kind: 'team', id: 't1' });
+      const [view, setView] = useState<ExplorerView>({ kind: 'team', id: 't1', tab: 'files' });
       return (
         <Explorer
           app="liveplanner"
@@ -748,7 +766,7 @@ describe('a team’s view', () => {
     expect(screen.getByText('404').className).toContain('dark:text-rose-400');
   });
 
-  it('shows the library alone without a TeamsHost', async () => {
+  it('shows the team’s own Dashboard alone without a TeamsHost', async () => {
     page({ kind: 'team', id: 't1', tab: 'people' }, null);
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.queryByText(/members/)).toBeNull();

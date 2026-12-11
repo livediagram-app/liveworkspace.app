@@ -9,6 +9,9 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 // draws at the toolbar UI scale (`scale`), so a screen length is divided by it. Null until measured (and where there
 // is no card), when the dock's class fallbacks hold.
 const MENU_CARD_GAP_PX = 8;
+// With no menu card (a phone on its side hides it: the header folds away), the dock starts this far in, the margin
+// its right edge keeps, instead of clearing a card that is not there.
+const NO_CARD_EDGE_PX = 12;
 
 export function menuCardClearance(card: DOMRect, container: DOMRect, scale: number): number {
   return (card.right - container.left + MENU_CARD_GAP_PX) / (scale > 0 ? scale : 1);
@@ -23,24 +26,29 @@ export function useMenuCardClearance(
   useLayoutEffect(() => {
     if (!active) return;
     const own = dock.current;
-    const card = document.querySelector<HTMLElement>('[data-toolbar-menu]');
     const container = own?.offsetParent ?? own?.parentElement;
-    if (!own || !card || !container) return;
+    if (!own || !container) return;
+    // The card is looked up on each measure: turning a phone mounts or drops it.
     const measure = () => {
+      const now = document.querySelector<HTMLElement>('[data-toolbar-menu]');
       const next = Math.round(
-        menuCardClearance(card.getBoundingClientRect(), container.getBoundingClientRect(), scale),
+        now
+          ? menuCardClearance(now.getBoundingClientRect(), container.getBoundingClientRect(), scale)
+          : NO_CARD_EDGE_PX / (scale > 0 ? scale : 1),
       );
       setClearance((prev) => (prev === next ? prev : next));
     };
     measure();
-    if (typeof ResizeObserver === 'undefined') return;
+    window.addEventListener('resize', measure);
+    const card = document.querySelector<HTMLElement>('[data-toolbar-menu]');
+    if (!card || typeof ResizeObserver === 'undefined')
+      return () => window.removeEventListener('resize', measure);
     // The card changes width when the tab is renamed or the switch's form changes, and moves when the logo's card
     // before it changes width (its wordmark shows from lg, no header bar): one observer on both, no per-frame work.
     const observer = new ResizeObserver(measure);
     observer.observe(card);
     const logo = card.parentElement?.querySelector<HTMLElement>(':scope > [data-logo-card]');
     if (logo) observer.observe(logo);
-    window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);

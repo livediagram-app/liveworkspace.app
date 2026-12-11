@@ -560,6 +560,17 @@ export function useSheetPointer(
     const h = hitAt(x, y);
     if (h.kind === 'none') return;
     if (cc.editing) actions.commitEdit('none');
+    // A tap on a checkbox's box toggles it, and on a chip or a dropdown's arrow opens its options, as a click does
+    // (data-validation.md "Using a dropdown", "Using a checkbox"). Read before the selection moves: a Plain Text
+    // dropdown's arrow shows on the active cell alone.
+    const ruleHit = h.kind === 'cell' && !cc.rules.paint ? ruleAtPress(h.r, h.c, x, y, true) : null;
+    if (h.kind === 'cell' && ruleHit) {
+      cc.setSelection(single({ r: h.r, c: h.c }));
+      cc.focusGrid();
+      if (ruleHit === 'box') actions.toggleCheckboxes([{ r1: h.r, c1: h.c, r2: h.r, c2: h.c }]);
+      else actions.openDropdown({ r: h.r, c: h.c });
+      return;
+    }
     if (h.kind === 'cell') cc.setSelection(single({ r: h.r, c: h.c }));
     else if (h.kind === 'col') cc.setSelection(selectCols(h.c, h.c, cc.grid));
     else if (h.kind === 'row') cc.setSelection(selectRows(h.r, h.r, cc.grid));

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TourPoster } from './TourPoster';
 import { TourTrigger } from './TourTrigger';
 import { TourTelemetryProvider, type TourTelemetry } from './tour-telemetry';
@@ -97,12 +97,102 @@ describe('TourTrigger', () => {
     expect(alert.textContent).toContain('This tour won’t play right now');
   });
 
+  // Work Tracker 1690: the tour's words as captions, off until the viewer turns them on.
+  it('gives the video an English captions track made from the tour’s transcript', async () => {
+    const made: Blob[] = [];
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      made.push(blob);
+      return 'blob:captions';
+    });
+    URL.revokeObjectURL = vi.fn();
+    await openTour();
+    await vi.waitFor(() => expect(document.querySelector('video track')).not.toBeNull());
+    const track = document.querySelector('video track')!;
+    expect(track.getAttribute('kind')).toBe('captions');
+    expect(track.getAttribute('srclang')).toBe('en');
+    expect(track.getAttribute('src')).toBe('blob:captions');
+    expect(track.hasAttribute('default')).toBe(false);
+    const vtt = await made[0]!.text();
+    expect(vtt.startsWith('WEBVTT')).toBe(true);
+    expect(vtt).toContain('Templates');
+  });
+
   it('closes, pausing the video, and gives focus back to the card', async () => {
     const button = await openTour();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(button);
+  });
+});
+
+describe('its sound', () => {
+  // Work Tracker 1686: after a pause the tour's sound played on until a refresh. A video sounds while it has a file
+  // and was told to play (autoplay, or play()) and has not been paused since, on the page or off it.
+  const paused = new WeakSet<HTMLMediaElement>();
+  const told = new WeakSet<HTMLMediaElement>();
+  let made: HTMLVideoElement[] = [];
+  const sounding = () =>
+    made.filter((v) => v.hasAttribute('src') && (v.autoplay || told.has(v)) && !paused.has(v));
+
+  beforeEach(() => {
+    made = [];
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      told.add(this);
+      paused.delete(this);
+      return Promise.resolve();
+    });
+    vi.mocked(HTMLMediaElement.prototype.pause).mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      paused.add(this);
+    });
+    const create = Document.prototype.createElement;
+    vi.spyOn(Document.prototype, 'createElement').mockImplementation(function (
+      this: Document,
+      tag: string,
+      options?: ElementCreationOptions,
+    ) {
+      const el = create.call(this, tag, options);
+      if (el instanceof HTMLVideoElement) made.push(el);
+      return el;
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.mocked(Document.prototype.createElement).mockRestore();
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(() => Promise.resolve());
+    vi.mocked(HTMLMediaElement.prototype.pause).mockImplementation(() => undefined);
+  });
+
+  it('stops every sound on a pause, and on a close lets the file go', async () => {
+    await openTour();
+    expect(sounding()).toEqual([document.querySelector('video')]);
+    const video = document.querySelector('video')!;
+    video.pause();
+    expect(sounding()).toEqual([]);
+    // Playing again from a chapter, then closing: nothing sounds, and the video holds no file.
+    fireEvent.click(screen.getByRole('button', { name: /Shape Pen/ }));
+    expect(sounding()).toEqual([video]);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+    expect(sounding()).toEqual([]);
+    expect(video.hasAttribute('src')).toBe(false);
+  });
+
+  it('opened, closed and opened again, holds one video and one sound', async () => {
+    const button = await openTour();
+    for (let i = 0; i < 3; i++) {
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+      expect(document.querySelectorAll('video')).toHaveLength(0);
+      expect(sounding()).toEqual([]);
+      await act(async () => fireEvent.click(button));
+      await screen.findByRole('dialog');
+      expect(document.querySelectorAll('video')).toHaveLength(1);
+      expect(sounding()).toEqual([document.querySelector('video')]);
+    }
   });
 });
 

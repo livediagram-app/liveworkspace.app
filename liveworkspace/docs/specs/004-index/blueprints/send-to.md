@@ -17,6 +17,7 @@ SendToPlanHost → SendToHost (mounted while an item is open; knows signedIn, of
          └─ Slide Deck / Infographic → SendToDocumentStep
                   │ selectionOutline(selection, title) → Markdown, ≤ DOCUMENT_SEND_WORDS_MAX
                   │ POST /api/index/document-sends/documents {kind, name, sourceId}
+                  │ Add as a connected tab on: POST /items/:source/linked-tabs {targetId, oneWay?} (useLinkTabs)
                   ▼
 index document-sends.ts: sender(ctx) (an account in person) → limiter `document-send:<person>`
          │ loadItem(source, view) → folder: the source's when it is the person's own and in no team
@@ -37,6 +38,7 @@ livedocuments editor: adoptDescribeAskFromAddress reads `#send=` (readDocumentSe
 | `packages/index-client/src/client.ts`                        | `newDocumentForSend(ask)`                                                                           |
 | `liveworkspace/apps/index/src/document-sends.ts`             | `POST /document-sends/documents`                                                                    |
 | `packages/workbench/src/components/send-to/`                 | The entry, the tiles' rules, the outline, the dialog, the toolbar button                            |
+| `packages/workbench/src/components/link-tabs/`               | Add as a connected tab: the step's row and its link, shared with every Send to picker               |
 | `packages/ui/src/dialog/hero/art/send-to.tsx`                | The dialog's art                                                                                    |
 | `livedocuments/apps/editor/components/canvas/describe-page/` | The fragment's ask, and the dialog's `prompt` and `auto`                                            |
 
@@ -62,7 +64,9 @@ opens.
 
 - index: the route's refusals and its call to the door (folder rule, template per kind).
 - index-client: the ask reader, the fragment's round trip and refusals, the name.
-- workbench: `sendToTiles` for every reason in order; `selectionOutline` (frames as parents, arrows, the cap, reading
-  order, a long input's CPU time); the dialog (tiles, keyboard, the step, Cancel trashes a late document, the link).
+- workbench: the selection menu's Send To row under exactly one rule (Work Tracker 1676); `sendToTiles` for every
+  reason in order; `selectionOutline` (frames as parents, arrows, the cap, reading
+  order, a long input's CPU time); the dialog (tiles, keyboard, the step, Cancel trashes a late document, the link; Add as a connected tab: off for a source the person may not
+  change, linked before the new tab is pointed, one way with Both ways off, a failed link still ending on Open Deck).
 - every app: the toolbars carry no send buttons; the menus' Send To rows; the read-only button.
 - livedocuments: the fragment's ask opens Describe a Document on the words and runs it.

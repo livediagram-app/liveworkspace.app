@@ -774,6 +774,17 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 401, 403, 404, 405, 410],
   },
   {
+    method: 'PUT',
+    path: '/documents/{id}/pages/{tabId}/labels',
+    segment: 'documents',
+    tag: 'Knowledge',
+    summary:
+      'Put labels on a page and take them off, by name (ignoring case) or id: `{ add?, remove? }`, removes first. An added label the knowledgebase lacks is made with the next colour. Changes none of the writing, at every AI Editing level. An Editor or a Participant, in person or through a full token. 400 `invalid_label_name`, 404 `unknown_label`, 409 `label_limit` or `page_label_limit` (10 a page), each in words; nothing written on a refusal. Answers `{ page, labels, made }`.',
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    statuses: [200, 400, 401, 403, 404, 405, 409, 410],
+  },
+  {
     method: 'GET',
     path: '/documents/{id}/publishing',
     segment: 'documents',
@@ -1308,7 +1319,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Suggest an edit to a page (an agent's `suggest_edit`), as `{ reason, after, before? }`: `before` is a passage of the page's Markdown as it reads now, replaced by `after`; left out, `after` is appended. Nothing changes until an Editor accepts it. A Participant or an Editor with an account, or an agent of one holding `suggest`. At most 20,000 characters a suggestion and 50 waiting a knowledgebase (409 `suggestions_full`); 400 `passage_not_found` or `passage_ambiguous` when `before` does not sit in exactly one place.",
+      'Suggest an edit to a page (an agent\'s `suggest_edit`), as `{ reason, after, before? }`: `before` is a passage of the page\'s Markdown as it reads now, replaced by `after` (an empty `after` removes it, `kind: "remove"`, and 400 `would_empty_page` when that would leave the page no writing); left out, `after` is appended. Nothing changes until an Editor accepts it. A Participant or an Editor with an account, or an agent of one holding `suggest`. At most 20,000 characters a suggestion and 50 waiting a knowledgebase (409 `suggestions_full`); 400 `passage_not_found` or `passage_ambiguous` when `before` does not sit in exactly one place.',
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'SuggestEditRequest',

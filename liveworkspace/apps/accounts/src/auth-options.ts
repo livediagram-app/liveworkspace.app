@@ -62,10 +62,15 @@ interface AuthConfig {
   // The account's presence colour and picture switch (profiles.ts readProfileLook), for the ID token's
   // `presence_color` and `picture_hidden` claims. Left out where there is no database to ask, as when
   // generating the schema.
-  lookFor?: (userId: string) => Promise<{ color: string | null; showPicture: boolean }>;
+  lookFor?: (
+    userId: string,
+  ) => Promise<{ color: string | null; showPicture: boolean; name?: string | null }>;
   // A Google sign-in's `picture` claim onto the account (profiles.ts storeAccountPicture), at every Google
   // sign-in so a new picture shows after the next one. Left out where there is no database.
   storePicture?: (userId: string, picture: unknown) => Promise<void>;
+  // An account taking its first name (profiles.ts clearGuestProfileName): the display name a guest's merge gave it
+  // while it had none gives way. Left out where there is no database.
+  onFirstNamed?: (userId: string) => Promise<void>;
   // Telling the index when a guest signs in (guests.ts). Left out where there is no index, as when
   // generating the schema.
   guestMerge?: Omit<MergeConfig, 'secret'>;
@@ -141,7 +146,22 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
               );
           },
         },
-        update: { before: async (user) => ({ data: withNames(user) }) },
+        update: {
+          before: async (user, ctx) => {
+            const data = withNames(user);
+            // The session's user is the account before this update: nameless, and named by it, is the sign-in's
+            // name step after a code made the account (accounts.md "Profiles").
+            const before = ctx?.context.session?.user;
+            if (config.onFirstNamed && before && !before.name?.trim() && data.name?.trim()) {
+              await config
+                .onFirstNamed(before.id)
+                .catch((error: unknown) =>
+                  console.error('[profile] first name clear failed', error),
+                );
+            }
+            return { data };
+          },
+        },
       },
       // Every Google sign-in, and Google connected to an account made with a code, writes the account row
       // with the ID token Google has just handed over: its `picture` claim becomes the account's picture.
@@ -334,7 +354,7 @@ type ClaimUser = NamedUser & { email: string; emailVerified: boolean; image?: st
 export function idTokenClaims(
   user: ClaimUser,
   scopes: string[],
-  look: { color: string | null; showPicture: boolean } | null = null,
+  look: { color: string | null; showPicture: boolean; name?: string | null } | null = null,
 ): Record<string, unknown> {
   const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
   const picture = profilePictureOf(user.image);
@@ -344,6 +364,8 @@ export function idTokenClaims(
       given_name: text(user.givenName),
       family_name: text(user.familyName),
       ...(look?.color && { presence_color: look.color }),
+      // The display name the person chose, the name their avatar is drawn from (accounts.md "The avatar's name").
+      ...(look?.name?.trim() && { display_name: look.name.trim() }),
       ...(picture && { picture }),
       ...(picture && look?.showPicture === false && { picture_hidden: true }),
     }),

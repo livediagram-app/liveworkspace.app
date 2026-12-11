@@ -112,3 +112,32 @@ export function withTypeStatuses(
   const checked = validateItemTypeCatalogue({ ...catalogue, types });
   return checked.ok ? checked.catalogue : null;
 }
+
+// The types' statuses after a merge (docs/specs/026-plan/plan-templates.md "Example cards", "In the plan's own
+// states"): each merged state in a type's list, its left-out list and its Default State taken to the state it merges
+// into, each once and in place. A type that joined a template's own states before they merged (an Action Item's To Do
+// and Done beside a Kanban's) otherwise keeps states no board holds, which a session's set-up lists by their raw ids.
+// Null when nothing changes.
+export function mergeTypeStatuses(
+  catalogue: ItemTypeCatalogue | null,
+  merged: ReadonlyMap<string, string>,
+): ItemTypeCatalogue | null {
+  if (!catalogue || merged.size === 0) return null;
+  const remap = (list: readonly string[]) => [...new Set(list.map((s) => merged.get(s) ?? s))];
+  const touches = (list?: readonly string[]) => !!list?.some((s) => merged.has(s));
+  let changed = false;
+  const types = typesOf(catalogue).map((t): ItemTypeDef => {
+    const d = t.defaultStatus;
+    if (!touches(t.statuses) && !touches(t.excludedStatuses) && !(d && merged.has(d))) return t;
+    changed = true;
+    return {
+      ...t,
+      ...(t.statuses ? { statuses: remap(t.statuses) } : {}),
+      ...(t.excludedStatuses ? { excludedStatuses: remap(t.excludedStatuses) } : {}),
+      ...(d && merged.has(d) ? { defaultStatus: merged.get(d)! } : {}),
+    };
+  });
+  if (!changed) return null;
+  const checked = validateItemTypeCatalogue({ ...catalogue, types });
+  return checked.ok ? checked.catalogue : null;
+}
