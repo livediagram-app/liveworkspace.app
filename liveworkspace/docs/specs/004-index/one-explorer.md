@@ -798,14 +798,14 @@ space's pictures, shapes, recordings and Trash moved out of the sidebar's Librar
 Work got tabs as a team has). The tabs are one `tablist` (`explorer/space-tabs/SpaceTabs.tsx`), the arrow keys moving
 between them, the same on every space and in every app's Explorer:
 
-| Tab                                  | My Work                         | A team                                     | Offline                             |
-| ------------------------------------ | ------------------------------- | ------------------------------------------ | ----------------------------------- |
-| **Dashboard**                        | `/explorer/dashboard`           | `/explorer/team?id=<id>`                   | none (the index holds none of it)   |
-| **Files**                            | its root list (`/explorer/all`) | `/explorer/team?id=<id>&tab=files`         | its root list (`/explorer/offline`) |
-| **Assets**                           | where the host has any          | where the host has any                     | none (it keeps no pictures)         |
-| **Trash**                            | `/explorer/trash`               | `/explorer/trash?team=<id>`                | `/explorer/trash?space=offline`     |
-| **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`  | as before ([A team's page](#a-teams-page)) | none                                |
-| **Brand**                            | none (Settings › Brand Kit)     | its brand kit                              | none                                |
+| Tab                                  | My Work                                    | A team                                               | Offline                                                  |
+| ------------------------------------ | ------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------- |
+| **Dashboard**                        | `/explorer/dashboard`                      | `/explorer/team?id=<id>`                             | none (the index holds none of it)                        |
+| **Files**                            | its root list (`/explorer/all`)            | `/explorer/team?id=<id>&tab=files`                   | its root list (`/explorer/offline`)                      |
+| **Assets**                           | where the host has any                     | where the host has any                               | none (it keeps no pictures)                              |
+| **Trash**                            | `/explorer/trash`, while it holds anything | `/explorer/trash?team=<id>`, while it holds anything | `/explorer/trash?space=offline`, while it holds anything |
+| **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`             | as before ([A team's page](#a-teams-page))           | none                                                     |
+| **Brand**                            | none (Settings › Brand Kit)                | its brand kit                                        | none                                                     |
 
 - **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets, then a team's **Brand**,
   then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
@@ -814,21 +814,28 @@ between them, the same on every space and in every app's Explorer:
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
   tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
   the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts, and the Dashboard reads nothing more for it (its count shows once Files has been open on the page).
-- **Each tab is its own address**, so Back, a new tab and an old link all land where they should. The Assets tab
-  shows one kind at a time, picked by a **switch** at the head of its toolbar, in place of the pane's title:
-  **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
-  (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so every old link
-  lands on the same pictures. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
+- **Each tab is its own address**, so Back, a new tab and an old link all land where they should. **Assets is a
+  folder of tabs in the row** (owner, 2026-12-11, Work Tracker 1717: "it should work like tab folders in the footer of
+  the editor"): on any other tab the row shows **Assets** alone, folded, as a folder chip (the editors' stacked folder
+  glyph, `FolderStackGlyph`, and its name on the folder's tinted shelf, the same shared parts as the editors' footer
+  tab folders, `@liveworkspace/ui/tab-folder`). Clicking it opens **Images** and unfolds the folder in place: its
+  kinds slide out beside the chip, in the same row, each a tab of the same `tablist`, the open one selected, as an
+  open tab folder's tabs do: **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and
+  **Walkthroughs** (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so
+  every old link lands on the same page, with the folder open at that kind. Choosing another kind there moves the
+  page; leaving for any other tab folds the folder again. A space with only some kinds shows only those; one with
+  none has no Assets tab. There is no other switch above the Assets pages. The chip is named "Assets" (its description says how many kinds it holds) and
+  says whether it is open (`aria-expanded`); the arrow keys move across the chip and the open folder's kinds as
+  across every tab. On a phone the row scrolls as before, and opening the folder scrolls it so the chip and the open
+  kind both show. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
   Tracker 1572): images are the platform's, kept by the media service for every app, and every app's API keeps the
   whole gallery (`imagesPath`, [media.md](../006-media/media.md#team-galleries)), so each app's Explorer reads its own
   API with the person's token for that app, never another app's (Work Tracker 1612: a token minted for one app is
   refused by another's API), and a space with none shows the Gallery's empty state, never a missing tab. The Gallery lists a space's images the same from every app's Explorer (an image
   belongs to its space, not to an app); the Show chips narrow it to one app's uses. Shapes and Walkthroughs show where
-  the host keeps them; Offline has no Assets tab. Opening Assets from the tabs goes to the kind last picked in this browser
-  (`liveworkspace:explorer-assets`), else the first. The switch is a `radiogroup` of three segments, each its glyph,
-  its name and, once that page's list is in, nothing more: the kind's own toolbar (Find an image and the Show chips,
-  Import, Help) follows it in the same row.
-- **Each kind keeps its own page's content** under the switch: the Gallery's grid and chips, My Work's Saved to Your
+  the host keeps them; Offline has no Assets tab. Opening Assets from the tabs goes to Images, else the space's first
+  kind. Each kind's own toolbar (Find an image and the Show chips, Import, Help) heads its page.
+- **Each kind keeps its own page's content** under the tabs: the Gallery's grid and chips, My Work's Saved to Your
   Library and imported shape libraries (a team's Library items alone), and the walkthroughs on the space's items, as
   [media.md](../006-media/media.md#team-galleries), [libraries.md](../006-media/libraries.md#in-the-explorer) and
   [walkthroughs.md](../006-media/walkthroughs.md#the-explorers-walkthroughs) say. Who may do what is unchanged:
@@ -840,9 +847,20 @@ between them, the same on every space and in every app's Explorer:
   `/explorer/team?id=<id>&tab=brand`. Every member sees it; its admins edit it in place and the rest see it read only,
   "Admins edit · everyone uses" beside its title (owner, 2026-12-09: the approved design). It reads the kit only when
   it is opened. A person's own kit is Settings › Brand Kit, so My Work has no Brand tab.
-- **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. At rest it is text alone, as
-  every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the space's drop target: while something of
-  its space drags on the page it wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
+- **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. **It shows only while the
+  space's Trash holds something** (owner, 2026-12-11, Work Tracker 1716: "don't show the Trash tab if there is nothing
+  in the trash"), in My Work, every team and Offline alike. It is hidden until the count is known, so the row never
+  shows it and then takes it away; it appears at once when something of the space is deleted (the Explorer's own
+  delete counts it before the index answers, and takes it back if the index refuses), and goes once the Trash is
+  emptied or the last item in it is restored or deleted for good. The count comes from reads the page already
+  makes, never a request of its own on each open: the Dashboard's answer (`trash.count`, below), the Trash list
+  itself once loaded whole, and Offline's list in this browser; a page opened straight on Files, Assets or Usage
+  that has neither asks for the Dashboard's answer once for the page's life (the same answer the Dashboard draws
+  at once when opened). A link or a remembered `/explorer/trash` on an empty Trash lands on the space's first tab
+  (its Dashboard; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
+  item goes. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
+  space's drop target, **hidden or not**: while something of its space drags on the page it appears in its place in
+  the row and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
   colour while the drag is over it ("Let go to trash it") and swallows the item, as the sidebar's Trash row did.
   **Each Trash takes only its own space's things**: My Work's an item of the person's own (no team) or one of their
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
@@ -858,7 +876,7 @@ between them, the same on every space and in every app's Explorer:
   line of their own under the controls. The row keeps its height while the chips' code loads.
 - **The sidebar** keeps the space's row lit on every tab, and while the space is folded too. A space's row has a
   chevron only while it has folders.
-- **The phone**: the tabs scroll sideways under the header; the switch spans the width as three equal segments.
+- **The phone**: the tabs scroll sideways under the header, the Assets folder unfolding inside the row.
 - **My Work's Usage tab** (Work Tracker 1633): the person's own usage against their limits, the same list as
   Settings' Your Usage and a team's Usage tab (`UsageList`), in the same card as a team's
   (`explorer/space-tabs/MyWorkUsage.tsx`), under the line "Items in your personal library count toward these
@@ -885,11 +903,15 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   design note): **Files** (the live items in the space, "+12 this week" for those made in the past seven days),
   **Changed This Week** (items changed in the past seven days, "5 today"), **People** (a team's: its joined members,
   "2 editing now" while anyone edited in the past five minutes, else how many are invited, else nothing) and
-  **Image Storage** (the space's pictures: "3.2 GB", "of 10 GB" against the limit with Pro on, else "in 42 images";
-  left out where the host keeps no gallery). A count stops at 999 and reads "999+". Numbers are tabular. Each card is
+  **Trash** (owner, 2026-12-11, Work Tracker 1687, design option 2 "Trash and Sharing Cards": the Image Storage stat
+  repeated the Image Storage card, so the Trash took its place). Trash counts what the space's Trash holds and says
+  when the next go, by the real rule (each item's own purge date, its space's owner's tier: 7 days on Free, 30 on
+  Pro, [The Trash](#the-trash)): "3 leaving by 14 Dec" in amber while any are leaving soon (in the last quarter of
+  their stay, at most a week, as the Trash's meters turn amber; the date the last of those goes), "1 goes at the
+  next clean-up" when the first is due today, else "Next goes on 2 Jan", and, empty, "Kept for 30 days" (7 on Free).
+  A count stops at 999 and reads "999+". Numbers are tabular. Each card is
   a link to its tab: Files to Files, Changed This Week to Files narrowed to Edited in the past 7 days
-  (`edited:7d`), People to People, Image Storage to Usage while it shows,
-  else Assets' Images. The design's "Edits this week" with its change on last week is not drawn: the index keeps no
+  (`edited:7d`), People to People, Trash to the Trash. The design's "Edits this week" with its change on last week is not drawn: the index keeps no
   count of a space's edits it could read within its bounds, so Changed This Week stands in its place.
 - **The widgets**, each a card (white, a 1px slate-200 border, 16px corners; slate-800 on slate-700 in dark) with a
   heading at its left and, at its right, the tab it leads to ("Files ›"):
@@ -904,6 +926,22 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   - **Image Storage**: the total ("3.2 GB of 10 GB" with Pro on), then a bar split by format (PNG, JPEG, SVG, GIF,
     WebP, the rest as Other), with a legend naming each and its size. Only the space's pictures count: the index
     keeps no size for items, so the bar shows no apps. **Usage ›** while the Usage tab shows, else **Assets ›**.
+  - **Shared by Link** (Work Tracker 1687): what in the space is open to people outside it. The heading counts the
+    items with a live share link ("9 files"); a bar split by each item's most open link (**Editor** orange,
+    **Participant** sky, **Viewer** slate, **Public**, a Community post's link, brand), with a legend counting each
+    as Image Storage's names its formats; then up to five of those items, the ones to look at first (an Editor or
+    Public link, or a link expiring within the week, "Expires in 3 days" in amber), then the last changed: the app's
+    mark, the name and its level as a small pill (a globe for Public, a link glyph otherwise). A row opens the item,
+    as any card does, where its Share holds the links. "+4 more" unfolds the rest the read holds in place (up to
+    twenty); past them, "and 12 more" says how many. Empty: "No share links", "Only people in this space can open
+    its files." (My Work: "Only you can open your files, unless you share them."). Expired links are not counted.
+  - **Trash** (Work Tracker 1687): the next four items to go, the soonest first: the app's mark, the name and the
+    Trash's own day meter and words ("1 day left", amber near the end, "Removed at the next clean-up"), with
+    **Restore** in place (the arrow-round glyph, "Restore Q3 Roadmap"), which does what the Trash's Restore does
+    (back where it was, its toast) and obeys the same rule: whoever may open the space's Trash may restore from it,
+    a person their own, every member a team's. Delete Forever stays in the Trash. A row opens the Trash. Under them,
+    "Kept for 30 days. The next ones go on 12 Dec, at the daily clean-up." Empty: the bin, "Trash is empty",
+    "Deleted items wait here for 30 days, then they are removed for good." **Trash ›**.
   - **People** (a team's only): its joined members, up to eight, those editing now first, then the most recently
     active, then by name: the face (picture or initials, a dot at its corner, green while editing now, grey
     otherwise), the name ("You" after the reader's), and what they are doing: "Editing Q3 Roadmap" within five
@@ -914,27 +952,31 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     Roadmap**", and when (the clock time today, "Yesterday", the weekday this week, else the date, in the reader's
     locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
     is each item's History.
-- **The layout.** From `lg` (64rem of pane): the stats four across, then three columns (Recently Changed; Most Used
-  Images over Image Storage; People, or on My Work Activity), then a team's Activity the full width. From 42rem: two
-  columns. From 28rem (a tablet beside the sidebar): the stats two by two. Narrower, on a phone: the stats one row that
-  scrolls sideways (snapping card by card, the next card cut by the edge), then the widgets stacked: Recently Changed,
-  Most Used Images, People, Activity;
-  Image Storage leaves the stack (its stat card says it). 16px between everything; every card's heading sits on the
-  same line as its neighbours'.
+- **The layout.** From `lg` (64rem of pane): the stats four across (My Work's three), then three columns (Recently
+  Changed over Shared by Link; Most Used Images over Image Storage; a team's People over Trash, My Work's Trash over
+  Activity), then a team's Activity the full width. From 42rem: two columns. From 28rem (a tablet beside the
+  sidebar): the stats two by two. Narrower, on a phone: the stats one row that scrolls sideways (snapping card by
+  card, the next card cut by the edge), then the widgets stacked: Recently Changed, Trash, Shared by Link, Most Used
+  Images, Image Storage, People, Activity. 16px between everything; every card's heading sits on the same line as its
+  neighbours'.
 - **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
   placeholder numbers. A space opened again draws its last answer at once and reads again quietly.
 - **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"
-  with **New**; Most Used Images "No pictures in use yet"; Activity "No activity yet"; People
-  never empty (the reader is in it). **A failed read** keeps the cards with "Couldn't load this dashboard." and
-  **Try Again** over them: Recently Changed and Activity say they couldn't load (never their empty states), and the
-  Files and Changed This Week stats are left out. The gallery failing leaves its two widgets to say so on their own,
+  with **New**; Most Used Images "No pictures in use yet"; Activity "No activity yet"; Trash "Trash is empty"; Shared
+  by Link "No share links"; People never empty (the reader is in it). **A failed read** keeps the cards with "Couldn't load this dashboard." and
+  **Try Again** over them: Recently Changed, Activity, Trash ("Couldn't load the Trash.") and Shared by Link ("Couldn't load share
+  links.") say they couldn't load (never their empty states), and the Files, Changed This Week and Trash stats are
+  left out. The gallery failing leaves its two widgets to say so on their own,
   and pictures whose uses couldn't be checked read "Couldn't check which pictures are used", never "No pictures in use
   yet".
 - **Who sees what.** Only what the reader may open: the index answers a team's dashboard only to its members
   (checked now, not from an hour-old token: a removed member gets 404 and the Team not found card), and every live
   item in a team is every member's; a person's own space answers only to them. Pictures are the space's gallery,
   which every member sees; people are the team's members, as its People tab lists them. Nothing reached through a
-  link, nothing in the Trash or Archived.
+  link, and nothing Archived. The Trash card and stat show the space's Trash as its Trash tab does, to the same
+  people (a person their own, with what they archived and then deleted; every member a team's), and the share links
+  are those of the space's own items, which whoever may manage the item sees in its Share (the owner of a personal
+  item, every member for a team's): nothing anyone sees here they couldn't see there.
 - **The read** (contracts "[A space's dashboard](one-explorer-contracts.md#a-spaces-dashboard)"): one bounded index
   request, `GET /space-dash?team=<id>` (none for My Work), whose statements ride one batch; the team's members from
   the team page's own read (no second request); the subscription the page already holds; the editors' names from
@@ -946,8 +988,13 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
 - **Keys and screen readers.** Each widget is a `section` named by its heading; every row and tile is one link or
   button named by what it opens ("Q3 Roadmap", "Logo.png, used in 9 files", "Ada Kowal, editing Q3 Roadmap");
   presence never rests on colour (the words say it). Focus rings as everywhere.
+- **What a space has configured, audited** (Work Tracker 1687): beside what the cards show, a space holds its share
+  links (now **Shared by Link**), its Trash (now the Trash stat and card), open approvals, access requests, paused
+  connections, expired invitations and the plan's usage (the runners-up design, "Needs Attention" and "Plan and
+  Usage", not picked), its brand kit (its own tab), its invite link (People), automations (each plan's own),
+  calendar feeds (personal) and Archived (another scope): those stay where they are.
 - **Telemetry**: `Home·Selected` with `Dashboard.Recent`, `Dashboard.Images`, `Dashboard.People`,
-  `Dashboard.Activity`, `Dashboard.Stat` or `Dashboard.Heading`, sent through the host's Home reports (`onHome`), on
+  `Dashboard.Activity`, `Dashboard.Trash`, `Dashboard.Links`, `Dashboard.Stat` or `Dashboard.Heading`, sent through the host's Home reports (`onHome`), on
   every app's Home picks chart; never an id or a name.
 
 #### Offline, a Space
