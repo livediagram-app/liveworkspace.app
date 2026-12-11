@@ -113,6 +113,8 @@ or **Plain Text** (the value alone; the arrow shows on the active cell only).
 ## Using a checkbox
 
 - A press on the box toggles it (empty or FALSE to TRUE, TRUE to FALSE); a press elsewhere in the cell selects it.
+- A tap on a touch screen does the same as a press, reaching about 10 px further round the box (inside its cell), so
+  a finger finds it; a tap on a chip or an arrow opens its option list as a press does.
 - **Space** toggles every checkbox cell of the selection (any unticked: all ticked; all ticked: all unticked) as one
   change, one undo step; on a cell that is not a checkbox, Space types a space as before.
 - Typing `true` or `false` (any case), or `1` or `0`, saves TRUE or FALSE; anything else is refused (a Reject rule)

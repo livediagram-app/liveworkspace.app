@@ -65,7 +65,7 @@ export function sheetPointerHits(latest: { readonly current: SheetController }) 
   };
 
   // What a press on a cell hits of its validation rule's drawing (a box, a chip, an arrow), if anything.
-  const ruleAtPress = (r: number, col: number, x: number, y: number) => {
+  const ruleAtPress = (r: number, col: number, x: number, y: number, finger = false) => {
     const cc = latest.current;
     if (!cc.sheet.layout.rules?.length) return null;
     const rule = validationRuleAt(cc.sheet.layout, r, col);
@@ -84,6 +84,7 @@ export function sheetPointerHits(latest: { readonly current: SheetController }) 
         shown,
         px: fontPx(f),
         active: active.r === r && active.c === col,
+        finger,
       },
       x - g.headW,
       y - g.headH,
