@@ -206,6 +206,8 @@ describe('a run', () => {
     const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-kit-tile]'));
     expect(tiles).toHaveLength(3);
     const grid = tiles[0]!.parentElement!;
+    // One shrinkable column on a phone: an implicit track grows to the tiles' content and runs past the card.
+    expect(grid.className).toContain('grid-cols-1');
     expect(grid.className).toContain('sm:grid-cols-2');
     expect(grid.className).not.toMatch(/lg:grid-cols/);
     expect(tiles.map((t) => t.className.includes('sm:col-span-full'))).toEqual([

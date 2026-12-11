@@ -152,7 +152,7 @@ export function KitRunCard({
           {outcome ? OUTCOME_TITLES[outcome] : `Creating ${project}…`}
         </h2>
       </div>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {kit.parts.map((part, i) => {
           const id = itemOf(part.slot);
           const state: RowState = id ? 'made' : running ? 'busy' : 'failed';
