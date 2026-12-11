@@ -8,6 +8,7 @@ import {
   fallbackLines,
   filesLine,
   makesLine,
+  partLine,
   refusalWords,
   roleLine,
   runOutcome,
@@ -22,6 +23,18 @@ const run = (made: (string | null)[], connections = { made: 0, failed: 0 }): Kit
   parts: software.parts.map((p, i) => ({ slot: p.slot, app: p.app, itemId: made[i] ?? null })),
   connections,
   complete: made.every(Boolean) && connections.failed === 0,
+});
+
+describe('a run’s tile', () => {
+  it('names each part’s kind and app under its name', () => {
+    expect(software.parts.map((p) => partLine(p.app))).toEqual([
+      'Plan in liveplanner',
+      'Canvas in livediagram',
+      'Document in livedocuments',
+      'Space in livehuddle',
+    ]);
+    expect(partLine('livedesign')).toBe('Design in livedesign');
+  });
 });
 
 describe('the cards’ and the docked bar’s words', () => {
