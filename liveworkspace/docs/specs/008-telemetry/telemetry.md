@@ -213,7 +213,10 @@ its tabs, catalogues and explanations. Picking an app on the page updates the li
   (liveworkspace.app's own kit events, [../004-index/kits.md](../004-index/kits.md) "Telemetry": Started, Retried,
   Completed and Removed a day, every kit together, with each window's totals), **Front Door Tour** (liveworkspace.app's
   own `Intro` events, [../006-media/tours.md](../006-media/tours.md#telemetry): opened, started, watched to the end and
-  failed, with each window's totals, and opened against started and ended against closed early a day), **Connections** (liveworkspace.app's
+  failed, with each window's totals, and opened against started and ended against closed early a day), **Onboarding**
+  (liveworkspace.app's own `Onboarding` events, [../003-accounts/onboarding.md](../003-accounts/onboarding.md#behaviour):
+  the welcome reached and the setup finished, with each window's totals, each step reached, completed, skipped and
+  left, and reached against finished a day), **Connections** (liveworkspace.app's
   own token events, [021-mcp](../021-mcp/mcp.md) "The app MCPs fold in": AI Tools Connected, `Token·Created·MCP` from
   the one MCP's consent page, and CLI Sign-ins, `Token·Created·Cli` from there or `/oauth/device`, each window's totals
   and both a day; the rows the apps sent in their own names before the fold add in, so the lines carry on, while each
