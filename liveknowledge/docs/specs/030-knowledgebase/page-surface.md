@@ -229,8 +229,9 @@ should be to the right of Add Cover under the title."
   icon stands before its title at 16 px, from the first paint (the knowledgebase's page summaries carry each page's
   icon, as they carry its parent, so a page not yet opened shows its icon too); a page with none shows its title
   alone, as today, except that beside siblings that show one (an icon, or a connected file's app mark), or under a
-  parent that shows one, it keeps the icon's place empty, so the titles line up and a subpage's title never starts
-  left of its parent's. The **breadcrumb** names
+  parent whose title stands after an icon or an icon's empty place, it keeps the icon's place empty, so the titles
+  line up and a subpage's title never starts left of its parent's, however deep (Work Tracker 1692: "Incident
+  Response", with no icon, stood left of its parent "Service Boundaries", itself pushed right by an empty place). The **breadcrumb** names
   each ancestor with its icon too.
 - **Add Icon** sits in the meta row, right after Add Cover (or where Add Cover would be, on a page with a cover):
   the same quiet ghost button, a smile icon and "Add Icon", with no tooltip. Like Add Cover, it shows whether the
