@@ -95,6 +95,12 @@ A card is one short piece of writing on its own. It never grows another card.
   this card", the tab's kind word, [Pages](pages-mode.md) "Words for a page").
 - A card is laid out alone, so a card's writing never moves onto another card, and no card is ever added or removed
   for writing.
+- **Writing on a touch screen**: a card takes the article's writing zoom ([Article pages](article-pages.md) "The
+  writing zoom"): tapping into a card's writing on a phone or a touch tablet zooms the card in so its words read at
+  least 16 px (a whole card on a phone draws them at about 6 px), the card's text starting 16 px in from the screen's
+  side and running off the other, the caret kept in sight; leaving the writing glides back to the card seen whole.
+  Zoomed past a whole card the view never flips on letting go ("The view rests on a page": a pan turns the page only
+  from a page seen whole), so reading along a line never turns the card.
 
 ## The stack
 

@@ -351,13 +351,22 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   after it stretches the selection rather than panning. Selected writing keeps the phone's Copy
   and Paste callout.
   A second finger hands the view to the pinch.
-  The writing taking the caret frames its page for writing: its text column across the screen
-  (32 px clear each side), so the text reads at a usable size, but never the page wider than the
-  screen: where the column would push the margins past the screen's sides, the page fits the
-  screen instead, 8 px clear each side, so its title bar (Appearance) and the margin notes in its right
-  margin stay on screen; the view glides there as a page framed
-  from its label does (at once under reduced motion). The panel opens as a bottom sheet as on
-  any page.
+  **The writing zoom.** On a touch screen (a phone, or a touch tablet such as a 768 px iPad), the writing taking the
+  caret zooms its page in for writing, so the words being written read at least 16 px on the screen, as a phone's
+  browser zooms into a small field: the zoom is the larger of the text column across the screen (32 px clear each
+  side) and the zoom at which the body text (the article's Text Size) draws 16 px, never under the page's fit. Where
+  the column fits across at that zoom (a tablet, a narrow-margin page) it sits in the middle; where it does not (an A4
+  or a card on a phone), the column's start sits 16 px in from the screen's side and the page runs off the other,
+  and the caret stays in sight as it is written on (it pans the least it must, "The caret stays in sight"). The tap's
+  line sits where it was framed: the page's top 104 px down (`READING_TOP_ROOM`), unless that leaves the caret's line
+  lower than a third of the way down the screen (where a phone's keyboard would cover it), when the caret's line sits
+  there instead. The view glides there as a page framed from its label does (at once under reduced motion). A
+  finger's drag pans the zoomed page to read along a line; a pinch zooms as ever.
+  **Back to the page** once the writing is left: when the caret leaves the writing and nothing else takes it (focus
+  on nothing or on the canvas, not a menu, a sheet, a dialog or another field; a moment's grace, 300 ms, as the caret
+  hops between the writing and the bar's buttons), the view glides back to the page seen whole, its fit, so the page
+  fits the screen whenever nobody is writing. A desktop (a fine pointer, no touch) never zooms for writing: its page
+  stays as it was framed. On a phone the panel opens as a bottom sheet as on any page.
 - **Framing an article page** (a press on its label, the page navigator, a new article): the
   page seen whole, as an infographic page is.
 
