@@ -23,6 +23,7 @@ import {
   SKIP_HINT,
   STEP_WORDS,
   welcomeSubtitle,
+  welcomeName,
   welcomeTitle,
 } from '@/lib/knowledge-welcome/welcome-words';
 import { AiEditingStep } from './AiEditingStep';
@@ -132,6 +133,7 @@ export function WelcomeWizard({
         {step === 'theme' ? (
           <ThemeStep
             style={saved}
+            title={welcomeName(session.name)}
             theme={draft.choices.theme}
             labelledBy={headingId}
             disabled={busy}
