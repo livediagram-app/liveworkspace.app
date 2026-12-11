@@ -5,23 +5,29 @@ its actions call ([api.md](../../015-api/api.md) "Knowledge"). It is drawn on th
 [Ask UI blueprint](ask-ui.md) "The views" describes and shares its session, rights, page picker, Draft a Page
 and AI Settings. The dashboard was seen in a browser on 2026-11-21; a conflict's row only through a stubbed read.
 
-| Piece                                     | File                                                                                                                |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| the read and the actions' runner          | `components/insights/useKnowledgeOverview.ts`                                                                       |
-| the view: its states, actions and dialogs | `components/insights/InsightsView.tsx`                                                                              |
-| the dashboard's layout and its loading    | `components/insights/InsightsDashboard.tsx`, `DashboardLoading.tsx`                                                 |
-| the topics, their address and summaries   | `lib/knowledge-ask/insights-topic.ts`, `useInsightsTopic.ts`, `topic-summaries.ts`                                  |
-| the dashboard's tiles and a topic's page  | `components/insights/InsightsTopics.tsx`, `TopicTile.tsx`, `InsightsTopicPage.tsx`, `ReadsTrendCard.tsx`            |
-| the figure tiles and their pictures       | `components/insights/FigureTiles.tsx`, `ReadsSparkline.tsx`, `TileVisuals.tsx`, `lib/knowledge-ask/tile-visuals.ts` |
-| Needs Attention and its rows              | `NeedsAttention.tsx`, `ConflictRow.tsx`, `QuestionRow.tsx`, `SuggestionRow.tsx`                                     |
-| a card, its cap and Show All              | `components/insights/InsightsSection.tsx`, `useShowAll.tsx`                                                         |
-| the other cards                           | `AgentsSection.tsx`, `HealthAndContext.tsx`, `MostReadCard.tsx`                                                     |
-| an agent's card, and the AI Editing line  | `AgentCard.tsx`, `AiEditingLine.tsx`; `components/knowledge-settings/useAiEditingLevel.ts`                          |
-| Connect an Agent                          | the Connect view ([its blueprint](mcp-connect-ui.md))                                                               |
-| the owner emails' requests and words      | `lib/api/knowledge-emails.ts`, `lib/knowledge-ask/email-words.ts`                                                   |
-| the words and the figures                 | `lib/knowledge-ask/overview-words.ts`, `lib/knowledge-ask/dashboard-figures.ts`                                     |
-| accept and dismiss a suggestion, refusals | `lib/knowledge-ask/suggestions-api.ts`                                                                              |
-| the reads by day and Most Read (api)      | `countDailyReads` + `dailyReads`, `countMostRead` in `packages/knowledge/src/sql/reads.ts`; `handleOverview`        |
+| Piece                                      | File                                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| the read and the actions' runner           | `components/insights/useKnowledgeOverview.ts`                                                                       |
+| the view: its states, actions and dialogs  | `components/insights/InsightsView.tsx`                                                                              |
+| the dashboard's layout and its loading     | `components/insights/InsightsDashboard.tsx`, `DashboardLoading.tsx`                                                 |
+| the topics, their address and summaries    | `lib/knowledge-ask/insights-topic.ts`, `useInsightsTopic.ts`, `topic-summaries.ts`                                  |
+| the dashboard's tiles and a topic's page   | `components/insights/InsightsTopics.tsx`, `TopicTile.tsx`, `InsightsTopicPage.tsx`, `ReadsTrendCard.tsx`            |
+| the figure tiles and their pictures        | `components/insights/FigureTiles.tsx`, `ReadsSparkline.tsx`, `TileVisuals.tsx`, `lib/knowledge-ask/tile-visuals.ts` |
+| Needs Attention and its rows               | `NeedsAttention.tsx`, `ConflictRow.tsx`, `QuestionRow.tsx`, `SuggestionRow.tsx`                                     |
+| a card, its cap and Show All               | `components/insights/InsightsSection.tsx`, `useShowAll.tsx`                                                         |
+| the other cards                            | `AgentsSection.tsx`, `HealthAndContext.tsx`, `MostReadCard.tsx`                                                     |
+| an agent's card, and the AI Editing line   | `AgentCard.tsx`, `AiEditingLine.tsx`; `components/knowledge-settings/useAiEditingLevel.ts`                          |
+| Connect an Agent                           | the Connect view ([its blueprint](mcp-connect-ui.md))                                                               |
+| the owner emails' requests and words       | `lib/api/knowledge-emails.ts`, `lib/knowledge-ask/email-words.ts`                                                   |
+| the words and the figures                  | `lib/knowledge-ask/overview-words.ts`, `lib/knowledge-ask/dashboard-figures.ts`                                     |
+| accept and dismiss a suggestion, refusals  | `lib/knowledge-ask/suggestions-api.ts`                                                                              |
+| the reads by day and Most Read (api)       | `countDailyReads` + `dailyReads`, `countMostRead` in `packages/knowledge/src/sql/reads.ts`; `handleOverview`        |
+| the lists of Work Tracker 1701, 1702 (api) | `apps/api/src/knowledge/insights-lists.ts`; names `apps/api/src/knowledge/insights-people.ts`                       |
+| Pages With the Best Health                 | `bestHealthPages` in `packages/knowledge/src/page-health.ts`; `components/insights/BestHealthCard.tsx`              |
+| the average health's ring and gauge        | `ScoreRing` (`components/knowledge/PageHealthScore.tsx`); `components/insights/HealthGauge.tsx`                     |
+| Open Comments and Waiting for Approval     | `components/insights/CommentRow.tsx`, `ApprovalRow.tsx`; `lib/knowledge/go-to-page-part.ts`                         |
+| Most Liked and Most Followed               | `components/insights/PageFavourCards.tsx`                                                                           |
+| whose agent it is                          | `agent_seen.person` (`agent-seen.ts`, step V52); `connected-agents.ts`; `AgentCard.tsx` `AgentPersonLine`           |
 
 ## The read
 
@@ -47,10 +53,11 @@ and one read.
 `lib/knowledge-ask/insights-topic.ts` (pure but for `showInsightsTopic` and `backToInsightsDashboard`):
 
 - `INSIGHTS_TOPICS`: `{ topic, label, about }` for `attention` "Needs Attention", `health` "Page Health", `reads`
-  "Reading", `agents` "Agents", in the dashboard's order. `InsightsTopic` is the union of the four ids.
+  "Reading", `agents` "Connected Agents" (Work Tracker 1698; the id and its address stay `agents`), in the dashboard's
+  order. `InsightsTopic` is the union of the four ids.
 - `INSIGHTS_TOPIC_PARAM` (`topic`) and `ATTENTION_SHOW_PARAM` (`show`). `insightsTopicOf(search)`: the topic the query
-  names, `null` for none or one it does not know. `attentionShowOf(search)`: `questions`, `conflicts` or
-  `suggestions`, else `all`.
+  names, `null` for none or one it does not know. `attentionShowOf(search)`: `questions`, `conflicts`,
+  `suggestions`, `comments` or `approvals`, else `all`.
 - `insightsTopicQuery(topic, show)`: the query pairs a topic's address adds (`{ topic }`, with `show` for Needs
   Attention when not `all`); `{}` for the dashboard.
 - `showInsightsTopic(topic, { show, replace })`: `showKnowledgeView('insights', { query, replace })`. From the
@@ -78,7 +85,11 @@ sm:px-6`. On a change of topic the scroll box (`[data-insights]`) goes to its to
 region (`tabIndex={-1}`, named by the topic's label).
 
 - **`InsightsTopics`** (`components/insights/InsightsTopics.tsx`): a `grid gap-4 sm:gap-5 lg:grid-cols-2` of four
-  `TopicTile`s, from the pure `topicSummaries(overview)` (`lib/knowledge-ask/topic-summaries.ts`: the attention
+  `TopicTile`s (Needs Attention's counts a `grid grid-cols-3 gap-2 sm:grid-cols-5` of five `AttentionCount`s:
+  Questions, Disagreements, Suggested Edits, Comments, Approvals; the Page Health tile one tile whatever the Review
+  Period: `figure` the average (`'None'` with no pages), `badge` its word in `HEALTH_TONE[label].ink`, `line` "average
+  health across N pages", then `HealthGauge` and, while verification is on, the verified line
+  `verifiedLine(parts)` "66% of pages verified: 2 verified, 1 never"), from the pure `topicSummaries(overview)` (`lib/knowledge-ask/topic-summaries.ts`: the attention
   counts and its first `TOPIC_PREVIEW_ROWS` (3) `attentionItems`, the 3 lowest-health pages and the not-read total,
   the 3 most read pages and the required-reading count, the agents and writers, the context budget).
 - **`TopicTile`** (`components/insights/TopicTile.tsx`): a `section` (`aria-labelledby` its heading) with the card's
@@ -109,8 +120,16 @@ description: 'Returns to the dashboard, where you left it.' }}`, from the first 
   a topic, then back) starts at the top.
 - **Telemetry:** `UI·Opened·InsightsTopic` when a tile opens its topic (the topic's id is not sent).
 
+- **The average health's pictures** (Work Tracker 1694): `ScoreRing` (exported from `PageHealthScore.tsx`, the
+  page's own ring, `size-14`, the arc `currentColor` in `HEALTH_TONE[label].ink`) leads Knowledge Health; `HealthGauge`
+  (`components/insights/HealthGauge.tsx`, `aria-hidden`, `data-tile-visual="health"`) is the tile's 28px strip: an
+  8px track (`bg-slate-100 dark:bg-slate-800`) with a fill `width: score%` in `HEALTH_TONE[label].fill`, two 1px
+  marks at `HEALTH_FAIR_MIN` (45) and `HEALTH_HEALTHY_MIN` (75), and a caption of the 0 and 100 ends; with no pages
+  the bare track. The label is `healthLabel(average)` from `@liveknowledge/knowledge`, the function each page's
+  score uses. Spoken: `averageHealthSpoken(average, label)` "Average health 71 of 100, Fair".
 - **The figures** (`dashboardFigures(overview)`, pure, in `dashboard-figures.ts`): `readsWeek` (people, agents,
-  total, from the last 7 of `reads.days`), `agents` and `writers` (agents whose scopes hold `write` once
+  total, from the last 7 of `reads.days`), `comments` and `approvals` (`openComments.total`, `approvals.total`, 0 from
+  an older api), `agents` and `writers` (agents whose scopes hold `write` once
   `agentsUnderAiEditing` has read them through the live AI Editing level: none under Suggest Edits Only), `questions`
   and `asks` (the sum of `asked`), `conflicts`, `suggestions`, `verifiedShare` (`verified / total`, rounded down to a
   whole percent so a knowledgebase with one page unverified never says 100%) and `reviewDue`.
@@ -135,12 +154,13 @@ description: 'Returns to the dashboard, where you left it.' }}`, from the first 
   `verifiedParts` (verified, Review Due and never verified, as shares of `total`). `now` is read once per render
   of the band. Bars are HTML flex pieces (no SVG scaling), so a thin share keeps a 2px minimum and rounds cleanly.
 - **Needs Attention** (`NeedsAttention`): an `InsightsSection` "Needs Attention" with a `SegmentedToggle` ("Show": All,
-  Questions, Disagreements, Edits) as its action (under its heading on a phone; too narrow for one row, it wraps whole
+  Questions, Disagreements, Edits, Comments, Approvals) as its action (under its heading on a phone; too narrow for one row, it wraps whole
   segments, as every `SegmentedToggle` does). `attentionItems(overview,
-filter)` orders the rows: conflicts by `foundAt` newest first, suggestions by `createdAt` newest first, questions
-  by `asked` most first then `lastAt`. Each row is an `li` with an eyebrow (the kind's icon and word: "Pages
+filter)` orders the rows: conflicts by `foundAt` newest first, approvals by `requestedAt` oldest first, suggestions
+  by `createdAt` newest first, comments by `createdAt` oldest first, questions by `asked` most first then `lastAt`.
+  Each kind is a block of its own in that order, so Work Tracker 1703's containers can take a kind each. Each row is an `li` with an eyebrow (the kind's icon and word: "Pages
   Disagree", "Suggested Edit", "Unanswered Question") over the row the kind draws (`ConflictRow`, `SuggestionRow`,
-  `QuestionRow`), rows divided by a hairline.
+  `QuestionRow`, `CommentRow` "Open Comment", `ApprovalRow` "Waiting for Approval"), rows divided by a hairline.
 - **Caps** (`useShowAll(rows, cap)`): the rows past `cap` are not drawn until **Show All N** (a `ghost` `xs`
   button, `aria-expanded`) is pressed; **Show Fewer** folds them. Caps: Needs Attention 10 on its page
   (`ATTENTION_PAGE_CAP`; `NEEDS_ATTENTION_CAP` 4 is the card's default), Connected Agents 4, Always in Context 5.
@@ -158,6 +178,9 @@ filter)` orders the rows: conflicts by `foundAt` newest first, suggestions by `c
 | Knowledge Health   | `health`                                | "No Pages Yet"                                                                                                        | Remind the Owners                                                                            |
 | Always in Context  | `context`                               | "No Pages in Context Yet"                                                                                             | Add a Page; remove                                                                           |
 | Most Read          | `reads.mostRead`                        | "No Reads Yet"                                                                                                        | none (a row opens its page)                                                                  |
+| Most Liked         | `mostLiked`                             | "No Reactions Yet"                                                                                                    | none (a row opens its page)                                                                  |
+| Most Followed      | `mostFollowed`                          | "No Followers Yet"                                                                                                    | none (a row opens its page)                                                                  |
+| Best Health        | `bestHealth`                            | "No Pages Yet"; "No Healthy Pages Yet"                                                                                | none (a row opens its page)                                                                  |
 | What an Agent Sees | the read, or nothing                    | a made-up page                                                                                                        | none                                                                                         |
 
 The key: built-in AI checks for conflicts with no key (`overview.hasAi`), so the dashboard says nothing of a key.
@@ -218,6 +241,39 @@ kind, now))` and the overview read again; a thrown request is `emailFailureText`
   trust and a passage. From the first conflict's first side when there is one (a real passage, cut at 220
   characters); else a real title with a made-up passage; else all made up. Drawn in a `pre`, dark in both themes.
 
+## Work Tracker 1697, 1701, 1702, 1705: the read
+
+All in `handleOverview`'s one `Promise.all`, no request more (insights.md "The cards"):
+
+- **The person an agent acts for.** Schema step V52 (`agentSeenPersonSchemaStep`): `ALTER TABLE agent_seen ADD COLUMN
+person TEXT NULL`, asked through `PRAGMA table_info` first, no backfill. `noteAgentSeen` writes `person`
+  (`accountOf(ctx)`, the account the token acts for) and rewrites inside the hour when it differs (`IS NOT`), so a row
+  from before gains it on its token's next call. `seenAgents` answers `person: string | null`, never sent.
+- **Names** (`insights-people.ts`, `insightsPeople(env, ids)`): the agents' persons, the waiting approvals'
+  requesters and the best pages' owners, deduplicated, in one `getParticipants` call (remembered a minute an isolate),
+  each to `{ name, color? }`; an id with no profile is left out, so its row says no name (an agent its name alone,
+  an approval "Someone", a page "No owner").
+- **Open comments** (`openThreadsRead`): `SELECT th.tab, th.id, th.created_at, substr(json_extract(th.comments,
+'$[0].text'), 1, 400), json_extract(..., '$[0].authorName'), '$[0].ai', '$[0].agent', json_array_length(th.comments)
+FROM page_threads th JOIN document_tabs dt ON dt.tab_id = th.tab AND dt.document_id = ? WHERE th.resolved = 0
+ORDER BY th.created_at, th.id LIMIT 50`, and `COUNT(*)` beside it in the same statement (a window `COUNT(*) OVER
+()`); the first line is cut to `COMMENT_LINE_CHARS` (160) on the client of the route. Wire
+  `openComments: { threads: KnowledgeOpenThread[]; total }`.
+- **Waiting approvals** (`waitingApprovalsRead`): `page_approvals` where `state = 'pending'` on
+  `page_approvals_waiting`, joined to the knowledgebase's tabs, oldest first, `LIMIT 50` with its total. Wire
+  `approvals: { pages: KnowledgeWaitingApproval[]; total }`, each `{ tab, title, requestedAt, by?: name, agent? }`.
+- **Most Liked** (`mostLikedRead(now)`): reactions with `at` in the last `MOST_LIKED_DAYS` (30) grouped by `tab, emoji`,
+  then by `tab` (`SUM`, `MAX(at)`), most first, `LIMIT 10`, each with its top emoji (most, then latest, then the
+  emoji) by a window `ROW_NUMBER()`. The route drops a tab no longer in the document and keeps `INSIGHTS_LIST_PAGES`
+  (5). Wire `mostLiked: { tab, title, reactions, emoji, emojiCount }[]`.
+- **Most Followed** (`mostFollowedRead`): `page_watchers` grouped by `tab` (both scopes), most first, then `MAX(at)`
+  latest, `LIMIT 10`; the route as above. Wire `mostFollowed: { tab, title, followers }[]`.
+- **Best health** (`bestHealthPages(scored, low, limit = BEST_HEALTH_PAGES (20))`, pure): every scored page not in
+  the low list, by score highest first, then `max(verifiedAt, updatedAt)` latest first, then tree order. Wire
+  `bestHealth: { tab, title, score, label, owner?: name }[]`.
+- **Measured** in `insights-lists.test.ts` at 500 pages with a thread, an approval, reactions and followers on each:
+  each statement is one `prepare`, under `cpuBudgetMs(150)`.
+
 ## States
 
 Loading: the dashboard's shape in placeholders (four topic tiles) in a `status` named "Loading Insights", on the
@@ -235,6 +291,10 @@ Again**. Offline: one `EmptyState` for the view. Ready: the dashboard or the top
 | Add a page to Always in Context, or take one out                   | yes    | yes         | no     |
 | Change (opens AI Editing) under Connected Agents                   | yes    | no          | no     |
 | Ask Both Owners; Remind the Owners (signed in)                     | yes    | yes         | no     |
+
+Every new list (Open Comments, Waiting for Approval, Most Liked, Most Followed, Pages With the Best Health, an agent's
+person) is every role's to see, a Viewer's included, with nothing to press but a row that opens a page: tested "as
+view" in `InsightsView.test.tsx`.
 
 Gated on `askRights` (`resolve`, `makePages`, `context`, `manageAi`, `manageAgents`, `emailOwners`): without the flag the control is not drawn, and
 each handler checks it again. Tests, a role at a time: `components/insights/InsightsView.test.tsx` "as edit",
