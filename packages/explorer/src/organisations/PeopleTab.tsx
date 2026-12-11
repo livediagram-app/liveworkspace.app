@@ -33,7 +33,7 @@ export function PeopleTab({
         onChange={setFind}
         className="w-64 max-sm:w-full"
       />
-      <div className={`${LIST_CARD} overflow-x-auto`}>
+      <div className={`${LIST_CARD} relative overflow-x-auto`}>
         <table className="w-full min-w-[32rem] border-collapse text-sm" data-organisation-people="">
           <thead className="border-b border-slate-100 dark:border-slate-700/60">
             <tr>

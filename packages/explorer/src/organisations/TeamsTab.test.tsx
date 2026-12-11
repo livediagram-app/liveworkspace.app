@@ -97,4 +97,11 @@ describe('TeamsTab Pro switches', () => {
     expect(await screen.findByText('Pays itself')).toBeTruthy();
     expect(screen.queryByRole('switch', { name: 'Pro for Marketing' })).toBeNull();
   });
+
+  it('positions the table’s scroller, so its sr-only Actions heading stays inside it on a phone', async () => {
+    renderTab();
+    const table = (await screen.findByRole('switch', { name: 'Pro for Design' })).closest('table');
+    expect(table?.parentElement?.className).toMatch(/\brelative\b/);
+    expect(table?.parentElement?.className).toMatch(/\boverflow-x-auto\b/);
+  });
 });

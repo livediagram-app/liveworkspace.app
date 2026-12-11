@@ -55,7 +55,9 @@ export function TeamsTab({
       {page.teams.length === 0 ? (
         <p className={`m-0 text-sm ${MUTED}`}>No teams yet. Make one with New Team.</p>
       ) : (
-        <div className={`${LIST_CARD} overflow-x-auto`}>
+        // `relative`, so the sr-only Actions heading (absolute) is placed inside the scroller: with no positioned
+        // ancestor it sat at the table's far edge outside it, and widened a phone's whole page.
+        <div className={`${LIST_CARD} relative overflow-x-auto`}>
           <table
             className="w-full min-w-[36rem] border-collapse text-sm"
             data-organisation-teams=""
