@@ -200,7 +200,12 @@ Worker runs every app's MCP, so there is one deploy, one KV namespace and one pl
   this Worker), its editor's origin for links (`<APP>_BASE_URL`), the short-lived scratch KV (this Worker's
   `OAUTH_KV`, which keeps a token's client name by the token's hash, the same for every app) and its telemetry key
   (`<APP>_TELEMETRY_KEY`, the same secret as that app's api `TELEMETRY_KEY`), so `Mcp·Used` stays counted per app.
-  A deployment that sets no telemetry key sends no MCP telemetry for that app.
+  A deployment that sets no telemetry key sends no MCP telemetry for that app. It is also handed this Worker's
+  `TELEMETRY` binding to `liveworkspace-telemetry` (`-staging`), which its posts take first (`sendTelemetryBatch`,
+  `@liveworkspace/telemetry`), `TELEMETRY_URL` the fallback: this Worker is on liveworkspace.app's zone, where a
+  fetch to the public telemetry route is never routed to the telemetry Worker (liveplanner Work Tracker 1718). It
+  fetches nothing else on liveworkspace.app by URL: the apps over their bindings, and only Google Fonts and the
+  emoji CDN for previews.
 - **Its old address.** `mcp.<app>.app` is a custom domain on this Worker. A request to `/mcp` there with a token is
   passed through to that app's own MCP package as it is, so a connection made before the fold keeps the tool names,
   descriptions, instructions, prompts and resources it was given, until its token ends or the

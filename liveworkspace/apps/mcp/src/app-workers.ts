@@ -30,6 +30,7 @@ export function appEnv(env: WorkerEnv, binding: Binding): AppEnv {
     ...(env[`${binding}_BASE_URL`] ? { CONSENT_BASE_URL: env[`${binding}_BASE_URL`] } : {}),
     ...(env[`${binding}_TELEMETRY_KEY`] ? { TELEMETRY_KEY: env[`${binding}_TELEMETRY_KEY`] } : {}),
     ...(env.TELEMETRY_URL ? { TELEMETRY_URL: env.TELEMETRY_URL } : {}),
+    ...(env.TELEMETRY ? { TELEMETRY: env.TELEMETRY } : {}),
   };
 }
 

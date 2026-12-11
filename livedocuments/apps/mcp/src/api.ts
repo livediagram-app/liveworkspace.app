@@ -4,12 +4,7 @@
 // no special privilege and adds no business logic.
 import { ApiError, createApiClient, type ApiClient } from '@liveworkspace/api-client';
 import { errorTypeToken } from '@livedocuments/api-schema';
-import {
-  TELEMETRY_EVENTS_PATH,
-  TELEMETRY_KEY_HEADER,
-  TELEMETRY_URL,
-  type TelemetryBatch,
-} from '@liveworkspace/telemetry';
+import { sendTelemetryBatch, type TelemetryBatch } from '@liveworkspace/telemetry';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { keepAlive } from '@liveworkspace/mcp-kit/request-scope';
 import { withAgentHeaders } from '@liveworkspace/mcp-kit/agent-name';
@@ -55,11 +50,7 @@ export function postTelemetry(env: Env, category: string, action: string, type: 
   const batch: TelemetryBatch = { app: 'livedocuments.app', events: [{ category, action, type }] };
   try {
     keepAlive(
-      fetch(`${env.TELEMETRY_URL || TELEMETRY_URL}${TELEMETRY_EVENTS_PATH}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', [TELEMETRY_KEY_HEADER]: key },
-        body: JSON.stringify(batch),
-      }).then(
+      sendTelemetryBatch(env, key, batch).then(
         () => {},
         () => {},
       ),

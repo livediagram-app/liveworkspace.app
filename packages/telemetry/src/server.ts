@@ -28,6 +28,25 @@ export type ServerTelemetryEnv = {
   TELEMETRY?: { fetch(input: string | Request, init?: RequestInit): Promise<Response> };
 };
 
+// Where a Worker's batch goes: the TELEMETRY binding first, at TELEMETRY_URL's path, the public route the fallback
+// (Work Tracker 1718). Every Worker's own post (an api's events, an app MCP's Mcp·Used) goes through here: a Worker on
+// liveworkspace.app's zone (the one MCP, or an api a call through it reached) cannot reach the telemetry Worker by its
+// public route. Throws as fetch does; the callers swallow it.
+export function sendTelemetryBatch(
+  env: Pick<ServerTelemetryEnv, 'TELEMETRY' | 'TELEMETRY_URL'>,
+  key: string,
+  batch: TelemetryBatch,
+): Promise<Response> {
+  return bindingFetch(env.TELEMETRY)(
+    `${env.TELEMETRY_URL || TELEMETRY_URL}${TELEMETRY_EVENTS_PATH}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [TELEMETRY_KEY_HEADER]: key },
+      body: JSON.stringify(batch),
+    },
+  );
+}
+
 export function serverTelemetryEnabled(env: ServerTelemetryEnv): boolean {
   return env.TELEMETRY_ENABLED === 'true';
 }
@@ -41,14 +60,7 @@ export async function postServerEvents(
   if (!serverTelemetryEnabled(env) || !key || events.length === 0) return;
   const batch: TelemetryBatch = { app, events: [...events] };
   try {
-    await bindingFetch(env.TELEMETRY)(
-      `${env.TELEMETRY_URL || TELEMETRY_URL}${TELEMETRY_EVENTS_PATH}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', [TELEMETRY_KEY_HEADER]: key },
-        body: JSON.stringify(batch),
-      },
-    );
+    await sendTelemetryBatch(env, key, batch);
   } catch {
     // Fire-and-forget: the event is lost, the request is not.
   }

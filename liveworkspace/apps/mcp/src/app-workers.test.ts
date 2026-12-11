@@ -1,5 +1,7 @@
 // Each app's MCP package as this Worker runs it (liveworkspace/docs/specs/021-mcp/mcp.md "The app MCPs fold in"): the
 // env it is handed, and the local-only direct path the apps' evals use.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 // The packages themselves are tested in their apps; here each is a stub that says which app answered, with what env.
@@ -55,6 +57,12 @@ describe('appEnv', () => {
     });
   });
 
+  it('hands every app the TELEMETRY binding, which its own posts take first (Work Tracker 1718)', () => {
+    const TELEMETRY = api('telemetry');
+    for (const binding of ['LIVEDIAGRAM', 'LIVEPLANNER'] as const)
+      expect(appEnv({ ...env, TELEMETRY }, binding).TELEMETRY).toBe(TELEMETRY);
+  });
+
   it('leaves out what is unset, so the app falls back to its hosted editor and sends no telemetry', () => {
     const planner = appEnv({ ...env, TELEMETRY_URL: undefined }, 'LIVEPLANNER');
     expect(planner).toEqual({ API: env.LIVEPLANNER_API, OAUTH_KV: KV });
@@ -100,5 +108,27 @@ describe('routerEnv', () => {
     const fetcher = appFetcher('liveknowledge', appEnv(env, 'LIVEKNOWLEDGE'), ctx);
     const answer = await fetcher.fetch(new URL('https://liveknowledge.internal/mcp'));
     expect(await answer.json()).toMatchObject({ app: 'liveknowledge', path: '/mcp' });
+  });
+});
+
+// This Worker is on liveworkspace.app's zone, where a fetch to the public TELEMETRY_URL never reaches the telemetry
+// Worker (Work Tracker 1718): it binds the Worker in production and staging.
+describe('wrangler.toml', () => {
+  const toml = readFileSync(
+    fileURLToPath(new URL('../wrangler.toml', import.meta.url).href),
+    'utf8',
+  );
+  const bound = (table: string) =>
+    [
+      ...toml.matchAll(
+        new RegExp(`^\\[\\[${table}\\]\\]\\nbinding = "(\\w+)"\\nservice = "([\\w-]+)"`, 'gm'),
+      ),
+    ].map((m) => `${m[1]} ${m[2]}`);
+
+  it('binds the telemetry Worker, in production and staging', () => {
+    expect(bound('services')).toContain('TELEMETRY liveworkspace-telemetry');
+    expect(bound('env\\.staging\\.services')).toContain(
+      'TELEMETRY liveworkspace-telemetry-staging',
+    );
   });
 });

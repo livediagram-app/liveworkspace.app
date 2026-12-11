@@ -63,6 +63,13 @@ service = "livedesign-api"
 binding = "LIVEKNOWLEDGE_API"
 service = "liveknowledge-api"
 
+# The telemetry Worker (Work Tracker 1718): this Worker is on liveworkspace.app's zone, where a fetch to the public
+# TELEMETRY_URL is never routed to the telemetry Worker, so each app's Mcp·Used goes over this binding, the URL the
+# fallback that names the path.
+[[services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry"
+
 # OAuth 2.1 state (client registrations, authorize sessions, codes), each grant's ticked apps, and the apps' short-lived
 # scratch (a token's client name, by the token's hash). No id: the first deploy provisions the namespace (wrangler's
 # automatic provisioning) and keeps it bound from then on.
@@ -114,6 +121,10 @@ service = "livedesign-api-staging"
 [[env.staging.services]]
 binding = "LIVEKNOWLEDGE_API"
 service = "liveknowledge-api-staging"
+
+[[env.staging.services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry-staging"
 
 [[env.staging.kv_namespaces]]
 binding = "OAUTH_KV"
