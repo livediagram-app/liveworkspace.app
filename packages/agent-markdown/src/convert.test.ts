@@ -89,6 +89,18 @@ describe('pageToMarkdown', () => {
     expect(out).toContain('Unnamed');
   });
 
+  it('gives a drawn picture no extra break when it opens its parent or follows a line break or words', () => {
+    const out = md(
+      page(
+        '<main><h1>T</h1><section><div role="img" aria-label="First"><span>Hidden</span></div></section><p>Line<br><span role="img" aria-label="After break">x</span></p><div>Words <div role="img" aria-label="After words">y</div></div></main>',
+      ),
+    );
+    expect(out).toContain('_Illustration: First_');
+    expect(out).toContain('_Illustration: After break_');
+    expect(out).toContain('_Illustration: After words_');
+    expect(out).not.toContain('Hidden');
+  });
+
   it('drops what is left empty, and keeps cards’ words apart', () => {
     const out = md(
       page(
