@@ -41,6 +41,8 @@ import {
   holdSearchFocus,
   searchClosed,
   searchMoreFor,
+  retiredAddressOf,
+  sameSpacePage,
   viewFromLocation,
   type ExplorerView,
   type NavigateOptions,
@@ -226,12 +228,14 @@ export function ExplorerShell() {
     [pathname, searchParams],
   );
   const onNavigate = useCallback(
-    (_view: ExplorerView, href: string, options?: NavigateOptions) => {
+    (next: ExplorerView, href: string, options?: NavigateOptions) => {
       const to = keepFrom(href, kept);
       if (options?.replace) router.replace(to, { scroll: false });
+      // A move between one space's tabs keeps the page where it is: Next would scroll it to the top (Work Tracker 1719).
+      else if (sameSpacePage(view, next)) router.push(to, { scroll: false });
       else router.push(to);
     },
-    [router, kept],
+    [router, kept, view],
   );
   // New makes the chosen app's kind, where the page offers every app's (newApps), else this app's.
   const onCreate = useCallback(
@@ -330,6 +334,12 @@ export function ExplorerShell() {
     (href: string) => router.replace(keepFrom(href, kept), { scroll: false }),
     [router, kept],
   );
+  // An older link's address (a team's `tab=brand`) is replaced in place with the view's own, no history entry and no
+  // scroll, so the address bar names where the page now is (Work Tracker 1720).
+  const retired = retiredAddressOf(pathname, searchParams.toString());
+  useEffect(() => {
+    if (retired) replaceTo(retired);
+  }, [retired, replaceTo]);
   const itemArrival = useItemArrival({
     item: stay?.item ?? null,
     viewer,

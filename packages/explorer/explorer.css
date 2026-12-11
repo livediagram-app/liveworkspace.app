@@ -192,3 +192,9 @@
 .dark [data-explorer] [data-gallery-image][data-arrived] {
   outline-color: var(--color-brand-400);
 }
+
+/* A page the Explorer draws keeps a scrollbar's room whether or not it scrolls, so a space's tall tab after a short one
+   (or a list that grows as it loads) never narrows the page and moves its edges (Work Tracker 1719). */
+html:has([data-explorer]) {
+  scrollbar-gutter: stable;
+}

@@ -6,7 +6,11 @@
 //
 // Assets is a folder of tabs, as the editors' footer tab folders are (Work Tracker 1717, the shared parts in
 // @liveworkspace/ui/tab-folder): folded, its chip alone on its tinted shelf; on an Assets page its kinds (Images, Shapes,
-// Walkthroughs) slide out beside the chip in the same row, each a tab, the open one selected.
+// Walkthroughs, and a team's Brand, Work Tracker 1720) slide out beside the chip in the same row, each a tab, the open
+// one selected.
+//
+// The row never moves when a tab is chosen (Work Tracker 1719): a tab whose count is still unknown keeps a badge's
+// room, so the count landing never pushes the tabs after it.
 //
 // The Trash tab shows only while the space's Trash holds something (Work Tracker 1716, useTrashTabCount), and is the
 // space's Trash target hidden or not: while something of the space drags it appears and wakes (dashed, "Drop to
@@ -47,6 +51,7 @@ import {
 const TAB =
   '-mb-px inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 text-sm max-sm:gap-1.5 max-sm:px-2 font-semibold transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500';
 const TAB_ON = 'border-brand-600 text-slate-900 dark:border-brand-400 dark:text-white';
+const BADGE = 'min-w-[1.625rem] rounded-full px-1.5 py-px text-center text-[11px] tabular-nums';
 const TAB_OFF =
   'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100';
 
@@ -72,6 +77,7 @@ export function SpaceTabs({
   tabs,
   current,
   counts = {},
+  kinds: given,
   onTab,
 }: {
   space: TrashSpace;
@@ -80,7 +86,10 @@ export function SpaceTabs({
   /** Every tab the space offers, Trash included: it is drawn only while its Trash holds something. */
   tabs: readonly SpaceTab[];
   current: SpaceTab;
+  /** The tabs that count: a number, or null while it is unknown (its badge's room kept). */
   counts?: Partial<Record<SpaceTab, number | null>>;
+  /** The Assets folder's kinds, where the page adds its own (a team's Brand); else the host's for the space. */
+  kinds?: readonly AssetKind[];
   onTab: (tab: SpaceTab) => void;
 }) {
   const { view, navigate } = useExplorer();
@@ -94,7 +103,8 @@ export function SpaceTabs({
   const showTrash =
     current === 'trash' || trash.state !== 'rest' || (trashCount !== null && trashCount > 0);
   const shown = (t: SpaceTab) => t !== 'trash' || showTrash;
-  const kinds = useAssetKinds(space);
+  const hostKinds = useAssetKinds(space);
+  const kinds = given ?? hostKinds;
   const kind = current === 'assets' ? assetKindOfView(view) : null;
   const open = kind !== null;
 
@@ -151,8 +161,11 @@ export function SpaceTabs({
       if (!el || !on || el.scrollWidth <= el.clientWidth) return;
       const box = el.getBoundingClientRect();
       const at = (node: Element) => node.getBoundingClientRect().left - box.left + el.scrollLeft;
-      const right = at(on) + on.offsetWidth + 24;
+      const end = at(on) + on.offsetWidth;
       const left = open && shelf.current ? at(shelf.current) : at(on);
+      // Room after the open one for the row's fade, as much as fits beside the chip: on a phone the chip and Brand
+      // only just fit, and a full margin scrolled the chip to "ssets".
+      const right = end + Math.max(0, Math.min(24, el.clientWidth - (end - left)));
       // The chip and the open kind both, where they fit; else the open one.
       if (right - left > el.clientWidth) el.scrollLeft = Math.max(0, right - el.clientWidth);
       else if (el.scrollLeft > left) el.scrollLeft = left;
@@ -188,10 +201,16 @@ export function SpaceTabs({
   };
   const ref = (key: Key) => (el: HTMLButtonElement | null) => void (refs.current[key] = el);
 
+  // A count up to two digits always takes the same room, and an unknown one keeps it, unseen: the Files count landing
+  // after its list is read never widens its tab (Work Tracker 1719).
   const badge = (count: number | null | undefined, on: boolean): ReactNode =>
-    typeof count === 'number' ? (
+    count === null ? (
+      <span aria-hidden data-count-room="" className={`invisible ${BADGE}`}>
+        <span className="text-optical-line">0</span>
+      </span>
+    ) : typeof count === 'number' ? (
       <span
-        className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+        className={`${BADGE} ${
           on
             ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
             : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
@@ -209,7 +228,7 @@ export function SpaceTabs({
       data-more={more ? '' : undefined}
       ref={list}
       onScroll={measure}
-      className="relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
+      className="relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
     >
       {tabs.map((t) => {
         if (t === 'assets') {
@@ -266,8 +285,9 @@ export function SpaceTabs({
                       onClick={() => go(`kind:${k}`)}
                       onKeyDown={keyDown(`kind:${k}`)}
                       // The shelf already stands on the row's line: a kind's own -mb-px would drop its underline under the
-                      // row's edge, where the scroller clips it.
-                      className={`${TAB} !mb-0 ${on ? TAB_ON : TAB_OFF}`}
+                      // row's edge, where the scroller clips it. On a phone the kinds take the chip's 13 px and a tighter pad,
+                      // so the chip and the open kind both fit.
+                      className={`${TAB} !mb-0 max-sm:!px-1.5 max-sm:text-[13px] ${on ? TAB_ON : TAB_OFF}`}
                     >
                       {ASSET_LABELS[k]}
                     </button>

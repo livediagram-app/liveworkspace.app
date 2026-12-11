@@ -1,9 +1,11 @@
-// A team's Brand tab (liveworkspace/docs/specs/004-index/one-explorer.md "The Brand tab"): after Assets where the host
-// can read a team's kit, at its own address; its admins edit the kit and save it; a member reads it.
-import { act, fireEvent, render, screen } from '@testing-library/react';
+// A team's Brand (liveworkspace/docs/specs/004-index/one-explorer.md "Brand, in Assets", Work Tracker 1720): a kind of
+// the team's Assets folder where the host can read a team's kit, after Images, Shapes and Walkthroughs, at its own
+// address, the older `tab=brand` landing there too; its admins edit the kit and save it; a member reads it.
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrandKit, BrandKitAnswer } from '@liveworkspace/settings/brand-kit';
 import type { TeamDetails, TeamsHost } from '../../data/teams';
+import type { GalleryHost, SpaceLibraryHosts } from '../../library/types';
 import { teamChanges } from '../../data/teamChanges';
 import { Explorer } from '../../explorer/Explorer';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
@@ -47,7 +49,18 @@ function host(role: 'admin' | 'member', brand = true) {
   return h;
 }
 
-function page(view: ExplorerView, teamsHost: TeamsHost) {
+const gallery = (): GalleryHost => ({
+  list: vi.fn(async () => []),
+  usage: vi.fn(async () => ({ uses: {}, unchecked: new Set<string>() })),
+  imageBlob: vi.fn(async () => new Blob()),
+  remove: vi.fn(async () => {}),
+});
+
+function page(
+  view: ExplorerView,
+  teamsHost: TeamsHost,
+  spaces?: (team: string | null) => SpaceLibraryHosts,
+) {
   const onNavigate = vi.fn();
   render(
     <Explorer
@@ -69,29 +82,67 @@ function page(view: ExplorerView, teamsHost: TeamsHost) {
       heroHidden
       teams={[{ id: 't1', name: 'Design' }]}
       teamsHost={teamsHost}
+      {...(spaces ? { spaces } : {})}
     />,
   );
   return onNavigate;
 }
 
-describe('a team’s Brand tab', () => {
+const tabsOf = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-space-tab]:not([hidden])')].map(
+    (t) => t.dataset.spaceTab,
+  );
+const kindsOf = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-asset-kind]')].map((k) => k.dataset.assetKind);
+
+describe('a team’s Brand, in its Assets folder', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('comes after the Dashboard, Files and Assets, before the Trash, and has its own address', async () => {
+  it('is the folder’s last kind and no tab of its own; Assets opens at Images', async () => {
+    const onNavigate = page({ kind: 'team', id: 't1' }, host('member'), (team) =>
+      team ? { gallery: gallery() } : {},
+    );
+    expect(await screen.findByText('Item 1')).toBeTruthy();
+    // No Brand tab in the strip: Brand is a kind of the folder.
+    expect(tabsOf()).toEqual(['dashboard', 'files', 'assets', 'trash', 'people']);
+    expect(kindsOf()).toEqual(['gallery', 'brand']);
+    expect(document.querySelector('[data-space-tab="brand"]')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'gallery', team: 't1' },
+      '/explorer/images?team=t1',
+    );
+  });
+
+  it('makes the folder where the host keeps no other kind, opening at Brand', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, host('member'));
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
-      'files',
-      'brand',
-      'trash',
-      'people',
-    ]);
-    fireEvent.click(screen.getByRole('tab', { name: /Brand/ }));
+    expect(tabsOf()).toEqual(['dashboard', 'files', 'assets', 'trash', 'people']);
+    expect(kindsOf()).toEqual(['brand']);
+    fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'brand' },
-      '/explorer/team?id=t1&tab=brand',
+      '/explorer/team?id=t1&tab=assets&kind=brand',
+    );
+  });
+
+  it('opens with the folder open at Brand, selected, and another kind moves the page', async () => {
+    const onNavigate = page({ kind: 'team', id: 't1', tab: 'brand' }, host('member'), (team) =>
+      team ? { gallery: gallery() } : {},
+    );
+    expect(await screen.findByText('Admins edit · everyone uses')).toBeTruthy();
+    const brand = screen.getByRole('tab', { name: 'Brand' });
+    expect(brand.getAttribute('aria-selected')).toBe('true');
+    expect(brand.closest('[inert]')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Assets' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(
+      'space-tab-assets-brand',
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Images' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'gallery', team: 't1' },
+      '/explorer/images?team=t1',
     );
   });
 
@@ -99,13 +150,20 @@ describe('a team’s Brand tab', () => {
     page({ kind: 'team', id: 't1', tab: 'brand' }, host('admin', false));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.queryByRole('tab', { name: /Brand/ })).toBeNull();
+    // No kinds at all: no Assets folder.
+    expect(screen.queryByRole('tab', { name: 'Assets' })).toBeNull();
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Dashboard' }).getAttribute('aria-selected')).toBe(
+        'true',
+      ),
+    );
   });
 
   it('shows a member the kit, read only, with who edits it', async () => {
     const teamsHost = host('member');
     page({ kind: 'team', id: 't1', tab: 'brand' }, teamsHost);
     expect(await screen.findByText('Admins edit · everyone uses')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Brand/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Brand' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText('Navy')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save Kit' })).toBeNull();
     expect(teamsHost.brandKit).toHaveBeenCalledWith('t1');

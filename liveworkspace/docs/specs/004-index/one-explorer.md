@@ -814,13 +814,12 @@ between them, the same on every space and in every app's Explorer:
 | ------------------------------------ | ------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------- |
 | **Dashboard**                        | `/explorer/dashboard`                      | `/explorer/team?id=<id>`                             | none (the index holds none of it)                        |
 | **Files**                            | its root list (`/explorer/all`)            | `/explorer/team?id=<id>&tab=files`                   | its root list (`/explorer/offline`)                      |
-| **Assets**                           | where the host has any                     | where the host has any                               | none (it keeps no pictures)                              |
+| **Assets**                           | where the host has any                     | where the host has any, Brand among them             | none (it keeps no pictures)                              |
 | **Trash**                            | `/explorer/trash`, while it holds anything | `/explorer/trash?team=<id>`, while it holds anything | `/explorer/trash?space=offline`, while it holds anything |
 | **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`             | as before ([A team's page](#a-teams-page))           | none                                                     |
-| **Brand**                            | none (Settings › Brand Kit)                | its brand kit                                        | none                                                     |
 
-- **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets, then a team's **Brand**,
-  then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
+- **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets (a team's **Brand** one of its
+  kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
   **A space opens on its Dashboard** (owner, 2026-12-10, Work Tracker 1673): the sidebar's My Work and team rows, a
   team made or joined, and Search's team results open it; Offline, which has none, opens on Files. Files counts what its root lists once loaded whole (items and
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
@@ -834,12 +833,14 @@ between them, the same on every space and in every app's Explorer:
   kinds slide out beside the chip, in the same row, each a tab of the same `tablist`, the open one selected, as an
   open tab folder's tabs do: **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and
   **Walkthroughs** (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so
-  every old link lands on the same page, with the folder open at that kind. A space's page addressed with the Assets
-  tab and a kind lands there too (Work Tracker 1717): `/explorer/team?id=<id>&tab=assets&kind=images|shapes|walkthroughs`
+  every old link lands on the same page, with the folder open at that kind. **A team's Brand is the folder's last
+  kind** (owner, 2026-12-11, Work Tracker 1720: "Also move Brand under Assets"), after Images, Shapes and
+  Walkthroughs, at `/explorer/team?id=<id>&tab=assets&kind=brand`; there is no Brand tab of its own. A space's page addressed with the Assets
+  tab and a kind lands there too (Work Tracker 1717): `/explorer/team?id=<id>&tab=assets&kind=images|shapes|walkthroughs|brand`
   a team's, and My Work's `/explorer/dashboard?tab=assets&kind=…` (or `/explorer/all?…`), read as that kind's own
   address; no kind, or one it doesn't know, is Images. Choosing another kind there moves the
-  page; leaving for any other tab folds the folder again. A space with only some kinds shows only those; one with
-  none has no Assets tab. There is no other switch above the Assets pages. The chip is named "Assets" (its description says how many kinds it holds) and
+  page; leaving for any other tab folds the folder again. A space with only some kinds shows only those (a team
+  whose host keeps only its brand kit has an Assets folder of Brand alone); one with none has no Assets tab. There is no other switch above the Assets pages. The chip is named "Assets" (its description says how many kinds it holds) and
   says whether it is open (`aria-expanded`); the arrow keys move across the chip and the open folder's kinds as
   across every tab. On a phone the row scrolls as before, and opening the folder scrolls it so the chip and the open
   kind both show. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
@@ -857,11 +858,24 @@ between them, the same on every space and in every app's Explorer:
   every member sees, uploads and places the team's pictures; only its admins delete one; Shape Libraries' team items
   are tidied by admins alone; anyone may play a walkthrough, and deleting one stays with its recorder or an Editor of
   its item.
-- **The Brand tab** is a team's [brand kit](../003-accounts/brand-kit.md): its logos, colours and fonts and the
+- **Brand, in Assets** is a team's [brand kit](../003-accounts/brand-kit.md): its logos, colours and fonts and the
   **Start new team documents branded** switch, in the shared editor (`teams/page/TeamBrandTab.tsx`), at
-  `/explorer/team?id=<id>&tab=brand`. Every member sees it; its admins edit it in place and the rest see it read only,
-  "Admins edit · everyone uses" beside its title (owner, 2026-12-09: the approved design). It reads the kit only when
-  it is opened. A person's own kit is Settings › Brand Kit, so My Work has no Brand tab.
+  `/explorer/team?id=<id>&tab=assets&kind=brand`, where the host can read a team's kit. The older
+  `/explorer/team?id=<id>&tab=brand` (saved links, help links) opens the same page, the Assets folder open at Brand.
+  Every member sees it; its admins edit it in place and the rest see it read only, "Admins edit · everyone uses"
+  beside its title (owner, 2026-12-09: the approved design). It reads the kit only when it is opened. A person's own
+  kit is Settings › Brand Kit, so My Work's Assets has no Brand.
+- **Switching tabs keeps the page still** (owner, 2026-12-11, Work Tracker 1719: "when I change tab on a space, it
+  jitters the screen, it needs to be seamless and smooth transitioning between them"). The head, the tab row and the
+  page's edges never move when a tab is chosen: the switch is drawn at once, in the same frame as the click, and only
+  the open tab's content changes, fading in over the shared micro duration (`animate-fade-in`, 150 ms; none under
+  reduced motion, the layout still held). What holds them: a team's header and tabs are drawn from the team's last
+  read while it is read again, never its loading skeleton (`useTeamDetails`); the page keeps a scrollbar's room
+  whether or not it scrolls (`scrollbar-gutter: stable`), so a tall tab after a short one never narrows it; the pane
+  is held at least as long as the scroll position needs while the next tab loads, so a short tab never pulls the
+  page up under the pointer (`useSteadyTabSwitch`); a tab's count keeps a badge's room while it is unknown, so the
+  Files count landing never pushes the tabs after it; the Dashboard's Most Used Images draws its last read at once on
+  a return; and a loading tab shows a skeleton of its content's size (the Audit Log's included), never an empty pane.
 - **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. **It shows only while the
   space's Trash holds something** (owner, 2026-12-11, Work Tracker 1716: "don't show the Trash tab if there is nothing
   in the trash"), in My Work, every team and Offline alike. It is hidden until the count is known, so the row never
@@ -1702,7 +1716,7 @@ organisation.
 #### A team's page
 
 `/explorer/team?id=<id>` opens on **Dashboard**, the first tab ([A space's Dashboard](#a-spaces-dashboard));
-`&tab=files`, `&tab=people`, `&tab=usage` and `&tab=audit` open the others, and Assets and Trash are the team's Assets and Trash
+`&tab=files`, `&tab=people`, `&tab=usage` and `&tab=audit` open the others, `&tab=assets&kind=brand` (and the older `&tab=brand`) its Brand, and Assets and Trash are the team's Assets and Trash
 addresses ([A space's tabs](#a-spaces-tabs)) (an unknown tab, Audit Log for a Member, Usage with Pro
 off or before the subscription service answers, or an older link's `&tab=library`, is the Dashboard; an older link
 with a lens and no tab is Files). Until November 2026 the page opened on People, and until December 2026 on Files,
@@ -1720,7 +1734,8 @@ are as on every view.
 - **The open tab stays in view**: on a phone the tabs scroll sideways, and the open one is scrolled fully into view
   when it opens and again when the counts land (their badges widen the tabs; People was left cut at the edge).
 - **Tabs**, in this order: Dashboard, Files (how many items and folders its root lists, once the list is loaded whole, so a
-  library of folders alone never reads 0; owner, Work Tracker 1504), Assets, Trash, People (how many rows), Usage
+  library of folders alone never reads 0; owner, Work Tracker 1504), Assets (its Brand among its kinds, where the host
+  can read a team's kit), Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
   **Pending** (shown while any invitation waits), each with its count, and **Find a person** (name or address);
