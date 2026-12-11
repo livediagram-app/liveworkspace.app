@@ -29,6 +29,9 @@ and AI Settings. The dashboard was seen in a browser on 2026-11-21; a conflict's
 | Most Liked and Most Followed               | `components/insights/PageFavourCards.tsx`                                                                           |
 | whose agent it is                          | `agent_seen.person` (`agent-seen.ts`, step V52); `connected-agents.ts`; `AgentCard.tsx`                             |
 | the new lists' words                       | `lib/knowledge-ask/health-words.ts`, `lib/knowledge-ask/attention-words.ts`                                         |
+| Edits Over 14 Days, writers (api)          | `apps/api/src/knowledge/insights-writing.ts`                                                                        |
+| Edits Over 14 Days, writers (editor)       | `components/insights/EditsTrendCard.tsx`, `WritersCards.tsx`; `lib/knowledge-ask/writing-words.ts`                  |
+| Needs Attention's containers               | `components/insights/NeedsAttention.tsx`, `AttentionKinds.tsx`; `lib/knowledge-ask/attention-kinds.ts`              |
 
 ## The read
 
@@ -139,50 +142,80 @@ description: 'Returns to the dashboard, where you left it.' }}`, from the first 
   tile adds `ReadsSparkline`. The button's `aria-label` is its words and its figure ("Open Questions: 3", with ",
   needs attention" when it carries the amber dot); its line is its description (`aria-describedby`); its hover
   card (`HoverCard`, `block`) says what pressing it does. A filtering tile is `aria-pressed`.
-- **Pressing a figure tile** (`AttentionTiles`, Needs Attention's page): it sets the filter (or back to `all` when
-  it is on) with `showInsightsTopic('attention', { show, replace: true })`, scrolls Needs Attention into view
-  (`scrollIntoView({ block: 'start', behavior })`, `auto` under reduced motion) and focuses its section.
+- **Pressing a figure tile** (`AttentionTiles`, Needs Attention's page, Work Tracker 1703): `goToAttentionKind(kind)`
+  replaces the address's `show` with the tile's kind (`showInsightsTopic('attention', { show, replace: true })`),
+  scrolls that kind's container into view (`scrollIntoView({ block: 'start', behavior })`, `auto` under reduced
+  motion) and focuses it. A tile has no `aria-pressed`: it no longer filters.
 - **The sparkline** (`ReadsSparkline`): an `svg` a bar a day, each day a people bar (`fill-brand-700`,
   `dark:fill-brand-300`) under an agents bar (`fill-brand-400`, `dark:fill-brand-600`), heights scaled to the busiest
   day, a 1px hairline for a day with none, `preserveAspectRatio="none"`, 28px high, the tile's width. Inside the
   tile's button it is hidden from screen readers; its words (`readsSparkLabel(days)`) are part of the tile's
   description instead, since a button's content is not read as its own image.
-- **The other tiles' pictures** (`TileVisuals.tsx`, from the pure `tile-visuals.ts`): each a 28px strip in the
-  tile's `children` slot, `aria-hidden`, its words passed as the tile's `spoken` text. `agentShares` (the 4 agents
-  reading most this week and an "others" piece, shares of agent reads), `questionBars` (asks per open question, most
-  first, 12 at most, people and agents apart), `oldestConflict` (the open conflict with the lowest `foundAt`, and how
-  many others), `waitingDots` (each suggestion's whole days waited, capped at 13, stacked per day, `old` from 7) and
-  `verifiedParts` (verified, Review Due and never verified, as shares of `total`). `now` is read once per render
-  of the band. Bars are HTML flex pieces (no SVG scaling), so a thin share keeps a 2px minimum and rounds cleanly.
-- **Needs Attention** (`NeedsAttention`): an `InsightsSection` "Needs Attention" with a `SegmentedToggle` ("Show": All,
-  Questions, Disagreements, Edits, Comments, Approvals) as its action (under its heading on a phone; too narrow for one row, it wraps whole
-  segments, as every `SegmentedToggle` does). `attentionItems(overview,
-filter)` orders the rows: conflicts by `foundAt` newest first, approvals by `requestedAt` oldest first, suggestions
-  by `createdAt` newest first, comments by `createdAt` oldest first, questions by `asked` most first then `lastAt`.
-  Each kind is a block of its own in that order, so Work Tracker 1703's containers can take a kind each. Each row is an `li` with an eyebrow (the kind's icon and word: "Pages
-  Disagree", "Suggested Edit", "Unanswered Question") over the row the kind draws (`ConflictRow`, `SuggestionRow`,
-  `QuestionRow`, `CommentRow` "Open Comment", `ApprovalRow` "Waiting for Approval"), rows divided by a hairline.
+- **The other tiles' pictures** (`TileVisuals.tsx`, from the pure `tile-visuals.ts`): each in the tile's `children`
+  slot, `aria-hidden`, its words passed as the tile's `spoken` text. `agentShares` (the 4 agents reading most this
+  week and an "others" piece, shares of agent reads) and `verifiedParts` (verified, Review Due and never verified, as
+  shares of `total`). `now` is read once per render of the band. Bars are HTML flex pieces (no SVG scaling), so a
+  thin share keeps a 2px minimum and rounds cleanly.
+- **The three figure tiles' rows** (Work Tracker 1704, `NamedRows` in `TileVisuals.tsx`): a `FigureTile` is
+  `min-h-[214px]`, its words, then the figure (`text-2xl`) with its line beside it on one baseline (`text-xs`,
+  truncated), then, pushed to its foot (`mt-auto`) under a hairline (`border-t`, `pt-2.5`, `mt-3`), three rows of a
+  `grid grid-cols-[minmax(0,1fr)_56px_52px] gap-2.5 h-[26px]`: a name (`text-[12.5px]`, slate-700/200, truncated), a
+  6px bar on the track (`bg-slate-100 dark:bg-slate-800`, pieces `minWidth: 2` while above 0) and a figure
+  (`text-xs`, tabular, right). Under them the foot (`text-[11px]`, slate-500/400). From the pure `tile-visuals.ts`:
+  `questionRows(questions)` (the 3 most asked, a tie the latest, `people` = `min(byPeople, asked)`, `agents` the
+  rest, `most` the first's asks, `more` the rest), `conflictRows(conflicts, now)` (the 3 oldest by `foundAt`, each
+  `days` open, `old` from `OLD_WAIT_DAYS` 7, the bar `min(days, CONFLICT_BAR_DAYS 14) / 14`, `more`) and
+  `waitBuckets(suggestions, now)` (`today` 0 days, `week` 1 to 6, `older` 7 or more). Tones: people
+  `PEOPLE_BG`, agents `AGENT_BG`; a conflict under a week `bg-slate-300 dark:bg-slate-600`, from a week
+  `bg-amber-500`, its figure `font-semibold text-amber-800 dark:text-amber-300`; the buckets `bg-slate-200
+dark:bg-slate-700`, `bg-slate-500 dark:bg-slate-400`, `bg-amber-500`, the last bucket's figure amber while above 0.
+  Spoken (`questionsSpoken`, `conflictsSpoken`, `suggestionsSpoken`) as insights.md "The figure tiles" says. With
+  none, `TileEmpty`: a tick in the brand's ink and the empty words, at the foot under the hairline. The lines:
+  `questionsLine` as before, `conflictsLine` "Oldest open 9 days" / "Found 2 days ago" / "Oldest found today",
+  `suggestionsLine` "Oldest waits 9 days" / "Waiting 3 days" / "Waiting since today".
+- **The phone's jump strip** (`AttentionJumpStrip` in `FigureTiles.tsx`): below `sm` the tiles' grid is `hidden` and a
+  `nav` "Go to" of five buttons in urgency order (`grid-cols-3`, `COUNT_BUTTON`'s look) takes its place, each its
+  figure (`text-lg`), its word ("Disagree", "Approvals", "Edits", "Comments", "Questions") and, on Disagree and
+  Approvals while above 0, the amber dot; named "Pages That Disagree: 3", and calling `goToAttentionKind`. From `sm`
+  the strip is `hidden` and the tiles show.
+- **Needs Attention's containers** (`NeedsAttention`, Work Tracker 1703): a `div` (`data-attention-kinds`, `flex
+flex-col gap-4 sm:gap-5`) of five, in `ATTENTION_KINDS`' order (`lib/knowledge-ask/attention-kinds.ts`: `conflicts`,
+  `approvals`, `suggestions`, `comments`, `questions`, each `{ kind, title, about, emptyLine }`). Each is
+  `AttentionKindCard` (`AttentionKinds.tsx`): an `InsightsSection` (`id` `ai-attention-<kind>`, its glyph, `title`,
+  `about`, `count` the kind's total: `conflicts.length`, `approvals.total`, `suggestions.length`,
+  `openComments.total`, `questions.length`) over a `ul` of `attentionItems(overview, kind)` divided by hairlines (no
+  eyebrow: the card says the kind), capped by `useShowAll(rows, ATTENTION_KIND_CAP)` (3). With no rows,
+  `AttentionKindFolded`: a `section` of the same card (`aria-labelledby`, `data-ai-section`, `tabIndex -1`, `px-4
+py-3.5 sm:px-5`) holding the glyph well, the heading with a tick and "None" in the brand's ink, and the empty line.
+  The key note and the cost line are the first thing in Pages That Disagree (folded or not). No `SegmentedToggle`.
+- **Going to a container** (`goToAttentionKind(kind, onShow)` in `NeedsAttention.tsx`): `onShow(kind)` (a replace),
+  then on the next frame the container `[data-ai-section="ai-attention-<kind>"]` is scrolled to its top and focused
+  (`preventScroll`). `NeedsAttention` runs it from an effect whenever `show` is a kind, so an address at a kind (a
+  link, a reload, the dashboard's five counts, Review All) lands there; `InsightsDashboard`'s topic effect leaves the
+  scroll and focus to it when the topic is Needs Attention with a kind.
 - **Caps** (`useShowAll(rows, cap)`): the rows past `cap` are not drawn until **Show All N** (a `ghost` `xs`
-  button, `aria-expanded`) is pressed; **Show Fewer** folds them. Caps: Needs Attention 10 on its page
-  (`ATTENTION_PAGE_CAP`; `NEEDS_ATTENTION_CAP` 4 is the card's default), Connected Agents 4, Always in Context 5.
-  Changing the Needs Attention filter folds it again.
+  button, `aria-expanded`) is pressed; **Show Fewer** folds them. Caps: each Needs Attention container 3
+  (`ATTENTION_KIND_CAP`), Connected Agents 4, Always in Context 5, Pages With One Writer 6 (`ONE_WRITER_SHOWN`).
 - **Reads Over 14 Days** (`ReadsTrendCard`): an `InsightsSection` heading Reading's page, the week's reads
   (`text-3xl`) with the two dots' counts, and `ReadsSparkline` with `tall`.
 - **Most Read** (`MostReadCard`): an `ol`, a row a page: its title (a button that opens the page, truncated), its
   figures ("12 people, 4 agents" in words for a screen reader, `12 · 4` with two swatches on screen) and a 6px bar
   whose length is the page's reads against the most read, split people and agents in the sparkline's tones.
 
-| Card               | Rows from                               | Empty state                                                                                                           | Writer's actions                                                                             |
-| ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Needs Attention    | `conflicts`, `suggestions`, `questions` | "Nothing Needs Attention"; per filter "No Unanswered Questions Yet", "No Disagreements Yet", "No Suggested Edits Yet" | Is Right; Ask Both Owners; Not a Conflict; Accept; Dismiss; Draft a Page; dismiss a question |
-| Connected Agents   | `agents`                                | "No Agents Yet", Connect an Agent                                                                                     | Change (AI Editing, an Editor's)                                                             |
-| Knowledge Health   | `health`                                | "No Pages Yet"                                                                                                        | Remind the Owners                                                                            |
-| Always in Context  | `context`                               | "No Pages in Context Yet"                                                                                             | Add a Page; remove                                                                           |
-| Most Read          | `reads.mostRead`                        | "No Reads Yet"                                                                                                        | none (a row opens its page)                                                                  |
-| Most Liked         | `mostLiked`                             | "No Reactions Yet"                                                                                                    | none (a row opens its page)                                                                  |
-| Most Followed      | `mostFollowed`                          | "No Followers Yet"                                                                                                    | none (a row opens its page)                                                                  |
-| Best Health        | `bestHealth`                            | "No Pages Yet"; "No Healthy Pages Yet"                                                                                | none (a row opens its page)                                                                  |
-| What an Agent Sees | the read, or nothing                    | a made-up page                                                                                                        | none                                                                                         |
+| Card               | Rows from            | Empty state                                        | Writer's actions                                                                             |
+| ------------------ | -------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Needs Attention    | a container a kind   | each folds to one line, "None" and its `emptyLine` | Is Right; Ask Both Owners; Not a Conflict; Accept; Dismiss; Draft a Page; dismiss a question |
+| Edits Over 14 Days | `edits`              | "No Edits Yet." with the hairline bars             | none                                                                                         |
+| Top Contributors   | `writers`            | "No Writers Yet"                                   | none                                                                                         |
+| One Writer         | `oneWriter`          | "Every Page Has Two Writers or More"               | none (a row opens its page)                                                                  |
+| Connected Agents   | `agents`             | "No Agents Yet", Connect an Agent                  | Change (AI Editing, an Editor's)                                                             |
+| Knowledge Health   | `health`             | "No Pages Yet"                                     | Remind the Owners                                                                            |
+| Always in Context  | `context`            | "No Pages in Context Yet"                          | Add a Page; remove                                                                           |
+| Most Read          | `reads.mostRead`     | "No Reads Yet"                                     | none (a row opens its page)                                                                  |
+| Most Liked         | `mostLiked`          | "No Reactions Yet"                                 | none (a row opens its page)                                                                  |
+| Most Followed      | `mostFollowed`       | "No Followers Yet"                                 | none (a row opens its page)                                                                  |
+| Best Health        | `bestHealth`         | "No Pages Yet"; "No Healthy Pages Yet"             | none (a row opens its page)                                                                  |
+| What an Agent Sees | the read, or nothing | a made-up page                                     | none                                                                                         |
 
 The key: built-in AI checks for conflicts with no key (`overview.hasAi`), so the dashboard says nothing of a key.
 Only on a server with no built-in AI and no key (`hasAi` false) does the Disagreements filter carry a small
@@ -286,10 +319,51 @@ ORDER BY th.created_at, th.id LIMIT 50`, and `COUNT(*)` beside it in the same st
 - **Measured** in `apps/api/src/routes/knowledge-insights-lists.test.ts` at 500 pages with a thread, an approval, reactions and followers on each:
   each statement is one `prepare`, under `cpuBudgetMs(150)`.
 
+## Work Tracker 1699, 1700: writing
+
+Derived from insights.md "Edits Over 14 Days" and "Top Contributors and Pages With One Writer". All in
+`handleOverview`'s one `Promise.all` (`apps/api/src/knowledge/insights-writing.ts`), no request more:
+
+- **Edits by day** (`dailyEditsRead(env, now)`): `SELECT strftime('%Y-%m-%d', at / 1000, 'unixepoch') AS day, CASE
+  WHEN agent = '' THEN 'person' ELSE 'agent' END AS readerKind, SUM(count) AS reads, (SELECT COUNT(*) FROM
+  page_activity) AS kept, (SELECT MIN(at) FROM page_activity) AS oldest FROM page_activity WHERE kind = 'saved' AND at
+  > = ? GROUP BY 1, 2`on`page_activity_at`, `?` the start of the UTC day 13 days back (at most 28 rows). On the
+knowledge database (`knowledgeDb`), unjoined, so a page in the Trash is still counted. `editsTrend(rows, now)`:
+`dailyReads(rows, now)`(the reads' own filler, the same`{ day, people, agents }`), and `keptSince`(the UTC day of`oldest`) when `kept >= ACTIVITY_ROWS_MAX`and`oldest`is after the window's start. Wire`edits: { days:
+  > KnowledgeReadsDay[]; keptSince?: string }`.
+- **Writers** (`topWritersRead(env, documentId, now)`): `page_editors` joined to `document_tabs` of the
+  knowledgebase, rows with `last_at` inside `WRITERS_DAYS` (90), grouped by `kind = 'ai'`, `COALESCE(agent, '')` and
+  `by`: `COUNT(*)` pages and `MAX(last_at)`, most pages first, then the latest, then `by`, `LIMIT TOP_WRITERS` (5).
+  Wire `writers: { agent?: string; person?: KnowledgePersonShown; pages; lastAt }[]`.
+- **One writer** (`oneWriterRead(env, documentId)`): the same join grouped by `tab`, `HAVING SUM(kind <> 'ai') = 1`,
+  the person's `by` (`MAX(CASE WHEN kind <> 'ai' THEN by END)`) and `MAX(last_at)`, the oldest first, then `tab`, `LIMIT
+ONE_WRITER_PAGES` (10), with `COUNT(*) OVER ()` as the total. Wire `oneWriter: { pages: { tab, title, writer?:
+KnowledgePersonShown, lastAt }[]; total }`; a tab not in the document's tabs is left out.
+- **Names**: the writers' and one-writer pages' `by` join the one `insightsPeople` call; an id with no profile is
+  left out, so a person row reads "Former Member" and an agent its name alone.
+- **The editor.** `EditsTrendCard` (an `InsightsSection` "Edits Over 14 Days", `PencilIcon`, `data-ai-section`
+  `ai-edits`): `editsFigures(edits)` (`writing-words.ts`: the days drawn, from `keptSince` when set, `people`,
+  `agents`, `total`, `share` a whole percent); the figure (`text-3xl`) and `editsCountWords` ("edits in 14 days",
+  "edit in 14 days", "edits since 4 Dec"), `ReadsSplit`, `ReadsSparkline` `tall` with `label={editsSparkLabel(days)}`,
+  the axis ("14 days ago" or `keptSince` as "4 Dec", and "Today"), then the chip (`INSIGHTS_CHIP`) "38% by agents" and
+  `editsSentence(figures)`, or "No Edits Yet." with its line. `EditsLine` on the Reading tile: a `rounded-xl` well
+  (`bg-slate-50 dark:bg-slate-800/60`, a border) with the pencil, "**126** edits in 14 days", a 16px `ReadsSparkline`
+  (84px wide, `hidden` below 360px) and "38% agents".
+- `TopContributorsCard` (`WritersCards.tsx`, `UsersIcon`, `ai-writers`): an `ol` of rows: `WriterAvatar` (a `Disc` of
+  the person, `size-7`, with `AiWriterMark`'s sparkle at its corner for an agent; an agent with no person the cpu
+  glyph in a slate disc), `writerName(writer)` strong (an agent's name strong and " for Priya" quiet), "24 pages"
+  (`pagesText`), the bar (`h-1.5`, `PEOPLE_BG` or `AGENT_BG`, `width` pages / most) and `lastEditText(lastAt, now)`
+  ("Last edit 2 hours ago", "today", "yesterday", "3 days ago", "last week", "3 weeks ago"); then the key of the two
+  tones. `OneWriterCard` (`UserIcon`, `ai-one-writer`): a button a page (its title, the writer's `Disc` `size-4` and
+  name under it, `editedAgoText` "Edited 8 months ago", a chevron), 6 then Show All, and the foot note.
+- **Measured** in `apps/api/src/routes/knowledge-insights-writing.test.ts` at 500 pages with a person and an agent
+  row each and 2,000 activity rows: each statement one `prepare`, under `cpuBudgetMs(150)`.
+
 ## States
 
 Loading: the dashboard's shape in placeholders (four topic tiles) in a `status` named "Loading Insights", on the
-dashboard and on a topic's page alike (a topic's page already has its header and its way back). Failed: an error callout, **Try
+dashboard and on a topic's page alike, but Needs Attention's page, which draws its own: three 214px tile placeholders
+(the phone strip's on a phone) over two container placeholders (a topic's page already has its header and its way back). Failed: an error callout, **Try
 Again**. Offline: one `EmptyState` for the view. Ready: the dashboard or the topic's page.
 
 ## Share roles
@@ -331,6 +405,12 @@ label, the caps and Show All, Most Read's rows and empty state. `lib/knowledge-a
 `topic-summaries.test.ts`: the address both ways, the steps back, the summaries. The api's `knowledge-ask-routes.test.ts`
 "Insights" and `knowledge-overview-reads.test.ts`: the days filled with zeros, people and agents apart, the
 14-day window, Most Read's order, its cap and a deleted page left out.
+Work Tracker 1699, 1700, 1703, 1704: `writing-words.test.ts`, `tile-visuals.test.ts` (the rows, buckets and words),
+`attention-kinds.test.ts`, `NeedsAttention.test.tsx` (the containers, folded kinds, Show All, going to a kind),
+`FigureTiles.test.tsx` (every state of the three tiles, the strip), `WritersCards.test.tsx`, `EditsTrendCard.test.tsx`;
+the api's `knowledge-insights-writing.test.ts` (sums not rows, agents apart, the kept note, the 90 days, agents not a
+second writer, deleted pages, no account id, the 500-page measure); e2e `insights.spec.ts` and `ask.spec.ts` reach a
+kind's container.
 Work Tracker 1694, 1697, 1698, 1701, 1702, 1705: `health-words.test.ts`, `attention-words.test.ts`,
 `tile-visuals-agents.test.ts`, `lib/knowledge/go-to-page-part.test.ts`, `NeedsAttention.test.tsx` (the new filters,
 empty states and openings), `PageHealthScore.test.tsx` (the average's ring and word), the dashboard's and the view's

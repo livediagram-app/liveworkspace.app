@@ -51,6 +51,69 @@ The view's read answers the last 14 days' reads by day, people and agents apart 
 the 5 pages read most in the last 7 days with each one's reads by people and by agents (Most Read), and the pages
 nobody read in the last 90 days (Not Read in 90 Days).
 
+### Edits Over 14 Days
+
+Work Tracker 1699 (owner 2026-12-11, asked what else Insights could show from data the room already holds: "Yes, all
+of them"; Option 1 picked): reading has a chart over time, and now writing does too, on Reading's page under Reads
+Over 14 Days, the same card twice so reads and edits compare at a glance.
+
+- **What counts.** An edit is a save of a page's writing, by a person or an agent: the `saved` rows of the activity
+  log ([Sidebar views](sidebar-views.md) "The activity log", `page_activity`). The log folds one writer's saves of one
+  page within an hour into one row with a count, so the edits are the counts summed, never the rows. A row an agent
+  wrote (its `agent` set) is the agents'; every other row is people's. A page in the Trash keeps its rows and is
+  still counted; a page deleted for good takes its rows with it.
+- **The card.** "Edits Over 14 Days", "Pages saved by people and written by agents, a bar a day, today at the
+  right.": the 14 days' edits as a large figure ("126 edits in 14 days", "1 edit in 14 days"), by people and by
+  agents apart behind the Reads' two dots, the bars drawn 40px tall in the Reads tones (people under agents, a
+  hairline for a day with none), "14 days ago" and "Today" under them, then the agents' share as a chip ("38% by
+  agents") and "Agents made 48 of the 126 edits." ("One page saved by a person." for a single edit by a person,
+  "One page written by an agent." for one by an agent). Its words are said as the bars' label: "Edits by day over the
+  last 14 days: 78 by people, 48 by agents."
+- **None:** the figure 0, the hairline bars, and "**No Edits Yet.** Saving a page counts an edit, and so does an
+  agent writing one."
+- **Fewer than 14 days kept.** The log keeps 30 days and at most its newest 2,000 rows, so a busy knowledgebase may
+  hold fewer than 14 days. When the log is full and its oldest row is inside the 14 days, the card draws only the
+  days it holds, says "126 edits since 4 Dec" with "4 Dec" under the bars' left end, and in place of the agents'
+  sentence: "Edits are kept 30 days, and only the latest 2,000; older days are not drawn." No day is drawn empty
+  that may not have been.
+- **The dashboard.** The Reading tile gains a line under its reads: a pencil, "126 edits in 14 days", the same 14
+  days' small bars and "38% agents" (no share with none). With no edits: "No edits in 14 days".
+- **The read.** One statement in the overview's one read over the log's `at` index: the 14 days' counts summed by UTC
+  day and by people or agents (at most 28 rows), with the log's row count and oldest row beside them. No request
+  more. Every role that sees Insights sees it; it names nobody.
+
+### Top Contributors and Pages With One Writer
+
+Work Tracker 1700 (owner 2026-12-11, Option 1 picked): who writes the knowledgebase, and which pages hang on one
+person. The room keeps every writer of every page (`page_editors`: one row a page and writer, a person by their id and
+each agent by its name, with the person its token acts for, and when they first and last wrote it). Both cards sit on
+Reading's page beside each other under Edits Over 14 Days (there is no Writing topic: Edits Over 14 Days went to
+Reading), and in one column on a phone.
+
+- **Top Contributors:** "Who wrote the most pages in the last 90 days, people and their agents apart." Up to 5
+  writers by the pages they wrote in 90 days (a page whose row for them was last written in that time), most first,
+  then the latest edit. A row is the writer's avatar (a person's initials in their colour; an agent's person's avatar
+  with the AI sparkle at its corner), their name ("Priya Raman"; an agent "Claude Code for Priya", its name strong and
+  "for Priya" quiet, the way Created and Updated name an agent; an agent whose person is not known its name alone; a
+  person with no name "Former Member", never an id), "24 pages", a 6px bar of their pages against the most, a
+  person's in the people tone and an agent's in the agents tone, and "Last edit 2 hours ago". A key of the two tones
+  follows. Two agents of one name for two people are two rows; one agent for one person writing many pages is one.
+  None: "No Writers Yet", "Whoever creates or edits a page in the next 90 days shows here, people and agents alike."
+- **Pages With One Writer:** "Pages only one person has written, the longest untouched first. Agents' writes do not
+  count as a second writer." Every page exactly one person has written (agents' rows left out of the count; a page
+  only agents wrote is not one person's), the longest since its last edit first, up to 10: its title (cut with an
+  ellipsis on a phone), the writer's avatar and name under it, "Edited 8 months ago" and a chevron; pressing a row
+  opens the page. 6 show, then **Show All 10**. The writers of a page are known from when the room began keeping them,
+  so a page written before then by others may show here: the card's foot says so ("Writers are kept from when this
+  knowledgebase began noting them, so an older page may have had others."). None: "Every Page Has Two Writers or
+  More", "A page only one person has written shows here, so someone else can learn it before they are away."
+- **Deleted pages** are left out of both (a page no longer in the knowledgebase is not counted or listed).
+- **Privacy.** Every role that sees Insights sees the names, a Viewer's included, as everyone who can read a page
+  sees its Created and Updated. No account id reaches the client: the overview turns each into a name and a colour
+  in the one profile read it already makes.
+- **The read.** Two statements in the overview's one read over `page_editors` joined to the knowledgebase's pages:
+  the writers grouped (at most 5 rows) and the one-writer pages (at most 10, with their total). Bounded at 500 pages.
+
 ### Not Read in 90 Days
 
 Owner, 2026-11-21: "isn't that already in Insights tab? if not add something useful". The pages to update, merge
@@ -93,10 +156,11 @@ On This Page. What follows is what the read carries:
   the questions statement AI Context already runs. No request and no statement more than before.
 - Kept Offline, there is no room: the section is not drawn.
 
-| Action             | Editor | Participant | Viewer |
-| ------------------ | ------ | ----------- | ------ |
-| See Page Insights  | yes    | yes         | yes    |
-| See Not Read in 90 | yes    | yes         | yes    |
+| Action                                               | Editor | Participant | Viewer |
+| ---------------------------------------------------- | ------ | ----------- | ------ |
+| See Page Insights                                    | yes    | yes         | yes    |
+| See Not Read in 90                                   | yes    | yes         | yes    |
+| See Edits Over 14 Days, Top Contributors, One Writer | yes    | yes         | yes    |
 
 ## Questions nobody could answer
 
@@ -324,12 +388,12 @@ working through it.
 Every card the view has belongs to one of four topics, and is on its topic's page whole, with all its rows and
 actions: nothing that was on Insights is left out.
 
-| Topic            | Address            | Its page                                                                                                     |
-| ---------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Needs Attention  | `&topic=attention` | the Open Questions, Pages That Disagree and Suggested Edits tiles; the Needs Attention card                  |
-| Page Health      | `&topic=health`    | Knowledge Health (Pages With Low Health, Remind the Owners); Pages With the Best Health; Not Read in 90 Days |
-| Reading          | `&topic=reads`     | Reads Over 14 Days; Most Read; Most Liked; Most Followed; Required Reading                                   |
-| Connected Agents | `&topic=agents`    | Agents; Always in Context; What an Agent Sees                                                                |
+| Topic            | Address            | Its page                                                                                                                                |
+| ---------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Needs Attention  | `&topic=attention` | the Open Questions, Pages That Disagree and Suggested Edits tiles; a container a kind (Work Tracker 1703)                               |
+| Page Health      | `&topic=health`    | Knowledge Health (Pages With Low Health, Remind the Owners); Pages With the Best Health; Not Read in 90 Days                            |
+| Reading          | `&topic=reads`     | Reads Over 14 Days; Edits Over 14 Days; Top Contributors; Pages With One Writer; Most Read; Most Liked; Most Followed; Required Reading |
+| Connected Agents | `&topic=agents`    | Agents; Always in Context; What an Agent Sees                                                                                           |
 
 The fourth topic is **Connected Agents** (Work Tracker 1698, owner 2026-12-11: "rename agents to connected agents in
 the dashboard and on the page"): its tile's heading, its page's title in the header and the page's region name all say
@@ -356,8 +420,9 @@ the one read:
   Review Period of Never that line is not drawn. Then up to 3 of the lowest-health pages, each with its score chip,
   and how many pages were not read in 90 days. An amber mark while a page is Review Due. With no pages: "None" and
   "No pages yet", and the gauge's bare track.
-- **Reading:** reads this week as its figure, by people and by agents apart, and the 14-day sparkline; then the 3
-  pages read most this week, each with its reads, and how many pages are asked to be read when any are.
+- **Reading:** reads this week as its figure, by people and by agents apart, and the 14-day sparkline; then the
+  edits line ([Edits Over 14 Days](#edits-over-14-days)); then the 3 pages read most this week, each with its reads,
+  and how many pages are asked to be read when any are.
 - **Connected Agents:** how many agents connected in 30 days as its figure, how many may write (an Editor's full connection,
   while AI Editing is not Suggest Edits Only) and how many only read (a read-only token, or an agent known only by
   its reads): "2 may write, 1 read only", "all read only", and "all read and suggest" only when every agent
@@ -380,36 +445,49 @@ the one read:
   already has its header.
 - **On a phone** the header keeps one row: a long topic name cuts with an ellipsis before the header's buttons.
 - **The address** names the topic (`?view=insights&topic=health`), so a topic can be linked to and survives a
-  reload. Needs Attention's filter is in it too (`&show=questions`, `conflicts`, `suggestions`, `comments` or
-  `approvals`; none is All), so
-  Review All on a page's Suggested Edits, a Health Score's Show Conflicts and the **Two Pages Disagree** email open
-  it at their filter. Changing the filter replaces the address, so it adds no history entry. An unknown topic or
+  reload. Needs Attention's kind is in it too (`&show=questions`, `conflicts`, `suggestions`, `comments` or
+  `approvals`; none starts at the top), so Review All on a page's Suggested Edits, a Health Score's Show Conflicts,
+  the dashboard tile's five counts and the **Two Pages Disagree** email open the page scrolled to that kind's
+  container, focused. Going to a container replaces the address, so it adds no history entry and Back still returns
+  to the dashboard. An unknown topic or
   filter reads as the dashboard, or as All. Moving to another view drops the topic, so the footer's Insights tab
   always opens the dashboard, and pressed on a topic's page it goes back to the dashboard too. Connect's way to the
   agents opens Connected Agents.
 - **Opening a topic** from the dashboard is a new history entry, so the browser's Back returns to the dashboard.
   A topic's page opens at its top with the focus on its region, so a screen reader says where they are. Back on the
   dashboard, the scroll is where the person left it and the focus is on the tile of the topic they came from.
-- **Needs Attention's page:** the three figure tiles, then the card. A tile filters the card and pressing it again
-  shows All. The card shows 10 rows before **Show All**, not 4: this page is for working through them.
+- **Needs Attention's page** (Work Tracker 1703, owner 2026-12-11: "I want them to actually be separate boxes,
+  containers on this page because it's very difficult to tell between them sometimes"; Option 1 picked): the three
+  figure tiles, then a container a kind, each a card of its own at full width, in urgency order: **Pages That
+  Disagree**, **Waiting for Approval**, **Suggested Edits**, **Open Comments**, **Open Questions**. Each has its glyph,
+  its heading, its count beside it and its line, then its first 3 rows and **Show All N**, which opens the rest in
+  place (**Show Fewer** folds them). A kind with nothing waiting folds to one line in its place, its glyph, its
+  heading, "None" with a tick, and what lands there; the order never changes, so nothing moves when a kind empties.
+  There is no switch: the containers are the filter. Pressing a figure tile goes to its container and focuses it; a
+  tile is never shown pressed. On a phone the three tiles give way to a strip of the five counts, three across
+  ("Disagree", "Approvals", "Edits", "Comments", "Questions", an amber mark on Disagree and Approvals while any
+  wait), each going to its container.
 - **Reads Over 14 Days** heads Reading's page: reads this week as a large figure, by people and by agents apart,
-  and the 14 days' sparkline drawn 40px tall.
+  and the 14 days' sparkline drawn 40px tall. **Edits Over 14 Days** follows it, then Top Contributors and Pages With
+  One Writer side by side, then the other cards.
 - The other cards of a page sit in two equal columns from a laptop's width, each its own stack, in the table's
   order (the first on the left), and in one column below it.
 
 ### The figure tiles
 
 Needs Attention's page has three, each a button named by its words and its figure, three across from a tablet's
-width and one column on a phone.
+width (a phone has the five-count strip in their place, [A topic's page](#a-topics-page)). Work Tracker 1704 (owner
+2026-12-11: "the open questions visualization is really naff"; Option 1, named rows, picked): each tile names what
+matters in three rows of the same grammar, a name, a bar and a figure, so the eye learns one way to read all three.
+A tile is 214px tall at least.
 
-| Tile                | Figure                                                                  | Pressed                                  |
-| ------------------- | ----------------------------------------------------------------------- | ---------------------------------------- |
-| Open Questions      | questions nobody could answer; how many asks in all; a bar per question | shows Needs Attention at Questions       |
-| Pages That Disagree | open conflicts; the oldest conflict's two pages                         | shows Needs Attention at Disagreements   |
-| Suggested Edits     | agents' edits waiting; a 14-day track of how long each has waited       | shows Needs Attention at Suggested Edits |
+| Tile                | Figure and line                                | Its three rows                                                   | Pressed                     |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------- | --------------------------- |
+| Open Questions      | open questions; "Asked 31 times, 15 by agents" | the 3 most asked, each its asks, the bar people and agents apart | goes to Open Questions      |
+| Pages That Disagree | open conflicts; "Oldest open 9 days"           | the 3 oldest pairs, "Refund Policy ≠ Expense Rules", days open   | goes to Pages That Disagree |
+| Suggested Edits     | agents' edits waiting; "Oldest waits 9 days"   | Today, This week, A week or more, how many have waited that long | goes to Suggested Edits     |
 
-A tile whose figure asks for someone carries a small amber mark; a tile that filters shows pressed while its filter
-is on. Every read count names reads, never readers: no reader's identity is kept, so one person opening nine pages
+A tile whose figure asks for someone carries a small amber mark. Every read count names reads, never readers: no reader's identity is kept, so one person opening nine pages
 is 9 reads by people, never "9 people" (owner 2026-11-22). The sparkline is the last 14 days' reads, a bar a day,
 people and agents stacked in two tones, its words said as its description ("Reads by day over the last 14 days: 60
 by people, 24 by agents.").
@@ -423,16 +501,30 @@ tiles the Verified bar, the sparkline and the agents' bar.
   agent reads (the 4 who read most, the rest as one "others" piece), in four tones of the brand, with its caption
   naming the agent who reads most and its share ("Claude Code, 72% of reads"). With no agent reads this week, a
   hairline and "No reads this week"; with no agents, "Connect one to start".
-- **Open Questions:** where the gaps bite. A bar for each open question, most asked first (12 at most), its height
-  its asks, asks by people under asks by agents in the Reads tones. The line says the asks and how many were
-  agents' ("Asked 12 times, 9 by agents"). One tall bar means one gap everyone hits; many short ones, a scatter.
-- **Pages That Disagree:** what disagrees, at a glance. The oldest open conflict's two page titles on two lines,
-  the second led by a not-equal mark, and "+2" when more are open. The line says how long the oldest has
-  been open ("Oldest found 3 days ago"). None open: a hairline.
-- **Suggested Edits:** how long agents have waited. A track of the last 14 days, today at its right, with a dot
-  for each waiting edit on the day it was suggested (stacked on a busy day); a dot 7 days or older is amber, and
-  one older than the track sits at its left end. The line says the oldest wait ("Oldest waits 4 days"). None
-  waiting: the bare track.
+- **The rows** (the three figure tiles, Work Tracker 1704): under a hairline, three rows of a name (cut with an
+  ellipsis, never wrapped), a 6px bar on the quiet track and a figure in tabular digits with thousands commas, then a
+  foot line in small type. Every tile says the same things the same way, so the tones mean one thing each: the Reads
+  tones are people and agents, and amber is "a week or more" (never the only cue: the words say it).
+- **Open Questions:** which gaps matter most, by name. The 3 most asked (a tie the latest asked first), each with its
+  asks, the bar its asks against the most asked, people then agents in the Reads tones. The foot: "+3 more" past
+  them and the People and Agents key. The line says the asks and how many were agents' ("Asked 31 times, 15 by
+  agents"). Said: "Most asked: Who approves a refund over £500?, 9 asks; How many holiday days carry over?, 7; What is
+  the API rate limit?, 6; and 3 more."
+- **Pages That Disagree:** which pairs, and how long they have been open. The 3 oldest open conflicts, each "Refund
+  Policy ≠ Expense Rules" (the mark amber), the bar its days open against two weeks (full past them), grey and amber
+  from 7 days, and "9 days" ("Today", "1 day"), amber and strong from a week. The foot: "+2 more" and "Bar: days
+  open, amber from a week". The line: "Oldest open 9 days" ("Found 2 days ago" for one, "Oldest found today"). Said:
+  "Open longest: Refund Policy and Expense Rules, 9 days; ...".
+- **Suggested Edits:** how many wait and how long. Three rows, **Today**, **This week** (1 to 6 days) and **A week
+  or more**, each with how many edits have waited that long and a bar against the largest: light grey, darker grey,
+  then amber (its figure amber and strong while above 0). The foot: "Edits by how long they have waited". The line:
+  "Oldest waits 9 days" ("Waiting 3 days" for one, "since today"). Said: "Waiting today: 2; this week: 3; a week or
+  more: 1."
+- **None:** each tile keeps its height; its figure 0 and line ("Every question answered", "None found", "None
+  waiting"), and at its foot a tick and what lands there: "Every question answered. Ask logs one when no page
+  answers it.", "None found. Pages are compared when one is verified or saved.", "None waiting. An agent that may
+  suggest edits sends them here."
+- **Loading:** the tiles' shape in placeholders, 214px each, before the read lands.
 - **Average Health** (the Page Health tile, Work Tracker 1694): how far the pages can be relied on. A track of 0 to
   100 filled to the average in its word's colour, with two small marks at 45 (Fair) and 75 (Healthy); its words
   ("Average health 71 of 100, Fair") are said as the tile's description. No pages: the bare track. The verified
@@ -440,12 +532,13 @@ tiles the Verified bar, the sparkline and the agents' bar.
 
 ### The cards
 
-- **Needs Attention:** the work waiting for someone, in one list, most urgent first: pages
-  that disagree (a wrong answer is being given now), then pages waiting for approval (a person waits on a decision),
-  then edits agents suggested (an agent is waiting), then open comment threads, the oldest first, then questions
-  nobody could answer, the most asked first. A switch above it shows **All**, **Questions**, **Disagreements**,
-  **Edits** (an agent's suggested edits), **Comments** or **Approvals**. Each row says what kind it is with an icon and a word, and keeps its
-  actions as below. At most 10 rows show; **Show All 19** opens the rest in place and **Show Fewer** folds them.
+- **Needs Attention's containers** (Work Tracker 1703): the work waiting for someone, a card a kind, most urgent
+  first: **Pages That Disagree** ("Pairs of pages that state opposite facts. Settle them first: a wrong answer is
+  being given now.", newest found first), **Waiting for Approval** ("Pages sent for approval, the longest waiting
+  first."), **Suggested Edits** ("Edits agents suggested, waiting to be accepted or dismissed.", newest first), **Open
+  Comments** ("Comment threads nobody has resolved, the oldest first.") and **Open Questions** ("Questions no page
+  could answer, the most asked first."). Each keeps every row and action it had in the one list (below), 3 rows
+  before **Show All N**. The key note and the conflict check's cost sit in Pages That Disagree.
 - **Knowledge Health:** the average Health Score in its ring with its word, "average health across 24 pages", then
   "66% of pages verified", the stacked bar and its legend, **Pages With Low Health** (at most 5 rows, under the
   legend), and **Remind the Owners**.
@@ -474,20 +567,19 @@ tiles the Verified bar, the sparkline and the agents' bar.
   its column on a whole pixel (CSS columns put it half a pixel off, and its glyph with it). Nothing scrolls sideways
   at any width.
 - **Empty states** teach how each card fills:
-  - Needs Attention with nothing waiting: "Nothing Needs Attention", saying what lands here and how (an
-    unanswered Ask, an agent's empty search or `report_gap`, a page that disagrees with another, an agent's
-    suggested edit). Each filter with nothing has its own: "No Unanswered Questions Yet" (Ask, an agent's search
-    or its `report_gap` logs one), "No Disagreements Yet" (checked when a page is verified or saved), "No
-    Suggested Edits Yet" (an agent with Suggests Edits sends one).
+  - Needs Attention's containers, each folded to one line with "None": Pages That Disagree "Pages are compared when
+    one is verified or saved. A pair that states opposite facts shows here to settle."; Waiting for Approval "A page
+    sent for approval shows here until it is decided."; Suggested Edits "An agent allowed to suggest edits sends its
+    change here with its reason, to accept or dismiss."; Open Comments "A comment thread at a page's foot shows here
+    until it is resolved."; Open Questions "One is logged when Ask finds no page that answers, an agent's search
+    comes back empty, or an agent reports a gap."
   - Agents: "No Agents Yet" with **Connect an Agent**.
-  - Comments: "No Open Comments", saying a comment thread at a page's foot shows here until it is resolved.
-    Approvals: "No Pages Waiting for Approval", saying a page sent for approval shows here until it is decided.
   - Most Read: "No Reads Yet": opening a page counts a read, as does an agent's `read_page` or search result.
   - Knowledge Health: "No Pages Yet". Always in Context: "No Pages in Context Yet" (an Editor's line says how to add
     one; anyone else's who can).
 - **The AI key** is never a blocker on the dashboard: built-in AI checks for conflicts when there is no key
-  (owner, 2026-11-21). Only where no AI can check (no key, and no built-in AI on this server) does the Disagreements
-  filter carry one small note, with **Open AI Settings** for an Editor; the All list, the tiles and the empty states
+  (owner, 2026-11-21). Only where no AI can check (no key, and no built-in AI on this server) does the Pages That
+  Disagree container carry one small note, with **Open AI Settings** for an Editor; the tiles and the empty states
   say nothing of a key.
 - **Connect an Agent** opens the [Connect](mcp-connect.md) view (owner 2026-11-21), which replaced the dialog it
   opened: the steps for each AI app, what a connection may do and that AI Editing decides how far it writes, the
