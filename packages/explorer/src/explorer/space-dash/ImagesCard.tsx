@@ -64,29 +64,38 @@ export function ImagesCard({
       busy={loading}
       link={<CardLink view={assets} label="Assets" />}
     >
-      {loading ? (
-        <TilesSkeleton />
-      ) : gallery.status === 'failed' ? (
-        <Callout tone="error">Couldn’t load the pictures.</Callout>
-      ) : ranked && ranked.top.length === 0 && unchecked ? (
-        // Pictures there, but which are used couldn't be checked: never "No pictures in use yet".
-        <DashUnread>Couldn’t check which pictures are used.</DashUnread>
-      ) : !ranked || ranked.top.length === 0 || !host ? (
-        <CompactEmptyState
-          icon={<ImageIcon />}
-          title="No pictures in use yet"
-          description="Pictures placed in this space’s work gather here, the most used first."
-        />
-      ) : (
-        // On a phone one row of three, as the design's phone draws it: a fourth would stand alone on a second row.
-        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 @max-2xl:[&>li:nth-child(n+4)]:hidden">
-          {ranked.top.map((top) => (
-            <li key={top.image.id} className="min-w-0">
-              <ImageTile top={top} host={host} team={team} words={words} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Every state stands in the skeleton's box, the tiles' full room, so the cards under it never move when the
+          read lands, whatever it brings (Work Tracker 1719); a message sits in its middle. */}
+      <div className="grid [&>*]:[grid-area:1/1]">
+        <TilesSkeleton ghost={!loading} />
+        {loading ? null : gallery.status === 'failed' ? (
+          <div className="self-center">
+            <Callout tone="error">Couldn’t load the pictures.</Callout>
+          </div>
+        ) : ranked && ranked.top.length === 0 && unchecked ? (
+          // Pictures there, but which are used couldn't be checked: never "No pictures in use yet".
+          <div className="self-center">
+            <DashUnread>Couldn’t check which pictures are used.</DashUnread>
+          </div>
+        ) : !ranked || ranked.top.length === 0 || !host ? (
+          <div className="self-center">
+            <CompactEmptyState
+              icon={<ImageIcon />}
+              title="No pictures in use yet"
+              description="Pictures placed in this space’s work gather here, the most used first."
+            />
+          </div>
+        ) : (
+          // On a phone one row of three, as the design's phone draws it: a fourth would stand alone on a second row.
+          <ul className="m-0 grid list-none grid-cols-3 gap-2 self-start p-0 @max-2xl:[&>li:nth-child(n+4)]:hidden">
+            {ranked.top.map((top) => (
+              <li key={top.image.id} className="min-w-0">
+                <ImageTile top={top} host={host} team={team} words={words} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </DashCard>
   );
 }

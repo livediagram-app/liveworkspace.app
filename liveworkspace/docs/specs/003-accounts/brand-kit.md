@@ -71,8 +71,8 @@ colour, the default faces, no name) saves as no kit.
 
 ## Where people edit it
 
-- **A team's kit**: the **Brand** tab of the team's page in the Explorer, beside Assets
-  ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs)). Its admins edit it in place; a member sees it,
+- **A team's kit**: **Brand** in the Assets folder of the team's page in the Explorer, beside Images, Shapes and
+  Walkthroughs ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs); Work Tracker 1720). Its admins edit it in place; a member sees it,
   read only, with "Admins edit · everyone uses".
 - **A person's kit**: **Settings › Brand Kit**, under Account, the same editor
   ([site.md](../010-site/site.md#settings)).

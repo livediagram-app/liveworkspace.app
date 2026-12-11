@@ -11,7 +11,7 @@ import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
 import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS } from '../views';
-import type { SpaceTab } from './space-tabs/space';
+import { assetKindOfView, type SpaceTab } from './space-tabs/space';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
 import { SECTIONS_BAR_ATTR } from './PhoneSections';
@@ -48,7 +48,7 @@ export function TeamPage({
   /** The open tab when it is the caller's: the Dashboard, Files (the team's list with its toolbar), Assets or Trash. */
   children: ReactNode;
 }) {
-  const { teams, viewerId, helpHref, navigate } = useExplorer();
+  const { teams, viewerId, helpHref, navigate, view } = useExplorer();
   const space = { team: teamId };
   const member = teams.some((t) => t.id === teamId);
   const [load, reload] = useTeamDetails(teamId);
@@ -66,7 +66,14 @@ export function TeamPage({
     return (
       <SpaceShell
         space={space}
-        tab={tab === 'files' || tab === 'assets' || tab === 'trash' ? tab : DEFAULT_TEAM_TAB}
+        // Its Brand (an Assets kind) is drawn by the team view alone: the Dashboard stands in.
+        tab={
+          tab === 'files' ||
+          tab === 'trash' ||
+          (tab === 'assets' && assetKindOfView(view) !== 'brand')
+            ? tab
+            : DEFAULT_TEAM_TAB
+        }
         filesCount={filesCount}
         title={name}
         icon={initialsOf(name)}
@@ -98,7 +105,8 @@ export function TeamPage({
         audit={
           // The team's admins alone: drawn only when accounts says the reader runs the team, as the read checks too.
           details.team.myRole === 'admin' ? (
-            <Suspense fallback={null}>
+            // A block of the log's first rows' size while its code lands: the pane never empties (Work Tracker 1719).
+            <Suspense fallback={<TeamMembersSkeleton />}>
               <AuditLog
                 key={`audit-${teamId}`}
                 teamId={teamId}

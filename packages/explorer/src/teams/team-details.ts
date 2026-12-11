@@ -17,21 +17,36 @@ export type TeamLoad =
   // Accounts could not be asked (no host, or it failed): the team's library still shows, without its card.
   | { state: 'unknown' };
 
-/** A team's members, read when it opens (and on `reload`). */
+// The last details read of each team, per host, for the page's life: a team's page drawn again (its Files and Trash
+// are drawn by another pane than its Dashboard, so a switch between them draws the page anew) shows them at once while
+// they are read again, never its loading skeleton in place of its header and tabs (Work Tracker 1719).
+const lastRead = new WeakMap<object, Map<string, TeamDetails>>();
+
+const keptOf = (host: object | null | undefined, teamId: string): TeamLoad | null => {
+  const kept = host ? lastRead.get(host)?.get(teamId) : undefined;
+  return kept ? { state: 'found', details: kept } : null;
+};
+
+/** A team's members, read when it opens (and on `reload`), the last read shown meanwhile. */
 export function useTeamDetails(teamId: string) {
   const { host } = useTeams();
-  const [load, setLoad] = useState<{ teamId: string; load: TeamLoad }>({
+  const [load, setLoad] = useState<{ teamId: string; load: TeamLoad }>(() => ({
     teamId,
-    load: { state: host ? 'loading' : 'unknown' },
-  });
+    load: keptOf(host, teamId) ?? { state: host ? 'loading' : 'unknown' },
+  }));
   const [epoch, setEpoch] = useState(0);
   useEffect(() => {
     // No host: nothing to ask, and the team shows as unknown (below).
     if (!host) return;
     const controller = new AbortController();
     host.team(teamId, controller.signal).then(
-      (details) =>
-        setLoad({ teamId, load: details ? { state: 'found', details } : { state: 'gone' } }),
+      (details) => {
+        let kept = lastRead.get(host);
+        if (!kept) lastRead.set(host, (kept = new Map<string, TeamDetails>()));
+        if (details) kept.set(teamId, details);
+        else kept.delete(teamId);
+        setLoad({ teamId, load: details ? { state: 'found', details } : { state: 'gone' } });
+      },
       (e: unknown) => {
         if (!isAbort(e)) setLoad({ teamId, load: { state: 'unknown' } });
       },
@@ -43,7 +58,7 @@ export function useTeamDetails(teamId: string) {
     ? { state: 'unknown' }
     : load.teamId === teamId
       ? load.load
-      : { state: 'loading' };
+      : (keptOf(host, teamId) ?? { state: 'loading' });
   return [current, reload] as const;
 }
 

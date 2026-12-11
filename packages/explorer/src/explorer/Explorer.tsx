@@ -41,6 +41,8 @@ import {
 import { ItemsPane } from './ItemsPane';
 import { SpacePage } from './space-tabs/SpacePage';
 import { useOwnUsage } from './space-tabs/own-usage';
+import { spaceTabOfView } from './space-tabs/space';
+import { useSteadyTabSwitch } from './space-tabs/steady';
 import { SearchField } from './SearchField';
 import { HeaderScope } from './HeaderScope';
 import { Sidebar } from './Sidebar';
@@ -182,6 +184,9 @@ function ExplorerInner({
   const driveMarks = useDriveMarks(drive);
   // An item's link pointed at or focused: the host fetches ahead what opening it needs (use-intent-prefetch.ts).
   const root = useRef<HTMLDivElement>(null);
+  // A switch between a space's tabs never moves the page (space-tabs/steady.ts, Work Tracker 1719).
+  const paneRef = useRef<HTMLElement>(null);
+  useSteadyTabSwitch(paneRef, view);
   useIntentPrefetch(root, prefetchItem);
   // What Open Containing Folder would open is on show already: the row is hidden.
   // Keyed on the view's place, so a host that builds a new view object each render keeps the same function.
@@ -282,7 +287,7 @@ function ExplorerInner({
                     </div>
                   </aside>
                   {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
-                  <section className={EXPLORER_PANE}>
+                  <section ref={paneRef} className={EXPLORER_PANE}>
                     {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
                       phone, flush to the screen's edges, and a rounded panel from `sm`. */}
                     {hero.mounted ? (
@@ -440,7 +445,7 @@ function Pane({
     case 'usage':
       return <OwnUsagePane />;
     // A space's Dashboard (one-explorer.md "A space's Dashboard"): My Work's, and a team's at its own address. A team's
-    // People, Brand, Usage and Audit Log are drawn by its page; the Dashboard stands as its content, so a tab the reader
+    // People, Brand (in its Assets), Usage and Audit Log are drawn by its page; the Dashboard stands as its content, so a tab the reader
     // can't see (Usage with Pro off, the Audit Log for a Member) lands on it.
     case 'dashboard':
     case 'team': {
@@ -448,7 +453,7 @@ function Pane({
         return <ItemsPane view={view} />;
       const team = view.kind === 'team' ? view.id : null;
       return (
-        <SpacePage space={{ team }} tab={(view.kind === 'team' && view.tab) || 'dashboard'}>
+        <SpacePage space={{ team }} tab={spaceTabOfView(view)?.tab ?? 'dashboard'}>
           <SpaceDashboard team={team} />
         </SpacePage>
       );

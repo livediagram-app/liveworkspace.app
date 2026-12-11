@@ -130,28 +130,36 @@ export type DashGallery =
   | { status: 'failed' }
   | { status: 'ready'; read: GalleryRead; storage: ImageStorage | null };
 
+// The last Gallery read each space's Dashboard drew, per library host (the one the Gallery's reads are kept by), for
+// the page's life: a return to the Dashboard draws it at once while it is read again, rather than the cards'
+// skeletons, which stand taller than an empty Gallery's card and moved the cards under them when it landed (Work
+// Tracker 1719). A failed read is not kept: the return asks again.
+const lastGallery = new WeakMap<object, Map<string, DashGallery>>();
+
 /** The space's Gallery for Most Used Images and Image Storage: none where the host keeps no gallery for it. */
 export function useDashGallery(team: string | null): DashGallery {
   const owner = useLibraryHost();
   const { gallery } = useSpaceHosts(team);
   const space = team ?? '';
-  const [state, setState] = useState<{ space: string; value: DashGallery }>({
+  const kept = (gallery && lastGallery.get(owner)?.get(space)) || null;
+  const [state, setState] = useState<{ space: string; value: DashGallery }>(() => ({
     space,
-    value: { status: 'loading' },
-  });
+    value: kept ?? { status: 'loading' },
+  }));
   useEffect(() => {
     if (!gallery) return;
     let live = true;
     readGallery(owner, space, gallery).then(
       (read) => {
         if (!live) return;
-        setState({
-          space,
-          value:
-            read.images === null
-              ? { status: 'none' }
-              : { status: 'ready', read, storage: gallery.storage?.() ?? null },
-        });
+        const value: DashGallery =
+          read.images === null
+            ? { status: 'none' }
+            : { status: 'ready', read, storage: gallery.storage?.() ?? null };
+        let spaces = lastGallery.get(owner);
+        if (!spaces) lastGallery.set(owner, (spaces = new Map<string, DashGallery>()));
+        spaces.set(space, value);
+        setState({ space, value });
       },
       () => {
         if (live) setState({ space, value: { status: 'failed' } });
@@ -162,5 +170,5 @@ export function useDashGallery(team: string | null): DashGallery {
     };
   }, [owner, space, gallery]);
   if (!gallery) return { status: 'none' };
-  return state.space === space ? state.value : { status: 'loading' };
+  return state.space === space ? state.value : (kept ?? { status: 'loading' });
 }

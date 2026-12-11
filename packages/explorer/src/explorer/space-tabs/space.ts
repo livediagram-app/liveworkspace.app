@@ -1,6 +1,8 @@
 // A space's tabs (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): which space a view is in, which
 // tab it is, and where each tab goes. Files, Assets and Trash are every space's, and My Work and each team open on a
-// Dashboard (one-explorer.md "A space's Dashboard"); a team's page adds Brand, People, Usage and Audit Log. Each tab is its own address, the Assets kinds and the Trash keeping the Library pages' old ones.
+// Dashboard (one-explorer.md "A space's Dashboard"); a team's page adds People, Usage and Audit Log, and its Brand as a
+// kind of its Assets folder (Work Tracker 1720). Each tab is its own address, the Assets kinds and the Trash keeping the
+// Library pages' old ones.
 
 import type { TrashSpace } from '../../drag/drag';
 import { spaceHostsOf } from '../../library/context';
@@ -9,36 +11,28 @@ import { DEFAULT_TEAM_TAB, teamFilesView, type ExplorerView } from '../../views'
 import { LOCAL_ROW_KEY, MY_WORK, teamKey } from '../sidebar/expansion';
 
 /** Every tab a space's page can show, in the order they are drawn. */
-const SPACE_TABS = [
-  'dashboard',
-  'files',
-  'assets',
-  'brand',
-  'trash',
-  'people',
-  'usage',
-  'audit',
-] as const;
+const SPACE_TABS = ['dashboard', 'files', 'assets', 'trash', 'people', 'usage', 'audit'] as const;
 export type SpaceTab = (typeof SPACE_TABS)[number];
 
 export const SPACE_TAB_LABELS: Record<SpaceTab, string> = {
   dashboard: 'Dashboard',
   files: 'Files',
   assets: 'Assets',
-  brand: 'Brand',
   trash: 'Trash',
   people: 'People',
   usage: 'Usage',
   audit: 'Audit Log',
 };
 
-/** The kinds the Assets tab switches between, in its order. */
-export type AssetKind = 'gallery' | 'shape-libraries' | 'walkthroughs';
+/** The kinds the Assets tab switches between, in its order. Brand is a team's alone, where the host can read its kit
+ *  (Work Tracker 1720): the team's page adds it (teams/page/TeamView.tsx), its view the team view's `tab: 'brand'`. */
+export type AssetKind = 'gallery' | 'shape-libraries' | 'walkthroughs' | 'brand';
 
 export const ASSET_LABELS: Record<AssetKind, string> = {
   gallery: 'Images',
   'shape-libraries': 'Shapes',
   walkthroughs: 'Walkthroughs',
+  brand: 'Brand',
 };
 
 const isOffline = (space: TrashSpace): space is { offline: true } => 'offline' in space;
@@ -82,14 +76,16 @@ export function assetKindsOf(host: LibraryHostProps, space: TrashSpace): AssetKi
   ];
 }
 
-/** An Assets kind of a space, as a view. */
+/** An Assets kind of a space, as a view. Brand is a team's page's own (My Work has none: its Images stand in). */
 export function assetViewOf(kind: AssetKind, team: string | null): ExplorerView {
+  if (kind === 'brand')
+    return team ? { kind: 'team', id: team, tab: 'brand' } : { kind: 'gallery' };
   return team ? { kind, team } : { kind };
 }
 
 /** The space a view is the tab of, and which tab: a space's Dashboard, its root list (Files), one of its Assets kinds,
  *  its Trash or My Work's Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's
- *  Dashboard, Files, Brand, People, Usage and Audit Log are its team view's own tabs. */
+ *  Dashboard, Files, People, Usage and Audit Log are its team view's own tabs, and its Brand the Assets tab's. */
 export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: SpaceTab } | null {
   switch (view.kind) {
     case 'dashboard':
@@ -99,7 +95,11 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
     case 'usage':
       return { space: { team: null }, tab: 'usage' };
     case 'team':
-      return view.folderId ? null : { space: { team: view.id }, tab: view.tab ?? DEFAULT_TEAM_TAB };
+      if (view.folderId) return null;
+      return {
+        space: { team: view.id },
+        tab: view.tab === 'brand' ? 'assets' : (view.tab ?? DEFAULT_TEAM_TAB),
+      };
 
     case 'offline':
       return view.folder ? null : { space: { offline: true }, tab: 'files' };
@@ -126,8 +126,9 @@ export function assetsViewOf(
   return kind ? assetViewOf(kind, team) : null;
 }
 
-/** The Assets kind a view is, or null for any other view. */
+/** The Assets kind a view is, or null for any other view: a team's Brand is its team view at `tab: 'brand'`. */
 export function assetKindOfView(view: ExplorerView): AssetKind | null {
+  if (view.kind === 'team') return !view.folderId && view.tab === 'brand' ? 'brand' : null;
   return view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs'
     ? view.kind
     : null;
