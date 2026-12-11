@@ -115,3 +115,56 @@ describe('useEditorBroadcast page put away', () => {
     expect(xs).toEqual([1, null]);
   });
 });
+
+// liveworkspace/docs/specs/011-workbench/smooth-zoom.md "Who follows you": a follower lands where we stopped.
+describe('useEditorBroadcast viewport', () => {
+  it('sends the last view a throttle window held back once the window ends', () => {
+    vi.useFakeTimers();
+    try {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const { hook, sent } = setup({ canvasTool: 'select' });
+      const size = { width: 800, height: 600 };
+      const zooms = () =>
+        sent.flatMap((m) => (m.kind === 'op' && m.op.kind === 'viewport' ? [m.op.zoom] : []));
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1, size));
+      now += 16;
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1.2, size));
+      now += 16;
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1.5, size));
+      expect(zooms()).toEqual([1]);
+      now += 100;
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(zooms()).toEqual([1, 1.5]);
+      // Nothing more once it has gone out.
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(zooms()).toEqual([1, 1.5]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops a held-back view on unmount', () => {
+    vi.useFakeTimers();
+    try {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const { hook, sent } = setup({ canvasTool: 'select' });
+      const size = { width: 800, height: 600 };
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1, size));
+      now += 16;
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 2, size));
+      hook.unmount();
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(sent.filter((m) => m.kind === 'op' && m.op.kind === 'viewport')).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

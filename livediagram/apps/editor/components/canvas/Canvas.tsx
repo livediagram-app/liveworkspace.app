@@ -188,7 +188,7 @@ function CanvasView(props: CanvasProps) {
     zoomIn: handleZoomIn,
     zoomOut: handleZoomOut,
     setZoomTo: handleSetZoom,
-  } = useZoomControls(setViewportZoom);
+  } = useZoomControls(setViewportZoom, viewportStore);
 
   // Every arrow label, laid out once per element change, and what the selection chrome derives from
   // (useCanvasSelectionInput).

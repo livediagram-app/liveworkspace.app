@@ -7,6 +7,7 @@ import {
   canvasGestureNow,
   resetCanvasGesturesForTests,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
+import { SMOOTH_ZOOM_MS } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useCanvasPinchZoom } from './useCanvasPinchZoom';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -274,5 +275,80 @@ describe('useCanvasPinchZoom touch pinch', () => {
     expect(result.current.isPinchingRef.current).toBe(true);
     touch('touchend', []);
     expect(result.current.isPinchingRef.current).toBe(false);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/smooth-zoom.md: a mouse's notch eases to its step about the cursor; a
+// trackpad pinch (no notch on the legacy field) lands at once, as above.
+const notch = (deltaY: number, clientX: number, clientY: number) =>
+  act(() => {
+    const e = new WheelEvent('wheel', {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+      deltaY,
+      clientX,
+      clientY,
+    });
+    Object.defineProperty(e, 'wheelDeltaY', { value: -1.2 * deltaY });
+    canvas.dispatchEvent(e);
+  });
+
+describe('useCanvasPinchZoom smooth wheel zoom', () => {
+  it('eases a notch to the same step, the point under the cursor held still on every frame', () => {
+    setup();
+    const under = () => {
+      const { zoom, offset } = viewport.get();
+      return 120 / zoom - offset.x;
+    };
+    const start = under();
+    notch(-100, 120, 0);
+    expect(viewport.get().zoom).toBe(1);
+    let last = 1;
+    for (let i = 0; i < 20; i++) {
+      act(() => {
+        vi.advanceTimersToNextFrame();
+      });
+      expect(viewport.get().zoom).toBeGreaterThanOrEqual(last);
+      last = viewport.get().zoom;
+      expect(under()).toBeCloseTo(start, 9);
+    }
+    expect(viewport.get().zoom).toBeCloseTo(Math.exp(0.5), 12);
+  });
+
+  it('steps a quick second notch from where the first is heading, from the zoom on screen', () => {
+    setup();
+    notch(-100, 0, 0);
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    const midway = viewport.get().zoom;
+    notch(-100, 0, 0);
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(viewport.get().zoom).toBeGreaterThan(midway);
+    act(() => {
+      vi.advanceTimersByTime(SMOOTH_ZOOM_MS + 50);
+    });
+    expect(viewport.get().zoom).toBeCloseTo(Math.exp(1), 12);
+  });
+
+  it('lands a notch still easing before a plain wheel pans', () => {
+    setup();
+    notch(-100, 0, 0);
+    wheel({ deltaX: 20, deltaY: 0 });
+    expect(viewport.get().zoom).toBeCloseTo(Math.exp(0.5), 12);
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    expect(viewport.get().offset.x).toBeCloseTo(-20 / Math.exp(0.5), 9);
+  });
+
+  it('lands a trackpad pinch at once, landing a notch still easing first', () => {
+    setup();
+    notch(-100, 0, 0);
+    wheel({ deltaY: -10, ctrlKey: true, clientX: 0, clientY: 0 });
+    expect(viewport.get().zoom).toBeCloseTo(Math.exp(0.5) * Math.exp(0.05), 12);
   });
 });
