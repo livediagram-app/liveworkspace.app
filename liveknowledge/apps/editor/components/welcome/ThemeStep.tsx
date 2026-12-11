@@ -20,6 +20,7 @@ const CARD_OFF =
 
 export function ThemeStep({
   style,
+  title,
   theme,
   labelledBy,
   disabled,
@@ -27,6 +28,8 @@ export function ThemeStep({
 }: {
   /** The knowledgebase's style as saved: its typefaces and heading style draw every card. */
   style: KnowledgeStyle;
+  /** What the cards' page is called: the knowledgebase's own name (welcome-wizard.md "Step 1, Theme"). */
+  title: string;
   theme: string;
   labelledBy: string;
   disabled: boolean;
@@ -36,8 +39,11 @@ export function ThemeStep({
   const { appearance } = useAppearance();
   // One drawing a theme, made once a style and appearance: a pick re-renders the marks, never the pictures.
   const previews = useMemo(
-    () => new Map(LISTED_THEMES.map((t) => [t, lookPagePreview(withTheme(style, t), appearance)])),
-    [style, appearance],
+    () =>
+      new Map(
+        LISTED_THEMES.map((t) => [t, lookPagePreview(withTheme(style, t), appearance, title)]),
+      ),
+    [style, appearance, title],
   );
   return (
     <div

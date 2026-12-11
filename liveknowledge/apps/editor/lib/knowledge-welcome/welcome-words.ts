@@ -7,10 +7,15 @@ export type WelcomeStep = 'theme' | 'ai' | 'review';
 
 const UNTITLED = 'Untitled Knowledgebase';
 
+/** The knowledgebase's name, or "Your Knowledgebase" while it is untitled: the title and the theme cards say it. */
+export function welcomeName(name: string | null | undefined): string {
+  const named = name?.trim();
+  return named && named !== UNTITLED ? named : 'Your Knowledgebase';
+}
+
 /** "Welcome to Team Handbook", or "Welcome to Your Knowledgebase" while it is untitled. */
 export function welcomeTitle(name: string | null | undefined): string {
-  const named = name?.trim();
-  return named && named !== UNTITLED ? `Welcome to ${named}` : 'Welcome to Your Knowledgebase';
+  return `Welcome to ${welcomeName(name)}`;
 }
 
 /** The line under the title: three choices, or two where AI Editing is not offered (kept Offline). */
