@@ -132,11 +132,26 @@ describe('the containers', () => {
     const asked = container('Open Questions');
     expect(asked.getByText('5')).toBeTruthy();
     expect(asked.getAllByRole('listitem')).toHaveLength(3);
-    fireEvent.click(asked.getByRole('button', { name: 'Show All 5' }));
-    expect(await asked.findByRole('button', { name: 'Show Fewer' })).toBeTruthy();
+    // The design's left-aligned link, its name the same.
+    const showAll = asked.getByRole('button', { name: 'Show All 5' });
+    expect(showAll.hasAttribute('data-show-all-link')).toBe(true);
+    expect(showAll.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(showAll);
+    const fewer = await asked.findByRole('button', { name: 'Show Fewer' });
+    expect(fewer.hasAttribute('data-show-all-link')).toBe(true);
+    expect(fewer.getAttribute('aria-expanded')).toBe('true');
     expect(asked.getAllByRole('listitem')).toHaveLength(5);
     // The kinds with nothing fold, in their places.
     expect(document.querySelectorAll('[data-attention-none]')).toHaveLength(3);
+  });
+
+  it('says when each pair of pages that disagree was found', () => {
+    shown({ conflicts: [conflict('c1', 0), conflict('c2', 8 * DAY)] }, { now: 9 * DAY });
+    const found = [...document.querySelectorAll('[data-conflict-found]')].map(
+      (el) => el.textContent,
+    );
+    expect(found).toContain('Found 9 days ago');
+    expect(found).toContain('Found yesterday');
   });
 
   it('puts the key note in Pages That Disagree, folded or not', () => {

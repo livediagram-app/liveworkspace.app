@@ -3,9 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   approvalAsker,
+  foundText,
   openedText,
   repliesText,
+  suggestionWaitText,
   threadWriter,
+  waitedAWeek,
   waitingText,
 } from './attention-words';
 
@@ -13,6 +16,20 @@ const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 11, 12);
 
 describe('attention words', () => {
+  it('says how long a suggested edit has waited, and from when it is a week', () => {
+    expect(suggestionWaitText(NOW - 1000, NOW)).toBe('Since today');
+    expect(suggestionWaitText(NOW - DAY, NOW)).toBe('Waiting 1 day');
+    expect(suggestionWaitText(NOW - 9 * DAY, NOW)).toBe('Waiting 9 days');
+    expect(waitedAWeek(NOW - 6 * DAY - 1000, NOW)).toBe(false);
+    expect(waitedAWeek(NOW - 7 * DAY, NOW)).toBe(true);
+  });
+
+  it('says when a pair of pages that disagree was found', () => {
+    expect(foundText(NOW - 1000, NOW)).toBe('Found today');
+    expect(foundText(NOW - DAY, NOW)).toBe('Found yesterday');
+    expect(foundText(NOW - 9 * DAY, NOW)).toBe('Found 9 days ago');
+  });
+
   it('says how long a thing has waited, in whole days', () => {
     expect(waitingText(NOW - 1000, NOW)).toBe('Waiting since today');
     expect(waitingText(NOW - DAY, NOW)).toBe('Waiting 1 day');

@@ -460,8 +460,11 @@ the one read:
   containers on this page because it's very difficult to tell between them sometimes"; Option 1 picked): the three
   figure tiles, then a container a kind, each a card of its own at full width, in urgency order: **Pages That
   Disagree**, **Waiting for Approval**, **Suggested Edits**, **Open Comments**, **Open Questions**. Each has its glyph,
-  its heading, its count beside it and its line, then its first 3 rows and **Show All N**, which opens the rest in
-  place (**Show Fewer** folds them). A kind with nothing waiting folds to one line in its place, its glyph, its
+  its heading, its count beside it and its line, then its first 3 rows and **Show All N**, a left-aligned link in the
+  brand green with a chevron, which opens the rest in place (**Show Fewer** folds them). A suggested edit's row names
+  the agent beside its page ("from Claude Code") and how long it has waited on a chip ("Since today", "Waiting 9
+  days", amber from a week as on the tile); a conflict's row says when it was found beside its question ("Found 9
+  days ago"). A kind with nothing waiting folds to one line in its place, its glyph, its
   heading, "None" with a tick, and what lands there; the order never changes, so nothing moves when a kind empties.
   There is no switch: the containers are the filter. Pressing a figure tile goes to its container and focuses it; a
   tile is never shown pressed. On a phone the three tiles give way to a strip of the five counts, three across

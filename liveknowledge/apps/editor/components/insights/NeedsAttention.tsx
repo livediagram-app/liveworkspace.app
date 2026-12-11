@@ -152,7 +152,7 @@ function KindCard(
 ) {
   const { overview, kind, words } = props;
   const items = attentionItems(overview, kind);
-  const { shown, toggle } = useShowAll(items, ATTENTION_KIND_CAP);
+  const { shown, toggle } = useShowAll(items, ATTENTION_KIND_CAP, 'link');
   return (
     <AttentionKindCard
       words={words}
@@ -220,6 +220,7 @@ function AttentionRow({ item, ...props }: NeedsAttentionProps & { item: Attentio
     return (
       <SuggestionRow
         suggestion={item.suggestion}
+        now={now}
         canResolve={props.canAcceptSuggestions ?? props.canResolve}
         accepting={busy.has(`accept:${item.suggestion.id}`)}
         dismissing={busy.has(`dismiss:${item.suggestion.id}`)}
