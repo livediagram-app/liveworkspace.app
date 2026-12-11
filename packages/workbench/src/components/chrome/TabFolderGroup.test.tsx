@@ -6,7 +6,7 @@
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { COLLAPSE_WIDTH_MS } from '../primitives/CollapseWidth';
+import { COLLAPSE_WIDTH_MS } from '@liveworkspace/ui/tab-folder';
 import { SPRING_OPEN_MS, TabFolderGroup, type TabFolderGroupProps } from './TabFolderGroup';
 
 type T = { id: string; name: string };

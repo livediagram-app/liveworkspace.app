@@ -14,7 +14,7 @@ import type { TabFolderColour } from '@liveworkspace/api-schema/tab-folder-colou
 import type { TabFolderSummary } from '@liveworkspace/element-model/tab-folders';
 import { Button, Chip, TextInput, Tooltip, lucideGlyph, isComposingKey } from '@liveworkspace/ui';
 import { FolderColourButton, FolderColourDot } from './FolderColourButton';
-import { FolderStackGlyph } from './FolderStackGlyph';
+import { FolderStackGlyph } from '@liveworkspace/ui/tab-folder';
 import { chosenFolderHue, folderStyle, resolveFolderHue } from './folder-colour';
 
 const NoFolderGlyph = lucideGlyph(lucideFolderX, 18);

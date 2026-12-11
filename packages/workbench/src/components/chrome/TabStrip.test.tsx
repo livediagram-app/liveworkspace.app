@@ -8,7 +8,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { COLLAPSE_WIDTH_MS } from '../primitives/CollapseWidth';
+import { COLLAPSE_WIDTH_MS } from '@liveworkspace/ui/tab-folder';
 import { PHONE_MEDIA_QUERY } from '../../lib/responsive';
 import { TabFrame } from './TabFrame';
 import { TabStrip, type TabRun, type TabStripProps } from './TabStrip';
