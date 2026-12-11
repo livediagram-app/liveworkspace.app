@@ -88,6 +88,8 @@ import {
   removeConnectedTab,
   servesImage,
   grantedImages,
+  mintUploadTicket,
+  takeUploadTicket,
   exportCopy,
   revokeCodes,
   joined,
@@ -101,6 +103,7 @@ import {
   roomPlanViews,
   takeHeadHere,
 } from './plan-room-doors';
+import type { UploadTicket } from './image-upload-tickets';
 import { renewGrant, acceptSession } from './plan-room-grants';
 import { broadcast, broadcastSystemOp, broadcastOrderedSystemOp } from './plan-room-sockets';
 import { webSocketMessage } from './plan-room-frames';
@@ -463,6 +466,19 @@ export class PlanRoom extends DurableObject<Env> {
   // Which of these pictures were uploaded for this plan: the ones an agent may place on its cards.
   async grantedImages(planId: string, imageIds: readonly string[]): Promise<string[]> {
     return grantedImages(this, planId, imageIds);
+  }
+
+  // An agent's upload URL (image-upload-tickets.ts): minted for the plan, and taken once by its PUT.
+  async mintUploadTicket(
+    planId: string,
+    hash: string,
+    ticket: UploadTicket,
+  ): Promise<'minted' | 'full'> {
+    return mintUploadTicket(this, planId, hash, ticket);
+  }
+
+  async takeUploadTicket(planId: string, hash: string): Promise<UploadTicket | null> {
+    return takeUploadTicket(this, planId, hash);
   }
 
   exportCopy(

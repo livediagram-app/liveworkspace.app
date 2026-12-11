@@ -8,6 +8,8 @@ import { IMAGE_GRANT_CHECK_MAX } from '@liveplanner/api-schema';
 import { IMAGE_ID_MAX } from '../plan-room/image-grants';
 import type { Env } from '../types';
 import type { WorkbenchContext } from './context';
+import type { UploadTicket } from '../plan-room/image-upload-tickets';
+import { ticketHash } from './image-upload-url';
 import { makeTestRouteContext } from './test-route-context';
 
 // The pictures of Image fields (docs/specs/026-plan/item-types.md "Image fields"), through the real worker: an upload
@@ -50,7 +52,20 @@ let indexGrantAnswer: { status: number; body: Record<string, unknown> };
 let granted: string[];
 let serves: boolean;
 let post: { code: string; open: boolean } | null;
+// The plan rooms' upload tickets (an agent's upload URL), by plan and hash, each taken once; `ticketsFull` refuses a mint.
+let tickets: Map<string, UploadTicket>;
+let ticketsFull: boolean;
 const room = {
+  mintUploadTicket: vi.fn(async (plan: string, hash: string, ticket: UploadTicket) => {
+    if (ticketsFull) return 'full' as const;
+    tickets.set(`${plan}:${hash}`, ticket);
+    return 'minted' as const;
+  }),
+  takeUploadTicket: vi.fn(async (plan: string, hash: string) => {
+    const ticket = tickets.get(`${plan}:${hash}`) ?? null;
+    tickets.delete(`${plan}:${hash}`);
+    return ticket;
+  }),
   grantImage: vi.fn(async (_plan: string, id: string) => void granted.push(id)),
   servesImage: vi.fn(async () => serves),
   grantedImages: vi.fn(async (_plan: string, ids: readonly string[]) =>
@@ -70,6 +85,9 @@ beforeEach(() => {
   granted = [];
   serves = true;
   post = null;
+  tickets = new Map();
+  ticketsFull = false;
+  room.takeUploadTicket.mockClear();
   room.grantImage.mockClear();
   room.servesImage.mockClear();
   room.grantedImages.mockClear();
@@ -433,6 +451,219 @@ describe('POST /api/images?p=', () => {
     expect((await other('DELETE', '/api/images/img-1')).status).toBe(404);
     expect((await other('GET', '/api/images/')).status).toBe(404);
     expect((await other('GET', '/api/images/a/b')).status).toBe(404);
+  });
+});
+
+// An agent's upload URL (docs/specs/015-api/mcp-server.md §4.5b "A file on disk", Work Tracker 1718): minted with every
+// check the upload makes, then one PUT of the bytes, with no token, bound to the minter and the plan.
+describe('POST /api/images/upload-url and PUT /api/images/upload/{ticket}', () => {
+  // A PNG whose header gives its size (4 by 3): the PUT reads the type and size from the bytes alone.
+  const SIZED_PNG = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 4,
+    0, 0, 0, 3, 8, 6, 0, 0, 0, 0, 0, 0, 0,
+  ]);
+  type Minted = { path: string; method: string; expiresAt: string; maxBytes: number };
+  const mint = (who: Who = {}, path = `/api/images/upload-url?p=${PLAN}`, body: unknown = {}) =>
+    worker.fetch(
+      new Request(`https://api.test${path}`, {
+        method: 'POST',
+        headers: { ...identity(who), 'Content-Type': 'application/json', ...who.headers },
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+  const put = (path: string, bytes: Uint8Array = SIZED_PNG, headers: Record<string, string> = {}) =>
+    worker.fetch(
+      new Request(`https://api.test${path}`, { method: 'PUT', headers, body: bytes }),
+      env,
+    );
+  const minted = async (person = 'alice', body: unknown = { name: 'Main.png' }) => {
+    const res = await mint({ person, grant: grantOf(person, 'edit') }, undefined, body);
+    expect(res.status).toBe(200);
+    return res.json<Minted>();
+  };
+
+  it('mints a short-lived URL for the plan, keeping only its hash, the minter and their limit', async () => {
+    const before = Date.now();
+    const answer = await minted();
+    expect(answer).toMatchObject({ method: 'PUT', maxBytes: MAX_IMAGE_BYTES });
+    const match = /^\/api\/images\/upload\/([A-Za-z0-9_-]{43})\?p=plan-1$/.exec(answer.path);
+    expect(match).not.toBeNull();
+    const expires = Date.parse(answer.expiresAt) - before;
+    expect(expires).toBeGreaterThan(9 * 60_000);
+    expect(expires).toBeLessThanOrEqual(10 * 60_000 + 1_000);
+    expect([...tickets.keys()]).toEqual([`${PLAN}:${await ticketHash(match![1]!)}`]);
+    expect([...tickets.values()][0]).toMatchObject({
+      owner: await mediaGuestOwner(MEDIA_APP, 'alice'),
+      name: 'Main.png',
+      source: null,
+    });
+    // Nothing reaches the service until the bytes come.
+    expect(serviceCalls).toEqual([]);
+  });
+
+  it('takes the bytes once, with no token, into the minter’s gallery, and grants the plan', async () => {
+    const { path } = await minted();
+    const res = await put(path);
+    expect(res.status).toBe(200);
+    const body = await res.json<{ image: { id: string; width: number }; deduped: boolean }>();
+    expect(body).toMatchObject({ image: { id: 'img-1', width: 4 }, deduped: false });
+    expect(granted).toEqual(['img-1']);
+    expect(stored.get('img-1')!.owner).toBe(await mediaGuestOwner(MEDIA_APP, 'alice'));
+    const call = serviceCalls.at(-1)!;
+    expect(call.headers.get('Content-Type')).toBe('image/png');
+    expect(call.headers.get('X-Media-Document')).toBe(PLAN);
+    expect(call.headers.get('X-Image-Original-Name')).toBe('Main.png');
+    expect(call.headers.get('X-Image-Width')).toBe('4');
+    // Single use: the same URL again is unknown, and nothing more is uploaded.
+    const again = await put(path);
+    expect(again.status).toBe(404);
+    expect(await again.json()).toMatchObject({ error: 'upload_url_unknown' });
+    expect(granted).toEqual(['img-1']);
+  });
+
+  it('is bound to its plan: another plan’s p finds no ticket, and the URL still works for its own', async () => {
+    const { path } = await minted();
+    expect((await put(path.replace('p=plan-1', 'p=plan-2'))).status).toBe(404);
+    expect((await put(path)).status).toBe(200);
+  });
+
+  it('answers an unknown or malformed URL as unknown, asking the plan nothing for a malformed one', async () => {
+    expect((await put(`/api/images/upload/${'a'.repeat(43)}?p=${PLAN}`)).status).toBe(404);
+    room.takeUploadTicket.mockClear();
+    for (const path of [
+      `/api/images/upload/short?p=${PLAN}`,
+      `/api/images/upload/${'a'.repeat(43)}`,
+      `/api/images/upload/${'a'.repeat(43)}?p=${'x'.repeat(201)}`,
+    ])
+      expect((await put(path)).status).toBe(404);
+    expect(room.takeUploadTicket).not.toHaveBeenCalled();
+    expect(
+      (await worker.fetch(new Request(`https://api.test/api/images/upload/x?p=${PLAN}`), env))
+        .status,
+    ).toBe(404);
+  });
+
+  it('holds the bytes to the minter’s limit, by the header and by the body', async () => {
+    const small = (owner: string) => ({
+      owner,
+      allowance: JSON.stringify({ pro: false, maxBytes: 16, itemOwner: null, owner: null }),
+      name: null,
+      source: null,
+    });
+    const owner = await mediaGuestOwner(MEDIA_APP, 'alice');
+    for (const headers of [{ 'Content-Length': String(SIZED_PNG.byteLength) }, {}] as Record<
+      string,
+      string
+    >[]) {
+      const ticket = 'b'.repeat(43);
+      tickets.set(`${PLAN}:${await ticketHash(ticket)}`, small(owner));
+      const res = await put(`/api/images/upload/${ticket}?p=${PLAN}`, SIZED_PNG, headers);
+      expect(res.status).toBe(413);
+      expect(await res.json()).toMatchObject({ error: 'file_too_large', limitBytes: 16 });
+    }
+    expect(serviceCalls).toEqual([]);
+  });
+
+  it('reads the type and size from the bytes: SVG, an empty body and a damaged header are refused', async () => {
+    const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+    for (const [bytes, status, error] of [
+      [svg, 415, 'unsupported_type'],
+      [PNG, 415, 'unreadable_image'],
+      [new Uint8Array(0), 400, undefined],
+    ] as const) {
+      const { path } = await minted();
+      const res = await put(path, bytes, { 'Content-Type': 'image/png' });
+      expect(res.status).toBe(status);
+      if (error) expect(await res.json()).toMatchObject({ error });
+    }
+    expect(serviceCalls).toEqual([]);
+    expect(granted).toEqual([]);
+  });
+
+  it('passes on a refusal from the service, granting nothing', async () => {
+    const { path } = await minted();
+    refuseUpload = { status: 409, body: { error: 'gallery_full' } };
+    const res = await put(path);
+    expect(res.status).toBe(409);
+    expect(granted).toEqual([]);
+  });
+
+  describe('who may mint one (docs/specs/013-workspace/share-roles.md)', () => {
+    it('an Editor and a Participant, a Participant on one tab too', async () => {
+      for (const grant of [
+        grantOf('bob', 'edit'),
+        grantOf('bob', 'participate'),
+        grantOf('bob', 'participate', PLAN, 'tab-1'),
+      ])
+        expect((await mint({ person: 'bob', grant })).status).toBe(200);
+    });
+
+    it('not a Viewer (403), nobody without a grant or with another plan’s (404), and never without p (400)', async () => {
+      expect((await mint({ person: 'vic', grant: grantOf('vic', 'view') })).status).toBe(403);
+      expect((await mint({ person: 'eve' })).status).toBe(404);
+      expect((await mint({ grant: grantOf('alice', 'edit', 'other-plan') })).status).toBe(404);
+      expect(
+        (await mint({ grant: grantOf('alice', 'edit') }, '/api/images/upload-url')).status,
+      ).toBe(400);
+      expect((await mint({ person: null })).status).not.toBe(200);
+      expect(tickets.size).toBe(0);
+    });
+
+    // Through the route itself, with the session or token the worker would have resolved.
+    const direct = (opts: NonNullable<Parameters<typeof makeTestRouteContext>[2]>, plan = PLAN) => {
+      const ctx = makeTestRouteContext('POST', `/api/images/upload-url?p=${plan}`, {
+        owner: 'alice',
+        env,
+        ...opts,
+      });
+      return handleImages({
+        ...ctx,
+        request: new Request(ctx.url, {
+          method: 'POST',
+          headers: {
+            'X-Index-Grant': grantOf('alice', 'edit', plan),
+            'Content-Type': 'application/json',
+            ...opts.headers,
+          },
+          body: '{}',
+        }),
+      });
+    };
+
+    it('a project-scope workbench session for its own plan only', async () => {
+      const workbench = {
+        sessionId: 'lvw_s',
+        ownerId: 'alice',
+        tokenId: 't',
+        pairingId: 'p',
+        tabId: null,
+        origin: 'https://x.test',
+        level: 'edit',
+        expiresAt: 9e12,
+        scope: 'project',
+        projectId: PLAN,
+        folderId: null,
+      } as WorkbenchContext;
+      expect((await direct({ workbench }, 'other-plan')).status).toBe(404);
+      expect(tickets.size).toBe(0);
+      expect((await direct({ workbench })).status).toBe(200);
+      expect(tickets.size).toBe(1);
+    });
+
+    it('names an API token’s tool, so the picture is Made by AI; never anyone else’s word for it', async () => {
+      const token = { id: 'tok', readOnly: false, name: 'Claude' };
+      await direct({ token, headers: { 'X-Image-Source': 'mcp' } });
+      await direct({ headers: { 'X-Image-Source': 'mcp' } });
+      expect([...tickets.values()].map((t) => t.source)).toEqual(['mcp', null]);
+    });
+  });
+
+  it('refuses a mint while too many wait on the plan (429)', async () => {
+    ticketsFull = true;
+    const res = await mint({ grant: grantOf('alice', 'edit') });
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ error: 'upload_tickets_full' });
   });
 });
 

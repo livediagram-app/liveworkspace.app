@@ -64,6 +64,7 @@ import {
   type RouteContext,
 } from './context';
 import { resolvePlanGrant } from './plan-grant';
+import { mintUploadUrl, putUpload } from './image-upload-url';
 import type { PlanGrant } from '../index-service';
 
 // The longest plan id `p` takes, as the plan routes (routes/projects.ts).
@@ -110,6 +111,15 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
   }
   if (segments.length === 3 && segments[2] === 'grants' && request.method === 'POST') {
     return grants(ctx, media);
+  }
+  // An agent's upload URL (routes/image-upload-url.ts): minted, then the PUT of the bytes it names.
+  if (segments.length === 3 && segments[2] === 'upload-url' && request.method === 'POST') {
+    return mintUploadUrl(ctx, { refusedUpload, serviceAnswer });
+  }
+  if (segments.length === 4 && segments[2] === 'upload' && segments[3]) {
+    return request.method === 'PUT'
+      ? putUpload(ctx, media, segments[3], { serviceAnswer })
+      : notFound();
   }
   if (segments.length === 3 && segments[2] && request.method === 'GET') {
     return read(ctx, media, segments[2]);
@@ -256,10 +266,14 @@ async function grants(ctx: RouteContext, media: MediaClient): Promise<Response> 
       : [],
   );
   if (images.length < ids.length) {
+    // Which way each was left out: no grant (uploaded for another plan, or only to a gallery), or a grant the service
+    // did not answer for (a picture gone, or a service this api could not reach: Work Tracker 1718).
     console.info('[images] grant check left ids out', {
       planId,
       asked: ids.length,
       held: images.length,
+      ungranted: new Set(ids as string[]).size - granted.length,
+      unanswered: granted.length - images.length,
     });
   }
   return json({ images } satisfies ImageGrantsResponse);

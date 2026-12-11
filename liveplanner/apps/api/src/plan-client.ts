@@ -15,6 +15,7 @@ import type { Item } from '@liveplanner/items';
 import type { CardThread } from '@liveplanner/project';
 import type { ThreadOp, ThreadsRelay, ThreadWriteResult } from './plan-room/card-thread-store';
 import type { PlanCopy, PlanOutline } from './plan-room/plan-content';
+import type { UploadTicket } from './plan-room/image-upload-tickets';
 import type { CommunityShareInfo } from '@liveplanner/api-schema';
 import type { Copier, PutAwayRefusal, StandingGrant } from '@liveworkspace/index-app';
 import type {
@@ -96,6 +97,9 @@ type PlanRoomClient = {
   servesImage(imageId: string, tabScope: string | null): Promise<boolean>;
   // Which of these pictures the plan holds a grant for: the ones an agent may place on its cards.
   grantedImages(imageIds: readonly string[]): Promise<string[]>;
+  // An agent's upload URL (plan-room/image-upload-tickets.ts): minted, then taken once by its PUT.
+  mintUploadTicket(hash: string, ticket: UploadTicket): Promise<'minted' | 'full'>;
+  takeUploadTicket(hash: string): Promise<UploadTicket | null>;
   // A copy's two halves (plan-content.ts): the source as `copier` may take it (anyone but the owner takes the
   // comments without other people's author ids), and whether it went through the plan's open Community post's link.
   // `copyId` is the plan the copy lands in, whose pictures this plan vouches for until its own report lands
@@ -198,6 +202,8 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     grantImage: (imageId) => room.grantImage(planId, imageId),
     servesImage: (imageId, tabScope) => room.servesImage(planId, imageId, tabScope),
     grantedImages: (imageIds) => room.grantedImages(planId, imageIds),
+    mintUploadTicket: (hash, ticket) => room.mintUploadTicket(planId, hash, ticket),
+    takeUploadTicket: (hash) => room.takeUploadTicket(planId, hash),
     exportCopy: (onlyTabId, copier, copyId) =>
       room.exportCopy(planId, onlyTabId, copier, copyId ?? null),
     importCopy: (copy) => room.importCopy(planId, copy),
@@ -266,6 +272,8 @@ type PlanRoomRpc = {
   grantImage(planId: string, imageId: string): Promise<void>;
   servesImage(planId: string, imageId: string, tabScope: string | null): Promise<boolean>;
   grantedImages(planId: string, imageIds: readonly string[]): Promise<string[]>;
+  mintUploadTicket(planId: string, hash: string, ticket: UploadTicket): Promise<'minted' | 'full'>;
+  takeUploadTicket(planId: string, hash: string): Promise<UploadTicket | null>;
   exportCopy(
     planId: string,
     onlyTabId: string | null,
