@@ -86,7 +86,6 @@ export const labels = defineVerb({
           status: 400,
           code: 'label_refused',
           message: error.message,
-          ...(error.done.length ? { lines: error.done } : {}),
           hint: `list the labels with: liveknowledge labels ${JSON.stringify(input.doc)}`,
         });
       }

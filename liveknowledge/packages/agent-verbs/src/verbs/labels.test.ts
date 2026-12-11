@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { VerbRefusal, type Verb, type VerbContext } from '../define';
 import { contextOf, DOC_A, fakeApi } from '../testing/fake-api';
+import { changeLabels, labelPage, LabelChangeStopped } from '../knowledge/labels';
 import { label, labels } from './labels';
 
 // Labels on the command line (docs/specs/024-agents/knowledgebase-for-agents.md "Labels for agents"): `labels` lists
@@ -97,6 +98,72 @@ describe('labels', () => {
     );
     for (const input of [{ make: 'A', delete: 'B' }, { rename: 'Vegan' }, { recolour: 'Vegan' }])
       await expect(run(labels, ctx, { doc: DOC_A, ...input })).rejects.toBeInstanceOf(VerbRefusal);
+  });
+});
+
+describe('changeLabels and labelPage', () => {
+  it('words a change the api answers without the label, a label on no page or on several, and none to name', async () => {
+    const { ctx } = setup({
+      [`${base}/labels`]: (r) =>
+        r.method === 'POST'
+          ? { labels: LISTED }
+          : { labels: [{ ...LISTED[0]!, pages: 0 }, LISTED[1]] },
+      [`${base}/labels/lbl_dinner`]: () => ({ labels: LISTED }),
+      [`${base}/labels/lbl_veg`]: () => ({ labels: LISTED }),
+    });
+    expect(
+      await changeLabels(ctx.api, DOC_A, [
+        { make: 'Lunch' },
+        { rename: 'Vegan', to: 'Plant' },
+        { recolour: 'Vegan', colour: 'teal' },
+        { delete: 'Dinner' },
+      ]),
+    ).toEqual([
+      'Made "Lunch" ().',
+      'Renamed "Vegan" to "Plant".',
+      '"Vegan" is teal now.',
+      'Deleted "Dinner".',
+    ]);
+    const several = setup({
+      [`${base}/labels`]: () => ({ labels: [{ ...LISTED[0]!, pages: 2 }] }),
+      [`${base}/labels/lbl_dinner`]: () => ({ labels: [] }),
+    });
+    expect(await changeLabels(several.ctx.api, DOC_A, [{ delete: 'Dinner' }])).toEqual([
+      'Deleted "Dinner", taken off 2 pages.',
+    ]);
+    const none = setup({ [`${base}/labels`]: () => ({ labels: [] }) });
+    await expect(changeLabels(none.ctx.api, DOC_A, [{ delete: 'Dinner' }])).rejects.toThrow(
+      'This knowledgebase has no labels.',
+    );
+  });
+
+  it('passes on a failure that is no refusal, from the library and the command', async () => {
+    const { ctx } = setup({
+      [`${base}/labels`]: (r) =>
+        r.method === 'POST' ? new Response('down', { status: 503 }) : { labels: LISTED },
+    });
+    const failed = changeLabels(ctx.api, DOC_A, [{ make: 'Lunch' }]);
+    await expect(failed).rejects.not.toBeInstanceOf(LabelChangeStopped);
+    await expect(failed).rejects.toBeTruthy();
+    await expect(run(labels, ctx, { doc: DOC_A, make: 'Lunch' })).rejects.not.toBeInstanceOf(
+      VerbRefusal,
+    );
+  });
+
+  it('sends only the side of a page edit that names labels', async () => {
+    const { ctx, sent } = setup({
+      [`${base}/pages/soup/labels`]: () => ({
+        page: { id: 'soup', title: 'Soup' },
+        labels: [],
+        made: [],
+      }),
+    });
+    await labelPage(ctx.api, DOC_A, 'soup', { add: [], remove: ['Vegan'] });
+    await labelPage(ctx.api, DOC_A, 'soup', { add: ['Vegan'] });
+    expect(sent).toEqual([
+      `PUT ${base}/pages/soup/labels {"remove":["Vegan"]}`,
+      `PUT ${base}/pages/soup/labels {"add":["Vegan"]}`,
+    ]);
   });
 });
 
