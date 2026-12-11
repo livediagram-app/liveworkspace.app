@@ -161,6 +161,17 @@ export async function apiFetchImageDataUrl(
   return blobToDataUrl(await res.blob());
 }
 
+// The original bytes of one picture as a Blob, read with the caller's own access (Remove Background cuts it out,
+// liveworkspace/docs/specs/011-workbench/remove-background.md). Null on any refusal.
+export async function apiFetchImageBlob(
+  ownerId: string,
+  imageId: string,
+  opts: { documentId?: string; shareCode?: string | null } = {},
+): Promise<Blob | null> {
+  const res = await fetchImage(ownerId, imageId, opts);
+  return res ? res.blob() : null;
+}
+
 // Shared authenticated GET for one image's bytes. Returns the ok Response, or
 // null on any non-ok status (the callers map that to a broken / placeholder
 // state). Native `<img src>` can't send auth headers, so every read goes

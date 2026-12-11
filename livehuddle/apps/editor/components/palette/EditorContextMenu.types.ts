@@ -33,6 +33,10 @@ export type EditorContextMenuProps = {
   // clear the picked image back to a placeholder.
   onOpenImagePicker: (elementId: string) => void;
   onRemoveImage: (elementId: string) => void;
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md): absent
+  // where the picture may not change (a Participant, a Viewer, an embed), so their tile is not drawn.
+  onRemoveBackground?: (elementId: string) => void;
+  onRestoreOriginal?: (elementId: string) => void;
   // A Poster's picture (docs/specs/009-elements/poster.md "Choosing its picture"): the same picker and clear, offered
   // only to an Editor. Absent, a poster's menu has no Picture section.
   onChoosePosterPicture?: (elementId: string) => void;
