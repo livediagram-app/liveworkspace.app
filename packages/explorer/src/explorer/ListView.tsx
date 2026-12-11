@@ -37,7 +37,7 @@ export function ListView({
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
-  const { renamingId, client, epoch, placedEpoch } = useExplorer();
+  const { renamingId, client, epoch, placedEpoch, only } = useExplorer();
   const body = useRef<HTMLUListElement>(null);
   const cascade = useCascade(resetKey);
   const count = folders.length + items.length;
@@ -68,6 +68,7 @@ export function ListView({
     folderIds: shownFolderIds,
     epoch,
     placedEpoch,
+    app: only,
   });
 
   // The item an editor's door came from: loaded and brought into the window, so it is drawn and marked.

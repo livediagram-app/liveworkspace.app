@@ -5,6 +5,7 @@
 // it holds folders, and a muted outline when it holds nothing at all. One part for the Explorer's cards, its list
 // and Details rows and the editors' panel, so they never drift. The counts are the index's (`apps` on the folder
 // previews the cards already ask for), counted for folders the person reaches, so nothing hints at what they can't open.
+// Narrowed to one app (the header's Which apps, Work Tracker 1681), only that app's count and logo show.
 
 import { useMemo } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
@@ -36,17 +37,18 @@ export type FolderInsideCounts = {
   empty: boolean | null;
 };
 
-/** What a folder holds, from its preview and its subfolders. */
+/** What a folder holds, from its preview and its subfolders; `only` the app the lists are narrowed to, if any. */
 export function folderInside(
   preview: FolderPreview | undefined,
   folders: number,
   host: App,
+  only: App | null = null,
 ): FolderInsideCounts {
   if (!preview)
     return { apps: [], items: 0, folders, capped: false, empty: folders ? false : null };
   const apps: [App, number][] = preview.apps
     ? (Object.entries(preview.apps) as [App, number][])
-        .filter(([, n]) => n > 0)
+        .filter(([a, n]) => n > 0 && (!only || a === only))
         .sort(
           ([a, n], [b, m]) =>
             Number(b === host) - Number(a === host) || m - n || APPS.indexOf(a) - APPS.indexOf(b),
@@ -65,9 +67,9 @@ export function folderInside(
 
 /** What this folder holds, its subfolders from the folders already loaded, the host's logo first. */
 export function useFolderInside(folder: Folder, preview: FolderPreview | undefined) {
-  const { folders, app } = useExplorer();
+  const { folders, app, only } = useExplorer();
   const sub = folders.childrenOf(folder.id, folder.teamId).length;
-  return useMemo(() => folderInside(preview, sub, app), [preview, sub, app]);
+  return useMemo(() => folderInside(preview, sub, app, only), [preview, sub, app, only]);
 }
 
 /** "3 canvases, 1 document and 2 folders"; "at least …" once the count reaches the cap; "Empty". */

@@ -75,6 +75,25 @@ describe('folderInside', () => {
     expect(folderInside(preview(undefined, 0), 0, 'liveplanner').empty).toBe(true);
   });
 
+  it("narrowed to one app, counts and badges only that app's items (Work Tracker 1681)", () => {
+    const inside = folderInside(
+      preview({ liveplanner: 1, livediagram: 1, livedocuments: 1 }),
+      0,
+      'liveplanner',
+      'liveplanner',
+    );
+    expect(inside.apps).toEqual([['liveplanner', 1]]);
+    expect(inside.items).toBe(1);
+    expect(inside.empty).toBe(false);
+    // None of the app's items and no folder: Empty for this app.
+    expect(folderInside(preview({ livediagram: 2 }), 0, 'liveplanner', 'liveplanner').empty).toBe(
+      true,
+    );
+    expect(folderInside(preview({ livediagram: 2 }), 1, 'liveplanner', 'liveplanner').empty).toBe(
+      false,
+    );
+  });
+
   it('marks a count at the cap', () => {
     expect(folderInside(preview({ livediagram: 1000 }), 0, 'liveplanner').capped).toBe(true);
   });
@@ -229,6 +248,87 @@ describe('on the Explorer and its panel', () => {
     ).toBeTruthy();
     expect(document.querySelector('[data-folder-card="bare"] [data-folder-empty]')).toBeTruthy();
     expect(document.querySelector('[data-folder-card="bare"] [data-folder-apps]')).toBeNull();
+  });
+
+  // A folder holding 1 plan and 2 other files read 3 on This App (Work Tracker 1681).
+  it("narrows a folder's count, mosaic and badges with the header's switch, and back", async () => {
+    const index = createFakeIndex({
+      folders: [folder('mix')],
+      items: [
+        makeItem(1, { folderId: 'mix' }),
+        makeItem(2, { folderId: 'mix', app: 'livediagram', kind: 'canvas' }),
+        makeItem(3, { folderId: 'mix', app: 'livedocuments', kind: 'document' }),
+      ],
+    });
+    render(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+      />,
+    );
+    const card = () => document.querySelector('[data-folder-card="mix"]')!;
+    const count = () => card().querySelector('[data-folder-count] .sr-only')?.textContent;
+    const badges = () =>
+      card().querySelector('[data-folder-apps]')?.getAttribute('data-folder-apps');
+    const tiles = () => card().querySelectorAll('[data-folder-mosaic] > span').length;
+    const lastPreviews = () =>
+      index.calls.filter((c) => c.method === 'folderPreviews').at(-1)!.args[1];
+    await waitFor(() => expect(count()).toBe('3 files'));
+    expect(badges()).toBe('liveplanner livediagram livedocuments');
+    expect(tiles()).toBe(3);
+    expect(lastPreviews()).toEqual({});
+
+    const which = screen.getByRole('group', { name: 'Which apps' });
+    fireEvent.click(within(which).getByRole('button', { name: 'liveplanner' }));
+    await waitFor(() => expect(count()).toBe('1 plan'));
+    expect(badges()).toBe('liveplanner');
+    expect(tiles()).toBe(1);
+    // The same one request for the cards shown, asking for the app's.
+    expect(lastPreviews()).toEqual({ app: 'liveplanner' });
+
+    fireEvent.click(within(which).getByRole('button', { name: 'All Apps' }));
+    await waitFor(() => expect(count()).toBe('3 files'));
+    expect(badges()).toBe('liveplanner livediagram livedocuments');
+    expect(index.calls.filter((c) => c.method === 'folderPreviews')).toHaveLength(3);
+  });
+
+  it('narrows the Details Size cell too', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
+    const index = createFakeIndex({
+      folders: [folder('mix')],
+      items: [
+        makeItem(1, { folderId: 'mix' }),
+        makeItem(2, { folderId: 'mix', app: 'livediagram', kind: 'canvas' }),
+      ],
+    });
+    render(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+      />,
+    );
+    const held = () =>
+      document.querySelector('[data-folder-row="mix"] [data-folder-held]')?.textContent;
+    await waitFor(() => expect(held()).toMatch(/^2 /));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Which apps' })).getByRole('button', {
+        name: 'liveplanner',
+      }),
+    );
+    await waitFor(() => expect(held()).toBe('1 plan'));
+    expect(
+      document
+        .querySelector('[data-folder-row="mix"] [data-folder-apps]')!
+        .getAttribute('data-folder-apps'),
+    ).toBe('liveplanner');
   });
 
   it('shows the same on the Details rows', async () => {

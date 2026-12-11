@@ -4,11 +4,14 @@
 // the mosaic and how many they hold. One request for up to FOLDER_PREVIEW_IDS_MAX folders, asked only for folders
 // not already answered, so revealing another batch of cards asks only for the new ones, across every app. A change
 // that re-reads the lists (the epoch) starts again; an item changing place reads them again, keeping what shows. Without an answer (loading, or refused) a card shows its folder
-// glyph, as it would with no previews at all.
+// glyph, as it would with no previews at all. Narrowed to one app (the header's Which apps, Work Tracker 1681) it asks
+// for that app's (`app=`): the count and the newest items are the app's, while `apps` still spans every app, so a
+// change of side starts again, as a re-read of the lists does.
 
 import { useEffect, useMemo, useState } from 'react';
 import {
   FOLDER_PREVIEW_IDS_MAX,
+  type App,
   type FolderPreview,
   type IndexClient,
 } from '@liveworkspace/index-client';
@@ -22,6 +25,7 @@ export function useFolderPreviews({
   folderIds,
   epoch,
   placedEpoch = 0,
+  app = null,
 }: {
   client: IndexClient;
   folderIds: readonly string[];
@@ -29,13 +33,17 @@ export function useFolderPreviews({
   epoch: number;
   // An item changed place: the cards keep what they show while it is read again.
   placedEpoch?: number;
+  // The one app the lists are narrowed to, or null for every app's.
+  app?: App | null;
 }): FolderPreviews {
+  // What the answers hold: a re-read of the lists, or the other side of Which apps, starts again from nothing.
+  const scope = `${epoch}:${app ?? ''}`;
   const [answered, setAnswered] = useState<{
-    scope: number;
+    scope: string;
     map: Map<string, FolderPreview>;
     fresh: Map<string, number>;
-  }>({ scope: epoch, map: new Map(), fresh: new Map() });
-  const same = answered.scope === epoch;
+  }>({ scope, map: new Map(), fresh: new Map() });
+  const same = answered.scope === scope;
   // A stable key for the ids not answered since the last change of place, so a re-render asks nothing.
   const missingKey = folderIds
     .filter((id) => !same || answered.fresh.get(id) !== placedEpoch)
@@ -48,11 +56,11 @@ export function useFolderPreviews({
     for (let i = 0; i < missing.length; i += FOLDER_PREVIEW_IDS_MAX) {
       const ids = missing.slice(i, i + FOLDER_PREVIEW_IDS_MAX);
       client
-        .folderPreviews(ids, {}, { signal: controller.signal })
+        .folderPreviews(ids, app ? { app } : {}, { signal: controller.signal })
         .then(({ previews }) => {
           if (controller.signal.aborted) return;
           setAnswered((prev) => {
-            const keep = prev.scope === epoch;
+            const keep = prev.scope === scope;
             const map = new Map(keep ? prev.map : []);
             const fresh = new Map(keep ? prev.fresh : []);
             // A folder out of reach is answered as empty, so it is never asked for again.
@@ -61,7 +69,7 @@ export function useFolderPreviews({
               fresh.set(id, placedEpoch);
             }
             for (const p of previews) map.set(p.folderId, p);
-            return { scope: epoch, map, fresh };
+            return { scope, map, fresh };
           });
         })
         .catch(() => {
@@ -69,7 +77,7 @@ export function useFolderPreviews({
         });
     }
     return () => controller.abort();
-  }, [client, epoch, placedEpoch, missingKey]);
+  }, [client, scope, app, placedEpoch, missingKey]);
 
   return useMemo(() => (same ? answered.map : NONE), [same, answered.map]);
 }

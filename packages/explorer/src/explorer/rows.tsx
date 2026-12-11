@@ -28,7 +28,7 @@ import { FolderMenu, ItemMenu } from './menus';
 import { useExtras } from './extras';
 import { usePersonName } from '../data/usePeople';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
-import { FILE_WORDS, folderCountLabel } from '../words';
+import { folderCountLabel } from '../words';
 import { SIDEBAR_LABELS } from '../views';
 
 // Every list row is this tall, so a long list can be windowed by arithmetic.
@@ -226,8 +226,8 @@ export function useFolderBits(folder: Folder) {
 
 /**
  * A folder's count pill: its subfolders and items together, as liveplanner's rows and cards counted them, read out
- * (and shown on hover) as "2 folders · 5 files". Until the previews answer it counts the subfolders alone. It says
- * "files" even while the lists are narrowed to one app: the previews count every app's items inside.
+ * (and shown on hover) as "2 folders · 5 files". Until the previews answer it counts the subfolders alone. Narrowed to
+ * one app the previews count that app's items alone, so it says the app's kind ("1 plan", Work Tracker 1681).
  */
 export function FolderCount({
   subfolders,
@@ -238,9 +238,10 @@ export function FolderCount({
   items: number | undefined;
   className?: string;
 }) {
+  const { words } = useExplorer();
   const count = subfolders + (items ?? 0);
   if (count === 0) return null;
-  const label = folderCountLabel(subfolders, items, FILE_WORDS);
+  const label = folderCountLabel(subfolders, items, words);
   return (
     <Tooltip label={label}>
       <span data-folder-count className={`inline-flex shrink-0 ${className ?? ''}`}>

@@ -39,7 +39,7 @@ export function CardView({
   // A new list starts again from the first batch.
   resetKey: string;
 }) {
-  const { renamingId, client, epoch, placedEpoch } = useExplorer();
+  const { renamingId, client, epoch, placedEpoch, only } = useExplorer();
   const cascade = useCascade(resetKey);
   const [shown, setShown] = useState({ key: resetKey, count: CARD_BATCH });
   const limit = shown.key === resetKey ? shown.count : CARD_BATCH;
@@ -85,6 +85,7 @@ export function CardView({
     folderIds: shownFolderIds,
     epoch,
     placedEpoch,
+    app: only,
   });
 
   // The folders draw whole; the item cards revealed so far are windowed to the rows on screen.
