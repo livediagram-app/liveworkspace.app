@@ -34,7 +34,7 @@ import { cleanMapPatch, type MapPatch } from '@/hooks/canvas/useMapSetters';
 import { MapSearchField, matchCountries, matchPlaces } from '@/components/dialogs/MapSearchField';
 import { MapPinRows } from '@/components/dialogs/MapPinRows';
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
-import { mapHeroArt } from '@/components/dialogs/MapHeroArt';
+import { mapHeroArt } from '@liveworkspace/ui/dialog-hero-art/map';
 
 type Mode = 'countries' | 'pins';
 const MODES: readonly { id: Mode; label: string }[] = [

@@ -95,6 +95,24 @@ const type = (value: string) => {
   fireEvent.input(field);
 };
 
+describe('the header', () => {
+  it('wears the hero header with its own art, the body scrolling under it at one height', async () => {
+    await open();
+    const dialog = screen.getByRole('dialog', { name: 'AI Settings' });
+    const hero = dialog.querySelector('[data-dialog-hero="ai-settings"]');
+    expect(hero).toBeTruthy();
+    expect(within(hero as HTMLElement).getByRole('heading', { level: 2 }).textContent).toBe(
+      'AI Settings',
+    );
+    expect(hero!.querySelector('[data-ai-settings-hero]')).toBeTruthy();
+    expect(within(hero as HTMLElement).getByRole('button', { name: 'Close' })).toBeTruthy();
+    const body = dialog.querySelector('[data-ai-settings]')!;
+    expect(body.className).toMatch(/\boverflow-y-auto\b/);
+    expect(body.className).toMatch(/\bmin-h-0\b/);
+    expect(body.className).toMatch(/\bflex-1\b/);
+  });
+});
+
 describe('the key state', () => {
   it('says No Key Yet, then the ending once one is saved', async () => {
     await open();

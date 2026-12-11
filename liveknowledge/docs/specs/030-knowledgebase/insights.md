@@ -420,7 +420,7 @@ tiles the Verified bar, the sparkline and the agents' bar.
   page, its title and when it was last edited, a chevron, opening the page.
 - **Required Reading** ([Required Reading](required-reading.md)): each page asked to be read, least read first, with
   how many have.
-- **What an Agent Sees:** the dark sample card, under Always in Context.
+- **What an Agent Sees:** the sample card, under Always in Context.
 - Each column is its own stack, so a card's height in one never moves a card in the other, and the first card heads
   its column on a whole pixel (CSS columns put it half a pixel off, and its glyph with it). Nothing scrolls sideways
   at any width.
@@ -469,7 +469,8 @@ tiles the Verified bar, the sparkline and the agents' bar.
   this week. They can be reminded again on 25 Nov."); a request that fails outright is said above the cards.
 - **Always in Context's meter** reads "4,410 of 8,000 tokens"; **Add a Page** opens a page picker. A page that would
   pass the budget is refused in the route's own words.
-- **What an Agent Sees:** a dark card with a short sample of how one search result reads to an agent, built from a
+- **What an Agent Sees:** a card in the page's theme like every section (light in light, dark in dark, switching
+  with the theme; Work Tracker 1696), its sample in a monospace well, with a short sample of how one search result reads to an agent, built from a
   real passage of this knowledgebase when the read holds one. It shows the trust line and the page's Health Score
   ("health: 87 (healthy)"), as every result an agent gets carries both (owner 2026-11-22).
 - A knowledgebase kept Offline shows one empty state for the whole view and reads nothing.

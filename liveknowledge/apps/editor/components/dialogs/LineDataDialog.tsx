@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { Button, CloseIcon, DialogCloseButton, DialogHeader, PlusIcon } from '@liveknowledge/ui';
+import { useId, useRef, useState } from 'react';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { lineDataHeroArt } from '@liveworkspace/ui/dialog-hero-art/line-data';
+import { Button, CloseIcon, PlusIcon } from '@liveknowledge/ui';
 import type { LineSeries } from '@liveknowledge/document';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
@@ -25,6 +27,7 @@ export function LineDataDialog({
   onCommit: (categories: string[], series: LineSeries[]) => void;
   onClose: () => void;
 }) {
+  const titleId = useId();
   // Seeded once on mount; the dialog owns the draft while open (re-seeding on
   // every external commit would fight the user's typing).
   const [cats, setCats] = useState<string[]>(categories);
@@ -64,14 +67,16 @@ export function LineDataDialog({
   };
 
   return (
-    <Dialog open onClose={close} ariaLabel="Edit chart data" size="xl" className="max-h-[90vh]">
-      <DialogHeader
+    <Dialog open onClose={close} titleId={titleId} size="xl" className="max-h-[90vh]">
+      {/* The dialog hero header (dialog-hero-header.md): a line chart, the front series' peak ringed. */}
+      <HeroDialogHeader
+        art={lineDataHeroArt}
+        titleId={titleId}
         title="Chart Data"
         subtitle="A row per category, a column per series. Or import a CSV (header = series names, first column = categories)."
-      >
-        <HelpArticleLink article="dataElements" size="md" />
-        <DialogCloseButton onClick={close} />
-      </DialogHeader>
+        actions={<HelpArticleLink article="dataElements" size="md" />}
+        onClose={close}
+      />
 
       <div className="flex items-center gap-2 px-6 pt-4">
         <label className={`${addBtn} cursor-pointer`}>
