@@ -169,7 +169,10 @@ export function AvatarPalette(props: AvatarPaletteProps) {
   // Too wide for the room between the menu box and the corner card even without its names (a tablet, a narrow
   // window), the strip ran under the corner card and hid React and Say. Then it stands in that gap and its look and
   // actions swipe as a phone's do, Say and the toggle staying put, until the gap could take the whole strip again.
-  const [railed, setRailed] = useState(false);
+  // Never on a phone, whose strip swipes beside the menu card already: a railed state left from a wider first measure
+  // squeezed the phone's strip into the tablet's gap, its look and actions gone and Say spilling off its card.
+  const [railedWide, setRailed] = useState(false);
+  const railed = railedWide && !swipe;
   // The card is drawn afresh as the strip gives way (CardWidth), so the crowding measures the new one.
   const crowding = useStripCrowding(cardRef, leading == null, railed);
   const [railRight, setRailRight] = useState(0);
