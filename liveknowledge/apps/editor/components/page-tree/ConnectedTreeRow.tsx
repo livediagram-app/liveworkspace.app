@@ -20,6 +20,7 @@ import {
   ROW_BUTTON,
   ROW_CONTROLS_HIDDEN,
   ROW_CONTROLS_SHOWN,
+  ROW_CONTROLS_WIDTH,
   ROW_ICON_SLOT,
   ROW_REST,
   ROW_TOUCH_BUTTON,
@@ -157,7 +158,7 @@ function ConnectedTreeRowView({
       <span
         data-row-controls
         // With a mouse, shown on hover or focus as a page's are (ROW_CONTROLS_HIDDEN); always on touch.
-        className={`${menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? 'w-11' : 'w-[50px]'}`}
+        className={`${menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? 'w-11' : ROW_CONTROLS_WIDTH}`}
       >
         {cards && !touch ? (
           <HoverCard

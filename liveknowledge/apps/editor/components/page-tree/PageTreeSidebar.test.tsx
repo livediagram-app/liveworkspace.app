@@ -21,6 +21,9 @@ import { SLIDE_MS } from '@/lib/ui/use-slide-out';
 import { PAGE_TREE_RAIL_WIDTH, PAGE_TREE_TOUCH_ROW, PAGE_TREE_WIDTH } from './page-tree-view';
 import { PAGE_TREE_WIDTH_KEY } from './page-tree-width';
 import { resetSidebarWidthStores } from '@liveworkspace/workbench/hooks/ui/useSidebarWidth';
+import type { ForYou } from '@/components/sidebar-views/useForYou';
+import type { SidebarViews } from '@/components/sidebar-views/useSidebarViews';
+import type { PagesQuick } from './usePageTreeModel';
 
 const TABS = [
   { id: 'a', name: 'Start Here' },
@@ -272,6 +275,70 @@ describe('PageTreeSidebar', () => {
       rerender(<PageTreeSidebar {...p} collapsed joined={false} />);
       expect(screen.queryByRole('button', { name: 'New Page' }) !== null).toBe(may);
     });
+  });
+});
+
+// docs/specs/030-knowledgebase/sidebar-views.md "The switch" and "Pages" (Work Tracker 1692): Pages first; under the
+// switch no Pages heading, the quick filters (Due, Waiting) leading the row instead.
+describe('the views’ switch over the tree', () => {
+  const views = (over: Partial<SidebarViews> = {}): SidebarViews => ({
+    views: ['pages', 'for-you', 'recent'],
+    view: 'pages',
+    setView: vi.fn(),
+    forYou: { count: 0 } as unknown as ForYou,
+    ...over,
+  });
+  const quick = (counts = { due: 2, waiting: 0 }): PagesQuick => ({
+    filter: 'all',
+    counts,
+    onFilter: vi.fn(),
+  });
+  const heading = () => screen.queryByText('Pages', { selector: 'p' });
+
+  it('leads with Pages, and has no Pages heading under it, the quick filters in its place', () => {
+    render(<PageTreeSidebar {...props({ views: views(), quick: quick() })} />);
+    const tabs = within(screen.getByRole('tablist', { name: 'Sidebar view' }))
+      .getAllByRole('tab')
+      .map((t) => t.textContent);
+    expect(tabs).toEqual(['Pages', 'For You', 'Recent']);
+    expect(heading()).toBeNull();
+    const chips = screen.getByRole('group', { name: 'Show pages' });
+    expect(
+      within(chips)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Due2']);
+    // The tree keeps a little room under the switch.
+    const area = document.querySelector<HTMLElement>('[data-page-tree-scroll]')!;
+    expect(area.className.split(' ')).toContain('pt-1.5');
+  });
+
+  it('with no quick filter to show, draws nothing between the switch and the tree', () => {
+    render(
+      <PageTreeSidebar {...props({ views: views(), quick: quick({ due: 0, waiting: 0 }) })} />,
+    );
+    expect(heading()).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Show pages' })).toBeNull();
+  });
+
+  it('keeps the Pages heading where there is no switch, the quick filters under it', () => {
+    render(<PageTreeSidebar {...props({ quick: quick() })} />);
+    expect(heading()).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Show pages' })).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('in the phone sheet too: Pages first, no heading under the switch', () => {
+    render(<PageTreeSheet {...props({ views: views(), quick: quick() })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
+    const sheet = screen.getByRole('dialog', { name: 'Pages' });
+    expect(within(sheet).getAllByRole('tab')[0]!.textContent).toBe('Pages');
+    expect(within(sheet).queryByText('Pages', { selector: 'p' })).toBeNull();
+    expect(within(sheet).getByRole('group', { name: 'Show pages' })).toBeTruthy();
+    cleanup();
+    render(<PageTreeSheet {...props({ quick: quick() })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
+    expect(screen.getByText('Pages', { selector: 'p' })).toBeTruthy();
   });
 });
 
