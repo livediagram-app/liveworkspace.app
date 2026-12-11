@@ -33,6 +33,8 @@ export type StripSnapshot = {
   radius: number;
   hold?: HTMLElement;
   zoom?: number;
+  // The pointer was on the toggle as it was pressed: the incoming strip then keeps the toggle where it was (holdPlace).
+  onToggle?: boolean;
 };
 
 const CARD = '[data-tour-id="palette"]';
@@ -94,7 +96,8 @@ export function captureStrip(scope: ParentNode | null | undefined): StripSnapsho
       if (n instanceof HTMLElement) n.style.visibility = 'hidden';
   }
   const radius = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
-  return { box, ghost, radius, hold, zoom: zoomOf(card) };
+  const onToggle = toggle?.matches(':hover') ?? false;
+  return { box, ghost, radius, hold, zoom: zoomOf(card), onToggle };
 }
 
 // The outgoing strip held still where it stood (fixed to the viewport, at its own zoom), unseen by assistive tech and
@@ -146,6 +149,7 @@ export function playStripMorph(
   // SETTLE_FRAMES_MAX), and the morph starts there.
   const shown = card.style.getPropertyValue('opacity');
   let unhold = () => {};
+  let unplace = () => {};
   const reveal = () => {
     unhold();
     card.style.setProperty('opacity', shown);
@@ -159,6 +163,7 @@ export function playStripMorph(
         return;
       }
       reveal();
+      if (from.onToggle) unplace = holdPlace(card, root, from.box);
       stop = startMorph(card, root, from, to);
     });
   };
@@ -177,8 +182,68 @@ export function playStripMorph(
     cancelAnimationFrame(frame);
     reveal();
     stop?.();
+    unplace();
   };
 }
+
+// The toggle stays under the pointer (toolbar-layout.md "The toggle holds its place"). Pressed with the pointer, the
+// incoming strip starts where the outgoing one started, so the toggle does not move, even where the two strips differ
+// in width and so in their centred place (55 px at 1800 px wide). It stays there, a `translate` on the card, while
+// the pointer is on the strip or one of its popovers is open; once the pointer is elsewhere it glides to its centred
+// place on the morph's timing. Kept inside the root's room (between the menu card and the corner card). Answers an
+// instant drop, for the next switch, a resize or an unmount.
+export function holdPlace(card: HTMLElement, root: HTMLElement, from: Box): () => void {
+  const at = card.getBoundingClientRect();
+  const zoom = zoomOf(card);
+  const room = root.getBoundingClientRect();
+  const pad = getComputedStyle(root);
+  const min = room.left + (parseFloat(pad.paddingLeft) || 0) * zoom;
+  const max = room.right - (parseFloat(pad.paddingRight) || 0) * zoom - at.width;
+  if (max < min) return () => {};
+  const dx = (Math.min(Math.max(from.left, min), max) - at.left) / zoom;
+  if (Math.abs(dx) < 0.5) return () => {};
+  card.style.setProperty('translate', `${dx}px`);
+  let pointerIn = true;
+  let done = false;
+  const drop = () => {
+    if (done) return;
+    done = true;
+    document.removeEventListener('pointermove', onMove, true);
+    document.removeEventListener('pointerout', onOut, true);
+    window.removeEventListener('resize', drop);
+    observer.disconnect();
+    card.style.removeProperty('translate');
+  };
+  const glide = () => {
+    if (done || pointerIn || root.hasAttribute(POPOVER_OPEN)) return;
+    drop();
+    if (prefersReducedMotion()) return;
+    card.animate([{ translate: `${dx}px` }, { translate: '0px' }], {
+      duration: STRIP_MORPH_MS,
+      easing: STRIP_MORPH_EASE,
+    });
+  };
+  // Captured on the document, as the strip's own handlers stop a press from reaching the canvas.
+  const onMove = (e: PointerEvent) => {
+    pointerIn = e.target instanceof Node && root.contains(e.target);
+    glide();
+  };
+  // The pointer leaving the window, or a finger lifting.
+  const onOut = (e: PointerEvent) => {
+    if (e.relatedTarget) return;
+    pointerIn = false;
+    glide();
+  };
+  const observer = new MutationObserver(glide);
+  observer.observe(root, { attributes: true, attributeFilter: [POPOVER_OPEN] });
+  document.addEventListener('pointermove', onMove, true);
+  document.addEventListener('pointerout', onOut, true);
+  window.addEventListener('resize', drop);
+  return drop;
+}
+
+// Set on the strip's root while one of its popovers is open (stripRootLayout).
+const POPOVER_OPEN = 'data-strip-popover';
 
 // The most frames the incoming strip is held unseen while its place settles (about 160 ms at 60 Hz).
 const SETTLE_FRAMES_MAX = 10;

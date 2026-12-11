@@ -138,8 +138,10 @@ export function stripRootLayout({
   between?: { clear: number; clearRight: number } | undefined;
   popoverOpen: boolean;
   hidden?: boolean | undefined;
-}): { style: CSSProperties; className: string } {
+}): { style: CSSProperties; className: string; 'data-strip-popover': '' | undefined } {
   return {
+    // Read by the Edit | Walk switch's held place (strip-morph-dom holdPlace), which waits for a popover to close.
+    'data-strip-popover': popoverOpen ? '' : undefined,
     style: {
       ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
       ...(between

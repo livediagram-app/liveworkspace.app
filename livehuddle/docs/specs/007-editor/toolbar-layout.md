@@ -64,6 +64,18 @@ walk is jarring, no animation to soften the transition and size change on the pa
 - **The toggle stays the toggle.** The Edit | Walk toggle (no divider after it; its pill sets it apart) does not fade or re-enter: it rides
   the bar's start edge (on a phone that edge does not move, so it holds still), and the brand pill glides from the
   side that was on to the side now on.
+- **The toggle holds its place.** The two strips are rarely the same width, so each centred starts at its own x (55 px
+  apart at 1800 px wide), and the toggle riding the bar's start edge moved out from under the pointer that pressed it:
+  the pointer then rested on the other side, its hover card showing, and a quick second press went back. Pressed with
+  the pointer, the incoming strip instead starts where the outgoing one started, so the bar grows or shrinks on its
+  far side and the toggle stays put (on a phone, and wherever the strips meet the same edge, that is where it lands
+  anyway). It stays there while the pointer is on the strip or one of its popovers is open; once the pointer is
+  elsewhere (or a finger lifts) it glides to its centred place on the morph's timing (instantly under reduced
+  motion). Kept within its room between the menu card and the corner card; a resize or the next switch drops it at
+  once. A switch by key (`W`, `E`, `V`, Escape) or from Search has no pointer on the toggle and lands centred
+  (`holdPlace` in `strip-morph-dom.ts`; the UI quality bar's "nothing shifts under the pointer"). Turned down:
+  reserving the wider strip's width for both (an empty run at the narrower strip's end) and holding only the hover
+  card (the toggle still slid away from the pointer).
 - **It starts where the strip lands.** The incoming strip settles its place a frame or two after its size (it
   measures its room between the menu card and the top-right corner card, and may shift). Until its left edge holds
   still for a frame (at most ten frames), it waits unseen behind a still copy of the outgoing strip, and the morph

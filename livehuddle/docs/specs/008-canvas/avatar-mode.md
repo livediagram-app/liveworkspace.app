@@ -82,7 +82,8 @@ replaced both the Selection Mode picker and the bottom-right cluster's Walk butt
 - **Switching morphs the strip.** Pressing the other side swaps the strips as one bar resizing: its width eases from
   one strip's to the other's while the contents crossfade inside it, the incoming ones from that side of the toggle
   (the avatar palette's from the right on Walk, the building strip's from the left on Edit), the toggle riding the
-  bar's edge and its pill gliding, as [Toolbar layout](../007-editor/toolbar-layout.md#switching-morphs-the-strip)
+  bar's edge and its pill gliding (pressed with the pointer, the toggle holds its place under it until the pointer
+  moves off the strip, so a second press never lands on the other side by surprise), as [Toolbar layout](../007-editor/toolbar-layout.md#switching-morphs-the-strip)
   gives it. A board that opens walking or building simply appears.
 - **Edit frames the whole tab.** Switching from Walk to Edit (the toggle, `E`, `V`, Escape, Search's Edit, a mode
   button: any way out) glides the view out to the whole tab, the same fit as the Fit command, in the strip's 240 ms

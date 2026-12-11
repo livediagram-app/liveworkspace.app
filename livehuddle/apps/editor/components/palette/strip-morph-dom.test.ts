@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { captureStrip, playStripMorph, visibleStripCard } from './strip-morph-dom';
+import { captureStrip, holdPlace, playStripMorph, visibleStripCard } from './strip-morph-dom';
 
 // docs/specs/007-editor/toolbar-layout.md "Switching morphs the strip": the outgoing strip is read once, the
 // incoming one once, and the morph plays on a bar behind the card, its contents crossfading, the toggle riding the
@@ -409,5 +409,66 @@ describe('quick and interrupted switches', () => {
     expect(avatar.card.style.opacity).toBe('');
     expect(leftovers()).toEqual(clean);
     stop();
+  });
+});
+
+// toolbar-layout.md "The toggle holds its place": pressed with the pointer, the incoming strip starts where the old
+// one did, and glides to its centred place once the pointer is off the strip and no popover of it is open.
+describe('holdPlace', () => {
+  const from = { left: 300, top: 12, width: 400, height: 44 };
+  const move = (target: EventTarget) => {
+    const e = new Event('pointermove', { bubbles: true });
+    target.dispatchEvent(e);
+  };
+
+  it('starts the incoming strip where the outgoing one started, so the toggle stays put', () => {
+    const { card } = strip({ shown: true, box: { left: 250, top: 12, width: 500, height: 44 } });
+    holdPlace(card, card.parentElement!, from);
+    expect(card.style.getPropertyValue('translate')).toBe('50px');
+  });
+
+  it('holds while the pointer is on the strip, then glides home once it is elsewhere', () => {
+    const { card, a } = strip({ shown: true, box: { left: 250, top: 12, width: 500, height: 44 } });
+    holdPlace(card, card.parentElement!, from);
+    move(a);
+    expect(card.style.getPropertyValue('translate')).toBe('50px');
+    move(document.body);
+    expect(card.style.getPropertyValue('translate')).toBe('');
+    const glide = animations.find((x) => x.el === card)!;
+    expect(glide.keyframes).toEqual([{ translate: '50px' }, { translate: '0px' }]);
+  });
+
+  it('waits for an open popover to close before gliding', async () => {
+    const { card, root } = strip({
+      shown: true,
+      box: { left: 250, top: 12, width: 500, height: 44 },
+    });
+    root.setAttribute('data-strip-popover', '');
+    holdPlace(card, root, from);
+    move(document.body);
+    expect(card.style.getPropertyValue('translate')).toBe('50px');
+    root.removeAttribute('data-strip-popover');
+    await Promise.resolve();
+    expect(card.style.getPropertyValue('translate')).toBe('');
+  });
+
+  it('stays inside its room, between the menu card and the corner card', () => {
+    const { card, root } = strip({
+      shown: true,
+      box: { left: 250, top: 12, width: 500, height: 44 },
+    });
+    root.style.paddingLeft = '280px';
+    holdPlace(card, root, { ...from, left: 200 });
+    expect(card.style.getPropertyValue('translate')).toBe('30px');
+  });
+
+  it('holds nothing where the strip already starts there, and drops at once when asked', () => {
+    const { card } = strip({ shown: true, box: { left: 300, top: 12, width: 500, height: 44 } });
+    expect(holdPlace(card, card.parentElement!, from)).toBeTypeOf('function');
+    expect(card.style.getPropertyValue('translate')).toBe('');
+    const other = strip({ shown: true, box: { left: 250, top: 12, width: 500, height: 44 } });
+    const drop = holdPlace(other.card, other.root, from);
+    drop();
+    expect(other.card.style.getPropertyValue('translate')).toBe('');
   });
 });
