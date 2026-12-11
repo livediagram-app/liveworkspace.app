@@ -7,7 +7,7 @@
 // heard. An answer that needs no frame (no access, gone) is kept until the item changes or Try Again. A host that keeps
 // a tab asks the frame to open on it (`tabId`), and hears which tab the frame shows (`<app>:ready` and `<app>:tab`,
 // live-embeds.md "Which tab").
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { isLiveTab, type LiveItem, type LiveTab } from '@liveworkspace/element-model/live-item';
 import { liveEmbedOrigin } from './live-embed-target';
 import { requestLiveEmbedTicket, type LiveEmbedTicket } from './live-embed-ticket';
@@ -134,8 +134,10 @@ export function useLiveEmbedFrame({
     };
   }, [item, key, attempt, active, outcome, frameLayout, tabsFixed]);
 
-  // The frame's messages, from its own window at the item app's origin only.
-  useEffect(() => {
+  // The frame's messages, from its own window at the item app's origin only. Heard from the commit that puts the frame
+  // in the page (a layout effect, not a passive one, which runs a task later): a hello said before then would be lost,
+  // and the frame never acknowledged, never themed, never ready.
+  useLayoutEffect(() => {
     if (!item || !framed) return;
     const origin = liveEmbedOrigin(item.app, window.location.host);
     const prefix = `${item.app}:`;

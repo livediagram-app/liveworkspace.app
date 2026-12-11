@@ -46,6 +46,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  document.documentElement.classList.remove('dark');
   act(() => wallScreenHost.set(null));
   host.remove();
   vi.restoreAllMocks();
@@ -141,7 +142,6 @@ describe('a Plan Board on its 3D wall', () => {
       );
     });
     expect(posted).toContainEqual({ type: 'liveplanner:theme', v: 1, colourScheme: 'light' });
-    document.documentElement.classList.remove('dark');
   });
 
   it('shows the still and Locked Plan to a viewer without access, never the plan', async () => {
