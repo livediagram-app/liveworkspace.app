@@ -19,7 +19,12 @@ import {
   type Page,
   type Tab,
 } from '@livedesign/design';
-import { besideSideInsets, computeFitBelow } from '@liveworkspace/workbench/lib/viewport';
+import {
+  besideSideInsets,
+  computeFitBelow,
+  fitBandPadding,
+  FIT_TO_SCREEN_PADDING,
+} from '@liveworkspace/workbench/lib/viewport';
 import {
   clearOfQuickStyleLane,
   quickStyleLaneEdge,
@@ -50,6 +55,17 @@ export {
 
 // The most a wireframe page's fit zooms in (a watch's face fills the screen at about this).
 const WIREFRAME_FIT_MAX_ZOOM = 2.5;
+
+// The room a page keeps above it for its title bar (the 34 px card and its gap, PageTitleBar), px.
+const TITLE_BAR_ROOM = 44;
+
+// The margins a framed page keeps (docs/specs/007-editor/pages-mode.md "A page's label zooms to it"): the full
+// margin all round, but a short band (a phone on its side) keeps a tenth of its height below the page and only the
+// title bar's room above it, so the page is drawn as large as the band allows.
+function bandPadding(band: number) {
+  const margin = fitBandPadding(band, FIT_TO_SCREEN_PADDING);
+  return { x: FIT_TO_SCREEN_PADDING, top: Math.max(margin, TITLE_BAR_ROOM), bottom: margin };
+}
 
 // What shows of the canvas: below the Toolbar strip, beside the Contents panel wherever it sits
 // (docs/specs/007-editor/pages-mode.md "Contents"), above the bottom cluster, and the Quick Style lane's edge.
@@ -90,6 +106,7 @@ const KIT: PagesModeKit<Tab, Page, LaidOutPage, ReturnType<typeof measure>> = {
           // A wireframe page is a device at its real size (a watch is 198 px wide): its fit may
           // zoom in past 100% to fill the screen; paper stays at most at its own size.
           page?.kind === 'wireframe' ? WIREFRAME_FIT_MAX_ZOOM : undefined,
+          bandPadding(size.height - inset),
         ),
         sides,
       ),

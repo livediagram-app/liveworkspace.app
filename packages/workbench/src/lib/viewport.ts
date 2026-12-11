@@ -19,6 +19,16 @@ export function fitSidePadding(canvasWidth: number, padding: number): number {
   return Math.min(padding, Math.max(FIT_SIDE_PADDING_MIN, Math.round(canvasWidth * 0.05)));
 }
 
+// The margin above and below a fit on a short band (a phone turned on its side, where the top strip and the bottom
+// controls leave under 200 px): a tenth of the band's height, at least 16 px, never more than `padding`. A desktop or
+// an upright phone (a band of 600 px and more) keeps the full margin.
+export function fitBandPadding(bandHeight: number, padding: number): number {
+  return Math.min(padding, Math.max(FIT_SIDE_PADDING_MIN, Math.round(bandHeight * 0.1)));
+}
+
+// A fit's margins with the top and bottom apart (computeFitBelow): a page keeps room for its title bar above it.
+export type FitBandPadding = { x: number; top: number; bottom: number };
+
 // Zoom clamps. The 5x ceiling stops a sparse canvas from blowing up;
 // the 0.1 floor stops massive scaffolds from shrinking below the "I
 // can see it" threshold. Cap at 1.0 too so fit-to-screen never
@@ -73,18 +83,23 @@ export function computeFitToScreen(
 // edge): the zoom fits the box into the remaining height, and the box centres in that band rather
 // than in the whole canvas. With the centred `scale(z) translate(offset)` transform a canvas y `c`
 // lands at screen `h/2 + z(c + offset.y - h/2)`, so centring on the band adds `insetTop / 2z`.
+// `padding` sets the margins (the sides, above and below) in place of FIT_TO_SCREEN_PADDING on every side: a margin
+// above beyond the one below lies in the band's top, as a deeper inset would.
 export function computeFitBelow(
   rect: ViewportSize,
   bbox: Rect,
   insetTop: number,
   maxZoom: number = FIT_TO_SCREEN_MAX_AT_FIT,
+  padding?: FitBandPadding,
 ): { zoom: number; offset: Offset } {
-  const inset = Math.max(0, Math.min(insetTop, rect.height / 2));
+  const strip = Math.max(0, Math.min(insetTop, rect.height / 2));
+  const inset = padding ? strip + Math.max(0, padding.top - padding.bottom) : strip;
   // Fields read one by one, never spread: a DOMRect's are prototype getters a spread drops.
   const { zoom } = computeFitToScreen(
     { width: rect.width, height: rect.height - inset },
     bbox,
     maxZoom,
+    padding ? { x: padding.x, y: Math.min(padding.top, padding.bottom) } : undefined,
   );
   return {
     zoom,
