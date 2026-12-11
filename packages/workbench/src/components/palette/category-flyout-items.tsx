@@ -177,9 +177,11 @@ export function TileGrid<T extends FlyoutTile<T>, A, P>({
 }: FlyoutItemProps<T, A, P> & { tiles: readonly T[]; offset: number; columns: number }) {
   const enter = tileEnterAnimation(useTabFinish());
   return (
+    // At most four across on a phone: five tiles in a flyout the screen's width are too narrow for a name such as
+    // Parallelogram, which was cut mid-word. The arrows walk the tiles by position, so they follow either count.
     <ul
-      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-      className="grid gap-1.5"
+      style={{ '--flyout-cols': columns } as CSSProperties}
+      className="grid grid-cols-[repeat(var(--flyout-cols),minmax(0,1fr))] gap-1.5 phone:grid-cols-[repeat(min(var(--flyout-cols),4),minmax(0,1fr))]"
     >
       {tiles.map((def, i) => (
         <li
