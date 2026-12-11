@@ -250,6 +250,13 @@ service = "liveworkspace-index"
 binding = "SUBSCRIPTION"
 service = "liveworkspace-subscription"
 
+# The media service (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api
+# through the one MCP fetches from liveworkspace.app's zone, where a fetch to the public MEDIA_URL is never routed to
+# the media Worker (liveplanner Work Tracker 1718). MEDIA_URL stays the fallback and names the path.
+[[services]]
+binding = "MEDIA"
+service = "liveworkspace-media"
+
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Deploys as `livedocuments-api-staging` via
 # `wrangler deploy --env staging`.
@@ -372,3 +379,7 @@ service = "liveworkspace-index-staging"
 [[env.staging.services]]
 binding = "SUBSCRIPTION"
 service = "liveworkspace-subscription-staging"
+
+[[env.staging.services]]
+binding = "MEDIA"
+service = "liveworkspace-media-staging"

@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mediaClient } from './media';
+
+// The media service over the MEDIA service binding (liveworkspace/docs/specs/006-media/media.md "Over the binding",
+// liveplanner Work Tracker 1718): a request that reaches this api through the one MCP fetches from liveworkspace.app's
+// zone, where the public route is never routed to the media Worker, so the binding carries every call, at MEDIA_URL's
+// path, and the public route is only the fallback.
+
+const ANSWER = { image: { id: 'img-1' }, owner: 'user_ada' };
+
+const binding = (respond: () => Response | Promise<Response>) => {
+  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => respond());
+  return { MEDIA: { fetch } as unknown as Fetcher, fetch };
+};
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('mediaClient', () => {
+  it('reaches the service through the binding at the public path, never the public route', async () => {
+    const pub = vi.spyOn(globalThis, 'fetch');
+    const { MEDIA, fetch } = binding(() => Response.json(ANSWER));
+    const client = mediaClient({ MEDIA_KEY: 'key', MEDIA_URL: undefined, MEDIA })!;
+    expect(await client.get('img-1')).toEqual(ANSWER);
+    expect(String(fetch.mock.calls[0]![0])).toBe(
+      'https://www.liveworkspace.app/api/media/app/images/img-1',
+    );
+    expect(pub).not.toHaveBeenCalled();
+  });
+
+  it('keeps MEDIA_URL’s address on the binding (staging, local)', async () => {
+    const { MEDIA, fetch } = binding(() => Response.json(ANSWER));
+    const client = mediaClient({
+      MEDIA_KEY: 'key',
+      MEDIA_URL: 'https://staging.example/api/media',
+      MEDIA,
+    })!;
+    await client.get('img-1');
+    expect(String(fetch.mock.calls[0]![0])).toBe(
+      'https://staging.example/api/media/app/images/img-1',
+    );
+  });
+
+  it('falls back to the public route when local dev’s media Worker is not running', async () => {
+    const pub = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(ANSWER));
+    const { MEDIA } = binding(
+      () =>
+        new Response('Worker "liveworkspace-media" not found. Make sure it is running locally.', {
+          status: 503,
+        }),
+    );
+    const client = mediaClient({
+      MEDIA_KEY: 'key',
+      MEDIA_URL: 'http://localhost:8792/api/media',
+      MEDIA,
+    })!;
+    expect(await client.get('img-1')).toEqual(ANSWER);
+    expect(String(pub.mock.calls[0]![0])).toBe('http://localhost:8792/api/media/app/images/img-1');
+  });
+
+  it('uses the public route with no binding, and nothing without a key', async () => {
+    const pub = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(ANSWER));
+    expect(await mediaClient({ MEDIA_KEY: 'key', MEDIA_URL: undefined })!.get('img-1')).toEqual(
+      ANSWER,
+    );
+    expect(pub).toHaveBeenCalledTimes(1);
+    expect(mediaClient({ MEDIA_KEY: undefined, MEDIA_URL: undefined })).toBeNull();
+  });
+});

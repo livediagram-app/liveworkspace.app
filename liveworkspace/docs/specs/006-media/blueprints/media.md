@@ -31,6 +31,7 @@ Scope, by file:
 | `liveworkspace/apps/media/migrations/0003_image_source.sql`   | `images.source`, the tool that uploaded an image (`mcp` or `cli`)                                                                                                                                                                         |
 | `liveworkspace/apps/media/migrations/0007_pending_refs.sql`   | `pending_refs`, the unconfirmed references a document's source vouched for (media.md "Unconfirmed references")                                                                                                                            |
 | `packages/media/src/*`                                        | The contract: `MEDIA_APPS`, limits, `sniffImageType`, owners, wire headers, `createMediaClient`, previews' paths and caches, `createSharePage`, `fetchShareCard`, `createOEmbed`, `embedOpensReadOnly`, `embedSessionRole`, gallery usage |
+| `<app>/apps/api/src/media.ts`                                 | Each app api's client: `createMediaClient` over its `MEDIA` service binding (`accountsFetch`), the public `MEDIA_URL` only as the fallback (media.md "Over the binding")                                                                  |
 
 ## Domain and naming
 

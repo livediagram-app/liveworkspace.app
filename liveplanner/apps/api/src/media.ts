@@ -11,14 +11,24 @@ import {
   type MediaClient,
   type MediaImage,
 } from '@liveworkspace/media';
+import { accountsFetch } from '@liveworkspace/auth-client';
 import type { Env } from './types';
 
 export const MEDIA_APP = 'liveplanner.app';
 
 // The service, or null when this deploy has none (no MEDIA_KEY): previews and Image fields are then off.
-export function mediaClient(env: Pick<Env, 'MEDIA_KEY' | 'MEDIA_URL'>): MediaClient | null {
+// Over the MEDIA binding when the Worker has one, else (and when it throws, or local dev's media Worker isn't running)
+// the public MEDIA_URL: liveworkspace/docs/specs/006-media/media.md "Over the binding".
+export function mediaClient(
+  env: Pick<Env, 'MEDIA_KEY' | 'MEDIA_URL'> & { MEDIA?: Fetcher },
+): MediaClient | null {
   if (!env.MEDIA_KEY) return null;
-  return createMediaClient({ app: MEDIA_APP, key: env.MEDIA_KEY, url: env.MEDIA_URL });
+  return createMediaClient({
+    app: MEDIA_APP,
+    key: env.MEDIA_KEY,
+    url: env.MEDIA_URL,
+    ...(env.MEDIA ? { fetch: accountsFetch(env.MEDIA) } : {}),
+  });
 }
 
 // The owner as the service knows them. An account id is the same in every app; a guest id is this app's

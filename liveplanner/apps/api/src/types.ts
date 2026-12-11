@@ -85,6 +85,10 @@ export type Env = {
   // export door with it (routes/internal-items.ts). Unset, the export door answers only the index, a purge
   // leaves the plan's previews to lapse, and /api/images answers 503 images_unavailable.
   MEDIA_URL?: string;
+  // The media service over a service binding (liveworkspace-media), the public MEDIA_URL only its fallback
+  // (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api through the
+  // one MCP fetches from liveworkspace.app's zone, where the public route is never routed to the service.
+  MEDIA?: Fetcher;
   MEDIA_KEY?: string;
   // Pro (liveworkspace/docs/specs/019-subscription/subscription.md): the four vars `subscriptionClientOf(env,
   // 'liveplanner.app')` reads. PRO_ENABLED is the flag (`true`, `1` or `on`; unset is off, and nothing asks the service);

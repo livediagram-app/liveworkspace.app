@@ -98,6 +98,10 @@ export type Env = {
   // images. Unset means production's, https://www.liveworkspace.app/api/media; staging and local development name
   // their own.
   MEDIA_URL?: string;
+  // The media service over a service binding (liveworkspace-media), the public MEDIA_URL only its fallback
+  // (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api through the
+  // one MCP fetches from liveworkspace.app's zone, where the public route is never routed to the service.
+  MEDIA?: Fetcher;
   // livehuddle's secret on that service, sent as a bearer token. A secret (wrangler secret put MEDIA_KEY); unset,
   // this deploy has no images, and the image endpoints answer 503 so the editor hides them.
   MEDIA_KEY?: string;
