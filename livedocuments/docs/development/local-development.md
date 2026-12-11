@@ -126,10 +126,10 @@ Remove Background's model is not in the repository: it lives in liveworkspace's 
 model locally, seed the media dev Worker's local bucket once, from the monorepo root:
 
 ```sh
-node liveworkspace/apps/media/scripts/upload-models.mjs livedocuments/apps/editor/media-models.json --local
+node liveworkspace/apps/media/scripts/upload-models.mjs packages/workbench/media-models.json --local
 ```
 
-It downloads the published file (or builds it with `apps/editor/scripts/remove-background-model/build_model.py`,
+It downloads the published file (or builds it with `packages/workbench/scripts/remove-background-model/build_model.py`,
 which needs Python 3.9+ with `venv`, or takes it from `--from <dir>`), checks its SHA-256 and puts it in the local
 bucket. Then run the media Worker (`corepack pnpm dev:workspace`, port 8792) and open the editor through the router.
 Without it, a flat background still comes off; the model's download says it couldn't. Tests never need the model.

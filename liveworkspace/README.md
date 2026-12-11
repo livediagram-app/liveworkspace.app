@@ -65,7 +65,7 @@ service's local rows: the eight run in one process and keep one state folder, wh
 
 The media Worker also serves the models editors download (`/api/media/models/<file>`,
 [docs/specs/006-media/models.md](docs/specs/006-media/models.md)), which are not in the repository. Seed its local
-bucket once with `node liveworkspace/apps/media/scripts/upload-models.mjs livedocuments/apps/editor/media-models.json --local`
+bucket once with `node liveworkspace/apps/media/scripts/upload-models.mjs packages/workbench/media-models.json --local`
 from the monorepo root; deploys put them into the real buckets themselves.
 
 Locally, emails aren't sent. Each code email is printed in the accounts Worker's output. Turnstile

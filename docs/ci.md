@@ -751,7 +751,8 @@ per Worker for its deploy's retries (below), with 15 minutes for any one command
   notice names the id, to pin in `wrangler.toml` so remote reads and the next deploy go straight to it (until then
   each deploy finds it by name again). Before 2026-11-25 the owner created each database by hand and the Worker was
   held until then.
-- **An editor's models.** A Worker whose folder holds `media-models.json` (livedocuments' editor) first runs
+- **An editor's models.** An editor a model manifest names (`packages/workbench/media-models.json`'s `editors`: the
+  five editors with Remove Background) first runs
   **Upload models** (`liveworkspace/apps/media/scripts/upload-models.mjs`, `--staging` on staging): each model it
   names is put into the media bucket when that environment's `/api/media/models/<file>` does not already serve it,
   taken from the other environment's route or rebuilt by its build script, its SHA-256 checked

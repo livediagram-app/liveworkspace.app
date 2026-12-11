@@ -3,22 +3,37 @@
 ## What
 
 **Remove Background** on a selected picture makes a cut-out of it: the subject kept, everything around it
-transparent. The cut-out is a new transparent PNG in the gallery and replaces the picture on the
-[image element](images.md); **Restore Original** puts the picture it was cut from back. It runs in the browser: the
-picture never leaves the device to be cut out, so it works for guests and in an [Offline](../006-document/offline-mode.md)
-document.
+transparent. The cut-out is a new transparent PNG in the gallery and replaces the picture on the image element;
+**Restore Original** puts the picture it was cut from back. It runs in the browser: the picture never leaves the
+device to be cut out, so it works for guests and in an Offline item.
+
+It is in every editor whose canvas holds a picture you choose (owner, 2026-12-11: "The option should exist in all
+apps"), built once in `@liveworkspace/workbench`:
+
+| App           | Its pictures                                                  | Its images spec                                                          |
+| ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| livediagram   | A diagram's, a drawing's or a workshop board's image elements | [images.md](../../../../livediagram/docs/specs/009-elements/images.md)   |
+| livedocuments | A deck's, an infographic's or a document's image elements     | [images.md](../../../../livedocuments/docs/specs/009-elements/images.md) |
+| livedesign    | A design's image elements (logos, wireframes, posts)          | [images.md](../../../../livedesign/docs/specs/009-elements/images.md)    |
+| livehuddle    | A space's image elements                                      | [images.md](../../../../livehuddle/docs/specs/009-elements/images.md)    |
+| liveknowledge | A knowledgebase page's image elements                         | [images.md](../../../../liveknowledge/docs/specs/009-elements/images.md) |
+
+liveplanner is not in the list: its image elements carry only a caption card and no picture you pick, so there is
+nothing to cut out. Pictures in an article's writing (livedocuments' and liveknowledge's text blocks) and a page's
+picture background are not image elements and do not offer it.
 
 ## Why
 
-A product shot or a headshot on a slide or an infographic reads better without the room it was taken in. Before
-this, people cut the picture out in another app and uploaded it again ([Picture crop, mask and
-greyscale](picture-crop-and-mask.md) shapes a picture, but never removes what is behind the subject).
+A product shot or a headshot on a slide, an infographic, a wireframe or a diagram reads better without the room it was
+taken in. Before this, people cut the picture out in another app and uploaded it again (crop, mask and greyscale shape
+a picture, but never remove what is behind the subject).
 
 ## In the editor
 
-- **Where.** The Image section of the element's menu holds **Remove Background** between **Crop Image** and **Remove
-  Image**, for a picture only (a placeholder has nothing to cut out). An image already cut out shows **Restore
-  Original** in its place.
+- **Where.** The Image section of the element's menu holds **Remove Background** after **Crop Image** (in the editors
+  that crop: livedocuments, livedesign, liveknowledge) and before **Remove Image**, for a picture only (a placeholder
+  has nothing to cut out). An image already cut out shows **Restore Original** in its place. Three tiles sit in a row;
+  any other count sits two by two, so no label wraps.
 - **Running.** Pressing it closes the menu and shows the **Remove Background bar** at the foot of the screen (above the
   safe area on a phone, where the crop bar sits): what is happening, a progress bar and **Cancel**. The editor stays
   in the person's hands throughout: the work runs in a Web Worker, never on the page.
@@ -39,8 +54,9 @@ greyscale](picture-crop-and-mask.md) shapes a picture, but never removes what is
   cut-out is ready (another person changed it, the element was deleted, an undo took it back), nothing is placed;
   the cut-out stays in the gallery and the bar says "The picture changed, so it was left as it is."
 
-The cut-out is drawn with no white under it, on the canvas and in every export ([Images](images.md) "The white
-under a picture"), so a logo or a person sits straight on a coloured slide.
+The cut-out is drawn with no white under it, on the canvas and in every export (each app's images spec, "The white
+under a picture"; `imageHasBacking` in `@liveworkspace/element-model`), so a logo or a person sits straight on a
+coloured slide, page or board.
 
 ## Restore Original
 
@@ -53,15 +69,15 @@ crop.
 ## The gallery
 
 - **The original stays.** Its gallery row is never changed or deleted by Remove Background.
-- **The cut-out is a new picture** in the gallery of whoever pressed it (a team's gallery in a team's document, as any
-  upload, [Images](images.md) "Placement grants"), named after the original's alt text (less a file extension it
+- **The cut-out is a new picture** in the gallery of whoever pressed it (a team's gallery in a team's item, as any
+  upload, each app's images spec "Placement grants"), named after the original's alt text (less a file extension it
   ends with, as an alt text that is still the uploaded file's name does) with " (no background)" and `.png`, or
   "Picture (no background).png" when there is none. It counts against the gallery's cap like any upload.
-- **Offline.** In an Offline document both are `data:` pictures embedded in the document, as every picture there is.
-- **Kept while remembered.** An element's `originalImageId` is a reference like its `imageId` ([Reference
-  index](images.md#reference-index)), so the retention sweep never takes an original a cut-out can still restore, a
-  copy of the document carries it, and deleting the cut-out's element offers to delete both from storage when
-  nothing else uses them ([Deleting an unused picture](images.md#deleting-an-unused-picture)).
+- **Offline.** In an Offline item both are `data:` pictures embedded in it, as every picture there is.
+- **Kept while remembered.** An element's `originalImageId` is a reference like its `imageId` (each app's images spec,
+  "Reference index"; `imageRefIds` in `@liveworkspace/api-kit`, which every api's index uses), so the retention sweep
+  never takes an original a cut-out can still restore, a copy of the item carries it, and deleting the cut-out's
+  element offers to delete both from storage when nothing else uses them ("Deleting an unused picture").
 
 ## How the cut-out is made
 
@@ -88,20 +104,24 @@ this picture."
   times the work, too much for a phone.
 - **As shipped.** Every convolution's weights are stored as 8-bit integers with a scale per channel and run in
   32-bit floats, so the download is 47 MB instead of 179 MB with the same cut-outs on the 20 test pictures; the model's
-  second, unused output is removed. `apps/editor/scripts/remove-background-model/build_model.py` rebuilds it from the
-  pinned source, checking hashes.
+  second, unused output is removed. `packages/workbench/scripts/remove-background-model/build_model.py` rebuilds it from
+  the pinned source, checking hashes.
 - **Kept in the media bucket, not in git** (owner, 2026-12-10: the model is data, not code). The one file,
   `isnet-general-use-w8-<sha256>.onnx`, lives in liveworkspace's media bucket under `models/` and is served by the media
-  service's public route ([Models](../../../../liveworkspace/docs/specs/006-media/models.md)). `apps/editor/media-models.json`
-  names it, its size and its hash; the deploy puts it in the bucket, when missing, before the editor goes out.
+  service's public route ([Models](../006-media/models.md)). One manifest, `packages/workbench/media-models.json`,
+  names it, its size and its hash, and lists the editors that download it; the deploy puts it in the bucket, when
+  missing, before any of those editors goes out. Every editor downloads the same file.
 - **Served from the app's own address.** The editor downloads it from `/api/media/models/<file>` on its own origin,
   which the router forwards to the media service, so nothing is fetched from another site and no CORS or Content
   Security Policy entry is needed. ONNX Runtime's WebAssembly is the editor's own static files.
 - **Loaded on first use only**, never with the editor: the first Remove Background that needs it downloads it, and the
   browser keeps it in Cache Storage, so later ones (and later visits) start at once. A download whose bytes do not
   match the hash is fetched again, once.
-- **Credited** on the licences page ([Third-party licences](../002-project-scope/third-party-licences.md)), with ONNX
-  Runtime, the DIS licence and rembg's.
+- **Credited** on each app's licences page (each product's `002-project-scope/third-party-licences.md`), with ONNX
+  Runtime, the DIS licence and rembg's: one set of entries in `@liveworkspace/licences` that each product's tables
+  spread.
+- **One copy per site.** Cache Storage belongs to an address, so a browser that used it in livedocuments downloads it
+  once more the first time in livediagram; the edge's year-long cache makes that second download fast.
 
 ## Devices
 
@@ -125,7 +145,7 @@ Every failure leaves the picture as it was and shows its sentence in the bar wit
 | The download fails (offline, bad bytes)   | "Couldn't download the background remover. Check your connection and retry." |
 | The model or the worker fails             | "Couldn't remove the background. Try again."                                 |
 | No subject                                | "Couldn't find a subject to keep in this picture."                           |
-| The upload is refused (a full gallery...) | The upload's own sentence ([Images](images.md) "Size cap")                   |
+| The upload is refused (a full gallery...) | The upload's own sentence (each app's images spec, "Size cap")               |
 
 ## Share roles
 
@@ -137,26 +157,44 @@ Every failure leaves the picture as it was and shows its sentence in the bar wit
 
 They follow Change Image: offered wherever the picker opens. So a guest Editor may use it (the work is local; the
 cut-out goes to their gallery as any upload of theirs does), a locked image takes it (a lock holds an image's place,
-not its picture, [Images](images.md) "Locked images"), and an embed, whose uploads are off, does not offer it. The
+not its picture), and an embed, whose uploads are off, does not offer it. The
 server keeps the rule as it keeps any picture change: a Viewer's or a Participant's write of `imageId` or
 `originalImageId` is refused.
 
 ## The field
 
-`originalImageId?: string` on `ImageElement`: the picture the shown one was cut out of (a gallery id, or a `data:`
+`originalImageId?: string` on every product's `ImageElement`: the picture the shown one was cut out of (a gallery id, or a `data:`
 URI in an Offline document). The editor sets it only in Remove Background and drops it in Restore Original, Change
 Image and Remove Image. The write paths refuse anything but a non-empty string, naming the field. Agents see it with
 the element (`read_document`) and carry it through their edits like any other field.
 
 ## Performance
 
-- **First load.** Nothing of it is in any route's first load: the menu tile and the bar import only a small store; the
-  worker, ONNX Runtime (420 kB of script, 14 MB of WebAssembly) and the model load on the first press that needs them
-  (`remove-background-lazy.test.ts`).
+- **First load.** Nothing of it is in any editor's first load: the menu tile, the hook and the bar import only a small
+  store; the worker, ONNX Runtime (420 kB of script, 14 MB of WebAssembly) and the model load on the first press that
+  needs them. The package's `lazy-guard.test.ts` and each editor's `app/remove-background-lazy.test.ts` fail on a
+  static import of any of them.
 - **The page never waits.** Decoding, the key, the model, the mask's upscale and the PNG's encoding all run in the
   worker; the page sends the picture's bytes and gets a PNG back.
 - **Memory.** The model reads the picture at 1024 by 1024; the cut-out is made at no more than 2560 px on its longer
   side. The worker is ended after each run.
+
+## What each editor binds
+
+Everything above is `@liveworkspace/workbench`: the worker and its pipeline (`lib/remove-background/`), the run's
+store, the bar (`components/canvas/RemoveBackgroundBar`), the menu tile (`components/palette/RemoveBackgroundTile`)
+and the run itself (`hooks/canvas/useRemoveBackground`). An editor hands the hook only its own parts:
+
+- **Its elements and its picture commit**: the active tab's elements, and the one undoable picture change it already
+  makes for Change Image.
+- **Its gallery**: reading a picture's bytes with the reader's access, and putting the cut-out in the gallery (or
+  embedding it in an Offline item), with the upload's own refusal sentence.
+- **Its telemetry**: the two events below, sent as the app's own.
+- **Where it is allowed**: wherever its picker opens.
+
+It mounts the bar once (with its element dialogs) and puts the tile in its Image section. Its document model carries
+`originalImageId` (the type, the validator, the field list, the held pictures for offline copies and the delete
+offer), and its Change Image and Remove Image drop it.
 
 ## Telemetry
 

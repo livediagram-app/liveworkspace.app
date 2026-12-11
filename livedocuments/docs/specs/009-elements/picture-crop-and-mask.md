@@ -59,7 +59,7 @@ Every reader drops a value it does not know: a crop out of range, a mask not in 
 ## Cropping in the editor
 
 The Image section of the element's menu holds **Crop Image** between **Change Image** and **Remove Background**
-([Remove Background](remove-background.md)), then **Remove Image**, for a picture only (an empty placeholder has nothing to crop). Pressing it closes the menu and starts **cropping** that
+([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md)), then **Remove Image**, for a picture only (an empty placeholder has nothing to crop). Pressing it closes the menu and starts **cropping** that
 image on the canvas:
 
 - **What shows**: the whole picture at the size it is drawn, the part outside the box dimmed under a dark veil; the

@@ -1,7 +1,7 @@
 # Models
 
-Some editor features run a machine learning model in the browser: livedocuments' [Remove
-Background](../../../../livedocuments/docs/specs/009-elements/remove-background.md) runs IS-Net, 47 MB of weights. A
+Some editor features run a machine learning model in the browser: [Remove
+Background](../011-workbench/remove-background.md), in every editor with pictures, runs IS-Net, 47 MB of weights. A
 model is data, not code, so it is kept in the media service's bucket and served from there, never committed to the
 repository (owner, 2026-12-10): 47 MB in git stays in every clone for good, and each new model would add another copy.
 This spec covers where the files live, the route that serves them, how an editor reaches it and how a model gets there.
@@ -13,9 +13,10 @@ In the media service's existing bucket (`liveworkspace-media`, staging's `livewo
 own SHA-256: `isnet-general-use-w8-<sha256>.onnx`. A new model is a new name, never a changed file under an old one,
 so the route caches it for a year and an editor's Cache Storage never holds a stale copy.
 
-Each app lists the models it needs in its editor's **`media-models.json`** (`livedocuments/apps/editor/media-models.json`):
-for each, `file`, `bytes`, `sha256`, and how to rebuild it (`build`, a script beside the editor, with the `pip` pins it
-needs). The editor reads the same file for the address, size and hash it downloads and checks, so the two never drift.
+A **`media-models.json`** manifest lists the models a shared feature needs (Remove Background's is
+`packages/workbench/media-models.json`): for each, `file`, `bytes`, `sha256`, and how to rebuild it (`build`, a script
+beside the manifest, with the `pip` pins it needs), and under `editors` the editor folders that download them. Those
+editors read the same file for the address, size and hash they download and check, so the two never drift.
 
 No new bucket, Worker, binding, route, DNS record or secret: the bucket, the media Worker and its `/api/media*` routes
 are the ones every image already uses.
@@ -46,13 +47,15 @@ downloaded from production's or staging's route, else rebuilt by its `build` scr
 pins); its size and SHA-256 are checked before `wrangler r2 object put` puts it. Anything that cannot be found or does
 not match stops the run with an error.
 
-- **Deploys.** A Worker whose folder holds `media-models.json` runs the script as its first deploy step, **Upload
-  models**, before its build and `wrangler deploy` (`.github/scripts/deploy-group.mjs`, [docs/ci.md](../../../../docs/ci.md)
+- **Deploys.** A Worker whose folder a manifest's `editors` names runs the script with that manifest as its first
+  deploy step, **Upload models**, before its build and `wrangler deploy` (`.github/scripts/deploy-group.mjs`, [docs/ci.md](../../../../docs/ci.md)
   "Deploys"), for staging with `--staging`. It uses the deploy's own `CLOUDFLARE_API_TOKEN`, which needs R2 edit
   rights on the account. When the step fails, that editor does not deploy (the others go on), so an editor is never
-  live naming a model its bucket lacks. On most deploys the step is one `HEAD`.
+  live naming a model its bucket lacks. On most deploys the step is one `HEAD`. The five editors' site jobs run side by
+  side, so on the very first deploy of a model each may find it missing and rebuild it; they put the same bytes, so the
+  race is harmless, and putting the file by hand first (`--from`) skips it.
 - **Local development.** Run once, with the media dev Worker's folder state:
-  `node liveworkspace/apps/media/scripts/upload-models.mjs livedocuments/apps/editor/media-models.json --local`
+  `node liveworkspace/apps/media/scripts/upload-models.mjs packages/workbench/media-models.json --local`
   puts the file into the local bucket the media dev Worker (and `dev:workspace`) reads. It downloads the published
   file, or builds it when nothing is published yet (Python 3.9+ with `venv`), or takes it from `--from <dir>`.
 - **Tests never need a model**: the route's tests put a few bytes under `models/`, and the editor's tests fake the
@@ -61,4 +64,5 @@ not match stops the run with an error.
 ## Licences
 
 Serving the weights from the bucket still redistributes them, so the licences page lists the model with its licence
-texts as before ([Third-party licences](../../../../livedocuments/docs/specs/002-project-scope/third-party-licences.md)).
+texts as before, on every app's page that loads it (each product's `002-project-scope/third-party-licences.md`, for
+example [livedocuments'](../../../../livedocuments/docs/specs/002-project-scope/third-party-licences.md)).

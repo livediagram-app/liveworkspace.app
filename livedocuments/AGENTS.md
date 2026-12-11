@@ -305,9 +305,9 @@ See [Deployment](docs/specs/016-platform/deployment.md) and [Staging environment
 
 - When you touch a worker's bindings, add the same change to its `[env.staging]` block; `pnpm staging:check` verifies it.
 - Never commit model weights. Remove Background's model lives in liveworkspace's media bucket
-  ([Models](../liveworkspace/docs/specs/006-media/models.md)): a new model is a new entry in `apps/editor/media-models.json`
-  (built by `apps/editor/scripts/remove-background-model/build_model.py`), and the deploy's Upload models step puts it
-  in the bucket before the editor goes out. Seeding it for local development is in
+  ([Models](../liveworkspace/docs/specs/006-media/models.md)): a new model is a new entry in `../packages/workbench/media-models.json`
+  (built by `../packages/workbench/scripts/remove-background-model/build_model.py`), and the deploy's Upload models step
+  puts it in the bucket before any editor that loads it goes out. Seeding it for local development is in
   [Local development](docs/development/local-development.md) "Remove Background's model".
 
 ## Guidelines

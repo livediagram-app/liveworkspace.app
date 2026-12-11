@@ -3,17 +3,17 @@
 Derived from [models.md](../models.md). The spec decides; this file adds engineering precision. Paths are relative to
 the repository root.
 
-| File                                                             | Role                                                                                                   |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `liveworkspace/apps/media/src/models.ts`                         | `handleModel`: `GET`/`HEAD /api/media/models/<file>`, `MODEL_FILE`, `modelKey`                         |
-| `liveworkspace/apps/media/src/public-file.ts`                    | `servePublicFile`: a public, immutable object whole or by range (tours and models share it)            |
-| `liveworkspace/apps/media/src/index.ts`                          | Routes `/api/media/models` before the app API; the route label word `models`                           |
-| `liveworkspace/apps/media/scripts/upload-models.mjs`             | Puts each model a manifest lists into the bucket when missing (`--staging`, `--local`, `--from <dir>`) |
-| `liveworkspace/apps/media/scripts/upload-models.d.mts`           | Its types, for its tests                                                                               |
-| `packages/sites/src/workspace-proxy.ts`                          | `MEDIA_MODELS_PATH`; `previewsTargetFor` passes `/api/media/models/*` through at the same path         |
-| `.github/scripts/deploy-group.mjs`                               | `UPLOAD_MODELS`; `workerSteps` adds **Upload models** first for a Worker with `media-models.json`      |
-| `livedocuments/apps/editor/media-models.json`                    | livedocuments' models: `file`, `bytes`, `sha256`, `build`, `pip`                                       |
-| `livedocuments/apps/editor/lib/remove-background/model-files.ts` | Reads the manifest: `MODELS_PATH`, `MODEL_PARTS` (the one file on the editor's origin), `MODEL_BYTES`  |
+| File                                                          | Role                                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/media/src/models.ts`                      | `handleModel`: `GET`/`HEAD /api/media/models/<file>`, `MODEL_FILE`, `modelKey`                                            |
+| `liveworkspace/apps/media/src/public-file.ts`                 | `servePublicFile`: a public, immutable object whole or by range (tours and models share it)                               |
+| `liveworkspace/apps/media/src/index.ts`                       | Routes `/api/media/models` before the app API; the route label word `models`                                              |
+| `liveworkspace/apps/media/scripts/upload-models.mjs`          | Puts each model a manifest lists into the bucket when missing (`--staging`, `--local`, `--from <dir>`)                    |
+| `liveworkspace/apps/media/scripts/upload-models.d.mts`        | Its types, for its tests                                                                                                  |
+| `packages/sites/src/workspace-proxy.ts`                       | `MEDIA_MODELS_PATH`; `previewsTargetFor` passes `/api/media/models/*` through at the same path                            |
+| `.github/scripts/deploy-group.mjs`                            | `UPLOAD_MODELS`, `MODEL_MANIFESTS`; `workerSteps` adds **Upload models** first for an editor a manifest's `editors` names |
+| `packages/workbench/media-models.json`                        | Remove Background's model: `file`, `bytes`, `sha256`, `build`, `pip`; `editors`, the editors that load it                 |
+| `packages/workbench/src/lib/remove-background/model-files.ts` | Reads the manifest: `MODELS_PATH`, `MODEL_PARTS` (the one file on the editor's origin), `MODEL_BYTES`                     |
 
 ## Route
 
@@ -41,8 +41,9 @@ application/octet-stream --remote|--local`, run in `liveworkspace/apps/media` (i
 
 ## Deploy step
 
-- `{ name: 'Upload models', cwd: '.', cmd: 'node', args: [UPLOAD_MODELS, '<dir>/media-models.json', '--staging'?] }`,
-  before `Build`. It fails the Worker like any step, so the editor does not deploy without its model.
+- `{ name: 'Upload models', cwd: '.', cmd: 'node', args: [UPLOAD_MODELS, '<manifest>', '--staging'?] }`, before `Build`,
+  for a Worker whose `dir` is in a manifest's `editors` (`MODEL_MANIFESTS` lists the manifests: today
+  `packages/workbench/media-models.json`). It fails the Worker like any step, so the editor does not deploy without its model.
 - The media Worker deploys in tier 0, before the editors (tier 1), so the route the step asks is the new one.
 
 ## Tests
