@@ -34,8 +34,9 @@ Web](publishing.md)): its "public site", never its "Public".
   whose choices are shapes of a whole knowledgebase: Blank Knowledgebase, Describe to Set Up, and structures (Team
   Handbook, Engineering Handbook and the rest) whose picking makes their whole page tree; Import at its foot. A
   `/new?structure=<id>` link (the landing gallery, Home) makes the knowledgebase and picks that structure on it at
-  once. Blank Knowledgebase, `/new?blank=1` and a `/new?template=` link open Start Here with the caret in its Title. Its name is "Untitled Knowledgebase"
-  until a person names it: a page's Title names that page, never the knowledgebase. Its creator owns every page it
+  once. Blank Knowledgebase and `/new?blank=1` open Start Here with the caret in its Title; a `/new?template=` link opens
+  the template's page, named by its Title. Its name is "Untitled Knowledgebase" (after a template, "Untitled" and the
+  template's name, as [the /new route](../007-editor/new-document-route.md) names it) until a person names it: a page's Title names that page, never the knowledgebase. Its creator owns every page it
   starts with ([Verification](verification.md) "The owner"): the api makes a signed-in person's account each created
   page's `knowledge.owner`, from the create's credentials, and the pages a structure adds get theirs from the save
   that makes them. A guest's pages have no owner, and an Offline one's have none until its sync.
