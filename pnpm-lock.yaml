@@ -7704,9 +7704,15 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@liveplanner/agent-verbs':
+        specifier: workspace:^
+        version: link:../../../liveplanner/packages/agent-verbs
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
+      '@liveworkspace/api-client':
+        specifier: workspace:^
+        version: link:../../../packages/api-client
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
