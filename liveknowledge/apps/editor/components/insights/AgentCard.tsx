@@ -63,11 +63,17 @@ export function AgentCard({
           ) : null}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+          {/* Whose it is must show whole ("Claude Code for Priya Shah"): the name wraps to two lines, never cut. */}
+          <p className="flex min-w-0 items-start gap-1.5">
+            <span className="line-clamp-2 min-w-0 break-words text-sm font-semibold text-slate-900 dark:text-white">
               {agentForPerson(agent.name, person?.name)}
             </span>
-            {person ? <AiWriterMark words={`An AI agent acting for ${person.name}`} /> : null}
+            {person ? (
+              // Centred on the first line of the name (20px line, 16px mark).
+              <span className="mt-0.5 flex shrink-0">
+                <AiWriterMark words={`An AI agent acting for ${person.name}`} />
+              </span>
+            ) : null}
           </p>
           <p className={`line-clamp-2 text-xs ${INSIGHTS_MUTED}`}>{how}</p>
           {/* Connected, then when it was last seen, on one line under how it connects. */}
