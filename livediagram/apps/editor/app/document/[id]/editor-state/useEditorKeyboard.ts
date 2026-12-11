@@ -1,5 +1,6 @@
 'use client';
 
+import { zoomSmoothly } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { dropsOnTap } from '@/lib/draw-mode';
 import { selectAllIds } from '@/lib/select-all-ids';
@@ -77,7 +78,7 @@ export function useEditorKeyboard({
   const { loadAllTabs } = fromRoom;
   const { activeTab } = fromComments;
   const { editorMode } = fromModes;
-  const { fitToScreen, getViewportCenter, setViewportZoom } = fromViewport;
+  const { fitToScreen, getViewportCenter, viewport } = fromViewport;
   const { keyboardEnabled } = fromPresentation;
   const { lockedByOther } = fromPresence;
   const { layerInertIds, redo, undo } = fromLayers;
@@ -216,9 +217,10 @@ export function useEditorKeyboard({
       setSelectedId(null);
       setMultiSelectedIds(new Set());
     },
-    onZoomIn: () => setViewportZoom((z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
-    onZoomOut: () => setViewportZoom((z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),
-    onZoomReset: () => setViewportZoom(1),
+    // Eased to the step (liveworkspace/docs/specs/011-workbench/smooth-zoom.md), stepping from where an ease is heading.
+    onZoomIn: () => zoomSmoothly(viewport, (z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
+    onZoomOut: () => zoomSmoothly(viewport, (z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),
+    onZoomReset: () => zoomSmoothly(viewport, 1),
     zenMode: panelLayout.zenMode,
     onToggleZen: toggleZenMode,
     onOpenSearch: () => openSearchWithPrefetch(dialogs.setSearchOpen, loadAllTabs),

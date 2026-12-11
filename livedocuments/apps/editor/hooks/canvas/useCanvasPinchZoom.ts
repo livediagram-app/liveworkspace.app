@@ -6,6 +6,7 @@ import { clamp } from '@livedocuments/document';
 import { ZOOM_MIN, ZOOM_MAX } from '@/lib/canvas';
 import { WHEEL_SETTLE_MS, beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { smoothZoomFor, wheelZoom } from '@liveworkspace/workbench/lib/smooth-zoom';
 
 // Wheel + touch viewport gestures on the canvas:
 //   - Pinch-to-zoom on touch screens + trackpad pinch / Ctrl- or
@@ -80,21 +81,16 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       return Math.sqrt(dx * dx + dy * dy);
     };
 
-    const zoomAtFocal = (
-      newZoom: number,
-      focalX: number,
-      focalY: number,
-      fromZoom: number,
-      fromOffset: { x: number; y: number },
-    ) => {
-      const clamped = clamp(newZoom, ZOOM_MIN, ZOOM_MAX);
+    // Zooms to `newZoom` keeping the canvas point at screen (focalX, focalY) there: a mouse's notch eases to it, a
+    // trackpad pinch lands at once (liveworkspace/docs/specs/011-workbench/smooth-zoom.md). Each change of the view is
+    // one `setView`, zoom and offset together.
+    const zoomAtFocal = (newZoom: number, focalX: number, focalY: number, instant: boolean) => {
       const { wCX, wCY } = wrapperCenter();
-      const k = 1 / clamped - 1 / fromZoom;
-      // One change of the view: zoom and offset together.
-      depsRef.current.viewport.setView({
-        zoom: clamped,
-        offset: { x: (focalX - wCX) * k + fromOffset.x, y: (focalY - wCY) * k + fromOffset.y },
-      });
+      smoothZoomFor(depsRef.current.viewport).zoomTo(
+        clamp(newZoom, ZOOM_MIN, ZOOM_MAX),
+        { x: focalX - wCX, y: focalY - wCY },
+        instant,
+      );
     };
 
     // The canvas gestures (docs/specs/008-canvas/canvas-performance.md): a touch pinch is a zoom from
@@ -124,6 +120,8 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       // touches and trigger a pan / select gesture simultaneously.
       e.preventDefault();
       isPinchingRef.current = true;
+      // A zoom still easing lands first: the pinch starts from the view as it will stand.
+      smoothZoomFor(depsRef.current.viewport).finish();
       endPinchGesture ??= beginCanvasGesture('zoom');
       const t0 = e.touches[0]!;
       const t1 = e.touches[1]!;
@@ -228,11 +226,11 @@ export function useCanvasPinchZoom(deps: Deps): Api {
           cancelAnimationFrame(panRaf);
           flushPan();
         }
-        const { zoom: viewportZoom, offset: viewportOffset } = depsRef.current.viewport.get();
-        // deltaY > 0 = pinch-close / scroll-down = zoom out; < 0 = zoom in.
-        const factor = Math.exp(-e.deltaY / 200);
-        const newZoom = clamp(viewportZoom * factor, ZOOM_MIN, ZOOM_MAX);
-        zoomAtFocal(newZoom, e.clientX, e.clientY, viewportZoom, viewportOffset);
+        // deltaY > 0 = pinch-close / scroll-down = zoom out; < 0 = zoom in. The step is taken from the zoom a running
+        // ease is heading to, so quick notches land where instant ones did.
+        const { factor, notch } = wheelZoom(e);
+        const newZoom = smoothZoomFor(depsRef.current.viewport).target() * factor;
+        zoomAtFocal(newZoom, e.clientX, e.clientY, !notch);
         return;
       }
       // Belt-and-braces: also bail if the cursor is over ANY element that
@@ -246,6 +244,8 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       // the pointer-pan maths.
       e.preventDefault();
       noteWheel('pan');
+      // A zoom still easing lands on its step first, so the pan moves the board from there.
+      smoothZoomFor(depsRef.current.viewport).finish();
       const { zoom: viewportZoom, offset: current } = depsRef.current.viewport.get();
       const base = pendingPan ?? current;
       // A stack has no row: its sideways part (Shift's too) is left out, so only the page in front pans up and down.
