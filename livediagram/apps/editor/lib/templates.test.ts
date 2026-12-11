@@ -318,10 +318,11 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // sticker.
     retrospective: { names: ['Board', 'Stickies'], scaffold: 21, content: 33 },
     // Axes: how-to, four quadrants of tile, glyph, name and rule, two axis
-    // arrows and their six labels, three rail steps and the vote hint.
-    // Items: title, eight ideas with their tally discs, and the vote button,
-    // estimate card and commit checklist.
-    'prioritization-matrix': { names: ['Axes', 'Items'], scaffold: 29, content: 23 },
+    // arrows and their six labels, four rail steps and the timer and vote lines.
+    // Items: title, eight ideas with their tally discs, and the timer and vote
+    // buttons, estimate card and commit checklist (the rail holds the session's
+    // tools, so the kit adds none).
+    'prioritization-matrix': { names: ['Axes', 'Items'], scaffold: 31, content: 21 },
     // Board: how-to, two theme frames and the Unsorted label.
     // Stickies: title, 2 themes, 4 insights + tally discs, 12 notes, and the session kit's Timer and Vote with
     // their lines.
