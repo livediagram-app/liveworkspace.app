@@ -1,0 +1,193 @@
+{
+  "file": "livedocuments-intro-2.mp4",
+  "seconds": 130.4,
+  "music": "\"Lo-Fi 04\" by Lily J",
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.2,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.5,
+      "end": 2.2,
+      "kind": "intro",
+      "text": "Write it."
+    },
+    {
+      "start": 2.5,
+      "end": 3.2,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 3.6,
+      "end": 5.4,
+      "kind": "intro",
+      "text": "livedocuments"
+    },
+    {
+      "start": 6.1,
+      "end": 18.1,
+      "kind": "title",
+      "text": "Templates"
+    },
+    {
+      "start": 7.7,
+      "end": 18.1,
+      "kind": "caption",
+      "text": "Pick a template. Start in seconds."
+    },
+    {
+      "start": 18.7,
+      "end": 27.6,
+      "kind": "title",
+      "text": "Editing"
+    },
+    {
+      "start": 20.4,
+      "end": 27.6,
+      "kind": "caption",
+      "text": "Click and type. Right on the slide."
+    },
+    {
+      "start": 28.3,
+      "end": 38.3,
+      "kind": "title",
+      "text": "Built-in AI"
+    },
+    {
+      "start": 29.9,
+      "end": 36,
+      "kind": "caption",
+      "text": "Describe a slide. AI builds it."
+    },
+    {
+      "start": 36.3,
+      "end": 38.3,
+      "kind": "caption",
+      "text": "A finished slide, in your style."
+    },
+    {
+      "start": 38.9,
+      "end": 55.1,
+      "kind": "title",
+      "text": "Tab Style"
+    },
+    {
+      "start": 40.6,
+      "end": 47.5,
+      "kind": "caption",
+      "text": "One click. A whole new look."
+    },
+    {
+      "start": 47.9,
+      "end": 55.1,
+      "kind": "caption",
+      "text": "Every slide, restyled at once."
+    },
+    {
+      "start": 55.7,
+      "end": 68.9,
+      "kind": "title",
+      "text": "Live together"
+    },
+    {
+      "start": 57.3,
+      "end": 61.6,
+      "kind": "caption",
+      "text": "Share a link. Invite anyone."
+    },
+    {
+      "start": 61.9,
+      "end": 68.9,
+      "kind": "caption",
+      "text": "Edit together, live."
+    },
+    {
+      "start": 69.5,
+      "end": 80.3,
+      "kind": "title",
+      "text": "Infographics"
+    },
+    {
+      "start": 71.1,
+      "end": 80.3,
+      "kind": "caption",
+      "text": "Slides, articles and infographics."
+    },
+    {
+      "start": 81,
+      "end": 92.6,
+      "kind": "title",
+      "text": "Present"
+    },
+    {
+      "start": 82.6,
+      "end": 92.6,
+      "kind": "caption",
+      "text": "Present it, builds and all."
+    },
+    {
+      "start": 93.3,
+      "end": 103,
+      "kind": "title",
+      "text": "Export"
+    },
+    {
+      "start": 94.9,
+      "end": 103,
+      "kind": "caption",
+      "text": "PDF, PowerPoint, GIF. Take it anywhere."
+    },
+    {
+      "start": 103.7,
+      "end": 111.5,
+      "kind": "title",
+      "text": "Any device"
+    },
+    {
+      "start": 105.3,
+      "end": 111.5,
+      "kind": "caption",
+      "text": "Desktop, tablet, phone. All in sync."
+    },
+    {
+      "start": 112,
+      "end": 118.2,
+      "kind": "outro",
+      "text": "Even more in livedocuments…"
+    },
+    {
+      "start": 118.9,
+      "end": 123.1,
+      "kind": "intro",
+      "text": "livedocuments"
+    },
+    {
+      "start": 120.5,
+      "end": 123.1,
+      "kind": "outro",
+      "text": "Write together instantly for free."
+    },
+    {
+      "start": 121.1,
+      "end": 123.1,
+      "kind": "outro",
+      "text": "livedocuments.app"
+    },
+    {
+      "start": 123.3,
+      "end": 125,
+      "kind": "outro",
+      "text": "Part of"
+    },
+    {
+      "start": 126.8,
+      "end": 130.4,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

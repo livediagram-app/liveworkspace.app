@@ -1,0 +1,259 @@
+{
+  "file": "liveworkspace-intro-2.mp4",
+  "seconds": 293.5,
+  "music": "\"Adventure Epic\" by atlasaudio",
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Make it."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "liveworkspace"
+    },
+    {
+      "start": 7.5,
+      "end": 26.9,
+      "kind": "title",
+      "text": "livediagram"
+    },
+    {
+      "start": 9.1,
+      "end": 26.9,
+      "kind": "caption",
+      "text": "Diagrams and flowcharts, from a template or a sketch."
+    },
+    {
+      "start": 27.5,
+      "end": 46.9,
+      "kind": "title",
+      "text": "liveplanner"
+    },
+    {
+      "start": 29.1,
+      "end": 46.9,
+      "kind": "caption",
+      "text": "Boards, checklists and timelines for every plan."
+    },
+    {
+      "start": 47.5,
+      "end": 66.9,
+      "kind": "title",
+      "text": "livedocuments"
+    },
+    {
+      "start": 49.1,
+      "end": 66.9,
+      "kind": "caption",
+      "text": "Slide decks and documents, presented live."
+    },
+    {
+      "start": 67.5,
+      "end": 86.9,
+      "kind": "title",
+      "text": "livedesign"
+    },
+    {
+      "start": 69.1,
+      "end": 86.9,
+      "kind": "caption",
+      "text": "Design in 2D and 3D, ready to print."
+    },
+    {
+      "start": 87.5,
+      "end": 106.9,
+      "kind": "title",
+      "text": "livehuddle"
+    },
+    {
+      "start": 89.1,
+      "end": 106.9,
+      "kind": "caption",
+      "text": "A virtual office to meet your team in."
+    },
+    {
+      "start": 107.5,
+      "end": 126.9,
+      "kind": "title",
+      "text": "liveknowledge"
+    },
+    {
+      "start": 109.1,
+      "end": 126.9,
+      "kind": "caption",
+      "text": "A team handbook that answers your questions."
+    },
+    {
+      "start": 127.5,
+      "end": 183.9,
+      "kind": "title",
+      "text": "Work flows between them."
+    },
+    {
+      "start": 129.1,
+      "end": 146.4,
+      "kind": "caption",
+      "text": "One click. Every app ready."
+    },
+    {
+      "start": 146.7,
+      "end": 160.9,
+      "kind": "caption",
+      "text": "A diagram becomes the plan."
+    },
+    {
+      "start": 161.2,
+      "end": 168.4,
+      "kind": "caption",
+      "text": "Live in every app."
+    },
+    {
+      "start": 168.7,
+      "end": 183.9,
+      "kind": "caption",
+      "text": "Nothing gets lost."
+    },
+    {
+      "start": 184.5,
+      "end": 197.9,
+      "kind": "title",
+      "text": "Work together, live."
+    },
+    {
+      "start": 186.1,
+      "end": 197.9,
+      "kind": "caption",
+      "text": "Share a link. Edit together, live."
+    },
+    {
+      "start": 198.5,
+      "end": 212.9,
+      "kind": "title",
+      "text": "One account. Every app. Free."
+    },
+    {
+      "start": 200.1,
+      "end": 206.1,
+      "kind": "caption",
+      "text": "Sign in once. Open any app."
+    },
+    {
+      "start": 206.4,
+      "end": 212.9,
+      "kind": "caption",
+      "text": "Your work follows you."
+    },
+    {
+      "start": 213.5,
+      "end": 235.9,
+      "kind": "title",
+      "text": "Connect your AI once."
+    },
+    {
+      "start": 215.1,
+      "end": 220.5,
+      "kind": "caption",
+      "text": "One connection. Every app."
+    },
+    {
+      "start": 220.8,
+      "end": 235.9,
+      "kind": "caption",
+      "text": "Your AI builds it. Live, in the real app."
+    },
+    {
+      "start": 236.5,
+      "end": 260.9,
+      "kind": "title",
+      "text": "Or from your terminal."
+    },
+    {
+      "start": 238.1,
+      "end": 260.9,
+      "kind": "caption",
+      "text": "Type a command. Watch the board move."
+    },
+    {
+      "start": 261.5,
+      "end": 272.9,
+      "kind": "title",
+      "text": "Private by design."
+    },
+    {
+      "start": 263.1,
+      "end": 265.3,
+      "kind": "caption",
+      "text": "No third-party trackers."
+    },
+    {
+      "start": 265.6,
+      "end": 269.3,
+      "kind": "caption",
+      "text": "Only anonymous counts. Shown in public."
+    },
+    {
+      "start": 269.6,
+      "end": 272.9,
+      "kind": "caption",
+      "text": "Your work stays yours."
+    },
+    {
+      "start": 273.5,
+      "end": 278.9,
+      "kind": "title",
+      "text": "Open source."
+    },
+    {
+      "start": 275.1,
+      "end": 278.9,
+      "kind": "caption",
+      "text": "Read every line. Run it yourself."
+    },
+    {
+      "start": 279.4,
+      "end": 283.8,
+      "kind": "outro",
+      "text": "Even more in liveworkspace…"
+    },
+    {
+      "start": 284.4,
+      "end": 288.3,
+      "kind": "intro",
+      "text": "liveworkspace"
+    },
+    {
+      "start": 285.8,
+      "end": 288.3,
+      "kind": "outro",
+      "text": "Everything your team makes, in one workspace."
+    },
+    {
+      "start": 286.3,
+      "end": 288.3,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    },
+    {
+      "start": 290.7,
+      "end": 293.5,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}
