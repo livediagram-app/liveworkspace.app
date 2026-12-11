@@ -205,6 +205,12 @@ the person's access token to liveworkspace (`POST /api/account/internal/tokens`)
 token for whoever that access token belongs to and only for an access token minted for that app.
 So the connection shows among the API tokens in Settings and works on every app.
 
+**Each token records how it was made** (`source`): `manual` (Settings › API Tokens, and every token made before this
+was kept), `mcp` (an AI tool connected through the one MCP's consent page, or an app's internal door) or `cli` (an
+app's CLI or the one CLI signing in, on the consent or device page). The list answers it, so the first-run setup's
+Assistant and CLI step can say when each is connected ([onboarding.md](onboarding.md)). It is a label the person's own
+session sets, not a permission: it changes nothing a token may do.
+
 Connecting the same tool again replaces its token rather than adding one: once the new token has
 been handed over, the consent page revokes the earlier token that same OAuth client was given for that app, over
 the bearer door like any revoke in Settings ([the one MCP's spec](../021-mcp/mcp.md#sign-in-and-per-app-consent) says how
@@ -1115,7 +1121,7 @@ Each setting is stored in one scope:
 - **`all`**: shown by every app that has the setting. Changing it in one app changes it everywhere.
   Which keys are shared is one list, `ALL_SETTING_KEYS` in `@liveworkspace/settings`
   (`packages/settings`): privacy and accessibility, notifications, the editors' chrome, your own
-  colours, where your calls open (`callSpace`, a livehuddle Space's id, absent or `''` for a new Space each call:
+  colours, the first-run setup's progress (`onboarding`, [onboarding.md](onboarding.md)), where your calls open (`callSpace`, a livehuddle Space's id, absent or `''` for a new Space each call:
   [Your Calls Space](../004-index/item-calls.md#your-calls-space)), and every editor setting two or more apps have
   (`COMMON_SETTING_KEYS`, below). Its
   `splitSettings` and `joinSettings` turn an editor's flat preferences into the two scopes and back.
@@ -1532,6 +1538,9 @@ the devices, the `push…` switches and the VAPID key, and sends what an app han
   `notifyKnowledgeReviews` (liveknowledge.app, **Knowledgebase Reviews**).
 
 ## Onboarding emails
+
+The same hook that starts the series seeds the first-run setup (`onboarding` set to `due` in the `all` scope), so
+only an account made from then on is shown it ([onboarding.md](onboarding.md)).
 
 A short series that introduces liveworkspace, one per account rather than one per app, so someone who
 uses all four apps hears it once (`migrations/0008_email_lifecycle.sql`, `src/lifecycle.ts`, the

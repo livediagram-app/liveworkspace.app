@@ -637,6 +637,11 @@ Archived groups) goes through one component, `LocalItemPreview`:
 
 #### Home's first run
 
+**Finish setting up.** While the account's first-run setup is due or left for later
+([onboarding.md](../003-accounts/onboarding.md)), Home shows one card above everything else, in every app's Explorer:
+**Finish setting up**, the steps left, **Continue setup** (liveworkspace.app's `/welcome`) and **Dismiss** (marks it
+done). The Explorer takes it from its host as `homeCard`; nothing shows for a guest or while the settings are read.
+
 A first run (the host's welcome, nothing the person can open yet) shows **Start Blank**, **Popular Templates** and,
 for a guest, **Already Have Work?** under the hero (`HomeWelcome`). Its layout follows its own width (a size
 container), never the window's, so it is composed on a wide screen rather than stretched (owner, 2026-12-01):

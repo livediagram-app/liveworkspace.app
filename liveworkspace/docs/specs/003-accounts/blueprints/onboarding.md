@@ -1,0 +1,88 @@
+# First-run onboarding: blueprint
+
+Derived from [onboarding.md](../onboarding.md). The spec decides; this file only adds engineering precision, read
+from the code. Paths are relative to the repository root.
+
+| File                                                            | Role                                                                                   |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `packages/settings/src/onboarding.ts`                           | The `onboarding` value: steps, reading, moves, the Home card's test                    |
+| `liveworkspace/apps/accounts/src/settings.ts`                   | `seedOnboarding`: `{ status: 'due' }` into the `all` row                               |
+| `liveworkspace/apps/accounts/src/auth.ts`                       | `onUserCreated` seeds it beside `startLifecycle`                                       |
+| `liveworkspace/apps/accounts/migrations/0028_api_token_source.sql` | `api_token.source`: `manual`, `mcp` or `cli`                                        |
+| `liveworkspace/apps/site/lib/onboarding.ts`                     | The site's reads and writes, the detour after sign-up, the safe `next`, telemetry      |
+| `liveworkspace/apps/site/app/welcome/page.tsx`                  | The page (static, `noindex`)                                                           |
+| `liveworkspace/apps/site/components/welcome/`                   | The flow: `WelcomeFlow`, the stage art, the dock and each step                         |
+| `liveworkspace/apps/site/components/explorer/SetupCard.tsx`     | Home's Finish setting up card                                                          |
+
+## The setting
+
+`onboarding` is an `ALL_SETTING_KEYS` key. Its value:
+
+| Field     | Type                                   | Meaning                                              |
+| --------- | -------------------------------------- | ---------------------------------------------------- |
+| `status`  | `'due' \| 'open' \| 'later' \| 'done'` | Not started, under way, left for later, finished      |
+| `step`    | a step id                              | Where it was left (`open`, `later`)                  |
+| `skipped` | step ids                               | Steps skipped                                        |
+| `done`    | step ids                               | Steps completed                                      |
+
+Step ids, in order: `you`, `team`, `connect`, `ai`, `tools`, `start`. `readOnboarding` takes any stored value and
+answers a clean state or null (missing, not an object, an unknown status): null is not due. Unknown step ids are
+dropped, and each list is at most the six ids, so a stored value can never grow the row.
+
+- `isOnboardingDue(state)`: `status === 'due'`.
+- `showsSetupCard(state)`: `due` or `later` (an `open` flow left by closing the tab counts as `later` too, so Home
+  never hides it).
+- `stepsLeft(state)`: the six less those done.
+
+The seed is written by `seedOnboarding(db, userId)` (one `json_patch` statement on the `all` row through
+`writeSettings`), only when `startLifecycle` made the account's series (so never for the client registrar's
+`.invalid` address). A failure is logged and never fails the sign-up.
+
+## The detour after sign-up
+
+`SignInFlow.finish()` works out where the person goes as before. On liveworkspace.app's own address, for the site's
+own sign-up or sign-in (no app's OAuth request), `onboardingDetour(dest)` reads the `all` scope through
+`settingsStore` with a 1.5 s timeout: `due` answers `/welcome?next=<dest>`, anything else (including a failed or
+slow read) answers `dest`. Under an app's address, or with an app's OAuth request, nothing is read.
+
+`/welcome` accepts `next` only as a path on this site (`isSameSitePath`), else `/explorer`.
+
+## The page
+
+`WelcomeFlow` reads the session (`useSession`), then the `all` scope. Signed out: on to `/sign-in?return=/welcome`.
+A failed read: on to `next`. `done` without `?again`: on to `next`. Otherwise the flow opens at the saved step
+(`open`/`later`), or at Welcome (`due`, or `?again` from Help and Settings).
+
+Each move patches `onboarding` (`settingsStore.patchShared`), fire and forget; a failed write never stops the flow.
+Telemetry goes through `ONBOARDING_TELEMETRY` (`lib/explorer/telemetry.ts`), liveworkspace.app's own events:
+`Onboarding·Reached`, `·Skipped`, `·Completed` (types `Welcome`, `You`, `Team`, `Connect`, `Ai`, `Tools`, `Start`) and
+`·Left` (the step's type). The All Apps dashboard's Onboarding chart shows each step's reached, skipped and completed.
+
+### The steps' doors
+
+| Step    | Read                                                  | Write                                                         |
+| ------- | ----------------------------------------------------- | ------------------------------------------------------------- |
+| You     | `GET /api/account/profile?timeZone=` (`requestProfileHost`) | `PATCH /api/account/profile` (name on Continue, colour and picture at once) |
+| Team    | `teamsHost.myTeams()`                                  | `answer`, `create`, `invite`, `resetInviteLink`               |
+| Connect | Drive `config()`/`status()`, `accountSecurity.signInMethods()`, `GET /push/devices` | Drive's `/drive/connect`, `connectGoogle()`, `registerThisBrowser` |
+| Your AI | `GET /api/account/ai-key`                              | `PUT /api/account/ai-key` (the key once; the field cleared)   |
+| Tools   | `GET /api/account/tokens` every 3 s while open and visible | none                                                      |
+| Start   | `WORK_KINDS` (the Explorer's hero)                     | none: Finish opens `startHref(app, category=…)`               |
+
+### Token sources
+
+`api_token.source` (`TEXT NOT NULL DEFAULT 'manual'`, checked to `manual`, `mcp` or `cli`). `POST /tokens` on the
+session and bearer doors takes `source` (`mcp` or `cli`, anything else `manual`); the consent page sends `cli` for an
+app's own CLI and `mcp` for any other client, the device page `cli`; `POST /internal/tokens` (an app connecting an AI
+tool) writes `mcp`. `GET /tokens` answers it. Rows made before the column read `manual`.
+
+## Layout
+
+- **Desktop (from `lg`).** The stage is a 1000 × 440 box centred at the top; the heading and lede under it; the dock
+  (up to 1120 px wide) under that, its actions on the right of its footer.
+- **Phone (below `lg`).** A column: the top bar (logo, `n of 6`, Finish later), the step's phone art (its own
+  drawing, 240 px tall at most), the heading, the lede, the step's controls, and the actions in a bar fixed to the
+  bottom with `env(safe-area-inset-bottom)` padding. Targets are 44 px. A focused field scrolls into view above the
+  bar (`scroll-margin-bottom`).
+- **Motion.** The step's stage keys on the step, so it fades in (`welcome-stage-in`, 500 ms); the beams sweep in turn
+  (`welcome-beam`, 80 ms apart); reduced motion swaps both for a 150 ms fade.

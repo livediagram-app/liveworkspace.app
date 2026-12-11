@@ -10,6 +10,8 @@ Follow the references below only as needed; never upfront.
   who may change them, the routes and the editor
 - ./data-export.md - when working on Download All My Data: the export service, the zip, the doors it calls, the
   signed link, its email and the Settings category
+- ./onboarding.md - when working on the first-run setup a new account sees at /welcome: who sees it, the six steps,
+  progress in the `onboarding` setting, Home's Finish setting up card, its telemetry
 - ./push.md - when working on phone notifications: devices, the per-kind switches, Web Push and VAPID, what an app hands accounts to send, the installable sites and their push-only service worker
 - ./email.md - when working on how the platform sends email: Cloudflare Email Service, the senders, the templates
 - ./inbound-email.md - when working on mail the platform takes in: Email Routing to an app's Worker, the shared reader, SPF/DKIM/DMARC from Authentication-Results, quoted reply stripping
