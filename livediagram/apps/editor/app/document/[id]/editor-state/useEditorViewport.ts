@@ -1,6 +1,7 @@
 'use client';
 
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
+import { useSheetAvoidance } from '@liveworkspace/workbench/hooks/canvas/useSheetAvoidance';
 import { useCallback, useEffect } from 'react';
 import { type ShapeElement } from '@livediagram/document';
 import { FOCUS_PRESS_MESSAGE, focusPressOutcome } from '@/lib/focus-audience';
@@ -137,6 +138,8 @@ export function useEditorViewport({
   } = useCanvasViewport({ activeTab, readSelection });
   // A phone's keyboard never hides the caret on the canvas (useKeyboardAvoidance).
   useKeyboardAvoidance({ canvasMainRef, zoomRef, setViewportOffset });
+  // A phone's menu sheet never hides the element it is about (useSheetAvoidance).
+  useSheetAvoidance({ canvasMainRef, viewport });
   // An import's undo puts the view back where it was before the import, and its redo lands on it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
   const importUndoView = useImportUndoView({ tabs, activeId, viewport, land: landOnTab });
