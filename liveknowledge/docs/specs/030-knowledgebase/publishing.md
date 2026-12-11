@@ -236,7 +236,10 @@ never shows a file live: it shows the embed as a card, drawn when the page is dr
 - **A page** reads top to bottom: the cover (full width, when it has one), then a sheet over the cover's foot holding
   the path to it (its ancestors in the accent, small capitals, each a link), the icon and title, a byline (the
   writers when chosen, when it was updated and how long it takes to read, at 200 words a minute) and the writing.
-  The writing's first paragraph opens with a large initial in the accent.
+  The writing's first paragraph opens with a large initial in the accent. A first paragraph that is wholly italic
+  (a one-line standfirst under the title) keeps its own letters: the initial goes to the paragraph straight after it
+  instead, and where a heading follows the standfirst there is none (a big upright initial on an italic line, with
+  a heading butting against it, read as a mistake).
 - **Finding subpages:** from 960 px wide the left margin holds **On this page** (the page's headings, the first
   marked) and **Inside this page** (its subpages); both stay in view as the page scrolls. From 1600 px the right
   margin lists the pages of the current section, the current one marked, then **All of <section>**. At the page's

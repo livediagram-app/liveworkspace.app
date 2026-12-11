@@ -144,7 +144,7 @@ h1{font-size:3.1em;font-weight:700;line-height:1.06;letter-spacing:-.03em;margin
 .home-search input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
 .home-search button{position:absolute;right:8px;top:8px;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-family:${ui};font-size:15px;font-weight:600;cursor:pointer}
 .writing p{margin:0 0 1em}
-.writing>p:first-child::first-letter{float:left;margin:.06em .1em 0 0;font-family:${look.headingFont};font-size:3.5em;line-height:.85;font-weight:700;color:var(--accent)}
+.writing>p:first-child:not(.standfirst)::first-letter,.writing>p.standfirst:first-child+p:not(.standfirst)::first-letter{float:left;margin:.06em .1em 0 0;font-family:${look.headingFont};font-size:3.5em;line-height:.85;font-weight:700;color:var(--accent)}
 .writing a:not([class]){text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .writing a:not([class]):hover{text-decoration-color:currentColor}
 .writing ul,.writing ol{padding-left:1.5em;margin:0 0 1em}.writing li{margin:.25em 0}.writing li::marker{color:var(--muted)}
