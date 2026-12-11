@@ -1,0 +1,205 @@
+{
+  "file": "livehuddle-intro-2.mp4",
+  "seconds": 132.9,
+  "music": "\"Wind Leaves\" by Eugenio Mininni",
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.2,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.5,
+      "end": 2.2,
+      "kind": "intro",
+      "text": "Huddle it."
+    },
+    {
+      "start": 2.5,
+      "end": 3.2,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 3.6,
+      "end": 5.4,
+      "kind": "intro",
+      "text": "livehuddle"
+    },
+    {
+      "start": 6.1,
+      "end": 17.1,
+      "kind": "title",
+      "text": "Spaces"
+    },
+    {
+      "start": 7.7,
+      "end": 14.4,
+      "kind": "caption",
+      "text": "Pick a space. Walk right in."
+    },
+    {
+      "start": 14.7,
+      "end": 17.1,
+      "kind": "caption",
+      "text": "The whole office, at a glance."
+    },
+    {
+      "start": 17.7,
+      "end": 26.1,
+      "kind": "title",
+      "text": "Walk"
+    },
+    {
+      "start": 19.3,
+      "end": 26.1,
+      "kind": "caption",
+      "text": "Click to walk. Take a seat."
+    },
+    {
+      "start": 26.7,
+      "end": 35.4,
+      "kind": "title",
+      "text": "Proximity audio"
+    },
+    {
+      "start": 28.3,
+      "end": 32.3,
+      "kind": "caption",
+      "text": "Walk up to talk. Walk away to leave."
+    },
+    {
+      "start": 32.7,
+      "end": 35.4,
+      "kind": "caption",
+      "text": "No meeting links. Just walk over."
+    },
+    {
+      "start": 36.1,
+      "end": 46.6,
+      "kind": "title",
+      "text": "Screens"
+    },
+    {
+      "start": 37.7,
+      "end": 46.6,
+      "kind": "caption",
+      "text": "Share your screen, right in the room."
+    },
+    {
+      "start": 47.2,
+      "end": 62.2,
+      "kind": "title",
+      "text": "Play together"
+    },
+    {
+      "start": 48.9,
+      "end": 55.2,
+      "kind": "caption",
+      "text": "Sit down. Play together."
+    },
+    {
+      "start": 55.5,
+      "end": 62.2,
+      "kind": "caption",
+      "text": "Every move, live for both."
+    },
+    {
+      "start": 62.9,
+      "end": 70.5,
+      "kind": "title",
+      "text": "Your character"
+    },
+    {
+      "start": 64.5,
+      "end": 70.5,
+      "kind": "caption",
+      "text": "Clothes, hair, colour. Make it you."
+    },
+    {
+      "start": 71.2,
+      "end": 80.7,
+      "kind": "title",
+      "text": "Say and react"
+    },
+    {
+      "start": 72.8,
+      "end": 80.7,
+      "kind": "caption",
+      "text": "Throw confetti. Say hello."
+    },
+    {
+      "start": 81.3,
+      "end": 93.2,
+      "kind": "title",
+      "text": "Build"
+    },
+    {
+      "start": 83,
+      "end": 93.2,
+      "kind": "caption",
+      "text": "Add furniture. Build your own space."
+    },
+    {
+      "start": 93.9,
+      "end": 104.4,
+      "kind": "title",
+      "text": "Any place"
+    },
+    {
+      "start": 95.5,
+      "end": 104.4,
+      "kind": "caption",
+      "text": "Offices, halls, bars and beaches."
+    },
+    {
+      "start": 105.1,
+      "end": 114,
+      "kind": "title",
+      "text": "Any device"
+    },
+    {
+      "start": 106.7,
+      "end": 114,
+      "kind": "caption",
+      "text": "Desktop, tablet, phone. Walk in from anywhere."
+    },
+    {
+      "start": 114.5,
+      "end": 120.7,
+      "kind": "outro",
+      "text": "Even more in livehuddle…"
+    },
+    {
+      "start": 121.4,
+      "end": 125.6,
+      "kind": "intro",
+      "text": "livehuddle"
+    },
+    {
+      "start": 123,
+      "end": 125.6,
+      "kind": "outro",
+      "text": "Meet together instantly for free."
+    },
+    {
+      "start": 123.6,
+      "end": 125.6,
+      "kind": "outro",
+      "text": "livehuddle.app"
+    },
+    {
+      "start": 125.8,
+      "end": 127.5,
+      "kind": "outro",
+      "text": "Part of"
+    },
+    {
+      "start": 129.3,
+      "end": 132.9,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

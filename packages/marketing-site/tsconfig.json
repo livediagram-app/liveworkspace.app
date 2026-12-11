@@ -5,8 +5,10 @@
     "jsx": "preserve",
     // The guard tests read the four marketing apps' files from disk.
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    // scripts/ runs under Node's own type stripping, which needs the `.ts` on its imports.
+    "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vitest.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.ts", "vitest.config.ts"],
   "exclude": ["node_modules"]
 }

@@ -36,6 +36,8 @@
 /* The shared /licences page body (liveworkspace/docs/specs/010-site/site.md "Licences"). */
 @source '../../../../packages/marketing-site/src/components/licences';
 @source '../../../../packages/marketing-site/src/components/BrowserWindow.tsx';
+/* The words an illustration's window draws from attributes (Work Tracker 1689). */
+@source '../../../../packages/marketing-site/src/components/MockText.tsx';
 /* The pricing page's illustrated hero. */
 @source '../../../../packages/marketing-site/src/components/PageHero.tsx';
 /* The tour card and its player (liveworkspace/docs/specs/006-media/tours.md). */

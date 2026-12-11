@@ -15,9 +15,21 @@ const TITLES: Record<FeatureSceneKey, string> = {
   office: 'Virtual Office',
 };
 
+// What each capture shows, in a line: the window's text alternative (Work Tracker 1689), all assistive tech and AI
+// tools read of it.
+const LABELS: Record<FeatureSceneKey, string> = {
+  space: 'The Team Pod Space in livehuddle, the team gathered round the meeting table',
+  hall: 'The All-Hands Hall in livehuddle, Ana waving from the stage and the team in the front rows',
+  office:
+    'A Virtual Office in livehuddle, two people at their desks and three in the glass Meeting Room',
+};
+
 export function FeatureScene({ scene }: { scene: FeatureSceneKey }) {
   return (
-    <BrowserWindow address={workAddress('livehuddle.app', 'document', TITLES[scene])}>
+    <BrowserWindow
+      address={workAddress('livehuddle.app', 'document', TITLES[scene])}
+      label={LABELS[scene]}
+    >
       <SpaceCapture name={scene} className="block h-auto w-full" />
     </BrowserWindow>
   );

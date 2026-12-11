@@ -1,3 +1,5 @@
+import { TourTranscriptRow } from '@liveworkspace/marketing-site/components/tour/TourTranscript';
+import { SITE_URL } from '@liveknowledge/ui';
 import dynamic from 'next/dynamic';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
 import { BuildWithAiBand } from '@/components/BuildWithAiBand';
@@ -31,6 +33,7 @@ export default function LandingPage() {
       <Header surface="Home" />
       <main>
         <Hero />
+        <TourTranscriptRow site="liveknowledge" pageUrl={SITE_URL} />
         {/* "Browse every template" right after the hero (owner, 2026-11-21). */}
         <TemplateGallery />
         <PromisePrism />

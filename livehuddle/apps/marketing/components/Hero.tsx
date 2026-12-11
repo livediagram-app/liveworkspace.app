@@ -17,16 +17,15 @@ const PRIMARY =
 const SECONDARY =
   'inline-flex h-12 items-center rounded-xl border border-(--hero-chip-border) bg-(--hero-chip-bg) px-5 text-base font-semibold text-(--hero-chip-text) transition-colors hover:border-(--hero-chip-border-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
 
-// The wide stage's floor under the calls to action (hero-space-floor-cast.ts: the stage's foot less its keep-clear
-// column), so the floor is never under the copy.
-const FLOOR_ROOM = 'h-[316px]';
-
-// The copy stands on that floor: the taller band's extra height all goes above it (hero-tall.css's spacers, none
-// below), so the copy keeps one place on the stage at every height and a taller window shows more of the room above
-// it rather than an empty band (hero-space-floor-cast.ts, the wide stage).
+// The wide stage's floor under the calls to action: never less than 316px (hero-space-floor-cast.ts: the stage's
+// foot less its keep-clear column), so the floor is never under the copy, and on a tall band it takes 3 parts of the
+// extra height to the 2 above the badges (hero-tall.css's spacer; none under the floor), so the copy rises to just
+// above the band's middle rather than sinking with the stage's foot (Work Tracker 1691). A laptop's band, too short
+// to give the floor more than its minimum, keeps the copy where it was.
+const FLOOR_ROOM = 'min-h-[316px] flex-[3_0_0]';
 export function Hero() {
   return (
-    <section className="hero-band hero-tall relative overflow-hidden bg-(--hero-bg) text-(--hero-ink) [--hero-tall-below:0]">
+    <section className="hero-band hero-tall relative overflow-hidden bg-(--hero-bg) text-(--hero-ink) [--hero-tall-above:2] [--hero-tall-below:0]">
       <div aria-hidden className="hero-band-dots hsf-dots pointer-events-none absolute inset-0" />
       <HeroSpaceStage />
       <HeroSpaceBackRow />

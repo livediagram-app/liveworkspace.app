@@ -75,6 +75,32 @@ describe('pageToMarkdown', () => {
     expect(out).not.toContain('No source');
   });
 
+  // Work Tracker 1689: an illustration's window reads as its text alternative, never as the mock screen it draws.
+  it('reads a drawn picture as its label, and none of what it draws', () => {
+    const out = md(
+      page(
+        '<main><h1>T</h1><p>Copy.</p><div role="img" aria-label="A flowchart, three people editing it"><div aria-hidden="true">Beta launch</div><span>Shared · 3 here</span></div><div role="img"><span>Unnamed</span></div></main>',
+      ),
+    );
+    expect(out).toContain('Copy.\n\n_Illustration: A flowchart, three people editing it_\n');
+    expect(out).not.toContain('Beta launch');
+    expect(out).not.toContain('Shared');
+    // With no label it is not a picture with words: its content is read as usual.
+    expect(out).toContain('Unnamed');
+  });
+
+  it('gives a drawn picture no extra break when it opens its parent or follows a line break or words', () => {
+    const out = md(
+      page(
+        '<main><h1>T</h1><section><div role="img" aria-label="First"><span>Hidden</span></div></section><p>Line<br><span role="img" aria-label="After break">x</span></p><div>Words <div role="img" aria-label="After words">y</div></div></main>',
+      ),
+    );
+    expect(out).toContain('_Illustration: First_');
+    expect(out).toContain('_Illustration: After break_');
+    expect(out).toContain('_Illustration: After words_');
+    expect(out).not.toContain('Hidden');
+  });
+
   it('drops what is left empty, and keeps cards’ words apart', () => {
     const out = md(
       page(
