@@ -115,8 +115,15 @@ export type PagesModeKit<
   setCurrentPage: (page: Page) => void;
   // What shows of the canvas; `settling`: the snap's measure as the view rests (pages-mode.md "Getting around").
   measure: (canvas: HTMLElement, settling: boolean) => M;
-  // A page's frame (the first's when none): `read` frames an article page to be written on, its text column across.
-  frameFor: (m: M, page: Page | undefined, read: boolean, tab: Tab) => ViewPose;
+  // A page's frame (the first's when none): `read` frames an article page to be written on, around the caret `at` (a
+  // canvas point) when it is known.
+  frameFor: (
+    m: M,
+    page: Page | undefined,
+    read: boolean,
+    tab: Tab,
+    at?: { x: number; y: number },
+  ) => ViewPose;
   // The side chrome's insets, for the page in the middle of what shows beside it.
   sideInsets: (canvas: HTMLElement) => { left: number; right: number };
   // Given, a landing keeps framing its page as the chrome it keeps clear loads in (LANDING_SETTLE_MS): the measure's
@@ -144,7 +151,10 @@ export type PagesModeCore<Stored, Page, Stage> = {
   focusPage: (pageId: string) => void;
   // Frames the page nearest the middle of what shows (Fit in Pages); its id, for an editor that takes it into focus.
   fitPageInView: () => string | undefined;
-  readPage: (pageId: string) => void;
+  readPage: (pageId: string, at?: { x: number; y: number }) => void;
+  // The writing left: the page last zoomed in for writing seen whole again, unless the view has since been framed
+  // elsewhere or zoomed by hand.
+  leaveWriting: () => void;
   panFrom: () => (dx: number, dy: number) => void;
   framing: () => boolean;
   // A stacked tab's card in front, and its stage (null where the pages stand in a row).
@@ -203,6 +213,9 @@ export function usePagesMode<
   // so the landing keeps following: else the Toolbar strip, loading after both, was never kept clear of.
   const landing = useRef<(() => void) | null>(null);
   const landingPage = useRef<string | undefined>(undefined);
+  // The page last zoomed in for writing and the zoom it took (`read`), until another frame replaces it: leaving the
+  // writing frames that page whole again only while the view still holds that zoom.
+  const written = useRef<{ page: Page; zoom: number } | null>(null);
   const markRest = () => {
     const m = motion.current;
     canvasMainRef.current?.toggleAttribute(
@@ -228,7 +241,8 @@ export function usePagesMode<
     const canvas = canvasMainRef.current;
     return canvas ? kit.measure(canvas, settling) : null;
   };
-  const frameFor = (m: M, page?: Page, read = false) => kit.frameFor(m, page, read, activeTab);
+  const frameFor = (m: M, page?: Page, read = false, at?: { x: number; y: number }) =>
+    kit.frameFor(m, page, read, activeTab, at);
   const glideTo = (to: ViewPose) => {
     stopGlide();
     motion.current.gliding = true;
@@ -332,14 +346,21 @@ export function usePagesMode<
   }, [flipToId]);
 
   // `lands`: the frame on landing on the tab, which never flips a card.
-  const frame = (page?: Page, read = false, glides = false, lands = false) => {
+  const frame = (
+    page?: Page,
+    read = false,
+    glides = false,
+    lands = false,
+    at?: { x: number; y: number },
+  ) => {
     if (lands || read || page?.id !== landingPage.current) landing.current?.();
     const m = measure();
     if (!m) return;
     // In a stack the page in front changes, by a flip, rather than the view gliding along the row.
     const flips = !!page && !!stack && stack.stacksPages(pages, arrangement);
     if (flips) toCard(page, !lands);
-    const { zoom, offset } = frameFor(m, page, read);
+    const { zoom, offset } = frameFor(m, page, read, at);
+    written.current = read && page ? { page, zoom } : null;
     stopGlide();
     if (glides && !flips) {
       glideTo({ zoom, offset });
@@ -354,6 +375,7 @@ export function usePagesMode<
       sides: m.sides,
       zoom,
       glides,
+      ...(read ? { read, at } : {}),
     });
   };
 
@@ -536,12 +558,21 @@ export function usePagesMode<
       );
       return id;
     },
-    readPage: (pageId) =>
+    readPage: (pageId, at) =>
       frame(
         pages.find((p) => p.id === pageId),
         true,
         true,
+        false,
+        at,
       ),
+    leaveWriting: () => {
+      const was = written.current;
+      written.current = null;
+      if (!was || Math.abs(deps.getViewport().zoom - was.zoom) > was.zoom * 0.02) return;
+      const page = pages.find((p) => p.id === was.page.id);
+      if (page) frame(page, false, true);
+    },
     panFrom: () => {
       stopGlide();
       const from = deps.getViewport();
