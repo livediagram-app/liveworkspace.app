@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Set Up liveworkspace',
+  description:
+    'The six-step welcome a new account sees: profile, team, connections, AI, assistant and terminal, and a first piece of work. Open it again any time.',
+  path: '/help/getting-started/set-up-liveworkspace/',
+});
+
+<ArticleLayout
+  path="getting-started/set-up-liveworkspace"
+  title="Set Up liveworkspace"
+  description="The six-step welcome a new account sees: your profile, your team, what you connect, your AI, your assistant and terminal, and a first piece of work. Open it again any time."
+  categoryTitle="Getting Started"
+  categorySlug="getting-started"
+>
+
+When you make an account on liveworkspace.app, a short welcome opens before your work: six steps that take about two minutes. Every step can be skipped, **Finish later** is always at the top right, and nothing in it stands between you and your work. Your progress is saved as you go.
+
+[Open the setup](https://www.liveworkspace.app/welcome?again=1) at any time to go through it again.
+
+## The Six Steps
+
+1. **You.** Your display name, your colour (or Automatic), your Google picture if your account has one, and your time zone. Collaborators see your name and colour on your cursor, comments and avatar in every app.
+2. **Team.** Invitations waiting for you come first, each with who invited you and when it ends; **Join** takes you straight to the team. Or name a team, invite people by email, and make a join link. Or skip and work solo.
+3. **Connect.** Keep a copy of your work in Google Drive, add Google sign-in to an account made with an email code, and turn on notifications in this browser. On an iPhone or iPad, add liveworkspace to your Home Screen first.
+4. **Your AI.** Use the built-in AI, included with your account, or bring your own Anthropic or OpenAI key. A key is checked with the provider first, kept encrypted, and never shown again.
+5. **Assistant and CLI.** Copy the MCP address into Claude or another assistant, and install the CLI with `npm i -g liveworkspace` then sign in with `liveworkspace auth login`. The step shows each one as connected the moment it is.
+6. **Start.** Pick an app and a starting point, and it opens when you finish. Or bring work in from Notion, Confluence, a Markdown folder or draw.io.
+
+## Finishing Later
+
+**Finish later** (or **Skip to my work** on the first screen) saves where you are. Your Home in any app then shows a **Finish setting up** card with the steps left: **Continue setup** picks up where you left off, and **Dismiss** puts it away for good. Coming back to the setup says where it is picking up, with **Start over** to begin again.
+
+## Opening It Again
+
+Open the setup again from this page, or from **Settings › Profile › Set Up liveworkspace**. It starts from the beginning, and going through it again changes nothing you did not change.
+
+## Accessibility
+
+The setup works from the keyboard and with a screen reader: each step's heading is announced as it opens, and saves, connections and refusals are read out. With Reduce Motion on (your system's, or the one in Settings), every move is a short cross-fade.
+
+</ArticleLayout>
