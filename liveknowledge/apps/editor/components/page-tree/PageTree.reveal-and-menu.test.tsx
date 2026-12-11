@@ -128,15 +128,15 @@ describe('a row’s + and … (WI-1335)', () => {
     expect(controls('Notes').className).toBe(`${ROW_CONTROLS_SHOWN} w-[50px]`);
   });
 
-  it('shows a touch row’s + and … on the current row, 44px squares (Work Tracker 1417)', () => {
+  it('shows a touch row’s … alone on the current row, a 44px square (Work Tracker 1417)', () => {
     mount({ touch: true, activeId: 'e' });
-    expect(controls('Notes').className).toContain('w-[90px]');
+    expect(controls('Notes').className).toContain('w-11');
     expect(controls('Handbook').className).toContain('w-0');
-    for (const name of ['Page Options for Notes', 'Add Subpage to Notes']) {
-      const button = within(row('Notes')).getByRole('button', { name });
-      expect(button.className).toContain('h-11');
-      expect(button.className).toContain('w-11');
-    }
+    const button = within(row('Notes')).getByRole('button', { name: 'Page Options for Notes' });
+    expect(button.className).toContain('h-11');
+    expect(button.className).toContain('w-11');
+    // Add Subpage is the menu's first row, so the open title keeps the room.
+    expect(within(row('Notes')).queryByRole('button', { name: 'Add Subpage to Notes' })).toBeNull();
   });
 });
 
