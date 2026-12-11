@@ -145,7 +145,7 @@ export function FeedbackStrip({
                 data-feedback-count={count}
                 className="absolute -right-1.5 -top-1.5 min-w-4 rounded-full bg-brand-700 px-1 text-center text-[10px] font-semibold leading-4 tabular-nums text-white dark:bg-brand-600"
               >
-                {count}
+                <span className="text-optical-centre">{count}</span>
               </span>
             ) : null}
           </button>
