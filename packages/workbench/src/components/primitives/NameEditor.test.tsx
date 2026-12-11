@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { commitOpenEdit } from '../../lib/open-edit';
 import { NameEditor } from './NameEditor';
 
 afterEach(cleanup);
@@ -35,6 +36,19 @@ const frame = () =>
   act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 
 describe('NameEditor', () => {
+  it('commits the name typed so far when the page goes, which fires no blur', () => {
+    const onRename = vi.fn();
+    render(<Host onRename={onRename} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tab name' }), {
+      target: { value: 'Renamed' },
+    });
+    act(() => commitOpenEdit());
+    expect(onRename).toHaveBeenCalledWith('Renamed');
+    // Closed, it no longer answers the flush.
+    act(() => commitOpenEdit());
+    expect(onRename).toHaveBeenCalledTimes(1);
+  });
+
   it('names itself for a screen reader, having no visible label', () => {
     render(<Host />);
     expect(screen.getByRole('textbox', { name: 'Tab name' })).toBe(
