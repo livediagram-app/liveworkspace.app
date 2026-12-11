@@ -150,6 +150,27 @@ describe('the account API, signed in', () => {
     expect(((await (await call('/tokens')).json()) as { tokens: unknown[] }).tokens).toEqual([]);
   });
 
+  it('records how each token was made: an MCP connection, a CLI sign-in, else by hand', async () => {
+    for (const [name, source] of [
+      ['Claude', 'mcp'],
+      ['liveworkspace CLI', 'cli'],
+      ['Script', undefined],
+      ['Odd', 'admin'],
+    ] as const) {
+      const made = await call('/tokens', { method: 'POST', body: { name, source } });
+      expect(made.status).toBe(201);
+    }
+    const listed = (await (await call('/tokens')).json()) as {
+      tokens: { name: string; source: string }[];
+    };
+    expect(Object.fromEntries(listed.tokens.map((t) => [t.name, t.source]))).toEqual({
+      Claude: 'mcp',
+      'liveworkspace CLI': 'cli',
+      Script: 'manual',
+      Odd: 'manual',
+    });
+  });
+
   it('reads and sets their own display name and colour', async () => {
     expect(await (await call('/profile')).json()).toEqual({
       profile: {
@@ -637,7 +658,8 @@ describe('the account API, for the apps', () => {
       readOnly: false,
     });
     expect(made.status).toBe(201);
-    expect(await made.json()).toMatchObject({ name: 'Claude' });
+    // An AI tool connected in an app: the MCP's (onboarding.md).
+    expect(await made.json()).toMatchObject({ name: 'Claude', source: 'mcp' });
     expect((await internal('/tokens', { accessToken: 'forged', name: 'x' })).status).toBe(401);
   });
 

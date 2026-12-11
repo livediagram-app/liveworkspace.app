@@ -2,7 +2,6 @@ import { betterAuth } from 'better-auth';
 import { authOptions } from './auth-options.ts';
 import { watchedD1 } from './d1-outage.ts';
 import { cookieDomain } from './cookie-scope.ts';
-import { clientApp } from './clients.ts';
 import { sendCodeEmail } from './email.ts';
 import type { Env } from './env.ts';
 import { guestMergeConfig, mergeGuestOfRequest } from './guests.ts';
@@ -15,7 +14,7 @@ import {
   type AppSiteId,
 } from '@liveworkspace/sites';
 import { appOriginOfProxy } from './handoff.ts';
-import { queueWelcome, startLifecycle } from './lifecycle.ts';
+import { startNewAccount } from './new-account.ts';
 import { RESOURCES } from './resources.ts';
 import { readProfileLook, storeAccountPicture, clearGuestProfileName } from './profiles.ts';
 import { teamsClaim } from './teams.ts';
@@ -67,12 +66,8 @@ function build(env: Env, googleRedirectURI?: string) {
         storePicture: (userId, picture) => storeAccountPicture(db, userId, picture),
         onFirstNamed: (userId) => clearGuestProfileName(db, userId),
         guestMerge: guestMergeConfig(env),
-        // The welcome goes once the sign-up's response has (index.ts takeWelcomes), speaking for the app
-        // the sign-up came through: its OAuth client's, or liveworkspace.app's for the site's own.
-        onUserCreated: async (user, { clientId }) => {
-          const app = clientId ? await clientApp(db, clientId) : 'liveworkspace.app';
-          if (await startLifecycle(db, user, Date.now(), app)) queueWelcome(user.id);
-        },
+        // Its email series, its welcome and its first-run setup (new-account.ts).
+        onUserCreated: (user, { clientId }) => startNewAccount(db, user, clientId),
       },
       db,
     ),

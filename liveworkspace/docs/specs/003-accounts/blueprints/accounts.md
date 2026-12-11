@@ -648,7 +648,7 @@ redo it (or drop it once upstream batches the lookup) and keep that test passing
 | `PRIVACY_ROWS`                       | `(object or list, see file)`                                             | `account.ts`         |
 | `ACCESSIBILITY_ROWS`                 | `(object or list, see file)`                                             | `account.ts`         |
 | `ACCOUNT_TOGGLES`                    | `(object or list, see file)`                                             | `account.ts`         |
-| `ACCOUNT_KEYS`                       | `new Set(ACCOUNT_TOGGLES.map((row) => row.key))`                         | `account.ts`         |
+| `ACCOUNT_KEYS`                       | the toggles' keys, `callSpace` and `onboarding`                          | `account.ts`         |
 | `EDITOR_ONLY_KEYS`                   | `(object or list, see file)`                                             | `account.ts`         |
 | `CATALOGUE`                          | `${JSON.stringify(catalogue, null, 2)}`                                  | `catalogue.ts`       |
 | `CATALOGUE`                          | `(object or list, see file)`                                             | `livedesign.ts`      |

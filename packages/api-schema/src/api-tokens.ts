@@ -20,7 +20,19 @@ export type ApiToken = {
   // Read-only token (docs/specs/015-api/mcp-server.md §4.11): may only make GET/HEAD requests; the api
   // rejects its writes. Minted read-only via the MCP consent screen.
   readOnly: boolean;
+  // How it was made (liveworkspace/docs/specs/003-accounts/accounts.md "API tokens"): by hand in Settings, by an AI
+  // tool's MCP connection, or by a CLI's sign-in. Absent where the answer is older than the field.
+  source?: ApiTokenSource;
 };
+
+/** How a token was made: a label, not a permission. */
+export const API_TOKEN_SOURCES = ['manual', 'mcp', 'cli'] as const;
+export type ApiTokenSource = (typeof API_TOKEN_SOURCES)[number];
+
+/** A requested source, or `manual` for anything else: a POST that names none is a token made by hand. */
+export function apiTokenSource(value: unknown): ApiTokenSource {
+  return value === 'mcp' || value === 'cli' ? value : 'manual';
+}
 
 // GET /api/tokens/current (docs/specs/015-api/blueprints/cli.md "Token self-service"): the token a request
 // presented, for the CLI's `auth status`. `role` is `full` or `read-only`.

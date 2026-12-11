@@ -4,7 +4,10 @@
 // a timing attack could use.
 
 import { cleanText } from '@liveworkspace/api-kit/typed-text';
-import { MAX_API_TOKENS_PER_ACCOUNT } from '@liveworkspace/api-schema/api-tokens';
+import {
+  MAX_API_TOKENS_PER_ACCOUNT,
+  type ApiTokenSource,
+} from '@liveworkspace/api-schema/api-tokens';
 
 export const API_TOKEN_PREFIX = 'lwt_';
 // Tokens carried over from the old livediagram.app (docs/migration.md step 1): their rows were copied in as they
@@ -61,6 +64,8 @@ export interface ApiToken {
   createdAt: number;
   lastUsedAt: number | null;
   expiresAt: number;
+  // How it was made (accounts.md "API tokens"): by hand, an MCP connection or a CLI's sign-in.
+  source: ApiTokenSource;
 }
 
 type Row = Omit<ApiToken, 'readOnly'> & { readOnly: number };
@@ -74,7 +79,7 @@ export async function listApiTokens(
 ): Promise<ApiToken[]> {
   const { results } = await db
     .prepare(
-      `SELECT id, name, readOnly, createdAt, lastUsedAt, expiresAt FROM api_token
+      `SELECT id, name, readOnly, createdAt, lastUsedAt, expiresAt, source FROM api_token
        WHERE userId = ? AND revokedAt IS NULL AND expiresAt > ? ORDER BY createdAt DESC`,
     )
     .bind(userId, now)
@@ -92,16 +97,17 @@ export function cleanTokenName(value: unknown, fallback: string): string {
 export async function mintApiToken(
   db: D1Database,
   userId: string,
-  options: { name: string; readOnly: boolean },
+  options: { name: string; readOnly: boolean; source?: ApiTokenSource },
   now = Date.now(),
 ): Promise<(ApiToken & { secret: string }) | null> {
   const secret = generateApiToken();
   const id = crypto.randomUUID();
+  const source = options.source ?? 'manual';
   const expiresAt = apiTokenExpiry(now);
   const result = await db
     .prepare(
-      `INSERT INTO api_token (id, userId, tokenHash, name, readOnly, createdAt, lastUsedAt, expiresAt, revokedAt)
-       SELECT ?, ?, ?, ?, ?, ?, NULL, ?, NULL
+      `INSERT INTO api_token (id, userId, tokenHash, name, readOnly, createdAt, lastUsedAt, expiresAt, revokedAt, source)
+       SELECT ?, ?, ?, ?, ?, ?, NULL, ?, NULL, ?
        WHERE (SELECT COUNT(*) FROM api_token WHERE userId = ? AND revokedAt IS NULL AND expiresAt > ?) < ?`,
     )
     .bind(
@@ -112,6 +118,7 @@ export async function mintApiToken(
       options.readOnly ? 1 : 0,
       now,
       expiresAt,
+      source,
       userId,
       now,
       MAX_API_TOKENS_PER_ACCOUNT,
@@ -125,6 +132,7 @@ export async function mintApiToken(
     createdAt: now,
     lastUsedAt: null,
     expiresAt,
+    source,
     secret,
   };
 }

@@ -13,7 +13,8 @@
     "./presence": "./src/presence.ts",
     "./push": "./src/push.ts",
     "./sections": "./src/sections.ts",
-    "./brand-kit": "./src/brand-kit.ts"
+    "./brand-kit": "./src/brand-kit.ts",
+    "./onboarding": "./src/onboarding.ts"
   },
   "scripts": {
     "lint": "oxlint",

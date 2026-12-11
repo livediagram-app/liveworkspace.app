@@ -39,8 +39,22 @@ describe('API tokens', () => {
         name: 'Script',
         readOnly: false,
         expiresAt: apiTokenExpiry(1_000),
+        source: 'manual',
       }),
     ]);
+  });
+
+  it('keeps how a token was made, and refuses a source the column does not know', async () => {
+    await mintApiToken(db, 'user_ada', { name: 'CLI', readOnly: false, source: 'cli' }, 1_000);
+    expect((await listApiTokens(db, 'user_ada', 2_000))[0]).toMatchObject({ source: 'cli' });
+    expect(() =>
+      sql
+        .prepare(
+          `INSERT INTO api_token (id, userId, tokenHash, name, readOnly, createdAt, expiresAt, source)
+           VALUES ('t', 'user_ada', 'h', 'n', 0, 1, 2, 'robot')`,
+        )
+        .run(),
+    ).toThrow();
   });
 
   it('checks a token to its account, with the verified address lower-cased', async () => {

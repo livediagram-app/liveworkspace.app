@@ -3,6 +3,7 @@
 // one app's site id, shown only there. Writes patch keys one by one, so two apps writing different
 // keys never undo each other.
 import { resetSettingsBlob } from '@liveworkspace/settings';
+import { ONBOARDING_KEY, ONBOARDING_SEED } from '@liveworkspace/settings/onboarding';
 import { REGISTERED_APP_SITES, type SiteId } from '@liveworkspace/sites';
 import { GUEST_ID, USER_ID } from './ids.ts';
 
@@ -162,6 +163,23 @@ export async function writeSettings(
     if (tooLarge(error)) return fail(413, 'settings_too_large');
     throw error;
   }
+}
+
+// A new account's first-run setup (onboarding.md "Who sees it"): `onboarding` set to `due` in its `all` row, so only an
+// account made from now on is shown it. One patch, which keeps any key a guest's merge already wrote.
+export async function seedOnboarding(
+  db: D1Database,
+  userId: string,
+  now = Date.now(),
+): Promise<boolean> {
+  const result = await writeSettings(
+    db,
+    userId,
+    null,
+    { all: { [ONBOARDING_KEY]: ONBOARDING_SEED } },
+    now,
+  );
+  return result.ok;
 }
 
 // Reset All Settings (accounts.md "Resetting every setting"): every row the owner has, the `all` scope and every app's
