@@ -11,6 +11,7 @@ import {
   type Level,
 } from '@liveworkspace/index-client';
 import { BRAND_APPS } from '@liveworkspace/brand';
+import { kindWords } from '@liveworkspace/explorer';
 import type { KitTelemetryType } from '@liveworkspace/telemetry';
 
 export const LEVELS: readonly Level[] = ['edit', 'participate', 'view'];
@@ -29,6 +30,9 @@ const LEVEL_VERBS: Record<Level, string> = {
 
 /** An app's name as its logo spells it: "liveplanner". */
 export const appName = (app: App): string => `live${BRAND_APPS[app].word}`;
+
+/** A run's tile's line under the part's name: its kind and app, "Plan in liveplanner". */
+export const partLine = (app: App): string => `${kindWords(app).one} in ${appName(app)}`;
 
 /** The line under the role: what everyone who opens one file may do with the others. */
 export const roleLine = (level: Level): string =>

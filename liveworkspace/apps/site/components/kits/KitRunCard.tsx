@@ -1,21 +1,22 @@
 'use client';
 
 // A kit's run, the docked bar's card in place of the setup (liveworkspace/docs/specs/010-site/site.md "Start a
-// Project"): a tile per part
-// (spinning while the index works, then made with Open, or not made), a row for the connections, and what to do next:
+// Project"): a tile per part, two across from sm and one column on a phone, an odd last tile spanning the row (spinning
+// while the index works, then made with Open, or not made), each the same size in every state, its name wrapping to
+// two lines with the whole name in a tooltip past that, a row for the connections, and what to do next:
 // Open Folder and Start Another once ready; Retry and Remove Files when partly made, Remove asking once in
 // place; Try Again alone when nothing was made. The outcome is read out politely.
 import { Callout } from '@liveworkspace/ui/callout';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Kit, KitRun, Level } from '@liveworkspace/index-client';
 import { BrandMark } from '@liveworkspace/brand';
 import { explorerPath } from '@liveworkspace/explorer';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
-import { lucideGlyph, Spinner } from '@liveworkspace/ui';
+import { lucideGlyph, Spinner, Tooltip } from '@liveworkspace/ui';
 import { lucideCheck, lucideLink, lucideX } from '@liveworkspace/icons/lucide';
 import { appItemHref } from '@/lib/explorer/host';
 import { DOCK } from './KitSetup';
-import { appName, connectionsLine, OUTCOME_TITLES, runOutcome } from './kit-words';
+import { appName, connectionsLine, OUTCOME_TITLES, partLine, runOutcome } from './kit-words';
 import type { KitPhase } from './useKitRun';
 
 const CheckGlyph = lucideGlyph(lucideCheck, 14);
@@ -31,8 +32,9 @@ function StateMark({ state }: { state: RowState }) {
         <Spinner size={16} />
       </span>
     );
+  // A tick fades in as its part is made (motion on add); reduced motion shows it at once.
   return state === 'made' ? (
-    <span className="flex size-5 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
+    <span className="flex size-5 motion-safe:animate-fade-in items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
       <CheckGlyph />
     </span>
   ) : (
@@ -42,6 +44,11 @@ function StateMark({ state }: { state: RowState }) {
   );
 }
 
+// A part's tile holds two lines of name and its line under them, so it is as tall spinning as made; the connections
+// row holds one.
+const PART_HEIGHT = 'min-h-20';
+const LINE_HEIGHT = 'min-h-14';
+
 function Row({
   icon,
   title,
@@ -49,17 +56,28 @@ function Row({
   state,
   action,
   wide = false,
+  part = false,
 }: {
   wide?: boolean;
+  // A part's tile: its name wraps to two lines (a tooltip carries the rest), and its height is kept in every state.
+  part?: boolean;
   icon: ReactNode;
   title: string;
   detail: string;
   state: RowState;
   action?: ReactNode;
 }) {
+  const name = (
+    <span
+      className={`text-sm font-medium text-slate-900 dark:text-white ${part ? 'line-clamp-2 break-words' : 'truncate'}`}
+    >
+      {title}
+    </span>
+  );
   return (
     <li
-      className={`flex min-h-14 items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800 ${wide ? 'sm:col-span-full' : ''}`}
+      data-kit-tile={part ? '' : undefined}
+      className={`flex ${part ? PART_HEIGHT : LINE_HEIGHT} items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800 ${wide ? 'sm:col-span-full' : ''}`}
     >
       <span
         aria-hidden
@@ -67,8 +85,8 @@ function Row({
       >
         {icon}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium text-slate-900 dark:text-white">{title}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {part ? <Tooltip label={title}>{name}</Tooltip> : name}
         <span
           className={`truncate text-xs ${state === 'failed' ? 'text-red-700 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
         >
@@ -82,6 +100,12 @@ function Row({
     </li>
   );
 }
+
+const OPEN = `${BUTTON.secondary} relative touch-target-y shrink-0 py-1.5 text-xs`;
+
+/** Whether a part's tile spans the row: the last of an odd count, so two across never leaves a lone half tile. */
+export const lastOfOdd = (index: number, count: number): boolean =>
+  count % 2 === 1 && index === count - 1;
 
 export function KitRunCard({
   kit,
@@ -128,32 +152,38 @@ export function KitRunCard({
           {outcome ? OUTCOME_TITLES[outcome] : `Creating ${project}…`}
         </h2>
       </div>
-      <ul
-        style={{ '--kit-cols': kit.parts.length } as CSSProperties}
-        className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[repeat(var(--kit-cols),minmax(0,1fr))]"
-      >
-        {kit.parts.map((part) => {
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {kit.parts.map((part, i) => {
           const id = itemOf(part.slot);
           const state: RowState = id ? 'made' : running ? 'busy' : 'failed';
+          const open = state === 'made' && id && !running;
           return (
             <Row
               key={part.slot}
+              part
+              wide={lastOfOdd(i, kit.parts.length)}
               icon={<BrandMark app={part.app} className="size-5" />}
               title={`${project} ${part.name}`}
               detail={
-                state === 'failed' ? `Couldn’t be made in ${appName(part.app)}` : appName(part.app)
+                state === 'failed' ? `Couldn’t be made in ${appName(part.app)}` : partLine(part.app)
               }
               state={state}
               action={
-                state === 'made' && id && !running ? (
+                open ? (
                   <a
                     href={appItemHref(part.app, id)}
-                    className={`${BUTTON.secondary} relative touch-target-y py-1.5 text-xs`}
+                    className={`${OPEN} motion-safe:animate-fade-in`}
                     aria-label={`Open ${project} ${part.name}`}
                   >
                     Open
                   </a>
-                ) : null
+                ) : (
+                  // Open's place, kept while the part is made (and where it could not be), so the name never
+                  // rewraps and the tile never moves as Open arrives.
+                  <span aria-hidden className={`${OPEN} invisible`}>
+                    Open
+                  </span>
+                )
               }
             />
           );
