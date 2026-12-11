@@ -1496,7 +1496,8 @@ The journeys, one way each:
 
 1. **Make a team.** Sidebar › Spaces › **+** (**New Team**, at the right of the Spaces heading, signed in): a dialog asks for the
    name and an optional organisation, and **Create Team** makes it with you as its admin and opens its view, where
-   you invite people. In the editor's panel the same **New Team** sits under the rail's Spaces. The Move dialog
+   you invite people; a toast says "“<team>” is ready. Bring people in with Invite People." (the button beside its
+   name). In the editor's panel the same **New Team** sits under the rail's Spaces. The Move dialog
    keeps its **New Team** tile, a shortcut for filing the item being moved into a team made on the spot (name
    only); it is the same team and the same request. When accounts doesn't answer in time the team may still have
    been made, so either place says "The team may have been made. Refresh to check." with **Refresh**, which opens
