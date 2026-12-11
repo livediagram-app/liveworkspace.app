@@ -76,7 +76,8 @@ A doorway with a door in it, placed on any wall.
   Window on that wall: one that would overlap one slides to the nearest clear spot beside it, 8 canvas px off, kept
   clear of the wall's ends (QA 2026-11-29: a Window snapped straight over a Door, its glass across the doorway); a wall
   with no clear stretch keeps the spot. Away from every wall it stands free
-  and does nothing until it is put on one. Cmd / Ctrl while dragging places it freely, as every snap.
+  and does nothing until it is put on one (the 3D view still stands it in its frame,
+  [3D view](../008-canvas/3d-view.md) "A free door stands in its frame"). Cmd / Ctrl while dragging places it freely, as every snap.
 - **You see where it lands before you place it.** While the Door tile is armed (tapped, waiting for a click on the
   canvas) or dragged from the palette, a translucent door follows the pointer over the canvas, at its real size and
   zoom, already snapped: near a wall it sits on the wall at the wall's angle and slides along it as the pointer
