@@ -1,4 +1,5 @@
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
+import { useSheetAvoidance } from '@liveworkspace/workbench/hooks/canvas/useSheetAvoidance';
 import { useRef } from 'react';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
 import { useCanvasPinchZoom } from '@/hooks/canvas/useCanvasPinchZoom';
@@ -60,6 +61,8 @@ export function useEditorViewport(
   } = useViewportState({ activeTab, readSelection });
   // A phone's keyboard never hides the caret on the canvas (useKeyboardAvoidance).
   useKeyboardAvoidance({ canvasMainRef, zoomRef, setViewportOffset });
+  // A phone's menu sheet never hides the element it is about (useSheetAvoidance).
+  useSheetAvoidance({ canvasMainRef, viewport });
 
   // A tab we are about to land on already aimed, so the tab-entry
   // fit-to-screen below leaves it alone (it runs a frame later and would

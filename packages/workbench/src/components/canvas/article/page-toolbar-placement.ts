@@ -25,18 +25,23 @@ export function usePageToolbarPlacement({
   pageId,
   phone,
   topRoomOf,
+  across,
 }: {
   pageId: string | null;
   // A phone's bar sits fixed along the top.
   phone: boolean;
   // The screen px of a page's top margin at the current zoom: the room the card sits in.
   topRoomOf: (pageId: string) => number;
+  // The band of the screen a phone's bar spans, left to right (a touch tablet's top row, right of a docked
+  // sidebar), the whole width when absent or when it answers null; with a `bottom`, the bar keeps above it (a row
+  // lower than a phone's lowers its gap at the top rather than run over the writing).
+  across?: () => { left: number; right: number; bottom?: number } | null;
 }): RefObject<HTMLDivElement | null> {
   const bar = useRef<HTMLDivElement>(null);
   // Read when placing: the margin changes with the zoom and the article's style, with no new effect.
-  const latest = useRef({ phone, topRoomOf });
+  const latest = useRef({ phone, topRoomOf, across });
   useLayoutEffect(() => {
-    latest.current = { phone, topRoomOf };
+    latest.current = { phone, topRoomOf, across };
   });
 
   // Placed after each render, while a pan or zoom gesture is under way, on the wheel and on a
@@ -89,10 +94,16 @@ export function usePageToolbarPlacement({
       // the keyboard can scroll the layout viewport up under it.
       if (latest.current.phone) {
         const seen = window.visualViewport?.offsetTop ?? 0;
-        const top = Math.max(c.top, seen) + PHONE_GUTTER;
-        const across = window.innerWidth - 2 * PHONE_GUTTER;
+        const span = latest.current.across?.() ?? { left: 0, right: window.innerWidth };
+        const from = Math.max(c.top, seen);
+        const gap =
+          span.bottom === undefined
+            ? PHONE_GUTTER
+            : Math.max(0, Math.min(PHONE_GUTTER, span.bottom - 1 - h - from));
+        const top = from + gap;
+        const across = Math.max(0, span.right - span.left - 2 * PHONE_GUTTER);
         if (el.style.maxWidth !== `${across}px`) el.style.maxWidth = `${across}px`;
-        const left = Math.max(PHONE_GUTTER, (window.innerWidth - w) / 2);
+        const left = span.left + Math.max(PHONE_GUTTER, (span.right - span.left - w) / 2);
         el.style.transformOrigin = '0 0';
         el.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
         el.style.visibility = 'visible';

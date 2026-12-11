@@ -29,6 +29,7 @@ export function TitlePopoverButton({
   onOpen,
   openRequest = 0,
   headless = false,
+  anchorFrom,
   children,
 }: {
   // The control's name: its label, its tooltip and the popover's name (on or off is aria-pressed).
@@ -51,19 +52,28 @@ export function TitlePopoverButton({
   // Opens the popover from elsewhere each time it rises (a phone's Appearance sheet); 0 never does.
   openRequest?: number;
   // No trigger of its own: opened only by openRequest (a phone's Appearance sheet, PageAppearanceButton, opens it as
-  // a bottom sheet). Only on a phone, where the sheet needs no anchor.
+  // a bottom sheet). Off a phone it needs `anchorFrom` to hang under.
   headless?: boolean;
+  // Where a headless one's popover hangs off a phone, read as it opens (an upright tablet's Quick Style rows, under
+  // the page's Appearance).
+  anchorFrom?: () => HTMLElement | null;
   // The popover's body, or a function of its close (a body that closes itself, Layouts).
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const [seenRequest, setSeenRequest] = useState(openRequest);
+  // A headless one's borrowed anchor, read as it opens.
+  const [lent, setLent] = useState<HTMLElement | null>(null);
   if (openRequest !== seenRequest) {
     setSeenRequest(openRequest);
     // Only a rise opens it: a request that falls back (another page asked) never does.
-    if (openRequest > seenRequest) setOpen(true);
+    if (openRequest > seenRequest) {
+      setOpen(true);
+      if (headless) setLent(anchorFrom?.() ?? null);
+    }
   }
+  const popoverAnchor = headless ? lent : anchor;
   const mobile = useIsMobileViewport();
   const close = () => setOpen(false);
   const body = typeof children === 'function' ? children(close) : children;
@@ -96,9 +106,9 @@ export function TitlePopoverButton({
         <TitleSheet name={name} padded={padded} onClose={close}>
           {body}
         </TitleSheet>
-      ) : open && anchor ? (
+      ) : open && popoverAnchor ? (
         <AnchoredPopover
-          anchor={anchor}
+          anchor={popoverAnchor}
           name={name}
           width={width}
           onClose={close}

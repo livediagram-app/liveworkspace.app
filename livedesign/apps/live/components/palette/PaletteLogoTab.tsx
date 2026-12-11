@@ -12,7 +12,12 @@ import { PenFlyoutBody, penFlyoutLabel } from '@/components/canvas/whiteboard/do
 import { WhiteboardFlyout } from '@/components/canvas/whiteboard/WhiteboardFlyout';
 import type { MarkerPensModel } from '@/hooks/canvas/useMarkerPens';
 import type { PendingDraw } from '@/lib/draw-mode';
-import { loadWhiteboardPrefs, type WhiteboardPen } from '@/lib/whiteboard-prefs';
+import {
+  colourLabel,
+  loadWhiteboardPrefs,
+  widthLabel,
+  type WhiteboardPen,
+} from '@/lib/whiteboard-prefs';
 import { whiteboardPenIntent } from '@/lib/whiteboard-tool';
 import { markerTiles } from './palette-marker-tiles';
 import type { PaletteTileDef } from './palette-tile-defs';
@@ -95,11 +100,14 @@ export function useLogoMarkerTiles(on: boolean): PaletteTileDef[] {
   const surface = useCanvasSurface();
   if (!on) return [];
   const prefs = editor?.markerPens.prefs ?? loadWhiteboardPrefs();
-  return markerTiles(prefs, surface).map((def): PaletteTileDef =>
-    def.action.type === 'marker'
-      ? { ...def, action: { ...def.action, once: true }, blurb: 'Your marker' }
-      : def,
-  );
+  return markerTiles(prefs, surface).map((def): PaletteTileDef => {
+    if (def.action.type !== 'marker') return def;
+    const { penId } = def.action;
+    const pen = prefs.pens.find((p) => p.id === penId);
+    // Its line says how it draws now ("Blue, Medium"), so the three read apart at a glance.
+    const blurb = pen ? `${colourLabel(pen.colour)}, ${widthLabel(pen.width)}` : def.blurb;
+    return { ...def, action: { ...def.action, once: true }, blurb };
+  });
 }
 
 export function PaletteLogoTab({

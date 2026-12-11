@@ -1,4 +1,4 @@
-import type { BoxedElement } from '@livediagram/document';
+import { SHAPE_KINDS, canvasBorderPx, type BoxedElement, type Finish } from '@livediagram/document';
 import { describe, expect, it } from 'vitest';
 import { describeVariant, editingLook } from '@/components/canvas/element-variant';
 
@@ -344,5 +344,41 @@ describe('the Embed wrapper', () => {
     expect(describeVariant(embed('youtube'), false, false, null).className).toContain(
       'overflow-hidden',
     );
+  });
+});
+
+// docs/specs/020-import-export/export-fidelity.md "A label wraps in the room the canvas gives it": the export
+// takes canvasBorderPx out of a label's room, so it must be the border this wrapper really draws.
+describe('describeVariant: the CSS border is canvasBorderPx', () => {
+  const widthOf = (el: BoxedElement, finish: Finish) => {
+    const w = describeVariant(el, false, false, null, 'light', finish).style.borderWidth;
+    return typeof w === 'number' ? w : 0;
+  };
+  const finishes: Finish[] = ['flexible', 'professional', 'sketch', 'marker'];
+  const strokes = [undefined, 'none', 'thin', 'medium', 'thick', 'extra-thick'] as const;
+  const styles = [undefined, 'solid', 'dashed', 'dotted', 'dash-dot', 'long-dash'] as const;
+
+  it('matches on every shape kind, finish, width and line', () => {
+    for (const kind of SHAPE_KINDS)
+      for (const finish of finishes)
+        for (const strokeWidth of strokes)
+          for (const strokeStyle of styles) {
+            const el = shape({ shape: kind, strokeWidth, strokeStyle });
+            expect([kind, finish, strokeWidth, strokeStyle, widthOf(el, finish)]).toEqual([
+              kind,
+              finish,
+              strokeWidth,
+              strokeStyle,
+              canvasBorderPx(el, finish),
+            ]);
+          }
+  });
+
+  it('matches on a sticky, with and without a border colour', () => {
+    for (const finish of finishes)
+      for (const strokeColor of [undefined, '#123456']) {
+        const el = make('sticky', { strokeColor });
+        expect(widthOf(el, finish)).toBe(canvasBorderPx(el, finish));
+      }
   });
 });

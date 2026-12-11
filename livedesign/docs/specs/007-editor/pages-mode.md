@@ -752,6 +752,12 @@ simplified, each button a 44 px touch target and its icon alone but Appearance:
   the page moves with the cog sheet's Move Left and Move Right (or in Contents).
 - A Participant or a Viewer sees no title-bar controls, on a phone as on a desktop.
 
+**On an upright tablet, Appearance for a selection.** A window 640 to 1023 px wide keeps a desktop's bar, and while
+something on the page is selected that the Quick Style bar styles (or a marker or the Highlighter is in hand on it), it
+gains **Appearance** before the lock, holding the **Selected Element** rows alone in a popover under it; each row's
+choices open in a popover under the same button ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a tablet,
+in Appearance too").
+
 **Named while there is room.** On a desktop the title bar's buttons (Layout, Background,
 the lock, a logo page's Mirror and Guides; Tidy is always its icon alone) name themselves beside their icons only while
 the page is wide enough on screen to hold them named and still leave the label its least room
@@ -1254,7 +1260,8 @@ is while the rest of the tab is worked on.
   - **Whenever the view rests**: the same holds after anything else that moves the view (the zoom
     cluster's buttons, the Map, the arrow keys) once the view has rested 250 ms with no pointer
     held. Not while following someone (their view is the follow's, and a move of your own would
-    end it).
+    end it). Nor while an element's menu is open as a sheet on a phone: the view moved to keep the
+    element above the sheet, and goes back when the sheet closes ("A menu sheet keeps its element in view").
   - For everyone who can see the pages, on a phone and a desktop alike; no setting.
 - **Back to the page you were on**: landing on a tab of pages (switching back to it, a reload) fits the page you were last on rather than the first, so moving between tabs
   never loses your place. The page you are on is the one under the middle of the view (else the

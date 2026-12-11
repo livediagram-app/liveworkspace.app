@@ -26,7 +26,11 @@ import {
   type StyleChangeKind,
 } from './knowledge-style-context';
 import { knowledgeStyleProfile } from './knowledge-style-profile';
-import { useOpenKnowledgeId, useOpenKnowledgeStyle } from './useOpenKnowledgeStyle';
+import {
+  useOpenKnowledgeId,
+  useOpenKnowledgeName,
+  useOpenKnowledgeStyle,
+} from './useOpenKnowledgeStyle';
 
 const noop = () => {};
 
@@ -89,7 +93,8 @@ export function KnowledgeStyleDialog({
     }
     onClose();
   };
-  const profile = useMemo(() => knowledgeStyleProfile(style), [style]);
+  const title = useOpenKnowledgeName();
+  const profile = useMemo(() => knowledgeStyleProfile(style, title), [style, title]);
   const applyLook = (picked: string | KnowledgeLook) => {
     const look = typeof picked === 'string' ? knowledgeLookById(picked) : picked;
     if (!look) return;

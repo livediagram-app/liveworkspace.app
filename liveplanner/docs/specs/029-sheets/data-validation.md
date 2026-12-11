@@ -103,7 +103,9 @@ or **Plain Text** (the value alone; the arrow shows on the active cell only).
 - A press on a chip, or on a dropdown's arrow, selects the cell and opens its **option list** under the cell: the
   shared option rows ([Option lists](../026-plan/plan-board.md#option-lists)), each option with its colour's dot, the
   cell's own ticked; over 8 options, a **Search options** field at the top filters them as typed. **Clear** at the
-  foot empties the cell. Arrow keys move, Enter picks, Escape closes and hands the keys back to the grid.
+  foot empties the cell. Opening focuses the search field, or else the cell's ticked option (the first when none
+  is ticked), so the arrows start from the cell's value. Arrow keys move, Enter picks, Escape closes and hands the
+  keys back to the grid.
 - **Alt+Down** (⌥ Down) on the active cell opens its list, as in Google Sheets and Excel.
 - Typing in a dropdown cell edits it as any cell; while the text matches options (starting with it first, then
   holding it), they show under the editor, the first highlighted; **Tab** or **Enter** saves the highlighted one, as

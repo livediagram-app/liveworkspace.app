@@ -53,7 +53,8 @@ tools are where they belong.
 - **Draw**, which the palette opens on: **Pens** (the **Pen**, the Path tool, click for corners
   and drag for curves, [Path tool](../023-draw-mode/path-tool.md); the **Freehand Pencil**; the **Shape
   Pen**), **Outlines** (the **Polygon**), **Markers** (three, **Marker 1**, **Marker 2**, **Marker 3**,
-  each in the colour and width the person gave it, [Drawing tools](../023-draw-mode/drawing-tools.md))
+  each in the colour and width the person gave it, its line naming them, "Ink, Medium" or "Blue, Bold", so
+  the three read apart, [Drawing tools](../023-draw-mode/drawing-tools.md))
   and **Fill** (the **Fill** tool, a paint bucket in the colour the person gave it,
   [Drawing tools](../023-draw-mode/drawing-tools.md) "The Fill tool").
 - **Shapes**, every one; **Write**, the **Title** and **Subtitle** text styles for a wordmark and

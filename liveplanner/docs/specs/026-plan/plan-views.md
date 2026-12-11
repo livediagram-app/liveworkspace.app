@@ -538,7 +538,10 @@ tab view`) names each by its view id and range (`view=cycle-time rangeDays=30`),
   the calendar shows fewer entries a day, and the Gantt's names column narrows to a third of its width.
   A view's header keeps every control in reach: its title gives way first (down to a few letters), and a Gantt
   whose header is under 26rem (a phone, a narrow slot) picks its scale from one **Scale** menu naming the current
-  one (the phone's own picker) in place of Month, Quarter and Year side by side.
+  one (the phone's own picker) in place of Month, Quarter and Year side by side. A Gantt filling its tab on a phone,
+  whose header shares the top row with the menu box, also lets its **‹** and **›** steps go there (dragging the
+  timeline pans it), so Today, the Scale menu and the cog sit whole beside the title rather than scrolling out of
+  reach.
 - Images from the editor (PNG, SVG, PDF) draw a plan view as a still picture of its chart
   ([Plan tabs](plan-tabs.md#export)); thumbnails and api or MCP renders, which have no charts' models, draw it as a
   labelled box (its name).

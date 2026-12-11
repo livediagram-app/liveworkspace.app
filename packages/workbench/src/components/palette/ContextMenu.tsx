@@ -25,7 +25,7 @@ import { elementsBox, MenuAvoidContext } from '../primitives/menu-avoid';
 //
 // On a phone it is a BottomSheet instead (docs/specs/007-editor/editor-app.md "Menus are bottom
 // sheets on a phone"): a card hung off a long-press point covered the element it was about and ran
-// under the tab bar. Outside taps, Escape and the long-press grace work the same either way.
+// under the tab bar. The canvas then moves the element it is about up clear of the sheet (useSheetAvoidance). Outside taps, Escape and the long-press grace work the same either way.
 
 type ContextMenuProps = {
   position: { x: number; y: number };
@@ -176,6 +176,8 @@ export function ContextMenu({
           onClose={onClose}
           zClassName="z-[var(--z-overlay)]"
           flush={flush}
+          // The canvas keeps the menu's elements in view above the sheet (BottomSheet keepInView).
+          keepInView={avoid}
         >
           <MenuAvoidContext.Provider value={avoid}>{children}</MenuAvoidContext.Provider>
         </BottomSheet>

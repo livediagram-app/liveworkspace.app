@@ -384,6 +384,8 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               label.italic,
               label.valign,
               label.fontFamily,
+              // A box label paints in the canvas's medium weight (ExportLabel.weight).
+              label.weight && !label.bold ? { weight: label.weight } : undefined,
             );
   // An upright lane title turns about its frame's corner (docs/specs/009-elements/lane.md).
   const turned =
@@ -397,12 +399,9 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
 // words, as the canvas lays it out (fitWholeWordLines).
 function wrappedLines(label: ExportLabel, breakWords: boolean): string[] {
   // A lane title measures as the canvas does (laneTitleMeasure, Work Tracker 910), so both cut a word at the same letter.
-  const measure = (label.maxLines ? laneTitleMeasure : labelMeasure)(
-    label.size,
-    label.bold,
-    label.italic,
-    label.fontFamily,
-  );
+  const measure = label.maxLines
+    ? laneTitleMeasure(label.size, label.bold, label.italic, label.fontFamily)
+    : labelMeasure(label.size, label.bold, label.italic, label.fontFamily, label.weight);
   return label.maxLines
     ? fitWholeWordLines(label.text, label.maxWidth, label.maxLines, measure)
     : wrapLabel(label.text, label.maxWidth, measure, breakWords);

@@ -311,6 +311,26 @@ describe('playStripMorph', () => {
     expect(next.card.style.opacity).toBe('');
   });
 
+  it('follows a card the strip draws afresh as it settles, holding and morphing the one on screen', () => {
+    const old = strip({ shown: true, box: { left: 300, top: 12, width: 400, height: 44 } });
+    vi.spyOn(old.toggle, 'matches').mockReturnValue(true);
+    const snap = captureStrip(document)!;
+    old.root.remove();
+    const first = strip({ shown: true, box: { left: 250, top: 12, width: 500, height: 44 } });
+    playStripMorph(document, snap, 'walk');
+    // The avatar strip gives way to its rail: its card is replaced before the first resize report.
+    first.root.remove();
+    const next = strip({ shown: true, box: { left: 250, top: 12, width: 500, height: 44 } });
+    report();
+    expect(next.card.style.opacity).toBe('0');
+    frame();
+    frame();
+    expect(next.card.style.opacity).toBe('');
+    expect(next.card.style.getPropertyValue('translate')).toBe('50px');
+    expect(animations.some((a) => a.el.parentElement === next.root)).toBe(true);
+    expect(animations.some((a) => a.el === first.card)).toBe(false);
+  });
+
   it('plays nothing when stopped before the strip settled', () => {
     const { stop } = play('walk');
     stop();
@@ -460,6 +480,26 @@ describe('holdPlace', () => {
     root.style.paddingLeft = '280px';
     holdPlace(card, root, { ...from, left: 200 });
     expect(card.style.getPropertyValue('translate')).toBe('30px');
+  });
+
+  it('a strip that swipes and fills its room gives up width at its start instead of moving', () => {
+    const { card, root, a } = strip({
+      shown: true,
+      box: { left: 140, top: 12, width: 500, height: 44 },
+    });
+    const rail = document.createElement('div');
+    rail.setAttribute('data-strip-rail', '');
+    card.append(rail);
+    root.style.paddingLeft = '140px';
+    root.style.paddingRight = '360px';
+    holdPlace(card, root, { ...from, left: 156 });
+    expect(card.style.getPropertyValue('margin-left')).toBe('16px');
+    expect(card.style.getPropertyValue('translate')).toBe('');
+    move(a);
+    move(document.body);
+    expect(card.style.getPropertyValue('margin-left')).toBe('');
+    const glide = animations.find((x) => x.el === card)!;
+    expect(glide.keyframes).toEqual([{ marginLeft: '16px' }, { marginLeft: '0px' }]);
   });
 
   it('holds nothing where the strip already starts there, and drops at once when asked', () => {

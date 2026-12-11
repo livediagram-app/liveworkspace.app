@@ -20,6 +20,8 @@ export const BADGE_LABEL_MAX = 24;
 export const STEP_LABEL_MAX = 3;
 export const STEP_SIZE_PX = 28;
 export const STEP_SEQUENCE_BEAT_S = 0.4;
+// The ring of ink an Ink chip wears on dark paper, where its dark fill is the page's own surface (badge.md).
+export const INK_RING_ALPHA = 0.35;
 
 /** A chip's label cap: a badge's 24 characters, a step's 3; null for anything else. */
 export function chipLabelMax(el: { type?: unknown; shape?: unknown }): number | null {
@@ -92,7 +94,8 @@ export function chipColours(
       return {
         fill: inkIsLight ? c.surface : c.ink,
         text: inkIsLight ? c.ink : c.surface,
-        border: null,
+        // On dark paper that fill is the page's own surface, so a fine ring of the ink shows the disc (badge.md).
+        border: inkIsLight ? colorWash(c.ink, INK_RING_ALPHA) : null,
         textOpacity: 1,
         base: null,
       };

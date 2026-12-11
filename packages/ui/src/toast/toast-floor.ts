@@ -169,7 +169,8 @@ export function toastPlacement(input: {
   // Its right edge stops 8px short of the side, so a toast never covers a button in it (liveknowledge's Describe
   // Structure, left of Edit); with less than a toast's narrowest between them, it stands above the side instead.
   if (onLine && start && start.width > 0) {
-    const from = start.left + TOAST_EDGE_PX;
+    // A column running off the screen's left (a wide page on a phone held sideways): 16px in from the screen's edge.
+    const from = Math.max(start.left, 0) + TOAST_EDGE_PX;
     const room = lineLeft - TOAST_FLOOR_GAP_PX - from;
     if (room >= TOAST_MIN_BESIDE_PX)
       return {

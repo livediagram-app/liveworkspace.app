@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => state.phone,
+  useIsLandscapePhone: () => false,
 }));
 vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({ useCanvasLayerInsets: () => state.layout }));
 vi.mock('@/components/plan/CanvasCover', () => ({

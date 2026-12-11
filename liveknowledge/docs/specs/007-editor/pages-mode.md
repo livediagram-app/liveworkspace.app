@@ -1225,7 +1225,8 @@ Retired (Work Tracker 1596) with "Stacked infographics" above: liveknowledge dra
     or a line being written on): the view moves for the caret then (kept in sight as it is written
     on, above a phone's keyboard, onto the next page), and snapping back to the page would take the
     caret out of sight again. A pan or zoom by hand still lets go
-    onto a page.
+    onto a page. Nor while an element's menu is open as a sheet on a phone: the view moved to keep the
+    element above the sheet, and goes back when the sheet closes ("A menu sheet keeps its element in view").
   - For everyone who can see the pages, on a phone and a desktop alike; no setting.
   - **At rest, said on the canvas**: once the tab has landed, with no glide under way and no rest's snap
     waiting, the canvas carries `data-view-at-rest` (gone again the moment the view sets off), so whatever

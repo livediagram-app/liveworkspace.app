@@ -64,6 +64,21 @@ to its box edge (`strokeInside`: diamond, parallelogram, hexagon, document, cyli
 cloud) is inset the same way, so its outline never crosses the box edge. A self-painting
 kind keeps the wrapper's 4px corners (the Reveal cover).
 
+**A label wraps in the room the canvas gives it.** On the canvas a box's CSS border sits inside the
+box and the label's padding inside the border, so a label has the box's width less the padding and the
+border on each side. `canvasBorderPx` (`canvas-border.ts`) names that border: the stroke preset in the
+element's finish on a shape drawn as a CSS box with a solid, dashed or dotted line, 1px on a sticky given a
+border colour, and none where an SVG overlay or the hand-drawn finishes draw the outline. The export takes
+it out of the label's width and sets a side, top or bottom label in from it, so a label breaks on the same
+words in a picture as on the canvas (a Flowchart process box with an icon wrapped "Back-order item" on the
+canvas and printed it on one line). `labelRoom`, which label fit and the lint read, stays the padding box and
+keeps that pixel or two as slack.
+The label is also set at the canvas's weight: a box's one-line label is in the medium weight (500,
+`labelTypographyClass`) and a sticky's writing in the regular one, so the export paints and measures a plain
+label at that weight (`ExportLabel.weight`, `LABEL_MEDIUM_WEIGHT`), bold staying 600; measured at 400 it came
+out about 3% narrower and fitted words on a line the canvas breaks. `isSvgRenderedShape` lives beside it, the one list of which kinds are CSS boxes, and the editor's wrapper
+test holds the canvas's border to `canvasBorderPx` for every kind, finish, width and line.
+
 **The Collaborate cards share one kit.** Every card is laid out in the canvas
 panel's design units (`collabCard`: 16/14 padding, a 24px header row, the body
 10px under it), takes its accent from the element's stroke exactly as

@@ -7,7 +7,7 @@ canvas's left offers the handful of style choices people reach for most: stroke 
 colour (for text elements), stroke width, stroke style, text alignment and icon alignment, and a
 marker's or the highlighter's colour and width. Every row's choices are in view at once, one press
 each. What you choose there (or in the context menu) is remembered for the next shape of the same
-kind you draw. On a phone the rows join the page's Appearance sheet instead.
+kind you draw. On a phone or an upright tablet the rows join the page's Appearance instead.
 
 (It was a floating panel on the canvas's left edge, the Quick style panel, then a toolbar beside the
 page's title bar with a popover per row, the Quick Style bar, until 2 December 2026. The file keeps its
@@ -47,7 +47,7 @@ whenever something is selected.
 
 ## Where it sits
 
-On a desktop the bar is **a sidebar docked on the canvas's left**, as Contents docks: named Quick Style, opaque,
+On a desktop (a window at least 1024 px wide) the bar is **a sidebar docked on the canvas's left**, as Contents docks: named Quick Style, opaque,
 flush against Contents when Contents is docked down the left (else against the canvas's left edge), from just below
 the Toolbar strip down to the canvas's foot, its top-right corner rounded and its right edge bordered as Contents'.
 It is as wide as a colour row (its targets, inside 12 px of padding a side); its rows scroll inside it. A panel docked
@@ -77,7 +77,7 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   never moves the page, and the page, its title bar and the selection's toolbar sit beside the sidebar,
   not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
   Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
-  frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
+  frames as before, and never on a window narrower than 1024 px, where Quick Style is in Appearance (below). Zoomed in past a page's fit, content can pass under it as it passes under Contents.
   Landing on a tab frames the page again as that chrome loads in around it (the Toolbar strip, Contents,
   the lane), until the first press, wheel or key, so a page never lands under the strip or the lane. A frame the
   chrome itself makes meanwhile (Contents docking frames the page beside it) keeps following, from the page it
@@ -107,6 +107,15 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   sheet names it) but keeping a tool's In hand line; a pick applies and the sheet stays for another, a swipe down or
   an outside press closes it. Opening one counts (`UI·Opened·QuickStyle<Button>`). The long-press
   menu still has every choice too.
+- **On a tablet, in Appearance too.** On a window 640 to 1023 px wide (a tablet held upright) the sidebar and
+  its lane left a page only the strip right of the lane: a browser page beside Contents fitted at 13%, a sliver
+  at the canvas's right. There the sidebar never shows and no lane is kept, so a page fits the whole canvas.
+  The page's title bar keeps its own buttons as on a desktop and gains **Appearance** (its icon alone, named
+  while the page on screen has room) while something on the page is selected that Quick Style styles. Its
+  popover lists the **Selected Element** rows as a phone's sheet does; a press closes it and opens that row's
+  choices in a popover under the same button, named by the row's full name, a pick applying and the popover
+  staying for another. Wider than that (a tablet on its side, 1024 px and up) the sidebar and its lane fit
+  beside a page, and it is the desktop's.
 - **It stands down** while an element or multi-selection context menu is open (two style surfaces at
   once repeat each other), in split view, in zen mode, in embeds, and when edits are blocked (a
   view-only visitor, a locked tab, Inspect). A Participant sees it as an Editor does for what they may

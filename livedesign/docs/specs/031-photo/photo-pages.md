@@ -213,7 +213,10 @@ on the chrome surface, over the canvas, so the page never shifts for it.
   or putting the tool down closes it. A tool taken by its key leaves it as it was, so the keyboard never throws it
   over the photo. While a Free Transform or a crop box is open and the card is not, a small bar hangs there in its
   place: the tool's glyph and name, **Options** (opens the card), **Cancel**, and **Commit** (Free Transform) or
-  **Crop**; a press outside the opened card folds it back to the bar while the box is still open.
+  **Crop**; a press outside the opened card folds it back to the bar while the box is still open. While the box is open the
+  photo page's title bar (its name and size, its Image, Select and Filter menus, its cog) steps away, and comes back
+  as the box closes: the bar hangs where that title bar sits when the page is at the top of the view, and covered its
+  name, and none of its menus is for use mid-crop.
 - **Header**: the tool's glyph on a soft plate, its name and a line (up to two) saying how to use it, and **Reset**
   (the tool's options to their defaults).
 - **Body**: the options ([Photo tools](photo-tools.md) names each tool's) in place, in titled sections with the

@@ -75,11 +75,28 @@ walk is jarring, no animation to soften the transition and size change on the pa
   once. A switch by key (`W`, `E`, `V`, Escape) or from Search has no pointer on the toggle and lands centred
   (`holdPlace` in `strip-morph-dom.ts`; the UI quality bar's "nothing shifts under the pointer"). Turned down:
   reserving the wider strip's width for both (an empty run at the narrower strip's end) and holding only the hover
-  card (the toggle still slid away from the pointer).
+  card (the toggle still slid away from the pointer). Two cases where the room alone would have moved it (768 to
+  1060 px wide, up to 27 px):
+  - **A strip that swipes gives up width instead.** Where the avatar strip fills its room and its look and actions
+    swipe (a tablet), it cannot move right without running under the corner card, so held it keeps its right edge
+    and starts at the old x, its rail that much shorter; gliding home, it grows back.
+  - **The avatar strip leaves room for the building strip.** Centred, the avatar strip can stand so far right that
+    the wider building strip, started at its x, would run under the corner card (about 1000 to 1060 px wide). There
+    it stands left of centre by as much as that would overrun (up to about 30 px), so the building strip can always
+    come in where it started. The building strip keeps its width on its card as it last showed
+    (`data-strip-width`), which the avatar strip reads, as the building strip stays mounted, hidden, while walking
+    (`strip-hold-room.ts`).
+  - **Turned down for tablets:** standing both strips at the left of the gap beside the menu card at those widths
+    (the toggle never moves, but at 1024 px a strip a hundred px off centre with an empty run on its right), and a
+    toggle fixed outside both cards (it would no longer read as the strip's first control, and each strip would
+    carry a hole where it stands).
 - **It starts where the strip lands.** The incoming strip settles its place a frame or two after its size (it
   measures its room between the menu card and the top-right corner card, and may shift). Until its left edge holds
   still for a frame (at most ten frames), it waits unseen behind a still copy of the outgoing strip, and the morph
   then starts from there, so the toggle never jumps (`playStripMorph` in `apps/editor/components/palette/strip-morph-dom.ts`).
+  The avatar strip may draw its card afresh as it settles (giving way to its swipe rail, or back): the wait follows
+  the card on screen. Measured on the card that left the page, the hold and the morph went to a card no one saw, and
+  on Walk the toggle moved 15 to 38 px under the pointer at every width.
 - **One clock.** Every part of the morph (the bar, the clip, the toggle's ride, the pill, both crossfades) starts at
   the same moment. Left to start on their own, the toggle's ride (run by the compositor) could begin a frame after
   the bar's resize on a busy device, and the toggle drifted a few pixels off the bar's edge before catching up.

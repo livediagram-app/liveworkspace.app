@@ -22,7 +22,7 @@ renumber by hand.
   half a step's height of each other. One history step.
 - **Size**: a circle, 28px by default, aspect-locked; resizing grows the disc and its number together.
 - **Look**: the badge's five looks ([The badge](badge.md)) on `chipLook`, **Ink** by default (the dark disc with a
-  light number), so a step reads apart from an accent badge on the same node.
+  light number, ringed in the ink on a dark page so the disc shows), so a step reads apart from an accent badge on the same node.
 
 ## Attaching
 
