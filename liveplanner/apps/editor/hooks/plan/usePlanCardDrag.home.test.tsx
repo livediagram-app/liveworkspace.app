@@ -190,3 +190,43 @@ describe('a card carried selects no text', () => {
     unregister();
   });
 });
+
+// docs/specs/026-plan/plan-board.md "Working on a board": a tap opens the card, and the click the lift sends after it
+// never reaches what the opened card puts under the finger.
+describe('a tap that opens a card', () => {
+  const lift = (pointerType: string) =>
+    act(() => {
+      const e = new MouseEvent('pointerup', { clientX: 10, clientY: 10, bubbles: true });
+      Object.defineProperty(e, 'pointerId', { value: 1 });
+      Object.defineProperty(e, 'pointerType', { value: pointerType });
+      window.dispatchEvent(e);
+    });
+  const clickLands = () => {
+    const under = document.createElement('button');
+    const pressed = vi.fn();
+    under.addEventListener('click', pressed);
+    document.body.append(under);
+    under.click();
+    return pressed;
+  };
+
+  it('swallows the click a finger’s lift sends', () => {
+    const { opts, press, unregister } = drag();
+    press('alone');
+    lift('touch');
+    expect(opts.onClick).toHaveBeenCalledWith('alone');
+    expect(clickLands()).not.toHaveBeenCalled();
+    // Only that one: the next press is a press.
+    expect(clickLands()).toHaveBeenCalled();
+    unregister();
+  });
+
+  it('leaves a mouse’s click alone', () => {
+    const { opts, press, unregister } = drag();
+    press('alone');
+    lift('mouse');
+    expect(opts.onClick).toHaveBeenCalledWith('alone');
+    expect(clickLands()).toHaveBeenCalled();
+    unregister();
+  });
+});

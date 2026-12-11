@@ -502,7 +502,9 @@ id), so a field added to a type (a Project's **Customer**) can set the rows stra
 Input follows the person's editor mode (the [Editor modes](../007-editor/editor-modes.md) rule):
 
 - **In Plan mode** the board is for working on items. Pressing a card picks the card up; pressing the board's
-  header or border picks up the board.
+  header or border picks up the board. A press let go where it began opens the card; on a touch screen the click the
+  browser sends after the finger lifts is swallowed, so it never presses what the opened card puts under the finger
+  (its Add a description, which would start typing and raise the keyboard).
 - **In Diagram and Draw modes** the board is an element like any other: pressing anywhere on it selects and moves
   the board. Double-clicking a card still opens its item.
 - **Cursors** (in Plan mode): a hand shows only where a press picks something up. A card shows the open hand to
