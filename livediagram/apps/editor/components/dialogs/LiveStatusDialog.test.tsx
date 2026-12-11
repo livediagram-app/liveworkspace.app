@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LiveStatusDialog } from './LiveStatusDialog';
+import { LIVE_STATUS_LINE, LiveStatusDialog } from './LiveStatusDialog';
 import { STATUS_URL_INVALID, STATUS_URL_PRIVATE } from '@/lib/live-status-input';
 
 // docs/specs/009-elements/live-status.md "The Live Status dialog".
@@ -28,6 +30,26 @@ const field = () => screen.getByLabelText<HTMLInputElement>('Status URL');
 const save = () => screen.getByRole('button', { name: 'Save' });
 
 describe('LiveStatusDialog', () => {
+  it('wears the hero header with art of its own, the help link beside the close (Work Tracker 1706)', () => {
+    const p = open();
+    const dialog = screen.getByRole('dialog', { name: 'Live Status' });
+    const hero = dialog.querySelector<HTMLElement>('[data-dialog-hero="live-status"]')!;
+    expect(hero.querySelector('[data-dialog-hero-art="live-status"] svg')).toBeTruthy();
+    expect(hero.textContent).toContain(LIVE_STATUS_LINE);
+    // The help link is an action before the close.
+    const controls = [...hero.querySelectorAll('a, button')];
+    expect(controls.length).toBe(2);
+    expect(controls.at(-1)!.getAttribute('aria-label')).toBe('Close');
+    fireEvent.click(within(hero).getByRole('button', { name: 'Close' }));
+    expect(p.onClose).toHaveBeenCalled();
+  });
+
+  it('draws its art only in the hero tokens, moving once', () => {
+    const source = readFileSync(join(import.meta.dirname, 'LiveStatusHeroArt.tsx'), 'utf8');
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)\(|url\(|\bfilter\b/);
+    expect(source.match(/HERO_MOTION\.\w+/g)).toHaveLength(1);
+  });
+
   it('refuses as typed and keeps Save off until the address passes', () => {
     open();
     expect(save()).toHaveProperty('disabled', true);
