@@ -11,7 +11,6 @@ import {
   lucideEye,
   lucideEyeOff,
   lucideGitPullRequest,
-  lucideHeart,
   lucideHeartPulse,
   lucideKey,
   lucideLayers,
@@ -21,6 +20,7 @@ import {
   lucidePlus,
   lucideScale,
   lucideShieldCheck,
+  lucideSmile,
   lucideSquareCode,
   lucideStamp,
   lucideStar,
@@ -58,6 +58,8 @@ export const CommentIcon = lucideGlyph(lucideMessageSquare, 18);
 export const CommentSmallIcon = lucideGlyph(lucideMessageSquare, 14);
 export const ApprovalIcon = lucideGlyph(lucideStamp, 18);
 export const ApprovalSmallIcon = lucideGlyph(lucideStamp, 14);
-export const LikedIcon = lucideGlyph(lucideHeart, 18);
+// A smile, as a page's reactions are: its ink is centred on its box, which a heart's is not (the optical audit,
+// knowledge-audit.spec.ts, found the heart 0.88px low in its tile).
+export const LikedIcon = lucideGlyph(lucideSmile, 18);
 export const FollowedIcon = lucideGlyph(lucideEye, 18);
 export const BestHealthIcon = lucideGlyph(lucideStar, 18);
