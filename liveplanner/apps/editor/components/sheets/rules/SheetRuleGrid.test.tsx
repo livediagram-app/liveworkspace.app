@@ -136,6 +136,40 @@ describe('checkboxes', () => {
   });
 });
 
+describe('a tap on a touch screen', () => {
+  const tap = (h: Mounted, p: { clientX: number; clientY: number }) => {
+    const ev = new MouseEvent('click', { bubbles: true, ...p });
+    Object.defineProperty(ev, 'pointerType', { value: 'touch' });
+    act(() => {
+      h.viewport.dispatchEvent(ev);
+    });
+  };
+  it('toggles a box and opens a chip, as a click does', async () => {
+    const h = await mount();
+    tap(h, cellPoint(2, 1));
+    expect(at(h, 2, 1)?.input).toEqual({ b: true });
+    expect(h.c().selection.active).toEqual({ r: 2, c: 1 });
+    tap(h, { clientX: cellPoint(1, 2).clientX - 30, clientY: cellPoint(1, 2).clientY });
+    expect(h.c().rules.dropdown).toEqual({ r: 1, c: 2 });
+    expect(await screen.findByRole('dialog', { name: 'Options for C2' })).toBeTruthy();
+  });
+  it('reaches a little further round the box than a click', async () => {
+    const h = await mount();
+    const off = { clientX: cellPoint(3, 1).clientX + 14, clientY: cellPoint(3, 1).clientY };
+    fireEvent.pointerDown(h.viewport, { button: 0, ...off });
+    fireEvent.pointerUp(window, off);
+    expect(h.writes).toEqual([]);
+    tap(h, off);
+    expect(at(h, 3, 1)?.input).toEqual({ b: true });
+  });
+  it('only selects for a Viewer', async () => {
+    const viewer = await mount({ canEdit: false });
+    tap(viewer, cellPoint(2, 1));
+    expect(viewer.writes).toEqual([]);
+    expect(viewer.c().selection.active).toEqual({ r: 2, c: 1 });
+  });
+});
+
 describe('dropdowns', () => {
   it('open on a press of the chip and on Alt+Down, and write the option picked or Clear', async () => {
     const h = await mount();
