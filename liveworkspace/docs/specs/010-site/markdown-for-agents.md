@@ -58,7 +58,10 @@ sitemap page's exported HTML and writes the Markdown beside it:
   pictures, with `# <title>` first when the page has no heading of its own;
 - without what only a browser needs: scripts, styles, inline SVG, buttons, forms, navigation, dialogs, anything
   hidden or `aria-hidden`, pictures inlined as `data:` addresses, and any element marked `data-agent-skip` (page
-  chrome inside `<main>`: breadcrumbs, a table of contents, feedback controls).
+  chrome inside `<main>`: breadcrumbs, a table of contents, feedback controls);
+- a drawn picture (an element other than `<img>` with `role="img"` and an `aria-label`, such as every app
+  illustration's `BrowserWindow`) as its words alone, in a line of their own, `_Illustration: <label>_`, and none of
+  what it draws.
 
 A page whose content is Suspense-streamed in the export has the streamed content put back in place first, so the
 Markdown holds what a reader sees, not a loading placeholder.

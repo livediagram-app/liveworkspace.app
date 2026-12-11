@@ -135,9 +135,12 @@ moves between them, and the one account that joins them.
    (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
    tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
-   `TourTrigger` and `TourPoster`): dark in both themes, as a screen frames a video, the poster from
-   `public/tour-poster.webp` large on the left, and beside it "See liveworkspace in five minutes", a line and the
-   chapters in two columns, each opening the tour at its start. Beside the words (under them below `lg`), **the
+   `TourTrigger` and `TourPoster`): in the page's theme (Work Tracker 1688), switching with it: in light a slate-50
+   band, the light poster (`public/tour-poster-light.webp`) on a hairline ring and a soft shadow, a dark play disc,
+   and the chapters as white chips; in dark the slate-950 band and the dark poster (`public/tour-poster.webp`). The
+   poster is large on the left, and beside it "See liveworkspace in five minutes", a line and the chapters in two
+   columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
+   closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
    orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and the six apps' prisms
    on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
@@ -169,7 +172,12 @@ moves between them, and the one account that joins them.
    (`BrowserWindow` in `@liveworkspace/marketing-site`: window controls, back and forward, the address with its
    padlock, share and new tab, on a layered shadow), the address the work really opens at (the app's site, its route
    and an id), the app's own bar (its prism, the work's name and state, who is in it, **Share** in its deep accent),
-   then the work, full of real words, never placeholder bars. The screen is drawn on a 640-wide grid in `em` (its font
+   then the work, full of real words, never placeholder bars. To assistive tech and AI tools each window is one
+   picture (`role="img"`) named by a line on what it shows ("A Beta launch flowchart in livediagram, with Ada
+   drawing a new arrow…", the `label` in `Apps.tsx`), everything inside it hidden, and its bar's words (the
+   address, the work's name and state, the initials, Share, a cursor's name) drawn by CSS from an attribute (the
+   shared `MockText`), so even a tool that reads every word of the page never runs them into the copy (Work
+   Tracker 1689). The screen is drawn on a 640-wide grid in `em` (its font
    size a 64th of the window's width), so it scales as one picture from a phone to a wide desktop instead of
    reflowing. The work: livediagram, a **Beta launch** flowchart with an icon on every step, a decision looping back
    on No, a sticky, a comment pin, Sam's selection and Ada drawing a new arrow, beside the tool rail and the zoom;

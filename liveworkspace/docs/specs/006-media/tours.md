@@ -36,7 +36,9 @@ names and skips none.
 
 **The posters** are in each site's own `public/tour-poster.webp`: a 960 x 540 still from the tour's best step (never
 its end card, which every tour shares), about 20 to 35 KB, so the hero's card paints with the page and never waits on
-another origin.
+another origin. liveworkspace.app's tour band, which follows the theme, also has `public/tour-poster-light.webp` for
+the light theme: the tour's own light app window, cut from the same frame, so the band never shows a dark block on a
+light page (Work Tracker 1688).
 
 ## The route
 
@@ -85,15 +87,39 @@ corner. Hovering or focusing it lifts it as the hero's other cards lift; reduced
 The tour joins each hero as one more of the things it already shows, in that hero's own look, and is in the first
 screen at every width (on liveworkspace.app its link is, and the band follows the hero). Each product's `019-marketing/marketing-site.md` "Hero" holds the detail.
 
-| Site              | Wide screens                                                                                                                                                               | Below that                                |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| livediagram.app   | The fan's middle card, standing a little proud of the row; the deal never swaps it                                                                                         | The same, the middle of the phone's three |
-| livedocuments.app | The fan's middle card, a page among the pages; the deal never swaps it                                                                                                     | The same                                  |
-| liveplanner.app   | From `xl`, a card in the wall's To Do lane, where the template card at its foot was                                                                                        | The fan's middle card                     |
-| livedesign.app    | From `xl`, the moodboard's top-right card, where a template card was                                                                                                       | The fan's middle card                     |
-| livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look                                                                                | The same, wrapping under the buttons      |
-| liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's lower right                                                                        | Just under the drawing, the same card     |
-| liveworkspace.app | A "See it in five minutes" link on the promises' row, down to a dark tour band right after the hero: the poster large, the chapters beside it, each opening the tour there | The same, the band stacked                |
+| Site              | Wide screens                                                                                                                                                                               | Below that                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| livediagram.app   | The fan's middle card, standing a little proud of the row; the deal never swaps it                                                                                                         | The same, the middle of the phone's three |
+| livedocuments.app | The fan's middle card, a page among the pages; the deal never swaps it                                                                                                                     | The same                                  |
+| liveplanner.app   | From `xl`, a card in the wall's To Do lane, where the template card at its foot was                                                                                                        | The fan's middle card                     |
+| livedesign.app    | From `xl`, the moodboard's top-right card, where a template card was                                                                                                                       | The fan's middle card                     |
+| livehuddle.app    | A shared screen beside the calls to action, as tall as they are, in the editor's share look                                                                                                | The same, wrapping under the buttons      |
+| liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's lower right                                                                                        | Just under the drawing, the same card     |
+| liveworkspace.app | A "See it in five minutes" link on the promises' row, down to a tour band right after the hero, in the page's theme: the poster large, the chapters beside it, each opening the tour there | The same, the band stacked                |
+
+## Transcripts and captions
+
+The tours have music and no voice-over, so what a tour says is the words it shows on screen: the opening words, each
+step's title and caption, and the closing cards. Those words are written down from the composition that renders the
+cut (Work Tracker 1690), never typed by hand, so a re-render cannot leave them behind:
+
+- **The transcript.** `packages/marketing-site/scripts/tour-transcript.ts <comp.html> <name>.mp4 [--music
+<MUSIC.txt>]` opens the composition in a headless browser, steps it through its length every tenth of a second
+  and writes each line it shows, when it shows it, to `src/lib/tour-transcripts/<name>.json` (its file, its length,
+  the music's title and artist from the cut's credits, and the cues, each `start`, `end`, `kind` (intro, title,
+  caption or outro) and `text`). Run it for each new cut, beside the render; `upload-tours.sh` refuses a cut whose
+  transcript is missing, and a test holds each tour's chapters to the titles its transcript shows there and its
+  length to the cut's.
+- **On the page.** Under each tour, in the page's HTML (so its Markdown for agents and any tool that reads the page
+  has it): a closed disclosure, "Read the tour: what the <length> video shows" (the shared `TourTranscript`), holding
+  the music and the words, chapter by chapter, from Opening to Closing. On liveworkspace.app it is the tour band's
+  last row; on each product's landing page it is a slim row right under the hero that holds the tour's card.
+  Its colours follow the theme.
+- **Captions.** The player gives the video an English captions track (WebVTT, made in the browser from the same
+  transcript when the player opens, its own small chunk), off until the viewer turns it on in the video's own
+  controls: a `[Music: …]` line first, then each line as it shows.
+- **Structured data.** The same row carries the tour's `VideoObject` (name, description, poster, upload date,
+  duration, the file's address, the transcript, and each chapter as a `Clip` with its start and end).
 
 ## Telemetry
 
