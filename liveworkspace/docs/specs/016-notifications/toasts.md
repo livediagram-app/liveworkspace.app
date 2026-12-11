@@ -263,6 +263,12 @@ A toast is easy to miss. Every one is also written to a list the person can open
   opens upward) is a side too, however tall: the stack stands 8px left of it, still on the cluster's line, so an Undo
   toast never covers a control in it (Tools' Present, the verifier, 2026-11-25); on a phone it is a floor. Any bottom-right control a product marks `data-toast-side` counts as that cluster: liveknowledge's floating
   Edit, Cancel and Save buttons, so a toast stands on their line, not below it (the owner, 2026-11-21).
+- **On a dialog's own foot row, when it marks one.** A modal dialog that toasts about what is done in it (Share's
+  "Pass created and copied") marks its foot row's buttons `data-toast-side`. While it is open the stack stands on that
+  row, left of those buttons and level with their foot, and the chrome under the dialog's backdrop (the Explorer's
+  bottom bar) is no floor: standing on the bottom bar put the toast over the dialog's last rows and footer (the
+  browser sweep, 2026-12-11). On a phone those buttons are a floor like any side. A dialog that marks nothing keeps
+  the rules above.
 - **At the editing zone's left in livedocuments.** Its canvas marks the editing zone's left edge `data-toast-start`
   (right of a docked Contents sidebar, else the canvas's own left), so from 640px its toasts stand there, 16px in, on
   the zoom cluster's line, never over Contents (the owner, 2026-11-25).
