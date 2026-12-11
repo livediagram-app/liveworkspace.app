@@ -1161,8 +1161,13 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   `packages/settings-ui/src/no-duplicates.test.tsx`, for every app's catalogue and an editor's own shape).
 - **Profile** (the rail's first category, `packages/settings-ui/src/profile/`), laid out as the old
   livediagram Profile page was, richer: grouped cards under headings, in the app's brand colour, light and dark.
-  - **The header card**: a banner in the brand's tint with a drawing of a canvas where the person's cursor and
-    name tag sit in their presence colour, their avatar (their Google picture where they have one, else initials on their colour,
+  - **The header card**: a banner in the brand's tint with a drawing of the app's own work where the person's cursor
+    and name tag sit in their presence colour (`ProfileBannerScene`, picked by the panel's app): livediagram a small
+    flowchart, liveplanner a board of columns with a card being carried, livedocuments a slide, an article page and a
+    chart, livedesign an artboard with a pen path and its handles, livehuddle a room seen from above with a table,
+    chairs and people, liveknowledge a page tree beside a page, and liveworkspace.app (no app) a desk of the apps'
+    items side by side. Each keeps its left end quiet where the avatar overlaps it, and slices from the middle so any
+    width fills. Before, every app showed the flowchart (QA 2026-12-11). Then their avatar (their Google picture where they have one, else initials on their colour,
     Automatic as the name's own colour, as the account menu paints it), their display name, email (no "liveworkspace account" chip: every account is one) and when they
     joined. Every host passes what it knows (`AccountHost.identity`): the site its session, the Explorer on an
     app's address the app's session, an editor its signed-in user. Where the panel edits the profile, the card's
