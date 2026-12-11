@@ -670,3 +670,82 @@ describe('lanes', () => {
     expect(a.y + a.height).toBeLessThanOrEqual(l1.y + l1.height);
   });
 });
+
+// docs/specs/009-elements/flowchart.md "Connectors": joins and late drops on a laned chart.
+describe('laned routes', () => {
+  // start (lane A) → p1 → p2 (lane B) → end (lane A), and start → end directly: the direct line skips two ranks
+  // along lane A's clear row.
+  const chart = () => {
+    const lanedStart = addFlowchartLane([step(CHART, 'terminator')], CHART, ['A', 'B']);
+    const s0 = box(lanedStart, CHART);
+    const inLane = (id: string, lane: string): ShapeElement => ({
+      ...step(id),
+      flowLaneId: lane,
+      flowDirection: s0.flowDirection,
+    });
+    const right = (from: string, to: string): ArrowElement => ({
+      ...createPinnedArrow(from, 'e', to, 'w'),
+      id: `${from}-${to}`,
+      arrowStyle: 'angled',
+    });
+    return relayoutFlowchart(
+      [
+        ...lanedStart,
+        inLane('p1', 'B'),
+        inLane('p2', 'B'),
+        inLane('end', 'A'),
+        right(CHART, 'p1'),
+        right('p1', 'p2'),
+        right('p2', 'end'),
+        right(CHART, 'end'),
+      ],
+      CHART,
+    );
+  };
+  const arrow = (els: readonly Element[], id: string) =>
+    els.find((e) => e.id === id) as ArrowElement;
+
+  it('runs a rank-skipping line along its clear row: straight when its ends line up', () => {
+    const els = chart();
+    const direct = arrow(els, `${CHART}-end`);
+    expect(direct.arrowStyle).toBe('straight');
+    expect(cy(box(els, CHART))).toBe(cy(box(els, 'end')));
+  });
+
+  it('joins the lines into one face of a step at its anchor, so they meet at one point', () => {
+    const els = chart();
+    for (const id of [`${CHART}-end`, 'p2-end']) {
+      expect(arrow(els, id).exactEnd).toBe(true);
+      expect((arrow(els, id).to as { anchor: string }).anchor).toBe('w');
+    }
+    // A face with one line in is no join.
+    expect(arrow(els, 'p1-p2').exactEnd).toBeUndefined();
+  });
+
+  it('keeps a loop between two steps of one lane inside that lane', () => {
+    const base = chart();
+    const back: ArrowElement = {
+      ...createPinnedArrow('p2', 'e', 'p1', 'w'),
+      id: 'p2-p1',
+      arrowStyle: 'angled',
+    };
+    const els = relayoutFlowchart([...base, back], CHART);
+    const loop = arrow(els, 'p2-p1');
+    const lane = box(els, 'B');
+    const p1 = box(els, 'p1');
+    const p2 = box(els, 'p2');
+    const mid = { x: (p1.x + p2.x + p2.width) / 2, y: cy(p1) };
+    expect(loop.curvePoints?.length).toBeGreaterThan(0);
+    for (const k of loop.curvePoints!) {
+      expect(mid.y + k.dy).toBeGreaterThan(lane.y);
+      expect(mid.y + k.dy).toBeLessThan(lane.y + lane.height);
+    }
+  });
+
+  it('is a fixed point, and lays out within budget', () => {
+    const els = chart();
+    const again = layoutFlowchart(els, CHART);
+    expect(again.steps.size + again.lanes.size + again.connectors.size).toBe(0);
+    expect(cpuMsOf(() => relayoutFlowchart(els, CHART))).toBeLessThan(cpuBudgetMs(20));
+  });
+});
