@@ -851,9 +851,12 @@ Explorer does.
 - **Signed out (or a guest).** The kits and the setup show as they are, and Create Project is **Sign In to Create**,
   which signs in and comes back here (`signInHref`). Until the session is known, the button waits, disabled.
 - **The run.** Create turns the docked bar into the run's card, in place: one tile per part (a column on a phone, two
-  across from `sm`, four from `lg`), its logo, its name and its
-  state (a spinner while making; a tick once made, with **Open**; a cross when it could not be made, saying so),
-  then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
+  across from `sm` at every width, never four in a row; an odd last tile spans the row, so a kit of 1, 3 or 5 parts
+  leaves no lone half tile beside a gap), its logo, its name and its kind and app ("Plan in liveplanner"), and its
+  state (a spinner while making; a tick once made, fading in with **Open**; a cross when it could not be made, saying
+  so). The name ("Northwind Portal Architecture") wraps to two lines, then ends in an ellipsis with a tooltip of the
+  whole name. Every tile is the same height from the first spinner, and Open's place is kept while a part is still
+  being made, so nothing moves as parts arrive. Then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and
   each part's Open (its app's item address), and **Start Another**, which brings the setup back.
