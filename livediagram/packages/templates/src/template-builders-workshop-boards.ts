@@ -23,6 +23,7 @@ import {
   retroHeading,
   retroNotesTop,
   retroPanel,
+  retroSticky,
   railNote,
   sessionButtons,
   stickyGrid,
@@ -227,10 +228,14 @@ export function buildWorkshopBoard(cx: number, cy: number): Element[] {
   const top = y0 + titleH + subtitleH + headGap;
   const notesTop = retroNotesTop(top);
 
-  // The rail: how everyone arrives, then the icebreaker on its own card with its timer.
+  // The rail: how everyone arrives, then the icebreaker on its own card: the prompt, the facilitator's own three
+  // as the worked example, and its timer.
   const iceY = top + RETRO.tempH + sectionGap;
   const iceH = colH - RETRO.tempH - sectionGap;
-  const iceButtonY = top + colH - pad - RETRO.buttonH;
+  const iceButtonH = 72;
+  const iceButtonY = top + colH - pad - iceButtonH;
+  const promptY = iceY + pad + 40;
+  const exampleY = promptY + 60;
   const elements: Element[] = [
     ...retroHeading(
       x0,
@@ -243,9 +248,9 @@ export function buildWorkshopBoard(cx: number, cy: number): Element[] {
     retroPanel(x0, iceY, railW, iceH, PAPER, { strokeWidth: 'thick' }),
     panelHeading(x0 + pad, iceY + pad, railW - pad * 2, 'Icebreaker'),
     {
-      ...createText(x0 + pad, iceY + pad + 40),
+      ...createText(x0 + pad, promptY),
       width: railW - pad * 2,
-      height: iceButtonY - (iceY + pad + 40) - 12,
+      height: 56,
       label: 'Two truths and a lie, about a product you love. The room guesses the lie.',
       textSize: 'sm',
       textAlignX: 'left',
@@ -253,10 +258,18 @@ export function buildWorkshopBoard(cx: number, cy: number): Element[] {
       textColor: RETRO_INK,
       ...CONTENT,
     },
+    retroSticky(
+      x0 + pad,
+      exampleY,
+      railW - pad * 2,
+      iceButtonY - 12 - exampleY,
+      '1. I still use my 2009 iPod.\n2. I backed three Kickstarters.\n3. I have never opened Notion.',
+      RETRO_HUES.amber.sticky,
+    ),
     {
       ...createShape('session-button', x0 + pad, iceButtonY),
       width: railW - pad * 2,
-      height: RETRO.buttonH,
+      height: iceButtonH,
       // Half the check-in segment: the other half is the check-in itself.
       session: { tool: 'timer', minutes: 5 },
       ...CONTENT,

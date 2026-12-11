@@ -30,9 +30,10 @@ const MUTED = '#64748b';
 // clockwise with the Flow animation, and the hub's refresh glyph spins over
 // Momentum at its centre, so the loop visibly turns the moment it lands. Every
 // stage carries its current number outside the wheel (bold metric over a
-// muted how). Two corner stickies name what a flywheel is worked with: a
-// green PUSH that adds force and a rose FRICTION that slows a turn, which
-// is the conversation the diagram exists to start.
+// muted how). Two stickies in the wheel's lower corners, level with the
+// bottom caption, name what a flywheel is worked with: a green PUSH that
+// adds force and a rose FRICTION that slows a turn, which is the
+// conversation the diagram exists to start.
 type FlywheelStage = {
   angleDeg: number;
   label: string;
@@ -72,8 +73,8 @@ const FLYWHEEL_STAGES: FlywheelStage[] = [
 ];
 
 export function buildFlywheel(cx: number, cy: number): Element[] {
-  const stageSize = 216;
-  const orbit = 290;
+  const stageSize = 200;
+  const orbit = 250;
   const captionW = 240;
   const captionGap = 20;
   const metricH = 30;
@@ -186,15 +187,14 @@ export function buildFlywheel(cx: number, cy: number): Element[] {
     );
   });
 
-  // The two forces, in the empty corners between the arcs: push top-left
-  // (where the cheaper box wins the next subscriber), friction bottom-right
-  // (where orders are waiting on the farms).
+  // The two forces beside the arcs they act on, just outside the wheel: push by the upper-left arc (the cheaper box
+  // winning the next subscriber), friction by the lower-right one (orders waiting on the farms).
   const noteW = 230;
   const noteH = 84;
-  const corner = reach + captionGap - noteW / 2;
+  const out = 275;
   elements.push(
     {
-      ...createSticky(cx - corner - noteW / 2 - 40, wy - reach - 10),
+      ...createSticky(cx - out - noteW / 2, wy - out - noteH / 2),
       width: noteW,
       height: noteH,
       label: 'Push · Refer a friend and you both get a box free',
@@ -203,7 +203,7 @@ export function buildFlywheel(cx: number, cy: number): Element[] {
       textColor: '#052e16',
     },
     {
-      ...createSticky(cx + corner - noteW / 2 + 40, wy + reach + 10 - noteH),
+      ...createSticky(cx + out - noteW / 2, wy + out - noteH / 2),
       width: noteW,
       height: noteH,
       label: 'Friction · Sunday delivery slots sell out by Thursday',

@@ -239,9 +239,10 @@ export function buildApprovalWorkflow(cx: number, cy: number): Element[] {
     const at = laid(of);
     const d = DESKS[desk]!;
     return {
-      // Its right edge stays where it was; it is wide enough for "Usually 3 days" on one line.
-      ...createShape('stadium', at.x + at.width - 76, at.y - 13),
-      width: 136,
+      // Short ("3 days": the caption says the chips are the usual wait), so it reaches no more than 20 px past the
+      // step and stays inside its lane's padding, clear of the connector into the step's top middle.
+      ...createShape('stadium', at.x + at.width - 56, at.y - 13),
+      width: 76,
       height: 26,
       label,
       textSize: 'sm' as const,
@@ -256,8 +257,8 @@ export function buildApprovalWorkflow(cx: number, cy: number): Element[] {
     ...els,
     ...chart.elements,
     ...bands,
-    chip('Usually 1 day', review, 1),
-    chip('Usually 3 days', check, 2),
+    chip('1 day', review, 1),
+    chip('3 days', check, 2),
     ...swimlaneKey(left, keyY, keyH),
   ];
 }

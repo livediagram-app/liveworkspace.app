@@ -3,7 +3,7 @@
 // formula as four chips, each in the ink its part wears in every objective,
 // with what the part asks for and why it is there; then a vague draft
 // rewritten with it, so the difference is visible rather than explained; then
-// a SMART checklist to test each draft against, and a closing tip.
+// a SMART checklist to test each draft against.
 //
 // Pure: returns fresh scaffold elements (the guide is the planner's, not the
 // person's).
@@ -40,12 +40,11 @@ const PART_H = 56;
 const CHIP_W = 118;
 const REWRITE_H = 136;
 const LABEL_H = 26;
-const TIP_H = 40;
 
 // The guide's full height, so the planner can size its row to the taller of
 // the guide and an objective card.
 export const GUIDE_H =
-  PART_H * 4 + 8 + REWRITE_H + 24 + LABEL_H + 6 + checklistHeight(SMART.length) + 12 + TIP_H;
+  PART_H * 4 + 8 + REWRITE_H + 24 + LABEL_H + 6 + checklistHeight(SMART.length);
 
 export function objectiveGuide(x: number, y: number, width: number): Element[] {
   const out: Element[] = [];
@@ -116,7 +115,7 @@ export function objectiveGuide(x: number, y: number, width: number): Element[] {
     },
   );
 
-  // The test every draft has to pass, then the one rule about how many.
+  // The test every draft has to pass.
   const smartY = rewriteY + REWRITE_H + 24;
   const listY = smartY + LABEL_H + 6;
   out.push(
@@ -134,16 +133,6 @@ export function objectiveGuide(x: number, y: number, width: number): Element[] {
       width,
       height: checklistHeight(SMART.length),
       checklistItems: SMART.map((text) => ({ text, done: false })),
-    },
-    {
-      ...createText(x, listY + checklistHeight(SMART.length) + 12),
-      width,
-      height: TIP_H,
-      label: 'Three is plenty. With four or more, none of them gets your best.',
-      textSize: 'sm',
-      textColor: MUTED,
-      textAlignX: 'left',
-      textAlignY: 'top',
     },
   );
   return out;

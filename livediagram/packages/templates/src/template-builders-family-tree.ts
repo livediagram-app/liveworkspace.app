@@ -5,8 +5,8 @@
 // with an Initial monogram in their family line's hue, their name, their years and where they were born; someone who
 // has died is a muted card with a dashed edge. A couple are joined through a small union dot between them, captioned
 // with how and when (a dashed line for partners who did not marry); their children hang from that dot on the shared
-// tree rake, an adopted child's line dashed. Beside the tree: a legend, how to add someone, and family stories pinned
-// to the people they are about.
+// tree rake, an adopted child's line dashed. A key runs along the title's line, and two family stories sit in the
+// grandparents' row, each pinned to the person it is about by a short line.
 //
 // Layers: "Generations" holds the bands, rail and legend; "People" the cards, lines, unions and notes.
 //
@@ -29,14 +29,15 @@ const TITLE = 'The Okafor–Lindqvist family tree';
 const CAPTION =
   'Three generations, two families meeting in the middle. Couples join through the dot between them; children hang from it.';
 
-const RAIL_W = 190;
-const CARD_W = 236;
+const RAIL_W = 210;
+const CARD_W = 220;
 const CARD_H = 100;
-const BAND_H = 150;
-const BAND_GAP = 70;
+const BAND_H = 128;
+const BAND_GAP = 56;
 const UNION = 14;
-const SIDE_GAP = 70;
-const SIDE_W = 380;
+// The tree's width: the right-most card's left edge, and its width.
+const TREE_W = 1476 + CARD_W;
+const STORY_W = 236;
 
 // Family lines, by surname: the monogram's hue.
 const LINE_HUE = {
@@ -67,7 +68,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Enugu, Nigeria',
     line: 'okafor',
     gen: 0,
-    x: 311,
+    x: 290,
     died: true,
   },
   {
@@ -77,7 +78,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Onitsha, Nigeria',
     line: 'okafor',
     gen: 0,
-    x: 637,
+    x: 606,
   },
   {
     id: 'lars',
@@ -86,7 +87,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Uppsala, Sweden',
     line: 'lindqvist',
     gen: 0,
-    x: 933,
+    x: 870,
   },
   {
     id: 'margit',
@@ -95,7 +96,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Gothenburg, Sweden',
     line: 'lindqvist',
     gen: 0,
-    x: 1259,
+    x: 1186,
     died: true,
   },
   {
@@ -114,7 +115,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Leeds, England',
     line: 'okafor',
     gen: 1,
-    x: 326,
+    x: 316,
   },
   {
     id: 'emeka',
@@ -123,7 +124,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Lagos, Nigeria',
     line: 'okafor',
     gen: 1,
-    x: 622,
+    x: 580,
   },
   {
     id: 'sofia',
@@ -132,7 +133,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Uppsala, Sweden',
     line: 'lindqvist',
     gen: 1,
-    x: 948,
+    x: 896,
   },
   {
     id: 'erik',
@@ -141,7 +142,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Uppsala, Sweden',
     line: 'lindqvist',
     gen: 1,
-    x: 1244,
+    x: 1160,
   },
   {
     id: 'jonas',
@@ -150,7 +151,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Bergen, Norway',
     line: 'berg',
     gen: 1,
-    x: 1570,
+    x: 1476,
   },
   {
     id: 'maya',
@@ -159,7 +160,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Leeds, England',
     line: 'reyes',
     gen: 2,
-    x: 163,
+    x: 158,
   },
   {
     id: 'kemi',
@@ -168,7 +169,7 @@ const PEOPLE: readonly Person[] = [
     born: 'Leeds, England',
     line: 'okafor',
     gen: 2,
-    x: 637,
+    x: 606,
   },
   {
     id: 'leo',
@@ -177,16 +178,16 @@ const PEOPLE: readonly Person[] = [
     born: 'Leeds, England',
     line: 'okafor',
     gen: 2,
-    x: 933,
+    x: 870,
   },
   {
     id: 'astrid',
     name: 'Astrid Berg',
-    years: 'b. 2015 · adopted 2017',
+    years: 'b. 2015 · adopted',
     born: 'Tallinn, Estonia',
     line: 'berg',
     gen: 2,
-    x: 1407,
+    x: 1318,
   },
 ];
 
@@ -211,39 +212,41 @@ const GENERATIONS = [
   { name: 'Children', tint: '#f0fdf4' },
 ];
 
-const STORIES: readonly { about: string; text: string; fill: string }[] = [
+// Two stories in the grandparents' row, one beside each end of it, each pinned to its person.
+const STORIES: readonly { about: string; text: string; fill: string; side: 'left' | 'right' }[] = [
+  {
+    about: 'chidi',
+    text: 'Chidi moved the family from Lagos to Leeds in 1977, one suitcase each.',
+    fill: '#fed7aa',
+    side: 'left',
+  },
   {
     about: 'margit',
     text: 'Margit taught the whole family to swim in the lake at Sigtuna.',
     fill: '#bae6fd',
+    side: 'right',
   },
-  {
-    about: 'jonas',
-    text: 'Jonas built the treehouse from a 1970s Norwegian manual, in Norwegian.',
-    fill: '#99f6e4',
-  },
-  { about: 'astrid', text: 'Astrid’s first word in English was “pancake”.', fill: '#bbf7d0' },
 ];
 
 export function buildFamilyTree(cx: number, cy: number): Element[] {
-  const treeW = 1570 + CARD_W; // the right-most card's left edge, and its width
-  const width = RAIL_W + treeW + SIDE_GAP + SIDE_W;
+  const width = RAIL_W + TREE_W + 20;
   const bandsH = 3 * BAND_H + 2 * BAND_GAP;
-  const height = TECH_HEADER_H + 28 + bandsH;
+  const height = TECH_HEADER_H + 24 + bandsH;
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
   const treeX = x0 + RAIL_W;
-  const bandY = (g: number) => y0 + TECH_HEADER_H + 28 + g * (BAND_H + BAND_GAP);
+  const bandY = (g: number) => y0 + TECH_HEADER_H + 24 + g * (BAND_H + BAND_GAP);
 
   const out: Element[] = [
     ...techHeader(x0, y0, width, TITLE, CAPTION, {
       title: CONTENT.layerId,
       caption: SCAFFOLD.layerId,
     }),
+    ...key(x0 + width, y0 + 12),
     ...GENERATIONS.flatMap((g, i): Element[] => [
       {
         ...createShape('square', x0, bandY(i)),
-        width: RAIL_W + treeW + 20,
+        width,
         height: BAND_H,
         label: '',
         fillColor: g.tint,
@@ -272,7 +275,7 @@ export function buildFamilyTree(cx: number, cy: number): Element[] {
     out.push(card);
   }
   for (const u of UNIONS) out.push(...union(u, cards));
-  out.push(...side(x0 + RAIL_W + treeW + SIDE_GAP, bandY(0), cards));
+  out.push(...stories(treeX, cards));
   return out;
 }
 
@@ -360,39 +363,44 @@ function union(u: (typeof UNIONS)[number], cards: Map<string, ShapeElement>): El
   return out;
 }
 
-// Beside the tree: the key, how to add someone, and family stories pinned to their people.
-function side(x: number, y: number, cards: Map<string, ShapeElement>): Element[] {
-  const out: Element[] = [
-    {
-      ...createText(x, y),
-      width: SIDE_W,
-      height: 30,
-      label: 'Key',
-      textSize: 'md',
-      textBold: true,
-      textAlignX: 'left',
-      ...SCAFFOLD,
-    },
+// The key, right-aligned on the title's line: each line style (and the muted card) beside the word for it.
+function key(right: number, y: number): Element[] {
+  const rows: { label: string; w: number; dashed?: true; thick?: true; died?: true }[] = [
+    { label: 'Married', w: 72, thick: true },
+    { label: 'Partners', w: 80, thick: true, dashed: true },
+    { label: 'Child', w: 50 },
+    { label: 'Adopted', w: 76, dashed: true },
+    { label: 'Has died', w: 76, died: true },
   ];
-  const rows: { label: string; dashed?: true; thick?: true; muted?: true }[] = [
-    { label: 'Married', thick: true },
-    { label: 'Partners', thick: true, dashed: true },
-    { label: 'Child' },
-    { label: 'Adopted', dashed: true },
-  ];
-  rows.forEach((r, i) => {
-    const ry = y + 44 + i * 34;
+  const swatch = 44;
+  const total = rows.reduce((sum, r) => sum + swatch + 8 + r.w, 0) + (rows.length - 1) * 24;
+  let x = right - total;
+  const out: Element[] = [];
+  for (const r of rows) {
     out.push(
+      r.died
+        ? {
+            ...createShape('square', x, y + 2),
+            width: swatch,
+            height: 24,
+            label: '',
+            fillColor: '#f1f5f9',
+            strokeColor: '#94a3b8',
+            strokeStyle: 'dashed',
+            borderRadius: 'md',
+            themeLockFill: true,
+            ...SCAFFOLD,
+          }
+        : {
+            ...createArrow(x, y + 14, x + swatch, y + 14),
+            ...LINK,
+            strokeWidth: r.thick ? 3 : 2,
+            ...(r.dashed ? { strokeStyle: 'dashed' as const } : {}),
+            ...SCAFFOLD,
+          },
       {
-        ...createArrow(x, ry + 12, x + 80, ry + 12),
-        ...LINK,
-        strokeWidth: r.thick ? 3 : 2,
-        ...(r.dashed ? { strokeStyle: 'dashed' as const } : {}),
-        ...SCAFFOLD,
-      },
-      {
-        ...createText(x + 100, ry),
-        width: SIDE_W - 100,
+        ...createText(x + swatch + 8, y + 2),
+        width: r.w,
         height: 24,
         label: r.label,
         textSize: 'sm',
@@ -400,90 +408,38 @@ function side(x: number, y: number, cards: Map<string, ShapeElement>): Element[]
         ...SCAFFOLD,
       },
     );
-  });
-  const mutedY = y + 44 + rows.length * 34 + 4;
-  out.push(
-    {
-      ...createShape('square', x, mutedY),
-      width: 80,
-      height: 30,
-      label: '',
-      fillColor: '#f1f5f9',
-      strokeColor: '#94a3b8',
-      strokeStyle: 'dashed',
-      borderRadius: 'md',
-      themeLockFill: true,
-      ...SCAFFOLD,
-    },
-    {
-      ...createText(x + 100, mutedY + 3),
-      width: SIDE_W - 100,
-      height: 24,
-      label: 'Has died',
-      textSize: 'sm',
-      textAlignX: 'left',
-      ...SCAFFOLD,
-    },
-  );
-  const howY = mutedY + 56;
-  out.push({
-    // Reading matter, not a person: an unlabelled panel under the words, so it is never a node left unlinked.
-    ...createShape('square', x, howY),
-    width: SIDE_W,
-    height: 104,
-    label: '',
-    fillColor: '#f8fafc',
-    strokeColor: '#cbd5e1',
-    borderRadius: 'md',
-    themeLockFill: true,
-    ...CONTENT,
-  });
-  out.push({
-    ...createText(x + 12, howY + 8),
-    width: SIDE_W - 24,
-    height: 88,
-    label:
-      'To add someone, duplicate a card (Shift + drag) and retype it, then draw a line from their parents’ dot, or from their partner to a new dot.',
-    textSize: 'sm',
-    textColor: INK,
-    textAlignX: 'left',
-    textAlignY: 'middle',
-    ...CONTENT,
-  });
-  let sy = howY + 128;
-  out.push({
-    ...createText(x, sy),
-    width: SIDE_W,
-    height: 30,
-    label: 'Family stories',
-    textSize: 'md',
-    textBold: true,
-    textAlignX: 'left',
-    ...SCAFFOLD,
-  });
-  sy += 40;
-  STORIES.forEach((s, i) => {
+    x += swatch + 8 + r.w + 24;
+  }
+  return out;
+}
+
+// The stories: a note level with its person in the grandparents' row, joined by a short dotted line.
+function stories(treeX: number, cards: Map<string, ShapeElement>): Element[] {
+  return STORIES.flatMap((s): Element[] => {
+    const card = cards.get(s.about)!;
+    const x = s.side === 'left' ? treeX : treeX + TREE_W - STORY_W;
     const note = {
-      ...createSticky(x + (i % 2) * 14, sy),
-      width: SIDE_W - 14,
-      height: 96,
+      ...createSticky(x, card.y),
+      width: STORY_W,
+      height: CARD_H,
       label: s.text,
       textSize: 'sm' as const,
       fillColor: s.fill,
       textColor: INK,
-      rotation: i % 2 === 0 ? -1.5 : 1.5,
       ...CONTENT,
     };
-    out.push(note, {
-      ...createPinnedArrow(note.id, 'w', cards.get(s.about)!.id, 'e'),
-      arrowStyle: 'angled',
-      strokeColor: '#94a3b8',
-      strokeWidth: 1.5,
-      strokeStyle: 'dotted',
-      arrowheadShape: 'circle',
-      ...CONTENT,
-    });
-    sy += 112;
+    return [
+      note,
+      {
+        ...(s.side === 'left'
+          ? createPinnedArrow(note.id, 'e', card.id, 'w')
+          : createPinnedArrow(note.id, 'w', card.id, 'e')),
+        strokeColor: '#94a3b8',
+        strokeWidth: 1.5,
+        strokeStyle: 'dotted',
+        arrowheadShape: 'circle',
+        ...CONTENT,
+      },
+    ];
   });
-  return out;
 }

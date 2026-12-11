@@ -9,7 +9,7 @@
 // Pure: takes a centre (cx, cy) and returns a fresh Element[].
 
 import { createShape, createSticky, createText, type Element } from '@livediagram/document';
-import { AREAS } from './template-builders-canvases';
+import { AREAS, CANVAS, canvasColumns } from './template-builders-canvases';
 import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './template-layers';
 
 // Maurya's split: what we build (Product), what we promise (Value) and who we sell it to (Market).
@@ -46,7 +46,7 @@ type LeanBlock = {
 const LEAN_BLOCKS: LeanBlock[] = [
   {
     title: 'Problem',
-    prompt: 'Top three problems your customers have',
+    prompt: 'Top three customer problems',
     icon: 'alert-triangle',
     area: 'product',
     step: 1,
@@ -54,7 +54,6 @@ const LEAN_BLOCKS: LeanBlock[] = [
     part: 'full',
     notes: [
       'No way to know a walker is reliable until something goes wrong',
-      'Walkers cancel at the last minute, with no backup',
       'No idea where the dog went, or for how long',
     ],
     companion: {
@@ -64,7 +63,7 @@ const LEAN_BLOCKS: LeanBlock[] = [
   },
   {
     title: 'Solution',
-    prompt: 'The simplest fix for each problem',
+    prompt: 'The simplest fix for each',
     icon: 'check-circle',
     area: 'product',
     step: 4,
@@ -77,7 +76,7 @@ const LEAN_BLOCKS: LeanBlock[] = [
   },
   {
     title: 'Key Metrics',
-    prompt: 'The numbers that show it is working',
+    prompt: 'Numbers that show it works',
     icon: 'bar-chart',
     area: 'product',
     step: 8,
@@ -87,7 +86,7 @@ const LEAN_BLOCKS: LeanBlock[] = [
   },
   {
     title: 'Unique Value Proposition',
-    prompt: 'One clear message: why you, and why now',
+    prompt: 'Why you, and why now',
     icon: 'star',
     area: 'value',
     step: 3,
@@ -104,7 +103,7 @@ const LEAN_BLOCKS: LeanBlock[] = [
   },
   {
     title: 'Unfair Advantage',
-    prompt: 'What cannot easily be copied or bought',
+    prompt: 'What cannot be copied',
     icon: 'shield',
     area: 'market',
     step: 9,
@@ -130,11 +129,7 @@ const LEAN_BLOCKS: LeanBlock[] = [
     step: 2,
     col: 4,
     part: 'full',
-    notes: [
-      'City dog owners at work 9 to 5',
-      'Owners of anxious or reactive dogs',
-      'Older owners who can no longer walk far',
-    ],
+    notes: ['City dog owners at work 9 to 5', 'Owners of anxious or reactive dogs'],
     companion: {
       title: 'Early Adopters',
       note: 'New puppy owners going back to the office',
@@ -148,11 +143,7 @@ const LEAN_BLOCKS: LeanBlock[] = [
     step: 7,
     col: 0,
     part: 'base',
-    notes: [
-      'Vetting · £45 a walker',
-      'Insurance · £1,800 a year',
-      'Ads for the first 500 owners · £6k',
-    ],
+    notes: ['Vetting · £45 a walker', 'Insurance · £1,800 a year'],
   },
   {
     title: 'Revenue Streams',
@@ -162,52 +153,44 @@ const LEAN_BLOCKS: LeanBlock[] = [
     step: 6,
     col: 1,
     part: 'base',
-    notes: [
-      '£14 a 30-minute walk, we keep 20%',
-      'Pack of 10 walks · £125',
-      'Peace of mind plan · £6 a month',
-    ],
+    notes: ['£14 a 30-minute walk, we keep 20%', 'Pack of 10 walks · £125'],
   },
 ];
 
+// The columns, left to right, each as wide as its header (glyph included) and prompt need: the proposition's long
+// name sets the middle one.
+const LEAN_COLUMNS = [268, 268, 384, 284, 290];
+
 export function buildLeanCanvas(cx: number, cy: number): Element[] {
-  const colW = 380;
-  const gap = 16;
-  const pad = 18;
-  const headerH = 40;
-  const promptH = 24;
-  const iconSize = 32;
-  const noteGap = 12;
-  const halfNoteH = 64;
-  const fullNoteH = 88;
-  const heroNoteH = 176;
-  const baseNoteH = 72;
-  const chipSize = 32;
-  const titleH = 48;
-  const captionH = 28;
-  const headGap = 36;
+  const { gap, pad, headerH, iconSize, noteGap, halfNoteH, baseNoteH, chipSize } = CANVAS;
+  const { titleH, captionH, headGap, keyW, keyGap, keyH } = CANVAS;
+  const promptH = 22;
+  const fullNoteH = 80;
+  const heroNoteH = 132;
   // The companion box under a tall block's divider: the gap over the rule, its heading and its note.
-  const ruleGap = 12;
-  const companionHeadH = 28;
+  const ruleGap = 10;
+  const companionHeadH = 24;
   const companionNoteH = 64;
-  const companionH = ruleGap + companionHeadH + 6 + companionNoteH + pad;
-  const notesTop = pad + headerH + promptH + noteGap;
+  const companionH = ruleGap + companionHeadH + 4 + companionNoteH + pad;
+  const notesTop = pad + headerH + promptH + 8;
   const halfH = notesTop + 2 * halfNoteH + noteGap + pad;
   const topH = halfH * 2 + gap;
   const baseH = notesTop + baseNoteH + pad;
-  const totalW = 5 * colW + 4 * gap;
+  const cols = canvasColumns(LEAN_COLUMNS);
+  const totalW = cols.total;
   const baseW = (totalW - gap) / 2;
   const totalH = titleH + captionH + headGap + topH + gap + baseH;
   const x0 = cx - totalW / 2;
   const y0 = cy - totalH / 2;
   const gridTop = y0 + titleH + captionH + headGap;
+  const keyRowW = LEAN_KEY.length * (keyW + keyGap);
 
   const scaffold = { layerId: TEMPLATE_SCAFFOLD_LAYER_ID };
   const content = { layerId: TEMPLATE_CONTENT_LAYER_ID };
   const elements: Element[] = [
     {
       ...createText(x0, y0),
-      width: totalW / 2,
+      width: totalW - keyRowW - 16,
       height: titleH,
       label: 'Pawprint · Lean Canvas: dog walks you can trust',
       textSize: 'lg',
@@ -229,9 +212,6 @@ export function buildLeanCanvas(cx: number, cy: number): Element[] {
   ];
 
   // The key, right-aligned on the title row: Product, Value, Market, in the canvas's left-to-right order.
-  const keyW = 150;
-  const keyGap = 10;
-  const keyH = 32;
   LEAN_KEY.forEach((k, i) => {
     const area = LEAN_AREAS[k.area];
     elements.push({
@@ -257,9 +237,10 @@ export function buildLeanCanvas(cx: number, cy: number): Element[] {
     if (b.part === 'base') {
       return { x: x0 + b.col * (baseW + gap), y: gridTop + topH + gap, w: baseW, h: baseH };
     }
-    const x = x0 + b.col * (colW + gap);
-    if (b.part === 'full') return { x, y: gridTop, w: colW, h: topH };
-    return { x, y: gridTop + (b.part === 'lower' ? halfH + gap : 0), w: colW, h: halfH };
+    const x = x0 + cols.left[b.col]!;
+    const w = LEAN_COLUMNS[b.col]!;
+    if (b.part === 'full') return { x, y: gridTop, w, h: topH };
+    return { x, y: gridTop + (b.part === 'lower' ? halfH + gap : 0), w, h: halfH };
   };
 
   for (const b of LEAN_BLOCKS) {
@@ -279,7 +260,7 @@ export function buildLeanCanvas(cx: number, cy: number): Element[] {
       },
       {
         ...createText(x + pad, y + pad),
-        width: innerW - iconSize - 8,
+        width: innerW - iconSize - 6,
         height: headerH,
         label: b.title,
         textSize: 'md',
@@ -308,7 +289,7 @@ export function buildLeanCanvas(cx: number, cy: number): Element[] {
       },
       // The fill-order chip on the block's top-left corner, as the Business Model Canvas carries it.
       {
-        ...createShape('circle', x - chipSize / 2 + 2, y - chipSize / 2 + 2),
+        ...createShape('circle', x - chipSize / 2 - 2, y - chipSize / 2 - 2),
         width: chipSize,
         height: chipSize,
         label: String(b.step),
@@ -348,7 +329,7 @@ export function buildLeanCanvas(cx: number, cy: number): Element[] {
       });
       if (hero) {
         // A sticker on the headline's corner, as the Business Model Canvas's sparkle sits on its promise.
-        const stickerSize = 64;
+        const stickerSize = 56;
         elements.push({
           ...createShape(
             'sticker',

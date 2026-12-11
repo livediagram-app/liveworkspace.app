@@ -30,8 +30,9 @@ export type BoardGrid = {
   panels: readonly BoardGridPanel[];
   // Axis words named where they apply: one over each column, one down each row.
   axes?: { top: readonly string[]; side: readonly string[] };
-  // A session rail down the left: the question, a timer and a dot vote, then how it runs.
-  rail?: { question: string; minutes: number; dots: number; steps: readonly string[] };
+  // A session rail down the left: the question, a timer and a dot vote, then how it runs (left out when the
+  // template's note already says it: the question card then runs down to the tools).
+  rail?: { question: string; minutes: number; dots: number; steps?: readonly string[] };
   // The closing panel under the grid: the board's output as a checklist.
   closing?: {
     label: string;
@@ -119,19 +120,13 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
     howTo:
       'Look outside the business one lens at a time. Write what is changing, vote on what matters most, then carry the winners into the SWOT.',
     columns: 3,
-    panelW: 400,
-    noteCols: 1,
-    noteH: 88,
+    panelW: 360,
+    noteCols: 2,
+    noteH: 120,
     rail: {
       question: 'What is changing around a café in York?',
-      minutes: 8,
+      minutes: 10,
       dots: 3,
-      steps: [
-        '1. Write alone, two minutes a lens.',
-        '2. Read them out and merge duplicates.',
-        '3. Vote: which change matters most to us?',
-        '4. Carry the top three into the SWOT.',
-      ],
     },
     panels: [
       {
@@ -141,7 +136,6 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
         hue: 'violet',
         notes: [
           'York council backs a café quarter by the station',
-          'Business rates relief ends in April',
           'A ban on single-use cups is coming next year',
         ],
       },
@@ -150,11 +144,7 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
         hint: 'Where is money moving?',
         icon: 'trending-up',
         hue: 'blue',
-        notes: [
-          'Green bean prices up 30%',
-          'Offices back three days a week',
-          'City-centre rents rising again',
-        ],
+        notes: ['Green bean prices up 30%', 'City-centre rents rising again'],
       },
       {
         label: 'Social',
@@ -162,7 +152,6 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
         icon: 'users',
         hue: 'rose',
         notes: [
-          'Oat-milk orders up 40% this year',
           'Students want somewhere to work, not just a drink',
           'Locals choose independents over chains',
         ],
@@ -175,7 +164,6 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
         notes: [
           'One order in four is now placed ahead in an app',
           'Card-only tills cut cash handling',
-          'Smart grinders log every shot',
         ],
       },
       {
@@ -183,11 +171,7 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
         hint: 'What rules must we follow?',
         icon: 'scale',
         hue: 'amber',
-        notes: [
-          'Allergen labels on every item we sell',
-          'Minimum wage up 6.7% in April',
-          'A pavement licence for outdoor seats',
-        ],
+        notes: ['Allergen labels on every item we sell', 'Minimum wage up 6.7% in April'],
       },
       {
         label: 'Environmental',
@@ -197,7 +181,6 @@ export const BOARD_GRIDS: Readonly<Record<BoardGridKind, BoardGrid>> = {
         notes: [
           'Customers ask how cups are recycled',
           'The riverside site floods every few winters',
-          'Suppliers moving to electric vans',
         ],
       },
     ],

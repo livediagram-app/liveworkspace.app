@@ -139,8 +139,8 @@ type TwoTruthsPlayer = {
   initials: string;
   name: string;
   colour: string;
-  // The three statements, or null for a row left for the player to write.
-  statements: readonly [string, string, string] | null;
+  // The three statements, one of them the lie.
+  statements: readonly [string, string, string];
   sticky: { fillColor: string; textColor: string };
 };
 
@@ -160,14 +160,22 @@ export const TWO_TRUTHS_PLAYERS: readonly TwoTruthsPlayer[] = [
     initials: 'DP',
     name: 'Dev',
     colour: '#0891b2',
-    statements: null,
+    statements: [
+      'I was an extra in a Bollywood film.',
+      'I can solve a Rubik’s cube in a minute.',
+      'I have never learned to swim.',
+    ],
     sticky: BLUE,
   },
   {
     initials: 'PN',
     name: 'Priya',
     colour: '#db2777',
-    statements: null,
+    statements: [
+      'I grew up on a narrowboat.',
+      'I have run the London Marathon twice.',
+      'I passed my driving test at 30.',
+    ],
     sticky: PINK,
   },
 ];

@@ -15,33 +15,24 @@ import {
 } from '@livediagram/document';
 import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './template-layers';
 import { HEAD_GAP, SUBTITLE_H, TITLE_H, heading } from './template-session-parts';
-import {
-  BAND_H,
-  HEAD_H,
-  MUTED,
-  columnHead,
-  initialsDisc,
-  phaseBand,
-} from './template-planner-parts';
+import { HEAD_H, MUTED, columnHead, initialsDisc } from './template-planner-parts';
 import { objectiveCard, objectiveCardHeight, type Objective } from './template-objective-card';
 import { GUIDE_H, objectiveGuide } from './template-objective-guide';
-import { RHYTHM_H, checkinRhythm } from './template-checkin-rhythm';
 import { CANVAS_TONES } from '@liveworkspace/template-previews/template-inks';
 
-// Alex's plan for the second half of 2026, read left to right the way the
-// thinking goes. START WITH WHY: one focus statement for the half, then
-// strengths to build on (green notes) and areas to grow (peach notes).
-// WRITE IT WELL: the sentence formula "I will ... by ... measured by ... so
-// that ...", each part a chip in its own ink with what it asks for and why,
-// a vague draft rewritten with it, and a SMART checklist to test every
-// draft against. THREE OBJECTIVES, one per life area (Craft, Leadership,
-// Wellbeing, each in its own hue, so the set stays balanced), each written
-// with the formula in the same inks as the guide, with two key results on
-// progress bars, first steps as a checklist, the support needed, and a
-// confidence rating that is allowed to be low. A CHECK-IN rhythm closes the
-// sheet (set, monthly check-ins, mid-point review, reflect) with today's
-// place on it. The guide, labels and rhythm are the "Planner" scaffold;
-// everything Alex wrote rides the "Objectives" content layer.
+// Alex’s plan for the second half of 2026, read left to right the way the
+// thinking goes, each column numbered in its head. START WITH WHY: one focus
+// statement for the half, then strengths to build on (green notes), areas to
+// grow (peach notes) and the people in Alex’s corner. WRITE IT WELL: the
+// sentence formula "I will ... by ... measured by ... so that ...", each part
+// a chip in its own ink with what it asks for and why, a vague draft
+// rewritten with it, and a SMART checklist to test every draft against. TWO
+// OBJECTIVES, one per life area (Craft and Wellbeing, each in its own hue, so
+// the set stays balanced), each written with the formula in the same inks as
+// the guide, with two key results on progress bars, first steps as a
+// checklist, the support needed, and a confidence rating that is allowed to
+// be low. The guide and labels are the "Planner" scaffold; everything Alex
+// wrote rides the "Objectives" content layer.
 
 const OBJECTIVES: Objective[] = [
   {
@@ -58,31 +49,10 @@ const OBJECTIVES: Objective[] = [
     ],
     steps: [
       { text: 'Audit every checkout screen', done: true },
-      { text: 'Agree colour and type tokens with Sam', done: true },
       { text: 'Run Friday office hours', done: false },
     ],
     support: 'Two hours a week of Sam’s time, and a standing slot at design crit.',
     confidence: 4,
-  },
-  {
-    area: 'Leadership',
-    sentence: {
-      do: 'mentor Kim and Jo to lead a project each',
-      when: '15 Dec',
-      measure: 'both shipping without me in every review',
-      why: 'the team grows, and I stop being the bottleneck',
-    },
-    keyResults: [
-      { text: 'Projects led end to end: 2', now: 'Kim shipped', progress: 50 },
-      { text: 'Reviews I must attend: 8 to 3 a week', now: 'now 6', progress: 40 },
-    ],
-    steps: [
-      { text: 'Pick the projects with Jordan', done: true },
-      { text: 'Weekly 1:1s with Kim and Jo', done: false },
-      { text: 'Hand over hosting design crit', done: false },
-    ],
-    support: 'Jordan backing me when I step out of reviews.',
-    confidence: 3,
   },
   {
     area: 'Wellbeing',
@@ -98,7 +68,6 @@ const OBJECTIVES: Objective[] = [
     ],
     steps: [
       { text: 'Block Tuesday and Thursday mornings', done: true },
-      { text: 'Tell the team why', done: true },
       { text: 'Snooze Slack until 12 on those days', done: false },
     ],
     support: 'The team holding the line when a meeting drifts into my mornings.',
@@ -106,33 +75,31 @@ const OBJECTIVES: Objective[] = [
   },
 ];
 
-const STRENGTHS = ['Fast, scrappy prototypes', 'Customer interviews', 'Clear design writing'];
-const GROWTH = ['Presenting to execs', 'Letting go of the pixels', 'Saying no to side quests'];
+const STRENGTHS = ['Fast, scrappy prototypes', 'Customer interviews'];
+const GROWTH = ['Presenting to execs', 'Saying no to side quests'];
 
 const WHY_HUE = '#e11d48';
-// Also the ink of its phase band's title on the canvas, so an indigo that reads in either half.
+// An indigo that reads on a light or a dark canvas.
 const GUIDE_HUE = CANVAS_TONES.indigo;
 const OBJ_HUE = '#0284c7';
 
 export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
-  const gap = 40;
-  const whyW = 330;
+  const gap = 32;
+  const whyW = 310;
   const guideW = 420;
   const cardW = 360;
   // The row is as tall as the taller of the guide and an objective card.
-  const bodyH = Math.max(objectiveCardHeight(3), GUIDE_H);
-  const totalW = whyW + guideW + cardW * 3 + gap * 4;
+  const bodyH = Math.max(objectiveCardHeight(2), GUIDE_H);
+  const totalW = whyW + guideW + cardW * OBJECTIVES.length + gap * (OBJECTIVES.length + 1);
   const x0 = cx - totalW / 2;
-  const blockH =
-    TITLE_H + SUBTITLE_H + HEAD_GAP + BAND_H + 20 + HEAD_H + 20 + bodyH + 48 + RHYTHM_H;
+  const blockH = TITLE_H + SUBTITLE_H + HEAD_GAP + HEAD_H + 16 + bodyH;
   const y0 = cy - blockH / 2;
-  const bandY = y0 + TITLE_H + SUBTITLE_H + HEAD_GAP;
-  const headY = bandY + BAND_H + 20;
-  const top = headY + HEAD_H + 20;
+  const headY = y0 + TITLE_H + SUBTITLE_H + HEAD_GAP;
+  const top = headY + HEAD_H + 16;
   const whyX = x0;
   const guideX = whyX + whyW + gap;
   const objX = guideX + guideW + gap;
-  const objW = cardW * 3 + gap * 2;
+  const objW = cardW * OBJECTIVES.length + gap * (OBJECTIVES.length - 1);
 
   const scaffold: Element[] = [];
   const content: Element[] = [];
@@ -149,18 +116,16 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
   content.push(title!, sticker!);
   scaffold.push(subtitle!);
 
+  // The three columns, numbered in the order the thinking goes.
   scaffold.push(
-    ...phaseBand(whyX, bandY, whyW, '1 · Reflect: start with why', WHY_HUE),
-    ...phaseBand(guideX, bandY, guideW, '2 · Draft: write it well', GUIDE_HUE),
-    ...phaseBand(objX, bandY, objW, '3 · Commit: three objectives, one per area', OBJ_HUE),
     ...columnHead(
       whyX,
       headY,
       whyW,
       'heart',
       WHY_HUE,
-      'Start with why',
-      'What do I want to be true by December?',
+      '1 · Start with why',
+      'What should be true by December?',
     ),
     ...columnHead(
       guideX,
@@ -168,7 +133,7 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
       guideW,
       'edit',
       GUIDE_HUE,
-      'How to write one',
+      '2 · How to write one',
       'One sentence, four parts, then test it',
     ),
     ...columnHead(
@@ -177,8 +142,8 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
       objW,
       'target',
       OBJ_HUE,
-      'My objectives',
-      'Craft, leadership and wellbeing: one each, so the half stays balanced',
+      '3 · My objectives',
+      'Craft and wellbeing: one each, so the half stays balanced',
     ),
   );
 
@@ -206,7 +171,7 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
     textAlignX: 'left',
   });
   const noteGap = 10;
-  const noteW = (whyW - noteGap * 2) / 3;
+  const noteW = (whyW - noteGap) / 2;
   // The notes grow to fill the column, so it ends level with the cards.
   const noteH = (bodyH - focusH - 2 * (24 + 32) - (24 + 34 + 88)) / 2;
   const noteRow = (y: number, notes: string[], fill: string, text: string) =>
@@ -216,7 +181,7 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
         width: noteW,
         height: noteH,
         label,
-        // Small: three notes share the column, and a ten-letter word ("prototypes") broke mid-way at md.
+        // Small, as every note on the sheet: a ten-letter word ("prototypes") broke mid-way at md.
         textSize: 'sm',
         fillColor: fill,
         textColor: text,
@@ -254,17 +219,12 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
   // HOW TO WRITE ONE: the formula, a rewrite, and the SMART test.
   scaffold.push(...objectiveGuide(guideX, top, guideW));
 
-  // THREE OBJECTIVES, one per life area.
+  // TWO OBJECTIVES, one per life area.
   OBJECTIVES.forEach((obj, i) => {
     const card = objectiveCard(objX + i * (cardW + gap), top, cardW, bodyH, i + 1, obj);
     scaffold.push(...card.scaffold);
     content.push(...card.content);
   });
-
-  // CHECK-IN RHYTHM: the sheet's closing strip, across its whole width.
-  const rhythm = checkinRhythm(x0, top + bodyH + 48, totalW);
-  scaffold.push(...rhythm.scaffold);
-  content.push(...rhythm.content);
 
   return [
     ...scaffold.map((el) => ({ ...el, layerId: TEMPLATE_SCAFFOLD_LAYER_ID })),

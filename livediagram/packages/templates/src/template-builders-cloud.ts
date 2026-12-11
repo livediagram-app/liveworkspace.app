@@ -37,8 +37,9 @@ const GROUP = {
 // Column centres. The steps are uneven on purpose: every edge that crosses
 // a group's border needs room for its label on one side of that border, so
 // the gaps either side of the VPC (and between the customer and the edge)
-// are wider than the ones inside the region.
-const COLS = [0, 290, 540, 860, 1180, 1410, 1640, 1900];
+// are wider than the ones inside the region. The rest are as tight as their labels allow, so the stack opens large
+// on a desktop.
+const COLS = [0, 270, 515, 830, 1150, 1375, 1600, 1850];
 
 export function buildCloudArchitecture(cx: number, cy: number): Element[] {
   const tileW = 148;
@@ -48,8 +49,8 @@ export function buildCloudArchitecture(cx: number, cy: number): Element[] {
   const markY = tileH * 0.35;
   const cardW = 176;
   const cardH = 60;
-  const rowPitch = 204;
-  const labelBand = 44; // a group's label strip, above its first tile
+  const rowPitch = 186;
+  const labelBand = 40; // a group's label strip, above its first tile
   const pad = 18;
 
   const spanW = COLS[COLS.length - 1]! + cardW;
@@ -57,7 +58,7 @@ export function buildCloudArchitecture(cx: number, cy: number): Element[] {
   // by two label bands (region, then the VPC's own) and below row 2's
   // captions by a pad.
   const rowsH = 2 * rowPitch + markY + (tileH - markY);
-  const headGap = 24;
+  const headGap = 16;
   const totalH = TECH_HEADER_H + headGap + 2 * labelBand + rowsH + pad + 14;
   const left = cx - spanW / 2;
   const top = cy - totalH / 2;

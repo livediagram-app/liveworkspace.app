@@ -39,6 +39,8 @@ const NOTES: Readonly<Record<TemplateKind, TemplateNote | null>> = {
     kit: {
       minutes: 10,
       timer: 'Silent sorting: move notes that belong together, no debating.',
+      dots: 3,
+      vote: 'Three dots each on the insights we should act on first.',
     },
   },
   'crazy-eights': {

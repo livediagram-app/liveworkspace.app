@@ -1,8 +1,9 @@
 // The board grid (docs/specs/008-canvas/canvas-and-palette.md "Templates", the use-case batch): one layout for the
 // boards that are tinted panels of sticky notes in a grid, drawn from data (template-board-grid-data.ts). A bold
-// title over a muted how-to; an optional session rail (the question, a timer and a dot vote, how it runs); the
-// panels, each a retro-kit column (a deep-hue header, a glyph, a prompt and notes in its hue); optional axis words
-// over the columns and down the rows; and an optional closing panel whose checklist is what the board produces.
+// title over a muted how-to; an optional session rail (the question, a timer and a dot vote, and how it runs unless
+// the note says it); the panels, each a retro-kit column (a deep-hue header, a glyph, a prompt and notes in its hue);
+// optional axis words over the columns and down the rows; and an optional closing panel whose checklist is what the
+// board produces.
 //
 // Panels, headers, prompts and axis words are the scaffold layer; the title, notes, tools and checklists the content.
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
@@ -66,13 +67,17 @@ function layoutBoardGrid(grid: BoardGrid, cx: number, cy: number): Element[] {
 
   if (grid.rail) {
     const rail = grid.rail;
-    const buttonsY = top + QUESTION_H + 20;
+    const steps = rail.steps ?? [];
+    // The question card is as tall as a question needs, steps or not: stretched to the panels' height it would be a
+    // tall, mostly empty card.
+    const questionH = QUESTION_H;
+    const buttonsY = top + questionH + 20;
     const stepsY = buttonsY + RETRO.buttonH + 24;
     elements.push(
       {
         ...createShape('square', x0, top),
         width: railW,
-        height: QUESTION_H,
+        height: questionH,
         label: rail.question,
         textSize: 'md',
         textBold: true,
@@ -82,19 +87,22 @@ function layoutBoardGrid(grid: BoardGrid, cx: number, cy: number): Element[] {
         ...CONTENT,
       },
       ...sessionButtons(x0, buttonsY, railW, rail),
-      // On the canvas rather than a light panel, so the theme inks it.
-      {
-        ...createText(x0, stepsY),
-        width: railW,
-        height: 36,
-        label: 'How it runs',
-        textSize: 'md',
-        textBold: true,
-        textAlignX: 'left',
-        ...SCAFFOLD,
-      },
-      railNote(x0, stepsY + 44, railW, top + bodyH - (stepsY + 44), rail.steps.join('\n')),
     );
+    if (steps.length > 0)
+      elements.push(
+        // On the canvas rather than a light panel, so the theme inks it.
+        {
+          ...createText(x0, stepsY),
+          width: railW,
+          height: 36,
+          label: 'How it runs',
+          textSize: 'md',
+          textBold: true,
+          textAlignX: 'left',
+          ...SCAFFOLD,
+        },
+        railNote(x0, stepsY + 44, railW, top + bodyH - (stepsY + 44), steps.join('\n')),
+      );
   }
 
   // The axis words: one over each column, one down each row (turned to run along it).

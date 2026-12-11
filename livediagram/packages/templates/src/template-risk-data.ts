@@ -137,10 +137,3 @@ export const RISKS: Risk[] = [
 
 export const RISK_NOTE =
   'Next review Fri 12 Sep, before the beta. Anything scoring 15 or more needs its owner’s plan by then.';
-
-// What the review checks before it trusts the register.
-export const RISK_CHECKS = [
-  { text: 'Every risk has one named owner', done: true },
-  { text: 'Scores agreed with each owner', done: true },
-  { text: 'Every 15+ risk has a dated plan', done: false },
-];

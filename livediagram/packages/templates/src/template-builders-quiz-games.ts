@@ -46,8 +46,10 @@ import { BLUE, PINK, YELLOW } from './template-workshop-stickies';
 // under a reveal zone so it stays hidden until the quizmaster reveals it for everyone.
 export function buildPubQuiz(cx: number, cy: number): Element[] {
   const leftW = 380;
-  const quiz = 320;
-  const quizGap = 40;
+  // Cards edge to edge: a card's answers fan out to its box edge only while it is open, one question at a time, and
+  // its disc sits well inside the box, so a neighbour's fan never reaches it. Gaps between them read as empty rows.
+  const quiz = 280;
+  const quizGap = 0;
   const perRound = Math.max(...PUB_QUIZ_ROUNDS.map((r) => r.questions.length));
   const roundsW = perRound * quiz + (perRound - 1) * quizGap;
   const roundH = UNDER_SECTION + quiz;

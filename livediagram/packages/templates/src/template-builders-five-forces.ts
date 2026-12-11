@@ -2,9 +2,9 @@
 // money in, worked for the café the SWOT and PESTLE scan (Brightside Coffee, weighing a café in York), so the three
 // strategy templates tell one story. Competitive Rivalry sits at the centre with the four outside forces around it
 // in a plus, each pressing in with a thick arrow. Every force is a tinted panel with a glyph, its name, a rating chip
-// worded for the force ("Threat: Medium", "Power: High"), two guiding questions and three findings on stickies. The
-// free top corners hold the rating key and the market being judged; a "What it means for us" strip under the plus
-// turns the ratings into moves, as the SWOT's "So what?" does.
+// on its top edge worded for the force ("Threat: Medium", "Power: High"), its guiding question and two findings on
+// stickies. The caption names the market being judged; a "What it means for us" strip under the plus turns the
+// ratings into moves, as the SWOT's "So what?" does.
 //
 // Pure: takes a centre (cx, cy) and returns a fresh Element[].
 
@@ -63,12 +63,6 @@ const RATING_FILL: Record<Rating, string> = {
   Low: '#15803d',
 };
 
-const RATING_MEANING: Record<Rating, string> = {
-  High: 'Squeezes profit hard: plan around it',
-  Medium: 'Real pressure, but we can manage it',
-  Low: 'Little threat to profit today',
-};
-
 type Force = {
   title: string;
   icon: string;
@@ -79,8 +73,8 @@ type Force = {
   // What the rating measures, worded for the force ("Threat", "Power", "Intensity").
   measure: string;
   rating: Rating;
-  questions: [string, string];
-  findings: [string, string, string];
+  question: string;
+  findings: [string, string];
 };
 
 const FORCES: Force[] = [
@@ -92,12 +86,8 @@ const FORCES: Force[] = [
     row: 1,
     measure: 'Intensity',
     rating: 'High',
-    questions: ['How many rivals, and how alike are they?', 'Is the market growing or flat?'],
-    findings: [
-      '41 cafés within a mile of the Minster',
-      'Two coffee chains on the same street',
-      'City-centre footfall flat since 2023',
-    ],
+    question: 'How many rivals, and how alike are they?',
+    findings: ['41 cafés within a mile of the Minster', 'Two coffee chains on the same street'],
   },
   {
     title: 'Threat of New Entrants',
@@ -107,45 +97,30 @@ const FORCES: Force[] = [
     row: 0,
     measure: 'Threat',
     rating: 'Medium',
-    questions: [
-      'How easy is it to open a rival café?',
-      'What stands in the way: cost, leases, loyalty?',
-    ],
-    findings: [
-      'A fit-out costs £90k to £150k',
-      'Station-quarter leases are nearly all let',
-      'A chain can open in under three months',
-    ],
+    question: 'How easy is it to open a rival café?',
+    findings: ['A fit-out costs £90k to £150k', 'A chain can open in under three months'],
   },
   {
-    title: 'Bargaining Power of Suppliers',
+    title: 'Supplier Power',
     icon: 'truck',
     hue: 'blue',
     col: 0,
     row: 1,
     measure: 'Power',
     rating: 'Low',
-    questions: ['How many suppliers could we switch to?', 'Can they raise their prices on us?'],
-    findings: [
-      'We roast our own beans in Leeds',
-      'Three dairies deliver to York daily',
-      'Oat milk prices up 12% this year',
-    ],
+    question: 'Can they raise their prices on us?',
+    findings: ['We roast our own beans in Leeds', 'Three dairies deliver to York daily'],
   },
   {
-    title: 'Bargaining Power of Buyers',
+    title: 'Buyer Power',
     icon: 'shopping-bag',
     hue: 'green',
     col: 2,
     row: 1,
     measure: 'Power',
     rating: 'High',
-    questions: ['How easily can customers go elsewhere?', 'How hard do they push on price?'],
-    findings: [
-      'A flat white costs £3.40 within 200 m',
-      'Switching costs a customer nothing',
-      'Students compare deals on apps',
-    ],
+    question: 'How easily can customers go elsewhere?',
+    findings: ['A flat white costs £3.40 within 200 m', 'Switching costs a customer nothing'],
   },
   {
     title: 'Threat of Substitutes',
@@ -155,12 +130,8 @@ const FORCES: Force[] = [
     row: 2,
     measure: 'Threat',
     rating: 'Medium',
-    questions: ['What else meets the same need?', 'Is it cheaper, or easier to get?'],
-    findings: [
-      'Office coffee machines are back',
-      'Supermarket cans and pods',
-      'Tea rooms are a York institution',
-    ],
+    question: 'What else meets the same need?',
+    findings: ['Office coffee machines are back', 'Tea rooms are a York institution'],
   },
 ];
 
@@ -175,38 +146,39 @@ const PRESS: Record<string, [Anchor, Anchor]> = {
 const MOVES: { chip: string; move: string }[] = [
   {
     chip: 'Beat rivalry',
-    move: 'Compete on quality, not price: our own-roast beans are the edge no chain can copy.',
+    move: 'Compete on quality, not price: own-roast beans no chain can copy.',
   },
   {
     chip: 'Hold buyers',
-    move: 'Lock in regulars from day one: the loyalty app and a free tenth cup.',
+    move: 'Lock in regulars from day one: the app and a free tenth cup.',
   },
   {
     chip: 'Block entrants',
-    move: 'Sign for the station-quarter site this quarter, before a chain does.',
+    move: 'Sign for the station-quarter site before a chain does.',
   },
 ];
 
 export function buildFiveForces(cx: number, cy: number): Element[] {
-  const panelW = 580;
-  const pad = 20;
-  const headerH = 44;
-  const iconSize = 32;
-  const chipW = 140;
-  const chipH = 30;
-  const questionsH = 52;
-  const stickyGap = 12;
-  const stickyW = (panelW - pad * 2 - stickyGap * 2) / 3;
-  const stickyH = 100;
-  const panelH = pad + headerH + 6 + questionsH + stickyGap + stickyH + pad;
-  const gapX = 100;
-  const gapY = 80;
-  const titleH = 52;
-  const captionH = 30;
+  const panelW = 420;
+  const pad = 14;
+  const headerH = 34;
+  const iconSize = 28;
+  const chipW = 150;
+  const chipH = 28;
+  const questionH = 22;
+  const stickyGap = 10;
+  const stickyW = (panelW - pad * 2 - stickyGap) / 2;
+  const stickyH = 64;
+  const panelH = pad + headerH + 2 + questionH + 8 + stickyH + pad;
+  const gapX = 52;
+  const gapY = 40;
+  const titleH = 48;
+  const captionH = 28;
   const headGap = 28;
-  const stripGap = 48;
-  const moveH = 100;
-  const stripH = pad + headerH + moveH + pad;
+  const stripGap = 28;
+  const labelW = 214;
+  const moveH = 88;
+  const stripH = pad + moveH + pad;
   const totalW = 3 * panelW + 2 * gapX;
   const gridH = 3 * panelH + 2 * gapY;
   const totalH = titleH + captionH + headGap + gridH + stripGap + stripH;
@@ -235,7 +207,7 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
       width: totalW,
       height: captionH,
       label:
-        'Rate each force by how hard it squeezes profit, with the evidence on stickies. The arrows carry the pressure to the middle.',
+        'York city centre, 41 cafés, judged for our first café outside Leeds. Rate each force by how much profit it could take from us.',
       textSize: 'sm',
       textColor: muted,
       textAlignX: 'left',
@@ -285,7 +257,7 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
       },
       {
         ...createText(titleX, y + pad),
-        width: x + panelW - pad - chipW - 10 - titleX,
+        width: x + panelW - pad - titleX,
         height: headerH,
         label: f.title,
         textSize: 'md',
@@ -294,10 +266,11 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
         textColor: hue.header,
         ...scaffold,
       },
+      // The rating rides the panel's top edge, right of the arrow that meets it there.
       {
         ...ratingChip(
           x + panelW - pad - chipW,
-          y + pad + (headerH - chipH) / 2,
+          y - chipH / 2 - 2,
           chipW,
           `${f.measure}: ${f.rating}`,
           f.rating,
@@ -305,18 +278,17 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
         ...content,
       },
       {
-        ...createText(x + pad, y + pad + headerH + 6),
+        ...createText(x + pad, y + pad + headerH + 2),
         width: panelW - pad * 2,
-        height: questionsH,
-        label: f.questions.join('\n'),
+        height: questionH,
+        label: f.question,
         textSize: 'sm',
         textColor: muted,
         textAlignX: 'left',
-        textAlignY: 'top',
         ...scaffold,
       },
     );
-    const stickyY = y + pad + headerH + 6 + questionsH + stickyGap;
+    const stickyY = y + pad + headerH + 2 + questionH + 8;
     f.findings.forEach((finding, i) =>
       elements.push({
         ...createSticky(x + pad + i * (stickyW + stickyGap), stickyY),
@@ -343,95 +315,8 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
     });
   }
 
-  // Top left: how to rate a force.
-  const keyX = colX(0);
-  const keyY = rowY(0);
-  elements.push(
-    {
-      ...createText(keyX, keyY),
-      width: panelW,
-      height: 36,
-      label: 'How to rate a force',
-      textSize: 'md',
-      textBold: true,
-      textAlignX: 'left',
-      ...scaffold,
-    },
-    {
-      ...createText(keyX, keyY + 36),
-      width: panelW,
-      height: 28,
-      label: 'Ask how much of the profit it could take from us.',
-      textSize: 'sm',
-      textColor: muted,
-      textAlignX: 'left',
-      ...scaffold,
-    },
-  );
-  (['High', 'Medium', 'Low'] as const).forEach((rating, i) => {
-    const y = keyY + 80 + i * 46;
-    elements.push(
-      { ...ratingChip(keyX, y, 110, rating, rating), ...scaffold },
-      {
-        ...createText(keyX + 126, y),
-        width: panelW - 126,
-        height: chipH,
-        label: RATING_MEANING[rating],
-        textSize: 'sm',
-        textAlignX: 'left',
-        ...scaffold,
-      },
-    );
-  });
-
-  // Top right: the market the forces are judged in, on a paper card.
-  const marketX = colX(2);
-  const marketY = rowY(0);
-  const marketH = 172;
-  elements.push(
-    {
-      ...createShape('square', marketX, marketY + 20),
-      width: panelW,
-      height: marketH,
-      fillColor: '#ffffff',
-      strokeColor: '#cbd5e1',
-      ...content,
-    },
-    {
-      ...createShape('icon', marketX + pad, marketY + 20 + pad + 4),
-      width: iconSize,
-      height: iconSize,
-      iconId: 'map-pin',
-      strokeColor: '#0f172a',
-      ...content,
-    },
-    {
-      ...createText(marketX + pad + iconSize + 10, marketY + 20 + pad),
-      width: panelW - pad * 2 - iconSize - 10,
-      height: 40,
-      label: 'The market we are judging',
-      textSize: 'md',
-      textBold: true,
-      textColor: PAPER_INK,
-      textAlignX: 'left',
-      ...content,
-    },
-    {
-      ...createText(marketX + pad, marketY + 20 + pad + 52),
-      width: panelW - pad * 2,
-      height: marketH - pad * 2 - 52,
-      label:
-        'Sit-down and takeaway coffee in York city centre.\n41 cafés, about £38m a year, footfall flat since 2023.\nJudged for Brightside’s first café outside Leeds, spring 2027.',
-      textSize: 'sm',
-      textColor: PAPER_INK,
-      textAlignX: 'left',
-      textAlignY: 'top',
-      ...content,
-    },
-  );
-
   // Under the plus: what it means for us. Neutral paper with a thick border, like the SWOT's "So what?", so it
-  // reads as the board's output rather than a sixth force.
+  // reads as the board's output rather than a sixth force: its name on the left, one move a card across.
   const stripY = gridTop + gridH + stripGap;
   elements.push(
     {
@@ -444,39 +329,35 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
       ...scaffold,
     },
     {
-      ...createShape('icon', x0 + pad, stripY + pad + (headerH - iconSize) / 2),
-      width: iconSize,
-      height: iconSize,
-      iconId: 'target',
-      strokeColor: '#0f172a',
-      ...scaffold,
-    },
-    {
-      ...createText(x0 + pad + iconSize + 12, stripY + pad),
-      width: 320,
-      height: headerH,
+      ...createText(x0 + pad + 4, stripY + pad),
+      width: labelW - 4,
+      height: 56,
       label: 'What it means for us',
-      textSize: 'lg',
+      textSize: 'md',
+      textBold: true,
       textColor: PAPER_INK,
       textAlignX: 'left',
+      textAlignY: 'top',
       ...scaffold,
     },
     {
-      ...createText(x0 + pad + iconSize + 12 + 320, stripY + pad),
-      width: totalW - pad * 2 - iconSize - 12 - 320,
-      height: headerH,
-      label: 'Answer the strongest forces first: one move for each.',
+      ...createText(x0 + pad + 4, stripY + pad + 58),
+      width: labelW - 4,
+      height: 40,
+      label: 'One move for each strong force.',
       textSize: 'sm',
       textColor: muted,
-      textAlignX: 'right',
+      textAlignX: 'left',
+      textAlignY: 'top',
       ...scaffold,
     },
   );
-  const moveGap = 16;
-  const moveW = (totalW - pad * 2 - moveGap * (MOVES.length - 1)) / MOVES.length;
+  const moveGap = 12;
+  const movesX = x0 + pad + labelW + 16;
+  const moveW = (x0 + totalW - pad - movesX - moveGap * (MOVES.length - 1)) / MOVES.length;
   MOVES.forEach((m, i) => {
-    const x = x0 + pad + i * (moveW + moveGap);
-    const y = stripY + pad + headerH;
+    const x = movesX + i * (moveW + moveGap);
+    const y = stripY + pad;
     elements.push(
       {
         ...createShape('square', x, y),
@@ -487,9 +368,9 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
         ...content,
       },
       {
-        ...createShape('stadium', x + 12, y + 12),
+        ...createShape('stadium', x + 12, y + 10),
         width: 150,
-        height: 28,
+        height: 26,
         label: m.chip,
         textSize: 'sm',
         textBold: true,
@@ -497,9 +378,9 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
         ...content,
       },
       {
-        ...createText(x + 12, y + 48),
+        ...createText(x + 12, y + 42),
         width: moveW - 24,
-        height: moveH - 56,
+        height: moveH - 48,
         label: m.move,
         textSize: 'sm',
         textColor: PAPER_INK,

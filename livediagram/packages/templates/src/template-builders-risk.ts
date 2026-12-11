@@ -9,7 +9,8 @@
 // R6 sit in their cells, and R1 carries a dashed arrow to the hollow marker
 // of its residual position after mitigation. Beside the grid, the risk
 // register lists each risk, highest score first, with its score chip,
-// owner, mitigation and trend, and a sticky books the next review.
+// owner, mitigation and trend; under it a sticky books the next review
+// beside a dot vote on which risk to tackle first.
 //
 // The heatmap's fills are locked (themeLockFill): a theme that repainted
 // every cell one colour would erase what the matrix means.
@@ -34,7 +35,6 @@ import {
   LIKELIHOOD_STEPS,
   RISK_BANDS,
   RISK_CAPTION,
-  RISK_CHECKS,
   RISK_LAUNCH,
   RISK_NOTE,
   RISK_TITLE,
@@ -56,8 +56,8 @@ import {
   sectionHeading,
 } from './template-report-kit';
 
-const CELL_W = 124;
-const CELL_H = 96;
+const CELL_W = 104;
+const CELL_H = 84;
 const CELL_GAP = 6;
 const AXIS_W = 176; // the Likelihood title plus the row labels
 const GRID_W = 5 * CELL_W + 4 * CELL_GAP;
@@ -66,10 +66,10 @@ const COL_LABELS_H = 56;
 const AXIS_TITLE_H = 32;
 const LEGEND_H = 36;
 const MARKER = 42;
-const SIDE_GAP = 64;
-const ROW_H = 62;
-const REGISTER_COLS = [64, null, 132, 170, 330, 124];
-const REGISTER_W = 1100;
+const SIDE_GAP = 48;
+const ROW_H = 56;
+const REGISTER_COLS = [48, null, 92, 140, 220, 96];
+const REGISTER_W = 780;
 
 export function buildRiskMatrix(cx: number, cy: number): Element[] {
   const matrixW = AXIS_W + GRID_W;
@@ -168,7 +168,7 @@ function axes(x0: number, gridX: number, gridY: number): Element[] {
         ...createText(labelX, y + CELL_H / 2),
         width: labelW,
         height: 22,
-        label: `${i + 1} · ${step.scale}`,
+        label: step.scale,
         textSize: 'sm',
         textColor: MUTED,
         textAlignX: 'right',
@@ -193,7 +193,7 @@ function axes(x0: number, gridX: number, gridY: number): Element[] {
         ...createText(x - 8, labelsY + 24),
         width: CELL_W + 16,
         height: 22,
-        label: `${i + 1} · ${step.scale}`,
+        label: step.scale,
         textSize: 'sm',
         textColor: MUTED,
         ...SCAFFOLD,
@@ -326,15 +326,24 @@ function register(x: number, y: number): Element[] {
     ];
   });
   const tableH = cells.length * ROW_H;
-  // Under the register, level with the grid's legend: the review note, the
-  // checks the review runs, and a dot vote on which risk to tackle first.
-  const lowerY = y + tableH + 32;
-  const lowerH = 30 + RISK_CHECKS.length * 40 + 24;
-  const noteW = 400;
-  const checksW = 420;
-  const voteW = REGISTER_W - noteW - checksW - 2 * 32;
-  const checksX = x + noteW + 32;
-  const voteX = checksX + checksW + 32;
+  // Under the register: the review note, then the timer the scoring runs
+  // against and a dot vote on which risk to tackle first.
+  const lowerY = y + tableH + 28;
+  const noteH = 126;
+  const toolW = 196;
+  const noteW = REGISTER_W - 2 * (toolW + 24);
+  const timerX = x + noteW + 24;
+  const voteX = timerX + toolW + 24;
+  const toolLabel = (tx: number, label: string): Element => ({
+    ...createText(tx, lowerY),
+    width: toolW,
+    height: 30,
+    label,
+    textSize: 'sm',
+    textBold: true,
+    textAlignX: 'left',
+    ...SCAFFOLD,
+  });
   return [
     {
       ...createTable(x, y),
@@ -349,9 +358,9 @@ function register(x: number, y: number): Element[] {
       ...CONTENT,
     },
     {
-      ...createSticky(x, lowerY - 4),
+      ...createSticky(x, lowerY),
       width: noteW,
-      height: lowerH + 4,
+      height: noteH,
       label: RISK_NOTE,
       textSize: 'md',
       fillColor: '#fde68a',
@@ -359,44 +368,26 @@ function register(x: number, y: number): Element[] {
       ...CONTENT,
     },
     {
-      ...createShape('sticker', x + noteW - 44, lowerY - 24),
+      ...createShape('sticker', x + noteW - 44, lowerY - 20),
       width: 60,
       height: 60,
       stickerId: 'badge-at-risk',
       rotation: 6,
       ...CONTENT,
     },
+    toolLabel(timerX, 'Score them'),
     {
-      ...createText(checksX, lowerY - 4),
-      width: checksW,
-      height: 30,
-      label: 'Before the review',
-      textSize: 'sm',
-      textBold: true,
-      textAlignX: 'left',
-      ...SCAFFOLD,
-    },
-    {
-      ...createShape('checklist', checksX, lowerY + 30),
-      width: checksW,
-      height: lowerH - 30,
-      checklistItems: RISK_CHECKS.map((c) => ({ ...c })),
+      ...createShape('session-button', timerX, lowerY + noteH - 88),
+      width: toolW,
+      height: 88,
+      session: { tool: 'timer', minutes: 15 },
       ...CONTENT,
     },
+    toolLabel(voteX, 'Tackle first?'),
     {
-      ...createText(voteX, lowerY - 4),
-      width: voteW,
-      height: 30,
-      label: 'Tackle first?',
-      textSize: 'sm',
-      textBold: true,
-      textAlignX: 'left',
-      ...SCAFFOLD,
-    },
-    {
-      ...createShape('session-button', voteX, lowerY + 30),
-      width: voteW,
-      height: 96,
+      ...createShape('session-button', voteX, lowerY + noteH - 88),
+      width: toolW,
+      height: 88,
       session: { tool: 'vote', dots: 2 },
       ...CONTENT,
     },

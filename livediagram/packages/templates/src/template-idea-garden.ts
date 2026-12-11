@@ -69,7 +69,7 @@ const BRANCHES: Branch[] = [
       { t: 1, angle: -150, idea: 'Lockers at work' },
       { t: 0.95, angle: 160, idea: 'A towel service' },
     ],
-    best: { t: 0.84, idea: 'Showers in the basement', votes: 7 },
+    best: { t: 0.84, idea: 'Basement showers', votes: 7 },
   },
   {
     theme: 'Money Talks',
@@ -151,7 +151,8 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
   // Ground, trunk and roots.
   const mid = W / 2;
   out.push(
-    drawn(wavyPath(x0 + 350, y0 + GROUND, W - 700, 9, 4), 2, { colour: 'green', width: 3 }),
+    // Clear of the legend at the right.
+    drawn(wavyPath(x0 + 420, y0 + GROUND, W - 840, 9, 4), 2, { colour: 'green', width: 3 }),
     drawn([P(mid - 50, GROUND), P(mid - 26, 740), P(mid - 28, TRUNK_TOP)], 3, wood),
     drawn([P(mid + 50, GROUND), P(mid + 28, 740), P(mid + 30, TRUNK_TOP)], 4, wood),
     ...many(
@@ -165,9 +166,10 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
       { colour: 'orange', width: 2.5 },
     ),
     letter(
-      x0 + mid - 500,
+      // Under the roots, ending before the legend.
+      x0 + mid - 470,
       y0 + GROUND + 90,
-      1000,
+      860,
       56,
       'How might we get more people cycling to work?',
       {
@@ -216,17 +218,27 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
     });
     const f = br.best;
     const hang = branchAt(br, f.t).p;
+    // A fruit near a branch's tip hangs on a shorter stem: the next branch out passes not far below it.
+    const stem = f.t > 0.6 ? 26 : 40;
     out.push(
-      drawn([P(hang.x, hang.y), P(hang.x - 3, hang.y + 40)], seed + 30, {
+      drawn([P(hang.x, hang.y), P(hang.x - 3, hang.y + stem)], seed + 30, {
         colour: 'orange',
         width: 2.5,
       }),
-      ...fruit(x0 + hang.x, y0 + hang.y + 66, 28, seed + 31),
-      letter(x0 + hang.x - 110, y0 + hang.y + 100, 220, 56, `${f.idea} (${f.votes} dots)`, {
-        colour: 'red',
-        textAlignY: 'top',
-        textAlignX: 'center',
-      }),
+      ...fruit(x0 + hang.x, y0 + hang.y + stem + 26, 28, seed + 31),
+      // The idea over its dot count, in short lines under the fruit.
+      letter(
+        x0 + hang.x - 95,
+        y0 + hang.y + stem + 58,
+        190,
+        f.t > 0.6 ? 64 : 96,
+        `${f.idea}\n${f.votes} dots`,
+        {
+          colour: 'red',
+          textAlignY: 'top',
+          textAlignX: 'center',
+        },
+      ),
     );
   });
 
