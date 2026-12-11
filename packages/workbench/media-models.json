@@ -12,7 +12,13 @@
       "bytes": 46535900,
       "sha256": "d07d8d30efc0e38cfce9dcb8ec4fc03909ba3613d732f3a9de9c688389dce338",
       "build": "scripts/remove-background-model/build_model.py",
-      "pip": ["onnx==1.19.1", "numpy==2.0.2"]
+      "pip": [
+        "onnx==1.19.1",
+        "numpy==2.0.2",
+        "ml_dtypes==0.7.0",
+        "protobuf==7.37.0",
+        "typing_extensions==4.16.0"
+      ]
     }
   ]
 }

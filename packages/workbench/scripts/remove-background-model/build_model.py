@@ -12,7 +12,11 @@ The source is IS-Net general use (xuebinqin/DIS, Apache-2.0), in the ONNX form r
    `media-models.json`. The file goes in the media service's bucket, never in git
    (liveworkspace/docs/specs/006-media/models.md); liveworkspace/apps/media/scripts/upload-models.mjs puts it there.
 
-Run it with Python 3.9+ and `pip install onnx==1.19.1 numpy==2.0.2`:
+Run it with Python 3.12 (as the deploy does; the pins have wheels for 3.10 to 3.12) and the `pip` pins in
+`packages/workbench/media-models.json`, installed from wheels only:
+
+    pip install --only-binary=:all: onnx==1.19.1 numpy==2.0.2 ml_dtypes==0.7.0 protobuf==7.37.0 typing_extensions==4.16.0
+
 
     python3 build_model.py <out-dir>
 
