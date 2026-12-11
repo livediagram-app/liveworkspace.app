@@ -32,6 +32,16 @@ describe('isMouseWheel', () => {
       isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: -4.000244140625, wheelDeltaY: 120 }),
     ).toBe(true);
   });
+  it("takes Chromium's notch on a scaled screen for a wheel (200%, 150%)", () => {
+    expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: -50, wheelDeltaY: 60 })).toBe(true);
+    expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: 66.66667, wheelDeltaY: -80 })).toBe(
+      true,
+    );
+    // The same ratio on a small step may be a trackpad's: unsure, so not a wheel.
+    expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: -10, wheelDeltaY: 12 })).toBe(false);
+    // Another ratio is not a notch.
+    expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: -50, wheelDeltaY: 90 })).toBe(false);
+  });
   it('never takes a trackpad for a wheel', () => {
     // A trackpad's legacy delta is -3x its pixel one, even when that lands on a notch.
     expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: 40, wheelDeltaY: -120 })).toBe(false);

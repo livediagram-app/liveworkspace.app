@@ -27,10 +27,16 @@ export type WheelLike = {
   wheelDeltaY?: number;
 };
 
+// Chromium's legacy delta for a mouse notch is 1.2 times its pixel delta, which it divides by the screen's scale: a
+// notch reads 100 px and 120 at 100%, 50 and 60 at 200%, 66.7 and 80 at 150%. Below this many px it could be a
+// trackpad's small step, so only a notch this big or bigger is taken by that ratio.
+const SCALED_NOTCH_MIN_PX = 25;
+
 /**
- * Whether a wheel event comes from a mouse's wheel rather than a trackpad. A wheel scrolls in lines (Firefox) or in
- * notches of 120 on the legacy field; a trackpad scrolls in pixels, often sideways too, and its legacy delta is
- * exactly -3 times its pixel delta. Unsure answers false, so a trackpad is never taken for a wheel.
+ * Whether a wheel event comes from a mouse's wheel rather than a trackpad. A wheel scrolls in lines (Firefox), in
+ * notches of 120 on the legacy field, or (Chromium on a scaled screen) a legacy delta of -1.2 times a pixel delta of
+ * at least SCALED_NOTCH_MIN_PX; a trackpad scrolls in pixels, often sideways too, and its legacy delta is exactly -3
+ * times its pixel delta. Unsure answers false, so a trackpad is never taken for a wheel.
  */
 export function isMouseWheel(e: WheelLike): boolean {
   if (e.deltaMode !== 0) return true;
@@ -38,7 +44,8 @@ export function isMouseWheel(e: WheelLike): boolean {
   const legacy = e.wheelDeltaY;
   if (typeof legacy !== 'number' || legacy === 0) return false;
   if (legacy === -3 * e.deltaY) return false;
-  return Math.abs(legacy) % 120 === 0;
+  if (Math.abs(legacy) % 120 === 0) return true;
+  return Math.abs(e.deltaY) >= SCALED_NOTCH_MIN_PX && Math.abs(legacy + 1.2 * e.deltaY) <= 1;
 }
 
 /**

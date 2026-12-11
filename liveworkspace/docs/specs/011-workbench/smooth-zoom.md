@@ -14,8 +14,9 @@ canvas editor gets it from one place, `../packages/workbench/src/lib/smooth-zoom
 - **A trackpad pinch** (a wheel event in pixels that isn't a notch) and **a touch pinch** follow the fingers at once,
   never eased: easing a gesture that is already continuous would only make it lag behind the fingers.
 - **Told apart by the event**, the same test the walk camera uses (livehuddle avatar mode): lines or pages
-  (Firefox), or a legacy `wheelDeltaY` in notches of 120 that is not -3 times the pixel delta (Chromium, Safari), is a
-  mouse wheel. Anything unsure counts as a trackpad, so the worst case is today's instant zoom, never a lag.
+  (Firefox), or a legacy `wheelDeltaY` in notches of 120 that is not -3 times the pixel delta (Chromium, Safari), or
+  Chromium's notch on a scaled screen (a legacy delta of -1.2 times a pixel delta of 25 px or more: 50 and 60 at
+  200%, 66.7 and 80 at 150%), is a mouse wheel. Anything unsure counts as a trackpad, so the worst case is today's instant zoom, never a lag.
   `deltaY` is read before `deltaMode`, so Firefox keeps reporting pixels.
 
 ## How it eases
@@ -32,6 +33,18 @@ canvas editor gets it from one place, `../packages/workbench/src/lib/smooth-zoom
   is. A trackpad pinch or a wheel pan arriving mid-ease first lands the eased step, so no notch is lost.
 - **Reduce motion** (the device's setting, or the editor's own Reduce Motion preference) zooms at once, as before.
 - **The zoom percentage** reads the store, so it counts through the ease in step with the canvas.
+- **A frame of the ease costs what a pinch frame costs, and that is kept small.** An ease is about eleven frames
+  where an instant notch was one, so whatever a zoom step renders is paid eleven times. A zoom step renders the
+  canvas and the counter-scaled parts only, never an element view: an element view reads the zoom only through a
+  selector whose answer flips at a threshold (`useCanvasZoomSelector`), never the zoom itself. livediagram's
+  data-linked label (`useDataLabelShown`, asked by every boxed element) read the whole zoom and rendered every element
+  view on every step of a pinch or an ease; it now asks only whether the zoom is above `ADORNMENT_MIN_ZOOM`.
+- **The store, not the DOM, drives the ease.** Writing the transform straight to the DOM and committing the store at
+  the end was weighed and left out. Once no element view renders for a zoom step, a frame's script is the canvas's
+  own render (on livediagram's 1,056-element reference board, one notch went from about 5,900 component renders to
+  about 30), and what remains is the browser painting the moved layer, which a DOM write pays just the same. A
+  DOM-only ease would also leave everything that reads the store (the selection toolbars' layer, the floor pattern,
+  the zoom percentage, the counter-scaled grips) a step behind the board until it lands.
 
 ## Who follows you
 

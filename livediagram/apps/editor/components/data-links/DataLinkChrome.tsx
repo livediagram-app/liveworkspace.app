@@ -7,7 +7,10 @@ import { swallowTapClick } from '@liveworkspace/workbench/lib/tap-click';
 import { useEffect, useRef, useState } from 'react';
 import type { ShapeElement } from '@livediagram/document';
 import { HoverCard } from '@livediagram/ui';
-import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
+import {
+  useCanvasZoom,
+  useCanvasZoomSelector,
+} from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { useOptionalSelectionStore } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { useStoreSlice } from '@liveworkspace/workbench/hooks/ui/useStoreSlice';
 import { EMPTY_SELECTION, type SelectionStore } from '@liveworkspace/workbench/lib/selection-store';
@@ -37,13 +40,22 @@ export function useDataLabelShown(element: {
   dataLink?: unknown;
 }): boolean {
   const view = useDataLinkView(element.dataLink ? element.id : null);
-  const zoom = useCanvasZoom();
-  return dataLabelShows(view, element.height, zoom);
+  // Every boxed element asks this, so it follows the zoom through a selector that renders the shape only when the
+  // answer flips at ADORNMENT_MIN_ZOOM: reading the zoom itself rendered every element view on every zoom step
+  // (docs/specs/008-canvas/canvas-performance.md "A pan or zoom moves the canvas, not its elements").
+  const adorned = useCanvasZoomSelector(element.dataLink ? isAdorned : never);
+  return labelShows(view, element.height, adorned);
 }
 
+const isAdorned = (zoom: number): boolean => zoom >= ADORNMENT_MIN_ZOOM;
+const never = (): boolean => false;
+
 function dataLabelShows(view: DataLinkView | undefined, height: number, zoom: number): boolean {
-  if (view?.state !== 'live' || zoom < ADORNMENT_MIN_ZOOM || height < DATA_LABEL_MIN_HEIGHT)
-    return false;
+  return labelShows(view, height, isAdorned(zoom));
+}
+
+function labelShows(view: DataLinkView | undefined, height: number, adorned: boolean): boolean {
+  if (view?.state !== 'live' || !adorned || height < DATA_LABEL_MIN_HEIGHT) return false;
   return !!view.eval.label?.trim();
 }
 
