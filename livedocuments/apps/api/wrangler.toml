@@ -257,6 +257,16 @@ service = "liveworkspace-subscription"
 binding = "MEDIA"
 service = "liveworkspace-media"
 
+# The Community and telemetry Workers, for the same reason as MEDIA (Work Tracker 1718): COMMUNITY_URL and
+# TELEMETRY_URL stay the fallback and name the paths.
+[[services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community"
+
+[[services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry"
+
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Deploys as `livedocuments-api-staging` via
 # `wrangler deploy --env staging`.
@@ -383,3 +393,11 @@ service = "liveworkspace-subscription-staging"
 [[env.staging.services]]
 binding = "MEDIA"
 service = "liveworkspace-media-staging"
+
+[[env.staging.services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community-staging"
+
+[[env.staging.services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry-staging"

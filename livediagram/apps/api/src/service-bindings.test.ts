@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mediaClient } from './media';
 
@@ -66,5 +68,37 @@ describe('mediaClient', () => {
     );
     expect(pub).toHaveBeenCalledTimes(1);
     expect(mediaClient({ MEDIA_KEY: undefined, MEDIA_URL: undefined })).toBeNull();
+  });
+});
+
+// Every liveworkspace.app service this api calls by URL is also bound (Work Tracker 1718), in production and in
+// staging, to a Worker that exists in both: the media, Community and telemetry services.
+describe('wrangler.toml', () => {
+  const toml = readFileSync(
+    fileURLToPath(new URL('../wrangler.toml', import.meta.url).href),
+    'utf8',
+  );
+  const bound = (table: string) =>
+    [
+      ...toml.matchAll(
+        new RegExp(`^\\[\\[${table}\\]\\]\\nbinding = "(\\w+)"\\nservice = "([\\w-]+)"`, 'gm'),
+      ),
+    ].map((m) => `${m[1]} ${m[2]}`);
+
+  it('binds media, the Community and telemetry, in production and staging', () => {
+    expect(bound('services')).toEqual(
+      expect.arrayContaining([
+        'MEDIA liveworkspace-media',
+        'COMMUNITY liveworkspace-community',
+        'TELEMETRY liveworkspace-telemetry',
+      ]),
+    );
+    expect(bound('env\\.staging\\.services')).toEqual(
+      expect.arrayContaining([
+        'MEDIA liveworkspace-media-staging',
+        'COMMUNITY liveworkspace-community-staging',
+        'TELEMETRY liveworkspace-telemetry-staging',
+      ]),
+    );
   });
 });
