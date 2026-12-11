@@ -346,6 +346,10 @@ panels in their corners, the bottom-row popovers over their buttons. What change
     phone (below `sm`) a message too long for the row wraps to a second line instead of cutting off, so "Tap to
     drop or drag to draw Square" keeps the name it gives.
   - It fades in (`fade-in`; still under reduced motion) and goes when its message does.
+  - A page's label and title bar it covers (a page framed just under the strip has them where the tray sits) fade
+    out of its way and take no presses while it covers them, and come back as it goes or the view moves them clear;
+    the cards beside it stay. So "Click to drop or drag to draw Square" never sits over a page's name with the
+    name's ends showing past it.
   - It also carries an empty tab's **Show Templates**: on an explicit blank, whose start opens closed, "Tab 1 is empty" with **Show
     Templates**, which opens the start again, until the first element lands
     ([Template starts](start-diagramming.md) "Bringing it back").
