@@ -80,10 +80,14 @@ export const PAD_SPOT_GAP = AVATAR_WIDTH + 8;
 /**
  * Where a character arriving on `pad` stands (docs/specs/009-elements/avatar-pad.md "Somebody on the pad already"): its
  * core while nobody's feet are within PAD_SPOT_GAP of it, else the nearest spot shoulder to shoulder across the pad
- * (right first), a row behind and in front after, that is PAD_SPOT_GAP from everyone; with none, the one with the most
- * room. So a Space that everyone joins at once fills its pad instead of stacking everyone on one point. Pure.
+ * (right first, or left first with `leftFirst`), a row behind and in front after, that is PAD_SPOT_GAP from everyone;
+ * with none, the one with the most room. So a Space that everyone joins at once fills its pad instead of stacking everyone on one point. Pure.
  */
-export function freePadSpot(pad: AvatarPadBox, others: readonly AvatarPoint[]): AvatarPoint {
+export function freePadSpot(
+  pad: AvatarPadBox,
+  others: readonly AvatarPoint[],
+  leftFirst = false,
+): AvatarPoint {
   const core = avatarPadCore(pad);
   const { ry } = avatarPadFootprint(pad);
   // Only those near enough to crowd a candidate: the farthest is 3 gaps out, half a pad's depth plus a gap up or down.
@@ -98,7 +102,7 @@ export function freePadSpot(pad: AvatarPadBox, others: readonly AvatarPoint[]): 
   let bestRoom = room(core);
   for (const dy of [0, -Math.max(PAD_SPOT_GAP / 2, ry / 2), Math.max(PAD_SPOT_GAP / 2, ry / 2)]) {
     for (const step of [1, 2, 3]) {
-      for (const side of [1, -1]) {
+      for (const side of leftFirst ? [-1, 1] : [1, -1]) {
         const at = { x: core.x + side * step * PAD_SPOT_GAP, y: core.y + dy };
         const r = room(at);
         if (r >= PAD_SPOT_GAP) return at;
@@ -177,4 +181,29 @@ export function nextArrivals(input: {
   }
   if (next.length > AVATAR_PAD_MAX_ARRIVALS) next = next.slice(-AVATAR_PAD_MAX_ARRIVALS);
   return changed ? next : arrivals;
+}
+
+/**
+ * How long after landing on a pad a character still steps aside for someone found standing on it
+ * (docs/specs/009-elements/avatar-pad.md "Somebody on the pad already"): long enough for a slow join's list of who is
+ * on the tab to arrive, short enough that someone who has stood there a while never moves for a newcomer.
+ */
+export const PAD_SETTLE_MS = 10_000;
+/** How often, in that time, the spot is checked. */
+export const PAD_SETTLE_EVERY_MS = 800;
+
+/**
+ * Where a character that landed on `pad` at `at` steps to now, or null to stay: someone else's feet are within
+ * PAD_SPOT_GAP of it. Two who landed together both find the other on their spot; each takes a side at random
+ * (`coin`), so they part instead of stepping to the same spot again. Pure but for the coin.
+ */
+export function padSettleStep(
+  pad: AvatarPadBox,
+  at: AvatarPoint,
+  others: readonly AvatarPoint[],
+  coin: () => boolean = () => Math.random() < 0.5,
+): AvatarPoint | null {
+  if (!others.some((o) => Math.hypot(o.x - at.x, o.y - at.y) < PAD_SPOT_GAP)) return null;
+  const to = freePadSpot(pad, others, coin());
+  return to.x === at.x && to.y === at.y ? null : to;
 }
