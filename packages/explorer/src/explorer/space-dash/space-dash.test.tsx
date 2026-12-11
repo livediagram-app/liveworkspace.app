@@ -457,7 +457,10 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
         'Deleted files wait here for 30 days, then they are removed for good.',
       ),
     ).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Trash: 0, Kept for 30 days' })).toBeTruthy();
+    // Nothing leads to the Trash while it holds nothing (its tab is hidden): the stat is plain and the card has no link.
+    expect(screen.getByRole('group', { name: 'Trash: 0, Kept for 30 days' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Trash: / })).toBeNull();
+    expect(within(card).queryByRole('link', { name: /Trash/ })).toBeNull();
     cleanup();
     const index = createFakeIndex({});
     index.fail.set('spaceDash', new Error('down') as never);

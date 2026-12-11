@@ -130,6 +130,35 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     );
   });
 
+  it('moves the Files tab’s count with a restore from the Trash, never left at the number before it', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1, { title: 'Plan' }), makeItem(2, { title: 'Notes' }), binned(3)],
+    });
+    const filesTab = () => document.querySelector<HTMLElement>('[data-space-tab="files"]');
+    const props = {
+      app: 'liveplanner' as const,
+      client: index.client,
+      onNavigate: vi.fn(),
+      itemHref: (i: { id: string }) => `/p/${i.id}`,
+      onCreate: vi.fn(),
+      viewerId: 'user_me',
+      heroHidden: true,
+      teams: [TEAM],
+    };
+    const { rerender } = render(<Explorer {...props} view={{ kind: 'all' }} />);
+    await screen.findByText('Notes');
+    await waitFor(() => expect(filesTab()?.textContent).toBe('Files2'));
+    // The Trash tab draws the count Files last read, and a restore moves it at once.
+    rerender(<Explorer {...props} view={{ kind: 'trash' }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore Binned 3' }));
+    await waitFor(() => expect(index.count('restoreItem')).toBe(1));
+    await waitFor(() => expect(filesTab()?.textContent).toBe('Files3'));
+    // And the Dashboard it lands on keeps it.
+    rerender(<Explorer {...props} view={{ kind: 'dashboard' }} />);
+    expect(await screen.findByRole('region', { name: 'Recently Changed' })).toBeTruthy();
+    expect(filesTab()?.textContent).toBe('Files3');
+  });
+
   it('comes back at once when something is deleted, before the index answers, and goes if it refuses', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { title: 'Plan' })] });
     page({ kind: 'all' }, index);

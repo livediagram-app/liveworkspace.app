@@ -54,7 +54,8 @@ export function TrashCard({
       count={!loading && !failed && shown > 0 ? `${shown.toLocaleString()}${more}` : null}
       busy={loading}
       className={className}
-      link={<CardLink view={to} label="Trash" />}
+      // An empty Trash has no tab to open (its Trash tab shows only while it holds something), so no link leads there.
+      link={!trash || shown > 0 ? <CardLink view={to} label="Trash" /> : undefined}
     >
       {loading || (now === null && items.length > 0) ? (
         <RowsSkeleton rows={3} />

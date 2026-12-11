@@ -911,7 +911,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   next clean-up" when the first is due today, else "Next goes on 2 Jan", and, empty, "Kept for 30 days" (7 on Free).
   A count stops at 999 and reads "999+". Numbers are tabular. Each card is
   a link to its tab: Files to Files, Changed This Week to Files narrowed to Edited in the past 7 days
-  (`edited:7d`), People to People, Trash to the Trash. The design's "Edits this week" with its change on last week is not drawn: the index keeps no
+  (`edited:7d`), People to People, Trash to the Trash while it holds something (an empty Trash's tab is hidden, so its
+  stat is a plain card then, leading nowhere). The design's "Edits this week" with its change on last week is not drawn: the index keeps no
   count of a space's edits it could read within its bounds, so Changed This Week stands in its place.
 - **The widgets**, each a card (white, a 1px slate-200 border, 16px corners; slate-800 on slate-700 in dark) with a
   heading at its left and, at its right, the tab it leads to ("Files ›"):
@@ -928,7 +929,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     keeps no size for items, so the bar shows no apps. **Usage ›** while the Usage tab shows, else **Assets ›**.
   - **Shared by Link** (Work Tracker 1687): what in the space is open to people outside it. The heading counts the
     items with a live share link ("9 files"); a bar split by each item's most open link (**Editor** orange,
-    **Participant** sky, **Viewer** slate, **Public**, a Community post's link, brand), with a legend counting each
+    **Participant** sky, **Viewer** slate, **Public**, a Community post's link, the brand's 700, deeper than
+    Participant's sky, of a piece with its pill's ink), with a legend counting each
     as Image Storage's names its formats; then up to five of those items, the ones to look at first (an Editor or
     Public link, or a link expiring within the week, "Expires in 3 days" in amber), then the last changed: the app's
     mark, the name and its level as a small pill (a globe for Public, a link glyph otherwise). A row opens the item,
@@ -941,7 +943,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     (back where it was, its toast) and obeys the same rule: whoever may open the space's Trash may restore from it,
     a person their own, every member a team's. Delete Forever stays in the Trash. A row opens the Trash. Under them,
     "Kept for 30 days. The next ones go on 12 Dec, at the daily clean-up." Empty: the bin, "Trash is empty",
-    "Deleted items wait here for 30 days, then they are removed for good." **Trash ›**.
+    "Deleted items wait here for 30 days, then they are removed for good." **Trash ›** while the Trash holds
+    something; an empty one has no link (its tab is hidden).
   - **People** (a team's only): its joined members, up to eight, those editing now first, then the most recently
     active, then by name: the face (picture or initials, a dot at its corner, green while editing now, grey
     otherwise), the name ("You" after the reader's), and what they are doing: "Editing Q3 Roadmap" within five

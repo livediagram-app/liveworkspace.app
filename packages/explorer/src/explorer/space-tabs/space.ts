@@ -152,3 +152,22 @@ export function filesCountOf(space: TrashSpace, fresh: number | null | undefined
   }
   return filesCounts.get(key) ?? null;
 }
+
+/** The Explorer moved an item `by` into (+, restored) or out of (-, deleted) a space's Files: the count kept for its
+ *  Files tab moves with it, so a tab drawn before Files is read again never shows the old number. Only an item at the
+ *  root counts (the tab counts what the root lists), and only once a count is kept. */
+export function moveFilesCount(
+  item: { teamId: string | null; folderId: string | null; archivedAt?: number | null },
+  by: number,
+): () => void {
+  // What was archived and then deleted goes back to Archived, never Files.
+  if (!by || item.folderId !== null || item.archivedAt) return () => {};
+  const key = spaceKeyOf({ team: item.teamId });
+  const kept = filesCounts.get(key);
+  if (kept === undefined) return () => {};
+  filesCounts.set(key, Math.max(0, kept + by));
+  return () => {
+    const now = filesCounts.get(key);
+    if (now !== undefined) filesCounts.set(key, Math.max(0, now - by));
+  };
+}
