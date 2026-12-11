@@ -438,6 +438,25 @@ export const articles: Article[] = [
     ],
   },
   {
+    slug: 'organisations',
+    title: 'Organisations',
+    description:
+      'The parent of your teams: its admins run every team in it, its members find teams to join, and one subscription can pay for the teams it chooses.',
+    keywords:
+      'organisation organization company parent teams admin member enter join request directory billing pro seats merge move team audit',
+    category: 'Collaboration',
+    categorySlug: 'collaboration/teams',
+    parentSlug: 'teams',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+  },
+  {
     slug: 'roles-and-invites',
     title: 'Roles and Invites',
     description: 'Admin and Member roles, and inviting people by email.',
