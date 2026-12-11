@@ -38,4 +38,14 @@ describe('the title bar', () => {
       titleBarFixedRoom(wireframe, false, true),
     );
   });
+
+  // quick-style-panel.md "On a tablet, in Appearance too": a desktop bar gains Appearance for a selection.
+  it("counts an upright tablet's Appearance beside the desktop buttons while something is styled", () => {
+    expect(titleBarFixedRoom({ ...wireframe, selected: true }, false)).toBeGreaterThan(
+      titleBarFixedRoom(wireframe, false),
+    );
+    expect(titleBarFixedRoom({ ...wireframe, selected: true }, true)).toBeGreaterThan(
+      titleBarFixedRoom({ ...wireframe, selected: true }, false),
+    );
+  });
 });
