@@ -58,6 +58,12 @@ and one press away, so there is nothing to back out of. It opens on the first gr
 was left on, for the page load (`BrowseMemory`, keyed by the browse's root); the query is not kept. Search is never
 narrowed, as above: a query replaces the right pane with "Results for “…”" across every group.
 
+**On a phone** (under 640 px) the rail would take half the flyout and squeeze the entries into three narrow columns
+whose names cut off ("Dynam…", "API Gat…"), so the groups run instead as a **row of chips** across the top, under
+the search, scrolled sideways with the open one scrolled into view, and the entries take the flyout's full width. Each
+chip keeps its glyph, name and count; the open one is raised as on the rail, without the rail's edge. A list row's
+shortcut key is hidden on a touch screen (a coarse primary pointer), as a tile's already is: there is no key to press.
+
 `PaletteCategoryBrowser` draws either: the flyout sets `BrowseLayoutContext` to `rail` (`PaletteCategoryRail`), and
 every other host keeps the drill-in grid.
 
