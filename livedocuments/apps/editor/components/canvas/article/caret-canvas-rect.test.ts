@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import type { EditorView } from 'prosemirror-view';
 import type { LaidOutPage } from '@livedocuments/document';
 import { flowFrame } from '@/lib/article/article-flow-geometry';
-import { caretCanvasRect } from './article-editor-handle';
+import { caretCanvasRect, caretReadsRtl } from './article-editor-handle';
 
 // docs/specs/007-editor/article-pages.md "Writing": the caret is kept in sight as it is written on, so where it is
 // must read as a canvas rect, whatever the zoom.
@@ -34,5 +35,34 @@ describe('caretCanvasRect', () => {
 
   it('is null before the writing has a place', () => {
     expect(caretCanvasRect(viewAt({ left: 0, top: 0, bottom: 0 }, true), layout)).toBeNull();
+  });
+});
+
+// docs/specs/007-editor/article-pages.md "The writing zoom": a right-to-left paragraph's column starts from its right.
+describe('caretReadsRtl', () => {
+  const viewIn = (node: Node | null) =>
+    ({
+      state: { selection: { head: 1 } },
+      domAtPos: () => {
+        if (!node) throw new Error('not laid out');
+        return { node, offset: 0 };
+      },
+    }) as unknown as EditorView;
+
+  it("reads the caret paragraph's own direction", () => {
+    const rtl = document.createElement('p');
+    rtl.dir = 'rtl';
+    rtl.textContent = 'שלום';
+    const ltr = document.createElement('p');
+    ltr.textContent = 'Hello';
+    document.body.append(rtl, ltr);
+    expect(caretReadsRtl(viewIn(rtl.firstChild))).toBe(true);
+    expect(caretReadsRtl(viewIn(ltr))).toBe(false);
+    rtl.remove();
+    ltr.remove();
+  });
+
+  it('is left to right before the writing has a place', () => {
+    expect(caretReadsRtl(viewIn(null))).toBe(false);
   });
 });
