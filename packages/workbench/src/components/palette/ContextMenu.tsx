@@ -1,10 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { MenuTreeContext, useControlMenu, Portal } from '@liveworkspace/ui';
 import { clampToViewport } from '../../lib/clamp-to-viewport';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { BottomSheet } from '../primitives/BottomSheet';
+import { elementsBox, MenuAvoidContext } from '../primitives/menu-avoid';
 
 // Right-click context menu portal. Mirrors PortalMenu's portal +
 // outside-click-close behaviour but anchors at a screen-space (x, y)
@@ -32,6 +41,9 @@ type ContextMenuProps = {
   // downward. Used when the trigger is at the bottom of the screen (the
   // footer canvas-menu button) so the menu opens above it, not over it.
   anchorBottom?: boolean;
+  // The canvas elements the menu is about (an element or selection menu): its flyouts open clear of them, so a
+  // hover preview plays where it can be seen (docs/specs/008-canvas/canvas-and-palette.md).
+  avoidIds?: readonly string[];
 };
 
 export function ContextMenu({
@@ -41,7 +53,13 @@ export function ContextMenu({
   children,
   flush = false,
   anchorBottom = false,
+  avoidIds,
 }: ContextMenuProps) {
+  const avoidKey = avoidIds?.join('\n') ?? '';
+  const avoid = useMemo(
+    () => (avoidKey ? () => elementsBox(avoidKey.split('\n')) : null),
+    [avoidKey],
+  );
   const ref = useRef<HTMLDivElement | null>(null);
   // Escape, focus in when the keyboard opened it, focus back on close (useControlMenu).
   const { attach, tree, surfaceProps } = useControlMenu({ onClose, label });
@@ -159,7 +177,7 @@ export function ContextMenu({
           zClassName="z-[var(--z-overlay)]"
           flush={flush}
         >
-          {children}
+          <MenuAvoidContext.Provider value={avoid}>{children}</MenuAvoidContext.Provider>
         </BottomSheet>
       </MenuTreeContext.Provider>
     );
@@ -189,7 +207,7 @@ export function ContextMenu({
             transform: anchorBottom ? 'translateY(-100%)' : undefined,
           }}
         >
-          {children}
+          <MenuAvoidContext.Provider value={avoid}>{children}</MenuAvoidContext.Provider>
         </div>
       </MenuTreeContext.Provider>
     </Portal>
