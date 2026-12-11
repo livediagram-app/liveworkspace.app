@@ -985,7 +985,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
   **Developers**: **API Tokens** alone. A label none of whose categories are listed (on the app's side,
   say) is left out with them. Each account category is top-level with its own coloured tile
-  (`SettingsCategoryTile`: Profile teal, Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
+  (`SettingsCategoryTile`: Profile teal, Subscription the Pro badge's ink (slate, lifted in dark rather than turned white,
+  so no tile is the one bright square in a dark rail), Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
   Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette

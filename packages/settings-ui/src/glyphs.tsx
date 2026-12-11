@@ -88,8 +88,9 @@ const TILE: Record<SettingsTileId, string> = {
   tokens: 'bg-violet-600',
   data: 'bg-slate-500',
   extension: 'bg-blue-700',
-  // The Pro badge's own ink, which the dark appearance inverts as it does the badge.
-  subscription: 'bg-slate-900 dark:bg-white dark:text-slate-900',
+  // The Pro badge's own ink. Dark keeps it an ink tile (a lifted slate with the white line art every tile has) rather
+  // than inverting it, so it is not the one white tile in a dark rail.
+  subscription: 'bg-slate-900 dark:bg-slate-600',
 };
 
 function Svg({ children }: { children: ReactNode }) {
