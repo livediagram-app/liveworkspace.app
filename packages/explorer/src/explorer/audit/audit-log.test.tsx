@@ -348,7 +348,7 @@ describe('the Audit Log', () => {
     await open(index);
     expect(await screen.findByText('Couldn’t load the audit log')).toBeTruthy();
     index.fail.delete('teamAudit');
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(rows().length).toBe(1));
   });
 

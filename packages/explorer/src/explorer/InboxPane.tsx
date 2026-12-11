@@ -383,7 +383,7 @@ export function InboxPane({
           Check your connection and try again.
         </p>
         <button type="button" onClick={retry} className={`mt-3 ${EMPTY_CTA}`}>
-          Try again
+          Try Again
         </button>
       </div>
     );
@@ -394,7 +394,7 @@ export function InboxPane({
       <EmptyPane view={{ kind: 'inbox' }} words={words} compact={compact}>
         {help ? (
           <a href={help} target="_blank" rel="noreferrer noopener" className={EMPTY_CTA}>
-            How actions work
+            How Actions Work
           </a>
         ) : null}
       </EmptyPane>

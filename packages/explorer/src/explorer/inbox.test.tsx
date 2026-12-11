@@ -839,11 +839,11 @@ describe('reading', () => {
     index.fail.set('inbox', new IndexError(500, 'unknown'));
     renderInbox(index, { inbox });
     expect(onTelemetry).toHaveBeenCalledWith('Opened');
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try Again' }));
     expect(onTelemetry).toHaveBeenCalledWith('Loaded', 'Retry');
     index.fail.delete('inbox');
     await screen.findByText('You’re all caught up');
-    expect(screen.getByRole('link', { name: 'How actions work' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'How Actions Work' }).getAttribute('href')).toBe(
       'https://help/actions',
     );
   });
