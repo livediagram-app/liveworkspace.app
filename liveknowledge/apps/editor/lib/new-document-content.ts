@@ -3,7 +3,12 @@
 // backdrop. Shared by /new and the
 // workspace frame's New document (docs/specs/013-workspace/blueprints/workbench-embeds.md, WB58), so a document
 // made in either is the same document.
-import { newKnowledgebasePageContent, START_PAGE_NAME, type Tab } from '@liveknowledge/document';
+import {
+  newKnowledgebasePageContent,
+  pageTitleOf,
+  START_PAGE_NAME,
+  type Tab,
+} from '@liveknowledge/document';
 import type { TemplateKind } from '@liveknowledge/templates';
 import { buildTemplatedTabs } from '@/lib/template-builders';
 import { templateTabName } from '@/lib/template-tab-name';
@@ -32,11 +37,15 @@ export async function newDocumentContent(input: {
   const built = templateKind
     ? buildTemplatedTabs(templateKind, themeId, tabId, START_PAGE_NAME)
     : null;
-  // The first tab is named after its template unless the template names it (template-tab-name.ts).
+  // The first tab is named by its writing's Title, as every page is (knowledgebases-and-pages.md "Name": the tree
+  // and the Title never differ), else after its template unless the template names it (template-tab-name.ts).
   const tabs =
     built && templateKind && built[0]!.name === START_PAGE_NAME
       ? [
-          { ...built[0]!, name: templateTabName(templateKind) ?? START_PAGE_NAME },
+          {
+            ...built[0]!,
+            name: pageTitleOf(built[0]!) || templateTabName(templateKind) || START_PAGE_NAME,
+          },
           ...built.slice(1),
         ]
       : built;
