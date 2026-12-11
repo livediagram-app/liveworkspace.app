@@ -100,6 +100,23 @@ describe('saveParticipant', () => {
     expect(accounts.calls.map((c) => c.path)).toEqual(['/profiles/read', '/profiles/write']);
   });
 
+  // A guest's owner id is its guest token's `guest_<uuid>` (auth-and-guest-access.md "Guest token"): its name is
+  // kept and read back under that id, so a guest keeps one name from load to load.
+  it("keeps a guest token's guest_<uuid> owner's name, and reads it back under that id", async () => {
+    const owner = `guest_${GUEST}`;
+    const saved = await saveParticipant(env, owner, { name: 'Quick Fox', color: '#0d9488' });
+    expect(saved).toMatchObject({ id: owner, name: 'Quick Fox' });
+    __forgetProfiles();
+    expect(await getParticipant(env, owner)).toMatchObject({ id: owner, name: 'Quick Fox' });
+    // The bare UUID is the same person there, each answered under the id it was asked by.
+    __forgetProfiles();
+    const both = await getParticipants(env, [owner, GUEST]);
+    expect(accounts.calls.at(-1)!.body.ids).toEqual([owner]);
+    expect(both.get(owner)).toMatchObject({ name: 'Quick Fox' });
+    expect(both.get(GUEST)).toMatchObject({ name: 'Quick Fox' });
+    expect(await getParticipant(env, 'guest_not-a-uuid')).toBeNull();
+  });
+
   it('keeps nothing without an accounts Worker, answering what was sent', async () => {
     const saved = await saveParticipant({} as Env, GUEST, { name: 'Otter', color: '#000' });
     expect(saved).toMatchObject({ id: GUEST, name: 'Otter', color: '#000' });
