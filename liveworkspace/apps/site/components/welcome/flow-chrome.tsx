@@ -49,8 +49,10 @@ export function useStageScale(rest: React.RefObject<HTMLDivElement | null>): num
     const fit = () => {
       const under = rest.current?.offsetHeight ?? 360;
       setScale(
+        // Never below 0.72: a tall dock (the Team step with invitations) lets the page scroll rather than shrink
+        // the picture to a thumbnail.
         Math.max(
-          0.45,
+          0.72,
           Math.min(
             1,
             (window.innerWidth - 64) / 1000,

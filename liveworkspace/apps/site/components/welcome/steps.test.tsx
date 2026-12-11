@@ -66,7 +66,7 @@ describe('Your AI', () => {
   it('moves on with Built-in AI and keeps nothing', async () => {
     const request = requestOf(() => answer());
     inStep(<AiStep request={request} />);
-    expect(await screen.findByText(/nothing to set up/)).toBeTruthy();
+    expect(await screen.findByText(/costs you nothing and keeps no key/)).toBeTruthy();
     expect(await press()).toBe(true);
     expect(request).toHaveBeenCalledTimes(1);
   });
@@ -323,7 +323,9 @@ describe('Connect', () => {
     expect(
       await screen.findByRole('switch', { name: 'Notifications in this browser' }),
     ).toBeTruthy();
-    expect(screen.getByText('Each one is optional and lives in Settings › Profile.')).toBeTruthy();
+    expect(
+      screen.getByText('Drive and Google sign-in open Google, then bring you back to this step.'),
+    ).toBeTruthy();
   });
 
   it('shows what is connected, and nothing to connect when nothing is offered', async () => {

@@ -158,8 +158,9 @@ export function AiStep({ request }: { request: SettingsRequest }) {
       <div className="flex min-w-0 flex-col gap-3">
         {choice === 'built-in' ? (
           <p className={`text-sm leading-relaxed ${MUTED}`}>
-            Ask, summarise and draft in every app with nothing to set up. You can bring a key any
-            time in Settings › AI.
+            Built-in AI costs you nothing and keeps no key: each app has its own daily limits. With
+            your own key the provider bills you and there are no daily limits; the key is checked
+            with them, kept encrypted and never shown again. Switch any time in Settings › AI.
           </p>
         ) : failed ? (
           <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">

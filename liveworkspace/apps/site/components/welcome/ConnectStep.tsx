@@ -309,11 +309,11 @@ export function ConnectStep({
           Nothing to connect in this browser. You can connect Drive and notifications later in
           Settings.
         </p>
-      ) : (
+      ) : driveState !== 'hidden' || google !== 'hidden' ? (
         <p className={`mt-4 text-[13px] lg:mt-5 ${FAINT}`}>
-          Each one is optional and lives in Settings › Profile.
+          Drive and Google sign-in open Google, then bring you back to this step.
         </p>
-      )}
+      ) : null}
       {problem ? (
         <p role="alert" className="mt-3 text-sm font-medium text-red-700 dark:text-red-300">
           {problem}
