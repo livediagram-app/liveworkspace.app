@@ -4,7 +4,15 @@
 // page"): the session and the `onboarding` setting read first (signed out goes to sign in, a failed read or a finished
 // setup goes on to `next`), then the stage, its heading and the dock, one screen at a time. Every move writes the
 // setting and sends its event; nothing here stands between the person and their work.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import type { BrandApp } from '@liveworkspace/brand';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { ONBOARDING_STEPS, type OnboardingState } from '@liveworkspace/settings/onboarding';
@@ -290,9 +298,11 @@ export function Flow({
     [apply],
   );
 
-  // The opening screen counts as reached (the welcome, or the step it picks up at), once.
+  // The opening screen counts as reached (the welcome, or the step it picks up at), once. A layout effect, so it is
+  // sent as the screen is committed: a passive effect can wait past a first press (Begin, Skip to my work), whose
+  // own events would then be sent before the screen it was pressed on was counted reached.
   const opened = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (opened.current) return;
     opened.current = true;
     const s = state.current;
