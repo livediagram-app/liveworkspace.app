@@ -22,19 +22,19 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
 - **Only admins change an organisation**: its name, its teams, its admins, its join requests and its billing. A
   member reads the directory of its teams and asks to join one.
 
-| Who may                                                            | Org admin | Org member | Team admin (not org admin) | Team member |
-| ------------------------------------------------------------------ | --------- | ---------- | -------------------------- | ----------- |
-| See the organisation's teams (the directory)                       | ✓         | ✓          | ✓                          | ✓           |
-| See its people and their roles                                     | ✓         |            |                            |             |
-| Rename it, make or remove its admins, merge another into it        | ✓         |            |                            |             |
-| Create a team in it                                                | ✓         |            |                            |             |
-| Rename, delete or enter any team in it, run its people             | ✓         |            | their own team             |             |
-| Ask to join one of its teams                                       |           | ✓          | ✓                          | ✓           |
-| Accept or refuse a request to join a team                          | ✓         |            | their own team             |             |
-| Add their team to another organisation directly                    | ✓ of both |            |                            |             |
-| Ask for their team to move into another organisation               |           |            | ✓                          |             |
-| Accept or refuse a team moving in                                  | ✓         |            |                            |             |
-| Choose which teams get Pro, subscribe, manage billing              | ✓         |            |                            |             |
+| Who may                                                     | Org admin | Org member | Team admin (not org admin) | Team member |
+| ----------------------------------------------------------- | --------- | ---------- | -------------------------- | ----------- |
+| See the organisation's teams (the directory)                | ✓         | ✓          | ✓                          | ✓           |
+| See its people and their roles                              | ✓         |            |                            |             |
+| Rename it, make or remove its admins, merge another into it | ✓         |            |                            |             |
+| Create a team in it                                         | ✓         |            |                            |             |
+| Rename, delete or enter any team in it, run its people      | ✓         |            | their own team             |             |
+| Ask to join one of its teams                                |           | ✓          | ✓                          | ✓           |
+| Accept or refuse a request to join a team                   | ✓         |            | their own team             |             |
+| Add their team to another organisation directly             | ✓ of both |            |                            |             |
+| Ask for their team to move into another organisation        |           |            | ✓                          |             |
+| Accept or refuse a team moving in                           | ✓         |            |                            |             |
+| Choose which teams get Pro, subscribe, manage billing       | ✓         |            |                            |             |
 
 Admin and Member above mean as the organisation has them now: every write asks the database, never a token.
 
@@ -115,27 +115,27 @@ team's are.
 
 On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 
-| Route                                                         | Does                                                                                        |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `GET /api/account/teams`                                      | as before, each team with `organisationId`, and `organisations`: theirs, with their role    |
-| `POST /api/account/teams` `{ name, organisation?, organisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name` |
-| `GET /api/account/organisations/:id`                          | the organisation, its teams, and for admins its people and open requests (members: theirs)  |
-| `PATCH /api/account/organisations/:id` `{ name }`             | renames it (admins)                                                                         |
-| `POST /api/account/organisations/:id/admins` `{ userId }`     | makes a member an admin (admins)                                                            |
-| `DELETE /api/account/organisations/:id/admins/:userId`        | removes an admin, never the last (admins)                                                   |
-| `POST /api/account/organisations/:id/teams` `{ teamId }`      | adds a team directly (an admin of both)                                                     |
-| `POST /api/account/organisations/:id/teams/:teamId/join`      | an admin joins a team they entered, as a member                                             |
-| `POST /api/account/organisations/:id/requests` `{ kind, teamId }` | asks to join a team (`join_team`) or for a team to move in (`add_team`)                 |
-| `POST /api/account/organisations/:id/requests/:req/accept`    | accepts (admins; a team's own admins for `join_team`)                                       |
-| `POST /api/account/organisations/:id/requests/:req/refuse`    | refuses (the same people)                                                                   |
-| `POST /api/account/organisations/:id/merge` `{ from }`        | absorbs `from` (an admin of both)                                                           |
+| Route                                                                | Does                                                                                       |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `GET /api/account/teams`                                             | as before, each team with `organisationId`, and `organisations`: theirs, with their role   |
+| `POST /api/account/teams` `{ name, organisation?, organisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name`     |
+| `GET /api/account/organisations/:id`                                 | the organisation, its teams, and for admins its people and open requests (members: theirs) |
+| `PATCH /api/account/organisations/:id` `{ name }`                    | renames it (admins)                                                                        |
+| `POST /api/account/organisations/:id/admins` `{ userId }`            | makes a member an admin (admins)                                                           |
+| `DELETE /api/account/organisations/:id/admins/:userId`               | removes an admin, never the last (admins)                                                  |
+| `POST /api/account/organisations/:id/teams` `{ teamId }`             | adds a team directly (an admin of both)                                                    |
+| `POST /api/account/organisations/:id/teams/:teamId/join`             | an admin joins a team they entered, as a member                                            |
+| `POST /api/account/organisations/:id/requests` `{ kind, teamId }`    | asks to join a team (`join_team`) or for a team to move in (`add_team`)                    |
+| `POST /api/account/organisations/:id/requests/:req/accept`           | accepts (admins; a team's own admins for `join_team`)                                      |
+| `POST /api/account/organisations/:id/requests/:req/refuse`           | refuses (the same people)                                                                  |
+| `POST /api/account/organisations/:id/merge` `{ from }`               | absorbs `from` (an admin of both)                                                          |
 
 For the subscription service, by its OAuth client credentials:
 
-| Route                                                         | Does                                                                                        |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `POST /api/account/internal/organisations/read` `{ organisationId, covered }` | its name, admins, teams with members, and the seats `covered` (team ids, or `'all'`) count once per person |
-| `POST /api/account/internal/organisations/event` `{ organisationId, actorId, change }` | writes a billing change to its audit log                           |
+| Route                                                                                  | Does                                                                                                       |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `POST /api/account/internal/organisations/read` `{ organisationId, covered }`          | its name, admins, teams with members, and the seats `covered` (team ids, or `'all'`) count once per person |
+| `POST /api/account/internal/organisations/event` `{ organisationId, actorId, change }` | writes a billing change to its audit log                                                                   |
 
 A refusal is the team routes' words: `404 not_found` for someone outside the organisation (they learn nothing of
 it), `403 admin_only`, `409 last_admin`, `409 already_requested`, `409 organisation_team_limit`. The Explorer asks

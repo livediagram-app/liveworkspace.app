@@ -514,12 +514,12 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
 - **Audit.** Subscribing, cancelling and each change of coverage is written to the organisation's audit log through
   accounts (`organisation_changed`, `billing_changed`).
 
-| Route (browser, the account's token)                                      | Does                                                          |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `GET /organisation?id=`                                                    | the organisation's billing: state, coverage, seats and cost per team and in total (admins) |
-| `POST /organisation/coverage` `{ organisation, all?, team?, on? }`        | All teams or Chosen teams, or one team's switch (admins)      |
-| `POST /organisation/merge` `{ from, into }`                               | checks (`check: true`) or moves the absorbed one's billing (an admin of `into`, after accounts merged them) |
-| `POST /checkout`, `/portal` `{ owner: 'o:<id>' }`                         | as for a team, for the organisation's admins                  |
+| Route (browser, the account's token)                               | Does                                                                                                        |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `GET /organisation?id=`                                            | the organisation's billing: state, coverage, seats and cost per team and in total (admins)                  |
+| `POST /organisation/coverage` `{ organisation, all?, team?, on? }` | All teams or Chosen teams, or one team's switch (admins)                                                    |
+| `POST /organisation/merge` `{ from, into }`                        | checks (`check: true`) or moves the absorbed one's billing (an admin of `into`, after accounts merged them) |
+| `POST /checkout`, `/portal` `{ owner: 'o:<id>' }`                  | as for a team, for the organisation's admins                                                                |
 
 ## What people see
 
