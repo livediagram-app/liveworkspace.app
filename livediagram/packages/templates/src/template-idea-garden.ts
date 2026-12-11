@@ -32,11 +32,13 @@ type Branch = {
   theme: string;
   tip: Pt;
   bend: number;
-  // The theme is written along the branch, above it unless `themeBelow`.
+  // The theme is written along the branch, above it unless `themeBelow`, at `themeT` along it: clear of the fruit
+  // labels that hang from the branches beside it.
   themeBelow?: true;
+  themeT: number;
   leaves: Leaf[];
   // The best idea, hanging as fruit under the branch at `t`.
-  best: { t: number; idea: string; votes: number; side?: -1 | 1 };
+  best: { t: number; idea: string; votes: number };
 };
 
 // From the trunk's top to each tip.
@@ -47,6 +49,7 @@ const LEAF_REACH = 112;
 const BRANCHES: Branch[] = [
   {
     theme: 'Safer Roads',
+    themeT: 0.74,
     tip: { x: 260, y: 390 },
     bend: 0.12,
     themeBelow: true,
@@ -59,26 +62,29 @@ const BRANCHES: Branch[] = [
   },
   {
     theme: 'Somewhere to Change',
+    themeT: 0.42,
     tip: { x: 520, y: 270 },
     bend: 0.08,
     leaves: [
       { t: 1, angle: -150, idea: 'Lockers at work' },
       { t: 0.95, angle: 160, idea: 'A towel service' },
     ],
-    best: { t: 0.84, idea: 'Showers in the basement', votes: 7, side: -1 },
+    best: { t: 0.84, idea: 'Showers in the basement', votes: 7 },
   },
   {
     theme: 'Money Talks',
+    themeT: 0.42,
     tip: { x: 1060, y: 270 },
     bend: -0.08,
     leaves: [
       { t: 1, angle: -30, idea: 'Cycle-to-work scheme' },
       { t: 0.95, angle: 20, idea: 'Pay per mile ridden' },
     ],
-    best: { t: 0.84, idea: 'Free servicing', votes: 6, side: 1 },
+    best: { t: 0.84, idea: 'Free servicing', votes: 6 },
   },
   {
     theme: 'Make It Fun',
+    themeT: 0.74,
     tip: { x: 1320, y: 390 },
     bend: -0.12,
     themeBelow: true,
@@ -159,9 +165,9 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
       { colour: 'orange', width: 2.5 },
     ),
     letter(
-      x0 + mid - 400,
+      x0 + mid - 500,
       y0 + GROUND + 90,
-      800,
+      1000,
       56,
       'How might we get more people cycling to work?',
       {
@@ -184,8 +190,8 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
         wood,
       ),
     );
-    // The theme, written along the branch just above it.
-    const half = branchAt(br, 0.62);
+    // The theme, written along the branch just beside it.
+    const half = branchAt(br, br.themeT);
     const up = half.heading + (br.tip.x < TRUNK.x !== !!br.themeBelow ? Math.PI / 2 : -Math.PI / 2);
     const lc = { x: half.p.x + 26 * Math.cos(up), y: half.p.y + 26 * Math.sin(up) };
     out.push(
@@ -216,20 +222,11 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
         width: 2.5,
       }),
       ...fruit(x0 + hang.x, y0 + hang.y + 66, 28, seed + 31),
-      f.side
-        ? letter(
-            x0 + hang.x + (f.side < 0 ? -40 - 170 : 40),
-            y0 + hang.y + 40,
-            170,
-            56,
-            `${f.idea} (${f.votes} dots)`,
-            { colour: 'red', textAlignX: f.side < 0 ? 'right' : 'left' },
-          )
-        : letter(x0 + hang.x - 110, y0 + hang.y + 100, 220, 56, `${f.idea} (${f.votes} dots)`, {
-            colour: 'red',
-            textAlignY: 'top',
-            textAlignX: 'center',
-          }),
+      letter(x0 + hang.x - 110, y0 + hang.y + 100, 220, 56, `${f.idea} (${f.votes} dots)`, {
+        colour: 'red',
+        textAlignY: 'top',
+        textAlignX: 'center',
+      }),
     );
   });
 
@@ -243,19 +240,20 @@ export function buildIdeaGarden(cx: number, cy: number): Element[] {
   );
 
   // The legend.
-  const lx = x0 + W - 330;
+  // Wide enough for its longest line in the hand face, which sets wider than Inter.
+  const lx = x0 + W - 380;
   const ly = y0 + 780;
   out.push(
-    drawn(boxPath(lx, ly, 330, 270, 500), 500),
+    drawn(boxPath(lx, ly, 380, 270, 500), 500),
     letter(lx + 16, ly + 8, 200, 40, 'Legend', { textSize: 'lg', textBold: true }),
     ...leaf(lx + 50, ly + 76, 60, 28, 0, 510, { width: FINE }),
-    letter(lx + 100, ly + 60, 220, 32, 'An idea'),
+    letter(lx + 100, ly + 60, 270, 32, 'An idea'),
     ...fruit(lx + 50, ly + 128, 14, 520),
-    letter(lx + 100, ly + 112, 220, 32, 'A best idea (most dots)'),
-    drawn(arrowPaths(P(W - 310, 966), P(W - 250, 950), 0.1)[0]!, 530, wood),
-    letter(lx + 100, ly + 158, 220, 32, 'A theme'),
+    letter(lx + 100, ly + 112, 270, 32, 'A best idea (most dots)'),
+    drawn(arrowPaths(P(W - 360, 966), P(W - 300, 950), 0.1)[0]!, 530, wood),
+    letter(lx + 100, ly + 158, 270, 32, 'A theme'),
     drawn(wavyPath(lx + 22, ly + 226, 56, 3, 3), 540, { colour: 'orange', width: 2.5 }),
-    letter(lx + 100, ly + 206, 220, 32, 'The question, at the roots'),
+    letter(lx + 100, ly + 206, 270, 32, 'The question, at the roots'),
   );
 
   return out;

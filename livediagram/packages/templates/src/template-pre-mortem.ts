@@ -96,7 +96,7 @@ export function buildPreMortem(cx: number, cy: number): Element[] {
   // The wreck in the middle.
   out.push(
     ...sinkingShip(x0 + 630, y0 + 440, 340, 10),
-    letter(x0 + 470, y0 + 590, 320, 40, 'The Sprout App launch, Oct 2027', {
+    letter(x0 + 410, y0 + 590, 440, 40, 'The Sprout App launch, Oct 2027', {
       textAlignX: 'center',
       textBold: true,
     }),

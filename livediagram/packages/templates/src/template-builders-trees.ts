@@ -262,13 +262,9 @@ export function buildOrgChart(cx: number, cy: number): Element[] {
 
     const cards = team.reports.map((person, j) => {
       const open = person[0] === 'Open role';
-      // Each card sits a hair (2px) further left than the one above. Lines
-      // sharing the VP's anchor are fanned apart at render time in the order
-      // of where they end, so the stagger puts the longest line outermost
-      // and the spine's elbows nest instead of crossing.
       const card = personCard(
         person,
-        x + pad + reportInset - j * 2,
+        x + pad + reportInset,
         vpY + vpH + 22 + j * (reportH + reportGap),
         colW - pad * 2 - reportInset,
         reportH,
@@ -283,12 +279,15 @@ export function buildOrgChart(cx: number, cy: number): Element[] {
             }
           : { fillColor: '#ffffff', strokeColor: hue.stroke, textColor: '#334155' },
       );
-      // Reports hang off a spine from the VP's lower-left quarter: down,
-      // then across into each card's west face.
+      // Reports hang off one spine from the VP's lower-left quarter: down,
+      // then across into each card's west face. Every line leaves the same
+      // exact point (no render-time fan), so the three runs down share one
+      // trunk and read as a bracket, the way org charts are drawn.
       arrows.push({
         ...createPinnedArrow(vp.id, 'ssw', card.id, 'w'),
         ...LINE,
         arrowStyle: 'angled',
+        exactStart: true,
       });
       return card;
     });

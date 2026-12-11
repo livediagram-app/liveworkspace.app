@@ -40,6 +40,7 @@ describe('template text widths', () => {
     const right = Math.max(...nodes.map((n) => n.x + n.width));
     expect(title.x).toBe(left);
     expect(title.width).toBe(textWordsWidth(title));
-    expect(title.width).toBeLessThan((right - left) / 3);
+    // Laid at the map's width, it hugs its words instead.
+    expect(title.width).toBeLessThan(right - left);
   });
 });

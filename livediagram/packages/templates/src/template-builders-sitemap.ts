@@ -145,12 +145,12 @@ export function buildSitemap(cx: number, cy: number): Element[] {
       label: 'Home',
       look: { width: 220, height: 72, textSize: 'lg', iconId: 'home', colorPreset: 'bold' },
       children: [
-        groupSpec(FOOTER[0], 'menu', OUTSIDE, FOOTER[1], true),
         ...SITE_SECTIONS.map((sec) => groupSpec(sec.label, sec.icon, sec.hue, sec.pages, false)),
         groupSpec(UTILITY[0], 'settings', OUTSIDE, UTILITY[1], true),
+        groupSpec(FOOTER[0], 'menu', OUTSIDE, FOOTER[1], true),
       ],
     },
-    'downward',
+    'tree',
     cx,
     cy,
   );
@@ -173,7 +173,7 @@ export function buildSitemap(cx: number, cy: number): Element[] {
       width: right - left,
       height: 28,
       label:
-        'One node per page, grouped under the top nav, with its route beneath. Dashed branches are pages outside the nav.',
+        'One node per page, grouped by its top-nav section, with its route beneath. Dashed branches are pages outside the nav.',
       textSize: 'sm',
       textColor: MUTED,
       textAlignX: 'left',
