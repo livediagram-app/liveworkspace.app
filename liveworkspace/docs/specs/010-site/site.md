@@ -854,8 +854,10 @@ Explorer does.
   across from `sm` at every width, never four in a row; an odd last tile spans the row, so a kit of 1, 3 or 5 parts
   leaves no lone half tile beside a gap), its logo, its name and its kind and app ("Plan in liveplanner"), and its
   state (a spinner while making; a tick once made, fading in with **Open**; a cross when it could not be made, saying
-  so). The name ("Northwind Portal Architecture") wraps to two lines, then ends in an ellipsis with a tooltip of the
-  whole name. Every tile is the same height from the first spinner, and Open's place is kept while a part is still
+  so). The tile names the part alone ("Architecture"): the project's name is in the card's heading while it is
+  made and in each Open's label, so the part reads in full at every width and on touch. A long name wraps to two
+  lines, then ends in an ellipsis with a tooltip of the whole (only when it is cut). The kind line wraps rather than
+  cut off, and below `lg` Open and the tile's gaps are narrower so it fits on one line on a phone or tablet. Every tile is the same height from the first spinner, and Open's place is kept while a part is still
   being made, so nothing moves as parts arrive. Then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and

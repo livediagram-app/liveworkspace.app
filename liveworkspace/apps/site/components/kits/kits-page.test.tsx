@@ -170,14 +170,14 @@ describe('a run', () => {
     const tiles = () => Array.from(document.querySelectorAll<HTMLElement>('[data-kit-tile]'));
     expect(tiles()).toHaveLength(4);
     for (const tile of tiles()) {
-      expect(tile.className).toContain('min-h-20');
+      expect(tile.className).toContain('min-h-16');
       expect(tile.querySelector('[aria-hidden].invisible')?.textContent).toBe('Open');
     }
     expect(screen.queryByRole('link', { name: /^Open / })).toBeNull();
     await act(async () => finish(runOf(['a', 'b', 'c', 'd'])));
     expect(screen.getByRole('heading', { name: 'Your project is ready.' })).toBeTruthy();
     for (const tile of tiles()) {
-      expect(tile.className).toContain('min-h-20');
+      expect(tile.className).toContain('min-h-16');
       expect(tile.querySelector('.invisible')).toBeNull();
     }
     expect(await screen.findByRole('link', { name: `Open ${software.title} Plan` })).toBeTruthy();
@@ -217,9 +217,22 @@ describe('a run', () => {
     ]);
     expect(within(tiles[0]!).getByText('Plan in liveplanner')).toBeTruthy();
     expect(within(tiles[1]!).getByText('Design in livedesign')).toBeTruthy();
-    // The whole name, wrapping to two lines before its ellipsis.
-    const name = within(tiles[0]!).getByText('Northwind Customer Portal Redesign Build Board');
+    // The part's own name leads the tile, whole, wrapping to two lines before any ellipsis; the project's name is in
+    // each Open's label rather than crowding the part's.
+    const name = within(tiles[0]!).getByText('Build Board');
     expect(name.className).toContain('line-clamp-2');
+    expect(tiles[0]!.textContent).not.toContain('Northwind');
+    expect(
+      within(tiles[0]!).getByRole('link', {
+        name: 'Open Northwind Customer Portal Redesign Build Board',
+      }),
+    ).toBeTruthy();
+    // The kind line wraps rather than cut off on a tablet; Open is narrower there.
+    const kind = within(tiles[2]!).getByText('Document in livedocuments');
+    expect(kind.className).not.toContain('truncate');
+    expect(within(tiles[0]!).getByRole('link', { name: /^Open / }).className).toContain(
+      'max-lg:px-3',
+    );
   });
 
   it('offers Retry when partly made, which sends the folder and what was made', async () => {

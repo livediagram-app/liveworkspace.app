@@ -2,8 +2,9 @@
 
 // A kit's run, the docked bar's card in place of the setup (liveworkspace/docs/specs/010-site/site.md "Start a
 // Project"): a tile per part, two across from sm and one column on a phone, an odd last tile spanning the row (spinning
-// while the index works, then made with Open, or not made), each the same size in every state, its name wrapping to
-// two lines with the whole name in a tooltip past that, a row for the connections, and what to do next:
+// while the index works, then made with Open, or not made), each the same size in every state, led by the part's own
+// name (the project's is in the card's words and each Open's label), which wraps to two lines with a tooltip past
+// that, a row for the connections, and what to do next:
 // Open Folder and Start Another once ready; Retry and Remove Files when partly made, Remove asking once in
 // place; Try Again alone when nothing was made. The outcome is read out politely.
 import { Callout } from '@liveworkspace/ui/callout';
@@ -44,9 +45,9 @@ function StateMark({ state }: { state: RowState }) {
   );
 }
 
-// A part's tile holds two lines of name and its line under them, so it is as tall spinning as made; the connections
-// row holds one.
-const PART_HEIGHT = 'min-h-20';
+// A part's tile holds its name and its line under them, the same spinning as made (its Open's place is kept), so
+// nothing moves as parts arrive; the connections row is a little shorter.
+const PART_HEIGHT = 'min-h-16';
 const LINE_HEIGHT = 'min-h-14';
 
 function Row({
@@ -77,7 +78,7 @@ function Row({
   return (
     <li
       data-kit-tile={part ? '' : undefined}
-      className={`flex ${part ? PART_HEIGHT : LINE_HEIGHT} items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800 ${wide ? 'sm:col-span-full' : ''}`}
+      className={`flex ${part ? PART_HEIGHT : LINE_HEIGHT} items-center ${part ? 'gap-2 lg:gap-3' : 'gap-3'} rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800 ${wide ? 'sm:col-span-full' : ''}`}
     >
       <span
         aria-hidden
@@ -88,7 +89,7 @@ function Row({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {part ? <Tooltip label={title}>{name}</Tooltip> : name}
         <span
-          className={`truncate text-xs ${state === 'failed' ? 'text-red-700 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+          className={`${part ? 'break-words' : 'truncate'} text-xs ${state === 'failed' ? 'text-red-700 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
         >
           {detail}
         </span>
@@ -101,7 +102,8 @@ function Row({
   );
 }
 
-const OPEN = `${BUTTON.secondary} relative touch-target-y shrink-0 py-1.5 text-xs`;
+// Open, narrower below lg, where two tiles share a tablet's width and the kind line needs the room.
+const OPEN = `${BUTTON.secondary} relative touch-target-y shrink-0 py-1.5 text-xs max-lg:px-3`;
 
 /** Whether a part's tile spans the row: the last of an odd count, so two across never leaves a lone half tile. */
 export const lastOfOdd = (index: number, count: number): boolean =>
@@ -163,7 +165,7 @@ export function KitRunCard({
               part
               wide={lastOfOdd(i, kit.parts.length)}
               icon={<BrandMark app={part.app} className="size-5" />}
-              title={`${project} ${part.name}`}
+              title={part.name}
               detail={
                 state === 'failed' ? `Couldn’t be made in ${appName(part.app)}` : partLine(part.app)
               }
