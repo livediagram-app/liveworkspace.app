@@ -138,9 +138,15 @@ export function useWalkthroughs(host: WalkthroughHost) {
     [api, limits, refresh],
   );
 
-  // The list's row as the service now has it.
+  // The list's row as the service now has it. Whose it is and who may delete it stay as the list said: an Editor's
+  // rename or share answers for the item, not the recorder, so its `mine` would turn "You" into their name.
   const replace = useCallback((next: WalkthroughSummary) => {
-    setList((prev) => prev?.map((w) => (w.id === next.id ? next : w)) ?? null);
+    setList(
+      (prev) =>
+        prev?.map((w) =>
+          w.id === next.id ? { ...next, mine: w.mine, canDelete: w.canDelete } : w,
+        ) ?? null,
+    );
   }, []);
   const rename = useCallback(
     async (id: string, title: string) => {

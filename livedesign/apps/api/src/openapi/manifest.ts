@@ -1420,6 +1420,17 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 403, 404, 503],
   },
   {
+    method: 'PATCH',
+    path: '/walkthroughs/{id}',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary: 'Rename a walkthrough: { title } (its recorder, or an Editor).',
+    auth: 'guest-or-account',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    statuses: [200, 400, 403, 404, 503],
+  },
+  {
     method: 'GET',
     path: '/walkthroughs/{id}/media',
     segment: 'walkthroughs',

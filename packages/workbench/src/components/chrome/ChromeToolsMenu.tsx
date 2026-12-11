@@ -157,11 +157,12 @@ const TOOL_SURFACES =
   '[data-dialog-backdrop], [data-anchored-popover], [role="menu"], [role="listbox"]';
 
 // Escape is left alone while a modal dialog is open (one a tool opened over Tools),
-// or focus is in a part of a tool that takes Escape itself (a row's in-place confirm, `data-keeps-escape`).
+// or focus is in a part of a tool that takes Escape itself (a row's in-place confirm or rename, `data-keeps-escape`,
+// or a row's menu, which closes on it alone).
 // (A listening microphone keeps its Escape in AnchoredPopover and PhoneDrawer themselves.)
 const modalOpen = () =>
   !!document.querySelector('[data-dialog-panel]') ||
-  !!document.activeElement?.closest('[data-keeps-escape]');
+  !!document.activeElement?.closest('[data-keeps-escape], [role="menu"]');
 
 // An ask to open Tools at a tool that waited too long (its tool never published) is dropped.
 const requestStale = (ask: ToolsViewRequest) => Date.now() - ask.at > TOOLS_REQUEST_TTL_MS;

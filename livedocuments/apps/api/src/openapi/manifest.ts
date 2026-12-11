@@ -35,7 +35,7 @@ interface QueryParam {
 }
 
 export interface RouteSpec {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** Path template under the server base, e.g. `/documents/{id}/tabs/{tabId}`. */
   path: string;
   /** Top-level resource segment, matching index.ts's dispatch switch. Used by
@@ -1401,6 +1401,17 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'walkthroughs',
     tag: 'Walkthroughs',
     summary: 'Delete a walkthrough (its recorder, or an Editor of the document).',
+    auth: 'guest-or-clerk',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The document the walkthroughs belong to.' }],
+    statuses: [200, 400, 403, 404, 503],
+  },
+  {
+    method: 'PATCH',
+    path: '/walkthroughs/{id}',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary: 'Rename a walkthrough: { title } (its recorder, or an Editor).',
     auth: 'guest-or-clerk',
     tokenUsable: false,
     query: [{ name: 'd', required: true, description: 'The document the walkthroughs belong to.' }],

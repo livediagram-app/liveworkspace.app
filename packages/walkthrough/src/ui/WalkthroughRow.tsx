@@ -298,7 +298,7 @@ function RenameField({
     void onRename(next).finally(onDone);
   };
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
+    <div className="flex min-w-0 flex-1 items-center gap-2" data-keeps-escape="">
       <TextInput
         aria-label="Walkthrough name"
         value={value}
