@@ -253,7 +253,13 @@ function PageTreeRowView({
       {/* The row's buttons: hidden with a mouse, their box is empty, so the title has the room (ROW_CONTROLS_HIDDEN). */}
       <span
         data-row-controls
-        className={`${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? (touchShown ? 'w-11' : 'w-0') : ROW_CONTROLS_WIDTH}`}
+        // A touch row's box is the ... or nothing, with no hover or focus width: the Pages sheet in a narrow window
+        // takes a mouse too, and the hidden box's 50 px on hover would cut the title for empty room.
+        className={
+          touch
+            ? `${ROW_CONTROLS_SHOWN} ${touchShown ? 'w-11' : 'w-0'}`
+            : `${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${ROW_CONTROLS_WIDTH}`
+        }
       >
         {editing || outOfScope ? null : touch ? (
           // On touch, the ... alone and plain (a finger has no hover for a card to answer), only on the current row or

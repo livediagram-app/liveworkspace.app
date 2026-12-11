@@ -209,7 +209,8 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   (`touchShown`), 44 x 44 (`ROW_TOUCH_BUTTON`) in a `w-11` box, a plain button with no hover card; Add Subpage is the
   menu's first row (an Editor's), so the open row's title keeps 46 px more than with both buttons (a 263 px tablet
   sidebar cut a second-level title to "Te..."). Every other row's controls box is `w-0`, so its title keeps the room,
-  and a long press opens its menu (Work Tracker 1417).
+  and a touch row's box takes `ROW_CONTROLS_SHOWN`, never `ROW_CONTROLS_HIDDEN`: no hover or focus width, so a mouse over
+  the Pages sheet in a narrow window opens no empty 50 px box over the title; a long press opens its menu (Work Tracker 1417).
   The rail's peek draws the same `PageTree`.
 - **A tap never re-mounts what it lands on** (Work Tracker 1417). A row marked active mounts its title's tooltip and
   its buttons' hover cards, and mounting a card re-mounts the button it wraps (above). Marked by a finger, the tap's
