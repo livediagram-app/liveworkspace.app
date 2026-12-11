@@ -183,6 +183,7 @@ describe('uploadModels', () => {
       'r2 object',
     ]);
     expect(calls[1]!.args).toContain('onnx==1');
+    expect(calls[1]!.args).toContain('--only-binary=:all:');
   });
 
   it('fails when the model is nowhere, or the bytes found are not it', async () => {

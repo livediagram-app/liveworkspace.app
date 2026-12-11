@@ -44,8 +44,16 @@ router as it does previews. Nothing else under `/api/media` is forwarded: the me
 each model the manifest lists into the bucket, only when it is missing: a `HEAD` on that environment's route that
 answers `200` with the model's size means it is already there. A missing model is taken from `--from <dir>`, else
 downloaded from production's or staging's route, else rebuilt by its `build` script (in a virtualenv with its `pip`
-pins); its size and SHA-256 are checked before `wrangler r2 object put` puts it. Anything that cannot be found or does
-not match stops the run with an error.
+pins, installed from wheels only, never compiled); its size and SHA-256 are checked before `wrangler r2 object put`
+puts it. Anything that cannot be found or does not match stops the run with an error.
+
+The `pip` pins name every package the build installs, its dependencies' dependencies included, so a new release can
+never change what it resolves to, and they must all have wheels for the Python the deploy sets up: **Python 3.12**
+(`actions/setup-python` in `deploy-group.yml`), never the runner image's own `python3`, which moves with the image
+(Ubuntu 26.04's is 3.14, which `numpy==2.0.2` has no wheel for). Remove Background's set is `onnx==1.19.1`,
+`numpy==2.0.2`, `ml_dtypes==0.7.0`, `protobuf==7.37.0` and `typing_extensions==4.16.0`; built with it on 3.12 the
+model's bytes match its manifest's SHA-256. Changing a pin or the Python means building again and checking the hash
+still matches, or giving the model a new name.
 
 - **Deploys.** A Worker whose folder a manifest's `editors` names runs the script with that manifest as its first
   deploy step, **Upload models**, before its build and `wrangler deploy` (`.github/scripts/deploy-group.mjs`, [docs/ci.md](../../../../docs/ci.md)
@@ -57,7 +65,7 @@ not match stops the run with an error.
 - **Local development.** Run once, with the media dev Worker's folder state:
   `node liveworkspace/apps/media/scripts/upload-models.mjs packages/workbench/media-models.json --local`
   puts the file into the local bucket the media dev Worker (and `dev:workspace`) reads. It downloads the published
-  file, or builds it when nothing is published yet (Python 3.9+ with `venv`), or takes it from `--from <dir>`.
+  file, or builds it when nothing is published yet (Python 3.10 to 3.12 with `venv`; 3.12 as the deploy), or takes it from `--from <dir>`.
 - **Tests never need a model**: the route's tests put a few bytes under `models/`, and the editor's tests fake the
   download.
 

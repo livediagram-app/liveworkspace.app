@@ -755,7 +755,8 @@ per Worker for its deploy's retries (below), with 15 minutes for any one command
   five editors with Remove Background) first runs
   **Upload models** (`liveworkspace/apps/media/scripts/upload-models.mjs`, `--staging` on staging): each model it
   names is put into the media bucket when that environment's `/api/media/models/<file>` does not already serve it,
-  taken from the other environment's route or rebuilt by its build script, its SHA-256 checked
+  taken from the other environment's route or rebuilt by its build script (on the Python 3.12 the job sets up, its
+  pins from wheels only), its SHA-256 checked
   ([liveworkspace/docs/specs/006-media/models.md](../liveworkspace/docs/specs/006-media/models.md)). On most deploys
   it is one `HEAD`. When it fails, that editor does not deploy, so it never names a model its bucket lacks.
 - **A retry is safe.** Re-running a failed job deploys its whole group again, the Workers that

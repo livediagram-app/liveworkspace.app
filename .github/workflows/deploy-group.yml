@@ -67,6 +67,14 @@ jobs:
       - name: Set up
         uses: ./.github/actions/setup
 
+      # The Python an editor's Upload models step rebuilds a missing model with: its manifest's
+      # `pip` pins have wheels for 3.12 and give the bytes its sha256 names (liveworkspace/docs/specs/
+      # 006-media/models.md "Putting a model there"). The runner's own python3 moves with its image.
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
       - name: Deploy
         env:
           WORKERS: ${{ inputs.workers }}

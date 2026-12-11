@@ -11,8 +11,8 @@
 // The manifest (a media-models.json, such as packages/workbench/media-models.json) lists
 // `{ file, bytes, sha256, build?, pip? }`. A model the bucket lacks
 // comes from --from, else from production's or staging's public route (whichever answers with the right bytes), else
-// from its `build` script (a Python script run as `python3 <build> <out-dir>`, in a virtualenv with `pip` installed
-// when the system Python lacks them). Its SHA-256 is checked before it is put; a mismatch stops the run.
+// from its `build` script (a Python script run as `python3 <build> <out-dir>`, in a virtualenv with its `pip` pins
+// installed from wheels only). The deploy sets up the Python those pins have wheels for (deploy-group.yml). Its SHA-256 is checked before it is put; a mismatch stops the run.
 //
 // Dependency-free (node builtins): wrangler is media's own (node_modules/.bin/wrangler), run in this folder.
 
@@ -118,7 +118,9 @@ export function build(model, manifestDir, { exec, log }) {
       const venv = path.join(out, 'venv');
       if (exec('python3', ['-m', 'venv', venv]) !== 0) return null;
       python = path.join(venv, 'bin', 'python');
-      if (exec(python, ['-m', 'pip', 'install', '--quiet', ...pip]) !== 0) return null;
+      // Wheels only: a source build would depend on the runner's compilers and could change the bytes.
+      const install = ['-m', 'pip', 'install', '--quiet', '--only-binary=:all:', ...pip];
+      if (exec(python, install) !== 0) return null;
     }
     log(`building ${model.file} with ${model.build}`);
     if (exec(python, [path.resolve(manifestDir, model.build), out]) !== 0) return null;
