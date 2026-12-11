@@ -2,8 +2,8 @@
 
 // The walkthroughs as a canvas editor mounts them (liveworkspace/docs/specs/006-media/walkthroughs.md "One package,
 // four apps"): the editor hands in its own facts, this says where walkthroughs fit and binds the host. Off (no
-// Tools row, no request) in an embed, the workbench frame, Offline, a tab-scoped link, on a phone and until the
-// item is up.
+// Tools row, no request) in an embed, the workbench frame, Offline, a tab-scoped link and until the item is up. On a
+// phone the list is there to play, rename, share and delete, with nothing to record (no dock below `sm`).
 
 import { selectionIds, type SelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { useMemo } from 'react';
@@ -46,7 +46,7 @@ export type EditorWalkthroughsInput = {
 export function walkthroughsFit(
   input: Pick<
     EditorWalkthroughsInput,
-    'hydrated' | 'embedMode' | 'workbench' | 'offline' | 'phone' | 'tabScope'
+    'hydrated' | 'embedMode' | 'workbench' | 'offline' | 'tabScope'
   >,
 ): boolean {
   return (
@@ -54,7 +54,6 @@ export function walkthroughsFit(
     !input.embedMode &&
     !input.workbench &&
     !input.offline &&
-    !input.phone &&
     (input.tabScope === null || input.tabScope === undefined)
   );
 }
@@ -77,6 +76,7 @@ export function useEditorWalkthroughs(input: EditorWalkthroughsInput): Walkthrou
       return selectionIds(selectedId, multiSelectedIds);
     },
     author: self.name || null,
+    recordHere: !input.phone,
     hideable: input.hideable,
   });
   return useWalkthroughs(host);

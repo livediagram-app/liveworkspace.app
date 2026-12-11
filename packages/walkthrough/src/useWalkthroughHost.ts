@@ -57,6 +57,8 @@ export type WalkthroughHostInput = {
   slides?: WalkthroughSlides | undefined;
   selection: () => Iterable<string>;
   author: string | null;
+  // False on a phone: the list plays there, but nothing records (host.ts).
+  recordHere?: boolean | undefined;
   // What the app can hide besides canvas elements (host.ts); absent in the apps that hide canvas elements alone.
   hideable?: WalkthroughHideable | undefined;
 };
@@ -114,6 +116,7 @@ export function useWalkthroughHost(input: WalkthroughHostInput): WalkthroughHost
     fingerprint,
     selection,
     author: input.author,
+    recordHere: input.recordHere,
     hideable: input.hideable,
     elements,
   };

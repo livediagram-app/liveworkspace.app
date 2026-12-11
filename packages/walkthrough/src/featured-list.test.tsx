@@ -80,6 +80,7 @@ class FakeObserver {
 
 const menu = (over: Partial<WalkthroughsMenu> = {}): WalkthroughsMenu => ({
   available: true,
+  reading: false,
   list: LIST,
   canRecord: true,
   loading: null,
@@ -207,6 +208,40 @@ describe('the older ones, under Earlier', () => {
     render(<WalkthroughsPanel walkthroughs={menu()} bare onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Menu for Checkout flow' }));
     expect(await screen.findByRole('menuitem', { name: 'Share' })).toBeTruthy();
+  });
+});
+
+describe('as the design draws it', () => {
+  it('marks a screen recording without the camera with a screen, and boxes the newest’s ⋯', () => {
+    render(<WalkthroughsPanel walkthroughs={menu()} bare onClose={() => {}} />);
+    // Payments architecture: a screen recording, no camera.
+    const row = screen.getByText('Payments architecture').closest('li')!;
+    expect(
+      row.querySelector('[role="img"][aria-label="Screen recording"]')?.getAttribute('title'),
+    ).toBe('Screen recording');
+    // The replay has no screen mark.
+    const replay = screen.getByText('Data model, first pass').closest('li')!;
+    expect(replay.querySelector('[aria-label="Screen recording"]')).toBeNull();
+    const boxed = screen.getByRole('button', { name: 'Menu for Checkout flow' });
+    expect(boxed.className).toContain('ring-1');
+    expect(boxed.className).toContain('!bg-slate-100');
+    expect(
+      screen.getByRole('button', { name: 'Menu for Payments architecture' }).className,
+    ).not.toContain('ring-1');
+  });
+
+  it('draws the list’s skeleton, at its own sizes, while the list is first read', () => {
+    render(
+      <WalkthroughsPanel
+        walkthroughs={menu({ reading: true, list: [] })}
+        bare
+        onClose={() => {}}
+      />,
+    );
+    const skeleton = screen.getByRole('status', { name: 'Loading walkthroughs' });
+    expect(skeleton.getAttribute('aria-busy')).toBe('true');
+    expect(skeleton.textContent).toContain('Earlier');
+    expect(screen.queryByText('No walkthroughs yet')).toBeNull();
   });
 });
 

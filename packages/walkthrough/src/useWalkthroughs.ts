@@ -27,6 +27,8 @@ export type WalkthroughsMenu = {
   available: boolean;
   list: readonly WalkthroughSummary[];
   canRecord: boolean;
+  // The list is being read for the first time: the panel shows its skeleton (walkthroughs.md "In Tools").
+  reading: boolean;
   // The walkthrough being fetched to play, for its row's spinner.
   loading: string | null;
   record: () => void;
@@ -54,7 +56,11 @@ export function useWalkthroughs(host: WalkthroughHost) {
   const { itemId, api: deps, canvasRoot } = host;
   const api = useMemo(() => (itemId ? walkthroughApi(deps, itemId) : null), [deps, itemId]);
   const [list, setList] = useState<readonly WalkthroughSummary[] | null>(null);
-  const [canRecord, setCanRecord] = useState(false);
+  const [serverCanRecord, setCanRecord] = useState(false);
+  // A phone plays but never records (no dock below `sm`).
+  const canRecord = serverCanRecord && host.recordHere !== false;
+  // Whether the first read since the item opened has answered (with a list or without one).
+  const [read, setRead] = useState(false);
   const [limits, setLimits] = useState<WalkthroughLimits | null>(null);
   const [limitStop, setLimitStop] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -64,6 +70,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
     const listed = await api.list();
     setList(listed?.walkthroughs ?? null);
     setCanRecord(listed?.canRecord ?? false);
+    setRead(true);
     setLimits(listed?.limits ?? null);
   }, [api]);
   // An upgrade (or a lapse) in another tab reaches the list while the item stays open.
@@ -74,6 +81,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
   // Asked once the editor is idle after the item opens, so the list never competes with the canvas's own first load.
   useEffect(() => {
     setList(null);
+    setRead(false);
     setCanRecord(false);
     setLimits(null);
     setLimitStop(null);
@@ -211,11 +219,13 @@ export function useWalkthroughs(host: WalkthroughHost) {
     [api],
   );
 
+  const reading = api !== null && !read;
   const available = api !== null && list !== null && (list.length > 0 || canRecord);
   const loading = player.phase.kind === 'loading' ? player.phase.id : null;
   const menu = useMemo<WalkthroughsMenu>(
     () => ({
       available,
+      reading,
       list: list ?? NONE,
       canRecord,
       loading,
@@ -230,6 +240,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
     }),
     [
       available,
+      reading,
       list,
       canRecord,
       loading,

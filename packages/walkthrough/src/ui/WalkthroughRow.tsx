@@ -103,8 +103,11 @@ export function WalkthroughRow({
         label={`Menu for ${w.title}`}
         size="lg"
         reveal={!featured}
-        className={`!h-7 !w-7 shrink-0 rounded-md hover:!bg-slate-200/70 dark:hover:!bg-slate-700 [@media(hover:none)]:opacity-100 ${
-          featured ? '' : 'mr-2'
+        className={`!h-7 !w-7 shrink-0 rounded-md [@media(hover:none)]:opacity-100 ${
+          featured
+            ? // The newest's ⋯ is always there, boxed, as the design draws it.
+              '!bg-slate-100 ring-1 ring-inset ring-slate-200 hover:!bg-slate-200 dark:!bg-slate-800 dark:ring-slate-700 dark:hover:!bg-slate-700'
+            : 'mr-2 hover:!bg-slate-200/70 dark:hover:!bg-slate-700'
         }`}
       />
     ) : null;
@@ -208,6 +211,10 @@ export function WalkthroughRow({
                   {w.camera ? (
                     <Mark label="Camera on">
                       <CameraIcon size={13} />
+                    </Mark>
+                  ) : w.screen ? (
+                    <Mark label="Screen recording">
+                      <ScreenIcon size={13} />
                     </Mark>
                   ) : null}
                   {w.screen ? null : (

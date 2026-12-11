@@ -60,6 +60,7 @@ function page(node: ReactNode, action: 'upgrade' | 'none' = 'upgrade') {
 
 const menu = (over: Partial<WalkthroughsMenu> = {}): WalkthroughsMenu => ({
   available: true,
+  reading: false,
   list: [W],
   canRecord: true,
   loading: null,

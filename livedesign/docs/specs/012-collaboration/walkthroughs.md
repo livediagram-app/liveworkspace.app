@@ -124,10 +124,10 @@ list leads with the newest recording, the way a video app opens (Work Tracker 16
 - **Newest**: a large 16:9 preview with a play button always on it, a **Newest** mark, the speaker's avatar and name
   over its lower left and its length over its lower right. Under it, its title, when it was made, and word chips:
   **Camera** when the camera was on, else **Screen** for a screen recording or **Replay** for one recorded before
-  screen recordings, and **Public Link** while its link is on. Its ⋯ menu sits beside the title.
+  screen recordings, and **Public Link** while its link is on. Its ⋯ menu, always shown and boxed, sits beside the title.
 - **Earlier**, with its count, then every older walkthrough as a compact row: an 88 by 50 preview with its length on
   it, the title with icon-only marks beside it (camera, replay, public link, each named for screen readers and in a
-  tooltip), and the speaker's avatar, name ("You" for yours, else the name they had) and when ("2 days ago").
+  tooltip; a screen mark for a screen recording without the camera), and the speaker's avatar, name ("You" for yours, else the name they had) and when ("2 days ago").
 - **States.** Hovering a preview or a row dims its preview under a play disc and shows the row's ⋯; on a touch screen
   the ⋯ always shows. Keyboard focus rings the whole row (the hero's preview). The one being fetched to play shows a
   spinner on its preview and "Opening…" for its time. Deleting dims it until it goes.
@@ -144,10 +144,12 @@ list leads with the newest recording, the way a video app opens (Work Tracker 16
 - **Empty**, for an Editor: the tool's explainer, "No walkthroughs yet", with three steps from Record Walkthrough to
   the saved video. For anyone else there is nothing to show, so there is no row.
 
-Escape or a press outside closes the panel. The row is not in Tools on a phone (below `sm`, where recording has no
-dock), in an embed or the workbench frame, before the design has hydrated, for a design kept Offline, or
+Escape or a press outside closes the panel. On a phone (below `sm`) the list is there to play, rename, share and delete, but nothing records there (recording has
+no dock), so there is no Record Walkthrough and an empty list has no row. The row is not in Tools in an embed or the workbench frame, before the design has hydrated, for a design kept Offline, or
 for a tab-scoped link. Opening Tools fetches nothing: the row is drawn from the list the editor already asked for once
-it was idle after opening the item.
+it was idle after opening the item. Until that read answers, the row is there and opens on the list's skeleton (the
+newest's preview, Earlier and three rows, each at its own size); only once it has answered with nothing to play or
+record does a guest's row ask them to sign in.
 
 ## Share roles
 

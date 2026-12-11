@@ -55,6 +55,9 @@ export type WalkthroughHost = {
   selection: () => readonly string[];
   // The recorder's name as the list shows it to others.
   author: string | null;
+  // False where a walkthrough can be played but not recorded: a phone, below `sm`, where recording has no dock
+  // (walkthroughs.md "In Tools"). Absent: recording as the server allows.
+  recordHere?: boolean | undefined;
   // Absent: canvas elements alone, and Hide From Recording always offered.
   hideable?: WalkthroughHideable | undefined;
   // The showing tab's elements, for the arrows a hidden element takes with it (withAttachedArrows).
