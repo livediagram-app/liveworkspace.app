@@ -141,7 +141,9 @@ An agent with the Suggests Edits scope never changes a page directly: its edit a
 change as removed and added lines, and **Accept**, **Open the Page**, **Dismiss**. Accepting applies it as one undo
 step in the acceptor's name and does not verify the page; a page that was Verified stays Verified (its writing
 changed, so it reads Changed since verified). An appended suggestion that is only table rows (no header) joins the
-page's last table under its last row, never a paragraph of pipes (owner 2026-11-22).
+page's last table under its last row, never a paragraph of pipes (owner 2026-11-22). A suggestion that removes a passage (an
+empty `new_text`, Work Tracker 1680) shows only struck-through lines, under "Removed from the Page"; accepting it removes
+exactly that passage, and one that would leave the page with no writing is refused.
 
 ### On the page
 
