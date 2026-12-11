@@ -340,6 +340,19 @@ after the exit, which ends on `transitionend` or a timeout should that never com
 closing (unsaved changes) asks first and springs back, so nothing slides away under the question.
 Outside taps and Escape close it as before. A section's flyout opens in place inside it.
 
+**A menu sheet keeps its element in view.** A sheet rising over the canvas covered the element its
+menu was about, so an Animation or Style preview played, and an edit landed, out of sight. While an
+element's or a selection's menu is open as a sheet on a phone, the canvas glides so the element sits in
+the room between the top chrome and the sheet, 16px clear of the sheet's top, and again when the sheet
+grows (a section opened inside it). It pans by the least that clears the sheet and zooms out only when
+the element is taller than that room, no further than the room needs. An element already clear of the
+sheet moves nothing, and a sheet dragged up to fill the screen leaves no room, so the view stays. When
+the sheet closes the view glides back to where it was, unless the person panned or zoomed meanwhile: a
+view they moved is theirs and stays. The element is measured once, with the view at rest, so a preview
+playing on it never walks the view about. The tab menu's sheet (about no element) and the panel drawers
+(which dim the canvas) move nothing (`BottomSheet` `keepInView`, fed by `ContextMenu`'s `avoidIds`;
+each editor's view follows it through `useSheetAvoidance`).
+
 **A dialog closes from the backdrop only on a press that starts there.** Clicking the dim
 backdrop closes a dialog, but only when the press began on the backdrop: selecting text and
 releasing the drag past the panel's edge lands the click on the backdrop too, and must never throw
