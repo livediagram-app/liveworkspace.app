@@ -86,7 +86,7 @@ export function takeUploadTicketHere(
   return {
     owner: String(row.owner),
     allowance: String(row.allowance),
-    name: row.name === null ? null : String(row.name),
-    source: row.source === null ? null : String(row.source),
+    name: typeof row.name === 'string' ? row.name : null,
+    source: typeof row.source === 'string' ? row.source : null,
   };
 }
