@@ -215,15 +215,18 @@ function PageTreeRowView({
       ) : active ? (
         // The full title, for a row too narrow to show it: on hover, and at once on the row's keyboard focus.
         <Tooltip label={name} focused={mark.includes('f')}>
-          <span data-page-title className="min-w-0 flex-1 truncate">
+          <span data-page-title dir="auto" className="min-w-0 flex-1 truncate text-left">
             {name}
           </span>
         </Tooltip>
       ) : (
         <span
           data-page-title
+          // Its direction from its own first strong letter, so an Arabic or Hebrew name keeps its start and is cut at
+          // its end; beside its icon whichever way it reads (article-pages.md "Direction").
+          dir="auto"
           // A page shown only because a filter's match sits under it: quieter, the way there and not a result.
-          className={`min-w-0 flex-1 truncate ${row.context ? 'text-slate-500 dark:text-slate-400' : ''}`}
+          className={`min-w-0 flex-1 truncate text-left ${row.context ? 'text-slate-500 dark:text-slate-400' : ''}`}
         >
           {name}
         </span>
