@@ -252,22 +252,22 @@ every tool does.
 
 ## Testing
 
-| Rule                                                                  | Test                                                                                          |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Scopes by token kind and role alone                                   | `packages/api-schema/src/agent-scopes.test.ts`                                                |
-| An Editor's agent under each AI Editing level; Viewer, read-only      | `apps/api/src/routes/agent-writes.test.ts`                                                    |
-| Suggest, accept, dismiss by role; stale; the cap; the prune           | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                     |
-| A removal: suggested, shown, accepted, the last passage, never empty  | `knowledge-suggestion-routes.test.ts`, `knowledge-tools.test.ts`, `SuggestionChange.test.tsx` |
-| The agent routes by role and scope; a page by title; `page_verified`  | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                          |
-| `page_review_due`; Connected Agents per role; the hourly write        | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                          |
-| The card's chips under each level, no menu, the AI Editing line       | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`             |
-| Sections, cuts and passages                                           | `packages/knowledge/src/page-markdown.test.ts`                                                |
-| One request a tool, the name sent, trust fields, sizes, refusals      | `apps/mcp/src/knowledge-tools.test.ts`                                                        |
-| `review_period` said once; no tool takes a review interval            | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts`    |
-| The client's name                                                     | `packages/mcp-kit/src/agent-name.test.ts`                                                     |
-| `aiWrite` under each AI Editing level and role; agrees with the write | `apps/api/src/routes/ai-write-answer.test.ts`                                                 |
-| Answers and next steps under each AI Editing level                    | `apps/mcp/src/ai-editing-answers.test.ts`                                                     |
-| The page Trash tools; no delete forever                               | `apps/mcp/src/page-trash-tools.test.ts`, `apps/api/src/routes/page-trash-routes.test.ts`      |
-| The tools' words and shapes                                           | `packages/agent-verbs/src/verbs/mcp-tools.test.ts`, `mcp/schema.test.ts`                      |
-| The CLI's commands                                                    | `packages/agent-verbs/src/verbs/knowledge.test.ts`                                            |
-| Export, import, the zip reader                                        | `apps/cli/src/commands/knowledge-files.test.ts`, `zip-reader.test.ts`                         |
+| Rule                                                                  | Test                                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Scopes by token kind and role alone                                   | `packages/api-schema/src/agent-scopes.test.ts`                                             |
+| An Editor's agent under each AI Editing level; Viewer, read-only      | `apps/api/src/routes/agent-writes.test.ts`                                                 |
+| Suggest, accept, dismiss by role; stale; the cap; the prune           | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                  |
+| A removal: suggested, shown, accepted, the last passage, never empty  | `knowledge-suggestion-routes.test.ts`, `knowledge-tools.test.ts`, `SuggestionRow.test.tsx` |
+| The agent routes by role and scope; a page by title; `page_verified`  | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
+| `page_review_due`; Connected Agents per role; the hourly write        | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
+| The card's chips under each level, no menu, the AI Editing line       | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`          |
+| Sections, cuts and passages                                           | `packages/knowledge/src/page-markdown.test.ts`                                             |
+| One request a tool, the name sent, trust fields, sizes, refusals      | `apps/mcp/src/knowledge-tools.test.ts`                                                     |
+| `review_period` said once; no tool takes a review interval            | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts` |
+| The client's name                                                     | `packages/mcp-kit/src/agent-name.test.ts`                                                  |
+| `aiWrite` under each AI Editing level and role; agrees with the write | `apps/api/src/routes/ai-write-answer.test.ts`                                              |
+| Answers and next steps under each AI Editing level                    | `apps/mcp/src/ai-editing-answers.test.ts`                                                  |
+| The page Trash tools; no delete forever                               | `apps/mcp/src/page-trash-tools.test.ts`, `apps/api/src/routes/page-trash-routes.test.ts`   |
+| The tools' words and shapes                                           | `packages/agent-verbs/src/verbs/mcp-tools.test.ts`, `mcp/schema.test.ts`                   |
+| The CLI's commands                                                    | `packages/agent-verbs/src/verbs/knowledge.test.ts`                                         |
+| Export, import, the zip reader                                        | `apps/cli/src/commands/knowledge-files.test.ts`, `zip-reader.test.ts`                      |
