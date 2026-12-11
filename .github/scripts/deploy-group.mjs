@@ -5,8 +5,8 @@
 // which checks out and installs once and then runs this script, deploying the group's Workers one
 // after another. Each Worker's steps are the ones it had as a job of its own: its build when it
 // serves one (a static site's `out/`), its D1 database found or created and its migrations when it has one, `wrangler deploy`,
-// and for a product api its hosted vars, checked on the live deployment afterwards. An editor that names in-browser
-// models (its media-models.json) first has them put in the media bucket when missing.
+// and for a product api its hosted vars, checked on the live deployment afterwards. An editor a model manifest names
+// (MODEL_MANIFESTS) first has its in-browser models put in the media bucket when missing.
 //
 // A Worker whose step fails stops there, so a failing migration never deploys the code after it, and
 // the group goes on with the rest: one bad Worker never hides another. The script exits 1 at the end
@@ -34,6 +34,13 @@ export const ENSURE_D1 = fileURLToPath(new URL('./ensure-d1.mjs', import.meta.ur
 
 /** The script that puts an editor's models into the media bucket, in the checkout (relative to its root). */
 export const UPLOAD_MODELS = 'liveworkspace/apps/media/scripts/upload-models.mjs';
+
+/**
+ * The in-browser model manifests, from the checkout's root (liveworkspace/docs/specs/006-media/models.md): each lists
+ * its models and, under `editors`, the editor folders that download them. Remove Background's is shared by every
+ * editor with pictures (liveworkspace/docs/specs/011-workbench/remove-background.md).
+ */
+export const MODEL_MANIFESTS = ['packages/workbench/media-models.json'];
 
 /** Each tier's job name, before its group's. */
 export const TIER_LABELS = ['Services and apis', 'Sites', 'Routers'];
@@ -93,19 +100,23 @@ const envFlag = (environment) => (environment === 'staging' ? ['--env', 'staging
  * output lines (`NAME=value`) join its environment, and `argsFrom` one whose output lines join its
  * arguments, followed by `append`.
  */
-export function workerSteps(worker, { environment, ref, exists = existsSync }) {
+export function workerSteps(
+  worker,
+  { environment, ref, exists = existsSync, read = (path) => readFileSync(path, 'utf8') },
+) {
   const env = envFlag(environment);
   const pro = PRO_ON[environment] === true;
   const steps = [];
-  // An editor whose in-browser models live in the media bucket (liveworkspace/docs/specs/006-media/models.md) names
-  // them in media-models.json: each is put there, when missing, before the editor that downloads it goes out.
-  const models = `${worker.dir}/media-models.json`;
-  if (exists(models)) {
+  // An editor whose in-browser models live in the media bucket (liveworkspace/docs/specs/006-media/models.md) is named
+  // by their manifest: each is put there, when missing, before the editor that downloads it goes out.
+  for (const manifest of MODEL_MANIFESTS) {
+    if (!exists(manifest) || !(JSON.parse(read(manifest)).editors ?? []).includes(worker.dir))
+      continue;
     steps.push({
       name: 'Upload models',
       cwd: '.',
       cmd: 'node',
-      args: [UPLOAD_MODELS, models, ...(environment === 'staging' ? ['--staging'] : [])],
+      args: [UPLOAD_MODELS, manifest, ...(environment === 'staging' ? ['--staging'] : [])],
     });
   }
   if (worker.build) {

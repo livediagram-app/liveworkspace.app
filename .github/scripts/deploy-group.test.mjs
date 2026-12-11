@@ -8,6 +8,7 @@ import {
   MINUTES,
   RETRY_WAITS,
   TIMED_OUT,
+  MODEL_MANIFESTS,
   UPLOAD_MODELS,
   deployGroup,
   deployGroups,
@@ -24,7 +25,7 @@ import {
 
 const REF = 'abc123';
 
-// Every file is there except an editor's models manifest, which only the models test gives.
+// Every file is there except a models manifest, which only the models test reads.
 const noModels = (path) => !path.endsWith('/media-models.json');
 
 // The shape ci-plan.mjs gives each Worker (deployOf).
@@ -295,10 +296,10 @@ test('a step takes its captured env and args, and never logs their values', () =
   assert.match(logged.at(-1), /plus its hosted vars/);
 });
 
-test('an editor that names models puts them in the media bucket before its build', () => {
+test('an editor a model manifest names puts the models in the media bucket before its build', () => {
   const editor = EVERY.find((w) => w.name === '@livedocuments/editor');
-  const exists = (path) => path === 'livedocuments/apps/editor/media-models.json';
-  const staging = workerSteps(editor, { environment: 'staging', ref: REF, exists });
+  const [manifest] = MODEL_MANIFESTS;
+  const staging = workerSteps(editor, { environment: 'staging', ref: REF });
   assert.deepEqual(
     staging.map((s) => s.name),
     ['Upload models', 'Build', 'Deploy'],
@@ -307,18 +308,40 @@ test('an editor that names models puts them in the media bucket before its build
     name: 'Upload models',
     cwd: '.',
     cmd: 'node',
-    args: [UPLOAD_MODELS, 'livedocuments/apps/editor/media-models.json', '--staging'],
+    args: [UPLOAD_MODELS, manifest, '--staging'],
   });
-  const production = workerSteps(editor, { environment: 'production', ref: REF, exists });
-  assert.deepEqual(production[0].args, [
-    UPLOAD_MODELS,
-    'livedocuments/apps/editor/media-models.json',
-  ]);
-  // The script is the media service's, in the checkout.
+  const production = workerSteps(editor, { environment: 'production', ref: REF });
+  assert.deepEqual(production[0].args, [UPLOAD_MODELS, manifest]);
+  // The script is the media service's, in the checkout, and the manifest names every editor with Remove Background.
   assert.ok(existsSync(UPLOAD_MODELS));
-  // Without a manifest, no step.
+  assert.deepEqual(JSON.parse(readFileSync(manifest, 'utf8')).editors, [
+    'livediagram/apps/editor',
+    'livedocuments/apps/editor',
+    'livedesign/apps/live',
+    'livehuddle/apps/editor',
+    'liveknowledge/apps/editor',
+  ]);
+  for (const one of [
+    EVERY.find((w) => w.name === '@livediagram/editor'),
+    worker('@livedesign/live', 'livedesign/apps/live', 1, { build: true }),
+  ]) {
+    const steps = workerSteps(one, { environment: 'staging', ref: REF });
+    assert.equal(steps[0].name, 'Upload models', one.name);
+  }
+  // A Worker the manifest doesn't name, or no manifest at all: no step.
+  const router = EVERY.find((w) => w.dir === 'livedocuments/apps/router');
+  assert.notEqual(
+    workerSteps(router, { environment: 'staging', ref: REF })[0].name,
+    'Upload models',
+  );
   const other = workerSteps(editor, { environment: 'staging', ref: REF, exists: () => false });
   assert.equal(other[0].name, 'Build');
+  const unnamed = workerSteps(editor, {
+    environment: 'staging',
+    ref: REF,
+    read: () => JSON.stringify({ models: [] }),
+  });
+  assert.equal(unnamed[0].name, 'Build');
 });
 
 test('a step whose capture fails runs nothing more', () => {

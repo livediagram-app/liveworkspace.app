@@ -66,3 +66,69 @@ export const VECTOR_EXPORT_OVERRIDES: readonly Override[] = [
     ],
   },
 ];
+
+// Remove Background, in every editor with pictures (liveworkspace/docs/specs/011-workbench/remove-background.md "The
+// model"), through @liveworkspace/workbench. Each such product spreads these into its embedded works and overrides.
+// ONNX Runtime's WebAssembly matches ORT_WASM; a product that already ships another ONNX Runtime (livediagram's
+// photo reader) lists both versions' notices.
+export const ORT_WASM = /^ort-wasm[\w.-]*\.wasm$/;
+
+// The module that names the model's file: shipping it ships the model.
+const REMOVE_BACKGROUND_MODEL = ['../packages/workbench/src/lib/remove-background/model-files.ts'];
+
+const ONNXRUNTIME_1_31_1 = [
+  { label: 'LICENSE', file: 'onnxruntime-1.31.1-LICENSE.txt' },
+  { label: 'ThirdPartyNotices.txt', file: 'onnxruntime-1.31.1-ThirdPartyNotices.txt' },
+];
+
+export const REMOVE_BACKGROUND_WORKS: readonly EmbeddedWork[] = [
+  // The runtime compiled to WebAssembly. ONNX Runtime's notices cover the libraries built into it; the onnxruntime-web
+  // package's entry (its JavaScript) carries the same texts through REMOVE_BACKGROUND_OVERRIDES.
+  {
+    id: 'onnxruntime-1.31.1',
+    name: 'ONNX Runtime (WebAssembly)',
+    version: '1.31.1',
+    licence: 'MIT',
+    carrier: 'onnxruntime-web (WebAssembly)',
+    homepage: 'https://github.com/microsoft/onnxruntime',
+    trigger: { assets: ORT_WASM },
+    texts: ONNXRUNTIME_1_31_1,
+  },
+  // The model: IS-Net general use weights (Apache-2.0), from rembg's ONNX export (MIT), stored with 8-bit weights by
+  // packages/workbench/scripts/remove-background-model/build_model.py.
+  {
+    id: 'isnet-general-use',
+    name: 'IS-Net general use (Remove Background model)',
+    version: 'b6764e2',
+    licence: 'Apache-2.0',
+    carrier: 'Remove Background model (ONNX weights)',
+    homepage: 'https://github.com/xuebinqin/DIS',
+    trigger: { sources: REMOVE_BACKGROUND_MODEL },
+    texts: [{ label: 'LICENSE', file: 'dis-b6764e2-LICENSE.txt' }],
+  },
+  {
+    id: 'rembg-isnet-onnx',
+    name: 'rembg (IS-Net ONNX export)',
+    version: 'df5c92f',
+    licence: 'MIT',
+    carrier: 'Remove Background model (ONNX weights)',
+    homepage: 'https://github.com/danielgatis/rembg',
+    trigger: { sources: REMOVE_BACKGROUND_MODEL },
+    texts: [{ label: 'LICENSE', file: 'rembg-df5c92f-LICENSE.txt' }],
+  },
+];
+
+// ONNX Runtime Web publishes no licence file to npm: its repository's licence and notices at the tag.
+export const REMOVE_BACKGROUND_OVERRIDES: readonly Override[] = [
+  {
+    package: 'onnxruntime-web',
+    version: '1.31.1',
+    texts: [
+      { label: 'LICENSE (onnxruntime 1.31.1)', file: 'onnxruntime-1.31.1-LICENSE.txt' },
+      {
+        label: 'ThirdPartyNotices (onnxruntime 1.31.1)',
+        file: 'onnxruntime-1.31.1-ThirdPartyNotices.txt',
+      },
+    ],
+  },
+];

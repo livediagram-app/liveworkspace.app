@@ -8,6 +8,8 @@ import { LICENCES } from './product.ts';
 // the bundlers write them) the embedded works must cover.
 describeLicenceTables(LICENCES, {
   embeddedAssets: [
+    // Remove Background's ONNX Runtime (liveworkspace/docs/specs/011-workbench/remove-background.md).
+    ['ort-wasm-simd-threaded.0abc.wasm', ['onnxruntime-1.31.1', 'emscripten']],
     ['webp_enc_simd.0abc.wasm', ['libwebp', 'emscripten']],
     ['webp_dec.0abc.wasm', ['libwebp']],
     ['dd4dd8881e2df4e64203b5c0ae65e1648ab55207-index_bg.wasm', ['resvg', 'tiny-skia']],

@@ -11,7 +11,11 @@ describeLicenceTables(LICENCES, {
     ['tfjs-backend-wasm.38dtokxvvg789.wasm', ['xnnpack', 'emscripten']],
     ['tfjs-backend-wasm-simd.3qlltfrj4oad9.wasm', ['xnnpack', 'cpuinfo', 'pthreadpool']],
     ['tfjs-backend-wasm-threaded-simd.0brfufvrco1qv.wasm', ['fp16', 'fxdiv', 'psimd', 'clog']],
-    ['ort-wasm-simd-threaded.jsep.1d4fxnu9gfd3p.wasm', ['onnxruntime', 'emscripten']],
+    // Two ONNX Runtimes: the photo reader's and Remove Background's; both name every ort-wasm asset.
+    [
+      'ort-wasm-simd-threaded.jsep.1d4fxnu9gfd3p.wasm',
+      ['onnxruntime', 'onnxruntime-1.31.1', 'emscripten'],
+    ],
     ['webp_enc_simd.0abc.wasm', ['libwebp', 'emscripten']],
     ['webp_dec.0abc.wasm', ['libwebp']],
     ['dd4dd8881e2df4e64203b5c0ae65e1648ab55207-index_bg.wasm', ['resvg', 'tiny-skia']],

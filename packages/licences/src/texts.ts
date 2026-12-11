@@ -192,7 +192,7 @@ export const TEXT_SOURCES: readonly TextSource[] = [
     sha256: '143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3',
   },
   {
-    // IS-Net (Dichotomous Image Segmentation): the weights of livedocuments' Remove Background model.
+    // IS-Net (Dichotomous Image Segmentation): the weights of Remove Background's model.
     file: 'dis-b6764e2-LICENSE.txt',
     sources: [
       'https://raw.githubusercontent.com/xuebinqin/DIS/b6764e20381f6f42a70f83fa3324181529ed1403/LICENSE.md',

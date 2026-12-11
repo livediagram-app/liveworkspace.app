@@ -8,7 +8,8 @@
 //   node liveworkspace/apps/media/scripts/upload-models.mjs <manifest.json> --local         # the dev Worker's
 //   ... --from <dir>     takes <dir>/<file> rather than downloading or building it
 //
-// The manifest (an app's media-models.json) lists `{ file, bytes, sha256, build?, pip? }`. A model the bucket lacks
+// The manifest (a media-models.json, such as packages/workbench/media-models.json) lists
+// `{ file, bytes, sha256, build?, pip? }`. A model the bucket lacks
 // comes from --from, else from production's or staging's public route (whichever answers with the right bytes), else
 // from its `build` script (a Python script run as `python3 <build> <out-dir>`, in a virtualenv with `pip` installed
 // when the system Python lacks them). Its SHA-256 is checked before it is put; a mismatch stops the run.

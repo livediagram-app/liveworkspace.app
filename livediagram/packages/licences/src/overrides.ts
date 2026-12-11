@@ -1,4 +1,8 @@
-import { VECTOR_EXPORT_OVERRIDES, type Override } from '@liveworkspace/licences/tables';
+import {
+  REMOVE_BACKGROUND_OVERRIDES,
+  VECTOR_EXPORT_OVERRIDES,
+  type Override,
+} from '@liveworkspace/licences/tables';
 
 // Texts for exact package versions this product ships that carry no licence file
 // (docs/specs/002-project-scope/third-party-licences.md "Licence texts"), keyed to the version.
@@ -48,4 +52,6 @@ export const OVERRIDES: readonly Override[] = [
   },
   // fontkit's dfa and its WOFF2 decoder, in the PDF export (@liveworkspace/vector-export).
   ...VECTOR_EXPORT_OVERRIDES,
+  // ONNX Runtime Web, Remove Background's runtime (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  ...REMOVE_BACKGROUND_OVERRIDES,
 ];
