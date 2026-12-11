@@ -93,7 +93,7 @@ person_role })`. `connectedAgents` joins the reads counted under the row's name 
   with `before` is a removal, `kind: 'remove'`, Work Tracker 1680; with neither, `400 no_change`); the three together at most 20,000
   (`SUGGESTION_MAX_CHARS`). With `before`, the page's Markdown (`pageMarkdownOf`) must hold it in exactly one place
   (`replacePassage`: as written, else with any run of spaces and line breaks matching any other): `400
-passage_not_found` or `passage_ambiguous`; a removal that leaves the page's Markdown with nothing but white space is
+passage_not_found` or `passage_ambiguous`; a removal that leaves the page's Markdown with nothing but blank lines and headings is
   `400 would_empty_page`. The insert counts and inserts in one statement: at 50 pending
   (`SUGGESTIONS_MAX_PENDING`) it writes nothing and the route answers `409 suggestions_full`. Answers `201
 { suggestion, pending }`.

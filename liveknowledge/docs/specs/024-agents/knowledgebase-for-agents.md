@@ -119,7 +119,7 @@ Tracker 1680).
   (rose, a minus), with no lines added, and "Removed from the Page" over them.
 - **Accepting removes exactly that passage**, through the same write as any accepted suggestion; the writing around it
   stays. The last passage of a page is removed as any other.
-- **A removal never empties a page**: a removal of all the page's writing is refused when suggested (`400
+- **A removal never empties a page**: a removal that would leave the page with nothing but its headings is refused when suggested (`400
 would_empty_page`, "This removes all of the page's writing. Suggest a smaller passage, or ask a person to move the
   page to the Trash."), and again when accepted if the page has shrunk to that passage since (`409 suggestion_stale`).
 

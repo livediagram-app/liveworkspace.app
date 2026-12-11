@@ -8024,7 +8024,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeSuggestion": {
     "additionalProperties": false,
-    "description": "An agent's edit waiting for an Editor (insights.md \"Edits suggested by agents\"): a passage of the page's Markdown (`before`) replaced by `after`, or `after` appended to the page (`before` is then empty).",
+    "description": "An agent's edit waiting for an Editor (insights.md \"Edits suggested by agents\"): a passage of the page's Markdown (`before`) replaced by `after`, removed (`remove`: `after` is empty), or `after` appended to the page (`before` is then empty).",
     "properties": {
       "after": {
         "type": "string"
@@ -8044,7 +8044,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "kind": {
         "enum": [
           "replace",
-          "append"
+          "append",
+          "remove"
         ],
         "type": "string"
       },
@@ -13140,7 +13141,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "SuggestEditRequest": {
     "additionalProperties": false,
-    "description": "`POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page.",
+    "description": "`POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page; an empty `after` with `before` removes that passage.",
     "properties": {
       "after": {
         "type": "string"

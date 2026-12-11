@@ -31,15 +31,23 @@ export function aiEditingChange(
   return { key, actorId, agent, setting: { name: AI_EDITING_SETTING, to, from }, at };
 }
 
-/** The settings a create carries (verification.md "The Review Period", ai-editing.md "Who sets it"): as stored, when
- *  they name a period or a level the api knows; AI Editing only from a person or a token that is not read-only, never
+/** The settings a create carries (verification.md "The Review Period", ai-editing.md "Who sets it", page-surface.md
+ *  "Page labels"): as stored, when they name a period, a level the api knows or labels; AI Editing only from a person or a token that is not read-only, never
  *  from a workbench session. Null when nothing is carried, and the knowledgebase reads as the default. */
 export function carriedKnowledgeSettings(
   sent: unknown,
   caller: { token?: { readOnly?: boolean } | null; workbench?: unknown },
 ): KnowledgeSettings | null {
   const named = sent && typeof sent === 'object' ? (sent as Record<string, unknown>) : null;
-  if (!named || (!isReviewEvery(named.reviewEvery) && !isAiEditing(named.aiEditing))) return null;
+  // The labels too (knowledgebase-for-agents.md "Labels for agents"): an agent's create_document makes its pages'
+  // labels with them, in the one request.
+  if (
+    !named ||
+    (!isReviewEvery(named.reviewEvery) &&
+      !isAiEditing(named.aiEditing) &&
+      !Array.isArray(named.labels))
+  )
+    return null;
   const settings = parseKnowledgeSettings(named);
   if (!caller.workbench && !caller.token?.readOnly) return settings;
   const { aiEditing: _ai, aiEditUnverifies: _un, ...rest } = settings;

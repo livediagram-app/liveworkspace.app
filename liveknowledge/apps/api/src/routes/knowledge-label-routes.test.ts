@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
+  PageLabelsResponse,
   KnowledgeLabelChangeResponse,
   KnowledgeLabelsResponse,
   KnowledgePageReadResponse,
   KnowledgePagesResponse,
   KnowledgeSearchResponse,
 } from '@liveknowledge/api-schema';
-import { MAX_KNOWLEDGEBASE_LABELS } from '@liveknowledge/document';
+import { MAX_KNOWLEDGEBASE_LABELS, MAX_PAGE_LABELS } from '@liveknowledge/document';
 import { fakeClaude, knowledgeKit, PAGES, type Kit, type Who } from './knowledge-test-kit';
 
 // Page labels (docs/specs/030-knowledgebase/page-surface.md "Page labels", search-and-ask.md "By label"): the
@@ -283,5 +284,185 @@ describe('reads by label', () => {
       400,
       'unknown_label',
     ]);
+  });
+});
+
+// An agent labels pages as a person does (docs/specs/024-agents/knowledgebase-for-agents.md "Labels for agents", Work
+// Tracker 1679): by name, making the labels the knowledgebase lacks, at every AI Editing level, never a Viewer's.
+describe('labels on a page by name', () => {
+  const labelPage = (kit: Kit, who: Who, body: unknown, tab = 'holidays') =>
+    kit.call(who, 'PUT', `/api/documents/kb/pages/${tab}/labels`, body);
+  const pageLabels = async (kit: Kit, tab = 'holidays') =>
+    (
+      await (
+        await kit.call('editor', 'GET', `/api/documents/kb/pages/${tab}`)
+      ).json<KnowledgePageReadResponse>()
+    ).page.labels;
+  // The page's body without its labels: its writing and everything else.
+  const writingOf = (kit: Kit, tab = 'holidays') => {
+    const row = kit.db.sql.prepare('SELECT data FROM tabs WHERE id = ?').get(tab) as {
+      data: string;
+    };
+    const { labels: _labels, ...rest } = JSON.parse(row.data) as Record<string, unknown>;
+    return JSON.stringify(rest);
+  };
+
+  it.each(['suggest', 'unverified', 'any'] as const)(
+    'puts labels on and takes them off under %s, making those it lacks, writing nothing else',
+    async (aiEditing) => {
+      const kit = await knowledgeKit({}, LABELLED, { aiEditing });
+      await kit.call('editor', 'POST', LABELS, { id: 'lbl_people', name: 'People' });
+      const writing = writingOf(kit);
+      const res = await labelPage(kit, 'agent-stored', { add: ['people', 'Vegan', 'Breakfast'] });
+      expect(res.status).toBe(200);
+      const answer = await res.json<PageLabelsResponse>();
+      expect(answer).toMatchObject({
+        page: { id: 'holidays', title: 'Holidays' },
+        labels: ['People', 'Vegan', 'Breakfast'],
+      });
+      expect(answer.made.map((l) => [l.name, l.colour])).toEqual([
+        ['Vegan', 'green'],
+        ['Breakfast', 'orange'],
+      ]);
+      expect(await pageLabels(kit)).toEqual(['People', 'Vegan', 'Breakfast']);
+      const off = await labelPage(kit, 'agent-stored', { remove: ['VEGAN'] });
+      expect((await off.json<PageLabelsResponse>()).labels).toEqual(['People', 'Breakfast']);
+      expect((await labelsOf(kit)).map((l) => [l.name, l.pages])).toEqual([
+        ['Breakfast', 1],
+        ['People', 1],
+        ['Vegan', 0],
+      ]);
+      expect(writingOf(kit)).toBe(writing);
+    },
+  );
+
+  it.each(['editor', 'participant', 'agent', 'participant-agent'] as const)(
+    'lets %s label',
+    async (who) => {
+      const kit = await labelledKit();
+      const res = await labelPage(kit, who, { add: ['Engineering'] });
+      expect(res.status).toBe(200);
+      expect(await pageLabels(kit)).toEqual(['People', 'Engineering']);
+    },
+  );
+
+  it.each(['viewer', 'link', 'agent-read-only', 'viewer-agent', 'page-edit-link'] as const)(
+    'refuses %s, writing nothing',
+    async (who) => {
+      const kit = await labelledKit();
+      const res = await labelPage(
+        kit,
+        who,
+        { add: ['Sales'] },
+        who === 'page-edit-link' ? 'rollbacks' : 'holidays',
+      );
+      expect(res.status).toBe(403);
+      expect(await labelsOf(kit)).toHaveLength(2);
+      expect(await pageLabels(kit)).toEqual(['People']);
+    },
+  );
+
+  it('refuses each bad edit in words, writing nothing', async () => {
+    const kit = await labelledKit();
+    const refusal = async (body: unknown) => {
+      const res = await labelPage(kit, 'agent', body);
+      const { error, message } = await res.json<{ error: string; message: string }>();
+      return [res.status, error, message];
+    };
+    expect(await refusal({ remove: ['Sales'] })).toEqual([
+      404,
+      'unknown_label',
+      'No label is called "Sales". Labels here: Engineering, People.',
+    ]);
+    expect(await refusal({ add: ['Fish, Chips'] })).toEqual([
+      400,
+      'invalid_label_name',
+      '"Fish, Chips": A label\'s name is 1 to 40 characters, with no comma.',
+    ]);
+    for (const body of [
+      {},
+      { add: [] },
+      { add: 'Vegan' },
+      { add: [1] },
+      [1],
+      { remove: Array(101).fill('x') },
+    ])
+      expect((await refusal(body))[1]).toBe('invalid_body');
+    const many = Array.from({ length: MAX_PAGE_LABELS }, (_, i) => `Tag ${i}`);
+    expect(await refusal({ add: many })).toEqual([
+      409,
+      'page_label_limit',
+      `A page carries at most ${MAX_PAGE_LABELS} labels. "Holidays" has 1, and this adds ${MAX_PAGE_LABELS}: take one off first.`,
+    ]);
+    expect(
+      (await kit.call('agent', 'POST', `/api/documents/kb/pages/holidays/labels`, {})).status,
+    ).toBe(405);
+    expect((await labelPage(kit, 'agent', { add: ['X'] }, 'nowhere')).status).toBe(404);
+    expect(await labelsOf(kit)).toHaveLength(2);
+    expect(await pageLabels(kit)).toEqual(['People']);
+  });
+
+  it('refuses a label past the hundred the knowledgebase holds', async () => {
+    const kit = await knowledgeKit();
+    for (let n = 0; n < MAX_KNOWLEDGEBASE_LABELS; n++)
+      await kit.call('editor', 'POST', LABELS, { name: `Label ${n}`, colour: 'red' });
+    const res = await labelPage(kit, 'agent', { add: ['One More'] });
+    expect([res.status, (await res.json<{ error: string }>()).error]).toEqual([409, 'label_limit']);
+  });
+
+  it("merges into the labels as stored, keeping a person's made since the request's read", async () => {
+    const kit = await labelledKit();
+    // The person's label lands between the agent's read of the knowledgebase and its write.
+    kit.db.sql.exec(
+      'UPDATE document SET knowledge_settings = json_set(knowledge_settings, \'$.labels[#]\', json(\'{"id":"lbl_late","name":"Late","colour":"red"}\'))',
+    );
+    await labelPage(kit, 'agent', { add: ['Vegan'] });
+    expect((await labelsOf(kit)).map((l) => l.name).sort()).toEqual([
+      'Engineering',
+      'Late',
+      'People',
+      'Vegan',
+    ]);
+    const settings = await (
+      await kit.call('viewer', 'GET', '/api/documents/kb/knowledge-settings')
+    ).json<{ knowledgeSettings: { reviewEvery: number } }>();
+    expect(settings.knowledgeSettings.reviewEvery).toBe(90);
+  });
+
+  it('tells every open editor of the label made and of the page', async () => {
+    const relayed: string[] = [];
+    const rooms = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: async (_url: string, init?: RequestInit) => {
+          if (typeof init?.body === 'string') relayed.push(init.body);
+          return new Response(null, { status: 204 });
+        },
+      }),
+    };
+    const kit = await knowledgeKit({ DOCUMENT_ROOM: rooms } as never);
+    relayed.length = 0;
+    await labelPage(kit, 'agent', { add: ['Vegan'] });
+    const ops = relayed.join('\n');
+    expect(ops).toContain('"kind":"document-meta"');
+    expect(ops).toContain('"kind":"tab-meta"');
+    expect(ops).toMatch(/"patch":\{"labels":\["lbl_[0-9a-z]{10}"\]\}/);
+  });
+});
+
+describe('a knowledgebase made with its labels', () => {
+  it('keeps the labels a create carries, and the pages carrying them', async () => {
+    const kit = await knowledgeKit();
+    const res = await kit.call('agent', 'POST', '/api/documents', {
+      id: 'recipes',
+      name: 'Recipes',
+      knowledgeSettings: { labels: [{ id: 'lbl_veg', name: 'Vegan', colour: 'green' }] },
+      tabs: [{ id: 'soup', name: 'Soup', elements: [], labels: ['lbl_veg'] }],
+    });
+    expect(res.status).toBeLessThan(300);
+    const { labels } = await (
+      await kit.call('agent', 'GET', '/api/documents/recipes/labels')
+    ).json<KnowledgeLabelsResponse>();
+    expect(labels).toEqual([{ id: 'lbl_veg', name: 'Vegan', colour: 'green', pages: 1 }]);
   });
 });
