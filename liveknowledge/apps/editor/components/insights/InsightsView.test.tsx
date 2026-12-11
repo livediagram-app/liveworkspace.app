@@ -55,8 +55,16 @@ const toast = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));
+// The part of the page (a thread, the approval pill) is looked for on a timer for 4 s; it is tested on its own
+// (go-to-page-part.test.ts), so here it only records what was asked for, and no timer outlives the test.
+const pagePart = vi.hoisted(() => ({ whenPagePart: vi.fn() }));
+vi.mock('@/lib/knowledge/go-to-page-part', async (actual) => ({
+  ...(await actual<typeof import('@/lib/knowledge/go-to-page-part')>()),
+  ...pagePart,
+}));
 
 import { ContextBudgetError } from '@/lib/api/knowledge';
+import { APPROVAL_PILL_SELECTOR, pageThreadSelector } from '@/lib/knowledge/go-to-page-part';
 import { track } from '@/lib/telemetry';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
 import { closeAiSettings, useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
@@ -569,6 +577,7 @@ describe.each(ROLES)('as %s', (role) => {
     expect(has(attention, 'Approve')).toBe(false);
     fireEvent.click(comment.getByRole('button', { name: 'Open the Comment' }));
     expect(vi.mocked(goToBlock).mock.calls.at(-1)!.slice(1)).toEqual(['p1', '']);
+    expect(pagePart.whenPagePart.mock.calls.at(-1)![0]).toBe(pageThreadSelector('t1'));
     // Pages showed; back at Needs Attention for the approval.
     go('attention');
     fireEvent.click(
@@ -578,6 +587,7 @@ describe.each(ROLES)('as %s', (role) => {
       ),
     );
     expect(vi.mocked(goToBlock).mock.calls.at(-1)!.slice(1)).toEqual(['p2', '']);
+    expect(pagePart.whenPagePart.mock.calls.at(-1)![0]).toBe(APPROVAL_PILL_SELECTOR);
     go('agents');
     // Two agents of one name from two people: two cards, each naming its own person.
     const people = [...document.querySelectorAll<HTMLElement>('[data-agent="Claude Code"]')].map(
