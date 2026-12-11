@@ -43,6 +43,8 @@ const PLACEHOLDER: Record<string, string> = {
   todo: 'To-do',
 };
 const FIRST_BODY_PLACEHOLDER = 'Start writing, or press / for blocks';
+// A card's slash menu holds text blocks only (docs/specs/007-editor/flashcards.md "A card"), so it says so.
+export const CARD_FIRST_BODY_PLACEHOLDER = 'Write what to say, or press / for headings and lists';
 
 const HEADING_STYLES = new Set(['title', 'h1', 'h2', 'h3']);
 
@@ -76,7 +78,7 @@ export function emptyNameDecorations(doc: PMNode, editable: boolean): Decoration
   return decos;
 }
 
-function decorations(state: EditorState, editable: boolean): DecorationSet {
+function decorations(state: EditorState, editable: boolean, card = false): DecorationSet {
   const decos: Decoration[] = [];
   const blocks: {
     id: string;
@@ -128,7 +130,9 @@ function decorations(state: EditorState, editable: boolean): DecorationSet {
       const text =
         PLACEHOLDER[style] ??
         (isFirstBody && state.doc.childCount <= 3
-          ? FIRST_BODY_PLACEHOLDER
+          ? card
+            ? CARD_FIRST_BODY_PLACEHOLDER
+            : FIRST_BODY_PLACEHOLDER
           : offset === caretBlock
             ? 'Type / for blocks'
             : null);
@@ -183,10 +187,14 @@ const decorationsKey = new PluginKey<DecorationsState>('article-decorations');
  *  the whole article, so they are kept in plugin state and only moved with the text by a change that keeps the
  *  article's shape (docs/specs/008-canvas/canvas-performance.md): working them out on every key and caret move cost
  *  about 2 ms a key on a 50-page article. */
-export function decorationsPlugin(isEditable: () => boolean): Plugin<DecorationsState> {
+export function decorationsPlugin(
+  isEditable: () => boolean,
+  // A flashcard's writing: its first paragraph invites what to say (flashcards.md "A card").
+  isCard: () => boolean = () => false,
+): Plugin<DecorationsState> {
   const fresh = (state: EditorState): DecorationsState => {
     const editable = isEditable();
-    const set = decorations(state, editable);
+    const set = decorations(state, editable, isCard());
     return { set, editable, caretEmpty: caretEmptyBlock(state), count: set.find().length };
   };
   return new Plugin<DecorationsState>({
@@ -208,7 +216,9 @@ export function decorationsPlugin(isEditable: () => boolean): Plugin<Decorations
       decorations(state) {
         const kept = decorationsKey.getState(state);
         // Editable changed with no transaction since: worked out for this draw, kept by the next transaction.
-        return kept && kept.editable === isEditable() ? kept.set : decorations(state, isEditable());
+        return kept && kept.editable === isEditable()
+          ? kept.set
+          : decorations(state, isEditable(), isCard());
       },
     },
   });
@@ -225,8 +235,12 @@ export function todoTogglePlugin(isEditable: () => boolean): Plugin {
           if (!li || !isEditable()) return false;
           const box = li.getBoundingClientRect();
           const scale = box.width / (li as HTMLElement).offsetWidth || 1;
-          const padding = parseFloat(getComputedStyle(li).paddingLeft) * scale;
-          if (event.clientX > box.left + padding) return false;
+          // The gutter is at the item's start: its right for a right-to-left item (dir="auto").
+          const css = getComputedStyle(li);
+          const rtl = css.direction === 'rtl';
+          const padding = parseFloat(rtl ? css.paddingRight : css.paddingLeft) * scale;
+          if (rtl ? event.clientX < box.right - padding : event.clientX > box.left + padding)
+            return false;
           const pos = view.posAtDOM(li, 0) - 1;
           const node = view.state.doc.nodeAt(pos);
           if (!node || node.type !== articleSchema.nodes.list_item) return false;

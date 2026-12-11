@@ -394,7 +394,8 @@ export const ItemCard = memo(function ItemCard({
             <EllipsisTriggerButton {...menu.triggerProps} tuck label={`Menu for ${title}`} />
           )}
         </div>
-        <div className="flex min-w-0 items-center gap-x-2 [&>*]:shrink-0">
+        {/* Wraps: on a narrow card the time moves whole to the next line rather than being cut. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 [&>*]:shrink-0">
           <VisibilityBadge item={item} />
           <MadeByAiBadge item={item} />
           <ArchivedBadge item={item} />

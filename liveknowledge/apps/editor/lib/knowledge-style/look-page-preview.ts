@@ -2,7 +2,8 @@
 // never a diagram. A title, a heading, two lines, a link, a quote and a small table, set in the look's typeface and
 // coloured as the article style machinery colours a page (lib/article/article-style-vars.ts): the ink for the
 // viewer's ground, the theme's accent held legible on it, headings in the accent, a rule under them when the style
-// asks for one. Pure markup, built from constants and the catalogue: nothing a person typed reaches it.
+// asks for one. Pure markup, built from constants and the catalogue; the one thing a person typed that may reach it is
+// the title (the welcome wizard's cards name the knowledgebase), escaped and cut to the card's width.
 import {
   knowledgeArticleStyle,
   legibleOn,
@@ -18,7 +19,22 @@ import { knowledgeDarkGround, knowledgeWritingAccent } from './knowledge-accent'
 const W = 220;
 const H = 84;
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** The sample title a look's card carries when it is not given the knowledgebase's own name. */
+export const PREVIEW_TITLE = 'Team Handbook';
+// About as many of the title's letters as the card's width holds at its size; a longer name ends in an ellipsis.
+const TITLE_FITS = 24;
+
+/** The title as the card draws it: whole when it fits, else cut at a word where it can, ending in an ellipsis. */
+export function previewTitle(title: string): string {
+  const whole = [...title.trim().replace(/\s+/g, ' ')];
+  if (whole.length <= TITLE_FITS) return whole.join('');
+  const cut = whole.slice(0, TITLE_FITS - 1).join('');
+  const space = cut.lastIndexOf(' ');
+  return `${(space >= TITLE_FITS / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
 
 /** The colours a page of writing is drawn in for a style and an appearance. */
 export function previewInks(
@@ -42,6 +58,7 @@ export function previewInks(
 export function lookPagePreview(
   style: KnowledgeStyle,
   appearance: Appearance = getResolvedAppearance(),
+  title: string = PREVIEW_TITLE,
 ): { markup: string; paper: string } {
   const r = resolveArticleStyle(knowledgeArticleStyle(style));
   const c = previewInks(style, appearance);
@@ -57,7 +74,7 @@ export function lookPagePreview(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">`,
     `<rect width="${W}" height="${H}" fill="${c.paper}"/>`,
     // The title, in the ink, and the heading in the accent.
-    `<text x="12" y="20" font-family="${heading}" font-size="13" font-weight="700" letter-spacing="-0.2" fill="${c.ink}">Team Handbook</text>`,
+    `<text x="12" y="20" font-family="${heading}" font-size="13" font-weight="700" letter-spacing="-0.2" fill="${c.ink}">${esc(previewTitle(title) || PREVIEW_TITLE)}</text>`,
     `<text x="12" y="35" font-family="${heading}" font-size="9" font-weight="600" fill="${c.accent}">How We Work</text>`,
     ruled ? `<rect x="12" y="38" width="114" height="0.8" fill="${c.accent}"/>` : '',
     // Two lines, the second ending in a link.

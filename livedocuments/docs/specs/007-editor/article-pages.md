@@ -112,6 +112,10 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
 - `align`: left (default), centre, right, justify; on paragraphs and list items.
+- **Direction**: each paragraph and list item reads its direction from its own first strong letter (`dir="auto"`),
+  so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
+  default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
+  and a quote's bar move to its right. Centre, right and justify stay as chosen. Code blocks stay left to right.
 - A run of list items sits a quarter line apart, and its last item keeps a paragraph's space after it, so the
   writing after a list stands as clear of it as the writing before it (on the canvas and in Word).
 - `lang`: the language a Markdown fence names (` ```js `), its first word: 1 to 32 letters, digits or `_ + # . -`.
@@ -347,8 +351,11 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   after it stretches the selection rather than panning. Selected writing keeps the phone's Copy
   and Paste callout.
   A second finger hands the view to the pinch.
-  The writing taking the caret frames its page for writing: its text column across the screen,
-  the margins off it, so the text reads at a usable size; the view glides there as a page framed
+  The writing taking the caret frames its page for writing: its text column across the screen
+  (32 px clear each side), so the text reads at a usable size, but never the page wider than the
+  screen: where the column would push the margins past the screen's sides, the page fits the
+  screen instead, 8 px clear each side, so its title bar (Appearance) and the margin notes in its right
+  margin stay on screen; the view glides there as a page framed
   from its label does (at once under reduced motion). The panel opens as a bottom sheet as on
   any page.
 - **Framing an article page** (a press on its label, the page navigator, a new article): the
@@ -629,11 +636,12 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
 
 ## Article style
 
-Set from **Style** and **Text** in the page's title bar, beside its cog, each opening a popover
-anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts and
-Background do; **Background** sits beside them (`PageArticleButtons`, `PageBackgroundButton`). The
-cog's panel keeps only **Page** (size and orientation) and the page's actions, so the title bar
-carries what is changed often and the cog what is set once. The page toolbar's **Style** command
+Set from **Style** and **Text** in the page's title bar (`PageArticleButtons`), each opening a popover
+anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts does. There is no
+Background button: a page's background is Tab Style's **Page Design** (**Design** at the foot of Contents, or the Tab
+Style row that leads **Style**), since 2026-11-25. Page Settings (Contents' ⋯ menu) keeps only **Page** (size and
+orientation) and the page's actions, so the title bar carries what is changed often and Page Settings what is set
+once. The page toolbar's **Style** command
 opens the Style popover of the page it is on. A locked page shows none of the three. **Style** holds Looks, Accent, Headings in the
 Accent, Margins, Page Numbers and Header and Footer; **Text** holds Fonts, then Text Size, Line Spacing, Paragraph
 Spacing and Lines Under Text (under **Size and Spacing**). Every change is one edit, previewed on the page while

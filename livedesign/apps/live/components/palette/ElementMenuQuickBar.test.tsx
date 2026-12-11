@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type BoxedElement } from '@livedesign/design';
 import { publishClearStyles } from '@liveworkspace/workbench/lib/clear-styles-store';
-import { ElementMenuQuickBar, quickBarItems } from './ElementMenuQuickBar';
+import { ClearStylesRow, quickBarItems } from './ElementMenuQuickBar';
 
 // docs/specs/008-canvas/element-menu-quick-bar.md
 afterEach(() => {
@@ -87,23 +87,20 @@ describe('quickBarItems', () => {
   });
 });
 
-describe('ElementMenuQuickBar', () => {
-  // Assign Action, Add Comment, Add Link and Add Note moved to the Resources category (quickBarItems above); the bar
-  // keeps the element's own verbs and Clear Styles.
+describe('ClearStylesRow', () => {
+  // The quick bar is gone: Clear Styles is a row under Appearance, drawn only while the element takes a quick style.
   const open = (target = square()) => {
     const onClose = vi.fn();
-    render(<ElementMenuQuickBar target={target} onClose={onClose} />);
+    render(<ClearStylesRow target={target} onClose={onClose} />);
     return { onClose };
   };
 
-  it('puts Clear Styles at the right while the element takes a quick style, and runs the panel’s own', () => {
+  it('shows while the element takes a quick style, and runs the panel’s own', () => {
     const clear = vi.fn();
     const { onClose } = open();
-    expect(screen.queryByRole('button', { name: 'Clear Styles' })).toBeNull();
+    expect(screen.queryByText('Clear Styles')).toBeNull();
     act(() => publishClearStyles({ targetIds: new Set(['sq']), clear }));
-    const buttons = screen.getAllByRole('button');
-    expect(buttons.at(-1)!.getAttribute('aria-label')).toBe('Clear Styles');
-    fireEvent.click(buttons.at(-1)!);
+    fireEvent.click(screen.getByText('Clear Styles'));
     expect(clear).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -111,6 +108,6 @@ describe('ElementMenuQuickBar', () => {
   it('draws nothing for an element the quick style is not on', () => {
     open();
     act(() => publishClearStyles({ targetIds: new Set(['other']), clear: vi.fn() }));
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByText('Clear Styles')).toBeNull();
   });
 });

@@ -90,19 +90,16 @@ export function TextImportPanel({
         {/* The left slot carries the format's note. */}
         <div className="min-w-0">{note}</div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="none"
-            onClick={() => void run(onImportFile)}
-            busy={busy}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition enabled:hover:border-brand-300 enabled:hover:bg-brand-50/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:enabled:hover:border-brand-500/60"
-          >
+          {/* The same size as Import beside it, so the pair sits on one line and one height. */}
+          <Button variant="secondary" size="md" onClick={() => void run(onImportFile)} busy={busy}>
             Import File
           </Button>
           <Button
             variant="primary"
             size="md"
-            // Wide enough for "Importing…", so the label swap moves nothing.
-            className="min-w-[7.5rem]"
+            // Wide enough for "Importing…", so the label swap moves nothing; a clear border so it stands as tall as
+            // Import File's outline beside it.
+            className="min-w-[7.5rem] border border-transparent"
             onClick={() => void run(() => onImportText(text))}
             disabled={text.trim().length === 0}
             busy={busy}

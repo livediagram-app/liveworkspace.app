@@ -27,6 +27,12 @@ const ESCAPES: Readonly<Record<string, string>> = {
 };
 
 /** Text made safe for HTML, in an element or an attribute. */
+/** Every run with words in it is italic (and there is one): a standfirst, not the writing's opening paragraph. */
+export function whollyItalic(runs: readonly { text: string; i?: boolean | undefined }[]): boolean {
+  const worded = runs.filter((r) => r.text.trim() !== '');
+  return worded.length > 0 && worded.every((r) => r.i === true);
+}
+
 export function escapeHtml(text: string): string {
   let out = '';
   for (const c of text) out += ESCAPES[c] ?? c;
@@ -158,7 +164,10 @@ export function publishedWriting(
         } else if (b.style === 'quote') html += `<blockquote><p>${inner}</p></blockquote>`;
         else if (b.style === 'subtitle') html += `<p class="lead"${alignOf(b.align)}>${inner}</p>`;
         else if (b.style === 'title') html += `<h2${alignOf(b.align)}>${inner}</h2>`;
-        else html += `<p${alignOf(b.align)}>${inner}</p>`;
+        // A wholly italic paragraph (a page's one-line standfirst) is marked, so the large initial skips it
+        // (publishing.md "A page").
+        else
+          html += `<p${whollyItalic(b.runs) ? ' class="standfirst"' : ''}${alignOf(b.align)}>${inner}</p>`;
         break;
       }
       case 'list': {

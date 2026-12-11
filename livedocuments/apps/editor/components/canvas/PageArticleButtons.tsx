@@ -2,7 +2,7 @@
 
 // An article page's Style and Text beside its cog (docs/specs/007-editor/article-pages.md "Beside the cog"): the
 // page panel's two article tabs, each in a popover anchored to its button, as an infographic or slide page's
-// Layouts and Background open theirs. The writing's whole article takes a pick; hovers preview on it. Style is
+// Layouts opens its own. The writing's whole article takes a pick; hovers preview on it. Style is
 // the page's one Style: its popover leads with Tab Style (TabStyleRow), the whole tab's look, so an article page
 // never shows two Style buttons (docs/specs/011-theme/canvas-and-theme-dialog.md "Opening it").
 import { useState, type ReactNode } from 'react';

@@ -2,7 +2,7 @@
 // as a pure function of the theme's accent. The rules are written `html:root` and `html.dark`,
 // one element-type step more specific than the dark palette's `.dark` tokens
 // (docs/specs/004-interface-design/color-scheme.md), so the tint wins by selector, not by load order.
-import { isLightColor, shade, tint } from '@liveworkspace/element-model/colour-math';
+import { contrastRatio, isLightColor, shade, tint } from '@liveworkspace/element-model/colour-math';
 import { mixHex } from '@liveworkspace/model-core/color-wash';
 
 const BRAND_STOPS = [
@@ -26,8 +26,11 @@ const DARK_SURFACE_STOPS = ['600', '700', '800', '900', '950'] as const;
 // Spin a single theme accent into an 11-stop brand ramp anchored at 600. A pale
 // accent (dark-theme strokes are light) is darkened first so white-on-600 keeps
 // contrast.
-function brandScale(accent: string): Record<(typeof BRAND_STOPS)[number], string> {
-  const base = isLightColor(accent) ? shade(accent, 0.4) : accent;
+function brandBase(accent: string): string {
+  return isLightColor(accent) ? shade(accent, 0.4) : accent;
+}
+
+function brandScale(base: string): Record<(typeof BRAND_STOPS)[number], string> {
   return {
     '50': tint(base, 0.92),
     '100': tint(base, 0.84),
@@ -57,10 +60,35 @@ function darkSurfaceScale(accent: string): Record<(typeof DARK_SURFACE_STOPS)[nu
   };
 }
 
+// A dark-mode brand's 700 (a primary button's fill) against the dark panels it sits on (their 900). Every ordinary
+// accent stands about 2.4:1 to 2.7:1 off them; a near-black one (a mono theme's) about 1:1, so its buttons vanish. Under
+// DARK_BRAND_LIFT_BELOW the accent is lifted toward white, in small steps, until it stands DARK_BRAND_LIFT_TO off them,
+// as an ordinary accent does.
+export const DARK_BRAND_LIFT_BELOW = 2;
+export const DARK_BRAND_LIFT_TO = 2.5;
+const DARK_LIFT_STEP = 0.05;
+
+// Dark mode's brand base for a near-black accent, or null when the accent's own stands off the dark panels.
+function darkBrandBase(base: string, panel: string): string | null {
+  const standing = (b: string) => contrastRatio(shade(b, 0.18), panel);
+  if (standing(base) >= DARK_BRAND_LIFT_BELOW) return null;
+  for (let t = DARK_LIFT_STEP; t < 1; t += DARK_LIFT_STEP) {
+    const lifted = tint(base, t);
+    if (standing(lifted) >= DARK_BRAND_LIFT_TO) return lifted;
+  }
+  return tint(base, 0.5);
+}
+
 export function editorAccentCss(accent: string): string {
-  const brand = brandScale(accent);
+  const base = brandBase(accent);
+  const brand = brandScale(base);
   const dark = darkSurfaceScale(accent);
   const brandVars = BRAND_STOPS.map((s) => `--color-brand-${s}:${brand[s]};`).join('');
   const slateVars = DARK_SURFACE_STOPS.map((s) => `--color-slate-${s}:${dark[s]};`).join('');
-  return `html:root{${brandVars}}html.dark{${slateVars}}`;
+  const lifted = darkBrandBase(base, dark['900']);
+  const darkBrand = lifted ? brandScale(lifted) : null;
+  const darkBrandVars = darkBrand
+    ? BRAND_STOPS.map((s) => `--color-brand-${s}:${darkBrand[s]};`).join('')
+    : '';
+  return `html:root{${brandVars}}html.dark{${slateVars}${darkBrandVars}}`;
 }

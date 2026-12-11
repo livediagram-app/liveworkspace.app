@@ -202,11 +202,11 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
     !locked &&
     !page.flow &&
     (page.kind === 'slide' || pageKindOf(page) === 'infographic');
-  // An infographic or slide page's Tidy, left of its Background, shown only while it would
+  // An infographic or slide page's Tidy, after its Layouts, shown only while it would
   // change something.
   const tidyButton = pageButtons && tidy;
-  // An article page's Style, Text and Background sit beside its cog (PageArticleButtons); a locked page
-  // offers none.
+  // An article page's (and a flashcard's) Style and Text (PageArticleButtons); a locked page offers neither. Its
+  // background is Tab Style's Page Design (pages-mode.md "Design at the foot").
   const articleButtons = editable && !locked && !!page.flow && hasArticle;
   // Notes, first, once the deck has a slide of the page (PageNotesButton), on a phone too,
   // so note cards can be written anywhere (docs/specs/012-collaboration/speaker-note-cards.md

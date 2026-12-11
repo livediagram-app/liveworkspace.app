@@ -10,6 +10,7 @@ import {
   SEARCH_DEBOUNCE_MS,
   createSearchRunner,
   markedParts,
+  snippetUnderHeading,
   searchFailureText,
   searchLoadedPages,
   SearchTooLongError,
@@ -352,5 +353,25 @@ describe('the doors', () => {
     expect(isSearchChord(key({}))).toBe(false);
     expect(isSearchChord(key({ metaKey: true, shiftKey: true }))).toBe(false);
     expect(isSearchChord(key({ metaKey: true, key: 'j' }))).toBe(false);
+  });
+});
+
+// search-and-ask.md "Search": the breadcrumb names a passage's heading, so its lines start after it.
+describe('a passage snippet under its heading', () => {
+  const S = '\u0002';
+  const E = '\u0003';
+  it('drops the heading the place already names', () => {
+    expect(snippetUnderHeading('Naming Names say what a thing is.', 'Naming')).toBe(
+      'Names say what a thing is.',
+    );
+    expect(snippetUnderHeading(`${S}Naming${E} Names say`, 'Naming')).toBe('Names say');
+  });
+
+  it('keeps a mark open past the heading, and leaves anything else alone', () => {
+    expect(snippetUnderHeading(`${S}Naming Names${E} say`, 'Naming')).toBe(`${S}Names${E} say`);
+    expect(snippetUnderHeading('…the Naming rules', 'Naming')).toBe('…the Naming rules');
+    expect(snippetUnderHeading('Namings matter', 'Naming')).toBe('Namings matter');
+    expect(snippetUnderHeading(`${S}Naming${E}`, 'Naming')).toBe('');
+    expect(snippetUnderHeading('Naming things', undefined)).toBe('Naming things');
   });
 });

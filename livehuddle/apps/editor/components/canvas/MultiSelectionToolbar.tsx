@@ -84,7 +84,7 @@ export function MultiSelectionToolbar({
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
-      <HoverCard title="Duplicate" description="Duplicate the selection, arrows included.">
+      <HoverCard title="Duplicate" description="Duplicate the selection.">
         <button
           type="button"
           onClick={onDuplicate}

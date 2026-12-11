@@ -42,11 +42,11 @@ function cutName(raw: string, max: number): string {
   return `${body.trimEnd()}…`;
 }
 
-// What a copy is called until its person renames it: the name and " (copy)", the name cut so the whole
-// fits NAME_MAX_LENGTH and the suffix is never the part that is lost.
+// What a copy is called until its person renames it: the name and " (copy)" (a duplicated tab's " copy"), the name
+// cut so the whole fits NAME_MAX_LENGTH and the suffix is never the part that is lost.
 const COPY_SUFFIX = ' (copy)';
-export function copyName(name: string): string {
-  return `${cutName(name, NAME_MAX_LENGTH - COPY_SUFFIX.length)}${COPY_SUFFIX}`;
+export function copyName(name: string, suffix: string = COPY_SUFFIX): string {
+  return `${cutName(name, NAME_MAX_LENGTH - [...suffix].length)}${suffix}`;
 }
 
 // A letter or a number in any script (Latin, Cyrillic, Arabic, Hebrew, CJK, an astral letter), one code point.

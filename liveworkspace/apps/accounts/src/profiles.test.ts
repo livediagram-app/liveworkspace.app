@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import {
   checkProfilePatch,
   deleteProfile,
+  clearGuestProfileName,
   mergeGuestProfile,
   readOwnProfile,
   readProfileColour,
@@ -336,6 +337,24 @@ describe('a guest signing in', () => {
     });
     expect(await readProfiles(db, [GUEST])).toEqual([]);
     expect(sql.prepare('SELECT count(*) AS n FROM guest_seen').get()).toEqual({ n: 0 });
+  });
+
+  it("gives the account its own name back once it is named, keeping the guest's colour", async () => {
+    addUser(sql, { id: 'user_nameless', email: 'n@example.com', name: '' });
+    await write(GUEST, { name: 'Nimble Robin', color: '#22c55e' });
+    await mergeGuestProfile(db, GUEST, 'user_nameless');
+    expect((await readProfiles(db, ['user_nameless']))[0]).toMatchObject({ name: 'Nimble Robin' });
+    sql.prepare(`UPDATE "user" SET name = 'Avery Planner' WHERE id = 'user_nameless'`).run();
+    await clearGuestProfileName(db, 'user_nameless', 6000);
+    expect((await readProfiles(db, ['user_nameless']))[0]).toMatchObject({
+      name: 'Avery Planner',
+      color: '#22c55e',
+    });
+    // No row: nothing to clear.
+    await clearGuestProfileName(db, 'user_ada');
+    expect(await readProfiles(db, ['user_ada'])).toMatchObject([
+      { name: 'Ada Lovelace', createdAt: null },
+    ]);
   });
 
   it("keeps the account's colour, and takes the guest's name when the account has none", async () => {

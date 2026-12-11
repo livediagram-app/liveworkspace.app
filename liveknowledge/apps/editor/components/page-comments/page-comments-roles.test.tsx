@@ -5,7 +5,7 @@
 // is apps/api/src/routes/knowledge-thread-routes.test.ts.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { PageThread } from '@liveknowledge/api-schema';
+import type { PageThread, PageThreadChange } from '@liveknowledge/api-schema';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import { PageCommentsView } from './PageComments';
 
@@ -55,7 +55,7 @@ const LEVELS = {
 function draw(
   who: keyof typeof LEVELS,
   threads: readonly PageThread[],
-  change = vi.fn(async () => true),
+  change = vi.fn(async (_change: PageThreadChange) => true),
 ) {
   const canWrite = resolveEditorCapabilities(LEVELS[who]).takePart;
   const view = render(
@@ -90,6 +90,25 @@ describe('the comments at a page’s foot, by role', () => {
         expect(change).toHaveBeenCalledWith({ op: 'reply', thread: 't1', text: 'Agreed' }),
       );
     });
+
+  it('posts a reply typed but not sent before resolving, and keeps the thread open if it cannot post', async () => {
+    const { change, unmount } = draw('editor', [OPEN]);
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: ' Done, closing. ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }));
+    await waitFor(() => expect(change).toHaveBeenCalledTimes(2));
+    expect(change.mock.calls).toEqual([
+      [{ op: 'reply', thread: 't1', text: 'Done, closing.' }],
+      [{ op: 'resolve', thread: 't1' }],
+    ]);
+    unmount();
+    const refused = vi.fn(async (c: PageThreadChange) => c.op !== 'reply');
+    draw('editor', [OPEN], refused);
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Not sent' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }));
+    await waitFor(() => expect(refused).toHaveBeenCalledTimes(1));
+    expect(refused).not.toHaveBeenCalledWith({ op: 'resolve', thread: 't1' });
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Reply').value).toBe('Not sent');
+  });
 
   it('offers Edit and Delete on one’s own comment only, and asks before deleting', async () => {
     const { change } = draw('participant', [OPEN]);

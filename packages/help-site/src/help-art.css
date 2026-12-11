@@ -15,7 +15,8 @@
  * A `dark:` class inside the art may only name a token this file leaves alone (slate-950, brand-800
  * and up, and every hue from 300 up); a retargeted token under `dark:` would be retargeted again.
  * To reach an original elsewhere, name its capture: `dark:fill-(--help-art-slate-800)`. Inside a
- * `help-art-as-drawn` group every token is the original again. */
+ * `help-art-as-drawn` group every token is the original again. Brand-800 ink on a pale brand well (a chip's words)
+ * would sit dark on the dark well, so it names the light capture: `fill-brand-800 dark:fill-(--help-art-brand-200)`. */
 
 .dark {
   --help-art-white: var(--color-white);

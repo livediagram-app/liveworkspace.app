@@ -789,6 +789,7 @@
     "./lib/toast-name": "./src/lib/toast-name.ts",
     "./lib/link-tab-failure": "./src/lib/link-tab-failure.ts",
     "./lib/toolbar-search-request": "./src/lib/toolbar-search-request.ts",
+    "./lib/tray-clearance": "./src/lib/tray-clearance.ts",
     "./lib/typing-target": "./src/lib/typing-target.ts",
     "./lib/ui-scale": "./src/lib/ui-scale.ts",
     "./lib/ui-scale-preview": "./src/lib/ui-scale-preview.ts",

@@ -44,8 +44,10 @@ From the top:
   acts does, so the new mode shows). The menu card
   publishes it while on a phone (`usePhoneAppsSection`); an app with none shows no section, and nor does a viewer who
   may not switch (a Participant, a Viewer, a locked tab).
-- **A grid of tiles**, three to a row, each 84 px tall with its glyph over its name. In this order, and **only where the
-  app and the viewer's role offer the action today** (no dead tiles):
+- **A grid of tiles**, three to a row, each 84 px tall with its glyph over its name. A first row of fewer than three
+  shares the width between its tiles, so two tiles never leave an empty third cell (and a later row keeps the first
+  row's columns). In this order, and **only where the app and the viewer's role offer the action today** (no dead
+  tiles):
 
   | Tile        | Shown when                                                                       | Does                                                                                                                        |
   | ----------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -57,9 +59,12 @@ From the top:
   | Make a Copy | The corner card would show Copy (a visitor)                                      | Duplicates the item into the viewer's own files                                                                             |
   | Inbox       | A signed-in account, in an app with an Inbox (not livehuddle)                    | Goes to the Explorer's Inbox page; a red count while it has unread items                                                    |
 
-- **The item's own actions.** What an app adds to its corner card beyond these (the approval's badge, livedesign's
-  Prototype, liveplanner's Preview and Share Form while a form tab is open, which then stand in for Share, livehuddle's
-  call-about-an-item card) show in a row under the grid with their names, as on a desktop.
+- **The item's own actions are tiles too.** What an app adds to its corner card beyond these (the approval's badge,
+  livedesign's Prototype, liveplanner's Preview and Share Form while a form tab is open, which then stand in for Share,
+  livehuddle's call-about-an-item card) follow the tiles in the same grid, each drawn as a tile: its glyph (24 px) over
+  its name, 84 px tall, keeping its own tone (the approval's tint and ring). So livedesign's wireframe tab reads
+  Explorer, Share, Prototype as one full row, where Prototype used to be a small text button under two tiles and an
+  empty cell. Pressing one closes the drawer, as any tile that acts does (owner's design call delegated, 2026-12-11; the options are in the round 12 design log).
 - **A divider, then the Account row**: the account's picture (or initials) in its own colour, **Account**, and
   **Settings, theme and sign out** under it. It opens what the account control's Account item opens (Settings on its
   Account category, where Sign Out lives). Signed out it is **Sign In**, which returns here after. While the session

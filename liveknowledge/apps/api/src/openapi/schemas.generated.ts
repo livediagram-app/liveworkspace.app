@@ -7456,7 +7456,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeRecentPage": {
     "additionalProperties": false,
+    "description": "`icon` is the page's icon as one plain key (`e:🚀`, `i:rocket`, pageIconKey), absent for a page with none.",
     "properties": {
+      "icon": {
+        "type": "string"
+      },
       "tab": {
         "type": "string"
       },

@@ -193,6 +193,9 @@ column, no cap. The header runs edge to edge with the page under it, the sidebar
 left edge under the header's logo, and the pane takes everything to its right. Before, the whole page sat in a
 centred 80rem (1280 px) column, so a 2560 px monitor showed it in half the screen with the sidebar floating mid-page.
 One rule in one place (`ui/classes.ts`'s `EXPLORER_MAIN`, which the skeleton shares so nothing jumps).
+The page keeps the scrollbar's gutter whether a view scrolls or not (`scrollbar-gutter: stable` on the Explorer's
+page, the site's `app/explorer/explorer.css`), so moving from a long view (Home, Usage) to a short one (Inbox, an
+empty folder) never slides the header, the search and the bottom bar sideways where scrollbars take room.
 
 The pane is a size container, and what is in it follows the pane's width, not the window's (the sidebar takes its
 share):
@@ -201,6 +204,9 @@ share):
   below 40rem (a phone, a small window), three from 40rem, four from 64rem, five from 84rem and six from 104rem. So a
   1280 px window shows three, 1440 px four, 1680 and 1920 px five, and 2560 px six. A card's picture keeps its height,
   so a wider card shows more of its picture's letterbox, never a taller card.
+  Under the name, a card's badges (Private, Shared, Made by AI, its folder) and its time sit on one line while they
+  fit; on a narrow card (two across on a phone) the time moves whole to the next line rather than being cut ("20 SECS
+  A…").
 - **The Assets tab's tiles** (Images, Shapes and a space's Library items) do the same on their own steps:
   the Gallery from two to six across, shapes and items from two to eight.
 - **Home** is one column below 60rem, and from there Continue and Pinned over the main and side columns, the main
@@ -517,7 +523,9 @@ side column is hidden), slides in, and is announced. Done saves it with the rest
 
 A panel with nothing in it is never a bare line of text: it draws a small purpose-made picture (inline SVG in the brand
 palette, its own in light and dark, `home/DashEmpty.tsx`), a short headline, one line of help and, where one helps,
-an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level.
+an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level. In
+a panel much taller than it needs (an empty Recent beside a long side column), it centres in the panel's first 24rem,
+not its whole height, so it shows where the panel starts rather than half a screen down an empty box.
 
 | Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
 | --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
@@ -606,6 +614,10 @@ container), never the window's, so it is composed on a wide screen rather than s
   right Popular Templates, four across over two rows. A template's picture keeps the card's proportions (2:1) as
   the card widens, so the drawing grows with it rather than sitting small in a wide band.
 - The sections are written in reading order at every width; only the grid places them.
+- **In no app** (liveworkspace.app's own Home) Start Blank takes one blank from each app, none whose name two apps
+  share, and Popular Templates takes the apps' popular starts in turn, eight in all, skipping one whose name an
+  earlier card already shows (livedocuments' and liveknowledge's Project Brief): the cards don't say which app they
+  open in, so two of one name would read as the same template.
 
 #### Nothing on Home
 
@@ -1556,7 +1568,10 @@ are as on every view.
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
   keyboard in Invite by Email) and the ⋯ menu. On a phone the buttons fill the width under the name and the discs
-  are left out.
+  are left out; with no button to show (a member, the team's link off), the ⋯ menu stays at the right of the name
+  rather than alone on a line under it.
+- **The open tab stays in view**: on a phone the tabs scroll sideways, and the open one is scrolled fully into view
+  when it opens and again when the counts land (their badges widen the tabs; People was left cut at the edge).
 - **Tabs**, in this order: Dashboard, Files (how many items and folders its root lists, once the list is loaded whole, so a
   library of folders alone never reads 0; owner, Work Tracker 1504), Assets, Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.

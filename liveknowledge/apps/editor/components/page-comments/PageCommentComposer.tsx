@@ -42,6 +42,8 @@ type PageCommentComposerProps = {
   label?: string;
   /** Inside a thread: a soft filled line, no card of its own, a smaller disc. */
   inline?: boolean;
+  /** Told the field's words as they change, so the thread's Resolve can post a reply typed but not sent. */
+  onDraft?: (text: string) => void;
 };
 
 export function PageCommentComposer({
@@ -54,6 +56,7 @@ export function PageCommentComposer({
   me,
   label,
   inline = false,
+  onDraft,
 }: PageCommentComposerProps) {
   const modifier = modifierName(typeof navigator === 'undefined' ? undefined : navigator.platform);
   const [draft, setDraft] = useState(initial);
@@ -67,7 +70,10 @@ export function PageCommentComposer({
     if (!ready) return;
     setBusy(true);
     try {
-      if (await onSubmit(words)) setDraft('');
+      if (await onSubmit(words)) {
+        setDraft('');
+        onDraft?.('');
+      }
     } finally {
       setBusy(false);
     }
@@ -116,7 +122,10 @@ export function PageCommentComposer({
           autoFocus={autoFocus}
           aria-label={label ?? placeholder.replace(/\.+$|…$/, '')}
           placeholder={placeholder}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            onDraft?.(e.target.value);
+          }}
           onKeyDown={(e) => {
             if (isComposingKey(e)) {
               e.stopPropagation();

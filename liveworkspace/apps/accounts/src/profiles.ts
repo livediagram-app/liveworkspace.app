@@ -345,6 +345,22 @@ function upsertStatement(
     );
 }
 
+// An account taking its first name (the sign-in page's name step, accounts.md "Profiles"): a display name its
+// profile took from a guest while it had none gives way, so the account shows the name its person typed. A row with
+// no name, or none at all, is left as it is.
+export async function clearGuestProfileName(
+  db: D1Database,
+  userId: string,
+  now = Date.now(),
+): Promise<void> {
+  await db
+    .prepare(
+      'UPDATE profile SET name = NULL, updated_at = ?2 WHERE owner_id = ?1 AND name IS NOT NULL',
+    )
+    .bind(userId, now)
+    .run();
+}
+
 // Closing an account takes its profile with it.
 export async function deleteProfile(db: D1Database, owner: string): Promise<void> {
   await db.prepare('DELETE FROM profile WHERE owner_id = ?').bind(owner).run();

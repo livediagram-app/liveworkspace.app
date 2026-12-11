@@ -25,6 +25,7 @@ import { track } from '@/lib/telemetry';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { usePlanImageExport } from './usePlanImageExport';
 import { WholePlanExportPanel } from './WholePlanExportPanel';
+import { CSV_BOM } from '../sheets/sheet-csv';
 import type { ExportFormatKey } from '@liveplanner/plan-art';
 
 // Telemetry (docs/specs/017-telemetry/telemetry.md): map the internal format key to the public label
@@ -347,7 +348,9 @@ export function ExportTabDialog({
           downloadLabel={TEXT_PANELS[active].downloadLabel}
           onDownload={(text) => {
             const cfg = TEXT_PANELS[active];
-            downloadBlob(new Blob([text], { type: cfg.mime }), `${baseName}.${cfg.ext}`);
+            // A CSV file leads with a byte order mark, so Excel reads it as UTF-8 (export-fidelity.md "CSV files").
+            const body = cfg.mime === 'text/csv' ? `${CSV_BOM}${text}` : text;
+            downloadBlob(new Blob([body], { type: cfg.mime }), `${baseName}.${cfg.ext}`);
             trackTextExport(active, tab);
           }}
           onCopied={() => trackTextExport(active, tab)}

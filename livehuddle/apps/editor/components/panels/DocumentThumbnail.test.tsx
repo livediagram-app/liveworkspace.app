@@ -138,7 +138,9 @@ describe('DocumentThumbnail', () => {
     render(thumb(1));
     await act(async () => pending[0]!(null));
     expect(loader()).toBeNull();
-    expect(document.body.textContent).toContain('Nothing drawn yet');
+    // A Space's plan still to build, never livediagram's diagram sketch.
+    expect(document.body.textContent).toContain('Nothing built yet');
+    expect(document.querySelector('[data-testid="blank-space-plan"]')).not.toBeNull();
   });
 
   it('paints a remount straight from the cache without refetching', async () => {

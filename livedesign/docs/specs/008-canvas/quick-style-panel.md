@@ -70,13 +70,18 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   whether or not it shows now: Zoom to Fit, a page framed on screen (a press in Contents, a page's label,
   landing) and the view's settle after a pan, zoom or press. Each frames the page centred as ever, then
   moves it right only as far as it would otherwise reach into the lane, to 12 px clear of it: on a wide
-  window a few pixels, on a narrow one (1024 px) just the overlap. So a selection appearing or going
+  window a few pixels, on a narrow one (1024 px) just the overlap. A page too wide for that, which moved
+  clear would run off the canvas's right side (a landscape photo page beside Contents, a size Make Sizes
+  just made), is instead fitted to the room right of the lane: smaller, 12 px clear of the lane, with the
+  fit's margin at the right, so its far side and its title bar stay on screen. So a selection appearing or going
   never moves the page, and the page, its title bar and the selection's toolbar sit beside the sidebar,
   not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
   Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
   frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
   Landing on a tab frames the page again as that chrome loads in around it (the Toolbar strip, Contents,
-  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane.
+  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane. A frame the
+  chrome itself makes meanwhile (Contents docking frames the page beside it) keeps following, from the page it
+  framed: a Participant's strip loads after Contents docks, and the page had landed with its title under the strip.
 - **The selection's toolbar keeps right of it** down its whole column, 8 px clear, however short the
   sidebar is drawn.
 - **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
@@ -91,8 +96,8 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   appears. A row appearing or going with the selection takes its place at once.
 - **Light and dark.** It wears the panels' card in both appearances and follows the panel opacity
   preference (faded at rest, opaque while hovered or focused).
-- **No Clear Styles button.** Clear Styles stays in the element's right-click menu (its quick bar
-  and Colours category).
+- **No Clear Styles button.** Clear Styles stays in the element's right-click menu (its Clear Styles
+  row under Appearance, and the Colours category).
 - **On a phone, in Appearance.** A phone's title bar has no room for a row of small controls, so there is no bar:
   the rows join the page's **Appearance** sheet instead ([Pages mode](../007-editor/pages-mode.md) "On a phone,
   fewer buttons"), under a hairline and a **Selected Element** heading after the page's own rows (a page with no
@@ -342,8 +347,8 @@ element of the same kind you draw.
 
 ## Clear Styles
 
-Not on the bar: it lives in the element's right-click menu (its quick bar,
-[Element menu quick bar](element-menu-quick-bar.md)). It resets the selected elements' quick-style
+Not on the bar: it lives in the element's right-click menu (a row under Appearance,
+[Element menu](element-menu-quick-bar.md)). It resets the selected elements' quick-style
 fields to the tab theme's default (stroke, background and label colour, width, style, text
 alignment, icon alignment; on an arrow its stroke colour, width, style and flow; on a text element
 its text colour; any stock colour stored by name, too) **and** forgets the memory of every kind it

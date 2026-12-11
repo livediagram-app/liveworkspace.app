@@ -154,13 +154,16 @@ Every category in the catalogue for the scope appears in exactly one section (Co
 half), so a new category cannot be left off a home without a test failing, and a test checks every Popular chip and
 every Start Here step names a real article. Each app's popular chips and steps:
 
-| App           | Popular chips                                                                           | Start Here steps                                                                 |
-| ------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| livediagram   | Your first diagram, Sharing, Keyboard shortcuts, Templates, Exporting, Editor modes     | the first four Getting Started guides                                            |
-| liveplanner   | Your First Plan, Sharing Your Plan, Keyboard Shortcuts, Templates, Exporting, Plan Mode | Your First Plan, Boards, Sheets, Sharing Your Plan                               |
-| livedocuments | Your first document, Sharing, Keyboard shortcuts, Templates, Exporting, Slide pages     | Your First Document, Working with Pages, Writing Articles, Sharing Your Document |
-| livedesign    | Your first design, Sharing, Keyboard shortcuts, Templates, Exporting, Logo pages        | Your First Design, Logo Pages, Layers, Sharing Your Design                       |
-| livehuddle    | Your first Space, Sharing, Keyboard shortcuts, Templates, Exporting, Avatar mode        | the first four Getting Started guides                                            |
+| App           | Popular chips                                                                                  | Start Here steps                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| livediagram   | Your First Diagram, Sharing, Keyboard Shortcuts, Templates, Exporting, Editor Modes            | the first four Getting Started guides                                            |
+| liveplanner   | Your First Plan, Boards, Sheets, Sharing, Keyboard Shortcuts, Exporting                        | Your First Plan, Boards, Sheets, Sharing Your Plan                               |
+| livedocuments | Your First Document, Sharing, Keyboard Shortcuts, Templates, Exporting, Slide Pages            | Your First Document, Working with Pages, Writing Articles, Sharing Your Document |
+| livedesign    | Your First Design, Sharing, Keyboard Shortcuts, Templates, Exporting, Logo Pages               | Your First Design, Logo Pages, Layers, Sharing Your Design                       |
+| livehuddle    | Your First Space, Sharing, Keyboard Shortcuts, Templates, Exporting, Avatar Mode               | the first four Getting Started guides                                            |
+| liveknowledge | Your First Knowledgebase, The Page Tree, Verifying a Page, Ask, Connecting an Agent, Importing | (its own steps, `editions/liveknowledge/lib/home-sections.ts`)                   |
+
+Every chip is in Title Case, as the All Apps chips and the Start Here steps beside them are.
 
 livedocuments' Editor Guides are Pages, Canvas, Palette, Selection Modes, Tabs, Collaboration, Explorer, User
 Interface and Tools Panel; liveplanner's lead with Plan.
@@ -205,6 +208,10 @@ nothing moves after the page appears. Below the article, before the helpful vote
 and next** links: the articles beside it in its own reading order, which is the catalogue order of its siblings (the
 sub-articles of the same parent, or a category's top-level articles) within the scope. The first article has no
 previous link and the last no next link. A closing **Still need help?** card links Troubleshooting and Contact.
+Below `lg` the sidebar is a **Contents and guides** button under the reading time, opening the sidebar as a modal
+sheet from the right ("Article Navigation"): it takes the focus and keeps Tab inside, closes on Escape, its ×, the
+backdrop, or following any of its links (a section's link lands on the section, not under the sheet), and gives the
+focus back to the button.
 Sub-articles nest under their parent's folder, and a landing's slug never equals its category's slug (`the-canvas`,
 `the-explorer`, `using-tabs`), which would break the breadcrumb's parent link.
 
@@ -289,6 +296,8 @@ and Supported Devices are drawn once for livediagram and livehuddle. What the sc
   outline, the round corner handles and edge pills of a selection, slim connectors, the system pointer for a cursor).
   No thick outlines, oversized glyphs or invented chrome.
 - The frame is rounded with a soft shadow, matching the cards. Figures, like scenes, are checked in light and dark.
+- In dark the art's pale brand wells turn into dark tinted wells, so accent ink drawn on them (a Verified chip's
+  words, a current tree row, a numbered dot) takes the light brand-200 under `dark:` rather than staying brand-800.
 
 **Card icons and accents.** Every card carries a small outline glyph in a tinted tile. Feature cards take their
 glyph and hue from two maps kept **key-for-key identical** (a bespoke glyph beside a fallback hue reads as an

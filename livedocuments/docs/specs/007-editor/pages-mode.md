@@ -1347,7 +1347,9 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
   its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
   page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (580 px,
-  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet.
+  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet, its
+  search and category chips fixed at the top and the tiles alone scrolling below them (one scroll, never the sheet's
+  and the gallery's at once), filling the sheet as it is dragged taller.
   Hovering a tile previews it on the page; pressing one places it (over anything there, at once)
   and closes the popover; closing it takes any preview away. Opening it is tracked as
   `UI / Opened / PageLayoutsButton`. These pages' panels hold no Layouts tab: the button is their
@@ -1413,7 +1415,9 @@ canvas's ink.
   shows round or through it; only its inner top corner is rounded, and a border and a soft shadow
   part it from the canvas. It has no header of its own: the list starts at its top, and its foot
   holds an Editor's **Add Page** and, after it, **Describe a Page**'s AI button ([Describe a Page](describe-a-page.md)
-  "The button"), with **Contents Options** to their right (a square button the height of Add Page, a
+  "The button"), with **Contents Options** to their right. A foot too narrow for Add Page's whole name (a tablet's
+  narrower sidebar beside a deck's menu chevron) shows **+ Add** alone, never a name cut short ("Add ..."); its
+  accessible name and tooltip still say the kind (Add Slide) (a square button the height of Add Page, a
   cog glyph; tooltip "Contents Options"; tinted while its menu is open). It opens a small menu above it
   (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages** (**Stack
   Slides** in a deck, **Stack Cards** in flashcards: the tab's kind word, "Words for a page"), a switch
@@ -1858,6 +1862,10 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
   per document and tab (the latest 200 tabs), never in the document: a collaborator lands on their
   own page. The first time, or once that page is deleted, landing fits the first page. For everyone
   who can see the pages, whatever their role.
+- **Landing keeps clear of the chrome as it loads**: the Toolbar strip and Contents arrive after the landing frame
+  (a signed-in document's header loads later still), so for its first moments (`LANDING_SETTLE_MS`) the landing frames
+  its page again each time what it keeps clear of changes, until a press, a wheel or a key makes the view the
+  person's. A page never lands with its title bar under the Toolbar strip.
 - **A page is something in view**: the canvas's "Nothing in view" toast counts every page, an
   empty one or an article's, as content, so it never shows while a page is on screen.
 

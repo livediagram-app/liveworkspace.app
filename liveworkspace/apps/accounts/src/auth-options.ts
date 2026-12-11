@@ -66,6 +66,9 @@ interface AuthConfig {
   // A Google sign-in's `picture` claim onto the account (profiles.ts storeAccountPicture), at every Google
   // sign-in so a new picture shows after the next one. Left out where there is no database.
   storePicture?: (userId: string, picture: unknown) => Promise<void>;
+  // An account taking its first name (profiles.ts clearGuestProfileName): the display name a guest's merge gave it
+  // while it had none gives way. Left out where there is no database.
+  onFirstNamed?: (userId: string) => Promise<void>;
   // Telling the index when a guest signs in (guests.ts). Left out where there is no index, as when
   // generating the schema.
   guestMerge?: Omit<MergeConfig, 'secret'>;
@@ -141,7 +144,22 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
               );
           },
         },
-        update: { before: async (user) => ({ data: withNames(user) }) },
+        update: {
+          before: async (user, ctx) => {
+            const data = withNames(user);
+            // The session's user is the account before this update: nameless, and named by it, is the sign-in's
+            // name step after a code made the account (accounts.md "Profiles").
+            const before = ctx?.context.session?.user;
+            if (config.onFirstNamed && before && !before.name?.trim() && data.name?.trim()) {
+              await config
+                .onFirstNamed(before.id)
+                .catch((error: unknown) =>
+                  console.error('[profile] first name clear failed', error),
+                );
+            }
+            return { data };
+          },
+        },
       },
       // Every Google sign-in, and Google connected to an account made with a code, writes the account row
       // with the ID token Google has just handed over: its `picture` claim becomes the account's picture.

@@ -296,16 +296,16 @@ describe('drawIntentCursor', () => {
 
 describe('opensForTyping', () => {
   it('opens a drawn text box for typing everywhere', () => {
-    expect(opensForTyping({ type: 'text' }, false)).toBe(true);
+    expect(opensForTyping({ type: 'text' })).toBe(true);
   });
 
-  it('opens a sticky for typing on a whiteboard only (docs/specs/023-draw-mode/draw-mode.md)', () => {
-    expect(opensForTyping({ type: 'sticky' }, true)).toBe(true);
-    expect(opensForTyping({ type: 'sticky' }, false)).toBe(false);
+  it('opens a sticky for typing on every tab (docs/specs/008-canvas/canvas-and-palette.md "Adding elements")', () => {
+    expect(opensForTyping({ type: 'sticky' })).toBe(true);
   });
 
-  it('leaves shapes selected, not typing', () => {
-    expect(opensForTyping({ type: 'shape', kind: 'square' }, true)).toBe(false);
+  it('leaves shapes and arrows selected, not typing', () => {
+    expect(opensForTyping({ type: 'shape', kind: 'square' })).toBe(false);
+    expect(opensForTyping({ type: 'arrow' })).toBe(false);
   });
 });
 

@@ -20,10 +20,9 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
-  CompactEmptyState,
   CountBadge,
+  NoMatches,
   DialogCloseButton,
-  SearchIcon,
   lucideGlyph,
   noMatchTitle,
   safeInset,
@@ -564,13 +563,16 @@ export function createStartPanel<
               {searching ? (
                 best.length === 0 && results.length === 0 && others.length === 0 ? (
                   // The shared empty state in the panel's colours (docs/specs/004-interface-design/empty-states.md).
-                  <CompactEmptyState
-                    role="status"
+                  // With its one way forward, Clear Search, which hands the keyboard back to the search.
+                  <NoMatches
+                    things={noMatchNoun}
+                    query={query}
                     className="py-16"
                     ink={palette}
-                    icon={<SearchIcon />}
-                    title={noMatchTitle(noMatchNoun, query)}
-                    description="Try another word."
+                    onClear={() => {
+                      setQuery('');
+                      searchInput.current?.focus();
+                    }}
                   />
                 ) : (
                   <>

@@ -34,8 +34,9 @@ Web](publishing.md)): its "public site", never its "Public".
   whose choices are shapes of a whole knowledgebase: Blank Knowledgebase, Describe to Set Up, and structures (Team
   Handbook, Engineering Handbook and the rest) whose picking makes their whole page tree; Import at its foot. A
   `/new?structure=<id>` link (the landing gallery, Home) makes the knowledgebase and picks that structure on it at
-  once. Blank Knowledgebase, `/new?blank=1` and a `/new?template=` link open Start Here with the caret in its Title. Its name is "Untitled Knowledgebase"
-  until a person names it: a page's Title names that page, never the knowledgebase. Its creator owns every page it
+  once. Blank Knowledgebase and `/new?blank=1` open Start Here with the caret in its Title; a `/new?template=` link opens
+  the template's page, named by its Title. Its name is "Untitled Knowledgebase" (after a template, "Untitled" and the
+  template's name, as [the /new route](../007-editor/new-document-route.md) names it) until a person names it: a page's Title names that page, never the knowledgebase. Its creator owns every page it
   starts with ([Verification](verification.md) "The owner"): the api makes a signed-in person's account each created
   page's `knowledge.owner`, from the create's credentials, and the pages a structure adds get theirs from the save
   that makes them. A guest's pages have no owner, and an Offline one's have none until its sync.
@@ -96,10 +97,12 @@ Web](publishing.md)): its "public site", never its "Public".
 - **A row's + and ...** (owner 2026-11-21): with a mouse or a trackpad they show only on the row under the pointer,
   the row holding the keyboard focus, the row whose menu is open and the current page's row, fading and sliding in
   and out (150 ms, ease out; with reduced motion, at once). Their room is kept, so a title never moves or truncates
-  differently. A touch screen cannot hover, so there (in the sidebar on a tablet as in the phone's sheet) they show
-  on the current page's row and the row whose menu is open, each a 44 px square for a finger, the + for whoever may
-  add pages; every other row keeps its title's room and opens its menu on a long press (owner 2026-11-24, Work
-  Tracker 1417: two buttons on every row cut a tablet's second-level titles short).
+  differently. A touch screen cannot hover, so there (in the sidebar on a tablet as in the phone's sheet) the ...
+  alone shows, on the current page's row and the row whose menu is open, a 44 px square for a finger; Add Subpage is
+  its menu's first row, for whoever may add pages. Every other row keeps its title's room and opens its menu on a
+  long press (owner 2026-11-24, Work Tracker 1417: two buttons on every row cut a tablet's second-level titles short;
+  and two 44 px squares on the open row still cut its own title to "Te..." in a tablet's sidebar, browser sweep
+  2026-12-11).
 - **A tap is a press** (owner 2026-11-24, Work Tracker 1417: on an iPad a tap on a row, its + or its ... did
   nothing). A finger or a pen never hovers a row and the focus a tap gives it is not the keyboard's, so a tap changes
   nothing of the row under the finger before it lands: a tap on a row opens its page, on its chevron opens or closes
@@ -146,7 +149,10 @@ Web](publishing.md)): its "public site", never its "Public".
 - A row shows a Review Due pill at its right when its page is due; no Verified tick (owner 2026-11-21). The state is part of the row's name for a screen reader.
 - **Search** stands at the sidebar's head, beside the knowledgebase's name ([Search and Ask](search-and-ask.md); [The sidebar's views](sidebar-views.md) "The switch").
 - **Duplicate** copies the page beside it, under the same parent, without its subpages.
-- **Copy Link** copies the page's address: the knowledgebase's, with the page in its fragment (`#t=<page>`).
+- **Copy Link** copies the page's address: the knowledgebase's, with the page in its fragment (`#t=<page>`). The
+  open knowledgebase follows that fragment whenever it changes, not only when it loads: a page's address pasted into
+  the same browser tab, a plain link to it, or the browser's Back and Forward over such addresses open the page it
+  names (as a press on its row does), so the address and the page shown never disagree.
 - **Delete** moves the page and its subpages to the knowledgebase's [Trash](#the-page-trash) at once, and
   a toast names the count ("Moved “Release Process” and 3 subpages to the Trash.") with **Undo**, which puts them back
   in their places in the tree and reopens the page that was open ([Undo, not

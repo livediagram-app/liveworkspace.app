@@ -201,7 +201,7 @@ export function mountArticleView({
       // Never past the article's caps: a paste or a key that would go past them is refused, said once.
       articleCapsPlugin((cap) => announceArticleCap(cap)),
       blockIdsPlugin,
-      decorationsPlugin(isEditable),
+      decorationsPlugin(isEditable, () => !!latest.current.card),
       todoTogglePlugin(isEditable),
       articlePeersPlugin,
       articlePeerChangesPlugin,

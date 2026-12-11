@@ -42,7 +42,9 @@ private, no-store`): Yours to Review and Waiting for Your Approval are the reade
   with one label; it follows light and dark.
 - **Knowledgebases** cards show the name, "64 pages", "92% verified" and the share as a thin bar. A card keeps its
   height while its numbers are read, and says so when they cannot be.
-- **Recently Updated** rows show the page, its knowledgebase and the date.
+- **Recently Updated** rows show the page with its own icon (the plain page glyph for none), its knowledgebase and
+  the date. **Start a Knowledgebase From**'s tiles in a row stand as tall as the tallest, so a name that wraps on a
+  phone never leaves its neighbour short.
 - **Start a Knowledgebase From** offers **Team Handbook**, **Engineering Handbook** and **Support Knowledgebase**
   (`HOME_STRUCTURES`, `components/home/HomeSections.tsx`), each a `/new?structure=<id>` link that makes a new
   knowledgebase with that structure's whole tree ([New document route](../007-editor/new-document-route.md) "The

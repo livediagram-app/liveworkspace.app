@@ -142,7 +142,8 @@ export type PagesModeCore<Stored, Page, Stage> = {
   current: Stored[];
   pages: Page[];
   focusPage: (pageId: string) => void;
-  fitPageInView: () => void;
+  // Frames the page nearest the middle of what shows (Fit in Pages); its id, for an editor that takes it into focus.
+  fitPageInView: () => string | undefined;
   readPage: (pageId: string) => void;
   panFrom: () => (dx: number, dy: number) => void;
   framing: () => boolean;
@@ -197,8 +198,11 @@ export function usePagesMode<
   // way and no rest's snap waiting. Marked on the canvas as `data-view-at-rest`, so a check of where the view is (an
   // end-to-end test) reads it once it has come to rest, never mid-glide or before a snap.
   const motion = useRef({ landed: false, gliding: false, snapping: false });
-  // A landing still following the chrome as it loads (kit.landingKey); any frame asked for ends it.
+  // A landing still following the chrome as it loads (kit.landingKey), and its page; a frame asked for of another page
+  // ends it. One of the same page (Contents docking as it loads framing the page beside it) is more chrome arriving,
+  // so the landing keeps following: else the Toolbar strip, loading after both, was never kept clear of.
   const landing = useRef<(() => void) | null>(null);
+  const landingPage = useRef<string | undefined>(undefined);
   const markRest = () => {
     const m = motion.current;
     canvasMainRef.current?.toggleAttribute(
@@ -329,7 +333,7 @@ export function usePagesMode<
 
   // `lands`: the frame on landing on the tab, which never flips a card.
   const frame = (page?: Page, read = false, glides = false, lands = false) => {
-    landing.current?.();
+    if (lands || read || page?.id !== landingPage.current) landing.current?.();
     const m = measure();
     if (!m) return;
     // In a stack the page in front changes, by a flip, rather than the view gliding along the row.
@@ -442,7 +446,10 @@ export function usePagesMode<
     markRest();
     // The chrome a frame keeps clear loads after the landing frame, so the page is framed again as each arrives,
     // until a hand or key moves the view, another frame is asked for or the chrome has had its time.
-    if (kit.landingKey) landing.current = settleLanding(page, kit.landingKey);
+    if (kit.landingKey) {
+      landing.current = settleLanding(page, kit.landingKey);
+      landingPage.current = page?.id;
+    }
   };
   // Centred on the page after the tab's own first fit (a frame later), so the page wins.
   const centre = useEffectEvent(frameLanding);
@@ -511,17 +518,23 @@ export function usePagesMode<
     focusPage: (pageId) => {
       const page = pages.find((p) => p.id === pageId);
       if (page) kit.setCurrentPage(page);
+      // Asked for while a landing still follows the chrome loading in: no press, wheel or key has ended it, so the
+      // chrome made this frame (Contents docking beside the page). It keeps following, from this page, or a strip
+      // loading after Contents docked (a Participant's) leaves the page's title under it.
+      const following = landing.current !== null;
       frame(page, false, true);
+      if (following && kit.landingKey) landing.current = settleLanding(page, kit.landingKey);
     },
     fitPageInView: () => {
       const canvas = canvasMainRef.current;
-      if (!canvas) return;
+      if (!canvas) return undefined;
       const id = pageIdInView(canvas);
       frame(
         pages.find((p) => p.id === id),
         false,
         true,
       );
+      return id;
     },
     readPage: (pageId) =>
       frame(

@@ -6,9 +6,9 @@
 // rows it leaves and enters and no others. With a mouse the row's + and ... show only while it is pointed at, holds
 // focus, has its menu open or is the current page (CSS alone, ROW_CONTROLS_HIDDEN); their hover cards and the title's
 // tooltip mount only while it is pointed at, holds focus or has its menu open. Their room is always kept, so nothing
-// shifts. On a touch screen they show only on the current page's row and the row whose menu is open, 44 px squares
-// with no cards, so the other rows keep their titles' room; a long press opens any row's menu (PageTree never marks
-// a row from a finger, so a tap re-mounts nothing under it).
+// shifts. On a touch screen the ... alone shows, only on the current page's row and the row whose menu is open, a
+// 44 px square with no card (Add Subpage is its menu's first row), so every row keeps its title's room; a long press
+// opens any row's menu (PageTree never marks a row from a finger, so a tap re-mounts nothing under it).
 import { memo, type ReactNode } from 'react';
 import { HoverCard, Tooltip } from '@liveknowledge/ui';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';
@@ -106,7 +106,7 @@ function PageTreeRowView({
   // The open page is named from its Title as it is typed (knowledgebases-and-pages.md "Name").
   const live = useLivePageTitle(current);
   const name = outOfScope ? 'Not Shared' : (live ?? row.name) || 'Untitled Page';
-  // A touch row shows its + and ... only where they are in reach of what was tapped: the open page, or an open menu.
+  // A touch row shows its ... only where it is in reach of what was tapped: the open page, or an open menu.
   const touchShown = touch && (current || menuOpen);
   const indent = rowIndent(row.level);
   const hasSubpages = row.subpages > 0;
@@ -249,16 +249,14 @@ function PageTreeRowView({
       {/* The row's buttons: their room is kept whether they show or not, so a hover moves nothing. */}
       <span
         data-row-controls
-        className={`${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? (!touchShown ? 'w-0' : canEdit ? 'w-[90px]' : 'w-11') : 'w-[50px]'}`}
+        className={`${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? (touchShown ? 'w-11' : 'w-0') : 'w-[50px]'}`}
       >
         {editing || outOfScope ? null : touch ? (
-          // On touch, plain (a finger has no hover for a card to answer), and only on the current row or the row whose
-          // menu is open, so the other rows' titles keep their room (Work Tracker 1417).
+          // On touch, the ... alone and plain (a finger has no hover for a card to answer), only on the current row or
+          // the row whose menu is open: two 44 px squares cut a tablet sidebar's open title to its first letters, and
+          // Add Subpage is the menu's first row (Work Tracker 1417; knowledgebases-and-pages.md "A row's + and ...").
           touchShown ? (
-            <>
-              {canEdit ? addButton : null}
-              {menuButton}
-            </>
+            menuButton
           ) : null
         ) : (
           // Shown on hover with a mouse, always on touch (owner, 2026-11-21), quiet until the row is active. Their

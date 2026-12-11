@@ -222,8 +222,9 @@ should be to the right of Add Cover under the title."
   an icon at the same size in the writing's accent. A long Title wraps beside it; the meta row starts under both. In the **page tree**, the row's
   icon stands before its title at 16 px, from the first paint (the knowledgebase's page summaries carry each page's
   icon, as they carry its parent, so a page not yet opened shows its icon too); a page with none shows its title
-  alone, as today, except that beside siblings that show one (an icon, or a connected file's app mark) it keeps
-  the icon's place empty, so the titles line up. The **breadcrumb** names
+  alone, as today, except that beside siblings that show one (an icon, or a connected file's app mark), or under a
+  parent that shows one, it keeps the icon's place empty, so the titles line up and a subpage's title never starts
+  left of its parent's. The **breadcrumb** names
   each ancestor with its icon too.
 - **Add Icon** sits in the meta row, right after Add Cover (or where Add Cover would be, on a page with a cover):
   the same quiet ghost button, a smile icon and "Add Icon", with no tooltip. Like Add Cover, it shows whether the
@@ -422,8 +423,10 @@ opens in the Title (owner, 2026-11-21): a `/` typed there is just a character of
   highlighted block as it will look on the page, in the knowledgebase's own fonts and accent (a heading at its
   size, a list's bullets, a quote's bar, a table's grid, a chart's bars, a footnote's number and note), with its
   name, a line on what it does and its shortcut (the key, or the Markdown typed at a block's start).
-- **Where it sits**: under the `/`, its left edge at the `/`; where it would run past the window's foot it opens
-  above the `/` instead, and it never runs past the window's sides (8 px from them). With no room for the preview
+- **Where it sits**: under the `/`, its left edge at the `/`, never past the window's sides (8 px from them) nor over
+  the bottom bar standing at the window's foot. Where it is taller than the room under the `/`, it stays there with its
+  list scrolling while that room is at least 220 px (about five rows); only with less, and more room above, does it
+  open above the `/` instead (the page link picker too). With no room for the preview
   beside the list, the list alone shows.
 - **Motion**: it unfolds from the `/` (the menus' 150 ms open, from its top-left corner, or its bottom-left when it
   opens above); with reduced motion it appears at once.

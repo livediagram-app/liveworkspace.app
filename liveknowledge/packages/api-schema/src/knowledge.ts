@@ -225,7 +225,8 @@ export type KnowledgeHealthCounts = {
    *  Home's summary, which does not score). */
   average?: number;
 };
-export type KnowledgeRecentPage = { tab: string; title: string; updatedAt: number };
+/** `icon` is the page's icon as one plain key (`e:🚀`, `i:rocket`, pageIconKey), absent for a page with none. */
+export type KnowledgeRecentPage = { tab: string; title: string; updatedAt: number; icon?: string };
 /** A page of the caller's own that is due for review: `reviewAt` is when it came due (ms). */
 export type KnowledgeDuePage = { tab: string; title: string; reviewAt: number };
 /** `GET .../summary` (knowledgebase-home.md): what Home shows of one knowledgebase. `yoursToReview` is the caller's

@@ -13,6 +13,7 @@ import { lucideSparkles } from '@liveworkspace/icons/lucide';
 import { EDITOR_VIEWPORT_ATTR } from '../../lib/editor-viewport';
 import { watchMove } from '../../lib/watch-move';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
+import { holdTrayClearance } from '../../lib/tray-clearance';
 
 // The strip's card: the Palette in the Toolbar layout (ToolbarPalette's `data-tour-id="palette"` card).
 const STRIP_CARD = '[data-toolbar-palette] [data-tour-id="palette"]';
@@ -240,6 +241,8 @@ export function PaletteTray({
     countTray(1);
     return () => countTray(-1);
   }, []);
+  // The page labels and title bars it covers step out of its way (lib/tray-clearance.ts).
+  useEffect(() => holdTrayClearance(), []);
   if (typeof document === 'undefined') return null;
   const host = trayHost();
   const slot = traySlot(box, window.innerWidth, minWidth);

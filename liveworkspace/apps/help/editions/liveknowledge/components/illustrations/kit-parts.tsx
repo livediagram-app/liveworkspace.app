@@ -53,7 +53,13 @@ export function VerifiedBadge({
     <g>
       <rect x={x} y={y - 6.5} width={w} height={13} rx={6.5} className="fill-brand-100" />
       <Tick cx={x + 8} cy={y} r={3} className="stroke-brand-700" />
-      <Label x={x + 15} y={y + 0.4} size={7.5} weight={600} className="fill-brand-800">
+      <Label
+        x={x + 15}
+        y={y + 0.4}
+        size={7.5}
+        weight={600}
+        className="fill-brand-800 dark:fill-(--help-art-brand-200)"
+      >
         {text}
       </Label>
       {after ? (

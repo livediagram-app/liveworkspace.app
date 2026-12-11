@@ -60,4 +60,31 @@ describe('tabStyleAnchor', () => {
     brush({ width: 0 });
     expect(tabStyleAnchor()).toBeNull();
   });
+
+  it('grows no higher than 8 px under the top chrome', () => {
+    screenOf(1440, 900);
+    brush({ right: 1404, top: 792 });
+    box(['data-corner-row', ''], { right: 1428, top: 12, bottom: 65, height: 53 });
+    box(['data-region', 'palette'], { right: 1207, top: 12, bottom: 64, height: 52 });
+    expect(tabStyleAnchor()).toMatchObject({ bottom: 116, ceiling: 73 });
+  });
+
+  it('ignores chrome that is hidden or reaches down the screen (an open flyout)', () => {
+    screenOf(1440, 900);
+    brush({ right: 1404, top: 792 });
+    box(['data-corner-row', ''], { width: 0, bottom: 65, height: 53 });
+    box(['data-region', 'palette'], { top: 12, bottom: 520, height: 508 });
+    expect(tabStyleAnchor()).toMatchObject({ ceiling: 16 });
+  });
+
+  it('keeps 16 px from the top with no chrome, or too little room under it', () => {
+    screenOf(1440, 900);
+    brush({ right: 1404, top: 792 });
+    expect(tabStyleAnchor()).toMatchObject({ ceiling: 16 });
+    document.body.innerHTML = '';
+    screenOf(1440, 600);
+    brush({ right: 1404, top: 492 });
+    box(['data-corner-row', ''], { top: 12, bottom: 65, height: 53 });
+    expect(tabStyleAnchor()).toMatchObject({ ceiling: 16 });
+  });
 });

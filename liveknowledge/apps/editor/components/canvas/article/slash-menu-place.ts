@@ -11,6 +11,9 @@ export const SLASH_PREVIEW_WIDTH = 240;
 export const SLASH_MAX_HEIGHT = 380;
 // The gap between the `/`'s line and the menu.
 const GAP = 6;
+/** The least room under the `/` the menu stays in, its list scrolling, before it opens above instead (px): about five
+ *  rows, so a menu a little taller than the room keeps its place under the `/` rather than jumping over the line. */
+export const SLASH_MIN_BELOW = 220;
 
 /** The menu's box: its corner, whether it opens above the `/`, whether the preview shows, its width, and the tallest
  *  it may be there (its list scrolling past that). */
@@ -39,9 +42,10 @@ export function placeSlashMenu(
   const h = Math.min(height, SLASH_MAX_HEIGHT);
   const below = at.bottom + GAP;
   const fitsBelow = below + h + m <= win.height;
-  // Above only where there is more room there: else it stays below, its list scrolling in the room it has.
+  // Above only where the room below is short of SLASH_MIN_BELOW and there is more room above: else it stays below, its
+  // list scrolling in the room it has.
   const room = { below: win.height - below - m, above: at.top - GAP - m };
-  const above = !fitsBelow && room.above > room.below;
+  const above = !fitsBelow && room.below < SLASH_MIN_BELOW && room.above > room.below;
   const maxHeight = Math.max(0, Math.min(SLASH_MAX_HEIGHT, above ? room.above : room.below));
   const top = above ? Math.max(m, at.top - GAP - Math.min(h, maxHeight)) : below;
   return { left, top, above, preview: withPreview, width, maxHeight };

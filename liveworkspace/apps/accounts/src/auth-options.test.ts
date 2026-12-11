@@ -154,3 +154,44 @@ describe('Google sign-in pictures', () => {
     ]);
   });
 });
+
+describe("an account's first name", () => {
+  function options(named: string[]) {
+    return authOptions(
+      {
+        baseUrl: 'https://liveworkspace.app',
+        secret: 's'.repeat(32),
+        resources: [],
+        turnstileSecretKey: 't',
+        adminToken: 'a',
+        google: null,
+        sendCode: async () => {},
+        onFirstNamed: async (userId) => {
+          named.push(userId);
+        },
+      },
+      undefined,
+    ).databaseHooks.user.update;
+  }
+  const as = (name: string) => ({ context: { session: { user: { id: 'user_new', name } } } });
+
+  it('clears a guest display name once, when the name step names a nameless account', async () => {
+    const named: string[] = [];
+    const update = options(named);
+    const result = await update.before(
+      { givenName: 'Avery', familyName: 'Planner' } as never,
+      as('') as never,
+    );
+    expect(result).toEqual({
+      data: { givenName: 'Avery', familyName: 'Planner', name: 'Avery Planner' },
+    });
+    // An account that already has a name, an update with no name, and no session leave the profile alone.
+    await update.before(
+      { givenName: 'Ava', familyName: 'P' } as never,
+      as('Avery Planner') as never,
+    );
+    await update.before({ image: null } as never, as('') as never);
+    await update.before({ givenName: 'Ava', familyName: 'P' } as never, null);
+    expect(named).toEqual(['user_new']);
+  });
+});

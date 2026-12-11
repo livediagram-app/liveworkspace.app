@@ -196,6 +196,8 @@ describe('catalogue icons', () => {
       `<span class="glyph" aria-hidden="true">${LINE}</span><span class="text">Home</span>`,
     );
     expect(home).toContain(`<p class="icon" aria-hidden="true">${LINE}</p><h1>Home</h1>`);
+    // The front page's head is centred: so is its line icon, a block of its own (an emoji centres as text does).
+    expect(home).toContain('.home .icon .art{margin-inline:auto}');
     const brand = renderSitePage(
       iconView(),
       page({ address: 'brand', title: 'Brand', icon: 'i:brand' }),

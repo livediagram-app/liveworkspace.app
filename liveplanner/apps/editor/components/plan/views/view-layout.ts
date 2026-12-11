@@ -72,9 +72,12 @@ export function workloadLayout(width: number, height: number, rows: number): Wor
 }
 
 // Priority by Status: the cells share the body; the count grows with the cell (12 to 44 px), the row and column
-// names with it (12 to 16 px).
+// names with it (12 to 16 px), held down in narrow cells so a phone's slot keeps its names whole.
 export const MATRIX_COUNT_MIN_PX = 12;
 export const MATRIX_COUNT_MAX_PX = 44;
+// The names' size against a cell's width: 80 px cells (a phone's slot) draw them at 14 px, so "Not Started" wraps
+// once instead of three times.
+export const MATRIX_NAME_PER_CELL_W = 0.18;
 
 type MatrixLayout = {
   labelColumn: number;
@@ -92,6 +95,8 @@ export function matrixLayout(width: number, height: number, rows: number): Matri
   const countFont = Math.round(
     clamp(Math.min(cellW * 0.25, cellH * 0.5), MATRIX_COUNT_MIN_PX, MATRIX_COUNT_MAX_PX),
   );
-  const labelFont = Math.round(clamp(cellH * 0.3, 12, 16));
+  const labelFont = Math.round(
+    clamp(Math.min(cellH * 0.3, cellW * MATRIX_NAME_PER_CELL_W), 12, 16),
+  );
   return { labelColumn, gap, countFont, labelFont };
 }

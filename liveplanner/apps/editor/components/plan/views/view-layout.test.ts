@@ -66,6 +66,13 @@ describe('matrixLayout', () => {
     expect(mid.countFont).toBeLessThan(MATRIX_COUNT_MAX_PX);
   });
 
+  it("keeps the names small enough for a phone slot's narrow cells", () => {
+    // A phone's Dashboard slot: tall rows, cells about 80 px wide.
+    expect(matrixLayout(346, 900, 5).labelFont).toBe(14);
+    // A wide view keeps the full 16 px.
+    expect(matrixLayout(1200, 800, 5).labelFont).toBe(16);
+  });
+
   it('widens the gaps and the names column with the view', () => {
     expect(matrixLayout(1200, 800, 5)).toMatchObject({ gap: 6, labelColumn: 180 });
     expect(matrixLayout(300, 200, 5)).toMatchObject({ gap: 4, labelColumn: 72 });

@@ -85,6 +85,37 @@ describe("liveworkspace.app's welcome in no app", () => {
     ]);
   });
 
+  it('skips a popular start whose name an earlier card shows', () => {
+    const twins = platformWelcome(
+      [
+        {
+          app: 'livedocuments',
+          manifest: manifest(
+            'livedocuments',
+            [],
+            [start('article', 'Project Brief'), start('deck', 'Pitch Deck')],
+            [],
+          ),
+        },
+        {
+          app: 'liveknowledge',
+          manifest: manifest(
+            'liveknowledge',
+            [],
+            [start('article', 'Project Brief'), start('wiki', 'Team Wiki')],
+            [],
+          ),
+        },
+      ],
+      home,
+    );
+    expect(twins.popular.map((p) => p.id)).toEqual([
+      'livedocuments:article',
+      'livedocuments:deck',
+      'liveknowledge:wiki',
+    ]);
+  });
+
   it('fans the first three apps’ fronts', () => {
     expect(shown.fan).toEqual(['livediagram:flow', 'liveplanner:kanban', 'livedocuments:deck']);
   });

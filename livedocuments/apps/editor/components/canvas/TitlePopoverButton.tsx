@@ -29,6 +29,7 @@ export function TitlePopoverButton({
   onEscape,
   onOpenChange,
   headless = false,
+  fillSheet = false,
   children,
 }: {
   // The control's name: its label, its tooltip and the popover's name (on or off is aria-pressed).
@@ -54,6 +55,9 @@ export function TitlePopoverButton({
   // No trigger of its own: opened only by openRequest (a phone's Appearance sheet, PageAppearanceButton, opens it as
   // a bottom sheet). Only on a phone, where the sheet needs no anchor.
   headless?: boolean;
+  // On a phone, the body fills the sheet as a column and keeps its own scroll (Layouts: the tiles scroll under a
+  // fixed search), so the sheet never scrolls around a scroller of its own.
+  fillSheet?: boolean;
   // The popover's body, or a function of its close (a body that closes itself, Layouts).
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
@@ -102,7 +106,7 @@ export function TitlePopoverButton({
         </TriggerHint>
       )}
       {open && mobile ? (
-        <TitleSheet name={name} onClose={close} onEscape={onEscape}>
+        <TitleSheet name={name} onClose={close} onEscape={onEscape} fill={fillSheet}>
           {body}
         </TitleSheet>
       ) : open && anchor ? (
@@ -134,11 +138,13 @@ function TitleSheet({
   name,
   onClose,
   onEscape,
+  fill,
   children,
 }: {
   name: string;
   onClose: () => void;
   onEscape?: (() => boolean) | undefined;
+  fill: boolean;
   children: ReactNode;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -165,10 +171,10 @@ function TitleSheet({
       zClassName="z-[var(--z-overlay)]"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <p className="px-4 pb-1 pt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <p className="shrink-0 px-4 pb-1 pt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
         {name}
       </p>
-      <div className="pb-2">{children}</div>
+      <div className={fill ? 'flex min-h-0 flex-col pb-2' : 'pb-2'}>{children}</div>
     </BottomSheet>
   );
 }

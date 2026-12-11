@@ -152,6 +152,8 @@ export const articleSchema = new Schema({
             class: `article-block article-${style}`,
             'data-article-style': style,
             'data-block-id': textAttr(node.attrs, 'id'),
+            // Its direction from its own first strong letter (article-pages.md "Direction").
+            dir: 'auto',
             ...alignAttr(node.attrs.align as ArticleAlign),
           },
           0,
@@ -243,6 +245,7 @@ export const articleSchema = new Schema({
             'data-article-list': list,
             'data-level': String(level),
             'data-checked': String(checked),
+            dir: 'auto',
             style: `--article-level: ${level}`,
             ...alignAttr(node.attrs.align as ArticleAlign),
           },

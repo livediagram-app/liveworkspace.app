@@ -109,6 +109,31 @@ export function describeHelpSite(
         expect(articles.some((a) => `${a.categorySlug}/${a.slug}` === path)).toBe(true);
       },
     );
+
+    // Title Case, as the Start Here steps beside them and the All Apps chips are: a small word (a, an, the, of...)
+    // stays lower case unless it leads.
+    it.each(home.popular.map((t) => [t.label]))('popular topic %s is in Title Case', (label) => {
+      const small = new Set([
+        'a',
+        'an',
+        'and',
+        'as',
+        'at',
+        'by',
+        'for',
+        'in',
+        'of',
+        'on',
+        'or',
+        'the',
+        'to',
+        'with',
+      ]);
+      const lower = label
+        .split(/\s+/)
+        .filter((word, i) => /^[a-z]/.test(word) && (i === 0 || !small.has(word)));
+      expect(lower).toEqual([]);
+    });
   });
 
   // liveworkspace/docs/specs/017-help/help-centre.md "Article pages": an article's previous and next are its neighbours in the order its listing page

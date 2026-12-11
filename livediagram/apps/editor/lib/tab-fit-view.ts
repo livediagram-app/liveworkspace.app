@@ -21,6 +21,7 @@ import {
   besideSideInsets,
   computeFitToScreen,
   FIT_TO_SCREEN_PADDING,
+  fitSidePadding,
   topChromeInset,
 } from '@liveworkspace/workbench/lib/viewport';
 import type { ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
@@ -40,7 +41,10 @@ export function tabFitView(canvas: HTMLElement | null, elements: Element[]): Vie
   const rect = { width: box.width, height: box.height, top: box.top, bottom: box.bottom };
   if (!elements.some(isBoxed)) return EMPTY_TAB_VIEW;
   const bbox = drawnBox(elements);
-  const padding = fitPadding(rect);
+  const edge = fitPadding(rect);
+  // The full margin above and below (clear of the Palette strip and the bottom chrome), a narrower one at a phone's
+  // sides (fitSidePadding): the same as before on desktop.
+  const padding = { x: fitSidePadding(rect.width, edge), y: edge };
   const fitIn = (ins: FitInsets) =>
     besideSideInsets(
       computeFitToScreen(

@@ -116,7 +116,8 @@ scrolling when long:
   `Charts`, `Meters`; `Desktop`, `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
 - **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
-  Shapes as a five-column grid of 72 px picture tiles with their names under them; every other category as cards,
+  Shapes as a five-column grid of 72 px picture tiles with their names under them (four columns on a phone, so
+  a long name such as Parallelogram shows whole); every other category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
 - **A footer** saying what the pointed-at tile does and its key, without the hover card's wait; before anything is
@@ -345,6 +346,10 @@ panels in their corners, the bottom-row popovers over their buttons. What change
     phone (below `sm`) a message too long for the row wraps to a second line instead of cutting off, so "Tap to
     drop or drag to draw Square" keeps the name it gives.
   - It fades in (`fade-in`; still under reduced motion) and goes when its message does.
+  - A page's label and title bar it covers (a page framed just under the strip has them where the tray sits) fade
+    out of its way and take no presses while it covers them, and come back as it goes or the view moves them clear;
+    the cards beside it stay. So "Click to drop or drag to draw Square" never sits over a page's name with the
+    name's ends showing past it.
   - It also carries an empty tab's **Show Templates**: on an explicit blank, whose start opens closed, "Tab 1 is empty" with **Show
     Templates**, which opens the start again, until the first element lands
     ([Template starts](start-diagramming.md) "Bringing it back").

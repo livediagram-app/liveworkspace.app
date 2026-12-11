@@ -11,6 +11,24 @@ import type { Rect } from '@liveworkspace/model-core/geometry-primitives';
 // matches the previous hard-coded value.
 export const FIT_TO_SCREEN_PADDING = 60;
 
+// The side margin on a narrow canvas: 5% of its width, at least 16 px, never more than the margin above and below.
+// At 1,200 px and wider that is the full margin, so desktop fits are unchanged; a 390 px phone keeps 20 px at each
+// side instead of 60, so the content fills its width rather than the middle two thirds.
+export const FIT_SIDE_PADDING_MIN = 16;
+export function fitSidePadding(canvasWidth: number, padding: number): number {
+  return Math.min(padding, Math.max(FIT_SIDE_PADDING_MIN, Math.round(canvasWidth * 0.05)));
+}
+
+// The margin above and below a fit on a short band (a phone turned on its side, where the top strip and the bottom
+// controls leave under 200 px): a tenth of the band's height, at least 16 px, never more than `padding`. A desktop or
+// an upright phone (a band of 600 px and more) keeps the full margin.
+export function fitBandPadding(bandHeight: number, padding: number): number {
+  return Math.min(padding, Math.max(FIT_SIDE_PADDING_MIN, Math.round(bandHeight * 0.1)));
+}
+
+// A fit's margins with the top and bottom apart (computeFitBelow): a page keeps room for its title bar above it.
+export type FitBandPadding = { x: number; top: number; bottom: number };
+
 // Zoom clamps. The 5x ceiling stops a sparse canvas from blowing up;
 // the 0.1 floor stops massive scaffolds from shrinking below the "I
 // can see it" threshold. Cap at 1.0 too so fit-to-screen never
@@ -34,18 +52,23 @@ export type Offset = { x: number; y: number };
 // "fit this canvas": a four-box diagram blown up to 300% looks broken in a
 // workspace. `maxZoom` and `padding` let a caller frame a rectangle otherwise (a
 // slide presenting fills the screen, edge to edge).
+// `padding` is one margin for every side, or `{ x, y }` for the sides and the top and bottom apart (a phone's
+// narrow canvas keeps less at its sides, fitPadding).
+export type FitPadding = number | { x: number; y: number };
 export function computeFitToScreen(
   rect: ViewportSize,
   bbox: Rect,
   maxZoom: number = FIT_TO_SCREEN_MAX_AT_FIT,
-  padding: number = FIT_TO_SCREEN_PADDING,
+  padding: FitPadding = FIT_TO_SCREEN_PADDING,
 ): { zoom: number; offset: Offset } {
+  const padX = typeof padding === 'number' ? padding : padding.x;
+  const padY = typeof padding === 'number' ? padding : padding.y;
   const zoom = Math.max(
     FIT_TO_SCREEN_MIN,
     Math.min(
       FIT_TO_SCREEN_MAX,
-      (rect.width - 2 * padding) / Math.max(1, bbox.width),
-      (rect.height - 2 * padding) / Math.max(1, bbox.height),
+      (rect.width - 2 * padX) / Math.max(1, bbox.width),
+      (rect.height - 2 * padY) / Math.max(1, bbox.height),
       maxZoom,
     ),
   );
@@ -60,18 +83,23 @@ export function computeFitToScreen(
 // edge): the zoom fits the box into the remaining height, and the box centres in that band rather
 // than in the whole canvas. With the centred `scale(z) translate(offset)` transform a canvas y `c`
 // lands at screen `h/2 + z(c + offset.y - h/2)`, so centring on the band adds `insetTop / 2z`.
+// `padding` sets the margins (the sides, above and below) in place of FIT_TO_SCREEN_PADDING on every side: a margin
+// above beyond the one below lies in the band's top, as a deeper inset would.
 export function computeFitBelow(
   rect: ViewportSize,
   bbox: Rect,
   insetTop: number,
   maxZoom: number = FIT_TO_SCREEN_MAX_AT_FIT,
+  padding?: FitBandPadding,
 ): { zoom: number; offset: Offset } {
-  const inset = Math.max(0, Math.min(insetTop, rect.height / 2));
+  const strip = Math.max(0, Math.min(insetTop, rect.height / 2));
+  const inset = padding ? strip + Math.max(0, padding.top - padding.bottom) : strip;
   // Fields read one by one, never spread: a DOMRect's are prototype getters a spread drops.
   const { zoom } = computeFitToScreen(
     { width: rect.width, height: rect.height - inset },
     bbox,
     maxZoom,
+    padding ? { x: padding.x, y: Math.min(padding.top, padding.bottom) } : undefined,
   );
   return {
     zoom,

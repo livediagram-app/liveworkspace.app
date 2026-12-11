@@ -127,7 +127,7 @@ export function PageTrashDialog({
       <DialogHeader title={<span id={titleId}>Trash</span>}>
         <DialogCloseButton onClick={onClose} />
       </DialogHeader>
-      <div className="flex flex-col gap-3 px-6 pb-4 pt-1">
+      <div className="flex flex-col gap-3 px-6 py-4">
         <Callout tone="info">
           Deleted pages wait here for 30 days, then they are removed for good. Restoring one puts it
           back where it was.

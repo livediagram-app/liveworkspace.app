@@ -79,7 +79,9 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
   it (a selection across it deleted, a paste over it) leaves it in place, empty if its words went.
 - **The Title and the writing** (owner, 2026-11-21): select all (`Mod-A`) takes the box the caret is in, the Title's
   words or all the writing under it, never both; Tab in the Title puts the caret at the start of the writing (a body
-  line is made there on a page with none).
+  line is made there on a page with none). The Title is one box: Enter in it never makes a second Title. At its end,
+  or in its words, Enter starts a body line under it (taking the words after the caret); at the start of a named
+  Title it goes to the writing, as Tab does, so the page keeps its name.
 - **The page's name while editing** (owner, 2026-11-21): the sidebar shows the draft's Title as it is typed, before
   Save, for the one editing, and so does the browser tab's title ("<page> | <knowledgebase> | liveknowledge"); Save
   makes it the stored name, and Cancel (or discarding) puts the saved name back.

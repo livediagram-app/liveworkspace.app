@@ -106,7 +106,7 @@ function Cite({ x, y, n }: { x: number; y: number; n: number }) {
         anchor="middle"
         size={6.5}
         weight={700}
-        className="fill-brand-800"
+        className="fill-brand-800 dark:fill-(--help-art-brand-200)"
       >
         {n}
       </Label>
@@ -177,7 +177,13 @@ export function AskScene() {
           TODAY
         </Label>
         <rect x={5} y={top + 43} width={82} height={14} rx={4} className="fill-brand-100" />
-        <Label x={10} y={top + 50.4} size={6.8} weight={600} className="fill-brand-800">
+        <Label
+          x={10}
+          y={top + 50.4}
+          size={6.8}
+          weight={600}
+          className="fill-brand-800 dark:fill-(--help-art-brand-200)"
+        >
           How do we deploy?
         </Label>
         <Label x={10} y={top + 66} size={6.8} tone="body">

@@ -37,13 +37,14 @@ The interface says **Flashcards** for the kind and the tab ("Blank Flashcards"),
   text, a couple of paragraphs. The empty paragraph's placeholder reads "Write what to say, or press / for headings and
   lists".
 - **Background**: a card starts on the plain paper and carries the card before it's background, as every new page
-  does ([Pages](pages-mode.md) "A new page's background"). The **Background** button sits beside the cog, with
-  **Style** and **Text** ([Article pages](article-pages.md) "Article style"), whose **Page Numbers** row is not offered:
-  a card always shows its place.
+  does ([Pages](pages-mode.md) "A new page's background"). It is set in Tab Style on **Page Design** (**Design** at the
+  foot of Contents, or the Tab Style row leading the card's **Style**), as for every page since the title bar's
+  Background popover went (2026-11-25). The card's title bar holds **Style** and **Text** ([Article
+  pages](article-pages.md) "Article style"), whose **Page Numbers** row is not offered: a card always shows its place.
 - **Title bar**: the label above the card reads its name, then "Flashcard (5:3)" ("Opening · Flashcard (5:3)"): its
   own name, else its title, so writing a card's title names it ([Pages](pages-mode.md) "Page names"), else its place in
-  the kind word ("Card 2 · Flashcard (5:3)", [Pages](pages-mode.md) "Words for a page"); its cog,
-  lock, Style, Text and Background as on an article page.
+  the kind word ("Card 2 · Flashcard (5:3)", [Pages](pages-mode.md) "Words for a page"); its Style and Text as on an
+  article page (its lock and Page Settings are in Contents' ⋯ menu, as every page's).
 
 ## Text only
 
