@@ -267,16 +267,26 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
           </div>
         ) : null}
 
-        <div className="grid grid-cols-3 gap-2">{tiles.map(tile)}</div>
-
-        {slots.length ? (
-          // The app's own actions, as its corner card draws them, with their names (corner-actions.css).
-          <div data-phone-apps-slots="" className="flex flex-wrap items-center gap-2">
-            {slots.map(([key, node]) => (
-              <Fragment key={key}>{node}</Fragment>
-            ))}
-          </div>
-        ) : null}
+        {/* Three to a row; a short first row shares its width (auto-fit drops the empty columns). The app's own
+            actions follow in the same grid, each drawn as a tile with its name (corner-actions.css). */}
+        <div data-phone-apps-grid="" className="grid gap-2">
+          {tiles.map(tile)}
+          {slots.length ? (
+            // A tile that acts closes the drawer, so what it opens (Prototype, the approval) is not under the scrim:
+            // the press bubbles here after the action's own handler has run.
+            <div
+              data-phone-apps-slots=""
+              className="contents"
+              onClick={(e) => {
+                if (e.target instanceof Element && e.target.closest('button')) onClose();
+              }}
+            >
+              {slots.map(([key, node]) => (
+                <Fragment key={key}>{node}</Fragment>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
         <AccountRow onOpenAccount={snapshot?.onOpenAccount} onClose={onClose} />
       </div>

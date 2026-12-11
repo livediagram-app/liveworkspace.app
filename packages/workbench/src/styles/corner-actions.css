@@ -73,7 +73,59 @@
   clip-path: none;
   white-space: nowrap;
 }
-[data-phone-apps-slots] button {
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
+/* The Apps drawer's tiles, three to a row; auto-fit drops a short first row's empty columns, so its tiles share the
+ * width (a hair under a third, so rounding never leaves two to a row). */
+[data-phone-apps-grid] {
+  grid-template-columns: repeat(auto-fit, minmax(calc((100% - 1rem) / 3 - 1px), 1fr));
+}
+/* Each slot is a cell of the drawer's tile grid (phone-apps-drawer.md "The item's own actions are tiles too"): its
+ * wrapper (a HoverCard's span, or the bare control) fills the cell, and its button or approval badge is drawn as a
+ * tile, the glyph over the name, keeping its own tone. */
+[data-phone-apps-slots] > * {
+  display: flex;
+  min-width: 0;
+}
+[data-phone-apps-slots] :is(button, [data-approval-status]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  height: 84px;
+  padding-inline: 0.25rem;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: normal;
+  text-align: center;
+}
+/* An action without its own tone wears the drawer's tiles' border and fill (AppsDrawer's TILE). */
+[data-phone-apps-slots] button:not([data-approval-status]) {
+  border: 1px solid var(--color-slate-200);
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-900);
+}
+.dark [data-phone-apps-slots] button:not([data-approval-status]) {
+  border-color: var(--color-slate-700);
+  background-color: color-mix(in oklab, var(--color-slate-800) 60%, transparent);
+  color: var(--color-slate-100);
+}
+/* The glyph at the tiles' size: its slot (an inline 16 px IconSlot) grows to 24 px, the glyph to fill it as a 24 px
+ * tile glyph does. */
+[data-phone-apps-slots] :is(button, [data-approval-status]) [data-optical='slot'] {
+  width: 24px !important;
+  height: 24px !important;
+}
+[data-phone-apps-slots] :is(button, [data-approval-status]) svg {
+  width: 22px;
+  height: 22px;
+}
+/* Tinted as the tiles' glyphs are (AppsDrawer's TILE_GLYPH); the approval keeps its tone's. */
+[data-phone-apps-slots] button:not([data-approval-status]) [data-optical='slot'] {
+  color: var(--color-brand-700);
+}
+.dark [data-phone-apps-slots] button:not([data-approval-status]) [data-optical='slot'] {
+  color: var(--color-brand-300);
 }
