@@ -347,8 +347,11 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   after it stretches the selection rather than panning. Selected writing keeps the phone's Copy
   and Paste callout.
   A second finger hands the view to the pinch.
-  The writing taking the caret frames its page for writing: its text column across the screen,
-  the margins off it, so the text reads at a usable size; the view glides there as a page framed
+  The writing taking the caret frames its page for writing: its text column across the screen
+  (32 px clear each side), so the text reads at a usable size, but never the page wider than the
+  screen: where the column would push the margins past the screen's sides, the page fits the
+  screen instead, 8 px clear each side, so its title bar (Appearance) and the margin notes in its right
+  margin stay on screen; the view glides there as a page framed
   from its label does (at once under reduced motion). The panel opens as a bottom sheet as on
   any page.
 - **Framing an article page** (a press on its label, the page navigator, a new article): the

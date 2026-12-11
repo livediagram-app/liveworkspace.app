@@ -5,7 +5,7 @@
 // writing leaves for them. Each article's editor is its own (ArticleEditor), loaded only
 // once the tab has an article: the editor's code (ProseMirror) is not part of the canvas until an
 // article asks for it.
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   ARTICLE_TOP_MIN_PX,
@@ -46,6 +46,8 @@ import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 
+// Ms after the writing takes the focus that the caret's page settling still moves a phone's reading frame there.
+const FOCUS_SETTLE_MS = 500;
 const selectionAsSet = (s: Selection): ReadonlySet<string> =>
   new Set([...s.multiSelectedIds, ...(s.selectedId ? [s.selectedId] : [])]);
 const sameIds = (a: ReadonlySet<string>, b: ReadonlySet<string>) =>
@@ -146,10 +148,20 @@ export function ArticleFlows({
   const mobile = useIsMobileViewport();
   const focusedPage = active?.focused ? active.pageId : null;
   const readPage = view.readPage;
+  // When the focus arrived: the caret's page is read a frame after the tap places the caret (ArticleEditor), so the
+  // focus lands naming the article's first page; the page it names in the moment after is the one framed.
+  const focusArrived = useRef(0);
   useEffect(() => {
-    if (mobile && focusedPage) readPage(focusedPage);
+    if (!mobile || !focusedPage) {
+      focusArrived.current = 0;
+      return;
+    }
+    const now = performance.now();
+    if (focusArrived.current === 0) focusArrived.current = now;
+    else if (now - focusArrived.current > FOCUS_SETTLE_MS) return;
+    readPage(focusedPage);
     // oxlint-disable-next-line react/exhaustive-deps -- framed when the focus arrives, not as the caret moves between pages
-  }, [mobile, !!focusedPage]);
+  }, [mobile, focusedPage]);
   // A finger on the writing or its paper pans the view when it travels; a tap is the writing's.
   const touchPress = useTouchPagePan(view.panFrom);
   const objectCaret = useObjectDropCaret({
