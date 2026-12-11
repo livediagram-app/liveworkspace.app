@@ -465,6 +465,10 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   category of the Settings panel: Settings holds a person's own preferences on a device and an account, and has a
   copy on liveworkspace.app where no knowledgebase is open; the key and the model belong to one knowledgebase and
   are the same for everyone in it.
+- It wears the dialog hero header ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md))
+  with art of its own (Work Tracker 1695): the title "AI Settings", its line "Ask, Insights and Describe to Set Up run
+  on built-in AI, or on your team's own key.", and the close. It keeps one height (42rem, never taller than the
+  window; 85% of a phone's as a sheet) whichever AI is chosen, and its body scrolls under the header.
 - It opens with **Which AI**: two stacked rows, each with a radio mark at its end (owner 2026-11-22: the dialog
   looked heavy), **Built-In AI** ("No key to add. Daily limits apply.", an "Included" pill)
   and **Your Own Key** ("Anthropic or OpenAI, billed to your team"). With no key saved Built-In AI is chosen;
