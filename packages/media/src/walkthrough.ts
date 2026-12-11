@@ -57,6 +57,17 @@ export const WALKTHROUGH_ITEMS_PER_CALL_MAX = 500;
 // A start whose media never arrives is swept after an hour.
 export const WALKTHROUGH_PENDING_MS = 60 * 60 * 1000;
 export const WALKTHROUGH_DEFAULT_TITLE = 'Walkthrough';
+// A screen recording's poster frame (walkthroughs.md "Poster frames"): one JPEG of the tab, 640 pixels wide, drawn about
+// a second in. A frame that size is about 15 to 40 KB; 256 KiB leaves room for a busy one and refuses anything else.
+export const WALKTHROUGH_POSTER_WIDTH = 640;
+export const WALKTHROUGH_POSTER_MAX_BYTES = 256 * 1024;
+export const WALKTHROUGH_POSTER_TYPE = 'image/jpeg';
+
+/** Whether a file's first bytes are a JPEG's (`FF D8 FF`): what a poster must be. */
+export function isJpegStart(bytes: Uint8Array): boolean {
+  return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+
 // A public link's code: 22 URL-safe characters, 132 bits from the CSPRNG.
 export const WALKTHROUGH_SHARE_CODE_LENGTH = 22;
 
@@ -126,6 +137,8 @@ export type Walkthrough = {
   screen: boolean;
   // Its public link's code while the link is on, else null.
   shareCode: string | null;
+  // Whether its poster frame is stored (walkthroughs.md "Poster frames"). Absent from a service older than posters.
+  poster?: boolean;
   createdAt: number;
   ready: boolean;
 };

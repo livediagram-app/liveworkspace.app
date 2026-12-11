@@ -28,6 +28,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { storedFull } from '../limit-state';
+import type { WalkthroughSummary } from '@liveworkspace/media/walkthrough';
 import { WalkthroughRow } from './WalkthroughRow';
 import type { Walkthroughs, WalkthroughsMenu } from '../useWalkthroughs';
 import { RecordIcon, WalkthroughIcon } from './icons';
@@ -150,7 +151,7 @@ export function WalkthroughsTools({
 }) {
   const latest = useLatest(walkthroughs);
   const menu = walkthroughs.menu;
-  const { available, canRecord } = menu;
+  const { available, canRecord, reading } = menu;
   const count = menu.list.length;
   const picking = walkthroughs.hiding.picking;
   // Signed out, or the item kept Offline (owner, 2026-11-17): still there, badged as History is ("Sign In",
@@ -158,7 +159,9 @@ export function WalkthroughsTools({
   const gate = useToolGate();
   const rows = useMemo<ChromeToolsItem[]>(
     () =>
-      available
+      // While the list is first read, the row is there and opens on the list's skeleton, never on a sign-in gate: only
+      // once the read has answered is a guest with nothing here sent to sign in (Work Tracker 1683).
+      available || reading
         ? [
             {
               id: 'walkthroughs',
@@ -168,8 +171,10 @@ export function WalkthroughsTools({
                 ? 'Record yourself talking through it.'
                 : 'Play a recorded talk-through.',
               icon: <WalkthroughIcon size={16} />,
-              // This item's recorded walkthroughs, in Tools' one count badge (none at 0).
-              count: { value: count, one: 'walkthrough', many: 'walkthroughs' },
+              // This item's recorded walkthroughs, in Tools' one count badge (none at 0, none while reading).
+              ...(available
+                ? { count: { value: count, one: 'walkthrough', many: 'walkthroughs' } }
+                : {}),
               onSelect: () => {},
               // Closes on a press outside like any tool (owner, 2026-11-17: only Slide Deck stays open), except while
               // Hide From Recording picks things on the canvas: then it stays open but steps out of sight, so it never
@@ -195,7 +200,7 @@ export function WalkthroughsTools({
               },
             ]
           : [],
-    [available, canRecord, count, latest, gate, picking, words],
+    [available, reading, canRecord, count, latest, gate, picking, words],
   );
   usePublishToolsItems('walkthroughs', rows);
   return null;
@@ -227,6 +232,25 @@ export function WalkthroughsPanel({
   const { list, canRecord, loading: loadingId, limits, limitStop } = walkthroughs;
   // With Pro on: the person keeps as many as they may, so the notice stands where Record Walkthrough would.
   const full = storedFull(limits);
+  const earlierId = useId();
+  const row = (w: WalkthroughSummary, featured: boolean) => (
+    <WalkthroughRow
+      key={w.id}
+      walkthrough={w}
+      featured={featured}
+      now={now}
+      loading={loadingId === w.id}
+      deleting={deleting === w.id}
+      poster={walkthroughs.poster}
+      onPlay={() => {
+        walkthroughs.play(w.id);
+        onClose();
+      }}
+      onDelete={(at) => setConfirming({ id: w.id, anchor: at })}
+      onRename={(title) => walkthroughs.rename(w.id, title)}
+      onShare={(on) => walkthroughs.share(w.id, on)}
+    />
+  );
 
   return (
     <div
@@ -260,7 +284,9 @@ export function WalkthroughsPanel({
           </Suspense>
         </div>
       ) : null}
-      {list.length === 0 ? (
+      {walkthroughs.reading && list.length === 0 ? (
+        <WalkthroughsSkeleton />
+      ) : list.length === 0 ? (
         // The tool's explainer (footer-tools-menu.md "Explainers"): nothing recorded yet.
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-4">
           <ToolExplainer
@@ -276,24 +302,23 @@ export function WalkthroughsPanel({
           />
         </div>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1.5">
-          {list.map((w) => (
-            <WalkthroughRow
-              key={w.id}
-              walkthrough={w}
-              now={now}
-              loading={loadingId === w.id}
-              deleting={deleting === w.id}
-              onPlay={() => {
-                walkthroughs.play(w.id);
-                onClose();
-              }}
-              onDelete={(at) => setConfirming({ id: w.id, anchor: at })}
-              onRename={(title) => walkthroughs.rename(w.id, title)}
-              onShare={(on) => walkthroughs.share(w.id, on)}
-            />
-          ))}
-        </ul>
+        // Featured Latest (walkthroughs.md "In Tools"; Work Tracker 1683): the newest drawn large, the rest as compact
+        // rows under Earlier. The list scrolls; Record Walkthrough stays pinned under it.
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
+          <ul aria-label="Newest">{row(list[0]!, true)}</ul>
+          {list.length > 1 ? (
+            <>
+              <h3
+                id={earlierId}
+                className="flex items-center gap-1.5 px-[14px] pb-1 pt-2.5 text-[12px] font-semibold text-slate-500 dark:text-slate-400"
+              >
+                Earlier
+                <span className="font-medium tabular-nums">{list.length - 1}</span>
+              </h3>
+              <ul aria-labelledby={earlierId}>{list.slice(1).map((w) => row(w, false))}</ul>
+            </>
+          ) : null}
+        </div>
       )}
       {canRecord && limits && !full && !limitStop ? (
         <div data-walkthroughs-length="">
@@ -305,7 +330,7 @@ export function WalkthroughsPanel({
       {canRecord && full && limits ? (
         <div
           data-walkthroughs-full=""
-          className="border-t border-slate-100 p-3 dark:border-slate-800"
+          className="border-t border-slate-100 px-3.5 py-3 dark:border-slate-800"
         >
           <Suspense fallback={null}>
             <StoredLimitNotice limits={limits} />
@@ -343,6 +368,39 @@ export function WalkthroughsPanel({
           }}
         />
       ) : null}
+    </div>
+  );
+}
+
+// The list while it is first read: the newest's preview and its two lines, then Earlier and three rows, each at the
+// size it will be, so nothing moves when the list arrives (Work Tracker 1683).
+export function WalkthroughsSkeleton() {
+  const block = 'rounded-md bg-slate-100 motion-safe:animate-pulse dark:bg-slate-800';
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading walkthroughs"
+      role="status"
+      data-walkthroughs-skeleton=""
+      className="min-h-0 flex-1 overflow-hidden pb-2"
+    >
+      <div className="flex flex-col gap-2.5 px-3 pb-1 pt-3">
+        <span className={`block aspect-video w-full !rounded-xl ${block}`} />
+        <span className={`block h-3.5 w-[70%] ${block}`} />
+        <span className={`block h-3 w-[40%] ${block}`} />
+      </div>
+      <p className="px-[14px] pb-1 pt-2.5 text-[12px] font-semibold text-slate-500 dark:text-slate-400">
+        Earlier
+      </p>
+      {[70, 58, 64].map((width) => (
+        <div key={width} className="flex items-center gap-3 px-3.5 py-[7px]">
+          <span className={`block aspect-video w-[88px] shrink-0 !rounded-[7px] ${block}`} />
+          <span className="flex flex-1 flex-col gap-[7px]">
+            <span className={`block h-3 ${block}`} style={{ width: `${width}%` }} />
+            <span className={`block h-2.5 w-[40%] ${block}`} />
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 
 import {
   containerOf,
+  isJpegStart,
   MEDIA_ID_MAX,
   parseWalkthroughStart,
   sealWalkthroughEvents,
@@ -11,6 +12,8 @@ import {
   normaliseWalkthroughTitle,
   WALKTHROUGH_MAX_MS,
   WALKTHROUGH_PENDING_MS,
+  WALKTHROUGH_POSTER_MAX_BYTES,
+  WALKTHROUGH_POSTER_TYPE,
   WALKTHROUGH_SHARE_CODE_LENGTH,
   WALKTHROUGH_START_MAX_BYTES,
   WALKTHROUGHS_PER_ITEM_MAX,
@@ -46,12 +49,14 @@ type Row = {
   created_at: number;
   screen: number;
   share_code: string | null;
+  poster: number;
 };
 
 type Caps = { max: number | null; maxBytes: number | null };
 
 const mediaKey = (id: string) => `walkthroughs/${id}/media`;
 const eventsKey = (id: string) => `walkthroughs/${id}/events.json`;
+const posterKey = (id: string) => `walkthroughs/${id}/poster`;
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MEDIA_ID_MAX;
 
@@ -67,6 +72,7 @@ function rowToWalkthrough(row: Row): Walkthrough {
     camera: row.camera === 1,
     screen: row.screen === 1,
     shareCode: row.share_code,
+    poster: row.poster === 1,
     createdAt: row.created_at,
     ready: row.ready === 1,
   };
@@ -101,9 +107,10 @@ function getRow(env: Env, app: MediaApp, id: string): Promise<Row | null> {
     .first<Row>();
 }
 
-// The row's two objects, after the row has gone: a failed delete leaves bytes nothing names, never a row without them.
+// The row's objects, after the row has gone: a failed delete leaves bytes nothing names, never a row without them. The
+// poster's key goes too, whether or not one was written (deleting a missing key is a no-op in R2).
 async function deleteObjects(bucket: R2Bucket, ids: readonly string[]): Promise<void> {
-  const keys = ids.flatMap((id) => [mediaKey(id), eventsKey(id)]);
+  const keys = ids.flatMap((id) => [mediaKey(id), eventsKey(id), posterKey(id)]);
   for (let i = 0; i < keys.length; i += 1000) {
     try {
       await bucket.delete(keys.slice(i, i + 1000));
@@ -274,6 +281,30 @@ export async function handleWalkthroughs(
   if (segments.length === 3 && segments[2] === 'media' && method === 'PUT') {
     if (!isId(owner)) return badRequest('invalid_owner');
     return putMedia(request, env, bucket, app, owner, id);
+  }
+
+  // PUT /app/walkthroughs/<id>/poster?owner=: its poster frame, once it is ready (walkthroughs.md "Poster frames").
+  if (segments.length === 3 && segments[2] === 'poster' && method === 'PUT') {
+    if (!isId(owner)) return badRequest('invalid_owner');
+    return putPoster(request, env, bucket, app, owner, id);
+  }
+
+  // GET /app/walkthroughs/<id>/poster?item=: its poster's bytes, or 404 when it has none.
+  if (segments.length === 3 && segments[2] === 'poster' && method === 'GET') {
+    const row = await getRow(env, app, id);
+    if (!row || row.ready !== 1 || row.poster !== 1 || (item !== null && row.item !== item)) {
+      return notFound();
+    }
+    const object = await bucket.get(posterKey(id));
+    if (!object) return notFound();
+    return new Response(object.body, {
+      headers: {
+        'Content-Type': WALKTHROUGH_POSTER_TYPE,
+        'Content-Length': String(object.size),
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
+      },
+    });
   }
 
   // PUT | DELETE /app/walkthroughs/<id>/share?owner= | ?item=: its public link on (a fresh code) or off.
@@ -467,6 +498,7 @@ async function start(
     created_at: createdAt,
     screen: start.events.screen ? 1 : 0,
     share_code: null,
+    poster: 0,
   };
   // Both caps again inside the statement, so starts racing each other can't together pass one.
   const inserted = await env.MEDIA_DB.prepare(
@@ -537,6 +569,49 @@ async function putMedia(
   await env.MEDIA_DB.prepare('UPDATE walkthroughs SET ready = 1 WHERE id = ?').bind(id).run();
   console.info('[media] walkthrough stored', { app, id, bytes: row.media_bytes });
   return json({ walkthrough: rowToWalkthrough({ ...row, ready: 1 }) });
+}
+
+// The poster arrives whole (at most 256 KiB), so it is read and checked before it is stored: nothing to undo.
+async function putPoster(
+  request: Request,
+  env: Env,
+  bucket: R2Bucket,
+  app: MediaApp,
+  owner: string,
+  id: string,
+): Promise<Response> {
+  const row = await getRow(env, app, id);
+  if (!row || row.ready !== 1) return notFound();
+  if (row.owner !== owner) return forbidden();
+  if (row.screen !== 1) return refused(app, 409, { error: 'not_screen' });
+  if (row.poster === 1) return refused(app, 409, { error: 'already_uploaded' });
+  const type = (request.headers.get('Content-Type') ?? '').split(';')[0]!.trim().toLowerCase();
+  if (type !== WALKTHROUGH_POSTER_TYPE || !request.body) {
+    return refused(app, 400, { error: 'poster_mismatch' });
+  }
+  const length = Number(request.headers.get('Content-Length') ?? '0');
+  const tooLarge = () =>
+    refused(app, 413, { error: 'file_too_large', limitBytes: WALKTHROUGH_POSTER_MAX_BYTES });
+  if (length > WALKTHROUGH_POSTER_MAX_BYTES) return tooLarge();
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readCappedBody(
+      request.body as ReadableStream<Uint8Array>,
+      WALKTHROUGH_POSTER_MAX_BYTES,
+    );
+  } catch {
+    return refused(app, 400, { error: 'poster_mismatch' });
+  }
+  if (bytes === null) return tooLarge();
+  if (bytes.byteLength === 0) return refused(app, 400, { error: 'poster_mismatch' });
+  if (!isJpegStart(bytes)) return refused(app, 415, { error: 'unsupported_type' });
+  await bucket.put(posterKey(id), bytes, {
+    httpMetadata: { contentType: WALKTHROUGH_POSTER_TYPE },
+    customMetadata: { owner, app },
+  });
+  await env.MEDIA_DB.prepare('UPDATE walkthroughs SET poster = 1 WHERE id = ?').bind(id).run();
+  console.info('[media] walkthrough poster stored', { app, id, bytes: bytes.byteLength });
+  return json({ walkthrough: rowToWalkthrough({ ...row, poster: 1 }) });
 }
 
 /** An account deleted: every walkthrough it recorded, in every app. Answers how many went. */

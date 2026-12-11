@@ -27,6 +27,8 @@ export type WalkthroughsMenu = {
   available: boolean;
   list: readonly WalkthroughSummary[];
   canRecord: boolean;
+  // The list is being read for the first time: the panel shows its skeleton (walkthroughs.md "In Tools").
+  reading: boolean;
   // The walkthrough being fetched to play, for its row's spinner.
   loading: string | null;
   record: () => void;
@@ -39,6 +41,9 @@ export type WalkthroughsMenu = {
   limits: WalkthroughLimits | null;
   // The walkthrough just saved that ran to its length limit, until the next recording or a dismissal.
   limitStop: string | null;
+  // Its poster frame as an object URL, read once and kept while the item is open; null where it has none. The list
+  // asks only as each preview comes into view (walkthroughs.md "Poster frames").
+  poster: (id: string) => Promise<string | null>;
 };
 
 const NONE: readonly WalkthroughSummary[] = [];
@@ -51,7 +56,11 @@ export function useWalkthroughs(host: WalkthroughHost) {
   const { itemId, api: deps, canvasRoot } = host;
   const api = useMemo(() => (itemId ? walkthroughApi(deps, itemId) : null), [deps, itemId]);
   const [list, setList] = useState<readonly WalkthroughSummary[] | null>(null);
-  const [canRecord, setCanRecord] = useState(false);
+  const [serverCanRecord, setCanRecord] = useState(false);
+  // A phone plays but never records (no dock below `sm`).
+  const canRecord = serverCanRecord && host.recordHere !== false;
+  // Whether the first read since the item opened has answered (with a list or without one).
+  const [read, setRead] = useState(false);
   const [limits, setLimits] = useState<WalkthroughLimits | null>(null);
   const [limitStop, setLimitStop] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -61,6 +70,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
     const listed = await api.list();
     setList(listed?.walkthroughs ?? null);
     setCanRecord(listed?.canRecord ?? false);
+    setRead(true);
     setLimits(listed?.limits ?? null);
   }, [api]);
   // An upgrade (or a lapse) in another tab reaches the list while the item stays open.
@@ -71,6 +81,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
   // Asked once the editor is idle after the item opens, so the list never competes with the canvas's own first load.
   useEffect(() => {
     setList(null);
+    setRead(false);
     setCanRecord(false);
     setLimits(null);
     setLimitStop(null);
@@ -135,9 +146,15 @@ export function useWalkthroughs(host: WalkthroughHost) {
     [api, limits, refresh],
   );
 
-  // The list's row as the service now has it.
+  // The list's row as the service now has it. Whose it is and who may delete it stay as the list said: an Editor's
+  // rename or share answers for the item, not the recorder, so its `mine` would turn "You" into their name.
   const replace = useCallback((next: WalkthroughSummary) => {
-    setList((prev) => prev?.map((w) => (w.id === next.id ? next : w)) ?? null);
+    setList(
+      (prev) =>
+        prev?.map((w) =>
+          w.id === next.id ? { ...next, mine: w.mine, canDelete: w.canDelete } : w,
+        ) ?? null,
+    );
   }, []);
   const rename = useCallback(
     async (id: string, title: string) => {
@@ -180,11 +197,35 @@ export function useWalkthroughs(host: WalkthroughHost) {
     hiding.clear();
   }, [recorder, hiding]);
 
+  // Each poster read once per item, its object URL let go when the item closes or another opens.
+  const posters = useRef(new Map<string, Promise<string | null>>());
+  useEffect(() => {
+    const held = posters.current;
+    return () => {
+      for (const url of held.values()) void url.then((u) => u && URL.revokeObjectURL(u));
+      held.clear();
+    };
+  }, [api]);
+  const poster = useCallback(
+    (id: string) => {
+      const held = posters.current.get(id);
+      if (held) return held;
+      const read = (api ? api.poster(id) : Promise.resolve(null)).then((blob) =>
+        blob ? URL.createObjectURL(blob) : null,
+      );
+      posters.current.set(id, read);
+      return read;
+    },
+    [api],
+  );
+
+  const reading = api !== null && !read;
   const available = api !== null && list !== null && (list.length > 0 || canRecord);
   const loading = player.phase.kind === 'loading' ? player.phase.id : null;
   const menu = useMemo<WalkthroughsMenu>(
     () => ({
       available,
+      reading,
       list: list ?? NONE,
       canRecord,
       loading,
@@ -195,8 +236,23 @@ export function useWalkthroughs(host: WalkthroughHost) {
       share,
       limits,
       limitStop,
+      poster,
     }),
-    [available, list, canRecord, loading, record, play, remove, rename, share, limits, limitStop],
+    [
+      available,
+      reading,
+      list,
+      canRecord,
+      loading,
+      record,
+      play,
+      remove,
+      rename,
+      share,
+      limits,
+      limitStop,
+      poster,
+    ],
   );
 
   return {

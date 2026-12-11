@@ -60,6 +60,7 @@ function page(node: ReactNode, action: 'upgrade' | 'none' = 'upgrade') {
 
 const menu = (over: Partial<WalkthroughsMenu> = {}): WalkthroughsMenu => ({
   available: true,
+  reading: false,
   list: [W],
   canRecord: true,
   loading: null,
@@ -70,6 +71,7 @@ const menu = (over: Partial<WalkthroughsMenu> = {}): WalkthroughsMenu => ({
   share: vi.fn(async () => null),
   limits: null,
   limitStop: null,
+  poster: vi.fn(async () => null),
   ...over,
 });
 

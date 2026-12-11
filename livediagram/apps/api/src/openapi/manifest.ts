@@ -33,7 +33,7 @@ interface QueryParam {
 }
 
 export interface RouteSpec {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** Path template under the server base, e.g. `/documents/{id}/tabs/{tabId}`. */
   path: string;
   /** Top-level resource segment, matching index.ts's dispatch switch. Used by
@@ -1472,6 +1472,17 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 403, 404, 503],
   },
   {
+    method: 'PATCH',
+    path: '/walkthroughs/{id}',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary: 'Rename a walkthrough: { title } (its recorder, or an Editor).',
+    auth: 'guest-or-clerk',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The canvas the walkthroughs belong to.' }],
+    statuses: [200, 400, 403, 404, 503],
+  },
+  {
     method: 'GET',
     path: '/walkthroughs/{id}/media',
     segment: 'walkthroughs',
@@ -1490,6 +1501,33 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'walkthroughs',
     tag: 'Walkthroughs',
     summary: "A started walkthrough's recording, streamed (the Editor who started it).",
+    auth: 'guest-or-clerk',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The canvas the walkthroughs belong to.' }],
+    requestSchema: { type: 'string', format: 'binary' },
+    statuses: [200, 400, 403, 404, 409, 413, 415, 503],
+  },
+  {
+    method: 'GET',
+    path: '/walkthroughs/{id}/poster',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary:
+      "A screen recording's poster frame, the JPEG the Walkthroughs list shows as its preview.",
+    auth: 'guest-or-clerk',
+    tokenUsable: false,
+    query: [{ name: 'd', required: true, description: 'The canvas the walkthroughs belong to.' }],
+    responseSchema: { type: 'string', format: 'binary' },
+    responseMediaType: 'image/jpeg',
+    statuses: [200, 400, 404, 503],
+  },
+  {
+    method: 'PUT',
+    path: '/walkthroughs/{id}/poster',
+    segment: 'walkthroughs',
+    tag: 'Walkthroughs',
+    summary:
+      "A ready screen recording's poster frame, one JPEG of at most 256 KiB (the Editor who recorded it).",
     auth: 'guest-or-clerk',
     tokenUsable: false,
     query: [{ name: 'd', required: true, description: 'The canvas the walkthroughs belong to.' }],

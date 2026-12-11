@@ -40,7 +40,9 @@ One walkthrough is two objects and one row:
 - **The events**: one JSON document (`WalkthroughEvents`, below) holding the timeline the player replays.
 - **The row** in `walkthroughs`: who recorded it (its **owner**, a media owner as for images: an account id, or
   a guest's hash), the app, the document, its title, length, the media's type and size, whether it had a camera,
-  when it was made, and whether its media has arrived (**ready**).
+  when it was made, whether its media has arrived (**ready**), and whether it has a poster frame (**poster**).
+- **The poster frame**, for a screen recording that has one: a JPEG of the tab as it was recording ("Poster frames",
+  below), which the Walkthroughs list shows as its preview.
 
 A walkthrough belongs to one document in one app. It is the recorder's, as an image is its uploader's, and the
 document's readers are its audience.
@@ -188,6 +190,28 @@ fingerprints: {}, events: [] }`: the length and nothing to replay. `screen` mark
   reads **Shared** while the link is on), **Full Screen**, and the browser's own controls (play, seek, speed). Tools
   closes first. The same `VideoDialog` plays one from the Explorer's library. A replay (no `screen`) plays as before.
 
+### Poster frames
+
+Every screen recording gets a picture of what it shows, so the Walkthroughs list can tell recordings apart at a glance
+(Work Tracker 1683):
+
+- **Grabbed while recording.** About a second after recording begins, the recorder draws one frame of the shared tab,
+  the camera bubble in it when the camera is on, onto a canvas `WALKTHROUGH_POSTER_WIDTH` (640) pixels wide at the
+  tab's own proportions (at most 640 tall), and keeps it as a JPEG at quality 0.72 (about 15 to 40 KB). It never
+  holds up the recording: a frame that can't be drawn within three seconds is simply not kept.
+- **Saved after the media.** Once the media is stored and the walkthrough is ready, the save sends the poster:
+  `PUT /api/walkthroughs/<id>/poster?d=` at the app's door, the raw bytes, `image/jpeg`, at most
+  `WALKTHROUGH_POSTER_MAX_BYTES` (256 KiB). Only the person who recorded it sends it, once, and only for a screen
+  recording. A poster that is refused or lost leaves the walkthrough saved all the same, without one.
+- **Stored beside the media** as `walkthroughs/<id>/poster` in R2, its first bytes checked to be a JPEG's (`FF D8 FF`),
+  and the row's `poster` set to 1. It is the walkthrough's third object and goes with it: deleted with it, purged with
+  its document, deleted with its account.
+- **Read lazily.** `GET /api/walkthroughs/<id>/poster?d=` answers it to anyone who may play the walkthrough,
+  `Cache-Control: private, max-age=86400` (its bytes never change under its id). The list asks for each poster only as
+  its row comes into view, never when Tools opens. A walkthrough without one (recorded before posters, a replay, or one
+  whose poster failed) shows the cover the Explorer already draws: the brand gradient with the recorder's initials.
+- **Never public.** A public link shows the video, its title and who made it; the poster is not served there.
+
 ### Each walkthrough's menu
 
 Each row in the Walkthroughs list ends in a **⋯** (shown on hover and on a phone always) with:
@@ -306,6 +330,8 @@ app's: every route answers another app's walkthrough as missing.
 | `POST /walkthroughs/items`                           | `{ items }` (1 to 500 ids): the ready walkthroughs on those items, newest first (at most 200), for a space's page: the same shape    |
 | `POST /walkthroughs?owner=`                          | Start one: `{ item, title, author, mediaType, mediaBytes, events }`, the events stored at once; `201 { walkthrough }`, not yet ready |
 | `PUT /walkthroughs/<id>/media?owner=`                | Its media, the raw body, exactly `mediaBytes` long and of `mediaType`; then it is ready: `{ walkthrough }`                           |
+| `PUT /walkthroughs/<id>/poster?owner=`               | Its poster frame, the raw JPEG (at most 256 KiB), once it is ready: `{ walkthrough }` with `poster: true`                            |
+| `GET /walkthroughs/<id>/poster`                      | Its poster's bytes, `image/jpeg`; `404` when it has none                                                                             |
 | `GET /walkthroughs/<id>`                             | A ready one, whose it is, and its events: `{ walkthrough, owner, events }`                                                           |
 | `GET /walkthroughs/<id>/media`                       | Its media's bytes, with their `Content-Type` and `Content-Length`                                                                    |
 | `DELETE /walkthroughs/<id>?owner=`                   | Its owner deletes it: the row, then both objects                                                                                     |
@@ -316,7 +342,7 @@ app's: every route answers another app's walkthrough as missing.
 | `DELETE /walkthroughs?item=`                         | The document was purged: every walkthrough on it goes. `{ deleted }`                                                                 |
 
 `Walkthrough` on the wire is `{ id, item, title, author, durationMs, mediaType, mediaBytes, camera, screen, shareCode,
-createdAt, ready }` (`shareCode` null while its link is off).
+poster, createdAt, ready }` (`shareCode` null while its link is off; `poster` true once a poster frame is stored).
 
 **The public door** (no app key; the liveworkspace site calls it): `GET /api/media/walkthroughs/shared/<code>` answers
 `{ title, author, app, durationMs, mediaType, createdAt }` for a ready screen recording whose link is on, else 404;
@@ -342,6 +368,11 @@ The media upload refuses a row that is not the caller's (`403`), one already rea
 or length that differs from what was declared (`400 media_mismatch`), and bytes whose first bytes are not the declared
 container (`415 unsupported_type`, the stored object deleted again).
 
+The poster upload refuses a row that is not the caller's (`403`), one not ready (`404`), a replay (`409 not_screen`),
+one that already has a poster (`409 already_uploaded`), a type other than `image/jpeg` or an empty body
+(`400 poster_mismatch`), more than 256 KiB (`413 file_too_large` with `limitBytes`), and bytes that are not a JPEG's
+(`415 unsupported_type`).
+
 ## Telemetry
 
 Each canvas editor counts, under its own app and from the shared package, which of these happened (never a title, an
@@ -365,7 +396,7 @@ and a save the service refuses for any other reason (a forbidden caller, an outa
 ## Deleting
 
 - **One walkthrough**: its recorder, or an Editor of its document, through the app. The row goes first, then the
-  media and the events objects; a failed R2 delete is logged (`[media] walkthrough R2 delete failed`) and leaves
+  media, the events and the poster objects; a failed R2 delete is logged (`[media] walkthrough R2 delete failed`) and leaves
   unreachable bytes, never a row without them.
 - **A document purged** from the Trash: the app's purge asks for every walkthrough on it to go, beside its previews.
 - **An account deleted**: every walkthrough it recorded, in every app, goes with its images (`DELETE /owners/<owner>`).
@@ -379,16 +410,18 @@ A walkthrough is not swept for age: it stays until someone deletes it or its doc
 `/api/walkthroughs` on each canvas app's api, for its own editor (`handleWalkthroughDoor` in
 `packages/media/src/walkthrough-door.ts`; each app binds its media owner rule and its document grant):
 
-| Route                                 | Who                                                                                    |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `GET /api/walkthroughs?d=`            | Anyone who may read the whole document: `{ walkthroughs: [{ ...walkthrough, mine }] }` |
-| `GET /api/walkthroughs?mine=1`        | A person, as themselves: their own, on every item, each with its `item`                |
-| `GET /api/walkthroughs?space=`        | A person, as themselves: the walkthroughs on a space's items (`personal` or a team id) |
-| `POST /api/walkthroughs?d=`           | An Editor of the document, as a person (no API token, no workbench session)            |
-| `PUT /api/walkthroughs/<id>/media?d=` | The same Editor, for the walkthrough they started                                      |
-| `GET /api/walkthroughs/<id>?d=`       | Anyone who may read the whole document: `{ walkthrough, mine, events }`                |
-| `GET /api/walkthroughs/<id>/media?d=` | The same: the bytes, `Cache-Control: private`                                          |
-| `DELETE /api/walkthroughs/<id>?d=`    | Its recorder, or an Editor of the document                                             |
+| Route                                  | Who                                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `GET /api/walkthroughs?d=`             | Anyone who may read the whole document: `{ walkthroughs: [{ ...walkthrough, mine }] }` |
+| `GET /api/walkthroughs?mine=1`         | A person, as themselves: their own, on every item, each with its `item`                |
+| `GET /api/walkthroughs?space=`         | A person, as themselves: the walkthroughs on a space's items (`personal` or a team id) |
+| `POST /api/walkthroughs?d=`            | An Editor of the document, as a person (no API token, no workbench session)            |
+| `PUT /api/walkthroughs/<id>/media?d=`  | The same Editor, for the walkthrough they started                                      |
+| `GET /api/walkthroughs/<id>?d=`        | Anyone who may read the whole document: `{ walkthrough, mine, events }`                |
+| `GET /api/walkthroughs/<id>/media?d=`  | The same: the bytes, `Cache-Control: private`                                          |
+| `PUT /api/walkthroughs/<id>/poster?d=` | The Editor who recorded it: its poster frame ("Poster frames")                         |
+| `GET /api/walkthroughs/<id>/poster?d=` | Anyone who may read the whole document: the JPEG, `Cache-Control: private`             |
+| `DELETE /api/walkthroughs/<id>?d=`     | Its recorder, or an Editor of the document                                             |
 
 A tab-scoped link's visitor sees no walkthroughs (one can travel across tabs), nor does a document in the Trash.
 A document kept Offline has no walkthroughs, since no server holds it. Without a media key every route

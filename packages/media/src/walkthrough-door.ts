@@ -14,6 +14,8 @@
 //   PATCH  /api/walkthroughs/:id?d=          rename: { title } (its recorder, or an Editor)
 //   PUT    /api/walkthroughs/:id/share?d=    its public link on (its recorder, or an Editor)
 //   DELETE /api/walkthroughs/:id/share?d=    and off
+//   PUT    /api/walkthroughs/:id/poster?d=   its poster frame (the Editor who recorded it)
+//   GET    /api/walkthroughs/:id/poster?d=   its poster frame
 
 import { WALKTHROUGH_CEILING_MS } from './tier-limits';
 import {
@@ -22,6 +24,8 @@ import {
   WALKTHROUGHS_PER_OWNER_LIST_MAX,
   WALKTHROUGH_MAX_MS,
   WALKTHROUGH_MEDIA_MAX_BYTES,
+  WALKTHROUGH_POSTER_MAX_BYTES,
+  WALKTHROUGH_POSTER_TYPE,
   WALKTHROUGH_START_MAX_BYTES,
   walkthroughMediaType,
   type Walkthrough,
@@ -110,13 +114,16 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
           ? 'media'
           : path.length === 2 && path[1] === 'share'
             ? 'share'
-            : null;
+            : path.length === 2 && path[1] === 'poster'
+              ? 'poster'
+              : null;
   if (!route || (route !== 'list' && !id)) return refuse('not_found', 404);
   const allowed: Record<typeof route, readonly string[]> = {
     list: ['GET', 'POST'],
     one: ['GET', 'DELETE', 'PATCH'],
     media: ['GET', 'PUT'],
     share: ['PUT', 'DELETE'],
+    poster: ['GET', 'PUT'],
   };
   if (!allowed[route].includes(method)) return refuse('not_found', 404);
   // Only a route that is one gets this far, so a path the door doesn't serve answers 404 whether or not the
@@ -231,6 +238,37 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
     headers.set('Cache-Control', 'private, max-age=86400');
     headers.set('X-Content-Type-Options', 'nosniff');
     return new Response(media.body, { headers });
+  }
+
+  // Its poster frame (walkthroughs.md "Poster frames"): sent whole by the Editor who recorded it, read by anyone who may
+  // play it.
+  if (route === 'poster' && method === 'PUT') {
+    if (!recorder || owner === null) return refuse('forbidden', 403);
+    const type = (request.headers.get('Content-Type') ?? '').split(';')[0]!.trim().toLowerCase();
+    if (type !== WALKTHROUGH_POSTER_TYPE) return refuse('poster_mismatch', 400);
+    const tooLarge = () =>
+      refuse('file_too_large', 413, { limitBytes: WALKTHROUGH_POSTER_MAX_BYTES });
+    if (Number(request.headers.get('Content-Length') ?? '0') > WALKTHROUGH_POSTER_MAX_BYTES) {
+      return tooLarge();
+    }
+    const body = await request.arrayBuffer().catch(() => null);
+    if (!body || body.byteLength === 0) return refuse('poster_mismatch', 400);
+    if (body.byteLength > WALKTHROUGH_POSTER_MAX_BYTES) return tooLarge();
+    return passOn(await calls.uploadPoster(owner, id!, { body }), 200, (value) => ({
+      walkthrough: walkthroughSummary(value.walkthrough, true, true),
+    }));
+  }
+
+  if (route === 'poster') {
+    const poster = await calls.poster(id!, itemId);
+    if (!poster?.body) return refuse('not_found', 404);
+    const headers = new Headers(input.corsHeaders);
+    headers.set('Content-Type', WALKTHROUGH_POSTER_TYPE);
+    if (poster.length !== null) headers.set('Content-Length', String(poster.length));
+    // Its bytes never change under its id; who may see them is checked on every request.
+    headers.set('Cache-Control', 'private, max-age=86400');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    return new Response(poster.body, { headers });
   }
 
   if (method === 'GET') {

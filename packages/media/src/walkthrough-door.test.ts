@@ -82,6 +82,15 @@ beforeEach(() => {
       ok: true,
       value: { walkthrough: { ...W, screen: true, shareCode: on ? 'c'.repeat(22) : null } },
     })),
+    uploadPoster: vi.fn(async () => ({
+      ok: true,
+      value: { walkthrough: { ...W, screen: true, poster: true } },
+    })),
+    poster: vi.fn(async () => ({
+      contentType: 'image/jpeg',
+      length: 4,
+      body: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])]).stream(),
+    })),
     purge: vi.fn(),
   };
 });
@@ -383,6 +392,89 @@ describe('playing', () => {
     expect((await door({ path: ['w1', 'media'] })).headers.get('Content-Length')).toBeNull();
     calls.media.mockResolvedValueOnce(null);
     expect((await door({ path: ['w1', 'media'] })).status).toBe(404);
+  });
+});
+
+describe('poster frames', () => {
+  const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2]);
+  const put = (
+    over: Partial<WalkthroughDoorInput> & { level?: WalkthroughAccess['level'] } = {},
+    init: RequestInit = {},
+  ) =>
+    door({
+      method: 'PUT',
+      path: ['w1', 'poster'],
+      request: new Request('https://app.test/api/walkthroughs/w1/poster?d=doc', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/jpeg' },
+        body: JPEG,
+        ...init,
+      }),
+      ...over,
+    });
+
+  it("takes the recorder's poster whole and answers the walkthrough with it", async () => {
+    const res = await put();
+    expect(res.status).toBe(200);
+    expect(await body(res)).toMatchObject({
+      walkthrough: { poster: true, mine: true, canDelete: true },
+    });
+    const [owner, id, sent] = calls.uploadPoster.mock.calls[0]!;
+    expect([owner, id]).toEqual(['me', 'w1']);
+    expect(new Uint8Array((sent as { body: ArrayBuffer }).body)).toEqual(JPEG);
+  });
+
+  it('refuses anyone but an Editor recording as themselves, and anything not a small JPEG', async () => {
+    expect((await put({ level: 'view' })).status).toBe(403);
+    expect((await put({ person: false })).status).toBe(403);
+    expect((await put({}, { headers: { 'Content-Type': 'image/png' } })).status).toBe(400);
+    expect((await put({}, { body: new Uint8Array() })).status).toBe(400);
+    const big = new Uint8Array(256 * 1024 + 1);
+    const over = await put({}, { body: big });
+    expect(over.status).toBe(413);
+    expect(await body(over)).toMatchObject({ error: 'file_too_large', limitBytes: 256 * 1024 });
+    expect(
+      (
+        await put(
+          {},
+          {
+            headers: { 'Content-Type': 'image/jpeg', 'Content-Length': String(big.length) },
+            body: big,
+          },
+        )
+      ).status,
+    ).toBe(413);
+    expect(calls.uploadPoster).not.toHaveBeenCalled();
+  });
+
+  it("passes on the service's refusal", async () => {
+    calls.uploadPoster.mockResolvedValueOnce({
+      ok: false,
+      status: 409,
+      body: { error: 'already_uploaded' },
+    });
+    const res = await put();
+    expect(res.status).toBe(409);
+    expect(await body(res)).toEqual({ error: 'already_uploaded' });
+  });
+
+  it('serves it privately to anyone who may play it, and 404 when there is none', async () => {
+    const res = await door({ path: ['w1', 'poster'], level: 'view' });
+    expect(res.headers.get('Content-Type')).toBe('image/jpeg');
+    expect(res.headers.get('Content-Length')).toBe('4');
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=86400');
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(calls.poster).toHaveBeenCalledWith('w1', 'doc');
+    calls.poster.mockResolvedValueOnce({
+      contentType: 'image/jpeg',
+      length: null,
+      body: new Blob([]).stream(),
+    });
+    expect((await door({ path: ['w1', 'poster'] })).headers.get('Content-Length')).toBeNull();
+    calls.poster.mockResolvedValueOnce(null);
+    expect((await door({ path: ['w1', 'poster'] })).status).toBe(404);
+    expect((await door({ path: ['w1', 'poster'], closed: true })).status).toBe(404);
+    expect((await door({ method: 'DELETE', path: ['w1', 'poster'] })).status).toBe(404);
   });
 });
 

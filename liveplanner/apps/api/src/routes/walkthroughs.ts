@@ -14,9 +14,16 @@ import { clientFor, listItems, refusal } from './index-adapters';
 import { resolvePlanGrant } from './plan-grant';
 
 export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
-  // The door's verbs (handleWalkthroughDoor): GET and POST the list, GET and DELETE one, GET and PUT its media.
+  // The door's verbs (handleWalkthroughDoor): GET and POST the list, GET, PATCH (rename) and DELETE one, GET and PUT
+  // its media and poster.
   const method = ctx.request.method;
-  if (method !== 'GET' && method !== 'POST' && method !== 'PUT' && method !== 'DELETE') {
+  if (
+    method !== 'GET' &&
+    method !== 'POST' &&
+    method !== 'PUT' &&
+    method !== 'PATCH' &&
+    method !== 'DELETE'
+  ) {
     return json({ error: 'not_found' }, { status: 404 });
   }
   const owner = ctx.resolveOwner();

@@ -389,6 +389,65 @@ describe('the api', () => {
     expect(await api.save(input)).toMatchObject({ ok: true });
   });
 
+  it("sends a screen recording's poster after its media, and saves it all the same when the poster fails", async () => {
+    const poster = new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' });
+    const screen = { ...summary, screen: true, mine: true };
+    const calls: [string, RequestInit | undefined][] = [];
+    let posterAnswer: () => Response = () =>
+      respond(200, { walkthrough: { ...screen, poster: true } });
+    const api = walkthroughApi(
+      {
+        base: '/api',
+        fetch: async (url, init) => {
+          calls.push([url, init]);
+          if (url.endsWith('/poster?d=d')) return posterAnswer();
+          return url.endsWith('/media?d=d')
+            ? respond(200, { walkthrough: screen })
+            : respond(201, { walkthrough: summary });
+        },
+      },
+      'd',
+    );
+    expect(await api.save({ ...input, poster })).toEqual({
+      ok: true,
+      walkthrough: { ...screen, poster: true },
+    });
+    expect(calls[2]![0]).toBe('/api/walkthroughs/w1/poster?d=d');
+    expect(calls[2]![1]).toMatchObject({
+      method: 'PUT',
+      headers: { 'Content-Type': 'image/jpeg' },
+      body: poster,
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    posterAnswer = () => respond(409, { error: 'already_uploaded' });
+    expect(await api.save({ ...input, poster })).toEqual({ ok: true, walkthrough: screen });
+    posterAnswer = () => {
+      throw new Error('offline');
+    };
+    expect(await api.save({ ...input, poster })).toEqual({ ok: true, walkthrough: screen });
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+    // No poster, or a replay: nothing more is sent.
+    calls.length = 0;
+    await api.save({ ...input, poster: null });
+    expect(calls.map(([url]) => url).some((url) => url.includes('/poster'))).toBe(false);
+  });
+
+  it("reads a walkthrough's poster, or null where it has none", async () => {
+    const api = walkthroughApi(
+      {
+        base: '/api',
+        fetch: async (url) =>
+          url === '/api/walkthroughs/w1/poster?d=d'
+            ? new Response(new Uint8Array([0xff, 0xd8, 0xff]))
+            : respond(404),
+      },
+      'd',
+    );
+    expect((await api.poster('w1'))?.size).toBe(3);
+    expect(await api.poster('w2')).toBeNull();
+  });
+
   it("asks the app's funnel for the media part's bytes sent, and only for that part", async () => {
     const opts: unknown[] = [];
     const api = walkthroughApi(

@@ -28,6 +28,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WalkthroughApi } from './api';
 import { canvasPoint, contentOf, elementIdAt, sizeOf } from './bridge';
+import { grabPoster, POSTER_AT_MS } from './poster';
 import { createEventLog, type EventLog } from './event-log';
 import type { WalkthroughHost } from './host';
 import { startRecording, stopStream, type Recorded, type Recording } from './recorder';
@@ -53,6 +54,8 @@ type RecorderPhase =
       kind: 'review';
       recorded: Recorded;
       events: WalkthroughEvents;
+      // Its poster frame, grabbed while it recorded; null where none could be drawn.
+      poster: Blob | null;
       title: string;
       saving: 'events' | 'media' | null;
       // The media upload so far, while it goes (upload-progress.ts); null before it starts and after it ends.
@@ -178,6 +181,9 @@ export function useRecorder(
   );
   const meterRef = useRef<LevelMeter | null>(null);
   const lastSlide = useRef<string | null>(null);
+  // The poster frame, grabbed POSTER_AT_MS into the recording (walkthroughs.md "Poster frames").
+  const posterTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const posterRef = useRef<Promise<Blob | null> | null>(null);
 
   // The devices, opened while setting up and held until the recording ends: picking another reopens them.
   const wantsCamera = cameraOn && camera !== NO_CAMERA && !noCamera;
@@ -255,6 +261,8 @@ export function useRecorder(
   }, [stream, active]);
 
   const release = useCallback(() => {
+    clearTimeout(posterTimer.current);
+    posterRef.current = null;
     recordingRef.current?.cancel();
     recordingRef.current = null;
     logRef.current = null;
@@ -311,6 +319,11 @@ export function useRecorder(
       return;
     }
     limitCounted.current = false;
+    posterRef.current = null;
+    clearTimeout(posterTimer.current);
+    posterTimer.current = setTimeout(() => {
+      posterRef.current = grabPoster(display);
+    }, POSTER_AT_MS);
     walkthroughTelemetry.recordingStarted();
     const h = hostRef.current;
     const at = now();
@@ -387,6 +400,10 @@ export function useRecorder(
     const durationMs = Math.min(limit, Math.round(now() - started.at));
     const events = log.finish();
     const recorded = await recording.stop();
+    // Its poster, before the tab is let go: none for a recording shorter than the moment it is taken.
+    clearTimeout(posterTimer.current);
+    const poster = posterRef.current ? await posterRef.current : null;
+    posterRef.current = null;
     stopStream(streamRef.current);
     streamRef.current = null;
     stopStream(displayRef.current);
@@ -420,6 +437,7 @@ export function useRecorder(
       kind: 'review',
       recorded,
       events: sealed,
+      poster,
       title: `Walkthrough of ${h.tabName(started.tab)}`,
       saving: null,
       upload: null,
@@ -527,6 +545,7 @@ export function useRecorder(
         media: phase.recorded.blob,
         mediaType,
         events: phase.events,
+        poster: phase.poster,
       },
       (stage) => {
         if (stage === 'media') began = now();

@@ -160,41 +160,65 @@ export const calendarFeedArt = (
   </Art>
 );
 
-/** Walkthroughs: a canvas with a cursor, a speaker's bubble and a sound wave, ready to play back. */
+/** Walkthroughs: the list it fills, three recordings side by side, the newest in front with its poster frame (a canvas
+ *  of two boxes), its play button, who is talking and its length (Work Tracker 1683). */
 export const walkthroughsArt = (
-  <Art label="A recording of someone talking through the canvas">
-    <rect x="40" y="12" width="200" height="96" rx="12" className={CARD} strokeWidth={1.5} />
-    <rect x="58" y="30" width="46" height="26" rx="6" className={SOFT} />
-    <rect x="128" y="58" width="46" height="26" rx="6" className={SOFT} />
+  <Art label="Recorded walkthroughs, the newest in front ready to play">
+    {[22, 186].map((x) => (
+      <g key={x} opacity={0.55}>
+        <rect x={x} y="40" width="72" height="41" rx="7" className={CARD} strokeWidth={1.5} />
+        <rect x={x + 10} y="50" width="20" height="12" rx="3" className={SOFT} />
+        <rect x={x + 42} y="60" width="20" height="12" rx="3" className={SOFT} />
+        <rect x={x + 30} y="55.5" width="12" height="1.5" className={LINE} />
+      </g>
+    ))}
+    <rect x="86" y="18" width="108" height="61" rx="9" className={CARD} strokeWidth={1.5} />
+    <rect x="98" y="29" width="28" height="16" rx="4" className={SOFT} />
+    <rect
+      x="152"
+      y="46"
+      width="28"
+      height="16"
+      rx="4"
+      className="fill-amber-100 dark:fill-amber-400/25"
+    />
     <path
-      d="M104 43 H116 V71 H128"
+      d="M126 37 H139 V54 H152"
       className="stroke-brand-300 dark:stroke-brand-500/60"
-      strokeWidth={2}
-    />
-    <path
-      d="M150 34 l12 30 5 -12 12 -5 z"
-      className="fill-slate-800 stroke-white dark:fill-white dark:stroke-slate-900"
       strokeWidth={1.5}
-      strokeLinejoin="round"
     />
+    <rect
+      x="93"
+      y="66"
+      width="30"
+      height="9"
+      rx="4.5"
+      className="fill-slate-900/70 dark:fill-slate-950/80"
+    />
+    <circle cx="97.5" cy="70.5" r="3" className="fill-brand-300" />
+    <rect x="103" y="69.5" width="15" height="2" rx="1" className="fill-white" />
+    <rect
+      x="170"
+      y="67"
+      width="18"
+      height="8"
+      rx="2"
+      className="fill-slate-900/70 dark:fill-slate-950/80"
+    />
+    <rect x="173.5" y="70" width="11" height="2" rx="1" className="fill-white" />
     <g className={FLOAT} style={FLOAT_STYLE}>
-      <circle cx="206" cy="88" r="18" className={BRAND} />
-      <path d="M201 80 l13 8 -13 8 z" className="fill-white" />
+      <circle cx="140" cy="48.5" r="13" className={BRAND} />
+      <path d="M136.5 42.5 l10 6 -10 6 z" className="fill-white" />
     </g>
-    {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-      const h = [6, 12, 18, 10, 16, 8, 12][i]!;
-      return (
-        <rect
-          key={i}
-          x={58 + i * 7}
-          y={92 - h / 2}
-          width="3.5"
-          height={h}
-          rx="1.75"
-          className={BRAND}
-        />
-      );
-    })}
+    <rect
+      x="86"
+      y="88"
+      width="74"
+      height="5"
+      rx="2.5"
+      className="fill-slate-300 dark:fill-slate-500"
+    />
+    <rect x="86" y="98" width="46" height="4" rx="2" className={LINE} />
   </Art>
 );
 
