@@ -3,6 +3,7 @@ import {
   lucideBell,
   lucideBookOpen,
   lucideChartColumn,
+  lucideCheck,
   lucideChevronRight,
   lucideListChecks,
   lucideCircleHelp,
@@ -24,6 +25,8 @@ import {
   lucideSquareCode,
   lucideStamp,
   lucideStar,
+  lucideUser,
+  lucideUsers,
   lucideWorkflow,
   lucideX,
 } from '@liveworkspace/icons/lucide';
@@ -63,3 +66,8 @@ export const ApprovalSmallIcon = lucideGlyph(lucideStamp, 14);
 export const LikedIcon = lucideGlyph(lucideSmile, 18);
 export const FollowedIcon = lucideGlyph(lucideEye, 18);
 export const BestHealthIcon = lucideGlyph(lucideStar, 18);
+// Work Tracker 1699, 1700, 1703, 1704: Edits Over 14 Days, Top Contributors, Pages With One Writer, a kind with none.
+export const EditsIcon = lucideGlyph(lucidePencilLine, 18);
+export const ContributorsIcon = lucideGlyph(lucideUsers, 18);
+export const OneWriterIcon = lucideGlyph(lucideUser, 18);
+export const NoneIcon = lucideGlyph(lucideCheck, 14);
