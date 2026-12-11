@@ -209,7 +209,7 @@ of its opening animation. Resting on the tile for 150 ms opens it, a press opens
 resting on another tile closes it. On a phone it lies over the flyout, from the flyout's top and at least as tall
 as it, so a short panel (the Room's seven presets over the Rooms flyout) never leaves the flyout's bottom rows showing
 below it (Work Tracker 628), its body stretching so its footer stands at the panel's foot. Its header names the tile and says what can
-change after a preset is placed; its presets are one column of cards, placing and dragging as any tile. While a
+change after a preset is placed, that line running to two lines in the narrow panel rather than cutting mid-word; its presets are one column of cards, placing and dragging as any tile. While a
 tile is dragged out of it the panel hides at once, so it never lies over the fading flyout.
 
 The keyboard reaches it as it reaches a submenu: **ArrowRight** on the tile opens its panel at once (or enters the

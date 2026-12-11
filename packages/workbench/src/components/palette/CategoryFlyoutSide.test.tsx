@@ -8,7 +8,7 @@ import {
   sideLift,
   sidePlacement,
 } from './CategoryFlyoutSide';
-import { CARD, testKit, type TestTile } from './category-flyout-testing';
+import { CARD, DEVICES, testKit, type TestTile } from './category-flyout-testing';
 
 // Where a tile's side panel hangs (each editor's docs/specs/007-editor/toolbar-layout.md "A tile's side panel"):
 // beside the tile's own column, as offsets into the strip's root, and risen so its foot stays no lower than the
@@ -304,6 +304,22 @@ describe('a kit’s own side panel rules', () => {
     expect(panel.className).toContain('opacity-0');
     expect(panel.className).not.toContain('transition-opacity');
     expect(panel.hasAttribute('data-drop-through')).toBe(true);
+  });
+
+  it('lets its presets line run to two lines in the narrow panel, never cut mid-word', () => {
+    render(
+      <CategoryFlyoutSide
+        side={{ def: DEVICES, top: 300, right: 0 }}
+        kit={testKit()}
+        isMobile={false}
+        {...props}
+      />,
+    );
+    const line = [...sidePanel().querySelectorAll('p')].find(
+      (p) => p.textContent === 'Frames to set a screen design in.',
+    )!;
+    expect(line.className).toContain('line-clamp-2');
+    expect(line.className).not.toContain('truncate');
   });
 
   it('on a phone otherwise hangs from its tile, at its own height', () => {
