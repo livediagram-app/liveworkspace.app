@@ -477,7 +477,9 @@ per-page and no per-tab style.
   style back. Closing with nothing picked asks nothing.
 - **Looks.** The same carousel of looks, each card a small **page of writing** drawn in that look (a title, a
   heading, two lines, a link, a quote and a small table), never a diagram: a look is a theme (its colours) and a
-  font. Each card's name is set in the look's typeface too, and the Text row's "Aa" in the heading font worn now,
+  font. The card's page is titled with the knowledgebase's own name ("Your Knowledgebase" while it is untitled),
+  cut with an ellipsis past what the card holds, as the welcome wizard's theme cards and the Colours panel's are
+  (sweep round 14: under an Engineering Handbook every card read "Team Handbook"). Each card's name is set in the look's typeface too, and the Text row's "Aa" in the heading font worn now,
   so the dialog itself shows the type change as a look or a font is picked (owner 2026-11-21: "the tab style menu
   itself doesn't seem to change font"), as the Text panel's sample and its two font lists already do. The faces
   load only as the dialog draws them (the one fonts stylesheet's `@font-face` rules fetch a family when it is
