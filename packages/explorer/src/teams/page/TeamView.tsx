@@ -13,7 +13,7 @@ import { useAssetKinds, useFilesCount, useSpaceTabNav } from '../../explorer/spa
 import { teamMemberSelector, useRingArrived } from '../../explorer/space-dash/ring-arrived';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
-import type { SpaceTab } from '../../explorer/space-tabs/space';
+import { spaceTabIdOf, type SpaceTab } from '../../explorer/space-tabs/space';
 import { HoverCard, PictureDisc } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
@@ -136,7 +136,7 @@ export function TeamView({
         counts={{ files, people: details.members.length }}
         onTab={go}
       />
-      <div role="tabpanel" aria-labelledby={`space-tab-${shown}`} id={`space-panel-${shown}`}>
+      <div role="tabpanel" aria-labelledby={spaceTabIdOf(shown, view)} id={`space-panel-${shown}`}>
         {shown === 'people' ? (
           <PeopleTab
             details={details}

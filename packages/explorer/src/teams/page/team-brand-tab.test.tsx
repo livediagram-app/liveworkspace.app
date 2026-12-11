@@ -52,7 +52,15 @@ function page(view: ExplorerView, teamsHost: TeamsHost) {
   render(
     <Explorer
       app="livedocuments"
-      client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
+      // Something in the team's Trash, so its Trash tab shows (Work Tracker 1716).
+      client={
+        createFakeIndex({
+          items: [
+            makeItem(1, { teamId: 't1' }),
+            makeItem(9, { teamId: 't1', title: 'Binned', trashedAt: Date.now() - 1000 }),
+          ],
+        }).client
+      }
       view={view}
       onNavigate={onNavigate}
       itemHref={(i) => `/p/${i.id}`}

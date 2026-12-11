@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+// A space's Trash tab shows only while its Trash holds something (liveworkspace/docs/specs/004-index/one-explorer.md "A
+// space's tabs", Work Tracker 1716): in My Work, a team and Offline; hidden until the count is known; at once when
+// something is trashed, gone once the Trash is emptied or its last item restored; a Trash address on an empty Trash
+// lands on the space's first tab; and the count comes from reads the page already makes.
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ThisBrowserItem } from '../../this-browser';
+import { createFakeIndex, makeItem, type FakeIndex } from '../../test/fakeClient';
+import type { ExplorerView } from '../../views';
+import { Explorer } from '../Explorer';
+import { teamChanges } from '../../data/teamChanges';
+
+const TEAM = { id: 't1', name: 'Design' };
+
+function page(
+  view: ExplorerView,
+  index: FakeIndex,
+  extra: Partial<React.ComponentProps<typeof Explorer>> = {},
+) {
+  const onNavigate = vi.fn();
+  const out = render(
+    <Explorer
+      app="liveplanner"
+      client={index.client}
+      view={view}
+      onNavigate={onNavigate}
+      itemHref={(i) => `/p/${i.id}`}
+      onCreate={vi.fn()}
+      viewerId="user_me"
+      heroHidden
+      teams={[TEAM]}
+      {...extra}
+    />,
+  );
+  return { onNavigate, ...out };
+}
+
+const trashEl = () => document.querySelector<HTMLElement>('[data-space-tab="trash"]');
+const binned = (n: number, extra: Parameters<typeof makeItem>[1] = {}) =>
+  makeItem(n, { title: `Binned ${n}`, trashedAt: Date.now() - 1000, ...extra });
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  cleanup();
+  teamChanges.reset();
+});
+
+describe('the Trash tab (Work Tracker 1716)', () => {
+  it('shows on My Work’s Dashboard while its Trash holds something, from the Dashboard’s own read', async () => {
+    const index = createFakeIndex({ items: [binned(1), makeItem(2)] });
+    page({ kind: 'dashboard' }, index);
+    expect(await screen.findByRole('tab', { name: 'Trash' })).toBeTruthy();
+    // No read of its own: the Dashboard's answer said it.
+    expect(index.count('spaceDash')).toBe(1);
+    expect(index.count('listItems')).toBe(0);
+  });
+
+  it('stays hidden, never drawn then taken away, while the count is unknown and when the Trash is empty', async () => {
+    const index = createFakeIndex({ items: [makeItem(2)] });
+    index.hold.add('spaceDash');
+    page({ kind: 'dashboard' }, index);
+    await screen.findByRole('tab', { name: 'Dashboard' });
+    expect(trashEl()?.hidden).toBe(true);
+    act(() => index.release());
+    await screen.findByRole('region', { name: 'Recently Changed' });
+    await waitFor(() => expect(index.count('spaceDash')).toBe(1));
+    expect(trashEl()?.hidden).toBe(true);
+    expect(screen.queryByRole('tab', { name: 'Trash' })).toBeNull();
+  });
+
+  it('asks for the Dashboard’s answer once, on a page opened straight on Files', async () => {
+    const index = createFakeIndex({ items: [binned(1), makeItem(2)] });
+    const { rerender } = page({ kind: 'all' }, index);
+    expect(await screen.findByRole('tab', { name: 'Trash' })).toBeTruthy();
+    expect(index.calls.filter((c) => c.method === 'spaceDash').map((c) => c.args)).toEqual([
+      [{ team: null }],
+    ]);
+    // Opening the Dashboard draws that answer at once; Files again asks nothing more for the Trash.
+    rerender(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+        teams={[TEAM]}
+      />,
+    );
+    expect(index.count('spaceDash')).toBe(1);
+  });
+
+  it('shows in a team while its Trash holds something, and lands a Trash link on an empty one on the Dashboard', async () => {
+    const index = createFakeIndex({ items: [binned(1, { teamId: 't1' })] });
+    page({ kind: 'team', id: 't1', tab: 'files' }, index);
+    const tablist = await screen.findByRole('tablist', { name: 'Design' });
+    expect(await within(tablist).findByRole('tab', { name: 'Trash' })).toBeTruthy();
+    cleanup();
+    const empty = createFakeIndex({ items: [makeItem(2, { teamId: 't1' })] });
+    const { onNavigate } = page({ kind: 'trash', team: 't1' }, empty);
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1', {
+        replace: true,
+      }),
+    );
+  });
+
+  it('lands My Work’s Trash link on its Dashboard when the Trash is empty, never a blank page', async () => {
+    const { onNavigate } = page({ kind: 'trash' }, createFakeIndex({ items: [makeItem(1)] }));
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'dashboard' }, '/explorer/dashboard', {
+        replace: true,
+      }),
+    );
+  });
+
+  it('goes once the last item in the Trash is restored, landing on the Dashboard', async () => {
+    const index = createFakeIndex({ items: [binned(1)] });
+    const { onNavigate } = page({ kind: 'trash' }, index);
+    expect(await screen.findByRole('tab', { name: 'Trash', selected: true })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore Binned 1' }));
+    await waitFor(() => expect(index.count('restoreItem')).toBe(1));
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'dashboard' }, '/explorer/dashboard', {
+        replace: true,
+      }),
+    );
+  });
+
+  it('comes back at once when something is deleted, before the index answers, and goes if it refuses', async () => {
+    const index = createFakeIndex({ items: [makeItem(1, { title: 'Plan' })] });
+    page({ kind: 'all' }, index);
+    await waitFor(() => expect(index.count('spaceDash')).toBe(1));
+    expect(trashEl()?.hidden).toBe(true);
+    index.fail.set('deleteItem', new Error('no') as never);
+    index.hold.add('deleteItem');
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu for Plan' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Plan' }));
+    // The index has not answered: the tab shows already.
+    await waitFor(() => expect(trashEl()?.hidden).toBe(false));
+    act(() => index.release());
+    await waitFor(() => expect(trashEl()?.hidden).toBe(true));
+  });
+
+  it('shows on Offline while this browser’s Trash holds something', async () => {
+    const local = (n: number, trashedAt: number | null): ThisBrowserItem => ({
+      id: `local-${n}`,
+      title: `Local ${n}`,
+      createdAt: 1,
+      updatedAt: 2,
+      lastOpenedAt: null,
+      trashedAt,
+    });
+    const index = createFakeIndex({});
+    const host = (items: ThisBrowserItem[]) => ({ items, itemHref: () => '/x' });
+    page({ kind: 'offline' }, index, { thisBrowser: host([local(1, null), local(2, 5)]) });
+    expect(await screen.findByRole('tab', { name: 'Trash' })).toBeTruthy();
+    // Offline's count is this browser's own: no index read for it.
+    expect(index.count('spaceDash')).toBe(0);
+    cleanup();
+    const { onNavigate } = page({ kind: 'trash', offline: true }, index, {
+      thisBrowser: host([local(1, null)]),
+    });
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, '/explorer/offline', {
+        replace: true,
+      }),
+    );
+  });
+});

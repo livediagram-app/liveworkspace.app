@@ -4,11 +4,14 @@
 // page and the team page read up front, apart from the tab bar (SpaceTabs), which loads from its own chunk.
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTrashCount } from '../../data/trash-count';
 import { viewList } from '../../data/viewLists';
 import type { TrashSpace } from '../../drag/drag';
 import { useLibraryHost } from '../../library/context';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
+import { readDashForTrash } from '../space-dash/dash-cache';
+import { useHostExtras } from '../host';
 import {
   assetKindsOf,
   assetsViewOf,
@@ -91,4 +94,27 @@ export function useFilesCount(
   if (shown !== null) return shown;
   if (!ask || read?.key !== key || folders.loading) return null;
   return filesCountOf(space, read.items + folders.childrenOf(null, team ?? null).length);
+}
+
+/** How many a space's Trash holds, for its Trash tab, which shows only while it holds something (one-explorer.md "A
+ *  space's tabs", Work Tracker 1716): Offline's from this browser's list; My Work's and a team's from the reads the page
+ *  already makes (data/trash-count.ts), asking for the space's Dashboard answer once for the page when neither has said
+ *  (a page opened straight on Files, Assets or Usage). Null while unknown: the tab stays hidden until it is known. */
+export function useTrashTabCount(space: TrashSpace, tab: SpaceTab): number | null {
+  const { client } = useExplorer();
+  const { thisBrowser } = useHostExtras();
+  const offline = 'offline' in space;
+  const team = offline ? null : (space.team ?? null);
+  const count = useTrashCount(client, offline ? null : (team ?? ''));
+  // The Dashboard's own read and the Trash's own list say it there; elsewhere the Dashboard's answer is asked for.
+  const ask = !offline && count === null && tab !== 'dashboard' && tab !== 'trash';
+  useEffect(() => {
+    if (ask) readDashForTrash(client, team);
+  }, [ask, client, team]);
+  if (offline) {
+    let n = 0;
+    for (const i of thisBrowser?.items ?? []) if (i.trashedAt !== null && !i.archivedAt) n += 1;
+    return n;
+  }
+  return count;
 }

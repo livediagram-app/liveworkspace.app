@@ -24,7 +24,6 @@ import { GalleryContent, useGallery } from './GalleryPane';
 import { galleryCounts, type GalleryFilter } from './gallery-filter';
 import { ShapeLibrariesPane } from './ShapeLibrariesPane';
 import { HelpButton } from '../explorer/HomeHero';
-import { AssetSwitch } from './AssetSwitch';
 import { ImportToolbar } from './ImportToolbar';
 
 export function GalleryView({
@@ -71,11 +70,7 @@ function SpaceGallery({
   );
   return (
     <div data-explorer-view="gallery">
-      <PaneHeader
-        leading={<AssetSwitch kind="gallery" team={team} />}
-
-        actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null}
-      />
+      <PaneHeader actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null} />
       {gallery && images > 0 ? (
         <div
           data-gallery-toolbar=""
@@ -182,7 +177,7 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   if (team !== null)
     return (
       <div data-explorer-view="shape-libraries" data-space={team}>
-        <PaneHeader leading={<AssetSwitch kind="shape-libraries" team={team} />} />
+        <PaneHeader />
         {items ?? (
           <EmptyState
             icon={<ShapesIcon size={28} />}
@@ -196,8 +191,6 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   return (
     <div data-explorer-view="shape-libraries" data-space="personal">
       <PaneHeader
-        leading={<AssetSwitch kind="shape-libraries" team={team} />}
-
         actions={
           <>
             {shapeLibraries ? <ImportToolbar placement={ROOT} what="libraries" /> : null}

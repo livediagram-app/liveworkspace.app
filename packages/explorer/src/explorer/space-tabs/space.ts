@@ -117,36 +117,26 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
   }
 }
 
-// The Assets kind last picked, in this browser (a convenience only): opening Assets from the tabs returns to it.
-const ASSETS_KEY = 'liveworkspace:explorer-assets';
-
-function readAssetKind(): AssetKind | null {
-  try {
-    const saved = localStorage.getItem(ASSETS_KEY);
-    return saved === 'gallery' || saved === 'shape-libraries' || saved === 'walkthroughs'
-      ? saved
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeAssetKind(kind: AssetKind): void {
-  try {
-    localStorage.setItem(ASSETS_KEY, kind);
-  } catch {
-    // A convenience only.
-  }
-}
-
-/** Where a space's Assets tab opens: the kind last picked, when this space offers it, else its first. */
+/** Where a space's Assets folder opens (Work Tracker 1717): Images, else the space's first kind. */
 export function assetsViewOf(
   kinds: readonly AssetKind[],
   team: string | null,
 ): ExplorerView | null {
-  const saved = readAssetKind();
-  const kind = saved && kinds.includes(saved) ? saved : kinds[0];
+  const kind = kinds[0];
   return kind ? assetViewOf(kind, team) : null;
+}
+
+/** The Assets kind a view is, or null for any other view. */
+export function assetKindOfView(view: ExplorerView): AssetKind | null {
+  return view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs'
+    ? view.kind
+    : null;
+}
+
+/** The id of the tab a space's panel is named by: the open Assets kind's own tab inside the folder, else the tab's. */
+export function spaceTabIdOf(tab: SpaceTab, view: ExplorerView): string {
+  const kind = tab === 'assets' ? assetKindOfView(view) : null;
+  return kind ? `space-tab-assets-${kind}` : `space-tab-${tab}`;
 }
 
 // How many a space's Files tab counts, kept for the page's life so the count stays while another tab is open (only

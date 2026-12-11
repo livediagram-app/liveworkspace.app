@@ -6,18 +6,21 @@
 // (lazy.ts), a block of its height standing in, so the open tab is drawn at once and never moves.
 
 import type { ComponentProps, ReactNode } from 'react';
+import { useExplorer } from '../context';
 import { SpaceHead } from './lazy';
+import { spaceTabIdOf } from './space';
 
 export function SpaceShell({
   children,
   ...head
 }: ComponentProps<typeof SpaceHead> & { children: ReactNode }) {
   const { space, tab } = head;
+  const { view } = useExplorer();
   const key = 'offline' in space ? 'offline' : (space.team ?? 'personal');
   return (
     <div className="flex flex-col gap-5" data-space-page={key}>
       <SpaceHead {...head} />
-      <div role="tabpanel" aria-labelledby={`space-tab-${tab}`} id={`space-panel-${tab}`}>
+      <div role="tabpanel" aria-labelledby={spaceTabIdOf(tab, view)} id={`space-panel-${tab}`}>
         {children}
       </div>
     </div>

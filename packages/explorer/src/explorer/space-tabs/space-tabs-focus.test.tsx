@@ -4,10 +4,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpaceTabs } from './SpaceTabs';
 import type { SpaceTab } from './space';
 
-// The Trash tab's drop target needs the whole Explorer; these tests are about focus alone.
+// The Trash tab's drop target, its count and the Assets kinds need the whole Explorer; these tests are about focus
+// alone.
 vi.mock('../../drag/drag', async (load) => ({
   ...(await load<typeof import('../../drag/drag')>()),
   useTrashTarget: () => ({ state: 'rest', words: null, handlers: {} }),
+}));
+vi.mock('./hooks', async (load) => ({
+  ...(await load<typeof import('./hooks')>()),
+  useTrashTabCount: () => 2,
+  useAssetKinds: () => ['gallery', 'shape-libraries'],
+}));
+vi.mock('../context', () => ({
+  useExplorer: () => ({ view: { kind: 'dashboard' }, navigate: vi.fn() }),
 }));
 
 const TABS: SpaceTab[] = ['dashboard', 'files', 'assets', 'trash'];

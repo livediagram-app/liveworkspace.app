@@ -196,7 +196,8 @@ describe('dragging an offline item onto Offline’s Trash tab', () => {
     await waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
     return document.querySelector(selector) as HTMLElement;
   };
-  const trashTab = () => screen.getByRole('tab', { name: 'Trash' });
+  // Hidden while Offline's Trash holds nothing; still the drop target, woken by the drag (Work Tracker 1716).
+  const trashTab = () => document.querySelector<HTMLElement>('[data-space-tab="trash"]')!;
 
   it('asks before deleting it for good when dropped on the Trash', async () => {
     const remove = vi.fn();

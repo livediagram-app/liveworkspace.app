@@ -386,8 +386,12 @@ describe('the Image Gallery', () => {
 
   it('offers Images in My Work’s Assets only where the host has a gallery', async () => {
     const onNavigate = page({ kind: 'gallery' }, { gallery: galleryHost([]) });
-    expect(await screen.findByRole('tab', { name: 'Assets', selected: true })).toBeTruthy();
-    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Images']);
+    // Its Assets folder open at Images, the one kind this host keeps (Work Tracker 1717).
+    expect(await screen.findByRole('tab', { name: 'Images', selected: true })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Assets' }).getAttribute('aria-expanded')).toBe('true');
+    expect([...document.querySelectorAll('[data-asset-kind]')].map((k) => k.textContent)).toEqual([
+      'Images',
+    ]);
     fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
   });

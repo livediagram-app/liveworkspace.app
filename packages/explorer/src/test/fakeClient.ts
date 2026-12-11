@@ -22,13 +22,17 @@ import {
   PINS_MAX,
   SPACE_DASH_ACTIVITY_MAX,
   SPACE_DASH_DAY_MS,
+  SPACE_DASH_LINKS_MAX,
   SPACE_DASH_RECENT_MAX,
+  SPACE_DASH_TRASH_MAX,
   SPACE_DASH_WEEK_MS,
   isSpaceActivityType,
   spaceDashCount,
   type SpaceActivityType,
   type SpaceDash,
+  type SpaceDashLinkLevel,
 } from '@liveworkspace/index-client';
+import { trashLeavingSoon, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 
 export function makeItem(i: number, over: Partial<Item> = {}): Item {
   return {
@@ -125,6 +129,8 @@ export function createFakeIndex(
     layout?: HomeLayout | null;
     live?: LiveNowItem[];
     calls?: Record<string, ItemPresence>;
+    /** Share links on the seeded items, for the Dashboard's Shared by Link (Work Tracker 1687). */
+    links?: { itemId: string; level: SpaceDashLinkLevel; public?: boolean; expiresAt?: number }[];
   } = {},
 ): FakeIndex {
   const pins = seed.pins ?? [];
@@ -384,7 +390,60 @@ export function createFakeIndex(
             .sort((a, b) => b.occurredAt - a.occurredAt)[0];
           return e ? { id: e.actorId, name: e.actorName ?? null } : null;
         };
+        // Its Trash as GET /trash lists it (a person's own holds what they archived, then deleted), the soonest due
+        // first; its live items' links, each by its most open.
+        const due = (i: Item) => trashPurgeDueAt(i.trashedAt!, i.purgeAt);
+        const binned = items
+          .filter(
+            (i) =>
+              !i.sharedVia &&
+              i.trashedAt !== null &&
+              (team === null ? i.teamId === null : i.teamId === team),
+          )
+          .sort((a, b) => due(a) - due(b));
+        const soon = binned.filter((i) => trashLeavingSoon(i.trashedAt!, now, i.purgeAt));
+        const rank = { edit: 3, participate: 2, view: 1 } as const;
+        const linked = live.flatMap((item) => {
+          const of = (seed.links ?? []).filter(
+            (l) => l.itemId === item.id && (l.expiresAt === undefined || l.expiresAt > now),
+          );
+          if (of.length === 0) return [];
+          const level = of.reduce<SpaceDashLinkLevel>(
+            (best, l) => (rank[l.level] > rank[best] ? l.level : best),
+            'view',
+          );
+          const exp = of.flatMap((l) => (l.expiresAt === undefined ? [] : [l.expiresAt]));
+          return [
+            {
+              item: { ...item },
+              level,
+              public: of.some((l) => l.public),
+              expiresAt: exp.length ? Math.min(...exp) : null,
+            },
+          ];
+        });
+        const flagged = (l: (typeof linked)[number]) =>
+          l.public || l.level === 'edit' || (l.expiresAt !== null && l.expiresAt < now + 7 * 864e5);
+        const count = (k: 'edit' | 'participate' | 'view' | 'public') =>
+          linked.filter((l) => (k === 'public' ? l.public : !l.public && l.level === k)).length;
         return {
+          trash: {
+            count: spaceDashCount(binned.length),
+            soon: soon.length,
+            soonBy: soon.length ? Math.max(...soon.map(due)) : null,
+            nextAt: binned[0] ? due(binned[0]) : null,
+            items: binned.slice(0, SPACE_DASH_TRASH_MAX).map((i) => ({ ...i })),
+          },
+          links: {
+            files: linked.length,
+            edit: count('edit'),
+            participate: count('participate'),
+            view: count('view'),
+            public: count('public'),
+            items: [...linked]
+              .sort((a, b) => Number(flagged(b)) - Number(flagged(a)))
+              .slice(0, SPACE_DASH_LINKS_MAX),
+          },
           items: spaceDashCount(live.length),
           added: spaceDashCount(live.filter((i) => i.createdAt >= now - SPACE_DASH_WEEK_MS).length),
           changed: spaceDashCount(
