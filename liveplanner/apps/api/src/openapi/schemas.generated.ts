@@ -852,6 +852,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "readOnly": {
         "type": "boolean"
+      },
+      "source": {
+        "$ref": "#/components/schemas/ApiTokenSource"
       }
     },
     "required": [
@@ -863,6 +866,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "readOnly"
     ],
     "type": "object"
+  },
+  "ApiTokenSource": {
+    "enum": [
+      "manual",
+      "mcp",
+      "cli"
+    ],
+    "type": "string"
   },
   "App": {
     "enum": [
