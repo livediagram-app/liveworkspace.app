@@ -249,9 +249,38 @@ describe('POST …/ai-draw (the plan)', () => {
     expect(await res.json()).toMatchObject({ error: 'ai_draw_unreadable' });
     expect(unreadable.asked).toHaveLength(3);
 
+    // Each refused answer is logged by where it failed and its codes: never the problem's words, the tab or the prompt.
+    expect(console.info).toHaveBeenCalledWith('[ai-draw] refused', {
+      ask: 1,
+      stage: 'read',
+      codes: ['not_json'],
+      provider: 'built-in',
+    });
+    const engine = await setUp(
+      [box('a', 'Secret label')],
+      [opsAnswer('set "Nowhere private" fill=red\nroute a round b')],
+    );
+    await plan(engine.db, { prompt: 'Paint the private box' });
+    const refusedCalls = (console.info as ReturnType<typeof vi.fn>).mock.calls.filter(
+      ([tag]) => tag === '[ai-draw] refused',
+    );
+    expect(refusedCalls.at(-1)![1]).toEqual({
+      ask: 3,
+      stage: 'read',
+      codes: ['unknown_operation'],
+      provider: 'built-in',
+    });
+    const logged = JSON.stringify(refusedCalls);
+    for (const words of ['Secret', 'Nowhere', 'private', 'route'])
+      expect(logged).not.toContain(words);
+
     const unclean = await setUp([box('a')], [opsAnswer('add square id=c label="C" at:20,10')]);
     const bad = await plan(unclean.db, { prompt: 'Add c' });
     expect(await bad.json()).toMatchObject({ error: 'ai_draw_unclean' });
+    expect(console.info).toHaveBeenCalledWith(
+      '[ai-draw] refused',
+      expect.objectContaining({ stage: 'gate', codes: expect.arrayContaining(['box-overlap']) }),
+    );
     await settled();
     expect(events()).toContain('UI·Refused·AiDrawUnclean');
 

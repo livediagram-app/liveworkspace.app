@@ -5,7 +5,8 @@ import {
   AI_DRAW_TITLE_MAX,
   CHANGESET_SUMMARY_MAX,
 } from '@livediagram/api-schema';
-import { iconOf, readAiDrawReply, replyObject } from './reader';
+import { ENTITY_MAX_FIELDS, ENTITY_MAX_TEXT } from '@livediagram/document';
+import { fieldsOf, iconOf, readAiDrawReply, rejectionCodes, replyObject } from './reader';
 
 // The reader (blueprint ai-drawing.md "The reader"): untrusted model text read strictly, every problem said back.
 
@@ -110,23 +111,85 @@ describe('readAiDrawReply', () => {
   });
 
   it.each([
-    ['not json', true, 'not one JSON object'],
-    [JSON.stringify({ summary: 'x' }), false, 'no "graph"'],
-    [reply({ graph, ops: 'rm a' }), false, 'not both'],
-    [reply({ ops: 'rm a' }), true, 'tab is empty'],
-    [reply({ ops: 42 }), false, 'must be a string'],
-    [reply({ ops: 'frobnicate a' }), false, 'frobnicate'],
-    [reply({ ops: [' '] }), false, 'no operation'],
-    [reply({ graph: { nodes: [] } }), true, 'non-empty array'],
-    [reply({ graph: { nodes: [{ label: 'x' }] } }), true, 'needs a string "id"'],
-    [reply({ graph: { nodes: [{ id: 'a', bpmn: 'nope' }] } }), true, 'not a BPMN symbol'],
-    [reply({ graph: { nodes: [{ id: 'a' }], edges: [{ from: 'a' }] } }), true, '"from" and "to"'],
-    [reply({ graph: { nodes: [{ id: 'a' }], groups: [{}] } }), true, 'groups[0]'],
-    [reply({ graph: { nodes: [{ id: 'a' }, { id: 'a' }] } }), true, 'graph:'],
-  ])('says what is wrong with %s', (text, empty, problem) => {
+    ['not json', true, 'not one JSON object', 'not_json'],
+    [JSON.stringify({ summary: 'x' }), false, 'no "graph"', 'no_answer'],
+    [reply({ graph, ops: 'rm a' }), false, 'not both', 'graph_and_ops'],
+    [reply({ ops: 'rm a' }), true, 'tab is empty', 'ops_on_empty'],
+    [reply({ ops: 42 }), false, 'must be a string', 'ops_not_text'],
+    [reply({ ops: 'frobnicate a' }), false, 'frobnicate', 'unknown_operation'],
+    [reply({ ops: 'set a fill=red\nroute a round b' }), false, 'route', 'unknown_operation'],
+    [reply({ ops: 'add square label=x y' }), false, 'line 1', 'parse_error'],
+    [reply({ ops: [' '] }), false, 'no operation', 'ops_none'],
+    [reply({ graph: { nodes: [] } }), true, 'non-empty array', 'graph_nodes'],
+    [reply({ graph: { nodes: [{ label: 'x' }] } }), true, 'needs a string "id"', 'graph_node_id'],
+    [
+      reply({ graph: { nodes: [{ id: 'a', bpmn: 'nope' }] } }),
+      true,
+      'not a BPMN symbol',
+      'graph_bpmn',
+    ],
+    [
+      reply({ graph: { nodes: [{ id: 'a' }], edges: [{ from: 'a' }] } }),
+      true,
+      '"from" and "to"',
+      'graph_edge',
+    ],
+    [reply({ graph: { nodes: [{ id: 'a' }], groups: [{}] } }), true, 'groups[0]', 'graph_group'],
+    [reply({ graph: { nodes: [{ id: 'a' }, { id: 'a' }] } }), true, 'graph:', 'graph_engine'],
+  ])('says what is wrong with %s, and its code', (text, empty, problem, code) => {
     const read = readAiDrawReply(text, empty);
     expect(read.ok).toBe(false);
-    if (!read.ok) expect(read.problem).toContain(problem);
+    if (read.ok) return;
+    expect(read.problem).toContain(problem);
+    expect(read.codes).toEqual([code]);
+  });
+
+  it('logs an engine code with the operation it was on, never a word the answer made up', () => {
+    expect(
+      rejectionCodes([
+        { code: 'unknown_field', op: 'add', details: [] },
+        { code: 'unknown_operation', op: 'route', details: [] },
+        { code: 'parse_error', details: [] },
+      ]),
+    ).toEqual(['unknown_field@add', 'unknown_operation', 'parse_error']);
+  });
+
+  it("reads an entity node's rows: names and types cleaned and cut, keys from the list, the rest dropped", () => {
+    const read = readAiDrawReply(
+      reply({
+        graph: {
+          nodes: [
+            {
+              id: 'order',
+              label: 'Order',
+              shape: 'entity',
+              fields: [
+                { name: '- id', type: 'UUID', key: 'pk' },
+                { name: '+ total()\u0007', type: 'Money', key: 'primary' },
+                { name: 'n'.repeat(200) },
+                { type: 'no name' },
+                'loose',
+              ],
+            },
+            { id: 'plain', fields: 'not rows' },
+            { id: 'none', fields: [{ name: ' ' }] },
+          ],
+        },
+      }),
+      true,
+    );
+    if (!read.ok || !('graph' in read.answer)) throw new Error('not a graph');
+    const [order, plain, none] = read.answer.graph.nodes;
+    expect(order!.fields).toEqual([
+      { name: '- id', type: 'UUID', key: 'pk' },
+      { name: '+ total()', type: 'Money' },
+      { name: 'n'.repeat(ENTITY_MAX_TEXT) },
+    ]);
+    expect(plain).not.toHaveProperty('fields');
+    expect(none).not.toHaveProperty('fields');
+    expect(fieldsOf(Array.from({ length: 60 }, (_, i) => ({ name: `f${i}` }))).fields).toHaveLength(
+      ENTITY_MAX_FIELDS,
+    );
   });
 });
 

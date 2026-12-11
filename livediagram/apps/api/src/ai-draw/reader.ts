@@ -7,11 +7,22 @@ import {
   AI_DRAW_TITLE_MAX,
   CHANGESET_SUMMARY_MAX,
 } from '@livediagram/api-schema';
-import { isBpmnSymbol, isRecord, resolveGraphInput, type GraphInput } from '@livediagram/document';
 import {
+  ENTITY_KEYS,
+  ENTITY_MAX_FIELDS,
+  ENTITY_MAX_TEXT,
+  isBpmnSymbol,
+  isRecord,
+  resolveGraphInput,
+  type EntityField,
+  type GraphInput,
+} from '@livediagram/document';
+import {
+  EDIT_OPERATION_NAMES,
   formatRejections,
   parseEditOperations,
   type EditOperation,
+  type EditRejection,
 } from '@livediagram/edit-operations';
 import { iconsLike, isIconId } from '@liveworkspace/icons/search';
 
@@ -24,7 +35,9 @@ export type AiDrawAnswer = {
   | { nothing: true }
 );
 
-export type AiDrawRead = { ok: true; answer: AiDrawAnswer } | { ok: false; problem: string };
+/** A refused reply: the words the AI is told, and the codes the api logs (never the words: they can quote the answer). */
+export type AiDrawRead =
+  { ok: true; answer: AiDrawAnswer } | { ok: false; problem: string; codes: string[] };
 
 // A reply's longest text read at all: a whole graph of 500 nodes fits well within it.
 const REPLY_MAX_CHARS = 120_000;
@@ -69,23 +82,44 @@ export function replyObject(text: string): Record<string, unknown> | null {
   }
 }
 
-type Built<T> = { value: T } | { problem: string };
+type Built<T> = { value: T } | { problem: string; codes: string[] };
+const refused = (code: string, problem: string) => ({ problem, codes: [code] });
+const KEYS: ReadonlySet<string> = new Set(ENTITY_KEYS);
+
+/** An entity node's rows (an ER table's columns, a UML class's members): each a record with a name, cleaned and cut as
+ *  the entity holds them; anything else is dropped. */
+export function fieldsOf(raw: unknown): { fields?: EntityField[] } {
+  if (!Array.isArray(raw)) return {};
+  const fields: EntityField[] = [];
+  for (const f of raw) {
+    if (fields.length >= ENTITY_MAX_FIELDS) break;
+    if (!isRecord(f)) continue;
+    const name = clean(f.name, ENTITY_MAX_TEXT);
+    if (!name) continue;
+    const type = clean(f.type, ENTITY_MAX_TEXT);
+    const key =
+      typeof f.key === 'string' && KEYS.has(f.key) ? (f.key as EntityField['key']) : undefined;
+    fields.push({ name, ...(type ? { type } : {}), ...(key ? { key } : {}) });
+  }
+  return fields.length ? { fields } : {};
+}
 
 // A graph's nodes, edges and groups, each field read by its own rule; only what the graph engine reads is kept.
 function readGraph(
   raw: Record<string, unknown>,
 ): Built<{ graph: GraphInput; bpmn: Map<string, string> }> {
   if (!Array.isArray(raw.nodes) || raw.nodes.length === 0)
-    return { problem: 'graph.nodes must be a non-empty array of nodes' };
+    return refused('graph_nodes', 'graph.nodes must be a non-empty array of nodes');
   const bpmn = new Map<string, string>();
   const nodes: GraphInput['nodes'] = [];
   for (const [i, n] of raw.nodes.entries()) {
     if (!isRecord(n) || typeof n.id !== 'string' || !n.id.trim())
-      return { problem: `graph.nodes[${i}] needs a string "id"` };
+      return refused('graph_node_id', `graph.nodes[${i}] needs a string "id"`);
     const id = n.id.trim().slice(0, 64);
     const symbol = n.bpmn;
     if (symbol !== undefined && symbol !== null) {
-      if (!isBpmnSymbol(symbol)) return { problem: `node "${id}": "bpmn" is not a BPMN symbol` };
+      if (!isBpmnSymbol(symbol))
+        return refused('graph_bpmn', `node "${id}": "bpmn" is not a BPMN symbol`);
       bpmn.set(id, symbol);
     }
     nodes.push({
@@ -100,12 +134,13 @@ function readGraph(
       ...(pick(n.c4Kind, C4_KINDS) ? { c4Kind: pick(n.c4Kind, C4_KINDS)! } : {}),
       ...(optional(n.tech, 60) !== undefined ? { tech: optional(n.tech, 60)! } : {}),
       ...(optional(n.description) !== undefined ? { description: optional(n.description)! } : {}),
+      ...fieldsOf(n.fields),
     });
   }
   const edges: GraphInput['edges'] = [];
   for (const [i, e] of (Array.isArray(raw.edges) ? raw.edges : []).entries()) {
     if (!isRecord(e) || typeof e.from !== 'string' || typeof e.to !== 'string')
-      return { problem: `graph.edges[${i}] needs string "from" and "to"` };
+      return refused('graph_edge', `graph.edges[${i}] needs string "from" and "to"`);
     edges.push({
       from: e.from.trim(),
       to: e.to.trim(),
@@ -116,7 +151,7 @@ function readGraph(
   const groups: NonNullable<GraphInput['groups']> = [];
   for (const [i, g] of (Array.isArray(raw.groups) ? raw.groups : []).entries()) {
     if (!isRecord(g) || typeof g.id !== 'string' || !g.id.trim())
-      return { problem: `graph.groups[${i}] needs a string "id"` };
+      return refused('graph_group', `graph.groups[${i}] needs a string "id"`);
     groups.push({
       id: g.id.trim().slice(0, 64),
       ...(optional(g.label) !== undefined ? { label: optional(g.label)! } : {}),
@@ -139,7 +174,7 @@ function readGraph(
   };
   // The graph engine's own checks: its size, ids named twice, lanes holding every node.
   const resolved = resolveGraphInput({ graph });
-  if (resolved.error) return { problem: `graph: ${resolved.error}` };
+  if (resolved.error) return refused('graph_engine', `graph: ${resolved.error}`);
   return { value: { graph, bpmn } };
 }
 
@@ -150,38 +185,55 @@ function readOps(raw: unknown): Built<EditOperation[]> {
     : typeof raw === 'string'
       ? raw
       : null;
-  if (text === null) return { problem: '"ops" must be a string of edit operations, one a line' };
+  if (text === null)
+    return refused('ops_not_text', '"ops" must be a string of edit operations, one a line');
   const parsed = parseEditOperations(text);
-  if ('errors' in parsed) return { problem: formatRejections(parsed.errors).join('\n') };
-  if (parsed.operations.length === 0) return { problem: '"ops" holds no operation' };
+  if ('errors' in parsed)
+    return {
+      problem: formatRejections(parsed.errors).join('\n'),
+      codes: rejectionCodes(parsed.errors),
+    };
+  if (parsed.operations.length === 0) return refused('ops_none', '"ops" holds no operation');
   return { value: parsed.operations };
+}
+
+const fail = (code: string, problem: string): AiDrawRead => ({
+  ok: false,
+  problem,
+  codes: [code],
+});
+
+/** An engine refusal's codes as the api logs them: `code@op` when it names one of the vocabulary's operations, else
+ *  the code alone, so a word the answer made up is never logged. */
+export function rejectionCodes(errors: readonly EditRejection[]): string[] {
+  const known: ReadonlySet<string> = new Set(EDIT_OPERATION_NAMES);
+  return errors.map((e) => (e.op && known.has(e.op) ? `${e.code}@${e.op}` : e.code));
 }
 
 /** The reply read, or what was wrong with it. `empty`: the tab holds nothing, so only a graph may answer. */
 export function readAiDrawReply(text: string, empty: boolean): AiDrawRead {
   const raw = replyObject(text);
-  if (!raw)
-    return { ok: false, problem: 'the reply was not one JSON object in the shape asked for' };
+  if (!raw) return fail('not_json', 'the reply was not one JSON object in the shape asked for');
   const reply = clean(raw.reply, AI_DRAW_REPLY_MAX);
   const summary = clean(raw.summary, CHANGESET_SUMMARY_MAX);
   const hasGraph = isRecord(raw.graph);
   const hasOps = raw.ops !== undefined && raw.ops !== null && raw.ops !== '';
-  if (hasGraph && hasOps) return { ok: false, problem: 'give either "graph" or "ops", not both' };
+  if (hasGraph && hasOps) return fail('graph_and_ops', 'give either "graph" or "ops", not both');
   if (!hasGraph && !hasOps)
     return reply
       ? { ok: true, answer: { reply, summary, nothing: true } }
-      : { ok: false, problem: 'the reply has no "graph", no "ops" and no "reply"' };
+      : fail('no_answer', 'the reply has no "graph", no "ops" and no "reply"');
   if (hasOps && empty)
-    return { ok: false, problem: 'the tab is empty: answer with a "graph", not "ops"' };
+    return fail('ops_on_empty', 'the tab is empty: answer with a "graph", not "ops"');
   if (hasGraph) {
     const graph = readGraph(raw.graph as Record<string, unknown>);
-    if ('problem' in graph) return { ok: false, problem: graph.problem };
+    if ('problem' in graph) return { ok: false, ...graph };
     // A create's name for what it drew (ai-drawing.md "Naming"); a missing one is no problem, a stand-in is found.
     const title = clean(raw.title, AI_DRAW_TITLE_MAX);
     return { ok: true, answer: { reply, summary, ...graph.value, ...(title ? { title } : {}) } };
   }
   const ops = readOps(raw.ops);
-  if ('problem' in ops) return { ok: false, problem: ops.problem };
+  if ('problem' in ops) return { ok: false, ...ops };
   return { ok: true, answer: { reply, summary, ops: ops.value } };
 }
 
