@@ -177,6 +177,7 @@ export const ELEMENT_FIELD_NAMES = {
     'naturalWidth',
     'naturalHeight',
     'objectFit',
+    'originalImageId',
     'credit',
     'alt',
     'label',

@@ -235,6 +235,22 @@ describe('isValidElement', () => {
   });
 });
 
+describe("a cut-out's original (liveworkspace/docs/specs/011-workbench/remove-background.md)", () => {
+  const image = (originalImageId: unknown) => ({
+    id: 'i',
+    type: 'image',
+    imageId: 'cut',
+    ...box,
+    originalImageId,
+  });
+
+  it('takes a non-empty string in livedesign and names anything else', () => {
+    expect(elementValidationIssue(image('orig'))).toBeNull();
+    expect(elementValidationIssue(image(''))?.field).toBe('originalImageId');
+    expect(elementValidationIssue(image(3))?.field).toBe('originalImageId');
+  });
+});
+
 describe('image credit (docs/specs/009-elements/image-search.md)', () => {
   const image = (credit: unknown) => ({ id: 'i', type: 'image', imageId: 'abc', ...box, credit });
   const good = {

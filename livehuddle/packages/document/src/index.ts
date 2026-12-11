@@ -284,6 +284,7 @@ export * from '@liveworkspace/model-core/border-style';
 export * from '@liveworkspace/element-model/shadow';
 export * from './finish';
 export * from '@liveworkspace/element-model/image-backing';
+export * from '@liveworkspace/element-model/image-original';
 export * from '@liveworkspace/element-model/sketch';
 export * from './sketch-element';
 export * from './sketch-backdrop';

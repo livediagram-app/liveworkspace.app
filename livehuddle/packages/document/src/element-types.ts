@@ -549,6 +549,10 @@ export type ImageElement = {
   // box (cropping) — used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
   // photo fills the area / circle rather than letterboxing.
   objectFit?: 'cover' | 'contain';
+  // The picture this one was cut out of by Remove Background
+  // (liveworkspace/docs/specs/011-workbench/remove-background.md): a gallery id, or a data: URI in an Offline
+  // document. Restore Original puts it back.
+  originalImageId?: string;
   // Creator + licence credit of a picture picked from Image search
   // (docs/specs/009-elements/image-search.md). Absent for uploads.
   credit?: ImageCredit;
