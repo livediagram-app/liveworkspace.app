@@ -241,12 +241,9 @@ const attentionKinds = () =>
   [...document.querySelectorAll<HTMLElement>('[data-attention-item]')].map(
     (li) => li.dataset.attentionItem,
   );
-const showDisagreements = () =>
-  fireEvent.click(
-    within(section('Needs Attention').getByRole('group', { name: 'Show' })).getByRole('button', {
-      name: 'Disagreements',
-    }),
-  );
+// Needs Attention's containers, a card a kind (Work Tracker 1703).
+const kinds = (): BoundFunctions<typeof queries> =>
+  within(document.querySelector<HTMLElement>('[data-attention-kinds]')!);
 
 describe('reading it', () => {
   it('asks once when the view opens, and again only after an action', async () => {
@@ -254,32 +251,34 @@ describe('reading it', () => {
     expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(1);
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(1);
-    fireEvent.click(section('Needs Attention').getByRole('button', { name: 'Not a Conflict' }));
+    fireEvent.click(section('Pages That Disagree').getByRole('button', { name: 'Not a Conflict' }));
     await waitFor(() => expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(2));
     expect(api.apiDismissKnowledgeConflict).toHaveBeenCalledWith(WHO, 'd1', 'c1');
   });
 
-  it('gives every card a proper empty state, and each Needs Attention filter its own', async () => {
+  it('gives every card a proper empty state, and each Needs Attention container its own', async () => {
     api.apiKnowledgeOverview.mockResolvedValue(empty());
     await open();
     for (const [topic, titles] of [
       ['agents', ['No Agents Yet', 'No Pages in Context Yet']],
       ['health', ['No Pages Yet']],
       ['reads', ['No Reads Yet']],
-      ['attention', ['Nothing Needs Attention']],
     ] as const) {
       go(topic);
       for (const title of titles) expect(screen.getByText(title)).toBeTruthy();
       expect(document.querySelectorAll('[data-empty-state]')).toHaveLength(titles.length);
     }
-    const filters = within(section('Needs Attention').getByRole('group', { name: 'Show' }));
-    for (const [filter, title] of [
-      ['Questions', 'No Unanswered Questions Yet'],
-      ['Disagreements', 'No Disagreements Yet'],
-      ['Edits', 'No Suggested Edits Yet'],
+    // Each kind folds to one line in its place, saying what lands there.
+    go('attention');
+    for (const [title, line] of [
+      ['Pages That Disagree', 'Pages are compared when one is verified or saved.'],
+      ['Waiting for Approval', 'A page sent for approval shows here until it is decided.'],
+      ['Suggested Edits', 'An agent allowed to suggest edits sends its change here'],
+      ['Open Comments', 'A comment thread at a page’s foot shows here'],
+      ['Open Questions', 'One is logged when Ask finds no page that answers'],
     ] as const) {
-      fireEvent.click(filters.getByRole('button', { name: filter }));
-      expect(section('Needs Attention').getByText(title)).toBeTruthy();
+      expect(section(title).getByText('None')).toBeTruthy();
+      expect(section(title).getByText(new RegExp(`^${line}`))).toBeTruthy();
     }
     // A static sample still shows what an agent sees.
     go('agents');
@@ -294,7 +293,7 @@ describe('reading it', () => {
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Insights Could Not Be Read');
     fireEvent.click(within(alert).getByRole('button', { name: 'Try Again' }));
-    await screen.findByRole('region', { name: 'Needs Attention' });
+    await screen.findByRole('region', { name: 'Pages That Disagree' });
   });
 
   it('keeps a topic’s way back over the loading placeholders', async () => {
@@ -361,7 +360,7 @@ describe('what it shows', () => {
 
   it('a conflict: the question and both passages as text, each with its page trust', async () => {
     await open();
-    const conflicts = section('Needs Attention');
+    const conflicts = section('Pages That Disagree');
     expect(conflicts.getByText('Which day do we release?')).toBeTruthy();
     expect(conflicts.getByText('Verified 8 Nov')).toBeTruthy();
     expect(conflicts.getByText('Never Verified')).toBeTruthy();
@@ -372,7 +371,7 @@ describe('what it shows', () => {
   it('a question: how often it was asked and by whom', async () => {
     await open();
     expect(
-      section('Needs Attention').getByText('Asked 4 times by people and Coding Agent'),
+      section('Open Questions').getByText('Asked 4 times by people and Coding Agent'),
     ).toBeTruthy();
   });
 
@@ -428,12 +427,11 @@ describe('what it shows', () => {
   it('says nothing of a key when built-in AI checks for conflicts', async () => {
     api.apiKnowledgeOverview.mockResolvedValue(full({ hasKey: false, hasAi: true, conflicts: [] }));
     renderInEditor(<InsightsView />);
-    await screen.findByRole('region', { name: 'Needs Attention' });
-    showDisagreements();
+    await screen.findByRole('region', { name: 'Pages That Disagree' });
     expect(screen.queryByRole('note')).toBeNull();
   });
 
-  it('with no key and no built-in AI, says so quietly under Disagreements alone', async () => {
+  it('with no key and no built-in AI, says so quietly in Pages That Disagree alone', async () => {
     api.apiKnowledgeOverview.mockResolvedValue(
       full({ hasKey: false, hasAi: false, conflicts: [] }),
     );
@@ -444,10 +442,10 @@ describe('what it shows', () => {
         <Open />
       </>,
     );
-    await screen.findByRole('region', { name: 'Needs Attention' });
-    // The key is never a blocker: it is one quiet line under the Disagreements filter alone.
-    expect(screen.queryByRole('note')).toBeNull();
-    showDisagreements();
+    await screen.findByRole('region', { name: 'Pages That Disagree' });
+    // The key is never a blocker: it is one quiet line in Pages That Disagree alone.
+    expect(within(screen.getByRole('note')).getByRole('button')).toBeTruthy();
+    expect(section('Pages That Disagree').getByRole('note')).toBeTruthy();
     const note = within(screen.getByRole('note'));
     expect(
       note.getByText(
@@ -469,15 +467,15 @@ describe.each(ROLES)('as %s', (role) => {
 
   it(`${writer ? 'offers' : 'hides'} every writer's action, and shows everything else`, async () => {
     await open(role);
-    const conflicts = section('Needs Attention');
+    const conflicts = section('Pages That Disagree');
     expect(has(conflicts, 'Release Process Is Right')).toBe(writer);
     expect(has(conflicts, 'Hotfixes Is Right')).toBe(writer);
     expect(has(conflicts, 'Not a Conflict')).toBe(writer);
     expect(has(conflicts, 'Ask Both Owners')).toBe(writer);
-    const questions = section('Needs Attention');
+    const questions = section('Open Questions');
     expect(has(questions, 'Draft a Page')).toBe(writer);
     expect(has(questions, 'Dismiss: Who approves a release?')).toBe(writer);
-    const suggestions = section('Needs Attention');
+    const suggestions = section('Suggested Edits');
     // Accepting or dismissing a suggested edit is an Editor's alone (as the api's); a Participant opens the page.
     expect(has(suggestions, 'Accept')).toBe(editor);
     expect(has(suggestions, 'Dismiss')).toBe(editor);
@@ -555,10 +553,21 @@ describe.each(ROLES)('as %s', (role) => {
           { tab: 'p1', title: 'Release Process', reactions: 2, emoji: '👍', emojiCount: 2 },
         ],
         mostFollowed: [{ tab: 'p2', title: 'Hotfixes', followers: 3 }],
+        edits: {
+          days: [
+            { day: '2026-12-10', people: 3, agents: 0 },
+            { day: '2026-12-11', people: 1, agents: 2 },
+          ],
+        },
+        writers: [{ agent: 'Claude Code', person: { name: 'Priya Shah' }, pages: 4, lastAt: 0 }],
+        oneWriter: {
+          total: 1,
+          pages: [{ tab: 'p2', title: 'Hotfixes', writer: { name: 'Priya Shah' }, lastAt: 0 }],
+        },
       }),
     );
     await open(role);
-    const attention = section('Needs Attention');
+    const attention = kinds();
     const comment = within(document.querySelector<HTMLElement>('[data-open-comment="t1"]')!);
     expect(comment.getByText('Is Friday still frozen?')).toBeTruthy();
     expect(comment.getByText('Claude for Thomas Owner')).toBeTruthy();
@@ -599,29 +608,39 @@ describe.each(ROLES)('as %s', (role) => {
     go('reads');
     expect(section('Most Liked').getByText('Release Process')).toBeTruthy();
     expect(section('Most Followed').getByText('3 followers')).toBeTruthy();
+    // Writing (Work Tracker 1699, 1700): every role sees who writes, and a one-writer page opens.
+    expect(section('Edits Over 14 Days').getByText('Agents made 2 of the 6 edits.')).toBeTruthy();
+    expect(
+      section('Top Contributors').getByText(/^Claude Code for Priya Shah, 4 pages/),
+    ).toBeTruthy();
+    fireEvent.click(section('Pages With One Writer').getByRole('button', { name: /^Hotfixes/ }));
+    expect(vi.mocked(goToBlock).mock.calls.at(-1)!.slice(1)).toEqual(['p2', '']);
   });
 
   it('without a key, an Editor gets Open AI Settings and anyone else is told who can add one', async () => {
     api.apiKnowledgeOverview.mockResolvedValue(full({ hasKey: false, hasAi: false }));
     await open(role);
-    showDisagreements();
-    const note = within(screen.getByRole('note'));
+    const note = within(section('Pages That Disagree').getByRole('note'));
     expect(note.queryByRole('button', { name: 'Open AI Settings' }) !== null).toBe(editor);
-    expect(/Ask an Editor to add one/.test(screen.getByRole('note').textContent)).toBe(!editor);
+    expect(
+      /Ask an Editor to add one/.test(section('Pages That Disagree').getByRole('note').textContent),
+    ).toBe(!editor);
   });
 });
 
 describe('an Editor’s actions', () => {
   it('opens the other page to fix, whichever is right', async () => {
     await open();
-    const conflicts = section('Needs Attention');
+    const conflicts = section('Pages That Disagree');
     fireEvent.click(conflicts.getByRole('button', { name: 'Release Process Is Right' }));
     // The other page, at the passage that disagrees (it opened the page alone before, at its top).
     expect(vi.mocked(goToBlock).mock.calls[0]!.slice(1)).toEqual(['p2', 'b3']);
     // Pages shows, as a new entry; back on the topic's page, the other side.
     expect(window.location.search).toBe('');
     go('attention');
-    fireEvent.click(section('Needs Attention').getByRole('button', { name: 'Hotfixes Is Right' }));
+    fireEvent.click(
+      section('Pages That Disagree').getByRole('button', { name: 'Hotfixes Is Right' }),
+    );
     expect(vi.mocked(goToBlock).mock.calls[1]!.slice(1)).toEqual(['p1', 'b7']);
   });
 
@@ -660,10 +679,10 @@ describe('an Editor’s actions', () => {
 
   it('accepts and dismisses a suggestion, and says in words when one no longer fits', async () => {
     await open();
-    fireEvent.click(section('Needs Attention').getByRole('button', { name: 'Accept' }));
+    fireEvent.click(section('Suggested Edits').getByRole('button', { name: 'Accept' }));
     await waitFor(() => expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(2));
     expect(suggestionsApi.apiAcceptKnowledgeSuggestion).toHaveBeenCalledWith(WHO, 'd1', 's1');
-    fireEvent.click(section('Needs Attention').getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(section('Suggested Edits').getByRole('button', { name: 'Dismiss' }));
     await waitFor(() =>
       expect(suggestionsApi.apiDismissKnowledgeSuggestion).toHaveBeenCalledWith(WHO, 'd1', 's1'),
     );
@@ -671,7 +690,7 @@ describe('an Editor’s actions', () => {
     suggestionsApi.apiAcceptKnowledgeSuggestion.mockRejectedValue(
       new ApiError('accept suggestion', 409, 'suggestion_stale'),
     );
-    fireEvent.click(section('Needs Attention').getByRole('button', { name: 'Accept' }));
+    fireEvent.click(section('Suggested Edits').getByRole('button', { name: 'Accept' }));
     expect((await screen.findByRole('alert')).textContent).toContain(
       'The page has changed since this was suggested',
     );
@@ -791,7 +810,7 @@ describe('the header on a topic’s page', () => {
 // insights.md "Pages that disagree", "Knowledge Health": the two emails an Editor asks for.
 describe('emailing the owners', () => {
   const health = () => section('Knowledge Health');
-  const conflicts = () => section('Needs Attention');
+  const conflicts = () => section('Pages That Disagree');
 
   it('asks both owners of a conflict, says what was sent, and shows when in the button’s place', async () => {
     emailsApi.apiAskConflictOwners.mockResolvedValue({ outcome: 'sent', sent: 2, owners: 2 });

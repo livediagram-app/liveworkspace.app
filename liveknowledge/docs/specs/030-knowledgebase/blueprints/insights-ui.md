@@ -405,9 +405,10 @@ label, the caps and Show All, Most Read's rows and empty state. `lib/knowledge-a
 `topic-summaries.test.ts`: the address both ways, the steps back, the summaries. The api's `knowledge-ask-routes.test.ts`
 "Insights" and `knowledge-overview-reads.test.ts`: the days filled with zeros, people and agents apart, the
 14-day window, Most Read's order, its cap and a deleted page left out.
-Work Tracker 1699, 1700, 1703, 1704: `writing-words.test.ts`, `tile-visuals.test.ts` (the rows, buckets and words),
-`attention-kinds.test.ts`, `NeedsAttention.test.tsx` (the containers, folded kinds, Show All, going to a kind),
-`FigureTiles.test.tsx` (every state of the three tiles, the strip), `WritersCards.test.tsx`, `EditsTrendCard.test.tsx`;
+Work Tracker 1699, 1700, 1703, 1704: `writing-words.test.ts`, `tile-visuals-attention.test.ts` (the rows, buckets and
+words), `attention-kinds.test.ts`, `NeedsAttention.test.tsx` (the containers, folded kinds, Show All, going to a kind),
+`FigureTiles.test.tsx` (every state of the three tiles, the strip, the page's loading shape), `WritersCards.test.tsx`
+(Edits Over 14 Days and its tile line, Top Contributors, Pages With One Writer);
 the api's `knowledge-insights-writing.test.ts` (sums not rows, agents apart, the kept note, the 90 days, agents not a
 second writer, deleted pages, no account id, the 500-page measure); e2e `insights.spec.ts` and `ask.spec.ts` reach a
 kind's container.

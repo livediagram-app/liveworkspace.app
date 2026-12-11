@@ -1,31 +1,40 @@
 'use client';
 
-// Needs Attention's figure tiles (docs/specs/030-knowledgebase/insights.md "The figure tiles"): three, each a
-// button named by its words and its figure, that filter the card under them. A figure that asks for someone carries
-// a small amber mark.
+// Needs Attention's figure tiles (docs/specs/030-knowledgebase/insights.md "The figure tiles"; Work Tracker 1703,
+// 1704): three, each a button named by its words and its figure, that names what matters in three rows of one grammar
+// (a name, a bar, a figure) and goes to its container on the page. A figure that asks for someone carries a small amber
+// mark. On a phone a strip of the five counts takes their place.
 import { useId, useState, type ReactNode } from 'react';
 import type { KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
 import { HoverCard } from '@liveknowledge/ui';
 import type { AttentionFilter } from '@/lib/knowledge-ask/dashboard-figures';
+import {
+  ATTENTION_KINDS,
+  URGENT_KINDS,
+  attentionKindTotal,
+  type AttentionKind,
+} from '@/lib/knowledge-ask/attention-kinds';
 import { ConflictIcon, QuestionIcon, SuggestionIcon } from './insights-icons';
 import {
+  conflictRows,
   conflictsLine,
   conflictsSpoken,
-  oldestConflict,
-  questionBars,
+  questionRows,
   questionsLine,
   questionsSpoken,
   suggestionsLine,
   suggestionsSpoken,
-  waitingDots,
+  waitBuckets,
 } from '@/lib/knowledge-ask/tile-visuals';
-import { ConflictPair, QuestionBars, WaitingTrack } from './TileVisuals';
+import { ConflictTileRows, QuestionTileRows, TileEmpty, WaitTileRows } from './TileVisuals';
+import { goToAttentionKind } from './NeedsAttention';
 
 const TILE =
-  'group relative flex min-h-[112px] w-full min-w-0 cursor-pointer flex-col rounded-2xl border bg-white p-3.5 text-left transition-[border-color,box-shadow] duration-micro hover:border-slate-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-slate-900 dark:hover:border-slate-600';
-const TILE_REST = 'border-slate-200 dark:border-slate-800';
-const TILE_ON = 'border-brand-600 ring-1 ring-brand-600 dark:border-brand-400 dark:ring-brand-400';
+  'group relative flex min-h-[214px] w-full min-w-0 cursor-pointer flex-col rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition-[border-color,box-shadow] duration-micro hover:border-slate-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-600';
 const count = (n: number) => n.toLocaleString('en');
+
+const AMBER_DOT =
+  'h-2 w-2 shrink-0 rounded-full bg-amber-500 ring-2 ring-amber-100 dark:ring-amber-500/25';
 
 function Tile({
   icon,
@@ -34,7 +43,6 @@ function Tile({
   line,
   hint,
   attention = false,
-  pressed,
   onPress,
   children,
   spoken,
@@ -42,15 +50,13 @@ function Tile({
   icon: ReactNode;
   label: string;
   figure: string;
-  line: ReactNode;
+  line: string;
   // What pressing it does, in its hover card.
   hint: string;
   attention?: boolean;
-  // Set on a tile that filters: whether its filter is on.
-  pressed?: boolean;
   onPress: () => void;
-  // Under the line: the tile's picture (the Reads sparkline, or one of TileVisuals), said with the line by `spoken`.
-  children?: ReactNode;
+  // At its foot: the tile's rows, said with the line by `spoken`.
+  children: ReactNode;
   spoken?: string;
 }) {
   const about = useId();
@@ -59,12 +65,11 @@ function Tile({
       <button
         type="button"
         onClick={onPress}
-        aria-pressed={pressed}
-        // Its name is its words and its figure; the line under them (and a sparkline's label) describes it.
+        // Its name is its words and its figure; the line and its rows' words describe it.
         aria-label={`${label}: ${figure}${attention ? ', needs attention' : ''}`}
         aria-describedby={about}
         data-figure-tile={label}
-        className={`${TILE} ${pressed ? TILE_ON : TILE_REST}`}
+        className={TILE}
       >
         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
           <span aria-hidden className="text-slate-500 dark:text-slate-400 [&_svg]:size-3.5">
@@ -72,22 +77,20 @@ function Tile({
           </span>
           <span className="min-w-0 leading-4">{label}</span>
           {attention ? (
-            <span
-              aria-hidden
-              data-attention=""
-              className="ml-auto h-2 w-2 shrink-0 rounded-full bg-amber-500 ring-2 ring-amber-100 dark:ring-amber-500/25"
-            />
+            <span aria-hidden data-attention="" className={`ml-auto ${AMBER_DOT}`} />
           ) : null}
         </span>
-        <span className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-          {figure}
-        </span>
-        <span
-          id={about}
-          className="mt-auto min-w-0 pt-1 text-xs leading-5 text-slate-600 dark:text-slate-400"
-        >
-          {line}
-          {spoken ? <span className="sr-only">. {spoken}</span> : null}
+        <span className="mt-1.5 flex min-w-0 items-baseline gap-2">
+          <span className="text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
+            {figure}
+          </span>
+          <span
+            id={about}
+            className="min-w-0 truncate text-xs leading-4 text-slate-600 dark:text-slate-400"
+          >
+            {line}
+            {spoken ? <span className="sr-only">. {spoken}</span> : null}
+          </span>
         </span>
         {children}
       </button>
@@ -95,68 +98,124 @@ function Tile({
   );
 }
 
-export function AttentionTiles({
+/** The phone's strip: the five counts in urgency order, each going to its container. */
+function AttentionJumpStrip({
   overview,
-  filter,
-  onFilter,
+  onGo,
 }: {
   overview: KnowledgeOverviewResponse;
-  filter: AttentionFilter;
-  // The filter to show: the tile's own, or All when it is on already.
-  onFilter: (filter: AttentionFilter) => void;
+  onGo: (kind: AttentionKind) => void;
 }) {
-  const toggle = (to: AttentionFilter) => onFilter(filter === to ? 'all' : to);
+  return (
+    <nav aria-label="Go to" data-attention-strip="" className="grid grid-cols-3 gap-2 sm:hidden">
+      {ATTENTION_KINDS.map((words) => {
+        const total = attentionKindTotal(overview, words.kind);
+        const urgent = URGENT_KINDS.has(words.kind) && total > 0;
+        return (
+          <button
+            key={words.kind}
+            type="button"
+            onClick={() => onGo(words.kind)}
+            data-attention-jump={words.kind}
+            className="flex min-h-11 min-w-0 cursor-pointer flex-col items-start rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition-colors duration-micro hover:border-slate-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+          >
+            <span className="flex items-center gap-1.5">
+              <span className="text-lg font-semibold tabular-nums leading-6 text-slate-900 dark:text-white">
+                {count(total)}
+              </span>
+              {urgent ? <span aria-hidden className={AMBER_DOT} /> : null}
+            </span>{' '}
+            <span className="text-xs leading-4 text-slate-600 dark:text-slate-300">
+              {words.short}
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AttentionTiles({
+  overview,
+  onShow,
+}: {
+  overview: KnowledgeOverviewResponse;
+  // Going to a kind replaces the address's `show`.
+  onShow: (show: AttentionFilter) => void;
+}) {
+  const go = (kind: AttentionKind) => goToAttentionKind(kind, onShow);
   // Read once when the band first draws: the waits and ages are in whole days, so a re-render needs no new clock.
   const [now] = useState(() => Date.now());
-  const bars = questionBars(overview.questions);
-  const oldest = oldestConflict(overview.conflicts);
-  const dots = waitingDots(overview.suggestions, now);
   const { questions, conflicts, suggestions } = overview;
+  const asked = questionRows(questions);
+  const pairs = conflictRows(conflicts, now);
+  const buckets = waitBuckets(suggestions, now);
   return (
-    <div
-      role="group"
-      aria-label="Needs Attention at a glance"
-      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-    >
-      <Tile
-        icon={<QuestionIcon />}
-        label="Open Questions"
-        figure={count(questions.length)}
-        hint="Questions no page could answer. Shows only those below."
-        attention={questions.length > 0}
-        pressed={filter === 'questions'}
-        onPress={() => toggle('questions')}
-        line={questionsLine(questions)}
-        spoken={questionsSpoken(bars)}
+    <>
+      <AttentionJumpStrip overview={overview} onGo={go} />
+      <div
+        role="group"
+        aria-label="Needs Attention at a glance"
+        className="hidden grid-cols-3 gap-3 sm:grid"
       >
-        <QuestionBars bars={bars} />
-      </Tile>
-      <Tile
-        icon={<ConflictIcon />}
-        label="Pages That Disagree"
-        figure={count(conflicts.length)}
-        hint="Pairs of pages that state opposite facts. Shows only those below."
-        attention={conflicts.length > 0}
-        pressed={filter === 'conflicts'}
-        onPress={() => toggle('conflicts')}
-        line={conflictsLine(conflicts, now)}
-        spoken={conflictsSpoken(conflicts)}
-      >
-        <ConflictPair oldest={oldest} />
-      </Tile>
-      <Tile
-        icon={<SuggestionIcon />}
-        label="Suggested Edits"
-        figure={count(suggestions.length)}
-        hint="Agents' edits waiting to be accepted or dismissed. Shows only those below."
-        attention={suggestions.length > 0}
-        pressed={filter === 'suggestions'}
-        onPress={() => toggle('suggestions')}
-        line={suggestionsLine(suggestions, now)}
-        spoken={suggestionsSpoken(dots)}
-      >
-        <WaitingTrack dots={dots} />
-      </Tile>
-    </div>
+        <Tile
+          icon={<QuestionIcon />}
+          label="Open Questions"
+          figure={count(questions.length)}
+          hint="Questions no page could answer. Goes to them below."
+          attention={questions.length > 0}
+          onPress={() => go('questions')}
+          line={questionsLine(questions)}
+          spoken={questionsSpoken(asked.rows, asked.more)}
+        >
+          {asked.rows.length === 0 ? (
+            <TileEmpty
+              kind="questions"
+              words="Every question answered. Ask logs one when no page answers it."
+            />
+          ) : (
+            <QuestionTileRows rows={asked.rows} most={asked.most} more={asked.more} />
+          )}
+        </Tile>
+        <Tile
+          icon={<ConflictIcon />}
+          label="Pages That Disagree"
+          figure={count(conflicts.length)}
+          hint="Pairs of pages that state opposite facts. Goes to them below."
+          attention={conflicts.length > 0}
+          onPress={() => go('conflicts')}
+          line={conflictsLine(conflicts, now)}
+          spoken={conflictsSpoken(pairs.rows, pairs.more)}
+        >
+          {pairs.rows.length === 0 ? (
+            <TileEmpty
+              kind="conflicts"
+              words="None found. Pages are compared when one is verified or saved."
+            />
+          ) : (
+            <ConflictTileRows rows={pairs.rows} more={pairs.more} />
+          )}
+        </Tile>
+        <Tile
+          icon={<SuggestionIcon />}
+          label="Suggested Edits"
+          figure={count(suggestions.length)}
+          hint="Agents' edits waiting to be accepted or dismissed. Goes to them below."
+          attention={suggestions.length > 0}
+          onPress={() => go('suggestions')}
+          line={suggestionsLine(suggestions, now)}
+          spoken={suggestionsSpoken(buckets)}
+        >
+          {suggestions.length === 0 ? (
+            <TileEmpty
+              kind="suggestions"
+              words="None waiting. An agent that may suggest edits sends them here."
+            />
+          ) : (
+            <WaitTileRows buckets={buckets} />
+          )}
+        </Tile>
+      </div>
+    </>
   );
 }

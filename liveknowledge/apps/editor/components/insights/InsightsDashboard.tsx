@@ -86,6 +86,12 @@ export function InsightsDashboard({
   const root = useRef<HTMLDivElement>(null);
   const topicPage = useRef<HTMLDivElement>(null);
   const drawn = useRef<InsightsTopic | null | undefined>(undefined);
+  // The kind the address names now, read when the topic changes.
+  const showNow = useRef(show);
+  // Kept in step before the topic's effect below reads it (effects run in order).
+  useEffect(() => {
+    showNow.current = show;
+  }, [show]);
   // Where the dashboard was left for a topic: its scroll and the topic opened.
   const left = useRef<{ top: number; topic: InsightsTopic } | null>(null);
   // On a change of topic (not the first draw, nor a read landing): a topic's page starts at the top and takes the
@@ -96,6 +102,8 @@ export function InsightsDashboard({
     drawn.current = topic;
     if (first) return;
     const scroller = root.current?.closest('[data-insights]');
+    // Needs Attention at a kind goes to its container itself (NeedsAttention), so the page is not sent back to its top.
+    if (topic === 'attention' && showNow.current !== 'all') return;
     if (topic) {
       scroller?.scrollTo?.({ top: 0 });
       topicPage.current?.focus({ preventScroll: true });
@@ -122,7 +130,7 @@ export function InsightsDashboard({
           ref={topicPage}
           topic={topic}
           show={show}
-          // The filter replaces the address: a press is no history entry.
+          // Going to a kind replaces the address: a press is no history entry.
           onShow={(to) => showInsightsTopic('attention', { show: to, replace: true })}
           overview={overview}
           rights={rights}

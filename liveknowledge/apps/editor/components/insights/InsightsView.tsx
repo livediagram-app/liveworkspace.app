@@ -166,7 +166,7 @@ function Insights({ session }: { session: AskSession }) {
               description="This knowledgebase is kept in this browser, where no agent can reach it and nothing is counted. Its pages and search work as they are."
             />
           ) : state.status === 'loading' ? (
-            <DashboardLoading />
+            <DashboardLoading topic={topic} />
           ) : !overview ? (
             <Callout
               tone="error"

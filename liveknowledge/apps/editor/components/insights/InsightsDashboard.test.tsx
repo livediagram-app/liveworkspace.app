@@ -134,7 +134,10 @@ const at = (query: string) =>
   window.history.replaceState(null, '', `/document/d1?view=insights${query}`);
 const tile = (name: RegExp) => screen.getByRole('button', { name });
 const region = (name: string) => screen.getByRole('region', { name });
-const attention = () => region('Needs Attention');
+// Needs Attention's containers (Work Tracker 1703), and one kind's.
+const attention = () => document.querySelector<HTMLElement>('[data-attention-kinds]')!;
+const kindCard = (kind: string) =>
+  document.querySelector<HTMLElement>(`[data-ai-section="ai-attention-${kind}"]`);
 const topicTile = (topic: string) =>
   document.querySelector<HTMLElement>(`[data-topic-tile="${topic}"]`)!;
 
@@ -438,14 +441,12 @@ describe('opening a topic', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open Page Health' }));
   });
 
-  it('opens Needs Attention at a count’s filter', () => {
+  it('opens Needs Attention at a count’s container, focused', () => {
     draw(overview({ suggestions: [SUGGESTION] }));
     fireEvent.click(screen.getByRole('button', { name: 'Suggested Edits: 1' }));
     expect(window.location.search).toBe('?view=insights&topic=attention&show=suggestions');
-    expect(
-      within(attention()).getByRole('button', { name: 'Edits' }).getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(attention().querySelectorAll('[data-attention-item]')).toHaveLength(1);
+    expect(document.activeElement).toBe(kindCard('suggestions'));
+    expect(kindCard('suggestions')!.querySelectorAll('[data-attention-item]')).toHaveLength(1);
     for (const [count, show] of [
       ['Questions: 2', 'questions'],
       ['Disagreements: 0', 'conflicts'],
@@ -477,29 +478,30 @@ describe('opening a topic', () => {
     expect(screen.getByRole('button', { name: 'Open Connected Agents' })).toBeTruthy();
   });
 
-  it('an unknown topic is the dashboard, and an unknown filter All', () => {
+  it('an unknown topic is the dashboard, and an unknown kind the page from its top', () => {
     at('&topic=nowhere');
     draw();
     expect(screen.getByRole('button', { name: 'Open Needs Attention' })).toBeTruthy();
     cleanup();
     at('&topic=attention&show=nothing');
     draw();
-    expect(
-      within(attention()).getByRole('button', { name: 'All' }).getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(attention().querySelectorAll('[data-attention-kind]').length).toBeGreaterThan(0);
+    expect(document.activeElement?.closest('[data-attention-kinds]')).toBeNull();
   });
 });
 
 describe('Needs Attention’s page', () => {
-  it('filters from a figure tile, replacing the address, and shows All again when pressed twice', () => {
+  it('goes to a kind’s container from a figure tile, replacing the address; a tile is never pressed', () => {
     at('&topic=attention');
     draw(overview({ suggestions: [SUGGESTION] }));
-    const kinds = () =>
-      [...attention().querySelectorAll<HTMLElement>('[data-attention-item]')].map(
+    const rowsOf = (kind: string) =>
+      [...kindCard(kind)!.querySelectorAll<HTMLElement>('[data-attention-item]')].map(
         (li) => li.dataset.attentionItem,
       );
-    // Suggestions before questions, the most asked question first.
-    expect(kinds()).toEqual(['suggestion', 'question', 'question']);
+    // Each kind in its own container, the most asked question first.
+    expect(rowsOf('suggestions')).toEqual(['suggestion']);
+    expect(rowsOf('questions')).toEqual(['question', 'question']);
+    expect(kindCard('conflicts')!.hasAttribute('data-attention-none')).toBe(true);
     const tiles = within(screen.getByRole('group', { name: 'Needs Attention at a glance' }))
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label'));
@@ -510,43 +512,50 @@ describe('Needs Attention’s page', () => {
     ]);
     expect(tile(/^Open Questions/).textContent).toContain('Asked 6 times');
     const length = window.history.length;
-    fireEvent.click(tile(/^Open Questions/));
-    expect(window.location.search).toBe('?view=insights&topic=attention&show=questions');
+    for (const [name, kind] of [
+      [/^Open Questions/, 'questions'],
+      [/^Pages That Disagree/, 'conflicts'],
+      [/^Suggested Edits/, 'suggestions'],
+      [/^Open Questions/, 'questions'],
+    ] as const) {
+      fireEvent.click(tile(name));
+      expect(window.location.search).toBe(`?view=insights&topic=attention&show=${kind}`);
+      expect(document.activeElement).toBe(kindCard(kind));
+      expect(tile(name).hasAttribute('aria-pressed')).toBe(false);
+    }
     expect(window.history.length).toBe(length);
-    expect(tile(/^Open Questions/).getAttribute('aria-pressed')).toBe('true');
-    expect(kinds()).toEqual(['question', 'question']);
-    expect(document.activeElement).toBe(attention());
-    fireEvent.click(tile(/^Open Questions/));
-    expect(tile(/^Open Questions/).getAttribute('aria-pressed')).toBe('false');
-    expect(window.location.search).toBe('?view=insights&topic=attention');
-    expect(kinds()).toHaveLength(3);
-    fireEvent.click(tile(/^Pages That Disagree/));
-    expect(window.location.search).toBe('?view=insights&topic=attention&show=conflicts');
-    expect(kinds()).toEqual([]);
-    fireEvent.click(tile(/^Suggested Edits/));
-    expect(window.location.search).toBe('?view=insights&topic=attention&show=suggestions');
-    expect(kinds()).toEqual(['suggestion']);
   });
 
-  it('keeps the filter through a reload, and the card’s own switch sets it too', () => {
+  it('lands at the kind through a reload, and the phone strip goes to each kind', () => {
     at('&topic=attention&show=questions');
     draw(overview({ suggestions: [SUGGESTION] }));
-    expect(attention().querySelectorAll('[data-attention-item]')).toHaveLength(2);
-    fireEvent.click(within(attention()).getByRole('button', { name: 'Edits' }));
+    expect(document.activeElement).toBe(kindCard('questions'));
+    const strip = within(screen.getByRole('navigation', { name: 'Go to' }));
+    expect(strip.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      '0 Disagree',
+      '0 Approvals',
+      '1 Edits',
+      '0 Comments',
+      '2 Questions',
+    ]);
+    fireEvent.click(strip.getByRole('button', { name: '1 Edits' }));
     expect(window.location.search).toBe('?view=insights&topic=attention&show=suggestions');
+    expect(document.activeElement).toBe(kindCard('suggestions'));
   });
 
-  it('shows ten before Show All, and Show Fewer folds them', () => {
+  it('shows three of a kind before Show All, and Show Fewer folds them', async () => {
     at('&topic=attention');
     draw(overview({ questions: Array.from({ length: 13 }, (_, n) => question(n + 1)) }));
-    const rows = () => attention().querySelectorAll('[data-attention-item]').length;
-    expect(rows()).toBe(10);
-    const more = within(attention()).getByRole('button', { name: 'Show All 13' });
+    const card = kindCard('questions')!;
+    const rows = () => card.querySelectorAll('[data-attention-item]').length;
+    expect(rows()).toBe(3);
+    const more = within(card).getByRole('button', { name: 'Show All 13' });
     expect(more.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(more);
+    await within(card).findByRole('button', { name: 'Show Fewer' });
     expect(rows()).toBe(13);
-    fireEvent.click(within(attention()).getByRole('button', { name: 'Show Fewer' }));
-    expect(rows()).toBe(10);
+    fireEvent.click(within(card).getByRole('button', { name: 'Show Fewer' }));
+    expect(rows()).toBe(3);
   });
 });
 

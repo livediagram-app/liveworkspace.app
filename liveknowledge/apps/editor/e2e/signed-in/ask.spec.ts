@@ -150,13 +150,14 @@ test('what the pages do not cover shows as a Knowledge Gap and is listed under I
   await expect(gap).toContainText(question);
 
   await openInsightsTopic(page, 'Needs Attention');
-  // Needs Attention, at Questions: the questions nobody could answer (insights.md "The view, as built").
-  const questions = page.getByRole('region', { name: 'Needs Attention', exact: true });
-  const show = questions
-    .getByRole('group', { name: 'Show' })
-    .getByRole('button', { name: 'Questions', exact: true });
-  await show.click();
-  await expect(show).toHaveAttribute('aria-pressed', 'true');
+  // Needs Attention's Open Questions: the questions nobody could answer (insights.md "A topic's page", Work Tracker
+  // 1703), reached from its figure tile.
+  await page
+    .getByRole('group', { name: 'Needs Attention at a glance' })
+    .getByRole('button', { name: /^Open Questions:/ })
+    .click();
+  const questions = page.getByRole('region', { name: 'Open Questions', exact: true });
+  await expect(questions).toBeFocused();
   await expect(questions.locator('[data-question]')).toHaveCount(1);
   await expect(questions).toContainText(question);
   expectNoPageErrors(pageErrors);

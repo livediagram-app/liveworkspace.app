@@ -15,16 +15,15 @@ import {
 
 test.use({ viewport: { width: 1440, height: 860 } });
 
-// Needs Attention holds the questions, disagreements and suggested edits in one list; its switch shows one kind
-// (insights.md "The view, as built").
-const attention = (page: Page): Locator =>
-  page.getByRole('region', { name: 'Needs Attention', exact: true });
-async function showAttention(page: Page, kind: string): Promise<void> {
-  const option = attention(page)
-    .getByRole('group', { name: 'Show' })
-    .getByRole('button', { name: kind, exact: true });
-  await option.click();
-  await expect(option).toHaveAttribute('aria-pressed', 'true');
+// Needs Attention's page holds a container a kind (insights.md "A topic's page", Work Tracker 1703); a figure tile goes
+// to its container and focuses it.
+const kind = (page: Page, name: string): Locator => page.getByRole('region', { name, exact: true });
+async function goToKind(page: Page, tile: string, name: string): Promise<void> {
+  await page
+    .getByRole('group', { name: 'Needs Attention at a glance' })
+    .getByRole('button', { name: new RegExp(`^${tile}:`) })
+    .click();
+  await expect(kind(page, name)).toBeFocused();
 }
 
 test('every section shows on its topic page, each with its empty state', async ({
@@ -42,17 +41,17 @@ test('every section shows on its topic page, each with its empty state', async (
   await expect(page.getByRole('region', { name: 'What an Agent Sees', exact: true })).toBeVisible();
 
   await openInsightsTopic(page, 'Needs Attention');
-  await expect(attention(page)).toContainText('Nothing Needs Attention');
-  // Needs Attention's switch shows one kind at a time, each with its own empty state.
-  const kinds: [string, string][] = [
-    ['Questions', 'No Unanswered Questions Yet'],
-    ['Disagreements', 'No Disagreements Yet'],
-    ['Edits', 'No Suggested Edits Yet'],
-  ];
-  for (const [kind, words] of kinds) {
-    await showAttention(page, kind);
-    await expect(attention(page)).toContainText(words);
-  }
+  // Each kind is its own container, folded to one line while none waits.
+  for (const name of [
+    'Pages That Disagree',
+    'Waiting for Approval',
+    'Suggested Edits',
+    'Open Comments',
+    'Open Questions',
+  ])
+    await expect(kind(page, name)).toContainText('None');
+  await goToKind(page, 'Pages That Disagree', 'Pages That Disagree');
+  await expect(page).toHaveURL(/show=conflicts/);
 
   await openInsightsTopic(page, 'Page Health');
   await expect(
@@ -110,8 +109,8 @@ test('an edit suggested through the api waits for an Editor, and Accept changes 
   expect(suggested.status(), await suggested.text()).toBeLessThan(300);
 
   await openInsightsTopic(page, 'Needs Attention');
-  await showAttention(page, 'Edits');
-  const suggestions = attention(page);
+  await goToKind(page, 'Suggested Edits', 'Suggested Edits');
+  const suggestions = kind(page, 'Suggested Edits');
   const card = suggestions.locator('[data-suggestion]');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('Runbook');
@@ -122,7 +121,7 @@ test('an edit suggested through the api waits for an Editor, and Accept changes 
   // Nothing has changed yet.
   await card.getByRole('button', { name: 'Accept', exact: true }).click();
   await expect(card).toHaveCount(0);
-  await expect(suggestions).toContainText('No Suggested Edits Yet');
+  await expect(suggestions).toContainText('None');
 
   await openView(page, 'Pages');
   await expect(paragraphs(page).filter({ hasText: 'green lever' })).toBeVisible();
