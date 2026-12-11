@@ -7,6 +7,7 @@ import { EmptyPageLayouts } from './EmptyPageLayouts';
 import { EmptyPageInvite } from '@liveworkspace/workbench/components/canvas/EmptyPageInvite';
 import { LayoutGalleryDialog } from './LayoutGalleryDialog';
 import { LogoGuidesSvg, showsLogoGuides } from './LogoPageGuides';
+import { usePhotoBoxOpen } from '@/lib/photo-editor/photo-box-open';
 import { PageCog, PageTitleBar } from '@liveworkspace/workbench/components/canvas/PageTitleBar';
 import { LayoutInvite } from './LayoutInvite';
 import { LABEL_MIN } from './page-title-bar-room';
@@ -158,6 +159,8 @@ export function CanvasPages({
   const galleryPage = galleryFor ? pages.find((p) => p.id === galleryFor) : undefined;
   const showsLayoutInvite = (page: LaidOutPage) => layoutInviteShows(page, layoutCardContext(page));
   const anchorOf = useCallback((id: string) => cogs.current.get(id), []);
+  // A photo page with a crop or Free Transform box open: its title bar steps away (photo-pages.md).
+  const boxOpenOn = usePhotoBoxOpen();
   return (
     <>
       {pages.map((page) => {
@@ -248,7 +251,7 @@ export function CanvasPages({
             <div
               // As tall as the title bar beside it, so the two sit on one line.
               // None on a phone ("Beside the cog"): the name is in Contents and the cog sheet.
-              className={`absolute left-0 flex h-[34px] items-center ${labelRoom < LABEL_MIN || bare || mobile ? 'hidden' : ''}`}
+              className={`absolute left-0 flex h-[34px] items-center ${labelRoom < LABEL_MIN || bare || mobile ? 'hidden' : ''} ${boxOpenOn === page.id ? 'invisible' : ''}`}
               style={{
                 bottom: '100%',
                 marginBottom: 6 / zoom,
@@ -265,7 +268,7 @@ export function CanvasPages({
             </div>
             {edit ? (
               <div
-                className="absolute right-0 flex items-center gap-2"
+                className={`absolute right-0 flex items-center gap-2 ${boxOpenOn === page.id ? 'invisible' : ''}`}
                 style={{ bottom: '100%', marginBottom: 6 / zoom, ...steady(zoom, 'bottom right') }}
               >
                 {invite && openId !== page.id ? (
