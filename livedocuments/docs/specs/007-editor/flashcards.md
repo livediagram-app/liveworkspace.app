@@ -178,8 +178,13 @@ button, its place (**Card 3 of 10**), a chevron-right button (`StackNav`, `compo
   disabled on the first card and **Next** on the last. No tooltips (a step chevron says it); spoken names
   "Previous card" and "Next card", the group named "Card 3 of 10". No First or Last: Contents goes anywhere in one
   press, and two more buttons would crowd the card's corner.
-- For everyone who can see the pages, Viewers and Participants too: it only moves the view. On a phone too, its
-  buttons 28 px with a 44 px touch reach (`touch-target-y`).
+- For everyone who can see the pages, Viewers and Participants too: it only moves the view. Its buttons are 28 px
+  with a 44 px touch reach (`touch-target-y`).
+- **Too small to press, it stands at screen size**: the footer is the card's, drawn at the card's zoom, so where a
+  whole card fits a phone (about a third of its size) its buttons were 8 px and its place unreadable. Below zoom
+  0.6 (`CARD_FOOTER_MIN_ZOOM`) the footer gives way to the same Previous, **Card 3 of 10** and Next held at one
+  screen size in the card's bottom-right corner, as a stacked infographic page's are (`PageStackNav`, pages-mode.md
+  "Stacked infographics"): 28 px buttons on any phone. A desktop window's fitted card (about 0.86) keeps its footer.
 - In the card's ink, quiet until hovered. Drawn over the card's writing (whose paper would otherwise take the press:
   the footer is lifted within the canvas world, `z-[2]`), and a press on it is its own: no caret, no marquee, no
   deselect.

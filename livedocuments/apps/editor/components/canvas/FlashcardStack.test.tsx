@@ -9,7 +9,13 @@ import {
 } from '@livedocuments/document';
 import { publishCardOverflow } from '@/lib/flashcard-overflow-store';
 import type { CardSplit } from '@/lib/flashcard-split';
-import { FlashcardFooter, FlashcardStackSheets, PageStackNav, StackNav } from './FlashcardStack';
+import {
+  cardNavHeldOnScreen,
+  FlashcardFooter,
+  FlashcardStackSheets,
+  PageStackNav,
+  StackNav,
+} from './FlashcardStack';
 import { FlashcardTooLong } from './article/FlashcardTooLong';
 
 // docs/specs/007-editor/flashcards.md "The stack", "Card number and speaking time", "Never flows"
@@ -204,7 +210,8 @@ describe('getting around a stack', () => {
   });
 
   it('says Page under an infographic page, held at one screen size under its bottom-right corner', () => {
-    const page = cards[0]!;
+    // An infographic page carries no writing flow.
+    const page = { ...cards[0]!, flow: undefined };
     const { container } = render(
       <PageStackNav
         page={page}
@@ -218,6 +225,22 @@ describe('getting around a stack', () => {
     const host = container.querySelector<HTMLElement>('[data-page-stack-nav]')!;
     expect(host.style.left).toBe(`${page.rect.x + page.rect.width}px`);
     expect(host.style.transform).toContain('scale(2)');
+  });
+
+  // flashcards.md "Too small to press, it stands at screen size".
+  it('says Card for a card, standing in for its footer only where the footer is too small', () => {
+    render(
+      <PageStackNav
+        page={cards[0]!}
+        stack={{ index: 0, count: 4, behind: 3 }}
+        row={cards}
+        zoom={0.3}
+        onGo={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'Card 1 of 4' })).toBeTruthy();
+    expect(cardNavHeldOnScreen(0.3)).toBe(true);
+    expect(cardNavHeldOnScreen(0.86)).toBe(false);
   });
 });
 

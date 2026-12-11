@@ -46,7 +46,7 @@ import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-previ
 import type { PageLayoutId } from '@livedocuments/templates';
 import type { PageDeckControls, PageEdits } from '@/hooks/editor/usePagesMode';
 import { pageSheetStyle } from '@/lib/page-paint';
-import { FlashcardFooter } from './FlashcardStack';
+import { cardNavHeldOnScreen, FlashcardFooter } from './FlashcardStack';
 import type { CardStack } from '@/lib/flashcard-stack';
 import type { ArticleStyleChange } from '@/hooks/editor/useArticles';
 import { pageBandLayout } from '@/lib/article/article-band-layout';
@@ -367,7 +367,8 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
       {bands ? (
         <PageBands layout={bands} {...(page.background?.fill ? { dark: pageIsDark(page) } : {})} />
       ) : null}
-      {stack && row && page.flow ? (
+      {/* Too small to read or press (a phone): the screen-size nav in the corner stands in for it (CanvasPages). */}
+      {stack && row && page.flow && !(cardNavHeldOnScreen(zoom) && !bare) ? (
         <FlashcardFooter
           card={page}
           stack={stack}
