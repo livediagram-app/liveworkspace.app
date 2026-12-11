@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { findArchived } from './archive-tools';
 import { createAiEditingShape } from './ai-editing-tool';
+import { labelNamesInput } from './label-schema';
 import { ARTICLE_MARKDOWN_MAX, NAME_MAX_LENGTH, truncateName } from '@liveknowledge/document';
 export { SERVER_INSTRUCTIONS } from './server-instructions';
 
@@ -47,6 +48,7 @@ export const createDocumentPage = z.object({
     .string()
     .optional()
     .describe('The title of an earlier page of this call to put it under. Absent: the top level.'),
+  labels: labelNamesInput,
 });
 
 export const createDocumentShape = {

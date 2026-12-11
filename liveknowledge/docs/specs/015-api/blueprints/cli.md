@@ -1068,7 +1068,7 @@ below run them over this CLI's own modules.
 
 | Constant                           | Value                  | Provenance                                                    | Safe range         |
 | ---------------------------------- | ---------------------- | ------------------------------------------------------------- | ------------------ |
-| `HELP_TOP_MAX_TOKENS`              | 590                    | Spec                                                          | 400 to 600         |
+| `HELP_TOP_MAX_TOKENS`              | 620                    | Spec                                                          | 400 to 640         |
 | `HELP_RESOURCE_MAX_TOKENS`         | 250                    | Spec                                                          | 150 to 300         |
 | `HELP_VERB_MAX_TOKENS`             | 400                    | Spec                                                          | 300 to 500         |
 | `GUIDE_TOPIC_MAX_TOKENS`           | 1200                   | Research (agent-cli-ergonomics §4.2), CLI49                   | 800 to 2000        |

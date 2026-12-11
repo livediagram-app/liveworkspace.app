@@ -1,5 +1,6 @@
 // The tools that change a knowledgebase's pages (docs/specs/024-agents/knowledgebase-for-agents.md "MCP tools"):
-// create_page, suggest_edit and move_page of a never-verified subtree (the `suggest` scope), write_page and any
+// create_page, suggest_edit (a replace, a removal or an append) and move_page of a never-verified subtree (the
+// `suggest` scope), write_page and any
 // move_page (the `write` scope). Each is one
 // request to the api, which holds the rules: the scopes, the share roles, and that an agent never rewrites a
 // verified page. A refusal comes back in the api's own words, naming what to call instead (tool-annotations.ts).
@@ -18,7 +19,7 @@ import {
   mcpWritePage,
 } from '@liveknowledge/agent-verbs/mcp';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { jsonBody, knowledgePath } from '@liveknowledge/agent-verbs';
+import { jsonBody, knowledgePath, labelPage } from '@liveknowledge/agent-verbs';
 import { knowledgeApi } from './knowledge-client';
 import { registerTool } from './tool-annotations';
 import { deepLink, errorResult, textResult } from './tool-helpers';
@@ -39,12 +40,17 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
       }),
     );
     const verified = trust ?? 'never-verified';
+    // Its labels after the page, as label_page puts them (knowledgebase-for-agents.md "Labels for agents").
+    const labelled = args.labels?.length
+      ? await labelPage(api, args.documentId, page.tab, { add: args.labels })
+      : null;
     return textResult({
       page: page.tab,
       title: page.title,
       ...(page.parent ? { parent: page.parent } : {}),
       verified,
       direct_write: aiWrite === true,
+      ...(labelled ? { labels: labelled.labels } : {}),
       ...(sentFrom ? { sentFrom } : {}),
       url: deepLink(env, args.documentId),
       next: createdNext(verified, aiWrite === true),
@@ -52,6 +58,12 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
   });
 
   registerTool(server, env, mcpSuggestEdit, async (args, extra) => {
+    // An empty new_text removes old_text (knowledgebase-for-agents.md "Removing a passage with suggest_edit"); with no
+    // old_text there is nothing to suggest.
+    if (!args.new_text.trim() && !args.old_text)
+      return errorResult(
+        'new_text is empty and there is no old_text: send new_text to add at the end of the page, or old_text with an empty new_text to suggest removing that passage.',
+      );
     // The whole suggestion is bounded, not each part: said here, before the api counts it the same way.
     const size = args.reason.length + args.new_text.length + (args.old_text?.length ?? 0);
     if (size > SUGGEST_MAX_CHARS)
@@ -74,12 +86,27 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
       kind: suggestion.kind,
       pending,
       url: deepLink(env, args.documentId),
-      next: 'Nothing changed yet: an Editor accepts or dismisses it under Insights, Edits Suggested by Agents. Tell the user it waits there.',
+      next:
+        (suggestion.kind === 'remove'
+          ? 'The passage is still on the page: it goes only when an Editor accepts the removal. '
+          : 'Nothing changed yet: ') +
+        'an Editor accepts or dismisses it under Insights, Edits Suggested by Agents. Tell the user it waits there.',
     });
   });
 
   registerTool(server, env, mcpWritePage, async (args, extra) => {
     const api = await knowledgeApi(server, env, extra);
+    // Labels alone change no writing, at every AI Editing level (knowledgebase-for-agents.md "Labels for agents").
+    if (args.labels?.length && args.markdown === undefined && args.cover === undefined) {
+      const labelled = await labelPage(api, args.documentId, args.page, { add: args.labels });
+      return textResult({
+        page: labelled.page.id,
+        lines: [`The page carries ${labelled.labels.join(', ')} now; its writing did not change.`],
+        labels: labelled.labels,
+        url: deepLink(env, args.documentId),
+        next: 'read_page reads it back; label_page takes a label off.',
+      });
+    }
     const answer = await api.json<PagesAnswer & { sentFrom?: 'recorded' | 'not recorded' }>(
       knowledgePath(args.documentId, 'pages', args.page),
       jsonBody('PUT', {
@@ -92,10 +119,14 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
         ...(args.cover !== undefined ? { cover: args.cover } : {}),
       }),
     );
+    const labelled = args.labels?.length
+      ? await labelPage(api, args.documentId, answer.tab.id, { add: args.labels })
+      : null;
     return textResult({
       page: answer.tab.id,
       rev: answer.tab.rev,
       lines: answer.lines,
+      ...(labelled ? { labels: labelled.labels } : {}),
       ...(answer.sentFrom ? { sentFrom: answer.sentFrom } : {}),
       url: deepLink(env, args.documentId),
       next:

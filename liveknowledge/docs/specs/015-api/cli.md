@@ -221,8 +221,8 @@ slows or fails a command, and when it last asked is kept in the shared config fo
 
 ## Limits
 
-| Constant                   | Value | Why                                                                                                                                                       |
-| -------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HELP_TOP_MAX_TOKENS`      | 590   | Top-level help measured at 380, 535 with approval, comments and discuss, 556 with trash and restore, 580 with the Guide link; room to grow, not to sprawl |
-| `HELP_RESOURCE_MAX_TOKENS` | 250   | A resource's verbs, a line each                                                                                                                           |
-| `HELP_VERB_MAX_TOKENS`     | 400   | Usage, flags, two examples                                                                                                                                |
+| Constant                   | Value | Why                                                                                                                                                                                  |
+| -------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HELP_TOP_MAX_TOKENS`      | 620   | Top-level help measured at 380, 535 with approval, comments and discuss, 556 with trash and restore, 580 with the Guide link, 600 with labels and label; room to grow, not to sprawl |
+| `HELP_RESOURCE_MAX_TOKENS` | 250   | A resource's verbs, a line each                                                                                                                                                      |
+| `HELP_VERB_MAX_TOKENS`     | 400   | Usage, flags, two examples                                                                                                                                                           |

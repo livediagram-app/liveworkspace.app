@@ -23,6 +23,7 @@ import {
   aiEditingLine,
   jsonBody,
   knowledgePath,
+  labelPage,
   pageRefOf,
   resultTrustOf,
   reviewPeriodLine,
@@ -362,6 +363,12 @@ export const newPage = defineVerb({
       .optional()
       .describe('The Markdown file, or - for stdin; an empty page without'),
     parent: z.string().optional().describe('The page to put it under: its id or title'),
+    labels: z
+      .string()
+      .optional()
+      .describe(
+        'Labels to put on it, by name, comma separated; any the knowledgebase lacks is made',
+      ),
     sentFrom: sentFromFlag,
   }),
   output: z.object(createPageOutput).omit({ next: true, url: true }),
@@ -379,24 +386,31 @@ export const newPage = defineVerb({
       }),
     );
     const { page, trust, aiWrite } = made;
+    // Its labels after the page, as label does (knowledgebase-for-agents.md "Labels for agents").
+    const names = (input.labels ?? '')
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+    const labelled = names.length ? await labelPage(ctx.api, id, page.tab, { add: names }) : null;
     return {
       page: page.tab,
       title: page.title,
       ...(page.parent ? { parent: page.parent } : {}),
       verified: trust ?? 'never-verified',
       direct_write: aiWrite === true,
+      ...(labelled ? { labels: labelled.labels } : {}),
       ...(made.sentFrom ? { sentFrom: made.sentFrom } : {}),
     };
   },
   text: (o) => [
-    `+ page ${named(o)}${o.parent ? ` under ${o.parent}` : ''} · ${o.verified === 'off' ? 'verification off' : 'never verified'}`,
+    `+ page ${named(o)}${o.parent ? ` under ${o.parent}` : ''} · ${o.verified === 'off' ? 'verification off' : 'never verified'}${o.labels?.length ? ` · ${o.labels.join(', ')}` : ''}`,
     ...(o.sentFrom ? [sentFromLine(o.sentFrom)] : []),
   ],
   quiet: (o) => [o.page],
   cli: {
     positionals: ['doc', 'title', 'file'],
     examples: [
-      'liveknowledge new Handbook Hotfixes hotfixes.md --parent Deploys',
+      'liveknowledge new Recipes "Lentil Soup" soup.md --parent Dinners --labels Dinner,Vegan',
       'echo "Any day." | liveknowledge new Handbook Hotfixes - --sent-from liveplanner:3f9c2a71',
     ],
     prints: 'the new page’s title and id',
@@ -407,7 +421,7 @@ export const suggest = defineVerb({
   id: 'suggest',
   summary: 'Suggest an edit to a page',
   description:
-    'Suggests a change to a page for an Editor to accept or dismiss: --old is the passage to replace, exactly as read prints it, and --new what replaces it (--new-file for a file, or - for stdin); without --old the new text is added at the end. Nothing changes until it is accepted. This is how an agent changes a verified page. Needs the suggest scope.',
+    'Suggests a change to a page for an Editor to accept or dismiss: --old is the passage to replace, exactly as read prints it, and --new what replaces it (--new-file for a file, or - for stdin; --new "" removes the passage); without --old the new text is added at the end. Nothing changes until it is accepted. This is how an agent changes a verified page. Needs the suggest scope.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
@@ -452,7 +466,7 @@ export const suggest = defineVerb({
     positionals: ['doc', 'page'],
     examples: [
       'liveknowledge suggest Handbook Deploys --reason "Moved in March" --old "on Tuesdays" --new "on Mondays"',
-      'liveknowledge suggest Handbook Deploys --reason "Missing" --new-file hotfixes.md',
+      'liveknowledge suggest Handbook Deploys --reason "No longer true" --old "Never on a Friday." --new ""',
     ],
     prints: 'the suggestion’s id and how many wait',
   },
