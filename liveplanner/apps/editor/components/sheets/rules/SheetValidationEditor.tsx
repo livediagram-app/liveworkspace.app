@@ -305,12 +305,14 @@ export function SheetValidationEditor({
   const valueField = (key: 'a' | 'b', name: string) =>
     d.is === 'date' ? (
       <DateInput
+        compact
         aria-label={name}
         value={d[key] || undefined}
         onCommit={(day) => set({ [key]: day ?? '' })}
       />
     ) : (
       <TextInput
+        compact
         aria-label={name}
         placeholder={d.is === 'num' ? 'A number' : 'Text'}
         value={d[key]}
@@ -332,11 +334,12 @@ export function SheetValidationEditor({
         <h2 className="text-sm font-semibold">Data Validation</h2>
         <label className="flex flex-col gap-1">
           <span className={label}>Apply to Range</span>
-          <TextInput value={d.range} onChange={(e) => set({ range: e.target.value })} />
+          <TextInput compact value={d.range} onChange={(e) => set({ range: e.target.value })} />
         </label>
         <div className="flex flex-col gap-1">
           <span className={label}>Criteria</span>
           <Select
+            selectClassName="text-[13px] leading-normal"
             aria-label="Criteria"
             value={d.is}
             onChange={(e) => set({ is: e.target.value as ValidationKind, op: '', a: '', b: '' })}
@@ -387,6 +390,7 @@ export function SheetValidationEditor({
                   }
                 />
                 <TextInput
+                  compact
                   aria-label={`Option ${i + 1}`}
                   autoFocus={o.key === focusKey}
                   className="min-w-0 flex-1"
@@ -421,6 +425,7 @@ export function SheetValidationEditor({
           <label className="flex flex-col gap-1">
             <span className={label}>Options From</span>
             <TextInput
+              compact
               placeholder="A2:A20"
               value={d.src}
               onChange={(e) => set({ src: e.target.value })}
@@ -442,6 +447,7 @@ export function SheetValidationEditor({
         {ops && op ? (
           <div className="flex flex-col gap-1.5">
             <Select
+              selectClassName="text-[13px] leading-normal"
               aria-label="Condition"
               value={op.id}
               onChange={(e) => set({ op: e.target.value })}
@@ -479,6 +485,7 @@ export function SheetValidationEditor({
             <label className="flex flex-col gap-1">
               <span className={label}>Help Text</span>
               <TextInput
+                compact
                 maxLength={VALIDATION_HELP_MAX}
                 value={d.help}
                 placeholder="Shown when a value isn't allowed"

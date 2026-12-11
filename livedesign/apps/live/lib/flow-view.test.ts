@@ -14,6 +14,7 @@ import {
 import {
   FLOW_DROP_PX,
   FLOW_EDGE_INSET,
+  FLOW_EXIT_CLEAR_PX,
   FLOW_ENTRY_INSET,
   FLOW_ENTRY_STEP_PX,
   FLOW_GAP_SIDE_PX,
@@ -82,6 +83,66 @@ describe('flowLinks', () => {
     const n = nums(link.path);
     // The end: the target's left edge, at the start's height.
     expect(n.slice(-2)).toEqual([pages[1]!.rect.x, link.start.y]);
+  });
+
+  describe('exit lane', () => {
+    // A 60 x 30 button on the first screen, linked to the screen beside, and what sits around it.
+    const button = () => ({
+      ...linked('a', 0, to('p2'), { x: 20, y: 200 }),
+      width: 60,
+      height: 30,
+    });
+    const plain = (id: string, at: { x: number; y: number }, width: number, height: number) => ({
+      ...linked(id, 0, undefined, at),
+      width,
+      height,
+    });
+    const pathOf = (els: Element[]) => {
+      const link = flowLinks(els, undefined, pages, 1).find((l) => l.elementId === 'a')!;
+      if (link.state !== 'page') throw new Error('page');
+      return link;
+    };
+
+    it('turns to a clear row round an element in its way, and enters the screen beside at that row', () => {
+      const el = button();
+      // A box beside it on its row, 40 tall, centred on the button's middle.
+      const beside = plain('b', { x: 120, y: 195 }, 80, 40);
+      const link = pathOf([el, beside]);
+      const ps = points(link.path);
+      expect(ps[0]).toEqual(link.start);
+      // Above or below the box beside, with its clearance, and the end at that height on the next screen's edge.
+      const row = ps[ps.length - 1]!.y;
+      expect(
+        row <= beside.y - FLOW_EXIT_CLEAR_PX / 2 || row >= beside.y + 40 + FLOW_EXIT_CLEAR_PX / 2,
+      ).toBe(true);
+      expect(ps[ps.length - 1]!.x).toBe(pages[1]!.rect.x);
+      // Past the box beside, it never runs at the button's own height.
+      for (const p of ps.filter((q) => q.x > 120 + screen(0).x && q.x < 200 + screen(0).x))
+        expect(Math.abs(p.y - link.start.y)).toBeGreaterThan(10);
+    });
+
+    it('runs level as before when nothing is in its way, or only what holds the box', () => {
+      const el = button();
+      const card = plain('card', { x: 10, y: 150 }, 250, 150);
+      const above = plain('t', { x: 120, y: 100 }, 80, 20);
+      const alone = pathOf([el]).path;
+      expect(pathOf([el, card, above]).path).toBe(alone);
+    });
+
+    it('runs level when no clear row is in reach', () => {
+      const el = button();
+      const wall = plain('w', { x: 120, y: 10 }, 40, 600);
+      expect(pathOf([el, wall]).path).toBe(pathOf([el]).path);
+    });
+
+    it('turns an arc too, before it heads for the gap', () => {
+      const el = { ...linked('a', 0, to('p3'), { x: 20, y: 200 }), width: 60, height: 30 };
+      const beside = plain('b', { x: 120, y: 195 }, 80, 40);
+      const straight = points(pathOf([el]).path);
+      const turned = points(pathOf([el, beside]).path);
+      expect(turned.length).toBeGreaterThan(straight.length);
+      expect(turned[0]).toEqual(straight[0]);
+    });
   });
 
   it('goes back left from the left side, into the right edge', () => {

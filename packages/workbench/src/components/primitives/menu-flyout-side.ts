@@ -52,3 +52,67 @@ export function flyoutSide({
     ? { side: 'right', left: besideRight }
     : { side: 'left', left: besideLeft };
 }
+
+// A box on screen.
+export type Box = { left: number; top: number; right: number; bottom: number };
+
+function overlaps(a: Box, b: Box): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+// Moves a placed panel off what its menu is about (docs/specs/008-canvas/canvas-and-palette.md "A flyout keeps
+// clear of what the menu is about"): the selected elements, whose hover previews played under the panel. Tried
+// in order, each only when it stays on screen and clear: the other side past the open chain, a slide up or down
+// beside the menu (the nearer), then past the elements on its own side. When none fits, the panel stays put.
+export function steerClear({
+  placed,
+  side,
+  trigger,
+  chain,
+  avoid,
+  viewport,
+  margin,
+  gap,
+}: {
+  // The panel where flyoutSide and the vertical rule put it.
+  placed: { left: number; top: number; width: number; height: number };
+  side: FlyoutSide;
+  trigger: Span;
+  chain: Span | null;
+  avoid: Box | null;
+  viewport: { width: number; height: number };
+  margin: number;
+  gap: number;
+}): { side: FlyoutSide; left: number; top: number } {
+  const { width, height } = placed;
+  const box = (left: number, top: number): Box => ({
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+  });
+  const keep = { side, left: placed.left, top: placed.top };
+  if (!avoid || !overlaps(box(placed.left, placed.top), avoid)) return keep;
+  const fitsX = (left: number) => left >= margin && left + width + margin <= viewport.width;
+  const fitsY = (top: number) => top >= margin && top + height + margin <= viewport.height;
+  const clear = (left: number, top: number) => !overlaps(box(left, top), avoid);
+  // The other side, past every open menu (the host menu and the flyouts above this one).
+  const span = chain
+    ? { left: Math.min(chain.left, trigger.left), right: Math.max(chain.right, trigger.right) }
+    : trigger;
+  const other: FlyoutSide = side === 'right' ? 'left' : 'right';
+  const across = other === 'right' ? span.right + gap : span.left - gap - width;
+  if (fitsX(across) && clear(across, placed.top))
+    return { side: other, left: across, top: placed.top };
+  // Up or down beside the menu, to whichever edge of the elements is nearer.
+  const vertical = [avoid.bottom + gap, avoid.top - gap - height]
+    .filter((top) => fitsY(top) && clear(placed.left, top))
+    .sort((a, b) => Math.abs(a - placed.top) - Math.abs(b - placed.top));
+  if (vertical.length > 0) return { side, left: placed.left, top: vertical[0]! };
+  // Past the elements on its own side: a gap from the menu, but beside what it changes rather than over it.
+  const past = side === 'left' ? avoid.left - gap - width : avoid.right + gap;
+  const offChain = side === 'left' ? past + width <= span.left : past >= span.right;
+  if (fitsX(past) && offChain && clear(past, placed.top))
+    return { side, left: past, top: placed.top };
+  return keep;
+}

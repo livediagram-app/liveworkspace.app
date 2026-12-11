@@ -4,7 +4,9 @@
 // the view: the theme's backgrounds and accent, and the edits to the pages (page-edits).
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import {
+  ARTICLE_TEXT_SIZE_PX,
   articleMarginPx,
+  resolveArticleStyle,
   articlesOf,
   pageFitBox,
   pagesOf,
@@ -23,7 +25,7 @@ import {
   type ThemeDefinition,
 } from '@livedocuments/document';
 import { besideSideInsets, computeFitBelow } from '@liveworkspace/workbench/lib/viewport';
-import { computeReadingFrame } from '@/lib/reading-frame';
+import { computeWritingFrame } from '@/lib/reading-frame';
 import { sideChromeInsets } from '@/lib/side-chrome-insets';
 import { topStripInset } from '@/lib/top-strip-inset';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -71,15 +73,17 @@ const KIT: PagesModeKit<Tab, Page, LaidOutPage, PagesModeMeasure, CardStage, Car
     sides: sideChromeInsets(canvas),
   }),
   // A page (the first by default) below a top strip, seen whole, whatever its kind: the page itself, so turning or
-  // resizing one frames it again (page-edits). `read` frames an article page to be written on a phone instead.
-  frameFor: (m, page, read, tab) => {
+  // resizing one frames it again (page-edits). `read` zooms an article page or a card in to be written on a touch
+  // screen instead (article-pages.md "The writing zoom"), around the caret `at` when it is known.
+  frameFor: (m, page, read, tab, at) => {
     const { inset, sides } = m;
     const size = { width: m.width - sides.left - sides.right, height: m.height };
     const doc = page?.flow ? articlesOf(tab)[page.flow] : undefined;
+    const fit = computeFitBelow(size, pageFitBox(page), inset);
+    if (!read || !page || !doc) return besideSideInsets(fit, sides);
+    const body = ARTICLE_TEXT_SIZE_PX[resolveArticleStyle(doc.style).textSize];
     return besideSideInsets(
-      read && page && doc
-        ? computeReadingFrame(size, page.rect, inset, articleMarginPx(doc.style))
-        : computeFitBelow(size, pageFitBox(page), inset),
+      computeWritingFrame(size, page.rect, inset, articleMarginPx(doc.style), body, fit.zoom, at),
       sides,
     );
   },
@@ -114,8 +118,11 @@ export type PagesModeView = {
   // beside the Contents sidebar, not the whole tab (docs/specs/007-editor/pages-mode.md
   // "Contents" "Framing beside it").
   fitPageInView: () => void;
-  // An article page framed for writing on a phone: its text column across the screen.
-  readPage: (pageId: string) => void;
+  // An article page or a card zoomed in for writing on a touch screen (article-pages.md "The writing zoom"), around
+  // the caret `at` (a canvas point) when it is known.
+  readPage: (pageId: string, at?: { x: number; y: number }) => void;
+  // The writing left: back to the page seen whole (article-pages.md "Back to the page").
+  leaveWriting: () => void;
   // A finger's pan over an article page begun from the view now: moves it by a screen-px drag.
   // Absent where nothing pans the view from a page (presenting).
   panFrom?: () => (dx: number, dy: number) => void;
@@ -239,6 +246,7 @@ export function usePagesMode(deps: {
     focusPage: core.focusPage,
     fitPageInView: core.fitPageInView,
     readPage: core.readPage,
+    leaveWriting: core.leaveWriting,
     panFrom: core.panFrom,
     framing: core.framing,
     themeBackgrounds,

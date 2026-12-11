@@ -49,19 +49,44 @@ export function useRowReorderDrag({
   // none, and the flag must not swallow the next real tap).
   const dragEndedAt = useRef<number | null>(null);
   const dropRef = useLatest<RowDrop | null>(dropAt);
+  // The row the drag started on, so a drop past the list's ends finds this list's rows.
+  const startRow = useRef<HTMLElement | null>(null);
 
   const slotUnder = (x: number, y: number): RowDrop | null => {
     const el = document.elementFromPoint(x, y)?.closest(`[data-${slot}]`);
     const raw = el?.getAttribute(`data-${slot}`);
-    if (!el || raw === null || raw === undefined) return null;
+    if (!el || raw === null || raw === undefined) return pastTheEnds(x, y);
     const rect = el.getBoundingClientRect();
     // Which half the pointer is in decides the side, so the caret sits exactly where the row lands.
     return { index: Number(raw), side: y < rect.top + rect.height / 2 ? 'before' : 'after' };
   };
 
+  // Above the first row or below the last, in the rows' column (the list's header, its foot): first or last, so a
+  // drag carried past the end of the list still lands there rather than dropping nothing.
+  const pastTheEnds = (x: number, y: number): RowDrop | null => {
+    // This list's rows: up from the row the drag started on to the box that holds them all (another list with the
+    // same rows, a phone's panel beside the sidebar, is not this one).
+    let list: HTMLElement | null = startRow.current;
+    while (list && list.querySelectorAll(`[data-${slot}]`).length < count)
+      list = list.parentElement;
+    const rows = list ? [...list.querySelectorAll<HTMLElement>(`[data-${slot}]`)] : [];
+    if (rows.length === 0) return null;
+    const first = rows[0]!.getBoundingClientRect();
+    const last = rows[rows.length - 1]!.getBoundingClientRect();
+    if (x < Math.min(first.left, last.left) || x > Math.max(first.right, last.right)) return null;
+    const index = (el: HTMLElement) => Number(el.getAttribute(`data-${slot}`));
+    if (y < first.top) return { index: index(rows[0]!), side: 'before' };
+    if (y > last.bottom) return { index: index(rows[rows.length - 1]!), side: 'after' };
+    return null;
+  };
+
   const beginDrag = (e: React.PointerEvent, id: string) => {
     if (e.button !== 0 || disabled) return;
     origin.current = { x: e.clientX, y: e.clientY };
+    startRow.current =
+      e.currentTarget instanceof HTMLElement
+        ? (e.currentTarget.closest<HTMLElement>(`[data-${slot}]`) ?? e.currentTarget)
+        : null;
     dragging.current = false;
     dragEndedAt.current = null;
     setMoving(false);

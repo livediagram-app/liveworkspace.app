@@ -48,7 +48,7 @@ import { Swatch } from './FormatRuleSwatch';
 
 // A rule row's Move Up, Move Down and Delete: one square hit area each, the icon centred in it.
 const ROW_BUTTON =
-  'flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-slate-500 transition-colors pointer-coarse:size-11 hover:bg-slate-100 hover:text-slate-800 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100';
 
 const WIDTH_PX = 384;
 const NO_RULES: readonly FormatRule[] = [];
@@ -131,6 +131,7 @@ export function SheetFormatRules({
       <div className="flex items-center gap-1.5">
         <span className="w-16 shrink-0 text-[12px]">{name}</span>
         <Select
+          selectClassName="text-[13px] leading-normal"
           aria-label={`${name} Type`}
           value={p.at}
           onChange={(e) => set({ [key]: { ...p, at: e.target.value as ScalePoint['at'] } })}
@@ -143,6 +144,7 @@ export function SheetFormatRules({
         </Select>
         {p.at === 'min' || p.at === 'max' ? null : (
           <TextInput
+            compact
             aria-label={`${name} Value`}
             className="w-16"
             value={p.v}
@@ -264,7 +266,7 @@ export function SheetFormatRules({
           <>
             <label className="flex flex-col gap-1">
               <span className={label}>Apply to Range</span>
-              <TextInput value={d.range} onChange={(e) => set({ range: e.target.value })} />
+              <TextInput compact value={d.range} onChange={(e) => set({ range: e.target.value })} />
             </label>
             <OptionRows
               kind="single"
@@ -281,6 +283,7 @@ export function SheetFormatRules({
                 <div className="flex flex-col gap-1.5">
                   <span className={label}>Format Cells If…</span>
                   <Select
+                    selectClassName="text-[13px] leading-normal"
                     aria-label="Condition"
                     value={d.op}
                     onChange={(e) => set({ op: e.target.value as Draft['op'] })}
@@ -293,6 +296,7 @@ export function SheetFormatRules({
                   </Select>
                   {d.op === 'formula' ? (
                     <TextInput
+                      compact
                       aria-label="Custom Formula"
                       spellCheck={false}
                       placeholder="=$C2>100"
@@ -302,14 +306,18 @@ export function SheetFormatRules({
                   ) : null}
                   {d.op !== 'formula' && conditionValues(d.op) >= 1 ? (
                     <TextInput
+                      compact
                       aria-label="Value"
+                      placeholder={conditionValues(d.op) === 2 ? 'From' : 'Value'}
                       value={d.a}
                       onChange={(e) => set({ a: e.target.value })}
                     />
                   ) : null}
                   {d.op !== 'formula' && conditionValues(d.op) === 2 ? (
                     <TextInput
+                      compact
                       aria-label="And"
+                      placeholder="To"
                       value={d.b}
                       onChange={(e) => set({ b: e.target.value })}
                     />

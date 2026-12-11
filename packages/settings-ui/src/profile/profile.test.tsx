@@ -6,6 +6,7 @@ import { resetPictureFailures } from '@liveworkspace/ui';
 import { accountCategories } from '../account-model';
 import type { SettingsRow } from '../model';
 import { ProfileHeaderCard } from './ProfileHeader';
+import { PROFILE_SCENE_APPS, ProfileSceneProvider } from './banner-scenes';
 import { onProfileSaved } from './profile-events';
 import { profilePathNotingZone, requestProfileHost, type ProfileHost } from './profile-host';
 import { guestProfileRows, profileRows } from './profile-rows';
@@ -645,5 +646,32 @@ describe('the Google picture', () => {
     drawn(rows.find((r) => r.key === 'profile'));
     await screen.findByRole('textbox', { name: 'Display name' });
     expect(screen.queryByRole('switch', { name: /Show My Google Picture/ })).toBeNull();
+  });
+});
+
+describe("the Profile banner's scene", () => {
+  it("draws each app's own work, and liveworkspace.app's desk without an app", () => {
+    expect(PROFILE_SCENE_APPS).toEqual([
+      'livediagram.app',
+      'liveplanner.app',
+      'livedocuments.app',
+      'livedesign.app',
+      'livehuddle.app',
+      'liveknowledge.app',
+    ]);
+    const drawn = new Set<string>();
+    for (const app of [...PROFILE_SCENE_APPS, null]) {
+      const { container, unmount } = render(
+        <ProfileSceneProvider app={app}>
+          <ProfileHeaderCard identity={{ name: 'Ada Quinn' }} />
+        </ProfileSceneProvider>,
+      );
+      const scene = container.querySelector('[data-profile-scene]')!;
+      expect(scene.getAttribute('data-profile-scene')).toBe(app ?? 'liveworkspace');
+      drawn.add(scene.innerHTML);
+      unmount();
+    }
+    // Seven different drawings, none repeating another app's.
+    expect(drawn.size).toBe(7);
   });
 });

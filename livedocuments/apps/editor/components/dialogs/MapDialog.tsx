@@ -33,6 +33,7 @@ import { useMapGeometry } from '@/lib/map-geometry-loader';
 import { cleanMapPatch, type MapPatch } from '@/hooks/canvas/useMapSetters';
 import { MapSearchField, matchCountries, matchPlaces } from '@/components/dialogs/MapSearchField';
 import { MapPinRows } from '@/components/dialogs/MapPinRows';
+import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
 import { mapHeroArt } from '@/components/dialogs/MapHeroArt';
 
 type Mode = 'countries' | 'pins';
@@ -82,6 +83,7 @@ export function MapDialog({
   const [draft, setDraft] = useState<MapPatch>(initial);
   const [mode, setMode] = useState<Mode>('countries');
   const [hovered, setHovered] = useState<string | null>(null);
+  const coarse = useCoarsePointer();
   const [focusPin, setFocusPin] = useState<string | null>(null);
 
   const highlights = draft.mapHighlights ?? [];
@@ -132,12 +134,14 @@ export function MapDialog({
   const regionLabel = draft.mapCountry
     ? nameOf(draft.mapCountry)
     : MAP_REGION_LABELS[draft.mapRegion ?? 'world'];
+  // A finger taps the preview (map.md "The Map dialog").
+  const verb = coarse ? 'Tap' : 'Click';
   const readout =
     hovered !== null
       ? nameOf(hovered)
       : mode === 'countries'
-        ? 'Click a country to highlight it, or again to clear it.'
-        : 'Click the map to drop a pin there.';
+        ? `${verb} a country to highlight it, or again to clear it.`
+        : `${verb} the map to drop a pin there.`;
 
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="3xl" className="max-h-[92vh]">

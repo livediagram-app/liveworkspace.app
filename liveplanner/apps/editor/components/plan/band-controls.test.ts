@@ -16,9 +16,10 @@ describe('the header band', () => {
   it('nor around the menu box, and ends the header as far in as the menu starts', () => {
     expect(BAND_FLUSH).toContain('[[data-band-blend]_&]:border-transparent!');
     expect(BAND_FLUSH).toContain('[[data-band-blend]_&]:bg-transparent!');
-    // In a band, and in a phone's shared row (experiment: no header bar), clear of the corner card.
+    // In a band, and in a phone's shared row (experiment: no header bar), clear of the corner card; on a sideways
+    // phone, clear of the Show/Hide Header handle.
     expect(BAND_HEADER_END).toBe(
-      '[[data-header-band]_&]:pr-[calc(var(--corner-card-span,0px)+12px)] [[data-shared-row]_&]:pr-[calc(var(--corner-card-span,0px)+8px)]',
+      '[[data-header-band]_&]:pr-[calc(var(--corner-card-span,0px)+12px)] [[data-shared-row]_&]:pr-[calc(var(--corner-card-span,0px)+8px)] landscape-phone:pr-14',
     );
     expect(BAND_STRIP_FLUSH).toContain('[[data-strip-in-band]_&]:border-transparent!');
   });

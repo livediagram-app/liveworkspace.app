@@ -215,6 +215,7 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
       <ContextMenu
         position={position}
         label="Element menu"
+        avoidIds={[target.id]}
         onClose={onClose}
         flush
         anchorBottom={anchorBottom}

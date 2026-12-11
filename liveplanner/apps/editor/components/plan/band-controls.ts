@@ -16,8 +16,10 @@ export const BAND_CONTROLS_CLASS =
 // stands on the band's right end as the menu box does on its left. The span is the card as drawn, at the toolbar's
 // UI scale: the band is not drawn at that scale, so the card's layout width (--corner-card-room) fell short of it and
 // the card covered the band's last control (Edit Widgets) once the approval badge widened it.
+// On a phone held sideways the bars handle (LandscapeBars) floats at the canvas's top-right instead, so the header ends
+// 56 px short of it (docs/specs/007-editor/editor-app.md "The bars handle"), or it covered More's caret.
 export const BAND_HEADER_END =
-  '[[data-header-band]_&]:pr-[calc(var(--corner-card-span,0px)+12px)] [[data-shared-row]_&]:pr-[calc(var(--corner-card-span,0px)+8px)]';
+  '[[data-header-band]_&]:pr-[calc(var(--corner-card-span,0px)+12px)] [[data-shared-row]_&]:pr-[calc(var(--corner-card-span,0px)+8px)] landscape-phone:pr-14';
 
 // The menu box's height (TOOLBAR_CARD: 36 px controls, a 4 px inset and a hairline), which the controls and the
 // Sheet's toolbar in a header band match (a board's widgets ride in the menu box itself).

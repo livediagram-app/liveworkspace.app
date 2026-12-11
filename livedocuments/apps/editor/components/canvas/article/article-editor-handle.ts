@@ -258,6 +258,10 @@ export function createArticleHandle({
         return null;
       }
     },
+    caretCanvas: () => {
+      const rect = caretCanvasRect(view, latest.current);
+      return rect ? { x: rect.x, y: rect.y } : null;
+    },
     caretRect: () => {
       try {
         const c = view.coordsAtPos(view.state.selection.head);

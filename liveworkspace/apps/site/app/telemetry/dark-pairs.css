@@ -60,7 +60,9 @@
 @source inline("dark:border-violet-500/60");
 @source inline("dark:divide-slate-700/60");
 @source inline("dark:divide-slate-700/70");
+@source inline("dark:fill-amber-200/70");
 @source inline("dark:fill-amber-300");
+@source inline("dark:fill-amber-300/25");
 @source inline("dark:fill-amber-300/70");
 @source inline("dark:fill-amber-400");
 @source inline("dark:fill-amber-400/20");
@@ -78,8 +80,11 @@
 @source inline("dark:fill-brand-900/40");
 @source inline("dark:fill-brand-900/50");
 @source inline("dark:fill-emerald-300/60");
+@source inline("dark:fill-emerald-400/35");
+@source inline("dark:fill-emerald-400/60");
 @source inline("dark:fill-rose-400");
 @source inline("dark:fill-sky-300/60");
+@source inline("dark:fill-sky-400/40");
 @source inline("dark:fill-slate-200");
 @source inline("dark:focus-visible:outline-slate-400");
 @source inline("dark:focus:ring-slate-500/30");

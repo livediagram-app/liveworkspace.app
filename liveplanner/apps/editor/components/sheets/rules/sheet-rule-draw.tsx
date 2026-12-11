@@ -75,6 +75,9 @@ function checkboxBox(box: Box): Box {
   };
 }
 
+// How far round a checkbox or a chip a finger's tap still hits it (a 14 px box becomes about 34 px).
+const FINGER_SLOP_PX = 10;
+
 // What a press at (x, y) inside a cell's box hits: its checkbox, its dropdown (a chip or an arrow), or nothing.
 function ruleTargetAt(
   rule: ValidationRule | null,
@@ -84,13 +87,19 @@ function ruleTargetAt(
   textWidth: number,
   px: number,
   active: boolean,
+  finger: boolean,
 ): 'box' | 'dropdown' | null {
   if (!rule) return null;
+  // A finger is less exact than a pointer: its tap reaches further round the box and the chip, kept inside the cell.
+  const reach = finger ? FINGER_SLOP_PX : 0;
   const inside = (b: Box, slop = 0) =>
-    x >= b.x - slop && x <= b.x + b.w + slop && y >= b.y - slop && y <= b.y + b.h + slop;
-  if (rule.is === 'check') return inside(checkboxBox(box), 3) ? 'box' : null;
+    x >= Math.max(box.x, b.x - slop) &&
+    x <= Math.min(box.x + box.w, b.x + b.w + slop) &&
+    y >= Math.max(box.y, b.y - slop) &&
+    y <= Math.min(box.y + box.h, b.y + b.h + slop);
+  if (rule.is === 'check') return inside(checkboxBox(box), Math.max(3, reach)) ? 'box' : null;
   if (rule.is !== 'list' && rule.is !== 'range') return null;
-  if (!rule.show) return inside(chipBox(box, textWidth, px)) ? 'dropdown' : null;
+  if (!rule.show) return inside(chipBox(box, textWidth, px), reach) ? 'dropdown' : null;
   // An arrow (always for Arrow, on the active cell for Plain Text).
   if (rule.show === 'plain' && !active) return null;
   return x >= box.x + box.w - RULE_ARROW_PX && inside(box) ? 'dropdown' : null;
@@ -224,6 +233,8 @@ export function ruleHitAt(
     shown: string;
     px: number;
     active: boolean;
+    // A finger's tap (touch), which reaches a little further than a pointer's press.
+    finger?: boolean;
   },
   x: number,
   y: number,
@@ -236,6 +247,7 @@ export function ruleHitAt(
     roughTextWidth(opts.shown, opts.px),
     opts.px,
     opts.active,
+    opts.finger ?? false,
   );
 }
 

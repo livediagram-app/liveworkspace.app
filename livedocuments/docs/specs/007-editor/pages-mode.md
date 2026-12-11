@@ -1540,7 +1540,8 @@ Both show the same list:
   zoom, the pages row's arrows), read once the view has rested 150 ms, and scrolls its row into view.
   The page in view is the one holding the middle of what shows beside the sidebar, else the nearest.
 - **Reordering**: an Editor drags a row to move its page: a caret shows where it will land and
-  the move commits on release, one edit (one undo), the page's content with it, as the cog panel's Move Left and Move Right do. A page moves with its unit, so an article's pages
+  the move commits on release, one edit (one undo); let go above the first row or below the last, in the list's
+  column, it goes first or last, the page's content with it, as the cog panel's Move Left and Move Right do. A page moves with its unit, so an article's pages
   move together, and a drop beside any of an article's pages is a drop beside the whole article.
   A mouse or pen drags the whole row; a finger drags the row's grip (always shown to a finger, on
   hover to a mouse or pen, by the one reveal rule), so the list still scrolls by touch. The release is not a press of the row: it
@@ -1851,6 +1852,8 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
     on, above a phone's keyboard, onto the next page), and snapping back to the page would take the
     caret out of sight again. A pan or zoom by hand still lets go
     onto a page.
+  - **Writing on a touch screen** zooms the page in for writing and back to its fit once the writing is left
+    ([Article pages](article-pages.md) "The writing zoom"), so a page fits the screen whenever nobody writes on it.
   - For everyone who can see the pages, on a phone and a desktop alike; no setting.
   - **At rest, said on the canvas**: once the tab has landed, with no glide under way and no rest's snap
     waiting, the canvas carries `data-view-at-rest` (gone again the moment the view sets off), so whatever

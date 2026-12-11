@@ -60,7 +60,9 @@ export function RatingInput({
     pick(next);
   };
   const tabStop = value && value >= 1 && value <= scale ? value : 1;
-  const colour = accent ?? 'var(--color-brand-600, #7c3aed)';
+  // The accent rides a CSS variable on the group: a form's own colour when it has one, else the brand, a step
+  // lighter on dark so the stars never read dim there (brand-700, dark brand-400, as the Add Field preview's).
+  const colour = 'var(--rating-accent)';
   const starPx = size === 'lg' ? 32 : size === 'sm' ? 16 : 22;
   const items = Array.from({ length: scale }, (_, i) => i + 1);
   return (
@@ -72,7 +74,12 @@ export function RatingInput({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         aria-disabled={disabled || undefined}
-        className={`flex flex-wrap items-center ${style === 'stars' ? 'gap-0.5' : 'gap-1.5'}`}
+        className={`flex flex-wrap items-center ${style === 'stars' ? 'gap-0.5' : 'gap-1.5'}${
+          accent
+            ? ''
+            : ' [--rating-accent:var(--color-brand-700)] dark:[--rating-accent:var(--color-brand-400)]'
+        }`}
+        style={accent ? ({ '--rating-accent': accent } as React.CSSProperties) : undefined}
       >
         {items.map((n) => {
           const on = value !== undefined && n <= value;
@@ -104,16 +111,14 @@ export function RatingInput({
                           : 'h-9 min-w-9 px-1.5 text-[13px]'
                     } ${
                       picked
-                        ? 'border-transparent text-[var(--form-on-accent,white)]'
+                        ? `border-transparent text-[var(--form-on-accent,white)]${
+                            // The brand's dark step is light: its number reads in near-black there.
+                            accent ? '' : ' dark:text-slate-950'
+                          }`
                         : 'form-ink border-slate-300 bg-white text-slate-700 enabled:hover:border-slate-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-500'
                     }`
               }
-              style={
-                {
-                  '--rating-accent': colour,
-                  ...(style === 'numbers' && picked ? { background: colour } : {}),
-                } as React.CSSProperties
-              }
+              style={style === 'numbers' && picked ? { background: colour } : undefined}
             >
               {style === 'stars' ? (
                 <svg
