@@ -22,3 +22,10 @@ export declare function cpuGrowthRatio(
   large: () => number,
   options: { ceiling: number; runs?: number; attempts?: number },
 ): number;
+/** A growth check's ratio for `work` on inputs `scale` times apart, in samples of one length; see cpu-time.js. */
+export declare function cpuInputGrowthRatio<T>(
+  work: (input: T) => unknown,
+  small: T,
+  large: T,
+  options: { scale: number; ceiling: number; sampleMs?: number; runs?: number; attempts?: number },
+): number;

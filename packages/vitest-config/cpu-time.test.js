@@ -4,6 +4,7 @@ import {
   cpuBudgetMs,
   cpuGrowthLimitMs,
   cpuGrowthRatio,
+  cpuInputGrowthRatio,
   cpuLeastMsOf,
   cpuNowMs,
   cpuRatioCeiling,
@@ -139,6 +140,41 @@ describe('cpuGrowthRatio', () => {
       ceiling: Number.POSITIVE_INFINITY,
     });
     expect(log).toHaveLength(2 + 5 * 2);
+  });
+});
+
+// Samples of one length: the smaller input runs `scale` times as often in each, and the ratio is scaled back.
+describe('cpuInputGrowthRatio', () => {
+  it('runs the smaller input scale times as often a sample as the larger', () => {
+    /** @type {Record<string, number>} */
+    const calls = { small: 0, large: 0 };
+    // Spins for its input's CPU time, so each run takes a known share of a sample.
+    const work = (/** @type {{ name: string, ms: number }} */ input) => {
+      calls[input.name] += 1;
+      const start = cpuNowMs();
+      while (cpuNowMs() - start < input.ms);
+    };
+    const ratio = cpuInputGrowthRatio(
+      work,
+      { name: 'small', ms: 0.1 },
+      { name: 'large', ms: 0.4 },
+      {
+        scale: 4,
+        ceiling: Number.POSITIVE_INFINITY,
+      },
+    );
+    // A warm-up and a calibration run of the smaller, then a warm-up and five samples of each, in turns.
+    expect(calls.large).toBeGreaterThanOrEqual(6);
+    expect(calls.small - 2).toBe(4 * calls.large);
+    expect(ratio).toBeGreaterThan(0);
+  });
+
+  it('takes a whole scale only', () => {
+    const options = { scale: 2.5, ceiling: 8 };
+    expect(() => cpuInputGrowthRatio(() => undefined, 1, 2, options)).toThrow(RangeError);
+    expect(() => cpuInputGrowthRatio(() => undefined, 1, 2, { ...options, scale: 0 })).toThrow(
+      RangeError,
+    );
   });
 });
 

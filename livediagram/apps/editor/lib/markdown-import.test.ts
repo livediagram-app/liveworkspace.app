@@ -1,4 +1,4 @@
-import { cpuGrowthRatio, cpuMsOf, cpuRatioCeiling } from '@liveworkspace/vitest-config/cpu-time';
+import { cpuInputGrowthRatio, cpuRatioCeiling } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import {
   glyphWidth,
@@ -23,31 +23,23 @@ import {
 
 // Four times the input, under eight times the CPU; a quadratic scan reads sixteen.
 const RATIO_CEILING = cpuRatioCeiling(8);
-// The least CPU a sample of the smaller input takes: its read repeats until then, so the timer's noise reads small.
+// The least CPU a sample takes: a read repeats until then, so the timer's noise reads small.
 const SAMPLE_MS = 2;
 const SETTLE_ROUNDS = 6;
 
-// The growth of `read` from `small` to `large`, built outside the timing. A sample repeats the read as often as the
-// smaller needs for SAMPLE_MS (a long heading reads in hundredths of a millisecond), and both sizes are warmed and
-// then timed in turns (cpuGrowthRatio). Up to SETTLE_ROUNDS rounds, not the default three: a busy CI runner read
-// `![` at 8.001 after three (PR #2041), where it reads 3.9 to 4.0 every round here, even with a 1 MB young
-// generation. A further round runs only while the ratio reads at or over the ceiling, and a quadratic scan reads
-// sixteen in every round, so it costs a quiet run nothing and still fails a real regression.
+// The growth of `read` from `small` to `large`, four times its size, built outside the timing. Both sizes are timed
+// in samples of one length (cpuInputGrowthRatio: the smaller read four times as often), warmed and taken in turns.
+// Up to SETTLE_ROUNDS rounds, not the default three: a busy CI runner read `![` at 8.001 after three (PR #2041),
+// where it reads 3.9 to 4.0 every round here, even with a 1 MB young generation. When the larger size's sample was
+// four times as long, `[a](` read 8.81 after six rounds on CI (2026-12-11): a short sample finds a quiet stretch of
+// a shared core more often than a long one. A further round runs only while the ratio reads at or over the
+// ceiling, and a quadratic scan reads sixteen in every round, so it costs a quiet run nothing and still fails a
+// real regression.
 function growthOf(read: (text: string) => unknown, small: string, large: string): number {
-  read(small);
-  const runs = Math.ceil(
-    SAMPLE_MS /
-      Math.max(
-        cpuMsOf(() => void read(small)),
-        0.01,
-      ),
-  );
-  const sample = (text: string) => () =>
-    cpuMsOf(() => {
-      for (let i = 0; i < runs; i++) read(text);
-    });
-  return cpuGrowthRatio(sample(small), sample(large), {
+  return cpuInputGrowthRatio(read, small, large, {
+    scale: 4,
     ceiling: RATIO_CEILING,
+    sampleMs: SAMPLE_MS,
     attempts: SETTLE_ROUNDS,
   });
 }
