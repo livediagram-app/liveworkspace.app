@@ -66,9 +66,10 @@ const PIECES = (
     <rect x="54" y="20" width="30" height="2.6" rx="1.3" fill="var(--hero-line)" />
     <rect x="54" y="25.5" width="20" height="2.6" rx="1.3" fill="var(--hero-line)" />
     <g className={HERO_MOTION.float}>
-      <g transform="rotate(14 43 7)">
-        <rect x="36" y="1.5" width="14" height="11" rx="2" fill="var(--hero-accent)" />
-        <rect x="39" y="5" width="8" height="2.2" rx="1.1" fill="var(--hero-plate)" />
+      {/* Low on the arc's end, clear of the close and its focus ring above it. */}
+      <g transform="rotate(14 40 11)">
+        <rect x="33" y="5.5" width="14" height="11" rx="2" fill="var(--hero-accent)" />
+        <rect x="36" y="9" width="8" height="2.2" rx="1.1" fill="var(--hero-plate)" />
       </g>
     </g>
   </svg>
