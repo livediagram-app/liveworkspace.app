@@ -30,6 +30,22 @@ describe('PageFormattingBar', () => {
       expect(screen.queryByRole('button', { name: new RegExp(gone) })).toBeNull();
   });
 
+  it('on a touch screen holds no slot for the controls (they are the writing bar), only Undo and Redo', () => {
+    const { container } = render(bar({ controls: false }));
+    expect(container.querySelector('[data-article-dock]')).toBeNull();
+    expect(container.querySelector('[data-formatting-scroll]')).toBeNull();
+    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Undo', 'Redo']);
+  });
+
+  it('on a touch screen still shows a drawing’s tools in the row', () => {
+    const { container } = render(
+      bar({ controls: false, drawing: <div data-testid="drawing-tools" /> }),
+    );
+    expect(screen.getByTestId('drawing-tools')).not.toBeNull();
+    expect(container.querySelector('[data-article-dock]')).toBeNull();
+  });
+
   it('runs Undo, and offers no Redo with nothing to redo', () => {
     const onUndo = vi.fn();
     const onRedo = vi.fn();
