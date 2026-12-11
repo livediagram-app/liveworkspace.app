@@ -6,7 +6,8 @@
 // the plan serves it to the form's builder and its link. Opened over the builder by Change Cover and a picture block.
 import { Callout } from '@liveworkspace/ui/callout';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { DialogCloseButton, DialogHeader } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { imagePickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/image-picker';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogTabs } from '@liveworkspace/workbench/components/dialogs/DialogTabs';
 import { createImageSearchPane } from '@liveworkspace/workbench/components/image-search/ImageSearchPane';
@@ -62,12 +63,14 @@ export function FormImagePicker({
   }, [scope]);
   return (
     <Dialog open onClose={onClose} size="2xl" titleId={`${idPrefix}-title`} phoneSheet="tall">
-      <DialogHeader
-        title={<span id={`${idPrefix}-title`}>{title}</span>}
+      {/* The dialog hero header (dialog-hero-header.md): every app's image picker art. */}
+      <HeroDialogHeader
+        art={imagePickerHeroArt}
+        titleId={`${idPrefix}-title`}
+        title={title}
         subtitle="It shows on the form for everyone who opens its link."
-      >
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
+        onClose={onClose}
+      />
       <DialogTabs
         tabs={['upload', 'gallery', 'search'] as const}
         labels={TAB_LABELS}

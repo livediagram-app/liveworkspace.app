@@ -9,8 +9,10 @@
 // cell's blur or at once for a structural change, one undo step each. A store that would change nothing is
 // skipped, so tabbing through cells leaves no empty undo steps.
 
-import { useMemo, useRef, useState } from 'react';
-import { Button, DialogCloseButton, DialogHeader } from '@liveknowledge/ui';
+import { useId, useMemo, useRef, useState } from 'react';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { sankeyFlowsHeroArt } from '@liveworkspace/ui/dialog-hero-art/sankey-flows';
+import { Button } from '@liveknowledge/ui';
 import {
   parseSankeyText,
   renameSankeyNode,
@@ -61,6 +63,7 @@ export function SankeyFlowsDialog({
   onCommit: (flows: SankeyFlow[], nodes: SankeyNodeStyle[] | undefined) => void;
   onClose: () => void;
 }) {
+  const titleId = useId();
   const [tab, setTab] = useState<Tab>('table');
   const [rows, setRowsState] = useState<SankeyDraftRow[]>(() =>
     withTrailingBlank(rowsFromFlows(element.sankeyFlows ?? [])),
@@ -166,18 +169,24 @@ export function SankeyFlowsDialog({
       onClose={close}
       // While Show Me runs, Escape is the tour's, never the dialog's.
       closeOnEscape={!tour.active}
-      ariaLabel="Edit Sankey flows"
+      titleId={titleId}
       size="3xl"
       className="max-h-[90vh]"
     >
-      <DialogHeader
+      {/* The dialog hero header (dialog-hero-header.md): a small Sankey, its widest ribbon in the accent. */}
+      <HeroDialogHeader
+        art={sankeyFlowsHeroArt}
+        titleId={titleId}
         title="Flows"
         subtitle="Each flow moves an amount from one node to another; its band is drawn as wide as the amount."
-      >
-        <SankeyFlowsShowMeButton tour={tour} onStart={freezeTour} />
-        <HelpArticleLink article="sankeyDiagram" variant="labelled" />
-        <DialogCloseButton onClick={close} />
-      </DialogHeader>
+        actions={
+          <>
+            <SankeyFlowsShowMeButton tour={tour} onStart={freezeTour} />
+            <HelpArticleLink article="sankeyDiagram" variant="labelled" />
+          </>
+        }
+        onClose={close}
+      />
 
       <DialogTabs
         tabs={TABS}
