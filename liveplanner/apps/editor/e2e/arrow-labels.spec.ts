@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { DOUBLE_PRESS_MS } from '@liveworkspace/workbench/lib/double-press';
+import { settled } from '@liveworkspace/e2e-kit/settled';
 import { expect, expectNoPageErrors, seedTab, startBlankProject, test } from './fixtures';
 
 // Arrow labels on the line and bending by the line, end to end
@@ -195,6 +196,8 @@ test.describe('arrow labels and bending', () => {
       await page.keyboard.press('Escape');
       // The canvas zooms by keyboard (its corner zoom buttons are a Sheet's alone).
       await page.keyboard.press('ControlOrMeta+=');
+      // The zoom eases to its step: measure once the label has landed.
+      await settled(label, { inView: false });
     }
     expectNoPageErrors(pageErrors);
   });
