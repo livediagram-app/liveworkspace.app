@@ -210,9 +210,11 @@ export function SlashMenu({
   useLayoutEffect(() => {
     if (sheet) return;
     const height = Math.min(SLASH_MAX_HEIGHT, box.current?.scrollHeight ?? SLASH_MAX_HEIGHT);
-    setPlace(
-      placeSlashMenu(at, height, { width: window.innerWidth, height: window.innerHeight }, preview),
-    );
+    // The window's foot, or the bottom bar's top where it stands there: the menu never covers the bar (page-surface.md
+    // "Where it sits").
+    const bar = document.querySelector('[data-editor-tabbar]')?.getBoundingClientRect().top;
+    const floor = bar && bar > 0 && bar < window.innerHeight ? bar : window.innerHeight;
+    setPlace(placeSlashMenu(at, height, { width: window.innerWidth, height: floor }, preview));
   }, [at, count, sheet, preview]);
   // The highlighted entry stays in view as the keys move it: the list's own scroll only, never the page's (an
   // element's scrollIntoView scrolls every scrolling box around it, the page under the menu too).
