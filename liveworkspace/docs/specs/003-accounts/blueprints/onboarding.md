@@ -3,27 +3,32 @@
 Derived from [onboarding.md](../onboarding.md). The spec decides; this file only adds engineering precision, read
 from the code. Paths are relative to the repository root.
 
-| File                                                            | Role                                                                                   |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `packages/settings/src/onboarding.ts`                           | The `onboarding` value: steps, reading, moves, the Home card's test                    |
-| `liveworkspace/apps/accounts/src/settings.ts`                   | `seedOnboarding`: `{ status: 'due' }` into the `all` row                               |
-| `liveworkspace/apps/accounts/src/auth.ts`                       | `onUserCreated` seeds it beside `startLifecycle`                                       |
-| `liveworkspace/apps/accounts/migrations/0028_api_token_source.sql` | `api_token.source`: `manual`, `mcp` or `cli`                                        |
-| `liveworkspace/apps/site/lib/onboarding.ts`                     | The site's reads and writes, the detour after sign-up, the safe `next`, telemetry      |
-| `liveworkspace/apps/site/app/welcome/page.tsx`                  | The page (static, `noindex`)                                                           |
-| `liveworkspace/apps/site/components/welcome/`                   | The flow: `WelcomeFlow`, the stage art, the dock and each step                         |
-| `liveworkspace/apps/site/components/explorer/SetupCard.tsx`     | Home's Finish setting up card                                                          |
+| File                                                                        | Role                                                                                   |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `packages/settings/src/onboarding.ts`                                       | The `onboarding` value: steps, reading, moves, the Home card's test                    |
+| `liveworkspace/apps/accounts/src/settings.ts`                               | `seedOnboarding`: `{ status: 'due' }` into the `all` row                               |
+| `liveworkspace/apps/accounts/src/auth.ts`                                   | `onUserCreated` seeds it beside `startLifecycle`                                       |
+| `liveworkspace/apps/accounts/migrations/0028_api_token_source.sql`          | `api_token.source`: `manual`, `mcp` or `cli`                                           |
+| `liveworkspace/apps/site/lib/onboarding.ts`                                 | The site's reads and writes, the detour after sign-up, the safe `next`, telemetry      |
+| `liveworkspace/apps/site/app/welcome/page.tsx`                              | The page (static, `noindex`)                                                           |
+| `liveworkspace/apps/site/components/welcome/`                               | The flow: `WelcomeFlow`, the stage art, the dock and each step                         |
+| `liveworkspace/apps/site/components/explorer/SetupCard.tsx`                 | Home's Finish setting up card                                                          |
+| `liveworkspace/apps/site/app/welcome/welcome-motion.css`                    | The stage's look and motion (a content stylesheet, so its long motion is allowed)      |
+| `liveworkspace/apps/site/app/telemetry/_all/Onboarding.tsx`                 | All Apps' Onboarding tab, its figures in `onboarding-figures.ts`                       |
+| `packages/settings-ui/src/welcome.ts`                                       | The pieces of Settings › Profile the flow reuses (time zones, push, Home Screen guide) |
+| `packages/settings-ui/src/push/register-browser.ts`                         | Turning on push in this browser, shared by Settings and the Connect step               |
+| `liveworkspace/apps/help/app/getting-started/set-up-liveworkspace/page.mdx` | The Help article, linking `/welcome?again=1`                                           |
 
 ## The setting
 
 `onboarding` is an `ALL_SETTING_KEYS` key. Its value:
 
-| Field     | Type                                   | Meaning                                              |
-| --------- | -------------------------------------- | ---------------------------------------------------- |
-| `status`  | `'due' \| 'open' \| 'later' \| 'done'` | Not started, under way, left for later, finished      |
-| `step`    | a step id                              | Where it was left (`open`, `later`)                  |
-| `skipped` | step ids                               | Steps skipped                                        |
-| `done`    | step ids                               | Steps completed                                      |
+| Field     | Type                                   | Meaning                                          |
+| --------- | -------------------------------------- | ------------------------------------------------ |
+| `status`  | `'due' \| 'open' \| 'later' \| 'done'` | Not started, under way, left for later, finished |
+| `step`    | a step id                              | Where it was left (`open`, `later`)              |
+| `skipped` | step ids                               | Steps skipped                                    |
+| `done`    | step ids                               | Steps completed                                  |
 
 Step ids, in order: `you`, `team`, `connect`, `ai`, `tools`, `start`. `readOnboarding` takes any stored value and
 answers a clean state or null (missing, not an object, an unknown status): null is not due. Unknown step ids are
@@ -51,23 +56,30 @@ slow read) answers `dest`. Under an app's address, or with an app's OAuth reques
 
 `WelcomeFlow` reads the session (`useSession`), then the `all` scope. Signed out: on to `/sign-in?return=/welcome`.
 A failed read: on to `next`. `done` without `?again`: on to `next`. Otherwise the flow opens at the saved step
-(`open`/`later`), or at Welcome (`due`, or `?again` from Help and Settings).
+(`open`/`later`), or at Welcome (`due`, or `?again` from Help and Settings). `?again` over a `done` value is quiet: the
+flow writes nothing, so going through it again never reopens Home's card. With a pending invitation the Welcome's
+Begin opens the invitation screen first (off the step bar): Join completes Team, marks the rest `later` and opens the
+team (`/explorer/team?id=`); Set up my profile first goes on to You.
+
+Settings › Profile's Your Account section shows a Set Up liveworkspace row (`AccountSection.setupHref`) linking
+`/welcome?again=1` on liveworkspace.app.
 
 Each move patches `onboarding` (`settingsStore.patchShared`), fire and forget; a failed write never stops the flow.
 Telemetry goes through `ONBOARDING_TELEMETRY` (`lib/explorer/telemetry.ts`), liveworkspace.app's own events:
 `Onboarding·Reached`, `·Skipped`, `·Completed` (types `Welcome`, `You`, `Team`, `Connect`, `Ai`, `Tools`, `Start`) and
-`·Left` (the step's type). The All Apps dashboard's Onboarding chart shows each step's reached, skipped and completed.
+`·Left` (the step's type). The All Apps dashboard's Onboarding tab shows each step's reached, completed, skipped and
+left, the welcome reached against the setup finished, and both a day.
 
 ### The steps' doors
 
-| Step    | Read                                                  | Write                                                         |
-| ------- | ----------------------------------------------------- | ------------------------------------------------------------- |
-| You     | `GET /api/account/profile?timeZone=` (`requestProfileHost`) | `PATCH /api/account/profile` (name on Continue, colour and picture at once) |
-| Team    | `teamsHost.myTeams()`                                  | `answer`, `create`, `invite`, `resetInviteLink`               |
-| Connect | Drive `config()`/`status()`, `accountSecurity.signInMethods()`, `GET /push/devices` | Drive's `/drive/connect`, `connectGoogle()`, `registerThisBrowser` |
-| Your AI | `GET /api/account/ai-key`                              | `PUT /api/account/ai-key` (the key once; the field cleared)   |
-| Tools   | `GET /api/account/tokens` every 3 s while open and visible | none                                                      |
-| Start   | `WORK_KINDS` (the Explorer's hero)                     | none: Finish opens `startHref(app, category=…)`               |
+| Step    | Read                                                                                | Write                                                                       |
+| ------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| You     | `GET /api/account/profile?timeZone=` (`requestProfileHost`)                         | `PATCH /api/account/profile` (name on Continue, colour and picture at once) |
+| Team    | `teamsHost.myTeams()`                                                               | `answer`, `create`, `invite`, `resetInviteLink`                             |
+| Connect | Drive `config()`/`status()`, `accountSecurity.signInMethods()`, `GET /push/devices` | Drive's `/drive/connect`, `connectGoogle()`, `registerThisBrowser`          |
+| Your AI | `GET /api/account/ai-key`                                                           | `PUT /api/account/ai-key` (the key once; the field cleared)                 |
+| Tools   | `GET /api/account/tokens` every 3 s while open and visible                          | none                                                                        |
+| Start   | `WORK_KINDS` (the Explorer's hero)                                                  | none: Finish opens `startHref(app, category=…)`                             |
 
 ### Token sources
 
@@ -84,5 +96,6 @@ tool) writes `mcp`. `GET /tokens` answers it. Rows made before the column read `
   drawing, 240 px tall at most), the heading, the lede, the step's controls, and the actions in a bar fixed to the
   bottom with `env(safe-area-inset-bottom)` padding. Targets are 44 px. A focused field scrolls into view above the
   bar (`scroll-margin-bottom`).
-- **Motion.** The step's stage keys on the step, so it fades in (`welcome-stage-in`, 500 ms); the beams sweep in turn
-  (`welcome-beam`, 80 ms apart); reduced motion swaps both for a 150 ms fade.
+- **Motion.** The step's stage keys on the step, so it fades in (`wl-art-in`, 500 ms); the beams sweep in turn
+  (`wl-beam`, 80 ms apart); reduced motion (the system's, or Settings' `data-reduce-motion`) swaps every move for a
+  150 ms fade. The heading takes focus on each step (`preventScroll`), and the page scrolls to the top.

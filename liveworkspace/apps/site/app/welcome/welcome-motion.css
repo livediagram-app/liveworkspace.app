@@ -1,0 +1,289 @@
+/* The welcome's stage (liveworkspace/docs/specs/003-accounts/onboarding.md "Behaviour", blueprint "Motion"): the
+ * glows, beams and orbs in their light and dark shades, picked by the page's `.dark` class, and the storyboard. The
+ * welcome reveal sweeps the beams out in turn (about 1.1 s), a step change cross-fades the art through the prism
+ * (500 ms), a connection pulses (700 ms) and the finish turns the prism (1.4 s). Paced as content, not chrome
+ * (motion-budget.test.ts lists this file). Reduced motion, the system's or the account's Reduce Motion
+ * (`data-reduce-motion` on the flow), is a 150 ms cross-fade and nothing else. */
+
+/* ---------- Colours ---------------------------------------------------------------------------------------- */
+
+.wl-halo {
+  background: radial-gradient(closest-side, var(--wl-l), transparent);
+  pointer-events: none;
+}
+.dark .wl-halo {
+  background: radial-gradient(closest-side, var(--wl-d), transparent);
+}
+
+.wl-beams {
+  mix-blend-mode: multiply;
+}
+.dark .wl-beams {
+  mix-blend-mode: screen;
+}
+.wl-stop {
+  stop-color: var(--wl-l);
+  stop-opacity: var(--wl-ol, 0);
+}
+.dark .wl-stop {
+  stop-color: var(--wl-d);
+  stop-opacity: var(--wl-od, 0);
+}
+.wl-stop-end {
+  stop-opacity: 0;
+}
+.dark .wl-stop-end {
+  stop-opacity: 0;
+}
+
+.wl-orbit {
+  stroke: rgba(15, 23, 42, 0.14);
+}
+.dark .wl-orbit {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+.wl-orb {
+  background: var(--wl-l);
+  box-shadow: 0 0 18px var(--wl-glow);
+}
+.dark .wl-orb {
+  background: var(--wl-d);
+}
+.wl-orb[data-picked] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--wl-l),
+    0 0 28px var(--wl-glow);
+}
+.dark .wl-orb[data-picked] {
+  box-shadow:
+    0 0 0 3px #05070c,
+    0 0 0 5px var(--wl-d),
+    0 0 36px var(--wl-glow);
+}
+
+.wl-avatar {
+  background: radial-gradient(circle at 34% 28%, var(--wl-c), var(--wl-deep));
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.9),
+    0 24px 60px -16px var(--wl-deep);
+}
+.dark .wl-avatar {
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.08),
+    0 0 80px -10px var(--wl-c);
+}
+
+.wl-satellite {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 23, 42, 0.1),
+    0 12px 30px -16px rgba(15, 23, 42, 0.4);
+}
+.dark .wl-satellite {
+  background: #141a26;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.wl-satellite[data-lit] {
+  box-shadow:
+    inset 0 0 0 2px var(--wl-ring),
+    0 0 36px var(--wl-glow);
+}
+.dark .wl-satellite[data-lit] {
+  box-shadow:
+    inset 0 0 0 2px var(--wl-ring),
+    0 0 44px var(--wl-glow);
+}
+
+.wl-glass-disc {
+  background: rgba(255, 255, 255, 0.9);
+}
+.dark .wl-glass-disc {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* The stage's backdrop: daybreak, or night, glowing in the screen's app colour (--wl-a light, --wl-ad dark). */
+.wl-stage {
+  background:
+    radial-gradient(60% 55% at 50% 30%, var(--wl-a-soft), transparent 70%),
+    radial-gradient(40% 40% at 85% 90%, var(--wl-a-faint), transparent 70%), #f7f8fb;
+}
+.dark .wl-stage {
+  background:
+    radial-gradient(60% 55% at 50% 30%, var(--wl-ad-soft), transparent 70%),
+    radial-gradient(40% 40% at 10% 95%, var(--wl-ad-faint), transparent 70%), #05070c;
+}
+
+/* ---------- Motion ----------------------------------------------------------------------------------------- */
+
+.wl-ease {
+  transition:
+    left 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 500ms ease,
+    background 500ms ease,
+    box-shadow 500ms ease;
+}
+
+/* A step change: the art dissolves in through the prism; the dock stays put and only its contents cross-fade. */
+@keyframes wl-art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(8px);
+  }
+}
+@keyframes wl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wl-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.wl-art-in {
+  animation: wl-art-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wl-dock-in {
+  animation: wl-fade-in 300ms ease both;
+}
+.wl-head-in {
+  animation: wl-rise-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both;
+}
+.wl-stage {
+  transition: background 500ms ease;
+}
+
+/* The welcome's reveal: the prism fades in, the beams sweep out in turn, the six bloom where they land. */
+@keyframes wl-beam-out {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+.wl-beam {
+  animation: wl-beam-out 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(300ms + var(--wl-i, 0) * 80ms);
+}
+.wl-beam-in {
+  animation: wl-beam-out 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--wl-i, 0) * 80ms);
+}
+@keyframes wl-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.wl-bloom {
+  animation: wl-bloom 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(500ms + var(--wl-i, 0) * 80ms);
+}
+.wl-rise {
+  animation: wl-fade-in 600ms ease both;
+}
+
+/* The finish: the beams converge and the prism turns a quarter. */
+@keyframes wl-turn {
+  from {
+    transform: rotate(-90deg) scale(0.9);
+    opacity: 0.4;
+  }
+}
+.wl-turn {
+  animation: wl-turn 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* A connection made: a pulse out from the satellite. */
+@keyframes wl-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--wl-glow);
+  }
+  100% {
+    box-shadow: 0 0 0 26px transparent;
+  }
+}
+.wl-satellite[data-lit] {
+  animation: wl-pulse 700ms ease-out 1;
+}
+
+/* An invitation not yet answered: its dashes drift towards the team. */
+@keyframes wl-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.wl-dash {
+  animation: wl-dash 1.6s linear infinite;
+}
+
+/* The loading prism's slow turn and the bar's sweep. */
+@keyframes wl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wl-spin {
+  animation: wl-spin 6s linear infinite;
+}
+@keyframes wl-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.wl-bar {
+  animation: wl-bar 1.4s ease-in-out infinite;
+}
+
+/* Reduced motion: a 150 ms cross-fade and nothing else. */
+@media (prefers-reduced-motion: reduce) {
+  .wl-flow *,
+  .wl-flow {
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+  .wl-flow .wl-art-in,
+  .wl-flow .wl-head-in,
+  .wl-flow .wl-beam,
+  .wl-flow .wl-beam-in,
+  .wl-flow .wl-bloom,
+  .wl-flow .wl-turn {
+    animation-name: wl-fade-in !important;
+  }
+  .wl-flow .wl-dash,
+  .wl-flow .wl-spin,
+  .wl-flow .wl-bar,
+  .wl-flow .wl-satellite[data-lit] {
+    animation: none !important;
+  }
+}
+.wl-flow[data-reduce-motion] *,
+.wl-flow[data-reduce-motion] {
+  animation-duration: 150ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}
+.wl-flow[data-reduce-motion] .wl-art-in,
+.wl-flow[data-reduce-motion] .wl-head-in,
+.wl-flow[data-reduce-motion] .wl-beam,
+.wl-flow[data-reduce-motion] .wl-beam-in,
+.wl-flow[data-reduce-motion] .wl-bloom,
+.wl-flow[data-reduce-motion] .wl-turn {
+  animation-name: wl-fade-in !important;
+}
+.wl-flow[data-reduce-motion] .wl-dash,
+.wl-flow[data-reduce-motion] .wl-spin,
+.wl-flow[data-reduce-motion] .wl-bar,
+.wl-flow[data-reduce-motion] .wl-satellite[data-lit] {
+  animation: none !important;
+}

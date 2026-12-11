@@ -55,17 +55,21 @@ moment that never moves. A step bar at the top shows the six steps as the apps' 
    sign-in does (each token records how it was made, [accounts.md "API tokens"](accounts.md#api-tokens)). It stops
    reading when the step closes or the tab is hidden.
 6. **Start.** Each app shown with its own picture and a template to start from; the chosen one opens when the flow
-   finishes. Under it, as a secondary row, **Or bring work in**: Notion, Confluence and a Markdown folder (into
-   liveknowledge) and draw.io (into livediagram), each the app's own import page.
+   finishes. Under it, as a secondary row, **Or bring work in**: Notion, Confluence and a Markdown folder (a new
+   knowledgebase in liveknowledge, whose start offers Import from each) and draw.io (livediagram's own import page).
 
-**Finish.** "You are all set, <first name>." Every beam turns inward. **Open <template>** opens the chosen start;
-**Go to Home** opens the Explorer.
+**Finish.** "You are all set, <first name>." Every beam turns inward. After Start's **Open <template>** the chosen
+start opens by itself two seconds later (the lede says so), with **Open <template>** to go at once and **Go to Home**
+for the Explorer; after Start's Skip nothing opens by itself. Steps that were skipped are named ("Connect and Your AI
+stay dim up top; Home shows one card for them").
 
 ### Invited
 
-When an invitation is waiting, the Team step opens as the invitation: "<team> is waiting for you.", who invited the
-person and when it ends. **Join <team>** joins and goes straight to the team's space in the Explorer; the setup is
-not marked done, so Home shows the Finish setting up card. **Set up my profile first** carries on with the steps.
+When an invitation is waiting, **Begin** opens it before the steps: "<team> is waiting for you.", who invited the
+person, the team's members and when it ends. **Join <team>** joins and goes straight to the team's space in the
+Explorer; the Team step counts as done, the setup is left for later, and Home shows the Finish setting up card.
+**Set up my profile first** carries on to You, and the Team step still lists the invitation first. The invitation
+sits off the step bar, like Welcome.
 
 ### Back, Skip and Continue
 
