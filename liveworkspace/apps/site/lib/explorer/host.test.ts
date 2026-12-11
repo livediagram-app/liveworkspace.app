@@ -8,6 +8,8 @@ import {
   helpHrefFor,
   platformHelpHref,
   itemHref,
+  keepFrom,
+  keptApp,
   lensTemplatesFor,
   newItemHref,
   LAST_APP_KEY,
@@ -152,6 +154,33 @@ describe('addresses the Explorer used to have', () => {
     expect(retiredTarget('unsorted', '?from=livedesign')).toBe('/explorer/all?from=livedesign');
     expect(retiredTarget('favourites', '?from=liveplanner')).toBe('/explorer/all?from=liveplanner');
     expect(retiredTarget('timeline', '?from=livediagram')).toBe('/explorer?from=livediagram');
+  });
+
+  it('keeps the app on every Explorer address the page moves to (Work Tracker 1681)', () => {
+    expect(keepFrom('/explorer', 'liveplanner')).toBe('/explorer?from=liveplanner');
+    expect(keepFrom('/explorer/folder?id=f1', 'livedesign')).toBe(
+      '/explorer/folder?id=f1&from=livedesign',
+    );
+    expect(keepFrom('/explorer/all?q=x#list', 'liveplanner')).toBe(
+      '/explorer/all?q=x&from=liveplanner#list',
+    );
+    // Already there, another app's, no app, or not the Explorer's.
+    expect(keepFrom('/explorer/all?from=liveplanner', 'liveplanner')).toBe(
+      '/explorer/all?from=liveplanner',
+    );
+    expect(keepFrom('/explorer/all?from=livedesign', 'liveplanner')).toBe(
+      '/explorer/all?from=liveplanner',
+    );
+    expect(keepFrom('/explorer/all', null)).toBe('/explorer/all');
+    expect(keepFrom('/plan/p1', 'liveplanner')).toBe('/plan/p1');
+    expect(keepFrom('/explorers', 'liveplanner')).toBe('/explorers');
+  });
+
+  it('keeps the app the person came from, but not on the app’s own address', () => {
+    expect(keptApp({ app: 'liveplanner', via: 'from' })).toBe('liveplanner');
+    expect(keptApp({ app: 'livediagram', via: 'referrer' })).toBe('livediagram');
+    expect(keptApp({ app: 'livedesign', via: 'host' })).toBeNull();
+    expect(keptApp({ app: null, via: null })).toBeNull();
   });
 
   it("says why a revoked link sent the person here, in the app's words", () => {

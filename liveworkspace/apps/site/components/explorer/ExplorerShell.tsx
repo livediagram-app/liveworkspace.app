@@ -21,7 +21,6 @@
 // (loaded only when first wanted), Settings and Appearance. The header's and Home's hero's search boxes open the same
 // panel (Work Tracker 1574).
 
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   lazy,
@@ -44,7 +43,6 @@ import {
   searchMoreFor,
   viewFromLocation,
   type ExplorerView,
-  type LinkComponent,
   type NavigateOptions,
   type Placement,
   type RenderAppLogo,
@@ -64,6 +62,8 @@ import {
   ENDED_PARAM,
   helpHrefFor,
   itemHref,
+  keepFrom,
+  keptApp,
   defaultFolderOptionsFor,
   lensTemplatesFor,
   newItemHref,
@@ -116,6 +116,7 @@ import { loadSettings, useExplorerSettingsPanel } from './useExplorerSettingsPan
 import { useExplorerThisBrowser } from './useExplorerThisBrowser';
 import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
+import { explorerPath, linkKeeping } from './explorer-link';
 import { useExplorerIdentity } from './useExplorerIdentity';
 import { takeInviteFromAddress } from '@/lib/invited-address';
 
@@ -153,19 +154,6 @@ const teamsHost = createTeamsHost({
 const NO_ARRIVAL: Arrival = { app: null, via: null };
 const NO_LOCAL: readonly [] = [];
 
-// The Explorer's own addresses move inside the page; anything else (an item in its app, which on an app's address is
-// this same origin) is a full page load, never this site's client router, which has no such page.
-const isExplorerHref = (href: string) => {
-  const path = href.startsWith('/') ? href : href.replace(/^https?:\/\/[^/]+/, '');
-  return (
-    (href.startsWith('/') || href.startsWith(window.location.origin)) &&
-    /^\/explorer(?:[/?#]|$)/.test(path)
-  );
-};
-const ExplorerLink: LinkComponent = (props) => {
-  return isExplorerHref(props.href) ? <Link {...props} /> : <a {...props} />;
-};
-
 export function ExplorerShell() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -174,11 +162,14 @@ export function ExplorerShell() {
   // The app whose address this is, or null on liveworkspace.app (and while prerendered).
   const host = useSyncExternalStore(noSubscribe, pageApp, () => null);
 
-  // Decided once per visit: later moves inside the Explorer carry no `?from=`. Null while prerendered.
+  // Decided once per visit, and kept on every later move inside the Explorer as `?from=`. Null while prerendered.
   const landed = useSyncExternalStore(noSubscribe, landingNow, () => null);
   const stay = landed && landed.leave === null ? landed : null;
   const ready = stay !== null;
   const arrived = stay?.arrived ?? NO_ARRIVAL;
+  // The app every move inside the Explorer keeps on the address, so a reload of a later page stays in it.
+  const kept = keptApp(arrived);
+  const ExplorerLink = useMemo(() => linkKeeping(kept), [kept]);
   const notice = stay?.notice ?? null;
   const trashed = stay?.trashed ?? null;
   const archived = stay?.archived ?? null;
@@ -234,10 +225,11 @@ export function ExplorerShell() {
   );
   const onNavigate = useCallback(
     (_view: ExplorerView, href: string, options?: NavigateOptions) => {
-      if (options?.replace) router.replace(href, { scroll: false });
-      else router.push(href);
+      const to = keepFrom(href, kept);
+      if (options?.replace) router.replace(to, { scroll: false });
+      else router.push(to);
     },
-    [router],
+    [router, kept],
   );
   // New makes the chosen app's kind, where the page offers every app's (newApps), else this app's.
   const onCreate = useCallback(
@@ -333,8 +325,8 @@ export function ExplorerShell() {
     [identity, teams],
   );
   const replaceTo = useCallback(
-    (href: string) => router.replace(href, { scroll: false }),
-    [router],
+    (href: string) => router.replace(keepFrom(href, kept), { scroll: false }),
+    [router, kept],
   );
   const itemArrival = useItemArrival({
     item: stay?.item ?? null,
@@ -365,10 +357,11 @@ export function ExplorerShell() {
   // A result: the Explorer's own addresses move inside the page, anything else (an item, a settings page) loads.
   const openResult = useCallback(
     (href: string) => {
-      if (isExplorerHref(href)) router.push(href.replace(/^https?:\/\/[^/]+/, ''));
+      const path = explorerPath(href);
+      if (path !== null) router.push(keepFrom(path, kept));
       else window.location.assign(href);
     },
-    [router],
+    [router, kept],
   );
 
   // The Settings panel in place over the Explorer, and `?settings=` opening it (useExplorerSettingsPanel).
