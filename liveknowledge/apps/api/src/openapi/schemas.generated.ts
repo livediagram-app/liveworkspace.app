@@ -6947,6 +6947,30 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "KnowledgeOneWriterPage": {
+    "additionalProperties": false,
+    "description": "A page one person alone has written: its writer (absent with no name kept) and its last edit.",
+    "properties": {
+      "lastAt": {
+        "type": "number"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "writer": {
+        "$ref": "#/components/schemas/KnowledgePersonShown"
+      }
+    },
+    "required": [
+      "tab",
+      "title",
+      "lastAt"
+    ],
+    "type": "object"
+  },
   "KnowledgeOpenThread": {
     "additionalProperties": false,
     "description": "An open comment thread of Needs Attention (insights.md, Work Tracker 1701): its first comment's first line, who wrote it (an agent's `agent` beside the person's name), when, and how many replies follow it.",
@@ -7057,6 +7081,25 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "object"
       },
+      "edits": {
+        "additionalProperties": false,
+        "description": "Edits Over 14 Days (insights.md, Work Tracker 1699): saves by day, people and agents apart, oldest first. `keptSince`: the first UTC day the activity log still holds, when it is full and holds fewer than 14 days. Absent from an older api.",
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeReadsDay"
+            },
+            "type": "array"
+          },
+          "keptSince": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "type": "object"
+      },
       "hasAi": {
         "description": "Whether any AI answers here: the team's key, or built-in AI (the conflict check, Draft a Page).",
         "type": "boolean"
@@ -7122,6 +7165,26 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "pages": {
             "items": {
               "$ref": "#/components/schemas/KnowledgeNotReadPage"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pages",
+          "total"
+        ],
+        "type": "object"
+      },
+      "oneWriter": {
+        "additionalProperties": false,
+        "description": "Pages With One Writer (Work Tracker 1700): the 10 longest untouched pages one person alone has written, and how many; absent from an older api.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeOneWriterPage"
             },
             "type": "array"
           },
@@ -7214,6 +7277,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "suggestions": {
         "items": {
           "$ref": "#/components/schemas/KnowledgeSuggestion"
+        },
+        "type": "array"
+      },
+      "writers": {
+        "description": "Top Contributors (Work Tracker 1700): up to 5 writers by pages written in 90 days; absent from an older api.",
+        "items": {
+          "$ref": "#/components/schemas/KnowledgeWriter"
         },
         "type": "array"
       }
@@ -8409,6 +8479,29 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "tab",
       "title",
       "requestedAt"
+    ],
+    "type": "object"
+  },
+  "KnowledgeWriter": {
+    "additionalProperties": false,
+    "description": "A writer of Top Contributors: a person, or an agent (`agent`) with the person it acts for. `person` is absent for someone with no name kept, never an account id. `pages`: pages written in the last 90 days.",
+    "properties": {
+      "agent": {
+        "type": "string"
+      },
+      "lastAt": {
+        "type": "number"
+      },
+      "pages": {
+        "type": "number"
+      },
+      "person": {
+        "$ref": "#/components/schemas/KnowledgePersonShown"
+      }
+    },
+    "required": [
+      "pages",
+      "lastAt"
     ],
     "type": "object"
   },

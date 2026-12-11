@@ -613,6 +613,10 @@ describe('Insights', () => {
         approvals: { total: 0, pages: [] },
         mostLiked: [],
         mostFollowed: [],
+        // Writing (knowledge-insights-writing.test.ts has the rest): the seeded pages' writer, the verify no save.
+        edits: { days: expect.any(Array) },
+        writers: expect.any(Array),
+        oneWriter: { total: expect.any(Number), pages: expect.any(Array) },
         // Every page was made today: none has had 90 days to be read (knowledge-verification-off.test.ts).
         notRead: { days: 90, pages: [], total: 0 },
         requiredReading: [],

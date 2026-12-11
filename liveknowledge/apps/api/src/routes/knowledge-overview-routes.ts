@@ -66,6 +66,14 @@ import {
   waitingApprovalsRead,
 } from '../knowledge/insights-lists';
 import { readingOverview } from '../knowledge/reading-overview';
+import {
+  dailyEditsRead,
+  editsTrend,
+  oneWriterRead,
+  topWritersRead,
+  writerIds,
+  writingLists,
+} from '../knowledge/insights-writing';
 import { likelyForReader } from '../knowledge/ask-source-read';
 import { forbidden, json, methodNotAllowed, noContent } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
@@ -173,6 +181,9 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     approvals,
     liked,
     followed,
+    edits,
+    writers,
+    oneWriter,
   ] = await Promise.all([
     rowsOf<AgentReadsRow>(env, countAgentReads(now)),
     seenAgents(env, now),
@@ -199,6 +210,11 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     waitingApprovalsRead(env, document.id),
     mostLikedRead(env, now),
     mostFollowedRead(env),
+    // Edits Over 14 Days, Top Contributors and Pages With One Writer (Work Tracker 1699, 1700): one bounded statement
+    // each, over the activity log and page_editors.
+    dailyEditsRead(env, now),
+    topWritersRead(env, document.id, now),
+    oneWriterRead(env, document.id),
   ]);
   const scored = [...scores.values()];
   const scoreOf = (tab: string) => {
@@ -233,6 +249,7 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     ...seen.map((s) => s.person),
     ...approvals.map((a) => a.requestedBy),
     ...best.map((p) => ownerOf.get(p.tab)),
+    ...writerIds(writers, oneWriter),
   ]);
   const lastAt = new Map(questions.map((q) => [q.key, q.lastAt]));
   // An unanswered question's likely item in another app, only when this reader can open it (insights.md "Likely
@@ -287,6 +304,9 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     }),
     // Open comments, waiting approvals, Most Liked and Most Followed (insights-lists-shape.ts).
     ...insightsLists({ threads, approvals, liked, followed, titles, people }),
+    // Writing (insights-writing.ts): the edits' days, the writers and the pages one person alone has written.
+    edits: editsTrend(edits, now),
+    ...writingLists({ writers, one: oneWriter, titles, people }),
     // Not Read in 90 Days (insights.md): from the same facts rows, each with its last read day.
     notRead: {
       days: notReadDays,
