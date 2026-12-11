@@ -287,9 +287,10 @@ function SampleValue({
     // A level in its fixed colour (docs/specs/026-plan/item-types.md "Risk").
     case 'risk':
       return <OptionChip option="High" colour={RISK_COLOURS.high} />;
+    // In the brand colour a card's Rating control fills its stars with (RatingInput), not a colour of its own.
     case 'rating':
       return (
-        <span className="text-[14px] tracking-wider text-amber-500" aria-hidden>
+        <span className="text-[14px] tracking-wider text-brand-600" aria-hidden>
           {ratingText(4, scale ?? RATING_FIELD_SCALE_DEFAULT)}
         </span>
       );
