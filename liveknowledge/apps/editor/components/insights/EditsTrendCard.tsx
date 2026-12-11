@@ -78,7 +78,8 @@ export function EditsLine({ edits }: { edits: Edits }) {
         </span>
       ) : (
         <>
-          <span className="min-w-0 truncate text-[13px] text-slate-700 dark:text-slate-200">
+          {/* Wraps rather than cuts the words beside the sparkline on a narrow tile (a 390 phone). */}
+          <span className="min-w-0 text-[13px] leading-5 text-slate-700 dark:text-slate-200">
             <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
               {figures.total.toLocaleString('en')}
             </span>{' '}
