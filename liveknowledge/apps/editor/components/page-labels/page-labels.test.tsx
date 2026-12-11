@@ -385,6 +385,42 @@ describe('the label filter in the page tree', () => {
     expect(labelFilterStore.idsOf('d1')).toEqual([]);
   });
 
+  // Under the sidebar's view switch (sidebar-views.md "Pages", Work Tracker 1692): no Pages heading.
+  it('under the view switch: no Pages heading, the quick filters at the row’s left, Filter by Label at its right', () => {
+    knowledgeSettingsStore.setLabels('d1', [ENG]);
+    mount(<LabelFilterHeading only={null} inset="" top="" headless lead={<span>Chips</span>} />);
+    expect(screen.queryByText('Pages')).toBeNull();
+    const row = document.querySelector('[data-pages-heading-row]')!;
+    expect(row.firstElementChild!.textContent).toBe('Chips');
+    expect(
+      within(row as HTMLElement).getByRole('button', { name: 'Filter by Label' }),
+    ).toBeTruthy();
+    cleanup();
+    // No labels and no chips: no row at all, so the tree starts under the switch.
+    knowledgeSettingsStore.setLabels('d1', []);
+    mount(<LabelFilterHeading only={null} inset="" top="" headless />);
+    expect(document.querySelector('[data-pages-heading-row]')).toBeNull();
+    expect(screen.queryByText('Pages')).toBeNull();
+    cleanup();
+    // Labels but no chips: Filter by Label alone, at the right.
+    knowledgeSettingsStore.setLabels('d1', [ENG]);
+    mount(<LabelFilterHeading only={null} inset="" top="" headless />);
+    expect(document.querySelector('[data-pages-heading-row]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Filter by Label' })).toBeTruthy();
+  });
+
+  it('with no editor around it, headless draws its lead alone, or nothing', () => {
+    render(<LabelFilterHeading only={null} inset="" top="" headless lead={<span>Chips</span>} />);
+    expect(screen.getByText('Chips')).toBeTruthy();
+    expect(screen.queryByText('Pages')).toBeNull();
+    cleanup();
+    const { container } = render(<LabelFilterHeading only={null} inset="" top="" headless />);
+    expect(container.innerHTML).toBe('');
+    cleanup();
+    render(<LabelFilterHeading only={null} inset="" top="" />);
+    expect(screen.getByText('Pages')).toBeTruthy();
+  });
+
   it('lets a deleted label leave the filter', () => {
     labelFilterStore.set('d1', ['lbl_onb']);
     mount(heading());

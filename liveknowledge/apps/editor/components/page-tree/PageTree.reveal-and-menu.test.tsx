@@ -111,13 +111,30 @@ describe('a row’s + and … (WI-1335)', () => {
 
   it('fades and slides in over 150ms, ease out, only without reduced motion', () => {
     for (const c of [
-      'motion-safe:transition-[opacity,translate,scale]',
+      'motion-safe:transition-[opacity,translate,scale,width]',
       'motion-safe:duration-micro',
       'motion-safe:ease-out',
       'fine-pointer:translate-x-1',
       'fine-pointer:scale-90',
     ])
       expect(ROW_CONTROLS_HIDDEN.split(' '), c).toContain(c);
+  });
+
+  // Work Tracker 1692: hidden, the box is empty, so the title runs the row's whole width; it opens to 50 px (and the
+  // title takes its ellipsis) as the buttons show on hover or focus.
+  it('gives a mouse row’s title the whole width while its + and … are hidden', () => {
+    const hidden = ROW_CONTROLS_HIDDEN.split(' ');
+    for (const c of [
+      'fine-pointer:w-0',
+      'fine-pointer:group-hover/row:w-[50px]',
+      'fine-pointer:group-focus-within/row:w-[50px]',
+    ])
+      expect(hidden, c).toContain(c);
+    // Shown (the current page, an open menu) it keeps its 50 px: no zero width there.
+    expect(ROW_CONTROLS_SHOWN.split(' ')).not.toContain('fine-pointer:w-0');
+    mount();
+    const title = row('Notes').querySelector('[data-page-title]')!;
+    expect(title.className.split(' ')).toEqual(expect.arrayContaining(['flex-1', 'truncate']));
   });
 
   it('always shows them on the current page and on the row whose menu is open', () => {
@@ -132,6 +149,10 @@ describe('a row’s + and … (WI-1335)', () => {
     mount({ touch: true, activeId: 'e' });
     expect(controls('Notes').className).toContain('w-11');
     expect(controls('Handbook').className).toContain('w-0');
+    // No hover or focus width on a touch row: a mouse over the Pages sheet (a narrow window) would otherwise open an
+    // empty 50 px box and cut the title (Work Tracker 1692 verifier).
+    expect(controls('Handbook').className).toBe(`${ROW_CONTROLS_SHOWN} w-0`);
+    expect(controls('Notes').className).toBe(`${ROW_CONTROLS_SHOWN} w-11`);
     const button = within(row('Notes')).getByRole('button', { name: 'Page Options for Notes' });
     expect(button.className).toContain('h-11');
     expect(button.className).toContain('w-11');

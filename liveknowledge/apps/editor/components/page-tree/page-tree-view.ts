@@ -45,9 +45,10 @@ export type PageRow = {
   // The page's icon as one plain key (pageIconKey: `e:🚀`, `i:rocket`), null for none: compared by value, so a row
   // renders only when its own icon changes (page-surface.md "The page icon").
   icon: string | null;
-  // A page with no icon among siblings that show one (an icon, or a connected file's app mark), or under a parent that
-  // shows one: it keeps the icon's place empty, so its title lines up with theirs and never starts left of its parent's
-  // (page-surface.md "The page icon"). False otherwise.
+  // A page with no icon among siblings that show one (an icon, or a connected file's app mark), or under a parent whose
+  // title is pushed right (by its own mark or its own empty place): it keeps the icon's place empty, so its title lines
+  // up with theirs and never starts left of its parent's, however deep (page-surface.md "The page icon"). A level's
+  // indent (20 px) is less than the place (22 px), so a parent's place must carry down. False otherwise.
   iconSlot: boolean;
   // Under a label filter (page-surface.md "The label filter"): a page shown only because a match sits under it, drawn
   // quieter than the matches. False with no filter.
@@ -92,6 +93,8 @@ export function visiblePageRows(
     }
   }
   const seen = new Map<string | undefined, number>();
+  // The pages whose title stands after a mark or an empty place, read in tree order, so each parent before its pages.
+  const pushed = new Set<string>();
   const out: PageRow[] = [];
   // Rows deeper than this are folded away, until a row at this level or above ends the closed page's subtree.
   let foldedBelow = Infinity;
@@ -99,6 +102,10 @@ export function visiblePageRows(
     const parent = parents[i];
     const position = (seen.get(parent) ?? 0) + 1;
     seen.set(parent, position);
+    const iconSlot =
+      !shows.has(row.page.id) &&
+      (marked.has(parent) || (parent !== undefined && pushed.has(parent)));
+    if (iconSlot || shows.has(row.page.id)) pushed.add(row.page.id);
     if (row.depth > foldedBelow) return;
     foldedBelow = Infinity;
     const { page } = row;
@@ -119,10 +126,7 @@ export function visiblePageRows(
       connectionId: connection?.id ?? null,
       app: connection?.app ?? null,
       icon: pageIconKey(page.icon),
-      iconSlot:
-        pageIconKey(page.icon) === null &&
-        !connection &&
-        (marked.has(parent) || (parent !== undefined && shows.has(parent))),
+      iconSlot,
       context: only !== null && !only.has(page.id),
     });
   });

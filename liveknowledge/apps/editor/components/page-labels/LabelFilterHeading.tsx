@@ -1,10 +1,11 @@
 'use client';
 
 // The page tree's Pages heading with its label filter (docs/specs/030-knowledgebase/page-surface.md "The label
-// filter"): Filter by Label at its right where the knowledgebase has labels, a bar under it while a filter is on
+// filter"): Filter by Label at its right where the knowledgebase has labels (under the sidebar's view switch the heading's
+// text gives way to the quick filters, sidebar-views.md "Pages", and with neither the row is not drawn), a bar under it while a filter is on
 // (Labelled, each label a pill with a remove button, then Clear), and the line for a filter no page matches. The
 // tree itself draws the pages kept (visiblePageRows).
-import { useContext, useState } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { HoverCard, Tooltip } from '@liveknowledge/ui';
 import { EditorChromeContext, useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { labelFilterStore } from '@/lib/page-labels/label-selection-store';
@@ -25,6 +26,9 @@ type HeadingProps = {
   // The heading's side padding and top padding where it stands (the sidebar's, the sheet's).
   inset: string;
   top: string;
+  // Under the view switch (sidebar-views.md "Pages"): no Pages heading, `lead` (the quick filters) at the row's left.
+  headless?: boolean;
+  lead?: ReactNode;
 };
 
 const HEADING =
@@ -32,14 +36,15 @@ const HEADING =
 
 /** The heading; with no editor around it (a preview, a test of the sidebar alone) it is the heading alone. */
 export function LabelFilterHeading(props: HeadingProps) {
-  return useContext(EditorChromeContext) ? (
-    <FilterHeading {...props} />
-  ) : (
-    <p className={`pb-1 ${props.inset} ${props.top} ${HEADING}`}>Pages</p>
-  );
+  if (useContext(EditorChromeContext)) return <FilterHeading {...props} />;
+  if (!props.headless)
+    return <p className={`pb-1 ${props.inset} ${props.top} ${HEADING}`}>Pages</p>;
+  return props.lead ? (
+    <div className={`flex items-center pb-1 ${props.inset} ${props.top}`}>{props.lead}</div>
+  ) : null;
 }
 
-function FilterHeading({ only, touch = false, inset, top }: HeadingProps) {
+function FilterHeading({ only, touch = false, inset, top, headless = false, lead }: HeadingProps) {
   // No knowledgebase open reads as one with no labels: nothing here is drawn for it.
   const documentId = useEditorChrome((s) => s.documentId) ?? '';
   const labels = useLabelsByUse();
@@ -52,38 +57,46 @@ function FilterHeading({ only, touch = false, inset, top }: HeadingProps) {
   };
   const filtering = chosen.length > 0;
   const size = touch ? 'h-11 w-11' : 'h-6 w-6';
+  const button = labels.length > 0 || filtering;
+  // Headless with no chips and no labels: nothing to draw, so the tree starts under the switch.
+  const row = !headless || !!lead || button;
   return (
     <>
-      <div className={`flex items-center justify-between gap-2 pb-1 ${inset} ${top}`}>
-        <p className={HEADING}>Pages</p>
-        {labels.length > 0 || filtering ? (
-          <Tooltip label="Filter by Label">
-            <button
-              type="button"
-              data-label-filter-button=""
-              aria-label={filtering ? `Filter by Label, ${chosen.length} on` : 'Filter by Label'}
-              aria-haspopup="menu"
-              aria-expanded={anchor !== null}
-              onClick={(e) => setAnchor(e.currentTarget)}
-              className={`relative -my-1 inline-flex ${size} shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-micro focus-visible:outline-2 focus-visible:outline-brand-600 ${
-                filtering || anchor
-                  ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
-              }`}
-            >
-              <LabelIcon />
-              {filtering ? (
-                <span
-                  aria-hidden
-                  className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-brand-700 px-0.5 text-[9px] font-semibold leading-none text-white dark:bg-brand-500"
-                >
-                  <span className="text-optical-centre">{chosen.length}</span>
-                </span>
-              ) : null}
-            </button>
-          </Tooltip>
-        ) : null}
-      </div>
+      {row ? (
+        <div
+          data-pages-heading-row=""
+          className={`flex items-center justify-between gap-2 pb-1 ${inset} ${top}`}
+        >
+          {headless ? (lead ?? <span />) : <p className={HEADING}>Pages</p>}
+          {button ? (
+            <Tooltip label="Filter by Label">
+              <button
+                type="button"
+                data-label-filter-button=""
+                aria-label={filtering ? `Filter by Label, ${chosen.length} on` : 'Filter by Label'}
+                aria-haspopup="menu"
+                aria-expanded={anchor !== null}
+                onClick={(e) => setAnchor(e.currentTarget)}
+                className={`relative -my-1 inline-flex ${size} shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-micro focus-visible:outline-2 focus-visible:outline-brand-600 ${
+                  filtering || anchor
+                    ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200'
+                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                }`}
+              >
+                <LabelIcon />
+                {filtering ? (
+                  <span
+                    aria-hidden
+                    className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-brand-700 px-0.5 text-[9px] font-semibold leading-none text-white dark:bg-brand-500"
+                  >
+                    <span className="text-optical-centre">{chosen.length}</span>
+                  </span>
+                ) : null}
+              </button>
+            </Tooltip>
+          ) : null}
+        </div>
+      ) : null}
       {filtering ? (
         <div
           role="group"

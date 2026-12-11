@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { MAX_KNOWLEDGEBASE_PAGES, MAX_PAGE_DEPTH, withPageMoved } from '@liveknowledge/document';
+import { rowIndent } from './page-tree-row-styles';
 import {
   dropMove,
   dropZoneOf,
@@ -62,7 +63,8 @@ describe('visiblePageRows', () => {
   });
 
   it('keeps an icon’s place on a page with none under a parent that shows one, so it never starts left of it', () => {
-    // a with an icon > b with none > c with none: b sits under an icon, c under a page with none.
+    // a with an icon > b with none > c with none: b sits under an icon, and c under b's empty place (a level's 20 px
+    // indent is less than the place's 22, so without one c would start 2 px left of b: Work Tracker 1692).
     const tabs: TreeTab[] = [
       { ...tab('a'), icon: { iconId: 'rocket' } },
       tab('b', 'a'),
@@ -72,8 +74,45 @@ describe('visiblePageRows', () => {
     expect(rows.map((r) => [r.id, r.iconSlot])).toEqual([
       ['a', false],
       ['b', true],
-      ['c', false],
+      ['c', true],
     ]);
+  });
+
+  // Work Tracker 1692: "Incident Response" (no icon) under "Service Boundaries" (no icon, pushed right by an empty place
+  // because its siblings show icons) started left of its parent's title.
+  it('never starts a subpage’s title left of its parent’s, whatever the icons around them', () => {
+    const tabs: TreeTab[] = [
+      { ...tab('arch'), icon: { iconId: 'rocket' } },
+      tab('svc'),
+      tab('inc', 'svc'),
+      tab('post', 'inc'),
+      { ...tab('run', 'svc'), icon: { iconId: 'rocket' } },
+      tab('plain'),
+      tab('plainKid', 'plain'),
+    ];
+    // arch, svc and plain are top-level siblings, arch with an icon; every page opened.
+    const rows = visiblePageRows(tabs, new Set(tabs.map((t) => t.id)));
+    expect(rows.map((r) => [r.id, r.iconSlot])).toEqual([
+      ['arch', false],
+      ['svc', true],
+      ['inc', true],
+      ['post', true],
+      ['run', false],
+      ['plain', true],
+      ['plainKid', true],
+    ]);
+    // Where each title starts, as the row draws it: the indent, the gutter (20), then the icon or its place (16 + 6).
+    const start = (r: (typeof rows)[number]) =>
+      rowIndent(r.level) + 20 + (r.icon !== null || r.iconSlot ? 22 : 0);
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    for (const r of rows)
+      if (r.parent) expect(start(r), r.id).toBeGreaterThanOrEqual(start(byId.get(r.parent)!));
+  });
+
+  it('keeps no empty place in a tree with no icons at all', () => {
+    const rows = visiblePageRows([tab('a'), tab('b', 'a'), tab('c', 'b')], new Set(['a', 'b']));
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => !r.iconSlot)).toBe(true);
   });
 
   it('starts every page closed, so only the top-level pages show', () => {

@@ -1,17 +1,18 @@
-# The sidebar's views: For You, Pages and Recent
+# The sidebar's views: Pages, For You and Recent
 
 Status: **being built** ([blueprint](blueprints/page-tree.md) "The views"). Asked for by the owner on 2026-12-09:
 "design me a better sidebar for liveknowledge, something less basic and boring, more effective and brilliant", then,
 of the three directions, the one called For You: "flesh it out more", "replace for everyone", "make sure the detail
 and consideration is amazing, and work great on mobile too".
 
-The left sidebar answers three questions, one view each: **what needs me** (For You), **where is it** (Pages, the
-page tree of [Knowledgebases and pages](knowledgebases-and-pages.md) "The page tree") and **what changed** (Recent).
+The left sidebar answers three questions, one view each: **where is it** (Pages, the page tree of [Knowledgebases and
+pages](knowledgebases-and-pages.md) "The page tree"), **what needs me** (For You) and **what changed** (Recent).
 They share the sidebar's head (the knowledgebase's name and its menu, Search) and its foot (New Page, Hide Pages).
 
 ## The switch
 
-- Under the head, a row of three tabs: **For You**, **Pages**, **Recent**, equal widths (on a sidebar too narrow for that, For You keeps room for its whole name and count and the other two share the rest), on a slate track; the chosen
+- Under the head, a row of three tabs: **Pages**, **For You**, **Recent** (Pages first: owner 2026-12-11, Work Tracker
+  1692, "make pages the first one in the list"), equal widths (on a sidebar too narrow for that, For You keeps room for its whole name and count and the other two share the rest), on a slate track; the chosen
   one is a white (dark: slate-800) pill with a hairline shadow. It is a real tab list for the keyboard
   (WAI-ARIA tabs, automatic activation): one Tab stop, Left and Right move between the tabs and show each, Home and
   End the first and the last. Each view is a `tabpanel` named by its tab.
@@ -96,11 +97,21 @@ A Viewer can neither decide, verify nor write: their For You holds Required Read
 
 ## Pages
 
-The page tree as it is, with a row of **quick filters** under the Pages heading, beside Filter by Label: **All**,
-**Mine** (pages the person owns; signed in only), **Due** (pages whose review is due; not under a Review Period of
-Never) and **Waiting** (Pending Approval or with suggested edits). Each but All carries its count and is hidden at 0
-(All alone hides the row). A filter keeps the pages it names and the pages above them, as the label filter does, and
-the two together keep only what both keep. The choice is this browser's and is not kept past the session.
+The page tree as it is. Under the switch there is **no Pages heading**: the chosen tab already says Pages (owner
+2026-12-11, Work Tracker 1692: "it feels really pointless that it says pages as a title"). Where there is no switch (an
+Offline knowledgebase, a link confined to one page, an embed) the tree keeps its Pages heading.
+
+Between the switch and the tree, one row holds the **quick filters** at its left and Filter by Label at its right
+(page-surface.md "The label filter"); with neither, the row is not drawn. The quick filters are two toggle chips:
+
+- **Due** (pages whose review is due; not under a Review Period of Never) and **Waiting** (Pending Approval or with
+  suggested edits), each with its count and hidden at 0.
+- Pressing one turns it on (pressing the other moves to it); pressing the one that is on turns it off, showing every
+  page again. There is no **All** chip and no **Mine** chip (owner 2026-12-11: "badges that say like all and mine. I
+  don't like them. I want them gone.").
+- A filter keeps the pages it names and the pages above them, as the label filter does, and the two together keep
+  only what both keep. The choice is this browser's and is not kept past the session (module state, never stored),
+  so nothing saved names Mine; a filter whose pages are gone reads as none.
 
 ## Recent
 
@@ -167,7 +178,7 @@ Recent reads the knowledgebase's own log, kept in its Durable Object (`page_acti
 Closed-vocabulary tokens: `UI Changed SidebarViewForYou`, `SidebarViewPages`, `SidebarViewRecent`; `UI Used
 ForYou<Kind><Action>` (ForYouDueVerify, ForYouApprovalReview, ForYouQuestionWrite, ForYouReadingSnooze,
 ForYouWatchingUndo, ForYou<Kind>Row for a row pressed); `UI Used RecentFilter<Everyone|People|Agents|Me>`,
-`RecentOpen`, `RecentShowMore`; `UI Used PagesFilter<All|Mine|Due|Waiting>`; `Tab Created FromForYou`.
+`RecentOpen`, `RecentShowMore`; `UI Used PagesFilter<Due|Waiting>`, and `PagesFilterAll` when the one on is turned off; `Tab Created FromForYou`.
 
 ## Offline
 

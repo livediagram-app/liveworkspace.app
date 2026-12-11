@@ -28,7 +28,7 @@ import { SidebarResizeHandle } from '@liveworkspace/workbench/components/canvas/
 import { useSlideOut } from '@/lib/ui/use-slide-out';
 import { PageTrashRailButton, PageTrashRow } from '@/components/page-trash/PageTrashRow';
 import { ForYouView } from '@/components/sidebar-views/ForYouView';
-import { PagesQuickFilters } from '@/components/sidebar-views/PagesQuickFilters';
+import { PagesQuickFilters, quickChips } from '@/components/sidebar-views/PagesQuickFilters';
 import { RecentFilters, RecentView } from '@/components/sidebar-views/RecentView';
 import {
   CountPill,
@@ -324,9 +324,26 @@ export function PageTreeSidebar({
         {view === 'pages' ? (
           <>
             {/* The Pages heading, with Filter by Label and its bar (page-surface.md "The label filter"), then the
-              quick filters (sidebar-views.md "Pages"). */}
-            <LabelFilterHeading only={labelOnly ?? tree.only} inset="px-[18px]" top="pt-3" />
-            <PagesQuickFilters quick={quick} touch={coarse} inset="px-3" />
+              quick filters (sidebar-views.md "Pages"). Under the switch, whose chosen tab already says Pages, there is
+              no heading: the quick filters lead Filter by Label's row (Work Tracker 1692). */}
+            {switching ? (
+              <LabelFilterHeading
+                only={labelOnly ?? tree.only}
+                inset="px-3"
+                top="pt-2"
+                headless
+                lead={
+                  quickChips(quick).length > 0 ? (
+                    <PagesQuickFilters quick={quick} touch={coarse} inline />
+                  ) : undefined
+                }
+              />
+            ) : (
+              <>
+                <LabelFilterHeading only={labelOnly ?? tree.only} inset="px-[18px]" top="pt-3" />
+                <PagesQuickFilters quick={quick} touch={coarse} inset="px-3" />
+              </>
+            )}
           </>
         ) : view === 'recent' ? (
           <RecentFilters touch={coarse} />
@@ -345,7 +362,7 @@ export function PageTreeSidebar({
               }
             : {})}
           data-sidebar-panel={view}
-          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${view === 'pages' ? 'px-1.5' : ''}`}
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${view === 'pages' ? `px-1.5 ${switching ? 'pt-1.5' : ''}` : ''}`}
         >
           {view === 'for-you' && views ? (
             <ForYouView forYou={views.forYou} touch={coarse} now={now} />

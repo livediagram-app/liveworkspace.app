@@ -5,8 +5,8 @@
 // of the pointer's state from the tree's store (page-tree-ui.ts), so a hover or a drag across 500 rows renders the
 // rows it leaves and enters and no others. With a mouse the row's + and ... show only while it is pointed at, holds
 // focus, has its menu open or is the current page (CSS alone, ROW_CONTROLS_HIDDEN); their hover cards and the title's
-// tooltip mount only while it is pointed at, holds focus or has its menu open. Their room is always kept, so nothing
-// shifts. On a touch screen the ... alone shows, only on the current page's row and the row whose menu is open, a
+// tooltip mount only while it is pointed at, holds focus or has its menu open. Hidden, they take no room, so the title
+// runs the row's whole width and is cut with an ellipsis only while they show (Work Tracker 1692). On a touch screen the ... alone shows, only on the current page's row and the row whose menu is open, a
 // 44 px square with no card (Add Subpage is its menu's first row), so every row keeps its title's room; a long press
 // opens any row's menu (PageTree never marks a row from a finger, so a tap re-mounts nothing under it).
 import { memo, type ReactNode } from 'react';
@@ -29,6 +29,7 @@ import {
   ROW_BUTTON,
   ROW_CONTROLS_HIDDEN,
   ROW_CONTROLS_SHOWN,
+  ROW_CONTROLS_WIDTH,
   ROW_CURRENT,
   ROW_ICON_GAP,
   ROW_ICON_SIZE,
@@ -249,10 +250,16 @@ function PageTreeRowView({
       ) : null}
       {trust && !editing && !outOfScope ? <TrustBadge mark={trust} compact /> : null}
       {people}
-      {/* The row's buttons: their room is kept whether they show or not, so a hover moves nothing. */}
+      {/* The row's buttons: hidden with a mouse, their box is empty, so the title has the room (ROW_CONTROLS_HIDDEN). */}
       <span
         data-row-controls
-        className={`${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${touch ? (touchShown ? 'w-11' : 'w-0') : 'w-[50px]'}`}
+        // A touch row's box is the ... or nothing, with no hover or focus width: the Pages sheet in a narrow window
+        // takes a mouse too, and the hidden box's 50 px on hover would cut the title for empty room.
+        className={
+          touch
+            ? `${ROW_CONTROLS_SHOWN} ${touchShown ? 'w-11' : 'w-0'}`
+            : `${current || menuOpen ? ROW_CONTROLS_SHOWN : ROW_CONTROLS_HIDDEN} ${ROW_CONTROLS_WIDTH}`
+        }
       >
         {editing || outOfScope ? null : touch ? (
           // On touch, the ... alone and plain (a finger has no hover for a card to answer), only on the current row or

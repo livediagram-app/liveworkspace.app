@@ -1,12 +1,14 @@
 'use client';
 
 // Which of the sidebar's views this session has, and the one showing (docs/specs/030-knowledgebase/sidebar-views.md
-// "The switch"): the one last chosen in this browser, else Pages. For You needs a person signed in, in the room; Recent
+// "The switch"): Pages, For You, Recent; the one last chosen in this browser, else Pages. For You needs a person signed in, in the room; Recent
 // the whole knowledgebase and its room. Offline, or a link confined to one page, keeps the tree alone.
 import { useCallback, useMemo } from 'react';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import {
+  availableViews,
+  shownView,
   sidebarViewStore,
   useSidebarViewState,
   type SidebarView,
@@ -36,15 +38,15 @@ export function useSidebarViews(): SidebarViews {
   const forYouAvailable = useForYouAvailable();
   const forYou = useForYou(forYouAvailable);
   const kept = useSidebarViewState(documentId);
-  const views = useMemo<SidebarView[]>(() => {
-    const recent = !!documentId && !offline && !outOfScope && !embedded;
-    return [
-      ...(forYouAvailable ? (['for-you'] as const) : []),
-      'pages',
-      ...(recent ? (['recent'] as const) : []),
-    ];
-  }, [documentId, offline, outOfScope, embedded, forYouAvailable]);
-  const view = kept.view && views.includes(kept.view) ? kept.view : 'pages';
+  const views = useMemo<SidebarView[]>(
+    () =>
+      availableViews({
+        forYou: forYouAvailable,
+        recent: !!documentId && !offline && !outOfScope && !embedded,
+      }),
+    [documentId, offline, outOfScope, embedded, forYouAvailable],
+  );
+  const view = shownView(kept.view, views);
   const setView = useCallback(
     (next: SidebarView) => {
       if (!documentId || next === view) return;

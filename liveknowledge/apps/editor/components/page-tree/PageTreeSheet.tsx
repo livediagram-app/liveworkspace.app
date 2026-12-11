@@ -19,7 +19,7 @@ import { PAGE_RENAME_FIELD } from './page-tree-row-styles';
 import { PagesIcon } from './page-tree-icons';
 import { PageTrashRow } from '@/components/page-trash/PageTrashRow';
 import { ForYouView } from '@/components/sidebar-views/ForYouView';
-import { PagesQuickFilters } from '@/components/sidebar-views/PagesQuickFilters';
+import { PagesQuickFilters, quickChips } from '@/components/sidebar-views/PagesQuickFilters';
 import { RecentFilters, RecentView } from '@/components/sidebar-views/RecentView';
 import {
   CountPill,
@@ -188,8 +188,26 @@ export function PageTreeSheet({
           ) : null}
           {view === 'pages' ? (
             <>
-              <LabelFilterHeading only={labelOnly ?? tree.only} touch inset="px-4" top="pt-2" />
-              <PagesQuickFilters quick={quick} touch inset="px-4" />
+              {/* Under the switch no Pages heading: the quick filters lead Filter by Label's row (Work Tracker 1692). */}
+              {switching && views ? (
+                <LabelFilterHeading
+                  only={labelOnly ?? tree.only}
+                  touch
+                  inset="px-4"
+                  top="pt-2"
+                  headless
+                  lead={
+                    quickChips(quick).length > 0 ? (
+                      <PagesQuickFilters quick={quick} touch inline />
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <>
+                  <LabelFilterHeading only={labelOnly ?? tree.only} touch inset="px-4" top="pt-2" />
+                  <PagesQuickFilters quick={quick} touch inset="px-4" />
+                </>
+              )}
             </>
           ) : view === 'recent' ? (
             <RecentFilters touch />
@@ -207,7 +225,7 @@ export function PageTreeSheet({
                   'aria-labelledby': tabIdOf(view, 'sheet'),
                 }
               : {})}
-            className="min-h-0 flex-1 overflow-y-auto"
+            className={`min-h-0 flex-1 overflow-y-auto ${view === 'pages' && switching ? 'pt-1' : ''}`}
           >
             {view === 'for-you' && views ? (
               <ForYouView forYou={views.forYou} touch now={now} onOpened={close} />

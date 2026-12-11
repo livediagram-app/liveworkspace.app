@@ -229,8 +229,9 @@ should be to the right of Add Cover under the title."
   icon stands before its title at 16 px, from the first paint (the knowledgebase's page summaries carry each page's
   icon, as they carry its parent, so a page not yet opened shows its icon too); a page with none shows its title
   alone, as today, except that beside siblings that show one (an icon, or a connected file's app mark), or under a
-  parent that shows one, it keeps the icon's place empty, so the titles line up and a subpage's title never starts
-  left of its parent's. The **breadcrumb** names
+  parent whose title stands after an icon or an icon's empty place, it keeps the icon's place empty, so the titles
+  line up and a subpage's title never starts left of its parent's, however deep (Work Tracker 1692: "Incident
+  Response", with no icon, stood left of its parent "Service Boundaries", itself pushed right by an empty place). The **breadcrumb** names
   each ancestor with its icon too.
 - **Add Icon** sits in the meta row, right after Add Cover (or where Add Cover would be, on a page with a cover):
   the same quiet ghost button, a smile icon and "Add Icon", with no tooltip. Like Add Cover, it shows whether the
@@ -311,8 +312,9 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
 - **It is saved at once**, as the icon is: not part of the draft. Everyone with the knowledgebase open sees it change,
   in the page, the tree's filter and the picker.
 - **The label filter.** The page tree can show only the pages carrying one or more labels:
-  - **Filter by Label** (a tag icon) stands at the right of the tree's Pages heading, where the knowledgebase has
-    labels, with a tooltip. It opens a menu of the labels (most used first), each with a tick, to add or take away;
+  - **Filter by Label** (a tag icon) stands at the right of the tree's Pages heading (under the sidebar's view switch,
+    which has no heading, at the right of the quick filters' row: sidebar-views.md "Pages"), where the knowledgebase
+    has labels, with a tooltip. It opens a menu of the labels (most used first), each with a tick, to add or take away;
     pressing a page's label pill sets the filter to that label alone.
   - While a filter is on, a bar under the heading says **Labelled** and shows each label of it as a pill with a
     remove button ("Remove the Filter <name>"), then **Clear**. The filter button shows how many labels it holds.
