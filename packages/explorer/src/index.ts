@@ -37,6 +37,7 @@ export {
 } from './dialogs/ShareDialogWithCommunity';
 export {
   explorerPath,
+  retiredAddressOf,
   sameView,
   viewFromLocation,
   DEFAULT_BASE_PATH,

@@ -41,6 +41,7 @@ import {
   holdSearchFocus,
   searchClosed,
   searchMoreFor,
+  retiredAddressOf,
   sameSpacePage,
   viewFromLocation,
   type ExplorerView,
@@ -333,6 +334,12 @@ export function ExplorerShell() {
     (href: string) => router.replace(keepFrom(href, kept), { scroll: false }),
     [router, kept],
   );
+  // An older link's address (a team's `tab=brand`) is replaced in place with the view's own, no history entry and no
+  // scroll, so the address bar names where the page now is (Work Tracker 1720).
+  const retired = retiredAddressOf(pathname, searchParams.toString());
+  useEffect(() => {
+    if (retired) replaceTo(retired);
+  }, [retired, replaceTo]);
   const itemArrival = useItemArrival({
     item: stay?.item ?? null,
     viewer,

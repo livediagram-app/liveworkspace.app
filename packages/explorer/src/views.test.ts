@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { APPS } from '@liveworkspace/index-client';
 import {
   explorerPath,
+  retiredAddressOf,
   sameView,
   teamFilesView,
   viewFromLocation,
@@ -188,6 +189,23 @@ describe('a space’s Assets tab addressed with a kind (Work Tracker 1717)', () 
     expect(read('/explorer/dashboard?tab=assets&kind=brand')).toEqual({ kind: 'gallery' });
     // A Brand link without a team is no team's.
     expect(read('/explorer/team?tab=assets&kind=brand')).toEqual({ kind: 'home' });
+  });
+
+  it('names the address an older tab=brand link is replaced with, and leaves every other address alone', () => {
+    expect(retiredAddressOf('/explorer/team', 'id=t1&tab=brand')).toBe(
+      '/explorer/team?id=t1&tab=assets&kind=brand',
+    );
+    expect(retiredAddressOf('/explorer/team/', new URLSearchParams('id=t1&tab=brand'))).toBe(
+      '/explorer/team?id=t1&tab=assets&kind=brand',
+    );
+    expect(retiredAddressOf('/app/explorer/team', 'id=t1&tab=brand', '/app/explorer')).toBe(
+      '/app/explorer/team?id=t1&tab=assets&kind=brand',
+    );
+    expect(retiredAddressOf('/explorer/team', 'id=t1&tab=assets&kind=brand')).toBeNull();
+    expect(retiredAddressOf('/explorer/team', 'id=t1&tab=people')).toBeNull();
+    expect(retiredAddressOf('/explorer/team', 'tab=brand')).toBeNull();
+    expect(retiredAddressOf('/explorer/dashboard', 'tab=brand')).toBeNull();
+    expect(retiredAddressOf('/explorer/team')).toBeNull();
   });
 });
 

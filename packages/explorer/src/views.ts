@@ -251,6 +251,21 @@ export function viewFromLocation(
   }
 }
 
+/** The address an older link should be replaced with, or null when it is already the view's own: a team's
+ *  `tab=brand` (before Brand moved into the Assets folder, Work Tracker 1720) is `tab=assets&kind=brand`. A host
+ *  replaces it in place (no history entry, no scroll), so the address bar and a copied link name today's place. */
+export function retiredAddressOf(
+  pathname: string,
+  search: URLSearchParams | string = '',
+  base = DEFAULT_BASE_PATH,
+): string | null {
+  const params = typeof search === 'string' ? new URLSearchParams(search) : search;
+  if (params.get('tab') !== 'brand') return null;
+  if (withoutTrailingSlashes(pathname) !== `${withoutTrailingSlashes(base)}/team`) return null;
+  const view = viewFromLocation(pathname, params, base);
+  return view.kind === 'team' && view.tab === 'brand' ? explorerPath(view, base) : null;
+}
+
 /** The Assets kind a `kind=` names: its tab's word or its page's own name. */
 const ASSET_KIND_OF_PARAM: Record<string, 'gallery' | 'shape-libraries' | 'walkthroughs'> = {
   images: 'gallery',
