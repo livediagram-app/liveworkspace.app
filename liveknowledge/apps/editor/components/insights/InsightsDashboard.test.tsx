@@ -344,7 +344,8 @@ describe('the dashboard', () => {
     );
     const card = within(topicTile('agents'));
     expect(card.getByText('2')).toBeTruthy();
-    expect(card.getByText('connected in 30 days, 1 may write')).toBeTruthy();
+    // The CLI only reads: said beside the one that may write.
+    expect(card.getByText('connected in 30 days, 1 may write, 1 read only')).toBeTruthy();
     expect(
       within(card.getByRole('list', { name: 'Agents and context' }))
         .getAllByRole('listitem')
@@ -382,9 +383,7 @@ describe('the dashboard', () => {
     act(() => {
       aiEditingIs('suggest');
     });
-    expect(
-      within(topicTile('agents')).getByText('connected in 30 days, all read and suggest'),
-    ).toBeTruthy();
+    expect(within(topicTile('agents')).getByText('connected in 30 days, 1 read only')).toBeTruthy();
     cleanup();
     draw(overview({ agents: [] }));
     expect(within(topicTile('agents')).getByText('No agents connected yet')).toBeTruthy();
@@ -392,6 +391,18 @@ describe('the dashboard', () => {
     draw(
       overview({
         agents: [{ id: 'a', name: 'R', scopes: ['read'], readsThisWeek: 0, topPages: [] }],
+      }),
+    );
+    // A read-only token never suggests: the line says so, not "all read and suggest".
+    expect(
+      within(topicTile('agents')).getByText('connected in 30 days, all read only'),
+    ).toBeTruthy();
+    cleanup();
+    draw(
+      overview({
+        agents: [
+          { id: 'a', name: 'S', scopes: ['read', 'suggest'], readsThisWeek: 0, topPages: [] },
+        ],
       }),
     );
     expect(

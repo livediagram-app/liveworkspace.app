@@ -16,6 +16,8 @@ type DashboardFigures = {
   agents: number;
   /** Agents that may write. */
   writers: number;
+  /** Agents that only read: a read-only token, or one known only by its reads (no scopes). */
+  readers: number;
   questions: number;
   /** Every ask of the open questions. */
   asks: number;
@@ -45,6 +47,7 @@ export function dashboardFigures(overview: KnowledgeOverviewResponse): Dashboard
     readsWeek: { people, agents, total: people + agents },
     agents: overview.agents.length,
     writers: overview.agents.filter((agent) => agent.scopes?.includes('write')).length,
+    readers: overview.agents.filter((agent) => !agent.scopes?.includes('suggest')).length,
     questions: overview.questions.length,
     asks: overview.questions.reduce((sum, question) => sum + question.asked, 0),
     conflicts: overview.conflicts.length,
@@ -62,6 +65,19 @@ export function dashboardFigures(overview: KnowledgeOverviewResponse): Dashboard
 }
 
 const count = (n: number) => n.toLocaleString('en');
+
+/** The Connected Agents tile's line: how many may write and how many only read, so "all read and suggest" is said
+ *  only when every agent does. */
+export function agentsLine(
+  figures: Pick<DashboardFigures, 'agents' | 'writers' | 'readers'>,
+): string {
+  const { agents, writers, readers } = figures;
+  if (agents === 0) return 'No agents connected yet';
+  const parts: string[] = [];
+  if (writers > 0) parts.push(`${count(writers)} may write`);
+  if (readers > 0) parts.push(readers === agents ? 'all read only' : `${count(readers)} read only`);
+  return `connected in 30 days, ${parts.length > 0 ? parts.join(', ') : 'all read and suggest'}`;
+}
 
 /** The sparkline's one spoken label. */
 export function readsSparkLabel(days: readonly KnowledgeReadsDay[]): string {

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { KnowledgeConflict, KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
 import {
+  agentsLine,
   attentionItems,
   dashboardFigures,
   readersText,
@@ -142,5 +143,45 @@ describe('words', () => {
     expect(readsSparkLabel([{ day: 'd', people: 3, agents: 1 }])).toBe(
       'Reads by day over the last 1 days: 3 by people, 1 by agents.',
     );
+  });
+});
+
+describe('agentsLine', () => {
+  it('says "all read and suggest" only when every agent suggests, and counts the read-only ones', () => {
+    expect(agentsLine({ agents: 0, writers: 0, readers: 0 })).toBe('No agents connected yet');
+    expect(agentsLine({ agents: 2, writers: 0, readers: 0 })).toBe(
+      'connected in 30 days, all read and suggest',
+    );
+    expect(agentsLine({ agents: 2, writers: 0, readers: 2 })).toBe(
+      'connected in 30 days, all read only',
+    );
+    expect(agentsLine({ agents: 3, writers: 0, readers: 1 })).toBe(
+      'connected in 30 days, 1 read only',
+    );
+    expect(agentsLine({ agents: 3, writers: 2, readers: 1 })).toBe(
+      'connected in 30 days, 2 may write, 1 read only',
+    );
+    expect(agentsLine({ agents: 2, writers: 2, readers: 0 })).toBe(
+      'connected in 30 days, 2 may write',
+    );
+  });
+
+  it('counts an agent with no scopes, known only by its reads, as reading only', () => {
+    const agents = [
+      { id: 'a', name: 'CLI', readsThisWeek: 1, topPages: [] },
+      { id: 'b', name: 'T', scopes: ['read' as const], readsThisWeek: 0, topPages: [] },
+      {
+        id: 'c',
+        name: 'S',
+        scopes: ['read' as const, 'suggest' as const],
+        readsThisWeek: 0,
+        topPages: [],
+      },
+    ];
+    expect(dashboardFigures({ ...base, agents })).toMatchObject({
+      agents: 3,
+      writers: 0,
+      readers: 2,
+    });
   });
 });

@@ -359,7 +359,9 @@ the one read:
 - **Reading:** reads this week as its figure, by people and by agents apart, and the 14-day sparkline; then the 3
   pages read most this week, each with its reads, and how many pages are asked to be read when any are.
 - **Connected Agents:** how many agents connected in 30 days as its figure, how many may write (an Editor's full connection,
-  while AI Editing is not Suggest Edits Only), and the bar of who reads
+  while AI Editing is not Suggest Edits Only) and how many only read (a read-only token, or an agent known only by
+  its reads): "2 may write, 1 read only", "all read only", and "all read and suggest" only when every agent
+  suggests; and the bar of who reads
   most; then Always in Context's budget ("4,410 of 8,000 tokens in context").
 
 ### A topic's page

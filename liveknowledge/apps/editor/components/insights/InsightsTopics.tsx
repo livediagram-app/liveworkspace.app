@@ -9,6 +9,7 @@ import { HEALTH_TONE } from '@/components/knowledge/PageHealthScore';
 import { HoverCard } from '@liveknowledge/ui';
 import { HealthChip } from '@/components/knowledge/HealthChip';
 import {
+  agentsLine,
   dashboardFigures,
   readsSparkLabel,
   type AttentionFilter,
@@ -269,15 +270,7 @@ export function InsightsTopics({
         label={label('agents')}
         icon={ICON.agents}
         figure={count(figures.agents)}
-        line={
-          figures.agents === 0
-            ? 'No agents connected yet'
-            : `connected in 30 days, ${
-                figures.writers === 0
-                  ? 'all read and suggest'
-                  : `${count(figures.writers)} may write`
-              }`
-        }
+        line={agentsLine(figures)}
         spoken={`${agentsWords}.`}
         onOpen={() => onOpen('agents')}
       >
