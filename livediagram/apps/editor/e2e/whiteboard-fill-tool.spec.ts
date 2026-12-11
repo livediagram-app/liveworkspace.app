@@ -170,7 +170,10 @@ test.describe('on a phone', () => {
     // which leaves the loop past the screen's edge. Fit brings the whole board in, as a person would.
     const loop = page.locator('[data-element-id="loop"]').first();
     await page.getByRole('button', { name: 'Fit to screen', exact: true }).tap();
-    await expect(loop).toBeInViewport({ ratio: 1 });
+    // Fit on a phone keeps a slim side margin (canvas-and-palette.md "Fit-to-screen", fitSidePadding), so its zoom
+    // is a fraction like 350/720 and the browser's intersection of the scaled loop comes back a hair under 1
+    // (0.9999998) though the loop sits well inside the screen: all but rounding noise in view.
+    await expect(loop).toBeInViewport({ ratio: 0.99 });
     await settledBox(loop);
     await fillButton(page).tap();
     await expect(fillButton(page)).toHaveAttribute('aria-pressed', 'true');
