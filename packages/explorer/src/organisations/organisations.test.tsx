@@ -219,6 +219,50 @@ describe("an organisation's page", () => {
     expect(within(own).getByRole('button', { name: 'Open' })).toBeTruthy();
   });
 
+  it("lets a team's admin ask for their team to move in, and an admin of both move it at once", async () => {
+    const withOther = (role: 'admin' | 'member', added: boolean) =>
+      fakeHost(role, {
+        myTeams: vi.fn(async () => ({
+          teams: [
+            {
+              id: 't1',
+              name: 'Design',
+              memberCount: 2,
+              organisationId: ORG,
+              organisation: 'Northwind',
+            },
+            {
+              id: 't9',
+              name: 'Sales',
+              memberCount: 1,
+              organisationId: 'org_south',
+              organisation: 'Southwind',
+            },
+          ],
+          invitations: [],
+          organisations: [
+            { id: ORG, name: 'Northwind', role },
+            { id: 'org_south', name: 'Southwind', role: 'admin' as const },
+          ],
+        })),
+        requestForOrganisation: vi.fn(async () => ({ ok: true as const, value: { added } })),
+      });
+    const member = withOther('member', false);
+    page({ kind: 'organisation', id: ORG }, member);
+    const pane = await waitFor(() => {
+      const found = document.querySelector('[data-organisation-page]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    fireEvent.click(await within(pane).findByRole('button', { name: 'Add a Team' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a Team' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add Team' }));
+    await waitFor(() =>
+      expect(member.requestForOrganisation).toHaveBeenCalledWith(ORG, 'add_team', 't9'),
+    );
+    expect(await screen.findByText(/Asked for Sales to join Northwind/)).toBeTruthy();
+  });
+
   it('lands a member who follows a People link on Teams', async () => {
     page({ kind: 'organisation', id: ORG, tab: 'people' }, fakeHost('member'));
     expect(await screen.findByRole('tab', { name: /Teams/, selected: true })).toBeTruthy();

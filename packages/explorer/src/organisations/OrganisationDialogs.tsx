@@ -1,8 +1,8 @@
 'use client';
 
 // An organisation's page's dialogs (one-explorer.md "An organisation's page"): Invite People (to one of its teams),
-// Rename Organisation, Add a Team (a team you run elsewhere moves in) and Merge Another In (an organisation you also
-// run is absorbed: its teams, admins and billing). Each says a refusal under its fields and stays open.
+// Rename Organisation, Add a Team (a team you run elsewhere moves in) and Merge Into This Organisation (an organisation
+// you also run is absorbed: its teams, admins and billing). Each says a refusal under its fields and stays open.
 
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { billingErrorMessage, proOn, useBilling } from '@liveworkspace/subscription-ui';
@@ -253,14 +253,20 @@ export function AddTeamDialog({
   const [error, setError] = useState<string | null>(null);
   const field = useId();
   const add = async () => {
-    if (!host?.addTeamToOrganisation) return;
+    if (!host?.requestForOrganisation) return;
     setBusy(true);
     setError(null);
-    const result = await host.addTeamToOrganisation(organisation.id, teamId);
+    // An admin of both moves it at once; a team's admin who doesn't run the organisation asks its admins.
+    const result = await host.requestForOrganisation(organisation.id, 'add_team', teamId);
     setBusy(false);
     if (!result.ok) return setError(teamErrorMessage(result.error));
     const name = choices.find((t) => t.id === teamId)?.name ?? 'The team';
-    toast.show(`${name} is in ${organisation.name} now.`, { tone: 'success' });
+    toast.show(
+      result.value.added
+        ? `${name} is in ${organisation.name} now.`
+        : `Asked for ${name} to join ${organisation.name}. Its admins will answer.`,
+      { tone: 'success' },
+    );
     onDone();
     onClose();
   };
@@ -268,7 +274,7 @@ export function AddTeamDialog({
     <FormDialog
       art={moveToFolderHeroArt}
       title="Add a Team"
-      subtitle="A team you run elsewhere moves in, with its people and work."
+      subtitle="A team you run elsewhere moves in, with its people and work. If you don't run this organisation, its admins are asked."
       submit={busy ? 'Adding…' : 'Add Team'}
       busy={busy}
       disabled={!teamId}
@@ -348,7 +354,7 @@ export function MergeDialog({
   return (
     <FormDialog
       art={teamHeroArt}
-      title="Merge Another In"
+      title="Merge Into This Organisation"
       subtitle={`Its teams, admins and billing move into ${organisation.name}, and it closes.`}
       submit={busy ? 'Merging…' : 'Merge'}
       busy={busy}

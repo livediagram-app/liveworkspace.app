@@ -1670,9 +1670,11 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
 - **Header**: the organisation's initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an
   address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation** and
-  **Merge Into This Organisation** (another organisation they run).
+  **Merge Into This Organisation** (another organisation they run). A member who runs a team elsewhere has **Add a
+  Team** there instead, which asks the organisation's admins.
 - **Tabs**, for admins: **Teams**, **People**, **Billing** (with Pro on), **Join Requests** (with the count waiting)
-  and **Audit Log**. A member sees **Teams** alone, as the directory.
+  and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
+  someone asks to join their team.
 - **Teams**: **Find a team**; with Pro on, "Pro for" **All teams** / **Chosen teams**; then a table: Team, Members,
   Admins, You (Admin, Member or "Not in it"), Pro (a switch while Chosen teams, "Pays itself" for a team on its own
   subscription), and **Open** (a team you are in) or **Enter** (one you are not), with a ⋯ menu for Rename and Delete
@@ -1685,11 +1687,12 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
 - **Billing**: the organisation's subscription ([subscription.md](../019-subscription/subscription.md#organisations)):
   its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), and the seats and
   cost of each covered team and in total.
-- **Join Requests**: each open request (who, which team, asking to join it or to move it in, when) with **Accept**
-  and **Refuse**.
+- **Join Requests**: each open request (who, which team, asking to join it or to move it in) with **Accept** and
+  **Refuse**; the person who asked sees theirs as Waiting. A team's admin sees the requests to join their team.
 - **Audit Log**: the organisation's log ([team-audit-log.md](./team-audit-log.md)).
 
-On a phone the tabs scroll sideways and the Teams table becomes a list of rows with the same actions.
+On a phone the tabs scroll sideways, and the tables drop their quieter columns (Members, Admins, a person's teams) and
+scroll sideways for the rest, every action kept.
 
 **Entering a team.** A team its organisation's admin is not in opens as its own page with, under the header, a sky
 banner: "You're here as a <organisation> admin. You can do anything a team admin can, but you aren't a member, so

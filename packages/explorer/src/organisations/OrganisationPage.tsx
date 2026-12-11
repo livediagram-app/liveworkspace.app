@@ -262,12 +262,23 @@ function OrganisationView({
                   run: () => setAsking({ kind: 'add-team' }),
                 },
                 {
-                  label: 'Merge Another In',
+                  label: 'Merge Into This Organisation',
                   icon: <OrganisationIcon />,
                   run: () => setAsking({ kind: 'merge' }),
                 },
               ]}
             />
+          </div>
+        ) : teams.teams.some((t) => !page.teams.some((own) => own.id === t.id)) ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              className={`${SECONDARY_BUTTON} max-sm:flex-1`}
+              onClick={() => setAsking({ kind: 'add-team' })}
+            >
+              <PlusIcon />
+              Add a Team
+            </button>
           </div>
         ) : null}
       </header>
@@ -692,7 +703,7 @@ function TeamAction({
   if (team.requested)
     return (
       <button type="button" className={SECONDARY_BUTTON} disabled>
-        Asked
+        Requested
       </button>
     );
   return (
