@@ -97,6 +97,26 @@ describe('TourTrigger', () => {
     expect(alert.textContent).toContain('This tour won’t play right now');
   });
 
+  // Work Tracker 1690: the tour's words as captions, off until the viewer turns them on.
+  it('gives the video an English captions track made from the tour’s transcript', async () => {
+    const made: Blob[] = [];
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      made.push(blob);
+      return 'blob:captions';
+    });
+    URL.revokeObjectURL = vi.fn();
+    await openTour();
+    await vi.waitFor(() => expect(document.querySelector('video track')).not.toBeNull());
+    const track = document.querySelector('video track')!;
+    expect(track.getAttribute('kind')).toBe('captions');
+    expect(track.getAttribute('srclang')).toBe('en');
+    expect(track.getAttribute('src')).toBe('blob:captions');
+    expect(track.hasAttribute('default')).toBe(false);
+    const vtt = await made[0]!.text();
+    expect(vtt.startsWith('WEBVTT')).toBe(true);
+    expect(vtt).toContain('Templates');
+  });
+
   it('closes, pausing the video, and gives focus back to the card', async () => {
     const button = await openTour();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));

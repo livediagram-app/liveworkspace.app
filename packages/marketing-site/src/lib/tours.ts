@@ -21,6 +21,8 @@ export type Tour = {
   file: string;
   /** Its length in seconds. */
   seconds: number;
+  /** The day the cut went up (an ISO date), the `uploadDate` its structured data gives. */
+  published: string;
   chapters: readonly TourChapter[];
 };
 
@@ -30,6 +32,7 @@ const ch = (...steps: [string, number][]): TourChapter[] =>
 export const TOURS: Record<TourSite, Tour> = {
   livediagram: {
     file: 'livediagram-intro-5.mp4',
+    published: '2026-12-08',
     seconds: 154.8,
     chapters: ch(
       ['Templates', 5.6],
@@ -46,6 +49,7 @@ export const TOURS: Record<TourSite, Tour> = {
   },
   liveplanner: {
     file: 'liveplanner-intro-1.mp4',
+    published: '2026-12-08',
     seconds: 135.9,
     chapters: ch(
       ['Templates', 5.6],
@@ -61,6 +65,7 @@ export const TOURS: Record<TourSite, Tour> = {
   },
   livedocuments: {
     file: 'livedocuments-intro-2.mp4',
+    published: '2026-12-09',
     seconds: 130.4,
     chapters: ch(
       ['Templates', 5.6],
@@ -76,6 +81,7 @@ export const TOURS: Record<TourSite, Tour> = {
   },
   livedesign: {
     file: 'livedesign-intro-1.mp4',
+    published: '2026-12-09',
     seconds: 90.5,
     chapters: ch(
       ['Templates', 5.6],
@@ -88,6 +94,7 @@ export const TOURS: Record<TourSite, Tour> = {
   },
   livehuddle: {
     file: 'livehuddle-intro-2.mp4',
+    published: '2026-12-09',
     seconds: 132.9,
     chapters: ch(
       ['Spaces', 5.6],
@@ -104,6 +111,7 @@ export const TOURS: Record<TourSite, Tour> = {
   },
   liveknowledge: {
     file: 'liveknowledge-intro-1.mp4',
+    published: '2026-12-08',
     seconds: 105.7,
     chapters: ch(
       ['Templates', 5.6],
@@ -117,6 +125,7 @@ export const TOURS: Record<TourSite, Tour> = {
   },
   liveworkspace: {
     file: 'liveworkspace-intro-2.mp4',
+    published: '2026-12-11',
     seconds: 293.3,
     chapters: ch(
       ['livediagram', 7.0],

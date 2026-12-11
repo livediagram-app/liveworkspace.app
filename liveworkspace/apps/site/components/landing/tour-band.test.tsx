@@ -20,4 +20,23 @@ describe('the tour on the front door', () => {
     expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(14);
     expect(html).toMatch(/<img [^>]*src="\/tour-poster\.webp"[^>]*loading="lazy"/);
   });
+
+  // Work Tracker 1688: the band follows the theme, the light poster in light and the dark one in dark.
+  it('follows the theme, with a light poster for the light theme', () => {
+    const html = renderToStaticMarkup(<TourBand />);
+    expect(html).toMatch(/id="tour"[^>]*class="[^"]*bg-slate-50 [^"]*dark:bg-slate-950/);
+    expect(html).toMatch(/<img [^>]*src="\/tour-poster-light\.webp"[^>]*class="[^"]*dark:hidden/);
+    expect(html).toMatch(/<img [^>]*src="\/tour-poster\.webp"[^>]*class="[^"]*hidden dark:block/);
+  });
+
+  // Work Tracker 1690: the tour in words, in the page, with its structured data.
+  it('holds the tour in words, closed, and its VideoObject', () => {
+    const html = renderToStaticMarkup(<TourBand />);
+    expect(html).toMatch(/<details[^>]*>.*Read the tour: what the 4:53 video shows/s);
+    expect(html).not.toMatch(/<details[^>]* open/);
+    expect(html).toContain('Work flows between them');
+    expect(html).toContain('[Music: &quot;Adventure Epic&quot; by atlasaudio]');
+    expect(html).toContain('application/ld+json');
+    expect(html).toMatch(/application\/ld\+json[^>]*>[^<]*"VideoObject"/);
+  });
 });

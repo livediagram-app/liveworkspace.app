@@ -3,13 +3,15 @@
 import { VideoDialog } from '@liveworkspace/ui';
 import { tourHeroArt } from '@liveworkspace/ui/dialog-hero-art/tour';
 import { useEffect, useRef, useState } from 'react';
+import type { TranscriptFile } from '../../lib/tour-cues';
 import { tourVideoUrl } from '../../lib/tour-url';
 import { useTourTelemetry } from './tour-telemetry';
 import { chapterAt, TOURS, tourLength, type TourSite } from '../../lib/tours';
 
 // The tour player (liveworkspace/docs/specs/006-media/tours.md "The player"): the shared video dialog under the Tour
 // art, the chapters under the video, a spinner while it loads and a way back when it cannot play. Where it stopped is
-// kept for the visit only, so opening it again carries on.
+// kept for the visit only, so opening it again carries on. Its captions (English, off until the viewer turns them on
+// in the video's own controls) are the tour's transcript as WebVTT, read from the composition that rendered it.
 const resumeAt = new Map<TourSite, number>();
 
 // How long the first frame may take before the spinner shows, so a quick start never flashes one.
@@ -36,6 +38,7 @@ export default function TourDialog({
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(-1);
   const [src] = useState(() => tourVideoUrl(site, window.location.host));
+  const captions = useCaptions(site);
 
   useEffect(() => {
     if (!loading) return;
@@ -107,6 +110,9 @@ export default function TourDialog({
       videoRef={video}
       videoProps={{
         preload: 'metadata',
+        children: captions ? (
+          <track kind="captions" src={captions} srcLang="en" label="English" />
+        ) : null,
         onLoadedMetadata: (e) => {
           const at = startAt ?? resumeAt.get(site);
           if (at) e.currentTarget.currentTime = at;
@@ -177,4 +183,38 @@ export default function TourDialog({
       }
     />
   );
+}
+
+/** This tour's transcript's own chunk, loaded with the player: only the one tour's words. */
+const TRANSCRIPTS: Record<TourSite, () => Promise<{ default: unknown }>> = {
+  livediagram: () => import('../../lib/tour-transcripts/livediagram-intro-5.json'),
+  liveplanner: () => import('../../lib/tour-transcripts/liveplanner-intro-1.json'),
+  livedocuments: () => import('../../lib/tour-transcripts/livedocuments-intro-2.json'),
+  livedesign: () => import('../../lib/tour-transcripts/livedesign-intro-1.json'),
+  livehuddle: () => import('../../lib/tour-transcripts/livehuddle-intro-2.json'),
+  liveknowledge: () => import('../../lib/tour-transcripts/liveknowledge-intro-1.json'),
+  liveworkspace: () => import('../../lib/tour-transcripts/liveworkspace-intro-2.json'),
+};
+
+/** The tour's captions as a WebVTT file's address (an object URL, let go as the player closes); null until made. */
+function useCaptions(site: TourSite): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let made: string | null = null;
+    let live = true;
+    void Promise.all([TRANSCRIPTS[site](), import('../../lib/tour-vtt')])
+      .then(([transcript, { toWebVtt }]) => {
+        if (!live) return;
+        made = URL.createObjectURL(
+          new Blob([toWebVtt(transcript.default as TranscriptFile)], { type: 'text/vtt' }),
+        );
+        setUrl(made);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [site]);
+  return url;
 }

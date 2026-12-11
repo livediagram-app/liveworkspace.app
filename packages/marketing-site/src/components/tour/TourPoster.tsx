@@ -4,6 +4,8 @@ import { TOURS, tourLength, type TourSite } from '../../lib/tours';
 // A tour's poster (liveworkspace/docs/specs/006-media/tours.md "The tour card"): the site's still from its best step
 // (`/tour-poster.webp`, in each site's public folder), a round play disc in the middle and the length in a chip at its
 // corner. Its 16:9 box is reserved, so nothing moves as it paints. Decorative: the button round it carries the name.
+// A card on a light ground can add a light poster (`light`, the tour's own app window from the same frame): it shows
+// in the light theme and the usual one in dark, switching with the theme, and only the one showing loads.
 
 /** The play triangle, its box centred in the disc and sized by the disc's font size (`discClassName` sets both, a
  *  whole pixel each, with an even margin either side), so the optical audit finds its ink on the disc's centre. */
@@ -19,6 +21,7 @@ export function TourPoster({
   fill = false,
   discClassName = 'size-12 text-[20px]',
   showLength = true,
+  light,
 }: {
   site: TourSite;
   className?: string;
@@ -28,12 +31,26 @@ export function TourPoster({
   discClassName?: string;
   /** The length chip; a thumbnail too small for it leaves it to the card's own words. */
   showLength?: boolean;
+  /** A light poster for the light theme (`/tour-poster-light.webp`), the usual one kept for dark. */
+  light?: string;
 }) {
+  const img = 'absolute inset-0 h-full w-full object-cover';
   return (
     <span
       aria-hidden
-      className={`relative block overflow-hidden bg-slate-900 ${fill ? 'h-full w-full' : 'aspect-video'} ${className}`}
+      className={`relative block overflow-hidden ${light ? 'bg-slate-200 dark:bg-slate-900' : 'bg-slate-900'} ${fill ? 'h-full w-full' : 'aspect-video'} ${className}`}
     >
+      {light ? (
+        <img
+          src={light}
+          alt=""
+          width={960}
+          height={540}
+          loading="lazy"
+          decoding="async"
+          className={`${img} dark:hidden`}
+        />
+      ) : null}
       <img
         src="/tour-poster.webp"
         alt=""
@@ -41,10 +58,10 @@ export function TourPoster({
         height={540}
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
+        className={light ? `${img} hidden dark:block` : img}
       />
       <GlyphDisc
-        className={`${discClassName} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/95 text-slate-900 shadow-[0_8px_22px_rgb(0_0_0/0.35)] transition-colors duration-micro ease-out group-hover:bg-white motion-reduce:transition-none`}
+        className={`${discClassName} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${light ? 'bg-slate-900/90 text-white group-hover:bg-slate-900 dark:bg-white/95 dark:text-slate-900 dark:group-hover:bg-white' : 'bg-white/95 text-slate-900 group-hover:bg-white'} shadow-[0_8px_22px_rgb(0_0_0/0.35)] transition-colors duration-micro ease-out motion-reduce:transition-none`}
       >
         {PLAY}
       </GlyphDisc>
