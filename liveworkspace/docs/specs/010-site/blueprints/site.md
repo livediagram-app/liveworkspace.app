@@ -374,6 +374,25 @@ Measured with each build's own export: 391,192 to 384,884 bytes (382.0 to 375.9 
 unchanged. `panes-lazy-load.test.ts` keeps all three out of a static import anywhere in the package, and
 `app/first-load-lazy.test.ts` keeps the chips' import dynamic. The budget stays at 382 KiB.
 
+**A space's tab switch holds still (2026-12-11, Work Tracker 1719).** Measured in Chromium with a layout-shift
+observer and per-frame positions of the head and tab row before the fix: a team's Files and Trash are drawn by
+`ItemsPane` and its other tabs by `Pane`, so each switch between them drew the team's page anew and showed its loading
+skeleton in place of its header and tabs while the team was read again; from a page scrolled down, a short tab (Files,
+an Assets kind, the Audit Log while its code landed with no fallback) left the page shorter than the scroll position,
+so the head jumped by as much as the page had been scrolled, and Next's `router.push` scrolled a page whose top was out
+of view back to it; the scrollbar came and went with the page's height (11 px at 1280 px with classic scrollbars); the
+Files count landing pushed the tabs after it 27 px; and the Dashboard's Most Used Images skeleton stood 178 px taller
+than an empty Gallery's card, moving the cards under it on every return. The fixes: `team-details.ts` keeps each team's
+last read for the page's life and draws it while reading again; `space-tabs/steady.ts` (`useSteadyTabSwitch`, in the
+Explorer's first load, under 1 KiB) holds the pane at the height the scroll position needs from the frame the new tab
+is drawn and puts the scroll back before paint, and the site pushes a move between one space's tabs with
+`scroll: false` (`sameSpacePage`); `explorer.css` gives every Explorer page `scrollbar-gutter: stable`; `SpaceTabs`
+keeps an unknown count's badge room (`data-count-room`); `useDashGallery` keeps its last read; the Audit Log's
+`Suspense` has a skeleton. The open tab's panel is keyed by the tab and fades in (`animate-fade-in`, 150 ms,
+`motion-safe:` only). After the fix the same walk over every tab of My Work and a team, at 1280 x 720 and a 390 px phone,
+scrolled and not, light and dark, kept the head and row at the same pixel in every frame, with no layout shift outside
+the Assets folder's own unfolding (which slides the tabs after it over 200 ms, as Work Tracker 1717 designed).
+
 **A space's tabs replace its Library rows (2026-12-02).** Every space's page carries Files, Assets and Trash tabs
 (`packages/explorer/src/explorer/space-tabs/`), and the sidebar's Library rows (`sidebar/SpaceLibraryRows.tsx`,
 `useDragHoverOpen.ts`) are gone. The page's head and tab bar, with the Trash tab's drop target, are their own chunk

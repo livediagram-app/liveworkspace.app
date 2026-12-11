@@ -13,7 +13,7 @@ Scope, by file:
 | `liveworkspace/apps/accounts/src/teams/manage.ts`                            | `deleteTeamRows` takes the team's kit                                                              |
 | `liveworkspace/apps/accounts/src/account-api/bearer-door.ts`, `signed-in.ts` | the routes on both doors                                                                           |
 | `packages/settings-ui/src/brand-kit/`                                        | `BrandKitEditor`, `useBrandKitDraft`, `fitLogo`, `BrandKitPanel` (Settings › Brand Kit)            |
-| `packages/explorer/src/teams/page/TeamBrandTab.tsx`                          | The team page's Brand tab                                                                          |
+| `packages/explorer/src/teams/page/TeamBrandTab.tsx`                          | The team page's Brand, a kind of its Assets folder                                                 |
 
 ## Domain and naming
 
