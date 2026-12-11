@@ -16,6 +16,7 @@ import {
   layOutPages,
   pagesOf,
   withNotesSettled,
+  zoneAnchorOf,
   zoneCanvasRect,
   zoneMemberIds,
   type ArticleFlow,
@@ -292,7 +293,11 @@ export function lowerPageView(real: Tab, lens: Tab, mapped: Tab): Tab {
       const was = realById.get(el.id);
       if (lensById.get(el.id) === el) return was ?? el;
       const moved = m.moved.get(el.id);
-      if (!moved) return el;
+      if (!moved) {
+        // Added, or brought in from outside, onto a zone drawn narrow: back through that zone's inverse transform.
+        const into = was && sameAnchor(was, el) ? undefined : lensZoneOf(el, mapped, m, zoneTo);
+        return into ? transformed(el, into, true) : el;
+      }
       // A margin note stands where the writing puts it: never moved by a change made here.
       const back =
         moved.zone === null
@@ -324,6 +329,40 @@ function zonesNowOf(mapped: Tab, m: LensMeta): Map<string, Transform> {
     if (now) out.set(b.id, { ...z.t, to: now });
   }
   return out;
+}
+
+/** The transform of the zone the lens drew (where it stands after the change) holding an element's anchor, if any. */
+function lensZoneOf(
+  el: Element,
+  mapped: Tab,
+  m: LensMeta,
+  zoneTo: ReadonlyMap<string, Transform>,
+): Transform | undefined {
+  if (m.zones.size === 0) return undefined;
+  const p = zoneAnchorOf(el, mapped.elements);
+  for (const [id, z] of m.zones) {
+    const rect = zoneCanvasRect(m.laidLens, z.lens);
+    if (
+      rect &&
+      p.x >= rect.x &&
+      p.x <= rect.x + rect.width &&
+      p.y >= rect.y &&
+      p.y <= rect.y + rect.height
+    )
+      return zoneTo.get(id) ?? z.t;
+  }
+  return undefined;
+}
+
+/** Whether an element stands where it stood: its anchor is unmoved (a box's corner, an arrow's free ends). */
+function sameAnchor(a: Element, b: Element): boolean {
+  if (isBoxed(a) && isBoxed(b)) return nearlyEqual(a.x, b.x) && nearlyEqual(a.y, b.y);
+  return (
+    nearlyEqual(
+      (a as { from?: unknown; to?: unknown }).from,
+      (b as { from?: unknown; to?: unknown }).from,
+    ) && nearlyEqual((a as { to?: unknown }).to, (b as { to?: unknown }).to)
+  );
 }
 
 const sameSide = (a: number, b: number): boolean => Math.abs(a - b) < 1;

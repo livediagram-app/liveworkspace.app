@@ -737,7 +737,10 @@ the lens is there.
 lift view, map, lower view, lower edit): the page keeps its stored `fit`; each zone keeps its stored `at`, and its
 width and height unless the change resized it (then the new size over the zone's scale); each element the lens
 moved goes back through the inverse transform, the stored element itself when it comes back unchanged; margin notes
-the same. Writing typed through it lowers as it is (the edit lens then sends it to the draft). When nothing but
+the same. An element the lens did not move that lands in a zone through it (a tile pressed or dropped into a drawing
+on a page drawn narrow, or a loose element dragged in) goes back through that zone's inverse transform too, so it
+stands in the stored zone where it was put in the drawn one (browser sweep 2026-12-11: a Timeline dropped into a
+drawing with Page Info open stood 105 px left of the press, poking out of its zone). Writing typed through it lowers as it is (the edit lens then sends it to the draft). When nothing but
 layout changed, the real tab itself comes back, and `lowerTabs` returns the real array, so a narrow layout can never
 start a commit and render loop.
 
