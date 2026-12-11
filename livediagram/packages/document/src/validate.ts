@@ -357,6 +357,12 @@ const IMAGE_FIELD_CHECKS: readonly FieldCheck[] = [
   },
   // Image search credit (docs/specs/009-elements/image-search.md).
   { field: 'credit', valid: isImageCredit, rule: 'an image credit' },
+  // The picture a cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  {
+    field: 'originalImageId',
+    valid: (v) => typeof v === 'string' && v.length > 0,
+    rule: 'a picture id',
+  },
 ];
 
 function imageIssue(el: Record<string, unknown>): ElementValidationIssue | null {

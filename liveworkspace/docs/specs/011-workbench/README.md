@@ -21,6 +21,9 @@ Follow the references below only as needed; never upfront.
   placing path for the hover and the press, drawn by the canvas, the settle on a sweep
 - ./peer-activity.md - when working on what a person sees of the others in any editor: a peer's edit revealed
   where it lands, cursors that glide and rest, the presence stack's join pulse and leave, the one presence code
+- ./remove-background.md - when working on Remove Background in any editor with pictures: a picture's cut-out
+  (transparent PNG) made in the browser by a flat-colour key or the IS-Net model in a Web Worker, swapped in with Undo
+  and Restore Original (`originalImageId`), the model's licence and its lazy, cached download, what each editor binds
 - ./smooth-zoom.md - when working on how any editor's canvas zooms on a mouse wheel's notch, a zoom button or a
   zoom key: the eased step, the anchored point, retargeting, the pinches that don't ease, Reduce Motion
 - ./blueprints/README.md - when implementing a workbench spec: the blueprints hold the engineering detail derived from it

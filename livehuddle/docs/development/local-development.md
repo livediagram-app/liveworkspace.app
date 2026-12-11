@@ -138,6 +138,20 @@ Without these set: nobody can sign in, and there are no guests either, because a
 
 The Explorer, sharing, access, the Trash and the Timeline are liveworkspace's index ([One Explorer](../../../liveworkspace/docs/specs/004-index/one-explorer.md)). Run it from the monorepo (`corepack pnpm dev:index`, port 8793; [the index](../../../liveworkspace/docs/specs/004-index/index-service.md) "Running it locally"), and give the api worker `INDEX_ORIGIN=http://127.0.0.1:8793` and `INDEX_KEY=dev-livehuddle-index-key` in `apps/api/.dev.vars` (see `apps/api/.env.example`). The router forwards `/api/index/*` there. Without it, the Explorer has nothing to list and a document cannot be opened from the server.
 
+### Remove Background's model
+
+Remove Background's model is not in the repository: it lives in liveworkspace's media bucket and the router forwards
+`/api/media/models/*` to the media Worker ([Models](../../../liveworkspace/docs/specs/006-media/models.md)). To use the
+model locally, seed the media dev Worker's local bucket once, from the monorepo root (every editor shares the one
+file):
+
+```sh
+node liveworkspace/apps/media/scripts/upload-models.mjs packages/workbench/media-models.json --local
+```
+
+Then run the media Worker (`corepack pnpm dev:workspace`, port 8792) and open the editor through the router. Without
+it, a flat background still comes off; the model's download says it couldn't. Tests never need the model.
+
 ## Running tests
 
 ```sh

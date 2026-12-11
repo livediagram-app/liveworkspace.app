@@ -10,6 +10,7 @@ import {
   imageBackingInsetPx,
   imageBackingInsetRules,
   imageBackingStyle,
+  imageHasBacking,
 } from './image-backing';
 
 describe('imageBackingInsetPx', () => {
@@ -134,5 +135,16 @@ describe('imageBackingStyle', () => {
     expect(style.bands?.boxShadow).toBe(
       'inset 0px 20px 0 0 #fff, inset 10px 0px 0 0 #fff, inset -20px 0px 0 0 #fff',
     );
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/remove-background.md and images.md "The white under a picture".
+describe('imageHasBacking', () => {
+  it('backs every picture but a cut-out', () => {
+    expect(imageHasBacking({})).toBe(true);
+    expect(imageHasBacking({ originalImageId: undefined })).toBe(true);
+    expect(imageHasBacking({ originalImageId: '' })).toBe(true);
+    expect(imageHasBacking({ originalImageId: 7 })).toBe(true);
+    expect(imageHasBacking({ originalImageId: 'orig' })).toBe(false);
   });
 });

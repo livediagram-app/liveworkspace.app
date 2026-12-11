@@ -1,4 +1,8 @@
 import { useEffect, useMemo } from 'react';
+import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
+import { apiFetchImageBlob } from '@/lib/api-client';
+import { track } from '@/lib/telemetry';
+import { addImageFileForDocument, ImageUploadError } from '@/lib/upload-image';
 import { checklistDeltaFor, pageSnapBoxes } from '@liveknowledge/document';
 import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
 import { useEditorImages } from '@/hooks/canvas/useEditorImages';
@@ -138,6 +142,23 @@ export function useEditorElements({
     sessionShareCode,
   });
 
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md "Share
+  // roles"): offered where the picker opens, so a locked image takes them and an embed does not.
+  const { removeBackground, restoreOriginal } = useRemoveBackground({
+    allowed: !!imageContext?.onOpenPicker,
+    elements: () => activeTab.elements,
+    commitPicture: (mapElements) => commit(mapElements, { picture: true }),
+    readPicture: (imageId) =>
+      apiFetchImageBlob(selfParticipant.id, imageId, {
+        documentId: documentId ?? undefined,
+        shareCode: sessionShareCode,
+      }),
+    uploadCutout: async (file) =>
+      (await addImageFileForDocument(selfParticipant.id, documentId, file)).image,
+    uploadErrorMessage: (e) => (e instanceof ImageUploadError ? e.message : null),
+    track: (event) => track('Element', 'Changed', event),
+  });
+
   // --- Element CRUD --------------------------------------------------------
 
   // Draw-to-size + polygon tooling (pendingDraw state machine +
@@ -262,6 +283,8 @@ export function useEditorElements({
     addImageFromGallery,
     applyImageToElement,
     removeImageFromElement,
+    removeBackground,
+    restoreOriginal,
     setImageAlt,
     refreshRecentImages,
     closeImagePicker,

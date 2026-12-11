@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import {
   containedPictureRect,
   imageBackingStyle,
+  imageHasBacking,
   imageCornerPx,
   imageDrawsCover,
   imageIsShaped,
@@ -143,9 +144,10 @@ function ImageElementViewImpl({
   const [pictureX, pictureY, pictureW, pictureH] = pictureRect
     ? [pictureRect.x, pictureRect.y, pictureRect.width, pictureRect.height]
     : [0, 0, boxW, boxH];
-  // A brand kit's logo has no white under it, so its transparency shows the slide (images.md "The white under a
-  // picture"): a dark-pages logo on a dark title slide is never set on a white plate.
-  const backed = !isBrandLogo(element);
+  // A cut-out has no white at all, frame or bands: the page shows through it (liveworkspace/docs/specs/011-workbench/remove-background.md). Nor has a brand
+  // kit's logo, so its transparency shows the slide (images.md "The white under a picture"): a dark-pages logo on a
+  // dark title slide is never set on a white plate.
+  const backed = imageHasBacking(element) && !isBrandLogo(element);
   const backingStyle = useMemo(
     () =>
       backed
@@ -253,9 +255,9 @@ function ImageElementViewImpl({
       className={`relative h-full w-full overflow-hidden rounded ${bodySetClass(element, 'media') ?? ''}`}
       // The frame the zoomed-out inset rules name (@liveworkspace/workbench/styles/image-backing.css).
       data-image-frame=""
-      style={{ ...radiusStyle, ...backingStyle.frame, clipPath: maskPath }}
+      style={{ ...radiusStyle, ...backingStyle?.frame, clipPath: maskPath }}
     >
-      {backingStyle.bands ? (
+      {backingStyle?.bands ? (
         // The white in the bands the picture leaves bare, on a layer with square corners: on the rounded frame the
         // shadows' inner edge would follow the radius and leave a white fillet where a band meets the picture.
         <div

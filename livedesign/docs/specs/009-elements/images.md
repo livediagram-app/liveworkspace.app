@@ -33,6 +33,9 @@ type ImageElement = {
   crop?: ImageCrop;
   mask?: ImageMask;
   greyscale?: true;
+  // The picture this one was cut out of by Remove Background (liveworkspace's
+  // 011-workbench/remove-background.md): a gallery id, or a data: URI offline.
+  originalImageId?: string;
   // Creator + licence credit of a picture picked from Image search
   // (image-search.md); absent for uploads.
   credit?: ImageCredit;
@@ -196,6 +199,16 @@ An image's alt text goes with it into the PDF: the picture is a tagged Figure wh
 
 The same `renderElementsToSvg` powers the headless drawing behind liveworkspace's previews of a design, the Explorer **preview** thumbnail and the public **live image** (`GET /api/share/:code/image.svg`): both drawn by `drawDesign` at the export door ([Design SVG snapshots](../006-design/design-snapshots.md), [Live image share link](../013-workspace/live-image-share.md)). That path embeds images too: it runs in the api Worker (no DOM, no fetch-with-auth), so instead of the browser's `apiFetchImageDataUrl` it reads each referenced id that the design [may serve](#placement-grants) from the media service (`apps/api/src/media.ts`, the same store the byte read uses); an id it may not serve keeps the placeholder, base64-encodes the bytes with the object's stored content type, and passes the `resolveImageHref` resolver to the renderer. A per-snapshot **embed budget** (`IMAGE_EMBED_BUDGET_BYTES`, 3 MB raw) bounds how much bitmap is inlined so a photo-heavy design can't produce a multi-megabyte preview; images past the budget (or missing from the service, or every one when the api has no `MEDIA_KEY`) keep the placeholder. The media service keeps the preview and asks for it again once `saved_at` has moved, so swapping an element's image (an edit, which bumps `saved_at`) redraws with the new bytes.
 
+### Remove Background
+
+The Image section of a picture's menu holds **Remove Background** after **Crop Image** and before **Remove Image**, or **Restore Original** on a
+picture already cut out ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md), shared by every editor with pictures). It makes a transparent
+cut-out of the picture in the browser, puts it in the gallery as a new picture beside the original, and swaps it in as
+one undoable picture change that remembers the original in `originalImageId`; Restore Original swaps the original
+back. It is offered wherever Change Image is (an Editor, a locked image too), never to a Participant or a Viewer, nor
+in an embed. A cut-out is drawn with no white under it, on the canvas and in every export (`imageHasBacking`), so the
+{'livediagram': 'diagram', 'livedesign': 'design', 'livehuddle': 'space', 'liveknowledge': 'page'} shows through it. Change Image and Remove Image forget the original.
+
 ## Degradation without the media service
 
 Images need liveworkspace's media service. To keep [Open source + distribution](../002-project-scope/open-source-and-business-model.md)'s no-required-SaaS rule:
@@ -219,7 +232,7 @@ CREATE TABLE image_refs (
 CREATE INDEX image_refs_image ON image_refs (image_id);
 ```
 
-- **What is a reference.** An element in the tab's top-level `elements` array with `type: 'image'` whose `imageId` is a gallery id: a string of 1 to 128 characters that is not a `data:` URI. So is a page's picture: a page in the tab's top-level `pages` array whose `background.fill` has `kind: 'image'` and a gallery `imageId` ([Pages](../007-editor/pages-mode.md) "Image backgrounds"). A placeholder (`imageId: null`) references nothing, and neither does a data URI (an [Offline Mode](../006-design/offline-mode.md) design embeds its bytes that way; it names no gallery row). Undo history and offline copies are not references.
+- **What is a reference.** An element in the tab's top-level `elements` array with `type: 'image'` whose `imageId` is a gallery id: a string of 1 to 128 characters that is not a `data:` URI. So is a page's picture: a page in the tab's top-level `pages` array whose `background.fill` has `kind: 'image'` and a gallery `imageId` ([Pages](../007-editor/pages-mode.md) "Image backgrounds"). So is an image element's `originalImageId`, the picture a cut-out was made from ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md)), so the original stays while the element can restore it. A placeholder (`imageId: null`) references nothing, and neither does a data URI (an [Offline Mode](../006-design/offline-mode.md) design embeds its bytes that way; it names no gallery row). Undo history and offline copies are not references.
 - **Keyed by tab.** Each design's SQLite holds only its own tabs, and its readers join `design_tabs`, so a tab no longer linked to the design (one being removed) counts for nothing.
 - **No foreign keys.** Not to `tabs`: a cascade would empty the index whenever a schema step rebuilds `tabs`, and an empty index reads as "nothing is referenced". Nor to the media service's images: a reference may name another owner's image or one deleted from its gallery. Without the cascade a row whose tab is gone dangles, and a dangling row is harmless because every reader joins `tabs` or `design_tabs` and so never counts it. The delete paths prune them. Every gap in the index therefore fails towards an extra reference (bytes kept), never a missing one.
 - **Maintained in the body's own batch.** Every write of `tabs.data` carries its index statements in the same batch, one transaction in the design's SQLite, so the index can't drift from the body (`apps/api/src/db/tabs.ts`, `db/image-refs.ts`):
@@ -331,7 +344,7 @@ decision are `@liveworkspace/workbench`'s `useUnusedImagePrompt`, the same in ev
 
 ## Undo
 
-Setting or clearing an image is one undoable step. Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
+Setting or clearing an image is one undoable step, and so are Remove Background and Restore Original. Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
 
 ## Agents
 

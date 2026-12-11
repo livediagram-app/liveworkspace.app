@@ -20,6 +20,12 @@ describe('previewsTargetFor', () => {
     ['/api/share/ABC123/other', null],
     ['/api/previewsx', null],
     ['/api/documents/abc/thumbnail', null],
+    // An app's in-browser model (liveworkspace/docs/specs/006-media/models.md), and nothing else of the media API.
+    ['/api/media/models/isnet-abc.onnx', '/api/media/models/isnet-abc.onnx'],
+    ['/api/media/models', null],
+    ['/api/media/modelsx/a', null],
+    ['/api/media/app/images', null],
+    ['/api/media/tours/a.mp4', null],
   ])('%s', (path, target) => {
     expect(previewsTargetFor(path)).toBe(target);
   });
@@ -51,6 +57,17 @@ describe('routeToPreviews', () => {
     expect(seen[0]!.headers.get('X-Share-Code')).toBe('CODE');
     expect(seen[0]!.headers.has('Cookie')).toBe(false);
     expect(seen[0]!.headers.get(WORKSPACE_CLIENT_IP_HEADER)).toBe('198.51.100.7');
+  });
+
+  it("forwards a model's download at its own path, on the editor's origin", async () => {
+    const { seen, doFetch } = capture();
+    const request = new Request('https://www.livedocuments.app/api/media/models/isnet-abc.onnx', {
+      headers: { Cookie: 'session=1', Range: 'bytes=0-9' },
+    });
+    await routeToPreviews(request, 'http://127.0.0.1:8792', doFetch);
+    expect(seen[0]!.url).toBe('http://127.0.0.1:8792/api/media/models/isnet-abc.onnx');
+    expect(seen[0]!.headers.has('Cookie')).toBe(false);
+    expect(seen[0]!.headers.get('Range')).toBe('bytes=0-9');
   });
 
   it('sends an old live image address to the service, query and all', async () => {

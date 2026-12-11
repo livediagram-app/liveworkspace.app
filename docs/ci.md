@@ -751,6 +751,13 @@ per Worker for its deploy's retries (below), with 15 minutes for any one command
   notice names the id, to pin in `wrangler.toml` so remote reads and the next deploy go straight to it (until then
   each deploy finds it by name again). Before 2026-11-25 the owner created each database by hand and the Worker was
   held until then.
+- **An editor's models.** An editor a model manifest names (`packages/workbench/media-models.json`'s `editors`: the
+  five editors with Remove Background) first runs
+  **Upload models** (`liveworkspace/apps/media/scripts/upload-models.mjs`, `--staging` on staging): each model it
+  names is put into the media bucket when that environment's `/api/media/models/<file>` does not already serve it,
+  taken from the other environment's route or rebuilt by its build script, its SHA-256 checked
+  ([liveworkspace/docs/specs/006-media/models.md](../liveworkspace/docs/specs/006-media/models.md)). On most deploys
+  it is one `HEAD`. When it fails, that editor does not deploy, so it never names a model its bucket lacks.
 - **A retry is safe.** Re-running a failed job deploys its whole group again, the Workers that
   succeeded included. That is harmless: `wrangler deploy` of the same commit puts up the same code and
   vars again, and `wrangler d1 migrations apply` skips the migrations already applied.
@@ -762,7 +769,8 @@ hosted vars (`apps/api/hosted-vars.json`, checked on the live deployment afterwa
 with `NEXT_PUBLIC_PRO_ENABLED=true`, over each `wrangler.toml`'s `"false"`, which a fork's deploy keeps. Secrets are not
 written by the Workers' deploys: they survive a deploy. The plan job sets only the service keys that are missing
 (below). The only credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
-account with Workers Scripts and D1 edit rights (Workers Scripts edit covers a Worker's secrets).
+account with Workers Scripts, D1 and Workers R2 Storage edit rights (Workers Scripts edit covers a Worker's secrets;
+R2 edit lets Upload models put an editor's model into the media bucket).
 
 **Service keys** ([liveworkspace/docs/specs/001-platform-scope/service-keys.md](../liveworkspace/docs/specs/001-platform-scope/service-keys.md)).
 Every Worker secret is in one manifest, `.github/scripts/service-keys-manifest.mjs`: its holders (the Workers that

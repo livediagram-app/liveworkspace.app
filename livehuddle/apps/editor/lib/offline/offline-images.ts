@@ -19,7 +19,12 @@
 // element's current reference rather than aborting the whole conversion (a
 // kept R2 id still renders while online; a kept data URI renders anywhere).
 
-import { posterPicture, type Tab } from '@livehuddle/document';
+import {
+  originalImageIds,
+  posterPicture,
+  withMappedOriginalImageId,
+  type Tab,
+} from '@livehuddle/document';
 import { apiFetchImageDataUrl } from '../api/images';
 import { uploadImageFile } from '../upload-image';
 
@@ -34,13 +39,16 @@ function elementPicture(el: Tab['elements'][number]): string | null {
   return posterPicture(el);
 }
 
-// Every picture a tab names: its image elements' and its posters'.
+// Every picture a tab names: its image elements' and its posters', and the originals of its cut-outs.
 export function tabImageIds(tab: Pick<Tab, 'elements'>): string[] {
   const ids = new Set<string>();
   for (const el of tab.elements) {
     const id = elementPicture(el);
     if (id) ids.add(id);
   }
+  // The originals cut-outs were made from (liveworkspace/docs/specs/011-workbench/remove-background.md), so an
+  // offline copy can still Restore Original and a delete offers them.
+  for (const id of originalImageIds(tab.elements)) ids.add(id);
   return [...ids];
 }
 
@@ -61,7 +69,11 @@ export function rewriteImageIds(tabs: Tab[], mapping: Map<string, string>): Tab[
       const id = elementPicture(el);
       if (!id) return el;
       const next = mapping.get(id);
-      return next && next !== id ? { ...el, imageId: next } : el;
+      // A cut-out's original travels with it.
+      return withMappedOriginalImageId(
+        next && next !== id ? { ...el, imageId: next } : el,
+        mapping,
+      );
     }),
   }));
 }

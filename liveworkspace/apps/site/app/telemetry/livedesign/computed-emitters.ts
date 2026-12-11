@@ -274,6 +274,10 @@ const MODEL_EDITS = [
 ];
 
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
+  'apps/live/app/design/[id]/editor-state/useEditorElements.ts Element·Changed': {
+    values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
+  },
   'apps/live/hooks/editor/useModelEditor.ts Element·Used': { values: [...new Set(MODEL_EDITS)] },
   // The shared Resources dialog (packages/workbench ElementResourcesDialog) types a link by its place: a web
   // address, a tab, another file of this app, or another app's file.

@@ -179,4 +179,32 @@ export const TEXT_SOURCES: readonly TextSource[] = [
     sources: ['https://raw.githubusercontent.com/feathericons/feather/v4.29.2/LICENSE'],
     sha256: '308028e93fcf84972523cdf6e616f73168546b4953895f516d01287f16fe7bee',
   },
+  {
+    file: 'onnxruntime-1.31.1-LICENSE.txt',
+    sources: ['https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/LICENSE'],
+    sha256: '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c',
+  },
+  {
+    file: 'onnxruntime-1.31.1-ThirdPartyNotices.txt',
+    sources: [
+      'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/ThirdPartyNotices.txt',
+    ],
+    sha256: '143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3',
+  },
+  {
+    // IS-Net (Dichotomous Image Segmentation): the weights of Remove Background's model.
+    file: 'dis-b6764e2-LICENSE.txt',
+    sources: [
+      'https://raw.githubusercontent.com/xuebinqin/DIS/b6764e20381f6f42a70f83fa3324181529ed1403/LICENSE.md',
+    ],
+    sha256: 'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4',
+  },
+  {
+    // rembg: the ONNX export of those weights the model is built from.
+    file: 'rembg-df5c92f-LICENSE.txt',
+    sources: [
+      'https://raw.githubusercontent.com/danielgatis/rembg/df5c92f939fffd910caddbef06173268f813bbe5/LICENSE.txt',
+    ],
+    sha256: '90a3215072968fd304669c5389f04f1274a587abdd0507d99dead0f5511f8999',
+  },
 ];

@@ -56,6 +56,8 @@ function OpenEditorContextMenu() {
     removeIconFromElement,
     imageContext,
     removeImageFromElement,
+    removeBackground,
+    restoreOriginal,
     setImageAlt,
     applyElementLink,
     commitInlineIcon,
@@ -262,6 +264,8 @@ function OpenEditorContextMenu() {
       onRemoveIcon={removeIconFromElement}
       onOpenImagePicker={(id) => imageContext?.onOpenPicker?.(id)}
       onRemoveImage={removeImageFromElement}
+      onRemoveBackground={removeBackground}
+      onRestoreOriginal={restoreOriginal}
       onSetImageAlt={setImageAlt}
       onRemoveLink={() => applyElementLink(null)}
       onSetIconPosition={commitInlineIcon}

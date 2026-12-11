@@ -1,6 +1,7 @@
 // The two image-like bodies of the export (docs/specs/020-import-export/export-fidelity.md): a bitmap as a
 // clipped <image>, and an icon element's glyph nested over its box.
 
+import { imageHasBacking } from './image-backing';
 import { techGlyphStrokeUnits } from '@liveworkspace/icons';
 import {
   DEFAULT_ICON_SIZE,
@@ -29,6 +30,7 @@ type PictureFields = {
   naturalWidth?: number;
   naturalHeight?: number;
   alt?: unknown;
+  originalImageId?: unknown;
 };
 
 // Inline a bitmap as a clipped <image>. The data URL is embedded so the SVG
@@ -100,7 +102,8 @@ export function svgImageShape(
   return (
     defs +
     `<g clip-path="url(#${clipId})"${alt ? ` data-pdf-alt="${xmlEscape(alt)}"` : ''}>` +
-    (options.backing === false
+    // The white, but under a cut-out (imageHasBacking) or where the caller leaves it out (a brand-kit logo).
+    (options.backing === false || (image && !imageHasBacking(image))
       ? ''
       : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`) +
     picture +

@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import {
   containedPictureRect,
   imageBackingStyle,
+  imageHasBacking,
   imageCornerPx,
   imageDrawsCover,
   imageIsShaped,
@@ -142,15 +143,20 @@ function ImageElementViewImpl({
   const [pictureX, pictureY, pictureW, pictureH] = pictureRect
     ? [pictureRect.x, pictureRect.y, pictureRect.width, pictureRect.height]
     : [0, 0, boxW, boxH];
+  // A cut-out has no white at all, frame or bands: the page shows through it
+  // (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  const backed = imageHasBacking(element);
   const backingStyle = useMemo(
     () =>
-      imageBackingStyle(boxW, boxH, {
-        x: pictureX,
-        y: pictureY,
-        width: pictureW,
-        height: pictureH,
-      }),
-    [boxW, boxH, pictureX, pictureY, pictureW, pictureH],
+      backed
+        ? imageBackingStyle(boxW, boxH, {
+            x: pictureX,
+            y: pictureY,
+            width: pictureW,
+            height: pictureH,
+          })
+        : { frame: {}, bands: null },
+    [backed, boxW, boxH, pictureX, pictureY, pictureW, pictureH],
   );
 
   // The paper under the element (its page's fill, else the canvas), never the app's chrome: a

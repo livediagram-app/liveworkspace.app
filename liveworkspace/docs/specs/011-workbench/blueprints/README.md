@@ -22,5 +22,7 @@ Follow the references below only as needed; never upfront.
   product's placer, constants and tests
 - ./peer-activity.md - when implementing peer activity: the reveal store and overlay, the op mapping, the cursor
   glide, the presence stack, the shared presence modules, constants and tests
+- ./remove-background.md - when implementing Remove Background: the worker, the key, the model files, the hook and
+  each editor's binding, `originalImageId`, the bar and the tile, constants and tests
 - ./DEFAULTS.md - when you need a default the workbench specs leave open
 - ./COMPLETENESS.md - when checking which completeness categories the workbench blueprint covers

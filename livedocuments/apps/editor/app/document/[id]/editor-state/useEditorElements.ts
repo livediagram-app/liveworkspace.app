@@ -4,6 +4,10 @@ import { restingTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaul
 import { checklistDeltaFor, pageSnapBoxes } from '@livedocuments/document';
 import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
 import { useEditorImages } from '@/hooks/canvas/useEditorImages';
+import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
+import { apiFetchImageBlob } from '@/lib/api-client';
+import { track } from '@/lib/telemetry';
+import { addImageFileForDocument, ImageUploadError } from '@/lib/upload-image';
 import { useElementSelectionActions } from '@/hooks/canvas/useElementSelectionActions';
 import { useShapeDrawing } from '@/hooks/canvas/useShapeDrawing';
 import { useElementHelpers } from '../useElementHelpers';
@@ -141,6 +145,23 @@ export function useEditorElements({
     documentId,
     ownerId: selfParticipant.id,
     sessionShareCode,
+  });
+
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md "Share roles"): offered where
+  // the picker opens, so a locked image takes them and an embed does not.
+  const { removeBackground, restoreOriginal } = useRemoveBackground({
+    allowed: !!imageContext?.onOpenPicker,
+    elements: () => activeTab.elements,
+    commitPicture: (mapElements) => commit(mapElements, { picture: true }),
+    readPicture: (imageId) =>
+      apiFetchImageBlob(selfParticipant.id, imageId, {
+        documentId: documentId ?? undefined,
+        shareCode: sessionShareCode,
+      }),
+    uploadCutout: async (file) =>
+      (await addImageFileForDocument(selfParticipant.id, documentId, file)).image,
+    uploadErrorMessage: (e) => (e instanceof ImageUploadError ? e.message : null),
+    track: (event) => track('Element', 'Changed', event),
   });
 
   // --- Element CRUD --------------------------------------------------------
@@ -287,6 +308,8 @@ export function useEditorElements({
     applyImageToElement,
     removeImageFromElement,
     setImageAlt,
+    removeBackground,
+    restoreOriginal,
     refreshRecentImages,
     closeImagePicker,
     pageSnapBoxList,

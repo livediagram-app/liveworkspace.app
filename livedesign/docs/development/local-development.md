@@ -105,6 +105,20 @@ With these set, `/sign-in` hands off to the accounts site and comes back signed 
 
 Without these set: the api worker verifies no Bearer, so every caller is a link visitor (the page uses a stand-in guest id for each load), and the live frontend mounts no session bridge, so it renders the editor without any auth UI. This is the default when they are unset. Preferences, names and colours are then kept in the browser only, since livedesign keeps none of its own ([User preferences](../specs/007-editor/user-preferences.md)). See [Auth + guest access](../specs/014-identity/auth-and-guest-access.md) for the full hybrid model.
 
+### Remove Background's model
+
+Remove Background's model is not in the repository: it lives in liveworkspace's media bucket and the router forwards
+`/api/media/models/*` to the media Worker ([Models](../../../liveworkspace/docs/specs/006-media/models.md)). To use the
+model locally, seed the media dev Worker's local bucket once, from the monorepo root (every editor shares the one
+file):
+
+```sh
+node liveworkspace/apps/media/scripts/upload-models.mjs packages/workbench/media-models.json --local
+```
+
+Then run the media Worker (`corepack pnpm dev:workspace`, port 8792) and open the editor through the router. Without
+it, a flat background still comes off; the model's download says it couldn't. Tests never need the model.
+
 ## Running the CLI from source (optional)
 
 The [CLI](../specs/015-api/cli.md) acts only with an API token, so it needs a host with sign-in: enable sign-in as

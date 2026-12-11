@@ -192,6 +192,7 @@ export * from './shadow';
 export * from '@liveworkspace/element-model/text-effects';
 export * from '@liveworkspace/element-model/finish';
 export * from '@liveworkspace/element-model/image-backing';
+export * from '@liveworkspace/element-model/image-original';
 export * from '@liveworkspace/element-model/sketch';
 export * from '@liveworkspace/element-model/sketch-element';
 export * from '@liveworkspace/element-model/sketch-backdrop';

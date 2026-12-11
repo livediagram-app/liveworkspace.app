@@ -132,6 +132,9 @@ describe('person ids (security)', () => {
       'iconId',
       'stickerId',
       'imageId',
+      // A cut-out's original picture, an image id like imageId
+      // (liveworkspace/docs/specs/011-workbench/remove-background.md).
+      'originalImageId',
       // The tab a tab window shows (docs/specs/009-elements/tab-window.md).
       'windowTabId',
       // The main an instance draws (docs/specs/009-elements/components.md).

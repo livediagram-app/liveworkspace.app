@@ -1,5 +1,6 @@
 'use client';
 
+import { RemoveBackgroundBar } from '@liveworkspace/workbench/components/canvas/RemoveBackgroundBar';
 import { withArticle } from '@livedocuments/ui';
 import dynamic from 'next/dynamic';
 import {
@@ -102,6 +103,8 @@ export function EditorElementDialogs() {
   return (
     <>
       <EmbedFileOnPlaceWatch />
+      {/* Remove Background's bar (liveworkspace/docs/specs/011-workbench/remove-background.md): drawn only while a run is up. */}
+      <RemoveBackgroundBar />
       {open ? <OpenEditorElementDialogs /> : null}
     </>
   );
