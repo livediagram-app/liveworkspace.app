@@ -24,6 +24,7 @@ import { getTheme, themePresetColors } from '@/lib/themes';
 import { PAGE_GROUND } from '@/lib/view-backdrop';
 import { useKnowledgeStylePanel } from './knowledge-style-context';
 import { ThemePagePreview } from './ThemePagePreview';
+import { useOpenKnowledgeName } from './useOpenKnowledgeStyle';
 
 // The theme accent's id in the colour picker: a knowledgebase on it stores no accent of its own.
 const THEME_ACCENT = 'theme';
@@ -42,12 +43,13 @@ const withoutAccent = (style: KnowledgeStyle): KnowledgeStyle => {
 function themePreviews(
   look: Omit<KnowledgeStyle, 'theme' | 'accent'>,
   appearance: Parameters<typeof lookPagePreview>[1],
+  title: string,
 ): (theme: string) => { markup: string; paper: string } {
   const drawn = new Map<string, { markup: string; paper: string }>();
   return (theme) => {
     let preview = drawn.get(theme);
     if (!preview) {
-      preview = lookPagePreview({ ...look, theme }, appearance);
+      preview = lookPagePreview({ ...look, theme }, appearance, title);
       drawn.set(theme, preview);
     }
     return preview;
@@ -56,6 +58,8 @@ function themePreviews(
 
 export function KnowledgeColoursPanel() {
   const { style, change } = useKnowledgeStylePanel();
+  // Each theme's page is titled with the knowledgebase's own name (page-surface.md "Looks").
+  const title = useOpenKnowledgeName();
   const { appearance } = useAppearance();
   const yours = useDocumentColours();
   // A theme is picked with its own accent: one picked within the theme before does not follow it.
@@ -65,8 +69,13 @@ export function KnowledgeColoursPanel() {
   // mounts. The theme and the accent are the card's own, not the style's, so a fresh set only when the rest changes.
   const { headingFont, bodyFont, textSize, lineSpacing, headingStyle } = style;
   const previewOf = useMemo(
-    () => themePreviews({ headingFont, bodyFont, textSize, lineSpacing, headingStyle }, appearance),
-    [headingFont, bodyFont, textSize, lineSpacing, headingStyle, appearance],
+    () =>
+      themePreviews(
+        { headingFont, bodyFont, textSize, lineSpacing, headingStyle },
+        appearance,
+        title,
+      ),
+    [headingFont, bodyFont, textSize, lineSpacing, headingStyle, appearance, title],
   );
   // The swatch as the page draws the accent: held legible on the page's ground.
   const shown = legibleOn(style.accent ?? themeAccent, PAGE_GROUND[appearance], 4.5);
