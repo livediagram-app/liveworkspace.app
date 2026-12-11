@@ -8,6 +8,7 @@ import {
   type Kind,
 } from '@liveworkspace/index-client';
 import { REGISTERED_APP_SITES, type Site } from '@liveworkspace/sites';
+import type { ExplorerView } from './views';
 
 export type Words = {
   // "Plan", "Plans": a title or a button ("New Plan").
@@ -127,4 +128,48 @@ export function folderCountLabel(
         }`,
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'Folder';
+}
+
+// The New menu's lines (one-explorer.md "The New menu's rows"): under each app's "New <Kind>", what it makes.
+export const APP_LINES: Record<App, string> = {
+  livediagram: 'Diagrams, flows and whiteboards',
+  liveplanner: 'Boards, sheets and forms',
+  livedocuments: 'Decks, articles and infographics',
+  livedesign: 'Graphics, photos and 3D',
+  livehuddle: 'Rooms for calls and huddles',
+  liveknowledge: 'Pages your team can search',
+};
+
+/** Where a New menu files what it makes: a team's (shared with it), inside a folder, and whether the view holds
+ *  folders at all (Recent, Search and Home don't: what is made there lands at My Work's top). */
+export type CreatePlace = { team: boolean; inFolder: boolean; folders: boolean };
+
+export function createPlace(view: ExplorerView): CreatePlace {
+  switch (view.kind) {
+    case 'team':
+      return { team: true, inFolder: Boolean(view.folderId), folders: true };
+    case 'folder':
+      return { team: false, inFolder: true, folders: true };
+    case 'all':
+      return { team: false, inFolder: false, folders: true };
+    default:
+      return { team: false, inFolder: false, folders: false };
+  }
+}
+
+/** An app's New row's line. Its app's own where it is one of every app's (six rows saying the same would no longer
+ *  tell them apart); else, where the place says more than the app, the place: a team's, or My Work where folders
+ *  don't apply. */
+export function newItemLine(app: App, place: CreatePlace, everyApp: boolean): string {
+  if (everyApp) return APP_LINES[app];
+  if (place.team) return 'Shared with everyone in the team';
+  if (!place.folders) return 'Saved to My Work';
+  return APP_LINES[app];
+}
+
+/** New Folder's (or New Subfolder's) line: where the folder goes. */
+export function newFolderLine(place: CreatePlace): string {
+  if (place.inFolder) return 'Inside this folder';
+  if (place.team) return 'A folder the whole team sees';
+  return 'Keep files together';
 }

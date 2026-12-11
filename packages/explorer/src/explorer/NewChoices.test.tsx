@@ -1,0 +1,264 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createFakeIndex } from '../test/fakeClient';
+import type { ExplorerView } from '../views';
+import { Explorer, type ExplorerProps } from './Explorer';
+import { tileTint } from './NewChoices';
+
+// Work Tracker 1678: every New and Create menu is one list of full-width rows (an app's tinted tile with its logo, the
+// name over a line), New Folder on a slate tile, then New Project as one row, in every place the menu opens.
+
+const itemHref: ExplorerProps['itemHref'] = (item) => `https://${item.app}.app/open/${item.id}`;
+
+function renderExplorer(view: ExplorerView, over: Partial<ExplorerProps> = {}) {
+  const onCreate = vi.fn();
+  const index = createFakeIndex({
+    folders: [
+      {
+        id: 'fp',
+        name: 'Mine',
+        parentId: null,
+        teamId: null,
+        ownerId: 'u',
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: 'ft',
+        name: 'Roadmaps',
+        parentId: null,
+        teamId: 'team1',
+        ownerId: 'u',
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ],
+  });
+  render(
+    <Explorer
+      app="liveplanner"
+      client={index.client}
+      view={view}
+      onNavigate={vi.fn()}
+      itemHref={itemHref}
+      onCreate={onCreate}
+      teams={[{ id: 'team1', name: 'Team One' }]}
+      {...over}
+    />,
+  );
+  return { onCreate, index };
+}
+
+const byIds = (el: Element, attr: string) =>
+  (el.getAttribute(attr) ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ');
+const rowsOf = (menu: HTMLElement) =>
+  within(menu)
+    .getAllByRole('menuitem')
+    .map((m) => [byIds(m, 'aria-labelledby'), byIds(m, 'aria-describedby')]);
+
+async function openCreate(name = 'Create') {
+  fireEvent.click(await screen.findByRole('button', { name }));
+  return screen.findByRole('menu', { name });
+}
+
+function stubPhone(phone: boolean) {
+  const mql = (query: string) => ({
+    matches: phone && query.includes('max-width: 639px'),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  vi.stubGlobal('matchMedia', mql);
+  window.matchMedia = mql as unknown as typeof window.matchMedia;
+}
+
+beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  // @ts-expect-error jsdom has none; a test that stubbed it takes it away again.
+  delete window.matchMedia;
+});
+
+describe('the New menu’s rows', () => {
+  it('says what each option makes at My Work, its rows full width and tinted, New Project last', async () => {
+    renderExplorer({ kind: 'all' });
+    const menu = await openCreate();
+    expect(rowsOf(menu)).toEqual([
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Folder', 'Keep files together'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    // A 280 px card, never the old two-across tiles.
+    expect(menu.className).toContain('w-70');
+    expect(menu.querySelector('.grid-cols-2:not([data-kit-grid])')).toBeNull();
+    const plan = within(menu).getByRole('menuitem', { name: 'New Plan' });
+    expect(plan.className).toContain('w-full');
+    const tile = plan.querySelector('[data-app-tile="liveplanner"]') as HTMLElement;
+    expect(tile.className).toContain('size-8');
+    expect(tile.style.getPropertyValue('--tile')).toContain('10%');
+    expect(tile.querySelector('svg')).toBeTruthy();
+    const folder = within(menu).getByRole('menuitem', { name: 'New Folder' });
+    expect(folder.querySelector('[data-folder-tile]')!.className).toContain('bg-slate-500/10');
+    // A hairline, then New Project with the kit's four logos two by two.
+    expect(menu.querySelector('[role="separator"]')).toBeTruthy();
+    const project = within(menu).getByRole('menuitem', { name: 'New Project' });
+    expect(project.getAttribute('href')).toMatch(/\/kits$/);
+    expect(project.querySelectorAll('[data-kit-grid] [data-kit-app]')).toHaveLength(4);
+  });
+
+  it('says where it lands inside a folder, in a team and in a team’s folder', async () => {
+    const first = renderExplorer({ kind: 'folder', id: 'f9' });
+    expect(rowsOf(await openCreate())).toEqual([
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Subfolder', 'Inside this folder'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
+    expect(first.onCreate).toHaveBeenCalledWith({ folderId: 'f9', teamId: null });
+    // Choosing closes the menu.
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  });
+
+  it('says a team’s New is shared with it, and its folder seen by the whole team', async () => {
+    renderExplorer({ kind: 'team', id: 'team1', tab: 'files' });
+    // A team's Files tab names its button New; the menu is Create, as everywhere.
+    fireEvent.click(await screen.findByRole('button', { name: 'New' }));
+    const menu = await screen.findByRole('menu', { name: 'Create' });
+    expect(rowsOf(menu)).toEqual([
+      ['New Plan', 'Shared with everyone in the team'],
+      ['New Folder', 'A folder the whole team sees'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+  });
+
+  it('offers every app in no app, each with its own line wherever it opens', async () => {
+    const newApps = [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ] as const;
+    const { onCreate } = renderExplorer({ kind: 'all' }, { newApps, inApp: false });
+    const menu = await openCreate();
+    expect(rowsOf(menu)).toEqual([
+      ['New Canvas', 'Diagrams, flows and whiteboards'],
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Document', 'Decks, articles and infographics'],
+      ['New Design', 'Graphics, photos and 3D'],
+      ['New Space', 'Rooms for calls and huddles'],
+      ['New Knowledgebase', 'Pages your team can search'],
+      ['New Folder', 'Keep files together'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    // Nothing truncates: not a long name, nor a line.
+    expect(menu.querySelector('.truncate')).toBeNull();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Knowledgebase' }));
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'liveknowledge');
+  });
+
+  it('draws an empty folder’s New as the same rows, New Subfolder making the folder', async () => {
+    const { index } = renderExplorer({ kind: 'folder', id: 'fp' });
+    expect(await screen.findByText('This folder is empty')).toBeTruthy();
+    const pane = document.querySelector('[data-explorer-view="folder"]') as HTMLElement;
+    fireEvent.click(within(pane).getByRole('button', { name: 'New' }));
+    const menu = await screen.findByRole('menu', { name: 'New' });
+    expect(rowsOf(menu)).toEqual([
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Subfolder', 'Inside this folder'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Subfolder' }));
+    await waitFor(() =>
+      expect(index.calls.find((c) => c.method === 'createFolder')?.args[0]).toMatchObject({
+        parentId: 'fp',
+        teamId: null,
+      }),
+    );
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('opens Home’s New in no app on every app’s rows, with no folder', async () => {
+    const newApps = ['livediagram', 'liveplanner'] as const;
+    const { onCreate } = renderExplorer({ kind: 'home' }, { newApps, inApp: false });
+    const hero = await waitFor(() => {
+      const el = document.querySelector('[data-home-hero]');
+      if (!el) throw new Error('no hero yet');
+      return el as HTMLElement;
+    });
+    fireEvent.click(within(hero).getByRole('button', { name: 'New' }));
+    const menu = await screen.findByRole('menu', { name: 'New' });
+    expect(rowsOf(menu)).toEqual([
+      ['New Canvas', 'Diagrams, flows and whiteboards'],
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Canvas' }));
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'livediagram');
+  });
+
+  it('moves through every row with the arrow keys, New Project included', async () => {
+    renderExplorer({ kind: 'all' });
+    const menu = await openCreate();
+    const [plan, folder, project] = within(menu).getAllByRole('menuitem');
+    await waitFor(() => expect(document.activeElement).toBe(plan));
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(folder);
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(project);
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(plan);
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(project);
+    // Every row shows where focus is: the wash and a ring.
+    expect(plan!.className).toContain('focus-visible:ring-2');
+    expect(plan!.className).toContain('active:hover:bg-slate-200/80');
+  });
+
+  it('rises as a bottom sheet on a phone, named, its rows 52 px, and a tap on the page closes it', async () => {
+    stubPhone(true);
+    renderExplorer({ kind: 'folder', id: 'f9' });
+    const menu = await openCreate();
+    expect(menu.hasAttribute('data-menu-sheet')).toBe(true);
+    expect(menu.className).toContain('bottom-0');
+    expect(menu.textContent).toContain('Create');
+    const row = within(menu).getByRole('menuitem', { name: 'New Plan' });
+    expect(row.className).toContain('max-sm:py-2.5');
+    // The tap on the dimmed page closes the sheet on its click, so nothing under it is pressed.
+    const scrim = document.querySelector('[data-menu-scrim]') as HTMLElement;
+    fireEvent.pointerDown(scrim);
+    expect(screen.getByRole('menu')).toBeTruthy();
+    fireEvent.click(scrim);
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  });
+
+  it('keeps an anchored menu on a wide screen, closed by a resize there and not by one on a phone', async () => {
+    stubPhone(false);
+    renderExplorer({ kind: 'all' });
+    const menu = await openCreate();
+    expect(menu.hasAttribute('data-menu-sheet')).toBe(false);
+    expect(document.querySelector('[data-menu-scrim]')).toBeNull();
+    fireEvent(window, new Event('resize'));
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  });
+
+  it('keeps a phone’s sheet open through a resize', async () => {
+    stubPhone(true);
+    renderExplorer({ kind: 'all' });
+    await openCreate();
+    fireEvent(window, new Event('resize'));
+    expect(screen.getByRole('menu')).toBeTruthy();
+  });
+});
+
+describe('tileTint', () => {
+  it('tints an app’s tile 10% in light and 18% in dark', () => {
+    const tint = tileTint('livediagram') as Record<string, string>;
+    expect(tint['--tile']).toMatch(/^color-mix\(in srgb, #[0-9a-f]{6} 10%, transparent\)$/i);
+    expect(tint['--tile-dark']).toMatch(/ 18%, transparent\)$/);
+  });
+});

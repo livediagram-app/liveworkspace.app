@@ -31,6 +31,15 @@ function renderExplorer(
 
 const rows = () => document.querySelectorAll('[data-item-row]');
 
+// A New menu row's name and line, by the ids it points at.
+const byIds = (el: Element, attr: string) =>
+  (el.getAttribute(attr) ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ');
+const accessibleName = (el: Element) => byIds(el, 'aria-labelledby');
+const describedBy = (el: Element) => byIds(el, 'aria-describedby');
+
 describe('<Explorer>', () => {
   // Most cases read rows; the card default has its own case.
   beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
@@ -166,14 +175,18 @@ describe('<Explorer>', () => {
       { newApps, inApp: false },
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
-    const tiles = screen.getAllByRole('menuitem').map((m) => m.textContent);
-    expect(tiles).toEqual([
-      'New Canvaslivediagram',
-      'New Planliveplanner',
-      'New Documentlivedocuments',
-      'New Designlivedesign',
-      'New Subfolder',
-      'New ProjectA file in every app, connected',
+    await screen.findByRole('menu', { name: 'Create' });
+    // One row each, named by its name, its line its description: every app keeps its own line in every place.
+    const menuRows = screen
+      .getAllByRole('menuitem')
+      .map((m) => [accessibleName(m), describedBy(m)]);
+    expect(menuRows).toEqual([
+      ['New Canvas', 'Diagrams, flows and whiteboards'],
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Document', 'Decks, articles and infographics'],
+      ['New Design', 'Graphics, photos and 3D'],
+      ['New Subfolder', 'Inside this folder'],
+      ['New Project', 'A file in every app, connected'],
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: /New Design/ }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null }, 'livedesign');
@@ -350,10 +363,14 @@ describe('<Explorer>', () => {
     expect(document.querySelector('[data-header-scope]')).toBeNull();
   });
 
-  it('offers New Folder only where folders live, and New alone elsewhere', async () => {
+  it('offers New Folder only where folders live, and New with New Project elsewhere', async () => {
     renderExplorer(createFakeIndex(), { kind: 'recent' });
-    expect(await screen.findByRole('button', { name: 'New Plan' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Create' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    const menu = await screen.findByRole('menu', { name: 'Create' });
+    const items = within(menu).getAllByRole('menuitem');
+    expect(items.map(accessibleName)).toEqual(['New Plan', 'New Project']);
+    // Made from Recent, it lands at My Work's top.
+    expect(describedBy(items[0]!)).toBe('Saved to My Work');
   });
 
   it('keeps Shared With Me to one list, with no layout toggle', async () => {
