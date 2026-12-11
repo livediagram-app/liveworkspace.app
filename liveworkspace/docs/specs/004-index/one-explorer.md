@@ -1091,7 +1091,9 @@ liveworkspace.app.
 - **Move Folder.** A folder moves within its own space, so its Move dialog offers that space alone, headed by the
   space's name (My Work, or the team's), never "Choose a Space" with nothing to choose, and said once: the top
   level's card under it reads "Top level" ("Not in a folder" in My Work), not the space again; where the person has teams,
-  the line under the title says "Folders move within their space. Pick where in <space> it should live."
+  the line under the title says "Folders move within their space. Pick where in <space> it should live." The move
+  says "Moved “<folder>” to <place>." with an Undo that moves it back, as an item's Change Folder does (a folder moved
+  into a closed one leaves the sidebar's sight, so it never goes unsaid).
 - **Change Folder.** "Choose a Space" lists My Work and each team, then, under a divider, **Archived** ("Out of every
   list, and closed") as a space of its own that holds no folders: choosing it and Move Here archives the document.
   It is offered only where Move to Archived would be. For an archived document Archived is where it is now, so the
@@ -1494,7 +1496,8 @@ The journeys, one way each:
 
 1. **Make a team.** Sidebar › Spaces › **+** (**New Team**, at the right of the Spaces heading, signed in): a dialog asks for the
    name and an optional organisation, and **Create Team** makes it with you as its admin and opens its view, where
-   you invite people. In the editor's panel the same **New Team** sits under the rail's Spaces. The Move dialog
+   you invite people; a toast says "“<team>” is ready. Bring people in with Invite People." (the button beside its
+   name). In the editor's panel the same **New Team** sits under the rail's Spaces. The Move dialog
    keeps its **New Team** tile, a shortcut for filing the item being moved into a team made on the spot (name
    only); it is the same team and the same request. When accounts doesn't answer in time the team may still have
    been made, so either place says "The team may have been made. Refresh to check." with **Refresh**, which opens
@@ -1626,6 +1629,17 @@ that has to be a given zone's day keeps its zone (the status page's days are UTC
 can't know the reader's locale, so dates are written only in the browser: the lists that carry them read their data
 in the browser (the Explorer's items, Offline's list, the status history, the Settings rows), and a prerender
 shows none.
+
+**Relative times.** Every Explorer surface words a time one way: "just now", "12 sec ago", "5 min ago", "1 hour ago",
+"3 hours ago", "yesterday", "4 days ago" (`relativeSince` in the package; Live Now's "Sam edited 4 min ago", a card's
+footer, the Inbox reader and the Details view alike). A card's footer sets it in small capitals; the words are the same.
+Only the Space dashboard's tight rows shorten further ("1 hr ago", "Mon").
+
+**A row's buttons, by name.** A button that acts on one row is named by the words it shows, then the row's name, so
+a voice command saying what the button shows still finds it: a one-word label runs straight on ("Restore Plan",
+"Rename Plan", "Open Plan"), and a label of two or more words takes a colon so the name never reads as part of it
+("Delete Forever: Plan", "Empty Trash: Design Crew"). A label that already ends in a preposition needs neither ("Menu
+for Plan", "Role for Ana").
 
 **Names in sentences.** A toast or a confirmation that names an item, a folder, a team or a picture ("Moved “Plan”
 to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `quoted` and `isolated` in the package): a

@@ -49,7 +49,7 @@ billing page has its page heading; the subscription scopes around them draw noth
 - **Not a landmark.** Its root is a plain block, not `<header>`: outside sectioning content a `<header>` is a banner
   landmark, so every dialog wearing the hero would give the page it opens over a second banner. The `<h2>` is what
   names it.
-- **Height.** The header is exactly 100px tall in every dialog, at every width, its row centred in it. Nothing in it
+- **Height.** The header is exactly 100px tall in every dialog, at every width (but a short screen's, below), its row centred in it. Nothing in it
   can make it taller: the title is at most two lines at every width (a long kind, "Share This Knowledgebase" beside Show Me and Help, wraps rather than cuts), and its line at most two; both at two still fit (88px).
 - **On a phone** (below `sm`) it keeps the desktop look, so a dialog is as pretty there: the same 100px, the 36px
   mark, the 20px title and its visible line, with 16px at either side rather than 24px. A long title may wrap to a
@@ -57,6 +57,9 @@ billing page has its page heading; the subscription scopes around them draw noth
   as Markdown, or download a file." lost its end at 390px). Two lines of each still fit inside the 100px. The dialog
   decides whether it is full screen or a sheet; under a sheet's grab handle the band runs up under the handle, so the
   sheet's top is the band's colour and the handle stands over it.
+- **On a short screen** (480px tall or less: a phone on its side) the band is 64px, the title one line and its line
+  under it left out, at any width: at 844x390 the 100px band and a dialog's foot left Settings about 150px of body
+  (the browser sweep, 2026-12-11). Everything else keeps 100px.
 - **Title mark.** A 36px tile, rounded 11px, in the band's wash with a hairline of its line colour,
   holding the art's glyph in a 20 x 20 box in the accent. Decorative: hidden from screen readers.
 - **Title.** A real `<h2>` whose id the dialog passes to its panel's `aria-labelledby` (a dialog may keep an

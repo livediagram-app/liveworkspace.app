@@ -84,8 +84,11 @@ headless SVG renderer call, so an export matches the editor.
   accent) when unset, with white text by default. Theme switches retheme only their stroke
   (`THEME_COLOUR_FIELDS` exception), because the theme's pale element fill in an accent bar under
   white text is unreadable.
-- **Stat row, Process** (and the Card, the Callout included) are ordinary cards: the theme's surface fill and ink text, with
-  the accent (stroke) for the badge, the values and the step circles.
+- **Stat row** (and the Card, the Callout included) are ordinary cards: the theme's surface fill and ink text, with
+  the accent (stroke) for the badge and the values.
+- **Process** draws no card: its step circles and connectors are the accent (stroke) and its captions sit on the
+  page, so they take the theme's text colour when the theme has one and otherwise carry none, following the page's
+  ground like a timeline's (white on a dark page). A card's dark ink there would be dark on dark.
 - **Hero**: the caption card is the image's `fillColor` (the theme accent at creation), white text.
 
 ## The hero is an image

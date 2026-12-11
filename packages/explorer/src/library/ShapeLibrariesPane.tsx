@@ -89,7 +89,7 @@ export function ShapeLibrariesPane({
       <div className="px-1 py-8 text-sm text-slate-600 dark:text-slate-300">
         <p>Couldn’t load your shape libraries.</p>
         <button type="button" onClick={reload} className={`mt-2 ${BUTTON}`}>
-          Try again
+          Try Again
         </button>
       </div>
     );

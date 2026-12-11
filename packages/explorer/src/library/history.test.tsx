@@ -153,7 +153,7 @@ describe('History', () => {
     expect(await within(dialog).findByRole('alert')).toBeTruthy();
     expect(within(dialog).queryByText('Nothing has happened yet')).toBeNull();
     index.fail.delete('itemHistory');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Try again' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(entries(dialog)).toHaveLength(1));
   });
 

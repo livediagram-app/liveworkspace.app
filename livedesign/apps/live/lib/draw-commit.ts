@@ -163,6 +163,7 @@ export function buildDrawnComponent(
     accent: theme.elementStroke ?? '#0284c7',
     surface: theme.elementFill ?? '#ffffff',
     ink: theme.elementText ?? '#0f172a',
+    pageInk: theme.elementText,
   };
   if (isDrawTap(startX, startY, endX, endY)) return createComponent(kind, startX, startY, colors);
   const made = createComponent(kind, (startX + endX) / 2, (startY + endY) / 2, colors);

@@ -214,7 +214,7 @@ export function GalleryContent({
           <Note>
             Couldn’t load your gallery.{' '}
             <button type="button" onClick={reload} className="font-semibold underline">
-              Try again
+              Try Again
             </button>
           </Note>
         ) : loaded.images.length === 0 ? (

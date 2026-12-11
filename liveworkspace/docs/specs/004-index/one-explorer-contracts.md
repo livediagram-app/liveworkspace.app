@@ -1453,7 +1453,7 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   **Rejected**, **Moved** or **Deleted** for one kind, the first and **+N** past it ("Edited +1"), then the app's
   Living Prism and the item. It asks nothing of me, so it is never semibold and never counted in the badge. The
   **Updates** filter joins the dropdown while there is one (or it is the choice), like Access Requests. Its pane:
-  where it is, the page's name, a sentence ("Priya and 2 others changed this page · 4 changes · 25 mins ago"), a line
+  where it is, the page's name, a sentence ("Priya and 2 others changed this page · 4 changes · 25 min ago"), a line
   per kind in plain words ("Edited and saved", "Its verification lapsed: it is due for review", "Approved by Bo",
   "Rejected by Bo", "Moved to another place in the tree", "Deleted: it is in the knowledgebase's Trash"), and **Open
   in the app** (↵) at the page (`itemHref` with the tab; a deleted page's opens the item). A row nobody is behind (a
@@ -1463,7 +1463,7 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   answers no `updates`, read as none.
   `Activity·Selected` (`Update`), `Activity·Changed` (`Updates`).
 - **The reading pane**, labelled by its title: where it is (the logo of the app the row opens, the team glyph, the item › the tab ›
-  the element or board), the title, who and why in a sentence ("Priya mentioned you · 25 mins ago · Task"), the verbs
+  the element or board), the title, who and why in a sentence ("Priya mentioned you · 25 min ago · Task"), the verbs
   with their keys, the item's thumbnail where the host draws one (the host's `renderThumbnail`, the item read from
   the index once the choice has rested 200 ms and kept, at most 64; an editor's thumbnail draws another app's item
   with no picture as the neutral box with that app's mark, `OtherAppThumbnail` from

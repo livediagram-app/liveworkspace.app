@@ -131,8 +131,9 @@ shared title, and the layout takes the shown title and description from the regi
   and Tricks cards beside it; the app's category sections, each card with its scene; and the dark Still Stuck band.
   Each app keeps its own home layout (`HelpHomeLayout`), now naming categories from the one catalogue.
 - **The All Apps home** (`www.liveworkspace.app/help`): "Help for every app", the guide count across apps, search
-  and Popular chips; **Pick an App**, five tiles each with its mark on a band in its palette, its line and its guide
-  count, linking to its help; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
+  and Popular chips; **Pick an App**, a tile for each of the six apps, each with its mark on a band in its palette,
+  its line and its guide count, linking to its help, three across on a computer and two from `sm`, so the six make
+  full rows and no app sits alone on a row of its own; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
   and sharing); **Written once, for every app**, the shared categories with their scenes in slate and the five-app
   row; and Still Stuck.
 
@@ -228,7 +229,9 @@ Every page wears the marketing sites' language, so moving between an app's `/` a
 - **Cards** are white on the page's slate, `rounded-2xl`, with the brand glow on hover (`card-glow`).
 - **Header.** A fixed 72px (`h-18`) at every breakpoint, on the page's `max-w-7xl` / `md:px-8` column so the logo lines
   up with the breadcrumb and article below; the sticky breadcrumb bar (`top-18`) and the article sidebar's sticky
-  offset rely on it. It holds the brand (hover for liveworkspace's other sites), the search in its centre slot from
+  offset rely on it. Where the article sidebar's card is taller than the window it scrolls in itself, with a thin,
+  quiet scrollbar in a gutter of its own beside the card (not the page's full bar against its edge), so a laptop
+  never reads two page scrollbars side by side. It holds the brand (hover for liveworkspace's other sites), the search in its centre slot from
   `sm` up and, in an app's help, that app's Explorer link (the filled Open Explorer for someone signed in) and
   **Start Blank**, at every width (`ctaSurface="Help"`, so it carries `Help.HeaderBlank` for the landing funnel). No
   header shows Choose Template (Work Tracker 1317, each app's marketing-site.md "Header"); under All Apps, Open
@@ -298,6 +301,8 @@ and Supported Devices are drawn once for livediagram and livehuddle. What the sc
 - The frame is rounded with a soft shadow, matching the cards. Figures, like scenes, are checked in light and dark.
 - In dark the art's pale brand wells turn into dark tinted wells, so accent ink drawn on them (a Verified chip's
   words, a current tree row, a numbered dot) takes the light brand-200 under `dark:` rather than staying brand-800.
+- White words on a solid colour that keeps its colour in dark (a calendar event, a sticker, a current step) are drawn
+  `fill-white help-art-as-drawn`: a plain `fill-white` turns dark with the art, and reads dark on dark.
 
 **Card icons and accents.** Every card carries a small outline glyph in a tinted tile. Feature cards take their
 glyph and hue from two maps kept **key-for-key identical** (a bespoke glyph beside a fallback hue reads as an

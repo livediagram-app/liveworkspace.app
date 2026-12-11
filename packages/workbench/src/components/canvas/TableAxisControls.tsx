@@ -64,6 +64,20 @@ export function plusDodgeTrack(
 // Counter-scaled at the call sites, like every other floating control.
 const TRIGGER_OFFSET_PX = FLOATING_CONTROL_GAP + FLOATING_CONTROL_SIZE;
 
+// Whether an axis's tracks stand too close on screen for a trigger each: on touch every trigger shows (no hover), so
+// tracks shorter than a trigger and its gap overlap them, a pile no finger can pick from (a fitted table on a phone,
+// rows about 13 px tall under 24 px triggers). Then only the selected cell's row and column carry theirs. A column
+// trigger stepping aside for the plus moves PLUS_DODGE_PX sideways, into its neighbour's, so with one that steps
+// aside the columns need room for that too.
+export function axisTriggersCrowded(
+  sizes: readonly number[],
+  invScale: number,
+  sideways = 0,
+): boolean {
+  if (sizes.length < 2) return false;
+  return Math.min(...sizes) / invScale < FLOATING_CONTROL_SIZE + 4 + sideways;
+}
+
 export function TableAxisTriggers({
   cols,
   rows,
@@ -83,6 +97,7 @@ export function TableAxisTriggers({
   menu,
   onToggle,
   faceHover = true,
+  selectedCell,
 }: {
   cols: number;
   rows: number;
@@ -106,9 +121,17 @@ export function TableAxisTriggers({
   onToggle: (axis: 'col' | 'row', index: number, e: React.MouseEvent) => void;
   // False in an editor whose Marker pass does not read the hover mark (liveplanner): the strips carry none.
   faceHover?: boolean;
+  // The selected cell, given: on touch, an axis too crowded for a trigger per track shows only this cell's.
+  selectedCell?: { r: number; c: number } | null;
 }) {
   const dodgeCol = plusDodgeTrack(colSizes, elementWidth, PLUS_CLEARANCE_PX * invScale);
   const dodgeRow = plusDodgeTrack(rowSizes, elementHeight, PLUS_CLEARANCE_PX * invScale);
+  const thinCols =
+    selectedCell !== undefined &&
+    axisTriggersCrowded(colSizes, invScale, dodgeCol < 0 ? 0 : PLUS_DODGE_PX);
+  const thinRows = selectedCell !== undefined && axisTriggersCrowded(rowSizes, invScale);
+  const touchCol = (c: number) => isMobile && (!thinCols || selectedCell?.c === c);
+  const touchRow = (r: number) => isMobile && (!thinRows || selectedCell?.r === r);
   return (
     <>
       {/* Column triggers laid out on a grid mirroring the column
@@ -123,7 +146,8 @@ export function TableAxisTriggers({
         style={{ gridTemplateColumns: colTemplate }}
       >
         {Array.from({ length: cols }, (_, c) => {
-          const colOn = isMobile || hoveredCol === c || (menu?.axis === 'col' && menu.index === c);
+          const colOn =
+            touchCol(c) || hoveredCol === c || (menu?.axis === 'col' && menu.index === c);
           return (
             <div key={`col-${c}`} className="flex min-w-0 justify-center">
               {colOn ? (
@@ -163,7 +187,8 @@ export function TableAxisTriggers({
         style={{ gridTemplateRows: rowTemplate }}
       >
         {Array.from({ length: rows }, (_, r) => {
-          const rowOn = isMobile || hoveredRow === r || (menu?.axis === 'row' && menu.index === r);
+          const rowOn =
+            touchRow(r) || hoveredRow === r || (menu?.axis === 'row' && menu.index === r);
           return (
             <div key={`row-${r}`} className="flex min-h-0 items-center">
               {rowOn ? (

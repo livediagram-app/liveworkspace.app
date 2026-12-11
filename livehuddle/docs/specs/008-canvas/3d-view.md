@@ -44,6 +44,12 @@ not laggy.
     - **Revolving Door**: a glass drum (two curved glass walls, open toward each side of the wall) under a round
       metal canopy, with four glass wings on a centre post. The wings turn while anyone is near and come to rest
       squared, two of them along the wall line.
+  - **A free door stands in its frame.** A Door off every wall (dropped more than 48 canvas px from one, or placed
+    free with Cmd / Ctrl) stands as its doorway would, without the wall: the wooden frame (two jambs and the head,
+    96 canvas px tall) with its type's door in it, opening as a character comes near, and no lintel over it, as there
+    is no wall to hold one. Before this it drew only the plan's two jamb dots on the floor (its flat leaf and swing
+    give way to the standing model, which a free door had none of), so it looked lost (QA 2026-12-10). It still
+    blocks nothing ([Room builder](../009-elements/room-builder.md#door) "It cuts the wall"), and nothing hangs on it.
   - **Doors open on their own.** Every door stands shut and opens as a character comes near it, then closes behind
     them ([Room builder](../009-elements/room-builder.md#opening-on-their-own): within 80 canvas px of its opening,
     open over 350 ms, closed 600 ms after the last one leaves, over 500 ms). Every character this view draws opens

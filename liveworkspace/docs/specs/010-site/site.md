@@ -857,7 +857,8 @@ Explorer does.
 - **Partly done.** "Some of your project couldn't be made." over the rows, with **Retry** (the same kit, role and
   folder; only what is missing is made) and **Remove Files** (asks once, in place: "Delete the files this
   made? This can't be undone." Delete Them, Cancel; then the setup comes back). A run that made nothing at all
-  ("Couldn't start your project.") offers Try Again alone.
+  ("Couldn't start your project.") offers Try Again alone, and its empty folder is taken back at once, so Try Again
+  is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
 - **A refused run** (the network, the index) leaves the setup as it was with the reason under Create, in words. Too
   many runs in a minute (the index's `429 rate_limited`) reads "You've started a lot of projects in the last minute.
   Wait a minute, then try again."
@@ -985,7 +986,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   **Getting Started** and one **Explorer**, whichever apps have them, in the merge's order);
   **Developers**: **API Tokens** alone. A label none of whose categories are listed (on the app's side,
   say) is left out with them. Each account category is top-level with its own coloured tile
-  (`SettingsCategoryTile`: Profile teal, Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
+  (`SettingsCategoryTile`: Profile teal, Subscription the Pro badge's ink (slate, lifted in dark rather than turned white,
+  so no tile is the one bright square in a dark rail), Notifications red, Privacy emerald, Accessibility indigo, Calls cyan, Your
   Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette

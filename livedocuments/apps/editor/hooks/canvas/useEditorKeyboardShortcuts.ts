@@ -39,6 +39,14 @@ import { altGraphHeld, composedWithAlt } from '@liveworkspace/workbench/lib/comp
 // Re-exported so existing importers (the unit test) keep resolving.
 export { EDIT_KEYS, VIEW_TOOL_KEYS, type ShortcutAction } from './editor-shortcut-keys';
 
+// Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z and Cmd/Ctrl+Y: undo and redo.
+function isHistoryChord(e: KeyboardEvent): boolean {
+  const lower = e.key.toLowerCase();
+  return (
+    (e.metaKey || (e.ctrlKey && !altGraphHeld(e))) && !e.altKey && (lower === 'z' || lower === 'y')
+  );
+}
+
 export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): void {
   // Single mutable ref the keydown listeners read from. Repointed
   // on every render so a stale closure can't reach an outdated
@@ -101,8 +109,9 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // BEHIND the modal.
       if (anyModalOpen()) return;
       // While focus is inside a menu of either kind the canvas stands down: an arrow there never
-      // nudges, Delete never deletes (docs/specs/004-interface-design/menus.md).
-      if (isInMenuSurface(e.target)) return;
+      // nudges, Delete never deletes (docs/specs/004-interface-design/menus.md). Undo and redo are the
+      // document's, not the canvas's: they still run from a menu row (a field in one keeps its own).
+      if (isInMenuSurface(e.target) && !isHistoryChord(e)) return;
       // A closer handler already claimed this keystroke — the table's
       // selected-cell layer prevents default on the keys it consumes
       // (arrows / Backspace / Escape / type-to-edit), and acting on them

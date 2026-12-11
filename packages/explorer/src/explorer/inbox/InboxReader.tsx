@@ -2,7 +2,7 @@
 
 // The Inbox's reading pane (one-explorer-contracts.md "Inbox"): the row chosen in the list, read in full. Top to
 // bottom: where it is (the app's Living Prism, the team glyph, the item › the tab › the element or board), what it
-// is as a large title, who and why ("Priya mentioned you · 25 mins ago · Task"), the verbs (Reply, Resolve or Mark
+// is as a large title, who and why ("Priya mentioned you · 25 min ago · Task"), the verbs (Reply, Resolve or Mark
 // Done, or Accept and Dismiss on a suggested edit, where this page can carry them out, Open in the app always), the
 // item's thumbnail where the host draws one, then the thread, the action's note, the form's responses or the
 // suggested change, and a reply field where replying is offered.

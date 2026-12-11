@@ -138,9 +138,16 @@ describe('DocumentThumbnail', () => {
     render(thumb(1));
     await act(async () => pending[0]!(null));
     expect(loader()).toBeNull();
-    // A Space's plan still to build, never livediagram's diagram sketch.
-    expect(document.body.textContent).toContain('Nothing built yet');
+    // A Space's plan still to build, never livediagram's diagram sketch. Not known to be empty, so it claims only
+    // that there is no picture (a full Space whose snapshot failed is not empty).
+    expect(document.body.textContent).toContain('No preview yet');
+    expect(document.body.textContent).not.toContain('Nothing built yet');
     expect(document.querySelector('[data-testid="blank-space-plan"]')).not.toBeNull();
+  });
+
+  it('says nothing is built only when the list says the Space is empty', () => {
+    render(<DocumentThumbnail ownerId="me" documentId="d1" version={1} empty />);
+    expect(document.body.textContent).toContain('Nothing built yet');
   });
 
   it('paints a remount straight from the cache without refetching', async () => {

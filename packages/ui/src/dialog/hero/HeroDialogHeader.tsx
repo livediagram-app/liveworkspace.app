@@ -120,7 +120,7 @@ export function HeroDialogHeader({
       data-dialog-hero={art.name}
       // `color-scheme` from the app's `.dark` class (and a `.light` island), so the tokens' light-dark() pairs follow
       // the same switch every `dark:` class does.
-      className={`@container relative isolate flex shrink-0 items-center gap-3 [color-scheme:light] dark:[color-scheme:dark] h-[100px] px-4 sm:px-6 ${TOP_RADIUS} ${className}`}
+      className={`@container relative isolate flex shrink-0 items-center gap-3 [color-scheme:light] dark:[color-scheme:dark] h-[100px] px-4 sm:px-6 [@media(max-height:480px)]:h-16 ${TOP_RADIUS} ${className}`}
       style={HEADER_STYLE}
     >
       <HeroBand art={art} underHandle={under} />
@@ -156,7 +156,7 @@ export function HeroDialogHeader({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h2
           id={titleId}
-          className={`text-[20px] leading-tight line-clamp-2 text-[var(--hero-ink)] ${TITLE_FACE} ${cap}`}
+          className={`text-[20px] leading-tight line-clamp-2 [@media(max-height:480px)]:line-clamp-1 text-[var(--hero-ink)] ${TITLE_FACE} ${cap}`}
         >
           {title}
         </h2>
@@ -164,7 +164,8 @@ export function HeroDialogHeader({
           <p
             data-dialog-hero-subtitle=""
             // Up to two lines at every width, then the ellipsis: wrapped, never cut at its first line's end.
-            className={`line-clamp-2 text-[13px] leading-[18px] text-[var(--hero-muted)] ${cap}`}
+            // A landscape phone (480px tall or less) keeps the band at 64px and drops this line, so the body has room.
+            className={`line-clamp-2 text-[13px] leading-[18px] text-[var(--hero-muted)] [@media(max-height:480px)]:hidden ${cap}`}
           >
             {subtitle}
           </p>

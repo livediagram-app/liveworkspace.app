@@ -79,6 +79,33 @@ describe('useToastFloor', () => {
     });
   });
 
+  it("stands on an open dialog's own foot row, not on the bottom bar under its backdrop", () => {
+    chrome('data-toast-floor', window.innerHeight - 48);
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    const done = document.createElement('div');
+    done.setAttribute('data-toast-side', '');
+    const left = window.innerWidth / 2 + 150;
+    done.getBoundingClientRect = () =>
+      ({ top: window.innerHeight - 50, left, right: left + 60, width: 60, height: 32 }) as DOMRect;
+    dialog.append(done);
+    document.body.append(dialog);
+    const { result } = renderHook(() => useToastFloor(true, 1));
+    expect(result.current).toEqual({
+      bottom: 18,
+      right: Math.round(window.innerWidth - left + TOAST_FLOOR_GAP_PX),
+    });
+  });
+
+  it('keeps the page chrome under a dialog that marks none of its own', () => {
+    chrome('data-toast-floor', window.innerHeight - 48);
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    document.body.append(dialog);
+    const { result } = renderHook(() => useToastFloor(true, 1));
+    expect(result.current.bottom).toBe(48 + TOAST_FLOOR_GAP_PX);
+  });
+
   it('measures again when an animation lands, and stops listening once empty', () => {
     const add = vi.spyOn(document, 'addEventListener');
     const remove = vi.spyOn(document, 'removeEventListener');
