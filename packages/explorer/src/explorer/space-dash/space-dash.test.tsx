@@ -239,6 +239,11 @@ describe('My Work’s Dashboard', () => {
     const recent = await region('Recently Changed');
     expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
     expect(recent.querySelector('[data-empty-state]')).toBeTruthy();
+    // It stands in the six rows' unseen room, the skeleton's own box, so the cards under it never move as it lands
+    // (Work Tracker 1719).
+    const room = recent.querySelector('[data-space-dash-room] > ul[aria-hidden]');
+    expect(room?.className).toContain('invisible');
+    expect(room?.children).toHaveLength(6);
     fireEvent.click(within(recent).getByRole('button', { name: /^New / }));
     expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
     const activity = await region('Activity');

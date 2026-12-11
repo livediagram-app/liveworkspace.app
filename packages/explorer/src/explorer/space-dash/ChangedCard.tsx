@@ -49,32 +49,39 @@ export function ChangedCard({
       className={className}
       link={<CardLink view={files} label="Files" />}
     >
-      {loading ? (
-        <RowsSkeleton />
-      ) : failed ? (
-        <DashUnread>Couldn’t load what changed.</DashUnread>
-      ) : rows.length === 0 ? (
-        <CompactEmptyState
-          icon={<ItemIcon />}
-          title="Nothing here yet"
-          description={`${words.many} made or moved here show up as they change.`}
-          action={
-            onCreate ? (
-              <Button size="sm" className="mt-1" onClick={onCreate}>
-                {`New ${kind.one}`}
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {rows.map((row) => (
-            <li key={row.item.id} className="min-w-0">
-              <ChangedRow row={row} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Every state stands in the six rows' box, the skeleton's own, so the cards under it never move when the read
+          lands, whatever it brings (Work Tracker 1719); a message sits in its middle. */}
+      <div data-space-dash-room="" className="grid [&>*]:[grid-area:1/1]">
+        <RowsSkeleton ghost={!loading} />
+        {loading ? null : failed ? (
+          <div className="self-center">
+            <DashUnread>Couldn’t load what changed.</DashUnread>
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="self-center">
+            <CompactEmptyState
+              icon={<ItemIcon />}
+              title="Nothing here yet"
+              description={`${words.many} made or moved here show up as they change.`}
+              action={
+                onCreate ? (
+                  <Button size="sm" className="mt-1" onClick={onCreate}>
+                    {`New ${kind.one}`}
+                  </Button>
+                ) : undefined
+              }
+            />
+          </div>
+        ) : (
+          <ul className="m-0 flex list-none flex-col self-start p-0">
+            {rows.map((row) => (
+              <li key={row.item.id} className="min-w-0">
+                <ChangedRow row={row} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </DashCard>
   );
 }

@@ -17,10 +17,11 @@ export function StatSkeleton() {
   );
 }
 
-/** Recently Changed's rows: a mark, a name and a line. */
-export function RowsSkeleton({ rows = 6 }: { rows?: number }) {
+/** Recently Changed's rows: a mark, a name and a line. `ghost` keeps the room unseen, so a card's loaded, empty and
+ *  failed states all stand in the one box (Work Tracker 1719). */
+export function RowsSkeleton({ rows = 6, ghost = false }: { rows?: number; ghost?: boolean }) {
   return (
-    <ul aria-hidden className="m-0 flex list-none flex-col p-0">
+    <ul aria-hidden className={`m-0 flex list-none flex-col p-0 ${ghost ? 'invisible' : ''}`}>
       {Array.from({ length: rows }, (_, i) => (
         <li key={i} className="flex h-12 items-center gap-3 px-1.5">
           <span className={`size-8 shrink-0 !rounded-lg ${SKELETON}`} />
