@@ -210,7 +210,9 @@ export function CalendarEntryFace({
           {time}
         </span>
       ) : null}
-      <span className={`min-w-0 truncate ${done ? 'line-through' : ''}`}>{itemTitle(item)}</span>
+      <span dir="auto" className={`min-w-0 truncate ${done ? 'line-through' : ''}`}>
+        {itemTitle(item)}
+      </span>
     </>
   );
 }
