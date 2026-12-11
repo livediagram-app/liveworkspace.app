@@ -132,3 +132,20 @@ export const REMOVE_BACKGROUND_OVERRIDES: readonly Override[] = [
     ],
   },
 ];
+
+// resvg-js 2.6.2, the PNG export's SVG rasteriser, ships no licence file.
+export const RESVG_OVERRIDES: readonly Override[] = [
+  {
+    package: '@resvg/resvg-wasm',
+    version: '2.6.2',
+    texts: [{ label: 'LICENSE (resvg-js 2.6.2)', file: 'resvg-js-2.6.2-LICENSE.txt' }],
+  },
+];
+
+// What a picture editor with the PNG and PDF exports and Remove Background ships without a licence file:
+// livedocuments, livedesign, livehuddle and liveknowledge (livediagram adds its own AI runtimes).
+export const PICTURE_EDITOR_OVERRIDES: readonly Override[] = [
+  ...RESVG_OVERRIDES,
+  ...VECTOR_EXPORT_OVERRIDES,
+  ...REMOVE_BACKGROUND_OVERRIDES,
+];
