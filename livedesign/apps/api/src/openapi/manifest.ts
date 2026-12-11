@@ -1451,7 +1451,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     tag: 'Walkthroughs',
     summary:
       "A screen recording's poster frame, the JPEG the Walkthroughs list shows as its preview.",
-    auth: 'guest-or-clerk',
+    auth: 'guest-or-account',
     tokenUsable: false,
     query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
     responseSchema: { type: 'string', format: 'binary' },
@@ -1465,7 +1465,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     tag: 'Walkthroughs',
     summary:
       "A ready screen recording's poster frame, one JPEG of at most 256 KiB (the Editor who recorded it).",
-    auth: 'guest-or-clerk',
+    auth: 'guest-or-account',
     tokenUsable: false,
     query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
     requestSchema: { type: 'string', format: 'binary' },
