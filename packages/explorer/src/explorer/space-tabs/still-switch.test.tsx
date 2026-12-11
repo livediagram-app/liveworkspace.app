@@ -107,11 +107,13 @@ describe('a switch between a space’s tabs', () => {
   it('draws the Dashboard’s Most Used Images from its last read on a return', async () => {
     const host = gallery();
     const spaces = () => ({ gallery: host });
-    const first = page({ kind: 'dashboard' }, { spaces });
+    const { redraw } = page({ kind: 'dashboard' }, { spaces });
     const images = () => document.querySelector('[data-space-dash-card="images"]');
     await waitFor(() => expect(images()?.getAttribute('aria-busy')).toBeNull());
-    first.unmount();
-    page({ kind: 'dashboard' }, { spaces });
+    redraw({ kind: 'all' });
+    await screen.findByText('Item 2');
+    expect(images()).toBeNull();
+    redraw({ kind: 'dashboard' });
     expect(images()).not.toBeNull();
     // Drawn at once from the last read: no skeleton taller than the card it becomes.
     expect(images()?.getAttribute('aria-busy')).toBeNull();
