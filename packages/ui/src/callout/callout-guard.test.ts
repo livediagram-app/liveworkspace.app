@@ -63,6 +63,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'liveplanner/apps/editor/components/plan/time/TimerReadouts.tsx': 'a chip',
   'livehuddle/apps/editor/components/calls/mini-view/MiniView.tsx':
     'the knock card with two buttons',
+  'packages/workbench/src/components/item-call/MeetingsScreen.tsx':
+    'the Live Now card over the meetings, a call with its Join button',
 };
 
 const BOX =

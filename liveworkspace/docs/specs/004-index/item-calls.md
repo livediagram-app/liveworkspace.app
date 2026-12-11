@@ -230,11 +230,37 @@ livehuddle's **Wrap Up**, the host's alone, asks where the meeting goes
 
 Every editor's [Tools](./footer-tools-menu.md) has **Meetings**, under Collaborate, for someone who can read the item's
 calls: an account or a guest holding the item, the item in the cloud (not Offline, an embed, a workbench frame or a
-Community copy). It opens inside Tools: the live call first, with **Join**, then the meetings, newest first, at most
-`ITEM_CALLS_READ_MAX` (20). Each says when it started and how long it ran, who was in it (eight names, then "+N"), and
-offers **Summary** (the page), **Actions** (the plan) and, while it is live, **Join**. Summary and Actions show only to a reader who
-can open that knowledgebase or plan themselves, so neither name reaches anyone who could not see it. With none:
-"No calls yet. Press Call at the top right to start one."
+Community copy). It is a Tools screen, as Walkthroughs is, never a modal (Work Tracker 1670, Thomas 2026-12-10, design
+A): Tools' band names it, its back button leads to the Tools home and its close shuts Tools.
+
+- **The list.** A call that is live now is pinned on top in green: "Live now · 12 min", who is in it (their initials
+  in a stack, then their names) and **Join**. Then the meetings, newest first, at most `ITEM_CALLS_READ_MAX` (20),
+  grouped under their day: Today, Yesterday, then "Mon 8 Dec". Each row is one button: its start time and how long it
+  ran on the left in tabular figures; who was in it (a stack of initials, then "Ada, Ben and 3 more"); under that the
+  Space it was held in, a **Summary** mark and an **Actions** mark where the meeting kept them, and "You started it"
+  for the reader who did; a chevron at its end. The rows render in pages of 50 as the list scrolls, so a long history
+  never draws at once.
+- **A meeting.** Pressing a row opens it inside the same screen; the band's back button (named "Back to Meetings")
+  and Escape step back to the list, and the row pressed takes focus again. It shows the day and time, three facts
+  (Length, People, Space), **From this meeting** (its summary page and the plan its actions went to, each a card
+  that opens it in a new tab; "Nothing was saved from this meeting." with neither), and **Who came**, everyone who
+  joined, first come, with "You started it" for the reader who did. Its foot has **Open the Space** while the
+  meeting still holds a link to its Space, and **Join** while it is live. A call stores no recording or transcript
+  ([Recording](#recording)): the summary page and the plan are what a meeting keeps.
+- **Space names.** The Space each meeting was held in is named from one read of the reader's Spaces (the same
+  bounded read, `CALL_SPACES_LISTED`, the Start a Call popover makes), made once as Meetings opens and only for an
+  account. A Space the reader can't list, or one purged from the Trash (`spaceId` null), shows no name.
+- **Start New Meeting.** A sticky footer holds one full-width button, under it the line "Choose where to meet, then
+  it opens in a new tab." It does exactly what Call in the top corner does: it opens the same
+  [Start a Call popover](#the-start-a-call-popover), here above the button (it has the room there), and its Start
+  Call starts as Call's does. While someone is in a call it reads **Join Call** and joins it, as the corner's pill
+  does. A guest, who can't start a call, sees no footer unless a call is live. On a phone, inside the Tools drawer,
+  the button is 50 px tall and the footer sits clear of the home bar.
+- **Loading and empty.** While the first read is on its way the list shows skeleton rows of its own shape, never a
+  spinner or a "Loading" line. With no meetings: the shared empty state, "No meetings yet", and "Start one below.
+  Its summary and actions show here." for an account, "Calls about it show here, with their summaries." for a guest.
+- Summary and Actions show only to a reader who can open that knowledgebase or plan themselves, so neither name
+  reaches anyone who could not see it.
 
 Meetings' icon in Tools counts the item's meetings on its corner (Work Tracker 1675; none with none, "20+" at the
 cap, spoken "3 meetings"), from the read the Call button already holds, so opening Tools reads nothing

@@ -241,10 +241,15 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   `people > 0`, drawn in `EditorCornerActions`' `call` slot), `item-call-store.ts` (one read on mount, again on each
   `source-changed` frame with `calls` and when the tab comes back into view, aborted on unmount; no timer),
   `ItemCallHost.tsx` (names the open item to the store, names the tab, publishes the Meetings Tools row through the
-  Tools door), `MeetingsDialog.tsx` (lazy: the list is read only once it opens) and `ItemAppMark.tsx` (an item's app
-  by its logo, shared with livehuddle's Open Item).
+  Tools door with a `view`, so Meetings is a Tools screen), `MeetingsScreen.tsx` (lazy, its chunk loaded on Meetings'
+  first open behind `SkeletonRows`: the list grouped by day with `meetingDay`, the live call pinned, a meeting opened
+  in place through `ToolViewContext.nest`, the Spaces' names from one `listCallSpaces()` read for an account, pages of
+  `MEETINGS_PAGE` (50) rows added as a sentinel nears the scroller's foot, and the Start New Meeting footer, which runs
+  `useItemCallAction()` with the button as the popover's anchor), `meeting-words.ts` (`meetingWhen`, `meetingDay`,
+  `meetingTime`, `meetingLength`, `meetingWho`, `liveFor`) and `ItemAppMark.tsx` (an item's app by its logo, shared
+  with livehuddle's Open Item).
 - Each app passes `call={<ItemCallButton />}` to its corner card and mounts `ItemCallHost` beside `SendToPlanHost`.
-  The button and host are the only call code in the item's tab; Meetings' dialog loads on its first open.
+  The button and host are the only call code in the item's tab; Meetings' screen loads on its first open.
 - The item's tab names itself `itemTabName(itemId)` while the host is mounted, so Open Item in the call finds it.
 - The Explorer's Inbox: a `CallInvite` entry under the `calls` filter (`k:<id>` key), its pane `CallInvitePane.tsx`
   (`itemCalls(itemId)` once on open; Join Call is `focusOrOpen(itemCallTabName(itemId), link)`), and a `call` notice.
@@ -279,6 +284,7 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
 - workbench: the button's states (idle, live, guest, failure); Call opens the popover and starts nothing; the popover
   preselects the setting (unset, a Space, Unavailable), a pick for this call writes no setting, A New Space sends
   null over a set Space, Cancel, Escape and a press outside start nothing, Enter starts, the Spaces' loading, empty
-  and error states, the phone tile opens it with no anchor; Join and Start open the named tab, the Meetings list's
-  rows and empty state, the store re-reads on a `calls` signal and on nothing else.
+  and error states, the phone tile opens it with no anchor; Join and Start open the named tab, Meetings' screen
+  (the live call pinned with Join, the day groups, a row opening the meeting and Back and Escape returning, the
+  Spaces' names, paging, the skeleton, the empty state, Start New Meeting opening the popover above it and Join Call), the store re-reads on a `calls` signal and on nothing else.
 - Every app: its corner card holds the button (a render test).

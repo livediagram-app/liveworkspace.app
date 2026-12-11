@@ -49,8 +49,17 @@ export const TOOL_GROUPS = [
 ] as const;
 export type ChromeToolsGroup = (typeof TOOL_GROUPS)[number]['id'];
 
-/** What a tool's own view is handed: back to the list, Tools closed, and whether it is a phone's drawer. */
-export type ToolViewContext = { back: () => void; close: () => void; sheet: boolean };
+/** A level a tool opens inside its own view (a meeting in Meetings): the band's back button and Escape call `back`. */
+export type ToolViewStep = { back: () => void };
+
+/** What a tool's own view is handed: back to the list, Tools closed, whether it is a phone's drawer, and `nest`, to
+ *  hand Tools a level of its own while it shows (null as it leaves; footer-tools-menu.md "A level inside a tool"). */
+export type ToolViewContext = {
+  back: () => void;
+  close: () => void;
+  sheet: boolean;
+  nest: (step: ToolViewStep | null) => void;
+};
 
 export type ChromeToolsItem = {
   id: string;
@@ -208,6 +217,8 @@ export function ChromeToolsMenu({
   const [returnTo, setReturnTo] = useState<string | null>(null);
   // What the live region last said ("Snapshots" on the way in, "Tools" on the way out).
   const [said, setSaid] = useState('');
+  // A level the open tool opened inside its view (a meeting in Meetings): back and Escape step out of it first.
+  const [step, setStep] = useState<ToolViewStep | null>(null);
   // The close was pressed while a tool's dialog was open: once it lets go, Tools closes too.
   const closing = useRef(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -228,6 +239,7 @@ export function ChromeToolsMenu({
     if (view?.slot != null) closeDialogSlot(view.slot);
     setNav('back');
     closing.current = false;
+    setStep(null);
     setView(null);
     setReturnTo(view?.id ?? null);
     setSaid('Tools');
@@ -235,13 +247,15 @@ export function ChromeToolsMenu({
   const finish = useCallback(() => {
     if (view?.slot != null) closeDialogSlot(view.slot);
     closing.current = false;
+    setStep(null);
     setView(null);
     setOpen(false);
   }, [view]);
   // Back: through the tool's dialog's own close where it has one (it may ask about unsaved work first).
   const back = () => {
     closing.current = false;
-    if (claimed) claimed.close();
+    if (step) step.back();
+    else if (claimed) claimed.close();
     else toList();
   };
   const closeAll = () => {
@@ -274,6 +288,7 @@ export function ChromeToolsMenu({
   };
   const openTool = (item: ChromeToolsItem, at: HTMLElement | null) => {
     setReturnTo(null);
+    setStep(null);
     setNav('forward');
     if (item.view) setView({ id: item.id, slot: null });
     else {
@@ -452,7 +467,8 @@ export function ChromeToolsMenu({
   // Escape steps back a level (the tool's dialog asked first), then closes from the list.
   const onEscape = () => {
     if (!view) return false;
-    if (claimed) claimed.escape();
+    if (step) step.back();
+    else if (claimed) claimed.escape();
     else toList();
     return true;
   };
@@ -533,6 +549,7 @@ export function ChromeToolsMenu({
                 tool={view && active ? active : null}
                 onBack={back}
                 sheet={sheet}
+                {...(step && active ? { backLabel: `Back to ${active.label}` } : {})}
               />
               {/* Going into a tool slides it in from the right, as a phone opens a menu; back slides the list in from the
               left. The height eases between them (never under the list's floor), and scrolls past the room there is. */}
@@ -557,7 +574,7 @@ export function ChromeToolsMenu({
                     waiting={waiting}
                     slotRef={view.slot != null ? slotRef : undefined}
                   >
-                    {active.view?.({ back: toList, close: shut, sheet })}
+                    {active.view?.({ back: toList, close: shut, sheet, nest: setStep })}
                   </ToolsView>
                 ) : (
                   <div
