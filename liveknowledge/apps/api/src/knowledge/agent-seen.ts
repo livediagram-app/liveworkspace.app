@@ -3,7 +3,8 @@
 // connection may do (its token's kind and its person's role: agent-access.ts); the reads (`page_reads`) are counted
 // under the agent's name alone.
 //
-// The row holds the token's id, never the token, and the id never leaves the room. It is written at most once an hour a token (`AGENT_SEEN_WRITE_GAP_MS`) unless
+// The row holds the token's id, never the token, and the id never leaves the room; and the account the token acts for
+// (`person`, Work Tracker 1697), which the overview turns into a name on the server and never sends. It is written at most once an hour a token (`AGENT_SEEN_WRITE_GAP_MS`) unless
 // what it says changed, so a busy agent costs one statement a request and a write an hour.
 import {
   agentScopesFor,
@@ -33,6 +34,15 @@ export function agentSeenSchemaStep(exec: Exec): void {
   exec('CREATE INDEX IF NOT EXISTS agent_seen_last ON agent_seen (last_seen)');
 }
 
+/** The schema step (document-schema.ts V52): the account a token acts for, asked first so it runs again harmlessly.
+ *  No backfill: a row from before gains it on its token's next call. */
+export function agentSeenPersonSchemaStep(exec: Exec): void {
+  const have = (exec('PRAGMA table_info(agent_seen)') as { toArray(): { name: unknown }[] })
+    .toArray()
+    .some((c) => String(c.name) === 'person');
+  if (!have) exec('ALTER TABLE agent_seen ADD COLUMN person TEXT NULL');
+}
+
 export const doorOf = (door: FrontDoor): KnowledgeAgentDoor =>
   door === 'Mcp' ? 'mcp' : door === 'Cli' ? 'cli' : 'token';
 
@@ -42,6 +52,8 @@ type SeenNote = {
   door: KnowledgeAgentDoor;
   readOnly: boolean;
   personRole: ShareRole;
+  /** The account the token acts for; null where the request carries none. */
+  person: string | null;
 };
 
 /** Note that a token called here. Answers whether a row was written (false inside the hour, nothing changed). */
@@ -52,13 +64,14 @@ export async function noteAgentSeen(
 ): Promise<boolean> {
   const done = await knowledgeDb(env)
     .prepare(
-      `INSERT INTO agent_seen (token_id, name, door, read_only, person_role, last_seen)
-         VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO agent_seen (token_id, name, door, read_only, person_role, person, last_seen)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (token_id) DO UPDATE SET name = excluded.name, door = excluded.door,
-         read_only = excluded.read_only, person_role = excluded.person_role, last_seen = excluded.last_seen
+         read_only = excluded.read_only, person_role = excluded.person_role, person = excluded.person,
+         last_seen = excluded.last_seen
        WHERE agent_seen.last_seen <= excluded.last_seen - ? OR agent_seen.name <> excluded.name
           OR agent_seen.door <> excluded.door OR agent_seen.read_only <> excluded.read_only
-          OR agent_seen.person_role <> excluded.person_role`,
+          OR agent_seen.person_role <> excluded.person_role OR agent_seen.person IS NOT excluded.person`,
     )
     .bind(
       seen.tokenId,
@@ -66,6 +79,7 @@ export async function noteAgentSeen(
       seen.door,
       seen.readOnly ? 1 : 0,
       seen.personRole,
+      seen.person,
       now,
       AGENT_SEEN_WRITE_GAP_MS,
     )
@@ -80,6 +94,8 @@ export type SeenAgent = {
   door: KnowledgeAgentDoor;
   scopes: AgentScope[];
   lastSeenAt: number;
+  /** The account the token acts for, for the server to name; never sent. Null for a row from before it was kept. */
+  person: string | null;
 };
 
 type SeenRow = {
@@ -88,6 +104,7 @@ type SeenRow = {
   door: string;
   readOnly: number;
   personRole: string;
+  person: string | null;
   lastSeen: number;
 };
 
@@ -99,7 +116,7 @@ export async function seenAgents(env: DocumentEnv, now = Date.now()): Promise<Se
   const { results } = await knowledgeDb(env)
     .prepare(
       `SELECT s.token_id AS tokenId, s.name AS name, s.door AS door, s.read_only AS readOnly,
-              s.person_role AS personRole, s.last_seen AS lastSeen
+              s.person_role AS personRole, s.person AS person, s.last_seen AS lastSeen
          FROM agent_seen s
         WHERE s.last_seen > ? ORDER BY s.last_seen DESC, s.token_id ASC LIMIT ${AGENTS_LISTED}`,
     )
@@ -112,6 +129,7 @@ export async function seenAgents(env: DocumentEnv, now = Date.now()): Promise<Se
       door: row.door === 'mcp' || row.door === 'cli' ? row.door : 'token',
       scopes: agentScopesFor({ readOnly: row.readOnly === 1, role: roleOf(row.personRole) }),
       lastSeenAt: row.lastSeen,
+      person: row.person || null,
     };
   });
 }

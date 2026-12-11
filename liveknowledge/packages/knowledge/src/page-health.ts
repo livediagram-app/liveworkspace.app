@@ -470,6 +470,22 @@ export function lowHealthPages<T extends ScoredPage>(
     .slice(0, limit);
 }
 
+/** The most pages Pages With the Best Health carries (5 show before Show All). */
+export const BEST_HEALTH_PAGES = 20;
+
+/** Pages With the Best Health (insights.md "Knowledge Health", Work Tracker 1705): every page not in `low` (the low
+ *  list), highest score first, then the one verified or edited most recently, then tree order; `limit` at most. */
+export function bestHealthPages<
+  T extends ScoredPage & { verifiedAt?: number | null; updatedAt?: number | null },
+>(pages: readonly T[], low: Iterable<string>, limit = BEST_HEALTH_PAGES): T[] {
+  const left = new Set(low);
+  const touched = (p: T) => Math.max(p.verifiedAt ?? 0, p.updatedAt ?? 0);
+  return pages
+    .filter((p) => !left.has(p.tab))
+    .sort((a, b) => b.score - a.score || touched(b) - touched(a) || a.order - b.order)
+    .slice(0, limit);
+}
+
 /** The average score, a whole number; undefined for no pages. */
 export function averageHealth(scores: readonly number[]): number | undefined {
   if (scores.length === 0) return undefined;

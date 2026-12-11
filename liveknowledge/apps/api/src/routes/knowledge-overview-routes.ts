@@ -14,6 +14,7 @@ import {
   MOST_READ_PAGES,
   agentReads,
   averageHealth,
+  bestHealthPages,
   conflictOfRow,
   countAgentReads,
   countDailyReads,
@@ -56,6 +57,15 @@ import { accountOf, readerOf } from '../knowledge/knowledge-caller';
 import { rowsOf, runAll, sqlOf } from '../knowledge/knowledge-db';
 import { contextPages, knowledgeHealthCounts } from '../knowledge/knowledge-reads';
 import { pageHealthScores } from '../knowledge/page-health-read';
+import { insightsPeople } from '../knowledge/insights-people';
+import {
+  FAVOUR_PAGES,
+  commentLine,
+  mostFollowedRead,
+  mostLikedRead,
+  openThreadsRead,
+  waitingApprovalsRead,
+} from '../knowledge/insights-lists';
 import { readingOverview } from '../knowledge/reading-overview';
 import { likelyForReader } from '../knowledge/ask-source-read';
 import { forbidden, json, methodNotAllowed, noContent } from '../responses';
@@ -160,6 +170,10 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     mostRead,
     scores,
     requiredReading,
+    threads,
+    approvals,
+    liked,
+    followed,
   ] = await Promise.all([
     rowsOf<AgentReadsRow>(env, countAgentReads(now)),
     seenAgents(env, now),
@@ -180,6 +194,12 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     pageHealthScores(env, document.id, every, now),
     // Required Reading's counts (required-reading.md): two reads, the team at most once.
     readingOverview(env, document, now),
+    // Needs Attention's open comments and waiting approvals, Reading's Most Liked and Most Followed (Work Tracker
+    // 1701, 1702): one bounded statement each.
+    openThreadsRead(env, document.id),
+    waitingApprovalsRead(env, document.id),
+    mostLikedRead(env, now),
+    mostFollowedRead(env),
   ]);
   const scored = [...scores.values()];
   const scoreOf = (tab: string) => {
@@ -191,6 +211,35 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     return health ? { ...side, health } : side;
   };
   const average = averageHealth(scored.map((p) => p.health.score));
+  const scoredPages = scored.map(({ row, health: page }) => ({
+    tab: row.tab,
+    title: row.title,
+    score: page.score,
+    reads: row.reads,
+    order: row.order,
+    label: page.label,
+    reason: page.reason,
+    verifiedAt: row.verifiedAt,
+    updatedAt: row.updatedAt,
+  }));
+  const low = lowHealthPages(scoredPages);
+  // Pages With the Best Health (Work Tracker 1705): never a page the low list already names.
+  const best = bestHealthPages(
+    scoredPages,
+    low.map((p) => p.tab),
+  );
+  const ownerOf = new Map(document.tabs.map((t) => [t.id, t.knowledge?.owner]));
+  // Every person the overview names, in one profile read; their ids stay here (insights-people.ts).
+  const people = await insightsPeople(env, [
+    ...seen.map((s) => s.person),
+    ...approvals.map((a) => a.requestedBy),
+    ...best.map((p) => ownerOf.get(p.tab)),
+  ]);
+  const named = <T>(rows: readonly T[], tab: (row: T) => string) =>
+    rows.flatMap((row) => {
+      const title = titles.get(tab(row));
+      return title === undefined ? [] : [{ row, title }];
+    });
   const lastAt = new Map(questions.map((q) => [q.key, q.lastAt]));
   // An unanswered question's likely item in another app, only when this reader can open it (insights.md "Likely
   // answered elsewhere"): one read and one index call.
@@ -205,6 +254,7 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
       seen,
       reads: agentReads(reads),
       titleOf: (tab) => titles.get(tab) ?? '',
+      personOf: (id) => people.get(id),
     }),
     questions: questionGroups(questions, questionAgents).map((q) => ({
       key: q.key,
@@ -229,17 +279,51 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     },
     health: average === undefined ? health : { ...health, average },
     // Pages With Low Health (insights.md "Knowledge Health"): the 5 lowest under the Healthy line.
-    lowHealth: lowHealthPages(
-      scored.map(({ row, health: page }) => ({
+    lowHealth: low.map(({ tab, title, score, label, reason }) => ({
+      tab,
+      title,
+      score,
+      label,
+      reason,
+    })),
+    bestHealth: best.map(({ tab, title, score, label }) => {
+      const owner = ownerOf.get(tab);
+      const person = owner ? people.get(owner) : undefined;
+      return person ? { tab, title, score, label, owner: person } : { tab, title, score, label };
+    }),
+    openComments: {
+      total: threads[0]?.total ?? 0,
+      threads: named(threads, (t) => t.tab).map(({ row, title }) => ({
         tab: row.tab,
-        title: row.title,
-        score: page.score,
-        reads: row.reads,
-        order: row.order,
-        label: page.label,
-        reason: page.reason,
+        title,
+        id: row.id,
+        line: commentLine(row.text),
+        author: row.author?.trim() || 'Someone',
+        ...(row.ai ? { ai: true as const } : {}),
+        ...(row.agent ? { agent: row.agent } : {}),
+        createdAt: row.createdAt,
+        replies: Math.max(0, row.comments - 1),
       })),
-    ).map(({ tab, title, score, label, reason }) => ({ tab, title, score, label, reason })),
+    },
+    approvals: {
+      total: approvals[0]?.total ?? 0,
+      pages: named(approvals, (a) => a.tab).map(({ row, title }) => {
+        const by = people.get(row.requestedBy);
+        return {
+          tab: row.tab,
+          title,
+          requestedAt: row.requestedAt,
+          ...(by ? { by } : {}),
+          ...(row.agent ? { agent: row.agent } : {}),
+        };
+      }),
+    },
+    mostLiked: named(liked, (l) => l.tab)
+      .map(({ row, title }) => ({ ...row, title }))
+      .slice(0, FAVOUR_PAGES),
+    mostFollowed: named(followed, (f) => f.tab)
+      .map(({ row, title }) => ({ tab: row.tab, title, followers: row.followers }))
+      .slice(0, FAVOUR_PAGES),
     // Not Read in 90 Days (insights.md): from the same facts rows, each with its last read day.
     notRead: {
       days: notReadDays,

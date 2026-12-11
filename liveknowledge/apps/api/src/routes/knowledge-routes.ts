@@ -276,6 +276,7 @@ export async function handleKnowledgeRoutes(ctx: DocumentRouteContext): Promise<
       door: doorOf(frontDoorOf(request)),
       readOnly: ctx.agent.readOnly,
       personRole: grant.personRole,
+      person: accountOf(ctx),
     }).catch((error) =>
       console.warn('[knowledge] agent not noted', { documentId: id, error: String(error) }),
     );

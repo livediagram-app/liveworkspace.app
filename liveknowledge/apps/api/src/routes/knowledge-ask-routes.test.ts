@@ -600,6 +600,19 @@ describe('Insights', () => {
             reason: 'Never verified',
           },
         ],
+        // The verified page, the one not among the low (knowledge-insights-lists.test.ts has the rest).
+        bestHealth: [
+          {
+            tab: 'deploys',
+            title: 'Deploys',
+            score: expect.any(Number),
+            label: expect.any(String),
+          },
+        ],
+        openComments: { total: 0, threads: [] },
+        approvals: { total: 0, pages: [] },
+        mostLiked: [],
+        mostFollowed: [],
         // Every page was made today: none has had 90 days to be read (knowledge-verification-off.test.ts).
         notRead: { days: 90, pages: [], total: 0 },
         requiredReading: [],
