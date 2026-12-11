@@ -518,7 +518,12 @@ export function usePagesMode<
     focusPage: (pageId) => {
       const page = pages.find((p) => p.id === pageId);
       if (page) kit.setCurrentPage(page);
+      // Asked for while a landing still follows the chrome loading in: no press, wheel or key has ended it, so the
+      // chrome made this frame (Contents docking beside the page). It keeps following, from this page, or a strip
+      // loading after Contents docked (a Participant's) leaves the page's title under it.
+      const following = landing.current !== null;
       frame(page, false, true);
+      if (following && kit.landingKey) landing.current = settleLanding(page, kit.landingKey);
     },
     fitPageInView: () => {
       const canvas = canvasMainRef.current;

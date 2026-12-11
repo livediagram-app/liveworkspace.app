@@ -79,7 +79,9 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
   frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
   Landing on a tab frames the page again as that chrome loads in around it (the Toolbar strip, Contents,
-  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane.
+  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane. A frame the
+  chrome itself makes meanwhile (Contents docking frames the page beside it) keeps following, from the page it
+  framed: a Participant's strip loads after Contents docks, and the page had landed with its title under the strip.
 - **The selection's toolbar keeps right of it** down its whole column, 8 px clear, however short the
   sidebar is drawn.
 - **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
