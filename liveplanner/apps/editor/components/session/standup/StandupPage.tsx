@@ -100,7 +100,11 @@ export function StandupPage({
   const header = (
     <SessionHeader
       label={kind.label}
-      count={people.length ? `${place} of ${people.length} people` : ''}
+      count={
+        people.length
+          ? `${place} of ${people.length} ${people.length === 1 ? 'person' : 'people'}`
+          : ''
+      }
       line={timebox?.up ? 'Time’s up' : setupWords(session.setup, plan.types, plan.statusNames)}
       baton={baton}
       help={SESSION_KIND_LOOKS[session.sessionKind].helpArticle}
@@ -112,7 +116,7 @@ export function StandupPage({
         decided={doneUnits}
         currentId={room.currentKey}
         timebox={timebox}
-        noun="people done"
+        noun={people.length === 1 ? 'person done' : 'people done'}
       />
       {room.queue.capped ? (
         <p className="text-[11px] text-slate-500">Showing the first {room.list.length} cards.</p>
