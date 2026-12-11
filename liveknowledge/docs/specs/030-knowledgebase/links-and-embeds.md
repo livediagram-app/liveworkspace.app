@@ -8,6 +8,8 @@ embed, placed from the slash menu, which is not the card described below: the bl
 ## Page links
 
 - Typing `[[` in the writing opens a picker of the knowledgebase's pages, filtered as you type; Enter inserts a **page link**.
+  Each page in it shows its own icon (an emoji or a catalogue icon), as the tree and the breadcrumb do; a page with
+  none shows the plain page glyph.
   The slash menu's "Link to Page" and pasting a page's URL do the same. Choosing "Create Page" at the foot of the
   picker makes a subpage of the current page with the typed title and links to it.
 - A page link is a run with `page: <tab id>`, so it follows the page through renames and moves. It always shows the

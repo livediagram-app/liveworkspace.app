@@ -32,6 +32,9 @@ export type SlashItem = {
   // The shortcut the preview names: a key chord (keyLabel's form) or the Markdown typed at a block's start.
   keys?: string;
   markdown?: string;
+  // A page picker entry's own icon, as one plain key (pageIconKey: `e:🚀`, `i:rocket`); drawn in place of the page
+  // glyph (links-and-embeds.md "Page links").
+  pageIcon?: string;
 };
 
 export const SLASH_ITEMS: readonly SlashItem[] = [
