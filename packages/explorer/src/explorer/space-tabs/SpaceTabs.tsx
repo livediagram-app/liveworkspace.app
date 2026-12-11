@@ -209,7 +209,7 @@ export function SpaceTabs({
       data-more={more ? '' : undefined}
       ref={list}
       onScroll={measure}
-      className="relative -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
+      className="relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
     >
       {tabs.map((t) => {
         if (t === 'assets') {
@@ -265,7 +265,9 @@ export function SpaceTabs({
                       data-asset-kind={k}
                       onClick={() => go(`kind:${k}`)}
                       onKeyDown={keyDown(`kind:${k}`)}
-                      className={`${TAB} ${on ? TAB_ON : TAB_OFF}`}
+                      // The shelf already stands on the row's line: a kind's own -mb-px would drop its underline under the
+                      // row's edge, where the scroller clips it.
+                      className={`${TAB} !mb-0 ${on ? TAB_ON : TAB_OFF}`}
                     >
                       {ASSET_LABELS[k]}
                     </button>
