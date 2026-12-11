@@ -20,6 +20,11 @@ import {
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
+import {
+  RemoveBackgroundTile,
+  hasRemoveBackgroundTile,
+  imageTileCols,
+} from '@liveworkspace/workbench/components/palette/RemoveBackgroundTile';
 import { ColourRow, MenuToggleRow, TextToggle } from '@/components/palette/context-menu-rows';
 import {
   presetPxFor,
@@ -35,12 +40,18 @@ import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/pale
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
-// The Image section's tiles for a picture: Change and Remove, Crop unless locked, Edit as Photo where offered.
+// The Image section's tiles for a picture: Change and Remove, Crop unless locked, Remove Background or Restore
+// Original where the picture may change, Edit as Photo where offered.
 function imageTileCount(
-  target: { locked?: boolean; imageId?: string | null },
-  editAsPhoto: boolean,
+  target: Extract<Element, { type: 'image' }>,
+  props: Pick<EditorContextMenuProps, 'onEditAsPhoto' | 'onRemoveBackground' | 'onRestoreOriginal'>,
 ): number {
-  return 2 + (target.locked ? 0 : 1) + (editAsPhoto && target.imageId ? 1 : 0);
+  return (
+    2 +
+    (target.locked ? 0 : 1) +
+    (hasRemoveBackgroundTile(target, props) ? 1 : 0) +
+    (props.onEditAsPhoto && target.imageId ? 1 : 0)
+  );
 }
 
 // The lower, content / metadata sections of the single-element context menu:
@@ -161,8 +172,8 @@ export function ElementContentSections({
       {target.type === 'image' ? (
         <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
           {hasImage ? (
-            // Two to four tiles: three in a row, four as two rows of two.
-            <MenuTileGrid cols={imageTileCount(target, !!props.onEditAsPhoto) === 3 ? 3 : 2}>
+            // Two to five tiles: three in a row, any other count two by two.
+            <MenuTileGrid cols={imageTileCols(imageTileCount(target, props))}>
               <MenuTile
                 icon={<ImageGlyph />}
                 label="Change Image"
@@ -182,6 +193,14 @@ export function ElementContentSections({
                   }}
                 />
               )}
+              {/* Remove Background, or Restore Original once cut out
+                  (liveworkspace/docs/specs/011-workbench/remove-background.md). */}
+              <RemoveBackgroundTile
+                target={target}
+                onRemoveBackground={props.onRemoveBackground}
+                onRestoreOriginal={props.onRestoreOriginal}
+                onClose={onClose}
+              />
               <MenuTile
                 icon={<RemoveIconGlyph />}
                 label="Remove Image"

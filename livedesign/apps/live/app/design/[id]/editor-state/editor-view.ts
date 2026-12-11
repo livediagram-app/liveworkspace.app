@@ -294,6 +294,8 @@ export function editorView({
     remoteCursorRows: commentsSlice.remoteCursorRows,
     remoteSelectionsByElement: commentsSlice.remoteSelectionsByElement,
     removeImageFromElement: elementsSlice.removeImageFromElement,
+    removeBackground: elementsSlice.removeBackground,
+    restoreOriginal: elementsSlice.restoreOriginal,
     renameTab: tabsSlice.renameTab,
     followConnectedTab: tabsSlice.followConnectedTab,
     renameTabFolder: tabsSlice.renameTabFolder,

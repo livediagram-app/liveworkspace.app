@@ -1,4 +1,8 @@
 import { useUnusedImageOffer } from '@/hooks/canvas/useUnusedImageOffer';
+import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
+import { apiFetchImageBlob } from '@/lib/api-client';
+import { track } from '@/lib/telemetry';
+import { addImageFileForDesign, ImageUploadError } from '@/lib/upload-image';
 import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { restingTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaultTool';
 import { useEffect } from 'react';
@@ -181,6 +185,24 @@ export function useEditorElements({
     designId,
     ownerId: selfParticipant.id,
     sessionShareCode,
+  });
+
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md "Share
+  // roles"): an Editor's, wherever the picker opens (a locked image too, never an embed). A Participant may swap a
+  // picture here but never cuts one out.
+  const { removeBackground, restoreOriginal } = useRemoveBackground({
+    allowed: !!imageContext?.onOpenPicker && !participant.participating,
+    elements: () => activeTab.elements,
+    commitPicture: (mapElements) => commit(mapElements, { picture: true }),
+    readPicture: (imageId) =>
+      apiFetchImageBlob(selfParticipant.id, imageId, {
+        designId: designId ?? undefined,
+        shareCode: sessionShareCode,
+      }),
+    uploadCutout: async (file) =>
+      (await addImageFileForDesign(selfParticipant.id, designId, file)).image,
+    uploadErrorMessage: (e) => (e instanceof ImageUploadError ? e.message : null),
+    track: (event) => track('Element', 'Changed', event),
   });
 
   // Per-element note popover (single plain-text paragraph; see
@@ -423,6 +445,8 @@ export function useEditorElements({
     addImageFromGallery,
     applyImageToElement,
     removeImageFromElement,
+    removeBackground,
+    restoreOriginal,
     refreshRecentImages,
     closeImagePicker,
     noteOpenId,
