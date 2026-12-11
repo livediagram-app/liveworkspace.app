@@ -16,8 +16,11 @@ import {
 test.use({ viewport: { width: 1440, height: 860 } });
 
 // Needs Attention's page holds a container a kind (insights.md "A topic's page", Work Tracker 1703); a figure tile goes
-// to its container and focuses it.
-const kind = (page: Page, name: string): Locator => page.getByRole('region', { name, exact: true });
+// to its container and focuses it. Scoped to the topic's region: the page rail's own Suggested Edits may be mounted too.
+const kind = (page: Page, name: string): Locator =>
+  page
+    .getByRole('region', { name: 'Insights, Needs Attention', exact: true })
+    .getByRole('region', { name, exact: true });
 async function goToKind(page: Page, tile: string, name: string): Promise<void> {
   await page
     .getByRole('group', { name: 'Needs Attention at a glance' })
