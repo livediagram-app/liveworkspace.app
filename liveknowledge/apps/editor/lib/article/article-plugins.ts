@@ -242,8 +242,12 @@ export function todoTogglePlugin(isEditable: () => boolean): Plugin {
           if (!li || !isEditable()) return false;
           const box = li.getBoundingClientRect();
           const scale = box.width / (li as HTMLElement).offsetWidth || 1;
-          const padding = parseFloat(getComputedStyle(li).paddingLeft) * scale;
-          if (event.clientX > box.left + padding) return false;
+          // The gutter is at the item's start: its right for a right-to-left item (dir="auto").
+          const css = getComputedStyle(li);
+          const rtl = css.direction === 'rtl';
+          const padding = parseFloat(rtl ? css.paddingRight : css.paddingLeft) * scale;
+          if (rtl ? event.clientX < box.right - padding : event.clientX > box.left + padding)
+            return false;
           const pos = view.posAtDOM(li, 0) - 1;
           const node = view.state.doc.nodeAt(pos);
           if (!node || node.type !== articleSchema.nodes.list_item) return false;
