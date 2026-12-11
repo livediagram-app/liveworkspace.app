@@ -76,7 +76,8 @@ function SignOutRow({ onSignOut }: { onSignOut: NonNullable<AccountSection['onSi
 
 /** The signed-in Profile's rows; none when the host has nothing to show. */
 export function profileRows(section: AccountSection): SettingsRow[] {
-  const { identity, profile, security, onSignOut, closeAccountHelp, deleteAccount } = section;
+  const { identity, profile, security, onSignOut, closeAccountHelp, deleteAccount, setupHref } =
+    section;
   const rows: SettingsRow[] = [];
   if (identity) {
     rows.push({
@@ -144,6 +145,7 @@ export function profileRows(section: AccountSection): SettingsRow[] {
       },
     );
   }
+  if (setupHref && rows.length > 0) rows.push(setupRow(setupHref));
   if (onSignOut && rows.length > 0) {
     rows.push({
       kind: 'custom',
@@ -158,6 +160,25 @@ export function profileRows(section: AccountSection): SettingsRow[] {
   if (deleteAccount && rows.length > 0) rows.push(deleteAccountRow(deleteAccount));
   else if (closeAccountHelp && rows.length > 0) rows.push(closeAccountRow(closeAccountHelp));
   return rows;
+}
+
+// The first-run setup again (liveworkspace/docs/specs/003-accounts/onboarding.md "Reopening"): its six steps from the
+// start, whatever was done before.
+function setupRow(href: string): SettingsRow {
+  const row = {
+    key: 'setUp',
+    label: 'Set Up liveworkspace',
+    description:
+      'Go through the welcome again: your profile, team, connections, AI, assistant and CLI, and a first piece of work.',
+    link: { href, label: 'Open the Setup' },
+  };
+  return {
+    kind: 'custom',
+    ...row,
+    keywords: 'set up setup welcome onboarding start again tour first run getting started',
+    section: PROFILE_SECTIONS.account,
+    render: () => <SettingsRowShell row={row} />,
+  };
 }
 
 // Delete Account where the host can close the account but draws no row for it (the Explorer on an app's address,

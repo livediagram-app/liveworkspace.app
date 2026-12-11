@@ -12,13 +12,12 @@ import { SettingsRowShell } from '../SettingsRowShell';
 import {
   currentSubscription,
   phoneSupport,
-  pushDeviceLabel,
   readThisDevice,
-  subscribeThisBrowser,
   writeThisDevice,
   type PhoneSupport,
 } from './browser-push';
 import { DeviceAppLogo } from './DeviceAppLogo';
+import { registerThisBrowser } from './register-browser';
 import { thisBrowserGuide, type HomeScreenGuide as Guide } from './home-screen-guide';
 import { HomeScreenGuide } from './HomeScreenGuide';
 import { phoneCopy, PHONE_ROW_DESCRIPTION, PHONE_ROW_LABEL, type PhoneState } from './phone-copy';
@@ -110,30 +109,15 @@ export function PhoneNotificationsRow({
     if (!answer?.publicKey || busy) return;
     setBusy(true);
     setProblem(null);
-    const subscribed = await subscribeThisBrowser(answer.publicKey);
-    if (!subscribed.ok) {
-      if (!live.current) return;
-      setBusy(false);
-      if (subscribed.reason === 'blocked') setSupport('blocked');
-      else setProblem(phoneCopy.subscribeFailed(subscribed.reason));
-      return;
-    }
-    const json = subscribed.subscription.toJSON();
-    const result = await phone.request<{ device: PushDeviceView }>(PUSH_DEVICES_PATH, 'POST', {
-      endpoint: json.endpoint,
-      keys: json.keys,
-      label: pushDeviceLabel(navigator.userAgent),
-      app: phone.app,
-    });
+    const registered = await registerThisBrowser(phone, answer.publicKey);
     if (!live.current) return;
     setBusy(false);
-    if (!result.ok) {
-      // Not kept at accounts: leave the browser unsubscribed rather than half on.
-      void subscribed.subscription.unsubscribe().catch(() => {});
-      setProblem(phoneCopy.registerFailed);
+    if (!registered.ok) {
+      if (registered.reason === 'blocked') setSupport('blocked');
+      else if (registered.reason === 'register') setProblem(phoneCopy.registerFailed);
+      else setProblem(phoneCopy.subscribeFailed(registered.reason));
       return;
     }
-    writeThisDevice({ id: result.data.device.id, endpoint: json.endpoint ?? '' });
     await load();
   };
 

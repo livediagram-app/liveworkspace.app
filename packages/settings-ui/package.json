@@ -13,7 +13,8 @@
     "./request": "./src/request.ts",
     "./call-spaces": "./src/account-panels/calls/call-spaces.ts",
     "./extension-links": "./src/account-panels/extension/extension-links.ts",
-    "./brand-kit": "./src/brand-kit/index.ts"
+    "./brand-kit": "./src/brand-kit/index.ts",
+    "./welcome": "./src/welcome.ts"
   },
   "scripts": {
     "lint": "oxlint",
