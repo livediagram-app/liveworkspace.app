@@ -91,7 +91,9 @@ export function Halo({
   );
 }
 
-/** A prism: an app's, or the platform's slate one (`app` null), drawn from the brand's own geometry. */
+/** A prism: an app's, or the platform's slate one (`app` null), drawn from the brand's own geometry. Always the
+ *  compact mark, as the boards draw it: the full mark's white pulse dots and inner nodes read as specks round the
+ *  glass on the dark stage. */
 export function Prism({
   app,
   size,
@@ -109,7 +111,7 @@ export function Prism({
     <BrandMark
       app={app ?? 'livediagram'}
       accentColor={app ? undefined : PLATFORM_SITE.accent}
-      variant={size >= 48 ? 'full' : 'compact'}
+      variant="compact"
       className={`block ${className}`}
       style={{ width: size, height: size }}
     />
