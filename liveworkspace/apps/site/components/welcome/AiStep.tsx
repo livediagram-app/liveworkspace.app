@@ -4,7 +4,7 @@
 // person's own key. The key goes out once, in the AI keys flow's own PUT, checked with the provider and sealed there;
 // the field is masked text the browser never fills in or offers to keep, and is cleared once sent. Nothing here keeps
 // the key: not the page, the onboarding state, telemetry nor an address.
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
 import { announceAiKeyChanged, PROVIDER_NAMES } from '@liveworkspace/settings-ui/ai-source';
 import { accountErrorMessage } from '@liveworkspace/settings-ui/welcome';
@@ -77,6 +77,11 @@ export function AiStep({ request }: { request: SettingsRequest }) {
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A refusal comes into view above the phone's fixed bar (its scroll margin clears it), so it is never read half-hidden.
+  const refusal = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) refusal.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
 
   useEffect(() => {
     let live = true;
@@ -241,8 +246,9 @@ export function AiStep({ request }: { request: SettingsRequest }) {
             </div>
             {error ? (
               <p
+                ref={refusal}
                 role="alert"
-                className="flex items-start gap-2 text-sm font-medium text-red-700 dark:text-red-300"
+                className="flex scroll-mb-40 items-start gap-2 text-sm font-medium text-red-700 dark:text-red-300"
               >
                 <AlertIcon size={16} className="mt-0.5 shrink-0" />
                 {error}
