@@ -72,9 +72,9 @@ describe('parseArgs', () => {
 });
 
 describe('readManifest', () => {
-  it("takes livedocuments' manifest, whose names the route serves", () => {
+  it('takes the workbench manifest, whose names the route serves', () => {
     const real = readFileSync(
-      path.join(MEDIA_DIR, '../../../livedocuments/apps/editor/media-models.json'),
+      path.join(MEDIA_DIR, '../../../packages/workbench/media-models.json'),
       'utf8',
     );
     const models = readManifest(real);
