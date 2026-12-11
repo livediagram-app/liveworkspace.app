@@ -84,6 +84,16 @@ describe('accountFullNameOf', () => {
     expect(accountFullNameOf({ givenName: 'Wendy' })).toBeNull();
     expect(accountFullNameOf(null)).toBeNull();
   });
+
+  it('gives the display name the person chose before the account name (the avatar is drawn from it)', () => {
+    expect(
+      accountFullNameOf({ givenName: 'Robert', name: 'Robert Hale', displayName: 'Rob Lee' }),
+    ).toBe('Rob Lee');
+    expect(accountFullNameOf({ givenName: 'Rob', displayName: 'Rob' })).toBeNull();
+    expect(accountFullNameOf({ givenName: 'Wendy', name: 'Wendy Tran', displayName: ' ' })).toBe(
+      'Wendy Tran',
+    );
+  });
 });
 
 describe('accountNameCookies', () => {

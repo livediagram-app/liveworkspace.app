@@ -14,6 +14,9 @@ type DeferredAuthUser = {
   firstName: string | null;
   lastName: string | null;
   fullName: string | null;
+  // The display name the person chose in Settings › Profile, absent with none: their avatar is drawn from it first
+  // (liveworkspace/docs/specs/003-accounts/accounts.md "The avatar's name").
+  displayName?: string | null;
   username: string | null;
   email: string | null;
   createdAt: Date | null;

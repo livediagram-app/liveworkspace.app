@@ -644,9 +644,10 @@ name would read and overwrite each other's session:
   at most 64 characters, URI-encoded). It says who. Set beside the hint at every sign-in and token
   refresh, cleared beside it at sign-out, a refused refresh and closing the account
   (`@liveworkspace/auth-client/account-name`).
-- `<prefix>account_full`: the account's full name, when it has one that differs from `<prefix>account`
-  (the same limits), so the avatar can show the first letters of the first and last names. Set and
-  cleared with the name cookie; absent, the avatar reads the name cookie instead. A cookie of its own,
+- `<prefix>account_full`: the name the avatar is drawn from ([The avatar's name](#the-avatars-name)): the
+  profile's display name, else the account's full name, when that differs from `<prefix>account` (the same
+  limits), so the avatar shows the initials the person chose (Settings › Profile's) rather than the account's.
+  Set and cleared with the name cookie; absent, the avatar reads the name cookie instead. A cookie of its own,
   not a second field in the name cookie, so a page built before it existed never shows a joined value.
 - `<prefix>account_colour`: the account's presence colour, when its [profile](#profiles) has one
   (URI-encoded), so the avatar is painted in it. It comes from the ID token's `presence_color` claim,
@@ -674,7 +675,8 @@ The token answer's `user` carries the ID token's `given_name` and `family_name` 
 every app (`@liveworkspace/auth-client/app-auth`). Each editor's session bridge reads its first and last name from
 them, one shared rule (`@liveworkspace/auth-client/account-names`, `namesOf`): the given and family names, else the
 whole name split at its first space, else the email's local part. The editor's account button shows the same two
-initials as liveworkspace.app's for the same account (`@liveworkspace/workbench` `accountInitials`).
+initials as liveworkspace.app's for the same account (`@liveworkspace/workbench` `accountInitials`), both drawn from
+[the avatar's name](#the-avatars-name).
 
 ### When the accounts site doesn't answer
 
@@ -1373,6 +1375,17 @@ accounts (`b964b391d`, `46ae449b1`, `ff9a2d834`, `ff2ef0123`), since the account
   requests that carry a referrer, and it never learns which page is open) and the person's name as its `alt`. It
   asks Google for the size it paints (`=s<px>-c`, a 1x and a 2x source, 16 to 1024 px, 96 when the size is no number), shows only once loaded, and on an error
   falls back to the initials for the rest of that URL's life on the page. So a picture never moves anything.
+- **The avatar's name.** <a id="the-avatars-name"></a>A person's own avatar (the account menu's disc in every
+  header, each editor's account button and phone Apps drawer, Settings › Profile's header, their own face in History)
+  is drawn from **the name collaborators see**: the profile's display name, else the account name (the first and last
+  name it registered with). The display name is the one the person chose, so it is what they expect to see everywhere;
+  before this the header read the account name while Settings › Profile read the display name, and one person showed
+  as "RH" in one and "RL" in the other (QA 2026-12-11). The display name rides where the colour does, at no request of
+  its own: the ID token's `display_name` claim beside `presence_color` (the same primary-key read of the profile), the
+  token answer's `user.displayName` for each editor, and `user.displayName` on `/get-session`'s answer for
+  liveworkspace.app. A name saved in Settings › Profile on the open page repaints the disc at once (`useSavedLook`);
+  elsewhere it arrives at the next token refresh. The header's text keeps the account's given name: the disc
+  changes, not what the menu calls the account.
 - **The initials.** One rule for every person's avatar, presence stack and cursor in every app and on
   liveworkspace.app (`@liveworkspace/model-core/names` `initialsOf`): the first letter of the first and last words,
   or a single word's first two, counting only letters and numbers in any script (punctuation and symbols, emoji

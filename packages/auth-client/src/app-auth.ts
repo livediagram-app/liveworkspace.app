@@ -71,6 +71,10 @@ export type AppAuthUser = {
   // The last name, beside the given name: the avatar's initials read both (account-names.ts).
   familyName: string | null;
   name: string | null;
+  // The display name the person chose in Settings › Profile (the ID token's `display_name`), null with none: the
+  // avatar is drawn from it before the account's names (liveworkspace/docs/specs/003-accounts/accounts.md "The
+  // avatar's name").
+  displayName: string | null;
   // The profile's presence colour (the ID token's `presence_color`), for the avatar; null for Automatic.
   color: string | null;
   // The account's Google picture (the ID token's `picture`, liveworkspace/docs/specs/003-accounts/accounts.md
@@ -246,6 +250,7 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
       givenName: text(payload.given_name),
       familyName: text(payload.family_name),
       name: text(payload.name),
+      displayName: text(payload.display_name),
       color: text(payload.presence_color),
       picture: profilePictureOf(payload.picture),
       pictureHidden: payload.picture_hidden === true,

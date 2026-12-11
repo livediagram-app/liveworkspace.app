@@ -137,7 +137,11 @@ describe('profile pictures', () => {
       googlePicture: PICTURE,
       showPicture: false,
     });
-    expect(await readProfileLook(db, 'user_ada')).toEqual({ color: null, showPicture: false });
+    expect(await readProfileLook(db, 'user_ada')).toEqual({
+      color: null,
+      showPicture: false,
+      name: null,
+    });
     // A name save leaves the switch as it was; turning it on publishes the picture again.
     await write('user_ada', { name: 'Ada' });
     expect((await readOwnProfile(db, 'user_ada'))!.showPicture).toBe(false);
@@ -156,7 +160,11 @@ describe('profile pictures', () => {
       ok: true,
       patch: { showPicture: false },
     });
-    expect(await readProfileLook(db, 'user_nobody')).toEqual({ color: null, showPicture: true });
+    expect(await readProfileLook(db, 'user_nobody')).toEqual({
+      color: null,
+      showPicture: true,
+      name: null,
+    });
   });
 });
 
@@ -177,7 +185,7 @@ describe("the account menu's colour", () => {
     const answered = await withSessionColour(session, db);
     expect(await answered.json()).toEqual({
       session: { id: 's' },
-      user: { id: 'user_ada', name: 'Ada Lovelace', color: '#f97316' },
+      user: { id: 'user_ada', name: 'Ada Lovelace', color: '#f97316', displayName: null },
     });
     expect(answered.headers.get('set-cookie')).toBe('a=1');
 
@@ -186,6 +194,21 @@ describe("the account menu's colour", () => {
       db,
     );
     expect(((await none.json()) as { user: { color: unknown } }).user.color).toBeNull();
+
+    // The display name the person chose rides with it, for the avatar's initials (accounts.md "The avatar's name").
+    await write('user_ada', { name: 'Rob Lee' });
+    const named = await withSessionColour(Response.json({ user: { id: 'user_ada' } }), db);
+    expect(((await named.json()) as { user: { displayName: unknown } }).user.displayName).toBe(
+      'Rob Lee',
+    );
+    const zoned = await withSessionColour(
+      Response.json({ user: { id: 'user_ada' } }),
+      db,
+      'Europe/London',
+    );
+    expect(await zoned.json()).toMatchObject({
+      user: { color: '#f97316', displayName: 'Rob Lee' },
+    });
 
     const signedOut = Response.json(null);
     expect(await withSessionColour(signedOut, db)).toBe(signedOut);

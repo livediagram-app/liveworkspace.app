@@ -332,7 +332,7 @@ function AccountRow({
         style={{ '--avatar': accountAvatarFill(user, savedLook) } as CSSProperties}
         className="bg-(--avatar) text-[13px] font-semibold text-white"
       >
-        {accountInitials(user)}
+        {accountInitials(user, savedLook)}
       </PictureDisc>
       {words('Account', 'Settings, theme and sign out')}
       {chevron}

@@ -62,7 +62,9 @@ interface AuthConfig {
   // The account's presence colour and picture switch (profiles.ts readProfileLook), for the ID token's
   // `presence_color` and `picture_hidden` claims. Left out where there is no database to ask, as when
   // generating the schema.
-  lookFor?: (userId: string) => Promise<{ color: string | null; showPicture: boolean }>;
+  lookFor?: (
+    userId: string,
+  ) => Promise<{ color: string | null; showPicture: boolean; name?: string | null }>;
   // A Google sign-in's `picture` claim onto the account (profiles.ts storeAccountPicture), at every Google
   // sign-in so a new picture shows after the next one. Left out where there is no database.
   storePicture?: (userId: string, picture: unknown) => Promise<void>;
@@ -352,7 +354,7 @@ type ClaimUser = NamedUser & { email: string; emailVerified: boolean; image?: st
 export function idTokenClaims(
   user: ClaimUser,
   scopes: string[],
-  look: { color: string | null; showPicture: boolean } | null = null,
+  look: { color: string | null; showPicture: boolean; name?: string | null } | null = null,
 ): Record<string, unknown> {
   const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
   const picture = profilePictureOf(user.image);
@@ -362,6 +364,8 @@ export function idTokenClaims(
       given_name: text(user.givenName),
       family_name: text(user.familyName),
       ...(look?.color && { presence_color: look.color }),
+      // The display name the person chose, the name their avatar is drawn from (accounts.md "The avatar's name").
+      ...(look?.name?.trim() && { display_name: look.name.trim() }),
       ...(picture && { picture }),
       ...(picture && look?.showPicture === false && { picture_hidden: true }),
     }),
