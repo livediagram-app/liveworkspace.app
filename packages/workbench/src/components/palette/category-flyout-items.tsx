@@ -375,7 +375,12 @@ export function CardTile({
             </span>
           ) : null}
           <span className="truncate">{name}</span>
-          {shortcut && !disabled ? <Kbd small>{shortcut}</Kbd> : null}
+          {/* No key to press on a touch screen, as a tile's corner key hides there too. */}
+          {shortcut && !disabled ? (
+            <span className="flex pointer-coarse:hidden">
+              <Kbd small>{shortcut}</Kbd>
+            </span>
+          ) : null}
         </span>
         {blurb ? (
           <span className="line-clamp-2 text-[11.5px] leading-snug text-slate-500 dark:text-slate-400">

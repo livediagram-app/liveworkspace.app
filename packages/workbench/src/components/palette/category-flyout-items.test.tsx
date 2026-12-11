@@ -165,6 +165,14 @@ describe('PictureTile and CardTile', () => {
     expect(screen.getByTestId('tick')).toBeTruthy();
   });
 
+  it("hides a card's key cap on a touch screen, as a tile's", () => {
+    render(
+      <CardTile aria-label="Frame" plate={<svg />} name="Frame" shortcut="F" active={false} />,
+    );
+    const key = screen.getByRole('button', { name: 'Frame' }).querySelector('kbd')!;
+    expect(key.parentElement!.className).toMatch(/\bpointer-coarse:hidden\b/);
+  });
+
   it('frames a footer bar with the shared class', () => {
     render(<InfoFooter def={null} kit={kit} />);
     expect(document.querySelector('[data-flyout-footer]')!.className).toContain(
