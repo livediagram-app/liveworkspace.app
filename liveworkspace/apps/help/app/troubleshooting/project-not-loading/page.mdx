@@ -33,6 +33,12 @@ The opening screen tries to fix a slow load on its own:
 
 If your browser is offline, the screen says "You're offline" instead, and the plan opens by itself as soon as you reconnect. While you are offline in an open plan, a banner says so, and your changes save when the connection is back. Changes to cards and Sheet cells are kept in this browser, so they wait even if you close the tab or reload, and the banner counts them; open the plan again once you are online and they go through. Other changes stay in that tab, so keep it open until the connection returns.
 
+### "Can't Reach Your Account"
+
+If you are signed in and a note also says **Can't reach your account. Your work is safe, and this page carries on once it answers.**, the page is waiting for your account before it opens anything, so nothing of yours opens as if you were signed out. It asks again by itself, a few seconds apart at first and never more than 15 seconds apart, and straight away when you come back to the tab or your connection returns. The plan opens the moment your account answers, without a reload. **Try Again** asks at once and keeps the page as it is.
+
+If your session has ended (it expired, or you signed out in another app), the page signs you back in by itself when it can. Otherwise it opens the plan as a signed-out visitor would see it, and a private plan offers **Sign In**, which brings you back to the same plan.
+
 ## A Single Tab Won't Load
 
 Each tab's content loads on its own when you open it, so a plan can open fine while one tab doesn't. While a tab is loading, it shows "Loading tab…" and can't be clicked. If the load fails, a card reads "Couldn't load this tab" ("We couldn't reach the server to load this tab's contents. Your work is safe. Check your connection and try again.") with a **Retry** button.

@@ -111,6 +111,8 @@ export function createEventExplanation(
         return apiError(type);
       case 'Error|Client':
         return clientError(type);
+      case 'Error|Warning':
+        return accountWait(type);
       default:
         return null;
     }
@@ -170,6 +172,30 @@ function clientError(type: string): string | null {
   if (kind === 'Render')
     return `The ${words(where)} part of the page failed to draw after ${what}, and showed an error message in its place instead of taking the whole page down.`;
   return null;
+}
+
+// `AccountWait.<Reason>.<Asks>` (@liveworkspace/workbench's first-session-ask.ts): a page's wait for its session.
+const ACCOUNT_WAIT_REASONS: Record<string, string> = {
+  Timeout: 'the last ask got no answer within 10 seconds',
+  Network: 'the last ask never reached the server (offline, or the connection dropped)',
+  Server:
+    'the last ask got an answer it could not use, such as the accounts service being unreachable',
+  SignedOut:
+    'the session had ended (it expired, or was signed out elsewhere), so the person was offered sign-in',
+  Slow: 'the answer came, but only after the page had said it could not reach the account',
+};
+const ACCOUNT_WAIT_ASKS: Record<string, string> = {
+  One: 'one ask',
+  Few: 'two to four asks',
+  Many: 'five or more asks',
+};
+
+function accountWait(type: string): string | null {
+  const [kind, reason = '', asks = ''] = type.split('.');
+  const why = ACCOUNT_WAIT_REASONS[reason];
+  const took = ACCOUNT_WAIT_ASKS[asks];
+  if (kind !== 'AccountWait' || !why || !took) return null;
+  return `A signed-in browser opened the editor and had to wait for its account: ${why}. It took ${took}.`;
 }
 
 function errorKind(kind: string | undefined): string {
