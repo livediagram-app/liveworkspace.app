@@ -196,6 +196,9 @@ describe('a team’s view', () => {
   it('moves between tabs through the address, and with the arrow keys', async () => {
     const onNavigate = page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
     await card();
+    // The Trash tab shows once the index reads the team's Trash, which a slow runner reads after the card: without it
+    // Files' right arrow lands on People, the open tab, and navigates nowhere.
+    await screen.findByRole('tab', { name: /Trash/ });
     fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'files' },
