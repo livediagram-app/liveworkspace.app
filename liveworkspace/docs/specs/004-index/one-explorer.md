@@ -1629,6 +1629,11 @@ can't know the reader's locale, so dates are written only in the browser: the li
 in the browser (the Explorer's items, Offline's list, the status history, the Settings rows), and a prerender
 shows none.
 
+**Relative times.** Every Explorer surface words a time one way: "just now", "12 sec ago", "5 min ago", "1 hour ago",
+"3 hours ago", "yesterday", "4 days ago" (`relativeSince` in the package; Live Now's "Sam edited 4 min ago", a card's
+footer, the Inbox reader and the Details view alike). A card's footer sets it in small capitals; the words are the same.
+Only the Space dashboard's tight rows shorten further ("1 hr ago", "Mon").
+
 **Names in sentences.** A toast or a confirmation that names an item, a folder, a team or a picture ("Moved “Plan”
 to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `quoted` and `isolated` in the package): a
 right-to-left name, or one holding a bidi override, stays inside its own run and never turns the words after it
