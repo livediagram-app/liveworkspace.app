@@ -292,6 +292,10 @@ describe('Most Used Images and Image Storage', () => {
     renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces: () => ({ gallery: host }) });
     const images = await region('Most Used Images');
     expect(await within(images).findByText('No pictures in use yet')).toBeTruthy();
+    // It stands in the tiles' unseen room, the skeleton's own box, so the cards under it never move as it lands.
+    const room = images.querySelector('[aria-hidden].invisible');
+    expect(room?.className).toContain('grid-cols-3');
+    expect(room?.children).toHaveLength(6);
     cleanup();
     renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces: () => ({}) });
     await region('Recently Changed');

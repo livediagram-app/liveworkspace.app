@@ -5,13 +5,14 @@
 import { SKELETON } from '../../ui/classes';
 import { DASH_CARD, STAT_CELL } from './DashCard';
 
-/** A stat card's placeholder: its label, a number and its line. */
+/** A stat card's placeholder: its label, a number and its line, each bar in its line's own height (16, 32 and 16 px,
+ *  2 px apart, as StatsRow's card), so the card is the stat's size and the widgets under it never move when it lands. */
 export function StatSkeleton() {
   return (
-    <div aria-hidden className={`${DASH_CARD} gap-2 !py-3.5 ${STAT_CELL}`}>
-      <span className={`h-3 w-16 ${SKELETON}`} />
-      <span className={`h-6 w-20 ${SKELETON}`} />
-      <span className={`h-3 w-24 ${SKELETON}`} />
+    <div aria-hidden className={`${DASH_CARD} !gap-0.5 !py-3.5 ${STAT_CELL}`}>
+      <span className={`my-0.5 h-3 w-16 ${SKELETON}`} />
+      <span className={`my-1 h-6 w-20 ${SKELETON}`} />
+      <span className={`my-0.5 h-3 w-24 ${SKELETON}`} />
     </div>
   );
 }
@@ -33,10 +34,14 @@ export function RowsSkeleton({ rows = 6 }: { rows?: number }) {
   );
 }
 
-/** Most Used Images' tiles. */
-export function TilesSkeleton() {
+/** Most Used Images' tiles: two rows of three, one on a phone, as the card draws its six at most. `ghost` keeps the
+ *  room unseen, so the card's loaded, empty and failed states all stand in the one box (Work Tracker 1719). */
+export function TilesSkeleton({ ghost = false }: { ghost?: boolean }) {
   return (
-    <div aria-hidden className="grid grid-cols-3 gap-2">
+    <div
+      aria-hidden
+      className={`grid grid-cols-3 gap-2 @max-2xl:[&>span:nth-child(n+4)]:hidden ${ghost ? 'invisible' : ''}`}
+    >
       {Array.from({ length: 6 }, (_, i) => (
         <span key={i} className={`aspect-[4/3] !rounded-[10px] ${SKELETON}`} />
       ))}

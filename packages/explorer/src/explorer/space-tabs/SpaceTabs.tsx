@@ -161,8 +161,11 @@ export function SpaceTabs({
       if (!el || !on || el.scrollWidth <= el.clientWidth) return;
       const box = el.getBoundingClientRect();
       const at = (node: Element) => node.getBoundingClientRect().left - box.left + el.scrollLeft;
-      const right = at(on) + on.offsetWidth + 24;
+      const end = at(on) + on.offsetWidth;
       const left = open && shelf.current ? at(shelf.current) : at(on);
+      // Room after the open one for the row's fade, as much as fits beside the chip: on a phone the chip and Brand
+      // only just fit, and a full margin scrolled the chip to "ssets".
+      const right = end + Math.max(0, Math.min(24, el.clientWidth - (end - left)));
       // The chip and the open kind both, where they fit; else the open one.
       if (right - left > el.clientWidth) el.scrollLeft = Math.max(0, right - el.clientWidth);
       else if (el.scrollLeft > left) el.scrollLeft = left;
@@ -225,7 +228,7 @@ export function SpaceTabs({
       data-more={more ? '' : undefined}
       ref={list}
       onScroll={measure}
-      className="relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
+      className="relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
     >
       {tabs.map((t) => {
         if (t === 'assets') {
@@ -282,8 +285,9 @@ export function SpaceTabs({
                       onClick={() => go(`kind:${k}`)}
                       onKeyDown={keyDown(`kind:${k}`)}
                       // The shelf already stands on the row's line: a kind's own -mb-px would drop its underline under the
-                      // row's edge, where the scroller clips it.
-                      className={`${TAB} !mb-0 ${on ? TAB_ON : TAB_OFF}`}
+                      // row's edge, where the scroller clips it. On a phone the kinds take the chip's 13 px and a tighter pad,
+                      // so the chip and the open kind both fit.
+                      className={`${TAB} !mb-0 max-sm:!px-1.5 max-sm:text-[13px] ${on ? TAB_ON : TAB_OFF}`}
                     >
                       {ASSET_LABELS[k]}
                     </button>
