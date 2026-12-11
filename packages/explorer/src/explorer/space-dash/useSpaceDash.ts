@@ -4,12 +4,16 @@
 // index's one bounded answer (`GET /space-dash`), kept per space for the page's life so a space opened again draws at
 // once while it reads again quietly; and the space's Gallery through the minute's cache the Assets tab shares
 // (library/gallery-cache.ts). The optimistic overlay is laid over the items as over every list, so a rename or a Trash
-// shows at once. Coming back to the tab after 30 seconds away reads again quietly, keeping what is on screen.
+// shows at once. Coming back to the tab after 30 seconds away reads again quietly, keeping what is on screen, and so
+// does a change of place the index has taken (a Trash, a Restore from the Trash card), so the Trash card fills again.
+// Each answer tells the space's Trash count (data/trash-count.ts), which the Trash tab shows or hides by.
 
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { useSyncExternalStore } from 'react';
-import type { IndexClient, SpaceDash } from '@liveworkspace/index-client';
+import type { SpaceDash } from '@liveworkspace/index-client';
 import { isAbort } from '../../data/errors';
+import { trashStamp } from '../../data/trash-count';
+import { noteTrash, remember, remembered } from './dash-cache';
 import type { ShownItem } from '../../data/overlay';
 import { useReturnToTab } from '../../data/useReturnToTab';
 import { useLibraryHost, useSpaceHosts } from '../../library/context';
@@ -17,29 +21,20 @@ import { readGallery, type GalleryRead } from '../../library/gallery-cache';
 import type { ImageStorage } from '@liveworkspace/subscription-ui/images';
 import { useExplorer } from '../context';
 
-/** At most this many spaces' answers are kept for the page. */
-const DASH_CACHE_MAX = 12;
-const answers = new WeakMap<IndexClient, Map<string, SpaceDash>>();
-
-function remembered(client: IndexClient, key: string): SpaceDash | null {
-  return answers.get(client)?.get(key) ?? null;
-}
-
-function remember(client: IndexClient, key: string, dash: SpaceDash): void {
-  let cache = answers.get(client);
-  if (!cache) {
-    cache = new Map();
-    answers.set(client, cache);
-  }
-  cache.delete(key);
-  cache.set(key, dash);
-  if (cache.size > DASH_CACHE_MAX) cache.delete(cache.keys().next().value as string);
-}
+type Links = NonNullable<SpaceDash['links']>;
+type Trash = NonNullable<SpaceDash['trash']>;
 
 /** The Dashboard's items with the overlay laid over them. */
-export type ShownDash = Omit<SpaceDash, 'recent' | 'activity'> & {
+export type ShownDash = Omit<SpaceDash, 'recent' | 'activity' | 'trash' | 'links'> & {
   recent: (Omit<SpaceDash['recent'][number], 'item'> & { item: ShownItem })[];
   activity: (Omit<SpaceDash['activity'][number], 'item'> & { item: ShownItem })[];
+  /** Null from an index older than the Trash card. Its items are those still in the Trash. */
+  trash: (Omit<Trash, 'items'> & { items: ShownItem[] }) | null;
+  links:
+    | (Omit<Links, 'items'> & {
+        items: (Omit<Links['items'][number], 'item'> & { item: ShownItem })[];
+      })
+    | null;
 };
 
 export type SpaceDashState = {
@@ -65,15 +60,27 @@ export function useSpaceDash(team: string | null): SpaceDashState {
   useInsertionEffect(() => {
     overlayRef.current = overlay;
   });
+  const placed = useSyncExternalStore(
+    overlay.subscribe,
+    overlay.placesSettled,
+    overlay.placesSettled,
+  );
   useEffect(() => {
     const controller = new AbortController();
     const startedAt = overlayRef.current.stamp();
+    const trashAt = trashStamp(client);
     client.spaceDash({ team }, { signal: controller.signal }).then(
       (dash) => {
         overlayRef.current.observe(
-          [...dash.recent.map((r) => r.item), ...dash.activity.map((a) => a.item)],
+          [
+            ...dash.recent.map((r) => r.item),
+            ...dash.activity.map((a) => a.item),
+            ...(dash.trash?.items ?? []),
+            ...(dash.links?.items.map((l) => l.item) ?? []),
+          ],
           startedAt,
         );
+        noteTrash(client, key, dash, trashAt);
         remember(client, key, dash);
         setLoaded({ key, dash, error: false });
       },
@@ -86,7 +93,7 @@ export function useSpaceDash(team: string | null): SpaceDashState {
       },
     );
     return () => controller.abort();
-  }, [client, key, team, epoch, attempt, quiet]);
+  }, [client, key, team, epoch, attempt, quiet, placed]);
   useReturnToTab(() => setQuiet((n) => n + 1), 30_000, true);
   // Another space's answer never shows here, even for the render before its effect runs.
   const raw = loaded.key === key ? loaded.dash : remembered(client, key);
@@ -98,7 +105,19 @@ export function useSpaceDash(team: string | null): SpaceDashState {
         const item = overlay.apply(r.item);
         return openable(item) ? [{ ...r, item }] : [];
       });
-    return { ...raw, recent: lay(raw.recent), activity: lay(raw.activity) };
+    const binned = (item: ShownItem) => !item.gone && item.trashedAt !== null;
+    return {
+      ...raw,
+      recent: lay(raw.recent),
+      activity: lay(raw.activity),
+      trash: raw.trash
+        ? {
+            ...raw.trash,
+            items: raw.trash.items.map((i) => overlay.apply(i)).filter(binned),
+          }
+        : null,
+      links: raw.links ? { ...raw.links, items: lay(raw.links.items) } : null,
+    };
     // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
   }, [raw, overlay, version]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);

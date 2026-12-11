@@ -3,10 +3,12 @@
 // the words for a count, a time and an event. Each runs once per change of its inputs, never per render.
 
 import type { ItemEditor, SpaceActivityType, SpaceDashCount } from '@liveworkspace/index-client';
+import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { dateFormat, TIME } from '@liveworkspace/ui/date-format';
 import type { TeamMember, TeamRole } from '../../data/teams';
 import type { GalleryImage, GalleryUsage } from '../../library/types';
+import { keptForLabel } from '../trash-days';
 
 /** How many pictures Most Used Images shows, three to a row. */
 export const TOP_IMAGES_MAX = 6;
@@ -207,4 +209,37 @@ export function editorName(
     : ((editor.id ? members.get(editor.id) : undefined) ?? editor.name ?? null);
   if (!editor.agent) return person;
   return agentForPerson(editor.agent, mine ? 'you' : person);
+}
+
+/** What the Trash stat's line says (Work Tracker 1687), by the Trash's real dates: the first due at the next clean-up,
+ *  else how many are leaving soon and by when (both amber), else when the next goes, else, empty, how long the Trash
+ *  keeps things. `count` is the Trash's count now where this page moved it since the read (a Restore from the card),
+ *  so an emptied Trash reads empty at once. */
+export function trashLine(
+  trash: {
+    count: SpaceDashCount;
+    soon: number;
+    soonBy: number | null;
+    nextAt: number | null;
+    items: readonly { purgeAt?: number | null; trashedAt: number | null }[];
+  },
+  count: number | null,
+  now: number,
+  keepDays: number,
+): { words: string; soon: boolean } {
+  if ((count ?? trash.count.count) === 0 || trash.nextAt === null)
+    return { words: keptForLabel(keepDays), soon: false };
+  if (trash.nextAt <= now) {
+    const due = trash.items.filter(
+      (i) => trashPurgeDueAt(i.trashedAt ?? now, i.purgeAt) <= now,
+    ).length;
+    const n = Math.max(1, due);
+    return { words: `${n} ${n === 1 ? 'goes' : 'go'} at the next clean-up`, soon: true };
+  }
+  if (trash.soon > 0 && trash.soonBy !== null)
+    return {
+      words: `${trash.soon.toLocaleString()} leaving by ${DAY_MONTH.format(trash.soonBy)}`,
+      soon: true,
+    };
+  return { words: `Next goes on ${DAY_MONTH.format(trash.nextAt)}`, soon: false };
 }

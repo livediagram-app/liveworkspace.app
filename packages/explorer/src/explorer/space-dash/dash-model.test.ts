@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import type { TeamMember } from '../../data/teams';
 import type { GalleryImage, GalleryUsage } from '../../library/types';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import {
   agoWords,
   bytesWords,
@@ -14,6 +15,7 @@ import {
   storageSplit,
   topImages,
   whenWords,
+  trashLine,
 } from './dash-model';
 
 const image = (id: string, over: Partial<GalleryImage> = {}): GalleryImage => ({
@@ -169,5 +171,54 @@ describe('People', () => {
       EDITING_NOW_MS,
     );
     expect(edge[0]!.editing).toBe(false);
+  });
+});
+
+describe('the Trash stat’s line (Work Tracker 1687)', () => {
+  const T = Date.UTC(2026, 11, 10, 15, 0);
+  const D = 24 * 60 * 60 * 1000;
+  const trash = (over: Partial<Parameters<typeof trashLine>[0]> = {}) => ({
+    count: { count: 3, more: false },
+    soon: 0,
+    soonBy: null,
+    nextAt: T + 5 * D,
+    items: [],
+    ...over,
+  });
+
+  it('says how long the Trash keeps things when it is empty, by this page’s count too', () => {
+    expect(
+      trashLine(trash({ count: { count: 0, more: false }, nextAt: null }), null, T, 7),
+    ).toEqual({ words: 'Kept for 7 days', soon: false });
+    // The last one just restored here: empty at once.
+    expect(trashLine(trash(), 0, T, 30)).toEqual({ words: 'Kept for 30 days', soon: false });
+  });
+
+  it('says the first due at the next clean-up, then those leaving soon, then the next date', () => {
+    const due = trash({
+      nextAt: T - 1,
+      items: [
+        { trashedAt: T - 30 * D, purgeAt: T - 1 },
+        { trashedAt: T - 31 * D, purgeAt: null },
+        { trashedAt: T - D, purgeAt: T + 29 * D },
+      ],
+    });
+    expect(trashLine(due, null, T, 30)).toEqual({ words: '2 go at the next clean-up', soon: true });
+    expect(
+      trashLine(
+        trash({ nextAt: T - 1, items: [{ trashedAt: T - 30 * D, purgeAt: T - 1 }] }),
+        null,
+        T,
+        30,
+      ),
+    ).toEqual({ words: '1 goes at the next clean-up', soon: true });
+    expect(trashLine(trash({ soon: 2, soonBy: T + 2 * D, nextAt: T + D }), null, T, 30)).toEqual({
+      words: `2 leaving by ${DAY_MONTH.format(T + 2 * D)}`,
+      soon: true,
+    });
+    expect(trashLine(trash(), null, T, 30)).toEqual({
+      words: `Next goes on ${DAY_MONTH.format(T + 5 * D)}`,
+      soon: false,
+    });
   });
 });

@@ -28,6 +28,7 @@ export function ChangedCard({
   failed = false,
   files,
   onCreate,
+  className,
 }: {
   rows: readonly Change[];
   loading: boolean;
@@ -37,6 +38,7 @@ export function ChangedCard({
   files: ExplorerView;
   /** New, from the empty card (absent where nothing can be made here). */
   onCreate?: () => void;
+  className?: string;
 }) {
   const { kind, words } = useExplorer();
   return (
@@ -44,6 +46,7 @@ export function ChangedCard({
       id="recent"
       title="Recently Changed"
       busy={loading}
+      className={className}
       link={<CardLink view={files} label="Files" />}
     >
       {loading ? (

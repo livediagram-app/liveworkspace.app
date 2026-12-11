@@ -2,12 +2,15 @@
 
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work Tracker 1673,
 // design A "Bento overview"): the first tab of My Work and of every team, and the one the space opens on. The stats
-// row, then the widgets as cards: Recently Changed, Most Used Images over Image Storage, a team's People, and Activity.
+// row, then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over Image Storage, a team's
+// People over the Trash (My Work's Trash over Activity), and a team's Activity (Work Tracker 1687, design option 2).
 // Every part leads to the tab that holds its detail. One bounded index read (useSpaceDash), the Gallery's read shared
 // with the Assets tab, the team's members from its page's own read (DashTeamContext), and the subscription the page
 // already holds: no request of a widget's own. From its own chunk (lazy-panes.ts SpaceDashboard).
 
 import { useMemo } from 'react';
+import { TRASH_DAYS_MAX } from '@liveworkspace/api-schema/trash';
+import { useTrashCount } from '../../data/trash-count';
 import { Callout } from '@liveworkspace/ui/callout';
 import { proOn, useSubscription } from '@liveworkspace/subscription-ui';
 import { useNamedEditors } from '../../data/names';
@@ -16,26 +19,28 @@ import { memberName } from '../../teams/rules';
 import { useClock } from '../../time';
 import { withLens, type ExplorerView } from '../../views';
 import { useExplorer } from '../context';
-import { filesViewOf } from '../space-tabs/space';
+import { filesViewOf, trashViewOf } from '../space-tabs/space';
 import { ActivityCard, type ActivityFace } from './ActivityCard';
 import { ChangedCard } from './ChangedCard';
-import { WIDGET_COLUMN, WIDGET_FULL, WIDGETS_GRID } from './DashCard';
+import {
+  STACK_FIRST,
+  STACK_SECOND,
+  STACK_THIRD,
+  WIDGET_COLUMN,
+  WIDGET_FULL,
+  WIDGETS_GRID,
+} from './DashCard';
 import { ImagesCard, StorageCard } from './ImagesCard';
+import { LinksCard } from './LinksCard';
 import { PeopleCard } from './PeopleCard';
 import { StatsRow, type Stat } from './StatsRow';
+import { TrashCard } from './TrashCard';
 import { useDashTeam } from './team-context';
-import {
-  bytesWords,
-  countWords,
-  editorName,
-  peopleRows,
-  storageSplit,
-  type Doing,
-} from './dash-model';
+import { countWords, editorName, peopleRows, trashLine, type Doing } from './dash-model';
 import { useDashGallery, useSpaceDash } from './useSpaceDash';
 
 export function SpaceDashboard({ team }: { team: string | null }) {
-  const { viewerId, onCreate } = useExplorer();
+  const { viewerId, onCreate, client } = useExplorer();
   const dashTeam = useDashTeam();
   const { dash, error, retry } = useSpaceDash(team);
   const gallery = useDashGallery(team);
@@ -123,12 +128,12 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const audit: ExplorerView | null =
     team && dashTeam?.admin ? { kind: 'team', id: team, tab: 'audit' } : null;
   const limit = usageSummary?.limits.imageStorageBytes ?? null;
-
-  const split = useMemo(
-    () =>
-      gallery.status === 'ready' && gallery.read.images ? storageSplit(gallery.read.images) : null,
-    [gallery],
-  );
+  // How long this space's Trash keeps what is deleted now: its owner's tier's with Pro on, else the longest.
+  const keepDays = usageSummary?.limits.trashDays ?? TRASH_DAYS_MAX;
+  const trashTo = trashViewOf(space);
+  // The Trash's count: the read's, moved at once by a Trash or Restore made on this page (data/trash-count.ts).
+  const trashCount = useTrashCount(client, team ?? '');
+  const trash = dash?.trash ?? null;
   // Cheap, and drawn once per answer: worked out each render.
   const stats: Stat[] = [
     {
@@ -166,22 +171,29 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       to: { kind: 'team', id: team, tab: 'people' },
     });
   }
-  if (gallery.status !== 'none' && gallery.status !== 'failed') {
+  // Left out against an index older than the Trash card, as any number that can't be known is.
+  if (!dash || trash) {
+    const line = trash && now ? trashLine(trash, trashCount, now, keepDays) : null;
     stats.push({
-      id: 'storage',
-      label: 'Image Storage',
-      value: split ? bytesWords(split.total) : null,
-      line: split
-        ? limit
-          ? `of ${bytesWords(limit)}`
-          : `in ${split.count.toLocaleString()} ${split.count === 1 ? 'picture' : 'pictures'}`
-        : null,
-      to: usage ?? images,
+      id: 'trash',
+      label: 'Trash',
+      value:
+        trash && now
+          ? trashCount !== null && trashCount !== trash.count.count
+            ? trashCount.toLocaleString()
+            : countWords(trash.count)
+          : null,
+      line: line?.words ?? null,
+      soon: line?.soon,
+      to: trashTo,
     });
   }
 
   const create = onCreate ? () => onCreate({ folderId: null, teamId: team }) : undefined;
   const showImages = gallery.status !== 'none';
+  // Left out against an index older than them (no field in its answer).
+  const showLinks = !dash || Boolean(dash.links);
+  const showTrash = !dash || Boolean(trash);
   return (
     <div className="@container" data-space-dash={team ?? 'personal'}>
       <div className="flex flex-col gap-4">
@@ -199,7 +211,19 @@ export function SpaceDashboard({ team }: { team: string | null }) {
               failed={failed}
               files={files}
               onCreate={create}
+              className={STACK_FIRST}
             />
+            {/* On a phone the Trash comes between it and Shared by Link (the design's stack). */}
+            {showLinks ? (
+              <LinksCard
+                links={dash?.links ?? null}
+                loading={loading}
+                failed={failed}
+                mine={!team}
+                now={now || null}
+                className={STACK_THIRD}
+              />
+            ) : null}
           </div>
           {showImages ? (
             <div className={WIDGET_COLUMN}>
@@ -212,8 +236,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
               />
             </div>
           ) : null}
-          {people && team ? (
-            <div className={WIDGET_COLUMN}>
+          <div className={WIDGET_COLUMN}>
+            {people && team ? (
               <PeopleCard
                 teamId={team}
                 rows={people}
@@ -221,19 +245,41 @@ export function SpaceDashboard({ team }: { team: string | null }) {
                 now={now || null}
                 isSelf={isSelf}
               />
-            </div>
+            ) : null}
+            {showTrash ? (
+              <TrashCard
+                trash={trash}
+                count={trashCount}
+                loading={loading}
+                failed={failed}
+                now={now || null}
+                days={keepDays}
+                to={trashTo}
+                className={STACK_SECOND}
+              />
+            ) : null}
+            {/* My Work's Activity sits under its Trash, in the third column (it has no People). */}
+            {people && team ? null : (
+              <ActivityCard
+                rows={activity}
+                loading={loading}
+                failed={failed}
+                now={now || null}
+                audit={audit}
+              />
+            )}
+          </div>
+          {people && team ? (
+            <ActivityCard
+              rows={activity}
+              loading={loading}
+              failed={failed}
+              now={now || null}
+              audit={audit}
+              // A team's Activity spans every column.
+              className={WIDGET_FULL}
+            />
           ) : null}
-          <ActivityCard
-            rows={activity}
-            loading={loading}
-            failed={failed}
-            now={now || null}
-            audit={audit}
-            // A team's Activity spans every column; My Work's takes the third (it has no People).
-            className={
-              people && team ? WIDGET_FULL : showImages ? '@2xl:col-span-2 @5xl:col-span-1' : ''
-            }
-          />
         </div>
       </div>
     </div>
