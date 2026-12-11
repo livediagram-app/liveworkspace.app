@@ -224,8 +224,20 @@ export function FlashcardFooter({
 // under it, the nav fell on the bottom-right cluster's row, which the framed page sits just above.
 const PAGE_STACK_NAV_INSET = 10;
 
+// Below this zoom a card's own footer (28 canvas px buttons, 13 px type) is too small to read or press: on a phone a
+// whole card fits at about a third of its size, its buttons 8 px. There its place and buttons stand in the corner at one
+// screen size instead, as an infographic stack's do (flashcards.md "Getting around a stack"). Safe range 0.5 to 0.7:
+// higher swaps a desktop window's fitted card (about 0.86 at 1440 px) too, lower leaves buttons under 17 px.
+export const CARD_FOOTER_MIN_ZOOM = 0.6;
+
+/** Whether a card's Previous and Next stand at one screen size in its corner, its footer giving way to them. */
+export function cardNavHeldOnScreen(zoom: number): boolean {
+  return zoom < CARD_FOOTER_MIN_ZOOM;
+}
+
 /** An infographic (or stacked slide) page's Previous, "Page 3 of 10" ("Slide 3 of 10") and Next: inside the page in front's bottom-right corner,
- *  held at one screen size (as the title bar is) so it reads and presses alike at any zoom. */
+ *  held at one screen size (as the title bar is) so it reads and presses alike at any zoom. A card's ("Card 3 of 10")
+ *  too, where its own footer is too small (cardNavHeldOnScreen). */
 export function PageStackNav({
   page,
   stack,
@@ -255,7 +267,7 @@ export function PageStackNav({
         <StackNav
           stack={stack}
           row={row}
-          noun={page.kind === 'slide' ? 'Slide' : 'Page'}
+          noun={page.flow ? 'Card' : page.kind === 'slide' ? 'Slide' : 'Page'}
           onGo={onGo}
         />
       </div>
