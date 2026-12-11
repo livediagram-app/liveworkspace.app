@@ -40,9 +40,14 @@ import {
 // docs/specs/019-marketing/marketing-site.md "Hero": the copy stays clear, the groups talk in turn, the loop closes,
 // reduced motion holds a settled frame, and only transform and opacity move.
 
-// The floor under the calls to action (Hero.tsx FLOOR_ROOM) and the copy's height from lg, badges to calls to action.
+// The floor under the calls to action (Hero.tsx FLOOR_ROOM), at least 316px and 3 parts of the band's spare height to
+// the 2 above the badges, and the copy's height from lg, badges to calls to action.
 const FLOOR_ROOM = 316;
 const LG_COPY = 352;
+const LG_PADDING = 80;
+/** The floor under the calls to action in a band `band` tall, its copy `copy` tall under `padding`. */
+const floorIn = (band: number, copy = LG_COPY, padding = LG_PADDING) =>
+  Math.max(FLOOR_ROOM, ((band - padding - copy) * 3) / 5);
 // The narrowest window that shows the wide stage's floor (Tailwind's sm); below it the phone's stage takes over.
 const SM = 640;
 
@@ -295,7 +300,24 @@ describe('the hero floor between sm and lg', () => {
     );
   });
 
-  it('stands the copy at one place on the stage, inside the keep-clear column', () => {
+  // Work Tracker 1691: on a tall band the copy rises off its floor to just above the band's middle; however tall the
+  // band (up to its cap), it stays clear of the back row and of everything the stage shows in its column.
+  it('rises to just above the middle of a tall band, clear of the back row and the stage', () => {
+    const band = wide.height;
+    const top = band - floorIn(band) - LG_COPY;
+    expect(top + LG_COPY / 2).toBeLessThan((band + LG_PADDING) / 2);
+    expect(top).toBeGreaterThanOrEqual(BACK_ROW_SPAN.foot + 24);
+    const column = { x: wide.clear.x, y: top, width: wide.clear.width, height: wide.clear.y - top };
+    const shownBetween = [
+      ...furnitureRects(wide).filter((r) => r.y >= BACK_ROW_SPAN.foot),
+      ...wide.cast.flatMap((w) => walkerRects(w)).filter((r) => r.y >= BACK_ROW_SPAN.foot),
+    ];
+    expect(shownBetween.filter((r) => overlaps(r, column))).toEqual([]);
+    // A laptop's band leaves the floor at its minimum: the copy keeps its place on the stage there.
+    expect(floorIn(820)).toBe(FLOOR_ROOM);
+  });
+
+  it('stands the copy at its lowest place on the stage, inside the keep-clear column', () => {
     expect(wide.clear.y).toBeLessThanOrEqual(wide.height - FLOOR_ROOM - LG_COPY);
     expect(wide.clear.y + wide.clear.height).toBeGreaterThanOrEqual(wide.height - FLOOR_ROOM);
     expect(FLOOR_CLIP_Y).toBeGreaterThanOrEqual(wide.height - FLOOR_ROOM);
@@ -362,7 +384,7 @@ describe('the hero’s back row at every window height', () => {
           const lift = wide.height - band;
           const copyRect = {
             x: wide.clear.x,
-            y: band - FLOOR_ROOM - copy,
+            y: band - floorIn(band, copy, layout.padding) - copy,
             width: wide.clear.width,
             height: copy,
           };

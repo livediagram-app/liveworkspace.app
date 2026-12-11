@@ -90,9 +90,9 @@ const tee = (
 ) => ({ gender, hair, clothing, size: 'regular' }) as AvatarConfig;
 
 // The wide stage: 1600 by 1152 (the band's tallest, hero-tall.css's 72rem cap), its foot on the band's foot. The
-// copy stands on the floor (Hero.tsx keeps none of the band's extra height under it), so it is always at the same
-// place on the stage: the calls to action's foot FLOOR_ROOM over the foot (y 836) and the badges 352px over that
-// (y 484). The headline is the widest line, 792px at 72px type, over x 404..1196 at any window from lg, so the
+// copy stands on the floor, at its lowest the calls to action's foot FLOOR_ROOM over the foot (y 836) and the badges
+// 352px over that (y 484); a tall band's floor grows (Hero.tsx, Work Tracker 1691), lifting the copy as far as y 368
+// at the cap, clear of the back row and of everything in its column above y 470. The headline is the widest line, 792px at 72px type, over x 404..1196 at any window from lg, so the
 // keep-clear column is a little wider. The band is never shorter than 748px from lg, so everything from y 404 down
 // always shows: the wings either side of the copy hold the coffee corner and the desks, the floor under the calls to
 // action the meeting table. Above them stands the back of the office (BACK_ROW_SPAN), a layer of its own that a
